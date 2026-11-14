@@ -15,6 +15,8 @@ import com.emberr.domain.importer.markdown.PendingAttachment
 import com.emberr.domain.importer.markdown.PendingWebImage
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.CanvasBlock
+import com.emberr.domain.model.CategoryPastelPalette
+import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.DocumentBlock
 import com.emberr.domain.model.HeadingBlock
 import com.emberr.domain.model.ImageBlock
@@ -38,6 +40,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -156,6 +159,10 @@ class MarkdownNotesImporter(
             }
         }
 
+        val categoryIdsByName = categoryIdsFor(
+            convertedNotesByNoteId.values.flatMap { converted -> converted.taskCategoryNamesByBlockId.values },
+            createdItems
+        )
         val noteTitlesById = convertedNotesByNoteId.mapValues { (_, converted) -> converted.title }
         val convertedCanvasesByNoteId = mutableMapOf<String, ConvertedCanvas>()
         plannedCanvases.forEach { plannedCanvas ->
@@ -207,7 +214,8 @@ class MarkdownNotesImporter(
                 rememberFailure(failedNames, notePath) {
                     val details = ImportedProperties.detailsOf(converted.frontMatter, converted.inlineTags)
                     val propertyBlocks = propertyBlocksFor(details.properties, spaceId, now, customPropertiesByName, createdItems)
-                    val blocksWithAttachments = withAttachmentsCopied(converted.blocks, converted.pendingAttachments, now, failedNames) { attachmentPath ->
+                    val blocksWithCategories = withTaskCategories(converted.blocks, converted.taskCategoryNamesByBlockId, categoryIdsByName)
+                    val blocksWithAttachments = withAttachmentsCopied(blocksWithCategories, converted.pendingAttachments, now, failedNames) { attachmentPath ->
                         copiedAttachmentFor(attachmentPath)
                     }
                     val blocks = propertyBlocks + withWebImagesDownloaded(blocksWithAttachments, converted.pendingWebImages, now) { url ->
@@ -482,11 +490,46 @@ class MarkdownNotesImporter(
 
     private suspend fun <T> finishEvenIfStopped(work: suspend () -> T): T = withContext(NonCancellable) { work() }
 
+    private suspend fun categoryIdsFor(categoryNames: List<String>, createdItems: ItemsCreatedByImport): Map<String, String> {
+        val wantedNames = categoryNames.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+        if (wantedNames.isEmpty()) return emptyMap()
+        val categoryIdsByName = mutableMapOf<String, String>()
+        try {
+            val existingCategories = repository.getAllCategories().first()
+            existingCategories.forEach { category -> categoryIdsByName.putIfAbsent(category.name.trim().lowercase(), category.categoryId) }
+            var nextColorIndex = existingCategories.size
+            wantedNames.filter { name -> name.lowercase() !in categoryIdsByName }.forEach { name ->
+                val categoryId = newImportId()
+                repository.insertOrUpdateCategory(categoryId, name, CategoryPastelPalette[nextColorIndex % CategoryPastelPalette.size])
+                createdItems.categoryIds += categoryId
+                categoryIdsByName[name.lowercase()] = categoryId
+                nextColorIndex++
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+        }
+        return categoryIdsByName
+    }
+
+    private fun withTaskCategories(
+        blocks: List<NoteBlock>,
+        categoryNamesByBlockId: Map<String, String>,
+        categoryIdsByName: Map<String, String>
+    ): List<NoteBlock> {
+        if (categoryNamesByBlockId.isEmpty()) return blocks
+        return blocks.map { block ->
+            val categoryId = categoryNamesByBlockId[block.id]?.trim()?.lowercase()?.let(categoryIdsByName::get)
+            if (block is CheckboxBlock && categoryId != null) block.copy(categoryId = categoryId) else block
+        }
+    }
+
     private suspend fun deleteCreatedItems(createdItems: ItemsCreatedByImport) {
         createdItems.noteIds.forEach { noteId ->
             tryDeleting { if (repository.getNoteById(noteId) != null) repository.deleteNote(noteId, filePath = "") }
         }
         createdItems.folderIds.forEach { folderId -> tryDeleting { repository.deleteFolder(folderId) } }
+        createdItems.categoryIds.forEach { categoryId -> tryDeleting { repository.deleteCategory(categoryId) } }
         tryDeleting { repository.deleteCustomPropertiesAndTags(createdItems.customPropertyIds, createdItems.propertyTagIds) }
         createdItems.mediaFileNames.forEach { fileName -> tryDeleting { mediaStorageHelper.deleteMediaFile(fileName) } }
     }
@@ -549,5 +592,6 @@ class MarkdownNotesImporter(
         val customPropertyIds = mutableListOf<String>()
         val propertyTagIds = mutableListOf<String>()
         val mediaFileNames = mutableListOf<String>()
+        val categoryIds = mutableListOf<String>()
     }
 }
