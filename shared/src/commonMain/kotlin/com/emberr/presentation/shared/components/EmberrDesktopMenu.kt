@@ -82,7 +82,10 @@ fun EmberrDesktopMenu(
         atTapPlacement?.opensLeftward == true -> DpOffset(x = -(measuredMenuWidth ?: atTapPlacement.menuWidth), y = 0.dp)
         else -> offset
     }
+    val menuProperties = submenuPlacement?.properties ?: properties
+    val dialogWindowTitleBar = LocalDialogWindowTitleBar.current
     val menuContent: @Composable ColumnScope.() -> Unit = {
+        if (menuProperties.focusable) dialogWindowTitleBar?.invoke()
         DisposableEffect(submenuCoordinator) {
             onDispose { submenuCoordinator.reset() }
         }
@@ -103,7 +106,7 @@ fun EmberrDesktopMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         offset = menuOffset,
-        properties = submenuPlacement?.properties ?: properties,
+        properties = menuProperties,
         shape = DefaultMenuShape,
         containerColor = if (blurSource != null) Color.Transparent else surfaceColor,
         shadowElevation = if (blurSource != null) EmberrShadowElevation.None else MenuDefaults.ShadowElevation,

@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -154,6 +155,7 @@ fun EmberrBottomSheet(
     desktopMaxWidth: Dp = FloatingDialogMaxWidth,
     scrollsContent: Boolean = true,
     floats: Boolean = false,
+    desktopSubmenusOpenBesideCard: Boolean = false,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     val showsSheet = if (isDesktopPlatform) expanded else rememberShowAfterKeyboardCloses(isRequested = expanded)
@@ -170,6 +172,7 @@ fun EmberrBottomSheet(
                 isDismissible = isDismissible,
                 maxWidth = desktopMaxWidth,
                 scrollsContent = scrollsContent,
+                submenusOpenBesideCard = desktopSubmenusOpenBesideCard,
                 content = content
             )
         } else {
@@ -199,6 +202,7 @@ private fun EmberrFloatingDialog(
     isDismissible: Boolean,
     maxWidth: Dp,
     scrollsContent: Boolean,
+    submenusOpenBesideCard: Boolean,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     fun closeAnd(action: () -> Unit) {
@@ -225,6 +229,8 @@ private fun EmberrFloatingDialog(
         EmberrSheetHeaderSpace(height = headerHeight, onContentScrolledChange = { isScrolled -> isSelfScrollingContentScrolled = isScrolled })
     }
     val contentTopPadding = if (scrollsContent) headerHeight else 0.dp
+    val cardSubmenuCoordinator = remember { DesktopSubmenuCoordinator() }
+    val submenuCoordinator = if (submenusOpenBesideCard) cardSubmenuCoordinator else LocalDesktopSubmenuCoordinator.current
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -238,6 +244,7 @@ private fun EmberrFloatingDialog(
             modifier = Modifier
                 .widthIn(max = maxWidth)
                 .fillMaxWidth(0.9f)
+                .onGloballyPositioned { cardSubmenuCoordinator.menuCoordinates = it }
                 .emberrBorder(FloatingDialogShape, color = emberrSoftBorderColor)
                 .clip(FloatingDialogShape)
                 .then(
@@ -252,7 +259,10 @@ private fun EmberrFloatingDialog(
                 )
         ) {
             dialogWindowTitleBar?.invoke()
-            CompositionLocalProvider(LocalEmberrBlurSource provides dialogContentHazeState) {
+            CompositionLocalProvider(
+                LocalEmberrBlurSource provides dialogContentHazeState,
+                LocalDesktopSubmenuCoordinator provides submenuCoordinator
+            ) {
                 Box(modifier = Modifier.fillMaxWidth().imePadding()) {
                     Column(
                         modifier = Modifier
