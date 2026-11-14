@@ -146,6 +146,9 @@ import org.jetbrains.compose.resources.StringResource
 import com.emberr.domain.util.format.shortNumberText
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
+import com.emberr.presentation.shared.components.shimmerColorsOf
+import com.emberr.presentation.shared.components.rememberShimmerProgress
+import com.emberr.presentation.shared.components.shimmer
 
 private val DialogShape = RoundedCornerShape(24.dp)
 private val FactShape = RoundedCornerShape(8.dp)

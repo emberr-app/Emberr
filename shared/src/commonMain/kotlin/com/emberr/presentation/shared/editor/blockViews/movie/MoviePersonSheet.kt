@@ -42,6 +42,8 @@ import emberr.shared.generated.resources.movie_person_died
 import emberr.shared.generated.resources.movie_person_known_for
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.presentation.shared.components.shimmerColorsOf
+import com.emberr.presentation.shared.components.rememberShimmerProgress
 
 private val PersonSheetDesktopWidth = 560.dp
 private val PersonSheetSidePadding = 20.dp

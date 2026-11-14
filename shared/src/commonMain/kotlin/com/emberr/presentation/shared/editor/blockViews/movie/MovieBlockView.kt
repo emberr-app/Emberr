@@ -127,6 +127,9 @@ import emberr.shared.generated.resources.movie_suggestions
 import emberr.shared.generated.resources.movie_too_many_searches
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.getString
+import com.emberr.presentation.shared.components.shimmerColorsOf
+import com.emberr.presentation.shared.components.rememberShimmerProgress
+import com.emberr.presentation.shared.components.shimmer
 
 private const val SEARCH_DELAY_MILLIS = 250L
 private const val RESULTS_HIDE_DELAY_MILLIS = 150L

@@ -87,6 +87,9 @@ import emberr.shared.generated.resources.movie_seasons
 import emberr.shared.generated.resources.movie_show_details
 import emberr.shared.generated.resources.movie_tmdb_rating
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.presentation.shared.components.ShimmerColors
+import com.emberr.presentation.shared.components.rememberShimmerProgress
+import com.emberr.presentation.shared.components.shimmer
 
 private val TicketStubWidth = 150.dp
 private val TicketNotchRadius = 10.dp
