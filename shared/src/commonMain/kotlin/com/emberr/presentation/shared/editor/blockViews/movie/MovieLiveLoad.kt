@@ -1,10 +1,5 @@
 package com.emberr.presentation.shared.editor.blockViews.movie
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,11 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.movie.TmdbTooManyRequestsException
@@ -43,37 +34,10 @@ import emberr.shared.generated.resources.movie_try_again
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.presentation.shared.components.ShimmerColors
+import com.emberr.presentation.shared.components.shimmer
 
-private const val SHIMMER_WAVE_MILLIS = 1300
-private const val SHIMMER_DELAY_PER_ITEM = 0.08f
 private val SkeletonLineShape = RoundedCornerShape(4.dp)
-
-internal class ShimmerColors(val base: Color, val highlight: Color)
-
-internal fun shimmerColorsOf(background: Color, textColor: Color): ShimmerColors =
-    ShimmerColors(base = background, highlight = lerp(background, textColor, 0.14f))
-
-@Composable
-internal fun rememberShimmerProgress(): State<Float> =
-    rememberInfiniteTransition().animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = SHIMMER_WAVE_MILLIS, easing = LinearEasing))
-    )
-
-internal fun Modifier.shimmer(progress: State<Float>, colors: ShimmerColors, itemIndex: Int = 0): Modifier =
-    drawBehind {
-        val bandWidth = size.width.coerceAtLeast(size.height)
-        val itemProgress = (progress.value - itemIndex * SHIMMER_DELAY_PER_ITEM).mod(1f)
-        val bandCenter = -bandWidth + itemProgress * (size.width + bandWidth * 2)
-        drawRect(
-            Brush.linearGradient(
-                colors = listOf(colors.base, colors.highlight, colors.base),
-                start = Offset(bandCenter - bandWidth / 2, 0f),
-                end = Offset(bandCenter + bandWidth / 2, size.height / 3)
-            )
-        )
-    }
 
 @Composable
 internal fun MovieSkeletonLine(
