@@ -21,7 +21,8 @@ internal data class ConvertedNote(
     val pendingAttachments: List<PendingAttachment>,
     val pendingWebImages: List<PendingWebImage>,
     val frontMatter: List<FrontMatterField>,
-    val inlineTags: List<String>
+    val inlineTags: List<String>,
+    val taskCategoryNamesByBlockId: Map<String, String> = emptyMap()
 )
 
 internal object ImportedNoteConverter {
@@ -55,7 +56,8 @@ internal object ImportedNoteConverter {
             pendingAttachments = converted.pendingAttachments,
             pendingWebImages = converted.pendingWebImages,
             frontMatter = withFrontMatter.frontMatter,
-            inlineTags = converted.inlineTags
+            inlineTags = converted.inlineTags,
+            taskCategoryNamesByBlockId = converted.taskCategoryNamesByBlockId
         )
     }
 

@@ -1,14 +1,18 @@
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
+import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
 import com.emberr.domain.model.HeadingBlock
 import com.emberr.domain.model.InlineSpan
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.QuoteBlock
+import com.emberr.domain.model.RecurrenceFrequency
+import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
@@ -17,6 +21,10 @@ import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.util.export.NoteMarkdownWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 
 class MarkdownRoundTripTest {
 
@@ -52,5 +60,49 @@ class MarkdownRoundTripTest {
         val importedBlocks = ImportedNoteConverter.convert("Round trip.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
 
         assertEquals(exportedMarkdown, NoteMarkdownWriter.writeMarkdown(importedBlocks))
+    }
+
+    @Test
+    fun taskDetailsExportedByEmberrComeBackOnTheSameTask() {
+        val timeZone = TimeZone.currentSystemDefault()
+        fun timestampAt(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
+            LocalDateTime(year, month, day, hour, minute).toInstant(timeZone).toEpochMilliseconds()
+        val meeting = CheckboxBlock(
+            id = "meeting",
+            text = "Team sync",
+            reminderTimestamp = timestampAt(2026, 11, 14, 10, 30),
+            durationMinutes = 45,
+            categoryId = "work",
+            url = "https://meet.example.com/abc",
+            location = "Cafe Nero; High St",
+            description = "Bring slides\nand notes {draft}",
+            recurrenceRule = RecurrenceRule(RecurrenceFrequency.MONTHLY, untilDateString = "2027-06-30", monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION)
+        )
+        val trip = CheckboxBlock(
+            id = "trip",
+            text = "Trip",
+            isChecked = true,
+            reminderTimestamp = timestampAt(2026, 12, 20, 8, 0),
+            allDay = AllDaySpan(lengthInDays = 4, isReminderOn = true)
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(listOf(meeting, trip), categoryNamesById = mapOf("work" to "Work"))
+        val converted = ImportedNoteConverter.convert("Tasks.md", exportedMarkdown, NoImportedLinks, now = 1L)
+        val (importedMeeting, importedTrip) = converted.blocks.filterIsInstance<CheckboxBlock>()
+
+        assertEquals("Team sync", importedMeeting.text)
+        assertEquals(meeting.reminderTimestamp, importedMeeting.reminderTimestamp)
+        assertEquals(45, importedMeeting.durationMinutes)
+        assertEquals("Work", converted.taskCategoryNamesByBlockId[importedMeeting.id])
+        assertEquals(meeting.url, importedMeeting.url)
+        assertEquals(meeting.location, importedMeeting.location)
+        assertEquals(meeting.description, importedMeeting.description)
+        assertEquals(meeting.recurrenceRule, importedMeeting.recurrenceRule)
+        assertNull(importedMeeting.allDay)
+
+        assertEquals("Trip", importedTrip.text)
+        assertEquals(true, importedTrip.isChecked)
+        assertEquals(trip.reminderTimestamp, importedTrip.reminderTimestamp)
+        assertEquals(trip.allDay, importedTrip.allDay)
     }
 }

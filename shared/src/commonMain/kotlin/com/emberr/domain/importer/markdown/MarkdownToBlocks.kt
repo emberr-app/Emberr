@@ -21,6 +21,7 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.util.export.DEFAULT_TASK_DURATION_MINUTES
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
@@ -99,7 +100,8 @@ internal class ConvertedMarkdown(
     val blocks: List<NoteBlock>,
     val pendingAttachments: List<PendingAttachment>,
     val pendingWebImages: List<PendingWebImage>,
-    val inlineTags: List<String>
+    val inlineTags: List<String>,
+    val taskCategoryNamesByBlockId: Map<String, String> = emptyMap()
 )
 
 internal object MarkdownToBlocks {
@@ -186,10 +188,17 @@ private class MarkdownBlockBuilder(
     private val pendingAttachments = mutableListOf<PendingAttachment>()
     private val pendingWebImages = mutableListOf<PendingWebImage>()
     private val inlineTags = mutableListOf<String>()
+    private val taskCategoryNamesByBlockId = mutableMapOf<String, String>()
 
     fun build(root: ASTNode, baseIndentation: Int): ConvertedMarkdown {
         root.children.forEach { node -> convertBlock(node, baseIndentation) }
-        return ConvertedMarkdown(blocks.toList(), pendingAttachments.toList(), pendingWebImages.toList(), inlineTags.toList())
+        return ConvertedMarkdown(
+            blocks.toList(),
+            pendingAttachments.toList(),
+            pendingWebImages.toList(),
+            inlineTags.toList(),
+            taskCategoryNamesByBlockId.toMap()
+        )
     }
 
     private fun convertBlock(node: ASTNode, indentation: Int) {
@@ -327,15 +336,23 @@ private class MarkdownBlockBuilder(
         return when {
             checkBox != null -> {
                 val task = TasksPluginFields.read(styledText)
+                val emberrTask = EmberrTaskAttributes.read(task.styledText)
+                val taskText = emberrTask?.styledText ?: task.styledText
+                emberrTask?.categoryName?.let { categoryName -> taskCategoryNamesByBlockId[id] = categoryName }
                 CheckboxBlock(
                     id = id,
-                    text = task.styledText.text,
+                    text = taskText.text,
                     isChecked = isChecked(checkBox),
                     indentationLevel = indentation,
-                    inlineSpans = task.styledText.spans,
-                    reminderTimestamp = task.reminderTimestamp,
+                    inlineSpans = taskText.spans,
+                    reminderTimestamp = emberrTask?.reminderTimestamp ?: task.reminderTimestamp,
                     completedAt = task.completedAt,
-                    recurrenceRule = task.recurrenceRule,
+                    durationMinutes = emberrTask?.durationMinutes ?: DEFAULT_TASK_DURATION_MINUTES,
+                    url = emberrTask?.link,
+                    description = emberrTask?.details,
+                    location = emberrTask?.location,
+                    recurrenceRule = emberrTask?.recurrenceRule ?: task.recurrenceRule,
+                    allDay = emberrTask?.allDay,
                     updatedAt = now
                 )
             }
