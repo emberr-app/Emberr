@@ -80,6 +80,17 @@
     <string name="calendar_duration_hours_minutes">%1$d घंटा %2$d मिनट</string>
     <string name="calendar_whats_happening">क्या हो रहा है?</string>
     <string name="calendar_add_a_link">लिंक जोड़ें</string>
+    <string name="calendar_add_a_location">स्थान जोड़ें</string>
+    <string name="calendar_location_suggestions">स्थान सुझाव</string>
+    <string name="calendar_location_suggestions_subtitle">स्थानों के नाम OpenStreetMap की Photon सेवा से ऑनलाइन खोजे जाते हैं।</string>
+    <string name="calendar_openstreetmap_attribution">© OpenStreetMap योगदानकर्ता</string>
+    <string name="calendar_open_in_openstreetmap">OpenStreetMap में खोलें</string>
+    <string name="calendar_search_places">स्थान खोजें</string>
+    <string name="calendar_search_places_placeholder">कोई स्थान या पता खोजें</string>
+    <string name="calendar_recent_places">हाल के</string>
+    <string name="calendar_place_results">नतीजे</string>
+    <string name="calendar_search_places_hint">खोजने के लिए किसी स्थान का नाम या पता लिखें।</string>
+    <string name="calendar_no_places_match">"%1$s" से कोई स्थान नहीं मिला। वर्तनी जाँचें या शहर जोड़ें।</string>
     <string name="calendar_add_a_description">विवरण जोड़ें</string>
     <string name="calendar_delete_event">इवेंट मिटाएँ</string>
     <string name="calendar_duration">अवधि</string>

@@ -442,6 +442,18 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         _firstDayOfWeekPreference.value = preference
     }
 
+    private val _locationSuggestionsEnabled = MutableStateFlow(
+        prefs.getBoolean(SyncConstants.KEY_LOCATION_SUGGESTIONS_ENABLED, SyncConstants.DEFAULT_LOCATION_SUGGESTIONS_ENABLED)
+    )
+    override val locationSuggestionsEnabledFlow: Flow<Boolean> = _locationSuggestionsEnabled
+
+    override fun isLocationSuggestionsEnabled(): Boolean = _locationSuggestionsEnabled.value
+
+    override fun saveLocationSuggestionsEnabled(enabled: Boolean) {
+        prefs.putBoolean(SyncConstants.KEY_LOCATION_SUGGESTIONS_ENABLED, enabled)
+        _locationSuggestionsEnabled.value = enabled
+    }
+
     private val _topBarFadeStyle = MutableStateFlow(
         prefs.get(SyncConstants.KEY_TOP_BAR_FADE_STYLE, SyncConstants.DEFAULT_TOP_BAR_FADE_STYLE)
     )

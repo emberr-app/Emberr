@@ -41,6 +41,8 @@ object SyncConstants {
     const val KEY_APP_LANGUAGE_TAG = "app_language_tag"
     const val KEY_FIRST_DAY_OF_WEEK_PREFERENCE = "first_day_of_week_preference"
     const val DEFAULT_FIRST_DAY_OF_WEEK_PREFERENCE = "SYSTEM"
+    const val KEY_LOCATION_SUGGESTIONS_ENABLED = "location_suggestions_enabled"
+    const val DEFAULT_LOCATION_SUGGESTIONS_ENABLED = true
     const val KEY_TOP_BAR_FADE_STYLE = "top_bar_fade_style"
     const val DEFAULT_TOP_BAR_FADE_STYLE = "BLUR"
     const val KEY_TOP_BAR_FADE_PROGRESSIVE = "top_bar_fade_progressive"

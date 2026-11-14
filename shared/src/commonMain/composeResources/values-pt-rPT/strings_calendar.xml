@@ -6,4 +6,9 @@
     <string name="calendar_delete_category">Eliminar categoria</string>
     <string name="calendar_whats_happening">O que está a acontecer?</string>
     <string name="calendar_delete_event">Eliminar evento</string>
+    <string name="calendar_location_suggestions_subtitle">Os nomes de locais são pesquisados online com o serviço Photon do OpenStreetMap.</string>
+    <string name="calendar_search_places">Pesquisar locais</string>
+    <string name="calendar_search_places_placeholder">Pesquisa um local ou morada</string>
+    <string name="calendar_search_places_hint">Escreve o nome de um local ou uma morada para pesquisar.</string>
+    <string name="calendar_no_places_match">Nenhum local corresponde a "%1$s". Verifica a ortografia ou adiciona a cidade.</string>
 </resources>

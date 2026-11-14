@@ -201,6 +201,7 @@ fun CalendarScreen(
     val spaces by viewModel.spaces.collectAsState()
     val firstDayOfWeekPreference by viewModel.firstDayOfWeekPreference.collectAsState()
     val areBirthdayRemindersOn by viewModel.areBirthdayRemindersOn.collectAsState()
+    val areLocationSuggestionsOn by viewModel.areLocationSuggestionsOn.collectAsState()
     val birthdayReminderMinuteOfDay by viewModel.birthdayReminderMinuteOfDay.collectAsState()
     val firstDayOfWeek = LocalFirstDayOfWeek.current
     val events by remember(selectedDate) { viewModel.eventsForDate(selectedDate.toString()) }
@@ -705,6 +706,8 @@ fun CalendarScreen(
                         },
                         firstDayOfWeekPreference = firstDayOfWeekPreference,
                         onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
+                        areLocationSuggestionsOn = areLocationSuggestionsOn,
+                        onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
                         categories = categories,
                         onAddCategory = viewModel::addCategory,
                         onUpdateCategory = viewModel::updateCategory,
@@ -731,6 +734,8 @@ fun CalendarScreen(
         CalendarSettingsContent(
             firstDayOfWeekPreference = firstDayOfWeekPreference,
             onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
+            areLocationSuggestionsOn = areLocationSuggestionsOn,
+            onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
             categories = categories,
             onAddCategory = viewModel::addCategory,
             onUpdateCategory = viewModel::updateCategory,

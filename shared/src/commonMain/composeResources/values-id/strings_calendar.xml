@@ -75,6 +75,17 @@
     <string name="calendar_duration_hours_minutes">%1$d jam %2$d mnt</string>
     <string name="calendar_whats_happening">Ada acara apa?</string>
     <string name="calendar_add_a_link">Tambahkan tautan</string>
+    <string name="calendar_add_a_location">Tambahkan lokasi</string>
+    <string name="calendar_location_suggestions">Saran lokasi</string>
+    <string name="calendar_location_suggestions_subtitle">Nama tempat dicari secara online dengan layanan Photon dari OpenStreetMap.</string>
+    <string name="calendar_openstreetmap_attribution">© kontributor OpenStreetMap</string>
+    <string name="calendar_open_in_openstreetmap">Buka di OpenStreetMap</string>
+    <string name="calendar_search_places">Cari tempat</string>
+    <string name="calendar_search_places_placeholder">Cari tempat atau alamat</string>
+    <string name="calendar_recent_places">Terbaru</string>
+    <string name="calendar_place_results">Hasil</string>
+    <string name="calendar_search_places_hint">Ketik nama tempat atau alamat untuk mencari.</string>
+    <string name="calendar_no_places_match">Tidak ada tempat yang cocok dengan "%1$s". Periksa ejaan atau tambahkan kota.</string>
     <string name="calendar_add_a_description">Tambahkan deskripsi</string>
     <string name="calendar_delete_event">Hapus acara</string>
     <string name="calendar_duration">Durasi</string>

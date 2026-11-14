@@ -442,6 +442,14 @@ val sharedModule = module {
     single<com.emberr.domain.util.media.WebImageFetcher> {
         com.emberr.domain.util.media.KtorWebImageFetcher(mediaStorageHelper = get())
     }
+    single { com.emberr.domain.location.PhotonPlaceSearch() }
+    single {
+        com.emberr.domain.location.EventLocationSuggestions(
+            noteRepository = get(),
+            settingsManager = get(),
+            placeSearch = get()
+        )
+    }
     single<com.emberr.domain.movie.MovieTitleSource> {
         com.emberr.domain.movie.TmdbMovieTitleSource()
     }

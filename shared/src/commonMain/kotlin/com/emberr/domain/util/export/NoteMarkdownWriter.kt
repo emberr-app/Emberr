@@ -276,6 +276,7 @@ object NoteMarkdownWriter {
                 categoryName = block.categoryId?.let { options.categoryNamesById[it] },
                 repeatText = block.recurrenceRule?.let { TaskRepeatFormat.render(it) },
                 link = block.url?.takeIf { it.isNotBlank() },
+                location = block.location?.takeIf { it.isNotBlank() },
                 details = block.description?.takeIf { it.isNotBlank() }
             )
         )

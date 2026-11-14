@@ -23,6 +23,7 @@ fun searchCalendarEvents(
         listOfNotNull(
             event.text,
             event.description,
+            event.location,
             event.url,
             categoryNamesById[event.categoryId],
             birthdaysWord.takeIf { event.isBirthday }
@@ -46,4 +47,4 @@ fun CalendarEvent.searchResultDateLabel(usesTwentyFourHourClock: Boolean): Strin
     "${formatFullDate(LocalDate.parse(dateString))} · ${timeOfDayLabel(usesTwentyFourHourClock)}"
 
 fun CalendarEvent.matchingDetail(query: String): String? =
-    listOfNotNull(description, url).firstOrNull { it.containsForSearch(query) }
+    listOfNotNull(description, location, url).firstOrNull { it.containsForSearch(query) }

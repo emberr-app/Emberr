@@ -75,6 +75,17 @@
     <string name="calendar_duration_hours_minutes">%1$d 小时 %2$d 分钟</string>
     <string name="calendar_whats_happening">有什么安排？</string>
     <string name="calendar_add_a_link">添加链接</string>
+    <string name="calendar_add_a_location">添加地点</string>
+    <string name="calendar_location_suggestions">地点建议</string>
+    <string name="calendar_location_suggestions_subtitle">地点名称通过 OpenStreetMap 的 Photon 服务在线查找。</string>
+    <string name="calendar_openstreetmap_attribution">© OpenStreetMap 贡献者</string>
+    <string name="calendar_open_in_openstreetmap">在 OpenStreetMap 中打开</string>
+    <string name="calendar_search_places">搜索地点</string>
+    <string name="calendar_search_places_placeholder">搜索地点或地址</string>
+    <string name="calendar_recent_places">最近</string>
+    <string name="calendar_place_results">结果</string>
+    <string name="calendar_search_places_hint">输入地点名称或地址进行搜索。</string>
+    <string name="calendar_no_places_match">没有与"%1$s"匹配的地点。请检查拼写或添加城市。</string>
     <string name="calendar_add_a_description">添加描述</string>
     <string name="calendar_delete_event">删除日程</string>
     <string name="calendar_duration">时长</string>

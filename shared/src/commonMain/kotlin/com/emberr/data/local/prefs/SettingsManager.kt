@@ -156,6 +156,10 @@ interface SettingsManager {
     fun getFirstDayOfWeekPreference(): String
     fun saveFirstDayOfWeekPreference(preference: String)
 
+    val locationSuggestionsEnabledFlow: Flow<Boolean>
+    fun isLocationSuggestionsEnabled(): Boolean
+    fun saveLocationSuggestionsEnabled(enabled: Boolean)
+
     val topBarFadeStyleFlow: Flow<String>
     fun getTopBarFadeStyle(): String
     fun saveTopBarFadeStyle(style: String)

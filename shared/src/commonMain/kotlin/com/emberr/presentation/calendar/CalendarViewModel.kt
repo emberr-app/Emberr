@@ -10,6 +10,7 @@ import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.markDeleted
@@ -138,6 +139,13 @@ class CalendarViewModel(
         settingsManager.saveFirstDayOfWeekPreference(preference.name)
     }
 
+    val areLocationSuggestionsOn: StateFlow<Boolean> = settingsManager.locationSuggestionsEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, settingsManager.isLocationSuggestionsEnabled())
+
+    fun setLocationSuggestionsOn(isOn: Boolean) {
+        settingsManager.saveLocationSuggestionsEnabled(isOn)
+    }
+
     val areBirthdayRemindersOn: StateFlow<Boolean> = settingsManager.birthdayRemindersEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, settingsManager.isBirthdayRemindersEnabled())
 
@@ -260,6 +268,8 @@ class CalendarViewModel(
         durationMinutes: Int,
         url: String?,
         description: String?,
+        location: String?,
+        locationCoordinates: PlaceCoordinates?,
         allDay: AllDaySpan?,
         personNoteIds: List<String>,
         recurrenceRule: RecurrenceRule? = null,
@@ -270,6 +280,8 @@ class CalendarViewModel(
             try {
                 val normalizedUrl = url?.trim()?.takeIf { it.isNotEmpty() }?.let(::normalizeEventUrl)
                 val normalizedDescription = description?.trim()?.takeIf { it.isNotEmpty() }
+                val normalizedLocation = location?.trim()?.takeIf { it.isNotEmpty() }
+                val normalizedLocationCoordinates = locationCoordinates?.takeIf { normalizedLocation != null }
 
                 // A scoped edit ("this event" / "all future events" / "all past events") on an
                 // already-recurring event needs series-splitting logic that lives in the
@@ -286,6 +298,8 @@ class CalendarViewModel(
                         durationMinutes = durationMinutes,
                         url = normalizedUrl,
                         description = normalizedDescription,
+                        location = normalizedLocation,
+                        locationCoordinates = normalizedLocationCoordinates,
                         allDay = allDay,
                         personNoteIds = personNoteIds
                     )
@@ -311,6 +325,8 @@ class CalendarViewModel(
                             durationMinutes = durationMinutes,
                             url = url,
                             description = description,
+                            location = location,
+                            locationCoordinates = locationCoordinates,
                             allDay = allDay,
                             personNoteIds = personNoteIds,
                             recurrenceRule = recurrenceRule,
@@ -337,6 +353,8 @@ class CalendarViewModel(
                             durationMinutes = durationMinutes,
                             url = normalizedUrl,
                             description = normalizedDescription,
+                            location = normalizedLocation,
+                            locationCoordinates = normalizedLocationCoordinates,
                             recurrenceRule = recurrenceRule,
                             allDay = allDay,
                             personNoteIds = personNoteIds,
@@ -367,6 +385,8 @@ class CalendarViewModel(
                     durationMinutes = durationMinutes,
                     url = normalizedUrl,
                     description = normalizedDescription,
+                    location = normalizedLocation,
+                    locationCoordinates = normalizedLocationCoordinates,
                     recurrenceRule = recurrenceRule,
                     allDay = allDay,
                     personNoteIds = personNoteIds,
@@ -428,6 +448,8 @@ class CalendarViewModel(
                 durationMinutes = newTimeRange.durationMinutes,
                 url = event.url,
                 description = event.description,
+                location = event.location,
+                locationCoordinates = event.locationCoordinates,
                 allDay = allDay,
                 personNoteIds = event.personNoteIds
             )
@@ -445,6 +467,8 @@ class CalendarViewModel(
                     durationMinutes = newTimeRange.durationMinutes,
                     url = event.url,
                     description = event.description,
+                    location = event.location,
+                    locationCoordinates = event.locationCoordinates,
                     allDay = allDay,
                     personNoteIds = event.personNoteIds
                 )
@@ -501,6 +525,8 @@ class CalendarViewModel(
             durationMinutes = newTimeRange.durationMinutes,
             url = event.url,
             description = event.description,
+            location = event.location,
+            locationCoordinates = event.locationCoordinates,
             allDay = allDay,
             personNoteIds = event.personNoteIds
         )

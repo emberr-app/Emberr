@@ -18,6 +18,7 @@ private const val DURATION_KEY = "for"
 private const val CATEGORY_KEY = "category"
 private const val REPEAT_KEY = "repeat"
 private const val LINK_KEY = "link"
+private const val LOCATION_KEY = "location"
 private const val DETAILS_KEY = "details"
 
 data class TaskAttributes(
@@ -28,12 +29,13 @@ data class TaskAttributes(
     val categoryName: String? = null,
     val repeatText: String? = null,
     val link: String? = null,
+    val location: String? = null,
     val details: String? = null
 ) {
     val isEmpty: Boolean
         get() = dueText == null && endDateText == null && reminderTimeText == null &&
             durationMinutes == null && categoryName == null &&
-            repeatText == null && link == null && details == null
+            repeatText == null && link == null && location == null && details == null
 }
 
 object TaskAttributesFormat {
@@ -49,6 +51,7 @@ object TaskAttributesFormat {
         attributes.categoryName?.let { fields.add("$CATEGORY_KEY: ${escapeValue(it)}") }
         attributes.repeatText?.let { fields.add("$REPEAT_KEY: ${escapeValue(it)}") }
         attributes.link?.let { fields.add("$LINK_KEY: ${escapeValue(it)}") }
+        attributes.location?.let { fields.add("$LOCATION_KEY: ${escapeValue(it)}") }
         attributes.details?.let { fields.add("$DETAILS_KEY: ${escapeValue(it)}") }
 
         return "{" + fields.joinToString("; ") + "}"

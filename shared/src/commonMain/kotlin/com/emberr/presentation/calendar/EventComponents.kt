@@ -10,6 +10,10 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +78,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -85,9 +90,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.location.MapAddresses
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.lastDate
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
@@ -127,6 +134,7 @@ import emberr.shared.generated.resources.calendar_increase
 import emberr.shared.generated.resources.calendar_no_category
 import emberr.shared.generated.resources.calendar_no_reminder
 import emberr.shared.generated.resources.calendar_on_date
+import emberr.shared.generated.resources.calendar_open_in_openstreetmap
 import emberr.shared.generated.resources.calendar_on_these_days
 import emberr.shared.generated.resources.calendar_people
 import emberr.shared.generated.resources.calendar_people_count
@@ -202,6 +210,7 @@ import emberr.shared.generated.resources.clock_circle
 import emberr.shared.generated.resources.doc_text
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.link
+import emberr.shared.generated.resources.map_pin
 import emberr.shared.generated.resources.refresh_cw
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.user2
@@ -511,6 +520,8 @@ data class EventEditorState(
     val durationMinutes: Int = 30,
     val url: String = "",
     val description: String = "",
+    val location: String = "",
+    val locationCoordinates: PlaceCoordinates? = null,
     val recurrenceRule: RecurrenceRule? = null,
     val allDay: AllDaySpan? = null,
     val personNoteIds: List<String> = emptyList(),
@@ -532,6 +543,8 @@ fun CalendarEvent.toEditorState(): EventEditorState {
         durationMinutes = durationMinutes,
         url = url.orEmpty(),
         description = description.orEmpty(),
+        location = location.orEmpty(),
+        locationCoordinates = locationCoordinates,
         recurrenceRule = recurrenceRule,
         allDay = allDay,
         personNoteIds = personNoteIds
@@ -573,6 +586,8 @@ fun EventEditorState.viewAfterSaving(): EventEditorState? {
         durationMinutes = durationMinutes,
         url = url.trim().takeIf { it.isNotEmpty() }?.let(::normalizeEventUrl),
         description = description.trim().takeIf { it.isNotEmpty() },
+        location = location.trim().takeIf { it.isNotEmpty() },
+        locationCoordinates = locationCoordinates.takeIf { location.isNotBlank() },
         recurrenceRule = recurrenceRule,
         allDay = allDay,
         personNoteIds = personNoteIds
@@ -642,6 +657,8 @@ fun EventEditorSheet(
     onCategoryChange: (String?) -> Unit,
     onUrlChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
+    onLocationChange: (String) -> Unit,
+    onLocationChosen: (text: String, coordinates: PlaceCoordinates?) -> Unit,
     onRecurrenceChange: (RecurrenceRule?) -> Unit,
     onAllDayChange: (AllDaySpan?) -> Unit,
     onPeopleChange: (List<String>) -> Unit,
@@ -659,7 +676,8 @@ fun EventEditorSheet(
     EmberrBottomSheet(
         expanded = state != null,
         onDismiss = onDismiss,
-        desktopMaxWidth = EventSheetDesktopMaxWidth
+        desktopMaxWidth = EventSheetDesktopMaxWidth,
+        desktopSubmenusOpenBesideCard = true
     ) { closeAnd ->
       CompositionLocalProvider(
         LocalIndication provides NoRippleIndicationNodeFactory,
@@ -678,6 +696,8 @@ fun EventEditorSheet(
                     onCategoryChange = onCategoryChange,
                     onUrlChange = onUrlChange,
                     onDescriptionChange = onDescriptionChange,
+                    onLocationChange = onLocationChange,
+                    onLocationChosen = onLocationChosen,
                     onRecurrenceChange = onRecurrenceChange,
                     onAllDayChange = onAllDayChange,
                     onPeopleChange = onPeopleChange,
@@ -713,6 +733,8 @@ private fun EventEditorFields(
     onCategoryChange: (String?) -> Unit,
     onUrlChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
+    onLocationChange: (String) -> Unit,
+    onLocationChosen: (text: String, coordinates: PlaceCoordinates?) -> Unit,
     onRecurrenceChange: (RecurrenceRule?) -> Unit,
     onAllDayChange: (AllDaySpan?) -> Unit,
     onPeopleChange: (List<String>) -> Unit,
@@ -744,7 +766,7 @@ private fun EventEditorFields(
     }
 
     var showsDetails by remember {
-        mutableStateOf(state.allDay != null || state.recurrenceRule != null || state.url.isNotBlank() || state.description.isNotBlank())
+        mutableStateOf(state.allDay != null || state.recurrenceRule != null || state.url.isNotBlank() || state.description.isNotBlank() || state.location.isNotBlank())
     }
     val canEditDateAndRepeat = state.editScope == RecurrenceEditScope.ALL_EVENTS
     val titleFocusRequester = remember { FocusRequester() }
@@ -854,6 +876,13 @@ private fun EventEditorFields(
                 value = state.url,
                 onValueChange = onUrlChange,
                 placeholder = stringResource(Res.string.calendar_add_a_link),
+                onSubmit = onSave
+            )
+
+            EventLocationField(
+                value = state.location,
+                onValueChange = onLocationChange,
+                onChoicePicked = onLocationChosen,
                 onSubmit = onSave
             )
 
@@ -1280,7 +1309,7 @@ private fun EventDetailField(
 }
 
 @Composable
-private fun EventDetailRow(icon: Painter, content: @Composable RowScope.() -> Unit) {
+internal fun EventDetailRow(icon: Painter, content: @Composable RowScope.() -> Unit) {
     val firstLineHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
     val iconSize = 16.dp
 
@@ -1298,6 +1327,16 @@ private fun EventDetailRow(icon: Painter, content: @Composable RowScope.() -> Un
         )
         Spacer(modifier = Modifier.width(12.dp))
         content()
+    }
+}
+
+private fun openFirstMapAddress(uriHandler: UriHandler, addresses: List<String>) {
+    for (address in addresses) {
+        try {
+            uriHandler.openUri(address)
+            return
+        } catch (_: Exception) {
+        }
     }
 }
 
@@ -1515,6 +1554,32 @@ private fun EventViewFields(
                         .weight(1f)
                         .clickable { try { uriHandler.openUri(state.url) } catch (_: Exception) {} }
                 )
+            }
+        }
+        if (state.location.isNotBlank()) {
+            val uriHandler = LocalUriHandler.current
+            val locationInteractionSource = remember { MutableInteractionSource() }
+            val isLocationHovered by locationInteractionSource.collectIsHoveredAsState()
+            val isLocationPressed by locationInteractionSource.collectIsPressedAsState()
+            EventDetailRow(icon = painterResource(Res.drawable.map_pin)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    IconTooltip(text = stringResource(Res.string.calendar_open_in_openstreetmap).takeIf { isDesktopPlatform }) {
+                        Text(
+                            text = state.location,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            textDecoration = if (isLocationHovered || isLocationPressed) TextDecoration.Underline else null,
+                            modifier = Modifier
+                                .hoverable(locationInteractionSource)
+                                .clickable(interactionSource = locationInteractionSource, indication = null) {
+                                    openFirstMapAddress(
+                                        uriHandler = uriHandler,
+                                        addresses = MapAddresses.addressesToTry(state.location, state.locationCoordinates, isDesktopPlatform)
+                                    )
+                                }
+                        )
+                    }
+                }
             }
         }
         if (state.description.isNotBlank()) {

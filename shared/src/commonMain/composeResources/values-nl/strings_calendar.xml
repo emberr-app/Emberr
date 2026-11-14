@@ -80,6 +80,17 @@
     <string name="calendar_duration_hours_minutes">%1$d uur %2$d min</string>
     <string name="calendar_whats_happening">Wat staat er op de planning?</string>
     <string name="calendar_add_a_link">Link toevoegen</string>
+    <string name="calendar_add_a_location">Locatie toevoegen</string>
+    <string name="calendar_location_suggestions">Locatiesuggesties</string>
+    <string name="calendar_location_suggestions_subtitle">Plaatsnamen worden online opgezocht met de Photon-dienst van OpenStreetMap.</string>
+    <string name="calendar_openstreetmap_attribution">© OpenStreetMap-bijdragers</string>
+    <string name="calendar_open_in_openstreetmap">Openen in OpenStreetMap</string>
+    <string name="calendar_search_places">Plaatsen zoeken</string>
+    <string name="calendar_search_places_placeholder">Zoek een plaats of adres</string>
+    <string name="calendar_recent_places">Recent</string>
+    <string name="calendar_place_results">Resultaten</string>
+    <string name="calendar_search_places_hint">Typ een plaatsnaam of adres om te zoeken.</string>
+    <string name="calendar_no_places_match">Geen plaatsen gevonden voor "%1$s". Controleer de spelling of voeg de stad toe.</string>
     <string name="calendar_add_a_description">Beschrijving toevoegen</string>
     <string name="calendar_delete_event">Afspraak verwijderen</string>
     <string name="calendar_duration">Duur</string>
