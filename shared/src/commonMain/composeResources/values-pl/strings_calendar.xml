@@ -84,6 +84,17 @@
     <string name="calendar_repeat_every_month">Co miesiąc</string>
     <string name="calendar_repeat_every_year">Co roku</string>
     <string name="calendar_repeat_on_day_of_month">%1$s, dnia %2$d</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s: %2$s pierwszego tygodnia</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s: %2$s drugiego tygodnia</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s: %2$s trzeciego tygodnia</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s: %2$s czwartego tygodnia</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s: %2$s ostatniego tygodnia</string>
+    <string name="calendar_monthly_on_day">Dnia %1$d</string>
+    <string name="calendar_monthly_on_first_weekday">%1$s pierwszego tygodnia</string>
+    <string name="calendar_monthly_on_second_weekday">%1$s drugiego tygodnia</string>
+    <string name="calendar_monthly_on_third_weekday">%1$s trzeciego tygodnia</string>
+    <string name="calendar_monthly_on_fourth_weekday">%1$s czwartego tygodnia</string>
+    <string name="calendar_monthly_on_last_weekday">%1$s ostatniego tygodnia</string>
     <string name="calendar_repeat_summary_until">%1$s · do %2$s</string>
     <string name="calendar_duration_minutes">%1$d min</string>
     <string name="calendar_duration_hours">%1$d godz.</string>

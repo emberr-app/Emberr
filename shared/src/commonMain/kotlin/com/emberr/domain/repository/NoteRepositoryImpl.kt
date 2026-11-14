@@ -2453,6 +2453,7 @@ class NoteRepositoryImpl(
                 recurrenceInterval = recurrenceInterval,
                 recurrenceDaysOfWeek = recurrenceDaysOfWeek,
                 recurrenceUntil = block.recurrenceRule?.untilDateString,
+                recurrenceMonthlyKind = block.recurrenceRule?.monthlyKind,
                 spaceId = spaceId,
                 isAllDay = block.allDay != null,
                 allDayLengthInDays = block.allDay?.lengthInDays ?: 1,

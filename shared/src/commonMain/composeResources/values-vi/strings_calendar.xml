@@ -69,6 +69,17 @@
     <string name="calendar_repeat_every_month">Mỗi tháng</string>
     <string name="calendar_repeat_every_year">Mỗi năm</string>
     <string name="calendar_repeat_on_day_of_month">%1$s vào ngày %2$d</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s vào %2$s đầu tiên của tháng</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s vào %2$s thứ hai của tháng</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s vào %2$s thứ ba của tháng</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s vào %2$s thứ tư của tháng</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s vào %2$s cuối cùng của tháng</string>
+    <string name="calendar_monthly_on_day">Vào ngày %1$d</string>
+    <string name="calendar_monthly_on_first_weekday">Vào %1$s đầu tiên</string>
+    <string name="calendar_monthly_on_second_weekday">Vào %1$s thứ hai</string>
+    <string name="calendar_monthly_on_third_weekday">Vào %1$s thứ ba</string>
+    <string name="calendar_monthly_on_fourth_weekday">Vào %1$s thứ tư</string>
+    <string name="calendar_monthly_on_last_weekday">Vào %1$s cuối cùng</string>
     <string name="calendar_repeat_summary_until">%1$s · đến %2$s</string>
     <string name="calendar_duration_minutes">%1$d phút</string>
     <string name="calendar_duration_hours">%1$d giờ</string>

@@ -74,6 +74,17 @@
     <string name="calendar_repeat_every_month">Tous les mois</string>
     <string name="calendar_repeat_every_year">Tous les ans</string>
     <string name="calendar_repeat_on_day_of_month">%1$s le %2$d</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s le premier %2$s</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s le deuxième %2$s</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s le troisième %2$s</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s le quatrième %2$s</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s le dernier %2$s</string>
+    <string name="calendar_monthly_on_day">Le %1$d du mois</string>
+    <string name="calendar_monthly_on_first_weekday">Le premier %1$s</string>
+    <string name="calendar_monthly_on_second_weekday">Le deuxième %1$s</string>
+    <string name="calendar_monthly_on_third_weekday">Le troisième %1$s</string>
+    <string name="calendar_monthly_on_fourth_weekday">Le quatrième %1$s</string>
+    <string name="calendar_monthly_on_last_weekday">Le dernier %1$s</string>
     <string name="calendar_repeat_summary_until">%1$s · jusqu'au %2$s</string>
     <string name="calendar_duration_minutes">%1$d min</string>
     <string name="calendar_duration_hours">%1$d h</string>

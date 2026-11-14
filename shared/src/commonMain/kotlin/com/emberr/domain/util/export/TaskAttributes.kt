@@ -1,8 +1,11 @@
 package com.emberr.domain.util.export
 
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.weekdayPositionInMonth
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
@@ -92,7 +95,7 @@ object TaskDueTimeFormat {
 
 object TaskRepeatFormat {
 
-    fun render(rule: RecurrenceRule): String {
+    fun render(rule: RecurrenceRule, anchorDate: LocalDate?): String {
         val head = if (rule.interval <= 1) {
             when (rule.frequency) {
                 RecurrenceFrequency.DAILY -> "daily"
@@ -115,9 +118,26 @@ object TaskRepeatFormat {
         } else {
             " on " + rule.daysOfWeek.sortedBy { it.isoDayNumber }.joinToString(",") { shortDayName(it) }
         }
+        val monthlyWeekday = if (rule.frequency == RecurrenceFrequency.MONTHLY && anchorDate != null) {
+            when (rule.monthlyKind) {
+                MonthlyRepeatKind.DAY_OF_MONTH -> ""
+                MonthlyRepeatKind.WEEKDAY_POSITION ->
+                    " on the ${ordinalOf(anchorDate.weekdayPositionInMonth())} ${shortDayName(anchorDate.dayOfWeek)}"
+                MonthlyRepeatKind.LAST_WEEKDAY -> " on the last ${shortDayName(anchorDate.dayOfWeek)}"
+            }
+        } else {
+            ""
+        }
         val until = rule.untilDateString?.let { " until $it" }.orEmpty()
 
-        return head + days + until
+        return head + days + monthlyWeekday + until
+    }
+
+    private fun ordinalOf(position: Int): String = when (position) {
+        1 -> "1st"
+        2 -> "2nd"
+        3 -> "3rd"
+        else -> "${position}th"
     }
 
     private fun shortDayName(day: DayOfWeek): String = day.name.take(3).lowercase()

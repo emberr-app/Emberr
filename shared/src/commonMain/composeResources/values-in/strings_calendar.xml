@@ -69,6 +69,17 @@
     <string name="calendar_repeat_every_month">Setiap bulan</string>
     <string name="calendar_repeat_every_year">Setiap tahun</string>
     <string name="calendar_repeat_on_day_of_month">%1$s pada tanggal %2$d</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s pada %2$s pertama</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s pada %2$s kedua</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s pada %2$s ketiga</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s pada %2$s keempat</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s pada %2$s terakhir</string>
+    <string name="calendar_monthly_on_day">Pada tanggal %1$d</string>
+    <string name="calendar_monthly_on_first_weekday">Pada %1$s pertama</string>
+    <string name="calendar_monthly_on_second_weekday">Pada %1$s kedua</string>
+    <string name="calendar_monthly_on_third_weekday">Pada %1$s ketiga</string>
+    <string name="calendar_monthly_on_fourth_weekday">Pada %1$s keempat</string>
+    <string name="calendar_monthly_on_last_weekday">Pada %1$s terakhir</string>
     <string name="calendar_repeat_summary_until">%1$s · hingga %2$s</string>
     <string name="calendar_duration_minutes">%1$d mnt</string>
     <string name="calendar_duration_hours">%1$d jam</string>

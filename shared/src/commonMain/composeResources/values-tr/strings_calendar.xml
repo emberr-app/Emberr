@@ -74,6 +74,17 @@
     <string name="calendar_repeat_every_month">Her ay</string>
     <string name="calendar_repeat_every_year">Her yıl</string>
     <string name="calendar_repeat_on_day_of_month">%1$s, ayın %2$d. günü</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s, ayın ilk %2$s günü</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s, ayın ikinci %2$s günü</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s, ayın üçüncü %2$s günü</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s, ayın dördüncü %2$s günü</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s, ayın son %2$s günü</string>
+    <string name="calendar_monthly_on_day">Ayın %1$d. günü</string>
+    <string name="calendar_monthly_on_first_weekday">Ayın ilk %1$s günü</string>
+    <string name="calendar_monthly_on_second_weekday">Ayın ikinci %1$s günü</string>
+    <string name="calendar_monthly_on_third_weekday">Ayın üçüncü %1$s günü</string>
+    <string name="calendar_monthly_on_fourth_weekday">Ayın dördüncü %1$s günü</string>
+    <string name="calendar_monthly_on_last_weekday">Ayın son %1$s günü</string>
     <string name="calendar_repeat_summary_until">%1$s · bitiş: %2$s</string>
     <string name="calendar_duration_minutes">%1$d dk</string>
     <string name="calendar_duration_hours">%1$d sa</string>

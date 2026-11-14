@@ -1,7 +1,10 @@
 package com.emberr.domain.importer.markdown
 
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.isInLastWeekOfMonth
+import com.emberr.domain.model.weekdayPositionInMonth
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -18,6 +21,10 @@ private val startDateField = Regex("""\s*🛫️?\s*(\d{4}-\d{2}-\d{2})""")
 private val doneDateField = Regex("""\s*✅️?\s*(\d{4}-\d{2}-\d{2})""")
 private val recurrenceField = Regex("""\s*🔁️?\s*([A-Za-z0-9,]+(?:\s+[A-Za-z0-9,]+)*)""")
 private val everyIntervalPattern = Regex("""^every (?:(\d+) )?(day|week|month|year)s?(?: on (.+))?$""")
+private val monthlyWeekdayPattern =
+    Regex("""^every (?:(\d+) )?months? on the (1st|2nd|3rd|4th|first|second|third|fourth|last) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)$""")
+private val weekdayPositionsByWord = mapOf("1st" to 1, "first" to 1, "2nd" to 2, "second" to 2, "3rd" to 3, "third" to 3, "4th" to 4, "fourth" to 4)
+private const val LAST_WEEKDAY_WORD = "last"
 private val dayNameSeparators = Regex("""[,\s]+""")
 private val weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
 
@@ -39,7 +46,7 @@ internal object TasksPluginFields {
         val reminderDate = reminderField?.let(::dateOf)
         val doneField = doneDateField.find(text)?.takeIf { dateOf(it) != null }
         val recurrenceMatch = if (reminderDate != null) recurrenceField.find(text) else null
-        val recurrenceRule = recurrenceMatch?.let { recurrenceRuleOf(it.groupValues[1]) }
+        val recurrenceRule = recurrenceMatch?.let { match -> reminderDate?.let { recurrenceRuleOf(match.groupValues[1], it) } }
         val readFields = listOfNotNull(reminderField, doneField, recurrenceMatch.takeIf { recurrenceRule != null })
 
         return TaskFields(
@@ -59,9 +66,12 @@ internal object TasksPluginFields {
             null
         }
 
-    private fun recurrenceRuleOf(writtenRule: String): RecurrenceRule? {
+    private fun recurrenceRuleOf(writtenRule: String, startDate: LocalDate): RecurrenceRule? {
         val rule = writtenRule.trim().lowercase().removeSuffix(WHEN_DONE_ENDING)
         if (rule == "every weekday") return RecurrenceRule(RecurrenceFrequency.WEEKLY, daysOfWeek = weekdays)
+
+        val monthlyWeekdayMatch = monthlyWeekdayPattern.matchEntire(rule)
+        if (monthlyWeekdayMatch != null) return monthlyWeekdayRuleOf(monthlyWeekdayMatch, startDate)
 
         val intervalMatch = everyIntervalPattern.matchEntire(rule)
         if (intervalMatch != null) {
@@ -83,15 +93,23 @@ internal object TasksPluginFields {
         return RecurrenceRule(RecurrenceFrequency.WEEKLY, daysOfWeek = daysOfWeek)
     }
 
+    private fun monthlyWeekdayRuleOf(match: MatchResult, startDate: LocalDate): RecurrenceRule? {
+        val (writtenCount, writtenPosition, writtenDay) = match.destructured
+        val interval = writtenCount.toIntOrNull() ?: 1
+        if (interval < 1 || startDate.dayOfWeek.name.lowercase() != writtenDay) return null
+        val monthlyKind = if (writtenPosition == LAST_WEEKDAY_WORD) {
+            if (!startDate.isInLastWeekOfMonth()) return null
+            MonthlyRepeatKind.LAST_WEEKDAY
+        } else {
+            if (startDate.weekdayPositionInMonth() != weekdayPositionsByWord[writtenPosition]) return null
+            MonthlyRepeatKind.WEEKDAY_POSITION
+        }
+        return RecurrenceRule(RecurrenceFrequency.MONTHLY, interval, monthlyKind = monthlyKind)
+    }
+
     private fun daysOfWeekIn(writtenDays: String): Set<DayOfWeek>? {
         val dayNames = writtenDays.split(dayNameSeparators).filter { it.isNotEmpty() && it != "and" }
         if (dayNames.isEmpty()) return null
         return dayNames.map { dayName -> DayOfWeek.entries.firstOrNull { it.name.lowercase() == dayName } ?: return null }.toSet()
-    }
-
-    private fun StyledText.trimmed(): StyledText {
-        val leadingSpaceCount = text.takeWhile { it.isWhitespace() }.length
-        val trailingSpaceCount = text.takeLastWhile { it.isWhitespace() }.length
-        return withoutCharacterRanges(listOf(0 until leadingSpaceCount, text.length - trailingSpaceCount until text.length))
     }
 }

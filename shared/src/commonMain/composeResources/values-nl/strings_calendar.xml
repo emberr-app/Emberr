@@ -74,6 +74,17 @@
     <string name="calendar_repeat_every_month">Elke maand</string>
     <string name="calendar_repeat_every_year">Elk jaar</string>
     <string name="calendar_repeat_on_day_of_month">%1$s op dag %2$d</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s op de eerste %2$s</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s op de tweede %2$s</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s op de derde %2$s</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s op de vierde %2$s</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s op de laatste %2$s</string>
+    <string name="calendar_monthly_on_day">Op dag %1$d</string>
+    <string name="calendar_monthly_on_first_weekday">Op de eerste %1$s</string>
+    <string name="calendar_monthly_on_second_weekday">Op de tweede %1$s</string>
+    <string name="calendar_monthly_on_third_weekday">Op de derde %1$s</string>
+    <string name="calendar_monthly_on_fourth_weekday">Op de vierde %1$s</string>
+    <string name="calendar_monthly_on_last_weekday">Op de laatste %1$s</string>
     <string name="calendar_repeat_summary_until">%1$s · tot %2$s</string>
     <string name="calendar_duration_minutes">%1$d min</string>
     <string name="calendar_duration_hours">%1$d uur</string>

@@ -1,6 +1,7 @@
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.model.InlineSpan
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import kotlinx.datetime.DayOfWeek
@@ -100,5 +101,21 @@ class TasksPluginFieldsTest {
 
         assertEquals("Pay rent", task.styledText.text)
         assertEquals(listOf(InlineSpan(start = 0, end = 3, bold = true)), task.styledText.spans)
+    }
+
+    @Test
+    fun monthlyWeekdayRulesAreUnderstoodOnlyWhenTheDateMatchesThem() {
+        assertEquals(
+            RecurrenceRule(RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION),
+            read("Standup 🔁 every month on the 2nd Tuesday 📅 2026-11-10").recurrenceRule
+        )
+        assertEquals(
+            RecurrenceRule(RecurrenceFrequency.MONTHLY, interval = 2, monthlyKind = MonthlyRepeatKind.LAST_WEEKDAY),
+            read("Review 🔁 every 2 months on the last Friday 📅 2026-10-30").recurrenceRule
+        )
+
+        val dateOnTheWrongTuesday = read("Standup 🔁 every month on the 2nd Tuesday 📅 2026-11-17")
+        assertNull(dateOnTheWrongTuesday.recurrenceRule)
+        assertEquals("Standup 🔁 every month on the 2nd Tuesday", dateOnTheWrongTuesday.styledText.text)
     }
 }

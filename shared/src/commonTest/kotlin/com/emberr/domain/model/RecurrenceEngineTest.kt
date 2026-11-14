@@ -392,4 +392,24 @@ class RecurrenceEngineTest {
         assertEquals("1,3,7", csv)
         assertEquals(days, restored)
     }
+
+    @Test
+    fun monthlyByWeekdayFollowsTheSecondTuesdayAndTheLastFridayAcrossMonthsOfDifferentLengths() {
+        val secondTuesday = RecurrenceRule(RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION)
+        val lastFriday = RecurrenceRule(RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.LAST_WEEKDAY)
+        val everyOtherSecondTuesday = secondTuesday.copy(interval = 2)
+
+        assertEquals(
+            listOf(LocalDate(2026, 11, 10), LocalDate(2026, 12, 8), LocalDate(2027, 1, 12), LocalDate(2027, 2, 9), LocalDate(2027, 3, 9)),
+            RecurrenceEngine.occurrenceDatesInRange(secondTuesday, LocalDate(2026, 11, 10), LocalDate(2026, 11, 1), LocalDate(2027, 3, 31))
+        )
+        assertEquals(
+            listOf(LocalDate(2026, 10, 30), LocalDate(2026, 11, 27), LocalDate(2026, 12, 25), LocalDate(2027, 1, 29)),
+            RecurrenceEngine.occurrenceDatesInRange(lastFriday, LocalDate(2026, 10, 30), LocalDate(2026, 10, 1), LocalDate(2027, 1, 31))
+        )
+        assertEquals(
+            listOf(LocalDate(2026, 11, 10), LocalDate(2027, 1, 12), LocalDate(2027, 3, 9)),
+            RecurrenceEngine.occurrenceDatesInRange(everyOtherSecondTuesday, LocalDate(2026, 11, 10), LocalDate(2026, 11, 1), LocalDate(2027, 3, 31))
+        )
+    }
 }
