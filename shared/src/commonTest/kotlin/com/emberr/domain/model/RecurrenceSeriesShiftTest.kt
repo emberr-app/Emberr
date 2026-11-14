@@ -42,4 +42,27 @@ class RecurrenceSeriesShiftTest {
         assertEquals("2026-12-16", shift.rule.untilDateString)
         assertTrue(RecurrenceEngine.occursOn(shift.rule, shift.anchor, LocalDate(2026, 12, 16)))
     }
+
+    @Test
+    fun draggingAMonthlyWeekdaySeriesSwitchesBetweenNthAndLastWhenItsWeekChanges() {
+        val secondTuesday = RecurrenceRule(RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION)
+        val intoTheFifthWeek = shiftRecurringSeries(
+            rule = secondTuesday,
+            anchor = LocalDate(2026, 12, 8),
+            draggedOccurrence = LocalDate(2026, 12, 8),
+            targetDate = LocalDate(2026, 12, 29)
+        )
+        assertEquals(MonthlyRepeatKind.LAST_WEEKDAY, intoTheFifthWeek.rule.monthlyKind)
+        assertTrue(RecurrenceEngine.occursOn(intoTheFifthWeek.rule, intoTheFifthWeek.anchor, LocalDate(2027, 1, 26)))
+
+        val lastFriday = RecurrenceRule(RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.LAST_WEEKDAY)
+        val outOfTheLastWeek = shiftRecurringSeries(
+            rule = lastFriday,
+            anchor = LocalDate(2026, 10, 30),
+            draggedOccurrence = LocalDate(2026, 10, 30),
+            targetDate = LocalDate(2026, 10, 16)
+        )
+        assertEquals(MonthlyRepeatKind.WEEKDAY_POSITION, outOfTheLastWeek.rule.monthlyKind)
+        assertTrue(RecurrenceEngine.occursOn(outOfTheLastWeek.rule, outOfTheLastWeek.anchor, LocalDate(2026, 11, 20)))
+    }
 }

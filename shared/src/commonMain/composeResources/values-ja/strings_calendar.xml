@@ -69,6 +69,17 @@
     <string name="calendar_repeat_every_month">毎月</string>
     <string name="calendar_repeat_every_year">毎年</string>
     <string name="calendar_repeat_on_day_of_month">%1$s %2$d日</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s(第1%2$s)</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s(第2%2$s)</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s(第3%2$s)</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s(第4%2$s)</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s(最終%2$s)</string>
+    <string name="calendar_monthly_on_day">%1$d日</string>
+    <string name="calendar_monthly_on_first_weekday">第1%1$s</string>
+    <string name="calendar_monthly_on_second_weekday">第2%1$s</string>
+    <string name="calendar_monthly_on_third_weekday">第3%1$s</string>
+    <string name="calendar_monthly_on_fourth_weekday">第4%1$s</string>
+    <string name="calendar_monthly_on_last_weekday">最終%1$s</string>
     <string name="calendar_repeat_summary_until">%1$s · %2$sまで</string>
     <string name="calendar_duration_minutes">%1$d分</string>
     <string name="calendar_duration_hours">%1$d時間</string>

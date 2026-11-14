@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.emberr.domain.model.AllDaySpan
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.lastDate
 import com.emberr.domain.model.placeCoordinatesOrNull
@@ -47,6 +48,7 @@ data class CalendarTaskEntity(
     @ColumnInfo(defaultValue = "1") val recurrenceInterval: Int = 1,
     val recurrenceDaysOfWeek: String? = null,
     val recurrenceUntil: String? = null,
+    val recurrenceMonthlyKind: MonthlyRepeatKind? = null,
     val spaceId: String = DEFAULT_SPACE_ID,
     @ColumnInfo(defaultValue = "0") val isAllDay: Boolean = false,
     @ColumnInfo(defaultValue = "1") val allDayLengthInDays: Int = 1,
@@ -80,7 +82,8 @@ fun CalendarTaskEntity.toRecurrenceRule(): RecurrenceRule? {
             ?.mapNotNull { isoDayNumberToDayOfWeek(it.trim().toIntOrNull()) }
             ?.toSet()
             ?: emptySet(),
-        untilDateString = recurrenceUntil
+        untilDateString = recurrenceUntil,
+        monthlyKind = recurrenceMonthlyKind ?: MonthlyRepeatKind.DAY_OF_MONTH
     )
 }
 

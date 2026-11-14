@@ -55,6 +55,12 @@ internal data class StyledText(val text: String, val spans: List<InlineSpan>, va
         )
     }
 
+    fun trimmed(): StyledText {
+        val leadingSpaceCount = text.takeWhile { it.isWhitespace() }.length
+        val trailingSpaceCount = text.takeLastWhile { it.isWhitespace() }.length
+        return withoutCharacterRanges(listOf(0 until leadingSpaceCount, text.length - trailingSpaceCount until text.length))
+    }
+
     companion object {
         val EMPTY = StyledText(text = "", spans = emptyList())
     }

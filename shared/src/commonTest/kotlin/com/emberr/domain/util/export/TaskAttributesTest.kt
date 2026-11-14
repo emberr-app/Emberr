@@ -10,6 +10,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.emberr.domain.model.MonthlyRepeatKind
+import kotlinx.datetime.LocalDate
 
 class TaskAttributesTest {
 
@@ -82,10 +84,10 @@ class TaskAttributesTest {
 
     @Test
     fun repeatTextReadsTheWayAPersonWouldWriteIt() {
-        assertEquals("daily", TaskRepeatFormat.render(RecurrenceRule(RecurrenceFrequency.DAILY)))
+        assertEquals("daily", TaskRepeatFormat.render(RecurrenceRule(RecurrenceFrequency.DAILY), anchorDate = null))
         assertEquals(
             "every 3 days",
-            TaskRepeatFormat.render(RecurrenceRule(RecurrenceFrequency.DAILY, interval = 3))
+            TaskRepeatFormat.render(RecurrenceRule(RecurrenceFrequency.DAILY, interval = 3), anchorDate = null)
         )
         assertEquals(
             "weekly on mon,fri",
@@ -93,7 +95,8 @@ class TaskAttributesTest {
                 RecurrenceRule(
                     RecurrenceFrequency.WEEKLY,
                     daysOfWeek = setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY)
-                )
+                ),
+                anchorDate = null
             )
         )
         assertEquals(
@@ -104,7 +107,22 @@ class TaskAttributesTest {
                     interval = 2,
                     daysOfWeek = setOf(DayOfWeek.FRIDAY),
                     untilDateString = "2027-06-30"
-                )
+                ),
+                anchorDate = null
+            )
+        )
+        assertEquals(
+            "monthly on the 2nd tue",
+            TaskRepeatFormat.render(
+                RecurrenceRule(RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION),
+                anchorDate = LocalDate(2026, 11, 10)
+            )
+        )
+        assertEquals(
+            "every 2 months on the last fri",
+            TaskRepeatFormat.render(
+                RecurrenceRule(RecurrenceFrequency.MONTHLY, interval = 2, monthlyKind = MonthlyRepeatKind.LAST_WEEKDAY),
+                anchorDate = LocalDate(2026, 10, 30)
             )
         )
     }

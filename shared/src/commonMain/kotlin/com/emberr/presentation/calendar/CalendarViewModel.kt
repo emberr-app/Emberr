@@ -13,6 +13,7 @@ import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.fittedTo
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.reminders.scheduleEventReminder
 import com.emberr.domain.model.NoteBlock
@@ -282,6 +283,7 @@ class CalendarViewModel(
                 val normalizedDescription = description?.trim()?.takeIf { it.isNotEmpty() }
                 val normalizedLocation = location?.trim()?.takeIf { it.isNotEmpty() }
                 val normalizedLocationCoordinates = locationCoordinates?.takeIf { normalizedLocation != null }
+                val fittedRecurrenceRule = recurrenceRule?.fittedTo(LocalDate.parse(dateString))
 
                 // A scoped edit ("this event" / "all future events" / "all past events") on an
                 // already-recurring event needs series-splitting logic that lives in the
@@ -355,7 +357,7 @@ class CalendarViewModel(
                             description = normalizedDescription,
                             location = normalizedLocation,
                             locationCoordinates = normalizedLocationCoordinates,
-                            recurrenceRule = recurrenceRule,
+                            recurrenceRule = fittedRecurrenceRule,
                             allDay = allDay,
                             personNoteIds = personNoteIds,
                             updatedAt = now
@@ -366,7 +368,7 @@ class CalendarViewModel(
                     }
                     SyncEventBus.emitSyncCompleted(original.noteId)
                     reminderScheduler.scheduleEventReminder(
-                        blockId, notificationTitle, name.ifBlank { getString(Res.string.notifications_unfinished_task) }, timestamp, allDay, recurrenceRule
+                        blockId, notificationTitle, name.ifBlank { getString(Res.string.notifications_unfinished_task) }, timestamp, allDay, fittedRecurrenceRule
                     )
                     return@launch
                 }
@@ -387,7 +389,7 @@ class CalendarViewModel(
                     description = normalizedDescription,
                     location = normalizedLocation,
                     locationCoordinates = normalizedLocationCoordinates,
-                    recurrenceRule = recurrenceRule,
+                    recurrenceRule = fittedRecurrenceRule,
                     allDay = allDay,
                     personNoteIds = personNoteIds,
                     updatedAt = now
@@ -422,7 +424,7 @@ class CalendarViewModel(
                     text = name.ifBlank { getString(Res.string.notifications_unfinished_task) },
                     timestamp = timestamp,
                     allDay = allDay,
-                    recurrenceRule = recurrenceRule
+                    recurrenceRule = fittedRecurrenceRule
                 )
             } catch (e: Exception) {
                 e.printStackTrace()

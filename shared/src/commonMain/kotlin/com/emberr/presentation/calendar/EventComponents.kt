@@ -4,7 +4,6 @@ package com.emberr.presentation.calendar
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -94,6 +93,8 @@ import com.emberr.domain.location.MapAddresses
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.lastDate
+import com.emberr.domain.model.monthlyRepeatKindsFor
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceFrequency
@@ -157,7 +158,6 @@ import emberr.shared.generated.resources.calendar_repeat_every_year
 import emberr.shared.generated.resources.calendar_repeat_every_years
 import emberr.shared.generated.resources.calendar_repeat_monthly
 import emberr.shared.generated.resources.calendar_repeat_never
-import emberr.shared.generated.resources.calendar_repeat_on_day_of_month
 import emberr.shared.generated.resources.calendar_repeat_on_days
 import emberr.shared.generated.resources.calendar_repeat_summary_until
 import emberr.shared.generated.resources.calendar_repeat_until
@@ -599,7 +599,7 @@ private fun LocalDate.atTimeInEpochMillis(hour: Int, minute: Int): Long =
     LocalDateTime(year, month.number, day, hour, minute).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
 @Composable
-fun formatRecurrenceSummary(rule: RecurrenceRule): String {
+fun formatRecurrenceSummary(rule: RecurrenceRule, anchorDate: LocalDate): String {
     val interval = rule.interval
     val base = when (rule.frequency) {
         RecurrenceFrequency.DAILY -> if (interval == 1) stringResource(Res.string.calendar_repeat_daily) else pluralStringResource(Res.plurals.calendar_repeat_every_days, interval, interval)
@@ -610,7 +610,10 @@ fun formatRecurrenceSummary(rule: RecurrenceRule): String {
                 ?.joinToString(", ") { shortWeekdayName(it) }
             if (dayNames == null) weekly else stringResource(Res.string.calendar_repeat_on_days, weekly, dayNames)
         }
-        RecurrenceFrequency.MONTHLY -> if (interval == 1) stringResource(Res.string.calendar_repeat_monthly) else pluralStringResource(Res.plurals.calendar_repeat_every_months, interval, interval)
+        RecurrenceFrequency.MONTHLY -> {
+            val monthly = if (interval == 1) stringResource(Res.string.calendar_repeat_monthly) else pluralStringResource(Res.plurals.calendar_repeat_every_months, interval, interval)
+            if (rule.monthlyKind == MonthlyRepeatKind.DAY_OF_MONTH) monthly else monthlyRepeatSentence(monthly, rule.monthlyKind, anchorDate)
+        }
         RecurrenceFrequency.YEARLY -> if (interval == 1) stringResource(Res.string.calendar_repeat_yearly) else pluralStringResource(Res.plurals.calendar_repeat_every_years, interval, interval)
     }
     val untilDateString = rule.untilDateString ?: return base
@@ -1169,7 +1172,7 @@ private fun RepeatChip(state: EventEditorState, isEnabled: Boolean, onRecurrence
     var showRepeatDialog by remember { mutableStateOf(false) }
     Box {
         EventEditorChip(
-            label = state.recurrenceRule?.let { rule -> formatRecurrenceSummary(rule) } ?: stringResource(Res.string.calendar_does_not_repeat),
+            label = state.recurrenceRule?.let { rule -> formatRecurrenceSummary(rule, state.date) } ?: stringResource(Res.string.calendar_does_not_repeat),
             icon = painterResource(Res.drawable.refresh_cw),
             isEnabled = isEnabled,
             onClick = { showRepeatDialog = true }
@@ -1529,7 +1532,7 @@ private fun EventViewFields(
                 }
                 state.recurrenceRule?.let { rule ->
                     EventEditorChip(
-                        label = formatRecurrenceSummary(rule),
+                        label = formatRecurrenceSummary(rule, state.date),
                         icon = painterResource(Res.drawable.refresh_cw),
                         opensMenu = false,
                         onClick = null
@@ -1663,19 +1666,18 @@ private fun CategoryChip(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val textColor = if (hasCategory) EventChipTextColor else MaterialTheme.colorScheme.onSurface
+    val textColor = when {
+        isSelected -> MaterialTheme.colorScheme.onPrimary
+        hasCategory -> EventChipTextColor
+        else -> MaterialTheme.colorScheme.onSurface
+    }
 
     Surface(
         shape = InteractiveShape,
-        color = color,
+        color = if (isSelected) MaterialTheme.colorScheme.primary else color,
         modifier = Modifier
             .clip(InteractiveShape)
             .clickable(onClick = onClick)
-            .border(
-                width = if (isSelected) 2.dp else 0.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f) else Color.Transparent,
-                shape = InteractiveShape
-            )
     ) {
         Text(
             text = label,
@@ -1844,6 +1846,7 @@ private fun buildRepeatSummary(
     frequency: RecurrenceFrequency,
     interval: Int,
     daysOfWeek: Set<DayOfWeek>,
+    monthlyKind: MonthlyRepeatKind,
     weekdayOrder: List<DayOfWeek>,
     anchorDate: LocalDate,
     untilDateString: String?
@@ -1861,7 +1864,7 @@ private fun buildRepeatSummary(
                 .joinToString(", ") { shortWeekdayName(it) }
             if (dayNames.isBlank()) base else stringResource(Res.string.calendar_repeat_on_days, base, dayNames)
         }
-        RecurrenceFrequency.MONTHLY -> stringResource(Res.string.calendar_repeat_on_day_of_month, base, anchorDate.day)
+        RecurrenceFrequency.MONTHLY -> monthlyRepeatSentence(base, monthlyKind, anchorDate)
         else -> base
     }
     if (untilDateString == null) return withDetail
@@ -1899,6 +1902,10 @@ private fun CustomRepeatForm(
     var daysOfWeek by remember {
         mutableStateOf(initialRule?.daysOfWeek?.takeIf { it.isNotEmpty() } ?: setOf(anchorDate.dayOfWeek))
     }
+    val monthlyKinds = monthlyRepeatKindsFor(anchorDate)
+    var monthlyKind by remember {
+        mutableStateOf(initialRule?.monthlyKind?.takeIf { it in monthlyKinds } ?: MonthlyRepeatKind.DAY_OF_MONTH)
+    }
     var hasEndDate by remember { mutableStateOf(initialRule?.untilDateString != null) }
     var untilDateString by remember { mutableStateOf(initialRule?.untilDateString) }
     var showEndDatePicker by remember { mutableStateOf(false) }
@@ -1908,6 +1915,7 @@ private fun CustomRepeatForm(
         frequency = frequency,
         interval = interval,
         daysOfWeek = daysOfWeek,
+        monthlyKind = monthlyKind,
         weekdayOrder = weekdayOrder,
         anchorDate = anchorDate,
         untilDateString = if (hasEndDate) untilDateString else null
@@ -2031,6 +2039,25 @@ private fun CustomRepeatForm(
                 }
             }
 
+            if (frequency == RecurrenceFrequency.MONTHLY && monthlyKinds.size > 1) {
+                divider()
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    monthlyKinds.forEach { kind ->
+                        CategoryChip(
+                            label = monthlyRepeatChoiceLabel(kind, anchorDate),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            hasCategory = false,
+                            isSelected = monthlyKind == kind,
+                            onClick = { monthlyKind = kind }
+                        )
+                    }
+                }
+            }
+
             divider()
 
             // End condition
@@ -2100,7 +2127,8 @@ private fun CustomRepeatForm(
                                 frequency = frequency,
                                 interval = interval,
                                 daysOfWeek = if (frequency == RecurrenceFrequency.WEEKLY) daysOfWeek else emptySet(),
-                                untilDateString = if (hasEndDate) untilDateString else null
+                                untilDateString = if (hasEndDate) untilDateString else null,
+                                monthlyKind = if (frequency == RecurrenceFrequency.MONTHLY) monthlyKind else MonthlyRepeatKind.DAY_OF_MONTH
                             )
                         )
                     },

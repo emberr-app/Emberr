@@ -274,7 +274,10 @@ object NoteMarkdownWriter {
                     ?.let { TaskDueTimeFormat.renderTime(it, options.timeZone) },
                 durationMinutes = block.durationMinutes.takeIf { allDay == null && it != DEFAULT_TASK_DURATION_MINUTES },
                 categoryName = block.categoryId?.let { options.categoryNamesById[it] },
-                repeatText = block.recurrenceRule?.let { TaskRepeatFormat.render(it) },
+                repeatText = block.recurrenceRule?.let { rule ->
+                    val startDate = block.reminderTimestamp?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(options.timeZone).date }
+                    TaskRepeatFormat.render(rule, startDate)
+                },
                 link = block.url?.takeIf { it.isNotBlank() },
                 location = block.location?.takeIf { it.isNotBlank() },
                 details = block.description?.takeIf { it.isNotBlank() }

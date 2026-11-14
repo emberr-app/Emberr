@@ -69,6 +69,17 @@
     <string name="calendar_repeat_every_month">每月</string>
     <string name="calendar_repeat_every_year">每年</string>
     <string name="calendar_repeat_on_day_of_month">%1$s %2$d 日</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s的第一个%2$s</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s的第二个%2$s</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s的第三个%2$s</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s的第四个%2$s</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s的最后一个%2$s</string>
+    <string name="calendar_monthly_on_day">%1$d日</string>
+    <string name="calendar_monthly_on_first_weekday">第一个%1$s</string>
+    <string name="calendar_monthly_on_second_weekday">第二个%1$s</string>
+    <string name="calendar_monthly_on_third_weekday">第三个%1$s</string>
+    <string name="calendar_monthly_on_fourth_weekday">第四个%1$s</string>
+    <string name="calendar_monthly_on_last_weekday">最后一个%1$s</string>
     <string name="calendar_repeat_summary_until">%1$s · 直到 %2$s</string>
     <string name="calendar_duration_minutes">%1$d 分钟</string>
     <string name="calendar_duration_hours">%1$d 小时</string>

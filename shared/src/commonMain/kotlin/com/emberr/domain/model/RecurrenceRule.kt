@@ -20,13 +20,42 @@ enum class RecurrenceFrequency { DAILY, WEEKLY, MONTHLY, YEARLY }
 
 enum class RecurrenceEditScope { THIS_EVENT, ALL_FUTURE_EVENTS, ALL_PAST_EVENTS, ALL_EVENTS }
 
+enum class MonthlyRepeatKind { DAY_OF_MONTH, WEEKDAY_POSITION, LAST_WEEKDAY }
+
+private const val DAYS_IN_A_WEEK = 7
+private const val FIFTH_WEEKDAY_POSITION = 5
+
 @Serializable
 data class RecurrenceRule(
     val frequency: RecurrenceFrequency,
     val interval: Int = 1,
     val daysOfWeek: Set<DayOfWeek> = emptySet(),
-    val untilDateString: String? = null
+    val untilDateString: String? = null,
+    val monthlyKind: MonthlyRepeatKind = MonthlyRepeatKind.DAY_OF_MONTH
 )
+
+fun LocalDate.weekdayPositionInMonth(): Int = (day - 1) / DAYS_IN_A_WEEK + 1
+
+fun LocalDate.isInLastWeekOfMonth(): Boolean {
+    val firstOfMonth = LocalDate(year, month, 1)
+    val daysInMonth = firstOfMonth.daysUntil(firstOfMonth.plus(1, DateTimeUnit.MONTH))
+    return day > daysInMonth - DAYS_IN_A_WEEK
+}
+
+fun monthlyRepeatKindsFor(date: LocalDate): List<MonthlyRepeatKind> = buildList {
+    add(MonthlyRepeatKind.DAY_OF_MONTH)
+    if (date.weekdayPositionInMonth() < FIFTH_WEEKDAY_POSITION) add(MonthlyRepeatKind.WEEKDAY_POSITION)
+    if (date.isInLastWeekOfMonth()) add(MonthlyRepeatKind.LAST_WEEKDAY)
+}
+
+fun RecurrenceRule.fittedTo(anchor: LocalDate): RecurrenceRule = when {
+    frequency != RecurrenceFrequency.MONTHLY -> this
+    monthlyKind == MonthlyRepeatKind.WEEKDAY_POSITION && anchor.weekdayPositionInMonth() == FIFTH_WEEKDAY_POSITION ->
+        copy(monthlyKind = MonthlyRepeatKind.LAST_WEEKDAY)
+    monthlyKind == MonthlyRepeatKind.LAST_WEEKDAY && !anchor.isInLastWeekOfMonth() ->
+        copy(monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION)
+    else -> this
+}
 
 fun isoDayNumberToDayOfWeek(isoDayNumber: Int?): DayOfWeek? =
     DayOfWeek.entries.firstOrNull { it.isoDayNumber == isoDayNumber }
@@ -64,8 +93,13 @@ object RecurrenceEngine {
     }
 
     private fun occursOnMonthly(rule: RecurrenceRule, anchor: LocalDate, candidate: LocalDate): Boolean {
-        val targetDay = minOf(anchor.day, daysInMonth(candidate.year, candidate.month))
-        if (candidate.day != targetDay) return false
+        val isRightDay = when (rule.monthlyKind) {
+            MonthlyRepeatKind.DAY_OF_MONTH -> candidate.day == minOf(anchor.day, daysInMonth(candidate.year, candidate.month))
+            MonthlyRepeatKind.WEEKDAY_POSITION ->
+                candidate.dayOfWeek == anchor.dayOfWeek && candidate.weekdayPositionInMonth() == anchor.weekdayPositionInMonth()
+            MonthlyRepeatKind.LAST_WEEKDAY -> candidate.dayOfWeek == anchor.dayOfWeek && candidate.isInLastWeekOfMonth()
+        }
+        if (!isRightDay) return false
         val monthsBetween = (candidate.year - anchor.year) * 12 + (candidate.month.number - anchor.month.number)
         return monthsBetween % rule.interval == 0
     }

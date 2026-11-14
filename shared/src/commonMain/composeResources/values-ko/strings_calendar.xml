@@ -69,6 +69,17 @@
     <string name="calendar_repeat_every_month">매월</string>
     <string name="calendar_repeat_every_year">매년</string>
     <string name="calendar_repeat_on_day_of_month">%1$s %2$d일</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s 첫째 주 %2$s</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s 둘째 주 %2$s</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s 셋째 주 %2$s</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s 넷째 주 %2$s</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s 마지막 주 %2$s</string>
+    <string name="calendar_monthly_on_day">%1$d일</string>
+    <string name="calendar_monthly_on_first_weekday">첫째 주 %1$s</string>
+    <string name="calendar_monthly_on_second_weekday">둘째 주 %1$s</string>
+    <string name="calendar_monthly_on_third_weekday">셋째 주 %1$s</string>
+    <string name="calendar_monthly_on_fourth_weekday">넷째 주 %1$s</string>
+    <string name="calendar_monthly_on_last_weekday">마지막 주 %1$s</string>
     <string name="calendar_repeat_summary_until">%1$s · %2$s까지</string>
     <string name="calendar_duration_minutes">%1$d분</string>
     <string name="calendar_duration_hours">%1$d시간</string>

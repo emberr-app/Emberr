@@ -74,6 +74,17 @@
     <string name="calendar_repeat_every_month">हर महीने</string>
     <string name="calendar_repeat_every_year">हर साल</string>
     <string name="calendar_repeat_on_day_of_month">%1$s, %2$d तारीख को</string>
+    <string name="calendar_repeat_on_first_weekday">%1$s, महीने के पहले %2$s को</string>
+    <string name="calendar_repeat_on_second_weekday">%1$s, महीने के दूसरे %2$s को</string>
+    <string name="calendar_repeat_on_third_weekday">%1$s, महीने के तीसरे %2$s को</string>
+    <string name="calendar_repeat_on_fourth_weekday">%1$s, महीने के चौथे %2$s को</string>
+    <string name="calendar_repeat_on_last_weekday">%1$s, महीने के आखिरी %2$s को</string>
+    <string name="calendar_monthly_on_day">%1$d तारीख को</string>
+    <string name="calendar_monthly_on_first_weekday">महीने के पहले %1$s को</string>
+    <string name="calendar_monthly_on_second_weekday">महीने के दूसरे %1$s को</string>
+    <string name="calendar_monthly_on_third_weekday">महीने के तीसरे %1$s को</string>
+    <string name="calendar_monthly_on_fourth_weekday">महीने के चौथे %1$s को</string>
+    <string name="calendar_monthly_on_last_weekday">महीने के आखिरी %1$s को</string>
     <string name="calendar_repeat_summary_until">%1$s · %2$s तक</string>
     <string name="calendar_duration_minutes">%1$d मिनट</string>
     <string name="calendar_duration_hours">%1$d घंटा</string>

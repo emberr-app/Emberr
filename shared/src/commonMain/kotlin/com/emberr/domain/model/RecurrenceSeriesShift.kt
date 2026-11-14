@@ -26,9 +26,10 @@ fun shiftRecurringSeries(
 ): RecurrenceSeriesShift {
     val draggedDays = draggedOccurrence.daysUntil(targetDate)
     if (rule.frequency != RecurrenceFrequency.WEEKLY) {
+        val shiftedAnchor = anchor.plus(draggedDays, DateTimeUnit.DAY)
         return RecurrenceSeriesShift(
-            rule = rule.copy(untilDateString = rule.untilDateString?.let { shiftedDateString(it, draggedDays) }),
-            anchor = anchor.plus(draggedDays, DateTimeUnit.DAY),
+            rule = rule.copy(untilDateString = rule.untilDateString?.let { shiftedDateString(it, draggedDays) }).fittedTo(shiftedAnchor),
+            anchor = shiftedAnchor,
             shiftDays = draggedDays,
             onlyShiftedWeekday = null
         )
