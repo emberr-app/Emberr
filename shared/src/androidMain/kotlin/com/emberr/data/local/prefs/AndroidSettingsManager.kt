@@ -512,6 +512,18 @@ class AndroidSettingsManager(
         _firstDayOfWeekPreference.value = preference
     }
 
+    private val _locationSuggestionsEnabled = MutableStateFlow(
+        sharedPreferences.getBoolean(SyncConstants.KEY_LOCATION_SUGGESTIONS_ENABLED, SyncConstants.DEFAULT_LOCATION_SUGGESTIONS_ENABLED)
+    )
+    override val locationSuggestionsEnabledFlow: Flow<Boolean> = _locationSuggestionsEnabled
+
+    override fun isLocationSuggestionsEnabled(): Boolean = _locationSuggestionsEnabled.value
+
+    override fun saveLocationSuggestionsEnabled(enabled: Boolean) {
+        sharedPreferences.edit { putBoolean(SyncConstants.KEY_LOCATION_SUGGESTIONS_ENABLED, enabled) }
+        _locationSuggestionsEnabled.value = enabled
+    }
+
     private val _topBarFadeStyle = MutableStateFlow(
         sharedPreferences.getString(SyncConstants.KEY_TOP_BAR_FADE_STYLE, SyncConstants.DEFAULT_TOP_BAR_FADE_STYLE)
             ?: SyncConstants.DEFAULT_TOP_BAR_FADE_STYLE

@@ -5,7 +5,9 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.emberr.domain.model.AllDaySpan
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.lastDate
+import com.emberr.domain.model.placeCoordinatesOrNull
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.isoDayNumberToDayOfWeek
@@ -38,6 +40,9 @@ data class CalendarTaskEntity(
     @ColumnInfo(defaultValue = "30") val durationMinutes: Int = 30,
     val url: String? = null,
     val description: String? = null,
+    val location: String? = null,
+    val locationLatitude: Double? = null,
+    val locationLongitude: Double? = null,
     val recurrenceFrequency: RecurrenceFrequency? = null,
     @ColumnInfo(defaultValue = "1") val recurrenceInterval: Int = 1,
     val recurrenceDaysOfWeek: String? = null,
@@ -53,6 +58,8 @@ fun CalendarTaskEntity.personNoteIdList(): List<String> =
     personNoteIds?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
 
 fun List<String>.toPersonNoteIdsColumn(): String? = takeIf { it.isNotEmpty() }?.joinToString(",")
+
+fun CalendarTaskEntity.locationCoordinates(): PlaceCoordinates? = placeCoordinatesOrNull(locationLatitude, locationLongitude)
 
 fun CalendarTaskEntity.toAllDaySpan(): AllDaySpan? =
     if (isAllDay) AllDaySpan(lengthInDays = allDayLengthInDays, isReminderOn = isAllDayReminderOn) else null

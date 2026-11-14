@@ -25,6 +25,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.WatchState
 import com.emberr.domain.model.NoteSearchResult
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.RecurrenceEditScope
@@ -72,6 +73,8 @@ interface NoteRepository {
         durationMinutes: Int,
         url: String?,
         description: String?,
+        location: String?,
+        locationCoordinates: PlaceCoordinates?,
         allDay: AllDaySpan?,
         personNoteIds: List<String>
     )

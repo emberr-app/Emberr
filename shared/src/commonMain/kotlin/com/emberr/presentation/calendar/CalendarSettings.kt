@@ -90,11 +90,14 @@ import emberr.shared.generated.resources.calendar_birthday_reminders
 import emberr.shared.generated.resources.calendar_birthdays
 import emberr.shared.generated.resources.calendar_close_sidebar
 import emberr.shared.generated.resources.calendar_general
+import emberr.shared.generated.resources.calendar_location_suggestions
+import emberr.shared.generated.resources.calendar_location_suggestions_subtitle
 import emberr.shared.generated.resources.calendar_reminder_time
 import emberr.shared.generated.resources.calendar_views
 import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.clock_circle
 import emberr.shared.generated.resources.common_close
+import emberr.shared.generated.resources.map_pin
 import emberr.shared.generated.resources.settings_first_day_of_week
 import emberr.shared.generated.resources.sidebar
 import kotlinx.coroutines.launch
@@ -275,6 +278,8 @@ fun CalendarSidebar(
 fun CalendarSettingsContent(
     firstDayOfWeekPreference: FirstDayOfWeekPreference,
     onFirstDayOfWeekPreferenceChange: (FirstDayOfWeekPreference) -> Unit,
+    areLocationSuggestionsOn: Boolean,
+    onLocationSuggestionsOnChange: (Boolean) -> Unit,
     categories: List<CalendarCategory>,
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
@@ -347,6 +352,14 @@ fun CalendarSettingsContent(
                     onClick = { showFirstDayOfWeekOptions = true }
                 )
             }
+            SettingsDivider()
+            SettingsToggleRow(
+                icon = painterResource(Res.drawable.map_pin),
+                title = stringResource(Res.string.calendar_location_suggestions),
+                subtitle = stringResource(Res.string.calendar_location_suggestions_subtitle),
+                isChecked = areLocationSuggestionsOn,
+                onCheckedChange = onLocationSuggestionsOnChange
+            )
         }
 
         SettingsGroup(title = stringResource(Res.string.calendar_birthdays), cardColor = cardColor) {

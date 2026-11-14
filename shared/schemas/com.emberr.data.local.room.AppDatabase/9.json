@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 9,
-    "identityHash": "6a1866b175a829e0c297b5dd718ced28",
+    "identityHash": "78adbfdcbfdaa7d9610fb42c602e0618",
     "entities": [
       {
         "tableName": "spaces",
@@ -401,7 +401,7 @@
       },
       {
         "tableName": "calendar_tasks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`blockId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `text` TEXT NOT NULL, `isChecked` INTEGER NOT NULL, `targetDate` TEXT, `reminderTimestamp` INTEGER, `sourceType` TEXT NOT NULL, `categoryId` TEXT, `durationMinutes` INTEGER NOT NULL DEFAULT 30, `url` TEXT, `description` TEXT, `recurrenceFrequency` TEXT, `recurrenceInterval` INTEGER NOT NULL DEFAULT 1, `recurrenceDaysOfWeek` TEXT, `recurrenceUntil` TEXT, `spaceId` TEXT NOT NULL, `isAllDay` INTEGER NOT NULL DEFAULT 0, `allDayLengthInDays` INTEGER NOT NULL DEFAULT 1, `isAllDayReminderOn` INTEGER NOT NULL DEFAULT 1, `personNoteIds` TEXT, PRIMARY KEY(`blockId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`blockId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `text` TEXT NOT NULL, `isChecked` INTEGER NOT NULL, `targetDate` TEXT, `reminderTimestamp` INTEGER, `sourceType` TEXT NOT NULL, `categoryId` TEXT, `durationMinutes` INTEGER NOT NULL DEFAULT 30, `url` TEXT, `description` TEXT, `location` TEXT, `locationLatitude` REAL, `locationLongitude` REAL, `recurrenceFrequency` TEXT, `recurrenceInterval` INTEGER NOT NULL DEFAULT 1, `recurrenceDaysOfWeek` TEXT, `recurrenceUntil` TEXT, `spaceId` TEXT NOT NULL, `isAllDay` INTEGER NOT NULL DEFAULT 0, `allDayLengthInDays` INTEGER NOT NULL DEFAULT 1, `isAllDayReminderOn` INTEGER NOT NULL DEFAULT 1, `personNoteIds` TEXT, PRIMARY KEY(`blockId`))",
         "fields": [
           {
             "fieldPath": "blockId",
@@ -464,6 +464,21 @@
             "fieldPath": "description",
             "columnName": "description",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "location",
+            "columnName": "location",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "locationLatitude",
+            "columnName": "locationLatitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "locationLongitude",
+            "columnName": "locationLongitude",
+            "affinity": "REAL"
           },
           {
             "fieldPath": "recurrenceFrequency",
@@ -1143,7 +1158,7 @@
       },
       {
         "tableName": "calendar_event_exceptions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`blockId` TEXT NOT NULL, `occurrenceDate` TEXT NOT NULL, `isCancelled` INTEGER NOT NULL, `isChecked` INTEGER NOT NULL, `completedAt` INTEGER, `overrideTimestamp` INTEGER, `overrideDurationMinutes` INTEGER, `overrideText` TEXT, `overrideCategoryId` TEXT, `overrideUrl` TEXT, `overrideDescription` TEXT, `overrideIsAllDay` INTEGER, `overrideAllDayLengthInDays` INTEGER, `overrideIsAllDayReminderOn` INTEGER, `overridePersonNoteIds` TEXT, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`blockId`, `occurrenceDate`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`blockId` TEXT NOT NULL, `occurrenceDate` TEXT NOT NULL, `isCancelled` INTEGER NOT NULL, `isChecked` INTEGER NOT NULL, `completedAt` INTEGER, `overrideTimestamp` INTEGER, `overrideDurationMinutes` INTEGER, `overrideText` TEXT, `overrideCategoryId` TEXT, `overrideUrl` TEXT, `overrideDescription` TEXT, `overrideLocation` TEXT, `overrideLocationLatitude` REAL, `overrideLocationLongitude` REAL, `overrideIsAllDay` INTEGER, `overrideAllDayLengthInDays` INTEGER, `overrideIsAllDayReminderOn` INTEGER, `overridePersonNoteIds` TEXT, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`blockId`, `occurrenceDate`))",
         "fields": [
           {
             "fieldPath": "blockId",
@@ -1203,6 +1218,21 @@
             "fieldPath": "overrideDescription",
             "columnName": "overrideDescription",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "overrideLocation",
+            "columnName": "overrideLocation",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "overrideLocationLatitude",
+            "columnName": "overrideLocationLatitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "overrideLocationLongitude",
+            "columnName": "overrideLocationLongitude",
+            "affinity": "REAL"
           },
           {
             "fieldPath": "overrideIsAllDay",
@@ -2000,7 +2030,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6a1866b175a829e0c297b5dd718ced28')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '78adbfdcbfdaa7d9610fb42c602e0618')"
     ]
   }
 }

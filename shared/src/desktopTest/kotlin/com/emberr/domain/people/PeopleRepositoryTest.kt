@@ -126,6 +126,8 @@ class PeopleRepositoryTest {
             durationMinutes = 30,
             url = null,
             description = null,
+            location = null,
+            locationCoordinates = null,
             allDay = null,
             personNoteIds = personNoteIds
         )

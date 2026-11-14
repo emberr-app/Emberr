@@ -166,6 +166,8 @@ data class CheckboxBlock(
     val durationMinutes: Int = 30,
     val url: String? = null,
     val description: String? = null,
+    val location: String? = null,
+    val locationCoordinates: PlaceCoordinates? = null,
     val recurrenceRule: RecurrenceRule? = null,
     val allDay: AllDaySpan? = null,
     val personNoteIds: List<String> = emptyList(),

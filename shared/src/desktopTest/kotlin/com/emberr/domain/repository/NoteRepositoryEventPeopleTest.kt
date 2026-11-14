@@ -13,6 +13,7 @@ import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
@@ -117,7 +118,14 @@ class NoteRepositoryEventPeopleTest {
             .toEditorState()
             .personNoteIds
 
-    private suspend fun editOccurrence(blockId: String, occurrenceDate: String, scope: RecurrenceEditScope, personNoteIds: List<String>) {
+    private suspend fun editOccurrence(
+        blockId: String,
+        occurrenceDate: String,
+        scope: RecurrenceEditScope,
+        personNoteIds: List<String>,
+        location: String? = null,
+        locationCoordinates: PlaceCoordinates? = null
+    ) {
         val day = occurrenceDate.split("-").map { it.toInt() }
         repository.applyRecurrenceScopedEdit(
             blockId = blockId,
@@ -129,6 +137,8 @@ class NoteRepositoryEventPeopleTest {
             durationMinutes = 30,
             url = null,
             description = null,
+            location = location,
+            locationCoordinates = locationCoordinates,
             allDay = null,
             personNoteIds = personNoteIds
         )
@@ -154,5 +164,21 @@ class NoteRepositoryEventPeopleTest {
         assertEquals(listOf("maya"), peopleInEditorFor("lunch", "2026-10-26"))
         val laterOccurrence = repository.getCalendarTasksForDate("2026-11-09").first().single { it.text == "Lunch" }
         assertEquals(listOf("maya", "sam"), laterOccurrence.toCalendarEvent()!!.toEditorState().personNoteIds)
+    }
+
+    @Test
+    fun changingTheLocationForAllFutureOccurrencesCarriesItToTheSplitOffSeries() = runTest {
+        saveWeeklyLunchWithMaya()
+
+        editOccurrence(
+            "lunch", "2026-11-02", RecurrenceEditScope.ALL_FUTURE_EVENTS, personNoteIds = listOf("maya"),
+            location = "Corner Cafe", locationCoordinates = PlaceCoordinates(51.5072, -0.1276)
+        )
+
+        val earlierOccurrence = repository.getCalendarTasksForDate("2026-10-26").first().single { it.text == "Lunch" }
+        val laterOccurrence = repository.getCalendarTasksForDate("2026-11-09").first().single { it.text == "Lunch" }
+        assertEquals(null, earlierOccurrence.toCalendarEvent()!!.location)
+        assertEquals("Corner Cafe", laterOccurrence.toCalendarEvent()!!.location)
+        assertEquals(PlaceCoordinates(51.5072, -0.1276), laterOccurrence.toCalendarEvent()!!.locationCoordinates)
     }
 }

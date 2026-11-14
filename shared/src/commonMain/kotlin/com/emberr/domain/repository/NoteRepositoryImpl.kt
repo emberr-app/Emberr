@@ -33,6 +33,7 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.data.local.room.entity.toEntityColumns
+import com.emberr.data.local.room.entity.locationCoordinates
 import com.emberr.data.local.room.entity.personNoteIdList
 import com.emberr.data.local.room.entity.toPersonNoteIdsColumn
 import com.emberr.data.local.room.entity.shownOnDateString
@@ -102,6 +103,7 @@ import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.NoteSearchResult
 import com.emberr.domain.model.NumberedListBlock
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.RecurrenceEditScope
@@ -2444,6 +2446,9 @@ class NoteRepositoryImpl(
                 durationMinutes = block.durationMinutes,
                 url = block.url,
                 description = block.description,
+                location = block.location,
+                locationLatitude = block.locationCoordinates?.latitude,
+                locationLongitude = block.locationCoordinates?.longitude,
                 recurrenceFrequency = recurrenceFrequency,
                 recurrenceInterval = recurrenceInterval,
                 recurrenceDaysOfWeek = recurrenceDaysOfWeek,
@@ -2524,6 +2529,9 @@ class NoteRepositoryImpl(
             durationMinutes = exception?.overrideDurationMinutes ?: task.durationMinutes,
             url = exception?.overrideUrl ?: task.url,
             description = exception?.overrideDescription ?: task.description,
+            location = exception?.overrideLocation ?: task.location,
+            locationLatitude = if (exception?.overrideLocation != null) exception.overrideLocationLatitude else task.locationLatitude,
+            locationLongitude = if (exception?.overrideLocation != null) exception.overrideLocationLongitude else task.locationLongitude,
             isAllDay = exception?.overrideIsAllDay ?: task.isAllDay,
             allDayLengthInDays = exception?.overrideAllDayLengthInDays ?: task.allDayLengthInDays,
             isAllDayReminderOn = exception?.overrideIsAllDayReminderOn ?: task.isAllDayReminderOn,
@@ -2746,6 +2754,8 @@ class NoteRepositoryImpl(
         durationMinutes: Int,
         url: String?,
         description: String?,
+        location: String?,
+        locationCoordinates: PlaceCoordinates?,
         allDay: AllDaySpan?,
         personNoteIds: List<String>
     ) = withContext(Dispatchers.IO) {
@@ -2753,7 +2763,7 @@ class NoteRepositoryImpl(
             val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
             val rule = task.toRecurrenceRule()
             if (rule == null || scope == RecurrenceEditScope.ALL_EVENTS) {
-                editEntireSeries(task, text, timestamp, categoryId, durationMinutes, url, description, allDay, personNoteIds)
+                editEntireSeries(task, text, timestamp, categoryId, durationMinutes, url, description, location, locationCoordinates, allDay, personNoteIds)
                 return@withLock
             }
 
@@ -2771,6 +2781,9 @@ class NoteRepositoryImpl(
                             overrideDurationMinutes = durationMinutes,
                             overrideUrl = url,
                             overrideDescription = description,
+                            overrideLocation = location,
+                            overrideLocationLatitude = locationCoordinates?.latitude,
+                            overrideLocationLongitude = locationCoordinates?.longitude,
                             overrideIsAllDay = allDay != null,
                             overrideAllDayLengthInDays = allDay?.lengthInDays,
                             overrideIsAllDayReminderOn = allDay?.isReminderOn,
@@ -2780,14 +2793,15 @@ class NoteRepositoryImpl(
                 }
                 RecurrenceEditScope.ALL_FUTURE_EVENTS -> {
                     if (d == anchor) {
-                        editEntireSeries(task, text, timestamp, categoryId, durationMinutes, url, description, allDay, personNoteIds)
+                        editEntireSeries(task, text, timestamp, categoryId, durationMinutes, url, description, location, locationCoordinates, allDay, personNoteIds)
                     } else {
                         val previous = RecurrenceEngine.previousOccurrence(rule, anchor, before = d)
                         truncateSeriesUntil(task, previous?.toString())
                         val newBlockId = createSplitSeries(
                             task, rule, anchor = d, until = rule.untilDateString,
                             text = text, timestamp = timestamp, categoryId = categoryId,
-                            durationMinutes = durationMinutes, url = url, description = description, allDay = allDay,
+                            durationMinutes = durationMinutes, url = url, description = description, location = location,
+                            locationCoordinates = locationCoordinates, allDay = allDay,
                             personNoteIds = personNoteIds
                         )
                         calendarEventExceptionDao.rekeyExceptionsFrom(blockId, newBlockId, occurrenceDate, System.currentTimeMillis())
@@ -2798,7 +2812,8 @@ class NoteRepositoryImpl(
                     val newBlockId = createSplitSeries(
                         task, rule, anchor = anchor, until = occurrenceDate,
                         text = text, timestamp = timestamp, categoryId = categoryId,
-                        durationMinutes = durationMinutes, url = url, description = description, allDay = allDay,
+                        durationMinutes = durationMinutes, url = url, description = description, location = location,
+                        locationCoordinates = locationCoordinates, allDay = allDay,
                         personNoteIds = personNoteIds
                     )
                     calendarEventExceptionDao.rekeyExceptionsUpTo(blockId, newBlockId, occurrenceDate, System.currentTimeMillis())
@@ -2910,8 +2925,8 @@ class NoteRepositoryImpl(
         createSplitSeries(
             task, shift.rule, anchor = shift.anchor, until = shift.rule.untilDateString,
             text = task.text, timestamp = timestamp, categoryId = task.categoryId,
-            durationMinutes = task.durationMinutes, url = task.url, description = task.description,
-            allDay = allDay, personNoteIds = task.personNoteIdList()
+            durationMinutes = task.durationMinutes, url = task.url, description = task.description, location = task.location,
+            locationCoordinates = task.locationCoordinates(), allDay = allDay, personNoteIds = task.personNoteIdList()
         )
 
     private suspend fun copyShiftedExceptions(
@@ -2967,7 +2982,8 @@ class NoteRepositoryImpl(
 
     private suspend fun editEntireSeries(
         task: CalendarTaskEntity, text: String, timestamp: Long, categoryId: String?,
-        durationMinutes: Int, url: String?, description: String?, allDay: AllDaySpan?, personNoteIds: List<String>
+        durationMinutes: Int, url: String?, description: String?, location: String?,
+        locationCoordinates: PlaceCoordinates?, allDay: AllDaySpan?, personNoteIds: List<String>
     ) {
         val blocks = loadOwnerBlocks(task)
         val now = System.currentTimeMillis()
@@ -2977,8 +2993,8 @@ class NoteRepositoryImpl(
             if (block.id == task.blockId && block is CheckboxBlock) {
                 block.copy(
                     text = text, reminderTimestamp = timestampOnAnchorDate, categoryId = categoryId,
-                    durationMinutes = durationMinutes, url = url, description = description, allDay = allDay,
-                    personNoteIds = personNoteIds, updatedAt = now
+                    durationMinutes = durationMinutes, url = url, description = description, location = location,
+                    locationCoordinates = locationCoordinates, allDay = allDay, personNoteIds = personNoteIds, updatedAt = now
                 )
             } else block
         }
@@ -3028,7 +3044,7 @@ class NoteRepositoryImpl(
     private suspend fun createSplitSeries(
         task: CalendarTaskEntity, rule: RecurrenceRule, anchor: LocalDate, until: String?,
         text: String, timestamp: Long, categoryId: String?, durationMinutes: Int, url: String?, description: String?,
-        allDay: AllDaySpan?, personNoteIds: List<String>
+        location: String?, locationCoordinates: PlaceCoordinates?, allDay: AllDaySpan?, personNoteIds: List<String>
     ): String {
         val newBlockId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
@@ -3040,6 +3056,8 @@ class NoteRepositoryImpl(
             durationMinutes = durationMinutes,
             url = url,
             description = description,
+            location = location,
+            locationCoordinates = locationCoordinates,
             recurrenceRule = rule.copy(untilDateString = until),
             allDay = allDay,
             personNoteIds = personNoteIds,

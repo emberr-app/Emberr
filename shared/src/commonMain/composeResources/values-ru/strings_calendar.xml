@@ -90,6 +90,17 @@
     <string name="calendar_duration_hours_minutes">%1$d ч %2$d мин</string>
     <string name="calendar_whats_happening">Что происходит?</string>
     <string name="calendar_add_a_link">Добавить ссылку</string>
+    <string name="calendar_add_a_location">Добавить место</string>
+    <string name="calendar_location_suggestions">Подсказки мест</string>
+    <string name="calendar_location_suggestions_subtitle">Названия мест ищутся онлайн через сервис Photon от OpenStreetMap.</string>
+    <string name="calendar_openstreetmap_attribution">© участники OpenStreetMap</string>
+    <string name="calendar_open_in_openstreetmap">Открыть в OpenStreetMap</string>
+    <string name="calendar_search_places">Поиск мест</string>
+    <string name="calendar_search_places_placeholder">Найдите место или адрес</string>
+    <string name="calendar_recent_places">Недавние</string>
+    <string name="calendar_place_results">Результаты</string>
+    <string name="calendar_search_places_hint">Введите название места или адрес для поиска.</string>
+    <string name="calendar_no_places_match">Нет мест по запросу "%1$s". Проверьте написание или добавьте город.</string>
     <string name="calendar_add_a_description">Добавить описание</string>
     <string name="calendar_delete_event">Удалить событие</string>
     <string name="calendar_duration">Длительность</string>

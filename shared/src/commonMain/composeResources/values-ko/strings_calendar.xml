@@ -75,6 +75,17 @@
     <string name="calendar_duration_hours_minutes">%1$d시간 %2$d분</string>
     <string name="calendar_whats_happening">무슨 일정인가요?</string>
     <string name="calendar_add_a_link">링크 추가</string>
+    <string name="calendar_add_a_location">위치 추가</string>
+    <string name="calendar_location_suggestions">장소 추천</string>
+    <string name="calendar_location_suggestions_subtitle">장소 이름은 OpenStreetMap의 Photon 서비스로 온라인에서 찾아요.</string>
+    <string name="calendar_openstreetmap_attribution">© OpenStreetMap 기여자</string>
+    <string name="calendar_open_in_openstreetmap">OpenStreetMap에서 열기</string>
+    <string name="calendar_search_places">장소 검색</string>
+    <string name="calendar_search_places_placeholder">장소나 주소 검색</string>
+    <string name="calendar_recent_places">최근</string>
+    <string name="calendar_place_results">결과</string>
+    <string name="calendar_search_places_hint">검색하려면 장소 이름이나 주소를 입력하세요.</string>
+    <string name="calendar_no_places_match">"%1$s"와 일치하는 장소가 없어요. 철자를 확인하거나 도시를 추가해 보세요.</string>
     <string name="calendar_add_a_description">설명 추가</string>
     <string name="calendar_delete_event">일정 삭제</string>
     <string name="calendar_duration">기간</string>

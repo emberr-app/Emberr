@@ -3,11 +3,13 @@ package com.emberr.presentation.calendar
 import androidx.compose.runtime.Composable
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.TaskSource
+import com.emberr.data.local.room.entity.locationCoordinates
 import com.emberr.data.local.room.entity.personNoteIdList
 import com.emberr.data.local.room.entity.shownOnDateString
 import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.domain.model.AllDaySpan
+import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.lastDate
 import com.emberr.domain.util.time.formatTimeOfDay
@@ -36,6 +38,8 @@ data class CalendarEvent(
     val description: String?,
     val recurrenceRule: RecurrenceRule?,
     val allDay: AllDaySpan?,
+    val location: String? = null,
+    val locationCoordinates: PlaceCoordinates? = null,
     val personNoteIds: List<String> = emptyList(),
     val birthdayPersonNoteId: String? = null
 )
@@ -77,6 +81,8 @@ fun CalendarTaskEntity.toCalendarEvent(): CalendarEvent? {
         sourceType = sourceType,
         url = url,
         description = description,
+        location = location,
+        locationCoordinates = locationCoordinates(),
         recurrenceRule = toRecurrenceRule(),
         allDay = toAllDaySpan(),
         personNoteIds = personNoteIdList()

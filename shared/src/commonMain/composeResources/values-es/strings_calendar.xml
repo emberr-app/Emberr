@@ -80,6 +80,17 @@
     <string name="calendar_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="calendar_whats_happening">¿Qué pasa?</string>
     <string name="calendar_add_a_link">Agregar un enlace</string>
+    <string name="calendar_add_a_location">Agregar una ubicación</string>
+    <string name="calendar_location_suggestions">Sugerencias de ubicación</string>
+    <string name="calendar_location_suggestions_subtitle">Los nombres de lugares se buscan en línea con el servicio Photon de OpenStreetMap.</string>
+    <string name="calendar_openstreetmap_attribution">© colaboradores de OpenStreetMap</string>
+    <string name="calendar_open_in_openstreetmap">Abrir en OpenStreetMap</string>
+    <string name="calendar_search_places">Buscar lugares</string>
+    <string name="calendar_search_places_placeholder">Busca un lugar o dirección</string>
+    <string name="calendar_recent_places">Recientes</string>
+    <string name="calendar_place_results">Resultados</string>
+    <string name="calendar_search_places_hint">Escribe el nombre de un lugar o una dirección para buscar.</string>
+    <string name="calendar_no_places_match">Ningún lugar coincide con "%1$s". Revisa la ortografía o agrega la ciudad.</string>
     <string name="calendar_add_a_description">Agregar una descripción</string>
     <string name="calendar_delete_event">Eliminar evento</string>
     <string name="calendar_duration">Duración</string>

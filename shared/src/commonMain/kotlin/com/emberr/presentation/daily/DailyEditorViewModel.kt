@@ -5,6 +5,7 @@ import com.emberr.domain.people.PeopleRepository
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.datesShownOn
+import com.emberr.data.local.room.entity.locationCoordinates
 import com.emberr.data.local.room.entity.personNoteIdList
 import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.data.local.room.entity.toRecurrenceRule
@@ -671,6 +672,8 @@ class DailyEditorViewModel(
         durationMinutes = durationMinutes,
         url = url,
         description = description,
+        location = location,
+        locationCoordinates = locationCoordinates(),
         recurrenceRule = toRecurrenceRule(),
         allDay = toAllDaySpan(),
         personNoteIds = personNoteIdList(),
@@ -731,6 +734,8 @@ class DailyEditorViewModel(
                         durationMinutes = current.durationMinutes,
                         url = current.url,
                         description = current.description,
+                        location = current.location,
+                        locationCoordinates = current.locationCoordinates,
                         allDay = current.allDay,
                         personNoteIds = current.personNoteIds
                     )
