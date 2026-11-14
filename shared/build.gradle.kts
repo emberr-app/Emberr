@@ -238,8 +238,12 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-tasks.withType<JavaExec>().matching { it.name == "run" || it.name == "desktopRun" }.configureEach {
+tasks.withType<JavaExec>().matching { it.name == "run" || it.name == "desktopRun" || it.name.startsWith("hotRun") }.configureEach {
     systemProperty("emberr.debugBuild", "true")
+}
+
+tasks.withType<JavaExec>().matching { it.name.startsWith("hotRun") }.configureEach {
+    systemProperty("skiko.renderApi", "OPENGL")
 }
 
 tasks.matching { it.name == "generateAndroidHostTestLintModel" || it.name == "lintAnalyzeAndroidHostTest" }.configureEach {
