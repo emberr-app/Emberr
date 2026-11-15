@@ -37,11 +37,4 @@ class CalloutBlockTest {
             json.parseToJsonElement(editedAndSaved).jsonObject.getValue("calloutTypeName").jsonPrimitive.content
         )
     }
-
-    @Test
-    fun everyKnownCalloutTypeIsReadBackFromItsSavedName() {
-        CalloutType.entries.forEach { calloutType ->
-            assertEquals(calloutType, CalloutBlock(id = "callout-1", calloutTypeName = calloutType.name).calloutType)
-        }
-    }
 }

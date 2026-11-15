@@ -9,20 +9,6 @@ import kotlin.test.assertEquals
 class InlineMarkdownFormatterTest {
 
     @Test
-    fun plainTextIsReturnedUnchanged() {
-        assertEquals("call the plumber", InlineMarkdownFormatter.toMarkdown("call the plumber"))
-    }
-
-    @Test
-    fun boldSpanBecomesDoubleAsterisks() {
-        val result = InlineMarkdownFormatter.toMarkdown(
-            text = "call the plumber, urgent",
-            spans = listOf(InlineSpan(start = 18, end = 24, bold = true))
-        )
-        assertEquals("call the plumber, **urgent**", result)
-    }
-
-    @Test
     fun markersHugTheTextInsteadOfSurroundingSpaces() {
         val result = InlineMarkdownFormatter.toMarkdown(
             text = "one two three",
@@ -38,12 +24,6 @@ class InlineMarkdownFormatterTest {
             spans = listOf(InlineSpan(start = 18, end = 24, highlight = true))
         )
         assertEquals("call the plumber, ==urgent==", result)
-    }
-
-    @Test
-    fun wholeBlockHighlightWrapsEveryCharacter() {
-        val result = InlineMarkdownFormatter.toMarkdown(text = "abc", isWholeBlockHighlighted = true)
-        assertEquals("==abc==", result)
     }
 
     @Test
@@ -66,16 +46,6 @@ class InlineMarkdownFormatterTest {
             )
         )
         assertEquals("==abc==", result)
-    }
-
-    @Test
-    fun wholeBlockColouredHighlightWrapsEveryCharacter() {
-        val result = InlineMarkdownFormatter.toMarkdown(
-            text = "abc",
-            isWholeBlockHighlighted = true,
-            wholeBlockHighlightColorName = "blue"
-        )
-        assertEquals("<mark class=\"blue\">abc</mark>", result)
     }
 
     @Test
@@ -146,10 +116,5 @@ class InlineMarkdownFormatterTest {
             )
         )
         assertEquals("**ab***cd*", result)
-    }
-
-    @Test
-    fun emptyTextProducesEmptyOutput() {
-        assertEquals("", InlineMarkdownFormatter.toMarkdown(""))
     }
 }

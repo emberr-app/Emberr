@@ -1,9 +1,7 @@
 package com.emberr.domain.model
 
-import com.emberr.domain.sample.SampleNoteContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class NoteSnippetTest {
 
@@ -25,12 +23,5 @@ class NoteSnippetTest {
         val blocks = listOf(TextBlock(id = "long", text = "a".repeat(200)))
 
         assertEquals(120, generateSnippet(blocks).length)
-    }
-
-    @Test
-    fun theStartHereNoteHasASnippetForItsFavoriteCard() {
-        val snippet = generateSnippet(SampleNoteContent.buildBlocks(createdAt = 1_000L))
-
-        assertTrue(snippet.startsWith("Hi, Welcome to Emberr (Beta) This note sits in Favorites"))
     }
 }

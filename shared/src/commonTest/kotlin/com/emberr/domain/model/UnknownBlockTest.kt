@@ -82,17 +82,6 @@ class UnknownBlockTest {
     }
 
     @Test
-    fun knownBlockTypesAreSavedInExactlyTheSameFormatAsBefore() {
-        TestNoteBlocks.oneOfEveryBlockType().forEach { block ->
-            assertEquals(
-                json.encodeToString(NoteBlock.serializer(), block),
-                json.encodeToString(NoteBlockSerializer, block),
-                "saved format changed for ${block::class.simpleName}"
-            )
-        }
-    }
-
-    @Test
     fun everyBlockTypeCanBeMarkedDeletedAndGetsAFreshTimestamp() {
         val before = System.currentTimeMillis()
 

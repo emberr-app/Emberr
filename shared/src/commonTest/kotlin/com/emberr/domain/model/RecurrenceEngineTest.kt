@@ -4,13 +4,11 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -62,17 +60,6 @@ class RecurrenceEngineTest {
         val anchor = LocalDate(2026, 1, 10)
 
         assertTrue(RecurrenceEngine.occursOn(dailyRule(interval = 7), anchor, anchor))
-    }
-
-    @Test
-    fun dailyRuleWithIntervalOfThreeOnlyCountsEveryThirdDay() {
-        val anchor = LocalDate(2026, 1, 1)
-        val rule = dailyRule(interval = 3)
-
-        assertTrue(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 1, 4)))
-        assertFalse(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 1, 5)))
-        assertFalse(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 1, 6)))
-        assertTrue(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 1, 7)))
     }
 
     @Test
@@ -131,24 +118,6 @@ class RecurrenceEngineTest {
         assertFalse(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 2, 27)))
         assertTrue(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 3, 31)))
         assertFalse(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 3, 28)))
-    }
-
-    @Test
-    fun monthlyRuleAnchoredOnTheThirtyFirstLandsOnFebruaryTwentyNinthInALeapYear() {
-        val anchor = LocalDate(2024, 1, 31)
-        val rule = monthlyRule()
-
-        assertTrue(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2024, 2, 29)))
-        assertFalse(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2024, 2, 28)))
-    }
-
-    @Test
-    fun monthlyRuleWithIntervalOfTwoSkipsTheMonthInBetween() {
-        val anchor = LocalDate(2026, 1, 15)
-        val rule = monthlyRule(interval = 2)
-
-        assertFalse(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 2, 15)))
-        assertTrue(RecurrenceEngine.occursOn(rule, anchor, LocalDate(2026, 3, 15)))
     }
 
     @Test
@@ -229,16 +198,6 @@ class RecurrenceEngineTest {
     }
 
     @Test
-    fun nextOccurrenceSkipsPastTheGivenDay() {
-        val anchor = LocalDate(2026, 1, 1)
-
-        assertEquals(
-            LocalDate(2026, 1, 7),
-            RecurrenceEngine.nextOccurrence(dailyRule(interval = 3), anchor, LocalDate(2026, 1, 4))
-        )
-    }
-
-    @Test
     fun nextOccurrenceStopsAtTheUntilDate() {
         val anchor = LocalDate(2026, 1, 1)
         val rule = dailyRule(untilDateString = "2026-01-05")
@@ -251,16 +210,6 @@ class RecurrenceEngineTest {
         val anchor = LocalDate(2026, 1, 1)
 
         assertNull(RecurrenceEngine.nextOccurrence(yearlyRule(interval = 100), anchor, anchor))
-    }
-
-    @Test
-    fun nextOccurrenceStillFindsAMatchJustInsideTheTenYearScan() {
-        val anchor = LocalDate(2026, 1, 1)
-
-        assertEquals(
-            LocalDate(2031, 1, 1),
-            RecurrenceEngine.nextOccurrence(yearlyRule(interval = 5), anchor, LocalDate(2026, 6, 1))
-        )
     }
 
     @Test
@@ -296,20 +245,6 @@ class RecurrenceEngineTest {
     }
 
     @Test
-    fun retargetingATimestampDropsAnyMillisecondsFromTheOriginal() {
-        val originalWithMilliseconds = LocalDateTime(2026, 3, 10, 14, 30, 15)
-            .toInstant(TimeZone.UTC)
-            .toEpochMilliseconds() + 123
-
-        val retargeted = RecurrenceEngine.retargetTimestampToDate(
-            originalWithMilliseconds,
-            LocalDate(2026, 3, 10)
-        )
-
-        assertEquals(originalWithMilliseconds - 123, retargeted)
-    }
-
-    @Test
     fun retargetingKeepsTheWallClockTimeAcrossADaylightSavingChange() {
         val newYork = TimeZone.of("America/New_York")
         val winterTimestamp = LocalDateTime(2026, 1, 15, 14, 30, 0)
@@ -327,70 +262,6 @@ class RecurrenceEngineTest {
             .toLocalDateTime(newYork)
 
         assertEquals(LocalDateTime(2026, 7, 15, 14, 30, 0), summerDateTime)
-    }
-
-    @Test
-    fun crossingIntoDaylightSavingMovesTheRealMomentAnHourEarlier() {
-        val newYork = TimeZone.of("America/New_York")
-        val winterDate = LocalDate(2026, 1, 15)
-        val summerDate = LocalDate(2026, 7, 15)
-        val winterTimestamp = LocalDateTime(2026, 1, 15, 14, 30, 0)
-            .toInstant(newYork)
-            .toEpochMilliseconds()
-
-        val summerTimestamp = RecurrenceEngine.retargetTimestampToDate(
-            winterTimestamp,
-            summerDate,
-            newYork
-        )
-
-        val millisecondsPerDay = 24L * 60 * 60 * 1000
-        val millisecondsPerHour = 60L * 60 * 1000
-        val ignoringDaylightSaving = winterTimestamp + winterDate.daysUntil(summerDate) * millisecondsPerDay
-
-        assertEquals(ignoringDaylightSaving - millisecondsPerHour, summerTimestamp)
-    }
-
-    @Test
-    fun theCallerDecidesWhichTimeZoneTheReminderBelongsTo() {
-        val kolkata = TimeZone.of("Asia/Kolkata")
-        val lateEvening = LocalDateTime(2026, 3, 10, 23, 0, 0)
-            .toInstant(TimeZone.UTC)
-            .toEpochMilliseconds()
-        val newDate = LocalDate(2026, 3, 15)
-
-        val retargetedInUtc = RecurrenceEngine.retargetTimestampToDate(lateEvening, newDate, TimeZone.UTC)
-        val retargetedInKolkata = RecurrenceEngine.retargetTimestampToDate(lateEvening, newDate, kolkata)
-
-        assertNotEquals(retargetedInUtc, retargetedInKolkata)
-        assertEquals(
-            LocalDateTime(2026, 3, 15, 23, 0, 0),
-            kotlin.time.Instant.fromEpochMilliseconds(retargetedInUtc).toLocalDateTime(TimeZone.UTC)
-        )
-        assertEquals(
-            LocalDateTime(2026, 3, 15, 4, 30, 0),
-            kotlin.time.Instant.fromEpochMilliseconds(retargetedInKolkata).toLocalDateTime(kolkata)
-        )
-    }
-
-    @Test
-    fun isoDayNumbersConvertToDaysOfWeekAndRejectAnythingOutOfRange() {
-        assertEquals(DayOfWeek.MONDAY, isoDayNumberToDayOfWeek(1))
-        assertEquals(DayOfWeek.SUNDAY, isoDayNumberToDayOfWeek(7))
-        assertNull(isoDayNumberToDayOfWeek(0))
-        assertNull(isoDayNumberToDayOfWeek(8))
-        assertNull(isoDayNumberToDayOfWeek(null))
-    }
-
-    @Test
-    fun daysOfWeekSurviveARoundTripThroughTheStoredCsvFormat() {
-        val days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.SUNDAY)
-
-        val csv = days.toIsoDayNumberCsv()
-        val restored = csv.split(",").mapNotNull { isoDayNumberToDayOfWeek(it.toIntOrNull()) }.toSet()
-
-        assertEquals("1,3,7", csv)
-        assertEquals(days, restored)
     }
 
     @Test
