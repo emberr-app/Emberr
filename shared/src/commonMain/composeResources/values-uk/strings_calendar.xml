@@ -39,7 +39,6 @@
     <string name="calendar_calendar_sidebar">Бічна панель календаря</string>
     <string name="calendar_search_events">Шукати події</string>
     <string name="calendar_settings">Налаштування</string>
-    <string name="calendar_settings_title">Налаштування календаря</string>
     <string name="calendar_no_events">Немає подій</string>
     <string name="calendar_add_category">Додати категорію</string>
     <string name="calendar_edit_category">Редагувати категорію</string>

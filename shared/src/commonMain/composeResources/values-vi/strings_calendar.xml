@@ -36,7 +36,6 @@
     <string name="calendar_calendar_sidebar">Thanh bên lịch</string>
     <string name="calendar_search_events">Tìm sự kiện</string>
     <string name="calendar_settings">Cài đặt</string>
-    <string name="calendar_settings_title">Cài đặt lịch</string>
     <string name="calendar_no_events">Không có sự kiện</string>
     <string name="calendar_add_category">Thêm danh mục</string>
     <string name="calendar_edit_category">Sửa danh mục</string>

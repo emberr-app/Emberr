@@ -36,7 +36,6 @@
     <string name="calendar_calendar_sidebar">日历侧边栏</string>
     <string name="calendar_search_events">搜索日程</string>
     <string name="calendar_settings">设置</string>
-    <string name="calendar_settings_title">日历设置</string>
     <string name="calendar_no_events">没有日程</string>
     <string name="calendar_add_category">添加类别</string>
     <string name="calendar_edit_category">编辑类别</string>

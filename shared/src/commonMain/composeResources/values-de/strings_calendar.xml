@@ -37,7 +37,6 @@
     <string name="calendar_calendar_sidebar">Kalender-Seitenleiste</string>
     <string name="calendar_search_events">Termine suchen</string>
     <string name="calendar_settings">Einstellungen</string>
-    <string name="calendar_settings_title">Kalendereinstellungen</string>
     <string name="calendar_no_events">Keine Termine</string>
     <string name="calendar_add_category">Kategorie hinzufügen</string>
     <string name="calendar_edit_category">Kategorie bearbeiten</string>

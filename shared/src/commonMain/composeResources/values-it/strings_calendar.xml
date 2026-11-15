@@ -37,7 +37,6 @@
     <string name="calendar_calendar_sidebar">Barra laterale calendario</string>
     <string name="calendar_search_events">Cerca eventi</string>
     <string name="calendar_settings">Impostazioni</string>
-    <string name="calendar_settings_title">Impostazioni calendario</string>
     <string name="calendar_no_events">Nessun evento</string>
     <string name="calendar_add_category">Aggiungi categoria</string>
     <string name="calendar_edit_category">Modifica categoria</string>

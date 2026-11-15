@@ -36,7 +36,6 @@
     <string name="calendar_calendar_sidebar">캘린더 사이드바</string>
     <string name="calendar_search_events">일정 검색</string>
     <string name="calendar_settings">설정</string>
-    <string name="calendar_settings_title">캘린더 설정</string>
     <string name="calendar_no_events">일정 없음</string>
     <string name="calendar_add_category">카테고리 추가</string>
     <string name="calendar_edit_category">카테고리 편집</string>
