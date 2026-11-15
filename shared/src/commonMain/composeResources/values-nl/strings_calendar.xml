@@ -93,7 +93,6 @@
     <string name="calendar_add_a_link">Link toevoegen</string>
     <string name="calendar_add_a_location">Locatie toevoegen</string>
     <string name="calendar_location_suggestions">Locatiesuggesties</string>
-    <string name="calendar_location_suggestions_subtitle">Plaatsnamen worden online opgezocht met de Photon-dienst van OpenStreetMap.</string>
     <string name="calendar_openstreetmap_attribution">© OpenStreetMap-bijdragers</string>
     <string name="calendar_open_in_openstreetmap">Openen in OpenStreetMap</string>
     <string name="calendar_search_places">Plaatsen zoeken</string>
@@ -159,8 +158,8 @@
         <item quantity="other">%1$d eerdere afspraken als niet voltooid markeren?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">Elke voorbije dag van een herhalende afspraak telt als één afspraak.</string>
-    <string name="calendar_mark_as_done">Als voltooid markeren</string>
-    <string name="calendar_mark_as_not_done">Als niet voltooid markeren</string>
+    <string name="calendar_mark_as_done">Voltooid</string>
+    <string name="calendar_mark_as_not_done">Niet voltooid</string>
     <string name="calendar_no_past_events_to_change">Er zijn geen eerdere afspraken om te wijzigen.</string>
     <string name="calendar_delete_category_question">"%1$s" verwijderen?</string>
     <plurals name="calendar_events_use_category">

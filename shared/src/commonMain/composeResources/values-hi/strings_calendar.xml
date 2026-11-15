@@ -93,7 +93,6 @@
     <string name="calendar_add_a_link">लिंक जोड़ें</string>
     <string name="calendar_add_a_location">स्थान जोड़ें</string>
     <string name="calendar_location_suggestions">स्थान सुझाव</string>
-    <string name="calendar_location_suggestions_subtitle">स्थानों के नाम OpenStreetMap की Photon सेवा से ऑनलाइन खोजे जाते हैं।</string>
     <string name="calendar_openstreetmap_attribution">© OpenStreetMap योगदानकर्ता</string>
     <string name="calendar_open_in_openstreetmap">OpenStreetMap में खोलें</string>
     <string name="calendar_search_places">स्थान खोजें</string>
@@ -159,8 +158,8 @@
         <item quantity="other">%1$d पिछले इवेंट को अधूरा मार्क करें?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">दोहराए जाने वाले इवेंट का हर पिछला दिन एक इवेंट गिना जाता है।</string>
-    <string name="calendar_mark_as_done">पूरा मार्क करें</string>
-    <string name="calendar_mark_as_not_done">अधूरा मार्क करें</string>
+    <string name="calendar_mark_as_done">पूरे</string>
+    <string name="calendar_mark_as_not_done">अधूरे</string>
     <string name="calendar_no_past_events_to_change">बदलने के लिए कोई पिछला इवेंट नहीं है।</string>
     <string name="calendar_delete_category_question">"%1$s" हटाएं?</string>
     <plurals name="calendar_events_use_category">

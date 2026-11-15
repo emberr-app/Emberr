@@ -88,7 +88,6 @@
     <string name="calendar_add_a_link">添加链接</string>
     <string name="calendar_add_a_location">添加地点</string>
     <string name="calendar_location_suggestions">地点建议</string>
-    <string name="calendar_location_suggestions_subtitle">地点名称通过 OpenStreetMap 的 Photon 服务在线查找。</string>
     <string name="calendar_openstreetmap_attribution">© OpenStreetMap 贡献者</string>
     <string name="calendar_open_in_openstreetmap">在 OpenStreetMap 中打开</string>
     <string name="calendar_search_places">搜索地点</string>
@@ -150,8 +149,8 @@
         <item quantity="other">将 %1$d 个过去的日程标记为未完成？</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">重复日程的每个过去日期都算作一个日程。</string>
-    <string name="calendar_mark_as_done">标记为已完成</string>
-    <string name="calendar_mark_as_not_done">标记为未完成</string>
+    <string name="calendar_mark_as_done">已完成</string>
+    <string name="calendar_mark_as_not_done">未完成</string>
     <string name="calendar_no_past_events_to_change">没有需要更改的过去日程。</string>
     <string name="calendar_delete_category_question">删除"%1$s"？</string>
     <plurals name="calendar_events_use_category">

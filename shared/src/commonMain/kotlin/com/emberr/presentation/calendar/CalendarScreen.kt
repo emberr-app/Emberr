@@ -103,6 +103,9 @@ import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
+import emberr.shared.generated.resources.x
+import emberr.shared.generated.resources.common_close
 import com.emberr.presentation.shared.components.EmberrChoiceMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.LocalTopHeaderButtonTint
@@ -771,6 +774,17 @@ fun CalendarScreen(
         expanded = showSettingsSheet,
         onDismiss = { showSettingsSheet = false },
         title = stringResource(Res.string.calendar_settings_title),
+        headerAction = if (isDesktopPlatform) {
+            EmberrBottomSheetAction(
+                icon = painterResource(Res.drawable.x),
+                contentDescription = stringResource(Res.string.common_close),
+                tooltip = stringResource(Res.string.common_close),
+                closesSheet = true,
+                onClick = {}
+            )
+        } else {
+            null
+        },
         contentHorizontalPadding = 0.dp
     ) {
         CalendarSettingsContent(

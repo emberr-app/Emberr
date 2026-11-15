@@ -91,7 +91,6 @@ import emberr.shared.generated.resources.calendar_birthdays
 import emberr.shared.generated.resources.calendar_close_sidebar
 import emberr.shared.generated.resources.calendar_general
 import emberr.shared.generated.resources.calendar_location_suggestions
-import emberr.shared.generated.resources.calendar_location_suggestions_subtitle
 import emberr.shared.generated.resources.calendar_reminder_time
 import emberr.shared.generated.resources.calendar_views
 import emberr.shared.generated.resources.chevron_right
@@ -389,7 +388,6 @@ fun CalendarSettingsContent(
             SettingsToggleRow(
                 icon = painterResource(Res.drawable.map_pin),
                 title = stringResource(Res.string.calendar_location_suggestions),
-                subtitle = stringResource(Res.string.calendar_location_suggestions_subtitle),
                 isChecked = areLocationSuggestionsOn,
                 onCheckedChange = onLocationSuggestionsOnChange
             )

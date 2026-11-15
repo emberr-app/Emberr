@@ -93,7 +93,6 @@
     <string name="calendar_add_a_link">Aggiungi un link</string>
     <string name="calendar_add_a_location">Aggiungi un luogo</string>
     <string name="calendar_location_suggestions">Suggerimenti di luoghi</string>
-    <string name="calendar_location_suggestions_subtitle">I nomi dei luoghi vengono cercati online con il servizio Photon di OpenStreetMap.</string>
     <string name="calendar_openstreetmap_attribution">© collaboratori di OpenStreetMap</string>
     <string name="calendar_open_in_openstreetmap">Apri in OpenStreetMap</string>
     <string name="calendar_search_places">Cerca luoghi</string>
@@ -159,8 +158,8 @@
         <item quantity="other">Segnare %1$d eventi passati come non completati?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">Ogni giorno passato di un evento ricorrente conta come un evento.</string>
-    <string name="calendar_mark_as_done">Segna come completati</string>
-    <string name="calendar_mark_as_not_done">Segna come non completati</string>
+    <string name="calendar_mark_as_done">Completati</string>
+    <string name="calendar_mark_as_not_done">Non completati</string>
     <string name="calendar_no_past_events_to_change">Non ci sono eventi passati da modificare.</string>
     <string name="calendar_delete_category_question">Eliminare "%1$s"?</string>
     <plurals name="calendar_events_use_category">

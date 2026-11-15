@@ -88,7 +88,6 @@
     <string name="calendar_add_a_link">リンクを追加</string>
     <string name="calendar_add_a_location">場所を追加</string>
     <string name="calendar_location_suggestions">場所の候補</string>
-    <string name="calendar_location_suggestions_subtitle">場所の名前は OpenStreetMap の Photon サービスでオンライン検索されます。</string>
     <string name="calendar_openstreetmap_attribution">© OpenStreetMap 貢献者</string>
     <string name="calendar_open_in_openstreetmap">OpenStreetMap で開く</string>
     <string name="calendar_search_places">場所を検索</string>
@@ -150,8 +149,8 @@
         <item quantity="other">過去の予定%1$d件を未完了にしますか？</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">繰り返しの予定は、過去の1日ごとに1件として数えます。</string>
-    <string name="calendar_mark_as_done">完了にする</string>
-    <string name="calendar_mark_as_not_done">未完了にする</string>
+    <string name="calendar_mark_as_done">完了</string>
+    <string name="calendar_mark_as_not_done">未完了</string>
     <string name="calendar_no_past_events_to_change">変更する過去の予定はありません。</string>
     <string name="calendar_delete_category_question">「%1$s」を削除しますか？</string>
     <plurals name="calendar_events_use_category">

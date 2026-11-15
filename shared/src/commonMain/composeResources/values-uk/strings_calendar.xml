@@ -103,7 +103,6 @@
     <string name="calendar_add_a_link">Додати посилання</string>
     <string name="calendar_add_a_location">Додати місце</string>
     <string name="calendar_location_suggestions">Підказки місць</string>
-    <string name="calendar_location_suggestions_subtitle">Назви місць шукаються онлайн через сервіс Photon від OpenStreetMap.</string>
     <string name="calendar_openstreetmap_attribution">© учасники OpenStreetMap</string>
     <string name="calendar_open_in_openstreetmap">Відкрити в OpenStreetMap</string>
     <string name="calendar_search_places">Пошук місць</string>
@@ -177,8 +176,8 @@
         <item quantity="other">Позначити %1$d минулої події як невиконані?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">Кожен минулий день повторюваної події рахується як окрема подія.</string>
-    <string name="calendar_mark_as_done">Позначити як виконані</string>
-    <string name="calendar_mark_as_not_done">Позначити як невиконані</string>
+    <string name="calendar_mark_as_done">Виконано</string>
+    <string name="calendar_mark_as_not_done">Не виконано</string>
     <string name="calendar_no_past_events_to_change">Немає минулих подій для зміни.</string>
     <string name="calendar_delete_category_question">Видалити «%1$s»?</string>
     <plurals name="calendar_events_use_category">
