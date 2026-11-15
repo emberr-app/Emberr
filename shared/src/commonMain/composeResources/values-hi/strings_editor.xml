@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">तीन बिंदु</string>
     <string name="editor_current_time">मौजूदा समय</string>
     <string name="editor_current_date">मौजूदा तारीख</string>
+    <string name="editor_current_weekday">मौजूदा सप्ताह का दिन</string>
+    <string name="editor_template_placeholder_hint">इस टेम्पलेट का उपयोग करने पर {date}, {time} और {weekday} बदल दिए जाते हैं।</string>
     <string name="editor_slash_section_basic_blocks">बुनियादी ब्लॉक</string>
     <string name="editor_slash_section_media_links">मीडिया और लिंक</string>
     <string name="editor_slash_section_advanced_blocks">उन्नत ब्लॉक</string>

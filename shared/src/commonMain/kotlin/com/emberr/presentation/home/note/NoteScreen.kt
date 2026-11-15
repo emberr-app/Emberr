@@ -104,6 +104,7 @@ import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.EditorEventBus
 import com.emberr.presentation.shared.editor.NOTE_TITLE_FIELD_ID
+import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.presentation.shared.editor.text.withTextInsertedAtCursor
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.dateAndTimeSlashMenuSection
@@ -204,6 +205,7 @@ import emberr.shared.generated.resources.note_copy_text
 import emberr.shared.generated.resources.note_cover_options
 import emberr.shared.generated.resources.note_download_markdown
 import emberr.shared.generated.resources.note_download_pdf
+import emberr.shared.generated.resources.editor_template_placeholder_hint
 import emberr.shared.generated.resources.note_editing_template
 import emberr.shared.generated.resources.note_empty_note_placeholder
 import emberr.shared.generated.resources.note_export_note
@@ -630,6 +632,7 @@ fun NoteScreen(
         }
     }
 
+    CompositionLocalProvider(LocalIsEditingTemplate provides isEditingTemplate) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
@@ -1056,6 +1059,7 @@ fun NoteScreen(
             }
         }
     }
+    }
 }
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
@@ -1207,6 +1211,15 @@ private fun NoteHeader(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+
+            if (LocalIsEditingTemplate.current) {
+                Text(
+                    text = stringResource(Res.string.editor_template_placeholder_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+            }
         }
     }
 }
@@ -1229,6 +1242,7 @@ private fun NoteTitleField(
     var isTitleFocused by remember { mutableStateOf(false) }
     val latestShownValue by rememberUpdatedState(shownValue)
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
+    val isEditingTemplate = LocalIsEditingTemplate.current
     var slashIndex by remember { mutableStateOf<Int?>(null) }
     val slashQuery = slashIndex?.let { titleSlashQueryOf(shownValue, it) }
     var slashMenuSelectedIndex by remember(slashQuery) { mutableIntStateOf(0) }
@@ -1245,9 +1259,9 @@ private fun NoteTitleField(
     }
 
     val slashMenuLabels = rememberSlashMenuLabels()
-    val slashMenuSection = remember(slashQuery, usesTwentyFourHourClock, slashMenuLabels) {
+    val slashMenuSection = remember(slashQuery, usesTwentyFourHourClock, isEditingTemplate, slashMenuLabels) {
         slashQuery?.let { query ->
-            dateAndTimeSlashMenuSection(slashMenuLabels, ::replaceSlashQueryWith, usesTwentyFourHourClock)
+            dateAndTimeSlashMenuSection(slashMenuLabels, ::replaceSlashQueryWith, usesTwentyFourHourClock, isEditingTemplate)
                 .let { section -> section.copy(items = section.items.filter { it.matchesSlashQuery(query) }) }
                 .takeIf { it.items.isNotEmpty() }
         }

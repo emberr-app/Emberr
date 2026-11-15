@@ -21,6 +21,7 @@ import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.at
 import emberr.shared.generated.resources.bookmark
 import emberr.shared.generated.resources.calendar_date
+import emberr.shared.generated.resources.calendar_day
 import emberr.shared.generated.resources.card_edit2
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.clock_circle
@@ -79,6 +80,7 @@ import emberr.shared.generated.resources.editor_block_toggle_list
 import emberr.shared.generated.resources.editor_block_voice_note
 import emberr.shared.generated.resources.editor_block_web_bookmark
 import emberr.shared.generated.resources.editor_current_date
+import emberr.shared.generated.resources.editor_current_weekday
 import emberr.shared.generated.resources.editor_current_time
 import emberr.shared.generated.resources.editor_format_bold
 import emberr.shared.generated.resources.editor_format_highlight
@@ -105,6 +107,7 @@ enum class KeyboardToolbarItem(val titleResource: StringResource) {
     SELECT_BLOCK(Res.string.editor_toolbar_select_block),
     CURRENT_TIME(Res.string.editor_current_time),
     CURRENT_DATE(Res.string.editor_current_date),
+    CURRENT_WEEKDAY(Res.string.editor_current_weekday),
     TEXT(Res.string.editor_block_text),
     HEADING_1(Res.string.editor_block_heading_1),
     HEADING_2(Res.string.editor_block_heading_2),
@@ -220,6 +223,7 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.SELECT_BLOCK -> ToolbarItemDrawable(Res.drawable.mouse_square2, item, tint, 16.dp)
         KeyboardToolbarItem.CURRENT_TIME -> ToolbarItemDrawable(Res.drawable.clock_circle, item, tint, 17.dp)
         KeyboardToolbarItem.CURRENT_DATE -> ToolbarItemDrawable(Res.drawable.calendar_date, item, tint, 17.dp)
+        KeyboardToolbarItem.CURRENT_WEEKDAY -> ToolbarItemDrawable(Res.drawable.calendar_day, item, tint, 17.dp)
         KeyboardToolbarItem.TEXT -> Icon(Icons.AutoMirrored.Filled.Subject, item.label(), tint = tint, modifier = Modifier.size(19.dp))
         KeyboardToolbarItem.HEADING_1 -> Text("H1", style = MaterialTheme.typography.labelSmall, color = tint)
         KeyboardToolbarItem.HEADING_2 -> Text("H2", style = MaterialTheme.typography.labelSmall, color = tint)

@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">Three Dots</string>
     <string name="editor_current_time">Current Time</string>
     <string name="editor_current_date">Current Date</string>
+    <string name="editor_current_weekday">Current Weekday</string>
+    <string name="editor_template_placeholder_hint">{date}, {time} and {weekday} are replaced when you use this template.</string>
     <string name="editor_slash_section_basic_blocks">Basic Blocks</string>
     <string name="editor_slash_section_media_links">Media &amp; Links</string>
     <string name="editor_slash_section_advanced_blocks">Advanced Blocks</string>

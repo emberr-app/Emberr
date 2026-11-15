@@ -16,6 +16,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import kotlin.math.roundToInt
 import com.emberr.presentation.shared.editor.links.CanvasLinkMenu
@@ -33,8 +34,9 @@ internal fun rememberSlashMenuSections(
     onChooseHighlightColor: () -> Unit
 ): List<SlashMenuSectionData> {
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
+    val isEditingTemplate = LocalIsEditingTemplate.current
     val slashMenuLabels = rememberSlashMenuLabels()
-    return remember(slashQuery, isSlashMenuActiveHere, customProperties, usesTwentyFourHourClock, slashMenuLabels) {
+    return remember(slashQuery, isSlashMenuActiveHere, customProperties, usesTwentyFourHourClock, isEditingTemplate, slashMenuLabels) {
         if (isSlashMenuActiveHere) {
             filteredSlashMenuSections(
                 labels = slashMenuLabels,
@@ -53,7 +55,8 @@ internal fun rememberSlashMenuSections(
                 onInsertMediaBlock = { actions.onInsertMediaBlock(it) },
                 onInsertText = { actions.onReplaceSlashQuery("$it ") },
                 usesTwentyFourHourClock = usesTwentyFourHourClock,
-                customProperties = customProperties
+                customProperties = customProperties,
+                insertsTemplatePlaceholders = isEditingTemplate
             )
         } else {
             emptyList()

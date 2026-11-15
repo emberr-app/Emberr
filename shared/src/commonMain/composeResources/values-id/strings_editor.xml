@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">Tiga titik</string>
     <string name="editor_current_time">Waktu saat ini</string>
     <string name="editor_current_date">Tanggal saat ini</string>
+    <string name="editor_current_weekday">Hari saat ini</string>
+    <string name="editor_template_placeholder_hint">{date}, {time}, dan {weekday} akan diganti saat Anda menggunakan templat ini.</string>
     <string name="editor_slash_section_basic_blocks">Blok dasar</string>
     <string name="editor_slash_section_media_links">Media &amp; tautan</string>
     <string name="editor_slash_section_advanced_blocks">Blok lanjutan</string>

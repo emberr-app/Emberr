@@ -18,6 +18,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.bookmark
 import emberr.shared.generated.resources.calendar_date
+import emberr.shared.generated.resources.calendar_day
 import emberr.shared.generated.resources.card_edit2
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.clock_circle
@@ -52,6 +53,10 @@ import emberr.shared.generated.resources.unordered_list
 import org.koin.compose.koinInject
 import com.emberr.presentation.shared.editor.text.currentDateText
 import com.emberr.presentation.shared.editor.text.currentTimeText
+import com.emberr.presentation.shared.editor.text.currentWeekdayText
+import com.emberr.domain.template.TEMPLATE_DATE_PLACEHOLDER
+import com.emberr.domain.template.TEMPLATE_TIME_PLACEHOLDER
+import com.emberr.domain.template.TEMPLATE_WEEKDAY_PLACEHOLDER
 import emberr.shared.generated.resources.editor_align_center
 import emberr.shared.generated.resources.editor_align_justify
 import emberr.shared.generated.resources.editor_align_left
@@ -81,6 +86,7 @@ import emberr.shared.generated.resources.editor_block_watchlist
 import emberr.shared.generated.resources.editor_block_web_bookmark
 import emberr.shared.generated.resources.editor_current_date
 import emberr.shared.generated.resources.editor_current_time
+import emberr.shared.generated.resources.editor_current_weekday
 import emberr.shared.generated.resources.editor_divider_solid_line
 import emberr.shared.generated.resources.editor_divider_three_dots
 import emberr.shared.generated.resources.editor_format_bold_text
@@ -149,6 +155,7 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_divider_three_dots,
     Res.string.editor_current_time,
     Res.string.editor_current_date,
+    Res.string.editor_current_weekday,
     Res.string.editor_slash_section_basic_blocks,
     Res.string.editor_slash_section_media_links,
     Res.string.editor_slash_section_advanced_blocks,
@@ -183,7 +190,8 @@ fun buildSlashMenuSections(
     onInsertMediaBlock: (String) -> Unit,
     onInsertText: (String) -> Unit,
     usesTwentyFourHourClock: Boolean,
-    customProperties: List<CustomPropertyEntity> = emptyList()
+    customProperties: List<CustomPropertyEntity> = emptyList(),
+    insertsTemplatePlaceholders: Boolean = false
 ): List<SlashMenuSectionData> = listOf(
     SlashMenuSectionData(labels[Res.string.editor_slash_section_basic_blocks], listOf(
         SlashMenuItemData(labels[Res.string.editor_block_text], Icons.AutoMirrored.Filled.Subject) { onChangeBlockType("text") },
@@ -215,7 +223,7 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_credentials], Res.drawable.lock_password) { onInsertMediaBlock("credentials") }
             .copy(searchWords = listOf("login", "password", "credentials", "account"))
     )),
-    dateAndTimeSlashMenuSection(labels, onInsertText, usesTwentyFourHourClock),
+    dateAndTimeSlashMenuSection(labels, onInsertText, usesTwentyFourHourClock, insertsTemplatePlaceholders),
     SlashMenuSectionData(
         labels[Res.string.editor_slash_section_properties],
         PropertyType.entries.filterNot { it.isOnlyForDatabases }.map { propertyType ->
@@ -249,10 +257,22 @@ fun buildSlashMenuSections(
     )),
 )
 
-fun dateAndTimeSlashMenuSection(labels: SlashMenuLabels, onInsertText: (String) -> Unit, usesTwentyFourHourClock: Boolean) =
+fun dateAndTimeSlashMenuSection(
+    labels: SlashMenuLabels,
+    onInsertText: (String) -> Unit,
+    usesTwentyFourHourClock: Boolean,
+    insertsTemplatePlaceholders: Boolean = false
+) =
     SlashMenuSectionData(labels[Res.string.editor_slash_section_date_time], listOf(
-        SlashMenuItemData(labels[Res.string.editor_current_time], Res.drawable.clock_circle) { onInsertText(currentTimeText(usesTwentyFourHourClock)) },
-        SlashMenuItemData(labels[Res.string.editor_current_date], Res.drawable.calendar_date) { onInsertText(currentDateText()) }
+        SlashMenuItemData(labels[Res.string.editor_current_time], Res.drawable.clock_circle) {
+            onInsertText(if (insertsTemplatePlaceholders) TEMPLATE_TIME_PLACEHOLDER else currentTimeText(usesTwentyFourHourClock))
+        },
+        SlashMenuItemData(labels[Res.string.editor_current_date], Res.drawable.calendar_date) {
+            onInsertText(if (insertsTemplatePlaceholders) TEMPLATE_DATE_PLACEHOLDER else currentDateText())
+        },
+        SlashMenuItemData(labels[Res.string.editor_current_weekday], Res.drawable.calendar_day) {
+            onInsertText(if (insertsTemplatePlaceholders) TEMPLATE_WEEKDAY_PLACEHOLDER else currentWeekdayText())
+        }
     ))
 
 fun buildSlashMenuSearchTexts(labels: SlashMenuLabels, customProperties: List<CustomPropertyEntity> = emptyList()): List<String> =
@@ -284,7 +304,8 @@ fun filteredSlashMenuSections(
     onInsertMediaBlock: (String) -> Unit,
     onInsertText: (String) -> Unit,
     usesTwentyFourHourClock: Boolean,
-    customProperties: List<CustomPropertyEntity> = emptyList()
+    customProperties: List<CustomPropertyEntity> = emptyList(),
+    insertsTemplatePlaceholders: Boolean = false
 ): List<SlashMenuSectionData> = buildSlashMenuSections(
     labels,
     onChangeBlockType,
@@ -294,7 +315,8 @@ fun filteredSlashMenuSections(
     onInsertMediaBlock,
     onInsertText,
     usesTwentyFourHourClock,
-    customProperties
+    customProperties,
+    insertsTemplatePlaceholders
 ).map { section ->
     section.copy(items = section.items.filter { it.matchesSlashQuery(query) })
 }.filter { it.items.isNotEmpty() }
