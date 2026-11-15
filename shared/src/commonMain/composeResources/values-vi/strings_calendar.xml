@@ -14,7 +14,6 @@
         <item quantity="other">+%1$d mục khác</item>
     </plurals>
     <string name="calendar_untitled_event">Sự kiện không có tiêu đề</string>
-    <string name="calendar_close_sidebar">Đóng thanh bên</string>
     <string name="calendar_views">Chế độ xem</string>
     <string name="calendar_general">Chung</string>
     <string name="calendar_birthdays">Sinh nhật</string>
@@ -33,7 +32,6 @@
     <string name="calendar_hide_panel">Ẩn bảng lịch</string>
     <string name="calendar_show_panel">Hiện bảng lịch</string>
     <string name="calendar_calendar_settings">Cài đặt lịch</string>
-    <string name="calendar_calendar_sidebar">Thanh bên lịch</string>
     <string name="calendar_search_events">Tìm sự kiện</string>
     <string name="calendar_settings">Cài đặt</string>
     <string name="calendar_no_events">Không có sự kiện</string>

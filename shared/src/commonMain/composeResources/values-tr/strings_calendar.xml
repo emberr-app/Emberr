@@ -15,7 +15,6 @@
         <item quantity="other">+%1$d daha</item>
     </plurals>
     <string name="calendar_untitled_event">Adsız etkinlik</string>
-    <string name="calendar_close_sidebar">Kenar çubuğunu kapat</string>
     <string name="calendar_views">Görünümler</string>
     <string name="calendar_general">Genel</string>
     <string name="calendar_birthdays">Doğum günleri</string>
@@ -34,7 +33,6 @@
     <string name="calendar_hide_panel">Takvim panelini gizle</string>
     <string name="calendar_show_panel">Takvim panelini göster</string>
     <string name="calendar_calendar_settings">Takvim ayarları</string>
-    <string name="calendar_calendar_sidebar">Takvim kenar çubuğu</string>
     <string name="calendar_search_events">Etkinlik ara</string>
     <string name="calendar_settings">Ayarlar</string>
     <string name="calendar_no_events">Etkinlik yok</string>

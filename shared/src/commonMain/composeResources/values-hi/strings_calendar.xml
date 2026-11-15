@@ -15,7 +15,6 @@
         <item quantity="other">+%1$d और</item>
     </plurals>
     <string name="calendar_untitled_event">बिना शीर्षक इवेंट</string>
-    <string name="calendar_close_sidebar">साइडबार बंद करें</string>
     <string name="calendar_views">व्यू</string>
     <string name="calendar_general">सामान्य</string>
     <string name="calendar_birthdays">जन्मदिन</string>
@@ -34,7 +33,6 @@
     <string name="calendar_hide_panel">कैलेंडर पैनल छिपाएँ</string>
     <string name="calendar_show_panel">कैलेंडर पैनल दिखाएँ</string>
     <string name="calendar_calendar_settings">कैलेंडर सेटिंग</string>
-    <string name="calendar_calendar_sidebar">कैलेंडर साइडबार</string>
     <string name="calendar_search_events">इवेंट खोजें</string>
     <string name="calendar_settings">सेटिंग</string>
     <string name="calendar_no_events">कोई इवेंट नहीं</string>
