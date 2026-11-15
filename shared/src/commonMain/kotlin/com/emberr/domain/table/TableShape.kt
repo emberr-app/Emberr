@@ -23,6 +23,8 @@ fun TableBlock.effectiveColumnIds(): List<String> {
     }
 }
 
+fun TableBlock.hasStoredIds(): Boolean = rowIds == effectiveRowIds() && columnIds == effectiveColumnIds()
+
 @OptIn(ExperimentalUuidApi::class)
 fun newTableLineId(): String = Uuid.random().toString()
 
