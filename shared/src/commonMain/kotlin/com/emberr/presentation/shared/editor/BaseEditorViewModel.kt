@@ -830,6 +830,7 @@ abstract class BaseEditorViewModel(
 
     init {
         viewModelScope.launch { databaseBlockEditor.keepDatabaseSettingsUpdated() }
+        viewModelScope.launch { databaseBlockEditor.restoreColumnsEditedAfterTheyWereRemoved() }
     }
 
     private fun DatabaseBlock.changedTo(changedBlock: DatabaseBlock, now: Long): DatabaseBlock =

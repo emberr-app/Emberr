@@ -67,6 +67,20 @@ The merge is skipped (the newer table wins whole) when there is no base, when on
 
 The code is in `TableBlockMerge.kt`. Ids are in `TableShape.kt`.
 
+## Databases
+
+A database is three layers, and each one merges on its own:
+
+- **The database block** holds the settings: columns, widths, formulas, color rules, cell colors and views. Each setting has its own time. Two devices changing different settings keep both. If both change the same setting, the newer wins.
+- **Each row is a note of its own.** Rows sync like any other note, so two devices editing different rows never conflict, and two new rows are both kept. A row's title, folder and icon have their own times.
+- **Each cell is a property block in its row's note.** Two cells in the same row are both kept. A Text cell edited on both devices is merged word by word. Other cell types (date, tags, number, checkbox, single choice) take the newer value.
+
+A view is saved in six parts: appearance, hidden columns, grouping, row order, filters and sorts. Each part has its own time. One device adding a filter and another reordering rows in the same view keeps both. If both change the same part, the newer wins that part only. A view saved before part times existed still lets the newer copy win whole.
+
+A column removed on one device comes back if a cell in it that holds a value was edited on the other device after the removal. This is checked when the database is shown, and the column returns with its default settings (its width, formula and filters stay removed).
+
+A row moved to the trash on one device and edited on the other: the edit is always kept. The row is in the trash or not depending on which device saved the note last.
+
 ## When the merge runs
 
 | Situation | What happens |
@@ -102,6 +116,7 @@ A base is deleted when its block is deleted. Notes that already existed when the
 - Properties other than Text (phone, email, link, number, formula, dates, tags, people) are not merged. The newer one wins.
 - Text inside one canvas box is not merged by word. The newer version of that box wins.
 - Block order in a note is decided by the newer note.
+- Two devices changing the same part of a database view (for example both reordering rows) keep only the newer change.
 - When two devices both reorder the same table before syncing, only the newer device's order is kept. Nothing is deleted.
 - Older app versions cannot sync tables with ids. The sync versions were raised (LAN 4, self-host manifest 3, note payload 2), so they ask for an update.
 
