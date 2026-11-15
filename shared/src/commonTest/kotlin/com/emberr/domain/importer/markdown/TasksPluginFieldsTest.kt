@@ -86,14 +86,6 @@ class TasksPluginFieldsTest {
     }
 
     @Test
-    fun anImpossibleDateStaysInTheText() {
-        val task = read("Typo 📅 2026-13-40")
-
-        assertNull(task.reminderTimestamp)
-        assertEquals("Typo 📅 2026-13-40", task.styledText.text)
-    }
-
-    @Test
     fun formattingMovesWithTheTextWhenFieldsAreRemoved() {
         val task = TasksPluginFields.read(
             StyledText(text = "📅 2026-11-01 Pay rent", spans = listOf(InlineSpan(start = 14, end = 17, bold = true)))

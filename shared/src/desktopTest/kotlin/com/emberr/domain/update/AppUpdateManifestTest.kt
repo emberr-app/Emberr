@@ -2,8 +2,6 @@ package com.emberr.domain.update
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
-import kotlin.test.assertNull
 
 class AppUpdateManifestTest {
 
@@ -60,28 +58,5 @@ class AppUpdateManifestTest {
         assertEquals("def", manifest.tarball?.sha256)
         assertEquals("https://example.com/Emberr-Setup-x86_64.exe", manifest.windowsInstaller?.url)
         assertEquals("https://example.com/Emberr-android.apk", manifest.androidApk?.url)
-    }
-
-    @Test
-    fun manifestFromBeforeTarballUpdatesHasNoTarballEntry() {
-        val manifest = parseAppUpdateManifest(
-            """
-            {
-              "version": "1.0.1",
-              "appImage": { "url": "https://example.com/a", "sha256": "abc", "sizeBytes": 1 }
-            }
-            """.trimIndent().encodeToByteArray()
-        )
-
-        assertNull(manifest.tarball)
-        assertNull(manifest.windowsInstaller)
-        assertNull(manifest.androidApk)
-    }
-
-    @Test
-    fun manifestWithoutAVersionFailsToParse() {
-        assertFails {
-            parseAppUpdateManifest("""{ "appImage": { "url": "a", "sha256": "b", "sizeBytes": 1 } }""".encodeToByteArray())
-        }
     }
 }

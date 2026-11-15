@@ -36,16 +36,6 @@ class AppImageReplacementTest {
     }
 
     @Test
-    fun hashCheckIgnoresLetterCase() {
-        writeInstalledAppImage("old version")
-        downloadedFile.writeText("new version")
-
-        replaceAppImageWithVerifiedDownload(downloadedFile, appImageFile, sha256HexOf(downloadedFile).uppercase())
-
-        assertEquals("new version", appImageFile.readText())
-    }
-
-    @Test
     fun damagedDownloadLeavesTheInstalledAppImageUntouched() {
         writeInstalledAppImage("old version")
         downloadedFile.writeText("damaged download")

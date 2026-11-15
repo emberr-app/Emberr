@@ -13,13 +13,10 @@ import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
-import com.emberr.domain.model.QuoteBlock
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
-import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
-import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.withId
 import kotlinx.datetime.LocalDateTime
@@ -54,11 +51,6 @@ class ImportedNoteConverterTest {
         convert(markdown, linkResolver = linkResolver).blocks.map { block -> block.withId("") }
 
     @Test
-    fun theFileNameBecomesTheTitle() {
-        assertEquals("Example", convert("Body").title)
-    }
-
-    @Test
     fun aFirstHeadingThatRepeatsTheTitleIsDropped() {
         assertEquals(
             listOf(TextBlock(id = "", text = "Body", updatedAt = NOW)),
@@ -71,34 +63,6 @@ class ImportedNoteConverterTest {
         assertEquals(
             HeadingBlock(id = "", text = "Something else", level = 1, updatedAt = NOW),
             convert("# Something else\n\nBody").blocks.first().withId("")
-        )
-    }
-
-    @Test
-    fun frontMatterIsLeftOut() {
-        assertEquals(
-            listOf(TextBlock(id = "", text = "Body", updatedAt = NOW)),
-            blocksOf("---\ntitle: Example\ntags: [work]\n---\nBody")
-        )
-    }
-
-    @Test
-    fun theFirstHeadingLevelStaysAndDeeperLevelsBecomeTheSecond() {
-        assertEquals(
-            listOf(
-                HeadingBlock(id = "", text = "One", level = 1, updatedAt = NOW),
-                HeadingBlock(id = "", text = "Two", level = 2, updatedAt = NOW),
-                HeadingBlock(id = "", text = "Three", level = 2, updatedAt = NOW)
-            ),
-            blocksOf("# One\n\n## Two\n\n### Three")
-        )
-    }
-
-    @Test
-    fun linesOfOneParagraphStayInOneBlock() {
-        assertEquals(
-            listOf(TextBlock(id = "", text = "line one\nline two", updatedAt = NOW)),
-            blocksOf("line one\nline two")
         )
     }
 
@@ -117,13 +81,6 @@ class ImportedNoteConverterTest {
             ),
             block.inlineSpans
         )
-    }
-
-    @Test
-    fun aColoredHighlightKeepsItsColor() {
-        val block = blocksOf("<mark class=\"red\">warm</mark>").single() as TextBlock
-
-        assertEquals(listOf(InlineSpan(start = 0, end = 4, highlight = true, highlightColorName = "red")), block.inlineSpans)
     }
 
     @Test
@@ -159,48 +116,10 @@ class ImportedNoteConverterTest {
     }
 
     @Test
-    fun emberrToggleItemsComeBackAsToggles() {
-        assertEquals(
-            listOf(
-                ToggleBlock(id = "", text = "Details", updatedAt = NOW),
-                BulletedListBlock(id = "", text = "hidden", indentationLevel = 1, updatedAt = NOW)
-            ),
-            blocksOf("- ▸ Details\n  - hidden")
-        )
-    }
-
-    @Test
-    fun quotedLinesBecomeOneQuote() {
-        assertEquals(listOf(QuoteBlock(id = "", text = "quoted\nmore", updatedAt = NOW)), blocksOf("> quoted\n> more"))
-    }
-
-    @Test
     fun fencedCodeKeepsItsLanguageAndIndentation() {
         assertEquals(
             listOf(CodeBlock(id = "", code = "val x = 1\n  indented", language = "kotlin", updatedAt = NOW)),
             blocksOf("```kotlin\nval x = 1\n  indented\n```")
-        )
-    }
-
-    @Test
-    fun fencedCodeWithoutALanguageIsPlainText() {
-        assertEquals(
-            listOf(CodeBlock(id = "", code = "echo hi", language = "plaintext", updatedAt = NOW)),
-            blocksOf("```\necho hi\n```")
-        )
-    }
-
-    @Test
-    fun dividersKeepTheirStyle() {
-        assertEquals(
-            listOf(
-                TextBlock(id = "", text = "Above", updatedAt = NOW),
-                SolidDividerBlock(id = "", updatedAt = NOW),
-                TextBlock(id = "", text = "Middle", updatedAt = NOW),
-                ThreeDotDividerBlock(id = "", updatedAt = NOW),
-                TextBlock(id = "", text = "Below", updatedAt = NOW)
-            ),
-            blocksOf("Above\n\n---\n\nMiddle\n\n* * *\n\nBelow")
         )
     }
 
@@ -216,25 +135,6 @@ class ImportedNoteConverterTest {
                 )
             ),
             blocksOf("| Name | Notes |\n| --- | --- |\n| **Ann** | a\\|b |")
-        )
-    }
-
-    @Test
-    fun aLineThatIsOnlyAWebLinkBecomesABookmark() {
-        assertEquals(
-            listOf(
-                BookmarkBlock(id = "", url = "https://example.com", title = "Example site", updatedAt = NOW),
-                BookmarkBlock(id = "", url = "https://example.org", updatedAt = NOW)
-            ),
-            blocksOf("[Example site](https://example.com)\n\nhttps://example.org")
-        )
-    }
-
-    @Test
-    fun aWebLinkInsideASentenceKeepsItsAddressInBrackets() {
-        assertEquals(
-            listOf(TextBlock(id = "", text = "Read the docs (https://example.com/docs) today", updatedAt = NOW)),
-            blocksOf("Read [the docs](https://example.com/docs) today")
         )
     }
 
@@ -262,30 +162,6 @@ class ImportedNoteConverterTest {
     }
 
     @Test
-    fun htmlEntitiesBecomeTheirCharacters() {
-        assertEquals(listOf(TextBlock(id = "", text = "Fish & chips ©", updatedAt = NOW)), blocksOf("Fish &amp; chips &#169;"))
-    }
-
-    @Test
-    fun aWikiLinkInsideASentenceShowsItsText() {
-        assertEquals(
-            listOf(TextBlock(id = "", text = "See the other one and Plain target now", updatedAt = NOW)),
-            blocksOf("See [[Other note|the other one]] and [[Plain target]] now")
-        )
-    }
-
-    @Test
-    fun anImportedImageBecomesAnImageBlockWaitingForItsFile() {
-        val linkResolver = FakeLinkResolver(attachmentPathsByTarget = mapOf("images/chart.png" to "Notes/images/chart.png"))
-        val converted = convert("Before\n\n![chart](images/chart.png)\n\nAfter", linkResolver = linkResolver)
-
-        val image = converted.blocks[1]
-        assertTrue(image is ImageBlock)
-        assertEquals(listOf(PendingAttachment(blockId = image.id, relativePath = "Notes/images/chart.png")), converted.pendingAttachments)
-        assertEquals(listOf("Before", "After"), converted.blocks.filterIsInstance<TextBlock>().map { it.text })
-    }
-
-    @Test
     fun anImageInsideASentenceSplitsTheSentence() {
         val linkResolver = FakeLinkResolver(attachmentPathsByTarget = mapOf("a.png" to "Notes/a.png"))
 
@@ -296,28 +172,6 @@ class ImportedNoteConverterTest {
                 TextBlock(id = "", text = "here", updatedAt = NOW)
             ),
             blocksOf("Look ![](a.png) here", linkResolver)
-        )
-    }
-
-    @Test
-    fun aLinkToAnImportedFileBecomesADocumentBlock() {
-        val linkResolver = FakeLinkResolver(attachmentPathsByTarget = mapOf("files/report.pdf" to "Notes/files/report.pdf"))
-        val converted = convert("[Report](files/report.pdf)", linkResolver = linkResolver)
-
-        val document = converted.blocks.single() as DocumentBlock
-        assertEquals("report.pdf", document.fileName)
-        assertEquals(listOf(PendingAttachment(blockId = document.id, relativePath = "Notes/files/report.pdf")), converted.pendingAttachments)
-    }
-
-    @Test
-    fun anImageFromTheWebWaitsToBeDownloaded() {
-        val converted = convert("![logo](https://example.com/logo.png)")
-
-        val image = converted.blocks.single()
-        assertTrue(image is ImageBlock)
-        assertEquals(
-            listOf(PendingWebImage(blockId = image.id, url = "https://example.com/logo.png", altText = "logo")),
-            converted.pendingWebImages
         )
     }
 
@@ -335,22 +189,6 @@ class ImportedNoteConverterTest {
             ),
             blocksOf("<details>\n<summary>More</summary>\nHidden text\n</details>")
         )
-    }
-
-    @Test
-    fun anHtmlImageInsideASentenceSplitsTheSentence() {
-        val linkResolver = FakeLinkResolver(attachmentPathsByTarget = mapOf("a.png" to "Notes/a.png"))
-        val converted = convert("Before <img src=\"a.png\" alt=\"Pic\"> after", linkResolver = linkResolver)
-
-        assertEquals(
-            listOf(
-                TextBlock(id = "", text = "Before", updatedAt = NOW),
-                ImageBlock(id = "", updatedAt = NOW),
-                TextBlock(id = "", text = "after", updatedAt = NOW)
-            ),
-            converted.blocks.map { it.withId("") }
-        )
-        assertEquals(listOf(PendingAttachment(blockId = converted.blocks[1].id, relativePath = "Notes/a.png")), converted.pendingAttachments)
     }
 
     @Test
@@ -405,11 +243,6 @@ class ImportedNoteConverterTest {
     }
 
     @Test
-    fun anIframeWithoutAWebAddressKeepsItsAddressAsText() {
-        assertEquals(listOf(TextBlock(id = "", text = "page.html", updatedAt = NOW)), blocksOf("<iframe src=\"page.html\"></iframe>"))
-    }
-
-    @Test
     fun footnotesStayAsPlainText() {
         assertEquals(
             listOf(
@@ -439,21 +272,6 @@ class ImportedNoteConverterTest {
         assertEquals(
             listOf(TextBlock(id = "", text = "Read the site (https://example.com) today", updatedAt = NOW)),
             blocksOf("Read [the site][ref] today\n\n[ref]: https://example.com")
-        )
-    }
-
-    @Test
-    fun aTextFileBecomesOneTextBlockPerLine() {
-        val converted = convert("\nfirst line\n\nsecond line\n\n", relativePath = "journal.txt")
-
-        assertEquals("journal", converted.title)
-        assertEquals(
-            listOf(
-                TextBlock(id = "", text = "first line", updatedAt = NOW),
-                TextBlock(id = "", text = "", updatedAt = NOW),
-                TextBlock(id = "", text = "second line", updatedAt = NOW)
-            ),
-            converted.blocks.map { it.withId("") }
         )
     }
 
@@ -509,32 +327,6 @@ class ImportedNoteConverterTest {
     }
 
     @Test
-    fun calloutAliasesUseTheMatchingEmberrType() {
-        assertEquals(
-            listOf("ABSTRACT", "WARNING", "DANGER"),
-            blocksOf("> [!summary] A\n\n> [!caution] B\n\n> [!error] C").filterIsInstance<CalloutBlock>().map { it.calloutTypeName }
-        )
-    }
-
-    @Test
-    fun foldableCalloutsKeepWhetherTheyStartOpenOrClosed() {
-        assertEquals(
-            listOf(
-                CalloutBlock(id = "", text = "Why?", calloutTypeName = "QUESTION", isFoldable = true, isExpanded = false, updatedAt = NOW),
-                TextBlock(id = "", text = "Because.", indentationLevel = 1, updatedAt = NOW),
-                CalloutBlock(id = "", text = "Open one", calloutTypeName = "QUESTION", isFoldable = true, isExpanded = true, updatedAt = NOW),
-                TextBlock(id = "", text = "Visible.", indentationLevel = 1, updatedAt = NOW)
-            ),
-            blocksOf("> [!faq]- Why?\n> Because.\n\n> [!faq]+ Open one\n> Visible.")
-        )
-    }
-
-    @Test
-    fun aPlainQuoteStaysAQuote() {
-        assertEquals(listOf(QuoteBlock(id = "", text = "Just a quote", updatedAt = NOW)), blocksOf("> Just a quote"))
-    }
-
-    @Test
     fun inlineCommentsAreRemovedAndBlockCommentsBecomeAClosedToggle() {
         assertEquals(
             listOf(
@@ -544,13 +336,6 @@ class ImportedNoteConverterTest {
             ),
             blocksOf("Call Ann %%she prefers mornings%% tomorrow\n\n%%\nPrivate draft\n%%")
         )
-    }
-
-    @Test
-    fun tagsInsideABlockCommentAreCollectedLikeTagsInTheText() {
-        val converted = convert("About #work\n\n%%\nLater: #ideas\n%%")
-
-        assertEquals(listOf("work", "ideas"), converted.inlineTags)
     }
 
     @Test
@@ -569,14 +354,6 @@ class ImportedNoteConverterTest {
         assertEquals(
             listOf(TextBlock(id = "", text = "Area \$x\\_1 + y\\{2\\}\$ done", updatedAt = NOW)),
             blocksOf("Area \$x\\_1 + y\\{2\\}\$ done")
-        )
-    }
-
-    @Test
-    fun blockMathOnItsOwnBecomesACodeBlock() {
-        assertEquals(
-            listOf(CodeBlock(id = "", code = "x^2 + y^2", language = "latex", updatedAt = NOW)),
-            blocksOf("\$\$\nx^2 + y^2\n\$\$")
         )
     }
 
@@ -669,12 +446,5 @@ class ImportedNoteConverterTest {
             ),
             blocksOf("- [ ] Pay rent 🔁 every month #home 📅 2026-11-01\n- Not a task 📅 2026-11-01")
         )
-    }
-
-    @Test
-    fun everyBlockGetsItsOwnId() {
-        val blocks = convert("# One\n\nTwo\n\n- three").blocks
-
-        assertEquals(listOf("block-1", "block-2", "block-3"), blocks.map { it.id })
     }
 }

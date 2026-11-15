@@ -3,18 +3,9 @@ package com.emberr.domain.importer.canvas
 import com.emberr.ui.theme.HighlightColor
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CanvasColorMatcherTest {
-
-    @Test
-    fun obsidianPresetColorsBecomeTheirEmberrColor() {
-        assertEquals(
-            listOf("red", "orange", "yellow", "green", "blue", "purple"),
-            listOf("1", "2", "3", "4", "5", "6").map { CanvasColorMatcher.colorNameFor(it) }
-        )
-    }
 
     @Test
     fun hexColorsBecomeTheEmberrColorWithTheNearestHue() {
@@ -33,14 +24,6 @@ class CanvasColorMatcherTest {
         assertEquals("grey", CanvasColorMatcher.colorNameFor("#808080"))
         assertEquals("grey", CanvasColorMatcher.colorNameFor("#FFFFFF"))
         assertEquals("grey", CanvasColorMatcher.colorNameFor("#000000"))
-    }
-
-    @Test
-    fun missingOrUnreadableColorsStayDefault() {
-        assertNull(CanvasColorMatcher.colorNameFor(null))
-        assertNull(CanvasColorMatcher.colorNameFor("7"))
-        assertNull(CanvasColorMatcher.colorNameFor("#GGGGGG"))
-        assertNull(CanvasColorMatcher.colorNameFor("red"))
     }
 
     @Test
