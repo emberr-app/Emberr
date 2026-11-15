@@ -279,6 +279,7 @@ fun TasksScreen(
                         override fun onRequestDocumentPicker(blockId: String) {}
                         override fun onTogglePin() {}
                         override fun onUpdateTable(id: String, rows: List<List<String>>) {}
+                        override fun onChangeTableShape(id: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) {}
                         override fun onUpdateCredentials(id: String, edit: CredentialsEdit) {}
                         override fun onUpdateTableStyle(
                             id: String,

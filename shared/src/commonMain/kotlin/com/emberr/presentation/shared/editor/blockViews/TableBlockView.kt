@@ -88,6 +88,10 @@ import com.emberr.domain.model.TableCellContentType
 import com.emberr.domain.model.TableCellStyle
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.table.DeviceTableLayoutStore
+import com.emberr.domain.table.effectiveColumnIds
+import com.emberr.domain.table.effectiveRowIds
+import com.emberr.domain.table.newTableLineId
+import com.emberr.domain.table.withSwapped
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
@@ -233,6 +237,7 @@ fun TableBlockView(
     inSelectionMode: Boolean,
     onDelete: () -> Unit,
     onUpdateTable: (rows: List<List<String>>) -> Unit,
+    onChangeTableShape: (rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) -> Unit,
     onUpdateTableStyle: (
         cellStyles: Map<String, TableCellStyle>,
         rowStyles: Map<String, TableCellStyle>,
@@ -270,25 +275,44 @@ fun TableBlockView(
         )
     }
 
-    fun addRow() = onUpdateTable(rows + listOf(List(columnCount) { "" }))
+    val rowIds = block.effectiveRowIds()
+    val columnIds = block.effectiveColumnIds()
+
+    fun addRow() = onChangeTableShape(rows + listOf(List(columnCount) { "" }), rowIds + newTableLineId(), columnIds)
     fun addColumn() {
-        onUpdateTable(rows.map { it + "" })
+        onChangeTableShape(rows.map { it + "" }, rowIds, columnIds + newTableLineId())
         coroutineScope.launch {
             delay(150.milliseconds)
             scrollState.animateScrollTo(scrollState.maxValue)
         }
     }
-    fun insertRowAt(index: Int) = onUpdateTable(rows.toMutableList().apply { add(index, List(columnCount) { "" }) })
-    fun insertColumnAt(index: Int) = onUpdateTable(rows.map { row -> row.toMutableList().apply { add(index, "") } })
+    fun insertRowAt(index: Int) = onChangeTableShape(
+        rows.toMutableList().apply { add(index, List(columnCount) { "" }) },
+        rowIds.toMutableList().apply { add(index, newTableLineId()) },
+        columnIds
+    )
+    fun insertColumnAt(index: Int) = onChangeTableShape(
+        rows.map { row -> row.toMutableList().apply { add(index, "") } },
+        rowIds,
+        columnIds.toMutableList().apply { add(index, newTableLineId()) }
+    )
 
     fun deleteRowAt(index: Int) {
         if (rows.size <= 1) return
-        onUpdateTable(rows.filterIndexed { i, _ -> i != index })
+        onChangeTableShape(
+            rows.filterIndexed { i, _ -> i != index },
+            rowIds.filterIndexed { i, _ -> i != index },
+            columnIds
+        )
     }
 
     fun deleteColumnAt(index: Int) {
         if (columnCount <= 1) return
-        onUpdateTable(rows.map { row -> row.filterIndexed { i, _ -> i != index } })
+        onChangeTableShape(
+            rows.map { row -> row.filterIndexed { i, _ -> i != index } },
+            rowIds,
+            columnIds.filterIndexed { i, _ -> i != index }
+        )
     }
 
     val tableLayoutStore = koinInject<DeviceTableLayoutStore>()
@@ -312,60 +336,16 @@ fun TableBlockView(
 
     fun moveRow(index: Int, targetIndex: Int) {
         if (targetIndex !in rows.indices) return
-        onUpdateTable(
-            rows.toMutableList().apply {
-                val tmp = this[index]
-                this[index] = this[targetIndex]
-                this[targetIndex] = tmp
-            }
-        )
-
-        val newRowStyles = block.rowStyles.toMutableMap()
-        val a = newRowStyles.remove("$index")
-        val b = newRowStyles.remove("$targetIndex")
-        if (b != null) newRowStyles["$index"] = b
-        if (a != null) newRowStyles["$targetIndex"] = a
-
-        val newCellStyles = block.cellStyles.toMutableMap()
-        for (c in 0 until columnCount) {
-            val keyA = "$index:$c"
-            val keyB = "$targetIndex:$c"
-            val sa = newCellStyles.remove(keyA)
-            val sb = newCellStyles.remove(keyB)
-            if (sb != null) newCellStyles[keyA] = sb
-            if (sa != null) newCellStyles[keyB] = sa
-        }
-        onUpdateTableStyle(newCellStyles, newRowStyles, block.columnStyles)
+        onChangeTableShape(rows.withSwapped(index, targetIndex), rowIds.withSwapped(index, targetIndex), columnIds)
     }
 
     fun moveColumn(index: Int, targetIndex: Int) {
         if (targetIndex !in 0 until columnCount) return
-        onUpdateTable(
-            rows.map { row ->
-                row.toMutableList().apply {
-                    val tmp = this[index]
-                    this[index] = this[targetIndex]
-                    this[targetIndex] = tmp
-                }
-            }
+        onChangeTableShape(
+            rows.map { row -> row.withSwapped(index, targetIndex) },
+            rowIds,
+            columnIds.withSwapped(index, targetIndex)
         )
-
-        val newColumnStyles = block.columnStyles.toMutableMap()
-        val a = newColumnStyles.remove("$index")
-        val b = newColumnStyles.remove("$targetIndex")
-        if (b != null) newColumnStyles["$index"] = b
-        if (a != null) newColumnStyles["$targetIndex"] = a
-
-        val newCellStyles = block.cellStyles.toMutableMap()
-        for (r in rows.indices) {
-            val keyA = "$r:$index"
-            val keyB = "$r:$targetIndex"
-            val sa = newCellStyles.remove(keyA)
-            val sb = newCellStyles.remove(keyB)
-            if (sb != null) newCellStyles[keyA] = sb
-            if (sa != null) newCellStyles[keyB] = sa
-        }
-        onUpdateTableStyle(newCellStyles, block.rowStyles, newColumnStyles)
     }
 
     fun styleKeyFor(scope: TableStyleScope): String = when (scope) {

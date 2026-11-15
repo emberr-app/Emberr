@@ -410,6 +410,8 @@ data class TableBlock(
     val rowStyles: Map<String, TableCellStyle> = emptyMap(),
     val columnStyles: Map<String, TableCellStyle> = emptyMap(),
     val columnWidths: Map<String, Int> = emptyMap(),
+    val rowIds: List<String> = emptyList(),
+    val columnIds: List<String> = emptyList(),
     override val indentationLevel: Int = 0,
     override val isBold: Boolean = false,
     override val isItalic: Boolean = false,

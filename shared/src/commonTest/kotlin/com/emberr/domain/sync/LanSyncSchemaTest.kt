@@ -28,7 +28,7 @@ class LanSyncSchemaTest {
         "linked_note" to "id, linkedNoteId, showIcon, showCoverImage, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
         "image" to "id, localFilePath, sourceUrl, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
         "document" to "id, localFilePath, fileName, mimeType, fileSizeString, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
-        "table" to "id, rows, cellStyles, cellSpans, rowStyles, columnStyles, columnWidths, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
+        "table" to "id, rows, cellStyles, cellSpans, rowStyles, columnStyles, columnWidths, rowIds, columnIds, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
         "voice" to "id, localFilePath, durationSeconds, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
         "canvas" to "id, canvasNoteId, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",
         "movie" to "id, details, watchStatus, ratingHalfStars, watchStateChangedAt, addedAt, indentationLevel, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, isDeleted, isPinned, updatedAt",

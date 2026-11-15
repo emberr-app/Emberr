@@ -80,6 +80,7 @@ import com.emberr.domain.model.withInlineSpans
 import com.emberr.domain.model.withPin
 import com.emberr.domain.model.withTextAlignment
 import com.emberr.domain.model.withUpdatedAt
+import com.emberr.domain.table.withShape
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.reminders.scheduleEventReminder
@@ -2786,6 +2787,16 @@ abstract class BaseEditorViewModel(
                 if (it is TableBlock) {
                     it.copy(rows = rows, cellSpans = shiftTableCellSpans(it, rows), updatedAt = now)
                 } else it
+            }
+        }
+        scheduleAutosave()
+    }
+
+    fun changeTableShape(blockId: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            mapBlockById(list, blockId) {
+                if (it is TableBlock) it.withShape(rows, rowIds, columnIds).copy(updatedAt = now) else it
             }
         }
         scheduleAutosave()

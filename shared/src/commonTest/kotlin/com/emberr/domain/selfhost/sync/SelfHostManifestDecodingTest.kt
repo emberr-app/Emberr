@@ -9,12 +9,12 @@ class SelfHostManifestDecodingTest {
     @Test
     fun aListFromANewerVersionWithAnUnknownKindOfItemAsksForAnUpdateInsteadOfFailingToRead() {
         val newerList = """
-            {"schemaVersion":3,"entries":[{"entryId":"trip-plan","entryType":"WHITEBOARD","updatedAt":1000}]}
+            {"schemaVersion":4,"entries":[{"entryId":"trip-plan","entryType":"WHITEBOARD","updatedAt":1000}]}
         """.trimIndent()
 
         val error = assertFailsWith<SelfHostManifestTooNewException> { decodeSelfHostManifest(newerList) }
 
-        assertEquals(3, error.serverSchemaVersion)
+        assertEquals(4, error.serverSchemaVersion)
         assertEquals(SELF_HOST_UPDATE_REQUIRED_MESSAGE, error.message)
     }
 
