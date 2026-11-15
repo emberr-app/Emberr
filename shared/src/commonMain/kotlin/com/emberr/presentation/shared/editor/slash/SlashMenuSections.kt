@@ -51,12 +51,9 @@ import emberr.shared.generated.resources.textalign_right2
 import emberr.shared.generated.resources.underline
 import emberr.shared.generated.resources.unordered_list
 import org.koin.compose.koinInject
-import com.emberr.presentation.shared.editor.text.currentDateText
-import com.emberr.presentation.shared.editor.text.currentTimeText
-import com.emberr.presentation.shared.editor.text.currentWeekdayText
-import com.emberr.domain.template.TEMPLATE_DATE_PLACEHOLDER
-import com.emberr.domain.template.TEMPLATE_TIME_PLACEHOLDER
-import com.emberr.domain.template.TEMPLATE_WEEKDAY_PLACEHOLDER
+import com.emberr.presentation.shared.editor.text.dateTextToInsert
+import com.emberr.presentation.shared.editor.text.timeTextToInsert
+import com.emberr.presentation.shared.editor.text.weekdayTextToInsert
 import emberr.shared.generated.resources.editor_align_center
 import emberr.shared.generated.resources.editor_align_justify
 import emberr.shared.generated.resources.editor_align_left
@@ -265,13 +262,13 @@ fun dateAndTimeSlashMenuSection(
 ) =
     SlashMenuSectionData(labels[Res.string.editor_slash_section_date_time], listOf(
         SlashMenuItemData(labels[Res.string.editor_current_time], Res.drawable.clock_circle) {
-            onInsertText(if (insertsTemplatePlaceholders) TEMPLATE_TIME_PLACEHOLDER else currentTimeText(usesTwentyFourHourClock))
+            onInsertText(timeTextToInsert(insertsTemplatePlaceholders, usesTwentyFourHourClock))
         },
         SlashMenuItemData(labels[Res.string.editor_current_date], Res.drawable.calendar_date) {
-            onInsertText(if (insertsTemplatePlaceholders) TEMPLATE_DATE_PLACEHOLDER else currentDateText())
+            onInsertText(dateTextToInsert(insertsTemplatePlaceholders))
         },
         SlashMenuItemData(labels[Res.string.editor_current_weekday], Res.drawable.calendar_day) {
-            onInsertText(if (insertsTemplatePlaceholders) TEMPLATE_WEEKDAY_PLACEHOLDER else currentWeekdayText())
+            onInsertText(weekdayTextToInsert(insertsTemplatePlaceholders))
         }
     ))
 

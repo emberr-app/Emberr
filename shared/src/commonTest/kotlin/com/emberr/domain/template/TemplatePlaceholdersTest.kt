@@ -9,8 +9,8 @@ import kotlin.test.assertEquals
 
 class TemplatePlaceholdersTest {
 
-    private val values = TemplatePlaceholderValues(date = "Nov 16, 2026", weekday = "Monday", time = "9:30 AM")
-    private val valuesWithoutTime = values.copy(time = null)
+    private val values = TemplatePlaceholderValues(date = "Nov 16, 2026", weekday = "Monday", timeIfKnown = "9:30 AM")
+    private val valuesWithoutTime = values.copy(timeIfKnown = null)
 
     @Test
     fun fillsTitleTextAndTableCellsKeepsStylesAlignedAndLeavesCodeAndUnknownBracesAlone() {

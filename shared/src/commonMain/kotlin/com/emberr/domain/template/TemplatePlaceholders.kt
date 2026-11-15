@@ -21,14 +21,16 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-const val TEMPLATE_DATE_PLACEHOLDER = "{date}"
-const val TEMPLATE_TIME_PLACEHOLDER = "{time}"
-const val TEMPLATE_WEEKDAY_PLACEHOLDER = "{weekday}"
+enum class TemplatePlaceholder(val text: String) {
+    DATE("{date}"),
+    TIME("{time}"),
+    WEEKDAY("{weekday}")
+}
 
 data class TemplatePlaceholderValues(
     val date: String,
     val weekday: String,
-    val time: String?
+    val timeIfKnown: String?
 )
 
 fun interface TemplatePlaceholderValuesProvider {
@@ -44,7 +46,7 @@ fun templatePlaceholderValuesNow(usesTwentyFourHourClock: Boolean): TemplatePlac
     return TemplatePlaceholderValues(
         date = formatDate(now.date, DateTextStyle.SHORT_MONTH_DAY_YEAR),
         weekday = weekdayName(now.dayOfWeek),
-        time = formatTimeOfDay(now.hour, now.minute, usesTwentyFourHourClock)
+        timeIfKnown = formatTimeOfDay(now.hour, now.minute, usesTwentyFourHourClock)
     )
 }
 
@@ -52,21 +54,21 @@ fun templatePlaceholderValuesForDate(date: LocalDate): TemplatePlaceholderValues
     TemplatePlaceholderValues(
         date = formatDate(date, DateTextStyle.SHORT_MONTH_DAY_YEAR),
         weekday = weekdayName(date.dayOfWeek),
-        time = null
+        timeIfKnown = null
     )
 
-private val templatePlaceholderPattern = Regex("""\{(date|time|weekday)\}""")
+private val templatePlaceholderPattern = Regex(TemplatePlaceholder.entries.joinToString("|") { Regex.escape(it.text) })
 
-private fun TemplatePlaceholderValues.valueFor(placeholderName: String): String? = when (placeholderName) {
-    "date" -> date
-    "weekday" -> weekday
-    else -> time
+private fun MatchResult.placeholder(): TemplatePlaceholder = TemplatePlaceholder.entries.first { it.text == value }
+
+private fun TemplatePlaceholderValues.valueFor(placeholder: TemplatePlaceholder): String? = when (placeholder) {
+    TemplatePlaceholder.DATE -> date
+    TemplatePlaceholder.WEEKDAY -> weekday
+    TemplatePlaceholder.TIME -> timeIfKnown
 }
 
-fun String.hasTemplatePlaceholder(): Boolean = templatePlaceholderPattern.containsMatchIn(this)
-
 fun String.withTemplatePlaceholdersFilled(values: TemplatePlaceholderValues): String =
-    templatePlaceholderPattern.replace(this) { match -> values.valueFor(match.groupValues[1]) ?: match.value }
+    templatePlaceholderPattern.replace(this) { match -> values.valueFor(match.placeholder()) ?: match.value }
 
 private class FilledPlaceholder(val oldStart: Int, val oldEnd: Int, val newStart: Int, val newEnd: Int)
 
@@ -86,7 +88,7 @@ private fun filledTextWithSpans(
     val newText = StringBuilder()
     var copiedUpTo = 0
     for (match in templatePlaceholderPattern.findAll(text)) {
-        val value = values.valueFor(match.groupValues[1]) ?: continue
+        val value = values.valueFor(match.placeholder()) ?: continue
         newText.append(text.substring(copiedUpTo, match.range.first))
         val newStart = newText.length
         newText.append(value)

@@ -9,6 +9,10 @@ import com.emberr.core.security.secrets.SecretBackendSelector
 import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.data.local.prefs.DesktopSettingsManager
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.domain.template.TemplatePlaceholderValuesProvider
+import com.emberr.domain.template.templatePlaceholderValuesNow
+import com.emberr.domain.util.time.desktopSystemUsesTwentyFourHourClock
+import com.emberr.domain.util.time.timeFormatPreferenceNamed
 import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.backUpDatabaseWhenAppVersionChanges
 import com.emberr.data.local.room.dao.BlockDao
@@ -135,13 +139,12 @@ val desktopModule = module {
     single<AudioRecorder> { DesktopAudioRecorder() }
     single<ImportFileReader> { DesktopImportFileReader() }
     single<CalendarFileReader> { DesktopCalendarFileReader() }
-    single<com.emberr.domain.template.TemplatePlaceholderValuesProvider> {
+    single<TemplatePlaceholderValuesProvider> {
         val settingsManager = get<SettingsManager>()
-        com.emberr.domain.template.TemplatePlaceholderValuesProvider {
-            com.emberr.domain.template.templatePlaceholderValuesNow(
-                usesTwentyFourHourClock = com.emberr.domain.util.time
-                    .timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
-                    .usesTwentyFourHourClock(com.emberr.domain.util.time.desktopSystemUsesTwentyFourHourClock())
+        TemplatePlaceholderValuesProvider {
+            templatePlaceholderValuesNow(
+                usesTwentyFourHourClock = timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
+                    .usesTwentyFourHourClock(desktopSystemUsesTwentyFourHourClock())
             )
         }
     }

@@ -146,7 +146,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.sync.withNewerDetailsFrom
-import com.emberr.domain.template.TEMPLATE_DATE_PLACEHOLDER
+import com.emberr.domain.template.TemplatePlaceholder
 import com.emberr.domain.template.TemplatePlaceholderValuesProvider
 import com.emberr.domain.template.templatePlaceholderValuesForDate
 import com.emberr.domain.template.twelveHourTemplatePlaceholderValuesProvider
@@ -1968,7 +1968,7 @@ class NoteRepositoryImpl(
         withContext(Dispatchers.IO) {
             val rowNoteId = UUID.randomUUID().toString()
             val now = System.currentTimeMillis()
-            val placeholderValues = templatePlaceholderValuesProvider.valuesNow()
+            val placeholderValues by lazy { templatePlaceholderValuesProvider.valuesNow() }
             val databaseSpaceId = spaceIdOfDatabase(database.databaseId)
             val template = templateNoteId?.let { noteDao.getNoteById(it) }?.takeIf { it.isTemplate && it.trashedAt == null }
             val blocksBeforePreset = if (template == null) {
@@ -1981,7 +1981,7 @@ class NoteRepositoryImpl(
             }
             val blocksMatchingFilters = blocksBeforePreset.withCellsMatchingFilters(database, rowNoteId, now, todayInThisTimeZone())
             val rowBlocks = cellPreset?.let { blocksMatchingFilters.withCellPreset(database, it, rowNoteId, now) } ?: blocksMatchingFilters
-            val rowTitle = database.titleMatchingFilters(template?.title.orEmpty().withTemplatePlaceholdersFilled(placeholderValues))
+            val rowTitle = database.titleMatchingFilters(template?.let { it.title.withTemplatePlaceholdersFilled(placeholderValues) }.orEmpty())
             val rowNote = newRowMetadata(rowNoteId, database, template, title = rowTitle, now = now)
             SyncCoordinator.mutex.withLock {
                 saveNoteResolvingSpace(rowNote, NoteContent(blocks = rowBlocks), stampUpdatedAt = true, requestedSpaceId = databaseSpaceId)
@@ -2006,7 +2006,7 @@ class NoteRepositoryImpl(
             ).withTemplatePlaceholdersFilled(placeholderValuesForRepeatedRow)
             val databaseSpaceId = spaceIdOfDatabase(database.databaseId)
             val rowContent = copySubNotesIn(NoteContent(blocks = rowBlocks), databaseSpaceId)
-            val rowTitle = if (template.title.contains(TEMPLATE_DATE_PLACEHOLDER)) {
+            val rowTitle = if (template.title.contains(TemplatePlaceholder.DATE.text)) {
                 template.title.withTemplatePlaceholdersFilled(placeholderValuesForRepeatedRow).trim()
             } else {
                 repeatedRowTitle(template.title, rowToCreate.date)
