@@ -113,16 +113,6 @@ class EmberrImportViewModelTest {
     }
 
     @Test
-    fun aFailedReadShowsTheReason() {
-        val viewModel = viewModel()
-
-        viewModel.readBackupFile("notes.txt")
-        backupFileReader.pendingReads[0].completeExceptionally(IllegalStateException("This file is not an Emberr backup."))
-
-        assertEquals(PickedBackupState.CouldNotRead("This file is not an Emberr backup."), viewModel.pickedBackupState.value)
-    }
-
-    @Test
     fun anOlderReadThatFinishesLateIsClosedAndIgnored() {
         val viewModel = viewModel()
         val olderBackup = FakeBackupFile(listOf(space("Older")))

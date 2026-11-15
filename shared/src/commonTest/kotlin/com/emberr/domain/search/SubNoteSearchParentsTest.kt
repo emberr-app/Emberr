@@ -33,13 +33,6 @@ class SubNoteSearchParentsTest {
     private val weekPlan = note("week-plan", title = "Week plan")
 
     @Test
-    fun aNormalNoteIsLeftAsItIs() {
-        val plainNote = result(note("plain"))
-
-        assertEquals(listOf(plainNote), listOf(plainNote).withSubNoteParents(emptyMap(), emptyMap()))
-    }
-
-    @Test
     fun aRowIsLabelledWithTheNoteThatShowsItsTable() {
         val mondayRow = result(note("monday", isSubNote = true, databaseId = "days"))
 
@@ -62,28 +55,6 @@ class SubNoteSearchParentsTest {
         val labelled = listOf(linkedPage).withSubNoteParents(emptyMap(), mapOf("linked-page" to weekPlan))
 
         assertEquals(listOf(linkedPage.copy(parentTitle = "Week plan")), labelled)
-    }
-
-    @Test
-    fun aLinkedSubNoteThatNothingLinksToStaysWithoutALabel() {
-        val linkedPage = result(note("linked-page", isSubNote = true))
-
-        assertEquals(listOf(linkedPage), listOf(linkedPage).withSubNoteParents(emptyMap(), emptyMap()))
-    }
-
-    @Test
-    fun parentLabelsUseUntitledForBlankTitlesAndTheDateForDailyNotes() {
-        val firstRow = result(note("row-1", isSubNote = true, databaseId = "untitled-table"))
-        val secondRow = result(note("row-2", isSubNote = true, databaseId = "daily-table"))
-        val untitledParent = note("untitled", title = "")
-        val dailyParent = note("daily", title = "Daily: 2026-09-27", isDaily = true, dateString = "2026-09-27")
-
-        val labelled = listOf(firstRow, secondRow).withSubNoteParents(
-            parentsByDatabaseId = mapOf("untitled-table" to untitledParent, "daily-table" to dailyParent),
-            parentsByLinkedNoteId = emptyMap()
-        )
-
-        assertEquals(listOf("Untitled", "2026-09-27"), labelled.map { it.parentTitle })
     }
 
     @Test

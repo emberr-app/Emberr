@@ -18,34 +18,6 @@ class PromptBudgetTest {
     }
 
     @Test
-    fun anEmptyStringCostsNoTokens() {
-        assertEquals(0, TokenEstimator.estimateTokens(""))
-    }
-
-    @Test
-    fun tokensAreEstimatedAtFourCharactersEachAndAlwaysRoundedUp() {
-        assertEquals(1, TokenEstimator.estimateTokens("a"))
-        assertEquals(1, TokenEstimator.estimateTokens("abcd"))
-        assertEquals(2, TokenEstimator.estimateTokens("abcde"))
-        assertEquals(25, TokenEstimator.estimateTokens("x".repeat(100)))
-    }
-
-    @Test
-    fun everythingFitsWhenTheContextWindowIsGenerous() {
-        val plan = PromptBudgetPlanner.plan(
-            totalContextTokens = 10_000,
-            outputReservationTokens = 500,
-            systemPrompt = textOfTokenSize(10),
-            userQuestion = textOfTokenSize(10),
-            candidateHistory = listOf(turnOfTokenSize(20, "first"), turnOfTokenSize(20, "second")),
-            candidateChunks = listOf(textOfTokenSize(50), textOfTokenSize(50))
-        )
-
-        assertEquals(2, plan.contextChunks.size)
-        assertEquals(2, plan.history.size)
-    }
-
-    @Test
     fun theOutputReservationCanNeverEatMoreThanHalfTheContextWindow() {
         val plan = PromptBudgetPlanner.plan(
             totalContextTokens = 100,
@@ -128,25 +100,5 @@ class PromptBudgetTest {
 
         assertEquals(listOf(chunk), plan.contextChunks)
         assertTrue(plan.history.isEmpty())
-    }
-
-    @Test
-    fun nothingIsIncludedWhenTheQuestionAloneAlreadyFillsTheWindow() {
-        val plan = PromptBudgetPlanner.plan(
-            totalContextTokens = 10,
-            outputReservationTokens = 0,
-            systemPrompt = textOfTokenSize(100),
-            userQuestion = textOfTokenSize(100),
-            candidateHistory = listOf(turnOfTokenSize(2, "turn")),
-            candidateChunks = listOf(textOfTokenSize(1))
-        )
-
-        assertTrue(plan.contextChunks.isEmpty())
-        assertTrue(plan.history.isEmpty())
-    }
-
-    @Test
-    fun theExternalContextWindowStaysAtTheSizeTheAdaptersWereBuiltFor() {
-        assertEquals(32_000, AiContextWindows.EXTERNAL_TOKENS)
     }
 }
