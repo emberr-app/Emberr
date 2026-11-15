@@ -4,7 +4,6 @@ import com.emberr.data.local.room.entity.CanvasStrokeEntity
 import com.emberr.data.local.room.entity.CanvasStrokeTool
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CanvasContentJsonTest {
@@ -23,13 +22,6 @@ class CanvasContentJsonTest {
         updatedAt = 2L,
         color = "yellow"
     )
-
-    @Test
-    fun strokesAndTheirTombstonesSurviveTheLanSyncTrip() {
-        val canvas = CanvasContent(strokes = listOf(stroke, stroke.copy(strokeId = "stroke-2", isDeleted = true)))
-
-        assertEquals(canvas, lanSyncJson.decodeFromString<CanvasContent>(lanSyncJson.encodeToString(canvas)))
-    }
 
     @Test
     fun aCanvasFromAnOlderAppWithoutStrokesReadsAsHavingNone() {

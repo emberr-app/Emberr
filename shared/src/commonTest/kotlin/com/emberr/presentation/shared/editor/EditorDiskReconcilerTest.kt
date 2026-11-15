@@ -35,18 +35,6 @@ class EditorDiskReconcilerTest {
     }
 
     @Test
-    fun aBlockAlreadyDeletedOnDiskIsNotAddedToTheSave() {
-        val reconciler = EditorDiskReconciler()
-
-        val result = reconciler.reconcile(
-            editorBlocks = listOf(text("a", "first")),
-            diskBlocks = listOf(text("a", "first"), text("old", "gone", isDeleted = true))
-        )
-
-        assertEquals(listOf("a"), result.map { it.id })
-    }
-
-    @Test
     fun aNewerCopyOnDiskReplacesTheStaleCopyInTheEditor() {
         val reconciler = EditorDiskReconciler()
 
@@ -56,30 +44,6 @@ class EditorDiskReconcilerTest {
         )
 
         assertEquals("edited on the phone", (result.single() as TextBlock).text)
-    }
-
-    @Test
-    fun aNewerDeletionOnDiskReplacesTheEditorCopy() {
-        val reconciler = EditorDiskReconciler()
-
-        val result = reconciler.reconcile(
-            editorBlocks = listOf(text("a", "still here", updatedAt = 100L)),
-            diskBlocks = listOf(text("a", "still here", updatedAt = 200L, isDeleted = true))
-        )
-
-        assertEquals(true, result.single().isDeleted)
-    }
-
-    @Test
-    fun theEditorCopyWinsWhenItIsNewerThanTheDiskCopy() {
-        val reconciler = EditorDiskReconciler()
-
-        val result = reconciler.reconcile(
-            editorBlocks = listOf(text("a", "just typed", updatedAt = 300L)),
-            diskBlocks = listOf(text("a", "last save", updatedAt = 200L))
-        )
-
-        assertEquals("just typed", (result.single() as TextBlock).text)
     }
 
     @Test

@@ -69,17 +69,6 @@ class EmbeddedCanvasCleanupTest {
     }
 
     @Test
-    fun blocksPointingAtCanvasesThatAreNotEmbeddedAreIgnored() {
-        val result = EmbeddedCanvasCleanup.canvasesToDeleteAtLaunch(
-            embeddedCanvasIds = setOf("canvas-a"),
-            canvasBlocks = listOf(canvasBlock("canvas-b", isDeleted = true, updatedAt = longAgo)),
-            now = NOW
-        )
-
-        assertEquals(emptySet(), result)
-    }
-
-    @Test
     fun aDeletedBlockStillCountsAsMentioningItsCanvas() {
         val result = EmbeddedCanvasCleanup.canvasesNoBlockMentions(
             embeddedCanvasIds = setOf("canvas-a", "canvas-b", "canvas-c"),

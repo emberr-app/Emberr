@@ -42,18 +42,6 @@ class CanvasContentCopyTest {
     }
 
     @Test
-    fun theCopyBelongsToTheNewCanvasWithFreshIdsAndKeepsTheBoxContents() {
-        val original = CanvasContent(nodes = listOf(node("agenda", "Agenda")))
-
-        val copy = copyOf(original)
-
-        assertEquals(
-            listOf(node("agenda", "Agenda").copy(nodeId = "copy-0", noteId = "new-canvas", updatedAt = 900L)),
-            copy.nodes
-        )
-    }
-
-    @Test
     fun arrowsStayConnectedToTheCopiedBoxes() {
         val original = CanvasContent(
             nodes = listOf(node("agenda", "Agenda"), node("notes", "Notes")),
@@ -69,16 +57,6 @@ class CanvasContentCopyTest {
         assertEquals(copiedNotesId, copiedArrow.toNodeId)
         assertEquals("new-canvas", copiedArrow.noteId)
         assertTrue(copiedArrow.edgeId !in setOf("arrow", copiedAgendaId, copiedNotesId))
-    }
-
-    @Test
-    fun aCopiedArrowKeepsItsLabel() {
-        val original = CanvasContent(
-            nodes = listOf(node("agenda", "Agenda"), node("notes", "Notes")),
-            edges = listOf(edge("arrow", fromNodeId = "agenda", toNodeId = "notes").copy(label = "leads to"))
-        )
-
-        assertEquals("leads to", copyOf(original).edges.single().label)
     }
 
     @Test

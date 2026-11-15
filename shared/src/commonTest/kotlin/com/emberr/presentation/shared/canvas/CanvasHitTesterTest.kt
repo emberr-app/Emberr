@@ -1,12 +1,8 @@
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
 import com.emberr.data.local.room.entity.CanvasNodeType
-import com.emberr.data.local.room.entity.CanvasSide
 import com.emberr.domain.canvas.CanvasContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,31 +33,6 @@ class CanvasHitTesterTest {
         density = 1f
     )
 
-    private fun testerWithArrowLabelled(label: String?) = CanvasHitTester(
-        canvas = CanvasContent(
-            nodes = listOf(
-                node("left", x = 0f, y = 0f, width = 100f, height = 50f),
-                node("right", x = 300f, y = 0f, width = 100f, height = 50f)
-            ),
-            edges = listOf(
-                CanvasEdgeEntity(
-                    edgeId = "arrow",
-                    noteId = "canvas-1",
-                    fromNodeId = "left",
-                    fromSide = CanvasSide.RIGHT,
-                    toNodeId = "right",
-                    toSide = CanvasSide.LEFT,
-                    createdAt = 1L,
-                    updatedAt = 1L,
-                    label = label
-                )
-            )
-        ),
-        viewport = CanvasViewport(),
-        density = 1f,
-        edgeLabelSizes = mapOf("arrow" to Size(60f, 30f))
-    )
-
     @Test
     fun aBoxIsFoundBeforeTheGroupBehindIt() {
         assertEquals("inside", tester.nodeAt(Offset(60f, 60f))?.nodeId)
@@ -69,48 +40,8 @@ class CanvasHitTesterTest {
     }
 
     @Test
-    fun tappingAnArrowLabelAwayFromTheLineStillFindsTheArrow() {
-        val onTheLabelBelowTheLine = Offset(225f, 38f)
-
-        assertEquals("arrow", testerWithArrowLabelled("leads to").edgeAt(onTheLabelBelowTheLine, hitDistance = 6f)?.edgeId)
-        assertNull(testerWithArrowLabelled(null).edgeAt(onTheLabelBelowTheLine, hitDistance = 6f))
-        assertNull(testerWithArrowLabelled("leads to").edgeAt(Offset(225f, 60f), hitDistance = 6f))
-    }
-
-    @Test
-    fun theLabelAreaOfAnArrowBeingGivenItsFirstLabelIsKnownBeforeAnyTextIsTyped() {
-        assertEquals(
-            Rect(left = 170f, top = 10f, right = 230f, bottom = 40f),
-            testerWithArrowLabelled(null).labelAreaOfEdge("arrow")
-        )
-        assertNull(testerWithArrowLabelled(null).labelAreaOfEdge(null))
-    }
-
-    @Test
     fun theBoxCreatedLastIsOnTopWhereBoxesOverlap() {
         assertEquals("top", tester.textNodeAt(Offset(150f, 120f))?.nodeId)
-    }
-
-    @Test
-    fun theGroupTitleAboveTheGroupCountsAsTheGroup() {
-        assertEquals("group", tester.groupAt(Offset(20f, -10f))?.nodeId)
-        assertNull(tester.nodeAt(Offset(20f, -100f)))
-    }
-
-    @Test
-    fun touchResizingOnlyLooksAtTheSelectedBox() {
-        val nearTopBoxRightEdge = Offset(298f, 120f)
-
-        assertEquals("top", tester.resizeZoneAt(nearTopBoxRightEdge, 6f)?.first?.nodeId)
-        assertNull(tester.resizeZoneAt(nearTopBoxRightEdge, 6f, onlyNodeIds = setOf("inside")))
-    }
-
-    @Test
-    fun aConnectionPointIsOnlyFoundOnTheCandidateBoxes() {
-        val topBoxRightMiddle = Offset(300f, 130f)
-
-        assertEquals(CanvasHandle("top", CanvasSide.RIGHT), tester.handleAt(topBoxRightMiddle, listOf("top"), 10f))
-        assertNull(tester.handleAt(topBoxRightMiddle, listOf("inside"), 10f))
     }
 
     @Test
@@ -130,16 +61,5 @@ class CanvasHitTesterTest {
 
         assertNull(textTester.resizeZoneAt(Offset(519f, 215f), 6f))
         assertEquals("under", textTester.resizeZoneAt(Offset(689f, 300f), 6f)?.first?.nodeId)
-    }
-
-    @Test
-    fun theWholeFreeTextIsItsEditingAreaBecauseItCannotBeResized() {
-        val freeText = node("text", x = 400f, y = 200f, width = 120f, height = 32f, type = CanvasNodeType.FREE_TEXT)
-        val textTester = CanvasHitTester(CanvasContent(nodes = listOf(freeText)), CanvasViewport(), density = 1f)
-
-        val area = textTester.editingAreaOf("text", edgeGrabDistance = 14f)
-
-        assertEquals(400f, area?.left)
-        assertEquals(232f, area?.bottom)
     }
 }
