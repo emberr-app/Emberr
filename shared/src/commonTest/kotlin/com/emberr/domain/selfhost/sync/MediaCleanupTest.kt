@@ -117,7 +117,7 @@ class MediaCleanupTest {
     }
 
     @Test
-    fun aFileInTheTrashForMoreThanThirtyDaysIsEmptied() {
+    fun aFileInTheTrashForLongerThanTheKeepPeriodIsEmptied() {
         val decisions = decideMediaCleanup(
             mediaEntries = listOf(media("old.jpg", orphanedAt = 1L, trashedAt = now - MEDIA_TRASH_KEEP_MS - oneHour)),
             claimedFileNames = emptySet(),
@@ -128,7 +128,7 @@ class MediaCleanupTest {
     }
 
     @Test
-    fun aFileInTheTrashForLessThanThirtyDaysIsKept() {
+    fun aFileInTheTrashForLessThanTheKeepPeriodIsKept() {
         val decisions = decideMediaCleanup(
             mediaEntries = listOf(media("old.jpg", orphanedAt = 1L, trashedAt = now - oneHour)),
             claimedFileNames = emptySet(),

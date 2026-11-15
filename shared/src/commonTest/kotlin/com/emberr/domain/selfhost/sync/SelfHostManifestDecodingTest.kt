@@ -21,7 +21,7 @@ class SelfHostManifestDecodingTest {
     @Test
     fun aListFromThisVersionIsReadAsBefore() {
         val currentList = """
-            {"schemaVersion":1,"entries":[{"entryId":"groceries","entryType":"NOTE","updatedAt":1000,"mediaFileNames":["milk.jpg"]}]}
+            {"schemaVersion":$SELF_HOST_MANIFEST_SCHEMA_VERSION,"entries":[{"entryId":"groceries","entryType":"NOTE","updatedAt":1000,"mediaFileNames":["milk.jpg"]}]}
         """.trimIndent()
 
         val manifest = decodeSelfHostManifest(currentList)

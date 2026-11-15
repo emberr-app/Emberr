@@ -75,7 +75,7 @@ class IcsEventMapperTest {
 
     @Test
     fun categoriesDefaultsUnsupportedRepeatsAndCountsAreHandled() {
-        val (checkup, rent, classes) = mapped(
+        val events = mapped(
             """
             BEGIN:VCALENDAR
             BEGIN:VEVENT
@@ -107,6 +107,9 @@ class IcsEventMapperTest {
             END:VCALENDAR
             """
         )
+
+        val (checkup, rent, classes) = events
+        assertEquals(listOf("Checkup", "Pay rent", "Spanish class"), events.map { it.text })
 
         assertEquals("Health", checkup.categoryName)
         assertEquals(30, checkup.durationMinutes)
