@@ -126,6 +126,7 @@ class DatabaseRowQueriesTest {
             note("linked-sub-note", isSubNote = true),
             note("row", databaseId = "books"),
             note("embedded-canvas", isSubNote = true).copy(kind = NoteKind.CANVAS),
+            note("person").copy(kind = NoteKind.PERSON),
             note("trashed-row", databaseId = "books", trashedAt = 5L)
         )
         notes.forEach { noteDao.insertOrUpdateMetadata(it.copy(title = "Monday")) }
