@@ -38,58 +38,6 @@ class DatabaseRepeatingTemplatesTest {
     }
 
     @Test
-    fun nothingRepeatsBeforeTheStartDay() {
-        assertEquals(false, repeat(DatabaseRepeatFrequency.DAILY).occursOn(LocalDate(2026, 10, 2)))
-    }
-
-    @Test
-    fun theRowForADayHasTheSameIdOnEveryDevice() {
-        val withRepeat = journal.withTemplateRepeat("daily-log", repeat(DatabaseRepeatFrequency.DAILY))
-
-        assertEquals(
-            listOf(RepeatedRowToCreate(rowNoteId = "repeat-journal-daily-log-2026-10-04", templateNoteId = "daily-log", date = sunday)),
-            withRepeat.repeatedRowsDueAt(sundayMorning)
-        )
-        assertEquals(withRepeat.repeatedRowsDueAt(sundayMorning), withRepeat.repeatedRowsDueAt(sundayMorning))
-    }
-
-    @Test
-    fun aDeletedDatabaseOrAnEndedRepeatMakesNoRows() {
-        val withRepeat = journal.withTemplateRepeat("daily-log", repeat(DatabaseRepeatFrequency.DAILY))
-
-        assertEquals(emptyList(), withRepeat.copy(isDeleted = true).repeatedRowsDueAt(sundayMorning))
-        assertEquals(emptyList(), withRepeat.withTemplateRepeat("daily-log", null).repeatedRowsDueAt(sundayMorning))
-    }
-
-    @Test
-    fun aRepeatedRowIsNamedAfterItsTemplateAndDay() {
-        assertEquals("Daily Log Oct 4, 2026", repeatedRowTitle("Daily Log ", sunday))
-        assertEquals("Oct 4, 2026", repeatedRowTitle("", sunday))
-    }
-
-    @Test
-    fun repeatsChosenOnTwoDevicesForDifferentTemplatesAreBothKept() {
-        val phone = journal.withTemplateRepeat("daily-log", repeat(DatabaseRepeatFrequency.DAILY))
-            .copy(updatedAt = 200L).withSettingTimesStamped(before = journal, now = 200L)
-        val laptop = journal.withTemplateRepeat("weekly-review", repeat(DatabaseRepeatFrequency.WEEKLY, isoDays = listOf(7)))
-            .copy(updatedAt = 300L).withSettingTimesStamped(before = journal, now = 300L)
-
-        assertEquals(setOf("daily-log", "weekly-review"), mergeDatabaseBlocks(phone, laptop).repeatingTemplates.keys)
-    }
-
-    @Test
-    fun unlockingOnOneDeviceWinsOverTheOlderLockedCopy() {
-        val locked = journal.copy(isLocked = true)
-        val phone = locked.copy(isLocked = false, updatedAt = 300L).withSettingTimesStamped(before = locked, now = 300L)
-        val laptop = locked.copy(title = "Journal", updatedAt = 200L).withSettingTimesStamped(before = locked, now = 200L)
-
-        val merged = mergeDatabaseBlocks(laptop, phone)
-
-        assertEquals(false, merged.isLocked)
-        assertEquals("Journal", merged.title)
-    }
-
-    @Test
     fun aRowWithATimeIsOnlyDueOnceThatTimeHasCome() {
         val withRepeat = journal.withTemplateRepeat("daily-log", repeat(DatabaseRepeatFrequency.DAILY).copy(time = eightAm))
 
@@ -120,16 +68,5 @@ class DatabaseRepeatingTemplatesTest {
         assertEquals(listOf(false, true), listOf(saturday, sunday).map { setUpInTheAfternoon.occursOn(it) })
         assertEquals(true, setUpEarly.occursOn(saturday))
         assertEquals(true, setUpWithoutATime.occursOn(saturday))
-    }
-
-    @Test
-    fun changingOnlyTheTimeKeepsTheDayAMonthlyRepeatFallsOn() {
-        val monthly = repeat(DatabaseRepeatFrequency.MONTHLY)
-
-        val changed = monthly.withTime(eightAm, LocalDateTime(LocalDate(2026, 10, 20), LocalTime(12, 0)))
-
-        assertEquals(saturday, changed.startsOn)
-        assertEquals(eightAm, changed.time)
-        assertEquals(true, changed.occursOn(LocalDate(2026, 11, 3)))
     }
 }

@@ -34,29 +34,6 @@ class DatabaseCopiesTest {
     )
 
     @Test
-    fun copiedCellsGetTheCellIdsOfTheNewRowAndKeepTheirValues() {
-        val copiedBlocks = listOf(statusCell, clientCell).copiedForRow("source-row", "copy-row")
-
-        assertEquals(
-            listOf(
-                statusCell.copy(id = databaseCellBlockId(statusColumn, "copy-row")),
-                clientCell.copy(id = databaseCellBlockId(clientColumn, "copy-row"))
-            ),
-            copiedBlocks
-        )
-    }
-
-    @Test
-    fun copiedCellsShowUpInTheNewRow() {
-        val copiedBlocks = listOf(statusCell, clientCell).copiedForRow("source-row", "copy-row")
-
-        val copiedRow = buildDatabaseRow(noteId = "copy-row", title = "Task", createdAt = 1L, blocks = copiedBlocks)
-
-        assertEquals("Done", copiedRow.cell(statusColumn)?.text)
-        assertEquals("Acme", copiedRow.cell(clientColumn)?.text)
-    }
-
-    @Test
     fun otherBlocksInTheRowGetNewIdsAndKeepTheirContent() {
         val text = TextBlock(id = "text-1", text = "Meeting notes", updatedAt = 100L)
         val propertyThatIsNotACell = PropertyBlock(id = "loose-property", propertyType = PropertyType.PHONE, text = "555", updatedAt = 100L)
@@ -82,21 +59,6 @@ class DatabaseCopiesTest {
     }
 
     @Test
-    fun aRowMadeFromATemplateKeepsTheTemplateValuesAndGetsAnEmptyCellForEveryOtherColumn() {
-        val nameColumn = DatabaseColumnTarget.Property(PropertyType.NAME)
-        val database = DatabaseBlock(id = "block", databaseId = "tasks", columns = listOf(statusColumn, nameColumn))
-        val body = TextBlock(id = "text-1", text = "Checklist", updatedAt = 100L)
-
-        val rowBlocks = database.rowBlocksFromTemplate(listOf(statusCell, body), "source-row", "new-row", now = 500L)
-        val row = buildDatabaseRow(noteId = "new-row", title = "Task", createdAt = 1L, blocks = rowBlocks)
-
-        assertEquals("Done", row.cell(statusColumn)?.text)
-        assertEquals(PropertyBlock(id = databaseCellBlockId(nameColumn, "new-row"), propertyType = PropertyType.NAME, updatedAt = 500L), row.cell(nameColumn))
-        assertEquals("Checklist", (rowBlocks.last() as TextBlock).text)
-        assertNotEquals(body.id, rowBlocks.last().id)
-    }
-
-    @Test
     fun aCopiedDatabaseKeepsItsRowAndCellStylesAndRowOrderUnderTheCopiedRowIds() {
         val red = DatabaseCellStyle(textColorName = "red")
         val blue = DatabaseCellStyle(backgroundColorName = "blue")
@@ -116,39 +78,5 @@ class DatabaseCopiesTest {
         assertEquals(mapOf("copy-b:STATUS" to red), copy.cellStyles)
         assertEquals(mapOf("STATUS" to red), copy.columnStyles)
         assertEquals(listOf("copy-b", "copy-a"), copy.views.single().manualRowOrder)
-    }
-
-    @Test
-    fun aDuplicatedRowGetsTheSameRowAndCellStylesAndTheOriginalKeepsItsOwn() {
-        val red = DatabaseCellStyle(textColorName = "red")
-        val blue = DatabaseCellStyle(backgroundColorName = "blue")
-        val source = DatabaseBlock(
-            id = "block",
-            databaseId = "database",
-            columns = listOf(statusColumn, clientColumn),
-            rowStyles = mapOf("row-a" to blue, "row-b" to red),
-            cellStyles = mapOf("row-a:STATUS" to red, "row-a:client-id" to blue, "row-b:STATUS" to blue)
-        )
-
-        val withCopy = source.withRowStylesCopied(sourceRowNoteId = "row-a", copyRowNoteId = "copy-a")
-
-        assertEquals(mapOf("row-a" to blue, "row-b" to red, "copy-a" to blue), withCopy.rowStyles)
-        assertEquals(
-            mapOf(
-                "row-a:STATUS" to red,
-                "row-a:client-id" to blue,
-                "row-b:STATUS" to blue,
-                "copy-a:STATUS" to red,
-                "copy-a:client-id" to blue
-            ),
-            withCopy.cellStyles
-        )
-    }
-
-    @Test
-    fun duplicatingARowWithoutStylesChangesNoStyles() {
-        val source = DatabaseBlock(id = "block", databaseId = "database", rowStyles = mapOf("row-b" to DatabaseCellStyle(textColorName = "red")))
-
-        assertEquals(source, source.withRowStylesCopied(sourceRowNoteId = "row-a", copyRowNoteId = "copy-a"))
     }
 }

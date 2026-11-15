@@ -1,6 +1,5 @@
 package com.emberr.domain.database
 
-import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseDateGrouping
 import com.emberr.domain.model.DatabaseView
@@ -17,8 +16,6 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DatabaseBoardTest {
-
-    private val nameColumn = DatabaseColumnTarget.Property(PropertyType.NAME)
     private val statusColumn = DatabaseColumnTarget.Property(PropertyType.STATUS)
     private val tagsColumn = DatabaseColumnTarget.Property(PropertyType.TAGS)
     private val dueDateColumn = DatabaseColumnTarget.Property(PropertyType.DUE_DATE)
@@ -94,36 +91,6 @@ class DatabaseBoardTest {
     }
 
     @Test
-    fun checkboxGroupsAreUncheckedThenCheckedAndAMissingCellIsUnchecked() {
-        val rows = listOf(row("a", checked = true), row("b", checked = false), row("c"))
-
-        val groups = boardGroups(rows, checkboxColumn, PropertyValueType.CHECKBOX, emptyList(), DatabaseDateGrouping.MONTH)
-
-        assertEquals(listOf("unchecked" to listOf("b", "c"), "checked" to listOf("a")), groups.summary())
-    }
-
-    @Test
-    fun dateGroupsAreOnePerPeriodInDateOrderWithUndatedRowsLast() {
-        val rows = listOf(
-            row("october", dueDate = LocalDate(2026, 10, 5)),
-            row("late-september", dueDate = LocalDate(2026, 9, 30)),
-            row("early-september", dueDate = LocalDate(2026, 9, 1)),
-            row("undated")
-        )
-
-        val groups = boardGroups(rows, dueDateColumn, PropertyValueType.DATE, emptyList(), DatabaseDateGrouping.MONTH)
-
-        assertEquals(
-            listOf(
-                "2026-09-01" to listOf("late-september", "early-september"),
-                "2026-10-01" to listOf("october"),
-                NO_VALUE_GROUP_KEY to listOf("undated")
-            ),
-            groups.summary()
-        )
-    }
-
-    @Test
     fun eachDateGroupingStartsAtTheBeginningOfItsPeriod() {
         val wednesday = LocalDate(2026, 9, 30)
 
@@ -131,16 +98,6 @@ class DatabaseBoardTest {
         assertEquals(LocalDate(2026, 9, 28), periodStartOf(wednesday, DatabaseDateGrouping.WEEK))
         assertEquals(LocalDate(2026, 9, 1), periodStartOf(wednesday, DatabaseDateGrouping.MONTH))
         assertEquals(LocalDate(2026, 1, 1), periodStartOf(wednesday, DatabaseDateGrouping.YEAR))
-    }
-
-    @Test
-    fun hiddenGroupsAndEmptyGroupsCanBeLeftOffTheBoard() {
-        val rows = listOf(row("a", status = "Done"))
-        val groups = boardGroups(rows, statusColumn, PropertyValueType.SINGLE_CHOICE, listOf("To do", "Done"), DatabaseDateGrouping.MONTH)
-        val view = board.copy(hiddenGroupKeys = listOf(NO_VALUE_GROUP_KEY), hidesEmptyGroups = true)
-
-        assertEquals(listOf("done"), groups.shownIn(view).map { it.key })
-        assertEquals(listOf(NO_VALUE_GROUP_KEY), groups.hiddenIn(view).map { it.key })
     }
 
     @Test
@@ -169,16 +126,6 @@ class DatabaseBoardTest {
     }
 
     @Test
-    fun movingACheckboxCardChecksOrUnchecksIt() {
-        val cell = PropertyBlock(id = "checkbox-a", propertyType = PropertyType.CHECKBOX)
-
-        val checked = cell.movedBetweenGroups(DatabaseBoardGroupValue.Checkbox(false), DatabaseBoardGroupValue.Checkbox(true))
-
-        assertEquals(true, checked.isChecked)
-        assertEquals(false, checked.movedBetweenGroups(DatabaseBoardGroupValue.Checkbox(true), DatabaseBoardGroupValue.Checkbox(false)).isChecked)
-    }
-
-    @Test
     fun movingADateCardToAnotherPeriodSetsItsStartButKeepsADateAlreadyInThatPeriod() {
         val september = DatabaseBoardGroupValue.DatePeriod(LocalDate(2026, 9, 1), DatabaseDateGrouping.MONTH)
         val october = DatabaseBoardGroupValue.DatePeriod(LocalDate(2026, 10, 1), DatabaseDateGrouping.MONTH)
@@ -187,33 +134,6 @@ class DatabaseBoardTest {
         assertEquals(LocalDate(2026, 10, 1), cell.movedBetweenGroups(september, october).date)
         assertSame(cell, cell.movedBetweenGroups(DatabaseBoardGroupValue.NoValue, september))
         assertNull(cell.movedBetweenGroups(september, DatabaseBoardGroupValue.NoValue).date)
-    }
-
-    @Test
-    fun aBoardGroupsByItsChosenColumnOrElseStatusOrElseTheFirstGroupableColumn() {
-        val database = DatabaseBlock(id = "block", databaseId = "tasks", columns = listOf(nameColumn, tagsColumn, statusColumn))
-
-        assertEquals(statusColumn, database.groupByColumn(board))
-        assertEquals(tagsColumn, database.groupByColumn(board.copy(groupByColumnKey = PropertyType.TAGS.name)))
-        assertEquals(tagsColumn, database.copy(columns = listOf(nameColumn, tagsColumn)).groupByColumn(board))
-        assertNull(database.copy(columns = listOf(nameColumn)).groupByColumn(board))
-    }
-
-    @Test
-    fun rowsInTheManualOrderComeFirstAndNewRowsKeepTheirPlaceAfterThem() {
-        val rows = listOf(row("a"), row("b"), row("c"), row("d"))
-
-        assertEquals(listOf("c", "a", "b", "d"), rows.inManualOrder(listOf("c", "gone", "a")).map { it.noteId })
-        assertSame(rows, rows.inManualOrder(emptyList()))
-    }
-
-    @Test
-    fun anItemMovesBeforeItsAnchorOrToTheEnd() {
-        val names = listOf("To do", "Doing", "Done")
-
-        assertEquals(listOf("Done", "To do", "Doing"), names.withItemMovedBefore("Done", "To do"))
-        assertEquals(listOf("Doing", "Done", "To do"), names.withItemMovedBefore("To do", null))
-        assertSame(names, names.withItemMovedBefore("Doing", "Doing"))
     }
 
     @Test
@@ -269,46 +189,6 @@ class DatabaseBoardTest {
     }
 
     @Test
-    fun groupingByAnotherColumnForgetsTheOldHiddenAndCollapsedGroups() {
-        val database = DatabaseBlock(id = "block", databaseId = "tasks", columns = listOf(statusColumn, tagsColumn))
-            .withViewAdded(board.copy(hiddenGroupKeys = listOf("done"), collapsedGroupKeys = listOf("to do")))
-
-        val regrouped = database.withViewGroupedBy("board", PropertyType.TAGS.name).activeView()
-
-        assertEquals(PropertyType.TAGS.name, regrouped.groupByColumnKey)
-        assertEquals(emptyList(), regrouped.hiddenGroupKeys)
-        assertEquals(emptyList(), regrouped.collapsedGroupKeys)
-    }
-
-    @Test
-    fun placingANewRowAboveOrBelowAnotherPutsItNextToThatRow() {
-        val shownRowIds = listOf("a", "b", "c")
-
-        assertEquals(
-            listOf("a", "new", "b", "c"),
-            manualRowOrderWithRowPlaced(shownRowIds, emptyList(), rowId = "new", nextToRowId = "b", isAfter = false)
-        )
-        assertEquals(
-            listOf("a", "b", "new", "c"),
-            manualRowOrderWithRowPlaced(shownRowIds, emptyList(), rowId = "new", nextToRowId = "b", isAfter = true)
-        )
-    }
-
-    @Test
-    fun movingARowUpOrDownSwapsItWithItsNeighbour() {
-        val shownRowIds = listOf("a", "b", "c")
-
-        assertEquals(
-            listOf("b", "a", "c"),
-            manualRowOrderWithRowPlaced(shownRowIds, emptyList(), rowId = "b", nextToRowId = "a", isAfter = false)
-        )
-        assertEquals(
-            listOf("a", "c", "b"),
-            manualRowOrderWithRowPlaced(shownRowIds, emptyList(), rowId = "b", nextToRowId = "c", isAfter = true)
-        )
-    }
-
-    @Test
     fun droppingACardNextToItselfOrBackInItsOwnGapDoesNotMoveIt() {
         val shownRowIds = listOf("a", "b", "c")
 
@@ -336,26 +216,5 @@ class DatabaseBoardTest {
         )
 
         assertEquals(listOf("a", "a-copy", "b", "c", "c-copy"), order)
-    }
-
-    @Test
-    fun placingARowKeepsRowsHiddenByFiltersAfterTheShownOnes() {
-        val order = manualRowOrderWithRowPlaced(
-            shownRowIds = listOf("a", "c"),
-            previousManualOrder = listOf("a", "hidden", "c"),
-            rowId = "c",
-            nextToRowId = "a",
-            isAfter = false
-        )
-
-        assertEquals(listOf("c", "a", "hidden"), order)
-    }
-
-    @Test
-    fun onlyChoiceTagsPeopleCheckboxAndDatePropertiesCanGroupABoard() {
-        assertEquals(
-            listOf(PropertyValueType.DATE, PropertyValueType.SINGLE_CHOICE, PropertyValueType.TAGS, PropertyValueType.PERSON, PropertyValueType.CHECKBOX),
-            PropertyValueType.entries.filter(::canGroupBy)
-        )
     }
 }

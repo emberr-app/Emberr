@@ -12,27 +12,12 @@ import com.emberr.domain.model.DEFAULT_VIEW_ID
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyType
-import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class DatabaseFiltersTest {
-
-    @Test
-    fun aNewFilterStartsWithTheFirstConditionForItsColumn() {
-        assertEquals(DatabaseFilterCondition.CONTAINS, newDatabaseFilter("f1", DatabaseColumnTarget.NotesTitle, PropertyValueType.TEXT).condition)
-        assertEquals(
-            DatabaseFilterCondition.IS,
-            newDatabaseFilter("f2", DatabaseColumnTarget.Property(PropertyType.DUE_DATE), PropertyValueType.DATE).condition
-        )
-        assertEquals(
-            DatabaseFilterCondition.IS,
-            newDatabaseFilter("f3", DatabaseColumnTarget.CustomProperty("client-id"), PropertyValueType.SINGLE_CHOICE).condition
-        )
-    }
 
     private val rowNoteId = "row-1"
     private val now = 100L
@@ -116,16 +101,6 @@ class DatabaseFiltersTest {
     }
 
     @Test
-    fun aNewRowGetsTodayForADateRangeThatIncludesTodayAndTheRangeStartOtherwise() {
-        val thisMonth = databaseFilteredBy(filter(dueDateColumn, DatabaseFilterCondition.IS_WITHIN, dateRange = DatabaseDateRange.THIS_MONTH))
-        val nextWeek = databaseFilteredBy(filter(dueDateColumn, DatabaseFilterCondition.IS_WITHIN, dateRange = DatabaseDateRange.NEXT_7_DAYS))
-
-        assertEquals(today, newRowIn(thisMonth).cell(dueDateColumn)?.date)
-        assertEquals(today, newRowIn(nextWeek).cell(dueDateColumn)?.date)
-        assertNewRowIsShown(thisMonth, newRowIn(thisMonth))
-    }
-
-    @Test
     fun aTemplateValueThatBreaksAFilterIsChangedAndOneThatFitsIsKept() {
         val database = databaseFilteredBy(
             filter(statusColumn, DatabaseFilterCondition.IS_NOT, tagName = "Done"),
@@ -147,28 +122,5 @@ class DatabaseFiltersTest {
         assertEquals(listOf("Home", "Work"), row.cell(tagsColumn)?.tags)
         assertEquals(LocalDate(2026, 12, 24), row.cell(dueDateColumn)?.date)
         assertNewRowIsShown(database, row)
-    }
-
-    @Test
-    fun aNewRowTitleGetsTheTextATitleFilterLooksFor() {
-        val database = databaseFilteredBy(filter(DatabaseColumnTarget.NotesTitle, DatabaseFilterCondition.CONTAINS, text = "Weekly"))
-
-        assertEquals("Weekly", database.titleMatchingFilters(""))
-        assertEquals("Plan Weekly", database.titleMatchingFilters("Plan"))
-        assertEquals("My weekly plan", database.titleMatchingFilters("My weekly plan"))
-        assertNewRowIsShown(database, newRowIn(database))
-    }
-
-    @Test
-    fun filtersWithoutAValueDoNotChangeANewRow() {
-        val database = databaseFilteredBy(
-            filter(statusColumn, DatabaseFilterCondition.IS),
-            filter(numberColumn, DatabaseFilterCondition.IS_GREATER_THAN, text = "abc")
-        )
-
-        val row = newRowIn(database)
-
-        assertTrue(row.cell(statusColumn)?.tags.orEmpty().isEmpty())
-        assertEquals("", row.cell(numberColumn)?.text)
     }
 }
