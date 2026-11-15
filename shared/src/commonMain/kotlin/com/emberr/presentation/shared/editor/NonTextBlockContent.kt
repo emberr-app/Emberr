@@ -93,6 +93,7 @@ internal fun NonTextBlockContent(
                 inSelectionMode = inSelectionMode,
                 onDelete = { actions.onDeleteBlock(block.id) },
                 onUpdateTable = { actions.onUpdateTable(block.id, it) },
+                onChangeTableShape = { rows, rowIds, columnIds -> actions.onChangeTableShape(block.id, rows, rowIds, columnIds) },
                 onUpdateTableStyle = { cellStyles, rowStyles, columnStyles ->
                     actions.onUpdateTableStyle(block.id, cellStyles, rowStyles, columnStyles)
                 }

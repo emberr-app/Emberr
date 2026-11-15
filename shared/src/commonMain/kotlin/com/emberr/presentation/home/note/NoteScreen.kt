@@ -595,6 +595,8 @@ fun NoteScreen(
             override fun onTogglePin() = viewModel.togglePinSelectedBlocks()
             override fun onUpdateTable(id: String, rows: List<List<String>>) =
                 viewModel.updateTable(id, rows)
+            override fun onChangeTableShape(id: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) =
+                viewModel.changeTableShape(id, rows, rowIds, columnIds)
             override fun onUpdateCredentials(id: String, edit: CredentialsEdit) =
                 viewModel.updateCredentials(id, edit)
             override fun onUpdateTableStyle(

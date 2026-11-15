@@ -669,6 +669,7 @@ private fun TimelineBlockContent(
                 inSelectionMode = true,
                 onDelete = {},
                 onUpdateTable = { editorActions.onUpdateTable(block.id, it) },
+                onChangeTableShape = { rows, rowIds, columnIds -> editorActions.onChangeTableShape(block.id, rows, rowIds, columnIds) },
                 onUpdateTableStyle = { cellStyles, rowStyles, columnStyles ->
                     editorActions.onUpdateTableStyle(block.id, cellStyles, rowStyles, columnStyles)
                 }

@@ -2420,6 +2420,8 @@ fun DesktopMainScreen(
                             override fun onStopAudio() = dailyViewModel.stopAudio()
                             override fun onTogglePin() = dailyViewModel.togglePinSelectedBlocks()
                             override fun onUpdateTable(id: String, rows: List<List<String>>) = dailyViewModel.updateTable(id, rows)
+                            override fun onChangeTableShape(id: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) =
+                                dailyViewModel.changeTableShape(id, rows, rowIds, columnIds)
                             override fun onUpdateCredentials(id: String, edit: CredentialsEdit) = dailyViewModel.updateCredentials(id, edit)
                             override fun onUpdateTableStyle(
                                 id: String,

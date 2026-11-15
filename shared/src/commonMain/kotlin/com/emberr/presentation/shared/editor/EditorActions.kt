@@ -75,6 +75,7 @@ interface EditorActions {
     fun onOpenFile(filePath: String, mimeType: String)
     fun onTogglePin()
     fun onUpdateTable(id: String, rows: List<List<String>>)
+    fun onChangeTableShape(id: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>)
     fun onUpdateCredentials(id: String, edit: CredentialsEdit)
     fun onUpdateTableStyle(
         id: String,
