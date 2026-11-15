@@ -56,6 +56,7 @@ private val FloatingDialogShape = RoundedCornerShape(22.dp)
 private val FloatingDialogMaxWidth = 480.dp
 private val SheetHorizontalPadding = 20.dp
 private val SheetHeaderTopPadding = 28.dp
+private val DesktopSheetHeaderWithActionTopPadding = 16.dp
 private val SheetHeaderBottomPadding = if (isDesktopPlatform) 16.dp else 20.dp
 private val SheetDividerGap = 12.dp
 private val SheetHeaderFadeOverhang = 24.dp
@@ -477,7 +478,11 @@ private fun EmberrSheetHeader(
             hazeState = hazeState,
             hazeStyle = headerBlurStyle,
             applyStatusBarPadding = false,
-            contentPadding = topHeaderBarPadding(top = SheetHeaderTopPadding, horizontal = SheetHorizontalPadding, bottom = SheetHeaderBottomPadding),
+            contentPadding = topHeaderBarPadding(
+                top = if (isDesktopPlatform && headerAction != null) DesktopSheetHeaderWithActionTopPadding else SheetHeaderTopPadding,
+                horizontal = SheetHorizontalPadding,
+                bottom = SheetHeaderBottomPadding
+            ),
             centerContent = {
                 Column(modifier = Modifier.weight(1f)) {
                     if (title != null) {
@@ -502,7 +507,7 @@ private fun EmberrSheetHeader(
                     TopBarIconButton(
                         icon = headerAction.icon,
                         contentDescription = headerAction.contentDescription,
-                        bgColor = sheetCardColor(),
+                        bgColor = cardColor,
                         tint = headerAction.tint ?: MaterialTheme.colorScheme.onSurface,
                         shadowElevation = EmberrShadowElevation.None,
                         tooltip = headerAction.tooltip,
