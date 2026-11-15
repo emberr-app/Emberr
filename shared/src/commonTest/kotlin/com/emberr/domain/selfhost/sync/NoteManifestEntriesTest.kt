@@ -29,6 +29,35 @@ class NoteManifestEntriesTest {
         spaceId = ACCOUNT_SPACE_ID
     )
 
+    private fun plainNote(noteId: String, updatedAt: Long) = NoteMetadataEntity(
+        noteId = noteId,
+        title = noteId,
+        folderId = null,
+        isDaily = false,
+        dateString = null,
+        createdAt = 1L,
+        updatedAt = updatedAt,
+        filePath = ""
+    )
+
+    private fun manifestWithDeletedGroceriesAndLocalNoteEditedAt(updatedAt: Long): List<Pair<String, Boolean>> {
+        val deletion = SelfHostManifestEntry(
+            entryId = "groceries",
+            entryType = SelfHostEntryType.NOTE,
+            updatedAt = 1000L,
+            isDeleted = true
+        )
+
+        return buildNoteManifestEntries(
+            serverEntries = listOf(deletion),
+            localNotes = listOf(plainNote("groceries", updatedAt)),
+            localTombstones = emptyList(),
+            mediaFileNamesByNoteId = emptyMap(),
+            noteIdsStillWaitingToUpload = emptySet(),
+            oldSpaceDailyVersionsMergedHere = emptyMap()
+        ).entries.map { it.entryId to it.isDeleted }
+    }
+
     @Test
     fun oldSpaceDailyEntriesMergedHereAreRetiredWithoutEverDeletingTheAccountDailyNote() {
         val mergedDate = "2026-10-20"
@@ -67,5 +96,15 @@ class NoteManifestEntriesTest {
             val accountEntries = entries.filter { it.entryId == dailyManifestEntryId(ACCOUNT_SPACE_ID, dateString) }
             assertEquals(listOf(false), accountEntries.map { it.isDeleted }, "account daily note for $dateString")
         }
+    }
+
+    @Test
+    fun aNoteEditedAfterItWasDeletedElsewhereComesBackIntoTheListWithoutItsDeletion() {
+        assertEquals(listOf("groceries" to false), manifestWithDeletedGroceriesAndLocalNoteEditedAt(updatedAt = 1005L))
+    }
+
+    @Test
+    fun aNoteEditedBeforeItWasDeletedElsewhereStaysDeletedInTheList() {
+        assertEquals(listOf("groceries" to true), manifestWithDeletedGroceriesAndLocalNoteEditedAt(updatedAt = 995L))
     }
 }

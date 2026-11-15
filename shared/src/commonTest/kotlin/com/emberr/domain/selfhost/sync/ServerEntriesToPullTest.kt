@@ -36,4 +36,30 @@ class ServerEntriesToPullTest {
 
         assertEquals(listOf(deletion), toPull)
     }
+
+    @Test
+    fun aNoteDeletedHereAfterTheServerVersionIsNotPulledBack() {
+        val serverNote = SelfHostManifestEntry(entryId = "groceries", entryType = SelfHostEntryType.NOTE, updatedAt = 1000)
+
+        val toPull = serverEntriesToPull(
+            listOf(serverNote),
+            localRowForEntry = { null },
+            localDeletedAtByEntryId = mapOf("groceries" to 2000L)
+        )
+
+        assertEquals(emptyList(), toPull)
+    }
+
+    @Test
+    fun aServerVersionNewerThanTheDeletionHereIsPulled() {
+        val serverNote = SelfHostManifestEntry(entryId = "groceries", entryType = SelfHostEntryType.NOTE, updatedAt = 3000)
+
+        val toPull = serverEntriesToPull(
+            listOf(serverNote),
+            localRowForEntry = { null },
+            localDeletedAtByEntryId = mapOf("groceries" to 2000L)
+        )
+
+        assertEquals(listOf(serverNote), toPull)
+    }
 }

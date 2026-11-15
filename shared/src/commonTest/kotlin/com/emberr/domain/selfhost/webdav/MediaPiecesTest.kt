@@ -73,4 +73,9 @@ class MediaPiecesTest {
 
         assertEquals(4, labels.size)
     }
+
+    @Test
+    fun theLabelTiedToEachPieceKeepsTheFormatExistingFilesWereLockedWith() {
+        assertEquals("emberr-media:video.mp4:1:3", mediaPieceLabel("video.mp4", 1, 3).decodeToString())
+    }
 }
