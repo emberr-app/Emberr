@@ -110,7 +110,7 @@
     <string name="import_calendar_too_large">这个日历文件太大。</string>
     <string name="import_calendar_cannot_read">无法读取此文件。</string>
     <string name="import_calendar_repeat_note">此日程的重复方式 Emberr 暂时无法显示，所以只添加了第一个日期。</string>
-    <string name="import_calendar_link_placeholder">或粘贴日历链接</string>
+    <string name="import_calendar_link_placeholder">日历链接</string>
     <string name="import_calendar_download">下载</string>
     <string name="import_calendar_not_a_link">这看起来不是日历链接。</string>
     <string name="import_calendar_no_connection">无法连接。请检查网络连接。</string>
