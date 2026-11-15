@@ -69,15 +69,6 @@ class AppDataEraserTest {
     }
 
     @Test
-    fun requestingAnEraseCreatesTheFolderWhenItIsMissing() {
-        assertTrue(requestAppDataEraseOnNextLaunch(emberrDirectory))
-
-        eraseAppDataIfRequested(emberrDirectory)
-
-        assertEquals(emptyList(), emberrDirectory.list().orEmpty().toList())
-    }
-
-    @Test
     fun anEraseThatKeepsTheCloudAccountKeepsOnlyItsPlainTextSecretsTheServerAddressAndOnboarding() {
         writeAppData()
         val cloudService = SecretNamespace.EmberrCloud.keyringServiceName

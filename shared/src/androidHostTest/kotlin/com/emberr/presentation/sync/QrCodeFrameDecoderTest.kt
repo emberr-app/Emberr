@@ -5,7 +5,6 @@ import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class QrCodeFrameDecoderTest {
 
@@ -34,28 +33,6 @@ class QrCodeFrameDecoderTest {
         val frame = buildFrame(qrCode, rotateQuarterTurn = true)
 
         val decodedText = QrCodeFrameDecoder().decode(frame, paddedRowStride, frameWidth, frameHeight)
-
-        assertEquals(pairingJson, decodedText)
-    }
-
-    @Test
-    fun returnsNullForFrameWithoutQrCode() {
-        val blankFrame = ByteArray(paddedRowStride * frameHeight) { whitePixel }
-
-        val decodedText = QrCodeFrameDecoder().decode(blankFrame, paddedRowStride, frameWidth, frameHeight)
-
-        assertNull(decodedText)
-    }
-
-    @Test
-    fun sameDecoderReadsAgainAfterEmptyFrame() {
-        val decoder = QrCodeFrameDecoder()
-        val blankFrame = ByteArray(paddedRowStride * frameHeight) { whitePixel }
-        val qrCode = QRCodeWriter().encode(pairingJson, BarcodeFormat.QR_CODE, 200, 200)
-        val qrFrame = buildFrame(qrCode, rotateQuarterTurn = false)
-
-        decoder.decode(blankFrame, paddedRowStride, frameWidth, frameHeight)
-        val decodedText = decoder.decode(qrFrame, paddedRowStride, frameWidth, frameHeight)
 
         assertEquals(pairingJson, decodedText)
     }

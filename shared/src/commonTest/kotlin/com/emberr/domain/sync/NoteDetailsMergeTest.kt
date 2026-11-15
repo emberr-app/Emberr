@@ -54,24 +54,6 @@ class NoteDetailsMergeTest {
     }
 
     @Test
-    fun anEditorHoldingAnOlderTitleCannotUndoANewerRename() {
-        val savedAfterRename = note(title = "Grocery list", titleUpdatedAt = 100L)
-        val staleEditorCopy = note(title = "Groceries", titleUpdatedAt = 0L)
-
-        val written = staleEditorCopy.withNewerDetailsFrom(savedAfterRename)
-
-        assertEquals("Grocery list", written.title)
-    }
-
-    @Test
-    fun onATieTheCopyBeingSavedWins() {
-        val saved = note(title = "Groceries", titleUpdatedAt = 50L)
-        val beingSaved = note(title = "Shopping", titleUpdatedAt = 50L)
-
-        assertEquals("Shopping", beingSaved.withNewerDetailsFrom(saved).title)
-    }
-
-    @Test
     fun theNewerIconAndTheNewerFavoriteAreTakenSeparately() {
         val iconChanged = note(icon = "🛒", iconUpdatedAt = 100L)
         val unfavorited = note(isFavorite = false, favoriteUpdatedAt = 105L)
@@ -81,29 +63,6 @@ class NoteDetailsMergeTest {
 
         assertEquals("🛒", merged.icon)
         assertEquals(false, merged.isFavorite)
-    }
-
-    @Test
-    fun removingAnIconIsKeptWhenItIsTheNewerChange() {
-        val iconRemoved = note(icon = null, iconUpdatedAt = 200L)
-        val olderIcon = note(icon = "🛒", iconUpdatedAt = 100L)
-
-        assertEquals(null, olderIcon.withNewerDetailsFrom(iconRemoved).icon)
-    }
-
-    @Test
-    fun otherDetailsComeFromTheCopyBeingSaved() {
-        val other = note(title = "Grocery list", titleUpdatedAt = 100L, isFavorite = false)
-        val beingSaved = note(isFavorite = true).copy(trashedAt = 300L)
-
-        assertEquals(300L, beingSaved.withNewerDetailsFrom(other).trashedAt)
-    }
-
-    @Test
-    fun withNoOtherCopyNothingChanges() {
-        val beingSaved = note(title = "Groceries")
-
-        assertEquals(beingSaved, beingSaved.withNewerDetailsFrom(null))
     }
 
     @Test

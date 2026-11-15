@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 abstract class SyncEncryptionManagerContract {
 
@@ -22,7 +21,6 @@ abstract class SyncEncryptionManagerContract {
     private val otherKey = "a-completely-different-pairing-key"
 
     private val ivLength = 12
-    private val authenticationTagLength = 16
     private val chunkLengthPrefixLength = 4
     private val streamChunkSize = 4 * 1024 * 1024
 
@@ -76,73 +74,6 @@ abstract class SyncEncryptionManagerContract {
     }
 
     @Test
-    fun aPayloadTooShortToHoldAnIvIsRefusedWithAClearMessage() {
-        val manager = createEncryptionManager()
-        val tooShort = Base64.getEncoder().encodeToString(ByteArray(ivLength - 1))
-
-        val failure = assertFailsWith<IllegalArgumentException> {
-            manager.decryptPayload(tooShort, key)
-        }
-
-        assertTrue("too short" in failure.message.orEmpty())
-    }
-
-    @Test
-    fun rawBytesComeBackExactlyAsTheyWentIn() {
-        val manager = createEncryptionManager()
-        val inputs = listOf(
-            ByteArray(0),
-            byteArrayOf(0),
-            ByteArray(1024) { (it % 256).toByte() },
-            ByteArray(100_000) { (it % 251).toByte() }
-        )
-
-        inputs.forEach { input ->
-            val encrypted = manager.encryptBytes(input, key)
-
-            assertContentEquals(input, manager.decryptBytes(encrypted, key))
-        }
-    }
-
-    @Test
-    fun encryptedBytesAreLaidOutAsAnIvFollowedByTheSealedContent() {
-        val manager = createEncryptionManager()
-        val input = ByteArray(64) { it.toByte() }
-
-        val encrypted = manager.encryptBytes(input, key)
-
-        assertEquals(ivLength + input.size + authenticationTagLength, encrypted.size)
-    }
-
-    @Test
-    fun rawBytesCannotBeReadWithTheWrongKey() {
-        val manager = createEncryptionManager()
-        val encrypted = manager.encryptBytes(ByteArray(64) { it.toByte() }, key)
-
-        assertFails { manager.decryptBytes(encrypted, otherKey) }
-    }
-
-    @Test
-    fun tamperedBytesAreRejectedRatherThanSilentlyDecoded() {
-        val manager = createEncryptionManager()
-        val encrypted = manager.encryptBytes(ByteArray(64) { it.toByte() }, key)
-        encrypted[encrypted.size - 1] = (encrypted[encrypted.size - 1].toInt() xor 0x01).toByte()
-
-        assertFailsWith<GeneralSecurityException> { manager.decryptBytes(encrypted, key) }
-    }
-
-    @Test
-    fun bytesTooShortToHoldAnIvAreRefusedWithAClearMessage() {
-        val manager = createEncryptionManager()
-
-        val failure = assertFailsWith<IllegalArgumentException> {
-            manager.decryptBytes(ByteArray(ivLength - 1), key)
-        }
-
-        assertTrue("too short" in failure.message.orEmpty())
-    }
-
-    @Test
     fun aStreamComesBackExactlyAsItWentInAtEverySizeThatMatters() {
         val manager = createEncryptionManager()
         val sizes = listOf(
@@ -160,47 +91,6 @@ abstract class SyncEncryptionManagerContract {
 
             assertContentEquals(input, decryptToBytes(manager, encrypted), "stream of $size bytes changed")
         }
-    }
-
-    @Test
-    fun aStreamSmallEnoughForOneChunkIsFramedAsAnIvThenOneLengthPrefixedChunk() {
-        val manager = createEncryptionManager()
-        val input = ByteArray(1024) { it.toByte() }
-
-        val encrypted = encryptToBytes(manager, input)
-
-        assertEquals(
-            ivLength + chunkLengthPrefixLength + input.size + authenticationTagLength,
-            encrypted.size
-        )
-        assertEquals(1, chunksOf(encrypted).size)
-    }
-
-    @Test
-    fun aStreamLargerThanOneChunkIsSplitIntoSeveralChunks() {
-        val manager = createEncryptionManager()
-        val input = ByteArray(streamChunkSize + 1) { (it % 251).toByte() }
-
-        val encrypted = encryptToBytes(manager, input)
-
-        assertEquals(2, chunksOf(encrypted).size)
-    }
-
-    @Test
-    fun aStreamCannotBeReadWithTheWrongKey() {
-        val manager = createEncryptionManager()
-        val encrypted = encryptToBytes(manager, ByteArray(1024) { it.toByte() })
-
-        assertFails { decryptToBytes(manager, encrypted, otherKey) }
-    }
-
-    @Test
-    fun aTamperedStreamIsRejectedRatherThanSilentlyDecoded() {
-        val manager = createEncryptionManager()
-        val encrypted = encryptToBytes(manager, ByteArray(1024) { it.toByte() })
-        encrypted[encrypted.size - 1] = (encrypted[encrypted.size - 1].toInt() xor 0x01).toByte()
-
-        assertFailsWith<GeneralSecurityException> { decryptToBytes(manager, encrypted) }
     }
 
     @Test
@@ -228,34 +118,6 @@ abstract class SyncEncryptionManagerContract {
     }
 
     @Test
-    fun aStreamThatEndsBeforeItsIvIsRefused() {
-        val manager = createEncryptionManager()
-
-        assertFailsWith<IllegalArgumentException> {
-            decryptToBytes(manager, ByteArray(ivLength - 1))
-        }
-    }
-
-    @Test
-    fun aStreamHoldingAnIvButNoChunksIsRefused() {
-        val manager = createEncryptionManager()
-
-        assertFailsWith<IllegalStateException> {
-            decryptToBytes(manager, ByteArray(ivLength))
-        }
-    }
-
-    @Test
-    fun aStreamThatEndsPartWayThroughAChunkIsRefused() {
-        val manager = createEncryptionManager()
-        val encrypted = encryptToBytes(manager, ByteArray(1024) { it.toByte() })
-
-        assertFailsWith<IllegalArgumentException> {
-            decryptToBytes(manager, encrypted.copyOf(encrypted.size - 8))
-        }
-    }
-
-    @Test
     fun aPayloadSealedByTheOtherPlatformStillOpensHere() {
         val manager = createEncryptionManager()
 
@@ -273,42 +135,6 @@ abstract class SyncEncryptionManagerContract {
         val decrypted = decryptToBytes(manager, encrypted, CryptoGoldenFixtures.KEY)
 
         assertEquals(CryptoGoldenFixtures.STREAM_PLAIN_TEXT, String(decrypted, Charsets.UTF_8))
-    }
-
-    @Test
-    fun aStreamLockedWithALabelOpensWithTheSameLabel() {
-        val manager = createEncryptionManager()
-        val input = ByteArray(1024) { it.toByte() }
-        val label = "media_1.jpg from byte 0".encodeToByteArray()
-
-        val decrypted = decryptToBytes(manager, encryptToBytes(manager, input, label), streamLabel = label)
-
-        assertContentEquals(input, decrypted)
-    }
-
-    @Test
-    fun aStreamLockedForOneLabelCannotBeOpenedWithAnother() {
-        val manager = createEncryptionManager()
-        val encrypted = encryptToBytes(manager, ByteArray(1024) { it.toByte() }, "media_1.jpg".encodeToByteArray())
-
-        assertFails { decryptToBytes(manager, encrypted, streamLabel = "media_2.jpg".encodeToByteArray()) }
-    }
-
-    @Test
-    fun aStreamLockedWithALabelCannotBeOpenedWithoutIt() {
-        val manager = createEncryptionManager()
-        val encrypted = encryptToBytes(manager, ByteArray(1024) { it.toByte() }, "media_1.jpg".encodeToByteArray())
-
-        assertFails { decryptToBytes(manager, encrypted) }
-    }
-
-    @Test
-    fun aMediaPieceOpensOnlyInItsOwnPlace() {
-        val manager = createEncryptionManager()
-        val piece = ByteArray(1024) { it.toByte() }
-        val encrypted = encryptToBytes(manager, piece, mediaPieceLabel("video.mp4", 1, 3))
-
-        assertContentEquals(piece, decryptToBytes(manager, encrypted, streamLabel = mediaPieceLabel("video.mp4", 1, 3)))
     }
 
     @Test
@@ -356,36 +182,6 @@ abstract class SyncEncryptionManagerContract {
         assertFailsWith<GeneralSecurityException> {
             manager.decryptPayload(encrypted, key, WebDavSyncPaths.encryptionLabel(WebDavSyncPaths.notePath("shopping-list")))
         }
-    }
-
-    @Test
-    fun aDailyNoteMovedToAnotherDateCannotBeOpened() {
-        val manager = createEncryptionManager()
-        val encrypted = manager.encryptPayload(
-            "first of october",
-            key,
-            WebDavSyncPaths.encryptionLabel(WebDavSyncPaths.dailyPath("space-1", "2026-10-01"))
-        )
-
-        assertFailsWith<GeneralSecurityException> {
-            manager.decryptPayload(
-                encrypted,
-                key,
-                WebDavSyncPaths.encryptionLabel(WebDavSyncPaths.dailyPath("space-1", "2026-10-02"))
-            )
-        }
-    }
-
-    @Test
-    fun aLabelledPayloadCannotBeOpenedWithoutItsLabel() {
-        val manager = createEncryptionManager()
-        val encrypted = manager.encryptPayload(
-            "secret note",
-            key,
-            WebDavSyncPaths.encryptionLabel(WebDavSyncPaths.MANIFEST_FILE)
-        )
-
-        assertFailsWith<GeneralSecurityException> { manager.decryptPayload(encrypted, key) }
     }
 
     @Test

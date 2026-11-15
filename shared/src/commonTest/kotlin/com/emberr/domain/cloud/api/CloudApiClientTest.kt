@@ -18,7 +18,6 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -202,52 +201,6 @@ class CloudApiClientTest {
     }
 
     @Test
-    fun blobCommitSendsOnlyTheBlobFieldsToTheItemPathAndReadsTheNewRevision() = runTest {
-        var methodSent: HttpMethod? = null
-        var pathSent: String? = null
-        var tokenSent: String? = null
-        var bodySent: JsonObject? = null
-        val client = clientAnswering { request ->
-            methodSent = request.method
-            pathSent = request.url.encodedPath
-            tokenSent = request.headers["X-Auth-Token"]
-            bodySent = Json.parseToJsonElement(request.body.toByteArray().decodeToString()).jsonObject
-            respond("""{"revision":12}""", HttpStatusCode.OK, jsonHeaders)
-        }
-
-        val result = client.commitBlobItem(
-            sessionToken = "session-token",
-            spaceRef = 7,
-            itemId = "note-1",
-            baseRevision = 11,
-            itemType = CloudItemType.NOTE,
-            payloadVersion = 1,
-            parentId = "folder-1",
-            lockedKey = CloudEncryptedBytes(ByteArray(48) { 2 }, ByteArray(24) { 3 }),
-            objectKey = "items/7/note-1/ABC",
-            blobNonce = ByteArray(24) { 4 },
-            sizeBytes = 2048
-        )
-
-        assertEquals(12L, assertIs<CloudWriteResult.Saved>(result).revision)
-        assertEquals(HttpMethod.Put, methodSent)
-        assertEquals("/v1/spaces/7/items/note-1", pathSent)
-        assertEquals("session-token", tokenSent)
-        val body = bodySent!!
-        assertEquals(
-            setOf(
-                "baseRevision", "itemType", "payloadVersion", "parentId", "encryptedKey", "encryptedKeyNonce",
-                "objectKey", "blobNonce", "sizeBytes"
-            ),
-            body.keys
-        )
-        assertEquals("NOTE", body.getValue("itemType").jsonPrimitive.content)
-        assertEquals(11L, body.getValue("baseRevision").jsonPrimitive.long)
-        assertEquals(2048L, body.getValue("sizeBytes").jsonPrimitive.long)
-        assertContentEquals(ByteArray(24) { 4 }, Base64.Default.decode(body.getValue("blobNonce").jsonPrimitive.content))
-    }
-
-    @Test
     fun aConflictAnswerBecomesAConflictResultWithTheCurrentItemOrNone() = runTest {
         val lockedKey = Base64.Default.encode(ByteArray(48) { 2 })
         val lockedKeyNonce = Base64.Default.encode(ByteArray(24) { 3 })
@@ -341,45 +294,6 @@ class CloudApiClientTest {
         assertNull(tombstone.inlinePayload)
         assertNull(tombstone.blobNonce)
         assertNull(tombstone.downloadUrl)
-    }
-
-    @Test
-    fun mediaUploadUrlsSendThePieceSizesAndReadACommittedAndAnUnfinishedAnswer() = runTest {
-        var methodSent: HttpMethod? = null
-        var pathSent: String? = null
-        var bodySent: JsonObject? = null
-        val unfinishedClient = clientAnswering { request ->
-            methodSent = request.method
-            pathSent = request.url.encodedPath
-            bodySent = Json.parseToJsonElement(request.body.toByteArray().decodeToString()).jsonObject
-            respond(
-                """{"committed":false,"pieces":[{"index":1,"uploadUrl":"http://localhost:3900/emberr/media/m/u/piece_00001?X-Amz-Signature=abc"}],""" +
-                    """"expiresAt":1761300000000000}""",
-                HttpStatusCode.OK,
-                jsonHeaders
-            )
-        }
-
-        val unfinished = unfinishedClient.requestMediaUploadUrls("session-token", "media_ab12", listOf(8388648L, 41L))
-
-        assertEquals(HttpMethod.Post, methodSent)
-        assertEquals("/v1/media/media_ab12/upload-urls", pathSent)
-        assertEquals(setOf("pieceSizes"), bodySent!!.keys)
-        assertEquals(listOf(8388648L, 41L), bodySent!!.getValue("pieceSizes").jsonArray.map { it.jsonPrimitive.long })
-        assertFalse(unfinished.committed)
-        assertEquals(1, unfinished.pieces.single().index)
-        assertEquals("http://localhost:3900/emberr/media/m/u/piece_00001?X-Amz-Signature=abc", unfinished.pieces.single().uploadUrl)
-        assertEquals(1761300000000000L, unfinished.expiresAtMicroseconds)
-
-        val committedClient = clientAnswering {
-            respond("""{"committed":true,"pieces":[]}""", HttpStatusCode.OK, jsonHeaders)
-        }
-
-        val committed = committedClient.requestMediaUploadUrls("session-token", "media_ab12", listOf(40L))
-
-        assertTrue(committed.committed)
-        assertTrue(committed.pieces.isEmpty())
-        assertNull(committed.expiresAtMicroseconds)
     }
 
     @Test

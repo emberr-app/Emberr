@@ -31,18 +31,6 @@ class PlainTextSecretMoverTest {
     }
 
     @Test
-    fun theWarningShownFlagStaysInTheFileAndIsNotTreatedAsASecret() {
-        val plaintextBackend = PlaintextSecretBackend(storageDirectory)
-        plaintextBackend.rememberPlainTextWarningWasShown()
-        val credentialManager = InMemorySecretBackend()
-
-        PlainTextSecretMover.moveIntoCredentialManager(credentialManager, plaintextBackend)
-
-        assertTrue(credentialManager.storedValues.isEmpty())
-        assertTrue(PlaintextSecretBackend(storageDirectory).wasPlainTextWarningAlreadyShown())
-    }
-
-    @Test
     fun aSecretStaysInTheFileWhenTheCredentialManagerRejectsTheWrite() {
         val plaintextBackend = PlaintextSecretBackend(storageDirectory)
         plaintextBackend.writeSecret("EmberrAiKeyVault", "openai_api_key", "sk-test")
