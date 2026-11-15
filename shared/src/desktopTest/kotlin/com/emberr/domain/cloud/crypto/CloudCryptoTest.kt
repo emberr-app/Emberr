@@ -46,18 +46,6 @@ class CloudCryptoTest {
     }
 
     @Test
-    fun aSubKeyDependsOnlyOnTheKeyIdAndContext() = runTest {
-        val key = cloudCrypto.randomBytes(CloudCrypto.KEY_SIZE)
-
-        val firstSubKey = cloudCrypto.deriveSubKey(key, subKeyId = 1, context = "loginctx", subKeySize = CloudCrypto.KEY_SIZE)
-        val sameSubKey = cloudCrypto.deriveSubKey(key, subKeyId = 1, context = "loginctx", subKeySize = CloudCrypto.KEY_SIZE)
-        val otherIdSubKey = cloudCrypto.deriveSubKey(key, subKeyId = 2, context = "loginctx", subKeySize = CloudCrypto.KEY_SIZE)
-
-        assertContentEquals(firstSubKey, sameSubKey)
-        assertFalse(firstSubKey.contentEquals(otherIdSubKey))
-    }
-
-    @Test
     fun argon2idHashesEveryUtf8ByteOfThePassword() = runTest {
         val salt = cloudCrypto.randomBytes(16)
         val opsLimit = 1

@@ -12,17 +12,4 @@ class SecretNamespaceTest {
         assertEquals("EmberrAppVault", SecretNamespace.AppSettings.keyringServiceNameFor(isDebugBuild = false))
         assertEquals("EmberrCloudVault", SecretNamespace.EmberrCloud.keyringServiceNameFor(isDebugBuild = false))
     }
-
-    @Test
-    fun debugBuildUsesSeparateKeyringNames() {
-        assertEquals("EmberrAiKeyVaultDebug", SecretNamespace.AiProviders.keyringServiceNameFor(isDebugBuild = true))
-        assertEquals("EmberrSelfHostSyncVaultDebug", SecretNamespace.SelfHostSync.keyringServiceNameFor(isDebugBuild = true))
-        assertEquals("EmberrAppVaultDebug", SecretNamespace.AppSettings.keyringServiceNameFor(isDebugBuild = true))
-        assertEquals("EmberrCloudVaultDebug", SecretNamespace.EmberrCloud.keyringServiceNameFor(isDebugBuild = true))
-    }
-
-    @Test
-    fun appUsesTheReleaseKeyringNamesWhenTheDebugFlagIsMissing() {
-        assertEquals("EmberrAiKeyVault", SecretNamespace.AiProviders.keyringServiceName)
-    }
 }

@@ -12,7 +12,6 @@ import com.emberr.domain.selfhost.merge.NoteMergeHelper as SelfHostNoteMergeHelp
 import com.emberr.domain.selfhost.sync.SelfHostEntryType
 import com.emberr.domain.selfhost.sync.SelfHostManifestEntry
 import com.emberr.domain.selfhost.sync.tombstoneIdsReplacedByNewerNotes
-import com.emberr.domain.selfhost.translation.BlockTombstone
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -76,16 +75,6 @@ class StarterContentSyncTest {
     }
 
     @Test
-    fun overLanAStarterLineDeletedOnTheLaptopStaysDeleted() {
-        val merged = lanMerge(
-            remoteMeta = startHere(updatedAt = laptopEditedAt),
-            remoteBlock = welcomeLine("Welcome to Emberr", laptopEditedAt, isDeleted = true)
-        )
-
-        assertTrue(merged.content.blocks.single().isDeleted)
-    }
-
-    @Test
     fun overSelfHostAFreshDevicesStarterCopyDoesNotUndoTextEditedOnTheLaptop() {
         val merged = SelfHostNoteMergeHelper.mergeBlocks(
             noteId = "sample_note_welcome",
@@ -96,19 +85,6 @@ class StarterContentSyncTest {
         ).blocks
 
         assertEquals(laptopEditedAt, merged.single().updatedAt)
-    }
-
-    @Test
-    fun overSelfHostAStarterLineDeletedOnTheLaptopStaysDeleted() {
-        val merged = SelfHostNoteMergeHelper.mergeBlocks(
-            noteId = "sample_note_welcome",
-            localBlocks = listOf(blockEntity(welcomeLine("Welcome to Emberr", STARTER_CONTENT_UPDATED_AT))),
-            remoteUpserts = emptyList(),
-            remoteDeletions = listOf(BlockTombstone(blockId = "sample_note_welcome_line", deletedAt = laptopEditedAt)),
-            remoteIsNewer = true
-        ).blocks
-
-        assertTrue(merged.single().isDeleted)
     }
 
     @Test

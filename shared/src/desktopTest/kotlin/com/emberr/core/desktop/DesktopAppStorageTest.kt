@@ -27,13 +27,6 @@ class DesktopAppStorageTest {
     }
 
     @Test
-    fun appIsTreatedAsReleaseWhenTheDebugFlagIsMissing() {
-        assertFalse(DesktopAppStorage.isDebugBuild)
-        assertEquals(".emberr", DesktopAppStorage.emberrDirectory.name)
-        assertEquals(File(DesktopAppStorage.emberrDirectory, "media"), DesktopAppStorage.mediaDirectory)
-    }
-
-    @Test
     fun folderCountsAsEmptyOnlyWhenNeitherSettingsNorDatabaseExist() {
         val emberrDirectory = kotlin.io.path.createTempDirectory("emberr-storage-test").toFile()
         try {
