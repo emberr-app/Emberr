@@ -124,7 +124,7 @@
     <string name="import_calendar_too_large">Este arquivo de calendário é grande demais.</string>
     <string name="import_calendar_cannot_read">Não foi possível ler este arquivo.</string>
     <string name="import_calendar_repeat_note">Este evento se repete de um jeito que o Emberr ainda não consegue mostrar, então só a primeira data foi adicionada.</string>
-    <string name="import_calendar_link_placeholder">Ou cole um link de calendário</string>
+    <string name="import_calendar_link_placeholder">Link de calendário</string>
     <string name="import_calendar_download">Baixar</string>
     <string name="import_calendar_not_a_link">Isso não parece um link de calendário.</string>
     <string name="import_calendar_no_connection">Não foi possível conectar. Verifique sua conexão com a internet.</string>

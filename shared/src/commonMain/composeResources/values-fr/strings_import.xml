@@ -124,7 +124,7 @@
     <string name="import_calendar_too_large">Ce fichier de calendrier est trop volumineux.</string>
     <string name="import_calendar_cannot_read">Impossible de lire ce fichier.</string>
     <string name="import_calendar_repeat_note">Cet événement se répète d'une façon qu'Emberr ne peut pas encore afficher, donc seule sa première date a été ajoutée.</string>
-    <string name="import_calendar_link_placeholder">Ou collez un lien de calendrier</string>
+    <string name="import_calendar_link_placeholder">Lien de calendrier</string>
     <string name="import_calendar_download">Télécharger</string>
     <string name="import_calendar_not_a_link">Cela ne ressemble pas à un lien de calendrier.</string>
     <string name="import_calendar_no_connection">Connexion impossible. Vérifiez votre connexion Internet.</string>

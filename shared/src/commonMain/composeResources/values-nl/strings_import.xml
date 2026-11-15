@@ -124,7 +124,7 @@
     <string name="import_calendar_too_large">Dit agendabestand is te groot.</string>
     <string name="import_calendar_cannot_read">Kan dit bestand niet lezen.</string>
     <string name="import_calendar_repeat_note">Deze afspraak herhaalt zich op een manier die Emberr nog niet kan tonen, dus alleen de eerste datum is toegevoegd.</string>
-    <string name="import_calendar_link_placeholder">Of plak een agendalink</string>
+    <string name="import_calendar_link_placeholder">Agendalink</string>
     <string name="import_calendar_download">Downloaden</string>
     <string name="import_calendar_not_a_link">Dit lijkt geen agendalink.</string>
     <string name="import_calendar_no_connection">Kan geen verbinding maken. Controleer je internetverbinding.</string>

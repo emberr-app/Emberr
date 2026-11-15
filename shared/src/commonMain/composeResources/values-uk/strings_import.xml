@@ -152,7 +152,7 @@
     <string name="import_calendar_too_large">Файл календаря завеликий.</string>
     <string name="import_calendar_cannot_read">Не вдалося прочитати цей файл.</string>
     <string name="import_calendar_repeat_note">Ця подія повторюється так, як Emberr поки не вміє показувати, тому додано лише її першу дату.</string>
-    <string name="import_calendar_link_placeholder">Або вставте посилання на календар</string>
+    <string name="import_calendar_link_placeholder">Посилання на календар</string>
     <string name="import_calendar_download">Завантажити</string>
     <string name="import_calendar_not_a_link">Це не схоже на посилання на календар.</string>
     <string name="import_calendar_no_connection">Не вдалося підключитися. Перевірте з'єднання з інтернетом.</string>

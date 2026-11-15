@@ -110,7 +110,7 @@
     <string name="import_calendar_too_large">Tệp lịch này quá lớn.</string>
     <string name="import_calendar_cannot_read">Không đọc được tệp này.</string>
     <string name="import_calendar_repeat_note">Sự kiện này lặp lại theo cách mà Emberr chưa hiển thị được, nên chỉ ngày đầu tiên được thêm vào.</string>
-    <string name="import_calendar_link_placeholder">Hoặc dán liên kết lịch</string>
+    <string name="import_calendar_link_placeholder">Liên kết lịch</string>
     <string name="import_calendar_download">Tải xuống</string>
     <string name="import_calendar_not_a_link">Đây có vẻ không phải là liên kết lịch.</string>
     <string name="import_calendar_no_connection">Không kết nối được. Hãy kiểm tra kết nối internet.</string>

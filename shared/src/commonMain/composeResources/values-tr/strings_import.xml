@@ -124,7 +124,7 @@
     <string name="import_calendar_too_large">Bu takvim dosyası çok büyük.</string>
     <string name="import_calendar_cannot_read">Bu dosya okunamadı.</string>
     <string name="import_calendar_repeat_note">Bu etkinlik Emberr'in henüz gösteremediği bir şekilde tekrarlanıyor, bu yüzden yalnızca ilk tarihi eklendi.</string>
-    <string name="import_calendar_link_placeholder">Ya da bir takvim bağlantısı yapıştırın</string>
+    <string name="import_calendar_link_placeholder">Takvim bağlantısı</string>
     <string name="import_calendar_download">İndir</string>
     <string name="import_calendar_not_a_link">Bu bir takvim bağlantısına benzemiyor.</string>
     <string name="import_calendar_no_connection">Bağlanılamadı. İnternet bağlantınızı kontrol edin.</string>

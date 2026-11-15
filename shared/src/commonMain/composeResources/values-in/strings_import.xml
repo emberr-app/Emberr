@@ -110,7 +110,7 @@
     <string name="import_calendar_too_large">File kalender ini terlalu besar.</string>
     <string name="import_calendar_cannot_read">Tidak dapat membaca file ini.</string>
     <string name="import_calendar_repeat_note">Acara ini berulang dengan cara yang belum bisa ditampilkan Emberr, jadi hanya tanggal pertamanya yang ditambahkan.</string>
-    <string name="import_calendar_link_placeholder">Atau tempel tautan kalender</string>
+    <string name="import_calendar_link_placeholder">Tautan kalender</string>
     <string name="import_calendar_download">Unduh</string>
     <string name="import_calendar_not_a_link">Ini sepertinya bukan tautan kalender.</string>
     <string name="import_calendar_no_connection">Tidak dapat terhubung. Periksa koneksi internet Anda.</string>

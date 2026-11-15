@@ -110,7 +110,7 @@
     <string name="import_calendar_too_large">このカレンダーファイルは大きすぎます。</string>
     <string name="import_calendar_cannot_read">このファイルを読み込めませんでした。</string>
     <string name="import_calendar_repeat_note">この予定はEmberrでまだ表示できない方法で繰り返されるため、最初の日付だけを追加しました。</string>
-    <string name="import_calendar_link_placeholder">またはカレンダーのリンクを貼り付け</string>
+    <string name="import_calendar_link_placeholder">カレンダーのリンク</string>
     <string name="import_calendar_download">ダウンロード</string>
     <string name="import_calendar_not_a_link">カレンダーのリンクではないようです。</string>
     <string name="import_calendar_no_connection">接続できませんでした。インターネット接続を確認してください。</string>

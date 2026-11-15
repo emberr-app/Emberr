@@ -110,7 +110,7 @@
     <string name="import_calendar_too_large">캘린더 파일이 너무 커요.</string>
     <string name="import_calendar_cannot_read">이 파일을 읽을 수 없어요.</string>
     <string name="import_calendar_repeat_note">이 일정은 Emberr에서 아직 표시할 수 없는 방식으로 반복되어 첫 날짜만 추가했어요.</string>
-    <string name="import_calendar_link_placeholder">또는 캘린더 링크 붙여넣기</string>
+    <string name="import_calendar_link_placeholder">캘린더 링크</string>
     <string name="import_calendar_download">다운로드</string>
     <string name="import_calendar_not_a_link">캘린더 링크가 아닌 것 같아요.</string>
     <string name="import_calendar_no_connection">연결할 수 없어요. 인터넷 연결을 확인하세요.</string>
