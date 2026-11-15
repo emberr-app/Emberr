@@ -1,10 +1,13 @@
 package com.emberr.domain.update
 
+import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -33,6 +36,14 @@ class UpdateManifestSignatureTest {
         val signature = sign(manifestBytes, newSigningKeyPair())
 
         assertFalse(isValidManifestSignature(manifestBytes, signature, publicKeyBase64Of(newSigningKeyPair())))
+    }
+
+    @Test
+    fun theShippedPublicKeyIsAValidEd25519Key() {
+        val publicKey = KeyFactory.getInstance("Ed25519")
+            .generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(UPDATE_SIGNING_PUBLIC_KEY_BASE64)))
+
+        assertEquals(44, publicKey.encoded.size)
     }
 
     @Test

@@ -21,4 +21,12 @@ class ManifestAlreadySavedTest {
     fun aServerWithNoManifestYetStillGetsOne() {
         assertFalse(SelfHostManifest().isAlreadySavedAs(SelfHostManifest()))
     }
+
+    @Test
+    fun aListWithAChangedEntryIsNotAlreadySaved() {
+        val serverManifest = SelfHostManifest(entries = listOf(note("groceries", 1000), note("trip", 2000)))
+        val newManifest = SelfHostManifest(entries = listOf(note("groceries", 1000), note("trip", 3000)))
+
+        assertFalse(newManifest.isAlreadySavedAs(serverManifest))
+    }
 }

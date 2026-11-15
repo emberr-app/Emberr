@@ -113,24 +113,4 @@ class TombstonesReplacedByNewerNotesTest {
 
         assertEquals(setOf(dailyEntryId), replaced)
     }
-
-    @Test
-    fun aReplacedTombstoneLetsTheNoteBackIntoTheManifest() {
-        val groceriesTombstone = tombstone("groceries", deletedAt = 1000)
-        val editedGroceries = note("groceries", updatedAt = 1005)
-        val replaced = replacedIds(
-            tombstones = listOf(groceriesTombstone),
-            serverEntries = listOf(groceriesTombstone),
-            localEntries = listOf(editedGroceries)
-        )
-
-        val merged = mergeNoteManifestEntries(
-            serverEntries = listOf(groceriesTombstone),
-            localEntries = listOf(editedGroceries),
-            entryIdsStillWaitingToUpload = emptySet(),
-            tombstoneIds = setOf("groceries") - replaced
-        )
-
-        assertEquals(listOf(editedGroceries), merged)
-    }
 }

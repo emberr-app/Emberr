@@ -72,4 +72,12 @@ class WebDavSyncPathsTest {
             WebDavSyncPaths.lastPathSegment("/remote.php/dav/files/ben/emberr_sync/media/img_my%20photo.jpg/")
         )
     }
+
+    @Test
+    fun theLabelTiedToEachFileKeepsTheFormatExistingFilesWereLockedWith() {
+        assertEquals(
+            "emberr-file:/emberr_sync/notes/note_note-1.enc",
+            WebDavSyncPaths.encryptionLabel(WebDavSyncPaths.notePath("note-1")).decodeToString()
+        )
+    }
 }

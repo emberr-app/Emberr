@@ -40,4 +40,16 @@ abstract class KeyDerivationManagerContract {
 
         assertEquals(32, manager.deriveAesKey(generated.toCharArray(), salt).size)
     }
+
+    @Test
+    fun theKeyMatchesTheKnownAnswerSoExistingVaultsKeepOpening() {
+        val manager = createKeyDerivationManager()
+
+        val key = manager.deriveAesKey(passphrase.copyOf(), salt)
+
+        assertEquals(
+            "d65bf139c8c7c482acc43384f10450fb52a3b0693877bb374b9684dd6a17f5c0",
+            key.joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+        )
+    }
 }

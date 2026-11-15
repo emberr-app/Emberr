@@ -86,4 +86,14 @@ class SyncListMergeTest {
         assertNull(merge.remoteEntryToApply)
         assertEquals(openAiEntry(updatedAt = 2000, isDeleted = true), merge.mergedEntry)
     }
+
+    @Test
+    fun aFolderRenamedLaterOnTheOtherDeviceTakesTheRemoteName() {
+        val merged = mergeFolders(
+            localFolders = listOf(folder("Recipes", updatedAt = 1000)),
+            remoteFolders = listOf(folder("Cooking", updatedAt = 1005))
+        )
+
+        assertEquals(listOf("Cooking"), merged.map { it.name })
+    }
 }

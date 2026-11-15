@@ -208,6 +208,20 @@ class CloudKeysTest {
     }
 
     @Test
+    fun dailyNoteIdsMediaIdsAndMediaKeysMatchTheKnownAnswersForAFixedAccountKey() = runTest {
+        val accountKey = ByteArray(32) { it.toByte() }
+
+        val mediaId = mediaCrypto.mediaId(accountKey, "media_4f1c.jpg")
+
+        assertEquals("daily_5292531673f4133969b917d9a3ae5161", dailyNoteIds.dailyNoteId(accountKey, "2026-10-18"))
+        assertEquals("media_e8db866f7d9b0c8fb97ea19400883853", mediaId)
+        assertEquals(
+            "5e53c2a7f00451bc855e92c44343f1b51cf09cfa5407087c6fba751610fca136",
+            mediaCrypto.mediaKey(accountKey, mediaId).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+        )
+    }
+
+    @Test
     fun aMediaPieceOpensOnlyAtItsOwnIndexAndCount() = runTest {
         val mediaId = "media_00112233445566778899aabbccddeeff"
         val mediaKey = mediaCrypto.mediaKey(itemKeyManager.newItemKey(), mediaId)
