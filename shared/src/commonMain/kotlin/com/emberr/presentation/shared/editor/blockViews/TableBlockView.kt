@@ -324,10 +324,14 @@ fun TableBlockView(
     val liveColumnWidths = remember(block.columnWidths, deviceLayout.columnWidths) { mutableStateMapOf<Int, Int>() }
 
     fun columnWidthFor(colIndex: Int): Int =
-        liveColumnWidths[colIndex] ?: deviceLayout.columnWidths["$colIndex"] ?: block.columnWidths["$colIndex"] ?: DefaultColumnWidth
+        liveColumnWidths[colIndex]
+            ?: deviceLayout.columnWidths[columnIds.getOrNull(colIndex)]
+            ?: deviceLayout.columnWidths["$colIndex"]
+            ?: block.columnWidths["$colIndex"]
+            ?: DefaultColumnWidth
 
     fun saveColumnWidth(colIndex: Int, width: Int) {
-        tableLayoutStore.setColumnWidth(block.id, "$colIndex", width.coerceIn(40, 600))
+        tableLayoutStore.setColumnWidth(block.id, columnIds.getOrNull(colIndex) ?: "$colIndex", width.coerceIn(40, 600))
     }
 
     fun updateColumnWidthBy(colIndex: Int, delta: Int) {

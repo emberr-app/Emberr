@@ -14,9 +14,12 @@ A note is a list of blocks. Each block is compared with the block that has the s
 
 - Block on one device only: keep it.
 - Database block: merge setting by setting, so a column rename on one device and a width change on another both survive.
-- Text block that both devices changed: merge the text (see below).
+- Text block, or a Text property, that both devices changed: merge the text (see below).
+- Table block that both devices changed: merge it row by row and column by column (see "Tables").
 - Any other block: the newer block wins.
 - Order: the newer note decides it.
+
+A canvas is not a block inside the note. It is a note of its own, and each box, arrow and drawn stroke is merged on its own: the newer version of each item wins, so two people moving different boxes both keep their moves.
 
 ## Rule 3: merge text when both devices edited it
 
@@ -45,6 +48,25 @@ How it works:
 
 The code is in `BlockTextMerge.kt`.
 
+## Tables
+
+Every table row and column has a hidden id, so the app knows a row is the same row even after it moves. Tables saved before ids existed use their position as the id (`row-0`, `column-0`) until someone adds, deletes or moves a row or column.
+
+With a base, the merge goes row by row and column by column:
+
+- Different cells edited: both edits are kept.
+- The same cell edited on both devices: the text is merged word by word, like a paragraph.
+- A row or column added on one device: kept.
+- A row or column deleted on one device and edited on the other: kept. If nobody edited it, it is deleted.
+- Rows or columns moved: if only one device moved them, that order wins. If both did, the newer device's order wins.
+- Cell, row and column colors: a color changed on one device only is kept. If both changed the same one, the newer wins.
+- Bold and links inside a cell move with the cell text.
+- Column widths are not synced between devices. Each device keeps its own, by column id.
+
+The merge is skipped (the newer table wins whole) when there is no base, when only one device changed the table, or when the ids cannot be trusted. That happens when a table without ids changed its number of rows or columns, which is how a table from before this feature looks if it was reshaped on one device.
+
+The code is in `TableBlockMerge.kt`. Ids are in `TableShape.kt`.
+
 ## When the merge runs
 
 | Situation | What happens |
@@ -58,7 +80,7 @@ A block with no base loses the other device's edit if both devices edited it. Th
 
 ## Where bases come from
 
-Bases are in the Room table `block_merge_bases`, one row per text block. A base is saved only when we know both devices have the same block:
+Bases are in the Room table `block_merge_bases`, one row per text block, Text property or table. A base is saved only when we know both devices have the same block:
 
 - after a pull, for blocks where the result equals the other device's copy
 - after a push that worked, for every block we sent
@@ -77,9 +99,12 @@ A base is deleted when its block is deleted. Notes that already existed when the
 ## Known problems
 
 - If you keep typing in a paragraph while a merge changes it, your typing can overwrite the merge. The editor waits for a typing pause before it reloads from sync, but this case is not fixed.
-- Table cells, canvas content and block order are not merged by text. The newer one wins.
-- Older app versions only do "newer wins".
+- Properties other than Text (phone, email, link, number, formula, dates, tags, people) are not merged. The newer one wins.
+- Text inside one canvas box is not merged by word. The newer version of that box wins.
+- Block order in a note is decided by the newer note.
+- When two devices both reorder the same table before syncing, only the newer device's order is kept. Nothing is deleted.
+- Older app versions cannot sync tables with ids. The sync versions were raised (LAN 4, self-host manifest 3, note payload 2), so they ask for an update.
 
 ## Tests
 
-`./gradlew :shared:desktopTest --tests "*BlockTextMerge*"`
+`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*TableBlockMerge*" --tests "*TableShape*"`
