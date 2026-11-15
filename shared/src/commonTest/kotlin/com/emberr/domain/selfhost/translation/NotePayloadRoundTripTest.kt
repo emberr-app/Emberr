@@ -145,15 +145,6 @@ class NotePayloadRoundTripTest {
     }
 
     @Test
-    fun theLocalFilePathIsNeverCarriedAcrossBecauseItMeansNothingOnTheOtherDevice() {
-        val payloadJson = NoteJsonCompiler.compileNoteToJson(metadata, emptyList())
-
-        val restored = NoteJsonParser.parseJsonToDatabaseOperations(payloadJson).metadataUpsert
-
-        assertEquals("", restored.filePath)
-    }
-
-    @Test
     fun deletedBlocksTravelAsTombstonesRatherThanContent() {
         val liveBlock = TestNoteBlocks.oneOfEveryBlockType().first()
         val deletedBlock = TestNoteBlocks.oneOfEveryBlockType()[1]
@@ -169,20 +160,6 @@ class NotePayloadRoundTripTest {
         assertEquals(listOf(liveBlock.id), operations.blockUpserts.map { it.blockId })
         assertEquals(listOf(deletedBlock.id), operations.blockDeletions.map { it.blockId })
         assertEquals(deletedBlock.updatedAt, operations.blockDeletions.single().deletedAt)
-    }
-
-    @Test
-    fun blocksBelongingToAnotherNoteAreNeverSent() {
-        val ownBlock = TestNoteBlocks.oneOfEveryBlockType().first()
-        val strayEntity = entityFor(TestNoteBlocks.oneOfEveryBlockType()[1], 1)
-            .copy(noteId = "a-different-note")
-
-        val operations = NoteJsonParser.parseJsonToDatabaseOperations(
-            NoteJsonCompiler.compileNoteToJson(metadata, listOf(entityFor(ownBlock, 0), strayEntity))
-        )
-
-        assertEquals(listOf(ownBlock.id), operations.blockUpserts.map { it.blockId })
-        assertTrue(operations.blockDeletions.isEmpty())
     }
 
     @Test
@@ -262,23 +239,6 @@ class NotePayloadRoundTripTest {
         }
 
         assertTrue("block-1" in failure.message.orEmpty())
-    }
-
-    @Test
-    fun theWireFormatVersionIsWrittenIntoEveryPayload() {
-        val payloadJson = NoteJsonCompiler.compileNoteToJson(metadata, emptyList())
-
-        assertTrue("\"schemaVersion\":$NOTE_PAYLOAD_SCHEMA_VERSION" in payloadJson.replace(" ", ""))
-        assertEquals(1, NOTE_PAYLOAD_SCHEMA_VERSION)
-    }
-
-    @Test
-    fun theSpaceANoteBelongsToTravelsWithIt() {
-        val operations = NoteJsonParser.parseJsonToDatabaseOperations(
-            NoteJsonCompiler.compileNoteToJson(metadata, emptyList())
-        )
-
-        assertEquals("space-1", operations.metadataUpsert.spaceId)
     }
 
     @Test

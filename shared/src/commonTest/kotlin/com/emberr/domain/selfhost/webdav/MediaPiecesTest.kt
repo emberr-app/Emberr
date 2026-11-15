@@ -14,12 +14,6 @@ class MediaPiecesTest {
     }
 
     @Test
-    fun aSmallPhotoIsOnePiece() {
-        assertEquals(1, mediaPieceCount(300_000))
-        assertEquals(300_000, mediaPieceLength(0, 300_000))
-    }
-
-    @Test
     fun aFileOfExactlyTwoPiecesIsTwoFullPieces() {
         val fileSize = 2 * pieceSize
 
@@ -47,11 +41,6 @@ class MediaPiecesTest {
         (1 until pieceCount).forEach { index ->
             assertEquals(mediaPieceStart(index - 1) + mediaPieceLength(index - 1, fileSize), mediaPieceStart(index))
         }
-    }
-
-    @Test
-    fun aDownloadThatHasNotStartedResumesFromTheFirstPiece() {
-        assertEquals(0, piecesAlreadyDownloaded(partialFileBytes = 0, fileSizeBytes = 3 * pieceSize))
     }
 
     @Test

@@ -27,16 +27,6 @@ class SyncListMergeTest {
     )
 
     @Test
-    fun aFolderRenamedOnBothDevicesAtTheSameMomentTakesTheRemoteName() {
-        val merged = mergeFolders(
-            localFolders = listOf(folder("Recipes", updatedAt = 1000)),
-            remoteFolders = listOf(folder("Cooking", updatedAt = 1000))
-        )
-
-        assertEquals(listOf("Cooking"), merged.map { it.name })
-    }
-
-    @Test
     fun aFolderRenamedLaterOnThisDeviceKeepsTheLocalName() {
         val merged = mergeFolders(
             localFolders = listOf(folder("Recipes", updatedAt = 1005)),

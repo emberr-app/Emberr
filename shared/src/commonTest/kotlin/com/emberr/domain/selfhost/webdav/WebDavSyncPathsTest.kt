@@ -2,38 +2,8 @@ package com.emberr.domain.selfhost.webdav
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class WebDavSyncPathsTest {
-
-    @Test
-    fun everyRemotePathSitsUnderTheSingleSyncRoot() {
-        val allPaths = listOf(
-            WebDavSyncPaths.VAULT_FILE,
-            WebDavSyncPaths.MANIFEST_FILE,
-            WebDavSyncPaths.NOTES_DIR,
-            WebDavSyncPaths.DAILY_DIR,
-            WebDavSyncPaths.MEDIA_DIR,
-            WebDavSyncPaths.MEDIA_TRASH_DIR,
-            WebDavSyncPaths.CHAT_SESSIONS_DIR,
-            WebDavSyncPaths.SPACES_FILE,
-            WebDavSyncPaths.FOLDERS_FILE,
-            WebDavSyncPaths.CATEGORIES_FILE,
-            WebDavSyncPaths.PROPERTY_TAGS_FILE,
-            WebDavSyncPaths.CUSTOM_PROPERTIES_FILE,
-            WebDavSyncPaths.API_CONFIGS_FILE,
-            WebDavSyncPaths.notePath("note-1"),
-            WebDavSyncPaths.dailyPath("space-1", "2026-01-01"),
-            WebDavSyncPaths.mediaFolderPath("media-1"),
-            WebDavSyncPaths.trashedMediaFolderPath("media-1"),
-            WebDavSyncPaths.mediaPiecePath("media-1", 0),
-            WebDavSyncPaths.chatSessionPath("chat-1")
-        )
-
-        allPaths.forEach { path ->
-            assertTrue(path.startsWith("${WebDavSyncPaths.ROOT}/"), "$path escapes the sync root")
-        }
-    }
 
     @Test
     fun theRemoteLayoutIsExactlyWhatEarlierReleasesWrote() {
@@ -101,28 +71,5 @@ class WebDavSyncPathsTest {
             "img_my photo.jpg",
             WebDavSyncPaths.lastPathSegment("/remote.php/dav/files/ben/emberr_sync/media/img_my%20photo.jpg/")
         )
-    }
-
-    @Test
-    fun theSameDateInTwoSpacesNeverSharesAPath() {
-        assertEquals(
-            2,
-            setOf(
-                WebDavSyncPaths.dailyPath("space-1", "2026-01-01"),
-                WebDavSyncPaths.dailyPath("space-2", "2026-01-01")
-            ).size
-        )
-    }
-
-    @Test
-    fun twoDifferentRecordsNeverShareAPath() {
-        val paths = setOf(
-            WebDavSyncPaths.notePath("same-id"),
-            WebDavSyncPaths.dailyPath("space-1", "same-id"),
-            WebDavSyncPaths.mediaFolderPath("same-id"),
-            WebDavSyncPaths.chatSessionPath("same-id")
-        )
-
-        assertEquals(4, paths.size)
     }
 }

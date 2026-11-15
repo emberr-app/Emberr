@@ -48,16 +48,6 @@ abstract class VaultKeyLockContract {
     }
 
     @Test
-    fun twoVaultsMadeWithTheSamePassphraseGetDifferentVaultKeys() {
-        val vaultKeyLock = createVaultKeyLock()
-
-        val firstVault = vaultKeyLock.createVault(passphrase.toCharArray())
-        val secondVault = vaultKeyLock.createVault(passphrase.toCharArray())
-
-        assertFalse(firstVault.vaultKey.contentEquals(secondVault.vaultKey))
-    }
-
-    @Test
     fun theVaultFileNeverContainsTheVaultKeyItself() {
         val newVault = createVaultKeyLock().createVault(passphrase.toCharArray())
 

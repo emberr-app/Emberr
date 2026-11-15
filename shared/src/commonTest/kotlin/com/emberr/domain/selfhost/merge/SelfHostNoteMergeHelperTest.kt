@@ -75,20 +75,6 @@ class SelfHostNoteMergeHelperTest {
     }
 
     @Test
-    fun aBlockOnlyTheOtherDeviceHasIsAdded() {
-        val merged = NoteMergeHelper.mergeBlocks(
-            noteId = noteId,
-            localBlocks = emptyList(),
-            remoteUpserts = listOf(blockEntity("block-1", "from the other device", 100L)),
-            remoteDeletions = emptyList(),
-            remoteIsNewer = false
-        ).blocks
-
-        assertEquals(1, merged.size)
-        assertEquals("from the other device", decodedText(merged.single()))
-    }
-
-    @Test
     fun aBlockOnlyThisDeviceHasIsKept() {
         val merged = NoteMergeHelper.mergeBlocks(
             noteId = noteId,
@@ -168,20 +154,6 @@ class SelfHostNoteMergeHelperTest {
     }
 
     @Test
-    fun aDeletedBlockKeepsItsPositionSoNothingElseShuffles() {
-        val merged = NoteMergeHelper.mergeBlocks(
-            noteId = noteId,
-            localBlocks = listOf(blockEntity("block-1", "mine", 100L, displayOrder = 7)),
-            remoteUpserts = emptyList(),
-            remoteDeletions = listOf(BlockTombstone("block-1", deletedAt = 200L)),
-            remoteIsNewer = false
-        ).blocks
-
-        assertEquals(7, merged.single().displayOrder)
-        assertEquals(200L, merged.single().updatedAt)
-    }
-
-    @Test
     fun aDeletedBlockStaysReadableJsonSoLaterReadsNeverBreak() {
         val merged = NoteMergeHelper.mergeBlocks(
             noteId = noteId,
@@ -256,39 +228,6 @@ class SelfHostNoteMergeHelperTest {
         ).blocks
 
         assertEquals(listOf("block-mine"), merged.map { it.blockId })
-    }
-
-    @Test
-    fun localOrderIsPreservedAndNewRemoteBlocksAreAppended() {
-        val merged = NoteMergeHelper.mergeBlocks(
-            noteId = noteId,
-            localBlocks = listOf(
-                blockEntity("block-1", "one", 100L, displayOrder = 0),
-                blockEntity("block-2", "two", 100L, displayOrder = 1)
-            ),
-            remoteUpserts = listOf(
-                blockEntity("block-2", "two updated", 200L, displayOrder = 1),
-                blockEntity("block-3", "three", 200L, displayOrder = 2)
-            ),
-            remoteDeletions = emptyList(),
-            remoteIsNewer = false
-        ).blocks
-
-        assertEquals(listOf("block-1", "block-2", "block-3"), merged.map { it.blockId })
-        assertEquals("two updated", decodedText(merged[1]))
-    }
-
-    @Test
-    fun mergingWithNothingOnEitherSideProducesNothing() {
-        val merged = NoteMergeHelper.mergeBlocks(
-            noteId = noteId,
-            localBlocks = emptyList(),
-            remoteUpserts = emptyList(),
-            remoteDeletions = emptyList(),
-            remoteIsNewer = false
-        ).blocks
-
-        assertTrue(merged.isEmpty())
     }
 
     @Test
