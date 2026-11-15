@@ -88,7 +88,6 @@
     <string name="calendar_add_a_link">Thêm liên kết</string>
     <string name="calendar_add_a_location">Thêm địa điểm</string>
     <string name="calendar_location_suggestions">Gợi ý địa điểm</string>
-    <string name="calendar_location_suggestions_subtitle">Tên địa điểm được tra cứu trực tuyến bằng dịch vụ Photon của OpenStreetMap.</string>
     <string name="calendar_openstreetmap_attribution">© những người đóng góp OpenStreetMap</string>
     <string name="calendar_open_in_openstreetmap">Mở trong OpenStreetMap</string>
     <string name="calendar_search_places">Tìm địa điểm</string>
@@ -150,8 +149,8 @@
         <item quantity="other">Đánh dấu %1$d sự kiện đã qua là chưa hoàn thành?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">Mỗi ngày đã qua của một sự kiện lặp lại được tính là một sự kiện.</string>
-    <string name="calendar_mark_as_done">Đánh dấu đã hoàn thành</string>
-    <string name="calendar_mark_as_not_done">Đánh dấu chưa hoàn thành</string>
+    <string name="calendar_mark_as_done">Đã hoàn thành</string>
+    <string name="calendar_mark_as_not_done">Chưa hoàn thành</string>
     <string name="calendar_no_past_events_to_change">Không có sự kiện đã qua nào cần thay đổi.</string>
     <string name="calendar_delete_category_question">Xóa "%1$s"?</string>
     <plurals name="calendar_events_use_category">

@@ -88,7 +88,6 @@
     <string name="calendar_add_a_link">Tambahkan tautan</string>
     <string name="calendar_add_a_location">Tambahkan lokasi</string>
     <string name="calendar_location_suggestions">Saran lokasi</string>
-    <string name="calendar_location_suggestions_subtitle">Nama tempat dicari secara online dengan layanan Photon dari OpenStreetMap.</string>
     <string name="calendar_openstreetmap_attribution">© kontributor OpenStreetMap</string>
     <string name="calendar_open_in_openstreetmap">Buka di OpenStreetMap</string>
     <string name="calendar_search_places">Cari tempat</string>
@@ -150,8 +149,8 @@
         <item quantity="other">Tandai %1$d acara sebelumnya sebagai belum selesai?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">Setiap hari yang telah lewat dari acara berulang dihitung sebagai satu acara.</string>
-    <string name="calendar_mark_as_done">Tandai selesai</string>
-    <string name="calendar_mark_as_not_done">Tandai belum selesai</string>
+    <string name="calendar_mark_as_done">Selesai</string>
+    <string name="calendar_mark_as_not_done">Belum selesai</string>
     <string name="calendar_no_past_events_to_change">Tidak ada acara sebelumnya yang perlu diubah.</string>
     <string name="calendar_delete_category_question">Hapus "%1$s"?</string>
     <plurals name="calendar_events_use_category">

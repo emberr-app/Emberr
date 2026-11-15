@@ -103,7 +103,6 @@
     <string name="calendar_add_a_link">Dodaj link</string>
     <string name="calendar_add_a_location">Dodaj miejsce</string>
     <string name="calendar_location_suggestions">Podpowiedzi miejsc</string>
-    <string name="calendar_location_suggestions_subtitle">Nazwy miejsc są wyszukiwane online w usłudze Photon od OpenStreetMap.</string>
     <string name="calendar_openstreetmap_attribution">© współtwórcy OpenStreetMap</string>
     <string name="calendar_open_in_openstreetmap">Otwórz w OpenStreetMap</string>
     <string name="calendar_search_places">Szukaj miejsc</string>
@@ -177,8 +176,8 @@
         <item quantity="other">Oznaczyć %1$d minionego wydarzenia jako nieukończone?</item>
     </plurals>
     <string name="calendar_past_events_repeating_note">Każdy miniony dzień powtarzającego się wydarzenia liczy się jako jedno wydarzenie.</string>
-    <string name="calendar_mark_as_done">Oznacz jako ukończone</string>
-    <string name="calendar_mark_as_not_done">Oznacz jako nieukończone</string>
+    <string name="calendar_mark_as_done">Ukończone</string>
+    <string name="calendar_mark_as_not_done">Nieukończone</string>
     <string name="calendar_no_past_events_to_change">Brak minionych wydarzeń do zmiany.</string>
     <string name="calendar_delete_category_question">Usunąć „%1$s”?</string>
     <plurals name="calendar_events_use_category">
