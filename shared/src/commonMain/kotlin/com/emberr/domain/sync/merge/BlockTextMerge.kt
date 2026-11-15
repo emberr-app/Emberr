@@ -2,9 +2,9 @@ package com.emberr.domain.sync.merge
 
 import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.model.NoteBlock
-import com.emberr.domain.model.editableTextOrNull
+import com.emberr.domain.model.mergeableTextOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
-import com.emberr.domain.model.withEditableText
+import com.emberr.domain.model.withMergedText
 
 object BlockTextMerge {
 
@@ -19,9 +19,9 @@ object BlockTextMerge {
 
     fun mergeTextBlock(base: NoteBlock?, local: NoteBlock, remote: NoteBlock): NoteBlock? {
         if (base == null || local.isDeleted || remote.isDeleted) return null
-        val baseText = base.editableTextOrNull() ?: return null
-        val localText = local.editableTextOrNull() ?: return null
-        val remoteText = remote.editableTextOrNull() ?: return null
+        val baseText = base.mergeableTextOrNull() ?: return null
+        val localText = local.mergeableTextOrNull() ?: return null
+        val remoteText = remote.mergeableTextOrNull() ?: return null
         if (localText == remoteText) return null
         val bothChangedSinceBase = local.updatedAt > base.updatedAt && remote.updatedAt > base.updatedAt
         if (!bothChangedSinceBase) return null
@@ -40,7 +40,7 @@ object BlockTextMerge {
             older = TextWithSpans(if (localIsNewer) remoteText else localText, older.inlineSpansOrEmpty())
         ) ?: return null
         if (merged == newerTextWithSpans) return null
-        return newer.withEditableText(merged.text, merged.spans, maxOf(local.updatedAt, remote.updatedAt) + 1)
+        return newer.withMergedText(merged.text, merged.spans, maxOf(local.updatedAt, remote.updatedAt) + 1)
     }
 
     private fun mergeText(base: TextWithSpans, newer: TextWithSpans, older: TextWithSpans): TextWithSpans? {

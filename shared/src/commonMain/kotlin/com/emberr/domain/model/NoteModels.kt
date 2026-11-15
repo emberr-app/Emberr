@@ -802,6 +802,16 @@ fun NoteBlock.editableTextOrNull(): String? = when (this) {
     else -> null
 }
 
+fun NoteBlock.mergeableTextOrNull(): String? = when (this) {
+    is PropertyBlock -> text.takeIf { valueType == PropertyValueType.TEXT }
+    else -> editableTextOrNull()
+}
+
+fun NoteBlock.withMergedText(newText: String, spans: List<InlineSpan>, now: Long): NoteBlock = when (this) {
+    is PropertyBlock -> copy(text = newText, updatedAt = now)
+    else -> withEditableText(newText, spans, now)
+}
+
 fun NoteBlock.withEditableText(newText: String, spans: List<InlineSpan>, now: Long): NoteBlock = when (this) {
     is TextBlock -> copy(text = newText, inlineSpans = spans, updatedAt = now)
     is HeadingBlock -> copy(text = newText, inlineSpans = spans, updatedAt = now)

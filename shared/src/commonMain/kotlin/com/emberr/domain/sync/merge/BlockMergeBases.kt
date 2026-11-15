@@ -5,7 +5,7 @@ import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
-import com.emberr.domain.model.editableTextOrNull
+import com.emberr.domain.model.mergeableTextOrNull
 import kotlinx.serialization.json.Json
 
 private val baseBlockJson = Json { ignoreUnknownKeys = true }
@@ -59,7 +59,7 @@ suspend fun BlockMergeBaseDao.rememberDecodedBlocksBothSidesHave(noteId: String,
 
 private fun holdsText(blockDataJson: String): Boolean =
     try {
-        baseBlockJson.decodeFromString(NoteBlockSerializer, blockDataJson).editableTextOrNull() != null
+        baseBlockJson.decodeFromString(NoteBlockSerializer, blockDataJson).mergeableTextOrNull() != null
     } catch (_: Exception) {
         false
     }
