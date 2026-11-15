@@ -339,13 +339,13 @@ class DatabaseSettingTimesTest {
     fun aRemovedColumnComesBackWhenACellInItWasEditedAfterTheRemoval() {
         val removed = syncedTable.editedAt(200L) { it.withColumnRemoved(statusColumn) }
 
-        assertEquals(listOf(statusColumn), removed.removedColumnsEditedAfterwards(listOf(rowWithStatus(listOf("Done"), 300L))))
-        assertEquals(emptyList(), removed.removedColumnsEditedAfterwards(listOf(rowWithStatus(listOf("Done"), 150L))))
-        assertEquals(emptyList(), removed.removedColumnsEditedAfterwards(listOf(rowWithStatus(emptyList(), 300L))))
+        assertEquals(listOf(statusColumn), removed.removedColumnsEditedAfterRemoval(listOf(rowWithStatus(listOf("Done"), 300L))))
+        assertEquals(emptyList(), removed.removedColumnsEditedAfterRemoval(listOf(rowWithStatus(listOf("Done"), 150L))))
+        assertEquals(emptyList(), removed.removedColumnsEditedAfterRemoval(listOf(rowWithStatus(emptyList(), 300L))))
 
-        val revived = removed.withColumnsRevived(listOf(statusColumn), now = 400L)
+        val restored = removed.withColumnsRestored(listOf(statusColumn), now = 400L)
 
-        assertEquals(listOf(statusColumn), revived.columns)
-        assertEquals(DatabaseSettingTime(400L), revived.settingTimes["column:STATUS"])
+        assertEquals(listOf(statusColumn), restored.columns)
+        assertEquals(DatabaseSettingTime(400L), restored.settingTimes["column:STATUS"])
     }
 }

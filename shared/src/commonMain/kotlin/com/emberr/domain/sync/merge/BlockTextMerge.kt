@@ -2,9 +2,8 @@ package com.emberr.domain.sync.merge
 
 import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.model.NoteBlock
-import com.emberr.domain.model.TableBlock
-import com.emberr.domain.model.mergeableTextOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
+import com.emberr.domain.model.mergeableTextOrNull
 import com.emberr.domain.model.withMergedText
 
 object BlockTextMerge {
@@ -20,7 +19,6 @@ object BlockTextMerge {
 
     fun mergeTextBlock(base: NoteBlock?, local: NoteBlock, remote: NoteBlock): NoteBlock? {
         if (base == null || local.isDeleted || remote.isDeleted) return null
-        if (base is TableBlock && local is TableBlock && remote is TableBlock) return TableBlockMerge.merge(base, local, remote)
         val baseText = base.mergeableTextOrNull() ?: return null
         val localText = local.mergeableTextOrNull() ?: return null
         val remoteText = remote.mergeableTextOrNull() ?: return null

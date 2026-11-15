@@ -14,8 +14,10 @@ fun TableBlock.effectiveRowIds(): List<String> =
         rows.indices.map { "$POSITION_ROW_ID_PREFIX$it" }
     }
 
+fun TableBlock.columnCount(): Int = rows.firstOrNull()?.size ?: 0
+
 fun TableBlock.effectiveColumnIds(): List<String> {
-    val columnTotal = rows.firstOrNull()?.size ?: 0
+    val columnTotal = columnCount()
     return if (columnIds.size == columnTotal && columnIds.distinct().size == columnIds.size) {
         columnIds
     } else {
@@ -23,7 +25,7 @@ fun TableBlock.effectiveColumnIds(): List<String> {
     }
 }
 
-fun TableBlock.hasStoredIds(): Boolean = rowIds == effectiveRowIds() && columnIds == effectiveColumnIds()
+fun TableBlock.hasValidStoredIds(): Boolean = rowIds == effectiveRowIds() && columnIds == effectiveColumnIds()
 
 @OptIn(ExperimentalUuidApi::class)
 fun newTableLineId(): String = Uuid.random().toString()

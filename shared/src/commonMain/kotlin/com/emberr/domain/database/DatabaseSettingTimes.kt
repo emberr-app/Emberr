@@ -4,6 +4,8 @@ import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseSettingTime
 import com.emberr.domain.model.DatabaseView
+import com.emberr.domain.model.DatabaseViewType
+import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueAsText
 
@@ -36,23 +38,27 @@ fun DatabaseBlock.withSettingTimesStamped(before: DatabaseBlock, now: Long): Dat
     return copy(settingTimes = before.settingTimes + stampedTimes)
 }
 
-fun DatabaseBlock.removedColumnsEditedAfterwards(rows: List<DatabaseRow>): List<DatabaseColumnTarget> =
+fun DatabaseBlock.removedColumnsEditedAfterRemoval(rows: List<DatabaseRow>): List<DatabaseColumnTarget> =
     rows.flatMap { row -> row.cellsByColumn.entries }
-        .filter { (column, cell) ->
-            val removal = settingTimes[columnSettingKey(column)]
-            column != DatabaseColumnTarget.NotesTitle &&
-                column !in columns &&
-                removal != null && removal.isDeleted && cell.updatedAt > removal.updatedAt &&
-                (cell.valueAsText().isNotEmpty() || cell.personNoteIds.isNotEmpty())
-        }
+        .filter { (column, cell) -> columnWasRemovedBeforeEdit(column, cell) && cell.holdsValue() }
         .map { (column, _) -> column }
         .distinct()
         .filter { column -> withColumnAdded(column) != this }
 
-fun DatabaseBlock.withColumnsRevived(columnsToRevive: List<DatabaseColumnTarget>, now: Long): DatabaseBlock {
-    val revived = columnsToRevive.fold(this) { block, column -> block.withColumnAdded(column) }
-    if (revived == this) return this
-    return revived.copy(updatedAt = now).withSettingTimesStamped(before = this, now)
+private fun DatabaseBlock.columnWasRemovedBeforeEdit(column: DatabaseColumnTarget, cell: PropertyBlock): Boolean {
+    val removal = settingTimes[columnSettingKey(column)] ?: return false
+    return column != DatabaseColumnTarget.NotesTitle &&
+        column !in columns &&
+        removal.isDeleted &&
+        cell.updatedAt > removal.updatedAt
+}
+
+private fun PropertyBlock.holdsValue(): Boolean = valueAsText().isNotEmpty() || personNoteIds.isNotEmpty()
+
+fun DatabaseBlock.withColumnsRestored(columnsToRestore: List<DatabaseColumnTarget>, now: Long): DatabaseBlock {
+    val restored = columnsToRestore.fold(this) { block, column -> block.withColumnAdded(column) }
+    if (restored == this) return this
+    return restored.copy(updatedAt = now).withSettingTimesStamped(before = this, now)
 }
 
 fun mergeDatabaseBlocks(first: DatabaseBlock, second: DatabaseBlock): DatabaseBlock {
@@ -107,23 +113,22 @@ private class DatabaseSettingsMerge(private val newer: DatabaseBlock, private va
         val newerViewsById = newerViews.associateBy { it.id }
         val olderViewsById = olderViews.associateBy { it.id }
         val viewIdsInOrder = (newerViews.map { it.id } + olderViews.map { it.id }).distinct()
-        return viewIdsInOrder.mapNotNull { viewId ->
-            val newerView = newerViewsById[viewId]
-            val olderView = olderViewsById[viewId]
-            val olderViewWins = olderSideWins(viewSettingKey(viewId), newerView != null, olderView != null)
-            val winningView = (if (olderViewWins) olderView else newerView) ?: return@mapNotNull null
-            if (newerView == null || olderView == null) return@mapNotNull winningView
-            val losingView = if (olderViewWins) newerView else olderView
-            val losingBlock = if (olderViewWins) newer else older
-            val winningBlock = if (olderViewWins) older else newer
-            ViewPart.entries.fold(winningView) { view, part ->
-                val partKey = viewPartSettingKey(viewId, part)
-                val losingPartTime = losingBlock.settingTimes[partKey]?.updatedAt ?: 0L
-                val winningPartTime = winningBlock.settingTimes[partKey]?.updatedAt ?: 0L
-                if (losingPartTime > winningPartTime) view.withPartFrom(losingView, part) else view
-            }
+        return viewIdsInOrder.mapNotNull { viewId -> mergedView(viewId, newerViewsById[viewId], olderViewsById[viewId]) }
+    }
+
+    private fun mergedView(viewId: String, newerView: DatabaseView?, olderView: DatabaseView?): DatabaseView? {
+        val olderViewWins = olderSideWins(viewSettingKey(viewId), newerView != null, olderView != null)
+        val winningView = (if (olderViewWins) olderView else newerView) ?: return null
+        val losingView = (if (olderViewWins) newerView else olderView) ?: return winningView
+        val winningBlock = if (olderViewWins) older else newer
+        val losingBlock = if (olderViewWins) newer else older
+        return ViewPart.entries.fold(winningView) { view, part ->
+            val partKey = viewPartSettingKey(viewId, part)
+            if (losingBlock.timeOfSetting(partKey) > winningBlock.timeOfSetting(partKey)) view.withPartFrom(losingView, part) else view
         }
     }
+
+    private fun DatabaseBlock.timeOfSetting(key: String): Long = settingTimes[key]?.updatedAt ?: 0L
 
     fun <Value : Any> mergedValue(key: String, newerValue: Value?, olderValue: Value?): Value? =
         if (olderSideWins(key, newerValue != null, olderValue != null)) olderValue else newerValue
@@ -179,17 +184,9 @@ private enum class ViewPart(val keySuffix: String) {
     SORTS("sorts")
 }
 
-private fun DatabaseView.partValue(part: ViewPart): Any = when (part) {
-    ViewPart.APPEARANCE -> listOf(name, type, showsIcon, showsCoverImage, cardSize, freezesTitleColumn, wrapsCellText, loadLimit)
-    ViewPart.HIDDEN_COLUMNS -> hiddenColumnKeys
-    ViewPart.GROUPING -> listOf(
-        groupByColumnKey, dateGrouping, hidesEmptyGroups, hiddenGroupKeys, collapsedGroupKeys,
-        groupCalculationColumnKey, groupCalculation
-    )
-    ViewPart.ROW_ORDER -> manualRowOrder
-    ViewPart.FILTERS -> filters
-    ViewPart.SORTS -> sorts
-}
+private val blankView = DatabaseView(id = "", name = "", type = DatabaseViewType.TABLE)
+
+private fun DatabaseView.partValue(part: ViewPart): DatabaseView = blankView.withPartFrom(this, part)
 
 private fun DatabaseView.withPartFrom(other: DatabaseView, part: ViewPart): DatabaseView = when (part) {
     ViewPart.APPEARANCE -> copy(

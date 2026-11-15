@@ -26,7 +26,7 @@ class TableBlockMergeTest {
     )
 
     private fun merged(base: TableBlock, local: TableBlock, remote: TableBlock) =
-        BlockTextMerge.mergeTextBlock(base, local, remote) as TableBlock?
+        BlockMerge.mergeBlock(base, local, remote) as TableBlock?
 
     private fun rowsAfterSync(base: TableBlock, local: TableBlock, remote: TableBlock): List<List<String>> =
         (merged(base, local, remote) ?: if (remote.updatedAt > local.updatedAt) remote else local).rows

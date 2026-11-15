@@ -19,11 +19,11 @@ suspend fun BlockMergeBaseDao.basesByBlockId(noteId: String): Map<String, BlockM
 suspend fun BlockMergeBaseDao.rememberBlocksBothSidesHave(noteId: String, blocks: List<NoteBlockEntity>) {
     val (deletedBlocks, liveBlocks) = blocks.filter { it.noteId == noteId }.partition { it.isDeleted }
     val savedJsonByBlockId = getBasesOfNote(noteId).associate { it.blockId to it.blockDataJson }
-    val changedTextBlocks = liveBlocks.filter { block ->
+    val changedMergeableBlocks = liveBlocks.filter { block ->
         savedJsonByBlockId[block.blockId] != block.blockDataJson && holdsMergeableContent(block.blockDataJson)
     }
-    if (changedTextBlocks.isNotEmpty()) {
-        upsertBases(changedTextBlocks.map { BlockMergeBaseEntity(noteId, it.blockId, it.blockDataJson, it.updatedAt) })
+    if (changedMergeableBlocks.isNotEmpty()) {
+        upsertBases(changedMergeableBlocks.map { BlockMergeBaseEntity(noteId, it.blockId, it.blockDataJson, it.updatedAt) })
     }
     deletedBlocks.map { it.blockId }
         .filter { it in savedJsonByBlockId }

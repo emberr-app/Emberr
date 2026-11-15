@@ -20,14 +20,14 @@ import com.emberr.domain.database.movedBetweenGroups
 import com.emberr.domain.database.newDatabaseFilter
 import com.emberr.domain.database.newViewName
 import com.emberr.domain.database.newerSettings
-import com.emberr.domain.database.removedColumnsEditedAfterwards
+import com.emberr.domain.database.removedColumnsEditedAfterRemoval
 import com.emberr.domain.database.repeatedRowsDueAt
 import com.emberr.domain.database.sharedPropertiesNotYetAdded
 import com.emberr.domain.database.withColumnAdded
 import com.emberr.domain.database.withColumnMovedBefore
 import com.emberr.domain.database.withColumnRemoved
 import com.emberr.domain.database.withColumnShown
-import com.emberr.domain.database.withColumnsRevived
+import com.emberr.domain.database.withColumnsRestored
 import com.emberr.domain.database.withDatabasePropertyCreated
 import com.emberr.domain.database.withDatabasePropertyDeleted
 import com.emberr.domain.database.withDatabasePropertyRenamed
@@ -166,6 +166,8 @@ class DatabaseBlockEditor(
 
     val databaseTemplates: Flow<List<NoteMetadataEntity>> = repository.getAllDatabaseTemplates()
 
+    private val shownDatabaseIds: Flow<Set<String>> = host.blocks.map { it.idsOfShownDatabases() }.distinctUntilChanged()
+
     fun settingsOf(databaseId: String): DatabaseBlock? =
         newerSettings(savedSettings.value[databaseId], unsavedSettings.value[databaseId])
 
@@ -190,29 +192,25 @@ class DatabaseBlockEditor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun restoreColumnsEditedAfterTheyWereRemoved() {
-        host.blocks
-            .map { it.idsOfShownDatabases() }
-            .distinctUntilChanged()
+        shownDatabaseIds
             .flatMapLatest { databaseIds ->
                 databaseIds.map { databaseId ->
                     combine(rowsOf(databaseId), savedSettings.map { it[databaseId] }.distinctUntilChanged()) { rows, settings ->
-                        databaseId to settings?.removedColumnsEditedAfterwards(rows).orEmpty()
+                        databaseId to settings?.removedColumnsEditedAfterRemoval(rows).orEmpty()
                     }
                 }.merge()
             }
             .filter { (_, columnsToRestore) -> columnsToRestore.isNotEmpty() }
             .collect { (databaseId, columnsToRestore) ->
                 writeInOrder {
-                    repository.changeDatabaseSettings(databaseId) { it.withColumnsRevived(columnsToRestore, System.currentTimeMillis()) }
+                    repository.changeDatabaseSettings(databaseId) { it.withColumnsRestored(columnsToRestore, System.currentTimeMillis()) }
                 }
             }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun keepDatabaseSettingsUpdated() {
-        host.blocks
-            .map { it.idsOfShownDatabases() }
-            .distinctUntilChanged()
+        shownDatabaseIds
             .flatMapLatest { databaseIds ->
                 if (databaseIds.isEmpty()) {
                     flowOf(emptyMap<String, DatabaseBlock?>())

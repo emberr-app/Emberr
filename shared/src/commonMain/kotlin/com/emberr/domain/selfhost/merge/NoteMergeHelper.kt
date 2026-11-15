@@ -11,7 +11,7 @@ import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.selfhost.sync.SelfHostSyncLog
 import com.emberr.domain.selfhost.translation.BlockTombstone
-import com.emberr.domain.sync.merge.BlockTextMerge
+import com.emberr.domain.sync.merge.BlockMerge
 import kotlinx.serialization.json.Json
 import kotlin.collections.forEach
 
@@ -98,7 +98,7 @@ object NoteMergeHelper {
     ): NoteBlockEntity? {
         if (base == null || localBlock.isDeleted || remoteBlock.isDeleted) return null
         if (localBlock.blockDataJson == remoteBlock.blockDataJson) return null
-        val mergedBlock = BlockTextMerge.mergeTextBlock(
+        val mergedBlock = BlockMerge.mergeBlock(
             base = decodeAnyBlockOrNull(base.blockDataJson) ?: return null,
             local = decodeAnyBlockOrNull(localBlock.blockDataJson) ?: return null,
             remote = decodeAnyBlockOrNull(remoteBlock.blockDataJson) ?: return null
