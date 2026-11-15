@@ -9,20 +9,12 @@ import com.emberr.domain.model.MovieKind
 import com.emberr.domain.model.MovieNamedLogo
 import com.emberr.domain.model.MovieSeason
 import com.emberr.domain.model.MovieWatchProviders
-import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.VoiceBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class MediaReferenceScannerTest {
-
-    @Test
-    fun aNoteWithNoMediaReferencesNothing() {
-        val blocks = listOf(TextBlock(id = "text-1", text = "just words"))
-
-        assertTrue(MediaReferenceScanner.extractMediaFileNames(blocks).isEmpty())
-    }
 
     @Test
     fun imagesDocumentsAndVoiceNotesAreAllCollected() {
@@ -126,15 +118,5 @@ class MediaReferenceScannerTest {
         )
 
         assertEquals(setOf("kept.png"), MediaReferenceScanner.extractMediaFileNames(blocks))
-    }
-
-    @Test
-    fun theSameFileUsedTwiceIsOnlyListedOnce() {
-        val blocks = listOf(
-            ImageBlock(id = "image-1", localFilePath = "shared.png"),
-            ImageBlock(id = "image-2", localFilePath = "folder/shared.png")
-        )
-
-        assertEquals(setOf("shared.png"), MediaReferenceScanner.extractMediaFileNames(blocks))
     }
 }

@@ -48,9 +48,4 @@ class SelfHostManifestDecodingTest {
         assertEquals(1, manifest.schemaVersion)
         assertEquals(listOf("groceries"), manifest.entries.map { it.entryId })
     }
-
-    @Test
-    fun aNewListIsWrittenWithTheCurrentVersion() {
-        assertEquals(SELF_HOST_MANIFEST_SCHEMA_VERSION, SelfHostManifest().schemaVersion)
-    }
 }

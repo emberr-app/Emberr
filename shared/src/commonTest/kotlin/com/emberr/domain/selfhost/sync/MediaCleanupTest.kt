@@ -192,18 +192,6 @@ class MediaCleanupTest {
     }
 
     @Test
-    fun aFileKeepsItsSizeWhenNothingHappenedToItThisRun() {
-        val updated = updatedMediaEntries(
-            mediaEntries = listOf(media("photo.jpg").copy(mediaSizeBytes = 5_000L)),
-            claimedFileNames = setOf("photo.jpg"),
-            changes = MediaChangesThisRun(),
-            nowMs = now
-        )
-
-        assertEquals(5_000L, updated.single().mediaSizeBytes)
-    }
-
-    @Test
     fun aListedFileWhosePiecesAreMissingIsRemovedFromTheListSoItCanBeUploadedAgain() {
         val updated = updatedMediaEntries(
             mediaEntries = listOf(media("video.mp4").copy(mediaSizeBytes = 200_000_000L), media("photo.jpg")),

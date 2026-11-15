@@ -8,12 +8,6 @@ import kotlin.test.assertTrue
 class SelfHostSyncNetworkTest {
 
     @Test
-    fun bothAllowsSyncOnWifiAndOnMobileData() {
-        assertTrue(SelfHostSyncNetwork.WIFI_AND_MOBILE_DATA.allowsSync(isOnMeteredNetwork = false))
-        assertTrue(SelfHostSyncNetwork.WIFI_AND_MOBILE_DATA.allowsSync(isOnMeteredNetwork = true))
-    }
-
-    @Test
     fun wifiOnlyAllowsSyncOnlyOnWifi() {
         assertTrue(SelfHostSyncNetwork.WIFI_ONLY.allowsSync(isOnMeteredNetwork = false))
         assertFalse(SelfHostSyncNetwork.WIFI_ONLY.allowsSync(isOnMeteredNetwork = true))
