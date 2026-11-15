@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Organizza le tue note.</string>
     <string name="home_search_templates_placeholder">Cerca modelli...</string>
     <string name="home_search_templates">Cerca modelli</string>
-    <string name="home_no_templates_yet">Ancora nessun modello.</string>
+    <string name="home_no_templates_yet">Ancora nessun modello</string>
     <string name="home_no_templates_match">Nessun modello corrisponde a "%1$s".</string>
     <string name="home_new_template">Nuovo modello</string>
     <string name="home_edit_template">Modifica modello</string>

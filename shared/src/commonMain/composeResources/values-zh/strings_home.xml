@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">整理你的笔记。</string>
     <string name="home_search_templates_placeholder">搜索模板...</string>
     <string name="home_search_templates">搜索模板</string>
-    <string name="home_no_templates_yet">还没有模板。</string>
+    <string name="home_no_templates_yet">还没有模板</string>
     <string name="home_no_templates_match">没有与“%1$s”匹配的模板。</string>
     <string name="home_new_template">新建模板</string>
     <string name="home_edit_template">编辑模板</string>

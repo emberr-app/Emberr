@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Sắp xếp ghi chú của bạn.</string>
     <string name="home_search_templates_placeholder">Tìm mẫu...</string>
     <string name="home_search_templates">Tìm mẫu</string>
-    <string name="home_no_templates_yet">Chưa có mẫu nào.</string>
+    <string name="home_no_templates_yet">Chưa có mẫu nào</string>
     <string name="home_no_templates_match">Không có mẫu nào khớp với "%1$s".</string>
     <string name="home_new_template">Mẫu mới</string>
     <string name="home_edit_template">Sửa mẫu</string>

@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Organize your notes.</string>
     <string name="home_search_templates_placeholder">Search templates...</string>
     <string name="home_search_templates">Search templates</string>
-    <string name="home_no_templates_yet">No templates yet.</string>
+    <string name="home_no_templates_yet">No templates yet</string>
     <string name="home_no_templates_match">No templates match "%1$s".</string>
     <string name="home_new_template">New template</string>
     <string name="home_edit_template">Edit template</string>

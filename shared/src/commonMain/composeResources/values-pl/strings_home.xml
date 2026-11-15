@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Uporządkuj swoje notatki.</string>
     <string name="home_search_templates_placeholder">Szukaj szablonów...</string>
     <string name="home_search_templates">Szukaj szablonów</string>
-    <string name="home_no_templates_yet">Jeszcze brak szablonów.</string>
+    <string name="home_no_templates_yet">Jeszcze brak szablonów</string>
     <string name="home_no_templates_match">Brak szablonów pasujących do „%1$s”.</string>
     <string name="home_new_template">Nowy szablon</string>
     <string name="home_edit_template">Edytuj szablon</string>
