@@ -186,6 +186,7 @@ class CloudKeysTest {
 
         assertEquals(dailyNoteId, dailyNoteIds.dailyNoteId(accountKey, "2026-10-18"))
         assertNotEquals(dailyNoteId, dailyNoteIds.dailyNoteId(otherAccountKey, "2026-10-18"))
+        assertNotEquals(dailyNoteId, dailyNoteIds.dailyNoteId(accountKey, "2026-10-19"))
         assertTrue(Regex("daily_[0-9a-f]{32}").matches(dailyNoteId))
     }
 

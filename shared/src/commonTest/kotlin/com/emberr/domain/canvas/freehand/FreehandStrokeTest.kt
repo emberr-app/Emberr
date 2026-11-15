@@ -24,7 +24,7 @@ class FreehandStrokeTest {
         }
 
     private fun assertClose(expected: Double, actual: Double, description: String) {
-        if (abs(expected - actual) > tolerance) fail("$description: expected $expected but was $actual")
+        if (!(abs(expected - actual) <= tolerance)) fail("$description: expected $expected but was $actual")
     }
 
     private fun assertOutlinesMatch(expected: List<FreehandPoint>, actual: List<FreehandPoint>, name: String) {
