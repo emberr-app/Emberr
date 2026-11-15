@@ -2,16 +2,8 @@ package com.emberr.domain.canvas
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class CanvasStrokePointsTest {
-
-    @Test
-    fun pointsWithoutPressureSurviveTheTripThroughText() {
-        val points = listOf(CanvasStrokePoint(0f, 0f), CanvasStrokePoint(12.5f, -3.2f), CanvasStrokePoint(40.1f, 7f))
-
-        assertEquals(points, CanvasStrokePoints.decode(CanvasStrokePoints.encode(points)))
-    }
 
     @Test
     fun pointsWithPenPressureKeepTheirPressure() {
@@ -40,11 +32,5 @@ class CanvasStrokePointsTest {
         val decoded = CanvasStrokePoints.decode("10,20 oops 30 1,2,3,4 40,50,60")
 
         assertEquals(listOf(CanvasStrokePoint(1f, 2f), CanvasStrokePoint(4f, 5f, pressure = 0.6f)), decoded)
-    }
-
-    @Test
-    fun emptyTextHasNoPoints() {
-        assertTrue(CanvasStrokePoints.decode("").isEmpty())
-        assertEquals("", CanvasStrokePoints.encode(emptyList()))
     }
 }

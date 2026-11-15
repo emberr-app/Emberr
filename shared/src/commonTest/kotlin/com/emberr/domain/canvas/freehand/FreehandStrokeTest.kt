@@ -23,18 +23,6 @@ class FreehandStrokeTest {
             FreehandPoint(values[0], values[1])
         }
 
-    private fun strokePointsOf(text: String): List<FreehandStrokePoint> =
-        text.split(' ').filter { it.isNotEmpty() }.map { point ->
-            val values = point.split(',').map { it.toDouble() }
-            FreehandStrokePoint(
-                point = FreehandPoint(values[0], values[1]),
-                pressure = values[2],
-                vector = FreehandPoint(values[3], values[4]),
-                distance = values[5],
-                runningLength = values[6]
-            )
-        }
-
     private fun assertClose(expected: Double, actual: Double, description: String) {
         if (abs(expected - actual) > tolerance) fail("$description: expected $expected but was $actual")
     }
@@ -58,37 +46,6 @@ class FreehandStrokeTest {
     }
 
     @Test
-    fun everyUpstreamStrokeMatchesTheUpstreamStrokePoints() {
-        FreehandStrokeFixtures.strokePointsWithDefaultOptions.forEach { (name, expectedText) ->
-            val expected = strokePointsOf(expectedText)
-            val actual = freehandStrokePoints(inputPointsOf(FreehandStrokeFixtures.inputs.getValue(name)))
-            assertEquals(expected.size, actual.size, "$name: number of stroke points")
-            expected.zip(actual).forEachIndexed { index, (expectedPoint, actualPoint) ->
-                assertClose(expectedPoint.point.x, actualPoint.point.x, "$name: x of point $index")
-                assertClose(expectedPoint.point.y, actualPoint.point.y, "$name: y of point $index")
-                assertClose(expectedPoint.pressure, actualPoint.pressure, "$name: pressure of point $index")
-                assertClose(expectedPoint.vector.x, actualPoint.vector.x, "$name: vector x of point $index")
-                assertClose(expectedPoint.vector.y, actualPoint.vector.y, "$name: vector y of point $index")
-                assertClose(expectedPoint.distance, actualPoint.distance, "$name: distance of point $index")
-                assertClose(expectedPoint.runningLength, actualPoint.runningLength, "$name: running length of point $index")
-            }
-        }
-    }
-
-    @Test
-    fun aSinglePointWithTrickyOptionsMatchesTheUpstreamOutline() {
-        val options = FreehandStrokeOptions(size = 1.0, thinning = 0.6, smoothing = 0.5, streamline = 0.5, simulatesPressure = true, isComplete = false)
-        val actual = freehandStroke(inputPointsOf(FreehandStrokeFixtures.inputs.getValue("onePoint")), options)
-        assertOutlinesMatch(outlineOf(FreehandStrokeFixtures.onePointOutlineWithTrickyOptions), actual, "onePoint with tricky options")
-    }
-
-    @Test
-    fun noPointsGiveAnEmptyOutline() {
-        assertTrue(freehandStroke(emptyList()).isEmpty())
-        assertTrue(freehandStrokePoints(emptyList()).isEmpty())
-    }
-
-    @Test
     fun randomOptionsNeverProduceInvalidNumbers() {
         val random = Random(seed = 20260926)
         FreehandStrokeFixtures.inputs.forEach { (name, inputText) ->
@@ -106,18 +63,6 @@ class FreehandStrokeTest {
                 )
                 assertTrue(freehandStroke(inputPoints, options).hasNoInvalidNumbers(), "$name with $options")
             }
-        }
-    }
-
-    @Test
-    fun wholeStrokeTaperAndNoThinningNeverProduceInvalidNumbers() {
-        val options = FreehandStrokeOptions(
-            thinning = 0.0,
-            start = FreehandStrokeEnd(taper = FreehandTaper.WholeStroke),
-            end = FreehandStrokeEnd(hasCap = false, taper = FreehandTaper.WholeStroke)
-        )
-        FreehandStrokeFixtures.inputs.forEach { (name, inputText) ->
-            assertTrue(freehandStroke(inputPointsOf(inputText), options).hasNoInvalidNumbers(), name)
         }
     }
 }

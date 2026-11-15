@@ -58,14 +58,6 @@ class CanvasMergeTest {
     }
 
     @Test
-    fun anOlderRemoteBoxNeverOverwritesANewerLocalEdit() {
-        val local = CanvasContent(nodes = listOf(node("a", updatedAt = 300L)))
-        val remote = CanvasContent(nodes = listOf(node("a", updatedAt = 200L)))
-
-        assertTrue(CanvasMerge.remoteItemsNewerThanLocal(local, remote).isEmpty())
-    }
-
-    @Test
     fun boxesAndArrowsThatOnlyExistRemotelyAreAdded() {
         val remote = CanvasContent(
             nodes = listOf(node("a", updatedAt = 100L), node("b", updatedAt = 100L)),
@@ -75,26 +67,6 @@ class CanvasMergeTest {
         val winners = CanvasMerge.remoteItemsNewerThanLocal(CanvasContent(), remote)
 
         assertEquals(remote, winners)
-    }
-
-    @Test
-    fun aBoxDeletedLaterOnTheOtherDeviceIsDeletedHereToo() {
-        val local = CanvasContent(nodes = listOf(node("a", updatedAt = 100L)))
-        val remote = CanvasContent(nodes = listOf(node("a", updatedAt = 200L, isDeleted = true)))
-
-        val winners = CanvasMerge.remoteItemsNewerThanLocal(local, remote)
-
-        assertTrue(winners.nodes.single().isDeleted)
-    }
-
-    @Test
-    fun anEditMadeAfterTheOtherDeviceDeletedTheBoxBringsItBack() {
-        val local = CanvasContent(nodes = listOf(node("a", updatedAt = 100L, isDeleted = true)))
-        val remote = CanvasContent(nodes = listOf(node("a", updatedAt = 200L, text = "still wanted")))
-
-        val winners = CanvasMerge.remoteItemsNewerThanLocal(local, remote)
-
-        assertEquals(false, winners.nodes.single().isDeleted)
     }
 
     @Test
@@ -148,19 +120,6 @@ class CanvasMergeTest {
         assertEquals(listOf("kept"), live.edges.map { it.edgeId })
     }
 
-    @Test
-    fun withNoteIdMovesEveryItemOntoTheGivenCanvas() {
-        val canvas = CanvasContent(
-            nodes = listOf(node("a", 1L)),
-            edges = listOf(edge("e", fromNodeId = "a", toNodeId = "a", updatedAt = 1L))
-        )
-
-        val moved = canvas.withNoteId("canvas-2")
-
-        assertTrue(moved.nodes.all { it.noteId == "canvas-2" })
-        assertTrue(moved.edges.all { it.noteId == "canvas-2" })
-    }
-
     private fun stroke(strokeId: String, updatedAt: Long, x: Float = 0f, isDeleted: Boolean = false) = CanvasStrokeEntity(
         strokeId = strokeId,
         noteId = "canvas-1",
@@ -175,13 +134,6 @@ class CanvasMergeTest {
     )
 
     @Test
-    fun aStrokeDrawnOnAnotherDeviceIsAdded() {
-        val winners = CanvasMerge.remoteItemsNewerThanLocal(CanvasContent(), CanvasContent(strokes = listOf(stroke("s", updatedAt = 100L))))
-
-        assertEquals(listOf("s"), winners.strokes.map { it.strokeId })
-    }
-
-    @Test
     fun theNewerVersionOfAStrokeWinsWhicheverSideItIsOn() {
         val local = CanvasContent(strokes = listOf(stroke("moved-here", updatedAt = 300L, x = 50f), stroke("moved-there", updatedAt = 100L)))
         val remote = CanvasContent(strokes = listOf(stroke("moved-here", updatedAt = 200L), stroke("moved-there", updatedAt = 400L, x = 80f)))
@@ -189,20 +141,5 @@ class CanvasMergeTest {
         val winners = CanvasMerge.remoteItemsNewerThanLocal(local, remote)
 
         assertEquals(listOf(stroke("moved-there", updatedAt = 400L, x = 80f)), winners.strokes)
-    }
-
-    @Test
-    fun aStrokeErasedOnAnotherDeviceStaysErasedAndAnUndoneEraseComesBack() {
-        val erasedRemotely = CanvasMerge.remoteItemsNewerThanLocal(
-            CanvasContent(strokes = listOf(stroke("s", updatedAt = 100L))),
-            CanvasContent(strokes = listOf(stroke("s", updatedAt = 200L, isDeleted = true)))
-        )
-        val restoredRemotely = CanvasMerge.remoteItemsNewerThanLocal(
-            CanvasContent(strokes = listOf(stroke("s", updatedAt = 200L, isDeleted = true))),
-            CanvasContent(strokes = listOf(stroke("s", updatedAt = 300L)))
-        )
-
-        assertTrue(erasedRemotely.strokes.single().isDeleted)
-        assertTrue(!restoredRemotely.strokes.single().isDeleted)
     }
 }

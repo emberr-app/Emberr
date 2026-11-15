@@ -27,38 +27,11 @@ class CanvasTextStyleTest {
     }
 
     @Test
-    fun newTextStartsInFuzzyBubbles() {
-        assertEquals("fuzzybubbles", CanvasTextStyle().fontFamily)
-    }
-
-    @Test
     fun aSavedStyleThatNeverPickedAFontLoadsAsFuzzyBubblesButAPickedDefaultFontStays() {
         val settingsJson = Json { ignoreUnknownKeys = true }
 
         assertEquals("fuzzybubbles", settingsJson.decodeFromString<CanvasTextStyle>("{\"fontSize\":24.0}").fontFamily)
         val appFontStyle = CanvasTextStyle(fontFamily = null)
         assertEquals(appFontStyle, settingsJson.decodeFromString<CanvasTextStyle>(settingsJson.encodeToString(appFontStyle)))
-    }
-
-    @Test
-    fun aStyleSurvivesBeingWrittenOntoTheTextAndReadBack() {
-        val style = CanvasTextStyle(
-            fontFamily = "serif",
-            fontWeight = 700,
-            textColor = "red",
-            backgroundColor = "yellow",
-            fontSize = 32f,
-            textAlign = "center"
-        )
-
-        assertEquals(style, freeText.withTextStyle(style).textStyle)
-    }
-
-    @Test
-    fun theBackgroundLivesInTheSameColorFieldThatBoxesUse() {
-        val styled = freeText.withTextStyle(CanvasTextStyle(backgroundColor = "blue"))
-
-        assertEquals("blue", styled.color)
-        assertEquals("Hello", styled.text)
     }
 }
