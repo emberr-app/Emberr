@@ -39,6 +39,7 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
@@ -63,6 +64,7 @@ fun DesktopSlashMenuContent(
     customProperties: List<CustomPropertyEntity> = emptyList()
 ) {
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
+    val isEditingTemplate = LocalIsEditingTemplate.current
     val slashMenuLabels = rememberSlashMenuLabels()
     val filteredSections = remember(
         slashMenuLabels,
@@ -74,7 +76,8 @@ fun DesktopSlashMenuContent(
         onInsertMediaBlock,
         onInsertText,
         usesTwentyFourHourClock,
-        customProperties
+        customProperties,
+        isEditingTemplate
     ) {
         filteredSlashMenuSections(
             slashMenuLabels,
@@ -86,7 +89,8 @@ fun DesktopSlashMenuContent(
             onInsertMediaBlock,
             onInsertText,
             usesTwentyFourHourClock,
-            customProperties
+            customProperties,
+            isEditingTemplate
         )
     }
 

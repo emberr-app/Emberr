@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">Trzy kropki</string>
     <string name="editor_current_time">Bieżąca godzina</string>
     <string name="editor_current_date">Bieżąca data</string>
+    <string name="editor_current_weekday">Bieżący dzień tygodnia</string>
+    <string name="editor_template_placeholder_hint">{date}, {time} i {weekday} są zastępowane, gdy używasz tego szablonu.</string>
     <string name="editor_slash_section_basic_blocks">Podstawowe bloki</string>
     <string name="editor_slash_section_media_links">Multimedia i linki</string>
     <string name="editor_slash_section_advanced_blocks">Zaawansowane bloki</string>

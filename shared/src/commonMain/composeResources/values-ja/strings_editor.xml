@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">3点リーダー</string>
     <string name="editor_current_time">現在の時刻</string>
     <string name="editor_current_date">今日の日付</string>
+    <string name="editor_current_weekday">今日の曜日</string>
+    <string name="editor_template_placeholder_hint">このテンプレートを使うと、{date}、{time}、{weekday} が置き換えられます。</string>
     <string name="editor_slash_section_basic_blocks">基本ブロック</string>
     <string name="editor_slash_section_media_links">メディアとリンク</string>
     <string name="editor_slash_section_advanced_blocks">高度なブロック</string>

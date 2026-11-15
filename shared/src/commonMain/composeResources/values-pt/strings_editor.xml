@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">Três pontos</string>
     <string name="editor_current_time">Hora atual</string>
     <string name="editor_current_date">Data atual</string>
+    <string name="editor_current_weekday">Dia da semana atual</string>
+    <string name="editor_template_placeholder_hint">{date}, {time} e {weekday} são substituídos ao usar este modelo.</string>
     <string name="editor_slash_section_basic_blocks">Blocos básicos</string>
     <string name="editor_slash_section_media_links">Mídia e links</string>
     <string name="editor_slash_section_advanced_blocks">Blocos avançados</string>

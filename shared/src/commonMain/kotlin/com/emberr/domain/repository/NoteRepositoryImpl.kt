@@ -146,6 +146,11 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.sync.withNewerDetailsFrom
+import com.emberr.domain.template.TEMPLATE_DATE_PLACEHOLDER
+import com.emberr.domain.template.TemplatePlaceholderValuesProvider
+import com.emberr.domain.template.templatePlaceholderValuesForDate
+import com.emberr.domain.template.twelveHourTemplatePlaceholderValuesProvider
+import com.emberr.domain.template.withTemplatePlaceholdersFilled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -224,7 +229,8 @@ class NoteRepositoryImpl(
     private val selfHostDeletedNoteDao: SelfHostDeletedNoteDao,
     private val mediaReferenceDao: MediaReferenceDao,
     private val canvasDao: CanvasDao,
-    private val movieBlockDao: MovieBlockDao
+    private val movieBlockDao: MovieBlockDao,
+    private val templatePlaceholderValuesProvider: TemplatePlaceholderValuesProvider = twelveHourTemplatePlaceholderValuesProvider
 ) : NoteRepository {
 
     private val jsonFormat = Json {
@@ -1962,6 +1968,7 @@ class NoteRepositoryImpl(
         withContext(Dispatchers.IO) {
             val rowNoteId = UUID.randomUUID().toString()
             val now = System.currentTimeMillis()
+            val placeholderValues = templatePlaceholderValuesProvider.valuesNow()
             val databaseSpaceId = spaceIdOfDatabase(database.databaseId)
             val template = templateNoteId?.let { noteDao.getNoteById(it) }?.takeIf { it.isTemplate && it.trashedAt == null }
             val blocksBeforePreset = if (template == null) {
@@ -1969,11 +1976,12 @@ class NoteRepositoryImpl(
             } else {
                 val templateBlocks = getNoteContent(template.noteId)?.blocks.orEmpty()
                 val blocksFromTemplate = database.rowBlocksFromTemplate(templateBlocks, template.noteId, rowNoteId, now)
+                    .withTemplatePlaceholdersFilled(placeholderValues)
                 copySubNotesIn(NoteContent(blocks = blocksFromTemplate), databaseSpaceId).blocks
             }
             val blocksMatchingFilters = blocksBeforePreset.withCellsMatchingFilters(database, rowNoteId, now, todayInThisTimeZone())
             val rowBlocks = cellPreset?.let { blocksMatchingFilters.withCellPreset(database, it, rowNoteId, now) } ?: blocksMatchingFilters
-            val rowTitle = database.titleMatchingFilters(template?.title.orEmpty())
+            val rowTitle = database.titleMatchingFilters(template?.title.orEmpty().withTemplatePlaceholdersFilled(placeholderValues))
             val rowNote = newRowMetadata(rowNoteId, database, template, title = rowTitle, now = now)
             SyncCoordinator.mutex.withLock {
                 saveNoteResolvingSpace(rowNote, NoteContent(blocks = rowBlocks), stampUpdatedAt = true, requestedSpaceId = databaseSpaceId)
@@ -1987,6 +1995,7 @@ class NoteRepositoryImpl(
             val template = noteDao.getNoteById(rowToCreate.templateNoteId)?.takeIf { it.isTemplate && it.trashedAt == null }
                 ?: return@withContext false
             val now = System.currentTimeMillis()
+            val placeholderValuesForRepeatedRow = templatePlaceholderValuesForDate(rowToCreate.date)
             val templateBlocks = getNoteContent(template.noteId)?.blocks.orEmpty()
             val rowBlocks = database.rowBlocksFromTemplate(
                 templateBlocks,
@@ -1994,14 +2003,19 @@ class NoteRepositoryImpl(
                 rowToCreate.rowNoteId,
                 now,
                 keepsBlockIdsSameOnEveryDevice = true
-            )
+            ).withTemplatePlaceholdersFilled(placeholderValuesForRepeatedRow)
             val databaseSpaceId = spaceIdOfDatabase(database.databaseId)
             val rowContent = copySubNotesIn(NoteContent(blocks = rowBlocks), databaseSpaceId)
+            val rowTitle = if (template.title.contains(TEMPLATE_DATE_PLACEHOLDER)) {
+                template.title.withTemplatePlaceholdersFilled(placeholderValuesForRepeatedRow).trim()
+            } else {
+                repeatedRowTitle(template.title, rowToCreate.date)
+            }
             val rowNote = newRowMetadata(
                 rowToCreate.rowNoteId,
                 database,
                 template,
-                title = repeatedRowTitle(template.title, rowToCreate.date),
+                title = rowTitle,
                 now = now
             )
             SyncCoordinator.mutex.withLock {

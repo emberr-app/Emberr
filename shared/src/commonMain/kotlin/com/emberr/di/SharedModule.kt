@@ -146,7 +146,8 @@ val sharedModule = module {
             selfHostDeletedNoteDao = get(),
             mediaReferenceDao = get(),
             canvasDao = get(),
-            movieBlockDao = get()
+            movieBlockDao = get(),
+            templatePlaceholderValuesProvider = get()
         )
     }
 
@@ -339,7 +340,8 @@ val sharedModule = module {
             databaseRowCleaner = get(),
             repeatingTemplateRowCreator = get(),
             favoriteNoteOrderStore = get(),
-            activeSpaceStore = get()
+            activeSpaceStore = get(),
+            templatePlaceholderValuesProvider = get()
         )
     }
     viewModel {

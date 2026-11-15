@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">Три точки</string>
     <string name="editor_current_time">Текущее время</string>
     <string name="editor_current_date">Текущая дата</string>
+    <string name="editor_current_weekday">Текущий день недели</string>
+    <string name="editor_template_placeholder_hint">{date}, {time} и {weekday} заменяются, когда вы используете этот шаблон.</string>
     <string name="editor_slash_section_basic_blocks">Основные блоки</string>
     <string name="editor_slash_section_media_links">Медиа и ссылки</string>
     <string name="editor_slash_section_advanced_blocks">Расширенные блоки</string>

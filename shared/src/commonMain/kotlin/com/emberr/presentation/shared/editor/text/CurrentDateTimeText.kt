@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.formatTimeOfDay
+import com.emberr.domain.util.time.weekdayName
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
@@ -17,6 +18,9 @@ fun currentTimeText(usesTwentyFourHourClock: Boolean): String {
 
 fun currentDateText(): String =
     formatDate(Clock.System.todayIn(TimeZone.currentSystemDefault()), DateTextStyle.SHORT_MONTH_DAY_YEAR)
+
+fun currentWeekdayText(): String =
+    weekdayName(Clock.System.todayIn(TimeZone.currentSystemDefault()).dayOfWeek)
 
 fun TextFieldValue.withTextInsertedAtCursor(text: String): TextFieldValue {
     val selectionStart = selection.min

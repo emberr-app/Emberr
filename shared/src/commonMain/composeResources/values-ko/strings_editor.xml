@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">점 세 개</string>
     <string name="editor_current_time">현재 시간</string>
     <string name="editor_current_date">현재 날짜</string>
+    <string name="editor_current_weekday">현재 요일</string>
+    <string name="editor_template_placeholder_hint">이 템플릿을 사용하면 {date}, {time}, {weekday}가 바뀌어요.</string>
     <string name="editor_slash_section_basic_blocks">기본 블록</string>
     <string name="editor_slash_section_media_links">미디어 및 링크</string>
     <string name="editor_slash_section_advanced_blocks">고급 블록</string>

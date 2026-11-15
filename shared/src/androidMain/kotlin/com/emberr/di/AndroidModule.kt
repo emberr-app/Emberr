@@ -86,6 +86,17 @@ val androidModule = module {
     single<AudioRecorder> { AndroidAudioRecorder(androidContext()) }
     single<ImportFileReader> { AndroidImportFileReader(androidContext()) }
     single<CalendarFileReader> { AndroidCalendarFileReader(androidContext()) }
+    single<com.emberr.domain.template.TemplatePlaceholderValuesProvider> {
+        val context = androidContext()
+        val settingsManager = get<SettingsManager>()
+        com.emberr.domain.template.TemplatePlaceholderValuesProvider {
+            com.emberr.domain.template.templatePlaceholderValuesNow(
+                usesTwentyFourHourClock = com.emberr.domain.util.time
+                    .timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
+                    .usesTwentyFourHourClock(android.text.format.DateFormat.is24HourFormat(context))
+            )
+        }
+    }
     single<com.emberr.domain.backup.manual.EmberrBackupFileReader> {
         com.emberr.domain.backup.manual.AndroidEmberrBackupFileReader(androidContext())
     }

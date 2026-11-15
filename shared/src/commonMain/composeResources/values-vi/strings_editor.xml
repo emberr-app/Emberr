@@ -38,6 +38,8 @@
     <string name="editor_divider_three_dots">Ba dấu chấm</string>
     <string name="editor_current_time">Giờ hiện tại</string>
     <string name="editor_current_date">Ngày hiện tại</string>
+    <string name="editor_current_weekday">Thứ hiện tại</string>
+    <string name="editor_template_placeholder_hint">{date}, {time} và {weekday} sẽ được thay thế khi bạn dùng mẫu này.</string>
     <string name="editor_slash_section_basic_blocks">Khối cơ bản</string>
     <string name="editor_slash_section_media_links">Đa phương tiện &amp; liên kết</string>
     <string name="editor_slash_section_advanced_blocks">Khối nâng cao</string>

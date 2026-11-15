@@ -135,6 +135,16 @@ val desktopModule = module {
     single<AudioRecorder> { DesktopAudioRecorder() }
     single<ImportFileReader> { DesktopImportFileReader() }
     single<CalendarFileReader> { DesktopCalendarFileReader() }
+    single<com.emberr.domain.template.TemplatePlaceholderValuesProvider> {
+        val settingsManager = get<SettingsManager>()
+        com.emberr.domain.template.TemplatePlaceholderValuesProvider {
+            com.emberr.domain.template.templatePlaceholderValuesNow(
+                usesTwentyFourHourClock = com.emberr.domain.util.time
+                    .timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
+                    .usesTwentyFourHourClock(com.emberr.domain.util.time.desktopSystemUsesTwentyFourHourClock())
+            )
+        }
+    }
     single<com.emberr.domain.backup.manual.EmberrBackupFileReader> { com.emberr.domain.backup.manual.DesktopEmberrBackupFileReader() }
 
     // Self-hosted WebDAV sync

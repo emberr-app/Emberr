@@ -21,6 +21,8 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.sample.SampleNotesSeeder
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.template.DefaultTemplateSeeder
+import com.emberr.domain.template.TemplatePlaceholderValuesProvider
+import com.emberr.domain.template.withTemplatePlaceholdersFilled
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
 import com.emberr.presentation.shared.components.movedToTrashMessage
@@ -61,7 +63,8 @@ class HomeViewModel(
     private val databaseRowCleaner: DatabaseRowCleaner,
     private val repeatingTemplateRowCreator: RepeatingTemplateRowCreator,
     private val favoriteNoteOrderStore: FavoriteNoteOrderStore,
-    private val activeSpaceStore: ActiveSpaceStore
+    private val activeSpaceStore: ActiveSpaceStore,
+    private val templatePlaceholderValuesProvider: TemplatePlaceholderValuesProvider
 ) : ViewModel() {
 
     private enum class HomeList { FOLDERS, NOTES, FAVORITES, RECENTS }
@@ -746,10 +749,11 @@ class HomeViewModel(
             val templateContent = repository.getNoteContent(templateId) ?: NoteContent(blocks = emptyList())
             val newNoteId = UUID.randomUUID().toString()
             val now = System.currentTimeMillis()
+            val placeholderValues = templatePlaceholderValuesProvider.valuesNow()
 
             val metadata = NoteMetadataEntity(
                 noteId = newNoteId,
-                title = templateMeta.title,
+                title = templateMeta.title.withTemplatePlaceholdersFilled(placeholderValues),
                 icon = templateMeta.icon,
                 coverImagePath = templateMeta.coverImagePath,
                 showWordCount = templateMeta.showWordCount,
@@ -762,7 +766,7 @@ class HomeViewModel(
                 isTemplate = false
             )
 
-            val contentWithFreshIds = templateContent.deepCopyWithNewIds()
+            val contentWithFreshIds = templateContent.deepCopyWithNewIds().withTemplatePlaceholdersFilled(placeholderValues)
             repository.saveNote(metadata, repository.copyWatchlistsIn(repository.copyDatabasesIn(repository.copyEmbeddedCanvasesIn(contentWithFreshIds))))
 
             withContext(Dispatchers.Main) {

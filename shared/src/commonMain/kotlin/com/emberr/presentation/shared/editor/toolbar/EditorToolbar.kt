@@ -70,8 +70,13 @@ import com.emberr.presentation.shared.editor.mention.mentionMenuSections
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuContent
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
+import com.emberr.domain.template.TEMPLATE_DATE_PLACEHOLDER
+import com.emberr.domain.template.TEMPLATE_TIME_PLACEHOLDER
+import com.emberr.domain.template.TEMPLATE_WEEKDAY_PLACEHOLDER
+import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.presentation.shared.editor.text.currentDateText
 import com.emberr.presentation.shared.editor.text.currentTimeText
+import com.emberr.presentation.shared.editor.text.currentWeekdayText
 import emberr.shared.generated.resources.editor_close_keyboard
 import emberr.shared.generated.resources.editor_close_keyboard_title_case
 import org.jetbrains.compose.resources.stringResource
@@ -131,7 +136,7 @@ fun EditorToolbar(
     val isNoteTitleFocused = GlobalEditorState.isNoteTitleFocused
     val toolbarItems = remember(savedToolbarItems, showHistory, isNoteTitleFocused) {
         if (isNoteTitleFocused) {
-            listOf(KeyboardToolbarItem.CURRENT_TIME, KeyboardToolbarItem.CURRENT_DATE)
+            listOf(KeyboardToolbarItem.CURRENT_TIME, KeyboardToolbarItem.CURRENT_DATE, KeyboardToolbarItem.CURRENT_WEEKDAY)
         } else {
             keyboardToolbarItemsToShow(keyboardToolbarItemsFrom(savedToolbarItems), showHistory)
         }
@@ -158,6 +163,7 @@ fun EditorToolbar(
         onMenuStateChange(mobileMenuStateAfterInserting(type))
     }
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
+    val isEditingTemplate = LocalIsEditingTemplate.current
     val insertTextAtCursor: (String) -> Unit = { text ->
         val targetId = if (GlobalEditorState.isNoteTitleFocused) NOTE_TITLE_FIELD_ID else GlobalEditorState.currentlyFocusedBlockId
         targetId?.let { EditorEventBus.requestInsertText(it, text) }
@@ -179,8 +185,9 @@ fun EditorToolbar(
                 keyboardController?.hide()
                 onSelectCurrentBlock()
             }
-            KeyboardToolbarItem.CURRENT_TIME -> insertTextAtCursor(currentTimeText(usesTwentyFourHourClock))
-            KeyboardToolbarItem.CURRENT_DATE -> insertTextAtCursor(currentDateText())
+            KeyboardToolbarItem.CURRENT_TIME -> insertTextAtCursor(if (isEditingTemplate) TEMPLATE_TIME_PLACEHOLDER else currentTimeText(usesTwentyFourHourClock))
+            KeyboardToolbarItem.CURRENT_DATE -> insertTextAtCursor(if (isEditingTemplate) TEMPLATE_DATE_PLACEHOLDER else currentDateText())
+            KeyboardToolbarItem.CURRENT_WEEKDAY -> insertTextAtCursor(if (isEditingTemplate) TEMPLATE_WEEKDAY_PLACEHOLDER else currentWeekdayText())
             KeyboardToolbarItem.TEXT -> onChangeBlockType("text")
             KeyboardToolbarItem.HEADING_1 -> onChangeBlockType("h1")
             KeyboardToolbarItem.HEADING_2 -> onChangeBlockType("h2")
