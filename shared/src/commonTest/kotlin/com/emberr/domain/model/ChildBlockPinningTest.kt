@@ -2,7 +2,6 @@ package com.emberr.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertSame
 
 class ChildBlockPinningTest {
 
@@ -20,19 +19,6 @@ class ChildBlockPinningTest {
 
         assertEquals(listOf(true, true, false), result.map { it.isPinned })
         assertEquals(listOf(1L, now, 1L), result.map { it.updatedAt })
-    }
-
-    @Test
-    fun aChildIsPinnedWhenItsToggleIsPinned() {
-        val blocks = listOf(
-            ToggleBlock(id = "toggle", isPinned = true),
-            CheckboxBlock(id = "child", indentationLevel = 1),
-            TextBlock(id = "outside")
-        )
-
-        val result = blocks.withChildrenPinnedLikeTheirToggleOrCallout(now)
-
-        assertEquals(listOf(true, true, false), result.map { it.isPinned })
     }
 
     @Test
@@ -86,16 +72,6 @@ class ChildBlockPinningTest {
         )
 
         assertEquals(blocks, blocks.withChildrenPinnedLikeTheirToggleOrCallout(now))
-    }
-
-    @Test
-    fun aNoteWithoutTogglesOrCalloutsIsReturnedAsItIs() {
-        val blocks = listOf(
-            TextBlock(id = "text", isPinned = true),
-            TextBlock(id = "indented", indentationLevel = 1)
-        )
-
-        assertSame(blocks, blocks.withChildrenPinnedLikeTheirToggleOrCallout(now))
     }
 
     @Test

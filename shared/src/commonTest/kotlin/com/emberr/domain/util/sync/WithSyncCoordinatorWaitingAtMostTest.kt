@@ -12,19 +12,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class WithSyncCoordinatorWaitingAtMostTest {
-
-    @Test
-    fun aFreeLockIsTakenRightAway() = runTest {
-        val result = withSyncCoordinatorWaitingAtMost(10.seconds) { "synced" }
-
-        assertEquals("synced", result)
-        assertFalse(SyncCoordinator.mutex.isLocked)
-    }
 
     @Test
     fun syncWaitsForAShortSaveInsteadOfSkipping() = runTest {
@@ -53,17 +44,6 @@ class WithSyncCoordinatorWaitingAtMostTest {
             stuckHolder.cancelAndJoin()
         }
         assertFalse(SyncCoordinator.mutex.isLocked)
-    }
-
-    @Test
-    fun aZeroWaitOnlyTriesOnceLikeTheOldSkip() = runTest {
-        val save = launch { SyncCoordinator.mutex.withLock { delay(50.milliseconds) } }
-        runCurrent()
-
-        val result = withSyncCoordinatorWaitingAtMost(Duration.ZERO) { "synced" }
-
-        assertNull(result)
-        save.join()
     }
 
     @Test

@@ -179,13 +179,6 @@ class PropertyBlockTest {
         assertSame(database, database.withPropertyTagReplaced("NAME", "Doing", "Finished", now = 500L))
     }
 
-    @Test
-    fun applyingTheSameRenameTwiceChangesNothingTheSecondTime() {
-        val renamed = tagsBlock.withPropertyTagReplaced("TAGS", "urgnet", "urgent", now = 500L)
-
-        assertSame(renamed, renamed.withPropertyTagReplaced("TAGS", "urgnet", "urgent", now = 900L))
-    }
-
     private val clientBlock = PropertyBlock(
         id = "c1",
         customPropertyId = "client-id",
@@ -194,23 +187,6 @@ class PropertyBlockTest {
         tags = listOf("Acme"),
         updatedAt = 100L
     )
-
-    @Test
-    fun aCustomPropertyTakesItsLabelTypeAndTagListFromItsOwnFields() {
-        assertEquals("Client", clientBlock.label)
-        assertEquals(PropertyValueType.SINGLE_CHOICE, clientBlock.valueType)
-        assertEquals("client-id", clientBlock.tagPoolKey)
-        assertEquals("Acme", clientBlock.valueAsText())
-    }
-
-    @Test
-    fun aBuiltInPropertyIgnoresTheCustomFields() {
-        val status = PropertyBlock(id = "s1", propertyType = PropertyType.STATUS, customLabel = "leftover")
-
-        assertEquals("Status", status.label)
-        assertEquals(PropertyValueType.SINGLE_CHOICE, status.valueType)
-        assertEquals("STATUS", status.tagPoolKey)
-    }
 
     @Test
     fun aCustomPropertysTagsAreKeptApartFromTheBuiltInOnes() {

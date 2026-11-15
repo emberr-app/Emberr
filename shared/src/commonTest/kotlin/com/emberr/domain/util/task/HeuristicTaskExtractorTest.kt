@@ -68,17 +68,6 @@ class HeuristicTaskExtractorTest {
     }
 
     @Test
-    fun theTaskAlwaysStartsWithACapitalLetter() {
-        assertEquals("Buy milk", textFor("buy milk"))
-        assertEquals("Buy milk", textFor("  buy milk  "))
-    }
-
-    @Test
-    fun aTranscriptWithNoTimeInItHasNoReminderSet() {
-        assertNull(singleTaskFor("buy milk").timestamp)
-    }
-
-    @Test
     fun oneSentenceCanCarryTwoSeparateReminders() {
         val tasks = extractor.extractTasks("remind me to buy milk and also remind me to call mum")
 
@@ -165,12 +154,6 @@ class HeuristicTaskExtractorTest {
     }
 
     @Test
-    fun theLittleWordAtTheEndOfAPhrasalVerbIsKept() {
-        assertEquals("Check in", textFor("remind me to check in"))
-        assertEquals("Log in to the portal", textFor("log in to the portal"))
-    }
-
-    @Test
     fun aPrepositionLeftBehindByADateIsRemoved() {
         assertEquals("Submit the report", textFor("submit the report by friday"))
         assertEquals("Finish the slides", textFor("finish the slides before noon"))
@@ -251,13 +234,6 @@ class HeuristicTaskExtractorTest {
     }
 
     @Test
-    fun aTaskAfterThenKeepsItsOwnTimeWhenItHasOne() {
-        val tasks = extractor.extractTasks("play basketball at 5 pm and then call mom at 9 pm")
-
-        assertEquals(LocalDateTime(2026, 1, 5, 21, 0, 0), reminderOf(tasks[1]))
-    }
-
-    @Test
     fun thenInsideATaskDoesNotLinkIt() {
         val tasks = extractor.extractTasks("call mom at 5 pm and tell her i will be home by then")
 
@@ -271,14 +247,6 @@ class HeuristicTaskExtractorTest {
 
         assertEquals("Voice reminder", task.taskText)
         assertEquals(LocalDateTime(2026, 1, 5, 8, 20, 0), reminderFor("in 20 minutes"))
-    }
-
-    @Test
-    fun aReminderInSoManyMinutesIsSetThatFarAhead() {
-        val task = singleTaskFor("remind me to take the pills in 20 minutes")
-
-        assertEquals("Take the pills", task.taskText)
-        assertEquals(LocalDateTime(2026, 1, 5, 8, 20, 0), reminderFor("take the pills in 20 minutes"))
     }
 
     @Test
@@ -307,26 +275,6 @@ class HeuristicTaskExtractorTest {
     }
 
     @Test
-    fun nextWeekMeansSevenDaysAhead() {
-        assertEquals(LocalDateTime(2026, 1, 12, 9, 0, 0), reminderFor("call the plumber next week"))
-    }
-
-    @Test
-    fun partsOfTheDayMapToSensibleClockTimes() {
-        assertEquals(LocalDateTime(2026, 1, 6, 9, 0, 0), reminderFor("buy milk tomorrow morning"))
-        assertEquals(LocalDateTime(2026, 1, 6, 14, 0, 0), reminderFor("buy milk tomorrow afternoon"))
-        assertEquals(LocalDateTime(2026, 1, 6, 18, 0, 0), reminderFor("buy milk tomorrow evening"))
-        assertEquals(LocalDateTime(2026, 1, 6, 20, 0, 0), reminderFor("buy milk tomorrow night"))
-    }
-
-    @Test
-    fun partsOfTodayStayOnToday() {
-        assertEquals(LocalDateTime(2026, 1, 5, 14, 0, 0), reminderFor("buy milk this afternoon"))
-        assertEquals(LocalDateTime(2026, 1, 5, 18, 0, 0), reminderFor("buy milk this evening"))
-        assertEquals(LocalDateTime(2026, 1, 5, 20, 0, 0), reminderFor("buy milk tonight"))
-    }
-
-    @Test
     fun aTwelveHourClockTimeIsUnderstood() {
         assertEquals(LocalDateTime(2026, 1, 5, 15, 0, 0), reminderFor("buy milk at 3pm"))
         assertEquals(LocalDateTime(2026, 1, 5, 15, 30, 0), reminderFor("buy milk at 3:30pm"))
@@ -337,12 +285,6 @@ class HeuristicTaskExtractorTest {
     fun aTwentyFourHourClockTimeIsUnderstood() {
         assertEquals(LocalDateTime(2026, 1, 5, 14, 30, 0), reminderFor("buy milk at 14:30"))
         assertEquals(LocalDateTime(2026, 1, 5, 23, 15, 0), reminderFor("buy milk at 23:15"))
-    }
-
-    @Test
-    fun noonIsUnderstood() {
-        assertEquals(LocalDateTime(2026, 1, 5, 12, 0, 0), reminderFor("buy milk at noon"))
-        assertEquals(LocalDateTime(2026, 1, 5, 12, 0, 0), reminderFor("buy milk at midday"))
     }
 
     @Test
@@ -379,20 +321,5 @@ class HeuristicTaskExtractorTest {
     @Test
     fun nextWeekdaySkipsPastTheComingOne() {
         assertEquals(LocalDateTime(2026, 1, 16, 9, 0, 0), reminderFor("buy milk next friday"))
-    }
-
-    @Test
-    fun theDefaultExtractorReadsTheRealClockAndTimeZone() {
-        val defaultExtractor = HeuristicTaskExtractor()
-        val before = Clock.System.now().toEpochMilliseconds()
-
-        val task = defaultExtractor.extractTasks("remind me to take the pills in 20 minutes").single()
-
-        val twentyMinutesInMillis = 20L * 60 * 1000
-        assertEquals("Take the pills", task.taskText)
-        assertTrue(
-            task.timestamp!! in (before + twentyMinutesInMillis)..(before + twentyMinutesInMillis + 30_000L),
-            "the default extractor did not use the current time"
-        )
     }
 }

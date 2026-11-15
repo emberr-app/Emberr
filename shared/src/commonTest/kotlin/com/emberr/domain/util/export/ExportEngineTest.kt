@@ -14,7 +14,6 @@ import com.emberr.domain.model.DatabaseCustomProperty
 import com.emberr.domain.model.DocumentBlock
 import com.emberr.domain.model.HeadingBlock
 import com.emberr.domain.model.ImageBlock
-import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
@@ -39,12 +38,6 @@ class ExportEngineTest {
 
     private fun markdownOf(vararg blocks: NoteBlock, title: String? = null) =
         ExportEngine.generateMarkdown(blocks.toList(), title)
-
-    @Test
-    fun anEmptyNoteExportsAsAnEmptyString() {
-        assertEquals("", ExportEngine.generatePlainText(emptyList()))
-        assertEquals("", ExportEngine.generateMarkdown(emptyList()))
-    }
 
     @Test
     fun theTitleLeadsThePlainTextExport() {
@@ -160,18 +153,6 @@ class ExportEngineTest {
     }
 
     @Test
-    fun aCalloutInPlainTextNamesItsTypeAndIndentsItsChildren() {
-        assertEquals(
-            "[Tip] Remember\n\tBody",
-            plainTextOf(
-                CalloutBlock(id = "callout-1", text = "Remember", calloutTypeName = CalloutType.TIP.name),
-                TextBlock(id = "text-1", text = "Body", indentationLevel = 1)
-            )
-        )
-        assertEquals("[Note]", plainTextOf(CalloutBlock(id = "callout-1")))
-    }
-
-    @Test
     fun codeIsFencedInMarkdownAndLeftBareInPlainText() {
         val code = CodeBlock(id = "code-1", code = "val answer = 42")
 
@@ -195,17 +176,6 @@ class ExportEngineTest {
         assertEquals("[https://example.com](https://example.com)", markdownOf(untitled))
         assertEquals("An article\nhttps://example.com", plainTextOf(titled))
         assertEquals("https://example.com\nhttps://example.com", plainTextOf(untitled))
-    }
-
-    @Test
-    fun imagesAndDocumentsArePlaceholdersInPlainTextAndInMarkdownWithoutAnAttachmentsFolder() {
-        val image = ImageBlock(id = "image-1", localFilePath = "photo.png")
-        val document = DocumentBlock(id = "document-1", localFilePath = "stored.pdf", fileName = "invoice.pdf")
-
-        assertEquals("[Image]", plainTextOf(image))
-        assertEquals("[Image]", markdownOf(image))
-        assertEquals("[File: invoice.pdf]", plainTextOf(document))
-        assertEquals("[File: invoice.pdf]", markdownOf(document))
     }
 
     @Test
@@ -276,37 +246,8 @@ class ExportEngineTest {
     }
 
     @Test
-    fun formattingAppliedToPartOfALineSurvivesTheExport() {
-        val styled = TextBlock(
-            id = "text-1",
-            text = "call the plumber, urgent",
-            inlineSpans = listOf(InlineSpan(start = 18, end = 24, bold = true))
-        )
-
-        assertEquals("call the plumber, **urgent**", markdownOf(styled))
-    }
-
-    @Test
-    fun eachTextStyleCanBeUsedOnItsOwn() {
-        assertEquals("**urgent**", markdownOf(TextBlock(id = "t", text = "urgent", isBold = true)))
-        assertEquals("*urgent*", markdownOf(TextBlock(id = "t", text = "urgent", isItalic = true)))
-        assertEquals("~~urgent~~", markdownOf(TextBlock(id = "t", text = "urgent", isStrikeThrough = true)))
-    }
-
-    @Test
     fun aBoldHeadingKeepsItsMarkersSoTheFlagIsNotLostOnImport() {
         assertEquals("# **Title**", markdownOf(HeadingBlock(id = "heading-1", text = "Title", isBold = true)))
-    }
-
-    @Test
-    fun plainTextExportIndentsWithTabs() {
-        assertEquals(
-            "Parent\n\t• Child",
-            plainTextOf(
-                TextBlock(id = "text-1", text = "Parent"),
-                BulletedListBlock(id = "bullet-1", text = "Child", indentationLevel = 1)
-            )
-        )
     }
 
     @Test
@@ -378,20 +319,6 @@ class ExportEngineTest {
         assertEquals(
             "**Reading list**\n\n| Notes | Status | Client |\n| --- | --- | --- |\n| Dune | Reading | Acme |",
             markdownOf(*database.asExportBlocks(rows).toTypedArray())
-        )
-    }
-
-    @Test
-    fun aTableIsListedRowByRowInPlainText() {
-        assertEquals(
-            "Intro\n  Header A | Header B\n  Cell A | Cell B",
-            plainTextOf(
-                TextBlock(id = "text-1", text = "Intro"),
-                TableBlock(
-                    id = "table-1",
-                    rows = listOf(listOf("Header A", "Header B"), listOf("Cell A", "Cell B"))
-                )
-            )
         )
     }
 

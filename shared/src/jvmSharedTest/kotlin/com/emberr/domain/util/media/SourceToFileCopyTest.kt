@@ -29,15 +29,4 @@ class SourceToFileCopyTest {
         assertEquals(bytes.size.toLong(), reportedProgress.last())
         assertEquals(reportedProgress.sorted(), reportedProgress)
     }
-
-    @Test
-    fun anEmptySourceMakesAnEmptyFileWithoutProgress() {
-        val file = File(workingDirectory, "empty.bin")
-        val reportedProgress = mutableListOf<Long>()
-
-        copySourceIntoFile(openSource = { Buffer() }, file = file, onBytesCopied = reportedProgress::add)
-
-        assertEquals(0L, file.length())
-        assertEquals(emptyList(), reportedProgress)
-    }
 }

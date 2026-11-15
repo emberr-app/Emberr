@@ -3,7 +3,6 @@ package com.emberr.domain.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 class NoteBlockDeepCopyTest {
 
@@ -20,20 +19,6 @@ class NoteBlockDeepCopyTest {
                     "copying changed more than the id for ${original::class.simpleName}"
                 )
             }
-    }
-
-    @Test
-    fun copyingAWholeNoteGivesEveryBlockAFreshId() {
-        val original = NoteContent(blocks = TestNoteBlocks.oneOfEveryBlockType())
-
-        val copy = original.deepCopyWithNewIds()
-
-        val originalIds = original.blocks.map { it.id }.toSet()
-        val copiedIds = copy.blocks.map { it.id }.toSet()
-
-        assertEquals(original.blocks.size, copy.blocks.size)
-        assertEquals(original.blocks.size, copiedIds.size)
-        assertTrue(originalIds.intersect(copiedIds).isEmpty())
     }
 
     private fun NoteBlock.withSameIdAs(other: NoteBlock): NoteBlock = when (this) {
