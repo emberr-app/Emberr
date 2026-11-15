@@ -20,12 +20,14 @@ import com.emberr.domain.database.movedBetweenGroups
 import com.emberr.domain.database.newDatabaseFilter
 import com.emberr.domain.database.newViewName
 import com.emberr.domain.database.newerSettings
+import com.emberr.domain.database.removedColumnsEditedAfterwards
 import com.emberr.domain.database.repeatedRowsDueAt
 import com.emberr.domain.database.sharedPropertiesNotYetAdded
 import com.emberr.domain.database.withColumnAdded
 import com.emberr.domain.database.withColumnMovedBefore
 import com.emberr.domain.database.withColumnRemoved
 import com.emberr.domain.database.withColumnShown
+import com.emberr.domain.database.withColumnsRevived
 import com.emberr.domain.database.withDatabasePropertyCreated
 import com.emberr.domain.database.withDatabasePropertyDeleted
 import com.emberr.domain.database.withDatabasePropertyRenamed
@@ -79,9 +81,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -182,6 +186,26 @@ class DatabaseBlockEditor(
         else -> newerSettings(saved[databaseId], unsaved[databaseId])
             ?.let { DatabaseSettingsState.Found(it) }
             ?: DatabaseSettingsState.Missing
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun restoreColumnsEditedAfterTheyWereRemoved() {
+        host.blocks
+            .map { it.idsOfShownDatabases() }
+            .distinctUntilChanged()
+            .flatMapLatest { databaseIds ->
+                databaseIds.map { databaseId ->
+                    combine(rowsOf(databaseId), savedSettings.map { it[databaseId] }.distinctUntilChanged()) { rows, settings ->
+                        databaseId to settings?.removedColumnsEditedAfterwards(rows).orEmpty()
+                    }
+                }.merge()
+            }
+            .filter { (_, columnsToRestore) -> columnsToRestore.isNotEmpty() }
+            .collect { (databaseId, columnsToRestore) ->
+                writeInOrder {
+                    repository.changeDatabaseSettings(databaseId) { it.withColumnsRevived(columnsToRestore, System.currentTimeMillis()) }
+                }
+            }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

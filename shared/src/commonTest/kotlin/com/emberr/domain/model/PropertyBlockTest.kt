@@ -132,7 +132,10 @@ class PropertyBlockTest {
         assertEquals(
             database.copy(
                 views = listOf(tableShowing(listOf(statusFilter.copy(tagName = "In progress"), tagsFilter))),
-                settingTimes = mapOf("view:$DEFAULT_VIEW_ID" to DatabaseSettingTime(500L)),
+                settingTimes = mapOf(
+                    "view:$DEFAULT_VIEW_ID" to DatabaseSettingTime(500L),
+                    "view:$DEFAULT_VIEW_ID:filters" to DatabaseSettingTime(500L)
+                ),
                 updatedAt = 500L
             ),
             renamed
@@ -146,7 +149,10 @@ class PropertyBlockTest {
         assertEquals(
             database.copy(
                 views = listOf(tableShowing(listOf(tagsFilter))),
-                settingTimes = mapOf("view:$DEFAULT_VIEW_ID" to DatabaseSettingTime(500L)),
+                settingTimes = mapOf(
+                    "view:$DEFAULT_VIEW_ID" to DatabaseSettingTime(500L),
+                    "view:$DEFAULT_VIEW_ID:filters" to DatabaseSettingTime(500L)
+                ),
                 updatedAt = 500L
             ),
             withoutTag
@@ -166,7 +172,10 @@ class PropertyBlockTest {
         assertEquals(
             withClientFilter.copy(
                 views = listOf(tableShowing(listOf(clientFilter.copy(tagName = "Acme Corp")))),
-                settingTimes = mapOf("view:$DEFAULT_VIEW_ID" to DatabaseSettingTime(500L)),
+                settingTimes = mapOf(
+                    "view:$DEFAULT_VIEW_ID" to DatabaseSettingTime(500L),
+                    "view:$DEFAULT_VIEW_ID:filters" to DatabaseSettingTime(500L)
+                ),
                 updatedAt = 500L
             ),
             withClientFilter.withPropertyTagReplaced("client-id", "acme", "Acme Corp", now = 500L)
