@@ -1,6 +1,8 @@
 package com.emberr.domain.sync.merge
 
 import com.emberr.domain.model.InlineSpan
+import com.emberr.domain.model.PropertyBlock
+import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.TextBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,5 +82,25 @@ class BlockTextMergeTest {
         val laptop = block("Buy milk and bread, and eggs", 3)
         val merged = BlockTextMerge.mergeTextBlock(base, block("Buy oat milk and bread", 2), laptop) as TextBlock
         assertNull(BlockTextMerge.mergeTextBlock(base, laptop, merged))
+    }
+
+    private fun property(type: PropertyType, text: String, updatedAt: Long) =
+        PropertyBlock(id = "property", propertyType = type, text = text, updatedAt = updatedAt)
+
+    @Test
+    fun textPropertyIsMergedButPhonePropertyIsLeftToNewerWins() {
+        val mergedDescription = BlockTextMerge.mergeTextBlock(
+            property(PropertyType.DESCRIPTION, "Buy milk and bread", 1),
+            property(PropertyType.DESCRIPTION, "Buy oat milk and bread", 2),
+            property(PropertyType.DESCRIPTION, "Buy milk and bread, and eggs", 3)
+        ) as PropertyBlock
+        assertEquals("Buy oat milk and bread, and eggs", mergedDescription.text)
+        assertNull(
+            BlockTextMerge.mergeTextBlock(
+                property(PropertyType.PHONE, "555 0100", 1),
+                property(PropertyType.PHONE, "555 0199", 2),
+                property(PropertyType.PHONE, "444 0100", 3)
+            )
+        )
     }
 }
