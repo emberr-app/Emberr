@@ -98,6 +98,7 @@
     <string name="calendar_place_results">Sonuçlar</string>
     <string name="calendar_search_places_hint">Aramak için bir yer adı veya adres yazın.</string>
     <string name="calendar_no_places_match">"%1$s" ile eşleşen yer yok. Yazımı kontrol edin veya şehri ekleyin.</string>
+    <string name="calendar_could_not_search_places">Şu anda yer aranamıyor. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="calendar_add_a_description">Açıklama ekle</string>
     <string name="calendar_delete_event">Etkinliği sil</string>
     <string name="calendar_duration">Süre</string>

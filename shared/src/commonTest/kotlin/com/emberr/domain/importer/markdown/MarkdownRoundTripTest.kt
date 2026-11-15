@@ -105,4 +105,22 @@ class MarkdownRoundTripTest {
         assertEquals(trip.reminderTimestamp, importedTrip.reminderTimestamp)
         assertEquals(trip.allDay, importedTrip.allDay)
     }
+
+    @Test
+    fun braceTextInTitleAndBackslashNInDetailsSurviveTheRoundTrip() {
+        val reading = CheckboxBlock(
+            id = "reading",
+            text = "Read {link: chapter 3}",
+            reminderTimestamp = LocalDateTime(2026, 11, 14, 9, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+            description = "Files in C:\\notes\nsecond line"
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(listOf(reading))
+        val importedReading = ImportedNoteConverter.convert("Reading.md", exportedMarkdown, NoImportedLinks, now = 1L)
+            .blocks.filterIsInstance<CheckboxBlock>().single()
+
+        assertEquals(reading.text, importedReading.text)
+        assertNull(importedReading.url)
+        assertEquals(reading.description, importedReading.description)
+    }
 }

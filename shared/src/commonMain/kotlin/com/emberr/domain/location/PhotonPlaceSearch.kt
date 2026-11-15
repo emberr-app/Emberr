@@ -58,7 +58,7 @@ class PhotonPlaceSearch(
     private var failuresInARow = 0
     private val rememberedAnswers = LinkedHashMap<String, List<PlaceSuggestion>>()
 
-    suspend fun search(text: String): List<PlaceSuggestion> {
+    suspend fun search(text: String): List<PlaceSuggestion>? {
         val query = text.trim()
         if (query.isEmpty()) return emptyList()
         val language = photonLanguage()
@@ -82,38 +82,38 @@ class PhotonPlaceSearch(
                 language?.let { parameter("lang", it) }
                 header(HttpHeaders.UserAgent, userAgent())
             }
-        }.firstOrNull()
+        }?.firstOrNull()
     }
 
-    private suspend fun askPhoton(answerKey: String, request: suspend () -> HttpResponse): List<PlaceSuggestion> =
+    private suspend fun askPhoton(answerKey: String, request: suspend () -> HttpResponse): List<PlaceSuggestion>? =
         requestMutex.withLock {
             rememberedAnswers.remove(answerKey)?.let { answer ->
                 rememberedAnswers[answerKey] = answer
                 return@withLock answer
             }
-            if (pausedUntil?.hasNotPassedNow() == true) return@withLock emptyList()
+            if (pausedUntil?.hasNotPassedNow() == true) return@withLock null
             waitForTurn()
 
             try {
                 val response = request()
                 if (response.status == HttpStatusCode.TooManyRequests) {
                     pauseFor(pauseAfterTrouble)
-                    return@withLock emptyList()
+                    return@withLock null
                 }
                 if (!response.status.isSuccess()) {
                     countFailure()
-                    return@withLock emptyList()
+                    return@withLock null
                 }
                 val replyText = response.bodyAsText()
                 val places = withContext(Dispatchers.Default) { PhotonReplyReader.placesFrom(replyText) }
                 failuresInARow = 0
-                remember(answerKey, places)
+                saveAnswer(answerKey, places)
                 places
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
                 countFailure()
-                emptyList()
+                null
             }
         }
 
@@ -133,7 +133,7 @@ class PhotonPlaceSearch(
         failuresInARow = 0
     }
 
-    private fun remember(answerKey: String, places: List<PlaceSuggestion>) {
+    private fun saveAnswer(answerKey: String, places: List<PlaceSuggestion>) {
         rememberedAnswers[answerKey] = places
         while (rememberedAnswers.size > MOST_REMEMBERED_ANSWERS) rememberedAnswers.remove(rememberedAnswers.keys.first())
     }

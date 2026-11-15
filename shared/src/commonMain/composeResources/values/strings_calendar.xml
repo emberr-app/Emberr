@@ -98,6 +98,7 @@
     <string name="calendar_place_results">Results</string>
     <string name="calendar_search_places_hint">Type a place name or address to search.</string>
     <string name="calendar_no_places_match">No places match "%1$s". Check the spelling or add the city.</string>
+    <string name="calendar_could_not_search_places">Couldn't search for places right now. Check your connection and try again.</string>
     <string name="calendar_add_a_description">Add a description</string>
     <string name="calendar_delete_event">Delete event</string>
     <string name="calendar_duration">Duration</string>

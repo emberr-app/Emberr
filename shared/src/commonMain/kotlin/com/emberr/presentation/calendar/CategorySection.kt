@@ -26,8 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -45,6 +46,7 @@ import com.emberr.presentation.settings.SettingsGroup
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.EmberrButtonDanger
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.IconTooltip
@@ -74,12 +76,7 @@ import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import org.jetbrains.compose.resources.pluralStringResource
 import emberr.shared.generated.resources.calendar_delete_category_and_events
 import emberr.shared.generated.resources.calendar_delete_category_notes_line
@@ -119,7 +116,7 @@ fun CategorySection(
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
     onDeleteCategory: (id: String) -> Unit,
-    countEventsInCategory: (id: String?, onCounted: (count: Int) -> Unit) -> Unit,
+    countEventsInCategory: suspend (id: String?) -> Int?,
     onDeleteCategoryAndEvents: (id: String) -> Unit,
     onClearEventsInCategory: (id: String?) -> Unit,
     hiddenCategoryVisibilityKeys: Set<String>,
@@ -133,9 +130,11 @@ fun CategorySection(
     var categoryDeletionToConfirm by remember { mutableStateOf<CategoryDeletion?>(null) }
     var categoryClearingToConfirm by remember { mutableStateOf<CategoryClearing?>(null) }
     val noEventsToClear = stringResource(Res.string.calendar_no_events_to_clear)
+    val coroutineScope = rememberCoroutineScope()
 
     fun askToClearEvents(categoryId: String?) {
-        countEventsInCategory(categoryId) { eventCount ->
+        coroutineScope.launch {
+            val eventCount = countEventsInCategory(categoryId) ?: return@launch
             if (eventCount == 0) {
                 showNativeToast(noEventsToClear)
             } else {
@@ -145,7 +144,8 @@ fun CategorySection(
     }
 
     fun askToDelete(categoryId: String) {
-        countEventsInCategory(categoryId) { eventCount ->
+        coroutineScope.launch {
+            val eventCount = countEventsInCategory(categoryId) ?: return@launch
             if (eventCount == 0) {
                 onDeleteCategory(categoryId)
             } else {
@@ -730,24 +730,11 @@ private fun ConfirmCategoryDeletionDialog(
         )
         Spacer(Modifier.height(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
+            EmberrButtonDanger(
+                text = stringResource(Res.string.calendar_delete_category_and_events),
                 onClick = onDeleteCategoryAndEvents,
-                modifier = Modifier.fillMaxWidth().height(46.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
-            ) {
-                Text(
-                    text = stringResource(Res.string.calendar_delete_category_and_events),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                    autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
-                )
-            }
+                modifier = Modifier.fillMaxWidth()
+            )
             EmberrButtonSecondary(
                 text = stringResource(Res.string.calendar_delete_category_only),
                 onClick = onDeleteCategoryOnly,
@@ -790,24 +777,11 @@ private fun ConfirmEventClearingDialog(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f)
             )
-            Button(
+            EmberrButtonDanger(
+                text = stringResource(Res.string.calendar_clear),
                 onClick = onClearEvents,
-                modifier = Modifier.weight(1f).height(46.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
-            ) {
-                Text(
-                    text = stringResource(Res.string.calendar_clear),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                    autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
-                )
-            }
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }

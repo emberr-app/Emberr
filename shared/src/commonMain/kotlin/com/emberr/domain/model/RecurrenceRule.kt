@@ -42,6 +42,13 @@ fun LocalDate.isInLastWeekOfMonth(): Boolean {
     return day > daysInMonth - DAYS_IN_A_WEEK
 }
 
+fun monthlyRepeatKindMatching(weekdayPosition: Int?, isLastWeekday: Boolean, startDate: LocalDate): MonthlyRepeatKind? = when {
+    isLastWeekday -> MonthlyRepeatKind.LAST_WEEKDAY.takeIf { startDate.isInLastWeekOfMonth() }
+    weekdayPosition != null && weekdayPosition < FIFTH_WEEKDAY_POSITION && weekdayPosition == startDate.weekdayPositionInMonth() ->
+        MonthlyRepeatKind.WEEKDAY_POSITION
+    else -> null
+}
+
 fun monthlyRepeatKindsFor(date: LocalDate): List<MonthlyRepeatKind> = buildList {
     add(MonthlyRepeatKind.DAY_OF_MONTH)
     if (date.weekdayPositionInMonth() < FIFTH_WEEKDAY_POSITION) add(MonthlyRepeatKind.WEEKDAY_POSITION)

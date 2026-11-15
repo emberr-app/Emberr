@@ -2,13 +2,11 @@ package com.emberr.domain.importer.ics
 
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
-import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEngine
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
-import com.emberr.domain.model.isInLastWeekOfMonth
-import com.emberr.domain.model.weekdayPositionInMonth
+import com.emberr.domain.model.monthlyRepeatKindMatching
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -23,7 +21,6 @@ import kotlinx.datetime.toLocalDateTime
 
 private const val DEFAULT_EVENT_MINUTES = 30
 private const val LAST_WEEKDAY_POSITION = -1
-private const val HIGHEST_WEEKDAY_POSITION = 4
 
 data class ImportedCalendarEvent(
     val uid: String,
@@ -69,18 +66,21 @@ object IcsEventMapper {
         unsupportedRepeatNote: String,
         timeZone: TimeZone = TimeZone.currentSystemDefault()
     ): List<ImportedCalendarEvent> {
-        val (seriesChanges, mainEvents) = calendar.events.partition { it.uid != null && it.recurrenceId != null }
-        val changesByUid = seriesChanges.groupBy { it.uid }
+        val changesByUid = calendar.events.filter(::isSeriesChange).groupBy { it.uid }
+        return importableEventsOf(calendar).map { event ->
+            val ownChanges = if (event.recurrenceId == null) changesByUid[event.uid].orEmpty() else emptyList()
+            importedEventOf(event, ownChanges, fallbackCategoryName, unsupportedRepeatNote, timeZone)
+        }
+    }
+
+    fun importableEventsOf(calendar: IcsCalendar): List<IcsEvent> {
+        val (seriesChanges, mainEvents) = calendar.events.partition(::isSeriesChange)
         val mainEventUids = mainEvents.mapNotNull { it.uid }.toSet()
         val changesWithoutTheirSeries = seriesChanges.filter { it.uid !in mainEventUids }
-
-        return (mainEvents + changesWithoutTheirSeries)
-            .filterNot { it.isCancelled }
-            .map { event ->
-                val ownChanges = if (event.recurrenceId == null) changesByUid[event.uid].orEmpty() else emptyList()
-                importedEventOf(event, ownChanges, fallbackCategoryName, unsupportedRepeatNote, timeZone)
-            }
+        return (mainEvents + changesWithoutTheirSeries).filterNot { it.isCancelled }
     }
+
+    private fun isSeriesChange(event: IcsEvent): Boolean = event.uid != null && event.recurrenceId != null
 
     private fun importedEventOf(
         event: IcsEvent,
@@ -142,9 +142,14 @@ object IcsEventMapper {
     }
 
     private fun uidOf(event: IcsEvent): String {
-        val baseUid = event.uid ?: "${event.summary.orEmpty()}|${event.start}"
+        val baseUid = event.uid ?: "${event.summary.orEmpty()}|${idTextOf(event.start)}"
         val recurrenceId = event.recurrenceId ?: return baseUid
-        return "$baseUid|$recurrenceId"
+        return "$baseUid|${idTextOf(recurrenceId)}"
+    }
+
+    private fun idTextOf(time: IcsTime): String = when (time) {
+        is IcsTime.AllDay -> time.date.toString()
+        is IcsTime.Timed -> time.instant.toString()
     }
 
     private fun timingOf(event: IcsEvent, timeZone: TimeZone): EventTiming =
@@ -230,11 +235,11 @@ object IcsEventMapper {
         if (repeatRule.byMonthDay.isNotEmpty() || weekday.day != startDate.dayOfWeek) return null
         val position = weekday.position ?: repeatRule.bySetPosition.singleOrNull() ?: return null
         if (weekday.position != null && repeatRule.bySetPosition.isNotEmpty()) return null
-        val monthlyKind = when {
-            position == LAST_WEEKDAY_POSITION && startDate.isInLastWeekOfMonth() -> MonthlyRepeatKind.LAST_WEEKDAY
-            position in 1..HIGHEST_WEEKDAY_POSITION && position == startDate.weekdayPositionInMonth() -> MonthlyRepeatKind.WEEKDAY_POSITION
-            else -> return null
-        }
+        val monthlyKind = monthlyRepeatKindMatching(
+            weekdayPosition = position.takeIf { it > 0 },
+            isLastWeekday = position == LAST_WEEKDAY_POSITION,
+            startDate = startDate
+        ) ?: return null
         return RecurrenceRule(RecurrenceFrequency.MONTHLY, repeatRule.interval, monthlyKind = monthlyKind)
     }
 

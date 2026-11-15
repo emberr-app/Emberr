@@ -10,6 +10,7 @@ import com.emberr.domain.importer.ics.CalendarLinkDownloader
 import com.emberr.domain.importer.ics.CalendarLinkNotUsableException
 import com.emberr.domain.importer.ics.IcsCalendarImporter
 import com.emberr.domain.importer.ics.IcsEvent
+import com.emberr.domain.importer.ics.IcsEventMapper
 import com.emberr.domain.importer.ics.IcsReader
 import com.emberr.domain.importer.ics.PickedCalendarFile
 import com.emberr.domain.importer.ics.PickedCalendarFiles
@@ -64,7 +65,7 @@ class CalendarImportViewModel(
     val importProgress: StateFlow<CalendarImportProgress> = _importProgress.asStateFlow()
 
     private var pickedCalendars: List<PickedCalendarFile> = emptyList()
-    private var importedCalendars: List<PickedCalendarFile> = emptyList()
+    private var lastImportedCalendarFiles: List<PickedCalendarFile> = emptyList()
     private var readingJob: Job? = null
 
     fun readCalendarFile(location: String) {
@@ -112,11 +113,11 @@ class CalendarImportViewModel(
         val previews = withContext(Dispatchers.Default) {
             calendarFiles.map { file ->
                 val calendar = IcsReader.read(file.text)
-                val mainEvents = calendar.events.filter { event -> event.recurrenceId == null && !event.isCancelled }
+                val importableEvents = IcsEventMapper.importableEventsOf(calendar)
                 file to PreviewedCalendar(
                     categoryName = calendarCategoryNameFor(calendar.name, file.name),
-                    eventCount = mainEvents.size,
-                    titleOfEveryEvent = titleShownForEveryEventIn(mainEvents)
+                    eventCount = importableEvents.size,
+                    titleOfEveryEvent = titleShownForEveryEventIn(importableEvents)
                 )
             }.filter { (_, preview) -> preview.eventCount > 0 }
         }
@@ -136,12 +137,12 @@ class CalendarImportViewModel(
     }
 
     fun bringBackDeletedEvents() {
-        importCalendars(importedCalendars, bringsBackDeletedEvents = true)
+        importCalendars(lastImportedCalendarFiles, bringsBackDeletedEvents = true)
     }
 
     private fun importCalendars(calendarFiles: List<PickedCalendarFile>, bringsBackDeletedEvents: Boolean) {
         if (calendarFiles.isEmpty()) return
-        importedCalendars = calendarFiles
+        lastImportedCalendarFiles = calendarFiles
         _importProgress.value = CalendarImportProgress.Importing
         appScope.launch {
             _importProgress.value = try {
@@ -170,7 +171,7 @@ class CalendarImportViewModel(
         pickedCalendars = emptyList()
         _pickedCalendarState.value = PickedCalendarState.NothingPicked
         if (_importProgress.value != CalendarImportProgress.Importing) {
-            importedCalendars = emptyList()
+            lastImportedCalendarFiles = emptyList()
             _importProgress.value = CalendarImportProgress.NotStarted
         }
     }

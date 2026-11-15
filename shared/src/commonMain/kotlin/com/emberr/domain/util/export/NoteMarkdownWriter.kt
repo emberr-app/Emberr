@@ -3,6 +3,7 @@ package com.emberr.domain.util.export
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.DEFAULT_TASK_DURATION_MINUTES
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
@@ -262,8 +263,8 @@ object NoteMarkdownWriter {
 
     private fun renderTaskAttributes(block: CheckboxBlock, options: RenderOptions): String? {
         val allDay = block.allDay
-        val allDayStartDate = block.reminderTimestamp?.takeIf { allDay != null }
-            ?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(options.timeZone).date }
+        val reminderDate = block.reminderTimestamp?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(options.timeZone).date }
+        val allDayStartDate = reminderDate?.takeIf { allDay != null }
         val allDayLastDate = allDayStartDate?.let { allDay?.lastDate(it) }?.takeIf { it != allDayStartDate }
         return TaskAttributesFormat.render(
             TaskAttributes(
@@ -274,10 +275,7 @@ object NoteMarkdownWriter {
                     ?.let { TaskDueTimeFormat.renderTime(it, options.timeZone) },
                 durationMinutes = block.durationMinutes.takeIf { allDay == null && it != DEFAULT_TASK_DURATION_MINUTES },
                 categoryName = block.categoryId?.let { options.categoryNamesById[it] },
-                repeatText = block.recurrenceRule?.let { rule ->
-                    val startDate = block.reminderTimestamp?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(options.timeZone).date }
-                    TaskRepeatFormat.render(rule, startDate)
-                },
+                repeatText = block.recurrenceRule?.let { rule -> TaskRepeatFormat.render(rule, reminderDate) },
                 link = block.url?.takeIf { it.isNotBlank() },
                 location = block.location?.takeIf { it.isNotBlank() },
                 details = block.description?.takeIf { it.isNotBlank() }

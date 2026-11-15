@@ -46,7 +46,7 @@ object IcsReader {
             val line = contentLineOf(rawLine) ?: return@forEach
             when (line.name) {
                 "BEGIN" -> {
-                    openComponents.addLast(line.value.uppercase())
+                    openComponents.addLast(line.value.trim().uppercase())
                     if (openComponents.lastOrNull() == EVENT_COMPONENT) eventLines = mutableListOf()
                 }
                 "END" -> {

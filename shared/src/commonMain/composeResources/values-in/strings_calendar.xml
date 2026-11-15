@@ -93,6 +93,7 @@
     <string name="calendar_place_results">Hasil</string>
     <string name="calendar_search_places_hint">Ketik nama tempat atau alamat untuk mencari.</string>
     <string name="calendar_no_places_match">Tidak ada tempat yang cocok dengan "%1$s". Periksa ejaan atau tambahkan kota.</string>
+    <string name="calendar_could_not_search_places">Tidak dapat mencari tempat saat ini. Periksa koneksi Anda dan coba lagi.</string>
     <string name="calendar_add_a_description">Tambahkan deskripsi</string>
     <string name="calendar_delete_event">Hapus acara</string>
     <string name="calendar_duration">Durasi</string>

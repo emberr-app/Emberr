@@ -1,6 +1,7 @@
 package com.emberr.domain.location
 
 import com.emberr.domain.model.PlaceCoordinates
+import com.emberr.domain.model.coordinateText
 import io.ktor.http.encodeURLQueryComponent
 
 private const val OPEN_STREET_MAP_ADDRESS = "https://www.openstreetmap.org"
@@ -19,7 +20,7 @@ object MapAddresses {
         if (coordinates == null) {
             "geo:0,0?q=${text.encodeURLQueryComponent(encodeFull = true)}"
         } else {
-            val point = "${coordinates.latitude},${coordinates.longitude}"
+            val point = "${coordinateText(coordinates.latitude)},${coordinateText(coordinates.longitude)}"
             "geo:$point?q=$point(${text.encodeURLQueryComponent(encodeFull = true)})"
         }
 
@@ -27,8 +28,8 @@ object MapAddresses {
         if (coordinates == null) {
             "$OPEN_STREET_MAP_ADDRESS/search?query=${text.encodeURLQueryComponent(encodeFull = true)}"
         } else {
-            val latitude = coordinates.latitude
-            val longitude = coordinates.longitude
+            val latitude = coordinateText(coordinates.latitude)
+            val longitude = coordinateText(coordinates.longitude)
             "$OPEN_STREET_MAP_ADDRESS/?mlat=$latitude&mlon=$longitude#map=$OPEN_STREET_MAP_ZOOM/$latitude/$longitude"
         }
 }

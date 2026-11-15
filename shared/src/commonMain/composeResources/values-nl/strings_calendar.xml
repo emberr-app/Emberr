@@ -98,6 +98,7 @@
     <string name="calendar_place_results">Resultaten</string>
     <string name="calendar_search_places_hint">Typ een plaatsnaam of adres om te zoeken.</string>
     <string name="calendar_no_places_match">Geen plaatsen gevonden voor "%1$s". Controleer de spelling of voeg de stad toe.</string>
+    <string name="calendar_could_not_search_places">Plaatsen zoeken lukt nu niet. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="calendar_add_a_description">Beschrijving toevoegen</string>
     <string name="calendar_delete_event">Afspraak verwijderen</string>
     <string name="calendar_duration">Duur</string>

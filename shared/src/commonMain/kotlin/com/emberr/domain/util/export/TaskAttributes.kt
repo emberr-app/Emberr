@@ -12,17 +12,27 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
-const val DEFAULT_TASK_DURATION_MINUTES = 30
+internal const val TASK_DUE_KEY = "due"
+internal const val TASK_ENDS_KEY = "ends"
+internal const val TASK_REMIND_KEY = "remind"
+internal const val TASK_DURATION_KEY = "for"
+internal const val TASK_CATEGORY_KEY = "category"
+internal const val TASK_REPEAT_KEY = "repeat"
+internal const val TASK_LINK_KEY = "link"
+internal const val TASK_LOCATION_KEY = "location"
+internal const val TASK_DETAILS_KEY = "details"
 
-private const val DUE_KEY = "due"
-private const val ENDS_KEY = "ends"
-private const val REMIND_KEY = "remind"
-private const val DURATION_KEY = "for"
-private const val CATEGORY_KEY = "category"
-private const val REPEAT_KEY = "repeat"
-private const val LINK_KEY = "link"
-private const val LOCATION_KEY = "location"
-private const val DETAILS_KEY = "details"
+internal val TASK_ATTRIBUTE_KEYS_IN_ORDER = listOf(
+    TASK_DUE_KEY,
+    TASK_ENDS_KEY,
+    TASK_REMIND_KEY,
+    TASK_DURATION_KEY,
+    TASK_CATEGORY_KEY,
+    TASK_REPEAT_KEY,
+    TASK_LINK_KEY,
+    TASK_LOCATION_KEY,
+    TASK_DETAILS_KEY
+)
 
 data class TaskAttributes(
     val dueText: String? = null,
@@ -47,15 +57,15 @@ object TaskAttributesFormat {
         if (attributes.isEmpty) return null
 
         val fields = mutableListOf<String>()
-        attributes.dueText?.let { fields.add("$DUE_KEY: ${escapeValue(it)}") }
-        attributes.endDateText?.let { fields.add("$ENDS_KEY: ${escapeValue(it)}") }
-        attributes.reminderTimeText?.let { fields.add("$REMIND_KEY: ${escapeValue(it)}") }
-        attributes.durationMinutes?.let { fields.add("$DURATION_KEY: ${it}m") }
-        attributes.categoryName?.let { fields.add("$CATEGORY_KEY: ${escapeValue(it)}") }
-        attributes.repeatText?.let { fields.add("$REPEAT_KEY: ${escapeValue(it)}") }
-        attributes.link?.let { fields.add("$LINK_KEY: ${escapeValue(it)}") }
-        attributes.location?.let { fields.add("$LOCATION_KEY: ${escapeValue(it)}") }
-        attributes.details?.let { fields.add("$DETAILS_KEY: ${escapeValue(it)}") }
+        attributes.dueText?.let { fields.add("$TASK_DUE_KEY: ${escapeValue(it)}") }
+        attributes.endDateText?.let { fields.add("$TASK_ENDS_KEY: ${escapeValue(it)}") }
+        attributes.reminderTimeText?.let { fields.add("$TASK_REMIND_KEY: ${escapeValue(it)}") }
+        attributes.durationMinutes?.let { fields.add("$TASK_DURATION_KEY: ${it}m") }
+        attributes.categoryName?.let { fields.add("$TASK_CATEGORY_KEY: ${escapeValue(it)}") }
+        attributes.repeatText?.let { fields.add("$TASK_REPEAT_KEY: ${escapeValue(it)}") }
+        attributes.link?.let { fields.add("$TASK_LINK_KEY: ${escapeValue(it)}") }
+        attributes.location?.let { fields.add("$TASK_LOCATION_KEY: ${escapeValue(it)}") }
+        attributes.details?.let { fields.add("$TASK_DETAILS_KEY: ${escapeValue(it)}") }
 
         return "{" + fields.joinToString("; ") + "}"
     }

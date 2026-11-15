@@ -98,6 +98,7 @@
     <string name="calendar_place_results">Risultati</string>
     <string name="calendar_search_places_hint">Scrivi il nome di un luogo o un indirizzo per cercare.</string>
     <string name="calendar_no_places_match">Nessun luogo corrisponde a "%1$s". Controlla l'ortografia o aggiungi la città.</string>
+    <string name="calendar_could_not_search_places">Impossibile cercare luoghi in questo momento. Controlla la connessione e riprova.</string>
     <string name="calendar_add_a_description">Aggiungi una descrizione</string>
     <string name="calendar_delete_event">Elimina evento</string>
     <string name="calendar_duration">Durata</string>

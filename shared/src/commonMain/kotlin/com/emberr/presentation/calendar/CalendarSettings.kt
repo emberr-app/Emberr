@@ -1,7 +1,6 @@
 package com.emberr.presentation.calendar
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,9 +9,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,11 +19,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -38,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.settings.label
 import com.emberr.presentation.shared.components.IconTooltip
@@ -104,7 +95,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 import org.jetbrains.compose.resources.painterResource
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
@@ -128,17 +118,16 @@ import emberr.shared.generated.resources.common_cancel
 private val DesktopPanelShape = RoundedCornerShape(18.dp)
 private val DesktopPanelEdgePadding = 16.dp
 private val DesktopPanelVerticalPadding = 12.dp
-private val SidebarMaxWidth = 380.dp
-private const val SidebarWidthFraction = 0.9f
-private val SidebarSwipeCloseDistance = 80.dp
-private const val SidebarScrimAlpha = 0.25f
+private val DesktopPanelMaxWidth = 380.dp
+private const val DesktopPanelWidthFraction = 0.9f
+private const val DesktopPanelScrimAlpha = 0.25f
 private const val DesktopLightCardTintAlpha = 0.05f
-private val SidebarContentHorizontalPadding = 8.dp
-private val SidebarHeaderBlurHeight = 90.dp
-private val SidebarHeaderGradientHeight = 110.dp
+private val DesktopPanelContentHorizontalPadding = 8.dp
+private val DesktopPanelHeaderBlurHeight = 90.dp
+private val DesktopPanelHeaderGradientHeight = 110.dp
 
 @Composable
-fun CalendarSidebar(
+fun CalendarSettingsPanel(
     title: String,
     isOpen: Boolean,
     onClose: () -> Unit,
@@ -146,17 +135,10 @@ fun CalendarSidebar(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val coroutineScope = rememberCoroutineScope()
-    val swipeOffsetPx = remember { Animatable(0f) }
-    val swipeCloseDistancePx = with(LocalDensity.current) { SidebarSwipeCloseDistance.toPx() }
     val panelColor = MaterialTheme.colorScheme.surface
 
-    LaunchedEffect(isOpen) {
-        if (isOpen) swipeOffsetPx.snapTo(0f)
-    }
-
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val sidebarWidth = minOf(maxWidth * SidebarWidthFraction, SidebarMaxWidth)
+        val panelWidth = minOf(maxWidth * DesktopPanelWidthFraction, DesktopPanelMaxWidth)
 
         AnimatedVisibility(
             visible = isOpen,
@@ -166,7 +148,7 @@ fun CalendarSidebar(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = SidebarScrimAlpha))
+                    .background(Color.Black.copy(alpha = DesktopPanelScrimAlpha))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -183,31 +165,13 @@ fun CalendarSidebar(
         ) {
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(swipeOffsetPx.value.roundToInt(), 0) }
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
                     .floatingPanel(hazeState, panelColor)
-                    .width(sidebarWidth)
+                    .width(panelWidth)
                     .fillMaxHeight()
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) { }
-                    .draggable(
-                        orientation = Orientation.Horizontal,
-                        state = rememberDraggableState { dragAmount ->
-                            coroutineScope.launch {
-                                swipeOffsetPx.snapTo((swipeOffsetPx.value + dragAmount).coerceAtLeast(0f))
-                            }
-                        },
-                        onDragStopped = {
-                            if (swipeOffsetPx.value > swipeCloseDistancePx) {
-                                onClose()
-                            } else {
-                                swipeOffsetPx.animateTo(0f)
-                            }
-                        }
-                    )
             ) {
                 val panelHazeState = remember { HazeState() }
                 val panelScrollState = rememberScrollState()
@@ -224,7 +188,7 @@ fun CalendarSidebar(
                         .fillMaxSize()
                         .hazeSource(state = panelHazeState)
                         .verticalScroll(panelScrollState)
-                        .padding(horizontal = SidebarContentHorizontalPadding)
+                        .padding(horizontal = DesktopPanelContentHorizontalPadding)
                         .padding(top = headerHeight, bottom = 24.dp),
                     content = content
                 )
@@ -242,15 +206,15 @@ fun CalendarSidebar(
                         reserveBackButtonSpace = false,
                         showsSidebarToggle = false,
                         topEdgeColor = panelColor,
-                        topEdgeBlurHeight = SidebarHeaderBlurHeight,
-                        topEdgeGradientHeight = SidebarHeaderGradientHeight,
+                        topEdgeBlurHeight = DesktopPanelHeaderBlurHeight,
+                        topEdgeGradientHeight = DesktopPanelHeaderGradientHeight,
                         flatFadeHeight = headerHeight + 4.dp,
                         hazeState = panelHazeState,
                         hazeStyle = headerBlurStyle,
                         applyStatusBarPadding = false,
                         contentPadding = topHeaderBarPadding(
                             top = 8.dp,
-                            horizontal = SidebarContentHorizontalPadding + 16.dp,
+                            horizontal = DesktopPanelContentHorizontalPadding + 16.dp,
                             bottom = 8.dp
                         ),
                         actions = {
@@ -301,13 +265,13 @@ fun CalendarSettingsContent(
     onFirstDayOfWeekPreferenceChange: (FirstDayOfWeekPreference) -> Unit,
     areLocationSuggestionsOn: Boolean,
     onLocationSuggestionsOnChange: (Boolean) -> Unit,
-    countPastEventsToMark: (markAsDone: Boolean, onCounted: (count: Int) -> Unit) -> Unit,
+    countPastEventsToMark: suspend (markAsDone: Boolean) -> Int?,
     onMarkPastEvents: (markAsDone: Boolean) -> Unit,
     categories: List<CalendarCategory>,
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
     onDeleteCategory: (id: String) -> Unit,
-    countEventsInCategory: (id: String?, onCounted: (count: Int) -> Unit) -> Unit,
+    countEventsInCategory: suspend (id: String?) -> Int?,
     onDeleteCategoryAndEvents: (id: String) -> Unit,
     onClearEventsInCategory: (id: String?) -> Unit,
     hiddenCategoryVisibilityKeys: Set<String>,
@@ -325,8 +289,10 @@ fun CalendarSettingsContent(
     var showBirthdayReminderTimePicker by remember { mutableStateOf(false) }
     var pastEventsMarkToConfirm by remember { mutableStateOf<PastEventsMarkToConfirm?>(null) }
     val noPastEventsToChange = stringResource(Res.string.calendar_no_past_events_to_change)
+    val coroutineScope = rememberCoroutineScope()
     val askToMarkPastEvents: (Boolean) -> Unit = { markAsDone ->
-        countPastEventsToMark(markAsDone) { count ->
+        coroutineScope.launch {
+            val count = countPastEventsToMark(markAsDone) ?: return@launch
             if (count == 0) showNativeToast(noPastEventsToChange) else pastEventsMarkToConfirm = PastEventsMarkToConfirm(markAsDone, count)
         }
     }

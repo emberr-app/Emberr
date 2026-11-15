@@ -3,6 +3,7 @@ package com.emberr.domain.location
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.entity.locationCoordinates
 import com.emberr.domain.model.PlaceCoordinates
+import com.emberr.domain.model.coordinateText
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.util.search.containsForSearch
 import io.ktor.client.HttpClient
@@ -15,10 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlin.math.round
 
 private const val MOST_RECENT_CHOICES = 3
-private const val SHORTEST_ONLINE_SEARCH = 3
+const val SHORTEST_ONLINE_PLACE_SEARCH = 3
 private const val MOST_SHORT_LINK_HOPS = 3
 private const val SHORT_LINK_TIMEOUT_MILLIS = 8_000L
 
@@ -68,9 +68,9 @@ class EventLocationSuggestions(
         }
     }
 
-    suspend fun onlineChoices(text: String): List<LocationChoice> {
-        if (!settingsManager.isLocationSuggestionsEnabled() || text.trim().length < SHORTEST_ONLINE_SEARCH) return emptyList()
-        return placeSearch.search(text).map { place -> place.toChoice() }
+    suspend fun onlineChoices(text: String): List<LocationChoice>? {
+        if (!settingsManager.isLocationSuggestionsEnabled() || text.trim().length < SHORTEST_ONLINE_PLACE_SEARCH) return emptyList()
+        return placeSearch.search(text)?.map { place -> place.toChoice() }
     }
 
     suspend fun choiceFromMapLink(text: String): LocationChoice? {
@@ -94,8 +94,8 @@ class EventLocationSuggestions(
         }
         if (nearbyPlace != null) return nearbyPlace.toChoice().copy(coordinates = coordinates)
 
-        val coordinateText = "${roundedCoordinate(coordinates.latitude)}, ${roundedCoordinate(coordinates.longitude)}"
-        return LocationChoice(coordinateText, coordinateText, "", coordinates, isRecent = false)
+        val textOfCoordinates = "${coordinateText(coordinates.latitude)}, ${coordinateText(coordinates.longitude)}"
+        return LocationChoice(textOfCoordinates, textOfCoordinates, "", coordinates, isRecent = false)
     }
 
     private suspend fun fullAddressOfShortLink(shortAddress: String): String? {
@@ -134,5 +134,4 @@ class EventLocationSuggestions(
             isRecent = false
         )
 
-    private fun roundedCoordinate(value: Double): String = (round(value * 100_000) / 100_000).toString()
 }

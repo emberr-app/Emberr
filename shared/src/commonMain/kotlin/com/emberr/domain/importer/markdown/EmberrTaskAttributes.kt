@@ -5,8 +5,17 @@ import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
-import com.emberr.domain.model.isInLastWeekOfMonth
-import com.emberr.domain.model.weekdayPositionInMonth
+import com.emberr.domain.model.monthlyRepeatKindMatching
+import com.emberr.domain.util.export.TASK_ATTRIBUTE_KEYS_IN_ORDER
+import com.emberr.domain.util.export.TASK_DUE_KEY
+import com.emberr.domain.util.export.TASK_ENDS_KEY
+import com.emberr.domain.util.export.TASK_REMIND_KEY
+import com.emberr.domain.util.export.TASK_DURATION_KEY
+import com.emberr.domain.util.export.TASK_CATEGORY_KEY
+import com.emberr.domain.util.export.TASK_REPEAT_KEY
+import com.emberr.domain.util.export.TASK_LINK_KEY
+import com.emberr.domain.util.export.TASK_LOCATION_KEY
+import com.emberr.domain.util.export.TASK_DETAILS_KEY
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -15,8 +24,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toInstant
 
-private val attributeKeysInOrder = listOf("due", "ends", "remind", "for", "category", "repeat", "link", "location", "details")
-private val groupStart = Regex("""\{(due|ends|remind|for|category|repeat|link|location|details): """)
+private val groupStart = Regex("""\{(${TASK_ATTRIBUTE_KEYS_IN_ORDER.joinToString("|")}): """)
 private val dueValuePattern = Regex("""^(\d{4}-\d{2}-\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$""")
 private val timeValuePattern = Regex("""^(\d{2}):(\d{2})$""")
 private val durationValuePattern = Regex("""^(\d+)m$""")
@@ -27,6 +35,7 @@ private val repeatValuePattern = Regex(
         "(?: until (\\d{4}-\\d{2}-\\d{2}))?$"
 )
 private const val LAST_WEEKDAY_WORD = "last"
+private val weekdayPositionsByWord = mapOf("1st" to 1, "2nd" to 2, "3rd" to 3, "4th" to 4)
 
 internal class EmberrTaskFields(
     val styledText: StyledText,
@@ -46,37 +55,56 @@ internal object EmberrTaskAttributes {
         val text = styledText.text
         val groupEnd = text.trimEnd().length - 1
         if (groupEnd < 0 || text[groupEnd] != '}') return null
-        val groupStartIndex = groupStart.find(text)?.range?.first ?: return null
-        val values = valuesIn(text.substring(groupStartIndex + 1, groupEnd)) ?: return null
+        val groupStartIndex = groupStart.findAll(text)
+            .map { match -> match.range.first }
+            .lastOrNull { index -> !styledText.isEscapedAt(index) }
+            ?: return null
+        val values = valuesIn(styledText, groupStartIndex + 1, groupEnd) ?: return null
         val remainingText = styledText.withoutCharacterRanges(listOf(groupStartIndex..groupEnd)).trimmed()
         return fieldsFrom(values, remainingText)
     }
 
-    private fun valuesIn(group: String): Map<String, String>? {
+    private fun valuesIn(styledText: StyledText, contentStart: Int, contentEnd: Int): Map<String, String>? {
+        val group = styledText.text.substring(contentStart, contentEnd)
         val values = mutableMapOf<String, String>()
         var position = 0
         var nextKeyIndex = 0
         while (position < group.length) {
-            val key = attributeKeysInOrder.drop(nextKeyIndex).firstOrNull { group.startsWith("$it: ", position) } ?: return null
-            nextKeyIndex = attributeKeysInOrder.indexOf(key) + 1
+            val key = TASK_ATTRIBUTE_KEYS_IN_ORDER.drop(nextKeyIndex).firstOrNull { group.startsWith("$it: ", position) } ?: return null
+            nextKeyIndex = TASK_ATTRIBUTE_KEYS_IN_ORDER.indexOf(key) + 1
             val valueStart = position + key.length + 2
-            val valueEnd = attributeKeysInOrder.drop(nextKeyIndex)
+            val valueEnd = TASK_ATTRIBUTE_KEYS_IN_ORDER.drop(nextKeyIndex)
                 .mapNotNull { laterKey -> group.indexOf("; $laterKey: ", valueStart).takeIf { it >= 0 } }
                 .minOrNull() ?: group.length
-            values[key] = group.substring(valueStart, valueEnd).replace("\\n", "\n")
+            values[key] = valueWithLineBreaks(styledText, contentStart + valueStart, contentStart + valueEnd)
             position = if (valueEnd == group.length) valueEnd else valueEnd + 2
         }
         return values
     }
 
+    private fun valueWithLineBreaks(styledText: StyledText, start: Int, end: Int): String = buildString {
+        val text = styledText.text
+        var index = start
+        while (index < end) {
+            val isLineBreakMarker = text[index] == '\\' && !styledText.isEscapedAt(index) && index + 1 < end && text[index + 1] == 'n'
+            if (isLineBreakMarker) {
+                append('\n')
+                index += 2
+            } else {
+                append(text[index])
+                index++
+            }
+        }
+    }
+
     private fun fieldsFrom(values: Map<String, String>, remainingText: StyledText): EmberrTaskFields? {
-        val dueMatch = values["due"]?.let { dueValuePattern.matchEntire(it) ?: return null }
+        val dueMatch = values[TASK_DUE_KEY]?.let { dueValuePattern.matchEntire(it) ?: return null }
         val dueDate = dueMatch?.let { dateOf(it.groupValues[1]) ?: return null }
         val isAllDay = dueMatch != null && dueMatch.groupValues[2].isEmpty()
-        val reminderTime = values["remind"]?.let { timeOf(it) ?: return null }
-        val endDate = values["ends"]?.let { dateOf(it) ?: return null }
-        val durationMinutes = values["for"]?.let { durationValuePattern.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() ?: return null }
-        val recurrenceRule = values["repeat"]?.let { writtenRule ->
+        val reminderTime = values[TASK_REMIND_KEY]?.let { timeOf(it) ?: return null }
+        val endDate = values[TASK_ENDS_KEY]?.let { dateOf(it) ?: return null }
+        val durationMinutes = values[TASK_DURATION_KEY]?.let { durationValuePattern.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() ?: return null }
+        val recurrenceRule = values[TASK_REPEAT_KEY]?.let { writtenRule ->
             if (dueDate == null) return null
             repeatRuleOf(writtenRule, dueDate) ?: return null
         }
@@ -104,11 +132,11 @@ internal object EmberrTaskAttributes {
             reminderTimestamp = reminderTimestamp,
             allDay = allDay,
             durationMinutes = durationMinutes,
-            categoryName = values["category"]?.trim()?.takeIf { it.isNotEmpty() },
+            categoryName = values[TASK_CATEGORY_KEY]?.trim()?.takeIf { it.isNotEmpty() },
             recurrenceRule = recurrenceRule,
-            link = values["link"]?.trim()?.takeIf { it.isNotEmpty() },
-            location = values["location"]?.trim()?.takeIf { it.isNotEmpty() },
-            details = values["details"]?.takeIf { it.isNotBlank() }
+            link = values[TASK_LINK_KEY]?.trim()?.takeIf { it.isNotEmpty() },
+            location = values[TASK_LOCATION_KEY]?.trim()?.takeIf { it.isNotEmpty() },
+            details = values[TASK_DETAILS_KEY]?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -127,9 +155,11 @@ internal object EmberrTaskAttributes {
         val monthlyKind = when {
             writtenPosition.isEmpty() -> MonthlyRepeatKind.DAY_OF_MONTH
             frequency != RecurrenceFrequency.MONTHLY || dayOfWeekNamed(positionDay) != startDate.dayOfWeek -> return null
-            writtenPosition == LAST_WEEKDAY_WORD -> if (startDate.isInLastWeekOfMonth()) MonthlyRepeatKind.LAST_WEEKDAY else return null
-            startDate.weekdayPositionInMonth() == writtenPosition.first().digitToInt() -> MonthlyRepeatKind.WEEKDAY_POSITION
-            else -> return null
+            else -> monthlyRepeatKindMatching(
+                weekdayPosition = weekdayPositionsByWord[writtenPosition],
+                isLastWeekday = writtenPosition == LAST_WEEKDAY_WORD,
+                startDate = startDate
+            ) ?: return null
         }
         if (untilDate.isNotEmpty() && dateOf(untilDate) == null) return null
 
