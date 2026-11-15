@@ -14,7 +14,6 @@
         <item quantity="other">+%1$d lainnya</item>
     </plurals>
     <string name="calendar_untitled_event">Acara tanpa judul</string>
-    <string name="calendar_close_sidebar">Tutup bilah sisi</string>
     <string name="calendar_views">Tampilan</string>
     <string name="calendar_general">Umum</string>
     <string name="calendar_birthdays">Ulang tahun</string>
@@ -33,7 +32,6 @@
     <string name="calendar_hide_panel">Sembunyikan panel kalender</string>
     <string name="calendar_show_panel">Tampilkan panel kalender</string>
     <string name="calendar_calendar_settings">Setelan kalender</string>
-    <string name="calendar_calendar_sidebar">Bilah sisi kalender</string>
     <string name="calendar_search_events">Cari acara</string>
     <string name="calendar_settings">Setelan</string>
     <string name="calendar_no_events">Tidak ada acara</string>

@@ -14,7 +14,6 @@
         <item quantity="other">+%1$d개 더</item>
     </plurals>
     <string name="calendar_untitled_event">제목 없는 일정</string>
-    <string name="calendar_close_sidebar">사이드바 닫기</string>
     <string name="calendar_views">보기</string>
     <string name="calendar_general">일반</string>
     <string name="calendar_birthdays">생일</string>
@@ -33,7 +32,6 @@
     <string name="calendar_hide_panel">캘린더 패널 숨기기</string>
     <string name="calendar_show_panel">캘린더 패널 표시</string>
     <string name="calendar_calendar_settings">캘린더 설정</string>
-    <string name="calendar_calendar_sidebar">캘린더 사이드바</string>
     <string name="calendar_search_events">일정 검색</string>
     <string name="calendar_settings">설정</string>
     <string name="calendar_no_events">일정 없음</string>

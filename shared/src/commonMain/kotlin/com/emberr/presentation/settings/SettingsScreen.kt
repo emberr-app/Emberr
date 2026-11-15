@@ -1752,13 +1752,14 @@ internal fun SettingsDivider() {
 fun SettingsGroup(
     title: String,
     cardColor: Color = MaterialTheme.colorScheme.surface,
+    topPadding: Dp = 22.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(top = 22.dp)
+            .padding(top = topPadding)
     ) {
         SettingsGroupTitle(title = title)
 

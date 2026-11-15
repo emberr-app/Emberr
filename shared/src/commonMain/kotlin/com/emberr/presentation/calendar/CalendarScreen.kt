@@ -114,6 +114,9 @@ import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.EmberrBottomSheet
+import emberr.shared.generated.resources.common_close
+import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrSelectionPill
 import com.emberr.presentation.shared.components.SelectionPillAction
 import dev.chrisbanes.haze.HazeState
@@ -121,7 +124,6 @@ import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add_event
 import emberr.shared.generated.resources.calendar_calendar_settings
-import emberr.shared.generated.resources.calendar_calendar_sidebar
 import emberr.shared.generated.resources.calendar_hide_panel
 import emberr.shared.generated.resources.calendar_no_events
 import emberr.shared.generated.resources.calendar_search_events
@@ -197,6 +199,7 @@ fun CalendarScreen(
     val internalHazeState = remember { HazeState() }
 
     var showSidebar by remember { mutableStateOf(false) }
+    var showSettingsSheet by remember { mutableStateOf(false) }
     val viewMode by viewModel.viewMode.collectAsState()
     var selectedDate by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault())) }
     val categories by viewModel.categories.collectAsState()
@@ -603,15 +606,15 @@ fun CalendarScreen(
                                 )
                             }
                             TopBarIconButton(
-                                icon = painterResource(if (isDesktopPlatform) Res.drawable.cog else Res.drawable.sidebar),
-                                contentDescription = if (isDesktopPlatform) stringResource(Res.string.calendar_calendar_settings) else stringResource(Res.string.calendar_calendar_sidebar),
+                                icon = painterResource(Res.drawable.cog),
+                                contentDescription = stringResource(Res.string.calendar_calendar_settings),
                                 bgColor = Color.Transparent,
                                 tint = MaterialTheme.colorScheme.primary,
                                 hazeState = internalHazeState,
                                 hazeStyle = EmberrBlur.Regular,
                                 tooltip = stringResource(Res.string.calendar_calendar_settings),
                                 onClick = {
-                                    showSidebar = true
+                                    if (isDesktopPlatform) showSidebar = true else showSettingsSheet = true
                                 }
                             )
                         }
@@ -727,41 +730,83 @@ fun CalendarScreen(
                 KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
             }
 
-            CalendarSidebar(
-                title = stringResource(Res.string.calendar_settings),
-                isOpen = showSidebar,
-                onClose = { showSidebar = false },
-                hazeState = internalHazeState,
-                modifier = Modifier.zIndex(30f)
-            ) {
-                CalendarSettingsContent(
-                    viewMode = if (isDesktopPlatform) null else viewMode,
-                    onViewModeChange = { mode ->
-                        viewModel.setViewMode(mode)
-                        showSidebar = false
-                    },
-                    firstDayOfWeekPreference = firstDayOfWeekPreference,
-                    onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
-                    areLocationSuggestionsOn = areLocationSuggestionsOn,
-                    onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
-                    countPastEventsToMark = viewModel::countPastEventsToMark,
-                    onMarkPastEvents = viewModel::markPastEvents,
-                    categories = categories,
-                    onAddCategory = viewModel::addCategory,
-                    onUpdateCategory = viewModel::updateCategory,
-                    onDeleteCategory = viewModel::deleteCategory,
-                    countEventsInCategory = viewModel::countEventsInCategory,
-                    onDeleteCategoryAndEvents = viewModel::deleteCategoryAndEvents,
-                    onClearEventsInCategory = viewModel::clearEventsInCategory,
-                    hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
-                    onToggleCategoryVisibility = viewModel::toggleCategoryVisibility,
-                    spaces = spaces,
-                    areBirthdayRemindersOn = areBirthdayRemindersOn,
-                    onBirthdayRemindersOnChange = viewModel::setBirthdayRemindersOn,
-                    birthdayReminderMinuteOfDay = birthdayReminderMinuteOfDay,
-                    onBirthdayReminderTimeChange = viewModel::setBirthdayReminderTime
-                )
+            if (isDesktopPlatform) {
+                CalendarSidebar(
+                    title = stringResource(Res.string.calendar_settings),
+                    isOpen = showSidebar,
+                    onClose = { showSidebar = false },
+                    hazeState = internalHazeState,
+                    modifier = Modifier.zIndex(30f)
+                ) {
+                    CalendarSettingsContent(
+                        firstDayOfWeekPreference = firstDayOfWeekPreference,
+                        onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
+                        areLocationSuggestionsOn = areLocationSuggestionsOn,
+                        onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
+                        countPastEventsToMark = viewModel::countPastEventsToMark,
+                        onMarkPastEvents = viewModel::markPastEvents,
+                        categories = categories,
+                        onAddCategory = viewModel::addCategory,
+                        onUpdateCategory = viewModel::updateCategory,
+                        onDeleteCategory = viewModel::deleteCategory,
+                        countEventsInCategory = viewModel::countEventsInCategory,
+                        onDeleteCategoryAndEvents = viewModel::deleteCategoryAndEvents,
+                        onClearEventsInCategory = viewModel::clearEventsInCategory,
+                        hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
+                        onToggleCategoryVisibility = viewModel::toggleCategoryVisibility,
+                        spaces = spaces,
+                        areBirthdayRemindersOn = areBirthdayRemindersOn,
+                        onBirthdayRemindersOnChange = viewModel::setBirthdayRemindersOn,
+                        birthdayReminderMinuteOfDay = birthdayReminderMinuteOfDay,
+                        onBirthdayReminderTimeChange = viewModel::setBirthdayReminderTime
+                    )
+                }
             }
+        }
+    }
+
+    if (!isDesktopPlatform) {
+        EmberrBottomSheet(
+            expanded = showSettingsSheet,
+            onDismiss = { showSettingsSheet = false },
+            title = stringResource(Res.string.calendar_settings),
+            contentHorizontalPadding = 0.dp
+        ) { closeAnd ->
+            CalendarSettingsContent(
+                viewMode = viewMode,
+                onViewModeChange = { mode ->
+                    viewModel.setViewMode(mode)
+                    showSettingsSheet = false
+                },
+                firstDayOfWeekPreference = firstDayOfWeekPreference,
+                onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
+                areLocationSuggestionsOn = areLocationSuggestionsOn,
+                onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
+                countPastEventsToMark = viewModel::countPastEventsToMark,
+                onMarkPastEvents = viewModel::markPastEvents,
+                categories = categories,
+                onAddCategory = viewModel::addCategory,
+                onUpdateCategory = viewModel::updateCategory,
+                onDeleteCategory = viewModel::deleteCategory,
+                countEventsInCategory = viewModel::countEventsInCategory,
+                onDeleteCategoryAndEvents = viewModel::deleteCategoryAndEvents,
+                onClearEventsInCategory = viewModel::clearEventsInCategory,
+                hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
+                onToggleCategoryVisibility = viewModel::toggleCategoryVisibility,
+                spaces = spaces,
+                areBirthdayRemindersOn = areBirthdayRemindersOn,
+                onBirthdayRemindersOnChange = viewModel::setBirthdayRemindersOn,
+                birthdayReminderMinuteOfDay = birthdayReminderMinuteOfDay,
+                onBirthdayReminderTimeChange = viewModel::setBirthdayReminderTime
+            )
+            EmberrButtonPrimary(
+                text = stringResource(Res.string.common_close),
+                onClick = { closeAnd {} },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 24.dp, bottom = 16.dp)
+            )
         }
     }
 

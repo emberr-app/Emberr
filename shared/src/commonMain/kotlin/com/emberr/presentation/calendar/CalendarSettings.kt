@@ -74,8 +74,6 @@ import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.TopHeaderTitlePlacement
 import com.emberr.presentation.shared.components.topHeaderBarPadding
@@ -89,7 +87,6 @@ import emberr.shared.generated.resources.bell
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.calendar_birthday_reminders
 import emberr.shared.generated.resources.calendar_birthdays
-import emberr.shared.generated.resources.calendar_close_sidebar
 import emberr.shared.generated.resources.calendar_general
 import emberr.shared.generated.resources.calendar_location_suggestions
 import emberr.shared.generated.resources.calendar_reminder_time
@@ -99,7 +96,6 @@ import emberr.shared.generated.resources.clock_circle
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.map_pin
 import emberr.shared.generated.resources.settings_first_day_of_week
-import emberr.shared.generated.resources.sidebar
 import emberr.shared.generated.resources.x
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -129,14 +125,10 @@ import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.undo_circle
 import emberr.shared.generated.resources.common_cancel
 
-private val SidebarShape = RoundedCornerShape(22.dp)
 private val DesktopPanelShape = RoundedCornerShape(18.dp)
 private val DesktopPanelEdgePadding = 16.dp
 private val DesktopPanelVerticalPadding = 12.dp
-private val SidebarEdgePadding = 12.dp
-private val SidebarRightEdgePadding = 6.dp
-private val SidebarMaxWidth = 340.dp
-private val DesktopSidebarMaxWidth = 380.dp
+private val SidebarMaxWidth = 380.dp
 private const val SidebarWidthFraction = 0.9f
 private val SidebarSwipeCloseDistance = 80.dp
 private const val SidebarScrimAlpha = 0.25f
@@ -154,22 +146,17 @@ fun CalendarSidebar(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    KmpBackHandler(enabled = isOpen, onBack = onClose)
-
     val coroutineScope = rememberCoroutineScope()
     val swipeOffsetPx = remember { Animatable(0f) }
     val swipeCloseDistancePx = with(LocalDensity.current) { SidebarSwipeCloseDistance.toPx() }
-    val panelColor = when {
-        isDesktopPlatform || LocalAppIsDark.current -> MaterialTheme.colorScheme.surface
-        else -> MaterialTheme.colorScheme.background
-    }
+    val panelColor = MaterialTheme.colorScheme.surface
 
     LaunchedEffect(isOpen) {
         if (isOpen) swipeOffsetPx.snapTo(0f)
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val sidebarWidth = minOf(maxWidth * SidebarWidthFraction, if (isDesktopPlatform) DesktopSidebarMaxWidth else SidebarMaxWidth)
+        val sidebarWidth = minOf(maxWidth * SidebarWidthFraction, SidebarMaxWidth)
 
         AnimatedVisibility(
             visible = isOpen,
@@ -199,7 +186,7 @@ fun CalendarSidebar(
                     .offset { IntOffset(swipeOffsetPx.value.roundToInt(), 0) }
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .then(if (isDesktopPlatform) Modifier.desktopFloatingPanel(hazeState, panelColor) else Modifier.androidSidebarPanel(panelColor))
+                    .floatingPanel(hazeState, panelColor)
                     .width(sidebarWidth)
                     .fillMaxHeight()
                     .clickable(
@@ -267,7 +254,7 @@ fun CalendarSidebar(
                             bottom = 8.dp
                         ),
                         actions = {
-                            val closeLabel = stringResource(if (isDesktopPlatform) Res.string.common_close else Res.string.calendar_close_sidebar)
+                            val closeLabel = stringResource(Res.string.common_close)
                             IconTooltip(text = closeLabel) {
                                 Box(
                                     modifier = Modifier
@@ -280,7 +267,7 @@ fun CalendarSidebar(
                                     contentAlignment = Alignment.CenterEnd
                                 ) {
                                     Icon(
-                                        painter = painterResource(if (isDesktopPlatform) Res.drawable.x else Res.drawable.sidebar),
+                                        painter = painterResource(Res.drawable.x),
                                         contentDescription = closeLabel,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp)
@@ -296,14 +283,7 @@ fun CalendarSidebar(
 }
 
 @Composable
-private fun Modifier.androidSidebarPanel(panelColor: Color): Modifier =
-    padding(start = SidebarEdgePadding, top = SidebarEdgePadding, bottom = SidebarEdgePadding, end = SidebarRightEdgePadding)
-        .emberrBorder(SidebarShape)
-        .clip(SidebarShape)
-        .background(panelColor)
-
-@Composable
-private fun Modifier.desktopFloatingPanel(hazeState: HazeState, panelColor: Color): Modifier =
+private fun Modifier.floatingPanel(hazeState: HazeState, panelColor: Color): Modifier =
     padding(end = DesktopPanelEdgePadding, top = DesktopPanelVerticalPadding, bottom = DesktopPanelVerticalPadding)
         .clip(DesktopPanelShape)
         .emberrBlur(
@@ -358,7 +338,7 @@ fun CalendarSettingsContent(
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (viewMode != null) {
-            SettingsGroup(title = stringResource(Res.string.calendar_views), cardColor = cardColor) {
+            SettingsGroup(title = stringResource(Res.string.calendar_views), cardColor = cardColor, topPadding = 4.dp) {
                 calendarViewModeLabels.forEachIndexed { index, (mode, label) ->
                     if (index > 0) {
                         HorizontalDivider(

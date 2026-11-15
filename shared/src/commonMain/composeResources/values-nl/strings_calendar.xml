@@ -15,7 +15,6 @@
         <item quantity="other">+%1$d meer</item>
     </plurals>
     <string name="calendar_untitled_event">Naamloze afspraak</string>
-    <string name="calendar_close_sidebar">Zijbalk sluiten</string>
     <string name="calendar_views">Weergaven</string>
     <string name="calendar_general">Algemeen</string>
     <string name="calendar_birthdays">Verjaardagen</string>
@@ -34,7 +33,6 @@
     <string name="calendar_hide_panel">Agendapaneel verbergen</string>
     <string name="calendar_show_panel">Agendapaneel tonen</string>
     <string name="calendar_calendar_settings">Agenda-instellingen</string>
-    <string name="calendar_calendar_sidebar">Agendazijbalk</string>
     <string name="calendar_search_events">Afspraken zoeken</string>
     <string name="calendar_settings">Instellingen</string>
     <string name="calendar_no_events">Geen afspraken</string>

@@ -17,7 +17,6 @@
         <item quantity="other">Ещё +%1$d</item>
     </plurals>
     <string name="calendar_untitled_event">Событие без названия</string>
-    <string name="calendar_close_sidebar">Закрыть боковую панель</string>
     <string name="calendar_views">Представления</string>
     <string name="calendar_general">Общие</string>
     <string name="calendar_birthdays">Дни рождения</string>
@@ -36,7 +35,6 @@
     <string name="calendar_hide_panel">Скрыть панель календаря</string>
     <string name="calendar_show_panel">Показать панель календаря</string>
     <string name="calendar_calendar_settings">Настройки календаря</string>
-    <string name="calendar_calendar_sidebar">Боковая панель календаря</string>
     <string name="calendar_search_events">Поиск событий</string>
     <string name="calendar_settings">Настройки</string>
     <string name="calendar_no_events">Нет событий</string>

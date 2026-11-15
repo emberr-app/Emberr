@@ -15,7 +15,6 @@
         <item quantity="other">+%1$d weitere</item>
     </plurals>
     <string name="calendar_untitled_event">Termin ohne Titel</string>
-    <string name="calendar_close_sidebar">Seitenleiste schließen</string>
     <string name="calendar_views">Ansichten</string>
     <string name="calendar_general">Allgemein</string>
     <string name="calendar_birthdays">Geburtstage</string>
@@ -34,7 +33,6 @@
     <string name="calendar_hide_panel">Kalenderleiste ausblenden</string>
     <string name="calendar_show_panel">Kalenderleiste einblenden</string>
     <string name="calendar_calendar_settings">Kalendereinstellungen</string>
-    <string name="calendar_calendar_sidebar">Kalender-Seitenleiste</string>
     <string name="calendar_search_events">Termine suchen</string>
     <string name="calendar_settings">Einstellungen</string>
     <string name="calendar_no_events">Keine Termine</string>

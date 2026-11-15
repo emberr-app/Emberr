@@ -14,7 +14,6 @@
         <item quantity="other">他%1$d件</item>
     </plurals>
     <string name="calendar_untitled_event">無題の予定</string>
-    <string name="calendar_close_sidebar">サイドバーを閉じる</string>
     <string name="calendar_views">表示</string>
     <string name="calendar_general">一般</string>
     <string name="calendar_birthdays">誕生日</string>
@@ -33,7 +32,6 @@
     <string name="calendar_hide_panel">カレンダーパネルを隠す</string>
     <string name="calendar_show_panel">カレンダーパネルを表示</string>
     <string name="calendar_calendar_settings">カレンダー設定</string>
-    <string name="calendar_calendar_sidebar">カレンダーのサイドバー</string>
     <string name="calendar_search_events">予定を検索</string>
     <string name="calendar_settings">設定</string>
     <string name="calendar_no_events">予定なし</string>
