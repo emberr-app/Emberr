@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
 
-private val SelectionBoxBorderColor = Color(0xFF4F5B8A)
+internal val SelectionBoxBorderColor = Color(0xFF4F5B8A)
 
 internal class BlockSelectionBoxDrag(
     private val selection: CrossBlockSelectionState,

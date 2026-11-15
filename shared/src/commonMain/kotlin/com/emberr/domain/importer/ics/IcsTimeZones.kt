@@ -64,7 +64,7 @@ private val utcOffsetInDisplayName = Regex("""\(UTC([+-])(\d{2}):(\d{2})\)""")
 internal object IcsTimeZones {
 
     fun zoneNamed(zoneName: String): TimeZone {
-        val trimmedName = zoneName.trim().removePrefix("\"").removeSuffix("\"")
+        val trimmedName = zoneName.trim()
         timeZoneOrNull(trimmedName)?.let { return it }
         ianaZonesByWindowsName[trimmedName]?.let(::timeZoneOrNull)?.let { return it }
         utcOffsetInDisplayName.find(trimmedName)?.let { match ->

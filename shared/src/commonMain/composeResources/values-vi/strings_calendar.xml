@@ -93,6 +93,7 @@
     <string name="calendar_place_results">Kết quả</string>
     <string name="calendar_search_places_hint">Nhập tên địa điểm hoặc địa chỉ để tìm.</string>
     <string name="calendar_no_places_match">Không có địa điểm nào khớp với "%1$s". Hãy kiểm tra chính tả hoặc thêm thành phố.</string>
+    <string name="calendar_could_not_search_places">Hiện không thể tìm địa điểm. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="calendar_add_a_description">Thêm mô tả</string>
     <string name="calendar_delete_event">Xóa sự kiện</string>
     <string name="calendar_duration">Thời lượng</string>

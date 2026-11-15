@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class PhotonPlaceSearchTest {
 
@@ -69,8 +68,8 @@ class PhotonPlaceSearchTest {
         val rome = search.search("rome")
 
         assertEquals(firstBerlin, secondBerlin)
-        assertTrue(paris.isEmpty())
-        assertTrue(rome.isEmpty())
+        assertNull(paris)
+        assertNull(rome)
         assertEquals(listOf<String?>("Berlin", "paris"), queriesSent)
     }
 }

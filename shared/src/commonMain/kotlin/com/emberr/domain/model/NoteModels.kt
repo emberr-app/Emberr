@@ -14,6 +14,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
+const val DEFAULT_TASK_DURATION_MINUTES = 30
+
 /**
  * The root container for a saved note.
  * It holds a list of blocks and a version number so I can handle migrations easily if the structure changes later.
@@ -163,7 +165,7 @@ data class CheckboxBlock(
     val reminderTimestamp: Long? = null,
     val completedAt: Long? = null,
     val categoryId: String? = null,
-    val durationMinutes: Int = 30,
+    val durationMinutes: Int = DEFAULT_TASK_DURATION_MINUTES,
     val url: String? = null,
     val description: String? = null,
     val location: String? = null,

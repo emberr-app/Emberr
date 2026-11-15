@@ -9,6 +9,7 @@
     <string name="calendar_search_places_placeholder">Pesquisa um local ou morada</string>
     <string name="calendar_search_places_hint">Escreve o nome de um local ou uma morada para pesquisar.</string>
     <string name="calendar_no_places_match">Nenhum local corresponde a "%1$s". Verifica a ortografia ou adiciona a cidade.</string>
+    <string name="calendar_could_not_search_places">Não foi possível pesquisar locais agora. Verifica a ligação e tenta novamente.</string>
     <string name="calendar_delete_category_question">Eliminar "%1$s"?</string>
     <string name="calendar_delete_category_and_events">Eliminar categoria e eventos</string>
     <string name="calendar_delete_category_only">Eliminar só a categoria</string>

@@ -26,4 +26,14 @@ class MapAddressesTest {
             MapAddresses.addressesToTry("https://maps.app.goo.gl/AbC123xyz", coordinates = null, isDesktop = false)
         )
     }
+
+    @Test
+    fun writesCoordinatesNearZeroAsPlainDecimals() {
+        val greenwich = PlaceCoordinates(51.4779, -0.0005)
+
+        assertEquals(
+            "https://www.openstreetmap.org/?mlat=51.4779&mlon=-0.0005#map=17/51.4779/-0.0005",
+            MapAddresses.addressesToTry("Greenwich", greenwich, isDesktop = true).single()
+        )
+    }
 }

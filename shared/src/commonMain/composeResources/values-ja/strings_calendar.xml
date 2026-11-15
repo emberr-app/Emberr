@@ -93,6 +93,7 @@
     <string name="calendar_place_results">結果</string>
     <string name="calendar_search_places_hint">検索するには場所の名前または住所を入力してください。</string>
     <string name="calendar_no_places_match">"%1$s" に一致する場所はありません。つづりを確認するか、市区町村を追加してください。</string>
+    <string name="calendar_could_not_search_places">現在、場所を検索できません。接続を確認して、もう一度お試しください。</string>
     <string name="calendar_add_a_description">説明を追加</string>
     <string name="calendar_delete_event">予定を削除</string>
     <string name="calendar_duration">所要時間</string>

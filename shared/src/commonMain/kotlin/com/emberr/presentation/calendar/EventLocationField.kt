@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.location.EventLocationSuggestions
 import com.emberr.domain.location.LocationChoice
 import com.emberr.domain.location.MapLinkReader
+import com.emberr.domain.location.SHORTEST_ONLINE_PLACE_SEARCH
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
@@ -85,6 +86,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add_a_location
+import emberr.shared.generated.resources.calendar_could_not_search_places
 import emberr.shared.generated.resources.calendar_no_places_match
 import emberr.shared.generated.resources.calendar_openstreetmap_attribution
 import emberr.shared.generated.resources.calendar_place_results
@@ -105,7 +107,6 @@ import org.koin.compose.koinInject
 
 private const val TYPING_PAUSE_MILLIS = 400L
 private const val OPEN_STREET_MAP_COPYRIGHT_ADDRESS = "https://www.openstreetmap.org/copyright"
-private const val SHORTEST_ONLINE_SEARCH = 3
 private const val KEYBOARD_CLOSE_WAIT_MILLIS = 400L
 private const val SKELETON_ROWS = 4
 private val DesktopSearchWidth = 360.dp
@@ -127,11 +128,13 @@ internal fun EventLocationField(
     val isOnlineSearchOn by locationSuggestions.isOnlineSearchOnFlow.collectAsState(initial = locationSuggestions.isOnlineSearchOn())
     val latestOnChoicePicked by rememberUpdatedState(onChoicePicked)
     var isSearchOpen by remember { mutableStateOf(false) }
+    var typedText by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(value) {
-        if (MapLinkReader.read(value) == null) return@LaunchedEffect
+    LaunchedEffect(typedText) {
+        val text = typedText ?: return@LaunchedEffect
+        if (MapLinkReader.read(text) == null) return@LaunchedEffect
         delay(TYPING_PAUSE_MILLIS)
-        locationSuggestions.choiceFromMapLink(value)?.let { choice -> latestOnChoicePicked(choice.text, choice.coordinates) }
+        locationSuggestions.choiceFromMapLink(text)?.let { choice -> latestOnChoicePicked(choice.text, choice.coordinates) }
     }
 
     fun pick(choice: LocationChoice) {
@@ -142,7 +145,10 @@ internal fun EventLocationField(
     EventDetailRow(icon = painterResource(Res.drawable.map_pin)) {
         EmberrTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { text ->
+                typedText = text
+                onValueChange(text)
+            },
             placeholder = stringResource(Res.string.calendar_add_a_location),
             hasBackground = false,
             modifier = Modifier.weight(1f),
@@ -206,6 +212,7 @@ private class LocationSearchState {
     var choices by mutableStateOf<List<LocationChoice>?>(null)
     var isLoading by mutableStateOf(false)
     var hasOnlineChoices by mutableStateOf(false)
+    var couldNotSearchOnline by mutableStateOf(false)
 }
 
 @Composable
@@ -213,19 +220,22 @@ private fun rememberLocationSearch(query: String, locationSuggestions: EventLoca
     val state = remember { LocationSearchState() }
     LaunchedEffect(query) {
         val trimmedQuery = query.trim()
-        if (trimmedQuery.length < SHORTEST_ONLINE_SEARCH) {
+        if (trimmedQuery.length < SHORTEST_ONLINE_PLACE_SEARCH) {
             state.isLoading = false
             state.hasOnlineChoices = false
+            state.couldNotSearchOnline = false
             state.choices = locationSuggestions.recentChoices(trimmedQuery)
             return@LaunchedEffect
         }
         state.isLoading = true
         delay(TYPING_PAUSE_MILLIS)
         val recentChoices = locationSuggestions.recentChoices(trimmedQuery)
-        val onlineChoices = locationSuggestions.onlineChoices(trimmedQuery)
+        val foundOnline = locationSuggestions.onlineChoices(trimmedQuery)
+        val onlineChoices = foundOnline.orEmpty()
             .filter { online -> recentChoices.none { recent -> recent.text.equals(online.text, ignoreCase = true) } }
         state.choices = recentChoices + onlineChoices
         state.hasOnlineChoices = onlineChoices.isNotEmpty()
+        state.couldNotSearchOnline = foundOnline == null
         state.isLoading = false
     }
     return state
@@ -392,7 +402,7 @@ private fun LocationSearchResults(
     rowVerticalPadding: Dp
 ) {
     val trimmedQuery = query.trim()
-    val isOnlineSearch = trimmedQuery.length >= SHORTEST_ONLINE_SEARCH
+    val isOnlineSearch = trimmedQuery.length >= SHORTEST_ONLINE_PLACE_SEARCH
     val choices = searchState.choices
     when {
         searchState.isLoading -> {
@@ -400,7 +410,9 @@ private fun LocationSearchResults(
             LocationSearchSkeleton(rowVerticalPadding)
         }
         choices.isNullOrEmpty() -> LocationSearchMessage(
-            if (isOnlineSearch) {
+            if (searchState.couldNotSearchOnline) {
+                stringResource(Res.string.calendar_could_not_search_places)
+            } else if (isOnlineSearch) {
                 stringResource(Res.string.calendar_no_places_match, trimmedQuery)
             } else {
                 stringResource(Res.string.calendar_search_places_hint)

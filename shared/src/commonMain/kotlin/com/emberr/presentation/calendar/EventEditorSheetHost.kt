@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import com.emberr.domain.model.RecurrenceEditScope
 import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
@@ -48,23 +47,7 @@ fun EventEditorSheetHost(
         // underlying flow (e.g. a background sync) must not clobber in-progress local edits.
         if (eventEditorState?.original?.blockId == targetBlockId) return@LaunchedEffect
         val event = resolvedEvent ?: return@LaunchedEffect
-        val dt = Instant.fromEpochMilliseconds(event.reminderTimestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-        eventEditorState = EventEditorState(
-            original = event,
-            name = event.text,
-            date = dt.date,
-            hour = dt.hour,
-            minute = dt.minute,
-            categoryId = event.categoryId,
-            durationMinutes = event.durationMinutes,
-            url = event.url.orEmpty(),
-            description = event.description.orEmpty(),
-            location = event.location.orEmpty(),
-            locationCoordinates = event.locationCoordinates,
-            recurrenceRule = event.recurrenceRule,
-            allDay = event.allDay,
-            personNoteIds = event.personNoteIds
-        )
+        eventEditorState = event.toEditorState()
     }
 
     LaunchedEffect(newEventPersonNoteId) {

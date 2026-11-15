@@ -157,7 +157,7 @@ class MarkdownNotesImporter(
             }
         }
 
-        val categoryIdsByName = ImportedCalendarCategories(repository).categoryIdsFor(
+        val categoryIdsByKey = ImportedCalendarCategories(repository).categoryIdsFor(
             convertedNotesByNoteId.values.flatMap { converted -> converted.taskCategoryNamesByBlockId.values }
         ) { categoryId -> createdItems.categoryIds += categoryId }
         val noteTitlesById = convertedNotesByNoteId.mapValues { (_, converted) -> converted.title }
@@ -211,7 +211,7 @@ class MarkdownNotesImporter(
                 rememberFailure(failedNames, notePath) {
                     val details = ImportedProperties.detailsOf(converted.frontMatter, converted.inlineTags)
                     val propertyBlocks = propertyBlocksFor(details.properties, spaceId, now, customPropertiesByName, createdItems)
-                    val blocksWithCategories = withTaskCategories(converted.blocks, converted.taskCategoryNamesByBlockId, categoryIdsByName)
+                    val blocksWithCategories = withTaskCategories(converted.blocks, converted.taskCategoryNamesByBlockId, categoryIdsByKey)
                     val blocksWithAttachments = withAttachmentsCopied(blocksWithCategories, converted.pendingAttachments, now, failedNames) { attachmentPath ->
                         copiedAttachmentFor(attachmentPath)
                     }
@@ -490,11 +490,12 @@ class MarkdownNotesImporter(
     private fun withTaskCategories(
         blocks: List<NoteBlock>,
         categoryNamesByBlockId: Map<String, String>,
-        categoryIdsByName: Map<String, String>
+        categoryIdsByKey: Map<String, String>
     ): List<NoteBlock> {
         if (categoryNamesByBlockId.isEmpty()) return blocks
         return blocks.map { block ->
-            val categoryId = categoryNamesByBlockId[block.id]?.let(ImportedCalendarCategories::keyOf)?.let(categoryIdsByName::get)
+            val categoryName = categoryNamesByBlockId[block.id]
+            val categoryId = categoryName?.let { name -> categoryIdsByKey[ImportedCalendarCategories.keyOf(name)] }
             if (block is CheckboxBlock && categoryId != null) block.copy(categoryId = categoryId) else block
         }
     }

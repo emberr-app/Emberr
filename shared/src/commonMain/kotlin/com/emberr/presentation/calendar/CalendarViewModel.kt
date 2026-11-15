@@ -32,6 +32,7 @@ import com.emberr.presentation.shared.components.PersonOption
 import com.emberr.presentation.shared.components.loadNoteTitleNames
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_could_not_create_person
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -147,15 +148,15 @@ class CalendarViewModel(
         settingsManager.saveLocationSuggestionsEnabled(isOn)
     }
 
-    fun countPastEventsToMark(markAsDone: Boolean, onCounted: (count: Int) -> Unit) {
-        viewModelScope.launch {
-            try {
-                onCounted(repository.countPastEventsToMark(markAsDone))
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+    suspend fun countPastEventsToMark(markAsDone: Boolean): Int? =
+        try {
+            repository.countPastEventsToMark(markAsDone)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
-    }
 
     fun markPastEvents(markAsDone: Boolean) {
         viewModelScope.launch {
@@ -234,15 +235,15 @@ class CalendarViewModel(
         }
     }
 
-    fun countEventsInCategory(id: String?, onCounted: (count: Int) -> Unit) {
-        viewModelScope.launch {
-            try {
-                onCounted(repository.countEventsInCategory(id))
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+    suspend fun countEventsInCategory(id: String?): Int? =
+        try {
+            repository.countEventsInCategory(id)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
-    }
 
     fun clearEventsInCategory(id: String?) {
         viewModelScope.launch(Dispatchers.IO) {

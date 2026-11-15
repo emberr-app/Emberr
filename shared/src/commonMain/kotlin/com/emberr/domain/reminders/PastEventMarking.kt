@@ -35,11 +35,21 @@ object PastEventMarking {
         val (repeatingEvents, singleEvents) = events.partition { it.recurrenceFrequency != null }
 
         val singleEventsToMark = singleEvents.filter { task ->
-            task.isChecked != markAsDone && endOf(task, task.reminderTimestamp!!, task.isAllDay, task.allDayLengthInDays, task.durationMinutes, timeZone) < now
+            val startTimestamp = task.reminderTimestamp ?: return@filter false
+            val ends = endOf(
+                task = task,
+                startTimestamp = startTimestamp,
+                isAllDay = task.isAllDay,
+                allDayLengthInDays = task.allDayLengthInDays,
+                durationMinutes = task.durationMinutes,
+                timeZone = timeZone
+            )
+            task.isChecked != markAsDone && ends < now
         }
 
         val today = now.toLocalDateTime(timeZone).date
         val repeatingDaysToMark = repeatingEvents.flatMap { task ->
+            val firstStartTimestamp = task.reminderTimestamp ?: return@flatMap emptyList()
             val rule = task.toRecurrenceRule() ?: return@flatMap emptyList()
             val anchor = task.targetDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@flatMap emptyList()
             val until = rule.untilDateString?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -49,7 +59,7 @@ object PastEventMarking {
                 if (exception?.isCancelled == true) return@mapNotNull null
                 val isDone = exception?.isChecked ?: (date == anchor && task.isChecked)
                 if (isDone == markAsDone) return@mapNotNull null
-                val start = exception?.overrideTimestamp ?: RecurrenceEngine.retargetTimestampToDate(task.reminderTimestamp!!, date, timeZone)
+                val start = exception?.overrideTimestamp ?: RecurrenceEngine.retargetTimestampToDate(firstStartTimestamp, date, timeZone)
                 val ends = endOf(
                     task = task,
                     startTimestamp = start,

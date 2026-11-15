@@ -1,10 +1,8 @@
 package com.emberr.domain.importer.markdown
 
-import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
-import com.emberr.domain.model.isInLastWeekOfMonth
-import com.emberr.domain.model.weekdayPositionInMonth
+import com.emberr.domain.model.monthlyRepeatKindMatching
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -97,13 +95,11 @@ internal object TasksPluginFields {
         val (writtenCount, writtenPosition, writtenDay) = match.destructured
         val interval = writtenCount.toIntOrNull() ?: 1
         if (interval < 1 || startDate.dayOfWeek.name.lowercase() != writtenDay) return null
-        val monthlyKind = if (writtenPosition == LAST_WEEKDAY_WORD) {
-            if (!startDate.isInLastWeekOfMonth()) return null
-            MonthlyRepeatKind.LAST_WEEKDAY
-        } else {
-            if (startDate.weekdayPositionInMonth() != weekdayPositionsByWord[writtenPosition]) return null
-            MonthlyRepeatKind.WEEKDAY_POSITION
-        }
+        val monthlyKind = monthlyRepeatKindMatching(
+            weekdayPosition = weekdayPositionsByWord[writtenPosition],
+            isLastWeekday = writtenPosition == LAST_WEEKDAY_WORD,
+            startDate = startDate
+        ) ?: return null
         return RecurrenceRule(RecurrenceFrequency.MONTHLY, interval, monthlyKind = monthlyKind)
     }
 

@@ -108,6 +108,7 @@
     <string name="calendar_place_results">Результаты</string>
     <string name="calendar_search_places_hint">Введите название места или адрес для поиска.</string>
     <string name="calendar_no_places_match">Нет мест по запросу "%1$s". Проверьте написание или добавьте город.</string>
+    <string name="calendar_could_not_search_places">Сейчас не удаётся найти места. Проверьте подключение и попробуйте снова.</string>
     <string name="calendar_add_a_description">Добавить описание</string>
     <string name="calendar_delete_event">Удалить событие</string>
     <string name="calendar_duration">Длительность</string>

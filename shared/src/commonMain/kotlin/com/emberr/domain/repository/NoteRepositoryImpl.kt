@@ -1633,17 +1633,22 @@ class NoteRepositoryImpl(
             deleteEventTasks { calendarTaskDao.getTasksOutsideTrashAcrossSpaces().filter { task -> task.blockId in blockIds } }
         }
 
-    private suspend fun deleteEventTasks(eventsToDelete: suspend () -> List<CalendarTaskEntity>): List<String> {
+    private suspend fun deleteEventTasks(findEventsToDelete: suspend () -> List<CalendarTaskEntity>): List<String> {
         waitUntilDailyNotesAreInAccount()
         return SyncCoordinator.mutex.withLock {
-            val events = eventsToDelete()
-            events.groupBy { it.sourceType to it.noteId }.values.forEach { eventsInOneNote ->
-                val owner = eventsInOneNote.first()
-                val blockIdsToDelete = eventsInOneNote.map { it.blockId }.toSet()
-                saveOwnerBlocks(owner, loadOwnerBlocks(owner).map { block -> if (block.id in blockIdsToDelete) block.markDeleted() else block })
-            }
+            val events = findEventsToDelete()
+            changeEventBlocksInTheirNotes(events) { block -> block.markDeleted() }
             events.forEach { event -> calendarEventExceptionDao.deleteExceptionsForBlock(event.blockId) }
             events.map { it.blockId }
+        }
+    }
+
+    private suspend fun changeEventBlocksInTheirNotes(events: List<CalendarTaskEntity>, change: (NoteBlock) -> NoteBlock) {
+        events.groupBy { it.sourceType to it.noteId }.values.forEach { eventsInOneNote ->
+            val owner = eventsInOneNote.first()
+            val blockIdsToChange = eventsInOneNote.map { it.blockId }.toSet()
+            saveOwnerBlocks(owner, loadOwnerBlocks(owner).map { block -> if (block.id in blockIdsToChange) change(block) else block })
+            SyncEventBus.emitSyncCompleted(owner.noteId)
         }
     }
 
@@ -2746,15 +2751,10 @@ class NoteRepositoryImpl(
             SyncCoordinator.mutex.withLock {
                 val marks = pastEventMarks(markAsDone)
                 val now = System.currentTimeMillis()
-                marks.singleEvents.groupBy { it.sourceType to it.noteId }.values.forEach { tasksInOneNote ->
-                    val owner = tasksInOneNote.first()
-                    val blockIdsToMark = tasksInOneNote.map { it.blockId }.toSet()
-                    val updated = loadOwnerBlocks(owner).map { block ->
-                        if (block is CheckboxBlock && block.id in blockIdsToMark) {
-                            block.copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
-                        } else block
-                    }
-                    saveOwnerBlocks(owner, updated)
+                changeEventBlocksInTheirNotes(marks.singleEvents) { block ->
+                    if (block is CheckboxBlock) {
+                        block.copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
+                    } else block
                 }
                 if (marks.repeatingDays.isNotEmpty()) {
                     val existingByBlockAndDate = calendarEventExceptionDao.getAllExceptions().associateBy { it.blockId to it.occurrenceDate }

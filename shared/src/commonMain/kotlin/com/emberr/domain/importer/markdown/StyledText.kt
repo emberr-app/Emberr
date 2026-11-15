@@ -27,7 +27,14 @@ internal data class CharacterStyle(
     )
 }
 
-internal data class StyledText(val text: String, val spans: List<InlineSpan>, val tags: List<String> = emptyList()) {
+internal data class StyledText(
+    val text: String,
+    val spans: List<InlineSpan>,
+    val tags: List<String> = emptyList(),
+    val escapedCharacterIndices: Set<Int> = emptySet()
+) {
+
+    fun isEscapedAt(index: Int): Boolean = index in escapedCharacterIndices
 
     fun withoutFirstCharacters(count: Int): StyledText = StyledText(
         text = text.drop(count),
@@ -36,7 +43,8 @@ internal data class StyledText(val text: String, val spans: List<InlineSpan>, va
             val end = span.end - count
             if (end <= start) null else span.copy(start = start, end = end)
         },
-        tags = tags
+        tags = tags,
+        escapedCharacterIndices = escapedCharacterIndices.mapNotNullTo(mutableSetOf()) { index -> (index - count).takeIf { it >= 0 } }
     )
 
     fun withoutCharacterRanges(ranges: List<IntRange>): StyledText {
@@ -51,7 +59,8 @@ internal data class StyledText(val text: String, val spans: List<InlineSpan>, va
                 val end = keptCountBefore[span.end]
                 if (end <= start) null else span.copy(start = start, end = end)
             },
-            tags = tags
+            tags = tags,
+            escapedCharacterIndices = escapedCharacterIndices.filterNot { index -> isRemoved[index] }.mapTo(mutableSetOf()) { index -> keptCountBefore[index] }
         )
     }
 
@@ -122,7 +131,12 @@ private fun finishedStyledTextOf(cleanedCharacters: List<StyledCharacter>): Styl
         .let(::replaceWikiLinksWithTheirText)
         .let(::withoutSurroundingWhitespace)
         .let(::withoutTrailingBlockId)
-    return StyledText(text = textOf(finishedCharacters), spans = spansOf(finishedCharacters), tags = tagsIn(finishedCharacters))
+    return StyledText(
+        text = textOf(finishedCharacters),
+        spans = spansOf(finishedCharacters),
+        tags = tagsIn(finishedCharacters),
+        escapedCharacterIndices = finishedCharacters.indices.filterTo(mutableSetOf()) { index -> finishedCharacters[index].isLiteral }
+    )
 }
 
 internal fun decodeMarkdownEscapes(rawText: String): String {

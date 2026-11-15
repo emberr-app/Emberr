@@ -72,9 +72,7 @@ class IcsCalendarImporter(
             val liveDailyTasksByBlockId = repository.getAllTasksFlow().first()
                 .filter { it.sourceType == TaskSource.DAILY }
                 .associateBy { it.blockId }
-            val blocksByDate = mutableMapOf<String, MutableList<NoteBlock>>()
-            suspend fun blocksOn(dateString: String): MutableList<NoteBlock> =
-                blocksByDate.getOrPut(dateString) { repository.getDailyNote(dateString)?.blocks.orEmpty().toMutableList() }
+            val dailyNotes = DailyNotesBeingEdited(repository)
 
             events.forEach { event ->
                 val blockId = blockIdsByUid.getValue(event.uid)
@@ -84,42 +82,51 @@ class IcsCalendarImporter(
                     return@forEach
                 }
 
-                val targetDate = event.startDate.toString()
-                val existingBlock = liveTask?.let { task -> blocksOn(task.noteId).firstOrNull { it.id == blockId } as? CheckboxBlock }
-                val importedBlock = (existingBlock ?: CheckboxBlock(id = blockId)).copy(
-                    text = event.text,
-                    reminderTimestamp = event.reminderTimestamp,
+                val existingBlock = liveTask?.let { task -> dailyNotes.blocksOn(task.noteId).firstOrNull { it.id == blockId } as? CheckboxBlock }
+                val importedBlock = (existingBlock ?: CheckboxBlock(id = blockId)).withImportedEvent(
+                    event = event,
                     categoryId = categoryIdsByKey[ImportedCalendarCategories.keyOf(event.categoryName)],
-                    durationMinutes = event.durationMinutes,
-                    url = event.url,
-                    description = event.description,
-                    location = event.location,
-                    locationCoordinates = event.locationCoordinates,
-                    recurrenceRule = event.recurrenceRule,
-                    allDay = event.allDay,
-                    updatedAt = now
+                    now = now
                 )
-
-                if (liveTask != null && liveTask.noteId != targetDate) {
-                    val oldDayBlocks = blocksOn(liveTask.noteId)
-                    oldDayBlocks.indices.forEach { index ->
-                        if (oldDayBlocks[index].id == blockId) oldDayBlocks[index] = oldDayBlocks[index].markDeleted()
-                    }
-                }
-                val targetDayBlocks = blocksOn(targetDate)
-                val indexOnTargetDay = targetDayBlocks.indexOfFirst { it.id == blockId && !it.isDeleted }
-                if (indexOnTargetDay >= 0) targetDayBlocks[indexOnTargetDay] = importedBlock else targetDayBlocks.add(0, importedBlock)
+                dailyNotes.putBlockOnDay(importedBlock, previousDate = liveTask?.noteId, targetDate = event.startDate.toString())
 
                 if (liveTask == null) addedCount++ else updatedCount++
                 savedEventsByBlockId[blockId] = event
             }
 
-            blocksByDate.forEach { (dateString, blocks) -> repository.saveDailyNote(dateString, NoteContent(blocks = blocks)) }
+            dailyNotes.saveAll()
         }
 
         saveOccurrenceChanges(savedEventsByBlockId, now)
         reminderRescheduler.rescheduleUpcomingReminders()
         return CalendarImportResult(addedCount, updatedCount, keptDeletedCount)
+    }
+
+    private fun CheckboxBlock.withImportedEvent(event: ImportedCalendarEvent, categoryId: String?, now: Long): CheckboxBlock =
+        copy(
+            text = event.text,
+            reminderTimestamp = event.reminderTimestamp,
+            categoryId = categoryId,
+            durationMinutes = event.durationMinutes,
+            url = event.url,
+            description = event.description,
+            location = event.location,
+            locationCoordinates = event.locationCoordinates,
+            recurrenceRule = event.recurrenceRule,
+            allDay = event.allDay,
+            updatedAt = now
+        )
+
+    private suspend fun DailyNotesBeingEdited.putBlockOnDay(block: CheckboxBlock, previousDate: String?, targetDate: String) {
+        if (previousDate != null && previousDate != targetDate) {
+            val previousDayBlocks = blocksOn(previousDate)
+            previousDayBlocks.indices.forEach { index ->
+                if (previousDayBlocks[index].id == block.id) previousDayBlocks[index] = previousDayBlocks[index].markDeleted()
+            }
+        }
+        val targetDayBlocks = blocksOn(targetDate)
+        val indexOnTargetDay = targetDayBlocks.indexOfFirst { it.id == block.id && !it.isDeleted }
+        if (indexOnTargetDay >= 0) targetDayBlocks[indexOnTargetDay] = block else targetDayBlocks.add(0, block)
     }
 
     private suspend fun saveOccurrenceChanges(savedEventsByBlockId: Map<String, ImportedCalendarEvent>, now: Long) {
@@ -184,4 +191,15 @@ class IcsCalendarImporter(
             overrideIsAllDayReminderOn = null,
             updatedAt = now
         )
+}
+
+private class DailyNotesBeingEdited(private val repository: NoteRepository) {
+    private val blocksByDate = mutableMapOf<String, MutableList<NoteBlock>>()
+
+    suspend fun blocksOn(dateString: String): MutableList<NoteBlock> =
+        blocksByDate.getOrPut(dateString) { repository.getDailyNote(dateString)?.blocks.orEmpty().toMutableList() }
+
+    suspend fun saveAll() {
+        blocksByDate.forEach { (dateString, blocks) -> repository.saveDailyNote(dateString, NoteContent(blocks = blocks)) }
+    }
 }

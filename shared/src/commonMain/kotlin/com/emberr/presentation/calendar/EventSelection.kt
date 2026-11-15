@@ -8,15 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -25,13 +21,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.emberr.presentation.shared.components.EmberrAlertDialog
+import com.emberr.presentation.shared.components.EmberrButtonDanger
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.editor.selection.SelectionBoxBorderColor
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.MenuTapAnchor
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_delete_selected_events
 import emberr.shared.generated.resources.calendar_delete_selected_events_question
@@ -53,7 +49,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -74,7 +69,6 @@ import kotlin.math.min
 
 private const val SELECTION_BOX_FILL_ALPHA = 0.12f
 private val SelectionMenuWidth = 220.dp
-private val SelectionBoxColor = Color(0xFF4F5B8A)
 
 private class PlacedEventCard(val event: CalendarEvent, val coordinates: LayoutCoordinates)
 
@@ -153,8 +147,8 @@ internal fun Modifier.selectEventsWithBox(selection: EventSelectionState, onLong
         .drawWithContent {
             drawContent()
             val box = selection.selectionBoxInContent ?: return@drawWithContent
-            drawRect(color = SelectionBoxColor.copy(alpha = SELECTION_BOX_FILL_ALPHA), topLeft = box.topLeft, size = Size(box.width, box.height))
-            drawRect(color = SelectionBoxColor, topLeft = box.topLeft, size = Size(box.width, box.height), style = Stroke(width = 1.dp.toPx()))
+            drawRect(color = SelectionBoxBorderColor.copy(alpha = SELECTION_BOX_FILL_ALPHA), topLeft = box.topLeft, size = Size(box.width, box.height))
+            drawRect(color = SelectionBoxBorderColor, topLeft = box.topLeft, size = Size(box.width, box.height), style = Stroke(width = 1.dp.toPx()))
         }
 
 internal fun Modifier.opensEventSelectionMenuOnRightClick(selection: EventSelectionState, anchor: MenuTapAnchor): Modifier =
@@ -292,10 +286,10 @@ internal fun ConfirmSelectedEventsDeletionDialog(
         Spacer(Modifier.height(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (hasRepeatingEvents) {
-                DeleteButton(text = stringResource(Res.string.calendar_delete_these_days), onClick = { onDelete(false) })
-                DeleteButton(text = stringResource(Res.string.calendar_delete_whole_series), onClick = { onDelete(true) })
+                EmberrButtonDanger(text = stringResource(Res.string.calendar_delete_these_days), onClick = { onDelete(false) }, modifier = Modifier.fillMaxWidth())
+                EmberrButtonDanger(text = stringResource(Res.string.calendar_delete_whole_series), onClick = { onDelete(true) }, modifier = Modifier.fillMaxWidth())
             } else {
-                DeleteButton(text = stringResource(Res.string.common_delete), onClick = { onDelete(false) })
+                EmberrButtonDanger(text = stringResource(Res.string.common_delete), onClick = { onDelete(false) }, modifier = Modifier.fillMaxWidth())
             }
             EmberrButtonSecondary(
                 text = stringResource(Res.string.common_cancel),
@@ -303,27 +297,5 @@ internal fun ConfirmSelectedEventsDeletionDialog(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-    }
-}
-
-@Composable
-private fun DeleteButton(text: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(46.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error,
-            contentColor = MaterialTheme.colorScheme.onError
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-            autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
-        )
     }
 }
