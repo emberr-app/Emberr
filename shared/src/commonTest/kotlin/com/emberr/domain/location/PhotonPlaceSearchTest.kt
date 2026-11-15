@@ -29,7 +29,7 @@ class PhotonPlaceSearchTest {
     """.trimIndent()
 
     private fun searchAnswering(languageCode: String = "en", handler: MockRequestHandler) =
-        PhotonPlaceSearch(httpClient = HttpClient(MockEngine(handler)), languageCode = { languageCode })
+        PhotonPlaceSearch(httpClient = HttpClient(MockEngine(handler)), languageCode = { languageCode }, appVersion = { null })
 
     @Test
     fun readsNamesAddressesAndCoordinatesAndOnlySendsALanguagePhotonSupports() = runTest {

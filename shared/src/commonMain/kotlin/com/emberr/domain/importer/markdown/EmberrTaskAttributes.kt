@@ -110,7 +110,7 @@ internal object EmberrTaskAttributes {
         }
 
         val reminderTimestamp = when {
-            dueDate == null || dueMatch == null -> null
+            dueDate == null -> null
             isAllDay -> timestampOf(dueDate, reminderTime ?: LocalTime(DEFAULT_ALL_DAY_REMINDER_HOUR, 0))
             else -> {
                 val (_, hour, minute, second) = dueMatch.destructured

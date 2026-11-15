@@ -50,6 +50,7 @@ class PhotonPlaceSearch(
         }
     },
     private val languageCode: () -> String = { Locale.current.language.lowercase() },
+    private val appVersion: () -> String? = { appVersionName },
     private val timeSource: TimeSource = TimeSource.Monotonic
 ) {
     private val requestMutex = Mutex()
@@ -141,7 +142,7 @@ class PhotonPlaceSearch(
     private fun photonLanguage(): String? = languageCode().takeIf { it in languagesPhotonSupports }
 
     private fun userAgent(): String {
-        val appName = appVersionName?.let { version -> "Emberr/$version" } ?: "Emberr"
+        val appName = appVersion()?.let { version -> "Emberr/$version" } ?: "Emberr"
         return "$appName (+https://github.com/emberr-app/Emberr)"
     }
 }
