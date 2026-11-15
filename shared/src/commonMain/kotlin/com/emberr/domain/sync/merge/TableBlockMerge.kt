@@ -4,9 +4,10 @@ import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TableCellStyle
 import com.emberr.domain.sync.merge.BlockTextMerge.TextWithSpans
+import com.emberr.domain.table.columnCount
 import com.emberr.domain.table.effectiveColumnIds
 import com.emberr.domain.table.effectiveRowIds
-import com.emberr.domain.table.hasStoredIds
+import com.emberr.domain.table.hasValidStoredIds
 
 object TableBlockMerge {
 
@@ -14,11 +15,21 @@ object TableBlockMerge {
 
     private val emptyCell = Cell(text = "", spans = emptyList())
 
+    private class CellPosition(val rowIndex: Int, val columnIndex: Int) {
+        val key = "$rowIndex:$columnIndex"
+    }
+
+    private class MergedStyles(
+        val cellStyles: Map<String, TableCellStyle>,
+        val rowStyles: Map<String, TableCellStyle>,
+        val columnStyles: Map<String, TableCellStyle>
+    )
+
     private class TableSide(val table: TableBlock) {
         val rowIds = table.effectiveRowIds()
         val columnIds = table.effectiveColumnIds()
-        private val rowIndexById = rowIds.withIndex().associate { it.value to it.index }
-        private val columnIndexById = columnIds.withIndex().associate { it.value to it.index }
+        private val rowIndexById = rowIds.withIndex().associate { (index, id) -> id to index }
+        private val columnIndexById = columnIds.withIndex().associate { (index, id) -> id to index }
 
         fun hasRow(rowId: String) = rowId in rowIndexById
 
@@ -26,41 +37,41 @@ object TableBlockMerge {
 
         fun hasCell(rowId: String, columnId: String) = hasRow(rowId) && hasColumn(columnId)
 
-        fun cell(rowId: String, columnId: String): Cell? {
+        private fun positionOf(rowId: String, columnId: String): CellPosition? {
             val rowIndex = rowIndexById[rowId] ?: return null
             val columnIndex = columnIndexById[columnId] ?: return null
+            return CellPosition(rowIndex, columnIndex)
+        }
+
+        fun cell(rowId: String, columnId: String): Cell? {
+            val position = positionOf(rowId, columnId) ?: return null
             return Cell(
-                text = table.rows.getOrNull(rowIndex)?.getOrNull(columnIndex).orEmpty(),
-                spans = table.cellSpans["$rowIndex:$columnIndex"].orEmpty()
+                text = table.rows.getOrNull(position.rowIndex)?.getOrNull(position.columnIndex).orEmpty(),
+                spans = table.cellSpans[position.key].orEmpty()
             )
         }
 
-        fun cellStyle(rowId: String, columnId: String): TableCellStyle? {
-            val rowIndex = rowIndexById[rowId] ?: return null
-            val columnIndex = columnIndexById[columnId] ?: return null
-            return table.cellStyles["$rowIndex:$columnIndex"]
-        }
+        fun cellStyle(rowId: String, columnId: String): TableCellStyle? =
+            positionOf(rowId, columnId)?.let { table.cellStyles[it.key] }
 
         fun rowStyle(rowId: String): TableCellStyle? = rowIndexById[rowId]?.let { table.rowStyles["$it"] }
 
         fun columnStyle(columnId: String): TableCellStyle? = columnIndexById[columnId]?.let { table.columnStyles["$it"] }
 
+        private fun cellChangedSince(base: TableSide, rowId: String, columnId: String): Boolean =
+            cell(rowId, columnId) != (base.cell(rowId, columnId) ?: emptyCell) ||
+                cellStyle(rowId, columnId) != base.cellStyle(rowId, columnId)
+
         fun rowChangedSince(base: TableSide, rowId: String): Boolean {
             if (!base.hasRow(rowId)) return true
             if (rowStyle(rowId) != base.rowStyle(rowId)) return true
-            return columnIds.any { columnId ->
-                cell(rowId, columnId) != (base.cell(rowId, columnId) ?: emptyCell) ||
-                    cellStyle(rowId, columnId) != base.cellStyle(rowId, columnId)
-            }
+            return columnIds.any { columnId -> cellChangedSince(base, rowId, columnId) }
         }
 
         fun columnChangedSince(base: TableSide, columnId: String): Boolean {
             if (!base.hasColumn(columnId)) return true
             if (columnStyle(columnId) != base.columnStyle(columnId)) return true
-            return rowIds.any { rowId ->
-                cell(rowId, columnId) != (base.cell(rowId, columnId) ?: emptyCell) ||
-                    cellStyle(rowId, columnId) != base.cellStyle(rowId, columnId)
-            }
+            return rowIds.any { rowId -> cellChangedSince(base, rowId, columnId) }
         }
     }
 
@@ -96,50 +107,17 @@ object TableBlockMerge {
         val cells = rowIds.map { rowId ->
             columnIds.map { columnId -> mergedCell(rowId, columnId, baseSide, newerSide, olderSide) }
         }
-        val cellStyles = HashMap<String, TableCellStyle>()
-        val cellSpans = HashMap<String, List<InlineSpan>>()
-        val rowStyles = HashMap<String, TableCellStyle>()
-        val columnStyles = HashMap<String, TableCellStyle>()
-        rowIds.forEachIndexed { rowIndex, rowId ->
-            mergedStyle(
-                hasInNewer = newerSide.hasRow(rowId),
-                hasInOlder = olderSide.hasRow(rowId),
-                base = baseSide.rowStyle(rowId),
-                newer = newerSide.rowStyle(rowId),
-                older = olderSide.rowStyle(rowId)
-            )?.let { rowStyles["$rowIndex"] = it }
-            columnIds.forEachIndexed { columnIndex, columnId ->
-                val key = "$rowIndex:$columnIndex"
-                mergedStyle(
-                    hasInNewer = newerSide.hasCell(rowId, columnId),
-                    hasInOlder = olderSide.hasCell(rowId, columnId),
-                    base = baseSide.cellStyle(rowId, columnId),
-                    newer = newerSide.cellStyle(rowId, columnId),
-                    older = olderSide.cellStyle(rowId, columnId)
-                )?.let { cellStyles[key] = it }
-                val spans = cells[rowIndex][columnIndex].spans
-                if (spans.isNotEmpty()) cellSpans[key] = spans
-            }
-        }
-        columnIds.forEachIndexed { columnIndex, columnId ->
-            mergedStyle(
-                hasInNewer = newerSide.hasColumn(columnId),
-                hasInOlder = olderSide.hasColumn(columnId),
-                base = baseSide.columnStyle(columnId),
-                newer = newerSide.columnStyle(columnId),
-                older = olderSide.columnStyle(columnId)
-            )?.let { columnStyles["$columnIndex"] = it }
-        }
+        val styles = mergedStyles(rowIds, columnIds, baseSide, newerSide, olderSide)
 
         val newerTable = newerSide.table
         val merged = newerTable.copy(
             rows = cells.map { row -> row.map { it.text } },
             rowIds = rowIds,
             columnIds = columnIds,
-            cellStyles = cellStyles,
-            cellSpans = cellSpans,
-            rowStyles = rowStyles,
-            columnStyles = columnStyles,
+            cellStyles = styles.cellStyles,
+            cellSpans = mergedCellSpans(cells),
+            rowStyles = styles.rowStyles,
+            columnStyles = styles.columnStyles,
             updatedAt = maxOf(local.updatedAt, remote.updatedAt) + 1
         )
         if (merged.copy(updatedAt = newerTable.updatedAt) == newerTable) return null
@@ -147,10 +125,9 @@ object TableBlockMerge {
     }
 
     private fun idsCanBeTrusted(base: TableBlock, side: TableBlock): Boolean {
-        if (side.hasStoredIds()) return true
-        val gridIsTheSameShape = side.rows.size == base.rows.size &&
-            (side.rows.firstOrNull()?.size ?: 0) == (base.rows.firstOrNull()?.size ?: 0)
-        return !base.hasStoredIds() && gridIsTheSameShape
+        if (side.hasValidStoredIds()) return true
+        val gridIsTheSameShape = side.rows.size == base.rows.size && side.columnCount() == base.columnCount()
+        return !base.hasValidStoredIds() && gridIsTheSameShape
     }
 
     private fun mergedLineIds(
@@ -204,6 +181,54 @@ object TableBlockMerge {
                 older = TextWithSpans(olderCell.text, olderCell.spans)
             )?.let { Cell(it.text, it.spans) } ?: newerCell
         }
+    }
+
+    private fun mergedCellSpans(cells: List<List<Cell>>): Map<String, List<InlineSpan>> = buildMap {
+        cells.forEachIndexed { rowIndex, row ->
+            row.forEachIndexed { columnIndex, cell ->
+                if (cell.spans.isNotEmpty()) put(CellPosition(rowIndex, columnIndex).key, cell.spans)
+            }
+        }
+    }
+
+    private fun mergedStyles(
+        rowIds: List<String>,
+        columnIds: List<String>,
+        base: TableSide,
+        newer: TableSide,
+        older: TableSide
+    ): MergedStyles {
+        val cellStyles = HashMap<String, TableCellStyle>()
+        val rowStyles = HashMap<String, TableCellStyle>()
+        val columnStyles = HashMap<String, TableCellStyle>()
+        rowIds.forEachIndexed { rowIndex, rowId ->
+            mergedStyle(
+                hasInNewer = newer.hasRow(rowId),
+                hasInOlder = older.hasRow(rowId),
+                base = base.rowStyle(rowId),
+                newer = newer.rowStyle(rowId),
+                older = older.rowStyle(rowId)
+            )?.let { rowStyles["$rowIndex"] = it }
+            columnIds.forEachIndexed { columnIndex, columnId ->
+                mergedStyle(
+                    hasInNewer = newer.hasCell(rowId, columnId),
+                    hasInOlder = older.hasCell(rowId, columnId),
+                    base = base.cellStyle(rowId, columnId),
+                    newer = newer.cellStyle(rowId, columnId),
+                    older = older.cellStyle(rowId, columnId)
+                )?.let { cellStyles[CellPosition(rowIndex, columnIndex).key] = it }
+            }
+        }
+        columnIds.forEachIndexed { columnIndex, columnId ->
+            mergedStyle(
+                hasInNewer = newer.hasColumn(columnId),
+                hasInOlder = older.hasColumn(columnId),
+                base = base.columnStyle(columnId),
+                newer = newer.columnStyle(columnId),
+                older = older.columnStyle(columnId)
+            )?.let { columnStyles["$columnIndex"] = it }
+        }
+        return MergedStyles(cellStyles, rowStyles, columnStyles)
     }
 
     private fun mergedStyle(

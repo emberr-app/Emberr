@@ -4,7 +4,7 @@ import com.emberr.domain.database.mergeDatabaseBlocks
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
-import com.emberr.domain.sync.merge.BlockTextMerge
+import com.emberr.domain.sync.merge.BlockMerge
 
 object NoteMergeHelper {
 
@@ -56,7 +56,7 @@ object NoteMergeHelper {
         when {
             other == null -> baseBlock
             baseBlock is DatabaseBlock && other is DatabaseBlock -> mergeDatabaseBlocks(baseBlock, other)
-            else -> BlockTextMerge.mergeTextBlock(bases[baseBlock.id], baseBlock, other)
+            else -> BlockMerge.mergeBlock(bases[baseBlock.id], baseBlock, other)
                 ?: if (other.updatedAt > baseBlock.updatedAt) other else baseBlock
         }
     }
