@@ -147,4 +147,49 @@
     <string name="calendar_scope_all_future_events">All future events</string>
     <string name="calendar_scope_all_past_events">All past events</string>
     <string name="calendar_scope_all_events">All events</string>
+    <string name="calendar_past_events">Past Events</string>
+    <string name="calendar_mark_past_events_done">Mark All as Done</string>
+    <string name="calendar_mark_past_events_not_done">Mark All as Not Done</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">Mark %1$d past event as done?</item>
+        <item quantity="other">Mark %1$d past events as done?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">Mark %1$d past event as not done?</item>
+        <item quantity="other">Mark %1$d past events as not done?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Each past day of a repeating event counts as one event.</string>
+    <string name="calendar_mark_as_done">Mark as Done</string>
+    <string name="calendar_mark_as_not_done">Mark as Not Done</string>
+    <string name="calendar_no_past_events_to_change">There are no past events to change.</string>
+    <string name="calendar_delete_category_question">Delete "%1$s"?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d event uses this category.</item>
+        <item quantity="other">%1$d events use this category.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Events added inside notes are removed from those notes too.</string>
+    <string name="calendar_delete_category_and_events">Delete Category and Events</string>
+    <string name="calendar_delete_category_only">Delete Category Only</string>
+    <string name="calendar_clear_events">Clear Events</string>
+    <string name="calendar_clear">Clear</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">Clear %1$d event from "%2$s"?</item>
+        <item quantity="other">Clear %1$d events from "%2$s"?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">Clear %1$d event without a category?</item>
+        <item quantity="other">Clear %1$d events without a category?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">There are no events to clear.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">Delete %1$d Event</item>
+        <item quantity="other">Delete %1$d Events</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">Delete %1$d event?</item>
+        <item quantity="other">Delete %1$d events?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Some of these events repeat.</string>
+    <string name="calendar_delete_these_days">Delete These Days</string>
+    <string name="calendar_delete_whole_series">Delete Whole Series</string>
 </resources>

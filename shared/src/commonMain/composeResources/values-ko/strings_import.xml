@@ -83,4 +83,49 @@
     <string name="import_markdown_skipped_files">%1$d개 건너뜀: %2$s</string>
     <string name="import_markdown_choose_different_files">다른 파일 선택</string>
     <string name="import_markdown_picker_title">가져올 파일 선택</string>
+    <string name="import_calendar">캘린더 (.ics)</string>
+    <string name="import_calendar_subtitle">Google Calendar, Outlook, Apple Calendar 등 다른 앱의 일정.</string>
+    <string name="import_calendar_choose_file">캘린더 파일 선택</string>
+    <string name="import_calendar_choose_file_hint">.ics 파일 또는 Google의 .zip</string>
+    <string name="import_calendar_reading">캘린더 읽는 중…</string>
+    <string name="import_calendar_choose_different_file">다른 파일 선택</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="other">일정 %1$d개</item>
+    </plurals>
+    <string name="import_calendar_category_line">카테고리가 없는 일정은 "%1$s"에 들어가요.</string>
+    <string name="import_calendar_importing">일정 추가 중…</string>
+    <string name="import_calendar_finished">캘린더를 가져왔어요</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="other">일정 %1$d개 추가됨</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="other">일정 %1$d개 업데이트됨</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="other">삭제한 일정 %1$d개는 다시 추가하지 않았어요</item>
+    </plurals>
+    <string name="import_calendar_failed">가져오기 실패</string>
+    <string name="import_calendar_not_a_calendar">캘린더 파일이 아니에요.</string>
+    <string name="import_calendar_no_events">이 캘린더에는 일정이 없어요.</string>
+    <string name="import_calendar_too_large">캘린더 파일이 너무 커요.</string>
+    <string name="import_calendar_cannot_read">이 파일을 읽을 수 없어요.</string>
+    <string name="import_calendar_repeat_note">이 일정은 Emberr에서 아직 표시할 수 없는 방식으로 반복되어 첫 날짜만 추가했어요.</string>
+    <string name="import_calendar_link_placeholder">또는 캘린더 링크 붙여넣기</string>
+    <string name="import_calendar_download">다운로드</string>
+    <string name="import_calendar_not_a_link">캘린더 링크가 아닌 것 같아요.</string>
+    <string name="import_calendar_no_connection">연결할 수 없어요. 인터넷 연결을 확인하세요.</string>
+    <string name="import_calendar_download_failed">이 캘린더를 다운로드할 수 없어요.</string>
+    <string name="import_calendar_calendars_to_import">가져올 캘린더</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="other">캘린더 %1$d개</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="other">캘린더 %1$d개 모두</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="other">캘린더 %2$d개 중 %1$d개</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">없음</string>
+    <string name="import_calendar_free_busy_hint">모든 일정 이름이 "%1$s"라서 이 링크는 바쁨/한가함만 공유하는 것일 수 있어요. 일정 제목을 받으려면 iCal 형식의 비밀 주소를 사용하세요.</string>
+    <string name="import_calendar_bring_back_deleted">다시 추가</string>
 </resources>

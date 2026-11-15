@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -73,6 +74,26 @@ import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import com.emberr.presentation.shared.components.EmberrAlertDialog
+import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import org.jetbrains.compose.resources.pluralStringResource
+import emberr.shared.generated.resources.calendar_delete_category_and_events
+import emberr.shared.generated.resources.calendar_delete_category_notes_line
+import emberr.shared.generated.resources.calendar_delete_category_only
+import emberr.shared.generated.resources.calendar_delete_category_question
+import emberr.shared.generated.resources.calendar_events_use_category
+import com.emberr.domain.util.system.showNativeToast
+import emberr.shared.generated.resources.calendar_clear
+import emberr.shared.generated.resources.calendar_clear_events
+import emberr.shared.generated.resources.calendar_clear_events_in_category_question
+import emberr.shared.generated.resources.calendar_clear_events_without_category_question
+import emberr.shared.generated.resources.calendar_no_events_to_clear
+import emberr.shared.generated.resources.eraser
+import androidx.compose.ui.draw.clip
 
 private val CategoryMenuWidth = 320.dp
 private val CategoryMenuHorizontalPadding = 14.dp
@@ -98,6 +119,9 @@ fun CategorySection(
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
     onDeleteCategory: (id: String) -> Unit,
+    countEventsInCategory: (id: String?, onCounted: (count: Int) -> Unit) -> Unit,
+    onDeleteCategoryAndEvents: (id: String) -> Unit,
+    onClearEventsInCategory: (id: String?) -> Unit,
     hiddenCategoryVisibilityKeys: Set<String>,
     onToggleCategoryVisibility: (visibilityKey: String) -> Unit,
     spaces: List<SpaceEntity>,
@@ -106,6 +130,29 @@ fun CategorySection(
     val noCategoryVisibilityKey = NO_CATEGORY_VISIBILITY_KEY
     var editorState by remember { mutableStateOf<CategoryEditorState?>(null) }
     val shownNamesById = categories.associate { category -> category.id to shownCategoryName(category.name) }
+    var categoryDeletionToConfirm by remember { mutableStateOf<CategoryDeletion?>(null) }
+    var categoryClearingToConfirm by remember { mutableStateOf<CategoryClearing?>(null) }
+    val noEventsToClear = stringResource(Res.string.calendar_no_events_to_clear)
+
+    fun askToClearEvents(categoryId: String?) {
+        countEventsInCategory(categoryId) { eventCount ->
+            if (eventCount == 0) {
+                showNativeToast(noEventsToClear)
+            } else {
+                categoryClearingToConfirm = CategoryClearing(categoryId, categoryId?.let { shownNamesById[it] }, eventCount)
+            }
+        }
+    }
+
+    fun askToDelete(categoryId: String) {
+        countEventsInCategory(categoryId) { eventCount ->
+            if (eventCount == 0) {
+                onDeleteCategory(categoryId)
+            } else {
+                categoryDeletionToConfirm = CategoryDeletion(categoryId, shownNamesById[categoryId].orEmpty(), eventCount)
+            }
+        }
+    }
 
     fun isNameTakenByAnotherCategory(state: CategoryEditorState?): Boolean =
         state != null && categories.any { category ->
@@ -149,19 +196,19 @@ fun CategorySection(
                 onColorChange = { editorState = editorState?.copy(colorHex = it) },
                 onCancel = { editorState = null },
                 onSave = { performSave(); editorState = null },
-                onDelete = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { onDeleteCategory(category.id); editorState = null } }
+                onDelete = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToDelete(category.id); editorState = null } },
+                onClearEvents = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToClearEvents(category.id); editorState = null } }
             )
             SettingsDivider()
         }
 
-        if (!isDesktopPlatform) {
-            VisibilityToggleRow(
-                label = stringResource(Res.string.calendar_no_category_title),
-                isShown = noCategoryVisibilityKey !in hiddenCategoryVisibilityKeys,
-                onToggleShown = { onToggleCategoryVisibility(noCategoryVisibilityKey) }
-            )
-            SettingsDivider()
-        }
+        VisibilityToggleRow(
+            label = stringResource(Res.string.calendar_no_category_title),
+            isShown = isDesktopPlatform || noCategoryVisibilityKey !in hiddenCategoryVisibilityKeys,
+            onToggleShown = if (isDesktopPlatform) null else { { onToggleCategoryVisibility(noCategoryVisibilityKey) } },
+            onClearEvents = { askToClearEvents(null) }
+        )
+        SettingsDivider()
 
         val addState = editorState
         AddCategoryRow(
@@ -200,6 +247,32 @@ fun CategorySection(
         }
     }
 
+    categoryClearingToConfirm?.let { clearing ->
+        ConfirmEventClearingDialog(
+            clearing = clearing,
+            onDismiss = { categoryClearingToConfirm = null },
+            onClearEvents = {
+                categoryClearingToConfirm = null
+                onClearEventsInCategory(clearing.categoryId)
+            }
+        )
+    }
+
+    categoryDeletionToConfirm?.let { deletion ->
+        ConfirmCategoryDeletionDialog(
+            deletion = deletion,
+            onDismiss = { categoryDeletionToConfirm = null },
+            onDeleteCategoryOnly = {
+                categoryDeletionToConfirm = null
+                onDeleteCategory(deletion.categoryId)
+            },
+            onDeleteCategoryAndEvents = {
+                categoryDeletionToConfirm = null
+                onDeleteCategoryAndEvents(deletion.categoryId)
+            }
+        )
+    }
+
     if (!isDesktopPlatform) {
         val state = editorState
         EmberrBottomSheet(
@@ -214,7 +287,7 @@ fun CategorySection(
                     tooltip = stringResource(Res.string.calendar_delete_category),
                     closesSheet = true,
                     onClick = {
-                        onDeleteCategory(id)
+                        askToDelete(id)
                         editorState = null
                     }
                 )
@@ -229,7 +302,10 @@ fun CategorySection(
                         onNameChange = { editorState = state.copy(name = it) },
                         onColorChange = { editorState = state.copy(colorHex = it) },
                         onCancel = { closeAnd { editorState = null } },
-                        onSave = { closeAnd { performSave(); editorState = null } }
+                        onSave = { closeAnd { performSave(); editorState = null } },
+                        onClearEvents = state.categoryId?.takeIf { id -> id != BIRTHDAYS_CATEGORY_ID }?.let { id ->
+                            { closeAnd { editorState = null; askToClearEvents(id) } }
+                        }
                     )
                 }
             }
@@ -258,7 +334,8 @@ private fun CategoryRow(
     onColorChange: (String) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
-    onDelete: (() -> Unit)?
+    onDelete: (() -> Unit)?,
+    onClearEvents: (() -> Unit)?
 ) {
     val tapAnchor = rememberMenuTapAnchor()
     val shownEditorState = keepShowingWhileClosing(editorState)
@@ -315,7 +392,8 @@ private fun CategoryRow(
                             onNameChange = onNameChange,
                             onColorChange = onColorChange,
                             onCancel = onCancel,
-                            onSave = onSave
+                            onSave = onSave,
+                            onClearEvents = onClearEvents
                         )
                     }
                 }
@@ -328,12 +406,13 @@ private fun CategoryRow(
 private fun VisibilityToggleRow(
     label: String,
     isShown: Boolean,
-    onToggleShown: () -> Unit
+    onToggleShown: (() -> Unit)?,
+    onClearEvents: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggleShown)
+            .then(if (onToggleShown != null) Modifier.clickable(onClick = onToggleShown) else Modifier)
             .padding(start = 4.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -351,6 +430,22 @@ private fun VisibilityToggleRow(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
+
+        if (onClearEvents != null) {
+            val clearEventsLabel = stringResource(Res.string.calendar_clear_events)
+            IconTooltip(text = clearEventsLabel) {
+                Icon(
+                    painter = painterResource(Res.drawable.eraser),
+                    contentDescription = clearEventsLabel,
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onClearEvents)
+                        .padding(6.dp)
+                        .size(18.dp)
+                )
+            }
+        }
     }
 }
 
@@ -496,7 +591,8 @@ private fun CategoryEditor(
     onNameChange: (String) -> Unit,
     onColorChange: (String) -> Unit,
     onCancel: () -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    onClearEvents: (() -> Unit)? = null
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         EmberrTextField(
@@ -540,6 +636,14 @@ private fun CategoryEditor(
                     onClick = { onColorChange(colorHex) }
                 )
             }
+        }
+
+        if (onClearEvents != null) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.calendar_clear_events),
+                onClick = onClearEvents,
+                modifier = Modifier.fillMaxWidth().padding(top = CategoryEditorButtonsSpacing)
+            )
         }
 
         Row(
@@ -598,4 +702,112 @@ private fun CategoryColorSwatch(
                 )
             }
     )
+}
+
+private class CategoryDeletion(val categoryId: String, val shownName: String, val eventCount: Int)
+
+@Composable
+private fun ConfirmCategoryDeletionDialog(
+    deletion: CategoryDeletion,
+    onDismiss: () -> Unit,
+    onDeleteCategoryOnly: () -> Unit,
+    onDeleteCategoryAndEvents: () -> Unit
+) {
+    EmberrAlertDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.calendar_delete_category_question, deletion.shownName)
+    ) {
+        Text(
+            text = pluralStringResource(Res.plurals.calendar_events_use_category, deletion.eventCount, deletion.eventCount),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(Res.string.calendar_delete_category_notes_line),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+        )
+        Spacer(Modifier.height(24.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = onDeleteCategoryAndEvents,
+                modifier = Modifier.fillMaxWidth().height(46.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
+            ) {
+                Text(
+                    text = stringResource(Res.string.calendar_delete_category_and_events),
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
+                )
+            }
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.calendar_delete_category_only),
+                onClick = onDeleteCategoryOnly,
+                modifier = Modifier.fillMaxWidth()
+            )
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.common_cancel),
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+private class CategoryClearing(val categoryId: String?, val shownName: String?, val eventCount: Int)
+
+@Composable
+private fun ConfirmEventClearingDialog(
+    clearing: CategoryClearing,
+    onDismiss: () -> Unit,
+    onClearEvents: () -> Unit
+) {
+    EmberrAlertDialog(
+        onDismissRequest = onDismiss,
+        title = if (clearing.shownName != null) {
+            pluralStringResource(Res.plurals.calendar_clear_events_in_category_question, clearing.eventCount, clearing.eventCount, clearing.shownName)
+        } else {
+            pluralStringResource(Res.plurals.calendar_clear_events_without_category_question, clearing.eventCount, clearing.eventCount)
+        }
+    ) {
+        Text(
+            text = stringResource(Res.string.calendar_delete_category_notes_line),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+        )
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.common_cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            )
+            Button(
+                onClick = onClearEvents,
+                modifier = Modifier.weight(1f).height(46.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
+            ) {
+                Text(
+                    text = stringResource(Res.string.calendar_clear),
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
+                )
+            }
+        }
+    }
 }

@@ -83,4 +83,49 @@
     <string name="import_markdown_skipped_files">%1$d dilewati: %2$s</string>
     <string name="import_markdown_choose_different_files">Pilih file lain</string>
     <string name="import_markdown_picker_title">Pilih file untuk diimpor</string>
+    <string name="import_calendar">Kalender (.ics)</string>
+    <string name="import_calendar_subtitle">Acara dari Google Calendar, Outlook, Apple Calendar, dan aplikasi lain.</string>
+    <string name="import_calendar_choose_file">Pilih file kalender</string>
+    <string name="import_calendar_choose_file_hint">File .ics, atau .zip dari Google</string>
+    <string name="import_calendar_reading">Membaca kalender…</string>
+    <string name="import_calendar_choose_different_file">Pilih file lain</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="other">%1$d acara</item>
+    </plurals>
+    <string name="import_calendar_category_line">Acara tanpa kategori masuk ke "%1$s".</string>
+    <string name="import_calendar_importing">Menambahkan acara…</string>
+    <string name="import_calendar_finished">Kalender diimpor</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="other">%1$d acara ditambahkan</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="other">%1$d acara diperbarui</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="other">%1$d acara yang Anda hapus tidak ditambahkan lagi</item>
+    </plurals>
+    <string name="import_calendar_failed">Impor gagal</string>
+    <string name="import_calendar_not_a_calendar">Ini bukan file kalender.</string>
+    <string name="import_calendar_no_events">Kalender ini tidak punya acara.</string>
+    <string name="import_calendar_too_large">File kalender ini terlalu besar.</string>
+    <string name="import_calendar_cannot_read">Tidak dapat membaca file ini.</string>
+    <string name="import_calendar_repeat_note">Acara ini berulang dengan cara yang belum bisa ditampilkan Emberr, jadi hanya tanggal pertamanya yang ditambahkan.</string>
+    <string name="import_calendar_link_placeholder">Atau tempel tautan kalender</string>
+    <string name="import_calendar_download">Unduh</string>
+    <string name="import_calendar_not_a_link">Ini sepertinya bukan tautan kalender.</string>
+    <string name="import_calendar_no_connection">Tidak dapat terhubung. Periksa koneksi internet Anda.</string>
+    <string name="import_calendar_download_failed">Tidak dapat mengunduh kalender ini.</string>
+    <string name="import_calendar_calendars_to_import">Kalender yang diimpor</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="other">%1$d kalender</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="other">Semua %1$d kalender</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="other">%1$d dari %2$d kalender</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Tidak ada</string>
+    <string name="import_calendar_free_busy_hint">Semua acara bernama "%1$s", jadi tautan ini mungkin hanya membagikan waktu luang/sibuk. Gunakan alamat rahasia dalam format iCal untuk mendapatkan judulnya.</string>
+    <string name="import_calendar_bring_back_deleted">Tambahkan lagi</string>
 </resources>

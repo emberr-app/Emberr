@@ -140,4 +140,42 @@
     <string name="calendar_scope_all_future_events">이후 모든 일정</string>
     <string name="calendar_scope_all_past_events">이전 모든 일정</string>
     <string name="calendar_scope_all_events">모든 일정</string>
+    <string name="calendar_past_events">지난 일정</string>
+    <string name="calendar_mark_past_events_done">모두 완료로 표시</string>
+    <string name="calendar_mark_past_events_not_done">모두 미완료로 표시</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="other">지난 일정 %1$d개를 완료로 표시할까요?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="other">지난 일정 %1$d개를 미완료로 표시할까요?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">반복 일정은 지난 하루하루를 각각 일정 하나로 세요.</string>
+    <string name="calendar_mark_as_done">완료로 표시</string>
+    <string name="calendar_mark_as_not_done">미완료로 표시</string>
+    <string name="calendar_no_past_events_to_change">변경할 지난 일정이 없어요.</string>
+    <string name="calendar_delete_category_question">"%1$s" 삭제할까요?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="other">일정 %1$d개가 이 카테고리를 사용해요.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">메모 안에서 추가한 일정도 그 메모에서 삭제돼요.</string>
+    <string name="calendar_delete_category_and_events">카테고리와 일정 삭제</string>
+    <string name="calendar_delete_category_only">카테고리만 삭제</string>
+    <string name="calendar_clear_events">일정 지우기</string>
+    <string name="calendar_clear">지우기</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="other">"%2$s"의 일정 %1$d개를 지울까요?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="other">카테고리가 없는 일정 %1$d개를 지울까요?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">지울 일정이 없어요.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="other">일정 %1$d개 삭제</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="other">일정 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">이 중 일부 일정은 반복돼요.</string>
+    <string name="calendar_delete_these_days">이 날짜만 삭제</string>
+    <string name="calendar_delete_whole_series">반복 일정 전체 삭제</string>
 </resources>

@@ -147,4 +147,49 @@
     <string name="calendar_scope_all_future_events">Alle zukünftigen Termine</string>
     <string name="calendar_scope_all_past_events">Alle vergangenen Termine</string>
     <string name="calendar_scope_all_events">Alle Termine</string>
+    <string name="calendar_past_events">Vergangene Termine</string>
+    <string name="calendar_mark_past_events_done">Alle als erledigt markieren</string>
+    <string name="calendar_mark_past_events_not_done">Alle als nicht erledigt markieren</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">%1$d vergangenen Termin als erledigt markieren?</item>
+        <item quantity="other">%1$d vergangene Termine als erledigt markieren?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">%1$d vergangenen Termin als nicht erledigt markieren?</item>
+        <item quantity="other">%1$d vergangene Termine als nicht erledigt markieren?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Jeder vergangene Tag eines wiederholten Termins zählt als ein Termin.</string>
+    <string name="calendar_mark_as_done">Als erledigt markieren</string>
+    <string name="calendar_mark_as_not_done">Als nicht erledigt markieren</string>
+    <string name="calendar_no_past_events_to_change">Es gibt keine vergangenen Termine zum Ändern.</string>
+    <string name="calendar_delete_category_question">„%1$s“ löschen?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d Termin nutzt diese Kategorie.</item>
+        <item quantity="other">%1$d Termine nutzen diese Kategorie.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Termine, die in Notizen hinzugefügt wurden, werden auch aus diesen Notizen entfernt.</string>
+    <string name="calendar_delete_category_and_events">Kategorie und Termine löschen</string>
+    <string name="calendar_delete_category_only">Nur Kategorie löschen</string>
+    <string name="calendar_clear_events">Termine leeren</string>
+    <string name="calendar_clear">Leeren</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">%1$d Termin aus „%2$s“ löschen?</item>
+        <item quantity="other">%1$d Termine aus „%2$s“ löschen?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">%1$d Termin ohne Kategorie löschen?</item>
+        <item quantity="other">%1$d Termine ohne Kategorie löschen?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">Es gibt keine Termine zum Löschen.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">%1$d Termin löschen</item>
+        <item quantity="other">%1$d Termine löschen</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">%1$d Termin löschen?</item>
+        <item quantity="other">%1$d Termine löschen?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Einige dieser Termine wiederholen sich.</string>
+    <string name="calendar_delete_these_days">Nur diese Tage löschen</string>
+    <string name="calendar_delete_whole_series">Ganze Serie löschen</string>
 </resources>

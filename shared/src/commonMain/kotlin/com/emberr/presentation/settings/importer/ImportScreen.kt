@@ -31,9 +31,12 @@ import com.emberr.presentation.shared.components.topHeaderBarPadding
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.emberr_ghost
 import emberr.shared.generated.resources.file_text
+import emberr.shared.generated.resources.import_calendar
+import emberr.shared.generated.resources.import_calendar_subtitle
 import emberr.shared.generated.resources.import_from
 import emberr.shared.generated.resources.import_text_and_markdown
 import emberr.shared.generated.resources.import_text_and_markdown_subtitle
@@ -47,7 +50,8 @@ fun ImportScreen(
     onNavigateBack: () -> Unit,
     showTopBar: Boolean = true,
     viewModel: ImportViewModel = koinViewModel(),
-    emberrImportViewModel: EmberrImportViewModel = koinViewModel()
+    emberrImportViewModel: EmberrImportViewModel = koinViewModel(),
+    calendarImportViewModel: CalendarImportViewModel = koinViewModel()
 ) {
     val spaces by viewModel.spaces.collectAsState()
     val selectedSpaceId by viewModel.selectedSpaceId.collectAsState()
@@ -57,6 +61,9 @@ fun ImportScreen(
     val pickedBackupState by emberrImportViewModel.pickedBackupState.collectAsState()
     val emberrImportProgress by emberrImportViewModel.importProgress.collectAsState()
     var showEmberrImportSheet by rememberSaveable { mutableStateOf(false) }
+    val pickedCalendarState by calendarImportViewModel.pickedCalendarState.collectAsState()
+    val calendarImportProgress by calendarImportViewModel.importProgress.collectAsState()
+    var showCalendarImportSheet by rememberSaveable { mutableStateOf(false) }
 
     val hazeState = remember { HazeState() }
     val density = LocalDensity.current
@@ -87,6 +94,13 @@ fun ImportScreen(
                             viewModel.prepareMarkdownImport()
                             showMarkdownImportSheet = true
                         }
+                    )
+                    SettingsDivider()
+                    SettingsActionRow(
+                        icon = painterResource(Res.drawable.calendar),
+                        title = stringResource(Res.string.import_calendar),
+                        subtitle = stringResource(Res.string.import_calendar_subtitle),
+                        onClick = { showCalendarImportSheet = true }
                     )
                     SettingsDivider()
                     SettingsActionRow(
@@ -131,6 +145,21 @@ fun ImportScreen(
             onDismiss = {
                 showMarkdownImportSheet = false
                 viewModel.closeMarkdownImport()
+            }
+        )
+    }
+
+    if (showCalendarImportSheet) {
+        CalendarImportSheet(
+            pickedCalendarState = pickedCalendarState,
+            importProgress = calendarImportProgress,
+            onFilePicked = calendarImportViewModel::readCalendarFile,
+            onLinkEntered = calendarImportViewModel::readCalendarLink,
+            onImportClick = calendarImportViewModel::startImport,
+            onBringBackDeletedClick = calendarImportViewModel::bringBackDeletedEvents,
+            onDismiss = {
+                showCalendarImportSheet = false
+                calendarImportViewModel.closeCalendarImport()
             }
         )
     }

@@ -36,4 +36,19 @@
     </plurals>
     <string name="import_markdown_choose_different_files">Escolher outros ficheiros</string>
     <string name="import_markdown_picker_title">Escolhe ficheiros para importar</string>
+    <string name="import_calendar_choose_file">Escolhe um ficheiro de calendário</string>
+    <string name="import_calendar_choose_file_hint">Ficheiro .ics, ou .zip da Google</string>
+    <string name="import_calendar_reading">A ler o calendário…</string>
+    <string name="import_calendar_choose_different_file">Escolher outro ficheiro</string>
+    <string name="import_calendar_importing">A adicionar eventos…</string>
+    <string name="import_calendar_not_a_calendar">Este não é um ficheiro de calendário.</string>
+    <string name="import_calendar_too_large">Este ficheiro de calendário é demasiado grande.</string>
+    <string name="import_calendar_cannot_read">Não foi possível ler este ficheiro.</string>
+    <string name="import_calendar_repeat_note">Este evento repete-se de uma forma que o Emberr ainda não consegue mostrar, por isso só a primeira data foi adicionada.</string>
+    <string name="import_calendar_link_placeholder">Ou cola uma ligação de calendário</string>
+    <string name="import_calendar_download">Transferir</string>
+    <string name="import_calendar_not_a_link">Isto não parece uma ligação de calendário.</string>
+    <string name="import_calendar_no_connection">Não foi possível ligar. Verifica a tua ligação à internet.</string>
+    <string name="import_calendar_download_failed">Não foi possível transferir este calendário.</string>
+    <string name="import_calendar_free_busy_hint">Todos os eventos se chamam "%1$s", por isso esta ligação pode mostrar só livre/ocupado. Usa o endereço secreto no formato iCal para veres os títulos.</string>
 </resources>

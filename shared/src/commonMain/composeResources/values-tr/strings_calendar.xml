@@ -147,4 +147,49 @@
     <string name="calendar_scope_all_future_events">Gelecekteki tüm etkinlikler</string>
     <string name="calendar_scope_all_past_events">Geçmişteki tüm etkinlikler</string>
     <string name="calendar_scope_all_events">Tüm etkinlikler</string>
+    <string name="calendar_past_events">Geçmiş etkinlikler</string>
+    <string name="calendar_mark_past_events_done">Tümünü tamamlandı olarak işaretle</string>
+    <string name="calendar_mark_past_events_not_done">Tümünü tamamlanmadı olarak işaretle</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">%1$d geçmiş etkinlik tamamlandı olarak işaretlensin mi?</item>
+        <item quantity="other">%1$d geçmiş etkinlik tamamlandı olarak işaretlensin mi?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">%1$d geçmiş etkinlik tamamlanmadı olarak işaretlensin mi?</item>
+        <item quantity="other">%1$d geçmiş etkinlik tamamlanmadı olarak işaretlensin mi?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Tekrarlanan bir etkinliğin geçmişteki her günü bir etkinlik sayılır.</string>
+    <string name="calendar_mark_as_done">Tamamlandı olarak işaretle</string>
+    <string name="calendar_mark_as_not_done">Tamamlanmadı olarak işaretle</string>
+    <string name="calendar_no_past_events_to_change">Değiştirilecek geçmiş etkinlik yok.</string>
+    <string name="calendar_delete_category_question">"%1$s" silinsin mi?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d etkinlik bu kategoriyi kullanıyor.</item>
+        <item quantity="other">%1$d etkinlik bu kategoriyi kullanıyor.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Notların içine eklenen etkinlikler de o notlardan kaldırılır.</string>
+    <string name="calendar_delete_category_and_events">Kategoriyi ve etkinlikleri sil</string>
+    <string name="calendar_delete_category_only">Yalnızca kategoriyi sil</string>
+    <string name="calendar_clear_events">Etkinlikleri temizle</string>
+    <string name="calendar_clear">Temizle</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">"%2$s" içindeki %1$d etkinlik temizlensin mi?</item>
+        <item quantity="other">"%2$s" içindeki %1$d etkinlik temizlensin mi?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">Kategorisi olmayan %1$d etkinlik temizlensin mi?</item>
+        <item quantity="other">Kategorisi olmayan %1$d etkinlik temizlensin mi?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">Temizlenecek etkinlik yok.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">%1$d etkinliği sil</item>
+        <item quantity="other">%1$d etkinliği sil</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">%1$d etkinlik silinsin mi?</item>
+        <item quantity="other">%1$d etkinlik silinsin mi?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Bu etkinliklerin bazıları tekrarlanıyor.</string>
+    <string name="calendar_delete_these_days">Yalnızca bu günleri sil</string>
+    <string name="calendar_delete_whole_series">Tüm seriyi sil</string>
 </resources>

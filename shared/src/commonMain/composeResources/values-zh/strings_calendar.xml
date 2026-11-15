@@ -140,4 +140,42 @@
     <string name="calendar_scope_all_future_events">所有未来日程</string>
     <string name="calendar_scope_all_past_events">所有过去日程</string>
     <string name="calendar_scope_all_events">所有日程</string>
+    <string name="calendar_past_events">过去的日程</string>
+    <string name="calendar_mark_past_events_done">全部标记为已完成</string>
+    <string name="calendar_mark_past_events_not_done">全部标记为未完成</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="other">将 %1$d 个过去的日程标记为已完成？</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="other">将 %1$d 个过去的日程标记为未完成？</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">重复日程的每个过去日期都算作一个日程。</string>
+    <string name="calendar_mark_as_done">标记为已完成</string>
+    <string name="calendar_mark_as_not_done">标记为未完成</string>
+    <string name="calendar_no_past_events_to_change">没有需要更改的过去日程。</string>
+    <string name="calendar_delete_category_question">删除"%1$s"？</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="other">%1$d 个日程使用此分类。</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">在笔记中添加的日程也会从这些笔记中删除。</string>
+    <string name="calendar_delete_category_and_events">删除分类和日程</string>
+    <string name="calendar_delete_category_only">只删除分类</string>
+    <string name="calendar_clear_events">清除日程</string>
+    <string name="calendar_clear">清除</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="other">清除"%2$s"中的 %1$d 个日程？</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="other">清除 %1$d 个没有分类的日程？</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">没有要清除的日程。</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="other">删除 %1$d 个日程</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="other">删除 %1$d 个日程？</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">其中一些日程是重复的。</string>
+    <string name="calendar_delete_these_days">只删除这些天</string>
+    <string name="calendar_delete_whole_series">删除整个系列</string>
 </resources>

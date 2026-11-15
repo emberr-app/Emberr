@@ -93,4 +93,56 @@
     <string name="import_markdown_skipped_files">%1$d dosya atlandı: %2$s</string>
     <string name="import_markdown_choose_different_files">Başka dosyalar seçin</string>
     <string name="import_markdown_picker_title">İçe aktarılacak dosyaları seçin</string>
+    <string name="import_calendar">Takvim (.ics)</string>
+    <string name="import_calendar_subtitle">Google Calendar, Outlook, Apple Calendar ve diğer uygulamalardan etkinlikler.</string>
+    <string name="import_calendar_choose_file">Bir takvim dosyası seçin</string>
+    <string name="import_calendar_choose_file_hint">.ics dosyası veya Google'dan .zip</string>
+    <string name="import_calendar_reading">Takvim okunuyor…</string>
+    <string name="import_calendar_choose_different_file">Başka bir dosya seç</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d etkinlik</item>
+        <item quantity="other">%1$d etkinlik</item>
+    </plurals>
+    <string name="import_calendar_category_line">Kategorisi olmayan etkinlikler "%1$s" kategorisine eklenir.</string>
+    <string name="import_calendar_importing">Etkinlikler ekleniyor…</string>
+    <string name="import_calendar_finished">Takvim içe aktarıldı</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">%1$d etkinlik eklendi</item>
+        <item quantity="other">%1$d etkinlik eklendi</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">%1$d etkinlik güncellendi</item>
+        <item quantity="other">%1$d etkinlik güncellendi</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">Sildiğiniz %1$d etkinlik tekrar eklenmedi</item>
+        <item quantity="other">Sildiğiniz %1$d etkinlik tekrar eklenmedi</item>
+    </plurals>
+    <string name="import_calendar_failed">İçe aktarma başarısız</string>
+    <string name="import_calendar_not_a_calendar">Bu bir takvim dosyası değil.</string>
+    <string name="import_calendar_no_events">Bu takvimde etkinlik yok.</string>
+    <string name="import_calendar_too_large">Bu takvim dosyası çok büyük.</string>
+    <string name="import_calendar_cannot_read">Bu dosya okunamadı.</string>
+    <string name="import_calendar_repeat_note">Bu etkinlik Emberr'in henüz gösteremediği bir şekilde tekrarlanıyor, bu yüzden yalnızca ilk tarihi eklendi.</string>
+    <string name="import_calendar_link_placeholder">Ya da bir takvim bağlantısı yapıştırın</string>
+    <string name="import_calendar_download">İndir</string>
+    <string name="import_calendar_not_a_link">Bu bir takvim bağlantısına benzemiyor.</string>
+    <string name="import_calendar_no_connection">Bağlanılamadı. İnternet bağlantınızı kontrol edin.</string>
+    <string name="import_calendar_download_failed">Bu takvim indirilemedi.</string>
+    <string name="import_calendar_calendars_to_import">İçe aktarılacak takvimler</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d takvim</item>
+        <item quantity="other">%1$d takvim</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">%1$d takvimin tümü</item>
+        <item quantity="other">%1$d takvimin tümü</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%2$d takvimden %1$d tanesi</item>
+        <item quantity="other">%2$d takvimden %1$d tanesi</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Hiçbiri</string>
+    <string name="import_calendar_free_busy_hint">Tüm etkinliklerin adı "%1$s", yani bu bağlantı yalnızca boş/meşgul bilgisini paylaşıyor olabilir. Başlıkları almak için iCal biçimindeki gizli adresi kullanın.</string>
+    <string name="import_calendar_bring_back_deleted">Tekrar ekle</string>
 </resources>

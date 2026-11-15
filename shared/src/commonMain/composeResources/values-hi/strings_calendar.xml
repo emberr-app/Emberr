@@ -147,4 +147,49 @@
     <string name="calendar_scope_all_future_events">आगे के सभी इवेंट</string>
     <string name="calendar_scope_all_past_events">पिछले सभी इवेंट</string>
     <string name="calendar_scope_all_events">सभी इवेंट</string>
+    <string name="calendar_past_events">पिछले इवेंट</string>
+    <string name="calendar_mark_past_events_done">सभी को पूरा मार्क करें</string>
+    <string name="calendar_mark_past_events_not_done">सभी को अधूरा मार्क करें</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">%1$d पिछले इवेंट को पूरा मार्क करें?</item>
+        <item quantity="other">%1$d पिछले इवेंट को पूरा मार्क करें?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">%1$d पिछले इवेंट को अधूरा मार्क करें?</item>
+        <item quantity="other">%1$d पिछले इवेंट को अधूरा मार्क करें?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">दोहराए जाने वाले इवेंट का हर पिछला दिन एक इवेंट गिना जाता है।</string>
+    <string name="calendar_mark_as_done">पूरा मार्क करें</string>
+    <string name="calendar_mark_as_not_done">अधूरा मार्क करें</string>
+    <string name="calendar_no_past_events_to_change">बदलने के लिए कोई पिछला इवेंट नहीं है।</string>
+    <string name="calendar_delete_category_question">"%1$s" हटाएं?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d इवेंट इस कैटेगरी का इस्तेमाल करता है।</item>
+        <item quantity="other">%1$d इवेंट इस कैटेगरी का इस्तेमाल करते हैं।</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">नोट्स के अंदर जोड़े गए इवेंट भी उन नोट्स से हटा दिए जाएंगे।</string>
+    <string name="calendar_delete_category_and_events">कैटेगरी और इवेंट हटाएं</string>
+    <string name="calendar_delete_category_only">सिर्फ़ कैटेगरी हटाएं</string>
+    <string name="calendar_clear_events">इवेंट साफ़ करें</string>
+    <string name="calendar_clear">साफ़ करें</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">"%2$s" से %1$d इवेंट साफ़ करें?</item>
+        <item quantity="other">"%2$s" से %1$d इवेंट साफ़ करें?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">बिना कैटेगरी वाला %1$d इवेंट साफ़ करें?</item>
+        <item quantity="other">बिना कैटेगरी वाले %1$d इवेंट साफ़ करें?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">साफ़ करने के लिए कोई इवेंट नहीं है।</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">%1$d इवेंट हटाएं</item>
+        <item quantity="other">%1$d इवेंट हटाएं</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">%1$d इवेंट हटाएं?</item>
+        <item quantity="other">%1$d इवेंट हटाएं?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">इनमें से कुछ इवेंट दोहराए जाते हैं।</string>
+    <string name="calendar_delete_these_days">सिर्फ़ ये दिन हटाएं</string>
+    <string name="calendar_delete_whole_series">पूरी सीरीज़ हटाएं</string>
 </resources>

@@ -115,6 +115,8 @@ import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.EmberrSelectionPill
+import com.emberr.presentation.shared.components.SelectionPillAction
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -135,6 +137,10 @@ import emberr.shared.generated.resources.calendar_view_week
 import emberr.shared.generated.resources.chevron_down
 import emberr.shared.generated.resources.cog
 import emberr.shared.generated.resources.common_back
+import emberr.shared.generated.resources.common_delete
+import emberr.shared.generated.resources.components_select_all
+import emberr.shared.generated.resources.select_all
+import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.sidebar
 import kotlinx.coroutines.delay
@@ -162,6 +168,8 @@ import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.daysSinceStartOfWeek
 import com.emberr.domain.util.time.startOfWeek
 import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.menuTapAnchor
+import com.emberr.presentation.shared.components.rememberMenuTapAnchor
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.weekdayName
@@ -224,9 +232,15 @@ fun CalendarScreen(
     val eventResizeState = remember { EventResizeState() }
     val eventMoveTracker = remember { EventMoveTracker() }
     val allDayDragState = remember { AllDayDragState() }
+    val eventSelection = remember { EventSelectionState() }
+    var selectedEventsToDelete by remember { mutableStateOf<List<CalendarEvent>?>(null) }
     LaunchedEffect(selectedDate, viewMode) {
         eventResizeState.eventInResizeMode = null
         allDayDragState.selectedEvent = null
+        eventSelection.clear()
+    }
+    LaunchedEffect(eventSelection.selectedEventsByKey) {
+        if (!isDesktopPlatform) eventResizeState.eventInResizeMode = eventSelection.selectedEvents.singleOrNull()
     }
     var slideDirection by remember { mutableStateOf(AnimatedContentTransitionScope.SlideDirection.Left) }
 
@@ -386,6 +400,8 @@ fun CalendarScreen(
                             },
                             resizeState = eventResizeState,
                             moveTracker = eventMoveTracker,
+                            eventSelection = eventSelection,
+                            onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
                             onEventClick = onEventClick,
                             onEventResize = onEventResize,
                             onEventMove = onEventMove,
@@ -458,6 +474,8 @@ fun CalendarScreen(
                             },
                             resizeState = eventResizeState,
                             moveTracker = eventMoveTracker,
+                            eventSelection = eventSelection,
+                            onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
                             onEventClick = onEventClick,
                             onEventResize = onEventResize,
                             onEventMove = onEventMove,
@@ -678,18 +696,37 @@ fun CalendarScreen(
             }
 
             if (!isDesktopPlatform) {
-                EmberrExpandingSearchBar(
-                    isOpen = isSearchOpen,
-                    placeholder = stringResource(Res.string.calendar_search_events),
-                    query = searchQuery,
-                    onQueryChange = viewModel::onSearchQueryChange,
-                    onOpenClick = { isSearchOpen = true },
-                    onCloseClick = closeSearch,
+                EmberrSelectionPill(
+                    isVisible = eventSelection.hasSelection,
+                    selectedCount = eventSelection.selectedEventsByKey.size,
+                    onClearSelection = eventSelection::clear,
+                    actions = listOf(
+                        SelectionPillAction(Res.drawable.select_all, stringResource(Res.string.components_select_all), eventSelection::selectAllShownEvents),
+                        SelectionPillAction(Res.drawable.trash, stringResource(Res.string.common_delete)) {
+                            selectedEventsToDelete = eventSelection.selectedEvents
+                        }
+                    ),
                     hazeState = internalHazeState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .zIndex(20f)
+                        .zIndex(21f)
                 )
+                KmpBackHandler(enabled = eventSelection.hasSelection, onBack = eventSelection::clear)
+
+                if (!eventSelection.hasSelection) {
+                    EmberrExpandingSearchBar(
+                        isOpen = isSearchOpen,
+                        placeholder = stringResource(Res.string.calendar_search_events),
+                        query = searchQuery,
+                        onQueryChange = viewModel::onSearchQueryChange,
+                        onOpenClick = { isSearchOpen = true },
+                        onCloseClick = closeSearch,
+                        hazeState = internalHazeState,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .zIndex(20f)
+                    )
+                }
                 KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
 
                 CalendarSidebar(
@@ -708,10 +745,15 @@ fun CalendarScreen(
                         onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
                         areLocationSuggestionsOn = areLocationSuggestionsOn,
                         onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
+                        countPastEventsToMark = viewModel::countPastEventsToMark,
+                        onMarkPastEvents = viewModel::markPastEvents,
                         categories = categories,
                         onAddCategory = viewModel::addCategory,
                         onUpdateCategory = viewModel::updateCategory,
                         onDeleteCategory = viewModel::deleteCategory,
+                        countEventsInCategory = viewModel::countEventsInCategory,
+                        onDeleteCategoryAndEvents = viewModel::deleteCategoryAndEvents,
+                        onClearEventsInCategory = viewModel::clearEventsInCategory,
                         hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
                         onToggleCategoryVisibility = viewModel::toggleCategoryVisibility,
                         spaces = spaces,
@@ -736,10 +778,15 @@ fun CalendarScreen(
             onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
             areLocationSuggestionsOn = areLocationSuggestionsOn,
             onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
+            countPastEventsToMark = viewModel::countPastEventsToMark,
+            onMarkPastEvents = viewModel::markPastEvents,
             categories = categories,
             onAddCategory = viewModel::addCategory,
             onUpdateCategory = viewModel::updateCategory,
             onDeleteCategory = viewModel::deleteCategory,
+            countEventsInCategory = viewModel::countEventsInCategory,
+            onDeleteCategoryAndEvents = viewModel::deleteCategoryAndEvents,
+            onClearEventsInCategory = viewModel::clearEventsInCategory,
             hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
             onToggleCategoryVisibility = viewModel::toggleCategoryVisibility,
             spaces = spaces,
@@ -796,6 +843,18 @@ fun CalendarScreen(
             onScopeSelected = { scope ->
                 pendingScopeAction = null
                 runWithScope(scope)
+            }
+        )
+    }
+
+    selectedEventsToDelete?.let { events ->
+        ConfirmSelectedEventsDeletionDialog(
+            events = events,
+            onDismiss = { selectedEventsToDelete = null },
+            onDelete = { deletesWholeSeries ->
+                selectedEventsToDelete = null
+                eventSelection.clear()
+                viewModel.deleteEvents(events, deletesWholeSeries)
             }
         )
     }
@@ -989,12 +1048,15 @@ private fun CalendarTimeGrid(
     onSwipeNextDay: () -> Unit,
     resizeState: EventResizeState,
     moveTracker: EventMoveTracker,
+    eventSelection: EventSelectionState,
+    onDeleteSelectedEvents: () -> Unit,
     onHourClick: (hour: Int) -> Unit,
     onEventClick: (event: CalendarEvent) -> Unit,
     onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit,
     onEventMove: (move: EventMovePreview) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val selectionMenuAnchor = rememberMenuTapAnchor()
     var accumulatedDragPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
     val swipeThresholdPx = with(density) { 80.dp.toPx() }
@@ -1026,6 +1088,9 @@ private fun CalendarTimeGrid(
             }
             .onPlaced { moveTracker.gridCoordinates = it }
             .pointerInput(moveTracker) { followEventMovePointer(moveTracker) { move -> currentOnEventMove(move) } }
+            .menuTapAnchor(selectionMenuAnchor)
+            .opensEventSelectionMenuOnRightClick(eventSelection, selectionMenuAnchor)
+            .clearsEventSelectionOnEscape(eventSelection)
     ) {
         AnimatedContent(
             targetState = selectedDate,
@@ -1047,12 +1112,14 @@ private fun CalendarTimeGrid(
                 headerHeight = headerHeight,
                 resizeState = resizeState,
                 moveTracker = moveTracker,
+                eventSelection = eventSelection,
                 onHourClick = onHourClick,
                 onEventClick = onEventClick,
                 onEventResize = onEventResize
             )
         }
         FloatingMovedEventCard(tracker = moveTracker, categories = categories, peopleById = peopleById)
+        EventSelectionMenu(eventSelection, selectionMenuAnchor, onDeleteSelectedEvents)
     }
 }
 
@@ -1068,6 +1135,7 @@ private fun DayHourGrid(
     headerHeight: Dp,
     resizeState: EventResizeState,
     moveTracker: EventMoveTracker,
+    eventSelection: EventSelectionState,
     onHourClick: (hour: Int) -> Unit,
     onEventClick: (event: CalendarEvent) -> Unit,
     onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit
@@ -1077,6 +1145,7 @@ private fun DayHourGrid(
     val density = LocalDensity.current
     val hourHeightPx = with(density) { hourHeight.toPx() }
     val bottomPadding = if (isDesktopPlatform) 0.dp else calendarSearchBarBottomPadding()
+    val haptics = LocalHapticFeedback.current
     val resizeAutoScroll = rememberEventResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
     SideEffect {
         moveTracker.autoScroll = resizeAutoScroll
@@ -1089,6 +1158,7 @@ private fun DayHourGrid(
             .fillMaxSize()
             .onPlaced { resizeAutoScroll.viewportCoordinates = it }
             .verticalScroll(scrollState)
+            .selectEventsWithBox(eventSelection) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
             .padding(top = topBarHeightDp + headerHeight, bottom = bottomPadding)
     ) {
         HourLabelColumn(hours = hours, hourHeight = hourHeight)
@@ -1106,6 +1176,7 @@ private fun DayHourGrid(
                 resizeState = resizeState,
                 resizeAutoScroll = resizeAutoScroll,
                 moveTracker = moveTracker,
+                eventSelection = eventSelection,
                 onHourClick = onHourClick,
                 onEventClick = onEventClick,
                 onEventResize = onEventResize
@@ -1169,6 +1240,7 @@ private fun DayColumnBody(
     resizeState: EventResizeState,
     resizeAutoScroll: EventResizeAutoScroll,
     moveTracker: EventMoveTracker,
+    eventSelection: EventSelectionState,
     onHourClick: (hour: Int) -> Unit,
     onEventClick: (event: CalendarEvent) -> Unit,
     onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit
@@ -1228,7 +1300,9 @@ private fun DayColumnBody(
             .onPlaced { columnCoordinates = it }
             .pointerInput(hourHeightPx) {
                 detectTapGestures { offset ->
-                    if (resizeState.eventInResizeMode != null) {
+                    if (eventSelection.hasSelection) {
+                        eventSelection.clear()
+                    } else if (resizeState.eventInResizeMode != null) {
                         resizeState.eventInResizeMode = null
                     } else {
                         val hour = (offset.y / hourHeightPx).toInt().coerceIn(0, 23)
@@ -1257,6 +1331,8 @@ private fun DayColumnBody(
         positionedEvents.forEach { positioned ->
             val event = positioned.event
             key(event.blockId, event.occurrenceDateString) {
+                val cardKey = "${event.blockId}|${event.occurrenceDateString}|$date"
+                DisposableEffect(cardKey) { onDispose { eventSelection.removeCard(cardKey) } }
                 val fullTimeRange = resizeState.preview?.takeIf { event.isSameOccurrenceAs(it.event) }?.timeRange
                     ?: event.timeRange()
                 val daysAfterStart = event.daysAfterStart(date)
@@ -1309,6 +1385,7 @@ private fun DayColumnBody(
                         resizeState.preview = null
                     },
                     onMoveStart = { pointerInWindow, pointerId, cardTopLeftInWindow, cardSize ->
+                        if (!isDesktopPlatform) eventSelection.selectOnly(event)
                         columnCoordinates?.takeIf { it.isAttached }?.let { column ->
                             moveTracker.start(
                                 event = event,
@@ -1325,17 +1402,25 @@ private fun DayColumnBody(
                     onLongClick = if (isDesktopPlatform) null else {
                         {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            resizeState.eventInResizeMode = event
+                            if (eventSelection.hasSelection) eventSelection.toggle(event) else eventSelection.selectOnly(event)
                         }
                     },
+                    isSelected = eventSelection.isSelected(event),
+                    onCommandClick = { eventSelection.toggle(event) },
                     onClick = {
-                        resizeState.eventInResizeMode = null
-                        onEventClick(event)
+                        if (!isDesktopPlatform && eventSelection.hasSelection) {
+                            eventSelection.toggle(event)
+                        } else {
+                            eventSelection.clear()
+                            resizeState.eventInResizeMode = null
+                            onEventClick(event)
+                        }
                     },
                     modifier = Modifier
                         .width(chipWidth)
                         .padding(top = topOffset)
                         .offset(x = xOffset)
+                        .onGloballyPositioned { coordinates -> eventSelection.placeCard(cardKey, event, coordinates) }
                         .alpha(if (event.isSameOccurrenceAs(moveTracker.preview?.event)) MovedEventOriginalAlpha else 1f)
                 )
             }
@@ -1423,12 +1508,15 @@ private fun MultiDayTimeGrid(
     onSwipeNext: () -> Unit,
     resizeState: EventResizeState,
     moveTracker: EventMoveTracker,
+    eventSelection: EventSelectionState,
+    onDeleteSelectedEvents: () -> Unit,
     onHourClick: (date: LocalDate, hour: Int) -> Unit,
     onEventClick: (event: CalendarEvent) -> Unit,
     onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit,
     onEventMove: (move: EventMovePreview) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val selectionMenuAnchor = rememberMenuTapAnchor()
     var accumulatedDragPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
     val swipeThresholdPx = with(density) { 80.dp.toPx() }
@@ -1461,6 +1549,9 @@ private fun MultiDayTimeGrid(
             }
             .onPlaced { moveTracker.gridCoordinates = it }
             .pointerInput(moveTracker) { followEventMovePointer(moveTracker) { move -> currentOnEventMove(move) } }
+            .menuTapAnchor(selectionMenuAnchor)
+            .opensEventSelectionMenuOnRightClick(eventSelection, selectionMenuAnchor)
+            .clearsEventSelectionOnEscape(eventSelection)
     ) {
         AnimatedContent(
             targetState = startDate,
@@ -1483,12 +1574,14 @@ private fun MultiDayTimeGrid(
                 headerHeight = headerHeight,
                 resizeState = resizeState,
                 moveTracker = moveTracker,
+                eventSelection = eventSelection,
                 onHourClick = onHourClick,
                 onEventClick = onEventClick,
                 onEventResize = onEventResize
             )
         }
         FloatingMovedEventCard(tracker = moveTracker, categories = categories, peopleById = peopleById)
+        EventSelectionMenu(eventSelection, selectionMenuAnchor, onDeleteSelectedEvents)
     }
 }
 
@@ -1505,6 +1598,7 @@ private fun MultiDayGridContent(
     headerHeight: Dp,
     resizeState: EventResizeState,
     moveTracker: EventMoveTracker,
+    eventSelection: EventSelectionState,
     onHourClick: (date: LocalDate, hour: Int) -> Unit,
     onEventClick: (event: CalendarEvent) -> Unit,
     onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit
@@ -1525,6 +1619,7 @@ private fun MultiDayGridContent(
     val density = LocalDensity.current
     val hourHeightPx = with(density) { hourHeight.toPx() }
     val bottomPadding = if (isDesktopPlatform) 0.dp else calendarSearchBarBottomPadding()
+    val haptics = LocalHapticFeedback.current
     val resizeAutoScroll = rememberEventResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
     SideEffect {
         moveTracker.autoScroll = resizeAutoScroll
@@ -1537,6 +1632,7 @@ private fun MultiDayGridContent(
             .fillMaxSize()
             .onPlaced { resizeAutoScroll.viewportCoordinates = it }
             .verticalScroll(scrollState)
+            .selectEventsWithBox(eventSelection) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
             .padding(top = topBarHeightDp + headerHeight, bottom = bottomPadding)
     ) {
         HourLabelColumn(hours = hours, hourHeight = hourHeight)
@@ -1559,6 +1655,7 @@ private fun MultiDayGridContent(
                     resizeState = resizeState,
                     resizeAutoScroll = resizeAutoScroll,
                     moveTracker = moveTracker,
+                    eventSelection = eventSelection,
                     onHourClick = { hour -> onHourClick(date, hour) },
                     onEventClick = onEventClick,
                     onEventResize = onEventResize

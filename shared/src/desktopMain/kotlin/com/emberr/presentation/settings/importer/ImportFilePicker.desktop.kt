@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.emberr.domain.importer.ImportPaths
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.import_calendar_choose_file
 import emberr.shared.generated.resources.import_emberr_picker_title
 import emberr.shared.generated.resources.import_markdown_picker_title
 import org.jetbrains.compose.resources.stringResource
@@ -37,6 +38,20 @@ actual fun rememberBackupFilePicker(onFilePicked: (String) -> Unit): () -> Unit 
         {
             val dialog = fileDialogAboveActiveWindow(latestPickerTitle)
             dialog.setFilenameFilter { _, name -> name.endsWith(".emberr", ignoreCase = true) || name.endsWith(".zip", ignoreCase = true) }
+            dialog.isVisible = true
+            dialog.files.firstOrNull()?.let { file -> latestOnFilePicked(file.absolutePath) }
+        }
+    }
+}
+
+@Composable
+actual fun rememberCalendarFilePicker(onFilePicked: (String) -> Unit): () -> Unit {
+    val latestOnFilePicked by rememberUpdatedState(onFilePicked)
+    val latestPickerTitle by rememberUpdatedState(stringResource(Res.string.import_calendar_choose_file))
+    return remember {
+        {
+            val dialog = fileDialogAboveActiveWindow(latestPickerTitle)
+            dialog.setFilenameFilter { _, name -> name.endsWith(".ics", ignoreCase = true) || name.endsWith(".zip", ignoreCase = true) }
             dialog.isVisible = true
             dialog.files.firstOrNull()?.let { file -> latestOnFilePicked(file.absolutePath) }
         }

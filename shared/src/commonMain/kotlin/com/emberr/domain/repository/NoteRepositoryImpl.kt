@@ -121,6 +121,8 @@ import com.emberr.domain.model.withCustomPropertyRemoved
 import com.emberr.domain.model.valueAsText
 import com.emberr.domain.model.searchableText
 import com.emberr.domain.model.lastDate
+import com.emberr.domain.reminders.PastEventMarking
+import com.emberr.domain.reminders.PastEventMarks
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.search.LINKED_NOTE_BLOCK_JSON_MARKER
 import com.emberr.domain.movie.WatchlistCleanup
@@ -202,6 +204,7 @@ import kotlinx.serialization.json.put
 // normal process death, so real-world data loss is essentially zero.
 
 private const val daysSearchedForNextRepeatDay = 366
+private const val SQL_VARIABLES_PER_QUERY = 500
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class NoteRepositoryImpl(
@@ -1611,6 +1614,46 @@ class NoteRepositoryImpl(
             AutoSyncTrigger.requestSync()
         }
 
+    override suspend fun countEventsInCategory(categoryId: String?): Int =
+        withContext(Dispatchers.IO) { eventsInCategory(categoryId).size }
+
+    override suspend fun deleteCategoryAndEvents(categoryId: String): List<String> =
+        withContext(Dispatchers.IO) {
+            val deletedBlockIds = clearEventsInCategory(categoryId)
+            deleteCategory(categoryId)
+            deletedBlockIds
+        }
+
+    override suspend fun clearEventsInCategory(categoryId: String?): List<String> =
+        withContext(Dispatchers.IO) { deleteEventTasks { eventsInCategory(categoryId) } }
+
+    override suspend fun deleteEventBlocks(blockIds: Set<String>): List<String> =
+        withContext(Dispatchers.IO) {
+            if (blockIds.isEmpty()) return@withContext emptyList()
+            deleteEventTasks { calendarTaskDao.getTasksOutsideTrashAcrossSpaces().filter { task -> task.blockId in blockIds } }
+        }
+
+    private suspend fun deleteEventTasks(eventsToDelete: suspend () -> List<CalendarTaskEntity>): List<String> {
+        waitUntilDailyNotesAreInAccount()
+        return SyncCoordinator.mutex.withLock {
+            val events = eventsToDelete()
+            events.groupBy { it.sourceType to it.noteId }.values.forEach { eventsInOneNote ->
+                val owner = eventsInOneNote.first()
+                val blockIdsToDelete = eventsInOneNote.map { it.blockId }.toSet()
+                saveOwnerBlocks(owner, loadOwnerBlocks(owner).map { block -> if (block.id in blockIdsToDelete) block.markDeleted() else block })
+            }
+            events.forEach { event -> calendarEventExceptionDao.deleteExceptionsForBlock(event.blockId) }
+            events.map { it.blockId }
+        }
+    }
+
+    private suspend fun eventsInCategory(categoryId: String?): List<CalendarTaskEntity> {
+        val events = calendarTaskDao.getTasksOutsideTrashAcrossSpaces().filter { task -> task.reminderTimestamp != null }
+        if (categoryId != null) return events.filter { task -> task.categoryId == categoryId }
+        val existingCategoryIds = categoryDao.getAllCategoriesOnce(ACCOUNT_SPACE_ID).map { it.categoryId }.toSet()
+        return events.filter { task -> task.categoryId == null || task.categoryId !in existingCategoryIds }
+    }
+
     override suspend fun getCategoriesModifiedSince(timestamp: Long): List<CategoryEntity> =
         categoryDao.getCategoriesModifiedSince(timestamp)
 
@@ -2675,6 +2718,67 @@ class NoteRepositoryImpl(
                 saveOwnerBlocks(task, updated)
             }
         }
+
+    override suspend fun blockIdsSavedBefore(blockIds: Collection<String>): Set<String> =
+        withContext(Dispatchers.IO) {
+            blockIds.distinct().chunked(SQL_VARIABLES_PER_QUERY).flatMap { chunk -> blockDao.findSavedBlockIdsIncludingDeleted(chunk) }.toSet()
+        }
+
+    override suspend fun getEventExceptions(blockIds: Collection<String>): List<CalendarEventExceptionEntity> =
+        withContext(Dispatchers.IO) {
+            val wantedBlockIds = blockIds.toSet()
+            calendarEventExceptionDao.getAllExceptions().filter { it.blockId in wantedBlockIds }
+        }
+
+    override suspend fun saveEventExceptions(exceptions: List<CalendarEventExceptionEntity>) =
+        withContext(Dispatchers.IO) {
+            if (exceptions.isEmpty()) return@withContext
+            calendarEventExceptionDao.upsertAll(exceptions)
+            AutoSyncTrigger.requestSync()
+        }
+
+    override suspend fun countPastEventsToMark(markAsDone: Boolean): Int =
+        withContext(Dispatchers.IO) { pastEventMarks(markAsDone).count }
+
+    override suspend fun markPastEvents(markAsDone: Boolean): Int =
+        withContext(Dispatchers.IO) {
+            waitUntilDailyNotesAreInAccount()
+            SyncCoordinator.mutex.withLock {
+                val marks = pastEventMarks(markAsDone)
+                val now = System.currentTimeMillis()
+                marks.singleEvents.groupBy { it.sourceType to it.noteId }.values.forEach { tasksInOneNote ->
+                    val owner = tasksInOneNote.first()
+                    val blockIdsToMark = tasksInOneNote.map { it.blockId }.toSet()
+                    val updated = loadOwnerBlocks(owner).map { block ->
+                        if (block is CheckboxBlock && block.id in blockIdsToMark) {
+                            block.copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
+                        } else block
+                    }
+                    saveOwnerBlocks(owner, updated)
+                }
+                if (marks.repeatingDays.isNotEmpty()) {
+                    val existingByBlockAndDate = calendarEventExceptionDao.getAllExceptions().associateBy { it.blockId to it.occurrenceDate }
+                    calendarEventExceptionDao.upsertAll(
+                        marks.repeatingDays.map { (task, date) ->
+                            val occurrenceDate = date.toString()
+                            (existingByBlockAndDate[task.blockId to occurrenceDate]
+                                ?: CalendarEventExceptionEntity(blockId = task.blockId, occurrenceDate = occurrenceDate, updatedAt = now))
+                                .copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
+                        }
+                    )
+                    AutoSyncTrigger.requestSync()
+                }
+                marks.count
+            }
+        }
+
+    private suspend fun pastEventMarks(markAsDone: Boolean): PastEventMarks =
+        PastEventMarking.plan(
+            tasks = calendarTaskDao.getTasksOutsideTrashAcrossSpaces(),
+            exceptions = calendarEventExceptionDao.getAllExceptions(),
+            markAsDone = markAsDone,
+            now = Instant.fromEpochMilliseconds(System.currentTimeMillis())
+        )
 
     override suspend fun updateTaskText(blockId: String, text: String) =
         withContext(Dispatchers.IO) {

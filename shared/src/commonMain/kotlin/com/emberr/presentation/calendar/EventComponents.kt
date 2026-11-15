@@ -72,6 +72,8 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
@@ -283,6 +285,8 @@ fun EventChip(
     resizableEdges: Set<EventResizeEdge> = EventResizeEdge.entries.toSet(),
     onMoveStart: ((pointerInWindow: Offset, pointerId: PointerId, cardTopLeftInWindow: Offset, cardSize: IntSize) -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    isSelected: Boolean = false,
+    onCommandClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val textColor = if (hasCategory) EventChipTextColor else MaterialTheme.colorScheme.onSurface
@@ -291,19 +295,29 @@ fun EventChip(
     val currentOnLongClick by rememberUpdatedState(onLongClick)
     val currentIsInResizeMode by rememberUpdatedState(isInResizeMode)
     var chipCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var wasPressedWithCommandKey by remember { mutableStateOf(false) }
 
     Surface(
         shape = EventChipShape,
         color = color,
-        border = if (isInResizeMode) BorderStroke(1.5.dp, textColor) else null,
+        border = when {
+            isSelected -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+            isInResizeMode -> BorderStroke(1.5.dp, textColor)
+            else -> null
+        },
         modifier = modifier
             .height(height)
             .clip(EventChipShape)
-            .clickable(onClick = onClick)
+            .clickable {
+                val commandClick = onCommandClick
+                if (wasPressedWithCommandKey && commandClick != null) commandClick() else onClick()
+            }
             .onPlaced { chipCoordinates = it }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    wasPressedWithCommandKey = isDesktopPlatform &&
+                        (currentEvent.keyboardModifiers.isCtrlPressed || currentEvent.keyboardModifiers.isMetaPressed)
                     if (isDesktopPlatform && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
                     val coordinates = chipCoordinates?.takeIf { it.isAttached } ?: return@awaitEachGesture
                     val downInWindow = coordinates.localToWindow(down.position)
@@ -1201,8 +1215,8 @@ private fun EventEditorChip(
     isEnabled: Boolean = true,
     opensMenu: Boolean = true
 ) {
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-    val containerColor = chipContainerColor(isSelected)
+    val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else chipContainerColor()
 
     Row(
         modifier = Modifier
@@ -1245,8 +1259,7 @@ private fun EventEditorChip(
 }
 
 @Composable
-private fun chipContainerColor(isSelected: Boolean): Color = when {
-    isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+private fun chipContainerColor(): Color = when {
     isDesktopPlatform -> MaterialTheme.colorScheme.surfaceContainerHigh
     else -> MaterialTheme.colorScheme.surfaceVariant
 }
@@ -1258,7 +1271,7 @@ private fun DetailsTogglePill(showsDetails: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .height(labelLineHeight + ChipVerticalPadding * 2)
             .clip(ChipShape)
-            .background(chipContainerColor(isSelected = false))
+            .background(chipContainerColor())
             .clickable(onClick = onClick)
             .padding(horizontal = ChipHorizontalPadding),
         contentAlignment = Alignment.Center

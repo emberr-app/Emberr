@@ -473,6 +473,21 @@ val sharedModule = module {
             appScope = get(named("AppScope"))
         )
     }
+    single { com.emberr.domain.importer.ics.CalendarLinkDownloader() }
+    single {
+        com.emberr.domain.importer.ics.IcsCalendarImporter(
+            repository = get(),
+            reminderRescheduler = get()
+        )
+    }
+    viewModel {
+        com.emberr.presentation.settings.importer.CalendarImportViewModel(
+            calendarFileReader = get(),
+            calendarLinkDownloader = get(),
+            calendarImporter = get(),
+            appScope = get(named("AppScope"))
+        )
+    }
     viewModel {
         com.emberr.presentation.settings.importer.EmberrImportViewModel(
             backupFileReader = get(),

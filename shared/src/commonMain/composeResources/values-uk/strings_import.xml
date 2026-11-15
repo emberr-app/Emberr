@@ -113,4 +113,70 @@
     <string name="import_markdown_skipped_files">Пропущено %1$d: %2$s</string>
     <string name="import_markdown_choose_different_files">Вибрати інші файли</string>
     <string name="import_markdown_picker_title">Виберіть файли для імпорту</string>
+    <string name="import_calendar">Календар (.ics)</string>
+    <string name="import_calendar_subtitle">Події з Google Calendar, Outlook, Apple Calendar та інших застосунків.</string>
+    <string name="import_calendar_choose_file">Виберіть файл календаря</string>
+    <string name="import_calendar_choose_file_hint">Файл .ics або .zip з Google</string>
+    <string name="import_calendar_reading">Читання календаря…</string>
+    <string name="import_calendar_choose_different_file">Вибрати інший файл</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d подія</item>
+        <item quantity="few">%1$d події</item>
+        <item quantity="many">%1$d подій</item>
+        <item quantity="other">%1$d події</item>
+    </plurals>
+    <string name="import_calendar_category_line">Події без категорії потраплять у «%1$s».</string>
+    <string name="import_calendar_importing">Додавання подій…</string>
+    <string name="import_calendar_finished">Календар імпортовано</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">Додано %1$d подію</item>
+        <item quantity="few">Додано %1$d події</item>
+        <item quantity="many">Додано %1$d подій</item>
+        <item quantity="other">Додано %1$d події</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">Оновлено %1$d подію</item>
+        <item quantity="few">Оновлено %1$d події</item>
+        <item quantity="many">Оновлено %1$d подій</item>
+        <item quantity="other">Оновлено %1$d події</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">Пропущено %1$d видалену вами подію</item>
+        <item quantity="few">Пропущено %1$d видалені вами події</item>
+        <item quantity="many">Пропущено %1$d видалених вами подій</item>
+        <item quantity="other">Пропущено %1$d видаленої вами події</item>
+    </plurals>
+    <string name="import_calendar_failed">Не вдалося імпортувати</string>
+    <string name="import_calendar_not_a_calendar">Це не файл календаря.</string>
+    <string name="import_calendar_no_events">У цьому календарі немає подій.</string>
+    <string name="import_calendar_too_large">Файл календаря завеликий.</string>
+    <string name="import_calendar_cannot_read">Не вдалося прочитати цей файл.</string>
+    <string name="import_calendar_repeat_note">Ця подія повторюється так, як Emberr поки не вміє показувати, тому додано лише її першу дату.</string>
+    <string name="import_calendar_link_placeholder">Або вставте посилання на календар</string>
+    <string name="import_calendar_download">Завантажити</string>
+    <string name="import_calendar_not_a_link">Це не схоже на посилання на календар.</string>
+    <string name="import_calendar_no_connection">Не вдалося підключитися. Перевірте з'єднання з інтернетом.</string>
+    <string name="import_calendar_download_failed">Не вдалося завантажити цей календар.</string>
+    <string name="import_calendar_calendars_to_import">Календарі для імпорту</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d календар</item>
+        <item quantity="few">%1$d календарі</item>
+        <item quantity="many">%1$d календарів</item>
+        <item quantity="other">%1$d календаря</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">Усі календарі (%1$d)</item>
+        <item quantity="few">Усі календарі (%1$d)</item>
+        <item quantity="many">Усі календарі (%1$d)</item>
+        <item quantity="other">Усі календарі (%1$d)</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%1$d з %2$d календарів</item>
+        <item quantity="few">%1$d з %2$d календарів</item>
+        <item quantity="many">%1$d з %2$d календарів</item>
+        <item quantity="other">%1$d з %2$d календарів</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Жодного</string>
+    <string name="import_calendar_free_busy_hint">Усі події називаються «%1$s», тож це посилання, можливо, показує лише зайнятість. Використайте секретну адресу у форматі iCal, щоб отримати назви.</string>
+    <string name="import_calendar_bring_back_deleted">Додати знову</string>
 </resources>

@@ -83,4 +83,49 @@
     <string name="import_markdown_skipped_files">已跳过 %1$d 个：%2$s</string>
     <string name="import_markdown_choose_different_files">选择其他文件</string>
     <string name="import_markdown_picker_title">选择要导入的文件</string>
+    <string name="import_calendar">日历 (.ics)</string>
+    <string name="import_calendar_subtitle">来自 Google Calendar、Outlook、Apple Calendar 和其他应用的日程。</string>
+    <string name="import_calendar_choose_file">选择日历文件</string>
+    <string name="import_calendar_choose_file_hint">.ics 文件，或来自 Google 的 .zip</string>
+    <string name="import_calendar_reading">正在读取日历…</string>
+    <string name="import_calendar_choose_different_file">选择其他文件</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="other">%1$d 个日程</item>
+    </plurals>
+    <string name="import_calendar_category_line">没有分类的日程会放入"%1$s"。</string>
+    <string name="import_calendar_importing">正在添加日程…</string>
+    <string name="import_calendar_finished">日历已导入</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="other">已添加 %1$d 个日程</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="other">已更新 %1$d 个日程</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="other">已跳过 %1$d 个你删除过的日程</item>
+    </plurals>
+    <string name="import_calendar_failed">导入失败</string>
+    <string name="import_calendar_not_a_calendar">这不是日历文件。</string>
+    <string name="import_calendar_no_events">这个日历没有日程。</string>
+    <string name="import_calendar_too_large">这个日历文件太大。</string>
+    <string name="import_calendar_cannot_read">无法读取此文件。</string>
+    <string name="import_calendar_repeat_note">此日程的重复方式 Emberr 暂时无法显示，所以只添加了第一个日期。</string>
+    <string name="import_calendar_link_placeholder">或粘贴日历链接</string>
+    <string name="import_calendar_download">下载</string>
+    <string name="import_calendar_not_a_link">这看起来不是日历链接。</string>
+    <string name="import_calendar_no_connection">无法连接。请检查网络连接。</string>
+    <string name="import_calendar_download_failed">无法下载此日历。</string>
+    <string name="import_calendar_calendars_to_import">要导入的日历</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="other">%1$d 个日历</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="other">全部 %1$d 个日历</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="other">%2$d 个日历中的 %1$d 个</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">无</string>
+    <string name="import_calendar_free_busy_hint">所有日程都叫"%1$s"，这个链接可能只共享忙碌/空闲时间。请使用 iCal 格式的私密地址来获取日程标题。</string>
+    <string name="import_calendar_bring_back_deleted">重新添加</string>
 </resources>

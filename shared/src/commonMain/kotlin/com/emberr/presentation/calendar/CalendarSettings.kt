@@ -109,6 +109,24 @@ import kotlin.time.Clock
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import com.emberr.domain.util.system.showNativeToast
+import com.emberr.presentation.shared.components.EmberrAlertDialog
+import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import org.jetbrains.compose.resources.pluralStringResource
+import emberr.shared.generated.resources.calendar_mark_as_done
+import emberr.shared.generated.resources.calendar_mark_as_not_done
+import emberr.shared.generated.resources.calendar_mark_past_events_done
+import emberr.shared.generated.resources.calendar_mark_past_events_done_question
+import emberr.shared.generated.resources.calendar_mark_past_events_not_done
+import emberr.shared.generated.resources.calendar_mark_past_events_not_done_question
+import emberr.shared.generated.resources.calendar_no_past_events_to_change
+import emberr.shared.generated.resources.calendar_past_events
+import emberr.shared.generated.resources.calendar_past_events_repeating_note
+import emberr.shared.generated.resources.check_square
+import emberr.shared.generated.resources.undo_circle
+import emberr.shared.generated.resources.common_cancel
 
 private val SidebarShape = RoundedCornerShape(22.dp)
 private val SidebarEdgePadding = 12.dp
@@ -280,10 +298,15 @@ fun CalendarSettingsContent(
     onFirstDayOfWeekPreferenceChange: (FirstDayOfWeekPreference) -> Unit,
     areLocationSuggestionsOn: Boolean,
     onLocationSuggestionsOnChange: (Boolean) -> Unit,
+    countPastEventsToMark: (markAsDone: Boolean, onCounted: (count: Int) -> Unit) -> Unit,
+    onMarkPastEvents: (markAsDone: Boolean) -> Unit,
     categories: List<CalendarCategory>,
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
     onDeleteCategory: (id: String) -> Unit,
+    countEventsInCategory: (id: String?, onCounted: (count: Int) -> Unit) -> Unit,
+    onDeleteCategoryAndEvents: (id: String) -> Unit,
+    onClearEventsInCategory: (id: String?) -> Unit,
     hiddenCategoryVisibilityKeys: Set<String>,
     onToggleCategoryVisibility: (visibilityKey: String) -> Unit,
     spaces: List<SpaceEntity>,
@@ -297,6 +320,13 @@ fun CalendarSettingsContent(
 ) {
     var showFirstDayOfWeekOptions by remember { mutableStateOf(false) }
     var showBirthdayReminderTimePicker by remember { mutableStateOf(false) }
+    var pastEventsMarkToConfirm by remember { mutableStateOf<PastEventsMarkToConfirm?>(null) }
+    val noPastEventsToChange = stringResource(Res.string.calendar_no_past_events_to_change)
+    val askToMarkPastEvents: (Boolean) -> Unit = { markAsDone ->
+        countPastEventsToMark(markAsDone) { count ->
+            if (count == 0) showNativeToast(noPastEventsToChange) else pastEventsMarkToConfirm = PastEventsMarkToConfirm(markAsDone, count)
+        }
+    }
     val cardColor = when {
         LocalAppIsDark.current -> MaterialTheme.colorScheme.surfaceVariant
         !isDesktopPlatform -> MaterialTheme.colorScheme.surface
@@ -328,6 +358,9 @@ fun CalendarSettingsContent(
             onAddCategory = onAddCategory,
             onUpdateCategory = onUpdateCategory,
             onDeleteCategory = onDeleteCategory,
+            countEventsInCategory = countEventsInCategory,
+            onDeleteCategoryAndEvents = onDeleteCategoryAndEvents,
+            onClearEventsInCategory = onClearEventsInCategory,
             hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
             onToggleCategoryVisibility = onToggleCategoryVisibility,
             spaces = spaces,
@@ -359,6 +392,20 @@ fun CalendarSettingsContent(
                 subtitle = stringResource(Res.string.calendar_location_suggestions_subtitle),
                 isChecked = areLocationSuggestionsOn,
                 onCheckedChange = onLocationSuggestionsOnChange
+            )
+        }
+
+        SettingsGroup(title = stringResource(Res.string.calendar_past_events), cardColor = cardColor) {
+            SettingsActionRow(
+                icon = painterResource(Res.drawable.check_square),
+                title = stringResource(Res.string.calendar_mark_past_events_done),
+                onClick = { askToMarkPastEvents(true) }
+            )
+            SettingsDivider()
+            SettingsActionRow(
+                icon = painterResource(Res.drawable.undo_circle),
+                title = stringResource(Res.string.calendar_mark_past_events_not_done),
+                onClick = { askToMarkPastEvents(false) }
             )
         }
 
@@ -424,6 +471,17 @@ fun CalendarSettingsContent(
             }
         }
     }
+
+    pastEventsMarkToConfirm?.let { markToConfirm ->
+        ConfirmPastEventsMarkDialog(
+            markToConfirm = markToConfirm,
+            onDismiss = { pastEventsMarkToConfirm = null },
+            onConfirm = {
+                pastEventsMarkToConfirm = null
+                onMarkPastEvents(markToConfirm.markAsDone)
+            }
+        )
+    }
 }
 
 private fun todayAtMinuteOfDay(minuteOfDay: Int): Long {
@@ -432,6 +490,44 @@ private fun todayAtMinuteOfDay(minuteOfDay: Int): Long {
         .atTime(hour = minuteOfDay / 60, minute = minuteOfDay % 60)
         .toInstant(timeZone)
         .toEpochMilliseconds()
+}
+
+private class PastEventsMarkToConfirm(val markAsDone: Boolean, val count: Int)
+
+@Composable
+private fun ConfirmPastEventsMarkDialog(
+    markToConfirm: PastEventsMarkToConfirm,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    val question = if (markToConfirm.markAsDone) {
+        Res.plurals.calendar_mark_past_events_done_question
+    } else {
+        Res.plurals.calendar_mark_past_events_not_done_question
+    }
+    EmberrAlertDialog(
+        onDismissRequest = onDismiss,
+        title = pluralStringResource(question, markToConfirm.count, markToConfirm.count)
+    ) {
+        Text(
+            text = stringResource(Res.string.calendar_past_events_repeating_note),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+        )
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.common_cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            )
+            EmberrButtonPrimary(
+                text = stringResource(if (markToConfirm.markAsDone) Res.string.calendar_mark_as_done else Res.string.calendar_mark_as_not_done),
+                onClick = onConfirm,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
 }
 
 @Composable

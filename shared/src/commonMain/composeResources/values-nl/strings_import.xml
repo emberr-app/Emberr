@@ -93,4 +93,56 @@
     <string name="import_markdown_skipped_files">%1$d overgeslagen: %2$s</string>
     <string name="import_markdown_choose_different_files">Kies andere bestanden</string>
     <string name="import_markdown_picker_title">Kies bestanden om te importeren</string>
+    <string name="import_calendar">Agenda (.ics)</string>
+    <string name="import_calendar_subtitle">Afspraken uit Google Calendar, Outlook, Apple Calendar en andere apps.</string>
+    <string name="import_calendar_choose_file">Kies een agendabestand</string>
+    <string name="import_calendar_choose_file_hint">.ics-bestand, of .zip van Google</string>
+    <string name="import_calendar_reading">Agenda wordt gelezen…</string>
+    <string name="import_calendar_choose_different_file">Ander bestand kiezen</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d afspraak</item>
+        <item quantity="other">%1$d afspraken</item>
+    </plurals>
+    <string name="import_calendar_category_line">Afspraken zonder categorie komen in "%1$s".</string>
+    <string name="import_calendar_importing">Afspraken worden toegevoegd…</string>
+    <string name="import_calendar_finished">Agenda geïmporteerd</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">%1$d afspraak toegevoegd</item>
+        <item quantity="other">%1$d afspraken toegevoegd</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">%1$d afspraak bijgewerkt</item>
+        <item quantity="other">%1$d afspraken bijgewerkt</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">%1$d afspraak die je had verwijderd, is niet opnieuw toegevoegd</item>
+        <item quantity="other">%1$d afspraken die je had verwijderd, zijn niet opnieuw toegevoegd</item>
+    </plurals>
+    <string name="import_calendar_failed">Import mislukt</string>
+    <string name="import_calendar_not_a_calendar">Dit is geen agendabestand.</string>
+    <string name="import_calendar_no_events">Deze agenda heeft geen afspraken.</string>
+    <string name="import_calendar_too_large">Dit agendabestand is te groot.</string>
+    <string name="import_calendar_cannot_read">Kan dit bestand niet lezen.</string>
+    <string name="import_calendar_repeat_note">Deze afspraak herhaalt zich op een manier die Emberr nog niet kan tonen, dus alleen de eerste datum is toegevoegd.</string>
+    <string name="import_calendar_link_placeholder">Of plak een agendalink</string>
+    <string name="import_calendar_download">Downloaden</string>
+    <string name="import_calendar_not_a_link">Dit lijkt geen agendalink.</string>
+    <string name="import_calendar_no_connection">Kan geen verbinding maken. Controleer je internetverbinding.</string>
+    <string name="import_calendar_download_failed">Kan deze agenda niet downloaden.</string>
+    <string name="import_calendar_calendars_to_import">Te importeren agenda's</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d agenda</item>
+        <item quantity="other">%1$d agenda's</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">Alle %1$d agenda's</item>
+        <item quantity="other">Alle %1$d agenda's</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%1$d van %2$d agenda's</item>
+        <item quantity="other">%1$d van %2$d agenda's</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Geen</string>
+    <string name="import_calendar_free_busy_hint">Alle afspraken heten "%1$s", dus deze link deelt misschien alleen beschikbaarheid. Gebruik het geheime adres in iCal-indeling om de titels te krijgen.</string>
+    <string name="import_calendar_bring_back_deleted">Opnieuw toevoegen</string>
 </resources>

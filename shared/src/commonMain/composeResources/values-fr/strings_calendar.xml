@@ -147,4 +147,49 @@
     <string name="calendar_scope_all_future_events">Tous les événements à venir</string>
     <string name="calendar_scope_all_past_events">Tous les événements passés</string>
     <string name="calendar_scope_all_events">Tous les événements</string>
+    <string name="calendar_past_events">Événements passés</string>
+    <string name="calendar_mark_past_events_done">Tout marquer comme terminé</string>
+    <string name="calendar_mark_past_events_not_done">Tout marquer comme non terminé</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">Marquer %1$d événement passé comme terminé ?</item>
+        <item quantity="other">Marquer %1$d événements passés comme terminés ?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">Marquer %1$d événement passé comme non terminé ?</item>
+        <item quantity="other">Marquer %1$d événements passés comme non terminés ?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Chaque jour passé d'un événement récurrent compte comme un événement.</string>
+    <string name="calendar_mark_as_done">Marquer comme terminés</string>
+    <string name="calendar_mark_as_not_done">Marquer comme non terminés</string>
+    <string name="calendar_no_past_events_to_change">Aucun événement passé à modifier.</string>
+    <string name="calendar_delete_category_question">Supprimer "%1$s" ?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d événement utilise cette catégorie.</item>
+        <item quantity="other">%1$d événements utilisent cette catégorie.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Les événements ajoutés dans des notes sont aussi retirés de ces notes.</string>
+    <string name="calendar_delete_category_and_events">Supprimer la catégorie et les événements</string>
+    <string name="calendar_delete_category_only">Supprimer seulement la catégorie</string>
+    <string name="calendar_clear_events">Effacer les événements</string>
+    <string name="calendar_clear">Effacer</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">Effacer %1$d événement de "%2$s" ?</item>
+        <item quantity="other">Effacer %1$d événements de "%2$s" ?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">Effacer %1$d événement sans catégorie ?</item>
+        <item quantity="other">Effacer %1$d événements sans catégorie ?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">Aucun événement à effacer.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">Supprimer %1$d événement</item>
+        <item quantity="other">Supprimer %1$d événements</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">Supprimer %1$d événement ?</item>
+        <item quantity="other">Supprimer %1$d événements ?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Certains de ces événements se répètent.</string>
+    <string name="calendar_delete_these_days">Supprimer ces jours</string>
+    <string name="calendar_delete_whole_series">Supprimer toute la série</string>
 </resources>
