@@ -21,7 +21,7 @@ import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.at
 import emberr.shared.generated.resources.bookmark
 import emberr.shared.generated.resources.calendar_date
-import emberr.shared.generated.resources.calendar_day
+import emberr.shared.generated.resources.calendar_weekday
 import emberr.shared.generated.resources.card_edit2
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.clock_circle
@@ -223,7 +223,7 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.SELECT_BLOCK -> ToolbarItemDrawable(Res.drawable.mouse_square2, item, tint, 16.dp)
         KeyboardToolbarItem.CURRENT_TIME -> ToolbarItemDrawable(Res.drawable.clock_circle, item, tint, 17.dp)
         KeyboardToolbarItem.CURRENT_DATE -> ToolbarItemDrawable(Res.drawable.calendar_date, item, tint, 17.dp)
-        KeyboardToolbarItem.CURRENT_WEEKDAY -> ToolbarItemDrawable(Res.drawable.calendar_day, item, tint, 17.dp)
+        KeyboardToolbarItem.CURRENT_WEEKDAY -> ToolbarItemDrawable(Res.drawable.calendar_weekday, item, tint, 17.dp)
         KeyboardToolbarItem.TEXT -> Icon(Icons.AutoMirrored.Filled.Subject, item.label(), tint = tint, modifier = Modifier.size(19.dp))
         KeyboardToolbarItem.HEADING_1 -> Text("H1", style = MaterialTheme.typography.labelSmall, color = tint)
         KeyboardToolbarItem.HEADING_2 -> Text("H2", style = MaterialTheme.typography.labelSmall, color = tint)

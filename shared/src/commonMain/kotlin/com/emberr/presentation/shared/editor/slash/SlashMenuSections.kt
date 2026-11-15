@@ -18,7 +18,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.bookmark
 import emberr.shared.generated.resources.calendar_date
-import emberr.shared.generated.resources.calendar_day
+import emberr.shared.generated.resources.calendar_weekday
 import emberr.shared.generated.resources.card_edit2
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.clock_circle
@@ -267,7 +267,7 @@ fun dateAndTimeSlashMenuSection(
         SlashMenuItemData(labels[Res.string.editor_current_date], Res.drawable.calendar_date) {
             onInsertText(dateTextToInsert(insertsTemplatePlaceholders))
         },
-        SlashMenuItemData(labels[Res.string.editor_current_weekday], Res.drawable.calendar_day) {
+        SlashMenuItemData(labels[Res.string.editor_current_weekday], Res.drawable.calendar_weekday) {
             onInsertText(weekdayTextToInsert(insertsTemplatePlaceholders))
         }
     ))
