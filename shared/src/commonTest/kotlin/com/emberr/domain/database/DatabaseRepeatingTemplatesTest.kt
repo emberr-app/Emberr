@@ -69,4 +69,15 @@ class DatabaseRepeatingTemplatesTest {
         assertEquals(true, setUpEarly.occursOn(saturday))
         assertEquals(true, setUpWithoutATime.occursOn(saturday))
     }
+
+    @Test
+    fun changingTheTimeOfARepeatStartedTodaySkipsTodayOnlyWhenTheNewTimeHasAlreadyPassed() {
+        val startedToday = repeat(DatabaseRepeatFrequency.DAILY).copy(startsOn = sunday)
+        val startedEarlier = repeat(DatabaseRepeatFrequency.DAILY).copy(skipsFirstDay = true)
+        val tenAm = LocalDateTime(sunday, LocalTime(10, 0))
+
+        assertEquals(true, startedToday.withTime(LocalTime(9, 0), tenAm).skipsFirstDay)
+        assertEquals(false, startedToday.withTime(LocalTime(11, 0), tenAm).skipsFirstDay)
+        assertEquals(true, startedEarlier.withTime(LocalTime(11, 0), tenAm).skipsFirstDay)
+    }
 }

@@ -52,4 +52,18 @@ class NoteSearchIgnoresCaseAndAccentsTest {
         assertEquals(listOf("percent"), idsFoundBy("0%"))
         assertEquals(emptyList(), idsFoundBy("ü_er"))
     }
+
+    @Test
+    fun searchTreatsStarQuestionMarkAndBracketAsPlainCharacters() = runTest {
+        noteDao.insertOrUpdateMetadata(note("star", "a*b"))
+        noteDao.insertOrUpdateMetadata(note("anything-between", "axxb"))
+        noteDao.insertOrUpdateMetadata(note("question", "a?b"))
+        noteDao.insertOrUpdateMetadata(note("any-letter", "axb"))
+        noteDao.insertOrUpdateMetadata(note("bracket", "[x] list"))
+        noteDao.insertOrUpdateMetadata(note("plain", "x list"))
+
+        assertEquals(listOf("star"), idsFoundBy("a*b"))
+        assertEquals(listOf("question"), idsFoundBy("a?b"))
+        assertEquals(listOf("bracket"), idsFoundBy("[x]"))
+    }
 }
