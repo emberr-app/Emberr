@@ -3,6 +3,7 @@ package com.emberr.di
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
+import android.text.format.DateFormat
 import app.cash.sqldelight.db.SqlDriver
 import com.emberr.core.security.AesGcmEncryptionManager
 import com.emberr.core.security.AndroidSecretCipher
@@ -12,6 +13,9 @@ import com.emberr.core.security.TinkSecretStore
 import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.data.local.prefs.AndroidSettingsManager
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.domain.template.TemplatePlaceholderValuesProvider
+import com.emberr.domain.template.templatePlaceholderValuesNow
+import com.emberr.domain.util.time.timeFormatPreferenceNamed
 import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BookmarkBlockDao
@@ -86,14 +90,13 @@ val androidModule = module {
     single<AudioRecorder> { AndroidAudioRecorder(androidContext()) }
     single<ImportFileReader> { AndroidImportFileReader(androidContext()) }
     single<CalendarFileReader> { AndroidCalendarFileReader(androidContext()) }
-    single<com.emberr.domain.template.TemplatePlaceholderValuesProvider> {
+    single<TemplatePlaceholderValuesProvider> {
         val context = androidContext()
         val settingsManager = get<SettingsManager>()
-        com.emberr.domain.template.TemplatePlaceholderValuesProvider {
-            com.emberr.domain.template.templatePlaceholderValuesNow(
-                usesTwentyFourHourClock = com.emberr.domain.util.time
-                    .timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
-                    .usesTwentyFourHourClock(android.text.format.DateFormat.is24HourFormat(context))
+        TemplatePlaceholderValuesProvider {
+            templatePlaceholderValuesNow(
+                usesTwentyFourHourClock = timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
+                    .usesTwentyFourHourClock(DateFormat.is24HourFormat(context))
             )
         }
     }

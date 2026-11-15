@@ -70,13 +70,10 @@ import com.emberr.presentation.shared.editor.mention.mentionMenuSections
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuContent
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
-import com.emberr.domain.template.TEMPLATE_DATE_PLACEHOLDER
-import com.emberr.domain.template.TEMPLATE_TIME_PLACEHOLDER
-import com.emberr.domain.template.TEMPLATE_WEEKDAY_PLACEHOLDER
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
-import com.emberr.presentation.shared.editor.text.currentDateText
-import com.emberr.presentation.shared.editor.text.currentTimeText
-import com.emberr.presentation.shared.editor.text.currentWeekdayText
+import com.emberr.presentation.shared.editor.text.dateTextToInsert
+import com.emberr.presentation.shared.editor.text.timeTextToInsert
+import com.emberr.presentation.shared.editor.text.weekdayTextToInsert
 import emberr.shared.generated.resources.editor_close_keyboard
 import emberr.shared.generated.resources.editor_close_keyboard_title_case
 import org.jetbrains.compose.resources.stringResource
@@ -185,9 +182,9 @@ fun EditorToolbar(
                 keyboardController?.hide()
                 onSelectCurrentBlock()
             }
-            KeyboardToolbarItem.CURRENT_TIME -> insertTextAtCursor(if (isEditingTemplate) TEMPLATE_TIME_PLACEHOLDER else currentTimeText(usesTwentyFourHourClock))
-            KeyboardToolbarItem.CURRENT_DATE -> insertTextAtCursor(if (isEditingTemplate) TEMPLATE_DATE_PLACEHOLDER else currentDateText())
-            KeyboardToolbarItem.CURRENT_WEEKDAY -> insertTextAtCursor(if (isEditingTemplate) TEMPLATE_WEEKDAY_PLACEHOLDER else currentWeekdayText())
+            KeyboardToolbarItem.CURRENT_TIME -> insertTextAtCursor(timeTextToInsert(isEditingTemplate, usesTwentyFourHourClock))
+            KeyboardToolbarItem.CURRENT_DATE -> insertTextAtCursor(dateTextToInsert(isEditingTemplate))
+            KeyboardToolbarItem.CURRENT_WEEKDAY -> insertTextAtCursor(weekdayTextToInsert(isEditingTemplate))
             KeyboardToolbarItem.TEXT -> onChangeBlockType("text")
             KeyboardToolbarItem.HEADING_1 -> onChangeBlockType("h1")
             KeyboardToolbarItem.HEADING_2 -> onChangeBlockType("h2")

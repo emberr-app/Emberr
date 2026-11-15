@@ -2,6 +2,7 @@ package com.emberr.presentation.shared.editor.text
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import com.emberr.domain.template.TemplatePlaceholder
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.formatTimeOfDay
@@ -21,6 +22,15 @@ fun currentDateText(): String =
 
 fun currentWeekdayText(): String =
     weekdayName(Clock.System.todayIn(TimeZone.currentSystemDefault()).dayOfWeek)
+
+fun timeTextToInsert(insertsTemplatePlaceholder: Boolean, usesTwentyFourHourClock: Boolean): String =
+    if (insertsTemplatePlaceholder) TemplatePlaceholder.TIME.text else currentTimeText(usesTwentyFourHourClock)
+
+fun dateTextToInsert(insertsTemplatePlaceholder: Boolean): String =
+    if (insertsTemplatePlaceholder) TemplatePlaceholder.DATE.text else currentDateText()
+
+fun weekdayTextToInsert(insertsTemplatePlaceholder: Boolean): String =
+    if (insertsTemplatePlaceholder) TemplatePlaceholder.WEEKDAY.text else currentWeekdayText()
 
 fun TextFieldValue.withTextInsertedAtCursor(text: String): TextFieldValue {
     val selectionStart = selection.min
