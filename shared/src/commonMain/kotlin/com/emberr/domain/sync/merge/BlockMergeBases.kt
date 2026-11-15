@@ -5,6 +5,7 @@ import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
+import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.mergeableTextOrNull
 import kotlinx.serialization.json.Json
 
@@ -19,7 +20,7 @@ suspend fun BlockMergeBaseDao.rememberBlocksBothSidesHave(noteId: String, blocks
     val (deletedBlocks, liveBlocks) = blocks.filter { it.noteId == noteId }.partition { it.isDeleted }
     val savedJsonByBlockId = getBasesOfNote(noteId).associate { it.blockId to it.blockDataJson }
     val changedTextBlocks = liveBlocks.filter { block ->
-        savedJsonByBlockId[block.blockId] != block.blockDataJson && holdsText(block.blockDataJson)
+        savedJsonByBlockId[block.blockId] != block.blockDataJson && holdsMergeableContent(block.blockDataJson)
     }
     if (changedTextBlocks.isNotEmpty()) {
         upsertBases(changedTextBlocks.map { BlockMergeBaseEntity(noteId, it.blockId, it.blockDataJson, it.updatedAt) })
@@ -57,9 +58,10 @@ suspend fun BlockMergeBaseDao.rememberDecodedBlocksBothSidesHave(noteId: String,
     )
 }
 
-private fun holdsText(blockDataJson: String): Boolean =
+private fun holdsMergeableContent(blockDataJson: String): Boolean =
     try {
-        baseBlockJson.decodeFromString(NoteBlockSerializer, blockDataJson).mergeableTextOrNull() != null
+        val block = baseBlockJson.decodeFromString(NoteBlockSerializer, blockDataJson)
+        block.mergeableTextOrNull() != null || block is TableBlock
     } catch (_: Exception) {
         false
     }
