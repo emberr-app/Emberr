@@ -279,4 +279,14 @@ class DatabaseSettingTimesTest {
         assertEquals("New title", merged.title)
         assertEquals(listOf(statusColumn), merged.columns)
     }
+
+    @Test
+    fun anUnknownActiveViewFallsBackToTheFirstView() {
+        val gallery = DatabaseView(id = "gallery-id", name = "Gallery", type = DatabaseViewType.GALLERY)
+        val result = DatabaseBlock(id = "block", databaseId = "books")
+            .withViewAdded(gallery)
+            .copy(activeViewId = "deleted-elsewhere")
+
+        assertEquals(DEFAULT_VIEW_ID, result.activeView().id)
+    }
 }

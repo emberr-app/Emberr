@@ -6,6 +6,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class UnknownBlockTest {
 
@@ -87,6 +88,21 @@ class UnknownBlockTest {
                 json.encodeToString(NoteBlock.serializer(), block),
                 json.encodeToString(NoteBlockSerializer, block),
                 "saved format changed for ${block::class.simpleName}"
+            )
+        }
+    }
+
+    @Test
+    fun everyBlockTypeCanBeMarkedDeletedAndGetsAFreshTimestamp() {
+        val before = System.currentTimeMillis()
+
+        TestNoteBlocks.oneOfEveryBlockType().forEach { block ->
+            val deleted = block.markDeleted()
+
+            assertTrue(deleted.isDeleted, "${block::class.simpleName} could not be marked deleted")
+            assertTrue(
+                deleted.updatedAt >= before,
+                "${block::class.simpleName} kept a stale timestamp after deletion"
             )
         }
     }
