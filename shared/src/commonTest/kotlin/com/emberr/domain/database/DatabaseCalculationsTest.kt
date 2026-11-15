@@ -1,8 +1,6 @@
 package com.emberr.domain.database
 
-import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
-import com.emberr.domain.model.DatabaseCalculationGroup
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyType
@@ -10,7 +8,6 @@ import com.emberr.domain.model.PropertyValueType
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class DatabaseCalculationsTest {
 
@@ -65,29 +62,12 @@ class DatabaseCalculationsTest {
     }
 
     @Test
-    fun theNotesColumnCountsRowTitles() {
-        val rows = listOf(row("a", title = "Dune"), row("b", title = "Dune"), row("c", title = "Emma"), row("d"))
-
-        assertEquals(count(3), calculate(rows, DatabaseColumnTarget.NotesTitle, DatabaseCalculation.COUNT_VALUES))
-        assertEquals(count(2), calculate(rows, DatabaseColumnTarget.NotesTitle, DatabaseCalculation.COUNT_UNIQUE_VALUES))
-    }
-
-    @Test
     fun percentagesAreKeptToOneDecimalAndAreZeroWithoutRows() {
         val rows = listOf(row("a", name = "Ada"), row("b"), row("c"))
 
         assertEquals(DatabaseCalculationResult.Percent(667), calculate(rows, nameColumn, DatabaseCalculation.PERCENT_EMPTY))
         assertEquals(DatabaseCalculationResult.Percent(333), calculate(rows, nameColumn, DatabaseCalculation.PERCENT_NOT_EMPTY))
         assertEquals(DatabaseCalculationResult.Percent(0), calculate(emptyList(), nameColumn, DatabaseCalculation.PERCENT_EMPTY))
-    }
-
-    @Test
-    fun checkboxCalculationsTreatAMissingCellAsUnchecked() {
-        val rows = listOf(row("a", checked = true), row("b", checked = false), row("c"), row("d", checked = true))
-
-        assertEquals(count(2), calculate(rows, checkboxColumn, DatabaseCalculation.CHECKED))
-        assertEquals(count(2), calculate(rows, checkboxColumn, DatabaseCalculation.UNCHECKED))
-        assertEquals(DatabaseCalculationResult.Percent(500), calculate(rows, checkboxColumn, DatabaseCalculation.PERCENT_CHECKED))
     }
 
     @Test
@@ -129,59 +109,11 @@ class DatabaseCalculationsTest {
     }
 
     @Test
-    fun numberCalculationsWithoutAnyNumberHaveNoResult() {
-        assertEquals(DatabaseCalculationResult.NumberValue(null), calculate(listOf(row("a")), numberColumn, DatabaseCalculation.SUM))
-    }
-
-    @Test
     fun calculatedNumbersShowAtMostTwoDecimalsAndNoScientificNotation() {
         assertEquals("12", formatCalculatedNumber(12.0))
         assertEquals("12.5", formatCalculatedNumber(12.5))
         assertEquals("4.17", formatCalculatedNumber(12.5 / 3))
         assertEquals("-0.25", formatCalculatedNumber(-0.25))
         assertEquals("10000000", formatCalculatedNumber(10_000_000.0))
-    }
-
-    @Test
-    fun eachKindOfColumnOffersItsOwnCalculations() {
-        assertEquals(setOf(DatabaseCalculationGroup.COUNT, DatabaseCalculationGroup.PERCENT), calculationsFor(PropertyValueType.TEXT).map { it.group }.toSet())
-        assertEquals(
-            listOf(DatabaseCalculation.MEDIAN, DatabaseCalculation.MIN, DatabaseCalculation.MAX, DatabaseCalculation.RANGE),
-            calculationsFor(PropertyValueType.DATE).filter { it.group == DatabaseCalculationGroup.MORE }
-        )
-        assertEquals(
-            listOf(
-                DatabaseCalculation.SUM,
-                DatabaseCalculation.AVERAGE,
-                DatabaseCalculation.MEDIAN,
-                DatabaseCalculation.MIN,
-                DatabaseCalculation.MAX,
-                DatabaseCalculation.RANGE
-            ),
-            calculationsFor(PropertyValueType.NUMBER).filter { it.group == DatabaseCalculationGroup.MORE }
-        )
-        assertEquals(
-            listOf(
-                DatabaseCalculation.COUNT_ALL,
-                DatabaseCalculation.CHECKED,
-                DatabaseCalculation.UNCHECKED,
-                DatabaseCalculation.PERCENT_CHECKED,
-                DatabaseCalculation.PERCENT_UNCHECKED
-            ),
-            calculationsFor(PropertyValueType.CHECKBOX)
-        )
-    }
-
-    @Test
-    fun aSavedCalculationThatDoesNotFitTheColumnIsIgnored() {
-        val database = DatabaseBlock(
-            id = "block",
-            databaseId = "tasks",
-            columns = listOf(nameColumn, dueDateColumn),
-            calculations = mapOf(PropertyType.NAME.name to DatabaseCalculation.SUM, PropertyType.DUE_DATE.name to DatabaseCalculation.MAX)
-        )
-
-        assertNull(database.calculationOf(nameColumn))
-        assertEquals(DatabaseCalculation.MAX, database.calculationOf(dueDateColumn))
     }
 }

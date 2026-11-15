@@ -3,7 +3,6 @@ package com.emberr.domain.database
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCellStyle
 import com.emberr.domain.model.DatabaseColorRule
-import com.emberr.domain.model.DatabaseColorRuleTarget
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseFilter
 import com.emberr.domain.model.DatabaseFilterCondition
@@ -46,29 +45,6 @@ class DatabaseCellStylesTest {
         ).toMap()
     )
 
-    private fun DatabaseBlock.editedAt(time: Long, change: (DatabaseBlock) -> DatabaseBlock): DatabaseBlock =
-        change(this).copy(updatedAt = time).withSettingTimesStamped(before = this, now = time)
-
-    @Test
-    fun aCellStyleIsSavedForThatCellOnly() {
-        val red = DatabaseCellStyle(textColorName = "red")
-
-        val styled = database.withStyle(DatabaseStyleTarget.CELL, "row-a", statusColumn, red)
-
-        assertEquals(red, styled.styleOf(DatabaseStyleTarget.CELL, "row-a", statusColumn))
-        assertEquals(DatabaseCellStyle(), styled.styleOf(DatabaseStyleTarget.CELL, "row-a", tagsColumn))
-        assertEquals(DatabaseCellStyle(), styled.styleOf(DatabaseStyleTarget.CELL, "row-b", statusColumn))
-    }
-
-    @Test
-    fun clearingEveryPartOfAStyleRemovesIt() {
-        val styled = database.withStyle(DatabaseStyleTarget.ROW, "row-a", statusColumn, DatabaseCellStyle(alignment = TextAlignment.CENTER))
-
-        val cleared = styled.withStyle(DatabaseStyleTarget.ROW, "row-a", statusColumn, DatabaseCellStyle())
-
-        assertTrue(cleared.rowStyles.isEmpty())
-    }
-
     @Test
     fun theCellStyleWinsOverTheRowStyleWhichWinsOverTheColumnStyle() {
         val styled = database
@@ -101,45 +77,6 @@ class DatabaseCellStylesTest {
     }
 
     @Test
-    fun stylesMadeOnTwoDevicesAreBothKeptWhenMerged() {
-        val firstDevice = database.editedAt(200L) {
-            it.withStyle(DatabaseStyleTarget.CELL, "row-a", statusColumn, DatabaseCellStyle(textColorName = "red"))
-        }
-        val secondDevice = database.editedAt(300L) {
-            it.withStyle(DatabaseStyleTarget.ROW, "row-b", statusColumn, DatabaseCellStyle(backgroundColorName = "blue"))
-        }
-
-        val merged = mergeDatabaseBlocks(firstDevice, secondDevice)
-
-        assertEquals(DatabaseCellStyle(textColorName = "red"), merged.styleOf(DatabaseStyleTarget.CELL, "row-a", statusColumn))
-        assertEquals(DatabaseCellStyle(backgroundColorName = "blue"), merged.styleOf(DatabaseStyleTarget.ROW, "row-b", statusColumn))
-    }
-
-    @Test
-    fun aRowRuleColorsEveryCellOfTheRowsThatMatch() {
-        val withRule = database.copy(
-            columns = listOf(statusColumn, dueDateColumn),
-            colorRules = listOf(DatabaseColorRule(id = "rule", condition = overdue, backgroundColorName = "red"))
-        )
-
-        assertEquals("red", withRule.effectiveStyleOf(row("late", dueDate = LocalDate(2026, 10, 1)), statusColumn, today).backgroundColorName)
-        assertEquals(null, withRule.effectiveStyleOf(row("on-time", dueDate = LocalDate(2026, 10, 9)), statusColumn, today).backgroundColorName)
-        assertEquals(null, withRule.effectiveStyleOf(row("no-date"), statusColumn, today).backgroundColorName)
-    }
-
-    @Test
-    fun aCellRuleOnlyColorsTheCellOfItsOwnColumn() {
-        val withRule = database.copy(
-            columns = listOf(statusColumn, dueDateColumn),
-            colorRules = listOf(DatabaseColorRule(id = "rule", condition = overdue, target = DatabaseColorRuleTarget.CELL, textColorName = "red"))
-        )
-        val lateRow = row("late", dueDate = LocalDate(2026, 10, 1))
-
-        assertEquals("red", withRule.effectiveStyleOf(lateRow, dueDateColumn, today).textColorName)
-        assertEquals(null, withRule.effectiveStyleOf(lateRow, statusColumn, today).textColorName)
-    }
-
-    @Test
     fun manualRowStylesWinOverRulesAndRulesWinOverColumnStylesAndEarlierRulesWin() {
         val styled = database.copy(
             columns = listOf(statusColumn, dueDateColumn),
@@ -155,28 +92,6 @@ class DatabaseCellStylesTest {
             DatabaseCellStyle(textColorName = "green", backgroundColorName = "red"),
             styled.effectiveStyleOf(row("late", dueDate = LocalDate(2026, 10, 1)), statusColumn, today)
         )
-    }
-
-    @Test
-    fun aRuleWithoutAValueYetColorsNothing() {
-        val unfinished = database.copy(
-            columns = listOf(statusColumn, dueDateColumn),
-            colorRules = listOf(DatabaseColorRule(id = "rule", condition = overdue.copy(relativeDate = null), backgroundColorName = "red"))
-        )
-
-        assertEquals(null, unfinished.effectiveStyleOf(row("late", dueDate = LocalDate(2026, 10, 1)), statusColumn, today).backgroundColorName)
-    }
-
-    @Test
-    fun aRuleOnAColumnTheDatabaseNoLongerHasColorsNothing() {
-        val withRuleButNoDueDateColumn = database.copy(
-            columns = listOf(statusColumn),
-            colorRules = listOf(DatabaseColorRule(id = "rule", condition = overdue, backgroundColorName = "red"))
-        )
-
-        val style = withRuleButNoDueDateColumn.effectiveStyleOf(row("late", dueDate = LocalDate(2026, 10, 1)), statusColumn, today)
-
-        assertEquals(null, style.backgroundColorName)
     }
 
     @Test

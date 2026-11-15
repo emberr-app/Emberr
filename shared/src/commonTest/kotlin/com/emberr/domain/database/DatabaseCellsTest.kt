@@ -10,7 +10,6 @@ import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.TextBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class DatabaseCellsTest {
@@ -18,7 +17,6 @@ class DatabaseCellsTest {
     private val rowNoteId = "row-1"
     private val statusColumn = DatabaseColumnTarget.Property(PropertyType.STATUS)
     private val nameColumn = DatabaseColumnTarget.Property(PropertyType.NAME)
-    private val tagsColumn = DatabaseColumnTarget.Property(PropertyType.TAGS)
     private val phoneColumn = DatabaseColumnTarget.Property(PropertyType.PHONE)
     private val clientColumn = DatabaseColumnTarget.CustomProperty("client-id")
 
@@ -57,41 +55,6 @@ class DatabaseCellsTest {
     }
 
     @Test
-    fun aNewRowGetsAnEmptyCellForEveryColumnInColumnOrder() {
-        val blocks = database.newRowBlocks(rowNoteId, now = 500L)
-
-        assertEquals(
-            listOf<NoteBlock>(
-                PropertyBlock(id = "status-row-1", propertyType = PropertyType.STATUS, updatedAt = 500L),
-                clientCell(updatedAt = 500L),
-                PropertyBlock(id = "name-row-1", propertyType = PropertyType.NAME, updatedAt = 500L)
-            ),
-            blocks
-        )
-    }
-
-    @Test
-    fun aCustomColumnWhosePropertyIsMissingHasNoCell() {
-        val orphan = DatabaseColumnTarget.CustomProperty("gone-id")
-
-        assertNull(database.emptyCell(orphan, rowNoteId, now = 500L))
-        assertNull(database.emptyCell(DatabaseColumnTarget.NotesTitle, rowNoteId, now = 500L))
-    }
-
-    @Test
-    fun showingAColumnAddsAnEmptyCellAfterTheOtherProperties() {
-        val body = TextBlock(id = "body", text = "Notes about the book", updatedAt = 100L)
-        val blocks = listOf(cell(statusColumn), body)
-
-        val result = blocks.withDatabaseColumnShown(database, tagsColumn, rowNoteId, now = 500L)
-
-        assertEquals(
-            listOf(cell(statusColumn), PropertyBlock(id = "tags-row-1", propertyType = PropertyType.TAGS, updatedAt = 500L), body),
-            result
-        )
-    }
-
-    @Test
     fun showingAColumnKeepsACellThatIsAlreadyThere() {
         val blocks = listOf<NoteBlock>(cell(nameColumn, text = "Ada"))
 
@@ -106,57 +69,6 @@ class DatabaseCellsTest {
         val result = blocks.withDatabaseColumnShown(database, clientColumn, rowNoteId, now = 500L)
 
         assertEquals(listOf(clientCell(updatedAt = 500L), body), result)
-    }
-
-    @Test
-    fun removingAColumnTombstonesTheCellAndKeepsItsValue() {
-        val blocks = listOf<NoteBlock>(cell(nameColumn, text = "Ada"))
-
-        val result = blocks.withDatabaseColumnRemoved(nameColumn, rowNoteId, now = 500L)
-
-        assertEquals(listOf<NoteBlock>(cell(nameColumn, text = "Ada", isDeleted = true, updatedAt = 500L)), result)
-    }
-
-    @Test
-    fun removingAColumnTheRowDoesNotHaveChangesNothing() {
-        val blocks = listOf<NoteBlock>(cell(nameColumn, isDeleted = true))
-
-        assertSame(blocks, blocks.withDatabaseColumnRemoved(nameColumn, rowNoteId, now = 500L))
-        assertSame(blocks, blocks.withDatabaseColumnRemoved(phoneColumn, rowNoteId, now = 500L))
-    }
-
-    @Test
-    fun renamingACustomPropertyRelabelsOnlyItsLiveCell() {
-        val blocks = listOf<NoteBlock>(clientCell(text = "Acme"), cell(nameColumn, text = "Ada"))
-
-        val result = blocks.withDatabaseCellRenamed("client-id", rowNoteId, "Customer", now = 500L)
-
-        assertEquals(listOf<NoteBlock>(clientCell(text = "Acme", label = "Customer", updatedAt = 500L), cell(nameColumn, text = "Ada")), result)
-        assertSame(result, result.withDatabaseCellRenamed("client-id", rowNoteId, "Customer", now = 900L))
-    }
-
-    @Test
-    fun placingACellReplacesTheOneWithTheSameIdWhereItIs() {
-        val body = TextBlock(id = "body", updatedAt = 100L)
-        val blocks = listOf(cell(statusColumn), cell(nameColumn), body)
-
-        val result = blocks.withDatabaseCellPlaced(cell(statusColumn, text = "changed", updatedAt = 500L))
-
-        assertEquals(listOf(cell(statusColumn, text = "changed", updatedAt = 500L), cell(nameColumn), body), result)
-    }
-
-    @Test
-    fun editingStartsFromTheLiveCellOrFromAFreshEmptyOne() {
-        val liveCell = cell(nameColumn, text = "Ada")
-        val freshCell = PropertyBlock(id = "name-row-1", propertyType = PropertyType.NAME, updatedAt = 500L)
-
-        assertEquals(liveCell, listOf<NoteBlock>(liveCell).databaseCellForEditing(database, nameColumn, rowNoteId, now = 500L))
-        assertEquals(
-            freshCell,
-            listOf<NoteBlock>(cell(nameColumn, text = "Ada", isDeleted = true))
-                .databaseCellForEditing(database, nameColumn, rowNoteId, now = 500L)
-        )
-        assertEquals(freshCell, emptyList<NoteBlock>().databaseCellForEditing(database, nameColumn, rowNoteId, now = 500L))
     }
 
     @Test

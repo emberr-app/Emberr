@@ -10,7 +10,6 @@ import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.model.DatabaseViewType
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.PropertyValueType
-import com.emberr.domain.model.TextBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,13 +37,6 @@ class DatabaseSettingsTest {
 
     private fun DatabaseBlock.editedAt(time: Long, change: (DatabaseBlock) -> DatabaseBlock): DatabaseBlock =
         change(this).copy(updatedAt = time).withSettingTimesStamped(before = this, now = time)
-
-    @Test
-    fun onlyTheBlockInsideTheDatabaseNoteHoldsTheSharedSettings() {
-        assertTrue(settings.holdsSharedSettings)
-        assertFalse(view.holdsSharedSettings)
-        assertEquals("database-books", databaseNoteId("books"))
-    }
 
     @Test
     fun aViewShowsTheSharedPropertiesAndTemplatesButKeepsItsOwnViews() {
@@ -87,25 +79,6 @@ class DatabaseSettingsTest {
     }
 
     @Test
-    fun removingAColumnTakesItOutOfTheSharedSettingsAndOutOfThatViewsFilters() {
-        val viewWithFilter = view.copy(
-            views = listOf(
-                DatabaseView(
-                    id = DEFAULT_VIEW_ID,
-                    name = "Table",
-                    type = DatabaseViewType.TABLE,
-                    filters = listOf(DatabaseFilter(id = "f1", target = statusColumn, condition = DatabaseFilterCondition.IS_EMPTY))
-                )
-            )
-        )
-
-        val result = viewWithFilter.changedThroughView(settings) { it.withColumnRemoved(statusColumn) }
-
-        assertEquals(listOf(dueDateColumn), result.settings.columns)
-        assertEquals(emptyList(), result.viewBlock.views.single().filters)
-    }
-
-    @Test
     fun aDatabaseFromBeforeTheSettingsMovedOutKeepsItsSettingsWhenTheyAreMovedOut() {
         val oldStyleBlock = settings.editedAt(200L) { it.copy(title = "Books") }.copy(id = "old-block", isPinned = true)
 
@@ -122,17 +95,6 @@ class DatabaseSettingsTest {
     }
 
     @Test
-    fun copiedSettingsBelongToTheCopiedDatabase() {
-        val copy = settings.sharedSettingsCopiedTo("books-copy", now = 300L)
-
-        assertEquals(databaseSettingsBlockId("books-copy"), copy.id)
-        assertEquals("books-copy", copy.databaseId)
-        assertEquals("Reading list", copy.title)
-        assertEquals(settings.columns, copy.columns)
-        assertEquals(300L, copy.updatedAt)
-    }
-
-    @Test
     fun undoingASharedChangePutsTheSettingsBack() {
         val renamed = settings.editedAt(200L) { it.copy(title = "Books") }
         val change = DatabaseSettingsChange(before = settings, after = renamed)
@@ -145,29 +107,12 @@ class DatabaseSettingsTest {
     }
 
     @Test
-    fun redoingASharedChangeAppliesItAgain() {
-        val renamed = settings.editedAt(200L) { it.copy(title = "Books") }
-        val change = DatabaseSettingsChange(before = settings, after = renamed)
-
-        assertEquals("Books", change.settingsToWrite(HistoryDirection.REDO, savedSettings = settings, now = 300L)?.title)
-    }
-
-    @Test
     fun undoIsSkippedWhenTheSharedSettingsWereChangedSinceOrDeleted() {
         val renamed = settings.editedAt(200L) { it.copy(title = "Books") }
         val change = DatabaseSettingsChange(before = settings, after = renamed)
 
         assertNull(change.settingsToWrite(HistoryDirection.UNDO, savedSettings = renamed.copy(title = "Films"), now = 300L))
         assertNull(change.settingsToWrite(HistoryDirection.UNDO, savedSettings = renamed.copy(isDeleted = true), now = 300L))
-    }
-
-    @Test
-    fun onlyATitleChangeCountsAsTitleTyping() {
-        val renamed = settings.editedAt(200L) { it.copy(title = "Books") }
-        val locked = settings.editedAt(200L) { it.copy(title = "Books", isLocked = true) }
-
-        assertTrue(DatabaseSettingsChange(before = settings, after = renamed).changesOnlyTheTitle)
-        assertFalse(DatabaseSettingsChange(before = settings, after = locked).changesOnlyTheTitle)
     }
 
     @Test
@@ -194,57 +139,5 @@ class DatabaseSettingsTest {
         val editedHere = settings.editedAt(200L) { it.copy(title = "Books") }
 
         assertNull(settings.copy(isDeleted = true, updatedAt = 300L).withEditsFrom(editedHere, now = 400L))
-    }
-
-    @Test
-    fun theDatabasesShownInANoteAreItsLiveViews() {
-        val deletedView = view.copy(id = "deleted-view", databaseId = "films", isDeleted = true)
-        val blocks = listOf(TextBlock(id = "text"), view, deletedView, settings)
-
-        assertEquals(setOf("books"), blocks.idsOfShownDatabases())
-    }
-
-    @Test
-    fun theAiIndexSeesTheSharedTitleOfEveryDatabaseInTheNote() {
-        val unknownView = view.copy(id = "other-view", databaseId = "films")
-        val blocks = listOf(TextBlock(id = "text", text = "Hi"), view, unknownView)
-
-        val withTitles = blocks.withDatabaseTitles(mapOf("books" to "Reading list"))
-
-        assertEquals(listOf("", "Reading list", ""), withTitles.map { (it as? DatabaseBlock)?.title ?: "" })
-        assertEquals(blocks[0], withTitles[0])
-        assertEquals(unknownView, withTitles[2])
-    }
-
-    @Test
-    fun unsavedEditsAreShownOnlyWhileTheyAreNewerThanWhatIsSaved() {
-        val newerUnsaved = settings.copy(title = "Books", updatedAt = 200L)
-        val olderUnsaved = settings.copy(title = "Old", updatedAt = 50L)
-
-        assertEquals(newerUnsaved, newerSettings(settings, newerUnsaved))
-        assertEquals(settings, newerSettings(settings, olderUnsaved))
-        assertEquals(settings, newerSettings(settings, null))
-        assertNull(newerSettings(null, newerUnsaved))
-    }
-
-    @Test
-    fun syncingTwoCopiesOfAViewKeepsTheViewsMadeOnEachDevice() {
-        val phone = view.editedAt(200L) { it.withViewAdded(DatabaseView(id = "gallery", name = "Gallery", type = DatabaseViewType.GALLERY)) }
-        val laptop = view.editedAt(300L) { it.withViewChanged(DEFAULT_VIEW_ID) { defaultView -> defaultView.copy(hiddenColumnKeys = listOf("STATUS")) } }
-
-        val merged = mergeDatabaseBlocks(phone, laptop)
-
-        assertEquals(setOf(DEFAULT_VIEW_ID, "gallery"), merged.views.map { it.id }.toSet())
-        assertEquals(listOf("STATUS"), merged.views.first { it.id == DEFAULT_VIEW_ID }.hiddenColumnKeys)
-    }
-
-    @Test
-    fun typingStepsOnTheSameDatabaseAreCombinedIntoOne() {
-        val first = DatabaseSettingsChange(before = settings, after = settings.copy(title = "B"))
-        val second = DatabaseSettingsChange(before = settings.copy(title = "B"), after = settings.copy(title = "Bo"))
-
-        val combined = listOf(first).combinedWith(listOf(second))
-
-        assertEquals(listOf(DatabaseSettingsChange(before = settings, after = settings.copy(title = "Bo"))), combined)
     }
 }

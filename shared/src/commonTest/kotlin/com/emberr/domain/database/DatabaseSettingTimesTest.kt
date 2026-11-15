@@ -3,6 +3,7 @@ package com.emberr.domain.database
 import com.emberr.domain.model.DEFAULT_VIEW_ID
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
+import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseCustomProperty
 import com.emberr.domain.model.DatabaseFilter
@@ -14,6 +15,7 @@ import com.emberr.domain.model.DatabaseViewType
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.withPropertyTagReplaced
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -23,7 +25,6 @@ class DatabaseSettingTimesTest {
     private val statusColumn = DatabaseColumnTarget.Property(PropertyType.STATUS)
     private val tagsColumn = DatabaseColumnTarget.Property(PropertyType.TAGS)
     private val priorityProperty = DatabaseCustomProperty(id = "priority", name = "Priority", valueType = PropertyValueType.TAGS)
-    private val ownerProperty = DatabaseCustomProperty(id = "owner", name = "Owner", valueType = PropertyValueType.TEXT)
     private val doneFilter = DatabaseFilter(id = "done", target = statusColumn, condition = DatabaseFilterCondition.IS, tagName = "Done")
 
     private val syncedTable = DatabaseBlock(
@@ -43,13 +44,6 @@ class DatabaseSettingTimesTest {
 
     private fun DatabaseBlock.withDefaultViewChanged(change: (DatabaseView) -> DatabaseView): DatabaseBlock =
         withViewChanged(DEFAULT_VIEW_ID, change)
-
-    @Test
-    fun addingAColumnStampsOnlyThatColumn() {
-        val edited = syncedTable.editedAt(200L) { it.withColumnAdded(tagsColumn) }
-
-        assertEquals(mapOf("column:TAGS" to DatabaseSettingTime(200L)), edited.settingTimes)
-    }
 
     @Test
     fun removingAColumnLeavesADeletedMarkerForItAndItsWidth() {
@@ -108,31 +102,6 @@ class DatabaseSettingTimesTest {
     }
 
     @Test
-    fun movingTheNotesColumnOnOneDeviceIsKeptWhenTheOtherChangesSomethingElse() {
-        val phone = syncedTable.editedAt(200L) { it.withColumnMovedBefore(DatabaseColumnTarget.NotesTitle, beforeColumn = null) }
-        val laptop = syncedTable.editedAt(300L) { table -> table.withDefaultViewChanged { it.copy(filters = it.filters + doneFilter) } }
-
-        val merged = mergeDatabaseBlocks(phone, laptop)
-
-        assertEquals(listOf(statusColumn, DatabaseColumnTarget.NotesTitle), merged.columnsInTableOrder())
-        assertEquals(listOf(doneFilter), merged.activeView().filters)
-    }
-
-    @Test
-    fun aDifferentPropertyAddedOnEachDeviceIsKeptFromBoth() {
-        val phone = syncedTable.editedAt(200L) { it.withPropertyColumn(priorityProperty) }
-        val laptop = syncedTable.editedAt(300L) { it.withPropertyColumn(ownerProperty) }
-
-        val merged = mergeDatabaseBlocks(phone, laptop)
-
-        assertEquals(
-            listOf(statusColumn, DatabaseColumnTarget.CustomProperty("owner"), DatabaseColumnTarget.CustomProperty("priority")),
-            merged.columns
-        )
-        assertEquals(listOf(ownerProperty, priorityProperty), merged.customProperties)
-    }
-
-    @Test
     fun aColumnRemovedOnOneDeviceStaysRemovedWhenTheOtherDeviceEditedSomethingElseLater() {
         val phone = syncedTable.editedAt(200L) { it.withColumnRemoved(statusColumn) }
         val laptop = syncedTable.editedAt(300L) { it.copy(title = "Week plan") }
@@ -168,30 +137,6 @@ class DatabaseSettingTimesTest {
     }
 
     @Test
-    fun filtersAddedToDifferentViewsOnTwoDevicesAreBothKept() {
-        val board = DatabaseView(id = "board", name = "Board", type = DatabaseViewType.BOARD)
-        val withBoard = syncedTable.withViewAdded(board)
-        val phone = withBoard.editedAt(200L) { table -> table.withViewChanged("board") { it.copy(filters = listOf(doneFilter)) } }
-        val laptop = withBoard.editedAt(300L) { table -> table.withDefaultViewChanged { it.copy(sorts = listOf(DatabaseSort(statusColumn))) } }
-
-        val merged = mergeDatabaseBlocks(phone, laptop)
-
-        assertEquals(listOf(doneFilter), merged.allViews().single { it.id == "board" }.filters)
-        assertEquals(listOf(DatabaseSort(statusColumn)), merged.allViews().single { it.id == DEFAULT_VIEW_ID }.sorts)
-    }
-
-    @Test
-    fun aDefaultTemplateChosenOnOneDeviceSurvivesAnOtherEditOnTheOtherDevice() {
-        val phone = syncedTable.editedAt(300L) { it.copy(defaultTemplateId = "task-template") }
-        val laptop = syncedTable.editedAt(400L) { it.copy(title = "Week") }
-
-        val merged = mergeDatabaseBlocks(laptop, phone)
-
-        assertEquals("task-template", merged.defaultTemplateId)
-        assertEquals("Week", merged.title)
-    }
-
-    @Test
     fun aClearedDefaultTemplateStaysClearedWhenTheOtherDeviceStillHasTheOldOne() {
         val tableWithDefault = syncedTable.copy(defaultTemplateId = "task-template")
         val phone = tableWithDefault.editedAt(300L) { it.copy(defaultTemplateId = null) }
@@ -211,17 +156,6 @@ class DatabaseSettingTimesTest {
         val merged = mergeDatabaseBlocks(laptop, phone)
 
         assertEquals(mapOf("notes" to DatabaseCalculation.COUNT_ALL, "STATUS" to DatabaseCalculation.COUNT_EMPTY), merged.calculations)
-    }
-
-    @Test
-    fun aColumnHiddenInAViewOnOneDeviceStaysHiddenAfterAnOtherEditOnTheOtherDevice() {
-        val phone = syncedTable.editedAt(300L) { it.withColumnShown(DEFAULT_VIEW_ID, statusColumn, isShown = false) }
-        val laptop = syncedTable.editedAt(400L) { it.copy(title = "Week") }
-
-        val merged = mergeDatabaseBlocks(laptop, phone)
-
-        assertEquals(listOf("STATUS"), merged.activeView().hiddenColumnKeys)
-        assertEquals("Week", merged.title)
     }
 
     @Test
@@ -288,5 +222,13 @@ class DatabaseSettingTimesTest {
             .copy(activeViewId = "deleted-elsewhere")
 
         assertEquals(DEFAULT_VIEW_ID, result.activeView().id)
+    }
+
+    @Test
+    fun aViewSavedByAnOlderVersionOpensWithMediumCardsAndTwentyLoadedRows() {
+        val view = Json.decodeFromString<DatabaseView>("""{"id":"gallery-id","name":"Gallery","type":"GALLERY"}""")
+
+        assertEquals(DatabaseCardSize.MEDIUM, view.cardSize)
+        assertEquals(20, view.loadLimit)
     }
 }

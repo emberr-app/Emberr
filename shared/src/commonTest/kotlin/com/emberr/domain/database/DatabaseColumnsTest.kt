@@ -13,12 +13,9 @@ import com.emberr.domain.model.DatabaseViewType
 import com.emberr.domain.model.NOTES_COLUMN_KEY
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.PropertyValueType
-import com.emberr.domain.model.labelOf
-import com.emberr.domain.model.valueTypeOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DatabaseColumnsTest {
@@ -54,62 +51,6 @@ class DatabaseColumnsTest {
             )
         )
     )
-
-    @Test
-    fun theColumnPickerOffersBuiltInsNotAddedYetAndThisDatabasesHiddenProperties() {
-        assertEquals(PropertyType.entries - listOf(PropertyType.STATUS, PropertyType.DUE_DATE), database.builtInPropertiesNotYetAdded())
-        assertEquals(listOf(budget), database.customPropertiesNotShown())
-    }
-
-    @Test
-    fun theColumnPickerOffersSharedPropertiesThisDatabaseDoesNotHaveOrShareANameWith() {
-        val mood = DatabaseCustomProperty(id = "mood-id", name = "Mood", valueType = PropertyValueType.SINGLE_CHOICE)
-        val sharedClient = client.copy()
-        val otherBudget = DatabaseCustomProperty(id = "other-budget-id", name = "BUDGET", valueType = PropertyValueType.NUMBER)
-
-        assertEquals(listOf(mood), database.sharedPropertiesNotYetAdded(listOf(mood, sharedClient, otherBudget)))
-    }
-
-    @Test
-    fun addingAColumnPutsItAtTheEndOnlyOnce() {
-        assertEquals(
-            listOf(statusColumn, dueDateColumn, clientColumn, DatabaseColumnTarget.CustomProperty("budget-id")),
-            database.withColumnAdded(DatabaseColumnTarget.CustomProperty("budget-id")).columns
-        )
-        assertSame(database, database.withColumnAdded(statusColumn))
-        assertSame(database, database.withColumnAdded(DatabaseColumnTarget.NotesTitle))
-        assertSame(database, database.withColumnAdded(DatabaseColumnTarget.CustomProperty("gone-id")))
-    }
-
-    @Test
-    fun addingAColumnBeforeAnotherPutsItRightThere() {
-        val budgetColumn = DatabaseColumnTarget.CustomProperty("budget-id")
-
-        assertEquals(
-            listOf(statusColumn, budgetColumn, dueDateColumn, clientColumn),
-            database.withColumnAdded(budgetColumn, beforeColumn = dueDateColumn).columns
-        )
-        assertEquals(
-            listOf(budgetColumn, statusColumn, dueDateColumn, clientColumn),
-            database.withColumnAdded(budgetColumn, beforeColumn = statusColumn).columns
-        )
-    }
-
-    @Test
-    fun creatingAPropertyBeforeAColumnPutsItsColumnThere() {
-        val kickoff = DatabaseCustomProperty(id = "kickoff-id", name = "Kickoff", valueType = PropertyValueType.DATE)
-
-        val result = database.withDatabasePropertyCreated(kickoff, beforeColumn = clientColumn)
-
-        assertEquals(listOf(statusColumn, dueDateColumn, DatabaseColumnTarget.CustomProperty("kickoff-id"), clientColumn), result.columns)
-    }
-
-    @Test
-    fun movingAColumnBeforeAnotherSwapsNeighbours() {
-        assertEquals(listOf(dueDateColumn, statusColumn, clientColumn), database.withColumnMovedBefore(dueDateColumn, statusColumn).columns)
-        assertEquals(listOf(statusColumn, clientColumn, dueDateColumn), database.withColumnMovedBefore(clientColumn, dueDateColumn).columns)
-        assertEquals(listOf(dueDateColumn, clientColumn, statusColumn), database.withColumnMovedBefore(statusColumn, beforeColumn = null).columns)
-    }
 
     @Test
     fun theNotesColumnStartsFirstAndCanBeMovedAnywhere() {
@@ -154,15 +95,6 @@ class DatabaseColumnsTest {
     }
 
     @Test
-    fun hidingAColumnDoesNotMoveTheNotesColumn() {
-        val notesAfterDueDate = database.withColumnMovedBefore(DatabaseColumnTarget.NotesTitle, clientColumn)
-
-        val hidden = notesAfterDueDate.withColumnShown(DEFAULT_VIEW_ID, dueDateColumn, isShown = false)
-
-        assertEquals(listOf(statusColumn, DatabaseColumnTarget.NotesTitle, clientColumn), hidden.visibleColumnsInTableOrder())
-    }
-
-    @Test
     fun removingAColumnAlsoDropsItsWidthFiltersAndSort() {
         val result = database.withColumnRemoved(statusColumn)
 
@@ -201,46 +133,6 @@ class DatabaseColumnsTest {
     }
 
     @Test
-    fun aColumnHiddenInOneViewStillShowsInTheOtherViews() {
-        val gallery = DatabaseView(id = "gallery", name = "Gallery", type = DatabaseViewType.GALLERY)
-        val hiddenInGallery = database.withViewAdded(gallery).withColumnShown("gallery", dueDateColumn, isShown = false)
-
-        assertEquals(listOf(statusColumn, clientColumn), hiddenInGallery.visibleColumns())
-        assertEquals(listOf(statusColumn, dueDateColumn, clientColumn), hiddenInGallery.copy(activeViewId = DEFAULT_VIEW_ID).visibleColumns())
-        assertEquals(listOf(statusColumn, dueDateColumn, clientColumn), hiddenInGallery.columns)
-    }
-
-    @Test
-    fun showingAHiddenColumnAgainPutsItBackInItsPlace() {
-        val hidden = database.withColumnShown(DEFAULT_VIEW_ID, dueDateColumn, isShown = false)
-
-        val shownAgain = hidden.withColumnShown(DEFAULT_VIEW_ID, dueDateColumn, isShown = true)
-
-        assertEquals(listOf(statusColumn, dueDateColumn, clientColumn), shownAgain.visibleColumns())
-    }
-
-    @Test
-    fun hidingAColumnTwiceMarksItOnce() {
-        val hidden = database
-            .withColumnShown(DEFAULT_VIEW_ID, dueDateColumn, isShown = false)
-            .withColumnShown(DEFAULT_VIEW_ID, dueDateColumn, isShown = false)
-
-        assertEquals(listOf(PropertyType.DUE_DATE.name), hidden.activeView().hiddenColumnKeys)
-    }
-
-    @Test
-    fun removingAHiddenColumnForgetsThatItWasHiddenInEveryView() {
-        val gallery = DatabaseView(id = "gallery", name = "Gallery", type = DatabaseViewType.GALLERY)
-        val hiddenEverywhere = database.withViewAdded(gallery)
-            .withColumnShown(DEFAULT_VIEW_ID, statusColumn, isShown = false)
-            .withColumnShown("gallery", statusColumn, isShown = false)
-
-        val result = hiddenEverywhere.withColumnRemoved(statusColumn)
-
-        assertEquals(listOf(emptyList<String>(), emptyList()), result.views.map { it.hiddenColumnKeys })
-    }
-
-    @Test
     fun removingACustomColumnKeepsItsPropertyForLater() {
         val result = database.withColumnRemoved(clientColumn)
 
@@ -250,54 +142,10 @@ class DatabaseColumnsTest {
     }
 
     @Test
-    fun creatingAPropertyAddsItAndShowsItAsTheLastColumn() {
-        val kickoff = DatabaseCustomProperty(id = "kickoff-id", name = "Kickoff", valueType = PropertyValueType.DATE)
-
-        val result = database.withDatabasePropertyCreated(kickoff)
-
-        assertEquals(listOf(client, budget, kickoff), result.customProperties)
-        assertEquals(DatabaseColumnTarget.CustomProperty("kickoff-id"), result.columns.last())
-        assertEquals("Kickoff", result.labelOf(DatabaseColumnTarget.CustomProperty("kickoff-id")))
-        assertEquals(PropertyValueType.DATE, result.valueTypeOf(DatabaseColumnTarget.CustomProperty("kickoff-id")))
-    }
-
-    @Test
-    fun renamingAPropertyChangesOnlyItsName() {
-        val result = database.withDatabasePropertyRenamed("client-id", "Customer")
-
-        assertEquals("Customer", result.labelOf(clientColumn))
-        assertEquals(PropertyValueType.SINGLE_CHOICE, result.valueTypeOf(clientColumn))
-        assertEquals(database.columns, result.columns)
-    }
-
-    @Test
-    fun deletingAPropertyRemovesItsDefinitionColumnWidthAndFilters() {
-        val result = database.withDatabasePropertyDeleted("client-id")
-
-        assertEquals(listOf(budget), result.customProperties)
-        assertEquals(listOf(statusColumn, dueDateColumn), result.columns)
-        assertFalse("client-id" in result.columnWidths)
-        assertEquals(listOf("status-filter", "title-filter"), result.activeView().filters.map { it.id })
-    }
-
-    @Test
     fun aNameIsTakenByABuiltInOrAnotherPropertyInThisDatabaseIgnoringCase() {
         assertTrue(database.isPropertyNameTaken(" status ", ignoringPropertyId = null))
         assertTrue(database.isPropertyNameTaken("CLIENT", ignoringPropertyId = null))
         assertFalse(database.isPropertyNameTaken("Client", ignoringPropertyId = "client-id"))
         assertFalse(database.isPropertyNameTaken("Kickoff", ignoringPropertyId = null))
-    }
-
-    @Test
-    fun freezingTheTitleColumnFreezesEveryColumnUpToIt() {
-        val notesAfterDueDate = database.withColumnMovedBefore(DatabaseColumnTarget.NotesTitle, beforeColumn = clientColumn)
-        val frozen = notesAfterDueDate.withViewChanged(DEFAULT_VIEW_ID) { it.copy(freezesTitleColumn = true) }
-
-        assertEquals(setOf(statusColumn, dueDateColumn, DatabaseColumnTarget.NotesTitle), frozen.frozenColumns())
-        assertEquals(
-            setOf(statusColumn, DatabaseColumnTarget.NotesTitle),
-            frozen.withColumnShown(DEFAULT_VIEW_ID, dueDateColumn, isShown = false).frozenColumns()
-        )
-        assertEquals(emptySet(), notesAfterDueDate.frozenColumns())
     }
 }

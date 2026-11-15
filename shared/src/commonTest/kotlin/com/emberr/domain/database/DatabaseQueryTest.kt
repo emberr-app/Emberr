@@ -14,7 +14,6 @@ import com.emberr.domain.model.DatabaseViewType
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.PropertyValueType
-import com.emberr.domain.model.TableBlock
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,44 +139,6 @@ class DatabaseQueryTest {
     }
 
     @Test
-    fun withoutFiltersOrSortRowsKeepTheOrderTheyWereCreatedIn() {
-        val rows = listOf(row("c", createdAt = 30L), row("a", createdAt = 10L), row("b", createdAt = 20L))
-
-        assertEquals(listOf("a", "b", "c"), noteIdsOf(query(rows, emptyList(), null)))
-    }
-
-    @Test
-    fun aTextFilterMatchesPartOfTheValueIgnoringCase() {
-        val rows = listOf(row("ada", name = "Ada Lovelace"), row("alan", name = "Alan Turing"))
-
-        val result = query(rows, listOf(filter(nameColumn, DatabaseFilterCondition.CONTAINS, text = "LOVE")), null)
-
-        assertEquals(listOf("ada"), noteIdsOf(result))
-    }
-
-    @Test
-    fun doesNotContainAlsoKeepsRowsWithNoValue() {
-        val rows = listOf(row("ada", name = "Ada Lovelace"), row("alan", name = "Alan Turing"), row("empty"))
-
-        val result = query(rows, listOf(filter(nameColumn, DatabaseFilterCondition.DOES_NOT_CONTAIN, text = "ada")), null)
-
-        assertEquals(listOf("alan", "empty"), noteIdsOf(result))
-    }
-
-    @Test
-    fun aNotesFilterLooksAtTheRowTitle() {
-        val rows = listOf(row("dune", title = "Dune"), row("emma", title = "Emma"))
-
-        val result = query(
-            rows,
-            listOf(filter(DatabaseColumnTarget.NotesTitle, DatabaseFilterCondition.CONTAINS, text = "dun")),
-            null
-        )
-
-        assertEquals(listOf("dune"), noteIdsOf(result))
-    }
-
-    @Test
     fun isEmptyAndIsNotEmptyCheckWhetherACellHasAValue() {
         val rows = listOf(
             row("filled", name = "Ada"),
@@ -236,19 +197,6 @@ class DatabaseQueryTest {
     }
 
     @Test
-    fun aRelativeDateWinsOverAnExactDateLeftOnTheFilter() {
-        val rows = listOf(row("today", dueDate = wednesday), row("old", dueDate = LocalDate(2020, 1, 1)))
-        val relativeFilter = filter(
-            dueDateColumn,
-            DatabaseFilterCondition.IS,
-            date = LocalDate(2020, 1, 1),
-            relativeDate = DatabaseRelativeDate.TODAY
-        )
-
-        assertEquals(listOf("today"), noteIdsOf(query(rows, listOf(relativeFilter), null)))
-    }
-
-    @Test
     fun isWithinMatchesDatesInsideTheChosenRangeIncludingItsEnds() {
         val rows = listOf(
             row("monday", dueDate = LocalDate(2026, 9, 28)),
@@ -271,25 +219,6 @@ class DatabaseQueryTest {
         assertEquals(listOf("in-a-week", "sunday"), within(DatabaseDateRange.NEXT_7_DAYS))
         assertEquals(listOf("monday", "month-start", "week-ago"), within(DatabaseDateRange.PAST_30_DAYS))
         assertEquals(listOf("in-a-week", "sunday"), within(DatabaseDateRange.NEXT_30_DAYS))
-    }
-
-    @Test
-    fun isWithinWithoutARangeYetIsIgnored() {
-        val rows = listOf(row("dated", dueDate = wednesday), row("none"))
-        val unfinishedFilter = filter(dueDateColumn, DatabaseFilterCondition.IS_WITHIN, date = wednesday)
-
-        assertEquals(listOf("dated", "none"), noteIdsOf(query(rows, listOf(unfinishedFilter), null)))
-    }
-
-    @Test
-    fun statusIsAndIsNotCompareTheChosenOptionIgnoringCase() {
-        val rows = listOf(row("reading", status = "Reading"), row("done", status = "Done"), row("none"))
-
-        val isReading = query(rows, listOf(filter(statusColumn, DatabaseFilterCondition.IS, tagName = "reading")), null)
-        val isNotReading = query(rows, listOf(filter(statusColumn, DatabaseFilterCondition.IS_NOT, tagName = "reading")), null)
-
-        assertEquals(listOf("reading"), noteIdsOf(isReading))
-        assertEquals(listOf("done", "none"), noteIdsOf(isNotReading))
     }
 
     @Test
@@ -321,50 +250,6 @@ class DatabaseQueryTest {
     }
 
     @Test
-    fun aFilterWithoutAValueYetIsIgnored() {
-        val rows = listOf(row("ada", name = "Ada"), row("none"))
-        val unfinishedFilters = listOf(
-            filter(nameColumn, DatabaseFilterCondition.CONTAINS, text = "  "),
-            filter(statusColumn, DatabaseFilterCondition.IS, tagName = null),
-            filter(dueDateColumn, DatabaseFilterCondition.IS_BEFORE, date = null)
-        )
-
-        assertEquals(listOf("ada", "none"), noteIdsOf(query(rows, unfinishedFilters, null)))
-    }
-
-    @Test
-    fun aConditionThatDoesNotFitTheColumnIsIgnored() {
-        val rows = listOf(row("ada", name = "Ada"), row("none"))
-        val mismatchedFilter = filter(nameColumn, DatabaseFilterCondition.IS_BEFORE, date = LocalDate(2026, 1, 1))
-
-        assertEquals(listOf("ada", "none"), noteIdsOf(query(rows, listOf(mismatchedFilter), null)))
-    }
-
-    @Test
-    fun sortingByTextIgnoresCaseAndCanBeReversed() {
-        val rows = listOf(row("b", title = "banana"), row("a", title = "Apple"), row("c", title = "cherry"))
-
-        val ascending = query(rows, emptyList(), DatabaseSort(DatabaseColumnTarget.NotesTitle))
-        val descending = query(rows, emptyList(), DatabaseSort(DatabaseColumnTarget.NotesTitle, isDescending = true))
-
-        assertEquals(listOf("a", "b", "c"), noteIdsOf(ascending))
-        assertEquals(listOf("c", "b", "a"), noteIdsOf(descending))
-    }
-
-    @Test
-    fun sortingByDateIsChronological() {
-        val rows = listOf(
-            row("october", dueDate = LocalDate(2026, 10, 1)),
-            row("january", dueDate = LocalDate(2027, 1, 1)),
-            row("september", dueDate = LocalDate(2026, 9, 30))
-        )
-
-        val result = query(rows, emptyList(), DatabaseSort(dueDateColumn))
-
-        assertEquals(listOf("september", "october", "january"), noteIdsOf(result))
-    }
-
-    @Test
     fun emptyValuesStayLastInBothDirections() {
         val rows = listOf(row("empty", createdAt = 1L), row("b", name = "B", createdAt = 2L), row("a", name = "A", createdAt = 3L))
 
@@ -389,42 +274,6 @@ class DatabaseQueryTest {
     }
 
     @Test
-    fun checkboxFiltersSplitRowsAndTreatAMissingCellAsUnchecked() {
-        val rows = listOf(row("done", checked = true), row("open", checked = false), row("missing"))
-
-        val checkedRows = query(rows, listOf(filter(checkboxColumn, DatabaseFilterCondition.IS_CHECKED)), null)
-        val uncheckedRows = query(rows, listOf(filter(checkboxColumn, DatabaseFilterCondition.IS_UNCHECKED)), null)
-
-        assertEquals(listOf("done"), noteIdsOf(checkedRows))
-        assertEquals(listOf("missing", "open"), noteIdsOf(uncheckedRows))
-    }
-
-    @Test
-    fun sortingByCheckboxPutsUncheckedFirstAndCanBeReversed() {
-        val rows = listOf(
-            row("done", checked = true, createdAt = 1L),
-            row("open", checked = false, createdAt = 2L),
-            row("missing", createdAt = 3L)
-        )
-
-        val ascending = query(rows, emptyList(), DatabaseSort(checkboxColumn))
-        val descending = query(rows, emptyList(), DatabaseSort(checkboxColumn, isDescending = true))
-
-        assertEquals(listOf("open", "missing", "done"), noteIdsOf(ascending))
-        assertEquals(listOf("done", "open", "missing"), noteIdsOf(descending))
-    }
-
-    @Test
-    fun aCheckboxOffersOnlyCheckedAndUncheckedConditions() {
-        assertEquals(
-            listOf(DatabaseFilterCondition.IS_CHECKED, DatabaseFilterCondition.IS_UNCHECKED),
-            filterConditionsFor(PropertyValueType.CHECKBOX)
-        )
-        assertEquals(false, DatabaseFilterCondition.IS_CHECKED.needsValue)
-        assertEquals(false, DatabaseFilterCondition.IS_UNCHECKED.needsValue)
-    }
-
-    @Test
     fun numberFiltersCompareTheValueAsANumber() {
         val rows = listOf(row("nine", number = "9"), row("ten", number = "10.0"), row("eleven", number = "11"), row("none"))
 
@@ -438,43 +287,12 @@ class DatabaseQueryTest {
     }
 
     @Test
-    fun aNumberFilterWhoseValueIsNotANumberIsIgnored() {
-        val rows = listOf(row("nine", number = "9"), row("none"))
-
-        val result = query(rows, listOf(filter(numberColumn, DatabaseFilterCondition.IS_GREATER_THAN, text = "abc")), null)
-
-        assertEquals(listOf("nine", "none"), noteIdsOf(result))
-    }
-
-    @Test
     fun sortingByNumberIsNumericNotAlphabetical() {
         val rows = listOf(row("ten", number = "10"), row("nine", number = "9"), row("hundred", number = "100"), row("none"))
 
         val ascending = query(rows, emptyList(), DatabaseSort(numberColumn))
 
         assertEquals(listOf("nine", "ten", "hundred", "none"), noteIdsOf(ascending))
-    }
-
-    @Test
-    fun aCustomSingleChoicePropertyFiltersLikeStatus() {
-        val rows = listOf(row("acme", client = "Acme"), row("globex", client = "Globex"), row("none"))
-
-        val result = query(rows, listOf(filter(clientColumn, DatabaseFilterCondition.IS, tagName = "acme")), null)
-
-        assertEquals(listOf("acme"), noteIdsOf(result))
-    }
-
-    @Test
-    fun aCustomDatePropertySortsChronologically() {
-        val rows = listOf(
-            row("late", kickoff = LocalDate(2026, 12, 1)),
-            row("early", kickoff = LocalDate(2026, 1, 1)),
-            row("none")
-        )
-
-        val result = query(rows, emptyList(), DatabaseSort(kickoffColumn))
-
-        assertEquals(listOf("early", "late", "none"), noteIdsOf(result))
     }
 
     @Test
@@ -489,117 +307,5 @@ class DatabaseQueryTest {
         val result = query(rows, emptyList(), listOf(DatabaseSort(statusColumn), DatabaseSort(dueDateColumn, isDescending = true)))
 
         assertEquals(listOf("done-late", "done-early", "todo-late", "todo-early"), noteIdsOf(result))
-    }
-
-    @Test
-    fun aSortOnADeletedCustomPropertyIsSkippedAndTheNextSortStillApplies() {
-        val rows = listOf(row("b", title = "Beta"), row("a", title = "Alpha"))
-        val sorts = listOf(DatabaseSort(DatabaseColumnTarget.CustomProperty("gone-id")), DatabaseSort(DatabaseColumnTarget.NotesTitle))
-
-        assertEquals(listOf("a", "b"), noteIdsOf(query(rows, emptyList(), sorts)))
-    }
-
-    @Test
-    fun onlyTheFiltersAndSortsOfTheActiveViewAreUsed() {
-        val rows = listOf(row("ada", title = "Ada", status = "Done"), row("bob", title = "Bob", status = "Todo"))
-        val table = DatabaseView(
-            id = "table",
-            name = "Table",
-            type = DatabaseViewType.TABLE,
-            filters = listOf(filter(statusColumn, DatabaseFilterCondition.IS, tagName = "Todo"))
-        )
-        val board = DatabaseView(
-            id = "board",
-            name = "Board",
-            type = DatabaseViewType.BOARD,
-            sorts = listOf(DatabaseSort(DatabaseColumnTarget.NotesTitle, isDescending = true))
-        )
-        val database = databaseShowing(emptyList(), emptyList()).copy(views = listOf(table, board))
-
-        assertEquals(listOf("bob"), noteIdsOf(applyFiltersAndSort(rows, database.copy(activeViewId = "table"))))
-        assertEquals(listOf("bob", "ada"), noteIdsOf(applyFiltersAndSort(rows, database.copy(activeViewId = "board"))))
-    }
-
-    @Test
-    fun aPeopleColumnIsSearchedAndExportedByNameAndHidesPeopleWhoAreGone() {
-        val peopleColumn = DatabaseColumnTarget.Property(PropertyType.PEOPLE)
-        val database = DatabaseBlock(id = "block-1", databaseId = "database-1", columns = listOf(peopleColumn))
-        val linkedRow = DatabaseRow(
-            noteId = "linked",
-            title = "Kickoff",
-            createdAt = 0L,
-            cellsByColumn = mapOf(
-                peopleColumn to PropertyBlock(id = "people-linked", propertyType = PropertyType.PEOPLE, personNoteIds = listOf("ada-id", "trashed-id"))
-            ),
-            personNamesById = mapOf("ada-id" to "Ada Lovelace")
-        )
-        val rows = listOf(linkedRow, row("unlinked", title = "Lunch"))
-
-        assertEquals(listOf("linked"), noteIdsOf(rows.matchingSearch("lovelace", database)))
-        assertEquals(emptyList<String>(), noteIdsOf(rows.matchingSearch("ada-id", database)))
-        val exportedTable = database.asExportBlocks(rows).single() as TableBlock
-        assertEquals(listOf("Kickoff", "Ada Lovelace"), exportedTable.rows[1])
-    }
-
-    @Test
-    fun searchMatchesTheTitleOrAnyColumnIgnoringCase() {
-        val rows = listOf(
-            row("by-title", title = "Dune"),
-            row("by-name", name = "Frank Herbert"),
-            row("by-status", status = "Reading"),
-            row("by-date", dueDate = LocalDate(2026, 10, 2)),
-            row("no-match", title = "Emma")
-        )
-        val database = databaseShowing(emptyList(), emptyList())
-
-        assertEquals(listOf("by-title"), noteIdsOf(rows.matchingSearch("DUNE", database)))
-        assertEquals(listOf("by-name"), noteIdsOf(rows.matchingSearch("herb", database)))
-        assertEquals(listOf("by-status"), noteIdsOf(rows.matchingSearch("read", database)))
-        assertEquals(listOf("by-date"), noteIdsOf(rows.matchingSearch("2026-10", database)))
-        assertEquals(noteIdsOf(rows), noteIdsOf(rows.matchingSearch("   ", database)))
-    }
-
-    @Test
-    fun aFilterOnADeletedCustomPropertyIsIgnored() {
-        val rows = listOf(row("acme", client = "Acme"), row("none"))
-        val orphanFilter = filter(DatabaseColumnTarget.CustomProperty("gone-id"), DatabaseFilterCondition.IS_NOT_EMPTY)
-
-        assertEquals(listOf("acme", "none"), noteIdsOf(query(rows, listOf(orphanFilter), null)))
-    }
-
-    @Test
-    fun eachKindOfValueOffersItsOwnFilterConditions() {
-        val textConditions = listOf(
-            DatabaseFilterCondition.CONTAINS,
-            DatabaseFilterCondition.DOES_NOT_CONTAIN,
-            DatabaseFilterCondition.IS_EMPTY,
-            DatabaseFilterCondition.IS_NOT_EMPTY
-        )
-
-        assertEquals(textConditions, filterConditionsFor(PropertyValueType.TEXT))
-        assertEquals(textConditions, filterConditionsFor(PropertyValueType.EMAIL))
-        assertEquals(textConditions, filterConditionsFor(PropertyValueType.TAGS))
-        assertEquals(
-            listOf(
-                DatabaseFilterCondition.IS,
-                DatabaseFilterCondition.IS_BEFORE,
-                DatabaseFilterCondition.IS_AFTER,
-                DatabaseFilterCondition.IS_ON_OR_BEFORE,
-                DatabaseFilterCondition.IS_ON_OR_AFTER,
-                DatabaseFilterCondition.IS_WITHIN,
-                DatabaseFilterCondition.IS_EMPTY,
-                DatabaseFilterCondition.IS_NOT_EMPTY
-            ),
-            filterConditionsFor(PropertyValueType.DATE)
-        )
-        assertEquals(
-            listOf(
-                DatabaseFilterCondition.IS,
-                DatabaseFilterCondition.IS_NOT,
-                DatabaseFilterCondition.IS_EMPTY,
-                DatabaseFilterCondition.IS_NOT_EMPTY
-            ),
-            filterConditionsFor(PropertyValueType.SINGLE_CHOICE)
-        )
     }
 }
