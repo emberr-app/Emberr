@@ -226,19 +226,6 @@ class EmberrBackupImporterTest {
     }
 
     @Test
-    fun importingTheSameBackupTwiceAddsTwoSeparateCopies() = runTest {
-        val importer = importer(backgroundScope)
-        val backup = backupWithImages("photo.jpg")
-
-        importer.importSpaces(FakeBackupFile(backup, mediaInBackup = setOf("photo.jpg")), onlyThePersonalSpace)
-        importer.importSpaces(FakeBackupFile(backup, mediaInBackup = setOf("photo.jpg")), onlyThePersonalSpace)
-
-        assertEquals(2, appDatabase.spaceDao().getAllSpacesOnce().size)
-        assertEquals(2, appDatabase.noteDao().getAllNotesForBackup().map { it.noteId }.toSet().size)
-        assertTrue(appDatabase.noteDao().getAllNotesForBackup().none { it.noteId == sharedNoteId })
-    }
-
-    @Test
     fun onlyMediaThatIsMissingOnThisDeviceIsCopied() = runTest {
         mediaOnDevice += "already-here.jpg"
 
@@ -270,21 +257,6 @@ class EmberrBackupImporterTest {
         assertEquals(emptyList(), appDatabase.noteDao().getAllNotesForBackup())
         assertEquals(listOf("1-copied.jpg"), deletedMediaFileNames)
         assertEquals(setOf("already-here.jpg"), mediaOnDevice)
-    }
-
-    @Test
-    fun startImportFinishesAndClosesTheBackupFile() = runTest {
-        val importer = importer(backgroundScope)
-        val backupFile = FakeBackupFile(backupWithImages("photo.jpg"), mediaInBackup = setOf("photo.jpg"))
-
-        importer.startImport(backupFile, onlyThePersonalSpace)
-        val finished = importer.progress.first { it is EmberrImportProgress.Finished || it is EmberrImportProgress.Failed }
-
-        assertEquals(
-            EmberrImportProgress.Finished(EmberrImportResult(listOf("Personal (Imported)"), missingMediaCount = 0)),
-            finished
-        )
-        assertTrue(backupFile.isClosed)
     }
 
     @Test

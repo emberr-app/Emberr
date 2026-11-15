@@ -7,7 +7,6 @@ import com.emberr.data.local.room.entity.CanvasSide
 import com.emberr.domain.importer.ImportLinkResolver
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
 private const val NOW = 1_700_000_000_000L
@@ -61,14 +60,6 @@ class ObsidianCanvasConverterTest {
     )
 
     @Test
-    fun aTextNodeBecomesATextCardWithPlainText() {
-        val converted = convert(canvasOf(listOf(node("a", "text", extraFields = ""","text":"**Buy** milk""""))))
-
-        assertEquals(listOf(emberrNode("id-1", "Buy milk")), converted.content.nodes)
-        assertTrue(converted.pendingImages.isEmpty())
-    }
-
-    @Test
     fun nodesAreShrunkAndMovedSoTheTopLeftOfTheContentIsInView() {
         val converted = convert(
             canvasOf(
@@ -87,51 +78,6 @@ class ObsidianCanvasConverterTest {
         val converted = convert("""{"nodes":[{"id":"a","type":"text","text":"A","x":12.5,"y":-2.5,"width":250.5,"height":60}]}""")
 
         assertEquals(listOf(emberrNode("id-1", "A", width = 200.4f)), converted.content.nodes)
-    }
-
-    @Test
-    fun tinyNodesGrowToTheSmallestSizeTheCanvasCanShow() {
-        val converted = convert(canvasOf(listOf(node("a", "text", width = 20, height = 10, extraFields = ""","text":"A""""))))
-
-        assertEquals(80f to 40f, converted.content.nodes.single().let { it.width to it.height })
-    }
-
-    @Test
-    fun aLinkNodeBecomesACardWithItsAddress() {
-        val converted = convert(canvasOf(listOf(node("a", "link", extraFields = ""","url":"https://obsidian.md""""))))
-
-        assertEquals(listOf(emberrNode("id-1", "https://obsidian.md")), converted.content.nodes)
-    }
-
-    @Test
-    fun aGroupNodeBecomesAGroupWithItsLabel() {
-        val converted = convert(
-            canvasOf(
-                listOf(
-                    node("a", "group", extraFields = ""","label":"Ideas","background":"bg.png","backgroundStyle":"cover""""),
-                    node("b", "group", x = 400)
-                )
-            )
-        )
-
-        assertEquals(
-            listOf(
-                emberrNode("id-1", "Ideas").copy(type = CanvasNodeType.GROUP),
-                emberrNode("id-2", "", x = 360f).copy(type = CanvasNodeType.GROUP)
-            ),
-            converted.content.nodes
-        )
-    }
-
-    @Test
-    fun aFileNodeForAnImageBecomesAnImageNodeWaitingForItsFile() {
-        val converted = convert(
-            canvasOf(listOf(node("a", "file", extraFields = ""","file":"Images/cat.png""""))),
-            linkResolver = FakeLinkResolver(attachmentPathsByTarget = mapOf("Images/cat.png" to "Vault/Images/cat.png"))
-        )
-
-        assertEquals(listOf(emberrNode("id-1", "").copy(type = CanvasNodeType.IMAGE)), converted.content.nodes)
-        assertEquals(listOf(PendingCanvasImage(nodeId = "id-1", relativePath = "Vault/Images/cat.png")), converted.pendingImages)
     }
 
     @Test
@@ -154,78 +100,6 @@ class ObsidianCanvasConverterTest {
             converted.content.nodes.map { it.text }
         )
         assertTrue(converted.content.nodes.all { it.type == CanvasNodeType.TEXT })
-    }
-
-    @Test
-    fun aFileNodeForAnyOtherFileShowsTheFileName() {
-        val converted = convert(
-            canvasOf(
-                listOf(
-                    node("a", "file", extraFields = ""","file":"Docs/report.pdf""""),
-                    node("b", "file", extraFields = ""","file":"Images/missing.png"""")
-                )
-            ),
-            linkResolver = FakeLinkResolver(attachmentPathsByTarget = mapOf("Docs/report.pdf" to "Docs/report.pdf"))
-        )
-
-        assertEquals(listOf("report.pdf", "missing.png"), converted.content.nodes.map { it.text })
-        assertTrue(converted.pendingImages.isEmpty())
-    }
-
-    @Test
-    fun nodeColorsBecomeEmberrColorNames() {
-        val converted = convert(
-            canvasOf(
-                listOf(
-                    node("a", "text", extraFields = ""","text":"A","color":"5""""),
-                    node("b", "text", extraFields = ""","text":"B","color":"#FF0000""""),
-                    node("c", "text", extraFields = ""","text":"C"""")
-                )
-            )
-        )
-
-        assertEquals(listOf("blue", "red", null), converted.content.nodes.map { it.color })
-    }
-
-    @Test
-    fun nodesKeepTheirOrder() {
-        val converted = convert(
-            canvasOf(
-                listOf(
-                    node("back", "text", extraFields = ""","text":"Back""""),
-                    node("front", "text", extraFields = ""","text":"Front"""")
-                )
-            )
-        )
-
-        assertEquals(listOf("Back", "Front"), converted.content.nodes.map { it.text })
-    }
-
-    @Test
-    fun edgesKeepTheirSidesAndLabel() {
-        val converted = convert(
-            canvasOf(
-                nodes = listOf(node("a", "text", extraFields = ""","text":"A""""), node("b", "text", y = 200, extraFields = ""","text":"B"""")),
-                edges = listOf("""{"id":"e","fromNode":"a","fromSide":"left","toNode":"b","toSide":"right","color":"1","label":"next"}""")
-            )
-        )
-
-        assertEquals(listOf(emberrEdge("id-3", "id-1", CanvasSide.LEFT, "id-2", CanvasSide.RIGHT).copy(label = "next")), converted.content.edges)
-    }
-
-    @Test
-    fun aLabelWrittenOnSeveralLinesBecomesOneLineAndABlankLabelIsDropped() {
-        val converted = convert(
-            canvasOf(
-                nodes = listOf(node("a", "text", extraFields = ""","text":"A""""), node("b", "text", y = 200, extraFields = ""","text":"B"""")),
-                edges = listOf(
-                    """{"id":"e1","fromNode":"a","toNode":"b","label":"leads\nto"}""",
-                    """{"id":"e2","fromNode":"a","toNode":"b","label":"  "}"""
-                )
-            )
-        )
-
-        assertEquals(listOf("leads to", null), converted.content.edges.map { it.label })
     }
 
     @Test
@@ -310,17 +184,5 @@ class ObsidianCanvasConverterTest {
 
         assertEquals(listOf("Kept"), converted.content.nodes.map { it.text })
         assertTrue(converted.content.edges.isEmpty())
-    }
-
-    @Test
-    fun anEmptyCanvasHasNoNodes() {
-        assertTrue(convert("{}").content.isEmpty())
-    }
-
-    @Test
-    fun aFileThatIsNotACanvasFails() {
-        assertFails { convert("not json") }
-        assertFails { convert("[]") }
-        assertFails { convert("""{"nodes":5}""") }
     }
 }

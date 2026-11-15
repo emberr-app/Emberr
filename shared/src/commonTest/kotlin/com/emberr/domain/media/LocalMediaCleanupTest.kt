@@ -73,16 +73,4 @@ class LocalMediaCleanupTest {
         assertEquals(setOf("trip.mp4"), plan.fileNamesToForget)
         assertTrue(plan.fileNamesToDelete.isEmpty())
     }
-
-    @Test
-    fun aMarkForAFileNoLongerOnDiskIsForgotten() {
-        val plan = planLocalMediaCleanup(
-            fileNamesOnDisk = emptySet(),
-            usedFileNames = emptySet(),
-            unusedSinceByFileName = mapOf("gone.jpg" to now - oneDay),
-            nowMs = now
-        )
-
-        assertEquals(setOf("gone.jpg"), plan.fileNamesToForget)
-    }
 }

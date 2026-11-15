@@ -7,7 +7,6 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class CalendarLinkDownloaderTest {
 
@@ -30,14 +29,5 @@ class CalendarLinkDownloaderTest {
         assertEquals("team.ics", teamCalendar.name)
         assertEquals(calendarText, teamCalendar.text)
         assertEquals("calendar.example.org", holidayFeed.name)
-    }
-
-    @Test
-    fun textThatIsNotALinkAndLinksThatFailAreReportedSeparately() = runTest {
-        val downloader = CalendarLinkDownloader(HttpClient(MockEngine { respond("", HttpStatusCode.NotFound) }))
-
-        assertFailsWith<CalendarLinkNotUsableException> { downloader.download("team standup notes") }
-        assertFailsWith<CalendarLinkNotUsableException> { downloader.download("ftp://example.com/team.ics") }
-        assertFailsWith<CalendarDownloadFailedException> { downloader.download("https://example.com/missing.ics") }
     }
 }

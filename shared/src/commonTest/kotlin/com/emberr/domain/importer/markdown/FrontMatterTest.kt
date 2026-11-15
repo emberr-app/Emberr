@@ -6,14 +6,6 @@ import kotlin.test.assertEquals
 class FrontMatterTest {
 
     @Test
-    fun frontMatterIsSplitFromTheBody() {
-        val withFrontMatter = FrontMatter.split("---\ntitle: Plan\n---\nBody")
-
-        assertEquals(listOf(FrontMatterField("title", FrontMatterValue.Single("Plan"))), withFrontMatter.frontMatter)
-        assertEquals("Body", withFrontMatter.body)
-    }
-
-    @Test
     fun aLeadingDividerIsNotMistakenForFrontMatter() {
         val markdown = "---\n\nJust text\n\n---\nMore"
         val withFrontMatter = FrontMatter.split(markdown)

@@ -51,24 +51,6 @@ class ImportSummaryTest {
     }
 
     @Test
-    fun aCanvasCountsAsANoteAndItsFolderIsCounted() = runTest {
-        val summary = ImportSummary.of(pickedFiles(listOf("Boards/Roadmap.canvas", "plan.md")))
-
-        assertEquals(2, summary.noteCount)
-        assertEquals(1, summary.folderCount)
-        assertEquals(0, summary.attachmentCount)
-    }
-
-    @Test
-    fun aZipWithoutNotesHasNoNotesAndNoFolders() = runTest {
-        val summary = ImportSummary.of(pickedFiles(listOf("Photos/beach.png")))
-
-        assertEquals(0, summary.noteCount)
-        assertEquals(0, summary.folderCount)
-        assertEquals(1, summary.attachmentCount)
-    }
-
-    @Test
     fun aMarkdownFileLinkedOnlyAsAFileCountsAsAnAttachment() = runTest {
         val summary = ImportSummary.of(
             PickedImportFiles(

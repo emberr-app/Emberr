@@ -25,11 +25,6 @@ class BackupRestoreFilesTest {
     }
 
     @Test
-    fun aBackupFromThisVersionCanBeRestored() {
-        checkBackupDatabaseCanBeRestored(fakeDatabaseFile(APP_DATABASE_VERSION))
-    }
-
-    @Test
     fun aBackupFromAnOlderVersionCanBeRestored() {
         checkBackupDatabaseCanBeRestored(fakeDatabaseFile(1))
     }

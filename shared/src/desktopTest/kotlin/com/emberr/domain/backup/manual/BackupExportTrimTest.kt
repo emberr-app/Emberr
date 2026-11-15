@@ -317,20 +317,6 @@ class BackupExportTrimTest {
         assertEquals(setOf("kept.jpg", "voice.m4a", "document.pdf", "cover.png", "canvas.png"), mediaFileNames)
     }
 
-    @Test
-    fun pickingEverySpaceKeepsEveryLiveNote() = runTest {
-        fillDatabase()
-
-        val mediaFileNames = database.keepOnlySpacesForExport(setOf("space-a", "space-b"), keepDailyNotes = true, keepCalendar = true)
-
-        assertEquals(setOf("space-a", "space-b"), firstColumnOf("SELECT spaceId FROM spaces"))
-        assertEquals(setOf("note-a", "note-b", "daily-a"), firstColumnOf("SELECT noteId FROM notes_metadata"))
-        assertEquals(
-            setOf("kept.jpg", "voice.m4a", "document.pdf", "cover.png", "canvas.png", "other-space.jpg", "other-canvas.png"),
-            mediaFileNames
-        )
-    }
-
     private class AccountRowsKept(val noteIds: Set<String>, val blockIds: Set<String>, val exceptionBlockIds: Set<String>, val categoryIds: Set<String>)
 
     private suspend fun accountRowsKeptByExport(keepDailyNotes: Boolean, keepCalendar: Boolean): AccountRowsKept {

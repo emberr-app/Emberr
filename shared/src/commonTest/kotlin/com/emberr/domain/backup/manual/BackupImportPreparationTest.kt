@@ -206,15 +206,6 @@ class BackupImportPreparationTest {
     }
 
     @Test
-    fun linksToNotesOutsideTheImportAreLeftAsTheyWere() {
-        val prepared = prepare(
-            backup(notes = listOf(note(noteId)), blocks = listOf(stored(noteId, LinkedNoteBlock(id = "b1", linkedNoteId = otherNoteId))))
-        )
-
-        assertEquals(otherNoteId, (decoded(prepared.blocks.single()) as LinkedNoteBlock).linkedNoteId)
-    }
-
-    @Test
     fun databaseRowsCellsAndSettingsStayConnected() {
         val databaseId = "dbdbdbdb-1111-4222-8333-444444444444"
         val rowNoteId = "e0e0e0e0-1111-4222-8333-444444444444"

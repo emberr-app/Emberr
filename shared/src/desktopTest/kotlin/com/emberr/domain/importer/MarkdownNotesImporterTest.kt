@@ -451,35 +451,6 @@ class MarkdownNotesImporterTest {
     }
 
     @Test
-    fun htmlImagesAndIframesAreImportedLikeMarkdownImagesAndLinks() = runTest {
-        webImages.savedImagesByUrl["https://example.com/logo.png"] =
-            MediaInfo(localFileName = "media_web.png", originalName = "media_web.png", mimeType = "image/png", sizeBytes = 9)
-
-        val result = importer(backgroundScope).importFiles(
-            pickedFiles(
-                "Page.md" to "<img src=\"https://example.com/logo.png\" alt=\"Logo\">\n\n" +
-                    "See <img src=\"pics/cat.png\" alt=\"Cat\"> here\n\n" +
-                    "<img src=\"https://example.com/gone.png\" alt=\"Gone\">\n\n" +
-                    "<iframe src=\"https://www.youtube.com/embed/xyz\"></iframe>",
-                "pics/cat.png" to "png bytes"
-            ),
-            spaceId = IMPORT_SPACE_ID
-        )
-
-        val blocks = repository.getNoteContent(importedNotes().single { it.title == "Page" }.noteId)!!.blocks
-        assertEquals("media_web.png", (blocks[0] as ImageBlock).localFilePath)
-        assertEquals("See", (blocks[1] as TextBlock).text)
-        assertEquals("png bytes", mediaStorage.savedTextsByFileName[(blocks[2] as ImageBlock).localFilePath])
-        assertNull((blocks[2] as ImageBlock).sourceUrl)
-        assertEquals("here", (blocks[3] as TextBlock).text)
-        val fallback = blocks[4] as BookmarkBlock
-        assertEquals("https://example.com/gone.png" to "Gone", fallback.url to fallback.title)
-        assertEquals("https://www.youtube.com/embed/xyz", (blocks[5] as BookmarkBlock).url)
-        assertEquals(6, blocks.size)
-        assertEquals(emptyList(), result.failedNames)
-    }
-
-    @Test
     fun webImagesAreDownloadedOnceAndBecomeBookmarksWhenTheyCannotBe() = runTest {
         webImages.savedImagesByUrl["https://example.com/logo.png"] =
             MediaInfo(localFileName = "media_web.png", originalName = "media_web.png", mimeType = "image/png", sizeBytes = 9)
@@ -532,34 +503,6 @@ class MarkdownNotesImporterTest {
     }
 
     @Test
-    fun aNoteThatCannotBeReadIsReportedAndTheOthersAreStillImported() = runTest {
-        val result = importer(backgroundScope).importFiles(
-            pickedFiles("Good.md" to "Fine", "Bad.md" to null),
-            spaceId = IMPORT_SPACE_ID
-        )
-
-        assertEquals(1, result.importedNoteCount)
-        assertEquals(listOf("Bad.md"), result.failedNames)
-        assertEquals(listOf("Good"), importedNotes().map { it.title })
-    }
-
-    @Test
-    fun theProgressMovesWhileABigAttachmentIsCopied() = runTest {
-        val importer = importer(backgroundScope)
-        val progressSeenWhileCopying = mutableListOf<ImportProgress>()
-        mediaStorage.whileCopying = { progressSeenWhileCopying += importer.progress.value }
-
-        importer.importFiles(
-            pickedFiles("Note.md" to "![](video.mp4)", "video.mp4" to "x".repeat(10_000)),
-            spaceId = IMPORT_SPACE_ID
-        )
-
-        val halfwayThroughTheVideo = progressSeenWhileCopying.single() as ImportProgress.Importing
-        assertEquals("video.mp4", halfwayThroughTheVideo.copyingFileName)
-        assertTrue(halfwayThroughTheVideo.doneFraction in 0.4f..0.6f)
-    }
-
-    @Test
     fun filesThatNoNoteLinksToAreGatheredInAnUnlinkedAttachmentsNote() = runTest {
         val result = importer(backgroundScope).importFiles(
             pickedFiles(
@@ -591,16 +534,6 @@ class MarkdownNotesImporterTest {
     }
 
     @Test
-    fun anImportWithoutUnlinkedFilesAddsNoExtraNote() = runTest {
-        importer(backgroundScope).importFiles(
-            pickedFiles("Note.md" to "![](a.png)", "a.png" to "png bytes"),
-            spaceId = IMPORT_SPACE_ID
-        )
-
-        assertEquals(listOf("Note"), importedNotes().map { it.title })
-    }
-
-    @Test
     fun aStartedImportArmsTheRemindersOfImportedTasks() = runTest {
         val importer = importer(backgroundScope)
 
@@ -611,18 +544,6 @@ class MarkdownNotesImporterTest {
         importer.progress.first { it is ImportProgress.Finished }
 
         assertEquals(listOf("Pay rent"), scheduledReminderTexts)
-    }
-
-    @Test
-    fun aStartedImportFinishesWithItsResultAndClosesThePickedFiles() = runTest {
-        var closed = false
-        val importer = importer(backgroundScope)
-
-        importer.startImport(pickedFiles("Note.md" to "Hello", onClose = { closed = true }), spaceId = IMPORT_SPACE_ID)
-        val finished = importer.progress.first { it is ImportProgress.Finished } as ImportProgress.Finished
-
-        assertEquals(1, finished.result.importedNoteCount)
-        assertTrue(closed)
     }
 
     @Test

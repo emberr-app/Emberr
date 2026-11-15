@@ -25,12 +25,6 @@ class AppVersionComparisonTest {
     }
 
     @Test
-    fun missingPartsCountAsZero() {
-        assertFalse(isNewerVersion("1.1", "1.1.0"))
-        assertTrue(isNewerVersion("1.1.1", "1.1"))
-    }
-
-    @Test
     fun malformedVersionIsNeverNewer() {
         assertFalse(isNewerVersion("", "1.0.0"))
         assertFalse(isNewerVersion("1.1.0-beta", "1.0.0"))

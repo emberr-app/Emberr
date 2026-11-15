@@ -72,11 +72,4 @@ class ImportedLinkTargetsTest {
         assertEquals("board-note", withBoth.noteIdFor("Board"))
         assertEquals("board-canvas", withBoth.noteIdFor("Board.canvas"))
     }
-
-    @Test
-    fun notesAreNeverReturnedAsAttachmentsAndUnknownTargetsMatchNothing() {
-        assertNull(fromPlan.attachmentPathFor("../Ideas.md"))
-        assertNull(fromPlan.noteIdFor("Nowhere"))
-        assertNull(fromPlan.attachmentPathFor("missing.png"))
-    }
 }

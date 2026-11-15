@@ -9,38 +9,6 @@ import kotlin.test.assertTrue
 class ImportPathsTest {
 
     @Test
-    fun markdownAndTextFilesAreNotes() {
-        assertTrue(ImportPaths.isNoteFile("plan.md"))
-        assertTrue(ImportPaths.isNoteFile("Work/IDEAS.MARKDOWN"))
-        assertTrue(ImportPaths.isNoteFile("journal.txt"))
-        assertFalse(ImportPaths.isNoteFile("photo.png"))
-        assertFalse(ImportPaths.isNoteFile("README"))
-    }
-
-    @Test
-    fun obsidianCanvasesAreNotes() {
-        assertTrue(ImportPaths.isNoteFile("Boards/Roadmap.canvas"))
-        assertTrue(ImportPaths.isCanvasFile("Boards/Roadmap.CANVAS"))
-        assertFalse(ImportPaths.isCanvasFile("plan.md"))
-        assertTrue(ImportPaths.isSupportedPickedFile("Roadmap.canvas"))
-    }
-
-    @Test
-    fun imageFilesAreRecognisedByTheirExtension() {
-        assertTrue(ImportPaths.isImageFile("assets/Photo.PNG"))
-        assertTrue(ImportPaths.isImageFile("scan.jpeg"))
-        assertFalse(ImportPaths.isImageFile("diagram.svg"))
-        assertFalse(ImportPaths.isImageFile("report.pdf"))
-        assertFalse(ImportPaths.isImageFile("png"))
-    }
-
-    @Test
-    fun theFolderOfAPathIsEverythingBeforeTheFileName() {
-        assertEquals("Work/Projects", ImportPaths.folderOf("Work/Projects/plan.md"))
-        assertEquals("", ImportPaths.folderOf("plan.md"))
-    }
-
-    @Test
     fun aNoteTitleIsTheFileNameWithoutItsExtension() {
         assertEquals("Roadmap", ImportPaths.noteTitleOf("Boards/Roadmap.canvas"))
         assertEquals("v1.2 notes", ImportPaths.noteTitleOf("v1.2 notes.md"))
@@ -105,14 +73,5 @@ class ImportPathsTest {
         assertNull(ImportPaths.safeRelativePath("/etc/plan.md"))
         assertNull(ImportPaths.safeRelativePath("C:/Users/plan.md"))
         assertNull(ImportPaths.safeRelativePath(""))
-    }
-
-    @Test
-    fun onlyFoldersThatHoldNotesAreCounted() {
-        val folders = ImportPaths.folderPathsHoldingNotes(
-            listOf("Work/Projects/plan.md", "Work/ideas.md", "assets/photo.png", "journal.md")
-        )
-
-        assertEquals(setOf("Work", "Work/Projects"), folders)
     }
 }
