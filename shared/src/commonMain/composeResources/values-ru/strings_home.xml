@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Упорядочьте свои заметки.</string>
     <string name="home_search_templates_placeholder">Поиск шаблонов...</string>
     <string name="home_search_templates">Поиск шаблонов</string>
-    <string name="home_no_templates_yet">Шаблонов пока нет.</string>
+    <string name="home_no_templates_yet">Шаблонов пока нет</string>
     <string name="home_no_templates_match">Нет шаблонов по запросу «%1$s».</string>
     <string name="home_new_template">Новый шаблон</string>
     <string name="home_edit_template">Изменить шаблон</string>

@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Упорядкуйте свої нотатки.</string>
     <string name="home_search_templates_placeholder">Шукати шаблони...</string>
     <string name="home_search_templates">Шукати шаблони</string>
-    <string name="home_no_templates_yet">Шаблонів поки немає.</string>
+    <string name="home_no_templates_yet">Шаблонів поки немає</string>
     <string name="home_no_templates_match">Немає шаблонів, що відповідають «%1$s».</string>
     <string name="home_new_template">Новий шаблон</string>
     <string name="home_edit_template">Редагувати шаблон</string>

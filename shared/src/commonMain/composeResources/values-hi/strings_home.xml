@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">अपने नोट व्यवस्थित करें।</string>
     <string name="home_search_templates_placeholder">टेम्पलेट खोजें...</string>
     <string name="home_search_templates">टेम्पलेट खोजें</string>
-    <string name="home_no_templates_yet">अभी कोई टेम्पलेट नहीं है।</string>
+    <string name="home_no_templates_yet">अभी कोई टेम्पलेट नहीं है</string>
     <string name="home_no_templates_match">"%1$s" से कोई टेम्पलेट मेल नहीं खाता।</string>
     <string name="home_new_template">नया टेम्पलेट</string>
     <string name="home_edit_template">टेम्पलेट बदलें</string>

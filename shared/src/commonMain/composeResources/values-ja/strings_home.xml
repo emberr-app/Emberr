@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">メモを整理しましょう。</string>
     <string name="home_search_templates_placeholder">テンプレートを検索...</string>
     <string name="home_search_templates">テンプレートを検索</string>
-    <string name="home_no_templates_yet">テンプレートはまだありません。</string>
+    <string name="home_no_templates_yet">テンプレートはまだありません</string>
     <string name="home_no_templates_match">「%1$s」に一致するテンプレートはありません。</string>
     <string name="home_new_template">新規テンプレート</string>
     <string name="home_edit_template">テンプレートを編集</string>

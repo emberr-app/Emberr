@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Atur catatan Anda.</string>
     <string name="home_search_templates_placeholder">Cari templat...</string>
     <string name="home_search_templates">Cari templat</string>
-    <string name="home_no_templates_yet">Belum ada templat.</string>
+    <string name="home_no_templates_yet">Belum ada templat</string>
     <string name="home_no_templates_match">Tidak ada templat yang cocok dengan "%1$s".</string>
     <string name="home_new_template">Templat baru</string>
     <string name="home_edit_template">Edit templat</string>

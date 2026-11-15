@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">노트를 정리하세요.</string>
     <string name="home_search_templates_placeholder">템플릿 검색...</string>
     <string name="home_search_templates">템플릿 검색</string>
-    <string name="home_no_templates_yet">아직 템플릿이 없어요.</string>
+    <string name="home_no_templates_yet">아직 템플릿이 없어요</string>
     <string name="home_no_templates_match">"%1$s"에 일치하는 템플릿이 없어요.</string>
     <string name="home_new_template">새 템플릿</string>
     <string name="home_edit_template">템플릿 편집</string>

@@ -53,7 +53,7 @@
     <string name="home_organize_your_notes">Orden je notities.</string>
     <string name="home_search_templates_placeholder">Sjablonen zoeken...</string>
     <string name="home_search_templates">Sjablonen zoeken</string>
-    <string name="home_no_templates_yet">Nog geen sjablonen.</string>
+    <string name="home_no_templates_yet">Nog geen sjablonen</string>
     <string name="home_no_templates_match">Geen sjablonen gevonden voor “%1$s”.</string>
     <string name="home_new_template">Nieuw sjabloon</string>
     <string name="home_edit_template">Sjabloon bewerken</string>
