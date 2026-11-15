@@ -11,4 +11,5 @@
     <string name="voice_today">Hôm nay</string>
     <string name="voice_tomorrow">Ngày mai</string>
     <string name="voice_add_time">Thêm giờ</string>
+    <string name="voice_default_task_text">Lời nhắc bằng giọng nói</string>
 </resources>

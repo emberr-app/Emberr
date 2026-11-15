@@ -48,9 +48,11 @@ class SelfHostSyncWorker(
                                 "notesSynced=${outcome.notesSynced}, conflicts=${outcome.conflicts}, " +
                                 "notesNotSynced=${outcome.notesNotSynced}"
                     )
-                    outcome.notesNotSyncedMessage
-                        ?.let { message -> Result.success(workDataOf(KEY_NOTES_NOT_SYNCED_MESSAGE to message)) }
-                        ?: Result.success()
+                    if (outcome.notesNotSynced > 0) {
+                        Result.success(workDataOf(KEY_NOTES_NOT_SYNCED_COUNT to outcome.notesNotSynced))
+                    } else {
+                        Result.success()
+                    }
                 }
 
                 is SelfHostSyncResult.NotConfigured -> {
@@ -161,7 +163,7 @@ class SelfHostSyncWorker(
         const val SCOPE_MANUAL = "manual"
         const val SCOPE_BACKGROUND = "background"
         const val KEY_ERROR_MESSAGE = "self_host_sync_error_message"
-        const val KEY_NOTES_NOT_SYNCED_MESSAGE = "self_host_sync_notes_not_synced_message"
+        const val KEY_NOTES_NOT_SYNCED_COUNT = "self_host_sync_notes_not_synced_count"
         const val MAX_RETRY_ATTEMPTS = 5
         private const val CHANNEL_ID = "emberr_server_sync"
         private const val NOTIFICATION_ID = 4822

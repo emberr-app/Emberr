@@ -70,6 +70,9 @@
     <string name="message_sync_failed">동기화 실패</string>
     <string name="message_text_sync_failed">텍스트 동기화 실패</string>
     <string name="message_media_sync_failed">미디어 동기화 실패</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="other">노트 %1$d개를 동기화하지 못했습니다</item>
+    </plurals>
     <string name="message_unexpected_sync_error">예기치 않은 동기화 오류</string>
     <plurals name="message_attachments_left_out">
         <item quantity="other">첨부 파일 %1$d개가 이 기기에 없어서 제외했어요.</item>

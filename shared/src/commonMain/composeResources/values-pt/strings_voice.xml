@@ -11,4 +11,5 @@
     <string name="voice_today">Hoje</string>
     <string name="voice_tomorrow">Amanhã</string>
     <string name="voice_add_time">Adicionar horário</string>
+    <string name="voice_default_task_text">Lembrete por voz</string>
 </resources>

@@ -70,6 +70,10 @@
     <string name="message_sync_failed">Échec de la synchronisation</string>
     <string name="message_text_sync_failed">Échec de la synchro du texte</string>
     <string name="message_media_sync_failed">Échec de la synchro des médias</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="one">%1$d note n'a pas pu être synchronisée</item>
+        <item quantity="other">%1$d notes n'ont pas pu être synchronisées</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Erreur de synchronisation inattendue</string>
     <plurals name="message_attachments_left_out">
         <item quantity="one">%1$d pièce jointe n'était pas sur cet appareil, elle a donc été omise.</item>

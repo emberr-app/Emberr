@@ -39,6 +39,10 @@ class VoiceTaskViewModel(
     private val voiceTaskSession = VoiceTaskSession(voiceRecognizer, taskExtractor, viewModelScope)
     val sessionState: StateFlow<VoiceTaskSessionState> = voiceTaskSession.state
 
+    fun setDefaultTaskText(text: String) {
+        voiceTaskSession.defaultTaskText = text
+    }
+
     fun startListening(onPermissionNeeded: () -> Unit = {}) {
         voiceTaskSession.startListening(onPermissionNeeded)
     }

@@ -70,6 +70,9 @@
     <string name="message_sync_failed">Sinkronisasi gagal</string>
     <string name="message_text_sync_failed">Sinkronisasi teks gagal</string>
     <string name="message_media_sync_failed">Sinkronisasi media gagal</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="other">%1$d catatan tidak dapat disinkronkan</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Kesalahan sinkronisasi tak terduga</string>
     <plurals name="message_attachments_left_out">
         <item quantity="other">%1$d lampiran tidak ada di perangkat ini, jadi tidak disertakan.</item>

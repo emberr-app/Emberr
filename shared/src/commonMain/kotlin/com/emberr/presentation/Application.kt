@@ -12,6 +12,9 @@ import androidx.compose.material3.*
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.voice_default_task_text
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -164,6 +167,8 @@ fun EmberrApp(
 
     val voiceTaskViewModel: VoiceTaskViewModel = koinViewModel()
     val voiceTaskSessionState by voiceTaskViewModel.sessionState.collectAsState()
+    val defaultVoiceTaskText = stringResource(Res.string.voice_default_task_text)
+    LaunchedEffect(defaultVoiceTaskText) { voiceTaskViewModel.setDefaultTaskText(defaultVoiceTaskText) }
     var isVoiceTaskDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     val hazeState = remember { HazeState() }

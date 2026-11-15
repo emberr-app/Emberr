@@ -70,6 +70,12 @@
     <string name="message_sync_failed">Помилка синхронізації</string>
     <string name="message_text_sync_failed">Помилка синхронізації тексту</string>
     <string name="message_media_sync_failed">Помилка синхронізації медіа</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="one">Не вдалося синхронізувати %1$d нотатку</item>
+        <item quantity="few">Не вдалося синхронізувати %1$d нотатки</item>
+        <item quantity="many">Не вдалося синхронізувати %1$d нотаток</item>
+        <item quantity="other">Не вдалося синхронізувати %1$d нотатки</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Неочікувана помилка синхронізації</string>
     <plurals name="message_attachments_left_out">
         <item quantity="one">%1$d вкладення не було на цьому пристрої, тому його пропущено.</item>

@@ -19,8 +19,10 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.message_media_sync_failed
+import emberr.shared.generated.resources.message_notes_not_synced
 import emberr.shared.generated.resources.message_text_sync_failed
 import emberr.shared.generated.resources.message_unexpected_sync_error
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 
 actual class SelfHostSyncScheduler(private val selfHostSyncEngine: SelfHostSyncEngine) {
@@ -113,8 +115,12 @@ actual class SelfHostSyncScheduler(private val selfHostSyncEngine: SelfHostSyncE
                     SelfHostSyncLog.e("Scheduler: syncNow() text sync failed: $message", textResult.cause)
                     _syncError.value = message
                 }
-                if (textResult is SelfHostSyncResult.Success) {
-                    textResult.notesNotSyncedMessage?.let { message -> _syncError.value = message }
+                if (textResult is SelfHostSyncResult.Success && textResult.notesNotSynced > 0) {
+                    _syncError.value = getPluralString(
+                        Res.plurals.message_notes_not_synced,
+                        textResult.notesNotSynced,
+                        textResult.notesNotSynced
+                    )
                 }
 
                 val mediaResult = selfHostSyncEngine.syncMedia()

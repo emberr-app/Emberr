@@ -11,4 +11,5 @@
     <string name="voice_today">Vandaag</string>
     <string name="voice_tomorrow">Morgen</string>
     <string name="voice_add_time">Tijd toevoegen</string>
+    <string name="voice_default_task_text">Spraakherinnering</string>
 </resources>

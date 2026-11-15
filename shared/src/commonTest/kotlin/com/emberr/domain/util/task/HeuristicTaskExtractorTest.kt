@@ -242,10 +242,10 @@ class HeuristicTaskExtractorTest {
     }
 
     @Test
-    fun aTranscriptThatIsNothingButATimeStillBecomesAUsableReminder() {
+    fun aTranscriptThatIsNothingButATimeKeepsItsTimeAndLeavesTheTextBlankForTheAppToFill() {
         val task = singleTaskFor("in 20 minutes")
 
-        assertEquals("Voice reminder", task.taskText)
+        assertEquals("", task.taskText)
         assertEquals(LocalDateTime(2026, 1, 5, 8, 20, 0), reminderFor("in 20 minutes"))
     }
 
