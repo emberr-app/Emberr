@@ -69,6 +69,7 @@ import com.emberr.domain.util.time.formatTimeOfDay
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.presentation.shared.components.EmberrBlur
+import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
@@ -99,6 +100,7 @@ import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.map_pin
 import emberr.shared.generated.resources.settings_first_day_of_week
 import emberr.shared.generated.resources.sidebar
+import emberr.shared.generated.resources.x
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -128,9 +130,13 @@ import emberr.shared.generated.resources.undo_circle
 import emberr.shared.generated.resources.common_cancel
 
 private val SidebarShape = RoundedCornerShape(22.dp)
+private val DesktopPanelShape = RoundedCornerShape(18.dp)
+private val DesktopPanelEdgePadding = 16.dp
+private val DesktopPanelVerticalPadding = 12.dp
 private val SidebarEdgePadding = 12.dp
 private val SidebarRightEdgePadding = 6.dp
 private val SidebarMaxWidth = 340.dp
+private val DesktopSidebarMaxWidth = 380.dp
 private const val SidebarWidthFraction = 0.9f
 private val SidebarSwipeCloseDistance = 80.dp
 private const val SidebarScrimAlpha = 0.25f
@@ -144,6 +150,7 @@ fun CalendarSidebar(
     title: String,
     isOpen: Boolean,
     onClose: () -> Unit,
+    hazeState: HazeState,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -152,14 +159,17 @@ fun CalendarSidebar(
     val coroutineScope = rememberCoroutineScope()
     val swipeOffsetPx = remember { Animatable(0f) }
     val swipeCloseDistancePx = with(LocalDensity.current) { SidebarSwipeCloseDistance.toPx() }
-    val panelColor = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background
+    val panelColor = when {
+        isDesktopPlatform || LocalAppIsDark.current -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.background
+    }
 
     LaunchedEffect(isOpen) {
         if (isOpen) swipeOffsetPx.snapTo(0f)
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val sidebarWidth = minOf(maxWidth * SidebarWidthFraction, SidebarMaxWidth)
+        val sidebarWidth = minOf(maxWidth * SidebarWidthFraction, if (isDesktopPlatform) DesktopSidebarMaxWidth else SidebarMaxWidth)
 
         AnimatedVisibility(
             visible = isOpen,
@@ -189,17 +199,9 @@ fun CalendarSidebar(
                     .offset { IntOffset(swipeOffsetPx.value.roundToInt(), 0) }
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(
-                        start = SidebarEdgePadding,
-                        top = SidebarEdgePadding,
-                        bottom = SidebarEdgePadding,
-                        end = SidebarRightEdgePadding
-                    )
+                    .then(if (isDesktopPlatform) Modifier.desktopFloatingPanel(hazeState, panelColor) else Modifier.androidSidebarPanel(panelColor))
                     .width(sidebarWidth)
                     .fillMaxHeight()
-                    .emberrBorder(SidebarShape)
-                    .clip(SidebarShape)
-                    .background(panelColor)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -251,6 +253,7 @@ fun CalendarSidebar(
                         titlePlacement = TopHeaderTitlePlacement.Start,
                         showBackButton = false,
                         reserveBackButtonSpace = false,
+                        showsSidebarToggle = false,
                         topEdgeColor = panelColor,
                         topEdgeBlurHeight = SidebarHeaderBlurHeight,
                         topEdgeGradientHeight = SidebarHeaderGradientHeight,
@@ -264,7 +267,8 @@ fun CalendarSidebar(
                             bottom = 8.dp
                         ),
                         actions = {
-                            IconTooltip(text = stringResource(Res.string.calendar_close_sidebar)) {
+                            val closeLabel = stringResource(if (isDesktopPlatform) Res.string.common_close else Res.string.calendar_close_sidebar)
+                            IconTooltip(text = closeLabel) {
                                 Box(
                                     modifier = Modifier
                                         .size(TopHeaderBarButtonSize)
@@ -276,8 +280,8 @@ fun CalendarSidebar(
                                     contentAlignment = Alignment.CenterEnd
                                 ) {
                                     Icon(
-                                        painter = painterResource(Res.drawable.sidebar),
-                                        contentDescription = stringResource(Res.string.calendar_close_sidebar),
+                                        painter = painterResource(if (isDesktopPlatform) Res.drawable.x else Res.drawable.sidebar),
+                                        contentDescription = closeLabel,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -290,6 +294,26 @@ fun CalendarSidebar(
         }
     }
 }
+
+@Composable
+private fun Modifier.androidSidebarPanel(panelColor: Color): Modifier =
+    padding(start = SidebarEdgePadding, top = SidebarEdgePadding, bottom = SidebarEdgePadding, end = SidebarRightEdgePadding)
+        .emberrBorder(SidebarShape)
+        .clip(SidebarShape)
+        .background(panelColor)
+
+@Composable
+private fun Modifier.desktopFloatingPanel(hazeState: HazeState, panelColor: Color): Modifier =
+    padding(end = DesktopPanelEdgePadding, top = DesktopPanelVerticalPadding, bottom = DesktopPanelVerticalPadding)
+        .clip(DesktopPanelShape)
+        .emberrBlur(
+            hazeState,
+            EmberrBlur.Thick.copy(
+                backgroundColor = panelColor,
+                tints = listOf(HazeTint(panelColor.copy(alpha = 0.85f))),
+                fallbackTint = HazeTint(panelColor)
+            )
+        )
 
 @Composable
 fun CalendarSettingsContent(

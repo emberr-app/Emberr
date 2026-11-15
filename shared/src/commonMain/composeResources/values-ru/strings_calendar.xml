@@ -39,7 +39,6 @@
     <string name="calendar_calendar_sidebar">Боковая панель календаря</string>
     <string name="calendar_search_events">Поиск событий</string>
     <string name="calendar_settings">Настройки</string>
-    <string name="calendar_settings_title">Настройки календаря</string>
     <string name="calendar_no_events">Нет событий</string>
     <string name="calendar_add_category">Добавить категорию</string>
     <string name="calendar_edit_category">Изменить категорию</string>

@@ -37,7 +37,6 @@
     <string name="calendar_calendar_sidebar">Agendazijbalk</string>
     <string name="calendar_search_events">Afspraken zoeken</string>
     <string name="calendar_settings">Instellingen</string>
-    <string name="calendar_settings_title">Agenda-instellingen</string>
     <string name="calendar_no_events">Geen afspraken</string>
     <string name="calendar_add_category">Categorie toevoegen</string>
     <string name="calendar_edit_category">Categorie bewerken</string>

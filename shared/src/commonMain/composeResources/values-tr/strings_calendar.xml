@@ -37,7 +37,6 @@
     <string name="calendar_calendar_sidebar">Takvim kenar çubuğu</string>
     <string name="calendar_search_events">Etkinlik ara</string>
     <string name="calendar_settings">Ayarlar</string>
-    <string name="calendar_settings_title">Takvim ayarları</string>
     <string name="calendar_no_events">Etkinlik yok</string>
     <string name="calendar_add_category">Kategori ekle</string>
     <string name="calendar_edit_category">Kategoriyi düzenle</string>

@@ -36,7 +36,6 @@
     <string name="calendar_calendar_sidebar">Bilah sisi kalender</string>
     <string name="calendar_search_events">Cari acara</string>
     <string name="calendar_settings">Setelan</string>
-    <string name="calendar_settings_title">Setelan kalender</string>
     <string name="calendar_no_events">Tidak ada acara</string>
     <string name="calendar_add_category">Tambah kategori</string>
     <string name="calendar_edit_category">Edit kategori</string>

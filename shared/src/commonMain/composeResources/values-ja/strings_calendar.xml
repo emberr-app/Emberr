@@ -36,7 +36,6 @@
     <string name="calendar_calendar_sidebar">カレンダーのサイドバー</string>
     <string name="calendar_search_events">予定を検索</string>
     <string name="calendar_settings">設定</string>
-    <string name="calendar_settings_title">カレンダー設定</string>
     <string name="calendar_no_events">予定なし</string>
     <string name="calendar_add_category">カテゴリを追加</string>
     <string name="calendar_edit_category">カテゴリを編集</string>
