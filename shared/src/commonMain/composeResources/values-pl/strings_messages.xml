@@ -70,6 +70,12 @@
     <string name="message_sync_failed">Synchronizacja nie powiodła się</string>
     <string name="message_text_sync_failed">Synchronizacja tekstu nie powiodła się</string>
     <string name="message_media_sync_failed">Synchronizacja multimediów nie powiodła się</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="one">%1$d notatka nie została zsynchronizowana</item>
+        <item quantity="few">%1$d notatki nie zostały zsynchronizowane</item>
+        <item quantity="many">%1$d notatek nie zostało zsynchronizowanych</item>
+        <item quantity="other">%1$d notatki nie zostały zsynchronizowane</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Nieoczekiwany błąd synchronizacji</string>
     <plurals name="message_attachments_left_out">
         <item quantity="one">Jednego załącznika nie było na tym urządzeniu, więc go pominięto.</item>

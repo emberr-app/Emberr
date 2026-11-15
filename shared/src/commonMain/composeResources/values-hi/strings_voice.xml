@@ -11,4 +11,5 @@
     <string name="voice_today">आज</string>
     <string name="voice_tomorrow">कल</string>
     <string name="voice_add_time">समय जोड़ें</string>
+    <string name="voice_default_task_text">आवाज़ से रिमाइंडर</string>
 </resources>

@@ -70,6 +70,9 @@
     <string name="message_sync_failed">同期に失敗しました</string>
     <string name="message_text_sync_failed">テキストの同期に失敗しました</string>
     <string name="message_media_sync_failed">メディアの同期に失敗しました</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="other">%1$d件のメモを同期できませんでした</item>
+    </plurals>
     <string name="message_unexpected_sync_error">予期しない同期エラー</string>
     <plurals name="message_attachments_left_out">
         <item quantity="other">%1$d件の添付ファイルがこのデバイスになかったため、含まれていません。</item>

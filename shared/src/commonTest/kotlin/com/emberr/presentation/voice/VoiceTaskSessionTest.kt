@@ -94,6 +94,21 @@ class VoiceTaskSessionTest {
     }
 
     @Test
+    fun aTaskWithNoWordsLeftGetsTheDefaultTextAndKeepsItsTime() = runTest {
+        val nothingButATime = object : TaskExtractor {
+            override fun extractTasks(transcript: String) = listOf(ParsedTask(taskText = "", timestamp = 1_000L))
+        }
+        val recognizer = FakeVoiceRecognizer()
+        val session = createSession(recognizer, nothingButATime)
+        session.defaultTaskText = "Default text"
+        session.startListening(onPermissionNeeded = {})
+
+        recognizer.hearSentence("in twenty minutes")
+
+        assertEquals(listOf(ParsedTask(taskText = "Default text", timestamp = 1_000L)), session.state.value.tasks)
+    }
+
+    @Test
     fun aPieceHeardMidSessionIsAddedWithoutRestartingTheRecognizer() = runTest {
         val recognizer = FakeVoiceRecognizer()
         val session = createSession(recognizer)

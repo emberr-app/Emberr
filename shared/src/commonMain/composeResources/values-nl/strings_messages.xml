@@ -70,6 +70,10 @@
     <string name="message_sync_failed">Synchronisatie mislukt</string>
     <string name="message_text_sync_failed">Tekstsynchronisatie mislukt</string>
     <string name="message_media_sync_failed">Mediasynchronisatie mislukt</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="one">%1$d notitie kon niet worden gesynchroniseerd</item>
+        <item quantity="other">%1$d notities konden niet worden gesynchroniseerd</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Onverwachte synchronisatiefout</string>
     <plurals name="message_attachments_left_out">
         <item quantity="one">%1$d bijlage stond niet op dit apparaat en is daarom weggelaten.</item>

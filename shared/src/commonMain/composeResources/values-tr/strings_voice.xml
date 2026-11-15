@@ -11,4 +11,5 @@
     <string name="voice_today">Bugün</string>
     <string name="voice_tomorrow">Yarın</string>
     <string name="voice_add_time">Saat ekle</string>
+    <string name="voice_default_task_text">Sesli anımsatıcı</string>
 </resources>

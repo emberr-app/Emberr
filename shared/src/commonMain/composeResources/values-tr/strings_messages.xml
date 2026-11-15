@@ -70,6 +70,10 @@
     <string name="message_sync_failed">Eşitleme başarısız oldu</string>
     <string name="message_text_sync_failed">Metin eşitleme başarısız oldu</string>
     <string name="message_media_sync_failed">Medya eşitleme başarısız oldu</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="one">%1$d not eşitlenemedi</item>
+        <item quantity="other">%1$d not eşitlenemedi</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Beklenmeyen eşitleme hatası</string>
     <plurals name="message_attachments_left_out">
         <item quantity="one">%1$d ek bu cihazda olmadığı için dışarıda bırakıldı.</item>

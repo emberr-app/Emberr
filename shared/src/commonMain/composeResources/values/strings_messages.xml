@@ -70,6 +70,10 @@
     <string name="message_sync_failed">Sync failed</string>
     <string name="message_text_sync_failed">Text sync failed</string>
     <string name="message_media_sync_failed">Media sync failed</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="one">%1$d note couldn't be synced</item>
+        <item quantity="other">%1$d notes couldn't be synced</item>
+    </plurals>
     <string name="message_unexpected_sync_error">Unexpected sync error</string>
     <plurals name="message_attachments_left_out">
         <item quantity="one">%1$d attachment wasn't on this device, so it was left out.</item>

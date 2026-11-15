@@ -11,4 +11,5 @@
     <string name="voice_today">Today</string>
     <string name="voice_tomorrow">Tomorrow</string>
     <string name="voice_add_time">Add time</string>
+    <string name="voice_default_task_text">Voice reminder</string>
 </resources>

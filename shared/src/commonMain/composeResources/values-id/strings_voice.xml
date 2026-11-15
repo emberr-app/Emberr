@@ -11,4 +11,5 @@
     <string name="voice_today">Hari ini</string>
     <string name="voice_tomorrow">Besok</string>
     <string name="voice_add_time">Tambah waktu</string>
+    <string name="voice_default_task_text">Pengingat suara</string>
 </resources>

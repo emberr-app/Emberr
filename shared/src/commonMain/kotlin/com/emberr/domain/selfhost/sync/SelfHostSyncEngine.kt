@@ -95,14 +95,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 sealed class SelfHostSyncResult {
-    data class Success(val notesSynced: Int, val conflicts: Int, val notesNotSynced: Int = 0) : SelfHostSyncResult() {
-        val notesNotSyncedMessage: String?
-            get() = when (notesNotSynced) {
-                0 -> null
-                1 -> "1 note couldn't be synced"
-                else -> "$notesNotSynced notes couldn't be synced"
-            }
-    }
+    data class Success(val notesSynced: Int, val conflicts: Int, val notesNotSynced: Int = 0) : SelfHostSyncResult()
     data class Failure(val cause: Throwable) : SelfHostSyncResult()
     data object AlreadyInProgress : SelfHostSyncResult()
     data object NotConfigured : SelfHostSyncResult()

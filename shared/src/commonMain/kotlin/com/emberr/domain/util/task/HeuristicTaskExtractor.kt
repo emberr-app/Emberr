@@ -34,7 +34,7 @@ class HeuristicTaskExtractor(
             val parsed = parseTemporal(stripLeadingFillers(segment.replace(AFTER_PREVIOUS_TASK, " ")), now, tz)
             val timestamp = parsed.timestamp
                 ?: if (followsPreviousTask) tasks.lastOrNull()?.timestamp?.plus(AFTER_PREVIOUS_TASK_GAP_MILLIS) else null
-            val task = cleanTaskText(parsed.remaining).ifBlank { "Voice reminder" }
+            val task = cleanTaskText(parsed.remaining)
             tasks += ParsedTask(taskText = task, timestamp = timestamp)
         }
         return tasks

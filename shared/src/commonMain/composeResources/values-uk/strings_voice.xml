@@ -11,4 +11,5 @@
     <string name="voice_today">Сьогодні</string>
     <string name="voice_tomorrow">Завтра</string>
     <string name="voice_add_time">Додати час</string>
+    <string name="voice_default_task_text">Голосове нагадування</string>
 </resources>

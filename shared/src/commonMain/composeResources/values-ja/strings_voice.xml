@@ -11,4 +11,5 @@
     <string name="voice_today">今日</string>
     <string name="voice_tomorrow">明日</string>
     <string name="voice_add_time">時刻を追加</string>
+    <string name="voice_default_task_text">音声リマインダー</string>
 </resources>

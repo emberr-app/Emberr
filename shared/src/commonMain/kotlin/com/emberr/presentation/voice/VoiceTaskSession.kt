@@ -38,6 +38,8 @@ class VoiceTaskSession(
     private var finishedTasks = emptyList<ParsedTask>()
     private var currentRunText = ""
 
+    var defaultTaskText = ""
+
     fun startListening(onPermissionNeeded: () -> Unit) {
         if (_state.value.isListening) return
         _state.update { it.copy(isListening = true, partialText = "", error = null) }
@@ -49,7 +51,7 @@ class VoiceTaskSession(
         silenceTimeoutJob?.cancel()
         silenceTimeoutJob = null
         voiceRecognizer.stopListening()
-        finishedTasks = finishedTasks + taskExtractor.extractTasks(currentRunText)
+        finishedTasks = finishedTasks + tasksIn(currentRunText)
         currentRunText = ""
         _state.update { it.copy(isListening = false, partialText = "", tasks = finishedTasks) }
     }
@@ -61,6 +63,11 @@ class VoiceTaskSession(
     fun setTaskReminder(index: Int, reminder: Long?) {
         updateFinishedTask(index) { it.copy(timestamp = reminder) }
     }
+
+    private fun tasksIn(text: String): List<ParsedTask> =
+        taskExtractor.extractTasks(text).map { task ->
+            if (task.taskText.isBlank()) task.copy(taskText = defaultTaskText) else task
+        }
 
     private fun updateFinishedTask(index: Int, change: (ParsedTask) -> ParsedTask) {
         if (_state.value.isListening) stopListening()
@@ -119,10 +126,10 @@ class VoiceTaskSession(
                 val separator = if (currentRunText.isEmpty()) "" else PAUSE_SEPARATOR
                 currentRunText += separator + text.trim()
             } else {
-                finishedTasks = finishedTasks + taskExtractor.extractTasks(text)
+                finishedTasks = finishedTasks + tasksIn(text)
             }
         }
-        val currentRunTasks = taskExtractor.extractTasks(currentRunText)
+        val currentRunTasks = tasksIn(currentRunText)
         _state.update { it.copy(tasks = finishedTasks + currentRunTasks, partialText = "") }
     }
 

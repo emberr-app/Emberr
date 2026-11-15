@@ -22,6 +22,8 @@ import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.sync.syncNetworkConstraints
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.message_notes_not_synced
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.getPluralString
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
 import com.emberr.R
@@ -61,14 +64,21 @@ actual class SelfHostSyncScheduler(
         SelfHostSyncLog.d("Scheduler: manual sync WorkInfo update, states=${infos.map { it.state }}, active=$active")
         _isSyncActive.value = active
 
-        val notesNotSyncedMessage = infos.firstNotNullOfOrNull {
-            it.outputData.getString(SelfHostSyncWorker.KEY_NOTES_NOT_SYNCED_MESSAGE)
+        val failedInfo = infos.firstOrNull { it.state == WorkInfo.State.FAILED }
+
+        val notesNotSyncedCount = infos.firstNotNullOfOrNull { info ->
+            info.outputData.getInt(SelfHostSyncWorker.KEY_NOTES_NOT_SYNCED_COUNT, 0).takeIf { it > 0 }
         }
-        if (notesNotSyncedMessage != null) {
-            _syncError.value = notesNotSyncedMessage
+        if (notesNotSyncedCount != null && failedInfo == null) {
+            schedulerScope.launch {
+                _syncError.value = getPluralString(
+                    Res.plurals.message_notes_not_synced,
+                    notesNotSyncedCount,
+                    notesNotSyncedCount
+                )
+            }
         }
 
-        val failedInfo = infos.firstOrNull { it.state == WorkInfo.State.FAILED }
         if (failedInfo != null) {
             val message = failedInfo.outputData.getString(SelfHostSyncWorker.KEY_ERROR_MESSAGE)
                 ?: context.getString(R.string.message_sync_failed)

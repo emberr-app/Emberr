@@ -70,6 +70,9 @@
     <string name="message_sync_failed">同步失败</string>
     <string name="message_text_sync_failed">文本同步失败</string>
     <string name="message_media_sync_failed">媒体同步失败</string>
+    <plurals name="message_notes_not_synced">
+        <item quantity="other">有 %1$d 条笔记无法同步</item>
+    </plurals>
     <string name="message_unexpected_sync_error">意外的同步错误</string>
     <plurals name="message_attachments_left_out">
         <item quantity="other">有 %1$d 个附件不在此设备上，因此未包含在内。</item>
