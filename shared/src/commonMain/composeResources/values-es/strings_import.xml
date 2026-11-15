@@ -93,4 +93,56 @@
     <string name="import_markdown_skipped_files">%1$d omitidos: %2$s</string>
     <string name="import_markdown_choose_different_files">Elegir otros archivos</string>
     <string name="import_markdown_picker_title">Elige archivos para importar</string>
+    <string name="import_calendar">Calendario (.ics)</string>
+    <string name="import_calendar_subtitle">Eventos de Google Calendar, Outlook, Apple Calendar y otras apps.</string>
+    <string name="import_calendar_choose_file">Elige un archivo de calendario</string>
+    <string name="import_calendar_choose_file_hint">Archivo .ics, o .zip de Google</string>
+    <string name="import_calendar_reading">Leyendo el calendario…</string>
+    <string name="import_calendar_choose_different_file">Elegir otro archivo</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d evento</item>
+        <item quantity="other">%1$d eventos</item>
+    </plurals>
+    <string name="import_calendar_category_line">Los eventos sin categoría van a "%1$s".</string>
+    <string name="import_calendar_importing">Agregando eventos…</string>
+    <string name="import_calendar_finished">Calendario importado</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">%1$d evento agregado</item>
+        <item quantity="other">%1$d eventos agregados</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">%1$d evento actualizado</item>
+        <item quantity="other">%1$d eventos actualizados</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">%1$d evento que eliminaste no se volvió a agregar</item>
+        <item quantity="other">%1$d eventos que eliminaste no se volvieron a agregar</item>
+    </plurals>
+    <string name="import_calendar_failed">Error al importar</string>
+    <string name="import_calendar_not_a_calendar">Este no es un archivo de calendario.</string>
+    <string name="import_calendar_no_events">Este calendario no tiene eventos.</string>
+    <string name="import_calendar_too_large">Este archivo de calendario es demasiado grande.</string>
+    <string name="import_calendar_cannot_read">No se pudo leer este archivo.</string>
+    <string name="import_calendar_repeat_note">Este evento se repite de una forma que Emberr aún no puede mostrar, así que solo se agregó su primera fecha.</string>
+    <string name="import_calendar_link_placeholder">O pega un enlace de calendario</string>
+    <string name="import_calendar_download">Descargar</string>
+    <string name="import_calendar_not_a_link">Esto no parece un enlace de calendario.</string>
+    <string name="import_calendar_no_connection">No se pudo conectar. Revisa tu conexión a internet.</string>
+    <string name="import_calendar_download_failed">No se pudo descargar este calendario.</string>
+    <string name="import_calendar_calendars_to_import">Calendarios a importar</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d calendario</item>
+        <item quantity="other">%1$d calendarios</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">Los %1$d calendarios</item>
+        <item quantity="other">Los %1$d calendarios</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%1$d de %2$d calendarios</item>
+        <item quantity="other">%1$d de %2$d calendarios</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Ninguno</string>
+    <string name="import_calendar_free_busy_hint">Todos los eventos se llaman "%1$s", así que este enlace puede que solo comparta horarios de disponibilidad. Usa la dirección secreta en formato iCal para obtener los títulos.</string>
+    <string name="import_calendar_bring_back_deleted">Volver a agregarlos</string>
 </resources>

@@ -93,4 +93,56 @@
     <string name="import_markdown_skipped_files">%1$d छोड़ी गईं: %2$s</string>
     <string name="import_markdown_choose_different_files">दूसरी फ़ाइलें चुनें</string>
     <string name="import_markdown_picker_title">इंपोर्ट के लिए फ़ाइलें चुनें</string>
+    <string name="import_calendar">कैलेंडर (.ics)</string>
+    <string name="import_calendar_subtitle">Google Calendar, Outlook, Apple Calendar और दूसरे ऐप्स से इवेंट।</string>
+    <string name="import_calendar_choose_file">कैलेंडर फ़ाइल चुनें</string>
+    <string name="import_calendar_choose_file_hint">.ics फ़ाइल, या Google से .zip</string>
+    <string name="import_calendar_reading">कैलेंडर पढ़ा जा रहा है…</string>
+    <string name="import_calendar_choose_different_file">दूसरी फ़ाइल चुनें</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d इवेंट</item>
+        <item quantity="other">%1$d इवेंट</item>
+    </plurals>
+    <string name="import_calendar_category_line">बिना कैटेगरी वाले इवेंट "%1$s" में जाएंगे।</string>
+    <string name="import_calendar_importing">इवेंट जोड़े जा रहे हैं…</string>
+    <string name="import_calendar_finished">कैलेंडर इंपोर्ट हो गया</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">%1$d इवेंट जोड़ा गया</item>
+        <item quantity="other">%1$d इवेंट जोड़े गए</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">%1$d इवेंट अपडेट हुआ</item>
+        <item quantity="other">%1$d इवेंट अपडेट हुए</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">आपका हटाया गया %1$d इवेंट दोबारा नहीं जोड़ा गया</item>
+        <item quantity="other">आपके हटाए गए %1$d इवेंट दोबारा नहीं जोड़े गए</item>
+    </plurals>
+    <string name="import_calendar_failed">इंपोर्ट विफल रहा</string>
+    <string name="import_calendar_not_a_calendar">यह कैलेंडर फ़ाइल नहीं है।</string>
+    <string name="import_calendar_no_events">इस कैलेंडर में कोई इवेंट नहीं है।</string>
+    <string name="import_calendar_too_large">यह कैलेंडर फ़ाइल बहुत बड़ी है।</string>
+    <string name="import_calendar_cannot_read">यह फ़ाइल पढ़ी नहीं जा सकी।</string>
+    <string name="import_calendar_repeat_note">यह इवेंट ऐसे दोहराया जाता है जिसे Emberr अभी नहीं दिखा सकता, इसलिए सिर्फ़ इसकी पहली तारीख जोड़ी गई।</string>
+    <string name="import_calendar_link_placeholder">या कैलेंडर लिंक पेस्ट करें</string>
+    <string name="import_calendar_download">डाउनलोड करें</string>
+    <string name="import_calendar_not_a_link">यह कैलेंडर लिंक जैसा नहीं लगता।</string>
+    <string name="import_calendar_no_connection">कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन जांचें।</string>
+    <string name="import_calendar_download_failed">यह कैलेंडर डाउनलोड नहीं हो सका।</string>
+    <string name="import_calendar_calendars_to_import">इंपोर्ट करने के लिए कैलेंडर</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d कैलेंडर</item>
+        <item quantity="other">%1$d कैलेंडर</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">सभी %1$d कैलेंडर</item>
+        <item quantity="other">सभी %1$d कैलेंडर</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%2$d में से %1$d कैलेंडर</item>
+        <item quantity="other">%2$d में से %1$d कैलेंडर</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">कोई नहीं</string>
+    <string name="import_calendar_free_busy_hint">सभी इवेंट का नाम "%1$s" है, इसलिए यह लिंक शायद सिर्फ़ खाली/व्यस्त समय दिखाता है। इवेंट के नाम पाने के लिए iCal फ़ॉर्मैट वाला गुप्त पता इस्तेमाल करें।</string>
+    <string name="import_calendar_bring_back_deleted">फिर से जोड़ें</string>
 </resources>

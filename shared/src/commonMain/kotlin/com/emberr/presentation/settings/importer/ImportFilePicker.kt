@@ -7,3 +7,6 @@ expect fun rememberImportFilePicker(onFilesPicked: (List<String>) -> Unit): () -
 
 @Composable
 expect fun rememberBackupFilePicker(onFilePicked: (String) -> Unit): () -> Unit
+
+@Composable
+expect fun rememberCalendarFilePicker(onFilePicked: (String) -> Unit): () -> Unit

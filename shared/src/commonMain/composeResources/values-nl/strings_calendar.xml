@@ -147,4 +147,49 @@
     <string name="calendar_scope_all_future_events">Alle toekomstige afspraken</string>
     <string name="calendar_scope_all_past_events">Alle eerdere afspraken</string>
     <string name="calendar_scope_all_events">Alle afspraken</string>
+    <string name="calendar_past_events">Eerdere afspraken</string>
+    <string name="calendar_mark_past_events_done">Alles als voltooid markeren</string>
+    <string name="calendar_mark_past_events_not_done">Alles als niet voltooid markeren</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">%1$d eerdere afspraak als voltooid markeren?</item>
+        <item quantity="other">%1$d eerdere afspraken als voltooid markeren?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">%1$d eerdere afspraak als niet voltooid markeren?</item>
+        <item quantity="other">%1$d eerdere afspraken als niet voltooid markeren?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Elke voorbije dag van een herhalende afspraak telt als één afspraak.</string>
+    <string name="calendar_mark_as_done">Als voltooid markeren</string>
+    <string name="calendar_mark_as_not_done">Als niet voltooid markeren</string>
+    <string name="calendar_no_past_events_to_change">Er zijn geen eerdere afspraken om te wijzigen.</string>
+    <string name="calendar_delete_category_question">"%1$s" verwijderen?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d afspraak gebruikt deze categorie.</item>
+        <item quantity="other">%1$d afspraken gebruiken deze categorie.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Afspraken die in notities zijn toegevoegd, worden ook uit die notities verwijderd.</string>
+    <string name="calendar_delete_category_and_events">Categorie en afspraken verwijderen</string>
+    <string name="calendar_delete_category_only">Alleen categorie verwijderen</string>
+    <string name="calendar_clear_events">Afspraken wissen</string>
+    <string name="calendar_clear">Wissen</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">%1$d afspraak uit "%2$s" wissen?</item>
+        <item quantity="other">%1$d afspraken uit "%2$s" wissen?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">%1$d afspraak zonder categorie wissen?</item>
+        <item quantity="other">%1$d afspraken zonder categorie wissen?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">Er zijn geen afspraken om te wissen.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">%1$d afspraak verwijderen</item>
+        <item quantity="other">%1$d afspraken verwijderen</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">%1$d afspraak verwijderen?</item>
+        <item quantity="other">%1$d afspraken verwijderen?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Sommige van deze afspraken herhalen zich.</string>
+    <string name="calendar_delete_these_days">Alleen deze dagen verwijderen</string>
+    <string name="calendar_delete_whole_series">Hele reeks verwijderen</string>
 </resources>

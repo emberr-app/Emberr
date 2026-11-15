@@ -140,4 +140,42 @@
     <string name="calendar_scope_all_future_events">Semua acara mendatang</string>
     <string name="calendar_scope_all_past_events">Semua acara sebelumnya</string>
     <string name="calendar_scope_all_events">Semua acara</string>
+    <string name="calendar_past_events">Acara sebelumnya</string>
+    <string name="calendar_mark_past_events_done">Tandai semua selesai</string>
+    <string name="calendar_mark_past_events_not_done">Tandai semua belum selesai</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="other">Tandai %1$d acara sebelumnya sebagai selesai?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="other">Tandai %1$d acara sebelumnya sebagai belum selesai?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Setiap hari yang telah lewat dari acara berulang dihitung sebagai satu acara.</string>
+    <string name="calendar_mark_as_done">Tandai selesai</string>
+    <string name="calendar_mark_as_not_done">Tandai belum selesai</string>
+    <string name="calendar_no_past_events_to_change">Tidak ada acara sebelumnya yang perlu diubah.</string>
+    <string name="calendar_delete_category_question">Hapus "%1$s"?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="other">%1$d acara memakai kategori ini.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Acara yang ditambahkan di dalam catatan juga dihapus dari catatan tersebut.</string>
+    <string name="calendar_delete_category_and_events">Hapus kategori dan acara</string>
+    <string name="calendar_delete_category_only">Hapus kategori saja</string>
+    <string name="calendar_clear_events">Hapus acara</string>
+    <string name="calendar_clear">Hapus</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="other">Hapus %1$d acara dari "%2$s"?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="other">Hapus %1$d acara tanpa kategori?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">Tidak ada acara untuk dihapus.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="other">Hapus %1$d acara</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="other">Hapus %1$d acara?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Beberapa acara ini berulang.</string>
+    <string name="calendar_delete_these_days">Hapus hari-hari ini saja</string>
+    <string name="calendar_delete_whole_series">Hapus seluruh seri</string>
 </resources>

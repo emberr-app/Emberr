@@ -147,6 +147,26 @@ class CalendarViewModel(
         settingsManager.saveLocationSuggestionsEnabled(isOn)
     }
 
+    fun countPastEventsToMark(markAsDone: Boolean, onCounted: (count: Int) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onCounted(repository.countPastEventsToMark(markAsDone))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun markPastEvents(markAsDone: Boolean) {
+        viewModelScope.launch {
+            try {
+                repository.markPastEvents(markAsDone)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
     val areBirthdayRemindersOn: StateFlow<Boolean> = settingsManager.birthdayRemindersEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, settingsManager.isBirthdayRemindersEnabled())
 
@@ -211,6 +231,37 @@ class CalendarViewModel(
         if (id == BIRTHDAYS_CATEGORY_ID) return
         viewModelScope.launch(Dispatchers.IO) {
             repository.deleteCategory(id)
+        }
+    }
+
+    fun countEventsInCategory(id: String?, onCounted: (count: Int) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onCounted(repository.countEventsInCategory(id))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun clearEventsInCategory(id: String?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.clearEventsInCategory(id).forEach { blockId -> reminderScheduler.cancel(blockId) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun deleteCategoryAndEvents(id: String) {
+        if (id == BIRTHDAYS_CATEGORY_ID) return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.deleteCategoryAndEvents(id).forEach { blockId -> reminderScheduler.cancel(blockId) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
@@ -543,6 +594,24 @@ class CalendarViewModel(
         if (event.isBirthday) return
         val allDay = event.allDay ?: return
         moveEvent(event, newStartDate.toString(), event.timeRange(), editScope, allDay.copy(lengthInDays = newLengthInDays))
+    }
+
+    fun deleteEvents(events: List<CalendarEvent>, deletesWholeSeries: Boolean) {
+        val deletableEvents = events.filterNot { it.isBirthday }
+        if (deletableEvents.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val (singleDays, wholeEvents) = deletableEvents.partition { event -> event.recurrenceRule != null && !deletesWholeSeries }
+                singleDays.forEach { event ->
+                    repository.applyRecurrenceScopedDelete(event.blockId, event.occurrenceDateString, RecurrenceEditScope.THIS_EVENT)
+                    reminderScheduler.cancel(event.blockId)
+                }
+                repository.deleteEventBlocks(wholeEvents.map { it.blockId }.toSet()).forEach { blockId -> reminderScheduler.cancel(blockId) }
+                deletableEvents.flatMap { event -> listOf(event.dateString, event.noteId) }.distinct().forEach { SyncEventBus.emitSyncCompleted(it) }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     fun deleteEvent(event: CalendarEvent, editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS) {

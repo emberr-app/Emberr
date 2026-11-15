@@ -13,6 +13,12 @@ interface CalendarEventExceptionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(exception: CalendarEventExceptionEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(exceptions: List<CalendarEventExceptionEntity>)
+
+    @Query("SELECT * FROM calendar_event_exceptions")
+    suspend fun getAllExceptions(): List<CalendarEventExceptionEntity>
+
     @Query("SELECT * FROM calendar_event_exceptions")
     fun getAllExceptionsFlow(): Flow<List<CalendarEventExceptionEntity>>
 

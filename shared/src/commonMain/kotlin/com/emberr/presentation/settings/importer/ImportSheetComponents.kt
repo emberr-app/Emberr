@@ -295,7 +295,8 @@ internal fun ImportOutcomeMessage(
     title: String,
     detailLines: List<String>,
     errorLine: String?,
-    onDoneClick: () -> Unit
+    onDoneClick: () -> Unit,
+    extraButton: (@Composable () -> Unit)? = null
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -319,6 +320,7 @@ internal fun ImportOutcomeMessage(
                 overflow = TextOverflow.Ellipsis
             )
         }
+        extraButton?.invoke()
         EmberrButtonPrimary(
             text = stringResource(Res.string.import_done),
             onClick = onDoneClick,

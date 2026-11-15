@@ -83,4 +83,49 @@
     <string name="import_markdown_skipped_files">Bỏ qua %1$d: %2$s</string>
     <string name="import_markdown_choose_different_files">Chọn tệp khác</string>
     <string name="import_markdown_picker_title">Chọn tệp để nhập</string>
+    <string name="import_calendar">Lịch (.ics)</string>
+    <string name="import_calendar_subtitle">Sự kiện từ Google Calendar, Outlook, Apple Calendar và các ứng dụng khác.</string>
+    <string name="import_calendar_choose_file">Chọn tệp lịch</string>
+    <string name="import_calendar_choose_file_hint">Tệp .ics, hoặc .zip từ Google</string>
+    <string name="import_calendar_reading">Đang đọc lịch…</string>
+    <string name="import_calendar_choose_different_file">Chọn tệp khác</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="other">%1$d sự kiện</item>
+    </plurals>
+    <string name="import_calendar_category_line">Sự kiện không có danh mục sẽ vào "%1$s".</string>
+    <string name="import_calendar_importing">Đang thêm sự kiện…</string>
+    <string name="import_calendar_finished">Đã nhập lịch</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="other">Đã thêm %1$d sự kiện</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="other">Đã cập nhật %1$d sự kiện</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="other">Bỏ qua %1$d sự kiện bạn đã xóa</item>
+    </plurals>
+    <string name="import_calendar_failed">Nhập thất bại</string>
+    <string name="import_calendar_not_a_calendar">Đây không phải là tệp lịch.</string>
+    <string name="import_calendar_no_events">Lịch này không có sự kiện nào.</string>
+    <string name="import_calendar_too_large">Tệp lịch này quá lớn.</string>
+    <string name="import_calendar_cannot_read">Không đọc được tệp này.</string>
+    <string name="import_calendar_repeat_note">Sự kiện này lặp lại theo cách mà Emberr chưa hiển thị được, nên chỉ ngày đầu tiên được thêm vào.</string>
+    <string name="import_calendar_link_placeholder">Hoặc dán liên kết lịch</string>
+    <string name="import_calendar_download">Tải xuống</string>
+    <string name="import_calendar_not_a_link">Đây có vẻ không phải là liên kết lịch.</string>
+    <string name="import_calendar_no_connection">Không kết nối được. Hãy kiểm tra kết nối internet.</string>
+    <string name="import_calendar_download_failed">Không tải được lịch này.</string>
+    <string name="import_calendar_calendars_to_import">Lịch cần nhập</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="other">%1$d lịch</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="other">Tất cả %1$d lịch</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="other">%1$d trên %2$d lịch</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Không có</string>
+    <string name="import_calendar_free_busy_hint">Tất cả sự kiện đều tên là "%1$s", nên liên kết này có thể chỉ chia sẻ thời gian rảnh/bận. Hãy dùng địa chỉ bí mật ở định dạng iCal để lấy tiêu đề.</string>
+    <string name="import_calendar_bring_back_deleted">Thêm lại</string>
 </resources>

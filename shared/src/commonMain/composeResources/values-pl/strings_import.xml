@@ -113,4 +113,70 @@
     <string name="import_markdown_skipped_files">Pominięto %1$d: %2$s</string>
     <string name="import_markdown_choose_different_files">Wybierz inne pliki</string>
     <string name="import_markdown_picker_title">Wybierz pliki do zaimportowania</string>
+    <string name="import_calendar">Kalendarz (.ics)</string>
+    <string name="import_calendar_subtitle">Wydarzenia z Google Calendar, Outlook, Apple Calendar i innych aplikacji.</string>
+    <string name="import_calendar_choose_file">Wybierz plik kalendarza</string>
+    <string name="import_calendar_choose_file_hint">Plik .ics albo .zip z Google</string>
+    <string name="import_calendar_reading">Odczytywanie kalendarza…</string>
+    <string name="import_calendar_choose_different_file">Wybierz inny plik</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d wydarzenie</item>
+        <item quantity="few">%1$d wydarzenia</item>
+        <item quantity="many">%1$d wydarzeń</item>
+        <item quantity="other">%1$d wydarzenia</item>
+    </plurals>
+    <string name="import_calendar_category_line">Wydarzenia bez kategorii trafią do „%1$s”.</string>
+    <string name="import_calendar_importing">Dodawanie wydarzeń…</string>
+    <string name="import_calendar_finished">Kalendarz zaimportowany</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">Dodano %1$d wydarzenie</item>
+        <item quantity="few">Dodano %1$d wydarzenia</item>
+        <item quantity="many">Dodano %1$d wydarzeń</item>
+        <item quantity="other">Dodano %1$d wydarzenia</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">Zaktualizowano %1$d wydarzenie</item>
+        <item quantity="few">Zaktualizowano %1$d wydarzenia</item>
+        <item quantity="many">Zaktualizowano %1$d wydarzeń</item>
+        <item quantity="other">Zaktualizowano %1$d wydarzenia</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">Pominięto %1$d usunięte przez ciebie wydarzenie</item>
+        <item quantity="few">Pominięto %1$d usunięte przez ciebie wydarzenia</item>
+        <item quantity="many">Pominięto %1$d usuniętych przez ciebie wydarzeń</item>
+        <item quantity="other">Pominięto %1$d usuniętego przez ciebie wydarzenia</item>
+    </plurals>
+    <string name="import_calendar_failed">Import nie powiódł się</string>
+    <string name="import_calendar_not_a_calendar">To nie jest plik kalendarza.</string>
+    <string name="import_calendar_no_events">Ten kalendarz nie ma wydarzeń.</string>
+    <string name="import_calendar_too_large">Ten plik kalendarza jest za duży.</string>
+    <string name="import_calendar_cannot_read">Nie udało się odczytać tego pliku.</string>
+    <string name="import_calendar_repeat_note">To wydarzenie powtarza się w sposób, którego Emberr jeszcze nie potrafi pokazać, więc dodano tylko jego pierwszą datę.</string>
+    <string name="import_calendar_link_placeholder">Albo wklej link do kalendarza</string>
+    <string name="import_calendar_download">Pobierz</string>
+    <string name="import_calendar_not_a_link">To nie wygląda na link do kalendarza.</string>
+    <string name="import_calendar_no_connection">Nie udało się połączyć. Sprawdź połączenie z internetem.</string>
+    <string name="import_calendar_download_failed">Nie udało się pobrać tego kalendarza.</string>
+    <string name="import_calendar_calendars_to_import">Kalendarze do importu</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d kalendarz</item>
+        <item quantity="few">%1$d kalendarze</item>
+        <item quantity="many">%1$d kalendarzy</item>
+        <item quantity="other">%1$d kalendarza</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">Wszystkie kalendarze (%1$d)</item>
+        <item quantity="few">Wszystkie kalendarze (%1$d)</item>
+        <item quantity="many">Wszystkie kalendarze (%1$d)</item>
+        <item quantity="other">Wszystkie kalendarze (%1$d)</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%1$d z %2$d kalendarzy</item>
+        <item quantity="few">%1$d z %2$d kalendarzy</item>
+        <item quantity="many">%1$d z %2$d kalendarzy</item>
+        <item quantity="other">%1$d z %2$d kalendarzy</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Żaden</string>
+    <string name="import_calendar_free_busy_hint">Wszystkie wydarzenia nazywają się „%1$s”, więc ten link może pokazywać tylko wolne/zajęte terminy. Użyj tajnego adresu w formacie iCal, aby dostać tytuły.</string>
+    <string name="import_calendar_bring_back_deleted">Dodaj je ponownie</string>
 </resources>

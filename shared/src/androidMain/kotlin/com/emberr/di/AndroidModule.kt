@@ -53,6 +53,8 @@ import com.emberr.domain.util.media.AndroidImageDownloader
 import com.emberr.domain.importer.AndroidImportFileReader
 import com.emberr.domain.importer.AndroidImportFolderReader
 import com.emberr.domain.importer.ImportFileReader
+import com.emberr.domain.importer.ics.AndroidCalendarFileReader
+import com.emberr.domain.importer.ics.CalendarFileReader
 import com.emberr.domain.importer.ImportFolderReader
 import com.emberr.domain.util.media.AndroidMediaStorageHelper
 import com.emberr.domain.util.voice.AudioRecorder
@@ -83,6 +85,7 @@ val androidModule = module {
     single<ReminderScheduler> { AndroidReminderScheduler(androidContext()) }
     single<AudioRecorder> { AndroidAudioRecorder(androidContext()) }
     single<ImportFileReader> { AndroidImportFileReader(androidContext()) }
+    single<CalendarFileReader> { AndroidCalendarFileReader(androidContext()) }
     single<com.emberr.domain.backup.manual.EmberrBackupFileReader> {
         com.emberr.domain.backup.manual.AndroidEmberrBackupFileReader(androidContext())
     }

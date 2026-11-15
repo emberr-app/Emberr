@@ -105,6 +105,8 @@ fun EventEditorSheetHost(
     }
 }
 
+private class LatestEditorState(var value: EventEditorState?)
+
 @Composable
 fun SavingEventEditorSheet(
     state: EventEditorState?,
@@ -117,10 +119,13 @@ fun SavingEventEditorSheet(
 ) {
     val categories by calendarViewModel.categories.collectAsState()
     val people by calendarViewModel.people.collectAsState()
-    val latestState by rememberUpdatedState(state)
+    val latestState = remember { LatestEditorState(state) }
+    latestState.value = state
     val latestOnStateChange by rememberUpdatedState(onStateChange)
     val changeState: (EventEditorState.() -> EventEditorState) -> Unit = { update ->
-        latestOnStateChange(latestState?.update())
+        val newState = latestState.value?.update()
+        latestState.value = newState
+        latestOnStateChange(newState)
     }
 
     EventEditorSheet(

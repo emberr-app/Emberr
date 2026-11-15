@@ -63,6 +63,12 @@ interface NoteRepository {
     // per-scope mechanics.
     suspend fun applyRecurrenceScopedDelete(blockId: String, occurrenceDate: String, scope: RecurrenceEditScope)
 
+    suspend fun blockIdsSavedBefore(blockIds: Collection<String>): Set<String>
+    suspend fun getEventExceptions(blockIds: Collection<String>): List<CalendarEventExceptionEntity>
+    suspend fun saveEventExceptions(exceptions: List<CalendarEventExceptionEntity>)
+    suspend fun countPastEventsToMark(markAsDone: Boolean): Int
+    suspend fun markPastEvents(markAsDone: Boolean): Int
+
     suspend fun applyRecurrenceScopedEdit(
         blockId: String,
         occurrenceDate: String,
@@ -175,6 +181,10 @@ interface NoteRepository {
     fun getAllCategories(): Flow<List<CategoryEntity>>
     suspend fun insertOrUpdateCategory(categoryId: String, name: String, colorHex: String)
     suspend fun deleteCategory(categoryId: String)
+    suspend fun countEventsInCategory(categoryId: String?): Int
+    suspend fun clearEventsInCategory(categoryId: String?): List<String>
+    suspend fun deleteEventBlocks(blockIds: Set<String>): List<String>
+    suspend fun deleteCategoryAndEvents(categoryId: String): List<String>
     suspend fun getCategoriesModifiedSince(timestamp: Long): List<CategoryEntity>
     suspend fun applyRemoteCategory(category: CategoryEntity)
 

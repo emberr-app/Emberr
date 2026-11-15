@@ -83,4 +83,49 @@
     <string name="import_markdown_skipped_files">%1$d件をスキップ: %2$s</string>
     <string name="import_markdown_choose_different_files">別のファイルを選択</string>
     <string name="import_markdown_picker_title">インポートするファイルを選択</string>
+    <string name="import_calendar">カレンダー (.ics)</string>
+    <string name="import_calendar_subtitle">Google Calendar、Outlook、Apple Calendar などのアプリの予定。</string>
+    <string name="import_calendar_choose_file">カレンダーファイルを選択</string>
+    <string name="import_calendar_choose_file_hint">.icsファイル、またはGoogleの.zip</string>
+    <string name="import_calendar_reading">カレンダーを読み込み中…</string>
+    <string name="import_calendar_choose_different_file">別のファイルを選択</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="other">%1$d件の予定</item>
+    </plurals>
+    <string name="import_calendar_category_line">カテゴリのない予定は「%1$s」に入ります。</string>
+    <string name="import_calendar_importing">予定を追加中…</string>
+    <string name="import_calendar_finished">カレンダーをインポートしました</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="other">%1$d件の予定を追加しました</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="other">%1$d件の予定を更新しました</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="other">削除済みの予定%1$d件は追加しませんでした</item>
+    </plurals>
+    <string name="import_calendar_failed">インポートに失敗しました</string>
+    <string name="import_calendar_not_a_calendar">カレンダーファイルではありません。</string>
+    <string name="import_calendar_no_events">このカレンダーには予定がありません。</string>
+    <string name="import_calendar_too_large">このカレンダーファイルは大きすぎます。</string>
+    <string name="import_calendar_cannot_read">このファイルを読み込めませんでした。</string>
+    <string name="import_calendar_repeat_note">この予定はEmberrでまだ表示できない方法で繰り返されるため、最初の日付だけを追加しました。</string>
+    <string name="import_calendar_link_placeholder">またはカレンダーのリンクを貼り付け</string>
+    <string name="import_calendar_download">ダウンロード</string>
+    <string name="import_calendar_not_a_link">カレンダーのリンクではないようです。</string>
+    <string name="import_calendar_no_connection">接続できませんでした。インターネット接続を確認してください。</string>
+    <string name="import_calendar_download_failed">このカレンダーをダウンロードできませんでした。</string>
+    <string name="import_calendar_calendars_to_import">インポートするカレンダー</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="other">%1$d件のカレンダー</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="other">%1$d件すべてのカレンダー</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="other">%2$d件中%1$d件のカレンダー</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">なし</string>
+    <string name="import_calendar_free_busy_hint">すべての予定が「%1$s」という名前なので、このリンクは空き時間だけを共有している可能性があります。予定のタイトルを取得するには、iCal形式の非公開URLを使ってください。</string>
+    <string name="import_calendar_bring_back_deleted">もう一度追加</string>
 </resources>

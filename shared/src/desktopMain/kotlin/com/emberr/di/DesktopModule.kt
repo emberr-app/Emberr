@@ -47,6 +47,8 @@ import com.emberr.domain.util.voice.DesktopAudioRecorder
 import com.emberr.domain.util.media.DesktopImageDownloader
 import com.emberr.domain.importer.DesktopImportFileReader
 import com.emberr.domain.importer.ImportFileReader
+import com.emberr.domain.importer.ics.CalendarFileReader
+import com.emberr.domain.importer.ics.DesktopCalendarFileReader
 import com.emberr.domain.util.media.DesktopMediaStorageHelper
 import com.emberr.domain.util.voice.DesktopVoiceRecognizer
 import com.emberr.domain.util.media.ImageDownloader
@@ -132,6 +134,7 @@ val desktopModule = module {
     single<ImageDownloader> { DesktopImageDownloader() }
     single<AudioRecorder> { DesktopAudioRecorder() }
     single<ImportFileReader> { DesktopImportFileReader() }
+    single<CalendarFileReader> { DesktopCalendarFileReader() }
     single<com.emberr.domain.backup.manual.EmberrBackupFileReader> { com.emberr.domain.backup.manual.DesktopEmberrBackupFileReader() }
 
     // Self-hosted WebDAV sync

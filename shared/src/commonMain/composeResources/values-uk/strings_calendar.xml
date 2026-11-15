@@ -161,4 +161,63 @@
     <string name="calendar_scope_all_future_events">Усі майбутні події</string>
     <string name="calendar_scope_all_past_events">Усі минулі події</string>
     <string name="calendar_scope_all_events">Усі події</string>
+    <string name="calendar_past_events">Минулі події</string>
+    <string name="calendar_mark_past_events_done">Позначити всі як виконані</string>
+    <string name="calendar_mark_past_events_not_done">Позначити всі як невиконані</string>
+    <plurals name="calendar_mark_past_events_done_question">
+        <item quantity="one">Позначити %1$d минулу подію як виконану?</item>
+        <item quantity="few">Позначити %1$d минулі події як виконані?</item>
+        <item quantity="many">Позначити %1$d минулих подій як виконані?</item>
+        <item quantity="other">Позначити %1$d минулої події як виконані?</item>
+    </plurals>
+    <plurals name="calendar_mark_past_events_not_done_question">
+        <item quantity="one">Позначити %1$d минулу подію як невиконану?</item>
+        <item quantity="few">Позначити %1$d минулі події як невиконані?</item>
+        <item quantity="many">Позначити %1$d минулих подій як невиконані?</item>
+        <item quantity="other">Позначити %1$d минулої події як невиконані?</item>
+    </plurals>
+    <string name="calendar_past_events_repeating_note">Кожен минулий день повторюваної події рахується як окрема подія.</string>
+    <string name="calendar_mark_as_done">Позначити як виконані</string>
+    <string name="calendar_mark_as_not_done">Позначити як невиконані</string>
+    <string name="calendar_no_past_events_to_change">Немає минулих подій для зміни.</string>
+    <string name="calendar_delete_category_question">Видалити «%1$s»?</string>
+    <plurals name="calendar_events_use_category">
+        <item quantity="one">%1$d подія використовує цю категорію.</item>
+        <item quantity="few">%1$d події використовують цю категорію.</item>
+        <item quantity="many">%1$d подій використовують цю категорію.</item>
+        <item quantity="other">%1$d події використовують цю категорію.</item>
+    </plurals>
+    <string name="calendar_delete_category_notes_line">Події, додані в нотатках, теж буде видалено з цих нотаток.</string>
+    <string name="calendar_delete_category_and_events">Видалити категорію й події</string>
+    <string name="calendar_delete_category_only">Видалити лише категорію</string>
+    <string name="calendar_clear_events">Очистити події</string>
+    <string name="calendar_clear">Очистити</string>
+    <plurals name="calendar_clear_events_in_category_question">
+        <item quantity="one">Видалити %1$d подію з «%2$s»?</item>
+        <item quantity="few">Видалити %1$d події з «%2$s»?</item>
+        <item quantity="many">Видалити %1$d подій з «%2$s»?</item>
+        <item quantity="other">Видалити %1$d події з «%2$s»?</item>
+    </plurals>
+    <plurals name="calendar_clear_events_without_category_question">
+        <item quantity="one">Видалити %1$d подію без категорії?</item>
+        <item quantity="few">Видалити %1$d події без категорії?</item>
+        <item quantity="many">Видалити %1$d подій без категорії?</item>
+        <item quantity="other">Видалити %1$d події без категорії?</item>
+    </plurals>
+    <string name="calendar_no_events_to_clear">Немає подій для очищення.</string>
+    <plurals name="calendar_delete_selected_events">
+        <item quantity="one">Видалити %1$d подію</item>
+        <item quantity="few">Видалити %1$d події</item>
+        <item quantity="many">Видалити %1$d подій</item>
+        <item quantity="other">Видалити %1$d події</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_events_question">
+        <item quantity="one">Видалити %1$d подію?</item>
+        <item quantity="few">Видалити %1$d події?</item>
+        <item quantity="many">Видалити %1$d подій?</item>
+        <item quantity="other">Видалити %1$d події?</item>
+    </plurals>
+    <string name="calendar_some_selected_events_repeat">Деякі з цих подій повторюються.</string>
+    <string name="calendar_delete_these_days">Видалити лише ці дні</string>
+    <string name="calendar_delete_whole_series">Видалити всю серію</string>
 </resources>

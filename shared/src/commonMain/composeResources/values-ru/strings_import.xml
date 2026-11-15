@@ -113,4 +113,70 @@
     <string name="import_markdown_skipped_files">Пропущено (%1$d): %2$s</string>
     <string name="import_markdown_choose_different_files">Выбрать другие файлы</string>
     <string name="import_markdown_picker_title">Выберите файлы для импорта</string>
+    <string name="import_calendar">Календарь (.ics)</string>
+    <string name="import_calendar_subtitle">События из Google Calendar, Outlook, Apple Calendar и других приложений.</string>
+    <string name="import_calendar_choose_file">Выберите файл календаря</string>
+    <string name="import_calendar_choose_file_hint">Файл .ics или .zip из Google</string>
+    <string name="import_calendar_reading">Чтение календаря…</string>
+    <string name="import_calendar_choose_different_file">Выбрать другой файл</string>
+    <plurals name="import_calendar_event_count">
+        <item quantity="one">%1$d событие</item>
+        <item quantity="few">%1$d события</item>
+        <item quantity="many">%1$d событий</item>
+        <item quantity="other">%1$d события</item>
+    </plurals>
+    <string name="import_calendar_category_line">События без категории попадут в «%1$s».</string>
+    <string name="import_calendar_importing">Добавление событий…</string>
+    <string name="import_calendar_finished">Календарь импортирован</string>
+    <plurals name="import_calendar_added_events">
+        <item quantity="one">Добавлено %1$d событие</item>
+        <item quantity="few">Добавлено %1$d события</item>
+        <item quantity="many">Добавлено %1$d событий</item>
+        <item quantity="other">Добавлено %1$d события</item>
+    </plurals>
+    <plurals name="import_calendar_updated_events">
+        <item quantity="one">Обновлено %1$d событие</item>
+        <item quantity="few">Обновлено %1$d события</item>
+        <item quantity="many">Обновлено %1$d событий</item>
+        <item quantity="other">Обновлено %1$d события</item>
+    </plurals>
+    <plurals name="import_calendar_kept_deleted_events">
+        <item quantity="one">Пропущено %1$d удалённое вами событие</item>
+        <item quantity="few">Пропущено %1$d удалённых вами события</item>
+        <item quantity="many">Пропущено %1$d удалённых вами событий</item>
+        <item quantity="other">Пропущено %1$d удалённого вами события</item>
+    </plurals>
+    <string name="import_calendar_failed">Ошибка импорта</string>
+    <string name="import_calendar_not_a_calendar">Это не файл календаря.</string>
+    <string name="import_calendar_no_events">В этом календаре нет событий.</string>
+    <string name="import_calendar_too_large">Файл календаря слишком большой.</string>
+    <string name="import_calendar_cannot_read">Не удалось прочитать этот файл.</string>
+    <string name="import_calendar_repeat_note">Это событие повторяется так, как Emberr пока не умеет показывать, поэтому добавлена только его первая дата.</string>
+    <string name="import_calendar_link_placeholder">Или вставьте ссылку на календарь</string>
+    <string name="import_calendar_download">Скачать</string>
+    <string name="import_calendar_not_a_link">Это не похоже на ссылку на календарь.</string>
+    <string name="import_calendar_no_connection">Не удалось подключиться. Проверьте подключение к интернету.</string>
+    <string name="import_calendar_download_failed">Не удалось скачать этот календарь.</string>
+    <string name="import_calendar_calendars_to_import">Календари для импорта</string>
+    <plurals name="import_calendar_calendar_count">
+        <item quantity="one">%1$d календарь</item>
+        <item quantity="few">%1$d календаря</item>
+        <item quantity="many">%1$d календарей</item>
+        <item quantity="other">%1$d календаря</item>
+    </plurals>
+    <plurals name="import_calendar_all_calendars">
+        <item quantity="one">Все календари (%1$d)</item>
+        <item quantity="few">Все календари (%1$d)</item>
+        <item quantity="many">Все календари (%1$d)</item>
+        <item quantity="other">Все календари (%1$d)</item>
+    </plurals>
+    <plurals name="import_calendar_some_calendars">
+        <item quantity="one">%1$d из %2$d календарей</item>
+        <item quantity="few">%1$d из %2$d календарей</item>
+        <item quantity="many">%1$d из %2$d календарей</item>
+        <item quantity="other">%1$d из %2$d календарей</item>
+    </plurals>
+    <string name="import_calendar_no_calendars_checked">Ни одного</string>
+    <string name="import_calendar_free_busy_hint">Все события называются «%1$s», значит эта ссылка, возможно, показывает только занятость. Используйте секретный адрес в формате iCal, чтобы получить названия.</string>
+    <string name="import_calendar_bring_back_deleted">Добавить снова</string>
 </resources>
