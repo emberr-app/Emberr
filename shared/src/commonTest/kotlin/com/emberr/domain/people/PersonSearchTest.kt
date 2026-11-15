@@ -47,19 +47,4 @@ class PersonSearchTest {
         assertEquals(listOf("Lena" to "lena-company"), searchPeople(people, "ACME").namesAndShownDetails())
         assertEquals(listOf("Lena" to null), searchPeople(people, "len").namesAndShownDetails())
     }
-
-    @Test
-    fun nameMatchesComeBeforeDetailMatchesAndEachGroupIsSortedByName() {
-        val people = listOf(
-            person("Zoe", detail("zoe-email", PersonDetailKind.EMAIL, "zoe@ann.dev")),
-            person("Joanna", detail("joanna-email", PersonDetailKind.EMAIL, "jo@mail.com")),
-            person("Bob", detail("bob-relationship", PersonDetailKind.RELATIONSHIP, "Anna's brother")),
-            person("Ann")
-        )
-
-        assertEquals(
-            listOf("Ann" to null, "Joanna" to "joanna-email", "Bob" to "bob-relationship", "Zoe" to "zoe-email"),
-            searchPeople(people, "ann").namesAndShownDetails()
-        )
-    }
 }

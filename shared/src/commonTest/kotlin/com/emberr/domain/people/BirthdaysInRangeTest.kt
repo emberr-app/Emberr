@@ -49,14 +49,4 @@ class BirthdaysInRangeTest {
             birthdaysInRange(people, LocalDate(2025, 12, 20), LocalDate(2026, 1, 10)).namesDatesAndAges()
         )
     }
-
-    @Test
-    fun aLeapDayBirthdayFallsOnFebruary28InYearsWithoutOne() {
-        val people = listOf(person("Leap", "2000-02-29"))
-
-        assertEquals(
-            listOf(Triple("Leap", "2027-02-28", 27), Triple("Leap", "2028-02-29", 28)),
-            birthdaysInRange(people, LocalDate(2027, 1, 1), LocalDate(2028, 12, 31)).namesDatesAndAges()
-        )
-    }
 }

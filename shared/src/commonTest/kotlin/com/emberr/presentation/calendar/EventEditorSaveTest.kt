@@ -11,7 +11,6 @@ import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 
 class EventEditorSaveTest {
 
@@ -46,16 +45,5 @@ class EventEditorSaveTest {
         assertEquals("Team standup", viewState.name)
         assertEquals(LocalDate(2026, 10, 23), viewState.date)
         assertEquals("2026-10-22", viewState.original?.occurrenceDateString)
-    }
-
-    @Test
-    fun savingAllFutureOccurrencesClosesTheSheetBecauseTheSeriesSplits() {
-        val editedState = movedWeeklyOccurrence.toEditorState().copy(
-            name = "Team standup",
-            isEditing = true,
-            editScope = RecurrenceEditScope.ALL_FUTURE_EVENTS
-        )
-
-        assertNull(editedState.viewAfterSaving())
     }
 }

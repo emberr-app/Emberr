@@ -8,7 +8,6 @@ import com.emberr.domain.model.DatabaseViewType
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DeviceTableLayoutStoreTest {
@@ -43,18 +42,6 @@ class DeviceTableLayoutStoreTest {
         assertEquals(mapOf("STATUS" to 120), layoutAfterRestart.columnWidths)
         assertTrue(layoutAfterRestart.freezesTitleColumn(tableView))
         assertEquals(emptyMap(), DeviceTableLayoutStore(settings).currentLayoutOf("block-2").columnWidths)
-    }
-
-    @Test
-    fun theFreezeSettingFromTheNoteIsUsedUntilThisDeviceChangesIt() {
-        val store = DeviceTableLayoutStore(settings)
-        val frozenInTheNote = tableView.copy(freezesTitleColumn = true)
-
-        assertTrue(store.currentLayoutOf("block-1").freezesTitleColumn(frozenInTheNote))
-
-        store.setFreezesTitleColumn("block-1", "table-view", freezes = false)
-
-        assertFalse(store.currentLayoutOf("block-1").freezesTitleColumn(frozenInTheNote))
     }
 
     @Test

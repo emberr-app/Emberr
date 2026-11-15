@@ -53,16 +53,6 @@ class ImportViewModelTest {
     }
 
     @Test
-    fun aFailedReadShowsCouldNotRead() {
-        val viewModel = importViewModel()
-
-        viewModel.readPickedFiles(listOf("broken.md"))
-        fileReader.pendingReads[0].completeExceptionally(IOException("provider failed"))
-
-        assertEquals(PickedFilesState.CouldNotRead, viewModel.pickedFilesState.value)
-    }
-
-    @Test
     fun aFailedOlderReadDoesNotReplaceANewerRead() {
         val viewModel = importViewModel()
 

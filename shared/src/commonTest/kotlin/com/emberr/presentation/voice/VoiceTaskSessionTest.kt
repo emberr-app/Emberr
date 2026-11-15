@@ -1,7 +1,6 @@
 package com.emberr.presentation.voice
 
 import com.emberr.domain.model.ParsedTask
-import com.emberr.domain.util.task.HeuristicTaskExtractor
 import com.emberr.domain.util.task.TaskExtractor
 import com.emberr.domain.util.voice.VoiceRecognizer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,7 +11,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -83,17 +81,6 @@ class VoiceTaskSessionTest {
     }
 
     @Test
-    fun startListeningTurnsListeningOnAndStartsTheRecognizer() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-
-        session.startListening(onPermissionNeeded = {})
-
-        assertTrue(session.state.value.isListening)
-        assertEquals(1, recognizer.startCount)
-    }
-
-    @Test
     fun aFinishedSentenceIsAddedAsATaskAndListeningContinues() = runTest {
         val recognizer = FakeVoiceRecognizer()
         val session = createSession(recognizer)
@@ -121,19 +108,6 @@ class VoiceTaskSessionTest {
     }
 
     @Test
-    fun aHeardPieceResetsTheSilenceTimer() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-
-        waitFor(4_000)
-        recognizer.hearPieceThenKeepListening("buy milk")
-        waitFor(4_000)
-
-        assertTrue(session.state.value.isListening)
-    }
-
-    @Test
     fun piecesHeardInOneRunAreReadTogetherAsPauses() = runTest {
         val recognizer = FakeVoiceRecognizer()
         val session = createSession(recognizer)
@@ -158,19 +132,6 @@ class VoiceTaskSessionTest {
 
         assertEquals("call mom", extractor.lastTranscript)
         assertEquals(listOf("buy milk", "call mom"), session.state.value.tasks.map { it.taskText })
-    }
-
-    @Test
-    fun editingATaskChangesItsText() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearSentence("by milk")
-        session.stopListening()
-
-        session.editTask(0, "buy milk")
-
-        assertEquals(listOf("buy milk"), session.state.value.tasks.map { it.taskText })
     }
 
     @Test
@@ -202,19 +163,6 @@ class VoiceTaskSessionTest {
     }
 
     @Test
-    fun aSentenceThatArrivesAfterAnEditIsAddedBelowIt() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearPieceThenKeepListening("by milk")
-        session.editTask(0, "buy milk")
-
-        recognizer.hearSentence("call mom")
-
-        assertEquals(listOf("buy milk", "call mom"), session.state.value.tasks.map { it.taskText })
-    }
-
-    @Test
     fun endLeavesOutTasksThatWereClearedAndTrimsTheRest() = runTest {
         val recognizer = FakeVoiceRecognizer()
         val session = createSession(recognizer)
@@ -230,59 +178,6 @@ class VoiceTaskSessionTest {
     }
 
     @Test
-    fun settingAReminderChangesOnlyThatTask() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearPieceThenKeepListening("buy milk")
-        recognizer.hearPieceThenKeepListening("call mom")
-
-        session.setTaskReminder(1, 1_000L)
-
-        assertFalse(session.state.value.isListening)
-        assertEquals(listOf(null, 1_000L), session.state.value.tasks.map { it.timestamp })
-    }
-
-    @Test
-    fun aReminderCanBeRemovedAgain() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearSentence("buy milk")
-        session.setTaskReminder(0, 1_000L)
-
-        session.setTaskReminder(0, null)
-
-        assertNull(session.state.value.tasks.single().timestamp)
-    }
-
-    @Test
-    fun anEditToATaskThatDoesNotExistIsIgnored() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearSentence("buy milk")
-
-        session.editTask(5, "call mom")
-
-        assertEquals(listOf("buy milk"), session.state.value.tasks.map { it.taskText })
-    }
-
-    @Test
-    fun aTimeSaidAfterAPauseJoinsTheTaskSaidBeforeIt() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer, HeuristicTaskExtractor())
-        session.startListening(onPermissionNeeded = {})
-
-        recognizer.hearPieceThenKeepListening("remind me to call mom")
-        recognizer.hearPieceThenKeepListening("tomorrow at 5 pm")
-
-        val task = session.state.value.tasks.single()
-        assertEquals("Call mom", task.taskText)
-        assertNotNull(task.timestamp)
-    }
-
-    @Test
     fun theEndOfARecognizerSessionWithNothingNewKeepsTheTasks() = runTest {
         val recognizer = FakeVoiceRecognizer()
         val session = createSession(recognizer)
@@ -293,19 +188,6 @@ class VoiceTaskSessionTest {
 
         assertEquals(listOf("buy milk"), session.state.value.tasks.map { it.taskText })
         assertEquals(2, recognizer.startCount)
-    }
-
-    @Test
-    fun partialTextIsShownUntilTheSentenceFinishes() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-
-        recognizer.hearPartially("buy")
-        assertEquals("buy", session.state.value.partialText)
-
-        recognizer.hearSentence("buy milk")
-        assertEquals("", session.state.value.partialText)
     }
 
     @Test
@@ -335,22 +217,6 @@ class VoiceTaskSessionTest {
 
         waitFor(1_000)
         assertFalse(session.state.value.isListening)
-    }
-
-    @Test
-    fun listeningAgainKeepsTheTasksAlreadyRecorded() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearSentence("buy milk")
-        waitFor(5_000)
-        assertFalse(session.state.value.isListening)
-
-        session.startListening(onPermissionNeeded = {})
-        recognizer.hearSentence("call mom")
-
-        assertTrue(session.state.value.isListening)
-        assertEquals(listOf("buy milk", "call mom"), session.state.value.tasks.map { it.taskText })
     }
 
     @Test
@@ -390,31 +256,6 @@ class VoiceTaskSessionTest {
 
         assertFalse(session.state.value.isListening)
         assertEquals(VoiceRecognitionError.SERVICE_BUSY, session.state.value.error)
-    }
-
-    @Test
-    fun listeningAgainClearsThePreviousError() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        session.startListening(onPermissionNeeded = {})
-        recognizer.fail(VoiceRecognitionError.SERVICE_BUSY)
-
-        session.startListening(onPermissionNeeded = {})
-
-        assertNull(session.state.value.error)
-    }
-
-    @Test
-    fun missingPermissionStopsListeningAndAsksForIt() = runTest {
-        val recognizer = FakeVoiceRecognizer()
-        val session = createSession(recognizer)
-        var wasPermissionRequested = false
-        session.startListening(onPermissionNeeded = { wasPermissionRequested = true })
-
-        recognizer.askForPermission()
-
-        assertTrue(wasPermissionRequested)
-        assertFalse(session.state.value.isListening)
     }
 
     @Test

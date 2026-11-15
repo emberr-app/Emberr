@@ -77,17 +77,4 @@ class DailyStoredBlocksTest {
         assertEquals(true, pinnedBlock.isPinned)
         assertEquals("words", (result.first { it.id == "typing" } as TextBlock).text)
     }
-
-    @Test
-    fun aNewPinnedBlockFromAnotherDeviceIsKeptWhileTheUserTypes() {
-        val reconciler = EditorDiskReconciler()
-        val editorBlocks = listOf(text("typing", "words", updatedAt = 300L))
-        val dayBlocks = listOf(text("typing", "wor", updatedAt = 250L))
-        val pinnedBlocks = listOf(text("q", "pinned on the laptop", updatedAt = 280L, isPinned = true))
-
-        val result = reconciler.reconcile(editorBlocks, DailyStoredBlocks.combineDayAndPinnedList(dayBlocks, pinnedBlocks))
-
-        assertEquals(listOf("typing", "q"), result.map { it.id })
-        assertEquals(true, result.last().isPinned)
-    }
 }

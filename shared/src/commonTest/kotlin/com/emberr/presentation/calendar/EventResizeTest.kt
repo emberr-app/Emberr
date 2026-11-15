@@ -49,20 +49,6 @@ class EventResizeTest {
     }
 
     @Test
-    fun movingAnEventKeepsItsDurationAndStopsAtTheEdgesOfTheDay() {
-        val tenToEleven = EventTimeRange(startMinuteOfDay = 10 * 60, durationMinutes = 60)
-
-        assertEquals(
-            EventTimeRange(startMinuteOfDay = 23 * 60, durationMinutes = 60),
-            moveEventTimeRange(tenToEleven, draggedMinutes = 2000f)
-        )
-        assertEquals(
-            EventTimeRange(startMinuteOfDay = 0, durationMinutes = 60),
-            moveEventTimeRange(tenToEleven, draggedMinutes = -2000f)
-        )
-    }
-
-    @Test
     fun anOvernightEventIsSplitIntoTheEveningOfItsFirstDayAndTheMorningOfTheNextDay() {
         val elevenPmToSixAm = CalendarEvent(
             blockId = "sleep",

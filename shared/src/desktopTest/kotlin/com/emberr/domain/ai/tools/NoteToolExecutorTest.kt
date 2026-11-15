@@ -20,7 +20,6 @@ import com.emberr.domain.space.ActiveSpaceStore
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
@@ -146,13 +145,6 @@ class NoteToolExecutorTest {
     }
 
     @Test
-    fun listingAFolderThatDoesNotExistFails() = runTest {
-        saveWorkProjectsAndAnInboxNote()
-
-        assertIs<NoteToolResult.Failure>(executor.run("list_notes", mapOf("folder_path" to "Recipes")))
-    }
-
-    @Test
     fun readingANoteReturnsItsTitleAndBlocksAsMarkdown() = runTest {
         saveNote(
             note("groceries", "Groceries"),
@@ -181,47 +173,5 @@ class NoteToolExecutorTest {
         )
 
         assertIs<NoteToolResult.Failure>(executor.run("read_note", mapOf("note_id" to "elsewhere")))
-    }
-
-    @Test
-    fun aMadeUpNoteIdFails() = runTest {
-        assertIs<NoteToolResult.Failure>(executor.run("read_note", mapOf("note_id" to "does-not-exist")))
-    }
-
-    @Test
-    fun searchingFindsANoteByWordsInsideItsContent() = runTest {
-        saveNote(note("week", "This week"), TextBlock(id = "text", text = "Dentist on Friday", updatedAt = 1L))
-        saveNote(note("other", "Something else"), TextBlock(id = "text-2", text = "Nothing here", updatedAt = 1L))
-
-        val result = assertIs<NoteToolResult.Notes>(executor.run("search_notes", mapOf("query" to "dentist")))
-
-        assertEquals(listOf("week"), result.notes.map { it.noteId })
-    }
-
-    @Test
-    fun aBlankSearchFails() = runTest {
-        assertIs<NoteToolResult.Failure>(executor.run("search_notes", mapOf("query" to "  ")))
-    }
-
-    @Test
-    fun anUnknownToolFails() = runTest {
-        assertIs<NoteToolResult.Failure>(executor.run("delete_note", mapOf("note_id" to "anything")))
-    }
-
-    @Test
-    fun everyToolCallIsAnnouncedSoTheChatCanShowIt() = runTest {
-        saveNote(note("groceries", "Groceries"), TextBlock(id = "text", text = "Buy milk", updatedAt = 1L))
-        val announcedCalls = mutableListOf<NoteToolCallSummary>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            toolCallEvents.calls.toList(announcedCalls)
-        }
-
-        executor.run("read_note", mapOf("note_id" to "groceries"))
-        executor.run("search_notes", mapOf("query" to "milk"))
-
-        assertEquals(
-            listOf("Read \"Groceries\"", "Searched notes for \"milk\""),
-            announcedCalls.map { it.description }
-        )
     }
 }

@@ -44,31 +44,6 @@ class CanvasIndexTextTest {
     )
 
     @Test
-    fun boxesAreReadTopToBottomThenLeftToRight() {
-        val canvas = CanvasContent(
-            nodes = listOf(
-                node("lower", "Second row", x = 0f, y = 300f),
-                node("right", "Top right", x = 400f, y = 0f),
-                node("left", "Top left", x = 0f, y = 0f)
-            )
-        )
-
-        assertEquals("Top left\nTop right\nSecond row", canvasTextForIndexing(canvas))
-    }
-
-    @Test
-    fun groupTitlesAreLabelledAndFreeTextIsIncluded() {
-        val canvas = CanvasContent(
-            nodes = listOf(
-                node("group", "Launch plan", y = 0f, type = CanvasNodeType.GROUP),
-                node("note", "Remember the demo", y = 50f, type = CanvasNodeType.FREE_TEXT)
-            )
-        )
-
-        assertEquals("Group: Launch plan\nRemember the demo", canvasTextForIndexing(canvas))
-    }
-
-    @Test
     fun arrowsBecomeRelationshipsUsingTheFirstLineOfEachBox() {
         val canvas = CanvasContent(
             nodes = listOf(

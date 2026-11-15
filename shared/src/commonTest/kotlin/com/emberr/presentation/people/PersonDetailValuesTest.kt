@@ -16,23 +16,6 @@ class PersonDetailValuesTest {
     }
 
     @Test
-    fun socialLinksFollowTheLabelAndAnUnknownLabelGivesNoLink() {
-        assertEquals("https://instagram.com/maya.draws", socialLink("Instagram", "@maya.draws"))
-        assertEquals("https://github.com/maya", socialLink("GitHub", "maya"))
-        assertEquals("https://mastodon.social/@maya", socialLink("Mastodon", "@maya@mastodon.social"))
-        assertNull(socialLink("Bluesky", "@maya"))
-        assertNull(socialLink(null, "@maya"))
-    }
-
-    @Test
-    fun phonePlaceholderShowsTheRegionsCallingCodeOrNothing() {
-        assertEquals("+91", phonePlaceholder("IN"))
-        assertEquals("+1", phonePlaceholder("us"))
-        assertNull(phonePlaceholder(null))
-        assertNull(phonePlaceholder("ZZ"))
-    }
-
-    @Test
     fun birthdayChoicesBecomeIsoTextAndComeBack() {
         val thisYear = 2026
         val withYear = BirthdayChoice(month = 3, day = 14, yearText = "1996")

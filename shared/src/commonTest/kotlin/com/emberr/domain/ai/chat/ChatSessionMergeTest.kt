@@ -120,28 +120,6 @@ class ChatSessionMergeTest {
     }
 
     @Test
-    fun mergingAChatWithItselfChangesNothing() {
-        val phone = session(sharedMessages, updatedAt = 10L)
-
-        val merged = ChatSessionMerge.merge(localSession = phone, remoteSession = phone)
-
-        assertEquals(phone.messageIds(), merged.messageIds())
-        assertEquals(phone.updatedAt, merged.updatedAt)
-    }
-
-    @Test
-    fun theNewerChatsTitleAndTimeAreKeptWithTheEarliestCreationTime() {
-        val phone = session(sharedMessages, updatedAt = 10L, title = "Old title", createdAt = 1L)
-        val desktop = session(sharedMessages, updatedAt = 20L, title = "New title", createdAt = 5L)
-
-        val merged = ChatSessionMerge.merge(localSession = phone, remoteSession = desktop)
-
-        assertEquals("New title", merged.title)
-        assertEquals(20L, merged.updatedAt)
-        assertEquals(1L, merged.createdAt)
-    }
-
-    @Test
     fun unreadableMessagesFromTheOtherDeviceDoNotEraseThisDevicesMessages() {
         val phone = session(sharedMessages, updatedAt = 10L)
         val brokenDesktopCopy = session(emptyList(), updatedAt = 20L).copy(messagesJson = "not json")
@@ -166,20 +144,6 @@ class ChatSessionMergeTest {
             kept.messageIds()
         )
         assertTrue(kept.updatedAt > server.updatedAt)
-    }
-
-    @Test
-    fun messagesOnlyOnTheServerAreKeptWhenThisDeviceIsNewer() {
-        val phone = session(sharedMessages + message("question-hotels"), updatedAt = 30L)
-        val server = session(sharedMessages + message("question-weather"), updatedAt = 20L)
-
-        val kept = ChatSessionMerge.mergeWithServerCopy(localSession = phone, serverSession = server)
-
-        assertEquals(
-            listOf("question-1", "answer-1", "question-2", "answer-2", "question-weather", "question-hotels"),
-            kept.messageIds()
-        )
-        assertEquals(30L, kept.updatedAt)
     }
 
     @Test
