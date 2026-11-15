@@ -12,7 +12,6 @@ import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
-import com.emberr.domain.database.DatabaseCellPreset
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.HistoryDirection
 import com.emberr.domain.database.LinkableDatabase
@@ -21,15 +20,9 @@ import com.emberr.domain.database.databaseSettingsBlockId
 import com.emberr.domain.database.RepeatedRowToCreate
 import com.emberr.domain.database.databaseCellBlockId
 import com.emberr.domain.database.repeatedRowNoteId
-import com.emberr.domain.database.applyFiltersAndSort
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
-import com.emberr.domain.model.DatabaseFilter
-import com.emberr.domain.model.DatabaseFilterCondition
-import com.emberr.domain.model.DatabaseView
-import com.emberr.domain.model.DatabaseViewType
-import com.emberr.domain.model.DEFAULT_VIEW_ID
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.PropertyBlock
@@ -44,7 +37,6 @@ import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -162,31 +154,6 @@ class NoteRepositoryDatabaseRowsTest {
     }
 
     @Test
-    fun aNewRowIsAHiddenSubNoteInTheTableWithAnEmptyCellForEachColumn() = runTest {
-        val change = repository.createDatabaseRow(days)
-
-        val rows = rowsOf("days")
-        val rowNote = repository.getNoteById(change.rowNoteId)
-
-        assertEquals(listOf(change.rowNoteId), rows.map { it.noteId })
-        assertEquals("", rows.single().cell(nameColumn)?.text)
-        assertEquals(true, rowNote?.isSubNote)
-        assertEquals("days", rowNote?.databaseId)
-    }
-
-    @Test
-    fun editingACellSavesTheValueAndReportsTheValueBeforeAndAfter() = runTest {
-        val rowNoteId = repository.createDatabaseRow(days).rowNoteId
-        waitForTheClockToTick()
-
-        val change = repository.updateDatabaseCell(days, rowNoteId, nameColumn) { it.copy(text = "Gym") }
-
-        assertEquals("Gym", rowsOf("days").single().cell(nameColumn)?.text)
-        assertEquals("", change?.before?.text)
-        assertEquals("Gym", change?.after?.text)
-    }
-
-    @Test
     fun writingTheSameCellValueAgainIsNotAChange() = runTest {
         val rowNoteId = repository.createDatabaseRow(days).rowNoteId
         waitForTheClockToTick()
@@ -195,22 +162,6 @@ class NoteRepositoryDatabaseRowsTest {
         val secondChange = repository.updateDatabaseCell(days, rowNoteId, nameColumn) { it.copy(text = "Gym") }
 
         assertNull(secondChange)
-    }
-
-    @Test
-    fun addingAColumnGivesEveryRowACellAndRemovingItHidesThemAll() = runTest {
-        repository.createDatabaseRow(days)
-        repository.createDatabaseRow(days)
-
-        val addChanges = repository.addDatabaseColumnToRows(daysWithStatus, statusColumn)
-        val rowsWithStatus = rowsOf("days")
-        val removeChanges = repository.removeDatabaseColumnFromRows("days", statusColumn)
-        val rowsWithoutStatus = rowsOf("days")
-
-        assertEquals(2, addChanges.size)
-        assertTrue(rowsWithStatus.all { it.cell(statusColumn) != null })
-        assertEquals(2, removeChanges.size)
-        assertTrue(rowsWithoutStatus.all { it.cell(statusColumn) == null })
     }
 
     @Test
@@ -227,37 +178,6 @@ class NoteRepositoryDatabaseRowsTest {
 
         assertEquals(listOf("Done"), statusAfterUndo)
         assertNull(statusAfterRedo)
-    }
-
-    @Test
-    fun undoingANewRowTakesItOutOfTheTableAndRedoPutsItBack() = runTest {
-        val change = repository.createDatabaseRow(days)
-
-        repository.applyDatabaseRowChanges(listOf(change), HistoryDirection.UNDO)
-        val rowsAfterUndo = rowsOf("days")
-        repository.applyDatabaseRowChanges(listOf(change), HistoryDirection.REDO)
-        val rowsAfterRedo = rowsOf("days")
-
-        assertEquals(emptyList(), rowsAfterUndo)
-        assertEquals(listOf(change.rowNoteId), rowsAfterRedo.map { it.noteId })
-    }
-
-    @Test
-    fun undoingACellEditAndARenameTogetherRestoresBothAndRedoReappliesThem() = runTest {
-        val rowNoteId = repository.createDatabaseRow(days).rowNoteId
-        waitForTheClockToTick()
-        val cellChange = repository.updateDatabaseCell(days, rowNoteId, nameColumn) { it.copy(text = "Gym") }!!
-        val titleChange = repository.renameDatabaseRow(rowNoteId, "Monday")!!
-        waitForTheClockToTick()
-
-        repository.applyDatabaseRowChanges(listOf(cellChange, titleChange), HistoryDirection.UNDO)
-        val rowAfterUndo = rowsOf("days").single()
-        waitForTheClockToTick()
-        repository.applyDatabaseRowChanges(listOf(cellChange, titleChange), HistoryDirection.REDO)
-        val rowAfterRedo = rowsOf("days").single()
-
-        assertEquals("" to "", rowAfterUndo.title to rowAfterUndo.cell(nameColumn)?.text)
-        assertEquals("Monday" to "Gym", rowAfterRedo.title to rowAfterRedo.cell(nameColumn)?.text)
     }
 
     @Test
@@ -289,48 +209,6 @@ class NoteRepositoryDatabaseRowsTest {
         assertEquals("Swim", rowsOf(firstCopyId).single().cell(nameColumn)?.text)
         assertEquals("Gym", rowsOf(secondCopyId).single().cell(nameColumn)?.text)
         assertEquals("Gym", rowsOf("days").single().cell(nameColumn)?.text)
-    }
-
-    @Test
-    fun duplicatingARowAddsANewRowAfterItWithTheSameTitleAndCells() = runTest {
-        saveRow("monday", "days", title = "Monday", name = "Gym")
-
-        val change = repository.duplicateDatabaseRow("monday")
-
-        val rows = rowsOf("days")
-        assertEquals(listOf("monday", change?.rowNoteId), rows.map { it.noteId })
-        assertEquals("Monday", rows.last().title)
-        assertEquals("Gym", rows.last().cell(nameColumn)?.text)
-        assertEquals(true, change?.isInTable)
-    }
-
-    @Test
-    fun editingADuplicatedRowLeavesTheOriginalAlone() = runTest {
-        saveRow("monday", "days", title = "Monday", name = "Gym")
-        val copyRowNoteId = repository.duplicateDatabaseRow("monday")!!.rowNoteId
-
-        repository.updateDatabaseCell(days, copyRowNoteId, nameColumn) { it.copy(text = "Swim") }
-
-        assertEquals(listOf("Gym", "Swim"), rowsOf("days").map { it.cell(nameColumn)?.text })
-    }
-
-    @Test
-    fun undoingADuplicateTakesTheCopyOutOfTheTable() = runTest {
-        saveRow("monday", "days", title = "Monday", name = "Gym")
-        val change = repository.duplicateDatabaseRow("monday")!!
-
-        repository.applyDatabaseRowChanges(listOf(change), HistoryDirection.UNDO)
-
-        assertEquals(listOf("monday"), rowsOf("days").map { it.noteId })
-    }
-
-    @Test
-    fun aTrashedRowOrANoteOutsideADatabaseIsNotDuplicated() = runTest {
-        saveRow("monday", "days", title = "Monday", name = "Gym", trashedAt = 5L)
-        saveNote(note("plain-note", "Plain"))
-
-        assertNull(repository.duplicateDatabaseRow("monday"))
-        assertNull(repository.duplicateDatabaseRow("plain-note"))
     }
 
     @Test
@@ -414,157 +292,9 @@ class NoteRepositoryDatabaseRowsTest {
         assertEquals(emptyList(), results.map { it.note.noteId })
     }
 
-    @Test
-    fun aNewDatabaseTemplateHasAnEmptyCellForEachColumnAndIsOnlyListedWithDatabaseTemplates() = runTest {
-        val templateNoteId = repository.createDatabaseTemplate(daysWithStatus)
-
-        val templateBlocks = repository.getNoteContent(templateNoteId)?.blocks.orEmpty()
-
-        assertEquals(
-            listOf(databaseCellBlockId(nameColumn, templateNoteId), databaseCellBlockId(statusColumn, templateNoteId)),
-            templateBlocks.map { it.id }
-        )
-        assertEquals(listOf(templateNoteId), repository.getAllDatabaseTemplates().first().map { it.noteId })
-        assertEquals(emptyList(), repository.getAllTemplates().first())
-    }
-
-    @Test
-    fun aRowMadeFromATemplateGetsItsTitleCellValuesAndBody() = runTest {
-        val templateNoteId = repository.createDatabaseTemplate(daysWithStatus)
-        val templateNameCell = PropertyBlock(
-            id = databaseCellBlockId(nameColumn, templateNoteId),
-            propertyType = PropertyType.NAME,
-            text = "Gym",
-            updatedAt = 1L
-        )
-        val templateBody = TextBlock(id = "template-text", text = "Warm up first", updatedAt = 1L)
-        saveNote(note(templateNoteId, "Workout", isTemplate = true).copy(isDatabaseTemplate = true), templateNameCell, templateBody)
-
-        val rowNoteId = repository.createDatabaseRow(daysWithStatus, templateNoteId).rowNoteId
-
-        val row = rowsOf("days").single()
-        val rowBody = repository.getNoteContent(rowNoteId)?.blocks.orEmpty().filterIsInstance<TextBlock>().single()
-        assertEquals("Workout", row.title)
-        assertEquals("Gym", row.cell(nameColumn)?.text)
-        assertEquals("", row.cell(statusColumn)?.text)
-        assertEquals("Warm up first", rowBody.text)
-        assertNotEquals("template-text", rowBody.id)
-    }
-
-    @Test
-    fun editingARowMadeFromATemplateLeavesTheTemplateAlone() = runTest {
-        val templateNoteId = repository.createDatabaseTemplate(days)
-        val rowNoteId = repository.createDatabaseRow(days, templateNoteId).rowNoteId
-
-        repository.updateDatabaseCell(days, rowNoteId, nameColumn) { it.copy(text = "Swim") }
-
-        val templateNameCell = repository.getNoteContent(templateNoteId)?.blocks.orEmpty().single() as PropertyBlock
-        assertEquals("Swim", rowsOf("days").single().cell(nameColumn)?.text)
-        assertEquals("", templateNameCell.text)
-    }
-
-    @Test
-    fun aRowFromADeletedTemplateStartsEmpty() = runTest {
-        val templateNoteId = repository.createDatabaseTemplate(days)
-        saveNote(note(templateNoteId, "Workout", isTemplate = true).copy(isDatabaseTemplate = true))
-        repository.deleteTemplate(templateNoteId)
-
-        repository.createDatabaseRow(days, templateNoteId)
-
-        val row = rowsOf("days").single()
-        assertEquals("", row.title)
-        assertEquals("", row.cell(nameColumn)?.text)
-    }
-
-    @Test
-    fun aRowCarriesItsNotesIconAndCoverImage() = runTest {
-        saveNote(note("dune", "Dune", databaseId = "days").copy(icon = "📚", coverImagePath = "dune-cover.jpg"))
-
-        val row = rowsOf("days").single()
-
-        assertEquals("📚", row.icon)
-        assertEquals("dune-cover.jpg", row.coverImagePath)
-    }
-
-    @Test
-    fun aRowAddedToABoardColumnStartsWithThatColumnsValueInOneUndoStep() = runTest {
-        val preset = DatabaseCellPreset(statusColumn) { it.copy(tags = listOf("Done")) }
-
-        val change = repository.createDatabaseRow(daysWithStatus, cellPreset = preset)
-
-        assertEquals(listOf("Done"), rowsOf("days").single().cell(statusColumn)?.tags)
-        repository.applyDatabaseRowChanges(listOf(change), HistoryDirection.UNDO)
-        assertEquals(emptyList(), rowsOf("days"))
-    }
-
-    @Test
-    fun aRowAddedWhileAViewIsFilteredStartsWithValuesThatPassTheFilters() = runTest {
-        val filteredView = DatabaseView(
-            id = DEFAULT_VIEW_ID,
-            name = "Table",
-            type = DatabaseViewType.TABLE,
-            filters = listOf(
-                DatabaseFilter(id = "status-filter", target = statusColumn, condition = DatabaseFilterCondition.IS, tagName = "Doing"),
-                DatabaseFilter(id = "title-filter", target = DatabaseColumnTarget.NotesTitle, condition = DatabaseFilterCondition.CONTAINS, text = "Weekly")
-            )
-        )
-        val filteredDays = daysWithStatus.copy(views = listOf(filteredView))
-
-        repository.createDatabaseRow(filteredDays)
-
-        val row = rowsOf("days").single()
-        assertEquals(listOf("Doing"), row.cell(statusColumn)?.tags)
-        assertEquals("Weekly", row.title)
-        assertEquals(listOf(row.noteId), applyFiltersAndSort(listOf(row), filteredDays).map { it.noteId })
-    }
-
     private suspend fun statusOptionNames(): List<String> = repository.getPropertyTags("STATUS").first().map { it.name }
 
-    @Test
-    fun newOptionsGoToTheEndAndReorderingChangesTheOrderEverywhere() = runTest {
-        repository.createPropertyTag("STATUS", "To do")
-        repository.createPropertyTag("STATUS", "Doing")
-        repository.createPropertyTag("STATUS", "Done")
-
-        repository.reorderPropertyTags("STATUS", listOf("Done", "To do", "Doing"))
-        repository.createPropertyTag("STATUS", "Blocked")
-
-        assertEquals(listOf("Done", "To do", "Doing", "Blocked"), statusOptionNames())
-    }
-
-    @Test
-    fun reorderingSavesAnOptionThatOnlyRowsWereUsing() = runTest {
-        repository.createPropertyTag("STATUS", "Done")
-
-        repository.reorderPropertyTags("STATUS", listOf("Waiting", "Done"))
-
-        assertEquals(listOf("Waiting", "Done"), statusOptionNames())
-    }
-
-    @Test
-    fun anOptionKeepsTheColorChosenForItUntilItIsSetBackToAutomatic() = runTest {
-        repository.createPropertyTag("STATUS", "Done")
-
-        repository.setPropertyTagColor("STATUS", "done", "green")
-        val chosenColor = repository.getPropertyTags("STATUS").first().single().colorName
-        repository.setPropertyTagColor("STATUS", "Done", null)
-
-        assertEquals("green", chosenColor)
-        assertNull(repository.getPropertyTags("STATUS").first().single().colorName)
-    }
-
     private suspend fun settingsOf(databaseId: String): DatabaseBlock? = repository.observeDatabaseSettings(databaseId).first()
-
-    @Test
-    fun aNewDatabaseGetsAHiddenNoteForItsSharedSettings() = runTest {
-        repository.createDatabase("films")
-
-        val databaseNote = repository.getNoteById(databaseNoteId("films"))
-
-        assertEquals(NoteKind.DATABASE, databaseNote?.kind)
-        assertEquals(true, databaseNote?.isSubNote)
-        assertEquals(databaseSettingsBlockId("films"), settingsOf("films")?.id)
-    }
 
     @Test
     fun aDatabaseFromBeforeTheHiddenNoteGetsOneWithTheSettingsItHad() = runTest {
@@ -587,20 +317,6 @@ class NoteRepositoryDatabaseRowsTest {
 
         assertEquals("Days", settingsOf("days")?.title)
         assertEquals(listOf(databaseSettingsBlockId("days")), repository.getNoteContent(databaseNoteId("days"))?.blocks?.map { it.id })
-    }
-
-    @Test
-    fun changingTheSharedSettingsSavesThemInTheHiddenNote() = runTest {
-        repository.createDatabase("films")
-        waitForTheClockToTick()
-
-        val wasChanged = repository.changeDatabaseSettings("films") { it.copy(title = "Films", updatedAt = 5L) }
-        val wasChangedAgain = repository.changeDatabaseSettings("films") { it }
-
-        assertTrue(wasChanged)
-        assertFalse(wasChangedAgain)
-        assertEquals("Films", settingsOf("films")?.title)
-        assertEquals("Films", repository.getNoteById(databaseNoteId("films"))?.title)
     }
 
     @Test

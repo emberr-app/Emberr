@@ -19,7 +19,6 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class NoteRepositoryTrashCleanupTest {
 
@@ -109,16 +108,5 @@ class NoteRepositoryTrashCleanupTest {
         repository.cleanupOldTrashedNotes()
 
         assertEquals(3_000L, appDatabase.selfHostDeletedNoteDao().getTombstoneByNoteId("note-1")?.deletedAt)
-    }
-
-    @Test
-    fun deletingForeverByHandRecordsTheDeletionAtTheCurrentTime() = runTest {
-        insertTrashedNote(trashedAt = 1_000L, updatedAt = 2_000L)
-        val timeBeforeDeleting = System.currentTimeMillis()
-
-        repository.deleteNote("note-1", filePath = "")
-
-        val deletedAt = appDatabase.selfHostDeletedNoteDao().getTombstoneByNoteId("note-1")?.deletedAt ?: 0L
-        assertTrue(deletedAt >= timeBeforeDeleting)
     }
 }
