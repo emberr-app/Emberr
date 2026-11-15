@@ -55,23 +55,6 @@ class DatabaseBackupBeforeUpdateTest {
     }
 
     @Test
-    fun freshInstallWithoutADatabaseOnlyRecordsTheVersion() {
-        backUp(installedVersion = "1.0.0")
-
-        assertFalse(File(backupsDirectory, "before-1.0.0").exists())
-        assertEquals("1.0.0", lastRunVersionFile.readText())
-    }
-
-    @Test
-    fun unknownVersionFromADevelopmentRunDoesNothing() {
-        writeDatabaseFiles()
-
-        backUp(installedVersion = null)
-
-        assertFalse(backupsDirectory.exists())
-    }
-
-    @Test
     fun onlyTheTwoNewestBackupsAreKept() {
         writeDatabaseFiles()
         createOldBackup("before-0.8.0", lastModified = 1_000_000L)

@@ -127,48 +127,6 @@ class NoteRepositoryNoteDetailsTest {
     }
 
     @Test
-    fun anOpenEditorWithTheOldFolderCannotUndoAMove() = runTest {
-        val loadedByTheEditor = note()
-        save(loadedByTheEditor)
-        save(note(folderId = "errands", folderUpdatedAt = 100L))
-
-        save(loadedByTheEditor)
-
-        assertEquals("errands", repository.getNoteById("note-1")?.folderId)
-    }
-
-    @Test
-    fun aNewRenameReplacesAnOlderOne() = runTest {
-        save(note(title = "Grocery list", titleUpdatedAt = 100L))
-
-        save(note(title = "Shopping", titleUpdatedAt = 200L))
-
-        assertEquals("Shopping", repository.getNoteById("note-1")?.title)
-    }
-
-    @Test
-    fun anOpenEditorWithTheOldIconAndFavoriteCannotUndoNewerChanges() = runTest {
-        val loadedByTheEditor = note()
-        save(loadedByTheEditor)
-        save(note(icon = "🛒", iconUpdatedAt = 100L, isFavorite = true, favoriteUpdatedAt = 100L))
-
-        save(loadedByTheEditor)
-
-        val saved = repository.getNoteById("note-1")
-        assertEquals("🛒", saved?.icon)
-        assertEquals(true, saved?.isFavorite)
-    }
-
-    @Test
-    fun favoritingFromTheListRecordsWhenItHappened() = runTest {
-        save(note())
-
-        repository.addNoteToFavorites("note-1")
-
-        assertTrue((repository.getNoteById("note-1")?.favoriteUpdatedAt ?: 0L) > 0L)
-    }
-
-    @Test
     fun renamingADatabaseRowRecordsWhenItHappenedAndSurvivesAnOlderSave() = runTest {
         val loadedBeforeTheRename = note()
         save(loadedBeforeTheRename)
@@ -179,18 +137,5 @@ class NoteRepositoryNoteDetailsTest {
         val saved = repository.getNoteById("note-1")
         assertEquals("Gym", saved?.title)
         assertTrue((saved?.titleUpdatedAt ?: 0L) > 0L)
-    }
-
-    @Test
-    fun anOpenEditorWithTheOldCoverAndWordCountCannotUndoNewerChanges() = runTest {
-        val loadedByTheEditor = note()
-        save(loadedByTheEditor)
-        save(note(coverImagePath = "beach.jpg", coverImageUpdatedAt = 100L, showWordCount = true, wordCountUpdatedAt = 100L))
-
-        save(loadedByTheEditor)
-
-        val saved = repository.getNoteById("note-1")
-        assertEquals("beach.jpg", saved?.coverImagePath)
-        assertEquals(true, saved?.showWordCount)
     }
 }

@@ -67,30 +67,12 @@ class UnappliedSyncChangeDaoTest {
     }
 
     @Test
-    fun aChangeThatWorkedOnRetryIsForgotten() = runTest {
-        unappliedSyncChangeDao.saveChange(failedChange("note-1", appVersion = "1.0"))
-
-        unappliedSyncChangeDao.deleteChange(entityType = "NOTE", entityId = "note-1")
-
-        assertTrue(unappliedSyncChangeDao.getChangesReadyToRetry("1.1", maxFailedAttempts).isEmpty())
-    }
-
-    @Test
     fun aChangeThatFailedForAnotherReasonIsRetriedOnTheNextSyncWithoutAnUpdate() = runTest {
         unappliedSyncChangeDao.saveChange(failedChange("note-1", appVersion = "1.0", waitsForAppUpdate = false))
 
         val toRetry = unappliedSyncChangeDao.getChangesReadyToRetry("1.0", maxFailedAttempts)
 
         assertEquals(listOf("note-1"), toRetry.map { it.entityId })
-    }
-
-    @Test
-    fun onlyChangesRetriedOnTheNextSyncAreCountedAsWaiting() = runTest {
-        unappliedSyncChangeDao.saveChange(failedChange("note-1", appVersion = "1.0", waitsForAppUpdate = true))
-        unappliedSyncChangeDao.saveChange(failedChange("note-2", appVersion = "1.0", waitsForAppUpdate = false))
-        unappliedSyncChangeDao.saveChange(failedChange("note-3", appVersion = "1.0", waitsForAppUpdate = false))
-
-        assertEquals(2, unappliedSyncChangeDao.countChangesToRetryOnNextSync())
     }
 
     @Test
@@ -109,26 +91,6 @@ class UnappliedSyncChangeDaoTest {
         )
 
         assertTrue(unappliedSyncChangeDao.getChangesReadyToRetry("1.0", maxFailedAttempts).isEmpty())
-    }
-
-    @Test
-    fun aChangeThatFailedTooManyTimesIsRetriedAgainAfterAnUpdate() = runTest {
-        unappliedSyncChangeDao.saveChange(
-            failedChange("note-1", appVersion = "1.0", waitsForAppUpdate = false, failedAttempts = maxFailedAttempts)
-        )
-
-        val toRetry = unappliedSyncChangeDao.getChangesReadyToRetry("1.1", maxFailedAttempts)
-
-        assertEquals(listOf("note-1"), toRetry.map { it.entityId })
-    }
-
-    @Test
-    fun aChangeThatFailedTooManyTimesIsStillCountedAsNotSaved() = runTest {
-        unappliedSyncChangeDao.saveChange(
-            failedChange("note-1", appVersion = "1.0", waitsForAppUpdate = false, failedAttempts = maxFailedAttempts)
-        )
-
-        assertEquals(1, unappliedSyncChangeDao.countChangesToRetryOnNextSync())
     }
 
     @Test

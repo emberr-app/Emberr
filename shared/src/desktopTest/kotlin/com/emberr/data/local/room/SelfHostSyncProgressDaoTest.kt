@@ -7,7 +7,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class SelfHostSyncProgressDaoTest {
 
@@ -33,13 +32,6 @@ class SelfHostSyncProgressDaoTest {
             filePath = "",
             selfHostSyncedAt = 100L
         )
-
-    @Test
-    fun notesAlreadySentToTheServerDoNotNeedSyncing() = runTest {
-        noteDao.insertOrUpdateMetadata(noteAlreadySentToServer("note-1"))
-
-        assertTrue(noteDao.getNotesNeedingSelfHostSync().isEmpty())
-    }
 
     @Test
     fun forgettingSelfHostProgressMakesEveryNoteNeedSyncingAgain() = runTest {

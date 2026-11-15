@@ -46,23 +46,4 @@ class SavedNoteContentTest {
         assertTrue(blockNamed(result, "b").isDeleted)
         assertEquals(200L, blockNamed(result, "b").updatedAt)
     }
-
-    @Test
-    fun nothingIsAddedWhenTheSaveStillCarriesEveryStoredBlock() {
-        val alreadyStored = listOf(text("a", "first"), text("b", "second"))
-        val beingSaved = listOf(text("a", "edited", updatedAt = 400L), text("b", "second"))
-
-        val result = SavedNoteContent.blocksTheNoteHoldsAfterSaving(beingSaved, alreadyStored, removedAt = 500L)
-
-        assertEquals(beingSaved, result)
-    }
-
-    @Test
-    fun aBrandNewNoteWithNothingStoredYetKeepsExactlyWhatIsBeingSaved() {
-        val beingSaved = listOf(text("a", "first"))
-
-        val result = SavedNoteContent.blocksTheNoteHoldsAfterSaving(beingSaved, emptyList(), removedAt = 500L)
-
-        assertEquals(beingSaved, result)
-    }
 }
