@@ -1,5 +1,6 @@
 package com.emberr.data.local.room.entity
 
+import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import kotlinx.datetime.DayOfWeek
@@ -12,7 +13,8 @@ class CalendarTaskRecurrenceMappingTest {
         recurrenceFrequency: RecurrenceFrequency? = null,
         recurrenceInterval: Int = 1,
         recurrenceDaysOfWeek: String? = null,
-        recurrenceUntil: String? = null
+        recurrenceUntil: String? = null,
+        recurrenceMonthlyKind: MonthlyRepeatKind? = null
     ) = CalendarTaskEntity(
         blockId = "block-1",
         noteId = "note-1",
@@ -24,7 +26,8 @@ class CalendarTaskRecurrenceMappingTest {
         recurrenceFrequency = recurrenceFrequency,
         recurrenceInterval = recurrenceInterval,
         recurrenceDaysOfWeek = recurrenceDaysOfWeek,
-        recurrenceUntil = recurrenceUntil
+        recurrenceUntil = recurrenceUntil,
+        recurrenceMonthlyKind = recurrenceMonthlyKind
     )
 
     @Test
@@ -54,5 +57,17 @@ class CalendarTaskRecurrenceMappingTest {
 
             assertEquals(original, restored, "round trip changed $original")
         }
+    }
+
+    @Test
+    fun aMonthlyRepeatKeepsItsKindAndOlderRowsWithoutOneRepeatOnTheDayOfTheMonth() {
+        val secondTuesday = task(
+            recurrenceFrequency = RecurrenceFrequency.MONTHLY,
+            recurrenceMonthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION
+        ).toRecurrenceRule()
+        val savedBeforeKindsExisted = task(recurrenceFrequency = RecurrenceFrequency.MONTHLY).toRecurrenceRule()
+
+        assertEquals(MonthlyRepeatKind.WEEKDAY_POSITION, secondTuesday?.monthlyKind)
+        assertEquals(MonthlyRepeatKind.DAY_OF_MONTH, savedBeforeKindsExisted?.monthlyKind)
     }
 }

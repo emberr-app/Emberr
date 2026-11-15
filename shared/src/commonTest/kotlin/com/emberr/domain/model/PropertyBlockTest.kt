@@ -174,6 +174,24 @@ class PropertyBlockTest {
     }
 
     @Test
+    fun renamingOrDeletingATagAlsoUpdatesTheColorRulesThatCheckIt() {
+        val clientCondition = DatabaseFilter(
+            id = "c1",
+            target = DatabaseColumnTarget.CustomProperty("client-id"),
+            condition = DatabaseFilterCondition.IS,
+            tagName = "Acme"
+        )
+        val rule = DatabaseColorRule(id = "rule", condition = clientCondition, backgroundColorName = "red")
+        val withRule = database.copy(colorRules = listOf(rule))
+
+        val renamed = withRule.withPropertyTagReplaced("client-id", "acme", "Acme Corp", now = 500L) as DatabaseBlock
+        val deleted = withRule.withPropertyTagReplaced("client-id", "Acme", null, now = 500L) as DatabaseBlock
+
+        assertEquals(listOf(rule.copy(condition = clientCondition.copy(tagName = "Acme Corp"))), renamed.colorRules)
+        assertEquals(emptyList(), deleted.colorRules)
+    }
+
+    @Test
     fun aDatabaseWithNoFilterOnTheTagIsLeftExactlyAsItWas() {
         assertSame(database, database.withPropertyTagReplaced("STATUS", "Done", "Finished", now = 500L))
         assertSame(database, database.withPropertyTagReplaced("NAME", "Doing", "Finished", now = 500L))
