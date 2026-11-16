@@ -11,6 +11,21 @@ class DailyStoredBlocksTest {
         TextBlock(id = id, text = body, updatedAt = updatedAt, isDeleted = isDeleted, isPinned = isPinned)
 
     @Test
+    fun anOpenedDayWithOnlyEmptyLinesAndNoSavedNoteIsNotWorthSaving() {
+        val blocksOnScreen = listOf(text("tail", ""), text("second", "   "))
+
+        assertEquals(true, DailyStoredBlocks.isBlankOnScreenAndInStorage(blocksOnScreen, savedBlocks = emptyList()))
+    }
+
+    @Test
+    fun aDayWhoseSavedTextWasDeletedOnScreenIsStillSavedSoTheDeletionSyncs() {
+        val blocksOnScreen = listOf(text("tail", ""))
+        val savedBlocks = listOf(text("written", "Groceries"))
+
+        assertEquals(false, DailyStoredBlocks.isBlankOnScreenAndInStorage(blocksOnScreen, savedBlocks))
+    }
+
+    @Test
     fun aBlockMovedIntoThePinnedListCountsAsPinnedNotDeleted() {
         val dayBlocks = listOf(text("p", "task", updatedAt = 200L, isDeleted = true))
         val pinnedBlocks = listOf(text("p", "task", updatedAt = 150L, isPinned = true))

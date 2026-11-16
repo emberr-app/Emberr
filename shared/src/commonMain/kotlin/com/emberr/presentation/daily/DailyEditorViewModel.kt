@@ -440,19 +440,23 @@ class DailyEditorViewModel(
         return DailyStoredBlocks.combineDayAndPinnedList(dayBlocks, pinnedBlocks)
     }
 
-    private suspend fun theDayAlreadyHoldsThis(dateString: String, blocksToSave: List<NoteBlock>): Boolean {
-        val storedBlocks = repository.getDailyNote(dateString)?.blocks.orEmpty()
-        return blocksToSave.filter { !it.isDeleted } == storedBlocks.filter { !it.isDeleted }
-    }
+    private fun holdsTheSameBlocks(blocksToSave: List<NoteBlock>, savedBlocks: List<NoteBlock>): Boolean =
+        blocksToSave.filter { !it.isDeleted } == savedBlocks.filter { !it.isDeleted }
 
     private suspend fun saveDayUnlessNothingChanged(dateString: String, reconciled: List<NoteBlock>) {
         val pinnedBlocks = reconciled.filter { it.isPinned }
         val dayBlocks = reconciled.filter { !it.isPinned }
+        val savedPinnedBlocks = repository.getDailyNote("global_pinned")?.blocks.orEmpty()
+        val savedDayBlocks = repository.getDailyNote(dateString)?.blocks.orEmpty()
 
-        if (theDayAlreadyHoldsThis("global_pinned", pinnedBlocks) && theDayAlreadyHoldsThis(dateString, dayBlocks)) return
+        if (!holdsTheSameBlocks(pinnedBlocks, savedPinnedBlocks)) {
+            repository.saveDailyNote("global_pinned", NoteContent(blocks = pinnedBlocks))
+        }
 
-        repository.saveDailyNote("global_pinned", NoteContent(blocks = pinnedBlocks))
-        repository.saveDailyNote(dateString, NoteContent(blocks = dayBlocks))
+        val dayChanged = !holdsTheSameBlocks(dayBlocks, savedDayBlocks)
+        if (dayChanged && !DailyStoredBlocks.isBlankOnScreenAndInStorage(dayBlocks, savedDayBlocks)) {
+            repository.saveDailyNote(dateString, NoteContent(blocks = dayBlocks))
+        }
     }
 
     private suspend fun reloadDailyFromDisk(dateString: String) {
