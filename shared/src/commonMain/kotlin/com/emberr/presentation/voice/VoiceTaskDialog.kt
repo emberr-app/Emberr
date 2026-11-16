@@ -57,8 +57,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -78,9 +76,10 @@ import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.ReminderPresetMenu
 import com.emberr.presentation.shared.components.TimePresetMenu
-import com.emberr.presentation.shared.components.drawEmberrGhostEyes
+import com.emberr.presentation.shared.components.drawEmberrCat
+import com.emberr.presentation.shared.components.emberrCatColors
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
-import com.emberr.presentation.shared.components.traceEmberrGhost
+import com.emberr.presentation.shared.components.traceEmberrCatCloak
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add
@@ -121,14 +120,15 @@ import emberr.shared.generated.resources.message_voice_unavailable
 import emberr.shared.generated.resources.message_voice_unclear_audio
 
 private val VoiceTaskDialogShape = RoundedCornerShape(24.dp)
-private const val EMBERR_GHOST_SIZE_FRACTION = 0.5f
-private const val EMBERR_GHOST_RIGHT_SHIFT_FRACTION = 0.06f
+private const val EMBERR_CAT_SIZE_FRACTION = 0.5f
 private const val SOUND_WAVE_COUNT = 3
 private const val SOUND_WAVE_SECONDS = 1.4f
 private const val EAR_TWITCH_INTERVAL_SECONDS = 2.4f
 private const val EAR_TWITCH_SECONDS = 0.5f
-private val EarBase = Offset(0.47f, 0.30f)
-private val SoundWaveCenter = Offset(-0.27f, -0.02f)
+private const val SOUND_WAVE_START_RADIUS = 40f
+private const val SOUND_WAVE_END_RADIUS = 22f
+private const val SOUND_WAVE_STROKE_WIDTH = 2f
+private val SoundWaveCenter = Offset(24f, 26f)
 private val KEYBOARD_CLOSE_WAIT = 500.milliseconds
 
 @Composable
@@ -525,10 +525,8 @@ private fun ListeningEmberrGhost(
             }
         }
     }
-    val emberrGhostColor = MaterialTheme.colorScheme.onSurface
-    val emberrGhostPath = remember { Path() }
-    val earLobePath = remember { earLobeShape() }
-    val earFoldPath = remember { earFoldShape() }
+    val catColors = emberrCatColors(background = eyeColor, foreground = MaterialTheme.colorScheme.onSurface)
+    val cloakPath = remember { Path() }
 
     Canvas(
         modifier = modifier
@@ -539,83 +537,44 @@ private fun ListeningEmberrGhost(
                 onClick = { if (!isListening) onClick() }
             )
     ) {
-        val emberrGhostSize = size.minDimension * EMBERR_GHOST_SIZE_FRACTION
-        val emberrGhostCenter = Offset(
-            x = center.x + size.minDimension * EMBERR_GHOST_RIGHT_SHIFT_FRACTION,
-            y = center.y + sin(phase * 1.8f) * size.minDimension * 0.03f
-        )
-        val emberrGhostTopLeft = Offset(emberrGhostCenter.x - emberrGhostSize / 2f, emberrGhostCenter.y - emberrGhostSize / 2f)
-        val tiltDegrees = sin(phase * 1.3f) * 3f + 7f * energy
-        val stretch = 1f + 0.03f * sin(phase * 2.2f)
+        val catSize = size.minDimension * EMBERR_CAT_SIZE_FRACTION
+        val catCenter = Offset(center.x, center.y + sin(phase * 1.8f) * size.minDimension * 0.03f)
+        val catTopLeft = Offset(catCenter.x - catSize / 2f, catCenter.y - catSize / 2f)
+        val leanDegrees = sin(phase * 1.3f) * 2f - 5f * energy
+        val isTwitching = phase % EAR_TWITCH_INTERVAL_SECONDS < EAR_TWITCH_SECONDS
+        val twitchDegrees = if (isTwitching) sin(phase * 9f) * 4f * energy else 0f
 
-        rotate(degrees = tiltDegrees, pivot = emberrGhostCenter) {
-            scale(scaleX = 1f, scaleY = stretch, pivot = emberrGhostCenter) {
-                val earBase = emberrGhostTopLeft + EarBase * emberrGhostSize
-                val earDegrees = earTiltDegrees(phase, energy)
-                val earScale = emberrGhostSize * (0.8f + 0.25f * energy)
-                withEarTransform(earBase, earDegrees, earScale) {
-                    drawPath(path = earLobePath, color = emberrGhostColor)
-                }
-                emberrGhostPath.traceEmberrGhost(phase, energy, emberrGhostTopLeft, emberrGhostSize)
-                drawPath(path = emberrGhostPath, color = emberrGhostColor)
-                withEarTransform(earBase, earDegrees, earScale) {
-                    drawPath(path = earFoldPath, color = eyeColor, style = Stroke(width = 0.022f, cap = StrokeCap.Round))
-                    drawSoundWaves(phase, energy, earDegrees, emberrGhostColor)
-                }
-                drawEmberrGhostEyes(phase, energy, emberrGhostTopLeft, emberrGhostSize, eyeColor)
-            }
+        rotate(degrees = leanDegrees, pivot = catCenter) {
+            cloakPath.traceEmberrCatCloak(phase)
+            drawEmberrCat(
+                cloakPath = cloakPath,
+                phase = phase,
+                topLeft = catTopLeft,
+                catSize = catSize,
+                colors = catColors,
+                leftEarDegrees = -12f * (1f - energy) + twitchDegrees,
+                rightEarDegrees = 12f * (1f - energy),
+                eyeScale = 1f + 0.1f * energy,
+                drawExtras = { drawSoundWaves(phase, energy, catColors.outline) }
+            )
         }
     }
 }
 
-private fun earTiltDegrees(phase: Float, energy: Float): Float {
-    val isTwitching = phase % EAR_TWITCH_INTERVAL_SECONDS < EAR_TWITCH_SECONDS
-    val twitch = if (isTwitching) sin(phase * 9f) * 4f * energy else 0f
-    return -18f * energy + 14f * (1f - energy) + twitch
-}
-
-private fun earLobeShape(): Path = Path().apply {
-    moveTo(0f, -0.10f)
-    cubicTo(-0.10f, -0.17f, -0.26f, -0.13f, -0.25f, -0.02f)
-    cubicTo(-0.24f, 0.08f, -0.12f, 0.11f, 0f, 0.10f)
-    close()
-}
-
-private fun earFoldShape(): Path = Path().apply {
-    moveTo(-0.07f, -0.07f)
-    cubicTo(-0.15f, -0.10f, -0.21f, -0.05f, -0.19f, 0.02f)
-}
-
-private fun DrawScope.withEarTransform(
-    earBase: Offset,
-    earDegrees: Float,
-    earScale: Float,
-    drawEarPart: DrawScope.() -> Unit
-) {
-    withTransform(
-        transformBlock = {
-            translate(left = earBase.x, top = earBase.y)
-            rotate(degrees = earDegrees, pivot = Offset.Zero)
-            scale(scaleX = earScale, scaleY = earScale, pivot = Offset.Zero)
-        },
-        drawBlock = drawEarPart
-    )
-}
-
-private fun DrawScope.drawSoundWaves(phase: Float, energy: Float, earDegrees: Float, color: Color) {
+private fun DrawScope.drawSoundWaves(phase: Float, energy: Float, color: Color) {
     if (energy <= 0f) return
     repeat(SOUND_WAVE_COUNT) { wave ->
         val progress = (phase / SOUND_WAVE_SECONDS + wave.toFloat() / SOUND_WAVE_COUNT) % 1f
-        val radius = 0.29f - 0.19f * progress
+        val radius = SOUND_WAVE_START_RADIUS - (SOUND_WAVE_START_RADIUS - SOUND_WAVE_END_RADIUS) * progress
         drawArc(
             color = color,
-            startAngle = 150f - earDegrees,
+            startAngle = 150f,
             sweepAngle = 60f,
             useCenter = false,
             topLeft = Offset(SoundWaveCenter.x - radius, SoundWaveCenter.y - radius),
             size = Size(radius * 2f, radius * 2f),
             alpha = sin(progress * PI.toFloat()) * 0.55f * energy,
-            style = Stroke(width = 0.02f, cap = StrokeCap.Round)
+            style = Stroke(width = SOUND_WAVE_STROKE_WIDTH, cap = StrokeCap.Round)
         )
     }
 }
