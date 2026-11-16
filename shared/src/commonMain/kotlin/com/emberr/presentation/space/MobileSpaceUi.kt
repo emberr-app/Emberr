@@ -54,6 +54,7 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
@@ -71,6 +72,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_cancel
+import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.common_delete
 import emberr.shared.generated.resources.space_create_space
@@ -115,7 +117,7 @@ fun SpaceOptionsSheets(
     val activeSpaceName = shownSpaceName(spaces.firstOrNull { it.spaceId == activeSpaceId }?.displayName.orEmpty())
 
     EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.space_spaces)) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 30.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
 
             SpaceSheetRow(
                 text = stringResource(Res.string.space_create_space),
@@ -144,6 +146,12 @@ fun SpaceOptionsSheets(
                 activeSpaceId = activeSpaceId,
                 onOpenSpace = { spaceId -> closeAnd { onOpenSpace(spaceId) } },
                 onReorderSpaces = onReorderSpaces
+            )
+
+            EmberrButtonPrimary(
+                text = stringResource(Res.string.common_close),
+                onClick = { closeAnd { } },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
             )
         }
     }
