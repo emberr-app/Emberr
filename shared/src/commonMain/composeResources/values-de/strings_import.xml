@@ -143,6 +143,12 @@
         <item quantity="other">%1$d von %2$d Kalendern</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Keiner</string>
-    <string name="import_calendar_free_busy_hint">Alle Termine heißen „%1$s“, dieser Link zeigt also vielleicht nur frei/belegt. Nimm die geheime Adresse im iCal-Format, um die Titel zu bekommen.</string>
+    <string name="import_calendar_free_busy_title">Nur belegte Zeiten</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">Dieser Kalender zeigt nur, wann du belegt bist. Das würde %1$d Termin namens „%2$s“ hinzufügen, ohne echten Namen und ohne Wiederholungen.</item>
+        <item quantity="other">Dieser Kalender zeigt nur, wann du belegt bist. Das würde %1$d einzelne Termine namens „%2$s“ hinzufügen, ohne echte Namen und ohne Wiederholungen.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Für alle Details nimm die geheime Adresse im iCal-Format aus den Einstellungen deines Kalenders.</string>
+    <string name="import_calendar_import_anyway">Trotzdem importieren</string>
     <string name="import_calendar_bring_back_deleted">Wieder hinzufügen</string>
 </resources>

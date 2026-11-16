@@ -126,6 +126,11 @@
         <item quantity="other">캘린더 %2$d개 중 %1$d개</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">없음</string>
-    <string name="import_calendar_free_busy_hint">모든 일정 이름이 "%1$s"라서 이 링크는 바쁨/한가함만 공유하는 것일 수 있어요. 일정 제목을 받으려면 iCal 형식의 비밀 주소를 사용하세요.</string>
+    <string name="import_calendar_free_busy_title">바쁜 시간만</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="other">이 캘린더는 바쁜 시간만 공유해요. 실제 이름과 반복 없이 "%2$s"라는 일정 %1$d개가 따로따로 추가돼요.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">모든 정보를 받으려면 캘린더 설정에 있는 iCal 형식의 비밀 주소를 사용하세요.</string>
+    <string name="import_calendar_import_anyway">그래도 가져오기</string>
     <string name="import_calendar_bring_back_deleted">다시 추가</string>
 </resources>

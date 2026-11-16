@@ -772,6 +772,13 @@ class SyncRepositoryImpl(
                 throw IllegalStateException("LAN Sync is off while this device is signed in to Emberr Cloud")
             }
             repository.waitUntilDailyNotesAreInAccount()
+            try {
+                repository.deleteDailyNotesLeftEmpty()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (cause: Exception) {
+                LanSyncLog.e("collectLocalChanges: deleting daily notes left empty failed, continuing sync anyway", cause)
+            }
             val lastSyncTime = since
             val syncKey = settingsManager.getSyncEncryptionKey()
             val changes = mutableListOf<SyncEnvelope>()

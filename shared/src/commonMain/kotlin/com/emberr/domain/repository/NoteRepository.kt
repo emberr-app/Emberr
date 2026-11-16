@@ -103,6 +103,8 @@ interface NoteRepository {
     suspend fun saveDailyNote(dateString: String, content: NoteContent, updatedAt: Long? = null, remoteMeta: NoteMetadataEntity? = null)
     fun refreshDailyNoteCache(spaceId: String, dateString: String, content: NoteContent)
     suspend fun dedupeDuplicateDailyNotes(): Int
+    suspend fun deleteDailyNoteIfLeftEmptyWhileSyncLockHeld(dateString: String)
+    suspend fun deleteDailyNotesLeftEmpty(): Int
     suspend fun moveDailyNotesAndCategoriesToAccount(reindexScope: CoroutineScope)
     suspend fun mergeDailyNotesAndCategoriesIntoAccount(): AccountMergeResult
     suspend fun mergeDailyNotesAndCategoriesIntoAccountWhileSyncLockHeld(): AccountMergeResult

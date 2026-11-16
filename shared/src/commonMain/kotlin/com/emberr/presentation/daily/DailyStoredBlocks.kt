@@ -1,8 +1,12 @@
 package com.emberr.presentation.daily
 
 import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.model.holdsOnlyEmptyTextLines
 
 object DailyStoredBlocks {
+
+    fun isBlankOnScreenAndInStorage(blocksOnScreen: List<NoteBlock>, savedBlocks: List<NoteBlock>): Boolean =
+        blocksOnScreen.holdsOnlyEmptyTextLines() && savedBlocks.holdsOnlyEmptyTextLines()
 
     fun combineDayAndPinnedList(dayBlocks: List<NoteBlock>, pinnedBlocks: List<NoteBlock>): List<NoteBlock> {
         val pinnedBlocksById = pinnedBlocks.associateBy { it.id }

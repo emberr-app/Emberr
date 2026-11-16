@@ -126,6 +126,11 @@
         <item quantity="other">%2$d 个日历中的 %1$d 个</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">无</string>
-    <string name="import_calendar_free_busy_hint">所有日程都叫"%1$s"，这个链接可能只共享忙碌/空闲时间。请使用 iCal 格式的私密地址来获取日程标题。</string>
+    <string name="import_calendar_free_busy_title">仅忙碌时间</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="other">此日历只共享你的忙碌时间。将会添加 %1$d 个名为"%2$s"的独立日程，没有真实名称，也没有重复规则。</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">要获取完整信息，请使用日历设置中 iCal 格式的私密地址。</string>
+    <string name="import_calendar_import_anyway">仍然导入</string>
     <string name="import_calendar_bring_back_deleted">重新添加</string>
 </resources>

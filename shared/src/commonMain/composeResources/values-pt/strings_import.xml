@@ -143,6 +143,12 @@
         <item quantity="other">%1$d de %2$d calendários</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Nenhum</string>
-    <string name="import_calendar_free_busy_hint">Todos os eventos se chamam "%1$s", então este link pode mostrar só livre/ocupado. Use o endereço secreto no formato iCal para ver os títulos.</string>
+    <string name="import_calendar_free_busy_title">Só horários ocupados</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">Este calendário só compartilha quando você está ocupado. Ele adicionaria %1$d evento chamado "%2$s", sem o nome real nem repetições.</item>
+        <item quantity="other">Este calendário só compartilha quando você está ocupado. Ele adicionaria %1$d eventos separados chamados "%2$s", sem os nomes reais nem repetições.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Para ver todos os detalhes, use o endereço secreto no formato iCal nas configurações do seu calendário.</string>
+    <string name="import_calendar_import_anyway">Importar mesmo assim</string>
     <string name="import_calendar_bring_back_deleted">Adicionar de novo</string>
 </resources>

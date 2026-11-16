@@ -695,6 +695,17 @@ class SelfHostSyncEngine(
                 SelfHostSyncLog.e("TextSync: dedupeDuplicateDailyNotes failed, continuing sync anyway", cause)
             }
 
+            try {
+                val deletedCount = noteRepository.deleteDailyNotesLeftEmpty()
+                if (deletedCount > 0) {
+                    SelfHostSyncLog.d("TextSync: deleted $deletedCount daily note(s) left empty")
+                }
+            } catch (cause: CancellationException) {
+                throw cause
+            } catch (cause: Exception) {
+                SelfHostSyncLog.e("TextSync: deleteDailyNotesLeftEmpty failed, continuing sync anyway", cause)
+            }
+
             val syncStartTimestamp = Clock.System.now().toEpochMilliseconds()
             val fileStatesOnServer = readListFileStatesOnServer()
             listFileSyncMemory.startPass(fileStatesOnServer)
@@ -1903,15 +1914,19 @@ class SelfHostSyncEngine(
         // Perform a one-time remote file cleanup for notes deleted by this device.
         // This prevents orphaned files from wasting server storage.
         // Success is tracked to avoid repeating, and failures are retried next cycle.
+        val noteIdsWithAFileOnServer =
+            noteIdsWhoseFileTheServerStillLists(noteManifestEntries.activeLocalTombstones, previousManifest.entries)
         for (tombstone in noteManifestEntries.activeLocalTombstones) {
             if (tombstone.remoteFileDeleted) continue
             try {
-                val remotePath = if (tombstone.isDaily) {
-                    WebDavSyncPaths.dailyPath(tombstone.spaceId, tombstone.dateString ?: tombstone.noteId)
-                } else {
-                    WebDavSyncPaths.notePath(tombstone.noteId)
+                if (tombstone.noteId in noteIdsWithAFileOnServer) {
+                    val remotePath = if (tombstone.isDaily) {
+                        WebDavSyncPaths.dailyPath(tombstone.spaceId, tombstone.dateString ?: tombstone.noteId)
+                    } else {
+                        WebDavSyncPaths.notePath(tombstone.noteId)
+                    }
+                    webDavSyncClient.deleteFile(remotePath)
                 }
-                webDavSyncClient.deleteFile(remotePath)
                 selfHostDeletedNoteDao.markRemoteFileDeleted(tombstone.noteId)
             } catch (cause: CancellationException) {
                 throw cause
