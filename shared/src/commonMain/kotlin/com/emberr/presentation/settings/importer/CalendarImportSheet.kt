@@ -160,12 +160,12 @@ private fun CalendarChoices(
                     } else {
                         pluralStringResource(Res.plurals.import_calendar_calendar_count, readyCalendars.size, readyCalendars.size)
                     },
-                    extraLines = listOfNotNull(
+                    extraLines = listOf(
                         if (onlyCalendar != null) {
                             stringResource(Res.string.import_calendar_category_line, onlyCalendar.categoryName)
                         } else {
                             pluralStringResource(Res.plurals.import_calendar_event_count, totalEventCount, totalEventCount)
-                        },
+                        }
                     ),
                     changeHint = stringResource(Res.string.import_calendar_choose_different_file)
                 )
@@ -220,15 +220,19 @@ private fun CalendarChoices(
     }
 
     val checkedFreeBusyCalendars = readyCalendars.filterIndexed { index, calendar ->
-        index in checkedCalendarIndexes && calendar.titleOfEveryEvent != null
+        index in checkedCalendarIndexes && calendar.freeBusyEventTitle != null
     }
-    val freeBusyEventTitle = checkedFreeBusyCalendars.firstNotNullOfOrNull { it.titleOfEveryEvent }
+    val freeBusyEventTitle = checkedFreeBusyCalendars.firstNotNullOfOrNull { it.freeBusyEventTitle }
     var isFreeBusyWarningShown by remember { mutableStateOf(false) }
 
     ImportStartButtons(
         isImportEnabled = pickedCalendarState is PickedCalendarState.Ready && checkedCalendarIndexes.isNotEmpty(),
         onImportClick = {
-            if (freeBusyEventTitle == null) onImportClick(checkedCalendarIndexes) else isFreeBusyWarningShown = true
+            if (freeBusyEventTitle != null) {
+                isFreeBusyWarningShown = true
+            } else {
+                onImportClick(checkedCalendarIndexes)
+            }
         },
         onCloseClick = onCloseClick
     )

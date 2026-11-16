@@ -42,7 +42,7 @@ sealed interface PickedCalendarState {
     data class Ready(val pickedName: String, val calendars: List<PreviewedCalendar>) : PickedCalendarState
 }
 
-data class PreviewedCalendar(val categoryName: String, val eventCount: Int, val titleOfEveryEvent: String?)
+data class PreviewedCalendar(val categoryName: String, val eventCount: Int, val freeBusyEventTitle: String?)
 
 sealed interface CalendarImportProgress {
     data object NotStarted : CalendarImportProgress
@@ -117,7 +117,7 @@ class CalendarImportViewModel(
                 file to PreviewedCalendar(
                     categoryName = calendarCategoryNameFor(calendar.name, file.name),
                     eventCount = importableEvents.size,
-                    titleOfEveryEvent = titleShownForEveryEventIn(importableEvents)
+                    freeBusyEventTitle = freeBusyEventTitleOf(importableEvents)
                 )
             }.filter { (_, preview) -> preview.eventCount > 0 }
         }
@@ -126,7 +126,7 @@ class CalendarImportViewModel(
         return PickedCalendarState.Ready(pickedName = files.pickedName, calendars = previews.map { (_, preview) -> preview })
     }
 
-    private fun titleShownForEveryEventIn(events: List<IcsEvent>): String? {
+    private fun freeBusyEventTitleOf(events: List<IcsEvent>): String? {
         if (events.size < SMALLEST_FREE_BUSY_CALENDAR) return null
         if (events.any { event -> event.description != null || event.location != null }) return null
         return events.map { event -> event.summary.orEmpty().trim() }.distinct().singleOrNull()?.takeIf { it.isNotEmpty() }
