@@ -38,6 +38,7 @@
     <string name="property_tag_color_automatic_letter">A</string>
     <string name="property_color">Farbe</string>
     <string name="property_edit_tag">Tag bearbeiten</string>
+    <string name="property_reorder_tag">Tag verschieben</string>
     <string name="property_edit_tag_named">%1$s bearbeiten</string>
     <string name="property_delete_tag">Tag löschen</string>
     <string name="property_delete_tag_message">„%1$s“ löschen? Der Tag wird aus allen Notizen entfernt, die ihn verwenden.</string>

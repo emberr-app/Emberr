@@ -38,6 +38,7 @@
     <string name="property_tag_color_automatic_letter">자</string>
     <string name="property_color">색상</string>
     <string name="property_edit_tag">태그 편집</string>
+    <string name="property_reorder_tag">태그 순서 변경</string>
     <string name="property_edit_tag_named">%1$s 편집</string>
     <string name="property_delete_tag">태그 삭제</string>
     <string name="property_delete_tag_message">"%1$s" 태그를 삭제할까요? 이 태그를 사용하는 모든 노트에서 제거돼요.</string>

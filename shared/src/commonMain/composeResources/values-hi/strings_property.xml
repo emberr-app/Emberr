@@ -38,6 +38,7 @@
     <string name="property_tag_color_automatic_letter">अ</string>
     <string name="property_color">रंग</string>
     <string name="property_edit_tag">टैग बदलें</string>
+    <string name="property_reorder_tag">टैग का क्रम बदलें</string>
     <string name="property_edit_tag_named">%1$s बदलें</string>
     <string name="property_delete_tag">टैग मिटाएँ</string>
     <string name="property_delete_tag_message">"%1$s" मिटाएँ? इसे इस्तेमाल करने वाले हर नोट से यह हटा दिया जाएगा।</string>

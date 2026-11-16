@@ -38,6 +38,7 @@
     <string name="property_tag_color_automatic_letter">А</string>
     <string name="property_color">Цвет</string>
     <string name="property_edit_tag">Изменить тег</string>
+    <string name="property_reorder_tag">Изменить порядок тега</string>
     <string name="property_edit_tag_named">Изменить %1$s</string>
     <string name="property_delete_tag">Удалить тег</string>
     <string name="property_delete_tag_message">Удалить «%1$s»? Тег будет убран из всех заметок, где он используется.</string>

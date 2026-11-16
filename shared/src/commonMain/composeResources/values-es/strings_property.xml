@@ -38,6 +38,7 @@
     <string name="property_tag_color_automatic_letter">A</string>
     <string name="property_color">Color</string>
     <string name="property_edit_tag">Editar etiqueta</string>
+    <string name="property_reorder_tag">Reordenar etiqueta</string>
     <string name="property_edit_tag_named">Editar %1$s</string>
     <string name="property_delete_tag">Eliminar etiqueta</string>
     <string name="property_delete_tag_message">¿Eliminar "%1$s"? Se quitará de todas las notas que la usan.</string>
