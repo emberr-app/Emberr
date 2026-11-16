@@ -26,8 +26,8 @@ private const val CLOAK_SWAY_STRENGTH = 1.0f
 private const val CLOAK_SPEED = 2.4f
 private const val CLOAK_TOP_Y = 68f
 private const val CLOAK_HEIGHT = 22f
-private const val EYE_RADIUS_X = 8f
-private const val EYE_RADIUS_Y = 10f
+private const val EYE_RADIUS_X = 6.2f
+private const val EYE_RADIUS_Y = 9f
 
 private val LeftEarPivot = Offset(33f, 40f)
 private val RightEarPivot = Offset(67f, 40f)

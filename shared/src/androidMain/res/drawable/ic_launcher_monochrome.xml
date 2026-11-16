@@ -9,7 +9,7 @@
         android:pivotY="52"
         android:scaleX="0.48"
         android:scaleY="0.48"
-        android:translateX="4"
+        android:translateX="4.22"
         android:translateY="5">
         <path
             android:fillColor="#FFFFFFFF"
@@ -23,6 +23,6 @@
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M17,52C17,36 30,28 50,28C70,28 83,36 83,52C83,66 70,74 50,74C30,74 17,66 17,52ZM30,53a8,10 0 1,0 16,0a8,10 0 1,0 -16,0ZM54,53a8,10 0 1,0 16,0a8,10 0 1,0 -16,0Z" />
+            android:pathData="M17,52C17,36 30,28 50,28C70,28 83,36 83,52C83,66 70,74 50,74C30,74 17,66 17,52ZM31.8,53a6.2,9 0 1,0 12.4,0a6.2,9 0 1,0 -12.4,0ZM55.8,53a6.2,9 0 1,0 12.4,0a6.2,9 0 1,0 -12.4,0Z" />
     </group>
 </vector>
