@@ -1914,7 +1914,8 @@ class SelfHostSyncEngine(
         // Perform a one-time remote file cleanup for notes deleted by this device.
         // This prevents orphaned files from wasting server storage.
         // Success is tracked to avoid repeating, and failures are retried next cycle.
-        val noteIdsWithAFileOnServer = noteIdsWhoseFileTheServerStillLists(noteManifestEntries.activeLocalTombstones, previousManifest.entries)
+        val noteIdsWithAFileOnServer =
+            noteIdsWhoseFileTheServerStillLists(noteManifestEntries.activeLocalTombstones, previousManifest.entries)
         for (tombstone in noteManifestEntries.activeLocalTombstones) {
             if (tombstone.remoteFileDeleted) continue
             try {

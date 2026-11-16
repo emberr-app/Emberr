@@ -338,18 +338,19 @@ class NoteRepositoryImpl(
             removedCount
         }
 
-    override suspend fun deleteDailyNoteIfLeftEmptyWhileSyncLockHeld(dateString: String) =
+    override suspend fun deleteDailyNoteIfLeftEmptyWhileSyncLockHeld(dateString: String) {
         withContext(Dispatchers.IO) {
             val dailyNote = noteDao.getDailyNoteMetadata(ACCOUNT_SPACE_ID, dateString) ?: return@withContext
             deleteDailyNoteIfLeftEmpty(dailyNote, DailyDaysOpenInEditor.openDays())
-            Unit
         }
+    }
 
     override suspend fun deleteDailyNotesLeftEmpty(): Int =
         withContext(Dispatchers.IO) {
             withSyncCoordinatorWaitingAtMost(EMPTY_DAILY_NOTE_CLEANUP_MAX_WAIT) {
                 val openDays = DailyDaysOpenInEditor.openDays()
-                noteDao.getAllDailyNoteMetadata(ACCOUNT_SPACE_ID).count { dailyNote -> deleteDailyNoteIfLeftEmpty(dailyNote, openDays) }
+                noteDao.getAllDailyNoteMetadata(ACCOUNT_SPACE_ID)
+                    .count { dailyNote -> deleteDailyNoteIfLeftEmpty(dailyNote, openDays) }
             } ?: 0
         }
 

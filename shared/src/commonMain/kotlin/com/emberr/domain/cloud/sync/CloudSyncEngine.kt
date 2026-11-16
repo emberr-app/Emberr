@@ -356,14 +356,14 @@ class CloudSyncEngine(
             null
         }
 
-    private suspend fun deleteDailyNotesLeftEmpty(): Int =
+    private suspend fun deleteDailyNotesLeftEmpty() {
         try {
             noteRepository.deleteDailyNotesLeftEmpty()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
-            0
         }
+    }
 
     private suspend fun moveActiveSpaceIfSpacesChanged(counts: SyncPassCounts) {
         if (!counts.spacesChanged) return
