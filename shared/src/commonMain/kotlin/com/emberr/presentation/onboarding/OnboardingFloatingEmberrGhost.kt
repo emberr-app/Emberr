@@ -10,10 +10,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.drawEmberrLogo
+import com.emberr.presentation.shared.components.drawEmberrCat
 import com.emberr.presentation.shared.components.emberrCatColors
+import com.emberr.presentation.shared.components.traceEmberrCatCloak
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -23,6 +25,7 @@ private val FloatingSpot = Offset(0.15f, 0.12f)
 @Composable
 internal fun FloatingEmberrGhost(modifier: Modifier = Modifier) {
     val catColors = emberrCatColors()
+    val cloakPath = remember { Path() }
     var phase by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
@@ -45,7 +48,8 @@ internal fun FloatingEmberrGhost(modifier: Modifier = Modifier) {
         val leanDegrees = sin(phase * 1.3f) * 2f
 
         rotate(degrees = leanDegrees, pivot = catCenter) {
-            drawEmberrLogo(catTopLeft, catSize, catColors.face)
+            cloakPath.traceEmberrCatCloak(phase)
+            drawEmberrCat(cloakPath, phase, catTopLeft, catSize, catColors)
         }
     }
 }
