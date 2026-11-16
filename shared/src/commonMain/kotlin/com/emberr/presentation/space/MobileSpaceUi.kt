@@ -2,6 +2,7 @@ package com.emberr.presentation.space
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,9 +30,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,12 +57,16 @@ import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
+import com.emberr.presentation.shared.components.ReorderRowMoveMillis
+import com.emberr.presentation.shared.components.reorderRowMotion
 import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.pen_square
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.trash
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
@@ -207,22 +216,52 @@ private fun SpaceReorderList(
     val density = LocalDensity.current
     val rowHeightPx = with(density) { SPACE_ROW_HEIGHT.toPx() }
     val handleZoneWidthPx = with(density) { HANDLE_ZONE_WIDTH.toPx() }
+    val settleScope = rememberCoroutineScope()
 
     var draggedFromIndex by remember { mutableStateOf(-1) }
     var draggedToIndex by remember { mutableStateOf(-1) }
+    var draggedSpaceId by remember { mutableStateOf<String?>(null) }
+    var dragRemainderPx by remember { mutableFloatStateOf(0f) }
+    var settleJob by remember { mutableStateOf<Job?>(null) }
+    var pendingOrder by remember { mutableStateOf<List<String>?>(null) }
+
+    val orderedSpaces = pendingOrder
+        ?.let { ids -> ids.mapNotNull { id -> spaces.firstOrNull { it.spaceId == id } } }
+        ?: spaces
+
+    LaunchedEffect(spaces) {
+        val pendingIds = pendingOrder ?: return@LaunchedEffect
+        val currentIds = spaces.map { it.spaceId }
+        if (currentIds == pendingIds || currentIds.toSet() != pendingIds.toSet()) {
+            pendingOrder = null
+        }
+    }
 
     val displayedSpaces = if (draggedFromIndex >= 0 && draggedToIndex >= 0) {
-        spaces.toMutableList().apply { add(draggedToIndex, removeAt(draggedFromIndex)) }
+        orderedSpaces.toMutableList().apply { add(draggedToIndex, removeAt(draggedFromIndex)) }
     } else {
-        spaces
+        orderedSpaces
+    }
+
+    fun startDragging(spaceId: String) {
+        settleJob?.cancel()
+        draggedSpaceId = spaceId
+        dragRemainderPx = 0f
+    }
+
+    fun settleDraggedRow() {
+        settleJob = settleScope.launch {
+            animate(dragRemainderPx, 0f, animationSpec = tween(ReorderRowMoveMillis)) { value, _ -> dragRemainderPx = value }
+            draggedSpaceId = null
+        }
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().pointerInput(spaces) {
+        modifier = Modifier.fillMaxWidth().pointerInput(orderedSpaces) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val startIndex = (down.position.y / rowHeightPx).toInt()
-                if (startIndex !in spaces.indices) return@awaitEachGesture
+                if (startIndex !in orderedSpaces.indices) return@awaitEachGesture
 
                 val startedOnHandle = down.position.x <= handleZoneWidthPx
                 var travelledY = 0f
@@ -234,11 +273,13 @@ private fun SpaceReorderList(
 
                     if (change.changedToUp()) {
                         if (!isReordering) {
-                            onOpenSpace(spaces[startIndex].spaceId)
+                            onOpenSpace(orderedSpaces[startIndex].spaceId)
                         } else if (draggedToIndex >= 0 && draggedToIndex != startIndex) {
-                            val reordered = spaces.toMutableList()
+                            val reordered = orderedSpaces.toMutableList()
                                 .apply { add(draggedToIndex, removeAt(startIndex)) }
-                            onReorderSpaces(reordered.map { it.spaceId })
+                            val reorderedIds = reordered.map { it.spaceId }
+                            pendingOrder = reorderedIds
+                            onReorderSpaces(reorderedIds)
                         }
                         break
                     }
@@ -249,32 +290,47 @@ private fun SpaceReorderList(
                         if (!startedOnHandle) break
                         isReordering = true
                         draggedFromIndex = startIndex
+                        startDragging(orderedSpaces[startIndex].spaceId)
                     }
 
                     if (isReordering) {
                         change.consume()
-                        val slotsMoved = (travelledY / rowHeightPx).roundToInt()
-                        draggedToIndex = (startIndex + slotsMoved).coerceIn(0, spaces.lastIndex)
+                        val keptInsideList = travelledY.coerceIn(
+                            -startIndex * rowHeightPx,
+                            (orderedSpaces.lastIndex - startIndex) * rowHeightPx
+                        )
+                        val slotsMoved = (keptInsideList / rowHeightPx).roundToInt()
+                        draggedToIndex = startIndex + slotsMoved
+                        dragRemainderPx = keptInsideList - slotsMoved * rowHeightPx
                     }
                 }
 
                 draggedFromIndex = -1
                 draggedToIndex = -1
+                if (isReordering) settleDraggedRow()
             }
         }
     ) {
         displayedSpaces.forEachIndexed { index, space ->
-            SpaceRow(
-                displayName = shownSpaceName(space.displayName),
-                isActive = space.spaceId == activeSpaceId,
-                isBeingMoved = draggedFromIndex >= 0 && index == draggedToIndex
-            )
+            key(space.spaceId) {
+                SpaceRow(
+                    displayName = shownSpaceName(space.displayName),
+                    isActive = space.spaceId == activeSpaceId,
+                    isBeingMoved = space.spaceId == draggedSpaceId,
+                    modifier = Modifier.reorderRowMotion(
+                        index = index,
+                        rowHeightPx = rowHeightPx,
+                        isDragged = space.spaceId == draggedSpaceId,
+                        draggedOffsetPx = { dragRemainderPx }
+                    )
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun SpaceRow(displayName: String, isActive: Boolean, isBeingMoved: Boolean) {
+private fun SpaceRow(displayName: String, isActive: Boolean, isBeingMoved: Boolean, modifier: Modifier = Modifier) {
     val backgroundColor by animateColorAsState(
         when {
             isBeingMoved -> MaterialTheme.colorScheme.onSurface.copy(alpha = MOVING_ROW_ALPHA)
@@ -286,10 +342,11 @@ private fun SpaceRow(displayName: String, isActive: Boolean, isBeingMoved: Boole
     )
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(SPACE_ROW_HEIGHT)
             .clip(ROW_SHAPE)
+            .then(if (isBeingMoved) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
             .background(backgroundColor),
         verticalAlignment = Alignment.CenterVertically
     ) {

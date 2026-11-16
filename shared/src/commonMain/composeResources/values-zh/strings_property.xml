@@ -38,6 +38,7 @@
     <string name="property_tag_color_automatic_letter">自</string>
     <string name="property_color">颜色</string>
     <string name="property_edit_tag">编辑标签</string>
+    <string name="property_reorder_tag">调整标签顺序</string>
     <string name="property_edit_tag_named">编辑 %1$s</string>
     <string name="property_delete_tag">删除标签</string>
     <string name="property_delete_tag_message">删除“%1$s”？它将从所有使用它的笔记中移除。</string>
