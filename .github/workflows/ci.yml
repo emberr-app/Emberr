@@ -94,7 +94,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Run Android Lint on the app and shared modules
-        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" lint --stacktrace
+        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" -Pkotlin.daemon.jvmargs=-Xmx4g lint --stacktrace
 
       - name: Upload the lint reports
         if: failure()
