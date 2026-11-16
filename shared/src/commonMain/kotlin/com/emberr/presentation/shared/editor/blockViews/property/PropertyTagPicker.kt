@@ -62,7 +62,7 @@ import com.emberr.domain.model.withPropertyTagReplaced
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
@@ -158,6 +158,7 @@ fun PropertyTagPicker(
     var searchText by remember { mutableStateOf("") }
     var tagBeingEdited by remember { mutableStateOf<String?>(null) }
     var editedTagName by remember { mutableStateOf("") }
+    var isConfirmingTagDelete by remember { mutableStateOf(false) }
     var savedOrderOverride by remember { mutableStateOf<List<String>?>(null) }
     var draggedFromIndex by remember { mutableStateOf(-1) }
     var draggedToIndex by remember { mutableStateOf(-1) }
@@ -254,10 +255,12 @@ fun PropertyTagPicker(
     fun openTagEditor(tagName: String) {
         tagBeingEdited = tagName
         editedTagName = tagName
+        isConfirmingTagDelete = false
     }
 
     fun closeTagEditor() {
         tagBeingEdited = null
+        isConfirmingTagDelete = false
     }
 
     fun changeTagInEveryNote(oldName: String, newName: String?) {
@@ -392,7 +395,18 @@ fun PropertyTagPicker(
                             if (tagName == tagBeingEdited) {
                                 PropertyTagLayer(
                                     title = stringResource(Res.string.property_edit_tag),
-                                    onDismiss = { closeTagEditor() }
+                                    onDismiss = { closeTagEditor() },
+                                    headerAction = if (isDesktopPlatform) {
+                                        null
+                                    } else {
+                                        EmberrBottomSheetAction(
+                                            icon = painterResource(Res.drawable.trash),
+                                            contentDescription = stringResource(Res.string.common_delete),
+                                            tint = MaterialTheme.colorScheme.error,
+                                            tooltip = stringResource(Res.string.property_delete_tag),
+                                            onClick = { isConfirmingTagDelete = true }
+                                        )
+                                    }
                                 ) { closeEditorAnd ->
                                     EditTagContent(
                                         originalTagName = tagName,
@@ -404,6 +418,8 @@ fun PropertyTagPicker(
                                         canSave = canSaveRename,
                                         onSave = { saveRename(closeEditorAnd) },
                                         onCancel = { closeEditorAnd { } },
+                                        isConfirmingDelete = isConfirmingTagDelete,
+                                        onCloseDeleteConfirmation = { isConfirmingTagDelete = false },
                                         onDeleteConfirmed = { deleteEditedTag(closeEditorAnd) }
                                     )
                                 }
@@ -469,6 +485,7 @@ private fun PropertyTagLayer(
     title: String,
     onDismiss: () -> Unit,
     hasSearchBar: Boolean = false,
+    headerAction: EmberrBottomSheetAction? = null,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     if (isDesktopPlatform) {
@@ -491,6 +508,7 @@ private fun PropertyTagLayer(
             expanded = true,
             onDismiss = onDismiss,
             title = title,
+            headerAction = headerAction,
             contentHorizontalPadding = if (hasSearchBar) 0.dp else TagSheetSidePadding,
             scrollsContent = !hasSearchBar
         ) { closeAnd ->
@@ -591,9 +609,12 @@ private fun EditTagContent(
     canSave: Boolean,
     onSave: () -> Unit,
     onCancel: () -> Unit,
+    isConfirmingDelete: Boolean,
+    onCloseDeleteConfirmation: () -> Unit,
     onDeleteConfirmed: () -> Unit
 ) {
     val nameFocusRequester = remember { FocusRequester() }
+    val colorSectionSidePadding = 4.dp
 
     Column(modifier = Modifier.fillMaxWidth()) {
         EmberrTextField(
@@ -615,34 +636,47 @@ private fun EditTagContent(
             text = stringResource(Res.string.property_color),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = colorSectionSidePadding, top = if (isDesktopPlatform) 12.dp else 28.dp, bottom = 8.dp)
         )
         PropertyTagColorChoices(
             tagName = originalTagName,
             selectedColorName = colorName,
             onColorChosen = onColorChosen,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            modifier = Modifier.padding(horizontal = colorSectionSidePadding)
         )
-        EmberrDesktopSubmenu(
-            modifier = Modifier.padding(top = 8.dp),
-            menuWidthEstimate = DesktopTagMenuWidth,
-            anchor = { openConfirmation, _ -> DeleteTagOption(onClick = openConfirmation) }
-        ) { isConfirmingDelete, closeConfirmation ->
-            if (isConfirmingDelete) {
-                PropertyTagLayer(
-                    title = stringResource(Res.string.property_delete_tag),
-                    onDismiss = closeConfirmation
-                ) { closeConfirmationAnd ->
-                    DeleteTagConfirmation(
-                        tagName = originalTagName,
-                        onCancel = { closeConfirmationAnd { } },
-                        onDelete = { closeConfirmationAnd(onDeleteConfirmed) }
-                    )
+        if (isDesktopPlatform) {
+            EmberrDesktopSubmenu(
+                modifier = Modifier.padding(top = 8.dp),
+                menuWidthEstimate = DesktopTagMenuWidth,
+                anchor = { openConfirmation, _ -> DeleteTagOption(onClick = openConfirmation) }
+            ) { isSubmenuOpen, closeConfirmation ->
+                if (isSubmenuOpen) {
+                    PropertyTagLayer(
+                        title = stringResource(Res.string.property_delete_tag),
+                        onDismiss = closeConfirmation
+                    ) { closeConfirmationAnd ->
+                        DeleteTagConfirmation(
+                            tagName = originalTagName,
+                            onCancel = { closeConfirmationAnd { } },
+                            onDelete = { closeConfirmationAnd(onDeleteConfirmed) }
+                        )
+                    }
                 }
+            }
+        } else if (isConfirmingDelete) {
+            PropertyTagLayer(
+                title = stringResource(Res.string.property_delete_tag),
+                onDismiss = onCloseDeleteConfirmation
+            ) { closeConfirmationAnd ->
+                DeleteTagConfirmation(
+                    tagName = originalTagName,
+                    onCancel = { closeConfirmationAnd { } },
+                    onDelete = { closeConfirmationAnd(onDeleteConfirmed) }
+                )
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = if (isDesktopPlatform) 4.dp else 28.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
@@ -657,31 +691,20 @@ private fun EditTagContent(
 
 @Composable
 private fun DeleteTagOption(onClick: () -> Unit) {
-    val deleteIcon = @Composable {
-        Icon(
-            painter = painterResource(Res.drawable.trash),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(20.dp)
-        )
-    }
-    if (isDesktopPlatform) {
-        EmberrDesktopMenuOption(
-            label = stringResource(Res.string.property_delete_tag),
-            onClick = onClick,
-            icon = deleteIcon,
-            outerHorizontalPadding = 0.dp,
-            labelColor = MaterialTheme.colorScheme.error
-        )
-    } else {
-        EmberrBottomSheetOption(
-            label = stringResource(Res.string.property_delete_tag),
-            onClick = onClick,
-            icon = deleteIcon,
-            outerHorizontalPadding = 0.dp,
-            labelColor = MaterialTheme.colorScheme.error
-        )
-    }
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.property_delete_tag),
+        onClick = onClick,
+        icon = {
+            Icon(
+                painter = painterResource(Res.drawable.trash),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp)
+            )
+        },
+        outerHorizontalPadding = 0.dp,
+        labelColor = MaterialTheme.colorScheme.error
+    )
 }
 
 @Composable
