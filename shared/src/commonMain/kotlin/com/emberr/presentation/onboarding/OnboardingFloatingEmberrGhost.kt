@@ -1,7 +1,6 @@
 package com.emberr.presentation.onboarding
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,21 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.drawEmberrGhostEyes
-import com.emberr.presentation.shared.components.traceEmberrGhost
+import com.emberr.presentation.shared.components.drawEmberrCat
+import com.emberr.presentation.shared.components.emberrCatColors
+import com.emberr.presentation.shared.components.traceEmberrCatCloak
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val FloatingEmberrGhostSize = 44.dp
+private val FloatingEmberrGhostSize = 56.dp
 private val FloatingSpot = Offset(0.15f, 0.12f)
 
 @Composable
 internal fun FloatingEmberrGhost(modifier: Modifier = Modifier) {
-    val emberrGhostColor = MaterialTheme.colorScheme.onBackground
-    val eyeColor = MaterialTheme.colorScheme.background
-    val emberrGhostPath = remember { Path() }
+    val catColors = emberrCatColors()
+    val cloakPath = remember { Path() }
     var phase by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
@@ -41,21 +39,17 @@ internal fun FloatingEmberrGhost(modifier: Modifier = Modifier) {
     }
 
     Canvas(modifier = modifier) {
-        val emberrGhostSize = FloatingEmberrGhostSize.toPx()
-        val emberrGhostCenter = Offset(
+        val catSize = FloatingEmberrGhostSize.toPx()
+        val catCenter = Offset(
             x = (FloatingSpot.x + sin(phase * 0.7f) * 0.015f) * size.width,
-            y = (FloatingSpot.y + cos(phase * 0.9f) * 0.02f) * size.height + sin(phase * 1.8f) * emberrGhostSize * 0.08f
+            y = (FloatingSpot.y + cos(phase * 0.9f) * 0.02f) * size.height + sin(phase * 1.8f) * catSize * 0.08f
         )
-        val emberrGhostTopLeft = Offset(emberrGhostCenter.x - emberrGhostSize / 2f, emberrGhostCenter.y - emberrGhostSize / 2f)
-        val swayDegrees = sin(phase * 1.3f) * 3f
-        val stretch = 1f + 0.03f * sin(phase * 2.2f)
+        val catTopLeft = Offset(catCenter.x - catSize / 2f, catCenter.y - catSize / 2f)
+        val leanDegrees = sin(phase * 1.3f) * 2f
 
-        rotate(degrees = swayDegrees, pivot = emberrGhostCenter) {
-            scale(scaleX = 1f, scaleY = stretch, pivot = emberrGhostCenter) {
-                emberrGhostPath.traceEmberrGhost(phase, 0f, emberrGhostTopLeft, emberrGhostSize)
-                drawPath(path = emberrGhostPath, color = emberrGhostColor)
-                drawEmberrGhostEyes(phase, 0f, emberrGhostTopLeft, emberrGhostSize, eyeColor)
-            }
+        rotate(degrees = leanDegrees, pivot = catCenter) {
+            cloakPath.traceEmberrCatCloak(phase)
+            drawEmberrCat(cloakPath, phase, catTopLeft, catSize, catColors)
         }
     }
 }
