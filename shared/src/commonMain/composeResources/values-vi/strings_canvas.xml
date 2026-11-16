@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">Đường liền</string>
     <string name="canvas_line_dotted_line">Đường chấm</string>
     <string name="canvas_line_dashed_line">Đường nét đứt</string>
+    <string name="canvas_line_dash_dot_line">Đường gạch chấm</string>
 
     <string name="canvas_show_dots">Hiện lưới chấm</string>
     <string name="canvas_hide_dots">Ẩn lưới chấm</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">Xóa hộp</string>
     <string name="canvas_box_color">Màu hộp</string>
+    <string name="canvas_delete_arrow">Xóa mũi tên</string>
+    <string name="canvas_arrow_color">Màu mũi tên</string>
     <string name="canvas_paste_image">Dán ảnh</string>
     <string name="canvas_adding_image">Đang thêm ảnh...</string>
     <string name="canvas_add_label">Thêm nhãn</string>

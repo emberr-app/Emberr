@@ -80,6 +80,9 @@ import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.CanvasNodeShape
 import com.emberr.data.local.room.entity.CanvasStrokeTool
 import com.emberr.domain.canvas.CanvasLineStyle
+import com.emberr.domain.canvas.LINE_PATTERN_DASHED
+import com.emberr.domain.canvas.LINE_PATTERN_DASH_DOT
+import com.emberr.domain.canvas.LINE_PATTERN_DOTTED
 import com.emberr.domain.canvas.CanvasStrokeStyle
 import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
@@ -117,10 +120,12 @@ import emberr.shared.generated.resources.canvas_align_center
 import emberr.shared.generated.resources.canvas_align_left
 import emberr.shared.generated.resources.canvas_align_right
 import emberr.shared.generated.resources.canvas_background
+import emberr.shared.generated.resources.canvas_arrow_color
 import emberr.shared.generated.resources.canvas_box_color
 import emberr.shared.generated.resources.canvas_clear
 import emberr.shared.generated.resources.canvas_color
 import emberr.shared.generated.resources.canvas_default_ink
+import emberr.shared.generated.resources.canvas_delete_arrow
 import emberr.shared.generated.resources.canvas_delete_box
 import emberr.shared.generated.resources.canvas_exit_full_screen
 import emberr.shared.generated.resources.canvas_follow_pressure
@@ -132,6 +137,7 @@ import emberr.shared.generated.resources.canvas_hide_dots
 import emberr.shared.generated.resources.canvas_line
 import emberr.shared.generated.resources.canvas_line_arrow
 import emberr.shared.generated.resources.canvas_line_dashed_arrow
+import emberr.shared.generated.resources.canvas_line_dash_dot_line
 import emberr.shared.generated.resources.canvas_line_dashed_line
 import emberr.shared.generated.resources.canvas_line_dotted_arrow
 import emberr.shared.generated.resources.canvas_line_dotted_line
@@ -1701,23 +1707,7 @@ fun CanvasSelectionPill(
     var showPalette by remember { mutableStateOf(false) }
 
     Row(
-        modifier = Modifier
-            .layout { measurable, _ ->
-                val placeable = measurable.measure(Constraints())
-                val gap = SelectionPillGap.roundToPx()
-                layout(placeable.width, placeable.height) {
-                    placeable.place(
-                        IntOffset(
-                            x = (boxTopCenterOnScreen.x - placeable.width / 2f).roundToInt(),
-                            y = (boxTopCenterOnScreen.y - placeable.height - gap).roundToInt()
-                        )
-                    )
-                }
-            }
-            .customEmberrShadow(SelectionPillShape, EmberrShadowElevation.Standard)
-            .clip(SelectionPillShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(4.dp),
+        modifier = Modifier.selectionPillAbove(boxTopCenterOnScreen, MaterialTheme.colorScheme.surface),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1727,6 +1717,9 @@ fun CanvasSelectionPill(
                 SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_box_color)) { showPalette = true }
                 EmberrDesktopMenu(expanded = showPalette, onDismissRequest = { showPalette = false }) {
                     CanvasColorPalette(
+                        swatchColorsByName = (listOf<String?>(null) + HighlightColor.entries.map { it.storageName }).map { colorName ->
+                            colorName to canvasNodeBackgroundFor(colorName)
+                        },
                         currentColorName = currentColorName,
                         onColorSelected = { colorName ->
                             onColorSelected(colorName)
@@ -1738,6 +1731,102 @@ fun CanvasSelectionPill(
         }
     }
 }
+
+@Composable
+fun CanvasEdgeSelectionPill(
+    anchorOnScreen: Offset,
+    currentColorName: String?,
+    currentLinePattern: String?,
+    onDelete: () -> Unit,
+    onColorSelected: (String?) -> Unit,
+    onLinePatternSelected: (String?) -> Unit
+) {
+    var showsColors by remember { mutableStateOf(false) }
+    var showsLinePatterns by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier.selectionPillAbove(anchorOnScreen, MaterialTheme.colorScheme.surface),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SelectionPillButton(painterResource(Res.drawable.trash), stringResource(Res.string.canvas_delete_arrow), onDelete)
+        Box {
+            SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_arrow_color)) { showsColors = true }
+            EmberrDesktopMenu(expanded = showsColors, onDismissRequest = { showsColors = false }) {
+                CanvasColorPalette(
+                    swatchColorsByName = strokeColorChoicesFor(CanvasStrokeTool.LINE).map { choice -> choice.colorName to choice.color },
+                    currentColorName = currentColorName,
+                    onColorSelected = { colorName ->
+                        onColorSelected(colorName)
+                        showsColors = false
+                    }
+                )
+            }
+        }
+        Box {
+            SelectionPillButton(painterResource(Res.drawable.line_tool), stringResource(Res.string.canvas_line_style)) { showsLinePatterns = true }
+            EmberrDesktopMenu(expanded = showsLinePatterns, onDismissRequest = { showsLinePatterns = false }) {
+                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ArrowLinePatterns.forEach { linePattern ->
+                        ToolPanelOptionButton(
+                            label = arrowLinePatternLabel(linePattern),
+                            isSelected = currentLinePattern == linePattern,
+                            onClick = {
+                                onLinePatternSelected(linePattern)
+                                showsLinePatterns = false
+                            }
+                        ) { color -> ArrowLinePatternPreview(linePattern = linePattern, color = color) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val ArrowLinePatterns = listOf(null, LINE_PATTERN_DASHED, LINE_PATTERN_DOTTED, LINE_PATTERN_DASH_DOT)
+
+@Composable
+private fun arrowLinePatternLabel(linePattern: String?): String = stringResource(
+    when (linePattern) {
+        LINE_PATTERN_DASHED -> Res.string.canvas_line_dashed_line
+        LINE_PATTERN_DOTTED -> Res.string.canvas_line_dotted_line
+        LINE_PATTERN_DASH_DOT -> Res.string.canvas_line_dash_dot_line
+        else -> Res.string.canvas_line_solid_line
+    }
+)
+
+@Composable
+private fun ArrowLinePatternPreview(linePattern: String?, color: Color) {
+    Canvas(Modifier.size(width = 28.dp, height = 14.dp)) {
+        val lineWidth = 1.5.dp.toPx()
+        drawLine(
+            color = color,
+            start = Offset(1.dp.toPx(), size.height / 2),
+            end = Offset(size.width - 1.dp.toPx(), size.height / 2),
+            strokeWidth = lineWidth,
+            cap = StrokeCap.Round,
+            pathEffect = canvasEdgePathEffect(linePattern, lineWidth)
+        )
+    }
+}
+
+private fun Modifier.selectionPillAbove(anchorOnScreen: Offset, background: Color): Modifier = this
+    .layout { measurable, _ ->
+        val placeable = measurable.measure(Constraints())
+        val gap = SelectionPillGap.roundToPx()
+        layout(placeable.width, placeable.height) {
+            placeable.place(
+                IntOffset(
+                    x = (anchorOnScreen.x - placeable.width / 2f).roundToInt(),
+                    y = (anchorOnScreen.y - placeable.height - gap).roundToInt()
+                )
+            )
+        }
+    }
+    .customEmberrShadow(SelectionPillShape, EmberrShadowElevation.Standard)
+    .clip(SelectionPillShape)
+    .background(background)
+    .padding(4.dp)
 
 @Composable
 fun CanvasPastePill(anchorOnScreen: Offset, onPaste: () -> Unit) {
@@ -1836,19 +1925,17 @@ private fun SelectionPillButton(icon: Painter, contentDescription: String, onCli
 }
 
 @Composable
-private fun CanvasColorPalette(currentColorName: String?, onColorSelected: (String?) -> Unit) {
-    val colorNames = listOf<String?>(null) + HighlightColor.entries.map { it.storageName }
-
+private fun CanvasColorPalette(swatchColorsByName: List<Pair<String?, Color>>, currentColorName: String?, onColorSelected: (String?) -> Unit) {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        colorNames.chunked(PALETTE_SWATCHES_PER_ROW).forEach { rowOfColorNames ->
+        swatchColorsByName.chunked(PALETTE_SWATCHES_PER_ROW).forEach { rowOfSwatches ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOfColorNames.forEach { colorName ->
+                rowOfSwatches.forEach { (colorName, swatchColor) ->
                     val isCurrent = colorName == currentColorName
                     Box(
                         modifier = Modifier
                             .size(26.dp)
                             .clip(CircleShape)
-                            .background(canvasNodeBackgroundFor(colorName))
+                            .background(swatchColor)
                             .border(
                                 width = if (isCurrent) 2.dp else 0.5.dp,
                                 color = if (isCurrent) CanvasSelectionColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),

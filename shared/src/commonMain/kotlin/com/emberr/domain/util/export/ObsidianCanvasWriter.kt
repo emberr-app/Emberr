@@ -55,7 +55,8 @@ private data class ObsidianCanvasEdge(
     val fromSide: String,
     val toNode: String,
     val toSide: String,
-    val label: String? = null
+    val label: String? = null,
+    val color: String? = null
 )
 
 object ObsidianCanvasWriter {
@@ -77,7 +78,8 @@ object ObsidianCanvasWriter {
                     fromSide = edge.fromSide.name.lowercase(),
                     toNode = edge.toNodeId,
                     toSide = edge.toSide.name.lowercase(),
-                    label = edge.label
+                    label = edge.label,
+                    color = edge.color?.let(obsidianColorsByEmberrColorName::get)
                 )
             }
         return json.encodeToString(ObsidianCanvasFile.serializer(), ObsidianCanvasFile(nodes, edges))

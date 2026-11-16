@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">सीधी रेखा</string>
     <string name="canvas_line_dotted_line">बिंदुदार रेखा</string>
     <string name="canvas_line_dashed_line">डैश वाली रेखा</string>
+    <string name="canvas_line_dash_dot_line">डैश-बिंदु रेखा</string>
 
     <string name="canvas_show_dots">बिंदु दिखाएँ</string>
     <string name="canvas_hide_dots">बिंदु छिपाएँ</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">बॉक्स मिटाएँ</string>
     <string name="canvas_box_color">बॉक्स का रंग</string>
+    <string name="canvas_delete_arrow">तीर मिटाएँ</string>
+    <string name="canvas_arrow_color">तीर का रंग</string>
     <string name="canvas_paste_image">इमेज पेस्ट करें</string>
     <string name="canvas_adding_image">इमेज जोड़ी जा रही है...</string>
     <string name="canvas_add_label">लेबल जोड़ें</string>

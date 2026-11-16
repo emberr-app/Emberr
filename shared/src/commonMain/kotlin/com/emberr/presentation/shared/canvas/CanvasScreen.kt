@@ -1343,9 +1343,10 @@ fun CanvasScreen(
                     val isSelected = selection == CanvasSelection.Edge(edge.edgeId)
                     drawCanvasEdge(
                         curve = curve,
-                        color = if (isSelected) accentColor else edgeColor,
+                        color = CanvasInkColor.named(edge.color)?.color ?: if (isSelected) accentColor else edgeColor,
                         strokeWidth = (if (isSelected) SELECTED_EDGE_STROKE_WIDTH else EDGE_STROKE_WIDTH).toPx(),
-                        arrowSize = arrowSize
+                        arrowSize = arrowSize,
+                        linePattern = edge.linePattern
                     )
                 }
                 draggingEdgeEnd?.let { preview ->
@@ -1526,6 +1527,26 @@ fun CanvasScreen(
                 onDelete = { deleteItems(CanvasSelection.Nodes(setOf(selectedNode.nodeId))) },
                 onColorSelected = { colorName -> viewModel.setNodeColor(selectedNode.nodeId, colorName) },
                 showsColorOption = !selectedNode.isFreeText && !selectedNode.isImage
+            )
+        }
+
+        val selectedEdge = (selection as? CanvasSelection.Edge)?.let { edgeSelection -> canvas.edges.firstOrNull { it.edgeId == edgeSelection.edgeId } }
+        val selectedEdgeCurve = selectedEdge?.let { edge -> worldCurveFor(edge, canvas.nodes.associateBy { it.nodeId }) }
+        if (selectedEdge != null && selectedEdgeCurve != null && dragPreview == null && !isSelectingMultiple) {
+            val showsLabel = !selectedEdge.label.isNullOrBlank() || editingEdgeId == selectedEdge.edgeId
+            val labelSize = edgeLabelSizes[selectedEdge.edgeId]?.takeIf { showsLabel }
+            val pillAnchorWorld = if (labelSize != null) {
+                edgeLabelWorldRect(selectedEdgeCurve, labelSize).topCenter
+            } else {
+                selectedEdgeCurve.pointAt(0.5f)
+            }
+            CanvasEdgeSelectionPill(
+                anchorOnScreen = viewport.worldToScreen(pillAnchorWorld, pixelDensity),
+                currentColorName = selectedEdge.color,
+                currentLinePattern = selectedEdge.linePattern,
+                onDelete = { deleteItems(CanvasSelection.Edge(selectedEdge.edgeId)) },
+                onColorSelected = { colorName -> viewModel.setEdgeColor(selectedEdge.edgeId, colorName) },
+                onLinePatternSelected = { linePattern -> viewModel.setEdgeLinePattern(selectedEdge.edgeId, linePattern) }
             )
         }
 
@@ -2355,7 +2376,7 @@ private fun DrawScope.drawDotGrid(viewport: CanvasViewport, density: Float, colo
     drawPoints(dots, PointMode.Points, color, strokeWidth = 2f * density, cap = StrokeCap.Round)
 }
 
-internal fun DrawScope.drawCanvasEdge(curve: CanvasCurve, color: Color, strokeWidth: Float, arrowSize: Float) {
+internal fun DrawScope.drawCanvasEdge(curve: CanvasCurve, color: Color, strokeWidth: Float, arrowSize: Float, linePattern: String? = null) {
     val directionIntoTarget = (curve.end - curve.endControl).takeIf { it.getDistance() > 0.01f } ?: (curve.end - curve.start)
     val directionLength = directionIntoTarget.getDistance()
     if (directionLength < 0.01f) return
@@ -2364,7 +2385,7 @@ internal fun DrawScope.drawCanvasEdge(curve: CanvasCurve, color: Color, strokeWi
         moveTo(curve.start.x, curve.start.y)
         cubicTo(curve.startControl.x, curve.startControl.y, curve.endControl.x, curve.endControl.y, curve.end.x, curve.end.y)
     }
-    drawPath(linePath, color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round))
+    drawPath(linePath, color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, pathEffect = canvasEdgePathEffect(linePattern, strokeWidth)))
     drawOpenArrowHead(
         tip = curve.end,
         directionIntoTip = directionIntoTarget / directionLength,

@@ -76,12 +76,15 @@
     <string name="canvas_line_solid_line">Сплошная линия</string>
     <string name="canvas_line_dotted_line">Точечная линия</string>
     <string name="canvas_line_dashed_line">Пунктирная линия</string>
+    <string name="canvas_line_dash_dot_line">Штрихпунктирная линия</string>
     <string name="canvas_show_dots">Показать точки</string>
     <string name="canvas_hide_dots">Скрыть точки</string>
     <string name="canvas_full_screen">На весь экран</string>
     <string name="canvas_exit_full_screen">Выйти из полноэкранного режима</string>
     <string name="canvas_delete_box">Удалить блок</string>
     <string name="canvas_box_color">Цвет блока</string>
+    <string name="canvas_delete_arrow">Удалить стрелку</string>
+    <string name="canvas_arrow_color">Цвет стрелки</string>
     <string name="canvas_paste_image">Вставить изображение</string>
     <string name="canvas_adding_image">Добавление изображения...</string>
     <string name="canvas_add_label">Добавить подпись</string>

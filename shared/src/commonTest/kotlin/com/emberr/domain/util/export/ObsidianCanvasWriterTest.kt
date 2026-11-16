@@ -41,7 +41,8 @@ class ObsidianCanvasWriterTest {
                     toSide = CanvasSide.TOP,
                     createdAt = 1L,
                     updatedAt = 1L,
-                    label = "shows"
+                    label = "shows",
+                    color = "blue"
                 )
             ),
             strokes = listOf(CanvasStrokeEntity(strokeId = "stroke", noteId = "canvas", x = 0f, y = 0f, points = "", width = 2f, createdAt = 1L, updatedAt = 1L))
@@ -61,7 +62,7 @@ class ObsidianCanvasWriterTest {
         assertEquals(listOf("attachments/media_a.png"), readBack.pendingImages.map { it.relativePath })
 
         val edge = readBack.content.edges.single()
-        assertEquals(listOf(card.nodeId, image.nodeId, "shows"), listOf(edge.fromNodeId, edge.toNodeId, edge.label))
+        assertEquals(listOf(card.nodeId, image.nodeId, "shows", "blue"), listOf(edge.fromNodeId, edge.toNodeId, edge.label, edge.color))
         assertEquals(CanvasSide.BOTTOM to CanvasSide.TOP, edge.fromSide to edge.toSide)
         assertTrue(readBack.content.strokes.isEmpty())
     }

@@ -15,6 +15,7 @@ import com.emberr.data.local.room.entity.CanvasStrokeTool
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.canvas.CanvasStrokePoints
 import com.emberr.domain.canvas.LINE_PATTERN_DASHED
+import com.emberr.domain.canvas.LINE_PATTERN_DASH_DOT
 import com.emberr.domain.canvas.LINE_PATTERN_DOTTED
 import com.emberr.domain.canvas.freehand.FreehandInputPoint
 import com.emberr.domain.canvas.freehand.FreehandPoint
@@ -39,6 +40,7 @@ private const val ARROW_WING_SINE = 0.5f
 private const val LINE_DASH_LENGTH_PER_WIDTH = 4f
 private const val LINE_DASH_GAP_PER_WIDTH = 3f
 private const val LINE_DOT_GAP_PER_WIDTH = 2.5f
+private const val DOT_DASH_LENGTH = 0.01f
 
 val CanvasStrokeTool.widthOptions: List<Float>
     get() = when (this) {
@@ -198,6 +200,17 @@ fun DrawScope.drawCanvasLine(
     if (!hasArrowHead) return
     val wingLength = (width * LINE_ARROW_SIZE_PER_WIDTH).coerceAtLeast(LINE_MINIMUM_ARROW_SIZE).coerceAtMost(length)
     drawOpenArrowHead(tip = end, directionIntoTip = direction / length, wingLength = wingLength, color = color, strokeWidth = width)
+}
+
+fun canvasEdgePathEffect(linePattern: String?, width: Float): PathEffect? = when (linePattern) {
+    LINE_PATTERN_DASHED -> PathEffect.dashPathEffect(
+        floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DASH_GAP_PER_WIDTH)
+    )
+    LINE_PATTERN_DOTTED -> PathEffect.dashPathEffect(floatArrayOf(DOT_DASH_LENGTH, width * LINE_DOT_GAP_PER_WIDTH))
+    LINE_PATTERN_DASH_DOT -> PathEffect.dashPathEffect(
+        floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DOT_GAP_PER_WIDTH, DOT_DASH_LENGTH, width * LINE_DOT_GAP_PER_WIDTH)
+    )
+    else -> null
 }
 
 fun DrawScope.drawOpenArrowHead(tip: Offset, directionIntoTip: Offset, wingLength: Float, color: Color, strokeWidth: Float) {

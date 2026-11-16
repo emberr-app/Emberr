@@ -29,6 +29,7 @@ private const val OBSIDIAN_TO_EMBERR_SCALE = 0.8
 private const val CONTENT_MARGIN = 40f
 private const val SUBPATH_SEPARATOR = " › "
 private const val BLOCK_REFERENCE_MARKER = '^'
+private val arrowColorNames = setOf("red", "orange", "green", "blue")
 
 internal data class PendingCanvasImage(val nodeId: String, val relativePath: String)
 
@@ -67,7 +68,8 @@ private class ObsidianCanvasEdge(
     val toSide: String? = null,
     val fromEnd: String? = null,
     val toEnd: String? = null,
-    val label: String? = null
+    val label: String? = null,
+    val color: String? = null
 )
 
 internal object ObsidianCanvasConverter {
@@ -181,7 +183,8 @@ internal object ObsidianCanvasConverter {
             toSide = if (arrowPointsBackwards) fromSide else toSide,
             createdAt = now,
             updatedAt = now,
-            label = cleanedEdgeLabel(obsidianEdge.label)
+            label = cleanedEdgeLabel(obsidianEdge.label),
+            color = CanvasColorMatcher.colorNameFor(obsidianEdge.color)?.takeIf { it in arrowColorNames }
         )
     }
 
