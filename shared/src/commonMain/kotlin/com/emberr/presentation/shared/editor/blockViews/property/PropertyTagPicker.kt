@@ -2,15 +2,11 @@
 
 package com.emberr.presentation.shared.editor.blockViews.property
 
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,10 +34,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,10 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.changedToUp
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,9 +62,10 @@ import com.emberr.presentation.shared.components.EmberrDesktopSubmenuPlacement
 import com.emberr.presentation.shared.components.EmberrSearchSheetBody
 import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
-import com.emberr.presentation.shared.components.ReorderRowMoveMillis
 import com.emberr.presentation.shared.components.SheetBringIntoViewSpec
+import com.emberr.presentation.shared.components.reorderGestures
 import com.emberr.presentation.shared.components.reorderRowMotion
+import com.emberr.presentation.shared.components.rememberRowReorderState
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import com.emberr.ui.theme.HighlightColor
 import emberr.shared.generated.resources.Res
@@ -100,10 +91,7 @@ import emberr.shared.generated.resources.property_tag_search_or_create
 import emberr.shared.generated.resources.property_tag_search_or_create_ellipsis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -115,6 +103,7 @@ private val TagRowHeight get() = if (isDesktopPlatform) 40.dp else 48.dp
 private val TagHandleZoneWidth get() = if (isDesktopPlatform) 32.dp else 40.dp
 private val TagHandleIconSize = 20.dp
 private const val MovingTagRowAlpha = 0.08f
+private val AndroidTagEditorSectionSpacing = 28.dp
 
 fun propertyTagColor(tagName: String, isDarkTheme: Boolean, colorName: String? = null): Color {
     val colors = HighlightColor.entries
@@ -160,27 +149,14 @@ fun PropertyTagPicker(
     var editedTagName by remember { mutableStateOf("") }
     var isConfirmingTagDelete by remember { mutableStateOf(false) }
     var savedOrderOverride by remember { mutableStateOf<List<String>?>(null) }
-    var draggedFromIndex by remember { mutableStateOf(-1) }
-    var draggedToIndex by remember { mutableStateOf(-1) }
-    var draggedTagName by remember { mutableStateOf<String?>(null) }
-    var dragRemainderPx by remember { mutableFloatStateOf(0f) }
-    var settleJob by remember { mutableStateOf<Job?>(null) }
-    val settleScope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val rowHeightPx = with(density) { TagRowHeight.toPx() }
-    val handleZoneWidthPx = with(density) { TagHandleZoneWidth.toPx() }
+    val reorder = rememberRowReorderState(estimatedRowHeight = TagRowHeight)
 
     val allTagNames = (savedTags.map { it.name } + selectedTags).distinctBy { it.lowercase() }
     val orderedTagNames = savedOrderOverride ?: allTagNames
     val cleanedSearch = cleanPropertyTagName(searchText)
     val matchingTagNames = orderedTagNames.filter { cleanedSearch.isEmpty() || it.contains(cleanedSearch, ignoreCase = true) }
     val canReorderTags = cleanedSearch.isEmpty() && matchingTagNames.size > 1
-    val movedTagName = if (draggedFromIndex >= 0 && draggedToIndex >= 0) matchingTagNames[draggedFromIndex] else null
-    val displayedTagNames = if (movedTagName != null) {
-        matchingTagNames.toMutableList().apply { add(draggedToIndex, removeAt(draggedFromIndex)) }
-    } else {
-        matchingTagNames
-    }
+    val displayedTagNames = reorder.displayedOrder(matchingTagNames)
     val canCreateTag = cleanedSearch.isNotEmpty() && allTagNames.none { it.equals(cleanedSearch, ignoreCase = true) }
 
     val cleanedEditedName = cleanPropertyTagName(editedTagName)
@@ -199,22 +175,7 @@ fun PropertyTagPicker(
 
     fun isSelected(tagName: String) = selectedTags.any { it.equals(tagName, ignoreCase = true) }
 
-    fun startDragging(tagName: String) {
-        settleJob?.cancel()
-        draggedTagName = tagName
-        dragRemainderPx = 0f
-    }
-
-    fun settleDraggedRow() {
-        settleJob = settleScope.launch {
-            animate(dragRemainderPx, 0f, animationSpec = tween(ReorderRowMoveMillis)) { value, _ -> dragRemainderPx = value }
-            draggedTagName = null
-        }
-    }
-
     fun saveTagOrder(orderedNames: List<String>) {
-        draggedFromIndex = -1
-        draggedToIndex = -1
         savedOrderOverride = orderedNames
         appScope.launch {
             try {
@@ -317,63 +278,18 @@ fun PropertyTagPicker(
 
     val tagRows = @Composable {
         Column(
-            modifier = Modifier.fillMaxWidth().pointerInput(matchingTagNames, canReorderTags) {
-                if (!canReorderTags) return@pointerInput
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    val startIndex = (down.position.y / rowHeightPx).toInt()
-                    if (startIndex !in matchingTagNames.indices || down.position.x > handleZoneWidthPx) return@awaitEachGesture
-
-                    var travelledY = 0f
-                    var isReordering = false
-
-                    while (true) {
-                        val change = awaitPointerEvent().changes.firstOrNull() ?: break
-
-                        if (change.changedToUp()) {
-                            if (isReordering && draggedToIndex >= 0 && draggedToIndex != startIndex) {
-                                saveTagOrder(
-                                    matchingTagNames.toMutableList().apply { add(draggedToIndex, removeAt(startIndex)) }
-                                )
-                            }
-                            break
-                        }
-
-                        travelledY += change.positionChange().y
-
-                        if (!isReordering && abs(travelledY) > viewConfiguration.touchSlop) {
-                            isReordering = true
-                            draggedFromIndex = startIndex
-                            startDragging(matchingTagNames[startIndex])
-                        }
-
-                        if (isReordering) {
-                            change.consume()
-                            val keptInsideList = travelledY.coerceIn(
-                                -startIndex * rowHeightPx,
-                                (matchingTagNames.lastIndex - startIndex) * rowHeightPx
-                            )
-                            val slotsMoved = (keptInsideList / rowHeightPx).roundToInt()
-                            draggedToIndex = startIndex + slotsMoved
-                            dragRemainderPx = keptInsideList - slotsMoved * rowHeightPx
-                        }
-                    }
-
-                    draggedFromIndex = -1
-                    draggedToIndex = -1
-                    if (isReordering) settleDraggedRow()
-                }
-            }
+            modifier = Modifier.fillMaxWidth().reorderGestures(
+                state = reorder,
+                keys = matchingTagNames,
+                handleZoneWidth = TagHandleZoneWidth,
+                isEnabled = canReorderTags,
+                onDropped = ::saveTagOrder
+            )
         ) {
             displayedTagNames.forEachIndexed { index, tagName ->
                 key(tagName) {
                     Box(
-                        modifier = Modifier.fillMaxWidth().reorderRowMotion(
-                            index = index,
-                            rowHeightPx = rowHeightPx,
-                            isDragged = tagName == draggedTagName,
-                            draggedOffsetPx = { dragRemainderPx }
-                        )
+                        modifier = Modifier.fillMaxWidth().reorderRowMotion(index, tagName, reorder)
                     ) {
                         EmberrDesktopSubmenuPlacement(
                             isFocusable = true,
@@ -386,7 +302,7 @@ fun PropertyTagPicker(
                                     tagPoolKey = tagPoolKey,
                                     isSelected = isSelected(tagName),
                                     showsReorderHandle = canReorderTags,
-                                    isBeingMoved = tagName == draggedTagName,
+                                    isBeingMoved = tagName == reorder.draggedKey,
                                     onClick = { toggleTag(tagName) },
                                     onEdit = { openTagEditor(tagName) }
                                 )
@@ -418,10 +334,15 @@ fun PropertyTagPicker(
                                         canSave = canSaveRename,
                                         onSave = { saveRename(closeEditorAnd) },
                                         onCancel = { closeEditorAnd { } },
-                                        isConfirmingDelete = isConfirmingTagDelete,
-                                        onCloseDeleteConfirmation = { isConfirmingTagDelete = false },
                                         onDeleteConfirmed = { deleteEditedTag(closeEditorAnd) }
                                     )
+                                    if (!isDesktopPlatform && isConfirmingTagDelete) {
+                                        DeleteTagConfirmationLayer(
+                                            tagName = tagName,
+                                            onDismiss = { isConfirmingTagDelete = false },
+                                            onDeleteConfirmed = { deleteEditedTag(closeEditorAnd) }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -609,8 +530,6 @@ private fun EditTagContent(
     canSave: Boolean,
     onSave: () -> Unit,
     onCancel: () -> Unit,
-    isConfirmingDelete: Boolean,
-    onCloseDeleteConfirmation: () -> Unit,
     onDeleteConfirmed: () -> Unit
 ) {
     val nameFocusRequester = remember { FocusRequester() }
@@ -636,7 +555,7 @@ private fun EditTagContent(
             text = stringResource(Res.string.property_color),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(start = colorSectionSidePadding, top = if (isDesktopPlatform) 12.dp else 28.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = colorSectionSidePadding, top = if (isDesktopPlatform) 12.dp else AndroidTagEditorSectionSpacing, bottom = 8.dp)
         )
         PropertyTagColorChoices(
             tagName = originalTagName,
@@ -651,32 +570,16 @@ private fun EditTagContent(
                 anchor = { openConfirmation, _ -> DeleteTagOption(onClick = openConfirmation) }
             ) { isSubmenuOpen, closeConfirmation ->
                 if (isSubmenuOpen) {
-                    PropertyTagLayer(
-                        title = stringResource(Res.string.property_delete_tag),
-                        onDismiss = closeConfirmation
-                    ) { closeConfirmationAnd ->
-                        DeleteTagConfirmation(
-                            tagName = originalTagName,
-                            onCancel = { closeConfirmationAnd { } },
-                            onDelete = { closeConfirmationAnd(onDeleteConfirmed) }
-                        )
-                    }
+                    DeleteTagConfirmationLayer(
+                        tagName = originalTagName,
+                        onDismiss = closeConfirmation,
+                        onDeleteConfirmed = onDeleteConfirmed
+                    )
                 }
-            }
-        } else if (isConfirmingDelete) {
-            PropertyTagLayer(
-                title = stringResource(Res.string.property_delete_tag),
-                onDismiss = onCloseDeleteConfirmation
-            ) { closeConfirmationAnd ->
-                DeleteTagConfirmation(
-                    tagName = originalTagName,
-                    onCancel = { closeConfirmationAnd { } },
-                    onDelete = { closeConfirmationAnd(onDeleteConfirmed) }
-                )
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = if (isDesktopPlatform) 4.dp else 28.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = if (isDesktopPlatform) 4.dp else AndroidTagEditorSectionSpacing),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
@@ -705,6 +608,20 @@ private fun DeleteTagOption(onClick: () -> Unit) {
         outerHorizontalPadding = 0.dp,
         labelColor = MaterialTheme.colorScheme.error
     )
+}
+
+@Composable
+private fun DeleteTagConfirmationLayer(tagName: String, onDismiss: () -> Unit, onDeleteConfirmed: () -> Unit) {
+    PropertyTagLayer(
+        title = stringResource(Res.string.property_delete_tag),
+        onDismiss = onDismiss
+    ) { closeConfirmationAnd ->
+        DeleteTagConfirmation(
+            tagName = tagName,
+            onCancel = { closeConfirmationAnd { } },
+            onDelete = { closeConfirmationAnd(onDeleteConfirmed) }
+        )
+    }
 }
 
 @Composable

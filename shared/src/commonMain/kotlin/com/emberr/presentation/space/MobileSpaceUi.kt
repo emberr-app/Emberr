@@ -2,13 +2,10 @@ package com.emberr.presentation.space
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,20 +30,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.pointer.changedToUp
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,18 +49,15 @@ import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
-import com.emberr.presentation.shared.components.ReorderRowMoveMillis
+import com.emberr.presentation.shared.components.reorderGestures
 import com.emberr.presentation.shared.components.reorderRowMotion
+import com.emberr.presentation.shared.components.rememberRowReorderState
 import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.pen_square
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.trash
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_close
@@ -221,16 +209,7 @@ private fun SpaceReorderList(
     onOpenSpace: (String) -> Unit,
     onReorderSpaces: (List<String>) -> Unit
 ) {
-    val density = LocalDensity.current
-    val rowHeightPx = with(density) { SPACE_ROW_HEIGHT.toPx() }
-    val handleZoneWidthPx = with(density) { HANDLE_ZONE_WIDTH.toPx() }
-    val settleScope = rememberCoroutineScope()
-
-    var draggedFromIndex by remember { mutableStateOf(-1) }
-    var draggedToIndex by remember { mutableStateOf(-1) }
-    var draggedSpaceId by remember { mutableStateOf<String?>(null) }
-    var dragRemainderPx by remember { mutableFloatStateOf(0f) }
-    var settleJob by remember { mutableStateOf<Job?>(null) }
+    val reorder = rememberRowReorderState(estimatedRowHeight = SPACE_ROW_HEIGHT)
     var pendingOrder by remember { mutableStateOf<List<String>?>(null) }
 
     val orderedSpaces = pendingOrder
@@ -245,92 +224,25 @@ private fun SpaceReorderList(
         }
     }
 
-    val displayedSpaces = if (draggedFromIndex >= 0 && draggedToIndex >= 0) {
-        orderedSpaces.toMutableList().apply { add(draggedToIndex, removeAt(draggedFromIndex)) }
-    } else {
-        orderedSpaces
-    }
-
-    fun startDragging(spaceId: String) {
-        settleJob?.cancel()
-        draggedSpaceId = spaceId
-        dragRemainderPx = 0f
-    }
-
-    fun settleDraggedRow() {
-        settleJob = settleScope.launch {
-            animate(dragRemainderPx, 0f, animationSpec = tween(ReorderRowMoveMillis)) { value, _ -> dragRemainderPx = value }
-            draggedSpaceId = null
-        }
-    }
-
     Column(
-        modifier = Modifier.fillMaxWidth().pointerInput(orderedSpaces) {
-            awaitEachGesture {
-                val down = awaitFirstDown()
-                val startIndex = (down.position.y / rowHeightPx).toInt()
-                if (startIndex !in orderedSpaces.indices) return@awaitEachGesture
-
-                val startedOnHandle = down.position.x <= handleZoneWidthPx
-                var travelledY = 0f
-                var isReordering = false
-
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull() ?: break
-
-                    if (change.changedToUp()) {
-                        if (!isReordering) {
-                            onOpenSpace(orderedSpaces[startIndex].spaceId)
-                        } else if (draggedToIndex >= 0 && draggedToIndex != startIndex) {
-                            val reordered = orderedSpaces.toMutableList()
-                                .apply { add(draggedToIndex, removeAt(startIndex)) }
-                            val reorderedIds = reordered.map { it.spaceId }
-                            pendingOrder = reorderedIds
-                            onReorderSpaces(reorderedIds)
-                        }
-                        break
-                    }
-
-                    travelledY += change.positionChange().y
-
-                    if (!isReordering && abs(travelledY) > viewConfiguration.touchSlop) {
-                        if (!startedOnHandle) break
-                        isReordering = true
-                        draggedFromIndex = startIndex
-                        startDragging(orderedSpaces[startIndex].spaceId)
-                    }
-
-                    if (isReordering) {
-                        change.consume()
-                        val keptInsideList = travelledY.coerceIn(
-                            -startIndex * rowHeightPx,
-                            (orderedSpaces.lastIndex - startIndex) * rowHeightPx
-                        )
-                        val slotsMoved = (keptInsideList / rowHeightPx).roundToInt()
-                        draggedToIndex = startIndex + slotsMoved
-                        dragRemainderPx = keptInsideList - slotsMoved * rowHeightPx
-                    }
-                }
-
-                draggedFromIndex = -1
-                draggedToIndex = -1
-                if (isReordering) settleDraggedRow()
+        modifier = Modifier.fillMaxWidth().reorderGestures(
+            state = reorder,
+            keys = orderedSpaces.map { it.spaceId },
+            handleZoneWidth = HANDLE_ZONE_WIDTH,
+            onTap = { index -> onOpenSpace(orderedSpaces[index].spaceId) },
+            onDropped = { reorderedIds ->
+                pendingOrder = reorderedIds
+                onReorderSpaces(reorderedIds)
             }
-        }
+        )
     ) {
-        displayedSpaces.forEachIndexed { index, space ->
+        reorder.displayedOrder(orderedSpaces).forEachIndexed { index, space ->
             key(space.spaceId) {
                 SpaceRow(
                     displayName = shownSpaceName(space.displayName),
                     isActive = space.spaceId == activeSpaceId,
-                    isBeingMoved = space.spaceId == draggedSpaceId,
-                    modifier = Modifier.reorderRowMotion(
-                        index = index,
-                        rowHeightPx = rowHeightPx,
-                        isDragged = space.spaceId == draggedSpaceId,
-                        draggedOffsetPx = { dragRemainderPx }
-                    )
+                    isBeingMoved = space.spaceId == reorder.draggedKey,
+                    modifier = Modifier.reorderRowMotion(index, space.spaceId, reorder)
                 )
             }
         }
