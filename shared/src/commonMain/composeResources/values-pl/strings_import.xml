@@ -177,6 +177,14 @@
         <item quantity="other">%1$d z %2$d kalendarzy</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Żaden</string>
-    <string name="import_calendar_free_busy_hint">Wszystkie wydarzenia nazywają się „%1$s”, więc ten link może pokazywać tylko wolne/zajęte terminy. Użyj tajnego adresu w formacie iCal, aby dostać tytuły.</string>
+    <string name="import_calendar_free_busy_title">Tylko zajęte terminy</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">Ten kalendarz pokazuje tylko, kiedy jesteś zajęty. Dodałoby to %1$d wydarzenie o nazwie „%2$s”, bez prawdziwej nazwy i bez powtórzeń.</item>
+        <item quantity="few">Ten kalendarz pokazuje tylko, kiedy jesteś zajęty. Dodałoby to %1$d osobne wydarzenia o nazwie „%2$s”, bez prawdziwych nazw i bez powtórzeń.</item>
+        <item quantity="many">Ten kalendarz pokazuje tylko, kiedy jesteś zajęty. Dodałoby to %1$d osobnych wydarzeń o nazwie „%2$s”, bez prawdziwych nazw i bez powtórzeń.</item>
+        <item quantity="other">Ten kalendarz pokazuje tylko, kiedy jesteś zajęty. Dodałoby to %1$d osobnego wydarzenia o nazwie „%2$s”, bez prawdziwych nazw i bez powtórzeń.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Aby zobaczyć wszystkie szczegóły, użyj tajnego adresu w formacie iCal z ustawień swojego kalendarza.</string>
+    <string name="import_calendar_import_anyway">Importuj mimo to</string>
     <string name="import_calendar_bring_back_deleted">Dodaj je ponownie</string>
 </resources>

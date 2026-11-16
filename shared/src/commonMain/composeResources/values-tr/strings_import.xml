@@ -143,6 +143,12 @@
         <item quantity="other">%2$d takvimden %1$d tanesi</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Hiçbiri</string>
-    <string name="import_calendar_free_busy_hint">Tüm etkinliklerin adı "%1$s", yani bu bağlantı yalnızca boş/meşgul bilgisini paylaşıyor olabilir. Başlıkları almak için iCal biçimindeki gizli adresi kullanın.</string>
+    <string name="import_calendar_free_busy_title">Yalnızca meşgul saatler</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">Bu takvim yalnızca ne zaman meşgul olduğunuzu paylaşıyor. Gerçek adı ve tekrarı olmadan "%2$s" adlı %1$d etkinlik eklenecek.</item>
+        <item quantity="other">Bu takvim yalnızca ne zaman meşgul olduğunuzu paylaşıyor. Gerçek adları ve tekrarları olmadan "%2$s" adlı %1$d ayrı etkinlik eklenecek.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Tüm ayrıntılar için takviminizin ayarlarındaki iCal biçimindeki gizli adresi kullanın.</string>
+    <string name="import_calendar_import_anyway">Yine de içe aktar</string>
     <string name="import_calendar_bring_back_deleted">Tekrar ekle</string>
 </resources>

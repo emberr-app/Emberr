@@ -126,6 +126,11 @@
         <item quantity="other">%1$d trên %2$d lịch</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Không có</string>
-    <string name="import_calendar_free_busy_hint">Tất cả sự kiện đều tên là "%1$s", nên liên kết này có thể chỉ chia sẻ thời gian rảnh/bận. Hãy dùng địa chỉ bí mật ở định dạng iCal để lấy tiêu đề.</string>
+    <string name="import_calendar_free_busy_title">Chỉ thời gian bận</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="other">Lịch này chỉ chia sẻ khi nào bạn bận. Thao tác này sẽ thêm %1$d sự kiện riêng lẻ tên "%2$s", không có tên thật và không lặp lại.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Để có đầy đủ chi tiết, hãy dùng địa chỉ bí mật ở định dạng iCal trong phần cài đặt của lịch.</string>
+    <string name="import_calendar_import_anyway">Vẫn nhập</string>
     <string name="import_calendar_bring_back_deleted">Thêm lại</string>
 </resources>

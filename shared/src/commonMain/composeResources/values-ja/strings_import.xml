@@ -126,6 +126,11 @@
         <item quantity="other">%2$d件中%1$d件のカレンダー</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">なし</string>
-    <string name="import_calendar_free_busy_hint">すべての予定が「%1$s」という名前なので、このリンクは空き時間だけを共有している可能性があります。予定のタイトルを取得するには、iCal形式の非公開URLを使ってください。</string>
+    <string name="import_calendar_free_busy_title">予定ありの時間のみ</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="other">このカレンダーは予定がある時間だけを共有しています。本当の名前や繰り返しのない「%2$s」という予定が、別々に%1$d件追加されます。</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">すべての詳細を取得するには、カレンダーの設定にあるiCal形式の非公開URLを使ってください。</string>
+    <string name="import_calendar_import_anyway">それでもインポート</string>
     <string name="import_calendar_bring_back_deleted">もう一度追加</string>
 </resources>

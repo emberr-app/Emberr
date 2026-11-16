@@ -177,6 +177,14 @@
         <item quantity="other">%1$d з %2$d календарів</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Жодного</string>
-    <string name="import_calendar_free_busy_hint">Усі події називаються «%1$s», тож це посилання, можливо, показує лише зайнятість. Використайте секретну адресу у форматі iCal, щоб отримати назви.</string>
+    <string name="import_calendar_free_busy_title">Лише зайнятий час</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">Цей календар показує лише, коли ви зайняті. Імпорт додасть %1$d окрему подію «%2$s» без справжньої назви й повторів.</item>
+        <item quantity="few">Цей календар показує лише, коли ви зайняті. Імпорт додасть %1$d окремі події «%2$s» без справжніх назв і повторів.</item>
+        <item quantity="many">Цей календар показує лише, коли ви зайняті. Імпорт додасть %1$d окремих подій «%2$s» без справжніх назв і повторів.</item>
+        <item quantity="other">Цей календар показує лише, коли ви зайняті. Імпорт додасть %1$d окремої події «%2$s» без справжніх назв і повторів.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Щоб отримати всі подробиці, використайте секретну адресу у форматі iCal з налаштувань календаря.</string>
+    <string name="import_calendar_import_anyway">Усе одно імпортувати</string>
     <string name="import_calendar_bring_back_deleted">Додати знову</string>
 </resources>

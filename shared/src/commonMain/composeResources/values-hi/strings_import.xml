@@ -143,6 +143,12 @@
         <item quantity="other">%2$d में से %1$d कैलेंडर</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">कोई नहीं</string>
-    <string name="import_calendar_free_busy_hint">सभी इवेंट का नाम "%1$s" है, इसलिए यह लिंक शायद सिर्फ़ खाली/व्यस्त समय दिखाता है। इवेंट के नाम पाने के लिए iCal फ़ॉर्मैट वाला गुप्त पता इस्तेमाल करें।</string>
+    <string name="import_calendar_free_busy_title">सिर्फ़ व्यस्त समय</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">यह कैलेंडर सिर्फ़ यह बताता है कि आप कब व्यस्त हैं। इससे "%2$s" नाम का %1$d अलग इवेंट जुड़ेगा, असली नाम और दोहराव के बिना।</item>
+        <item quantity="other">यह कैलेंडर सिर्फ़ यह बताता है कि आप कब व्यस्त हैं। इससे "%2$s" नाम के %1$d अलग इवेंट जुड़ेंगे, असली नामों और दोहराव के बिना।</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">पूरी जानकारी के लिए, अपने कैलेंडर की सेटिंग में iCal फ़ॉर्मैट वाला गुप्त पता इस्तेमाल करें।</string>
+    <string name="import_calendar_import_anyway">फिर भी इंपोर्ट करें</string>
     <string name="import_calendar_bring_back_deleted">फिर से जोड़ें</string>
 </resources>

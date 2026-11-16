@@ -143,6 +143,12 @@
         <item quantity="other">%1$d van %2$d agenda's</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Geen</string>
-    <string name="import_calendar_free_busy_hint">Alle afspraken heten "%1$s", dus deze link deelt misschien alleen beschikbaarheid. Gebruik het geheime adres in iCal-indeling om de titels te krijgen.</string>
+    <string name="import_calendar_free_busy_title">Alleen bezette tijden</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="one">Deze agenda deelt alleen wanneer je bezet bent. Dit zou %1$d afspraak met de naam "%2$s" toevoegen, zonder echte naam en zonder herhalingen.</item>
+        <item quantity="other">Deze agenda deelt alleen wanneer je bezet bent. Dit zou %1$d losse afspraken met de naam "%2$s" toevoegen, zonder echte namen en zonder herhalingen.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Gebruik voor alle details het geheime adres in iCal-indeling uit de instellingen van je agenda.</string>
+    <string name="import_calendar_import_anyway">Toch importeren</string>
     <string name="import_calendar_bring_back_deleted">Opnieuw toevoegen</string>
 </resources>
