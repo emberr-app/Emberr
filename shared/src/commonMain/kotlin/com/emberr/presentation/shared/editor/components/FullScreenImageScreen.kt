@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.calculateCentroidSize
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -168,6 +169,17 @@ fun FullScreenImageScreen(
 
     fun currentExpansion(): Float = openProgress.value * (1f - currentDismissFraction())
 
+    fun isOutsideShownImage(tapPosition: Offset): Boolean {
+        if (fittedImageSize.width <= 0f) return false
+        val shownImageSize = fittedImageSize * zoomScale.value
+        val shownImageCenter = containerSize.center + panOffset.value + dismissDragOffset.value
+        val shownImageBounds = Rect(
+            offset = shownImageCenter - Offset(shownImageSize.width / 2f, shownImageSize.height / 2f),
+            size = shownImageSize
+        )
+        return !shownImageBounds.contains(tapPosition)
+    }
+
     fun zoomAroundPointer(zoomFactor: Float, pointerFromCenter: Offset) {
         val startingScale = if (zoomScale.isRunning) zoomScale.targetValue else zoomScale.value
         val startingOffset = if (panOffset.isRunning) panOffset.targetValue else panOffset.value
@@ -296,6 +308,15 @@ fun FullScreenImageScreen(
                     )
                 }
                 .pointerInput(fittedImageSize) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        if (!isOutsideShownImage(down.position)) return@awaitEachGesture
+                        val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                        up.consume()
+                        closeFullScreen()
+                    }
+                }
+                .pointerInput(fittedImageSize) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent()
@@ -373,6 +394,7 @@ fun FullScreenImageScreen(
                     .graphicsLayer { alpha = currentExpansion() }
                     .navigationBarsPadding()
                     .padding(bottom = 32.dp, start = 24.dp, end = 24.dp)
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .emberrBorder(DefaultBlockShape)
                     .clip(DefaultBlockShape)
                     .emberrBlur(hazeState, EmberrBlur.Regular)
