@@ -7,6 +7,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 WINDOWS_ICO_PATH = REPO_ROOT / "shared/packaging/windows/emberr.ico"
 LINUX_PNG_PATH = REPO_ROOT / "shared/packaging/linux/emberr.png"
 APP_ICON_PATH = REPO_ROOT / "shared/src/desktopMain/resources/app_icon.png"
+PLAY_STORE_PATH = REPO_ROOT / "shared/src/androidMain/ic_launcher-playstore.png"
 
 ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
 SMALL_SIZES = {16, 24, 32, 48}
@@ -17,7 +18,19 @@ TRANSPARENT = 0
 WHITE = 1
 BLACK = 2
 GREY = 3
+TILE = 4
+FACE = 5
 GREY_VALUE = 0x84
+DARK_VALUE = 0x11
+TILE_TOP_VALUE = 0xFF
+TILE_BOTTOM_VALUE = 0xE6
+FACE_LIGHT_VALUE = 0xFF
+FACE_SHADE_VALUE = 0xF4
+FACE_FADE_START = 0.35
+FACE_TOP_Y = 14
+FACE_BOTTOM_Y = 74
+EYE_RADIUS_X = 6.2
+EYE_RADIUS_Y = 9
 
 
 def cubic(p0, p1, p2, p3, steps=32):
@@ -70,8 +83,8 @@ CLOAK += [(63.5, 89.1)] + quad((63.5, 89.1), (66, 86), (69.7, 87.5))
 CLOAK += [(73.4, 89.1)] + quad((73.4, 89.1), (78, 91), (76, 86.4))
 CLOAK += [(68, 68)]
 
-LEFT_EYE = ellipse(38, 53, 8, 10)
-RIGHT_EYE = ellipse(62, 53, 8, 10)
+LEFT_EYE = ellipse(38, 53, EYE_RADIUS_X, EYE_RADIUS_Y)
+RIGHT_EYE = ellipse(62, 53, EYE_RADIUS_X, EYE_RADIUS_Y)
 
 FACE_SHAPES = [HEAD, LEFT_EAR, RIGHT_EAR]
 EYES = [LEFT_EYE, RIGHT_EYE]
@@ -163,7 +176,7 @@ class Canvas:
                 for value, color in color_values.items():
                     amount = counts[value][out_column]
                     opaque += amount
-                    weighted += amount * color
+                    weighted += amount * (color(out_row) if callable(color) else color)
                 if opaque == 0:
                     line += b"\x00\x00\x00\x00"
                 else:
@@ -192,24 +205,50 @@ def supersample_for(size):
     return min(16, max(3, 1024 // size))
 
 
+def blend(first, second, amount):
+    return first + (second - first) * amount
+
+
 def render_tile_icon(size):
-    cat_scale = 0.8 if size in SMALL_SIZES else 0.7
+    cat_scale = 0.82 if size in SMALL_SIZES else 0.74
     canvas = Canvas(size, supersample_for(size))
     side = canvas.side
     placement = Placement(
         unit_pixels=cat_scale * side / 100,
         offset_x=(50 - 50 * cat_scale) * side / 100,
-        offset_y=(51 - 52 * cat_scale) * side / 100,
+        offset_y=(50 - 52 * cat_scale) * side / 100,
     )
+    return paint_clean_icon(canvas, placement, rounded_tile=True)
 
-    corner = TILE_CORNER_RADIUS * side / 100
-    tile = []
-    corner_centers = [(side - corner, corner, -90), (side - corner, side - corner, 0), (corner, side - corner, 90), (corner, corner, 180)]
-    for center_x, center_y, start_degrees in corner_centers:
-        for step in range(33):
-            angle = math.radians(start_degrees + 90 * step / 32)
-            tile.append((center_x + corner * math.cos(angle), center_y + corner * math.sin(angle)))
-    canvas.fill_polygon(tile, WHITE)
+
+def render_play_store_icon(size):
+    canvas = Canvas(size, supersample_for(size))
+    side = canvas.side
+    factor = side / 108
+    placement = Placement(
+        unit_pixels=0.48 * factor,
+        offset_x=(50 + 4.22 - 50 * 0.48) * factor,
+        offset_y=(52 + 5 - 52 * 0.48) * factor,
+    )
+    return paint_clean_icon(canvas, placement, rounded_tile=False)
+
+
+def paint_clean_icon(canvas, placement, rounded_tile):
+    side = canvas.side
+    size = canvas.size
+    supersample = canvas.supersample
+
+    if rounded_tile:
+        corner = TILE_CORNER_RADIUS * side / 100
+        tile = []
+        corner_centers = [(side - corner, corner, -90), (side - corner, side - corner, 0), (corner, side - corner, 90), (corner, corner, 180)]
+        for center_x, center_y, start_degrees in corner_centers:
+            for step in range(33):
+                angle = math.radians(start_degrees + 90 * step / 32)
+                tile.append((center_x + corner * math.cos(angle), center_y + corner * math.sin(angle)))
+    else:
+        tile = [(0, 0), (side, 0), (side, side), (0, side)]
+    canvas.fill_polygon(tile, TILE)
 
     canvas.fill_polygon([placement.point(*p) for p in CLOAK], GREY)
     half_width = OUTLINE_GROWTH * placement.unit_pixels
@@ -218,11 +257,21 @@ def render_tile_icon(size):
         canvas.stroke_polygon(hi_res_shape, BLACK, half_width)
         canvas.fill_polygon(hi_res_shape, BLACK)
     for shape in FACE_SHAPES:
-        canvas.fill_polygon([placement.point(*p) for p in shape], WHITE)
+        canvas.fill_polygon([placement.point(*p) for p in shape], FACE)
     for eye in EYES:
         canvas.fill_polygon([placement.point(*p) for p in eye], BLACK)
 
-    return encode_png(size, canvas.to_rgba({WHITE: 255, BLACK: 0, GREY: GREY_VALUE}))
+    def tile_color(out_row):
+        return blend(TILE_TOP_VALUE, TILE_BOTTOM_VALUE, (out_row + 0.5) / size)
+
+    def face_color(out_row):
+        cat_y = ((out_row + 0.5) * supersample - placement.offset_y) / placement.unit_pixels
+        position = (cat_y - FACE_TOP_Y) / (FACE_BOTTOM_Y - FACE_TOP_Y)
+        fade = max(0.0, min(1.0, (position - FACE_FADE_START) / (1 - FACE_FADE_START)))
+        return blend(FACE_LIGHT_VALUE, FACE_SHADE_VALUE, fade)
+
+    colors = {TILE: tile_color, FACE: face_color, BLACK: DARK_VALUE, GREY: GREY_VALUE}
+    return encode_png(size, canvas.to_rgba(colors))
 
 
 def render_window_icon(size):
@@ -263,6 +312,7 @@ def main():
     png_by_size = {size: render_tile_icon(size) for size in ICO_SIZES}
     WINDOWS_ICO_PATH.write_bytes(build_ico(png_by_size))
     LINUX_PNG_PATH.write_bytes(render_tile_icon(512))
+    PLAY_STORE_PATH.write_bytes(render_play_store_icon(512))
     APP_ICON_PATH.write_bytes(render_window_icon(192))
 
 
