@@ -3,9 +3,13 @@ package com.emberr.presentation.settings.importer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,13 +21,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.importer.ics.CalendarImportResult
+import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrCheckboxOption
 import com.emberr.presentation.shared.components.EmberrChoiceRow
 import com.emberr.presentation.shared.components.EmberrTextField
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
+import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.components_select_all
 import emberr.shared.generated.resources.import_calendar
 import emberr.shared.generated.resources.import_calendar_added_events
@@ -41,7 +48,10 @@ import emberr.shared.generated.resources.import_calendar_choose_file_hint
 import emberr.shared.generated.resources.import_calendar_event_count
 import emberr.shared.generated.resources.import_calendar_failed
 import emberr.shared.generated.resources.import_calendar_finished
-import emberr.shared.generated.resources.import_calendar_free_busy_hint
+import emberr.shared.generated.resources.import_calendar_free_busy_message
+import emberr.shared.generated.resources.import_calendar_free_busy_secret_address
+import emberr.shared.generated.resources.import_calendar_free_busy_title
+import emberr.shared.generated.resources.import_calendar_import_anyway
 import emberr.shared.generated.resources.import_calendar_importing
 import emberr.shared.generated.resources.import_calendar_kept_deleted_events
 import emberr.shared.generated.resources.import_calendar_link_placeholder
@@ -156,9 +166,6 @@ private fun CalendarChoices(
                         } else {
                             pluralStringResource(Res.plurals.import_calendar_event_count, totalEventCount, totalEventCount)
                         },
-                        readyCalendars.firstNotNullOfOrNull { it.titleOfEveryEvent }?.let { title ->
-                            stringResource(Res.string.import_calendar_free_busy_hint, title)
-                        }
                     ),
                     changeHint = stringResource(Res.string.import_calendar_choose_different_file)
                 )
@@ -212,11 +219,64 @@ private fun CalendarChoices(
         )
     }
 
+    val checkedFreeBusyCalendars = readyCalendars.filterIndexed { index, calendar ->
+        index in checkedCalendarIndexes && calendar.titleOfEveryEvent != null
+    }
+    val freeBusyEventTitle = checkedFreeBusyCalendars.firstNotNullOfOrNull { it.titleOfEveryEvent }
+    var isFreeBusyWarningShown by remember { mutableStateOf(false) }
+
     ImportStartButtons(
         isImportEnabled = pickedCalendarState is PickedCalendarState.Ready && checkedCalendarIndexes.isNotEmpty(),
-        onImportClick = { onImportClick(checkedCalendarIndexes) },
+        onImportClick = {
+            if (freeBusyEventTitle == null) onImportClick(checkedCalendarIndexes) else isFreeBusyWarningShown = true
+        },
         onCloseClick = onCloseClick
     )
+
+    if (isFreeBusyWarningShown && freeBusyEventTitle != null) {
+        FreeBusyWarningDialog(
+            eventCount = checkedFreeBusyCalendars.sumOf { it.eventCount },
+            eventTitle = freeBusyEventTitle,
+            onCancel = { isFreeBusyWarningShown = false },
+            onImportAnyway = {
+                isFreeBusyWarningShown = false
+                onImportClick(checkedCalendarIndexes)
+            }
+        )
+    }
+}
+
+@Composable
+private fun FreeBusyWarningDialog(eventCount: Int, eventTitle: String, onCancel: () -> Unit, onImportAnyway: () -> Unit) {
+    EmberrAlertDialog(
+        onDismissRequest = onCancel,
+        title = stringResource(Res.string.import_calendar_free_busy_title)
+    ) {
+        Text(
+            text = pluralStringResource(Res.plurals.import_calendar_free_busy_message, eventCount, eventCount, eventTitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(Res.string.import_calendar_free_busy_secret_address),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.common_cancel),
+                onClick = onCancel,
+                modifier = Modifier.weight(1f)
+            )
+            EmberrButtonPrimary(
+                text = stringResource(Res.string.import_calendar_import_anyway),
+                onClick = onImportAnyway,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
 }
 
 @Composable

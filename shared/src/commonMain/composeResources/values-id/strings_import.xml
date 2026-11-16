@@ -126,6 +126,11 @@
         <item quantity="other">%1$d dari %2$d kalender</item>
     </plurals>
     <string name="import_calendar_no_calendars_checked">Tidak ada</string>
-    <string name="import_calendar_free_busy_hint">Semua acara bernama "%1$s", jadi tautan ini mungkin hanya membagikan waktu luang/sibuk. Gunakan alamat rahasia dalam format iCal untuk mendapatkan judulnya.</string>
+    <string name="import_calendar_free_busy_title">Hanya waktu sibuk</string>
+    <plurals name="import_calendar_free_busy_message">
+        <item quantity="other">Kalender ini hanya membagikan kapan Anda sibuk. Ini akan menambahkan %1$d acara terpisah bernama "%2$s", tanpa nama asli dan tanpa pengulangan.</item>
+    </plurals>
+    <string name="import_calendar_free_busy_secret_address">Untuk detail lengkap, gunakan alamat rahasia dalam format iCal dari pengaturan kalender Anda.</string>
+    <string name="import_calendar_import_anyway">Tetap impor</string>
     <string name="import_calendar_bring_back_deleted">Tambahkan lagi</string>
 </resources>
