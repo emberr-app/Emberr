@@ -695,6 +695,17 @@ class SelfHostSyncEngine(
                 SelfHostSyncLog.e("TextSync: dedupeDuplicateDailyNotes failed, continuing sync anyway", cause)
             }
 
+            try {
+                val deletedCount = noteRepository.deleteDailyNotesLeftEmpty()
+                if (deletedCount > 0) {
+                    SelfHostSyncLog.d("TextSync: deleted $deletedCount daily note(s) left empty")
+                }
+            } catch (cause: CancellationException) {
+                throw cause
+            } catch (cause: Exception) {
+                SelfHostSyncLog.e("TextSync: deleteDailyNotesLeftEmpty failed, continuing sync anyway", cause)
+            }
+
             val syncStartTimestamp = Clock.System.now().toEpochMilliseconds()
             val fileStatesOnServer = readListFileStatesOnServer()
             listFileSyncMemory.startPass(fileStatesOnServer)

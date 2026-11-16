@@ -114,6 +114,7 @@ import com.emberr.domain.model.shiftRecurringSeries
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.generateDailyNoteSnippet
+import com.emberr.domain.model.holdsOnlyEmptyTextLines
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.model.withPropertyTagReplaced
 import com.emberr.domain.model.withCustomPropertyRenamed
@@ -132,8 +133,10 @@ import com.emberr.domain.search.withSubNoteParents
 import com.emberr.domain.selfhost.media.MediaReferenceScanner
 import com.emberr.domain.util.search.containsForSearch
 import com.emberr.domain.util.search.searchGlobPattern
+import com.emberr.domain.util.sync.DailyDaysOpenInEditor
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
+import com.emberr.domain.util.sync.withSyncCoordinatorWaitingAtMost
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -166,6 +169,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.util.UUID
 import kotlin.time.Instant
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
@@ -210,6 +214,7 @@ import kotlinx.serialization.json.put
 
 private const val daysSearchedForNextRepeatDay = 366
 private const val SQL_VARIABLES_PER_QUERY = 500
+private val EMPTY_DAILY_NOTE_CLEANUP_MAX_WAIT = 5.seconds
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class NoteRepositoryImpl(
@@ -332,6 +337,30 @@ class NoteRepositoryImpl(
             }
             removedCount
         }
+
+    override suspend fun deleteDailyNoteIfLeftEmptyWhileSyncLockHeld(dateString: String) =
+        withContext(Dispatchers.IO) {
+            val dailyNote = noteDao.getDailyNoteMetadata(ACCOUNT_SPACE_ID, dateString) ?: return@withContext
+            deleteDailyNoteIfLeftEmpty(dailyNote, DailyDaysOpenInEditor.openDays())
+            Unit
+        }
+
+    override suspend fun deleteDailyNotesLeftEmpty(): Int =
+        withContext(Dispatchers.IO) {
+            withSyncCoordinatorWaitingAtMost(EMPTY_DAILY_NOTE_CLEANUP_MAX_WAIT) {
+                val openDays = DailyDaysOpenInEditor.openDays()
+                noteDao.getAllDailyNoteMetadata(ACCOUNT_SPACE_ID).count { dailyNote -> deleteDailyNoteIfLeftEmpty(dailyNote, openDays) }
+            } ?: 0
+        }
+
+    private suspend fun deleteDailyNoteIfLeftEmpty(dailyNote: NoteMetadataEntity, openDays: Set<String>): Boolean {
+        val dateString = dailyNote.dateString ?: return false
+        if (dateString == "global_pinned" || dateString in openDays || dailyNote.trashedAt != null) return false
+        val blocks = getDailyNote(dateString)?.blocks.orEmpty()
+        if (!blocks.holdsOnlyEmptyTextLines()) return false
+        permanentlyDeleteNote(dailyNote.noteId, deletedAt = dailyNote.updatedAt)
+        return true
+    }
 
     private suspend fun mergeDuplicateDailyNoteGroup(
         spaceId: String,
