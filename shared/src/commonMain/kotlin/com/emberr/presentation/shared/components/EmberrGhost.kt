@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.sin
 
@@ -19,7 +18,6 @@ private const val EMBERR_GHOST_FILL_FRACTION = 0.8f
 @Composable
 fun EmberrGhost(modifier: Modifier = Modifier) {
     val catColors = emberrCatColors()
-    val cloakPath = remember { Path() }
     var phase by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
@@ -39,8 +37,7 @@ fun EmberrGhost(modifier: Modifier = Modifier) {
         val leanDegrees = sin(phase * 1.3f) * 2f
 
         rotate(degrees = leanDegrees, pivot = catCenter) {
-            cloakPath.traceEmberrCatCloak(phase)
-            drawEmberrCat(cloakPath, phase, catTopLeft, catSize, catColors)
+            drawEmberrLogo(catTopLeft, catSize, catColors.face)
         }
     }
 }
