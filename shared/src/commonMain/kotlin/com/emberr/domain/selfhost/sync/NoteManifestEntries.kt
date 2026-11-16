@@ -108,6 +108,16 @@ internal fun manifestEntryForTombstone(tombstone: SelfHostDeletedNoteEntity): Se
     )
 }
 
+internal fun noteIdsWhoseFileTheServerStillLists(
+    tombstones: List<SelfHostDeletedNoteEntity>,
+    serverEntries: List<SelfHostManifestEntry>
+): Set<String> {
+    val liveServerEntryIds = serverEntries.filterNot { it.isDeleted }.mapTo(HashSet()) { it.entryId }
+    return tombstones
+        .filter { tombstone -> manifestEntryForTombstone(tombstone).entryId in liveServerEntryIds }
+        .mapTo(HashSet()) { it.noteId }
+}
+
 internal fun dailyManifestEntryId(spaceId: String, dateString: String): String =
     "daily_${spaceId}_$dateString"
 

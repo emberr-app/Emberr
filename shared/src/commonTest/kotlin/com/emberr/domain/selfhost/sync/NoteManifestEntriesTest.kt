@@ -2,6 +2,7 @@ package com.emberr.domain.selfhost.sync
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -39,6 +40,29 @@ class NoteManifestEntriesTest {
         updatedAt = updatedAt,
         filePath = ""
     )
+
+    private fun dailyTombstone(noteId: String, dateString: String) = SelfHostDeletedNoteEntity(
+        noteId = noteId,
+        isDaily = true,
+        dateString = dateString,
+        deletedAt = 2000L,
+        spaceId = ACCOUNT_SPACE_ID
+    )
+
+    @Test
+    fun aDeletedDayThatNeverReachedTheServerNeedsNoFileDeleteButOneTheServerListsDoes() {
+        val serverEntries = listOf(
+            dailyEntry(ACCOUNT_SPACE_ID, "2026-11-20", updatedAt = 1000L),
+            dailyEntry(ACCOUNT_SPACE_ID, "2026-11-22", updatedAt = 1000L).copy(isDeleted = true)
+        )
+        val tombstones = listOf(
+            dailyTombstone("on-server", "2026-11-20"),
+            dailyTombstone("never-sent", "2026-11-21"),
+            dailyTombstone("already-deleted-there", "2026-11-22")
+        )
+
+        assertEquals(setOf("on-server"), noteIdsWhoseFileTheServerStillLists(tombstones, serverEntries))
+    }
 
     private fun manifestWithDeletedGroceriesAndLocalNoteEditedAt(updatedAt: Long): List<Pair<String, Boolean>> {
         val deletion = SelfHostManifestEntry(
