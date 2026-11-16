@@ -331,6 +331,7 @@ class CloudSyncEngine(
         }
 
         val accountMerge = mergeDailyNotesIntoAccount()
+        deleteDailyNotesLeftEmpty()
         streams.filterNot { it.isAccountStream }.forEach { stream -> pushStream(sessionToken, stream, counts) }
         noteSync.pushNotes(sessionToken, streams, counts)
         listSync.pushLists(
@@ -353,6 +354,15 @@ class CloudSyncEngine(
             throw cancellation
         } catch (_: Exception) {
             null
+        }
+
+    private suspend fun deleteDailyNotesLeftEmpty(): Int =
+        try {
+            noteRepository.deleteDailyNotesLeftEmpty()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            0
         }
 
     private suspend fun moveActiveSpaceIfSpacesChanged(counts: SyncPassCounts) {

@@ -17,6 +17,7 @@ import com.emberr.domain.util.eventbus.AiEventBus
 import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
+import com.emberr.domain.util.sync.DailyDaysOpenInEditor
 import com.emberr.domain.util.sync.NoteSyncEvent
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
@@ -514,6 +515,11 @@ class DailyEditorViewModel(
         }
     }
 
+    override fun onCleared() {
+        super.onCleared()
+        DailyDaysOpenInEditor.closeEditor(editor = this)
+    }
+
     override suspend fun getNoteTitleForReminder(): String =
         getString(Res.string.notifications_daily_title, currentDateString ?: getString(Res.string.notifications_note))
 
@@ -543,6 +549,7 @@ class DailyEditorViewModel(
     fun loadDailyNote(dateString: String) {
         if (currentDateString == dateString) return
         currentDateString = dateString
+        DailyDaysOpenInEditor.showDay(editor = this, dateString = dateString)
         editorDiskReconciler.forgetBlocksShown()
         _loadedDateString.value = null
 
@@ -603,6 +610,7 @@ class DailyEditorViewModel(
         val wasLoaded = _loadedDateString.value == dateToSave
 
         _selectedDate.value = date
+        DailyDaysOpenInEditor.showDay(editor = this, dateString = date.toString())
         currentDateString = null
         _loadedDateString.value = null
         _blocks.value = emptyList()
@@ -615,6 +623,7 @@ class DailyEditorViewModel(
                         SyncCoordinator.mutex.withLock {
                             val reconciled = reconcileWithDisk(dateToSave, blocksToSave)
                             saveDayUnlessNothingChanged(dateToSave, reconciled)
+                            repository.deleteDailyNoteIfLeftEmptyWhileSyncLockHeld(dateToSave)
                         }
                     }
                 } catch (e: Exception) {
