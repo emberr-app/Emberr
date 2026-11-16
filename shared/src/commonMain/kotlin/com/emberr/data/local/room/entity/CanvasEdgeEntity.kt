@@ -35,5 +35,7 @@ data class CanvasEdgeEntity(
     val createdAt: Long,
     val updatedAt: Long,
     val isDeleted: Boolean = false,
-    val label: String? = null
+    val label: String? = null,
+    val color: String? = null,
+    val linePattern: String? = null
 )

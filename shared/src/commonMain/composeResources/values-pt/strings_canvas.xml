@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">Linha contínua</string>
     <string name="canvas_line_dotted_line">Linha pontilhada</string>
     <string name="canvas_line_dashed_line">Linha tracejada</string>
+    <string name="canvas_line_dash_dot_line">Linha traço-ponto</string>
 
     <string name="canvas_show_dots">Mostrar pontos</string>
     <string name="canvas_hide_dots">Ocultar pontos</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">Excluir caixa</string>
     <string name="canvas_box_color">Cor da caixa</string>
+    <string name="canvas_delete_arrow">Excluir seta</string>
+    <string name="canvas_arrow_color">Cor da seta</string>
     <string name="canvas_paste_image">Colar imagem</string>
     <string name="canvas_adding_image">Adicionando imagem...</string>
     <string name="canvas_add_label">Adicionar rótulo</string>

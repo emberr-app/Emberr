@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">실선</string>
     <string name="canvas_line_dotted_line">점선</string>
     <string name="canvas_line_dashed_line">파선</string>
+    <string name="canvas_line_dash_dot_line">일점쇄선</string>
 
     <string name="canvas_show_dots">점 표시</string>
     <string name="canvas_hide_dots">점 숨기기</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">상자 삭제</string>
     <string name="canvas_box_color">상자 색상</string>
+    <string name="canvas_delete_arrow">화살표 삭제</string>
+    <string name="canvas_arrow_color">화살표 색상</string>
     <string name="canvas_paste_image">이미지 붙여넣기</string>
     <string name="canvas_adding_image">이미지 추가 중...</string>
     <string name="canvas_add_label">라벨 추가</string>

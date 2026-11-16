@@ -113,7 +113,8 @@ class NotePayloadRoundTripTest {
         val deletedNode = liveNode.copy(nodeId = "node-2", text = "", updatedAt = 300L, isDeleted = true)
         val edge = CanvasEdgeEntity(
             edgeId = "edge-1", noteId = metadata.noteId, fromNodeId = "node-1", fromSide = CanvasSide.RIGHT,
-            toNodeId = "node-2", toSide = CanvasSide.LEFT, createdAt = 100L, updatedAt = 250L
+            toNodeId = "node-2", toSide = CanvasSide.LEFT, createdAt = 100L, updatedAt = 250L,
+            color = "blue", linePattern = "dash_dot"
         )
         val stroke = CanvasStrokeEntity(
             strokeId = "stroke-1", noteId = metadata.noteId, tool = CanvasStrokeTool.HIGHLIGHTER, x = 5f, y = 6f,

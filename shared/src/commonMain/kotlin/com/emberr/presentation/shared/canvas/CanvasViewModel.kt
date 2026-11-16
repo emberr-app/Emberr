@@ -520,6 +520,16 @@ class CanvasViewModel(
         if (cleanedLabel != edge.label) updateEdge(edgeId) { it.copy(label = cleanedLabel) }
     }
 
+    fun setEdgeColor(edgeId: String, colorName: String?) {
+        beginUndoStep()
+        updateEdge(edgeId) { it.copy(color = colorName) }
+    }
+
+    fun setEdgeLinePattern(edgeId: String, linePattern: String?) {
+        beginUndoStep()
+        updateEdge(edgeId) { it.copy(linePattern = linePattern) }
+    }
+
     fun deleteEdge(edgeId: String) {
         val current = _canvas.value
         val deletedEdge = current.edges.firstOrNull { it.edgeId == edgeId } ?: return

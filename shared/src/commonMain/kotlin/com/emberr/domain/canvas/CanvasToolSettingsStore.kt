@@ -10,6 +10,7 @@ private const val TEXT_SETTINGS_NAME = "TEXT"
 private const val LINE_STYLE_SETTINGS_NAME = "LINE_STYLE"
 const val LINE_PATTERN_DOTTED = "dotted"
 const val LINE_PATTERN_DASHED = "dashed"
+const val LINE_PATTERN_DASH_DOT = "dash_dot"
 
 enum class CanvasLineStyle(val pattern: String?, val hasArrowHead: Boolean) {
     ARROW(null, true),
