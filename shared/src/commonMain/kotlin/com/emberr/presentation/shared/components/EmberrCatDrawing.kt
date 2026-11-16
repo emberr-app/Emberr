@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
-import com.emberr.ui.theme.LocalAppIsDark
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -26,8 +25,8 @@ private const val CLOAK_SWAY_STRENGTH = 1.0f
 private const val CLOAK_SPEED = 2.4f
 private const val CLOAK_TOP_Y = 68f
 private const val CLOAK_HEIGHT = 22f
-private const val EYE_RADIUS_X = 6.2f
-private const val EYE_RADIUS_Y = 9f
+private const val EYE_RADIUS_X = 8f
+private const val EYE_RADIUS_Y = 10f
 
 private val LeftEarPivot = Offset(33f, 40f)
 private val RightEarPivot = Offset(67f, 40f)
@@ -64,12 +63,7 @@ internal fun emberrCatColors(
     background: Color = MaterialTheme.colorScheme.background,
     foreground: Color = MaterialTheme.colorScheme.onBackground
 ): EmberrCatColors {
-    val cloak = MaterialTheme.colorScheme.outline
-    return if (LocalAppIsDark.current) {
-        EmberrCatColors(face = foreground, outline = foreground, eyes = background, cloak = cloak)
-    } else {
-        EmberrCatColors(face = background, outline = foreground, eyes = foreground, cloak = cloak)
-    }
+    return EmberrCatColors(face = foreground, outline = foreground, eyes = background, cloak = foreground)
 }
 
 internal fun Path.traceEmberrCatCloak(phase: Float) {
