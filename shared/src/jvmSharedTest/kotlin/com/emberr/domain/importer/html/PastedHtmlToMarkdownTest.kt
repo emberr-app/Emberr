@@ -32,7 +32,7 @@ class PastedHtmlToMarkdownTest {
 
     @Test
     fun emptyLinesFromDocsAndWebPagesBecomeEmptyLineMarkersButTrailingOnesAreDropped() {
-        val copiedFromDocs = "<b id=\"docs-internal-guid-2\"><p><span>Top</span></p><br><br><p><span>Bottom</span></p><br></b>"
+        val copiedFromDocs = "<b style=\"font-weight:normal;\" id=\"docs-internal-guid-2\"><p><span>Top</span></p><br><br><p><span>Bottom</span></p><br></b>"
         val copiedFromWebPage = "<p>Top</p><p><br></p><p>&nbsp;</p><div>Bottom<br><br></div>"
 
         assertEquals("Top\n\n&nbsp;\n\n&nbsp;\n\nBottom", PastedHtmlToMarkdown.markdownOf(copiedFromDocs))

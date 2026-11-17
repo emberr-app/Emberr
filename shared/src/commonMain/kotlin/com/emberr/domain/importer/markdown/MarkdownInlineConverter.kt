@@ -74,6 +74,7 @@ internal class MarkdownInlineConverter(
     private val parts = mutableListOf<InlinePart>()
     private var words = StyledTextBuilder()
     private var htmlStyle = CharacterStyle()
+    private val openSpanTextColorNames = mutableListOf<String?>()
 
     fun convert(nodes: List<ASTNode>): List<InlinePart> {
         nodes.forEach { node -> visit(node, CharacterStyle()) }
@@ -182,7 +183,14 @@ internal class MarkdownInlineConverter(
                 highlight = isOpening,
                 highlightColorName = if (isOpening) highlightColorNameIn(match.groupValues[3]) else null
             )
-            "span" -> htmlStyle = htmlStyle.copy(textColorName = if (isOpening) textColorNameIn(match.groupValues[3]) else null)
+            "span" -> {
+                if (isOpening) {
+                    openSpanTextColorNames += textColorNameIn(match.groupValues[3]) ?: htmlStyle.textColorName
+                } else {
+                    openSpanTextColorNames.removeLastOrNull()
+                }
+                htmlStyle = htmlStyle.copy(textColorName = openSpanTextColorNames.lastOrNull())
+            }
             "img", "iframe" -> addHtmlMedia(match.groupValues[2], match.groupValues[3], style)
         }
     }

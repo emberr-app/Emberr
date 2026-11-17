@@ -3,6 +3,8 @@ package com.emberr.domain.importer.html
 import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.util.export.InlineMarkdownFormatter
 import com.emberr.domain.util.export.MARKDOWN_EMPTY_LINE
+import com.emberr.domain.util.export.NON_BREAKING_SPACE
+import com.emberr.domain.util.export.codeFenceFor
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -12,7 +14,6 @@ private val skippedTags = setOf("head", "script", "style", "title", "meta", "lin
 private val headingTags = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 private val inlineTagsThatMayCarryHighlight = setOf("span", "mark", "font", "b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "a", "code", "sub", "sup", "small")
 private val whitespaceRun = Regex("\\s+")
-private const val NON_BREAKING_SPACE = '\u00A0'
 
 object PastedHtmlToMarkdown {
 
@@ -91,7 +92,9 @@ private class MarkdownLineWriter {
             }
             tag == "pre" -> {
                 finishLine()
-                addLine(null, "```\n" + element.wholeText().trimEnd('\n') + "\n```")
+                val code = element.wholeText().trimEnd('\n')
+                val fence = codeFenceFor(code)
+                addLine(null, "$fence\n$code\n$fence")
                 foundFormatting = true
             }
             tag == "table" -> visitTable(element, style, context)

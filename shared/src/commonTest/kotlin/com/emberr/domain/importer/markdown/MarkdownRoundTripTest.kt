@@ -92,6 +92,21 @@ class MarkdownRoundTripTest {
     }
 
     @Test
+    fun blankLinesInsideCodeNestedInAListStayInTheCode() {
+        val code = "first\n\n\nlast"
+        val blocks = listOf(
+            BulletedListBlock(id = "outer", text = "Outer"),
+            BulletedListBlock(id = "inner", text = "Inner", indentationLevel = 1),
+            CodeBlock(id = "code", code = code, language = "kotlin", indentationLevel = 2)
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val importedBlocks = ImportedNoteConverter.convert("Nested code.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
+
+        assertEquals(code, importedBlocks.filterIsInstance<CodeBlock>().single().code)
+    }
+
+    @Test
     fun taskDetailsExportedByEmberrComeBackOnTheSameTask() {
         val timeZone = TimeZone.currentSystemDefault()
         fun timestampAt(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =

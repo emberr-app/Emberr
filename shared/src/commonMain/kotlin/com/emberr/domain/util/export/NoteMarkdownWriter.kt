@@ -300,7 +300,7 @@ object NoteMarkdownWriter {
     }
 
     private fun renderCode(block: CodeBlock): String {
-        val fence = "`".repeat(longestBacktickRun(block.code).coerceAtLeast(2) + 1)
+        val fence = codeFenceFor(block.code)
         val language = if (block.language.isBlank() || block.language == DEFAULT_CODE_LANGUAGE) {
             ""
         } else {
@@ -455,20 +455,6 @@ object NoteMarkdownWriter {
         for (character in text) {
             if (character == '\n' || character == '\r') append(' ') else append(character)
         }
-    }
-
-    private fun longestBacktickRun(text: String): Int {
-        var longestRun = 0
-        var currentRun = 0
-        for (character in text) {
-            if (character == '`') {
-                currentRun++
-                if (currentRun > longestRun) longestRun = currentRun
-            } else {
-                currentRun = 0
-            }
-        }
-        return longestRun
     }
 
     private fun exportedMediaLinkTargetOf(localFilePath: String?, options: RenderOptions): String? {

@@ -563,7 +563,7 @@ private class MarkdownBlockBuilder(
 
     private fun addHtmlBlock(htmlBlock: ASTNode, indentation: Int) {
         val html = document.textOf(htmlBlock).replace(htmlCommentPattern, "")
-        if (html.isNotBlank() && addEmptyLines(html, indentation)) return
+        if (addEmptyLines(html, indentation)) return
         var textStart = 0
         htmlMediaTag.findAll(html).forEach { tag ->
             addHtmlText(html.substring(textStart, tag.range.first), indentation)
