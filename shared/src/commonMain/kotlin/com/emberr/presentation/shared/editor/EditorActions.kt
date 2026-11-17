@@ -35,6 +35,9 @@ interface EditorActions {
     fun onFocusBlock(id: String)
     fun onChangeBlockType(type: String)
     fun onToggleFormat(format: String)
+    fun onFormattingShortcut(format: String) {
+        if (!GlobalEditorState.currentSelection.collapsed) onToggleFormat(format)
+    }
     fun onAdjustIndentation(increase: Boolean)
     fun onSetBlockAlignment(alignment: TextAlignment)
     fun onEnterPressed(id: String, before: String, after: String)

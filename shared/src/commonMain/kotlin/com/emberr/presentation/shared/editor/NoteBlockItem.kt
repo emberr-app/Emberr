@@ -490,7 +490,8 @@ fun NoteBlockItem(
                                     onSlashMenuConfirm = {
                                         slashMenuFilteredItems.getOrNull(slashMenuSelectedIndex)?.action?.invoke()
                                     },
-                                    onSlashMenuDismiss = onDismissSlashMenu
+                                    onSlashMenuDismiss = onDismissSlashMenu,
+                                    onFormattingShortcut = { format -> actions.onFormattingShortcut(format) }
                                 )
                             }
 

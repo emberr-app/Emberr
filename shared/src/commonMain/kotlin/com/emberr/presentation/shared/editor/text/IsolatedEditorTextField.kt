@@ -65,6 +65,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.markdown.PastedText
@@ -141,7 +142,8 @@ fun IsolatedEditorTextField(
     isSlashMenuOpen: Boolean = false,
     onSlashMenuNavigate: (delta: Int) -> Unit = {},
     onSlashMenuConfirm: () -> Unit = {},
-    onSlashMenuDismiss: () -> Unit = {}
+    onSlashMenuDismiss: () -> Unit = {},
+    onFormattingShortcut: (String) -> Unit = {}
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(initialText, TextRange.Zero)) }
     var lastSentText by remember { mutableStateOf(initialText) }
@@ -719,6 +721,12 @@ fun IsolatedEditorTextField(
                             else -> false
                         }
                         if (handled) return@onPreviewKeyEvent true
+                    }
+
+                    val shortcutFormat = if (isCodeBlock || isTextSelectedAcrossBlocks) null else formatForShortcut(event)
+                    if (shortcutFormat != null) {
+                        onFormattingShortcut(shortcutFormat)
+                        return@onPreviewKeyEvent true
                     }
 
                     val isCopyShortcut = event.type == KeyEventType.KeyDown &&

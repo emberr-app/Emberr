@@ -4,7 +4,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +47,7 @@ private val StartPlacement = TooltipPlacement.ComponentRect(
 actual fun IconTooltip(
     text: String?,
     position: IconTooltipPosition,
+    shortcutHint: String?,
     content: @Composable () -> Unit
 ) {
     if (text == null) {
@@ -52,16 +56,29 @@ actual fun IconTooltip(
     }
     TooltipArea(
         tooltip = {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.surface, TooltipShape)
                     .emberrBorder(TooltipShape)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
-            )
+            ) {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+                if (shortcutHint != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = shortcutHint,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        maxLines = 1
+                    )
+                }
+            }
         },
         delayMillis = TOOLTIP_DELAY_MILLIS,
         tooltipPlacement = when (position) {

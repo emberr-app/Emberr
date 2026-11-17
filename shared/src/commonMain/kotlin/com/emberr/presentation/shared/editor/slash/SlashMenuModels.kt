@@ -19,7 +19,8 @@ data class SlashMenuItemData(
     val icon: SlashMenuIcon,
     val action: () -> Unit,
     val submenuSections: List<SlashMenuSectionData>?,
-    val searchWords: List<String> = emptyList()
+    val searchWords: List<String> = emptyList(),
+    val shortcutHint: String? = null
 ) {
     constructor(label: String, icon: SlashMenuIcon, action: () -> Unit) : this(label, icon, action, null)
 }

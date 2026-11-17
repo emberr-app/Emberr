@@ -34,6 +34,7 @@ import com.emberr.presentation.shared.components.EmberrShadowSpotColorSoft
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.editor.formatting.removeHighlightMark
+import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
@@ -62,19 +63,19 @@ internal fun InlineFormatButtons(
     onHighlightClick: () -> Unit,
     enabled: Boolean = true
 ) {
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_bold), onClick = { onToggleFormat("bold") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_bold), shortcutHint = shortcutHintForFormat("bold"), onClick = { onToggleFormat("bold") }) {
         Icon(painterResource(Res.drawable.format_bold), stringResource(Res.string.editor_format_bold), tint = tint, modifier = Modifier.size(iconSize - 4.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_italic), onClick = { onToggleFormat("italic") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_italic), shortcutHint = shortcutHintForFormat("italic"), onClick = { onToggleFormat("italic") }) {
         Icon(painterResource(Res.drawable.italic), stringResource(Res.string.editor_format_italic), tint = tint, modifier = Modifier.size(iconSize - 4.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_strikethrough), onClick = { onToggleFormat("strike") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_strikethrough), shortcutHint = shortcutHintForFormat("strike"), onClick = { onToggleFormat("strike") }) {
         Icon(painterResource(Res.drawable.text_x), stringResource(Res.string.editor_format_strikethrough), tint = tint, modifier = Modifier.size(iconSize - 2.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_underline), onClick = { onToggleFormat("underline") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_underline), shortcutHint = shortcutHintForFormat("underline"), onClick = { onToggleFormat("underline") }) {
         Icon(painterResource(Res.drawable.underline), stringResource(Res.string.editor_format_underline), tint = tint, modifier = Modifier.size(iconSize - 2.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_highlight), onClick = onHighlightClick) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_highlight), shortcutHint = shortcutHintForFormat("highlight"), onClick = onHighlightClick) {
         Icon(painterResource(Res.drawable.text_highlight), stringResource(Res.string.editor_format_highlight), tint = tint, modifier = Modifier.size(iconSize + 1.dp))
     }
 }
@@ -147,10 +148,11 @@ private val FloatingSwatchSize = 30.dp
 internal fun ToolbarButton(
     enabled: Boolean = true,
     tooltip: String? = null,
+    shortcutHint: String? = null,
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    IconTooltip(text = tooltip, position = IconTooltipPosition.Above) {
+    IconTooltip(text = tooltip, position = IconTooltipPosition.Above, shortcutHint = shortcutHint) {
         Box(
             modifier = Modifier
                 .size(ToolbarButtonSize)

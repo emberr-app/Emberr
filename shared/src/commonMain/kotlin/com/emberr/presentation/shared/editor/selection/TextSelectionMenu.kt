@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData
@@ -103,11 +104,16 @@ fun TextSelectionMenu(
                     emptyList()
                 } else {
                     listOf(
-                        SlashMenuItemData(stringResource(Res.string.editor_format_bold), Res.drawable.format_bold, 13.dp, closeThen { toggleFormat("bold") }),
-                        SlashMenuItemData(stringResource(Res.string.editor_format_italic), Res.drawable.italic, 13.dp, closeThen { toggleFormat("italic") }),
-                        SlashMenuItemData(stringResource(Res.string.editor_format_underline), Res.drawable.underline, 15.dp, closeThen { toggleFormat("underline") }),
-                        SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { toggleFormat("strike") }),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_bold), Res.drawable.format_bold, 13.dp, closeThen { toggleFormat("bold") })
+                            .copy(shortcutHint = shortcutHintForFormat("bold")),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_italic), Res.drawable.italic, 13.dp, closeThen { toggleFormat("italic") })
+                            .copy(shortcutHint = shortcutHintForFormat("italic")),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_underline), Res.drawable.underline, 15.dp, closeThen { toggleFormat("underline") })
+                            .copy(shortcutHint = shortcutHintForFormat("underline")),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { toggleFormat("strike") })
+                            .copy(shortcutHint = shortcutHintForFormat("strike")),
                         SlashMenuItemData(stringResource(Res.string.editor_format_highlight), Res.drawable.text_highlight, 19.dp) { isChoosingHighlightColor = true }
+                            .copy(shortcutHint = shortcutHintForFormat("highlight"))
                     )
                 }
                 SlashMenuList(

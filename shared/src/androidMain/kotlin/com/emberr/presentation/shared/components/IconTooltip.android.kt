@@ -22,6 +22,7 @@ private val TooltipShape = RoundedCornerShape(50)
 actual fun IconTooltip(
     text: String?,
     position: IconTooltipPosition,
+    shortcutHint: String?,
     content: @Composable () -> Unit
 ) {
     if (text == null) {
