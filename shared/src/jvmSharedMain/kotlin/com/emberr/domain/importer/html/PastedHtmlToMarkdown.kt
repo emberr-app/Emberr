@@ -123,9 +123,15 @@ private class MarkdownLineWriter {
 
     private fun visitTable(table: Element, style: InlineStyle, context: BlockContext) {
         finishLine()
-        table.select("tr").forEach { row ->
+        val cellsByRow = rowsOf(table).map { row -> row.children().filter { it.normalName() == "td" || it.normalName() == "th" } }
+        if (isSimpleGrid(cellsByRow)) {
+            addLine(null, markdownTableOf(cellsByRow, style))
+            foundFormatting = true
+            return
+        }
+        cellsByRow.forEach { cells ->
             startLine(LineKind.Paragraph, context)
-            row.children().filter { it.normalName() == "td" || it.normalName() == "th" }.forEachIndexed { index, cell ->
+            cells.forEachIndexed { index, cell ->
                 if (index > 0) appendText(" | ", InlineStyle(), context)
                 isInsideTableCell = true
                 visitChildren(cell, styleOf(cell, style), context)
@@ -133,6 +139,51 @@ private class MarkdownLineWriter {
             }
             finishLine()
         }
+    }
+
+    private fun rowsOf(table: Element): List<Element> = table.children().flatMap { child ->
+        when (child.normalName()) {
+            "tr" -> listOf(child)
+            "thead", "tbody", "tfoot" -> child.children().filter { it.normalName() == "tr" }
+            else -> emptyList()
+        }
+    }
+
+    private fun isSimpleGrid(cellsByRow: List<List<Element>>): Boolean {
+        val columnCount = cellsByRow.firstOrNull()?.size ?: return false
+        if (cellsByRow.size < 2 || columnCount < 2) return false
+        return cellsByRow.all { cells ->
+            cells.size == columnCount && cells.all { cell ->
+                spanOf(cell, "colspan") == 1 && spanOf(cell, "rowspan") == 1 && cell.selectFirst("table") == null
+            }
+        }
+    }
+
+    private fun spanOf(cell: Element, attribute: String): Int = cell.attr(attribute).toIntOrNull() ?: 1
+
+    private fun markdownTableOf(cellsByRow: List<List<Element>>, style: InlineStyle): String {
+        val columnCount = cellsByRow.first().size
+        val rowLines = cellsByRow.map { cells ->
+            cells.joinToString(" | ", prefix = "| ", postfix = " |") { cell -> markdownOfCell(cell, style) }
+        }
+        val separatorLine = List(columnCount) { "---" }.joinToString(" | ", prefix = "| ", postfix = " |")
+        return (listOf(rowLines.first(), separatorLine) + rowLines.drop(1)).joinToString("\n")
+    }
+
+    private fun markdownOfCell(cell: Element, style: InlineStyle): String {
+        val cellWriter = MarkdownLineWriter()
+        cellWriter.isInsideTableCell = true
+        cellWriter.visitChildren(cell, styleOf(cell, style), BlockContext())
+        return cellWriter.markdownOfCurrentLine().replace("|", "\\|")
+    }
+
+    private fun markdownOfCurrentLine(): String {
+        val lineText = text.toString().trimEnd()
+        val lineSpans = spans.mapNotNull { span ->
+            val end = span.end.coerceAtMost(lineText.length)
+            if (span.start >= end) null else span.copy(end = end)
+        }
+        return InlineMarkdownFormatter.toMarkdown(lineText, lineSpans)
     }
 
     private fun visitLink(link: Element, style: InlineStyle, context: BlockContext) {
@@ -186,14 +237,9 @@ private class MarkdownLineWriter {
     }
 
     fun finishLine() {
-        val lineText = text.toString().trimEnd()
-        if (lineText.isNotBlank()) {
-            val lineSpans = spans.mapNotNull { span ->
-                val end = span.end.coerceAtMost(lineText.length)
-                if (span.start >= end) null else span.copy(end = end)
-            }
+        if (text.isNotBlank()) {
             val quotePrefix = "> ".repeat(quoteDepth)
-            addLine(kind, quotePrefix + prefixOf(kind) + InlineMarkdownFormatter.toMarkdown(lineText, lineSpans))
+            addLine(kind, quotePrefix + prefixOf(kind) + markdownOfCurrentLine())
             if (quoteDepth > 0) foundFormatting = true
         }
         text.clear()

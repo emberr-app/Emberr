@@ -22,6 +22,15 @@ class PastedHtmlToMarkdownTest {
     }
 
     @Test
+    fun aSimpleGridBecomesATableAndAMergedCellTableStaysAsLines() {
+        val simpleGrid = "<table><tbody><tr><th>Item</th><th>Who</th></tr><tr><td><b>Fuel</b></td><td>Ben | Ana</td></tr></tbody></table>"
+        val mergedCells = "<table><tr><td colspan=\"2\"><b>Title</b></td></tr><tr><td>a</td><td>b</td></tr></table>"
+
+        assertEquals("| Item | Who |\n| --- | --- |\n| **Fuel** | Ben \\| Ana |", PastedHtmlToMarkdown.markdownOf(simpleGrid))
+        assertEquals("**Title**\n\na | b", PastedHtmlToMarkdown.markdownOf(mergedCells))
+    }
+
+    @Test
     fun htmlWithoutFormattingIsLeftToThePlainPaste() {
         assertNull(PastedHtmlToMarkdown.markdownOf("<p>Just some text</p><p>and another line with ** stars</p>"))
     }
