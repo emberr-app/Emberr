@@ -64,6 +64,7 @@ private data class RenderOptions(
     val personNamesById: Map<String, String>,
     val canvasPathsByNoteId: Map<String, String>,
     val vaultLinks: VaultLinks?,
+    val marksEmptyLines: Boolean,
     val timeZone: TimeZone
 )
 
@@ -77,7 +78,8 @@ object NoteMarkdownWriter {
         attachmentPathsByStoredName: Map<String, String> = emptyMap(),
         personNamesById: Map<String, String> = emptyMap(),
         canvasPathsByNoteId: Map<String, String> = emptyMap(),
-        vaultLinks: VaultLinks? = null
+        vaultLinks: VaultLinks? = null,
+        marksEmptyLines: Boolean = true
     ): String {
         val visibleBlocks = blocks.filter { !it.isDeleted }
         val options = RenderOptions(
@@ -87,6 +89,7 @@ object NoteMarkdownWriter {
             personNamesById = personNamesById,
             canvasPathsByNoteId = canvasPathsByNoteId,
             vaultLinks = vaultLinks,
+            marksEmptyLines = marksEmptyLines,
             timeZone = TimeZone.currentSystemDefault()
         )
 
@@ -118,7 +121,7 @@ object NoteMarkdownWriter {
         }
 
         val indentsByLevel = mutableListOf("")
-        return joinRenderedBlocks(outerBlocks) { block ->
+        return joinRenderedBlocks(outerBlocks, options) { block ->
             val level = (block.indentationLevel - indentationToIgnore).coerceIn(0, minOf(indentsByLevel.lastIndex, MAX_INDENT_LEVELS))
             val indent = indentsByLevel[level]
             val renderedBlock = renderBlock(block, options, indent)
@@ -158,26 +161,38 @@ object NoteMarkdownWriter {
 
     private fun joinRenderedBlocks(
         blocks: List<NoteBlock>,
+        options: RenderOptions,
         render: (NoteBlock) -> String
     ): String {
         val output = StringBuilder()
         var previousBlock: NoteBlock? = null
+        var emptyLinesAbove = 0
 
         for (block in blocks) {
+            if (block is TextBlock && block.text.isBlank()) {
+                if (output.isNotEmpty()) emptyLinesAbove++
+                continue
+            }
             val rendered = render(block)
             if (rendered.isEmpty()) continue
 
             if (output.isNotEmpty()) {
-                val staysTight = previousBlock != null &&
+                val staysTight = emptyLinesAbove == 0 &&
+                    previousBlock != null &&
                     isListStyleBlock(previousBlock) &&
                     isListStyleBlock(block)
                 output.append(if (staysTight) "\n" else "\n\n")
+                output.append(emptyLinesText(emptyLinesAbove, indent = rendered.takeWhile { it == ' ' }, options))
             }
             output.append(rendered)
             previousBlock = block
+            emptyLinesAbove = 0
         }
         return output.toString()
     }
+
+    private fun emptyLinesText(count: Int, indent: String, options: RenderOptions): String =
+        if (options.marksEmptyLines) "$indent$MARKDOWN_EMPTY_LINE\n\n".repeat(count) else "\n".repeat(count)
 
     private fun isListStyleBlock(block: NoteBlock): Boolean = when (block) {
         is CheckboxBlock, is BulletedListBlock, is NumberedListBlock, is ToggleBlock -> true

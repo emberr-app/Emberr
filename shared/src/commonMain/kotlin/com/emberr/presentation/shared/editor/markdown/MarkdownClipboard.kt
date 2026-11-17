@@ -48,7 +48,12 @@ fun ClipboardManager.copyEmberrMarkdown(markdown: String, copiedBlocks: List<Not
 
 fun ClipboardManager.copyEmberrBlocks(blocks: List<NoteBlock>, linkableNotes: List<NoteMetadataEntity>) {
     val noteTitlesById = linkableNotes.associate { it.noteId to it.title }
-    val markdown = NoteMarkdownWriter.writeMarkdown(blocks, noteTitlesById = noteTitlesById, personNamesById = linkableNotes.personNamesById())
+    val markdown = NoteMarkdownWriter.writeMarkdown(
+        blocks,
+        noteTitlesById = noteTitlesById,
+        personNamesById = linkableNotes.personNamesById(),
+        marksEmptyLines = false
+    )
     copyEmberrMarkdown(markdown, blocks)
 }
 

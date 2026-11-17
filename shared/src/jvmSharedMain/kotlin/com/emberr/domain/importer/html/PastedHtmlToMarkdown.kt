@@ -2,6 +2,7 @@ package com.emberr.domain.importer.html
 
 import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.util.export.InlineMarkdownFormatter
+import com.emberr.domain.util.export.MARKDOWN_EMPTY_LINE
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -11,6 +12,7 @@ private val skippedTags = setOf("head", "script", "style", "title", "meta", "lin
 private val headingTags = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 private val inlineTagsThatMayCarryHighlight = setOf("span", "mark", "font", "b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "a", "code", "sub", "sup", "small")
 private val whitespaceRun = Regex("\\s+")
+private const val NON_BREAKING_SPACE = '\u00A0'
 
 object PastedHtmlToMarkdown {
 
@@ -34,6 +36,7 @@ private data class BlockContext(val listDepth: Int = 0, val quoteDepth: Int = 0)
 
 private sealed interface LineKind {
     data object Paragraph : LineKind
+    data object EmptyLine : LineKind
     data class Heading(val level: Int) : LineKind
     data class ListItem(val isOrdered: Boolean, val number: Int, val depth: Int, val checked: Boolean? = null) : LineKind
 }
@@ -67,7 +70,7 @@ private class MarkdownLineWriter {
                 appendText(" ", style, context)
                 visitChildren(element, style, context)
             }
-            tag == "br" -> finishLine()
+            tag == "br" -> if (text.isBlank()) addEmptyLine(context) else finishLine()
             tag == "hr" -> {
                 finishLine()
                 addLine(null, "---")
@@ -101,6 +104,7 @@ private class MarkdownLineWriter {
             element.isBlock -> {
                 if (text.isNotBlank()) finishLine()
                 quoteDepth = context.quoteDepth
+                if (holdsOnlyASpace(element)) addEmptyLine(context)
                 visitChildren(element, style, context)
                 finishLine()
             }
@@ -251,8 +255,17 @@ private class MarkdownLineWriter {
         finishedLines += lineKind to line
     }
 
+    private fun addEmptyLine(context: BlockContext) {
+        if (kind == LineKind.Paragraph && context.quoteDepth == 0 && finishedLines.isNotEmpty()) addLine(LineKind.EmptyLine, MARKDOWN_EMPTY_LINE)
+    }
+
+    private fun holdsOnlyASpace(element: Element): Boolean {
+        val wholeText = element.wholeText()
+        return NON_BREAKING_SPACE in wholeText && wholeText.isBlank() && element.selectFirst("br, img") == null
+    }
+
     private fun prefixOf(lineKind: LineKind): String = when (lineKind) {
-        LineKind.Paragraph -> ""
+        LineKind.Paragraph, LineKind.EmptyLine -> ""
         is LineKind.Heading -> "#".repeat(lineKind.level) + " "
         is LineKind.ListItem -> {
             val marker = if (lineKind.isOrdered) "${lineKind.number}. " else "- "
@@ -266,11 +279,13 @@ private class MarkdownLineWriter {
     }
 
     fun markdownIfFormatted(): String? {
-        if (!foundFormatting || finishedLines.isEmpty()) return null
+        val lines = finishedLines.dropLastWhile { (lineKind, _) -> lineKind == LineKind.EmptyLine }
+        val keepsEmptyLines = lines.any { (lineKind, _) -> lineKind == LineKind.EmptyLine }
+        if (!(foundFormatting || keepsEmptyLines) || lines.isEmpty()) return null
         return buildString {
-            finishedLines.forEachIndexed { index, (lineKind, line) ->
+            lines.forEachIndexed { index, (lineKind, line) ->
                 if (index > 0) {
-                    val previousKind = finishedLines[index - 1].first
+                    val previousKind = lines[index - 1].first
                     append(if (lineKind is LineKind.ListItem && previousKind is LineKind.ListItem) "\n" else "\n\n")
                 }
                 append(line)
