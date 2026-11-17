@@ -153,7 +153,8 @@ private fun SelectionBarContent(
                         onOpenColorPickerChange(null)
                         toggleFormat(formatWithColor)
                     },
-                    onClose = { onOpenColorPickerChange(null) }
+                    onClose = { onOpenColorPickerChange(null) },
+                    showsBlockBackground = actions.canColorBlockBackground
                 )
             }
         } else {

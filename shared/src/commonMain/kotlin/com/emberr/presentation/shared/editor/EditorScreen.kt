@@ -1251,7 +1251,8 @@ fun EditorScreen(
                     paste = if (canEditText) ({ crossBlockCommands.paste() }) else null,
                     delete = if (canEditText) ({ crossBlockCommands.replaceWith("") }) else null,
                     selectAll = { crossBlockSelection.selectWholeNote() },
-                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null
+                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null,
+                    canColorBlockBackground = false
                 )
             )
         }
@@ -1275,7 +1276,8 @@ fun EditorScreen(
                     paste = if (canEditText) ({ crossBlockCommands.paste() }) else null,
                     delete = if (canEditText) ({ crossBlockCommands.replaceWith("") }) else null,
                     selectAll = { crossBlockSelection.selectWholeNote() },
-                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null
+                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null,
+                    canColorBlockBackground = false
                 ),
                 onClose = {
                     crossBlockMenuPositionInEditor = null

@@ -258,7 +258,7 @@ fun EditorToolbar(
                 onTextColorChosen = { colorName -> onToggleFormat(formatWithColor(TextColorFormatName, colorName)) },
                 onBackgroundColorChosen = { colorName -> onToggleFormat(formatWithColor(BackgroundFormatName, colorName)) },
                 onClose = { openColorPicker = null },
-                showsBlockBackground = GlobalEditorState.currentlyFocusedTableCellKey == null
+                showsBlockBackground = GlobalEditorState.currentlyFocusedTableCellKey == null && !GlobalEditorState.hasTextSelection
             )
         }
 

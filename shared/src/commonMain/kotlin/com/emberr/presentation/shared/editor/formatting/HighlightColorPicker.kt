@@ -70,7 +70,7 @@ fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) 
 }
 
 @Composable
-fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
+fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit, showsBlockBackground: Boolean = true) {
     val noteBackgroundColor = MaterialTheme.colorScheme.background
     Column(modifier = Modifier.width(IntrinsicSize.Max)) {
         ColorSectionHeading(stringResource(Res.string.editor_text_color), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize, onClose = onClose)
@@ -78,11 +78,13 @@ fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -
             fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
             onColorNameChosen = { colorName -> onColorChosen(formatWithColor(TextColorFormatName, colorName)) }
         )
-        ColorSectionHeading(stringResource(Res.string.editor_block_background), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize)
-        ColorCircles(
-            fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
-            onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) }
-        )
+        if (showsBlockBackground) {
+            ColorSectionHeading(stringResource(Res.string.editor_block_background), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize)
+            ColorCircles(
+                fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+                onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) }
+            )
+        }
     }
 }
 
