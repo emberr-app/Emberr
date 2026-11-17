@@ -27,8 +27,9 @@ enum class HighlightColor(
     companion object {
         val defaultColor = YELLOW
 
-        fun named(storageName: String?): HighlightColor =
-            entries.firstOrNull { color -> color.storageName == storageName } ?: defaultColor
+        fun named(storageName: String?): HighlightColor = namedOrNull(storageName) ?: defaultColor
+
+        fun namedOrNull(storageName: String?): HighlightColor? = entries.firstOrNull { color -> color.storageName == storageName }
     }
 }
 
@@ -54,7 +55,10 @@ private fun HighlightColor.textShades(): TextShades = when (this) {
     HighlightColor.PURPLE -> TextShades(Color(0xFF7B1FA2), Color(0xFFAB47BC))
 }
 
-fun noteTextColorFor(storageName: String, isDarkTheme: Boolean): Color {
-    val shades = HighlightColor.named(storageName).textShades()
+fun HighlightColor.textColorFor(isDarkTheme: Boolean): Color {
+    val shades = textShades()
     return if (isDarkTheme) shades.onDarkTheme else shades.onLightTheme
 }
+
+fun noteTextColorFor(storageName: String?, isDarkTheme: Boolean): Color? =
+    HighlightColor.namedOrNull(storageName)?.textColorFor(isDarkTheme)

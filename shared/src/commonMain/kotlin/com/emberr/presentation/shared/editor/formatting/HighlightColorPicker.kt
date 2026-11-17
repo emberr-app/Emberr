@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.noteHighlightColorFor
-import com.emberr.ui.theme.noteTextColorFor
+import com.emberr.ui.theme.textColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.editor_close_colours
 import emberr.shared.generated.resources.Res
@@ -74,7 +74,7 @@ fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -
         ColorCirclesHeading(stringResource(Res.string.editor_text_color), onClose = onClose)
         ColorCircles(
             formatName = "textcolor",
-            fillColorOf = { color, isDarkTheme -> noteTextColorFor(color.storageName, isDarkTheme) },
+            fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
             onColorChosen = onColorChosen,
             onClose = onClose,
             showsCloseButton = false

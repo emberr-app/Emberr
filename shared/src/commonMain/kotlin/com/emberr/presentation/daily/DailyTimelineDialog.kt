@@ -791,7 +791,7 @@ private fun TimelineText(
                 noteHighlightColorFor(block.highlightColorNameOrNull(), isDarkTheme)
             } else Color.Unspecified
         ),
-        color = if (forceStrikeThrough) color else block.textColorNameOrNull()?.let { noteTextColorFor(it, isDarkTheme) } ?: color,
+        color = if (forceStrikeThrough) color else noteTextColorFor(block.textColorNameOrNull(), isDarkTheme) ?: color,
         fontWeight = if (block.isBold || isSearchMatch) FontWeight.Bold else baseWeight,
         fontStyle = if (block.isItalic) FontStyle.Italic else baseStyle,
         textDecoration = timelineTextDecoration(block, forceStrikeThrough)
@@ -831,7 +831,7 @@ private fun buildTimelineAnnotatedString(
                     fontWeight = if (span.bold) FontWeight.Bold else null,
                     fontStyle = if (span.italic) FontStyle.Italic else null,
                     textDecoration = combineDecorations(span.underline, span.strikeThrough),
-                    color = span.textColorName?.let { noteTextColorFor(it, isDarkTheme) } ?: Color.Unspecified,
+                    color = noteTextColorFor(span.textColorName, isDarkTheme) ?: Color.Unspecified,
                     background = if (span.highlight) {
                         noteHighlightColorFor(span.highlightColorName, isDarkTheme)
                     } else Color.Unspecified

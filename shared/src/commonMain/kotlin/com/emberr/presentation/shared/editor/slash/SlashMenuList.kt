@@ -45,10 +45,11 @@ import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.presentation.shared.icons.NoteIconView
+import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.noteHighlightColorFor
-import com.emberr.ui.theme.noteTextColorFor
+import com.emberr.ui.theme.textColorFor
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_right
@@ -287,7 +288,7 @@ private fun SlashMenuItem(
                 is SlashMenuIcon.NoteColorDot -> {
                     val isDarkTheme = LocalAppIsDark.current
                     SlashMenuColorDot(
-                        if (icon.isTextColor) noteTextColorFor(icon.colorName, isDarkTheme)
+                        if (icon.isTextColor) HighlightColor.named(icon.colorName).textColorFor(isDarkTheme)
                         else noteHighlightColorFor(icon.colorName, isDarkTheme).compositeOver(MaterialTheme.colorScheme.background)
                     )
                 }

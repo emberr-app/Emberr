@@ -116,7 +116,8 @@ private class EmberrTextContextMenu(
                 GlobalEditorState.currentSelection = selectionWhenOpened
                 GlobalEditorState.currentlyFocusedTableCellKey = tableCellKeyWhenOpened
                 onToggleFormat(format)
-            }
+            },
+            canColorBlockBackground = tableCellKeyWhenOpened == null
         )
     }
 }

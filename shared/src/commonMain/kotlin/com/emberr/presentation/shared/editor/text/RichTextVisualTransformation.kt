@@ -96,11 +96,11 @@ data class RichTextVisualTransformation(
         inverse[finalOriginalLength] = finalTransformedLength
 
         inlineSpans.forEach { span ->
-            val colorName = span.textColorName ?: return@forEach
+            val textColor = noteTextColorFor(span.textColorName, isDarkTheme) ?: return@forEach
             val transformedStart = inverse[span.start.coerceIn(0, finalOriginalLength)]
             val transformedEnd = inverse[span.end.coerceIn(0, finalOriginalLength)]
             if (transformedStart < transformedEnd) {
-                builder.addStyle(SpanStyle(color = noteTextColorFor(colorName, isDarkTheme)), transformedStart, transformedEnd)
+                builder.addStyle(SpanStyle(color = textColor), transformedStart, transformedEnd)
             }
         }
 
