@@ -29,9 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -57,7 +54,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -90,6 +86,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.home.note.BottomSheetOptionItem
 import com.emberr.presentation.home.note.DesktopMenuItem
+import com.emberr.presentation.home.note.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
@@ -226,6 +223,8 @@ import emberr.shared.generated.resources.redo_circle
 import emberr.shared.generated.resources.scan_line
 import emberr.shared.generated.resources.shapes
 import emberr.shared.generated.resources.square_arrow_out_up_right
+import emberr.shared.generated.resources.star
+import emberr.shared.generated.resources.star_outline
 import emberr.shared.generated.resources.text_highlight
 import emberr.shared.generated.resources.text_input_focus
 import emberr.shared.generated.resources.text_type
@@ -387,7 +386,11 @@ private fun CanvasDesktopOptionsMenus(
                 }
             }
             if (showStickyNoteOption) {
-                DesktopMenuItem(painterResource(Res.drawable.square_arrow_out_up_right), stringResource(Res.string.canvas_open_as_sticky_note)) {
+                DesktopMenuItem(
+                    painterResource(Res.drawable.square_arrow_out_up_right),
+                    stringResource(Res.string.canvas_open_as_sticky_note),
+                    iconSize = SquareFrameMenuIconSize
+                ) {
                     onDismissOptions()
                     onOpenAsStickyNote()
                 }
@@ -418,7 +421,7 @@ private fun CanvasDesktopOptionsMenus(
 
 @Composable
 private fun favoriteIconFor(isFavorite: Boolean): Painter =
-    rememberVectorPainter(if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder)
+    painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
 
 @Composable
 private fun favoriteLabelFor(isFavorite: Boolean): String =
