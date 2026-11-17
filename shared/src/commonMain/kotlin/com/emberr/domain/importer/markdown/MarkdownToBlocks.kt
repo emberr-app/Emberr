@@ -22,7 +22,9 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.util.export.CodeFenceTracker
 import com.emberr.domain.util.export.MarkdownEmptyLines
+import com.emberr.domain.util.export.codeFenceFor
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
@@ -42,10 +44,7 @@ private const val CODE_BLOCK_INDENT = 4
 private const val BLOCK_COMMENT_DELIMITER = "%%"
 private const val BLOCK_COMMENT_FENCE_LANGUAGE = "emberr-block-comment"
 private const val BLOCK_COMMENT_TITLE = "Comment"
-private const val MINIMUM_FENCE_LENGTH = 3
 
-private val codeFenceOpening = Regex("^ {0,3}(`{3,}|~{3,})")
-private val backtickRun = Regex("`+")
 private val calloutMarker = Regex("""^\[!([A-Za-z][A-Za-z0-9_-]*)]([+-]?)""")
 private val calloutMarkerWithSpaces = Regex("""^\[![^\]]*][+-]?\s*""")
 private val calloutTypesByWrittenName: Map<String, CalloutType> = mapOf(
@@ -134,47 +133,30 @@ internal object MarkdownToBlocks {
     private fun withBlockCommentsFenced(markdown: String): String {
         val lines = markdown.lines()
         val output = mutableListOf<String>()
-        var openFence: String? = null
+        val codeFences = CodeFenceTracker()
         var index = 0
         while (index < lines.size) {
             val line = lines[index]
-            val fenceOpening = codeFenceOpening.find(line)?.groupValues?.get(1)
-            val closingCommentIndex = if (openFence == null && line.trim() == BLOCK_COMMENT_DELIMITER) {
+            val closingCommentIndex = if (!codeFences.isInsideCodeBlock && line.trim() == BLOCK_COMMENT_DELIMITER) {
                 (index + 1 until lines.size).firstOrNull { lines[it].trim() == BLOCK_COMMENT_DELIMITER }
             } else {
                 null
             }
-            when {
-                openFence != null -> {
-                    output += line
-                    if (closesFence(line, openFence)) openFence = null
-                }
-                fenceOpening != null -> {
-                    output += line
-                    openFence = fenceOpening
-                }
-                closingCommentIndex != null -> {
-                    val commentLines = lines.subList(index + 1, closingCommentIndex)
-                    val commentFence = "`".repeat(maxOf(MINIMUM_FENCE_LENGTH, longestBacktickRun(commentLines) + 1))
-                    output += commentFence + BLOCK_COMMENT_FENCE_LANGUAGE
-                    output += commentLines
-                    output += commentFence
-                    index = closingCommentIndex
-                }
-                else -> output += line
+            if (closingCommentIndex != null) {
+                val commentLines = lines.subList(index + 1, closingCommentIndex)
+                val commentFence = codeFenceFor(commentLines.joinToString("\n"))
+                output += commentFence + BLOCK_COMMENT_FENCE_LANGUAGE
+                output += commentLines
+                output += commentFence
+                index = closingCommentIndex
+            } else {
+                output += line
+                codeFences.readLine(line)
             }
             index++
         }
         return output.joinToString("\n")
     }
-
-    private fun closesFence(line: String, openFence: String): Boolean {
-        val trimmed = line.trim()
-        return trimmed.length >= openFence.length && trimmed.all { it == openFence.first() }
-    }
-
-    private fun longestBacktickRun(lines: List<String>): Int =
-        lines.maxOfOrNull { line -> backtickRun.findAll(line).maxOfOrNull { it.value.length } ?: 0 } ?: 0
 }
 
 private class MarkdownBlockBuilder(
