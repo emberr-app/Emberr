@@ -13,6 +13,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.backgroundColorNameOrNull
+import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.noteHighlightColorFor
 
 data class BlockBackground(
@@ -27,7 +28,7 @@ private val BlockBackgroundEndGap = 2.dp
 
 fun blockBackgroundsByRow(blocks: List<NoteBlock>): List<BlockBackground?> =
     blocks.mapIndexed { index, block ->
-        val colorName = block.backgroundColorNameOrNull() ?: return@mapIndexed null
+        val colorName = block.backgroundColorNameOrNull()?.takeIf { HighlightColor.namedOrNull(it) != null } ?: return@mapIndexed null
         BlockBackground(
             colorName = colorName,
             joinsBlockAbove = blocks.getOrNull(index - 1)?.backgroundColorNameOrNull() == colorName,

@@ -253,7 +253,8 @@ fun EditorToolbar(
             FloatingTextAndBackgroundColors(
                 hazeState = hazeState,
                 onColorChosen = onToggleFormat,
-                onClose = { isChoosingColor = false }
+                onClose = { isChoosingColor = false },
+                showsBlockBackground = GlobalEditorState.currentlyFocusedTableCellKey == null
             )
         }
 

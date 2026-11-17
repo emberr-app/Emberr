@@ -102,7 +102,7 @@ internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
         textAlign = block.textAlignmentOrNull()?.toComposeTextAlign() ?: TextAlign.Unspecified,
         color = when {
             isCheckboxChecked -> MaterialTheme.colorScheme.outline
-            else -> block.textColorNameOrNull()?.let { noteTextColorFor(it, isDarkTheme) } ?: baseStyle.color
+            else -> noteTextColorFor(block.textColorNameOrNull(), isDarkTheme) ?: baseStyle.color
         },
         background = if (block.isHighlighted) {
             noteHighlightColorFor(block.highlightColorNameOrNull(), isDarkTheme)

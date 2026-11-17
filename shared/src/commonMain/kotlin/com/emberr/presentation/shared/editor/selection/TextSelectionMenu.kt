@@ -55,7 +55,8 @@ class TextSelectionMenuActions(
     val paste: (() -> Unit)? = null,
     val delete: (() -> Unit)? = null,
     val selectAll: (() -> Unit)? = null,
-    val toggleFormat: ((String) -> Unit)? = null
+    val toggleFormat: ((String) -> Unit)? = null,
+    val canColorBlockBackground: Boolean = true
 )
 
 @Composable
@@ -116,7 +117,11 @@ fun TextSelectionMenu(
                             .copy(shortcutHint = shortcutHintForFormat("highlight")),
                         colorMenuItem(
                             onSetTextColor = { colorName -> closeThen { toggleFormat("textcolor:${colorName ?: "none"}") }() },
-                            onSetBackgroundColor = { colorName -> closeThen { toggleFormat("background:${colorName ?: "none"}") }() }
+                            onSetBackgroundColor = if (actions.canColorBlockBackground) {
+                                { colorName -> closeThen { toggleFormat("background:${colorName ?: "none"}") }() }
+                            } else {
+                                null
+                            }
                         )
                     )
                 }

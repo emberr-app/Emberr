@@ -47,7 +47,7 @@ import com.emberr.presentation.shared.editor.formatting.removeHighlightMark
 import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.noteHighlightColorFor
-import com.emberr.ui.theme.noteTextColorFor
+import com.emberr.ui.theme.textColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
@@ -107,7 +107,12 @@ internal fun FloatingHighlightColors(onColorChosen: (String) -> Unit, onClose: (
 }
 
 @Composable
-internal fun FloatingTextAndBackgroundColors(hazeState: HazeState, onColorChosen: (String) -> Unit, onClose: () -> Unit) {
+internal fun FloatingTextAndBackgroundColors(
+    hazeState: HazeState,
+    onColorChosen: (String) -> Unit,
+    onClose: () -> Unit,
+    showsBlockBackground: Boolean = true
+) {
     val noteBackgroundColor = MaterialTheme.colorScheme.background
     Surface(
         shape = DefaultCornerShape,
@@ -124,19 +129,21 @@ internal fun FloatingTextAndBackgroundColors(hazeState: HazeState, onColorChosen
             FloatingColorSwatchesHeading(stringResource(Res.string.editor_text_color), onClose = onClose)
             FloatingColorSwatches(
                 formatName = "textcolor",
-                fillColorOf = { color, isDarkTheme -> noteTextColorFor(color.storageName, isDarkTheme) },
+                fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
                 onColorChosen = onColorChosen,
                 onClose = onClose,
                 showsCloseButton = false
             )
-            FloatingColorSwatchesHeading(stringResource(Res.string.editor_block_background))
-            FloatingColorSwatches(
-                formatName = "background",
-                fillColorOf = { color, isDarkTheme -> noteHighlightColorFor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor) },
-                onColorChosen = onColorChosen,
-                onClose = onClose,
-                showsCloseButton = false
-            )
+            if (showsBlockBackground) {
+                FloatingColorSwatchesHeading(stringResource(Res.string.editor_block_background))
+                FloatingColorSwatches(
+                    formatName = "background",
+                    fillColorOf = { color, isDarkTheme -> noteHighlightColorFor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor) },
+                    onColorChosen = onColorChosen,
+                    onClose = onClose,
+                    showsCloseButton = false
+                )
+            }
         }
     }
 }

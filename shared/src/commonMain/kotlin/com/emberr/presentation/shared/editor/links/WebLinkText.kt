@@ -467,7 +467,7 @@ data class WebLinkVisualTransformation(
                     fontWeight = if (span.bold) FontWeight.Bold else null,
                     fontStyle = if (span.italic) FontStyle.Italic else null,
                     textDecoration = decoration,
-                    color = span.textColorName?.let { noteTextColorFor(it, isDarkTheme) } ?: Color.Unspecified,
+                    color = noteTextColorFor(span.textColorName, isDarkTheme) ?: Color.Unspecified,
                     background = if (span.highlight) {
                         noteHighlightColorFor(span.highlightColorName, isDarkTheme)
                     } else Color.Unspecified
