@@ -30,8 +30,6 @@ import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 private val LineNumberGap = 12.dp
 
-private class DrawnLineNumber(val top: Float, val layout: TextLayoutResult)
-
 @Composable
 internal fun codeBlockLinesModifier(block: CodeBlock, codeLayout: TextLayoutResult?, codeStyle: TextStyle): Modifier {
     val horizontalScrollState = rememberScrollState()
@@ -61,34 +59,32 @@ internal fun codeBlockLinesModifier(block: CodeBlock, codeLayout: TextLayoutResu
         textMeasurer.measure("0".repeat(lineCount.toString().length), lineNumberStyle).size.width
     }
     val gutterWidth = with(density) { widestNumberWidth.toDp() } + LineNumberGap
-    val lineNumbers = remember(codeLayout, lineNumberStyle) {
-        codeLayout?.let { layout -> lineNumbersFor(layout) { textMeasurer.measure(it, lineNumberStyle) } }.orEmpty()
+    val numberLayouts = remember(lineCount, lineNumberStyle) {
+        (1..lineCount).map { number -> textMeasurer.measure(number.toString(), lineNumberStyle) }
     }
+    val lineTops = remember(codeLayout) { codeLayout?.let(::lineTopsFor).orEmpty() }
 
     return matchesHeaderInsets
         .drawBehind {
-            lineNumbers.forEach { lineNumber ->
-                drawText(lineNumber.layout, topLeft = Offset(widestNumberWidth - lineNumber.layout.size.width.toFloat(), lineNumber.top))
+            numberLayouts.zip(lineTops).forEach { (numberLayout, top) ->
+                drawText(numberLayout, topLeft = Offset(widestNumberWidth - numberLayout.size.width.toFloat(), top))
             }
         }
         .padding(start = gutterWidth)
         .then(scrollsSideways)
 }
 
-private fun lineNumbersFor(codeLayout: TextLayoutResult, measure: (String) -> TextLayoutResult): List<DrawnLineNumber> {
+private fun lineTopsFor(codeLayout: TextLayoutResult): List<Float> {
     val code = codeLayout.layoutInput.text.text
-    val lineNumbers = mutableListOf<DrawnLineNumber>()
+    val lineTops = mutableListOf<Float>()
     var lineStart = 0
-    var number = 1
     while (true) {
-        val top = codeLayout.getLineTop(codeLayout.getLineForOffset(lineStart))
-        lineNumbers += DrawnLineNumber(top, measure(number.toString()))
+        lineTops += codeLayout.getLineTop(codeLayout.getLineForOffset(lineStart))
         val lineEnd = code.indexOf('\n', lineStart)
         if (lineEnd == -1) break
         lineStart = lineEnd + 1
-        number++
     }
-    return lineNumbers
+    return lineTops
 }
 
 private fun Modifier.asksParentsToScrollOnlyUpAndDown(): Modifier = this then UpAndDownBringIntoViewElement

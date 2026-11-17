@@ -1,6 +1,6 @@
 package com.emberr.domain.code
 
-internal class StringRule(val open: String, val close: String, val spansLines: Boolean)
+internal class StringRule(val open: String, val close: String, val spansLines: Boolean, val usesBackslashEscapes: Boolean = true)
 
 internal class CodeLanguageRules(
     val keywords: Set<String> = emptySet(),
@@ -20,8 +20,11 @@ internal class CodeLanguageRules(
 
 private fun singleLine(quote: String) = StringRule(quote, quote, spansLines = false)
 private fun multiLine(quote: String) = StringRule(quote, quote, spansLines = true)
+private fun rawSingleLine(quote: String) = StringRule(quote, quote, spansLines = false, usesBackslashEscapes = false)
+private fun rawMultiLine(quote: String) = StringRule(quote, quote, spansLines = true, usesBackslashEscapes = false)
 
 private val QuoteStrings = listOf(singleLine("\""), singleLine("'"))
+private val RawSingleQuoteStrings = listOf(singleLine("\""), rawSingleLine("'"))
 private val SlashComments = listOf("//")
 private val CStyleBlockComments = listOf("/*" to "*/")
 private val HashComments = listOf("#")
@@ -48,6 +51,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         ),
         constants = setOf("true", "false"),
         lineComments = HashComments,
+        strings = RawSingleQuoteStrings,
         variablePrefix = '$'
     ),
     "c" to CodeLanguageRules(
@@ -84,6 +88,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         ),
         lineComments = SlashComments,
         blockComments = CStyleBlockComments,
+        strings = listOf(StringRule("@\"", "\"", spansLines = true, usesBackslashEscapes = false)) + QuoteStrings,
         capitalizedWordsAreTypes = true,
         hashStartsDirective = true
     ),
@@ -118,7 +123,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         constants = setOf("true", "false", "nil", "iota"),
         lineComments = SlashComments,
         blockComments = CStyleBlockComments,
-        strings = listOf(multiLine("`")) + QuoteStrings,
+        strings = listOf(rawMultiLine("`")) + QuoteStrings,
         capitalizedWordsAreTypes = true
     ),
     "html" to CodeLanguageRules(isMarkup = true),
@@ -161,7 +166,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         ),
         lineComments = SlashComments,
         blockComments = CStyleBlockComments,
-        strings = listOf(multiLine("\"\"\"")) + QuoteStrings,
+        strings = listOf(rawMultiLine("\"\"\"")) + QuoteStrings,
         capitalizedWordsAreTypes = true,
         atStartsAnnotation = true
     ),
@@ -173,7 +178,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         constants = setOf("true", "false", "nil"),
         lineComments = listOf("--"),
         blockComments = listOf("--[[" to "]]"),
-        strings = listOf(StringRule("[[", "]]", spansLines = true)) + QuoteStrings
+        strings = listOf(StringRule("[[", "]]", spansLines = true, usesBackslashEscapes = false)) + QuoteStrings
     ),
     "php" to CodeLanguageRules(
         keywords = setOf(
@@ -200,6 +205,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         constants = emptySet(),
         lineComments = HashComments,
         blockComments = listOf("<#" to "#>"),
+        strings = listOf(rawSingleLine("\""), rawSingleLine("'")),
         keywordsIgnoreCase = true,
         variablePrefix = '$'
     ),
@@ -249,6 +255,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
         ),
         lineComments = listOf("--"),
         blockComments = CStyleBlockComments,
+        strings = listOf(rawSingleLine("\""), rawSingleLine("'")),
         keywordsIgnoreCase = true
     ),
     "swift" to CodeLanguageRules(
@@ -269,7 +276,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
     "toml" to CodeLanguageRules(
         constants = setOf("true", "false"),
         lineComments = HashComments,
-        strings = listOf(multiLine("\"\"\""), multiLine("'''")) + QuoteStrings,
+        strings = listOf(multiLine("\"\"\""), rawMultiLine("'''")) + RawSingleQuoteStrings,
         propertyMarker = '=',
         dashesInWords = true
     ),
@@ -290,6 +297,7 @@ internal val CodeLanguageRulesById: Map<String, CodeLanguageRules> = mapOf(
     "yaml" to CodeLanguageRules(
         constants = setOf("true", "false", "null", "yes", "no", "on", "off"),
         lineComments = HashComments,
+        strings = RawSingleQuoteStrings,
         propertyMarker = ':',
         dashesInWords = true
     )

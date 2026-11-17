@@ -23,6 +23,19 @@ class CodeTokensTest {
     }
 
     @Test
+    fun aBackslashAtTheEndOfARawStringDoesNotHideItsClosingQuote() {
+        val code = "path := `C:\\`\nreturn path"
+
+        assertEquals(
+            listOf(
+                "`C:\\`" to CodeTokenKind.STRING,
+                "return" to CodeTokenKind.KEYWORD
+            ),
+            kindsOf(code, "go")
+        )
+    }
+
+    @Test
     fun anUnclosedStringStopsAtTheEndOfItsLine() {
         val code = "print(\"oops\nreturn 1"
 

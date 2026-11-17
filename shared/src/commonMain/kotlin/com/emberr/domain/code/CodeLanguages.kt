@@ -41,5 +41,10 @@ fun codeLanguageFor(savedLanguage: String): CodeLanguage? {
     return CodeLanguages.firstOrNull { it.id == name || name in it.otherNames }
 }
 
+fun CodeLanguage.hasShortNameStartingWith(text: String): Boolean =
+    id.startsWith(text, ignoreCase = true) || otherNames.any { it.startsWith(text, ignoreCase = true) }
+
+private val PlainTextLanguageNames = setOf(PLAIN_TEXT_CODE_LANGUAGE, "text", "txt", "plain")
+
 fun isPlainTextCodeLanguage(savedLanguage: String): Boolean =
-    savedLanguage.isBlank() || savedLanguage.trim().lowercase() in setOf(PLAIN_TEXT_CODE_LANGUAGE, "text", "txt", "plain")
+    savedLanguage.isBlank() || savedLanguage.trim().lowercase() in PlainTextLanguageNames
