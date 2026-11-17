@@ -2494,10 +2494,6 @@ abstract class BaseEditorViewModel(
         val request = parseFormatRequest(format)
         val idsInRange = blockIdsInRange.toSet()
         val now = System.currentTimeMillis()
-        if (request.name == BackgroundFormatName) {
-            setBackgroundColorOfBlocks(idsInRange, request.colorName)
-            return
-        }
 
         fun selectedPartOf(block: NoteBlock): IntRange? {
             if (block.id !in idsInRange || block is CodeBlock || isVirtualOccurrence(block.id)) return null
