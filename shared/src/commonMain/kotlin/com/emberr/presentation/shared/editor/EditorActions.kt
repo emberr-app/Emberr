@@ -62,6 +62,7 @@ interface EditorActions {
     fun onImagePicked(id: String, uri: String)
     fun onPasteImage(blockId: String): Boolean = false
     fun onFillImageFromClipboard(blockId: String) {}
+    fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit) {}
     fun onDocumentPicked(id: String, uri: String)
     fun onAddBlankBlock()
     fun onInsertMediaBlock(type: String)

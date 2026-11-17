@@ -2973,9 +2973,19 @@ abstract class BaseEditorViewModel(
         }
     }
 
-    fun pasteImageFromClipboard(blockId: String) {
+    fun pasteImageFromClipboard(blockId: String) = insertPastedImageAtBlock(blockId) { saveClipboardImageToMedia() }
+
+    fun pasteImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit) = insertPastedImageAtBlock(blockId) {
+        try {
+            mediaStorageHelper.copyUriToInternalStorage(uriString)?.localFileName
+        } finally {
+            onImageSaved()
+        }
+    }
+
+    private fun insertPastedImageAtBlock(blockId: String, saveImageToMedia: suspend () -> String?) {
         viewModelScope.launch {
-            val localFileName = saveClipboardImageToMedia()
+            val localFileName = saveImageToMedia()
             showNativeToast(getString(if (localFileName != null) Res.string.editor_image_pasted else Res.string.editor_failed_to_paste_image))
             if (localFileName == null) return@launch
             val now = System.currentTimeMillis()
