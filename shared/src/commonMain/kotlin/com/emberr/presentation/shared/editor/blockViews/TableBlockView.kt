@@ -196,6 +196,7 @@ import emberr.shared.generated.resources.editor_table_style_cell
 import emberr.shared.generated.resources.editor_table_style_column
 import emberr.shared.generated.resources.editor_table_style_row
 import emberr.shared.generated.resources.editor_table_text_color
+import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 private const val DefaultColumnWidth = 140
 private val CellMinHeight = 44.dp
@@ -534,6 +535,7 @@ fun TableBlockView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScrollFromBackAndForwardButtons(scrollState)
+                    .paperGrainIgnoresScrollInside()
                     .horizontalScroll(scrollState)
             ) {
                 Column(modifier = Modifier.padding(horizontal = SidePadding)) {
