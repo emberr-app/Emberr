@@ -22,8 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -72,6 +70,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emberr.presentation.shared.components.emberrBorder
+import emberr.shared.generated.resources.star
+import emberr.shared.generated.resources.star_outline
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.shared.stableStatusBarsPadding
 import com.emberr.presentation.shared.fullKeyboardHeightPx
@@ -1081,6 +1081,8 @@ fun NoteScreen(
 }
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
+private val MenuIconSlotSize = 20.dp
+internal val SquareFrameMenuIconSize = 18.dp
 private val PhoneEmojiSearchBarSpace = 78.dp
 private val EmojiPickerSheetHeight = 450.dp
 private val PhoneEmojiPickerSidePadding = 20.dp
@@ -1825,7 +1827,7 @@ fun NoteOptionsDesktopMenu(
         }
 
         val favIcon =
-            if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder
+            painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
         val favText =
             if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
 
@@ -1835,12 +1837,13 @@ fun NoteOptionsDesktopMenu(
         if (showStickyNoteOption) {
             DesktopMenuItem(
                 painterResource(Res.drawable.square_arrow_out_up_right),
-                stringResource(Res.string.note_open_as_sticky_note)
+                stringResource(Res.string.note_open_as_sticky_note),
+                iconSize = SquareFrameMenuIconSize
             ) { onOpenAsStickyNote() }
         }
 
         if (!isEditingTemplate) {
-            DesktopSubmenuItem(painterResource(Res.drawable.share), stringResource(Res.string.note_export_note)) {
+            DesktopSubmenuItem(painterResource(Res.drawable.share), stringResource(Res.string.note_export_note), iconSize = SquareFrameMenuIconSize) {
                 DesktopMenuItem(painterResource(Res.drawable.copy), stringResource(Res.string.note_copy_text)) { onDismiss(); onCopyPlain() }
                 DesktopMenuItem(painterResource(Res.drawable.code), stringResource(Res.string.note_copy_as_markdown)) { onDismiss(); onCopyMarkdown() }
                 DesktopMenuItem(painterResource(Res.drawable.file_code_corner), stringResource(Res.string.note_download_markdown)) { onDismiss(); onDownloadMarkdown() }
@@ -1865,11 +1868,12 @@ private fun DesktopSubmenuItem(
     icon: Painter,
     text: String,
     menuWidth: Dp = 240.dp,
+    iconSize: Dp = MenuIconSlotSize,
     content: @Composable ColumnScope.() -> Unit
 ) {
     EmberrDesktopSubmenu(
         menuWidthEstimate = menuWidth,
-        anchor = { openSubmenu, _ -> DesktopMenuItem(icon, text, onClick = openSubmenu) }
+        anchor = { openSubmenu, _ -> DesktopMenuItem(icon, text, iconSize = iconSize, onClick = openSubmenu) }
     ) { isOpen, closeSubmenu ->
         EmberrDesktopMenu(
             expanded = isOpen,
@@ -1886,6 +1890,7 @@ internal fun DesktopMenuItem(
     icon: Painter,
     text: String,
     isDestructive: Boolean = false,
+    iconSize: Dp = MenuIconSlotSize,
     onClick: () -> Unit
 ) {
     val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -1904,7 +1909,7 @@ internal fun DesktopMenuItem(
             painter = icon,
             contentDescription = null,
             tint = iconColor,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
         )
         Spacer(modifier = Modifier.width(12.dp))
         val showsSubmenuChevron = LocalShowsSubmenuChevron.current
@@ -2082,12 +2087,13 @@ fun NoteOptionsBottomSheet(
 
             if (!isEditingTemplate) {
                 OptionsGroupDivider()
-                val favIcon = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder
+                val favIcon = painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
                 val favText = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
                 BottomSheetOptionItem(favIcon, favText) { onToggleFavorite() }
                 BottomSheetOptionItem(
                     painterResource(Res.drawable.share),
-                    stringResource(Res.string.note_export_note)
+                    stringResource(Res.string.note_export_note),
+                    iconSize = SquareFrameMenuIconSize
                 ) { currentMenu = MenuLevel.EXPORT }
             }
 
@@ -2327,6 +2333,7 @@ internal fun BottomSheetOptionItem(
     icon: Painter,
     text: String,
     isDestructive: Boolean = false,
+    iconSize: Dp = MenuIconSlotSize,
     onClick: () -> Unit
 ) {
     val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -2344,7 +2351,7 @@ internal fun BottomSheetOptionItem(
             icon,
             contentDescription = null,
             tint = iconColor,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
