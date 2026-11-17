@@ -79,6 +79,8 @@ import com.emberr.presentation.shared.editor.selection.SelectableTextField
 import com.emberr.presentation.shared.editor.selection.SelectionStep
 import com.emberr.presentation.shared.editor.selection.selectionStepFor
 import com.emberr.presentation.shared.editor.selection.textInsertedBetween
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_paste_image
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -90,6 +92,7 @@ import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.SelectionRequest
 import com.emberr.presentation.shared.editor.mention.DesktopMentionMenu
 import com.emberr.presentation.shared.editor.mention.rememberMentionMenuSections
+import org.jetbrains.compose.resources.stringResource
 
 private val TrailingNoteLinkRegex = """\[([^\]]+)\]\(emberr://note/([^)]+)\)$""".toRegex()
 private val EmptyLineSelectionWidth = 6.dp
@@ -494,6 +497,7 @@ fun IsolatedEditorTextField(
         }
     )
     val mentionMenuEntries = remember(mentionSections) { mentionSections.flatMap { section -> section.items } }
+    val pasteImageLabel = stringResource(Res.string.editor_paste_image)
 
     Box(modifier = modifier.fillMaxWidth()) {
         if (tfv.text.isEmpty() && placeholderText.isNotEmpty()) {
@@ -590,6 +594,7 @@ fun IsolatedEditorTextField(
                             .filterTextContextMenuComponents {
                                 !isTextSelectedAcrossBlocks && !hidesTextMenuUntilTouched && tfv.selection.collapsed
                             }
+                            .then(if (isCodeBlock) Modifier else Modifier.pasteImageMenuItem(pasteImageLabel) { onPasteImage() })
                     }
                 )
                 .drawBehind {
