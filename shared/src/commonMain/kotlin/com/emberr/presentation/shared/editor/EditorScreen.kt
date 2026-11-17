@@ -332,7 +332,8 @@ fun EditorScreen(
     }
 
     fun formatSelectedBlocksOnShortcut(keyEvent: KeyEvent): Boolean {
-        val format = formatForShortcut(keyEvent)?.takeIf { isSelectionMode } ?: return false
+        if (!isSelectionMode) return false
+        val format = formatForShortcut(keyEvent) ?: return false
         latestOnToggleFormatOfSelectedBlocks(format)
         return true
     }

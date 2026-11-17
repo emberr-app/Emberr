@@ -31,5 +31,5 @@ internal fun markdownHighlightBackgroundFor(colorName: String): String? =
 
 internal fun markdownTextColorHexFor(colorName: String): String? = textColorHexByColorName[colorName]
 
-fun textColorNameForMarkdownHex(hex: String): String? =
+internal fun textColorNameForMarkdownHex(hex: String): String? =
     textColorHexByColorName.entries.firstOrNull { (_, colorHex) -> colorHex.equals(hex, ignoreCase = true) }?.key

@@ -40,7 +40,7 @@ private const val ARROW_WING_SINE = 0.5f
 private const val LINE_DASH_LENGTH_PER_WIDTH = 4f
 private const val LINE_DASH_GAP_PER_WIDTH = 3f
 private const val LINE_DOT_GAP_PER_WIDTH = 2.5f
-private const val DOT_DASH_LENGTH = 0.01f
+private const val DOT_LENGTH = 0.01f
 
 val CanvasStrokeTool.widthOptions: List<Float>
     get() = when (this) {
@@ -186,11 +186,7 @@ fun DrawScope.drawCanvasLine(
         val dots = evenlySpacedPointsAlong(start, end, spacing = width * LINE_DOT_GAP_PER_WIDTH)
         drawPoints(dots, PointMode.Points, color, strokeWidth = width, cap = StrokeCap.Round)
     } else {
-        val pathEffect = if (pattern == LINE_PATTERN_DASHED) {
-            PathEffect.dashPathEffect(floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DASH_GAP_PER_WIDTH))
-        } else {
-            null
-        }
+        val pathEffect = canvasEdgePathEffect(pattern, width)
         val linePath = Path().apply {
             moveTo(start.x, start.y)
             lineTo(end.x, end.y)
@@ -206,9 +202,9 @@ fun canvasEdgePathEffect(linePattern: String?, width: Float): PathEffect? = when
     LINE_PATTERN_DASHED -> PathEffect.dashPathEffect(
         floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DASH_GAP_PER_WIDTH)
     )
-    LINE_PATTERN_DOTTED -> PathEffect.dashPathEffect(floatArrayOf(DOT_DASH_LENGTH, width * LINE_DOT_GAP_PER_WIDTH))
+    LINE_PATTERN_DOTTED -> PathEffect.dashPathEffect(floatArrayOf(DOT_LENGTH, width * LINE_DOT_GAP_PER_WIDTH))
     LINE_PATTERN_DASH_DOT -> PathEffect.dashPathEffect(
-        floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DOT_GAP_PER_WIDTH, DOT_DASH_LENGTH, width * LINE_DOT_GAP_PER_WIDTH)
+        floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DOT_GAP_PER_WIDTH, DOT_LENGTH, width * LINE_DOT_GAP_PER_WIDTH)
     )
     else -> null
 }
