@@ -207,10 +207,13 @@
     <string name="editor_failed_to_save_image">画像を保存できませんでした</string>
     <string name="editor_image_copied">画像をクリップボードにコピーしました</string>
     <string name="editor_failed_to_copy_image">画像をコピーできませんでした</string>
+    <string name="editor_image_pasted">画像を貼り付けました</string>
+    <string name="editor_failed_to_paste_image">画像を貼り付けできませんでした</string>
     <string name="editor_failed_to_download_image">画像をダウンロードできませんでした - タップして再試行</string>
     <string name="editor_downloading_image">画像をダウンロード中...</string>
     <string name="editor_note_image">メモの画像</string>
     <string name="editor_paste_image_link_or_upload">画像のリンクを貼り付けるか、アップロードしてください</string>
+    <string name="editor_paste_image">画像を貼り付け</string>
     <string name="editor_upload_image">画像をアップロード</string>
     <string name="editor_upload_image_title_case">画像をアップロード</string>
     <string name="editor_take_photo">写真を撮る</string>

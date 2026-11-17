@@ -199,10 +199,13 @@
     <string name="editor_failed_to_save_image">Impossibile salvare l'immagine</string>
     <string name="editor_image_copied">Immagine copiata negli appunti</string>
     <string name="editor_failed_to_copy_image">Impossibile copiare l'immagine</string>
+    <string name="editor_image_pasted">Immagine incollata</string>
+    <string name="editor_failed_to_paste_image">Impossibile incollare l'immagine</string>
     <string name="editor_failed_to_download_image">Download dell'immagine non riuscito - tocca per riprovare</string>
     <string name="editor_downloading_image">Download dell'immagine...</string>
     <string name="editor_note_image">Immagine della nota</string>
     <string name="editor_paste_image_link_or_upload">Incolla il link di un'immagine o caricane una</string>
+    <string name="editor_paste_image">Incolla immagine</string>
     <string name="editor_upload_image">Carica immagine</string>
     <string name="editor_upload_image_title_case">Carica immagine</string>
     <string name="editor_take_photo">Scatta foto</string>

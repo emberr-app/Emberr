@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">Falha ao salvar a imagem</string>
     <string name="editor_image_copied">Imagem copiada para a área de transferência</string>
     <string name="editor_failed_to_copy_image">Falha ao copiar a imagem</string>
+    <string name="editor_image_pasted">Imagem colada</string>
+    <string name="editor_failed_to_paste_image">Falha ao colar a imagem</string>
     <string name="editor_failed_to_download_image">Falha ao baixar a imagem - toque para tentar de novo</string>
     <string name="editor_downloading_image">Baixando imagem...</string>
     <string name="editor_note_image">Imagem da nota</string>
     <string name="editor_paste_image_link_or_upload">Cole o link de uma imagem ou envie uma</string>
+    <string name="editor_paste_image">Colar imagem</string>
     <string name="editor_upload_image">Enviar imagem</string>
     <string name="editor_upload_image_title_case">Enviar imagem</string>
     <string name="editor_take_photo">Tirar foto</string>

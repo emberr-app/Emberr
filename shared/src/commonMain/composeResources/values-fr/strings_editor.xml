@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">Échec de l'enregistrement de l'image</string>
     <string name="editor_image_copied">Image copiée dans le presse-papiers</string>
     <string name="editor_failed_to_copy_image">Échec de la copie de l'image</string>
+    <string name="editor_image_pasted">Image collée</string>
+    <string name="editor_failed_to_paste_image">Échec du collage de l'image</string>
     <string name="editor_failed_to_download_image">Échec du téléchargement de l'image - appuyez pour réessayer</string>
     <string name="editor_downloading_image">Téléchargement de l'image...</string>
     <string name="editor_note_image">Image de la note</string>
     <string name="editor_paste_image_link_or_upload">Collez un lien d'image ou importez-en une</string>
+    <string name="editor_paste_image">Coller l'image</string>
     <string name="editor_upload_image">Importer une image</string>
     <string name="editor_upload_image_title_case">Importer une image</string>
     <string name="editor_take_photo">Prendre une photo</string>

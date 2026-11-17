@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">Afbeelding opslaan mislukt</string>
     <string name="editor_image_copied">Afbeelding naar klembord gekopieerd</string>
     <string name="editor_failed_to_copy_image">Afbeelding kopiëren mislukt</string>
+    <string name="editor_image_pasted">Afbeelding geplakt</string>
+    <string name="editor_failed_to_paste_image">Afbeelding plakken mislukt</string>
     <string name="editor_failed_to_download_image">Afbeelding downloaden mislukt - tik om opnieuw te proberen</string>
     <string name="editor_downloading_image">Afbeelding downloaden...</string>
     <string name="editor_note_image">Notitieafbeelding</string>
     <string name="editor_paste_image_link_or_upload">Plak een afbeeldingslink of upload er een</string>
+    <string name="editor_paste_image">Afbeelding plakken</string>
     <string name="editor_upload_image">Afbeelding uploaden</string>
     <string name="editor_upload_image_title_case">Afbeelding uploaden</string>
     <string name="editor_take_photo">Foto maken</string>

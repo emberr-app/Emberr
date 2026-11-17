@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
@@ -143,7 +145,8 @@ fun IsolatedEditorTextField(
     onSlashMenuNavigate: (delta: Int) -> Unit = {},
     onSlashMenuConfirm: () -> Unit = {},
     onSlashMenuDismiss: () -> Unit = {},
-    onFormattingShortcut: (String) -> Unit = {}
+    onFormattingShortcut: (String) -> Unit = {},
+    onPasteImage: () -> Boolean = { false }
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(initialText, TextRange.Zero)) }
     var lastSentText by remember { mutableStateOf(initialText) }
@@ -722,6 +725,17 @@ fun IsolatedEditorTextField(
                         }
                         if (handled) return@onPreviewKeyEvent true
                     }
+
+                    val isPasteShortcut = event.type == KeyEventType.KeyDown &&
+                        (event.isCtrlPressed || event.isMetaPressed) &&
+                        !event.isShiftPressed &&
+                        !event.isAltPressed &&
+                        event.key == Key.V
+                    val pastesImage = isPasteShortcut &&
+                        !isCodeBlock &&
+                        !isTextSelectedAcrossBlocks &&
+                        ImageClipboard.holdsImageToPasteAsBlock()
+                    if (pastesImage && onPasteImage()) return@onPreviewKeyEvent true
 
                     val shortcutFormat = if (isCodeBlock || isTextSelectedAcrossBlocks) null else formatForShortcut(event)
                     if (shortcutFormat != null) {

@@ -210,10 +210,13 @@
     <string name="editor_failed_to_save_image">Nie udało się zapisać obrazu</string>
     <string name="editor_image_copied">Skopiowano obraz do schowka</string>
     <string name="editor_failed_to_copy_image">Nie udało się skopiować obrazu</string>
+    <string name="editor_image_pasted">Wklejono obraz</string>
+    <string name="editor_failed_to_paste_image">Nie udało się wkleić obrazu</string>
     <string name="editor_failed_to_download_image">Nie udało się pobrać obrazu - dotknij, aby ponowić</string>
     <string name="editor_downloading_image">Pobieranie obrazu...</string>
     <string name="editor_note_image">Obraz notatki</string>
     <string name="editor_paste_image_link_or_upload">Wklej link do obrazu lub prześlij własny</string>
+    <string name="editor_paste_image">Wklej obraz</string>
     <string name="editor_upload_image">Prześlij obraz</string>
     <string name="editor_upload_image_title_case">Prześlij obraz</string>
     <string name="editor_take_photo">Zrób zdjęcie</string>

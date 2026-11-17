@@ -43,6 +43,12 @@ actual object ImageClipboard {
             ?.let { uri -> ClipboardImage.FromFile(uri.toString()) }
     }
 
+    actual fun holdsImageToPasteAsBlock(): Boolean {
+        val description = clipboardManager().primaryClipDescription ?: return false
+        val mimeTypes = (0 until description.mimeTypeCount).map { index -> description.getMimeType(index) }
+        return mimeTypes.any { it.startsWith("image/") } && mimeTypes.none { it.startsWith("text/") }
+    }
+
     private fun clipboardManager(): ClipboardManager {
         val context = KoinPlatform.getKoin().get<Context>()
         return context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

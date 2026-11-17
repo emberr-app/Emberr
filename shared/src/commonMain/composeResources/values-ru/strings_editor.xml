@@ -201,10 +201,13 @@
     <string name="editor_failed_to_save_image">Не удалось сохранить изображение</string>
     <string name="editor_image_copied">Изображение скопировано в буфер обмена</string>
     <string name="editor_failed_to_copy_image">Не удалось скопировать изображение</string>
+    <string name="editor_image_pasted">Изображение вставлено</string>
+    <string name="editor_failed_to_paste_image">Не удалось вставить изображение</string>
     <string name="editor_failed_to_download_image">Не удалось загрузить изображение — нажмите, чтобы повторить</string>
     <string name="editor_downloading_image">Загрузка изображения...</string>
     <string name="editor_note_image">Изображение заметки</string>
     <string name="editor_paste_image_link_or_upload">Вставьте ссылку на изображение или загрузите его</string>
+    <string name="editor_paste_image">Вставить изображение</string>
     <string name="editor_upload_image">Загрузить изображение</string>
     <string name="editor_upload_image_title_case">Загрузить изображение</string>
     <string name="editor_take_photo">Сделать фото</string>

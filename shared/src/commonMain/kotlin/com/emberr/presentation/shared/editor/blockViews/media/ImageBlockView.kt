@@ -41,12 +41,15 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +58,7 @@ import androidx.compose.ui.unit.toSize
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.emberr.domain.util.system.showNativeToast
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.sync.MediaRetryCoordinator
@@ -71,6 +75,8 @@ import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.camera
 import emberr.shared.generated.resources.circle_x
+import emberr.shared.generated.resources.clipboard_text3
+import emberr.shared.generated.resources.editor_paste_image
 import emberr.shared.generated.resources.image
 import emberr.shared.generated.resources.upload2
 import kotlinx.coroutines.launch
@@ -114,7 +120,8 @@ fun ImageBlockView(
     onRequestCamera: () -> Unit,
     imageLinkFetch: ImageLinkFetch?,
     onImageLinkSubmitted: (address: String) -> Unit,
-    fillsAvailableSpace: Boolean = false
+    fillsAvailableSpace: Boolean = false,
+    onPasteFromClipboard: (() -> Unit)? = null
 ) {
     val mediaStorageHelper = koinInject<MediaStorageHelper>()
     val mediaRetryCoordinator = koinInject<MediaRetryCoordinator>()
@@ -131,7 +138,8 @@ fun ImageBlockView(
             onRequestPicker = onRequestPicker,
             onRequestCamera = onRequestCamera,
             imageLinkFetch = imageLinkFetch,
-            onImageLinkSubmitted = onImageLinkSubmitted
+            onImageLinkSubmitted = onImageLinkSubmitted,
+            onPasteFromClipboard = onPasteFromClipboard
         )
     } else {
         val absolutePath = remember(block.localFilePath) {
@@ -319,7 +327,7 @@ fun ImageBlockView(
                             onCopy = {
                                 coroutineScope.launch {
                                     val success = ImageClipboard.copyImageToClipboard(absolutePath)
-                                    showFeedback(if (success) getString(Res.string.editor_image_copied) else getString(Res.string.editor_failed_to_copy_image))
+                                    showNativeToast(if (success) getString(Res.string.editor_image_copied) else getString(Res.string.editor_failed_to_copy_image))
                                 }
                             },
                             onDelete = {
@@ -345,9 +353,15 @@ private fun EmptyImageBlock(
     onRequestPicker: () -> Unit,
     onRequestCamera: () -> Unit,
     imageLinkFetch: ImageLinkFetch?,
-    onImageLinkSubmitted: (address: String) -> Unit
+    onImageLinkSubmitted: (address: String) -> Unit,
+    onPasteFromClipboard: (() -> Unit)?
 ) {
     var linkText by remember { mutableStateOf(imageLinkFetch?.address.orEmpty()) }
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+    var clipboardHoldsImage by remember { mutableStateOf(false) }
+    LaunchedEffect(isWindowFocused, onPasteFromClipboard != null) {
+        clipboardHoldsImage = onPasteFromClipboard != null && ImageClipboard.hasImage()
+    }
     var hasEditedLinkSinceLastTry by remember { mutableStateOf(false) }
     val isFetching = imageLinkFetch?.hasFailed == false
     val hasFetchFailed = imageLinkFetch?.hasFailed == true && !hasEditedLinkSinceLastTry
@@ -413,10 +427,16 @@ private fun EmptyImageBlock(
                         modifier = Modifier
                             .fillMaxWidth()
                             .onPreviewKeyEvent { event ->
-                                val isEnterPress = event.type == KeyEventType.KeyDown &&
-                                    (event.key == Key.Enter || event.key == Key.NumPadEnter)
+                                val isKeyDown = event.type == KeyEventType.KeyDown
+                                val isEnterPress = isKeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)
                                 if (isEnterPress) fetchTypedLink()
-                                isEnterPress
+                                val pastesImage = isKeyDown &&
+                                    (event.isCtrlPressed || event.isMetaPressed) &&
+                                    event.key == Key.V &&
+                                    onPasteFromClipboard != null &&
+                                    ImageClipboard.holdsImageToPasteAsBlock()
+                                if (pastesImage) onPasteFromClipboard?.invoke()
+                                isEnterPress || pastesImage
                             }
                     )
                 }
@@ -443,6 +463,15 @@ private fun EmptyImageBlock(
                     contentDescription = stringResource(Res.string.editor_upload_image_title_case),
                     onClick = { if (inSelectionMode) onToggleSelection() else onRequestPicker() }
                 )
+            }
+            if (clipboardHoldsImage && onPasteFromClipboard != null) {
+                IconTooltip(text = stringResource(Res.string.editor_paste_image)) {
+                    EmptyImageBlockButton(
+                        icon = Res.drawable.clipboard_text3,
+                        contentDescription = stringResource(Res.string.editor_paste_image),
+                        onClick = { if (inSelectionMode) onToggleSelection() else onPasteFromClipboard() }
+                    )
+                }
             }
             if (!isDesktopPlatform) {
                 IconTooltip(text = stringResource(Res.string.editor_take_photo)) {

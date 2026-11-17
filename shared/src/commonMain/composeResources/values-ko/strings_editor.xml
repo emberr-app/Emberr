@@ -207,10 +207,13 @@
     <string name="editor_failed_to_save_image">이미지를 저장하지 못했어요</string>
     <string name="editor_image_copied">이미지를 클립보드에 복사했어요</string>
     <string name="editor_failed_to_copy_image">이미지를 복사하지 못했어요</string>
+    <string name="editor_image_pasted">이미지를 붙여넣었어요</string>
+    <string name="editor_failed_to_paste_image">이미지를 붙여넣지 못했어요</string>
     <string name="editor_failed_to_download_image">이미지를 다운로드하지 못했어요 - 탭하여 다시 시도</string>
     <string name="editor_downloading_image">이미지 다운로드 중...</string>
     <string name="editor_note_image">노트 이미지</string>
     <string name="editor_paste_image_link_or_upload">이미지 링크를 붙여넣거나 업로드하세요</string>
+    <string name="editor_paste_image">이미지 붙여넣기</string>
     <string name="editor_upload_image">이미지 업로드</string>
     <string name="editor_upload_image_title_case">이미지 업로드</string>
     <string name="editor_take_photo">사진 찍기</string>

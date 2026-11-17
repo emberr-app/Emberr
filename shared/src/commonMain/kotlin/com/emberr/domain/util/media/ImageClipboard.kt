@@ -9,4 +9,5 @@ expect object ImageClipboard {
     suspend fun copyImageToClipboard(filePath: String): Boolean
     suspend fun hasImage(): Boolean
     suspend fun readImage(): ClipboardImage?
+    fun holdsImageToPasteAsBlock(): Boolean
 }

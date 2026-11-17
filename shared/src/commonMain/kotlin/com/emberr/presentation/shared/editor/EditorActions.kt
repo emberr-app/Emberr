@@ -60,6 +60,8 @@ interface EditorActions {
     fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {}
     fun onUrlSubmit(id: String, url: String)
     fun onImagePicked(id: String, uri: String)
+    fun onPasteImage(blockId: String): Boolean = false
+    fun onFillImageFromClipboard(blockId: String) {}
     fun onDocumentPicked(id: String, uri: String)
     fun onAddBlankBlock()
     fun onInsertMediaBlock(type: String)

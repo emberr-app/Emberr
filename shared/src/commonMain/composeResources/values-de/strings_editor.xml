@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">Bild konnte nicht gespeichert werden</string>
     <string name="editor_image_copied">Bild in die Zwischenablage kopiert</string>
     <string name="editor_failed_to_copy_image">Bild konnte nicht kopiert werden</string>
+    <string name="editor_image_pasted">Bild eingefügt</string>
+    <string name="editor_failed_to_paste_image">Bild konnte nicht eingefügt werden</string>
     <string name="editor_failed_to_download_image">Bild konnte nicht geladen werden – tippe, um es erneut zu versuchen</string>
     <string name="editor_downloading_image">Bild wird heruntergeladen...</string>
     <string name="editor_note_image">Notizbild</string>
     <string name="editor_paste_image_link_or_upload">Füge einen Bildlink ein oder lade ein Bild hoch</string>
+    <string name="editor_paste_image">Bild einfügen</string>
     <string name="editor_upload_image">Bild hochladen</string>
     <string name="editor_upload_image_title_case">Bild hochladen</string>
     <string name="editor_take_photo">Foto aufnehmen</string>
