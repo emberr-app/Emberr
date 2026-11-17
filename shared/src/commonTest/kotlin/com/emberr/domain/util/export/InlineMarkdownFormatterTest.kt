@@ -34,7 +34,7 @@ class InlineMarkdownFormatterTest {
                 InlineSpan(start = 18, end = 24, highlight = true, highlightColorName = "red")
             )
         )
-        assertEquals("call the plumber, <mark class=\"red\">urgent</mark>", result)
+        assertEquals("call the plumber, <mark class=\"red\" style=\"background: rgba(255, 171, 145, 0.2)\">urgent</mark>", result)
     }
 
     @Test

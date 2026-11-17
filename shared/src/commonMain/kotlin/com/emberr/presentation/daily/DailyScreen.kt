@@ -640,6 +640,7 @@ fun DailyScreen(
                     isStyleBarOpen = showBlockStyleBar,
                     onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
                     onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
+                    onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                     hazeState = hazeState
                 )
             }

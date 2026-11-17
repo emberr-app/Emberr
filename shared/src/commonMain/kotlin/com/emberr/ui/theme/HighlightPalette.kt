@@ -39,3 +39,22 @@ private const val NoteHighlightAlpha = 0.6f
 
 fun noteHighlightColorFor(storageName: String?, isDarkTheme: Boolean): Color =
     highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)
+
+private class TextShades(val onLightTheme: Color, val onDarkTheme: Color)
+
+private fun HighlightColor.textShades(): TextShades = when (this) {
+    HighlightColor.YELLOW -> TextShades(Color(0xFFB8860B), Color(0xFFFDD835))
+    HighlightColor.LIME -> TextShades(Color(0xFF689F38), Color(0xFF9CCC65))
+    HighlightColor.GREY -> TextShades(Color(0xFF757575), Color(0xFFBDBDBD))
+    HighlightColor.RED -> TextShades(Color(0xFFD32F2F), Color(0xFFEF5350))
+    HighlightColor.BLUE -> TextShades(Color(0xFF1976D2), Color(0xFF42A5F5))
+    HighlightColor.GREEN -> TextShades(Color(0xFF388E3C), Color(0xFF66BB6A))
+    HighlightColor.ORANGE -> TextShades(Color(0xFFEF6C00), Color(0xFFFFA726))
+    HighlightColor.PINK -> TextShades(Color(0xFFC2185B), Color(0xFFEC407A))
+    HighlightColor.PURPLE -> TextShades(Color(0xFF7B1FA2), Color(0xFFAB47BC))
+}
+
+fun noteTextColorFor(storageName: String, isDarkTheme: Boolean): Color {
+    val shades = HighlightColor.named(storageName).textShades()
+    return if (isDarkTheme) shades.onDarkTheme else shades.onLightTheme
+}

@@ -109,6 +109,7 @@ import com.emberr.presentation.shared.components.rememberNoteTitleNames
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.displayName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
+import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
 import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
 import com.emberr.presentation.shared.editor.formatting.TextFormatContextMenu
 import com.emberr.presentation.shared.editor.links.HoveredLink
@@ -293,7 +294,7 @@ fun NoteBlockItem(
     val isCanvasLinkMenuActiveHere = isDesktopPlatform && isActiveBlock && showCanvasLinkMenu
     val isDatabaseLinkMenuActiveHere = isDesktopPlatform && isActiveBlock && showDatabaseLinkMenu
 
-    var isChoosingHighlightColor by remember { mutableStateOf(false) }
+    var colorCirclesFormat by remember { mutableStateOf<String?>(null) }
 
     val slashMenuSections = rememberSlashMenuSections(
         isSlashMenuActiveHere = isSlashMenuActiveHere,
@@ -301,7 +302,7 @@ fun NoteBlockItem(
         customProperties = customProperties,
         actions = actions,
         onDismissSlashMenu = onDismissSlashMenu,
-        onChooseHighlightColor = { isChoosingHighlightColor = true }
+        onChooseColor = { formatName -> colorCirclesFormat = formatName }
     )
     val slashMenuFilteredItems = remember(slashMenuSections) { slashMenuSections.flatMap { it.items } }
     var slashMenuSelectedIndex by remember(slashQuery) { mutableIntStateOf(0) }
@@ -379,16 +380,20 @@ fun NoteBlockItem(
                 }
             )
     ) {
-        if (isChoosingHighlightColor) {
+        val openColorCirclesFormat = colorCirclesFormat
+        if (openColorCirclesFormat != null) {
             EmberrDesktopMenu(
                 expanded = true,
-                onDismissRequest = { isChoosingHighlightColor = false },
-                modifier = Modifier.width(HighlightColorMenuWidth)
+                onDismissRequest = { colorCirclesFormat = null },
+                modifier = if (openColorCirclesFormat == "color") Modifier else Modifier.width(HighlightColorMenuWidth)
             ) {
-                HighlightColorCircles(
-                    onColorChosen = { formatWithColor -> actions.onToggleFormat(formatWithColor) },
-                    onClose = { isChoosingHighlightColor = false }
-                )
+                val chooseColor: (String) -> Unit = { formatWithColor -> actions.onToggleFormat(formatWithColor) }
+                val closeColorCircles = { colorCirclesFormat = null }
+                if (openColorCirclesFormat == "color") {
+                    TextAndBackgroundColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
+                } else {
+                    HighlightColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
+                }
             }
         }
 

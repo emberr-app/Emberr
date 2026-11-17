@@ -87,6 +87,27 @@
     <string name="editor_turn_into">Umwandeln in</string>
     <string name="editor_block_background">Hintergrund</string>
     <string name="editor_no_background">Kein Hintergrund</string>
+    <string name="editor_color">Farbe</string>
+    <string name="editor_text_color">Textfarbe</string>
+    <string name="editor_default_text_color">Standard</string>
+    <string name="editor_slash_yellow_text">Gelber Text</string>
+    <string name="editor_slash_yellow_background">Gelber Hintergrund</string>
+    <string name="editor_slash_lime_text">Limettengrüner Text</string>
+    <string name="editor_slash_lime_background">Limettengrüner Hintergrund</string>
+    <string name="editor_slash_grey_text">Grauer Text</string>
+    <string name="editor_slash_grey_background">Grauer Hintergrund</string>
+    <string name="editor_slash_red_text">Roter Text</string>
+    <string name="editor_slash_red_background">Roter Hintergrund</string>
+    <string name="editor_slash_blue_text">Blauer Text</string>
+    <string name="editor_slash_blue_background">Blauer Hintergrund</string>
+    <string name="editor_slash_green_text">Grüner Text</string>
+    <string name="editor_slash_green_background">Grüner Hintergrund</string>
+    <string name="editor_slash_orange_text">Oranger Text</string>
+    <string name="editor_slash_orange_background">Oranger Hintergrund</string>
+    <string name="editor_slash_pink_text">Pinker Text</string>
+    <string name="editor_slash_pink_background">Pinker Hintergrund</string>
+    <string name="editor_slash_purple_text">Lila Text</string>
+    <string name="editor_slash_purple_background">Lila Hintergrund</string>
     <string name="editor_formatting">Formatierung</string>
 
     <string name="editor_paste">Einfügen</string>

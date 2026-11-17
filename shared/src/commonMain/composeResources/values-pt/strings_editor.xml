@@ -87,6 +87,27 @@
     <string name="editor_turn_into">Transformar em</string>
     <string name="editor_block_background">Fundo</string>
     <string name="editor_no_background">Sem fundo</string>
+    <string name="editor_color">Cor</string>
+    <string name="editor_text_color">Cor do texto</string>
+    <string name="editor_default_text_color">Padrão</string>
+    <string name="editor_slash_yellow_text">Texto amarelo</string>
+    <string name="editor_slash_yellow_background">Fundo amarelo</string>
+    <string name="editor_slash_lime_text">Texto lima</string>
+    <string name="editor_slash_lime_background">Fundo lima</string>
+    <string name="editor_slash_grey_text">Texto cinza</string>
+    <string name="editor_slash_grey_background">Fundo cinza</string>
+    <string name="editor_slash_red_text">Texto vermelho</string>
+    <string name="editor_slash_red_background">Fundo vermelho</string>
+    <string name="editor_slash_blue_text">Texto azul</string>
+    <string name="editor_slash_blue_background">Fundo azul</string>
+    <string name="editor_slash_green_text">Texto verde</string>
+    <string name="editor_slash_green_background">Fundo verde</string>
+    <string name="editor_slash_orange_text">Texto laranja</string>
+    <string name="editor_slash_orange_background">Fundo laranja</string>
+    <string name="editor_slash_pink_text">Texto rosa</string>
+    <string name="editor_slash_pink_background">Fundo rosa</string>
+    <string name="editor_slash_purple_text">Texto roxo</string>
+    <string name="editor_slash_purple_background">Fundo roxo</string>
     <string name="editor_formatting">Formatação</string>
 
     <string name="editor_paste">Colar</string>

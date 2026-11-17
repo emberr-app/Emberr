@@ -56,6 +56,7 @@ import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.keyboard
+import emberr.shared.generated.resources.background_color
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import com.emberr.presentation.shared.editor.EditorEventBus
@@ -75,6 +76,7 @@ import com.emberr.presentation.shared.editor.text.dateTextToInsert
 import com.emberr.presentation.shared.editor.text.timeTextToInsert
 import com.emberr.presentation.shared.editor.text.weekdayTextToInsert
 import emberr.shared.generated.resources.editor_close_keyboard
+import emberr.shared.generated.resources.editor_color
 import emberr.shared.generated.resources.editor_close_keyboard_title_case
 import org.jetbrains.compose.resources.stringResource
 
@@ -120,9 +122,19 @@ fun EditorToolbar(
     val tint = MaterialTheme.colorScheme.primary
     val customIconSize = 18.dp
     var isChoosingHighlightColor by remember { mutableStateOf(false) }
+    var isChoosingColor by remember { mutableStateOf(false) }
+    val openColorPicker: (highlight: Boolean, color: Boolean) -> Unit = { highlight, color ->
+        isChoosingHighlightColor = highlight
+        isChoosingColor = color
+    }
 
     val isTextSelectedAcrossBlocks = GlobalEditorState.clearTextSelectionAcrossBlocks != null
-    LaunchedEffect(mobileMenuState, isTextSelectedAcrossBlocks) { isChoosingHighlightColor = false }
+    LaunchedEffect(mobileMenuState, isTextSelectedAcrossBlocks) {
+        if (mobileMenuState != MobileMenuState.MAIN || isTextSelectedAcrossBlocks) openColorPicker(false, false)
+    }
+    val opensPickerForSlashColorItem: (String) -> Boolean = { format ->
+        (format == "color").also { opensPicker -> if (opensPicker) openColorPicker(false, true) }
+    }
     val isEnabled = !isTextSelectedAcrossBlocks
     val buttonTint = if (isEnabled) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
 
@@ -211,9 +223,8 @@ fun EditorToolbar(
             KeyboardToolbarItem.ITALIC -> onToggleFormat("italic")
             KeyboardToolbarItem.STRIKETHROUGH -> onToggleFormat("strike")
             KeyboardToolbarItem.UNDERLINE -> onToggleFormat("underline")
-            KeyboardToolbarItem.HIGHLIGHT -> {
-                isChoosingHighlightColor = !isChoosingHighlightColor
-            }
+            KeyboardToolbarItem.HIGHLIGHT -> openColorPicker(!isChoosingHighlightColor, false)
+            KeyboardToolbarItem.COLOR -> openColorPicker(false, !isChoosingColor)
             KeyboardToolbarItem.ALIGN_LEFT -> onSetAlignment(TextAlignment.LEFT)
             KeyboardToolbarItem.ALIGN_RIGHT -> onSetAlignment(TextAlignment.RIGHT)
             KeyboardToolbarItem.ALIGN_CENTER -> onSetAlignment(TextAlignment.CENTER)
@@ -234,6 +245,13 @@ fun EditorToolbar(
             FloatingHighlightColors(
                 onColorChosen = onToggleFormat,
                 onClose = { isChoosingHighlightColor = false }
+            )
+        }
+        if (isChoosingColor) {
+            FloatingTextAndBackgroundColors(
+                hazeState = hazeState,
+                onColorChosen = onToggleFormat,
+                onClose = { isChoosingColor = false }
             )
         }
 
@@ -263,8 +281,11 @@ fun EditorToolbar(
                                         tint = tint,
                                         iconSize = customIconSize,
                                         onToggleFormat = onToggleFormat,
-                                        onHighlightClick = { isChoosingHighlightColor = !isChoosingHighlightColor }
+                                        onHighlightClick = { openColorPicker(!isChoosingHighlightColor, false) }
                                     )
+                                    ToolbarButton(tooltip = stringResource(Res.string.editor_color), onClick = { openColorPicker(false, !isChoosingColor) }) {
+                                        Icon(painterResource(Res.drawable.background_color), stringResource(Res.string.editor_color), tint = tint, modifier = Modifier.size(customIconSize + 1.dp))
+                                    }
                                     ToolbarButton(tooltip = stringResource(Res.string.editor_close_keyboard), onClick = { keyboardController?.hide() }) {
                                         Icon(painterResource(Res.drawable.keyboard), stringResource(Res.string.editor_close_keyboard_title_case), tint = tint, modifier = Modifier.size(customIconSize))
                                     }
@@ -323,7 +344,7 @@ fun EditorToolbar(
                                             },
                                             onToggleFormat = {
                                                 onClearSlashQuery()
-                                                onToggleFormat(it)
+                                                if (!opensPickerForSlashColorItem(it)) onToggleFormat(it)
                                                 onMenuStateChange(MobileMenuState.MAIN)
                                             },
                                             onAdjustIndentation = {
@@ -363,7 +384,7 @@ fun EditorToolbar(
                                                 onMenuStateChange(MobileMenuState.MAIN)
                                             },
                                             onToggleFormat = {
-                                                onToggleFormat(it)
+                                                if (!opensPickerForSlashColorItem(it)) onToggleFormat(it)
                                                 onMenuStateChange(MobileMenuState.MAIN)
                                             },
                                             onAdjustIndentation = {

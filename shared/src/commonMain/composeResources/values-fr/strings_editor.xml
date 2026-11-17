@@ -87,6 +87,27 @@
     <string name="editor_turn_into">Transformer en</string>
     <string name="editor_block_background">Arrière-plan</string>
     <string name="editor_no_background">Sans arrière-plan</string>
+    <string name="editor_color">Couleur</string>
+    <string name="editor_text_color">Couleur du texte</string>
+    <string name="editor_default_text_color">Par défaut</string>
+    <string name="editor_slash_yellow_text">Texte jaune</string>
+    <string name="editor_slash_yellow_background">Arrière-plan jaune</string>
+    <string name="editor_slash_lime_text">Texte citron vert</string>
+    <string name="editor_slash_lime_background">Arrière-plan citron vert</string>
+    <string name="editor_slash_grey_text">Texte gris</string>
+    <string name="editor_slash_grey_background">Arrière-plan gris</string>
+    <string name="editor_slash_red_text">Texte rouge</string>
+    <string name="editor_slash_red_background">Arrière-plan rouge</string>
+    <string name="editor_slash_blue_text">Texte bleu</string>
+    <string name="editor_slash_blue_background">Arrière-plan bleu</string>
+    <string name="editor_slash_green_text">Texte vert</string>
+    <string name="editor_slash_green_background">Arrière-plan vert</string>
+    <string name="editor_slash_orange_text">Texte orange</string>
+    <string name="editor_slash_orange_background">Arrière-plan orange</string>
+    <string name="editor_slash_pink_text">Texte rose</string>
+    <string name="editor_slash_pink_background">Arrière-plan rose</string>
+    <string name="editor_slash_purple_text">Texte violet</string>
+    <string name="editor_slash_purple_background">Arrière-plan violet</string>
     <string name="editor_formatting">Mise en forme</string>
 
     <string name="editor_paste">Coller</string>

@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.prefs.SyncConstants
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_color
+import emberr.shared.generated.resources.background_color
 import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.at
 import emberr.shared.generated.resources.bookmark
@@ -135,6 +137,7 @@ enum class KeyboardToolbarItem(val titleResource: StringResource) {
     STRIKETHROUGH(Res.string.editor_format_strikethrough),
     UNDERLINE(Res.string.editor_format_underline),
     HIGHLIGHT(Res.string.editor_format_highlight),
+    COLOR(Res.string.editor_color),
     ALIGN_LEFT(Res.string.editor_align_left),
     ALIGN_RIGHT(Res.string.editor_align_right),
     ALIGN_CENTER(Res.string.editor_align_center),
@@ -251,6 +254,7 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.STRIKETHROUGH -> ToolbarItemDrawable(Res.drawable.text_x, item, tint, 16.dp)
         KeyboardToolbarItem.UNDERLINE -> ToolbarItemDrawable(Res.drawable.underline, item, tint, 16.dp)
         KeyboardToolbarItem.HIGHLIGHT -> ToolbarItemDrawable(Res.drawable.text_highlight, item, tint, 19.dp)
+        KeyboardToolbarItem.COLOR -> ToolbarItemDrawable(Res.drawable.background_color, item, tint, 19.dp)
         KeyboardToolbarItem.ALIGN_LEFT -> ToolbarItemDrawable(Res.drawable.textalign_left2, item, tint, 18.dp)
         KeyboardToolbarItem.ALIGN_RIGHT -> ToolbarItemDrawable(Res.drawable.textalign_right2, item, tint, 18.dp)
         KeyboardToolbarItem.ALIGN_CENTER -> ToolbarItemDrawable(Res.drawable.textalign_center2, item, tint, 18.dp)

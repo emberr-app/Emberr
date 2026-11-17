@@ -24,6 +24,8 @@ import com.emberr.presentation.shared.editor.links.DatabaseLinkMenu
 import com.emberr.presentation.shared.editor.links.NoteLinkMenu
 import com.emberr.presentation.shared.editor.EditorActions
 
+private val formatsChosenWithColorCircles = setOf("highlight", "color")
+
 @Composable
 internal fun rememberSlashMenuSections(
     isSlashMenuActiveHere: Boolean,
@@ -31,7 +33,7 @@ internal fun rememberSlashMenuSections(
     customProperties: List<CustomPropertyEntity>,
     actions: EditorActions,
     onDismissSlashMenu: () -> Unit,
-    onChooseHighlightColor: () -> Unit
+    onChooseColor: (formatName: String) -> Unit
 ): List<SlashMenuSectionData> {
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
     val isEditingTemplate = LocalIsEditingTemplate.current
@@ -43,9 +45,9 @@ internal fun rememberSlashMenuSections(
                 query = slashQuery,
                 onChangeBlockType = { actions.onChangeBlockType(it) },
                 onToggleFormat = { format ->
-                    if (format == "highlight") {
+                    if (format in formatsChosenWithColorCircles) {
                         onDismissSlashMenu()
-                        onChooseHighlightColor()
+                        onChooseColor(format)
                     } else {
                         actions.onToggleFormat(format)
                     }

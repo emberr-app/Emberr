@@ -14,6 +14,7 @@ sealed interface SlashMenuIcon {
     data class Vector(val image: ImageVector, val size: Dp = SlashMenuIconSlot) : SlashMenuIcon
     data class Label(val text: String) : SlashMenuIcon
     data class ColorDot(val color: Color) : SlashMenuIcon
+    data class NoteColorDot(val colorName: String, val isTextColor: Boolean) : SlashMenuIcon
 }
 
 data class SlashMenuItemData(
@@ -22,7 +23,8 @@ data class SlashMenuItemData(
     val action: () -> Unit,
     val submenuSections: List<SlashMenuSectionData>?,
     val searchWords: List<String> = emptyList(),
-    val shortcutHint: String? = null
+    val shortcutHint: String? = null,
+    val showsOnlyWhenSearching: Boolean = false
 ) {
     constructor(label: String, icon: SlashMenuIcon, action: () -> Unit) : this(label, icon, action, null)
 }

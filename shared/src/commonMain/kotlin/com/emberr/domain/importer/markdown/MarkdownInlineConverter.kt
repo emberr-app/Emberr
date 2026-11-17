@@ -1,6 +1,7 @@
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
+import com.emberr.domain.util.export.textColorNameForMarkdownHex
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
@@ -11,6 +12,7 @@ private const val EMBERR_NOTE_LINK_PREFIX = "emberr://note/"
 
 private val htmlTagPattern = Regex("""^<(/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>$""")
 private val classAttributePattern = Regex("""class\s*=\s*["']([^"']*)["']""")
+private val textColorStylePattern = Regex("""(?<![-\w])color\s*:\s*(#[0-9a-fA-F]{6})""")
 private val htmlAttributePattern = Regex("""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
 
 internal sealed interface InlinePart {
@@ -180,6 +182,7 @@ internal class MarkdownInlineConverter(
                 highlight = isOpening,
                 highlightColorName = if (isOpening) highlightColorNameIn(match.groupValues[3]) else null
             )
+            "span" -> htmlStyle = htmlStyle.copy(textColorName = if (isOpening) textColorNameIn(match.groupValues[3]) else null)
             "img", "iframe" -> addHtmlMedia(match.groupValues[2], match.groupValues[3], style)
         }
     }
@@ -192,6 +195,9 @@ internal class MarkdownInlineConverter(
 
     private fun highlightColorNameIn(tagAttributes: String): String? =
         classAttributePattern.find(tagAttributes)?.groupValues?.get(1)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+
+    private fun textColorNameIn(tagAttributes: String): String? =
+        textColorStylePattern.find(tagAttributes)?.groupValues?.get(1)?.let(::textColorNameForMarkdownHex)
 
     private fun addMedia(part: InlinePart, labelText: String, style: CharacterStyle) {
         if (keepsMediaAsText) {

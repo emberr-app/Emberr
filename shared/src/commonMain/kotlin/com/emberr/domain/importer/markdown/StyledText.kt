@@ -12,10 +12,11 @@ internal data class CharacterStyle(
     val strikeThrough: Boolean = false,
     val underline: Boolean = false,
     val highlight: Boolean = false,
-    val highlightColorName: String? = null
+    val highlightColorName: String? = null,
+    val textColorName: String? = null
 ) {
     val hasFormatting: Boolean
-        get() = bold || italic || strikeThrough || underline || highlight
+        get() = bold || italic || strikeThrough || underline || highlight || textColorName != null
 
     fun combinedWith(other: CharacterStyle) = CharacterStyle(
         bold = bold || other.bold,
@@ -23,7 +24,8 @@ internal data class CharacterStyle(
         strikeThrough = strikeThrough || other.strikeThrough,
         underline = underline || other.underline,
         highlight = highlight || other.highlight,
-        highlightColorName = highlightColorName ?: other.highlightColorName
+        highlightColorName = highlightColorName ?: other.highlightColorName,
+        textColorName = textColorName ?: other.textColorName
     )
 }
 
@@ -343,7 +345,8 @@ private fun spansOf(characters: List<StyledCharacter>): List<InlineSpan> {
                 strikeThrough = style.strikeThrough,
                 underline = style.underline,
                 highlight = style.highlight,
-                highlightColorName = style.highlightColorName.takeIf { style.highlight }
+                highlightColorName = style.highlightColorName.takeIf { style.highlight },
+                textColorName = style.textColorName
             )
         }
         runStart = runEnd

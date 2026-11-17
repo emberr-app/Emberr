@@ -86,6 +86,27 @@
     <string name="editor_turn_into">转换为</string>
     <string name="editor_block_background">背景</string>
     <string name="editor_no_background">无背景</string>
+    <string name="editor_color">颜色</string>
+    <string name="editor_text_color">文字颜色</string>
+    <string name="editor_default_text_color">默认</string>
+    <string name="editor_slash_yellow_text">黄色文字</string>
+    <string name="editor_slash_yellow_background">黄色背景</string>
+    <string name="editor_slash_lime_text">青柠色文字</string>
+    <string name="editor_slash_lime_background">青柠色背景</string>
+    <string name="editor_slash_grey_text">灰色文字</string>
+    <string name="editor_slash_grey_background">灰色背景</string>
+    <string name="editor_slash_red_text">红色文字</string>
+    <string name="editor_slash_red_background">红色背景</string>
+    <string name="editor_slash_blue_text">蓝色文字</string>
+    <string name="editor_slash_blue_background">蓝色背景</string>
+    <string name="editor_slash_green_text">绿色文字</string>
+    <string name="editor_slash_green_background">绿色背景</string>
+    <string name="editor_slash_orange_text">橙色文字</string>
+    <string name="editor_slash_orange_background">橙色背景</string>
+    <string name="editor_slash_pink_text">粉色文字</string>
+    <string name="editor_slash_pink_background">粉色背景</string>
+    <string name="editor_slash_purple_text">紫色文字</string>
+    <string name="editor_slash_purple_background">紫色背景</string>
     <string name="editor_formatting">格式</string>
 
     <string name="editor_paste">粘贴</string>

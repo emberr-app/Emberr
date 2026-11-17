@@ -89,6 +89,27 @@
     <string name="editor_turn_into">Zamień na</string>
     <string name="editor_block_background">Tło</string>
     <string name="editor_no_background">Bez tła</string>
+    <string name="editor_color">Kolor</string>
+    <string name="editor_text_color">Kolor tekstu</string>
+    <string name="editor_default_text_color">Domyślny</string>
+    <string name="editor_slash_yellow_text">Żółty tekst</string>
+    <string name="editor_slash_yellow_background">Żółte tło</string>
+    <string name="editor_slash_lime_text">Limonkowy tekst</string>
+    <string name="editor_slash_lime_background">Limonkowe tło</string>
+    <string name="editor_slash_grey_text">Szary tekst</string>
+    <string name="editor_slash_grey_background">Szare tło</string>
+    <string name="editor_slash_red_text">Czerwony tekst</string>
+    <string name="editor_slash_red_background">Czerwone tło</string>
+    <string name="editor_slash_blue_text">Niebieski tekst</string>
+    <string name="editor_slash_blue_background">Niebieskie tło</string>
+    <string name="editor_slash_green_text">Zielony tekst</string>
+    <string name="editor_slash_green_background">Zielone tło</string>
+    <string name="editor_slash_orange_text">Pomarańczowy tekst</string>
+    <string name="editor_slash_orange_background">Pomarańczowe tło</string>
+    <string name="editor_slash_pink_text">Różowy tekst</string>
+    <string name="editor_slash_pink_background">Różowe tło</string>
+    <string name="editor_slash_purple_text">Fioletowy tekst</string>
+    <string name="editor_slash_purple_background">Fioletowe tło</string>
     <string name="editor_formatting">Formatowanie</string>
 
     <string name="editor_paste">Wklej</string>
