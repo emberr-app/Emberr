@@ -24,6 +24,7 @@ import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withPin
 import com.emberr.domain.model.withUpdatedAt
 import com.emberr.domain.util.export.InlineMarkdownFormatter
+import com.emberr.domain.util.export.MarkdownClipboardHtml
 import com.emberr.domain.util.export.NoteMarkdownWriter
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.selection.BlockEditResult
@@ -35,12 +36,14 @@ class MarkdownClipboardActions {
     var copySelection: (() -> Boolean)? = null
     var cutSelection: (() -> Boolean)? = null
     var deleteSelection: (() -> Boolean)? = null
+    var pasteFormattedText: (() -> Boolean)? = null
 }
 
 fun ClipboardManager.copyEmberrMarkdown(markdown: String, copiedBlocks: List<NoteBlock>? = null) {
     GlobalEditorState.lastCopiedMarkdown = markdown
     GlobalEditorState.lastCopiedBlocks = copiedBlocks
-    setText(AnnotatedString(markdown))
+    val html = MarkdownClipboardHtml.htmlOf(markdown)
+    if (html == null || !FormattedClipboard.copy(plainText = markdown, html = html)) setText(AnnotatedString(markdown))
 }
 
 fun ClipboardManager.copyEmberrBlocks(blocks: List<NoteBlock>, linkableNotes: List<NoteMetadataEntity>) {
