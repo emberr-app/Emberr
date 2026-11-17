@@ -49,4 +49,5 @@
         <item quantity="other">%1$d blocos eliminados</item>
     </plurals>
     <string name="editor_document_format_file">FICHEIRO</string>
+    <string name="editor_code_placeholder">Escreve ou cola o código...</string>
 </resources>

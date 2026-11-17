@@ -296,4 +296,14 @@
         <item quantity="other">完了 %1$d</item>
     </plurals>
     <string name="editor_document_format_file">ファイル</string>
+    <string name="editor_code_placeholder">コードを入力または貼り付け...</string>
+    <string name="editor_code_plain_text">プレーンテキスト</string>
+    <string name="editor_code_copy">コードをコピー</string>
+    <string name="editor_code_copied">コードをコピーしました</string>
+    <string name="editor_code_line_numbers">行番号</string>
+    <string name="editor_code_wrap_lines">行を折り返す</string>
+    <string name="editor_code_options">コードのオプション</string>
+    <string name="editor_code_search_languages">言語を検索</string>
+    <string name="editor_code_search_languages_with_dots">言語を検索...</string>
+    <string name="editor_code_no_languages_match">「%1$s」に一致する言語はありません</string>
 </resources>

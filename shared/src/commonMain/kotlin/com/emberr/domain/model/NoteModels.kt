@@ -304,6 +304,8 @@ data class CodeBlock(
     override val id: String,
     val code: String = "",
     val language: String = "plaintext",
+    val wrapsLines: Boolean = true,
+    val showsLineNumbers: Boolean = false,
     override val indentationLevel: Int = 0,
     val textAlignment: TextAlignment = TextAlignment.LEFT,
     override val isBold: Boolean = false,

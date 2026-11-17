@@ -289,4 +289,14 @@
         <item quantity="other">%1$d completate</item>
     </plurals>
     <string name="editor_document_format_file">FILE</string>
+    <string name="editor_code_placeholder">Scrivi o incolla codice...</string>
+    <string name="editor_code_plain_text">Testo semplice</string>
+    <string name="editor_code_copy">Copia codice</string>
+    <string name="editor_code_copied">Codice copiato</string>
+    <string name="editor_code_line_numbers">Numeri di riga</string>
+    <string name="editor_code_wrap_lines">A capo automatico</string>
+    <string name="editor_code_options">Opzioni codice</string>
+    <string name="editor_code_search_languages">Cerca linguaggi</string>
+    <string name="editor_code_search_languages_with_dots">Cerca linguaggi...</string>
+    <string name="editor_code_no_languages_match">Nessun linguaggio corrisponde a "%1$s"</string>
 </resources>

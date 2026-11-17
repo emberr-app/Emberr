@@ -308,4 +308,14 @@
         <item quantity="other">%1$d ukończonego</item>
     </plurals>
     <string name="editor_document_format_file">PLIK</string>
+    <string name="editor_code_placeholder">Wpisz lub wklej kod...</string>
+    <string name="editor_code_plain_text">Zwykły tekst</string>
+    <string name="editor_code_copy">Kopiuj kod</string>
+    <string name="editor_code_copied">Skopiowano kod</string>
+    <string name="editor_code_line_numbers">Numery wierszy</string>
+    <string name="editor_code_wrap_lines">Zawijaj wiersze</string>
+    <string name="editor_code_options">Opcje kodu</string>
+    <string name="editor_code_search_languages">Szukaj języków</string>
+    <string name="editor_code_search_languages_with_dots">Szukaj języków...</string>
+    <string name="editor_code_no_languages_match">Brak języków pasujących do „%1$s”</string>
 </resources>

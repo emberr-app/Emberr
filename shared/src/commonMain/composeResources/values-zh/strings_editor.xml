@@ -296,4 +296,14 @@
         <item quantity="other">%1$d 项已完成</item>
     </plurals>
     <string name="editor_document_format_file">文件</string>
+    <string name="editor_code_placeholder">输入或粘贴代码...</string>
+    <string name="editor_code_plain_text">纯文本</string>
+    <string name="editor_code_copy">复制代码</string>
+    <string name="editor_code_copied">已复制代码</string>
+    <string name="editor_code_line_numbers">行号</string>
+    <string name="editor_code_wrap_lines">自动换行</string>
+    <string name="editor_code_options">代码选项</string>
+    <string name="editor_code_search_languages">搜索语言</string>
+    <string name="editor_code_search_languages_with_dots">搜索语言...</string>
+    <string name="editor_code_no_languages_match">没有与“%1$s”匹配的语言</string>
 </resources>

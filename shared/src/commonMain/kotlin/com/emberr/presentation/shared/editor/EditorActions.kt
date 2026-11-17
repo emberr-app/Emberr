@@ -102,6 +102,7 @@ interface EditorActions {
     suspend fun getNoteMetadata(noteId: String): NoteMetadataEntity?
     fun onUpdateLinkedNoteOptions(id: String, showIcon: Boolean, showCoverImage: Boolean)
     fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean)
+    fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean)
     fun onUpdatePropertyText(id: String, text: String)
     fun onUpdatePropertyDate(id: String, range: PropertyDateRange)
     fun onUpdatePropertyTags(id: String, tags: List<String>)
