@@ -1,10 +1,13 @@
 package com.emberr.data.local.prefs
 
 import com.emberr.core.security.OwnerOnlyFilePermissions
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.Properties
+
+private const val SETTINGS_FILE_TITLE = "Emberr desktop settings"
 
 class DesktopPreferenceStore(storageDirectory: File) {
 
@@ -64,12 +67,30 @@ class DesktopPreferenceStore(storageDirectory: File) {
         }
     }
 
+    private fun settingsFileSortedByKey(): ByteArray {
+        val savedText = ByteArrayOutputStream()
+            .also { buffer -> values.store(buffer, null) }
+            .toString(Charsets.ISO_8859_1)
+        val settingLines = savedText.lineSequence()
+            .filter { line -> line.isNotBlank() && !line.startsWith("#") }
+            .sorted()
+        val sortedText = buildString {
+            append("# ").append(SETTINGS_FILE_TITLE).append('\n')
+            var previousGroup: String? = null
+            settingLines.forEach { line ->
+                val group = line.substringBefore('=').substringBefore('_')
+                if (group != previousGroup) append('\n')
+                append(line).append('\n')
+                previousGroup = group
+            }
+        }
+        return sortedText.toByteArray(Charsets.ISO_8859_1)
+    }
+
     private fun persist() {
         synchronized(writeLock) {
             runCatching {
-                temporaryFile.outputStream().use { stream ->
-                    values.store(stream, "Emberr desktop settings")
-                }
+                temporaryFile.writeBytes(settingsFileSortedByKey())
                 Files.move(
                     temporaryFile.toPath(),
                     settingsFile.toPath(),
