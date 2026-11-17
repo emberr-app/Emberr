@@ -1,6 +1,6 @@
 package com.emberr.domain.code
 
-const val MAX_HIGHLIGHTED_CODE_LENGTH = 20_000
+private const val MAX_HIGHLIGHTED_CODE_LENGTH = 20_000
 
 enum class CodeTokenKind { COMMENT, STRING, NUMBER, KEYWORD, FUNCTION, TYPE, TAG, ATTRIBUTE, PROPERTY }
 
@@ -88,7 +88,7 @@ private class CodeScanner(private val code: String, private val rules: CodeLangu
         var index = start + rule.open.length
         while (index < code.length) {
             when {
-                code[index] == '\\' -> index += 2
+                rule.usesBackslashEscapes && code[index] == '\\' -> index += 2
                 code.startsWith(rule.close, index) -> return index + rule.close.length
                 code[index] == '\n' && !rule.spansLines -> return index
                 else -> index++

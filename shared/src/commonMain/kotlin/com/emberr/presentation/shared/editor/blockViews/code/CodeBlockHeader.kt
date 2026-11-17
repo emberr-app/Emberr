@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.offset
 import com.emberr.domain.code.CodeLanguages
 import com.emberr.domain.code.PLAIN_TEXT_CODE_LANGUAGE
 import com.emberr.domain.code.codeLanguageFor
+import com.emberr.domain.code.hasShortNameStartingWith
 import com.emberr.domain.code.isPlainTextCodeLanguage
 import com.emberr.domain.model.CodeBlock
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -188,8 +189,11 @@ private fun CodeLanguageMenu(
     val chosenLanguageId = if (isPlainTextCodeLanguage(block.language)) PLAIN_TEXT_CODE_LANGUAGE else codeLanguageFor(block.language)?.id
     val languageChoices = listOf(PLAIN_TEXT_CODE_LANGUAGE to stringResource(Res.string.editor_code_plain_text)) +
         CodeLanguages.map { it.id to it.displayName }
-    val matchingChoices = languageChoices.filter { (_, languageName) -> languageName.contains(searchText.trim(), ignoreCase = true) }
-    val noMatchMessage = stringResource(Res.string.editor_code_no_languages_match, searchText.trim())
+    val searchedText = searchText.trim()
+    val matchingChoices = languageChoices.filter { (languageId, languageName) ->
+        languageName.contains(searchedText, ignoreCase = true) || codeLanguageFor(languageId)?.hasShortNameStartingWith(searchedText) == true
+    }
+    val noMatchMessage = stringResource(Res.string.editor_code_no_languages_match, searchedText)
     val chooseLanguage = { languageId: String -> onUpdateOptions(languageId, block.wrapsLines, block.showsLineNumbers) }
 
     if (isDesktopPlatform) {

@@ -12,6 +12,11 @@ private val LanguagesThatMayTie = listOf(setOf("javascript", "typescript"), setO
 
 private val HtmlTagHints = listOf("<!doctype html", "<html", "<head", "<body", "<div", "<span", "<p>", "<a ", "<img", "<ul", "<li", "<button", "<script", "<style")
 
+private val CodeDeclarationStart = Regex("""^\s*(export\s+)?(abstract\s+)?(interface|class|struct|enum|type|record)\b""", RegexOption.MULTILINE)
+private val SqlStatement = Regex(
+    """^\s*(select\s[\s\S]+?\sfrom\s|insert\s+into\s|update\s+\S+\s+set\s|delete\s+from\s|(create|alter|drop)\s+(table|index|view|database|schema|trigger)\s|with\s+\S+\s+as\s*\()""",
+    setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE)
+)
 private val CssDeclaration = Regex("""^\s*-{0,2}[a-z][a-z-]*\s*:\s*[^;=(){}]+;\s*$""", RegexOption.MULTILINE)
 private val TomlSection = Regex("""^\s*\[\[?[\w.\-"]+]]?\s*$""", RegexOption.MULTILINE)
 private val TomlKeyValue = Regex("""^\s*[\w.\-"]+\s*=\s*\S.*$""", RegexOption.MULTILINE)
@@ -86,7 +91,7 @@ private fun parsesAsJson(code: String): Boolean = runCatching { Json.parseToJson
 
 private fun looksLikeCss(code: String): Boolean {
     val selector = code.substringBefore('{', missingDelimiterValue = "")
-    if (selector.isBlank() || selector.any { it in "()=;" }) return false
+    if (selector.isBlank() || selector.any { it in "()=;" } || CodeDeclarationStart.containsMatchIn(selector)) return false
     return CssDeclaration.containsMatchIn(code)
 }
 
@@ -108,7 +113,8 @@ private fun bestScoringLanguage(code: String): String? {
 
 private fun scoreOf(languageId: String, code: String): Double? {
     val rules = CodeLanguageRulesById[languageId] ?: return null
-    if (rules.isMarkup || rules.keywords.isEmpty()) return null
+    if (rules.keywords.isEmpty()) return null
+    if (languageId == "sql" && !SqlStatement.containsMatchIn(code)) return null
     val keywordScore = codeTokensFor(code, languageId)
         .filter { it.kind == CodeTokenKind.KEYWORD }
         .sumOf { token ->
