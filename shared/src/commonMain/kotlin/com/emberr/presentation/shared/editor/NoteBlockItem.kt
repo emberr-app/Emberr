@@ -138,10 +138,14 @@ import com.emberr.presentation.shared.editor.blockViews.checkbox.ReminderPickerS
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuPopups
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuSections
 import com.emberr.presentation.shared.editor.text.AcceptImagesFromKeyboard
+import com.emberr.presentation.shared.editor.text.BlockBackground
 import com.emberr.presentation.shared.editor.text.BlockLeadingMarker
 import com.emberr.presentation.shared.editor.text.IsolatedEditorTextField
 import com.emberr.presentation.shared.editor.text.RichTextVisualTransformation
+import com.emberr.presentation.shared.editor.text.blockBackgroundEndInset
+import com.emberr.presentation.shared.editor.text.blockBackgroundStartInset
 import com.emberr.presentation.shared.editor.text.blockContentModifier
+import com.emberr.presentation.shared.editor.text.drawBlockBackground
 import com.emberr.presentation.shared.editor.text.blockEndPadding
 import com.emberr.presentation.shared.editor.text.blockStartPadding
 import com.emberr.presentation.shared.editor.text.blockTextStyle
@@ -171,6 +175,7 @@ fun NoteBlockItem(
     activeBlockId: String?,
     onFocus: (String) -> Unit,
     modifier: Modifier = Modifier,
+    background: BlockBackground? = null,
     showSlashMenu: Boolean = false,
     slashQuery: String = "",
     allLinkableNotes: List<NoteMetadataEntity> = emptyList(),
@@ -356,6 +361,12 @@ fun NoteBlockItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .drawBlockBackground(
+                background = background,
+                isDarkTheme = isDarkTheme,
+                startInset = blockBackgroundStartInset(block, startPadding),
+                endInset = blockBackgroundEndInset(endPadding)
+            )
             .then(blockMouseModifier)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },

@@ -85,6 +85,8 @@
     <string name="editor_cut">Couper</string>
     <string name="editor_preview">Aperçu</string>
     <string name="editor_turn_into">Transformer en</string>
+    <string name="editor_block_background">Arrière-plan</string>
+    <string name="editor_no_background">Sans arrière-plan</string>
     <string name="editor_formatting">Mise en forme</string>
 
     <string name="editor_paste">Coller</string>

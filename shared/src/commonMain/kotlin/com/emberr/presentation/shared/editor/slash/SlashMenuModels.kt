@@ -1,5 +1,6 @@
 package com.emberr.presentation.shared.editor.slash
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -12,6 +13,7 @@ sealed interface SlashMenuIcon {
     data class Drawable(val resource: DrawableResource, val size: Dp = SlashMenuIconSize) : SlashMenuIcon
     data class Vector(val image: ImageVector, val size: Dp = SlashMenuIconSlot) : SlashMenuIcon
     data class Label(val text: String) : SlashMenuIcon
+    data class ColorDot(val color: Color) : SlashMenuIcon
 }
 
 data class SlashMenuItemData(

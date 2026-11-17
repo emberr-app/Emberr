@@ -85,6 +85,8 @@
     <string name="editor_cut">Knippen</string>
     <string name="editor_preview">Voorbeeld</string>
     <string name="editor_turn_into">Omzetten in</string>
+    <string name="editor_block_background">Achtergrond</string>
+    <string name="editor_no_background">Geen achtergrond</string>
     <string name="editor_formatting">Opmaak</string>
 
     <string name="editor_paste">Plakken</string>

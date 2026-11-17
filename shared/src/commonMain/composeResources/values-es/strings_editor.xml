@@ -83,6 +83,8 @@
     <string name="editor_cut">Cortar</string>
     <string name="editor_preview">Vista previa</string>
     <string name="editor_turn_into">Convertir en</string>
+    <string name="editor_block_background">Fondo</string>
+    <string name="editor_no_background">Sin fondo</string>
     <string name="editor_formatting">Formato</string>
     <string name="editor_paste">Pegar</string>
     <string name="editor_select_all_title_case">Seleccionar todo</string>

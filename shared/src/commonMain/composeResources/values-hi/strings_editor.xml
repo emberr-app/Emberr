@@ -85,6 +85,8 @@
     <string name="editor_cut">काटें</string>
     <string name="editor_preview">प्रीव्यू</string>
     <string name="editor_turn_into">इसमें बदलें</string>
+    <string name="editor_block_background">पृष्ठभूमि</string>
+    <string name="editor_no_background">कोई पृष्ठभूमि नहीं</string>
     <string name="editor_formatting">फ़ॉर्मैटिंग</string>
 
     <string name="editor_paste">पेस्ट करें</string>

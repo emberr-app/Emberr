@@ -100,6 +100,7 @@ data class TextBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -121,6 +122,7 @@ data class HeadingBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -141,6 +143,7 @@ data class QuoteBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -162,6 +165,7 @@ data class CheckboxBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     val reminderTimestamp: Long? = null,
     val completedAt: Long? = null,
     val categoryId: String? = null,
@@ -193,6 +197,7 @@ data class BulletedListBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -214,6 +219,7 @@ data class NumberedListBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -235,6 +241,7 @@ data class ToggleBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -848,6 +855,32 @@ fun NoteBlock.withHighlight(isHighlighted: Boolean, colorName: String?, now: Lon
     is NumberedListBlock -> copy(isHighlighted = isHighlighted, highlightColorName = colorName, updatedAt = now)
     is ToggleBlock -> copy(isHighlighted = isHighlighted, highlightColorName = colorName, updatedAt = now)
     is CalloutBlock -> copy(isHighlighted = isHighlighted, highlightColorName = colorName, updatedAt = now)
+    else -> this
+}
+
+fun NoteBlock.canHaveBackgroundColor(): Boolean =
+    this is TextBlock || this is HeadingBlock || this is QuoteBlock || this is CheckboxBlock ||
+        this is BulletedListBlock || this is NumberedListBlock || this is ToggleBlock
+
+fun NoteBlock.backgroundColorNameOrNull(): String? = when (this) {
+    is TextBlock -> backgroundColorName
+    is HeadingBlock -> backgroundColorName
+    is QuoteBlock -> backgroundColorName
+    is CheckboxBlock -> backgroundColorName
+    is BulletedListBlock -> backgroundColorName
+    is NumberedListBlock -> backgroundColorName
+    is ToggleBlock -> backgroundColorName
+    else -> null
+}
+
+fun NoteBlock.withBackgroundColor(colorName: String?, now: Long): NoteBlock = when (this) {
+    is TextBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is HeadingBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is QuoteBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is CheckboxBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is BulletedListBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is NumberedListBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is ToggleBlock -> copy(backgroundColorName = colorName, updatedAt = now)
     else -> this
 }
 

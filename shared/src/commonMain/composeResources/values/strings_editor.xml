@@ -85,6 +85,8 @@
     <string name="editor_cut">Cut</string>
     <string name="editor_preview">Preview</string>
     <string name="editor_turn_into">Turn Into</string>
+    <string name="editor_block_background">Background</string>
+    <string name="editor_no_background">No Background</string>
     <string name="editor_formatting">Formatting</string>
 
     <string name="editor_paste">Paste</string>

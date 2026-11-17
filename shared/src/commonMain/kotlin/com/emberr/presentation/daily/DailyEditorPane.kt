@@ -354,6 +354,7 @@ fun DailyEditorPane(
                     onToggleFormat = { viewModel.toggleFormatForSelectedBlocks(it) },
                     onSetAlignment = { viewModel.setSelectedBlocksAlignment(it) },
                     onAdjustIndentation = { viewModel.adjustIndentationForSelectedBlocks(it) },
+                    onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
                     onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
                         viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
                     }
@@ -506,6 +507,7 @@ fun DailyEditorPane(
                 showStyleButton = true,
                 isStyleBarOpen = showBlockStyleBar,
                 onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
+                onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
                 hazeState = hazeState
             )
         }
