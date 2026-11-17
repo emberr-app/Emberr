@@ -65,6 +65,8 @@ import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_block_code_block
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
+import emberr.shared.generated.resources.editor_block_heading_3
+import emberr.shared.generated.resources.editor_block_heading_4
 import emberr.shared.generated.resources.editor_block_numbered_list
 import emberr.shared.generated.resources.editor_block_quote
 import emberr.shared.generated.resources.editor_block_text
@@ -203,6 +205,8 @@ fun BlockSelectionMenuContent(
                             SlashMenuItemData(stringResource(Res.string.editor_block_text), Icons.AutoMirrored.Filled.Subject, action = closeThen { onChangeBlockType("text") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_heading_1), SlashMenuIcon.Label("H1"), closeThen { onChangeBlockType("h1") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_heading_2), SlashMenuIcon.Label("H2"), closeThen { onChangeBlockType("h2") }),
+                            SlashMenuItemData(stringResource(Res.string.editor_block_heading_3), SlashMenuIcon.Label("H3"), closeThen { onChangeBlockType("h3") }),
+                            SlashMenuItemData(stringResource(Res.string.editor_block_heading_4), SlashMenuIcon.Label("H4"), closeThen { onChangeBlockType("h4") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_todo_list), Res.drawable.check_square, action = closeThen { onChangeBlockType("checkbox") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_bulleted_list), Res.drawable.unordered_list, 15.dp, closeThen { onChangeBlockType("bullet") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_numbered_list), Res.drawable.ordered_list, 14.dp, closeThen { onChangeBlockType("number") }),

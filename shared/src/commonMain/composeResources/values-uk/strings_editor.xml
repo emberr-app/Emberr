@@ -3,6 +3,8 @@
     <string name="editor_block_text">Текст</string>
     <string name="editor_block_heading_1">Заголовок 1</string>
     <string name="editor_block_heading_2">Заголовок 2</string>
+    <string name="editor_block_heading_3">Заголовок 3</string>
+    <string name="editor_block_heading_4">Заголовок 4</string>
     <string name="editor_block_todo_list">Список завдань</string>
     <string name="editor_block_bulleted_list">Маркований список</string>
     <string name="editor_block_numbered_list">Нумерований список</string>

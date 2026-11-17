@@ -3,6 +3,8 @@
     <string name="editor_block_text">텍스트</string>
     <string name="editor_block_heading_1">제목 1</string>
     <string name="editor_block_heading_2">제목 2</string>
+    <string name="editor_block_heading_3">제목 3</string>
+    <string name="editor_block_heading_4">제목 4</string>
     <string name="editor_block_todo_list">할 일 목록</string>
     <string name="editor_block_bulleted_list">글머리 기호 목록</string>
     <string name="editor_block_numbered_list">번호 매기기 목록</string>

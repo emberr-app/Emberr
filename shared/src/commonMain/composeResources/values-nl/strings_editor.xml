@@ -3,6 +3,8 @@
     <string name="editor_block_text">Tekst</string>
     <string name="editor_block_heading_1">Kop 1</string>
     <string name="editor_block_heading_2">Kop 2</string>
+    <string name="editor_block_heading_3">Kop 3</string>
+    <string name="editor_block_heading_4">Kop 4</string>
     <string name="editor_block_todo_list">Takenlijst</string>
     <string name="editor_block_bulleted_list">Lijst met opsommingstekens</string>
     <string name="editor_block_numbered_list">Genummerde lijst</string>

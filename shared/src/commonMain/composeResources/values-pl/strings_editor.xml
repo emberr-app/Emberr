@@ -3,6 +3,8 @@
     <string name="editor_block_text">Tekst</string>
     <string name="editor_block_heading_1">Nagłówek 1</string>
     <string name="editor_block_heading_2">Nagłówek 2</string>
+    <string name="editor_block_heading_3">Nagłówek 3</string>
+    <string name="editor_block_heading_4">Nagłówek 4</string>
     <string name="editor_block_todo_list">Lista zadań</string>
     <string name="editor_block_bulleted_list">Lista punktowana</string>
     <string name="editor_block_numbered_list">Lista numerowana</string>

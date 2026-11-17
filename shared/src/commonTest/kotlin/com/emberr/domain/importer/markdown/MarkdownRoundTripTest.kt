@@ -37,6 +37,8 @@ class MarkdownRoundTripTest {
     fun markdownExportedByEmberrComesBackUnchanged() {
         val blocks = listOf(
             HeadingBlock(id = "heading", text = "Plan", level = 2),
+            HeadingBlock(id = "subheading", text = "Details", level = 3),
+            HeadingBlock(id = "label", text = "Small label", level = 4),
             TextBlock(id = "mixed", text = "Mixed bold text", inlineSpans = listOf(InlineSpan(start = 6, end = 10, bold = true))),
             TextBlock(id = "underlined", text = "Whole line underlined", isUnderlined = true),
             TextBlock(id = "colored", text = "warm", inlineSpans = listOf(InlineSpan(start = 0, end = 4, highlight = true, highlightColorName = "red"))),

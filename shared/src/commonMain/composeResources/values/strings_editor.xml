@@ -3,6 +3,8 @@
     <string name="editor_block_text">Text</string>
     <string name="editor_block_heading_1">Heading 1</string>
     <string name="editor_block_heading_2">Heading 2</string>
+    <string name="editor_block_heading_3">Heading 3</string>
+    <string name="editor_block_heading_4">Heading 4</string>
     <string name="editor_block_todo_list">To-do List</string>
     <string name="editor_block_bulleted_list">Bulleted List</string>
     <string name="editor_block_numbered_list">Numbered List</string>

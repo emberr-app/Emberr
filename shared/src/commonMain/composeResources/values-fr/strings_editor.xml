@@ -3,6 +3,8 @@
     <string name="editor_block_text">Texte</string>
     <string name="editor_block_heading_1">Titre 1</string>
     <string name="editor_block_heading_2">Titre 2</string>
+    <string name="editor_block_heading_3">Titre 3</string>
+    <string name="editor_block_heading_4">Titre 4</string>
     <string name="editor_block_todo_list">Liste de tâches</string>
     <string name="editor_block_bulleted_list">Liste à puces</string>
     <string name="editor_block_numbered_list">Liste numérotée</string>
