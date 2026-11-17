@@ -86,6 +86,27 @@
     <string name="editor_turn_into">Ubah menjadi</string>
     <string name="editor_block_background">Latar belakang</string>
     <string name="editor_no_background">Tanpa latar belakang</string>
+    <string name="editor_color">Warna</string>
+    <string name="editor_text_color">Warna teks</string>
+    <string name="editor_default_text_color">Bawaan</string>
+    <string name="editor_slash_yellow_text">Teks kuning</string>
+    <string name="editor_slash_yellow_background">Latar belakang kuning</string>
+    <string name="editor_slash_lime_text">Teks hijau limau</string>
+    <string name="editor_slash_lime_background">Latar belakang hijau limau</string>
+    <string name="editor_slash_grey_text">Teks abu-abu</string>
+    <string name="editor_slash_grey_background">Latar belakang abu-abu</string>
+    <string name="editor_slash_red_text">Teks merah</string>
+    <string name="editor_slash_red_background">Latar belakang merah</string>
+    <string name="editor_slash_blue_text">Teks biru</string>
+    <string name="editor_slash_blue_background">Latar belakang biru</string>
+    <string name="editor_slash_green_text">Teks hijau</string>
+    <string name="editor_slash_green_background">Latar belakang hijau</string>
+    <string name="editor_slash_orange_text">Teks oranye</string>
+    <string name="editor_slash_orange_background">Latar belakang oranye</string>
+    <string name="editor_slash_pink_text">Teks merah muda</string>
+    <string name="editor_slash_pink_background">Latar belakang merah muda</string>
+    <string name="editor_slash_purple_text">Teks ungu</string>
+    <string name="editor_slash_purple_background">Latar belakang ungu</string>
     <string name="editor_formatting">Format</string>
 
     <string name="editor_paste">Tempel</string>

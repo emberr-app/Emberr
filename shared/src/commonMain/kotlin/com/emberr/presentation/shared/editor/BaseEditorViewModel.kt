@@ -62,6 +62,7 @@ import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.backgroundColorNameOrNull
+import com.emberr.domain.model.canHaveBackgroundColor
 import com.emberr.domain.model.highlightColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.markDeleted
@@ -75,7 +76,10 @@ import com.emberr.domain.model.valueAsText
 import com.emberr.domain.model.withChildrenPinnedLikeTheirToggleOrCallout
 import com.emberr.domain.model.withDateRange
 import com.emberr.domain.model.withEditableText
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.withBackgroundColor
+import com.emberr.domain.model.withBlockColorsOf
+import com.emberr.domain.model.withTextColor
 import com.emberr.domain.model.withHighlight
 import com.emberr.domain.model.withId
 import com.emberr.domain.model.withInlineSpans
@@ -193,6 +197,8 @@ data class PendingRecurringDeletion(
 )
 
 private const val removeHighlightKeyword = "none"
+private const val TextColorFormatName = "textcolor"
+private const val BackgroundFormatName = "background"
 private val InlineFormatNames = listOf("bold", "italic", "strike", "underline", "highlight")
 
 private data class FormatRequest(
@@ -545,8 +551,16 @@ abstract class BaseEditorViewModel(
         scheduleAutosave()
     }
 
-    private fun backgroundColorForNewLineAfter(block: NoteBlock): String? =
-        if (block is HeadingBlock) null else block.backgroundColorNameOrNull()
+    fun setSelectedBlocksTextColor(colorName: String?) {
+        val ids = _selectedBlockIds.value
+        if (ids.isEmpty()) return
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            list.map { b -> if (b.id in ids && b.textColorNameOrNull() != colorName) b.withTextColor(colorName, now) else b }
+        }
+        scheduleAutosave()
+    }
+
 
     protected fun modifyBlocks(action: (List<NoteBlock>) -> List<NoteBlock>) {
         lateinit var newList: List<NoteBlock>
@@ -1089,6 +1103,10 @@ abstract class BaseEditorViewModel(
         val request = parseFormatRequest(format)
         val selection = GlobalEditorState.currentSelection
         val focusedCellKey = GlobalEditorState.currentlyFocusedTableCellKey
+        if (request.name == BackgroundFormatName) {
+            if (focusedCellKey == null) toggleBlockColor(id, request, NoteBlock::backgroundColorNameOrNull, NoteBlock::withBackgroundColor)
+            return
+        }
         if (focusedCellKey != null) {
             when (_blocks.value.firstOrNull { it.id == id }) {
                 is TableBlock -> {
@@ -1111,11 +1129,36 @@ abstract class BaseEditorViewModel(
                     "strike" -> updateFormat(b, b.isBold, b.isItalic, !b.isStrikeThrough, b.isUnderlined, b.isHighlighted, now)
                     "underline" -> updateFormat(b, b.isBold, b.isItalic, b.isStrikeThrough, !b.isUnderlined, b.isHighlighted, now)
                     "highlight" -> withHighlightRequestApplied(b, request, now)
+                    TextColorFormatName -> b.withBlockColorToggled(request, now, NoteBlock::textColorNameOrNull, NoteBlock::withTextColor)
                     else -> b
                 }
             }
         }
         scheduleAutosave()
+    }
+
+    private fun toggleBlockColor(
+        blockId: String,
+        request: FormatRequest,
+        currentColorOf: (NoteBlock) -> String?,
+        withColor: NoteBlock.(String?, Long) -> NoteBlock
+    ) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list -> mapBlockById(list, blockId) { b -> b.withBlockColorToggled(request, now, currentColorOf, withColor) } }
+        scheduleAutosave()
+    }
+
+    private fun NoteBlock.withBlockColorToggled(
+        request: FormatRequest,
+        now: Long,
+        currentColorOf: (NoteBlock) -> String?,
+        withColor: NoteBlock.(String?, Long) -> NoteBlock
+    ): NoteBlock {
+        if (!canHaveBackgroundColor()) return this
+        val currentColorName = currentColorOf(this)
+        val requestedColorName = request.highlightColorName
+        val newColorName = if (request.removesHighlight || requestedColorName == currentColorName) null else requestedColorName
+        return if (newColorName == currentColorName) this else withColor(newColorName, now)
     }
 
     fun toggleFormatFromShortcut(format: String) {
@@ -1200,7 +1243,7 @@ abstract class BaseEditorViewModel(
 
         val spansKeepingOtherFormats = spans
             .map { span -> span.copy(highlight = false, highlightColorName = null) }
-            .filter { span -> span.bold || span.italic || span.strikeThrough || span.underline }
+            .filter { span -> span.bold || span.italic || span.strikeThrough || span.underline || span.textColorName != null }
         return b.withInlineSpans(spansKeepingOtherFormats, now)
     }
 
@@ -1421,7 +1464,7 @@ abstract class BaseEditorViewModel(
 
         val spansKeepingOtherFormats = spans
             .map { span -> span.copy(highlight = false, highlightColorName = null) }
-            .filter { span -> span.bold || span.italic || span.strikeThrough || span.underline }
+            .filter { span -> span.bold || span.italic || span.strikeThrough || span.underline || span.textColorName != null }
         return cellSpans + (cellKey to spansKeepingOtherFormats)
     }
 
@@ -1468,7 +1511,8 @@ abstract class BaseEditorViewModel(
         var strike: Boolean = false,
         var underline: Boolean = false,
         var highlight: Boolean = false,
-        var highlightColorName: String? = null
+        var highlightColorName: String? = null,
+        var textColorName: String? = null
     )
 
     private fun CharFormatFlags.hasFormat(format: String): Boolean = when (format) {
@@ -1477,6 +1521,7 @@ abstract class BaseEditorViewModel(
         "strike" -> strike
         "underline" -> underline
         "highlight" -> highlight
+        TextColorFormatName -> textColorName != null
         else -> false
     }
 
@@ -1495,6 +1540,7 @@ abstract class BaseEditorViewModel(
                 highlightColorName =
                     if (isOn) chosenHighlightColorName ?: highlightColorName else null
             }
+            TextColorFormatName -> textColorName = if (isOn) chosenHighlightColorName else null
         }
     }
 
@@ -1512,6 +1558,7 @@ abstract class BaseEditorViewModel(
                     flags[i].highlight = true
                     flags[i].highlightColorName = span.highlightColorName
                 }
+                if (span.textColorName != null) flags[i].textColorName = span.textColorName
             }
         }
         return flags
@@ -1522,7 +1569,7 @@ abstract class BaseEditorViewModel(
         var i = 0
         while (i < size) {
             val f = this[i]
-            if (!f.bold && !f.italic && !f.strike && !f.underline && !f.highlight) {
+            if (!f.bold && !f.italic && !f.strike && !f.underline && !f.highlight && f.textColorName == null) {
                 i++
                 continue
             }
@@ -1537,7 +1584,8 @@ abstract class BaseEditorViewModel(
                     strikeThrough = f.strike,
                     underline = f.underline,
                     highlight = f.highlight,
-                    highlightColorName = f.highlightColorName
+                    highlightColorName = f.highlightColorName,
+                    textColorName = f.textColorName
                 )
             )
             i = j
@@ -1561,7 +1609,7 @@ abstract class BaseEditorViewModel(
         val requestedColorName = request.highlightColorName
         val isFullyOn = (start until end).all { i ->
             flags[i].hasFormat(request.name) &&
-                    (requestedColorName == null || effectiveColorNameOf(flags[i]) == requestedColorName)
+                    (requestedColorName == null || effectiveColorNameOf(flags[i], request.name) == requestedColorName)
         }
         return setInlineSpanFormat(
             spans,
@@ -1574,8 +1622,8 @@ abstract class BaseEditorViewModel(
         )
     }
 
-    private fun effectiveColorNameOf(flags: CharFormatFlags): String =
-        flags.highlightColorName ?: defaultHighlightColorName
+    private fun effectiveColorNameOf(flags: CharFormatFlags, format: String): String? =
+        if (format == TextColorFormatName) flags.textColorName else flags.highlightColorName ?: defaultHighlightColorName
 
     private fun setInlineSpanFormat(
         spans: List<InlineSpan>,
@@ -1744,7 +1792,7 @@ abstract class BaseEditorViewModel(
             "divider_solid" -> SolidDividerBlock(id = id, indentationLevel = b.indentationLevel, updatedAt = now)
             "divider_dots" -> ThreeDotDividerBlock(id = id, indentationLevel = b.indentationLevel, updatedAt = now)
             else -> b
-        }.withBackgroundColor(b.backgroundColorNameOrNull(), now)
+        }.withBlockColorsOf(b, now)
     }
 
     fun applyMarkdownShortcut(blockId: String, literalText: String, shortcut: MarkdownShortcut): Boolean {
@@ -1839,7 +1887,7 @@ abstract class BaseEditorViewModel(
                     "code" -> CodeBlock(b.id, text, textAlignment = alignment, updatedAt = now)
                     else -> b
                 }
-                newBlock.withPin(b.isPinned, now).withBackgroundColor(b.backgroundColorNameOrNull(), now)
+                newBlock.withPin(b.isPinned, now).withBlockColorsOf(b, now)
             }
         }
         scheduleAutosave()
@@ -1968,7 +2016,7 @@ abstract class BaseEditorViewModel(
             is NumberedListBlock -> NumberedListBlock(newId, "", block.number, block.indentationLevel, alignment, isPinned = block.isPinned, updatedAt = now)
             is CheckboxBlock -> CheckboxBlock(newId, "", false, block.indentationLevel, alignment, isPinned = block.isPinned, updatedAt = now)
             else -> TextBlock(newId, "", block.indentationLevel, alignment, isPinned = block.isPinned, updatedAt = now)
-        }.withBackgroundColor(backgroundColorForNewLineAfter(block), now)
+        }
         modifyBlocks { list ->
             spliceAtBlock(list, block.id) { mutable, idx -> mutable.add(idx, emptyLine) }
         }
@@ -2026,7 +2074,7 @@ abstract class BaseEditorViewModel(
                     }
                 }
                 else -> TextBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
-            }.withBackgroundColor(backgroundColorForNewLineAfter(cur), now)
+            }
 
             mutable[idx] = updatedCurrent
             mutable.add(insertIdx, newBlock)
@@ -2429,6 +2477,10 @@ abstract class BaseEditorViewModel(
         val request = parseFormatRequest(format)
         val idsInRange = blockIdsInRange.toSet()
         val now = System.currentTimeMillis()
+        if (request.name == BackgroundFormatName) {
+            setBackgroundColorOfBlocks(idsInRange, request, now)
+            return
+        }
 
         fun selectedPartOf(block: NoteBlock): IntRange? {
             if (block.id !in idsInRange || block is CodeBlock || isVirtualOccurrence(block.id)) return null
@@ -2446,7 +2498,7 @@ abstract class BaseEditorViewModel(
             val flags = spanBasedCopyOf(block).inlineSpansOrEmpty().toFlagsArray(block.editableTextOrNull().orEmpty().length)
             selectedPart.all { index ->
                 flags[index].hasFormat(request.name) &&
-                    (request.highlightColorName == null || effectiveColorNameOf(flags[index]) == request.highlightColorName)
+                    (request.highlightColorName == null || effectiveColorNameOf(flags[index], request.name) == request.highlightColorName)
             }
         }
         val turnsFormatOn = !request.removesHighlight && !isAlreadyFullyOn
@@ -2466,6 +2518,18 @@ abstract class BaseEditorViewModel(
                 )
                 spanBased.withInlineSpans(newSpans, now)
             }
+        }
+        scheduleAutosave()
+    }
+
+    private fun setBackgroundColorOfBlocks(blockIds: Set<String>, request: FormatRequest, now: Long) {
+        val blocksToColor = _blocks.value.filter { it.id in blockIds && it.canHaveBackgroundColor() && !isVirtualOccurrence(it.id) }
+        if (blocksToColor.isEmpty()) return
+        val isAlreadyThatColor = blocksToColor.all { it.backgroundColorNameOrNull() == request.highlightColorName }
+        val newColorName = if (request.removesHighlight || isAlreadyThatColor) null else request.highlightColorName
+        val idsToColor = blocksToColor.map { it.id }.toSet()
+        modifyBlocks { list ->
+            list.map { b -> if (b.id in idsToColor && b.backgroundColorNameOrNull() != newColorName) b.withBackgroundColor(newColorName, now) else b }
         }
         scheduleAutosave()
     }

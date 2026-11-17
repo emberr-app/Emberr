@@ -89,6 +89,27 @@
     <string name="editor_turn_into">Перетворити на</string>
     <string name="editor_block_background">Фон</string>
     <string name="editor_no_background">Без фону</string>
+    <string name="editor_color">Колір</string>
+    <string name="editor_text_color">Колір тексту</string>
+    <string name="editor_default_text_color">За замовчуванням</string>
+    <string name="editor_slash_yellow_text">Жовтий текст</string>
+    <string name="editor_slash_yellow_background">Жовтий фон</string>
+    <string name="editor_slash_lime_text">Лаймовий текст</string>
+    <string name="editor_slash_lime_background">Лаймовий фон</string>
+    <string name="editor_slash_grey_text">Сірий текст</string>
+    <string name="editor_slash_grey_background">Сірий фон</string>
+    <string name="editor_slash_red_text">Червоний текст</string>
+    <string name="editor_slash_red_background">Червоний фон</string>
+    <string name="editor_slash_blue_text">Синій текст</string>
+    <string name="editor_slash_blue_background">Синій фон</string>
+    <string name="editor_slash_green_text">Зелений текст</string>
+    <string name="editor_slash_green_background">Зелений фон</string>
+    <string name="editor_slash_orange_text">Помаранчевий текст</string>
+    <string name="editor_slash_orange_background">Помаранчевий фон</string>
+    <string name="editor_slash_pink_text">Рожевий текст</string>
+    <string name="editor_slash_pink_background">Рожевий фон</string>
+    <string name="editor_slash_purple_text">Фіолетовий текст</string>
+    <string name="editor_slash_purple_background">Фіолетовий фон</string>
     <string name="editor_formatting">Форматування</string>
 
     <string name="editor_paste">Вставити</string>

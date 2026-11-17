@@ -29,6 +29,7 @@ import com.emberr.domain.model.UnknownBlock
 import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.lastDate
 import com.emberr.domain.model.plainLine
@@ -431,7 +432,8 @@ object NoteMarkdownWriter {
             isWholeBlockStrikeThrough = block.isStrikeThrough,
             isWholeBlockUnderlined = block.isUnderlined,
             isWholeBlockHighlighted = block.isHighlighted,
-            wholeBlockHighlightColorName = block.highlightColorNameOrNull()
+            wholeBlockHighlightColorName = block.highlightColorNameOrNull(),
+            wholeBlockTextColorName = block.textColorNameOrNull()
         )
 
     private fun flattenLineBreaks(text: String): String = buildString(text.length) {

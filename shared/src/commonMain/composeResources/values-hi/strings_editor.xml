@@ -87,6 +87,27 @@
     <string name="editor_turn_into">इसमें बदलें</string>
     <string name="editor_block_background">पृष्ठभूमि</string>
     <string name="editor_no_background">कोई पृष्ठभूमि नहीं</string>
+    <string name="editor_color">रंग</string>
+    <string name="editor_text_color">टेक्स्ट का रंग</string>
+    <string name="editor_default_text_color">डिफ़ॉल्ट</string>
+    <string name="editor_slash_yellow_text">पीला टेक्स्ट</string>
+    <string name="editor_slash_yellow_background">पीली पृष्ठभूमि</string>
+    <string name="editor_slash_lime_text">नींबू हरा टेक्स्ट</string>
+    <string name="editor_slash_lime_background">नींबू हरी पृष्ठभूमि</string>
+    <string name="editor_slash_grey_text">स्लेटी टेक्स्ट</string>
+    <string name="editor_slash_grey_background">स्लेटी पृष्ठभूमि</string>
+    <string name="editor_slash_red_text">लाल टेक्स्ट</string>
+    <string name="editor_slash_red_background">लाल पृष्ठभूमि</string>
+    <string name="editor_slash_blue_text">नीला टेक्स्ट</string>
+    <string name="editor_slash_blue_background">नीली पृष्ठभूमि</string>
+    <string name="editor_slash_green_text">हरा टेक्स्ट</string>
+    <string name="editor_slash_green_background">हरी पृष्ठभूमि</string>
+    <string name="editor_slash_orange_text">नारंगी टेक्स्ट</string>
+    <string name="editor_slash_orange_background">नारंगी पृष्ठभूमि</string>
+    <string name="editor_slash_pink_text">गुलाबी टेक्स्ट</string>
+    <string name="editor_slash_pink_background">गुलाबी पृष्ठभूमि</string>
+    <string name="editor_slash_purple_text">बैंगनी टेक्स्ट</string>
+    <string name="editor_slash_purple_background">बैंगनी पृष्ठभूमि</string>
     <string name="editor_formatting">फ़ॉर्मैटिंग</string>
 
     <string name="editor_paste">पेस्ट करें</string>

@@ -38,6 +38,7 @@ import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
+import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.clipboard_text3
 import emberr.shared.generated.resources.copy
@@ -62,6 +63,8 @@ import emberr.shared.generated.resources.editor_format_strikethrough
 import emberr.shared.generated.resources.editor_format_underline
 import emberr.shared.generated.resources.editor_paste
 import emberr.shared.generated.resources.editor_select_all
+import emberr.shared.generated.resources.editor_color
+import emberr.shared.generated.resources.background_color
 import org.jetbrains.compose.resources.stringResource
 
 private val SelectionBarShape = RoundedCornerShape(12.dp)
@@ -78,7 +81,13 @@ fun CrossBlockSelectionBar(
 ) {
     val isShown by remember(selection) { derivedStateOf { selection.isActive && !selection.isBeingTouched } }
     var isChoosingHighlightColor by remember { mutableStateOf(false) }
-    LaunchedEffect(isShown) { if (!isShown) isChoosingHighlightColor = false }
+    var isChoosingColor by remember { mutableStateOf(false) }
+    LaunchedEffect(isShown) {
+        if (!isShown) {
+            isChoosingHighlightColor = false
+            isChoosingColor = false
+        }
+    }
 
     Layout(
         content = {
@@ -86,7 +95,9 @@ fun CrossBlockSelectionBar(
                 SelectionBarContent(
                     actions = actions,
                     isChoosingHighlightColor = isChoosingHighlightColor,
-                    onChoosingHighlightColorChange = { isChoosingHighlightColor = it }
+                    onChoosingHighlightColorChange = { isChoosingHighlightColor = it },
+                    isChoosingColor = isChoosingColor,
+                    onChoosingColorChange = { isChoosingColor = it }
                 )
             }
         },
@@ -117,7 +128,9 @@ fun CrossBlockSelectionBar(
 private fun SelectionBarContent(
     actions: TextSelectionMenuActions,
     isChoosingHighlightColor: Boolean,
-    onChoosingHighlightColorChange: (Boolean) -> Unit
+    onChoosingHighlightColorChange: (Boolean) -> Unit,
+    isChoosingColor: Boolean,
+    onChoosingColorChange: (Boolean) -> Unit
 ) {
     val tint = MaterialTheme.colorScheme.primary
     val toggleFormat = actions.toggleFormat
@@ -137,6 +150,16 @@ private fun SelectionBarContent(
                         toggleFormat(formatWithColor)
                     },
                     onClose = { onChoosingHighlightColorChange(false) }
+                )
+            }
+        } else if (isChoosingColor && toggleFormat != null) {
+            Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                TextAndBackgroundColorCircles(
+                    onColorChosen = { formatWithColor ->
+                        onChoosingColorChange(false)
+                        toggleFormat(formatWithColor)
+                    },
+                    onClose = { onChoosingColorChange(false) }
                 )
             }
         } else {
@@ -160,6 +183,7 @@ private fun SelectionBarContent(
                     SelectionBarButton(Res.drawable.text_x, stringResource(Res.string.editor_format_strikethrough), 16.dp) { toggleFormat("strike") }
                     SelectionBarButton(Res.drawable.underline, stringResource(Res.string.editor_format_underline), 16.dp) { toggleFormat("underline") }
                     SelectionBarButton(Res.drawable.text_highlight, stringResource(Res.string.editor_format_highlight), 19.dp) { onChoosingHighlightColorChange(true) }
+                    SelectionBarButton(Res.drawable.background_color, stringResource(Res.string.editor_color), 18.dp) { onChoosingColorChange(true) }
                 }
             }
         }

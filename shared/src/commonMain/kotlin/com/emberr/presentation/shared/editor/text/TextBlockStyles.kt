@@ -29,12 +29,14 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.textAlignmentOrNull
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.ui.theme.LocalEmberrFontStyle
 import com.emberr.ui.theme.fontFamilyFor
 import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.noteTextColorFor
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.unit.Dp
 import com.emberr.presentation.shared.editor.DefaultBlockShape
@@ -94,7 +96,10 @@ internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
             else -> TextDecoration.None
         },
         textAlign = block.textAlignmentOrNull()?.toComposeTextAlign() ?: TextAlign.Unspecified,
-        color = if (isCheckboxChecked) MaterialTheme.colorScheme.outline else baseStyle.color,
+        color = when {
+            isCheckboxChecked -> MaterialTheme.colorScheme.outline
+            else -> block.textColorNameOrNull()?.let { noteTextColorFor(it, isDarkTheme) } ?: baseStyle.color
+        },
         background = if (block.isHighlighted) {
             noteHighlightColorFor(block.highlightColorNameOrNull(), isDarkTheme)
         } else Color.Unspecified

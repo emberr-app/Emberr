@@ -86,6 +86,27 @@
     <string name="editor_turn_into">ブロックの種類を変更</string>
     <string name="editor_block_background">背景</string>
     <string name="editor_no_background">背景なし</string>
+    <string name="editor_color">色</string>
+    <string name="editor_text_color">文字の色</string>
+    <string name="editor_default_text_color">デフォルト</string>
+    <string name="editor_slash_yellow_text">黄色の文字</string>
+    <string name="editor_slash_yellow_background">黄色の背景</string>
+    <string name="editor_slash_lime_text">ライムの文字</string>
+    <string name="editor_slash_lime_background">ライムの背景</string>
+    <string name="editor_slash_grey_text">グレーの文字</string>
+    <string name="editor_slash_grey_background">グレーの背景</string>
+    <string name="editor_slash_red_text">赤の文字</string>
+    <string name="editor_slash_red_background">赤の背景</string>
+    <string name="editor_slash_blue_text">青の文字</string>
+    <string name="editor_slash_blue_background">青の背景</string>
+    <string name="editor_slash_green_text">緑の文字</string>
+    <string name="editor_slash_green_background">緑の背景</string>
+    <string name="editor_slash_orange_text">オレンジの文字</string>
+    <string name="editor_slash_orange_background">オレンジの背景</string>
+    <string name="editor_slash_pink_text">ピンクの文字</string>
+    <string name="editor_slash_pink_background">ピンクの背景</string>
+    <string name="editor_slash_purple_text">紫の文字</string>
+    <string name="editor_slash_purple_background">紫の背景</string>
     <string name="editor_formatting">書式</string>
 
     <string name="editor_paste">貼り付け</string>

@@ -86,6 +86,27 @@
     <string name="editor_turn_into">변환</string>
     <string name="editor_block_background">배경</string>
     <string name="editor_no_background">배경 없음</string>
+    <string name="editor_color">색상</string>
+    <string name="editor_text_color">글자 색</string>
+    <string name="editor_default_text_color">기본</string>
+    <string name="editor_slash_yellow_text">노란색 글자</string>
+    <string name="editor_slash_yellow_background">노란색 배경</string>
+    <string name="editor_slash_lime_text">라임색 글자</string>
+    <string name="editor_slash_lime_background">라임색 배경</string>
+    <string name="editor_slash_grey_text">회색 글자</string>
+    <string name="editor_slash_grey_background">회색 배경</string>
+    <string name="editor_slash_red_text">빨간색 글자</string>
+    <string name="editor_slash_red_background">빨간색 배경</string>
+    <string name="editor_slash_blue_text">파란색 글자</string>
+    <string name="editor_slash_blue_background">파란색 배경</string>
+    <string name="editor_slash_green_text">초록색 글자</string>
+    <string name="editor_slash_green_background">초록색 배경</string>
+    <string name="editor_slash_orange_text">주황색 글자</string>
+    <string name="editor_slash_orange_background">주황색 배경</string>
+    <string name="editor_slash_pink_text">분홍색 글자</string>
+    <string name="editor_slash_pink_background">분홍색 배경</string>
+    <string name="editor_slash_purple_text">보라색 글자</string>
+    <string name="editor_slash_purple_background">보라색 배경</string>
     <string name="editor_formatting">서식</string>
 
     <string name="editor_paste">붙여넣기</string>

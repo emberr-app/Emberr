@@ -59,15 +59,15 @@ import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.toolbar.DefaultCornerShape
-import com.emberr.presentation.shared.editor.toolbar.FloatingHighlightColors
+import com.emberr.presentation.shared.editor.toolbar.FloatingTextAndBackgroundColors
 import emberr.shared.generated.resources.editor_pin
 import emberr.shared.generated.resources.editor_pin_block
 import emberr.shared.generated.resources.editor_unpin
 import emberr.shared.generated.resources.editor_unpin_block
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.editor_block_background
-import emberr.shared.generated.resources.palette
+import emberr.shared.generated.resources.editor_color
+import emberr.shared.generated.resources.background_color
 import emberr.shared.generated.resources.editor_add_above
 import emberr.shared.generated.resources.editor_add_below
 import emberr.shared.generated.resources.editor_add_block_above_sentence_case
@@ -106,12 +106,13 @@ fun BlockSelectionPill(
     isStyleBarOpen: Boolean = false,
     onToggleStyleBar: () -> Unit = {},
     onSetBackgroundColor: ((String?) -> Unit)? = null,
+    onSetTextColor: ((String?) -> Unit)? = null,
     hazeState: HazeState
 ) {
     val selectedLinkedNoteBlock = selectedBlocks.singleOrNull() as? LinkedNoteBlock
     var showLinkedNoteOptions by remember { mutableStateOf(false) }
-    var isChoosingBackgroundColor by remember { mutableStateOf(false) }
-    val showsBackgroundButton = onSetBackgroundColor != null && selectedBlocks.any { it.canHaveBackgroundColor() }
+    var isChoosingColor by remember { mutableStateOf(false) }
+    val showsColorButton = onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBackgroundColor() }
 
     val tint = MaterialTheme.colorScheme.primary
 
@@ -122,10 +123,14 @@ fun BlockSelectionPill(
         modifier = modifier.padding(horizontal = 24.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (isChoosingBackgroundColor && showsBackgroundButton) {
-                FloatingHighlightColors(
-                    onColorChosen = { chosen -> onSetBackgroundColor?.invoke(chosen.removePrefix("highlight:").takeUnless { it == "none" }) },
-                    onClose = { isChoosingBackgroundColor = false }
+            if (isChoosingColor && showsColorButton) {
+                FloatingTextAndBackgroundColors(
+                    hazeState = hazeState,
+                    onColorChosen = { chosen ->
+                        val colorName = chosen.substringAfter(':').takeUnless { it == "none" }
+                        if (chosen.startsWith("textcolor:")) onSetTextColor?.invoke(colorName) else onSetBackgroundColor?.invoke(colorName)
+                    },
+                    onClose = { isChoosingColor = false }
                 )
             }
             Surface(
@@ -201,17 +206,17 @@ fun BlockSelectionPill(
                         divider()
                     }
 
-                    if (showsBackgroundButton) {
-                        IconTooltip(text = stringResource(Res.string.editor_block_background), position = IconTooltipPosition.Above) {
+                    if (showsColorButton) {
+                        IconTooltip(text = stringResource(Res.string.editor_color), position = IconTooltipPosition.Above) {
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(if (isChoosingBackgroundColor) tint.copy(alpha = 0.15f) else Color.Transparent)
-                                    .clickable { isChoosingBackgroundColor = !isChoosingBackgroundColor }
+                                    .background(if (isChoosingColor) tint.copy(alpha = 0.15f) else Color.Transparent)
+                                    .clickable { isChoosingColor = !isChoosingColor }
                                     .padding(4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(painterResource(Res.drawable.palette), stringResource(Res.string.editor_block_background), modifier = Modifier.size(iconSize), tint = tint)
+                                Icon(painterResource(Res.drawable.background_color), stringResource(Res.string.editor_color), modifier = Modifier.size(iconSize + 1.dp), tint = tint)
                             }
                         }
                     }
@@ -229,7 +234,7 @@ fun BlockSelectionPill(
                             }
                         }
                     }
-                    if (showStyleButton || showsBackgroundButton) {
+                    if (showStyleButton || showsColorButton) {
                         divider()
                     }
 

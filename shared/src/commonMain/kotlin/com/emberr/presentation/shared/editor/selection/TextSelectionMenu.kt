@@ -113,7 +113,11 @@ fun TextSelectionMenu(
                         SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { toggleFormat("strike") })
                             .copy(shortcutHint = shortcutHintForFormat("strike")),
                         SlashMenuItemData(stringResource(Res.string.editor_format_highlight), Res.drawable.text_highlight, 19.dp) { isChoosingHighlightColor = true }
-                            .copy(shortcutHint = shortcutHintForFormat("highlight"))
+                            .copy(shortcutHint = shortcutHintForFormat("highlight")),
+                        colorMenuItem(
+                            onSetTextColor = { colorName -> closeThen { toggleFormat("textcolor:${colorName ?: "none"}") }() },
+                            onSetBackgroundColor = { colorName -> closeThen { toggleFormat("background:${colorName ?: "none"}") }() }
+                        )
                     )
                 }
                 SlashMenuList(

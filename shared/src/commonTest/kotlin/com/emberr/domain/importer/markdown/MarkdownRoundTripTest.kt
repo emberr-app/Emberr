@@ -40,6 +40,8 @@ class MarkdownRoundTripTest {
             TextBlock(id = "mixed", text = "Mixed bold text", inlineSpans = listOf(InlineSpan(start = 6, end = 10, bold = true))),
             TextBlock(id = "underlined", text = "Whole line underlined", isUnderlined = true),
             TextBlock(id = "colored", text = "warm", inlineSpans = listOf(InlineSpan(start = 0, end = 4, highlight = true, highlightColorName = "red"))),
+            TextBlock(id = "inked", text = "blue words here", inlineSpans = listOf(InlineSpan(start = 0, end = 10, textColorName = "blue"))),
+            TextBlock(id = "green line", text = "All green", textColorName = "green"),
             TextBlock(id = "symbols", text = "Stars * and == stay plain"),
             BulletedListBlock(id = "bullet", text = "Bullet"),
             BulletedListBlock(id = "nested", text = "Nested", indentationLevel = 1),

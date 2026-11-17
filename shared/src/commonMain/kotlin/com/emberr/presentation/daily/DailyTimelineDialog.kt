@@ -84,6 +84,7 @@ import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.valueAsText
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -114,6 +115,7 @@ import com.emberr.presentation.shared.editor.blockViews.property.PropertyBlockVi
 import com.emberr.presentation.shared.editor.blockViews.TableBlockView
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.noteTextColorFor
 import com.emberr.ui.theme.PaperTextureBox
 import com.emberr.presentation.shared.components.orHighContrastLine
 import dev.chrisbanes.haze.HazeState
@@ -789,7 +791,7 @@ private fun TimelineText(
                 noteHighlightColorFor(block.highlightColorNameOrNull(), isDarkTheme)
             } else Color.Unspecified
         ),
-        color = color,
+        color = if (forceStrikeThrough) color else block.textColorNameOrNull()?.let { noteTextColorFor(it, isDarkTheme) } ?: color,
         fontWeight = if (block.isBold || isSearchMatch) FontWeight.Bold else baseWeight,
         fontStyle = if (block.isItalic) FontStyle.Italic else baseStyle,
         textDecoration = timelineTextDecoration(block, forceStrikeThrough)
@@ -829,6 +831,7 @@ private fun buildTimelineAnnotatedString(
                     fontWeight = if (span.bold) FontWeight.Bold else null,
                     fontStyle = if (span.italic) FontStyle.Italic else null,
                     textDecoration = combineDecorations(span.underline, span.strikeThrough),
+                    color = span.textColorName?.let { noteTextColorFor(it, isDarkTheme) } ?: Color.Unspecified,
                     background = if (span.highlight) {
                         noteHighlightColorFor(span.highlightColorName, isDarkTheme)
                     } else Color.Unspecified

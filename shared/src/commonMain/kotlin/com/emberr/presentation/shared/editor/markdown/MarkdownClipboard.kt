@@ -15,6 +15,7 @@ import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.deepCopyWithNewIds
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.model.withEditableText
@@ -114,7 +115,8 @@ fun inlineMarkdownOf(block: NoteBlock, start: Int, end: Int): String {
         isWholeBlockStrikeThrough = block.isStrikeThrough,
         isWholeBlockUnderlined = block.isUnderlined,
         isWholeBlockHighlighted = block.isHighlighted,
-        wholeBlockHighlightColorName = block.highlightColorNameOrNull()
+        wholeBlockHighlightColorName = block.highlightColorNameOrNull(),
+        wholeBlockTextColorName = block.textColorNameOrNull()
     )
 }
 

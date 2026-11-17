@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
@@ -43,7 +44,10 @@ import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
+import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
+import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.noteTextColorFor
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_right
@@ -275,13 +279,14 @@ private fun SlashMenuItem(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                is SlashMenuIcon.ColorDot -> Box(
-                    modifier = Modifier
-                        .size(SlashMenuColorDotSize)
-                        .clip(CircleShape)
-                        .background(icon.color)
-                        .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), CircleShape)
-                )
+                is SlashMenuIcon.ColorDot -> SlashMenuColorDot(icon.color)
+                is SlashMenuIcon.NoteColorDot -> {
+                    val isDarkTheme = LocalAppIsDark.current
+                    SlashMenuColorDot(
+                        if (icon.isTextColor) noteTextColorFor(icon.colorName, isDarkTheme)
+                        else noteHighlightColorFor(icon.colorName, isDarkTheme).compositeOver(MaterialTheme.colorScheme.background)
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -327,3 +332,14 @@ private fun SlashMenuHeader(title: String) {
 }
 
 private val SlashMenuColorDotSize = 14.dp
+
+@Composable
+private fun SlashMenuColorDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(SlashMenuColorDotSize)
+            .clip(CircleShape)
+            .background(color)
+            .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), CircleShape)
+    )
+}

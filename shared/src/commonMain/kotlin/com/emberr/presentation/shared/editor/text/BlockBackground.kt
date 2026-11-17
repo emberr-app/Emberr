@@ -22,6 +22,7 @@ data class BlockBackground(
 )
 
 private val BlockTextSidePadding = 4.dp
+private val ListBlockExtraStartPadding = 2.dp
 private val BlockBackgroundEndGap = 2.dp
 
 fun blockBackgroundsByRow(blocks: List<NoteBlock>): List<BlockBackground?> =
@@ -50,7 +51,8 @@ fun Modifier.drawBlockBackground(background: BlockBackground?, isDarkTheme: Bool
 }
 
 fun blockBackgroundStartInset(block: NoteBlock, blockStartPadding: Dp): Dp =
-    if (block.hasLeadingMarker()) blockStartPadding else blockStartPadding + BlockTextSidePadding
+    if (block.hasLeadingMarker()) blockStartPadding - ListBlockExtraStartPadding + BlockTextSidePadding
+    else blockStartPadding + BlockTextSidePadding
 
 fun blockBackgroundEndInset(blockEndPadding: Dp): Dp = blockEndPadding + BlockTextSidePadding
 
