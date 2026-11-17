@@ -56,6 +56,7 @@ import com.emberr.presentation.shared.components.EmberrSearchTextField
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.icons.NoteIconView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -300,11 +301,11 @@ private fun NoteChooserRow(note: NoteMetadataEntity, onClick: () -> Unit) {
 
 @Composable
 private fun NoteRowIcon(note: NoteMetadataEntity) {
-    val emoji = note.icon?.trim()
-    if (emoji.isNullOrEmpty()) {
+    val savedIcon = note.icon?.trim()
+    if (savedIcon.isNullOrEmpty()) {
         SettingsRowIcon(icon = painterResource(defaultIconFor(note.kind)))
     } else {
-        Box(modifier = Modifier.size(noteIconSize), contentAlignment = Alignment.Center) {
+        NoteIconView(savedIcon = savedIcon, iconSize = 18.dp, modifier = Modifier.size(noteIconSize)) { emoji ->
             Text(text = emoji, fontSize = 17.sp, maxLines = 1)
         }
     }

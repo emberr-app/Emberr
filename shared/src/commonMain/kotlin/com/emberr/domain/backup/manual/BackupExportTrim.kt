@@ -7,6 +7,7 @@ import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
 import com.emberr.data.local.room.entity.MediaReferenceEntity
 import com.emberr.data.local.room.inOneTransaction
+import com.emberr.domain.icons.iconImageFileNameOf
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
@@ -104,15 +105,18 @@ private suspend fun AppDatabase.mediaFileNamesStillInUse(): Set<String> =
     mediaFileNamesUsedBy(
         blocks = backupDao().getAllBlockDataJson().mapNotNull(::decodeBlockOrNull),
         coverImagePaths = noteDao().getAllCoverImagePaths().filterNotNull(),
+        noteIcons = noteDao().getAllImageIcons(),
         canvasImagePaths = canvasDao().getAllLiveImagePaths()
     )
 
 internal fun mediaFileNamesUsedBy(
     blocks: List<NoteBlock>,
     coverImagePaths: List<String>,
+    noteIcons: List<String>,
     canvasImagePaths: List<String>
 ): Set<String> {
-    val mediaPaths = MediaReferenceScanner.extractMediaFileNames(blocks) + coverImagePaths + canvasImagePaths
+    val mediaPaths = MediaReferenceScanner.extractMediaFileNames(blocks) + coverImagePaths +
+        noteIcons.mapNotNull(::iconImageFileNameOf) + canvasImagePaths
     return mediaPaths.map(::mediaFileNameOnly).filter { it.isNotBlank() }.toSet()
 }
 

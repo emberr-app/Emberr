@@ -13,6 +13,7 @@ sealed interface SlashMenuIcon {
     data class Drawable(val resource: DrawableResource, val size: Dp = SlashMenuIconSize) : SlashMenuIcon
     data class Vector(val image: ImageVector, val size: Dp = SlashMenuIconSlot) : SlashMenuIcon
     data class Label(val text: String) : SlashMenuIcon
+    data class NoteIcon(val savedIcon: String) : SlashMenuIcon
     data class ColorDot(val color: Color) : SlashMenuIcon
     data class NoteColorDot(val colorName: String, val isTextColor: Boolean) : SlashMenuIcon
 }

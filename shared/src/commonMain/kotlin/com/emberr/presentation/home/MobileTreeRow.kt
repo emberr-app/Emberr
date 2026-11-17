@@ -51,6 +51,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.presentation.shared.components.AnimatedFolderIcon
 import com.emberr.presentation.shared.components.shownFolderName
 import com.emberr.presentation.shared.components.shownNoteTitle
+import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.group
@@ -177,7 +178,9 @@ fun MobileTreeNoteRow(
     ) {
         Box(Modifier.size(TREE_ICON_SIZE), contentAlignment = Alignment.Center) {
             if (!note.icon.isNullOrEmpty()) {
-                Text(text = note.icon, fontSize = 18.sp, textAlign = TextAlign.Center)
+                NoteIconView(savedIcon = note.icon, iconSize = TREE_ICON_SIZE - 1.dp) { emoji ->
+                    Text(text = emoji, fontSize = 18.sp, textAlign = TextAlign.Center)
+                }
             } else {
                 Icon(
                     painter = painterResource(if (note.kind == NoteKind.CANVAS) Res.drawable.group else Res.drawable.file_text),

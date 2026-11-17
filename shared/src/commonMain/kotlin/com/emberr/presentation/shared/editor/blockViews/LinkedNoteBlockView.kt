@@ -45,6 +45,7 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.file_text
 import org.jetbrains.compose.resources.painterResource
@@ -123,7 +124,9 @@ fun LinkedNoteBlockView(
             if (block.showIcon) {
                 val icon = metadata?.icon
                 if (icon != null) {
-                    Text(text = icon, style = MaterialTheme.typography.titleLarge)
+                    NoteIconView(savedIcon = icon, iconSize = 22.dp) { emoji ->
+                        Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+                    }
                 } else {
                     Icon(
                         painterResource(Res.drawable.file_text),

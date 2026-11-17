@@ -7,5 +7,7 @@ import kotlinx.serialization.Serializable
 data class NoteShortcutWidgetContent(
     val noteId: String,
     val title: String,
-    val icon: String?
+    val icon: String?,
+    val iconImageAbsolutePath: String? = null,
+    val isIconImageTintable: Boolean = false
 )

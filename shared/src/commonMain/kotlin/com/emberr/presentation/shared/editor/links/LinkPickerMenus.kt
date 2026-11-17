@@ -143,7 +143,7 @@ fun NoteLinkMenuContent(
                 }
             )
             filteredNotes.forEach { note ->
-                val icon = note.icon?.let { SlashMenuIcon.Label(it) } ?: SlashMenuIcon.Drawable(Res.drawable.doc_text)
+                val icon = note.icon?.let { SlashMenuIcon.NoteIcon(it) } ?: SlashMenuIcon.Drawable(Res.drawable.doc_text)
                 add(SlashMenuItemData(noteTitleNames.shown(note.title), icon) { onNoteSelected(note.noteId) })
             }
             if (query.isNotBlank()) {

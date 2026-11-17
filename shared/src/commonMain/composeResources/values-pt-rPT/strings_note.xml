@@ -3,6 +3,7 @@
     <string name="note_empty_note_placeholder">Escreve / para comandos...</string>
     <string name="note_editing_template">A editar modelo</string>
     <string name="note_upload_cover">Carregar capa</string>
+    <string name="note_upload_icon">Carregar ícone</string>
     <string name="note_download_markdown">Transferir .md</string>
     <string name="note_download_pdf">Transferir PDF</string>
     <string name="note_move_to_trash">Mover para a reciclagem</string>

@@ -25,6 +25,9 @@ interface NoteDao {
     @Query("SELECT coverImagePath FROM notes_metadata WHERE coverImagePath IS NOT NULL")
     suspend fun getAllCoverImagePaths(): List<String?>
 
+    @Query("SELECT icon FROM notes_metadata WHERE icon LIKE 'image:%'")
+    suspend fun getAllImageIcons(): List<String>
+
     @Query("SELECT * FROM notes_metadata WHERE spaceId = :spaceId AND isDaily = 0 AND trashedAt IS NULL AND isSubNote = 0 AND isTemplate = 0 AND kind != 'PERSON' ORDER BY updatedAt DESC")
     fun getAllNotes(spaceId: String): Flow<List<NoteMetadataEntity>>
 
