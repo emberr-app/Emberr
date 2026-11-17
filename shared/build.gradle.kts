@@ -102,6 +102,7 @@ kotlin {
             dependsOn(getByName("commonMain"))
             dependencies {
                 implementation(libs.zxcvbn)
+                implementation(libs.jsoup)
             }
         }
 
@@ -181,7 +182,6 @@ kotlin {
                 implementation(libs.androidx.sqlite.ktx)
                 implementation(libs.tink.android)
                 implementation(libs.androidx.glance.appwidget)
-                implementation(libs.jsoup)
                 implementation(libs.ktor.client.okhttp)
                 implementation(libs.coil.gif)
                 implementation(libs.androidx.documentfile)
@@ -206,7 +206,6 @@ kotlin {
             dependsOn(jvmSharedMain)
             dependencies {
                 implementation(compose.desktop.currentOs)
-                implementation(libs.jsoup)
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(libs.ktor.client.java)
                 implementation(libs.ktor.server.netty)
