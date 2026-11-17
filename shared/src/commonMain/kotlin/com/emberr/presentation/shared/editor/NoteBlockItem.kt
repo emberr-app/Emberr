@@ -137,6 +137,7 @@ import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminde
 import com.emberr.presentation.shared.editor.blockViews.checkbox.ReminderPickerState
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuPopups
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuSections
+import com.emberr.presentation.shared.editor.text.AcceptImagesFromKeyboard
 import com.emberr.presentation.shared.editor.text.BlockLeadingMarker
 import com.emberr.presentation.shared.editor.text.IsolatedEditorTextField
 import com.emberr.presentation.shared.editor.text.RichTextVisualTransformation
@@ -444,57 +445,61 @@ fun NoteBlockItem(
                                 markdownClipboardActions = markdownClipboardActions,
                                 onPasteImage = if (block is CodeBlock) null else ({ actions.onPasteImage(block.id) })
                             ) {
-                                IsolatedEditorTextField(
-                                    initialText = text,
-                                    placeholderText = placeholderText,
-                                    placeholderColor = if (block is CalloutBlock) block.calloutType.accentColor().copy(alpha = 0.7f) else Color.Unspecified,
-                                    blockId = block.id,
-                                    isCodeBlock = block is CodeBlock,
-                                    textStyle = textStyle,
-                                    inSelectionMode = inSelectionMode,
-                                    focusRequester = focusRequester,
-                                    onUpdateText = { id, newText -> actions.onUpdateText(id, newText) },
-                                    onEnterPressed = { id, before, after -> actions.onEnterPressed(id, before, after) },
-                                    onShiftEnterPressed = { id, before, after -> actions.onShiftEnterPressed(id, before, after) },
-                                    onBackspaceOnEmpty = { id -> actions.onBackspaceOnEmpty(id) },
-                                    onBackspaceAtStart = { id -> actions.onBackspaceAtStartOfText(id) },
-                                    onDeleteAtEnd = { id -> actions.onDeleteAtEndOfText(id) },
-                                    backspaceLeavesTopOfNote = { id -> actions.backspaceLeavesTopOfNote(id) },
-                                    breaksLineOnShiftEnter = block is TextBlock || block is HeadingBlock,
-                                    onIndentRequested = { increase -> actions.onAdjustIndentation(increase) },
-                                    onMarkdownShortcut = { id, literalText, shortcut -> actions.onMarkdownShortcut(id, literalText, shortcut) },
-                                    onPasteMarkdown = { id, pasted ->
-                                        actions.onPasteMarkdown(id, pasted.replacedStart, pasted.replacedEnd, pasted.text) != null
-                                    },
-                                    markdownClipboardActions = markdownClipboardActions,
-                                    onCopyAsMarkdown = if (block !is CodeBlock) {
-                                        { start, end -> clipboardManager.copyEmberrMarkdown(inlineMarkdownOf(block, start, end)) }
-                                    } else {
-                                        null
-                                    },
-                                    allLinkableNotes = allLinkableNotes,
-                                    onCreateLinkedNote = { actions.onCreateLinkedNote(it) },
-                                    onOpenNote = { actions.onNoteLinkClick(it) },
-                                    visualTransformation = richTextTransformation,
-                                    selectionRequest = selectionRequest,
-                                    focusRequest = focusRequest,
-                                    onTextLayout = { textLayoutResult = it },
-                                    displayedCursorOffsetFromTap = displayedCursorOffsetFromTap,
-                                    onCursorFromTapPlaced = { displayedCursorOffsetFromTap = null },
-                                    isSlashMenuOpen = isSlashMenuActiveHere,
-                                    onSlashMenuNavigate = { delta ->
-                                        val count = slashMenuFilteredItems.size
-                                        if (count > 0) {
-                                            slashMenuSelectedIndex = ((slashMenuSelectedIndex + delta) % count + count) % count
-                                        }
-                                    },
-                                    onSlashMenuConfirm = {
-                                        slashMenuFilteredItems.getOrNull(slashMenuSelectedIndex)?.action?.invoke()
-                                    },
-                                    onSlashMenuDismiss = onDismissSlashMenu,
-                                    onFormattingShortcut = { format -> actions.onFormattingShortcut(format) },
-                                    onPasteImage = { actions.onPasteImage(block.id) }
-                                )
+                                AcceptImagesFromKeyboard(
+                                    onImageFromKeyboard = if (block is CodeBlock) null else ({ uriString, onImageSaved -> actions.onImageFromKeyboard(block.id, uriString, onImageSaved) })
+                                ) {
+                                    IsolatedEditorTextField(
+                                        initialText = text,
+                                        placeholderText = placeholderText,
+                                        placeholderColor = if (block is CalloutBlock) block.calloutType.accentColor().copy(alpha = 0.7f) else Color.Unspecified,
+                                        blockId = block.id,
+                                        isCodeBlock = block is CodeBlock,
+                                        textStyle = textStyle,
+                                        inSelectionMode = inSelectionMode,
+                                        focusRequester = focusRequester,
+                                        onUpdateText = { id, newText -> actions.onUpdateText(id, newText) },
+                                        onEnterPressed = { id, before, after -> actions.onEnterPressed(id, before, after) },
+                                        onShiftEnterPressed = { id, before, after -> actions.onShiftEnterPressed(id, before, after) },
+                                        onBackspaceOnEmpty = { id -> actions.onBackspaceOnEmpty(id) },
+                                        onBackspaceAtStart = { id -> actions.onBackspaceAtStartOfText(id) },
+                                        onDeleteAtEnd = { id -> actions.onDeleteAtEndOfText(id) },
+                                        backspaceLeavesTopOfNote = { id -> actions.backspaceLeavesTopOfNote(id) },
+                                        breaksLineOnShiftEnter = block is TextBlock || block is HeadingBlock,
+                                        onIndentRequested = { increase -> actions.onAdjustIndentation(increase) },
+                                        onMarkdownShortcut = { id, literalText, shortcut -> actions.onMarkdownShortcut(id, literalText, shortcut) },
+                                        onPasteMarkdown = { id, pasted ->
+                                            actions.onPasteMarkdown(id, pasted.replacedStart, pasted.replacedEnd, pasted.text) != null
+                                        },
+                                        markdownClipboardActions = markdownClipboardActions,
+                                        onCopyAsMarkdown = if (block !is CodeBlock) {
+                                            { start, end -> clipboardManager.copyEmberrMarkdown(inlineMarkdownOf(block, start, end)) }
+                                        } else {
+                                            null
+                                        },
+                                        allLinkableNotes = allLinkableNotes,
+                                        onCreateLinkedNote = { actions.onCreateLinkedNote(it) },
+                                        onOpenNote = { actions.onNoteLinkClick(it) },
+                                        visualTransformation = richTextTransformation,
+                                        selectionRequest = selectionRequest,
+                                        focusRequest = focusRequest,
+                                        onTextLayout = { textLayoutResult = it },
+                                        displayedCursorOffsetFromTap = displayedCursorOffsetFromTap,
+                                        onCursorFromTapPlaced = { displayedCursorOffsetFromTap = null },
+                                        isSlashMenuOpen = isSlashMenuActiveHere,
+                                        onSlashMenuNavigate = { delta ->
+                                            val count = slashMenuFilteredItems.size
+                                            if (count > 0) {
+                                                slashMenuSelectedIndex = ((slashMenuSelectedIndex + delta) % count + count) % count
+                                            }
+                                        },
+                                        onSlashMenuConfirm = {
+                                            slashMenuFilteredItems.getOrNull(slashMenuSelectedIndex)?.action?.invoke()
+                                        },
+                                        onSlashMenuDismiss = onDismissSlashMenu,
+                                        onFormattingShortcut = { format -> actions.onFormattingShortcut(format) },
+                                        onPasteImage = { actions.onPasteImage(block.id) }
+                                    )
+                                }
                             }
 
                         }
