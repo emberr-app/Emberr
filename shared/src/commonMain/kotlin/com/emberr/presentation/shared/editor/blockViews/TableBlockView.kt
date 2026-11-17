@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -115,6 +116,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.databaseBackgro
 import com.emberr.presentation.shared.editor.blockViews.database.databaseTextColorNamed
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
+import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.links.HoveredLink
 import com.emberr.presentation.shared.editor.links.LinkContextMenu
 import com.emberr.presentation.shared.editor.links.LinkHoverCard
@@ -242,7 +244,8 @@ fun TableBlockView(
         cellStyles: Map<String, TableCellStyle>,
         rowStyles: Map<String, TableCellStyle>,
         columnStyles: Map<String, TableCellStyle>
-    ) -> Unit
+    ) -> Unit,
+    onFormatSelectedText: (String) -> Unit = {}
 ) {
     val rows = block.rows
     val columnCount = rows.firstOrNull()?.size ?: 0
@@ -560,7 +563,8 @@ fun TableBlockView(
                                                 isHighlighted = isHighlighted,
                                                 borderColor = borderColor,
                                                 onValueChange = { updateCell(rowIndex, columnIndex, it) },
-                                                onLongPress = { openCellActions(rowIndex, columnIndex) }
+                                                onLongPress = { openCellActions(rowIndex, columnIndex) },
+                                                onFormatSelectedText = onFormatSelectedText
                                             )
 
                                             if (isDesktopPlatform) {
@@ -722,7 +726,8 @@ private fun TableGridCell(
     isHighlighted: Boolean,
     borderColor: Color,
     onValueChange: (String) -> Unit,
-    onLongPress: () -> Unit
+    onLongPress: () -> Unit,
+    onFormatSelectedText: (String) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -859,6 +864,11 @@ private fun TableGridCell(
                     currentTextLayout = { textLayoutResult }
                 )
                 .focusRequester(focusRequester)
+                .onPreviewKeyEvent { event ->
+                    val format = formatForShortcut(event) ?: return@onPreviewKeyEvent false
+                    if (!editorValue.selection.collapsed) onFormatSelectedText(format)
+                    true
+                }
                 .onFocusChanged { focusState ->
                     isFocused = focusState.isFocused
                     if (focusState.isFocused) {

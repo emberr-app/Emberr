@@ -8,5 +8,6 @@ enum class IconTooltipPosition { Below, Above, Start }
 expect fun IconTooltip(
     text: String?,
     position: IconTooltipPosition = IconTooltipPosition.Below,
+    shortcutHint: String? = null,
     content: @Composable () -> Unit
 )

@@ -187,6 +187,7 @@ data class PendingRecurringDeletion(
 )
 
 private const val removeHighlightKeyword = "none"
+private val InlineFormatNames = listOf("bold", "italic", "strike", "underline", "highlight")
 
 private data class FormatRequest(
     val name: String,
@@ -1064,6 +1065,7 @@ abstract class BaseEditorViewModel(
     // A real (non-collapsed) text selection means "format just this range" - otherwise format applies
     // to the whole block.
     fun toggleFormat(format: String) {
+        typingStyle = null
         val id = currentlyFocusedBlockId ?: return
         val request = parseFormatRequest(format)
         val selection = GlobalEditorState.currentSelection
@@ -1095,6 +1097,54 @@ abstract class BaseEditorViewModel(
             }
         }
         scheduleAutosave()
+    }
+
+    fun toggleFormatFromShortcut(format: String) {
+        val selection = GlobalEditorState.currentSelection
+        if (!selection.collapsed) {
+            toggleFormat(format)
+            return
+        }
+        if (GlobalEditorState.currentlyFocusedTableCellKey != null) return
+        val id = currentlyFocusedBlockId ?: return
+        val block = _blocks.value.firstOrNull { it.id == id && !it.isDeleted } ?: return
+        if (block is CodeBlock || block.editableTextOrNull() == null) return
+        val caret = selection.start
+        val currentStyle = typingStyle?.takeIf { it.blockId == id && it.caret == caret }?.formats
+            ?: formatsOfCharacterBeforeCaret(block, caret)
+        val toggledStyle = currentStyle.copy().apply { setFormat(format, isOn = !hasFormat(format)) }
+        typingStyle = TypingStyle(blockId = id, caret = caret, formats = toggledStyle)
+    }
+
+    private fun formatsOfCharacterBeforeCaret(block: NoteBlock, caret: Int): CharFormatFlags {
+        val text = getBlockText(block)
+        val characterIndex = (if (caret > 0) caret - 1 else caret).coerceAtMost(text.length - 1)
+        val formats = if (characterIndex >= 0) {
+            block.inlineSpansOrEmpty().toFlagsArray(text.length)[characterIndex].copy()
+        } else {
+            CharFormatFlags()
+        }
+        InlineFormatNames.filter { format -> isFormatApplied(block, format) }.forEach { format ->
+            formats.setFormat(format, isOn = true, chosenHighlightColorName = block.highlightColorNameOrNull())
+        }
+        return formats
+    }
+
+    private fun withTypedTextStyled(b: NoteBlock, newText: String, typedRange: TextRange, style: CharFormatFlags, now: Long): NoteBlock {
+        val typedLength = typedRange.length
+        val shiftedSpans = b.inlineSpansOrEmpty().map { span ->
+            span.copy(
+                start = if (span.start < typedRange.start) span.start else span.start + typedLength,
+                end = if (span.end <= typedRange.start) span.end else span.end + typedLength
+            )
+        }
+        var styledBlock = withText(b, newText, now, shiftedSpans)
+        InlineFormatNames.filter { format -> isFormatApplied(styledBlock, format) && !style.hasFormat(format) }.forEach { format ->
+            styledBlock = withWholeBlockFormatMovedIntoSpans(styledBlock, format, newText.length, now)
+        }
+        val flags = styledBlock.inlineSpansOrEmpty().toFlagsArray(newText.length)
+        for (index in typedRange.start until typedRange.end) flags[index] = style.copy()
+        return styledBlock.withInlineSpans(flags.toSpans(), now)
     }
 
     private fun parseFormatRequest(format: String): FormatRequest {
@@ -1388,6 +1438,10 @@ abstract class BaseEditorViewModel(
             shiftSpansForEdit(spans, tableCellTextAt(block.rows, cellKey), tableCellTextAt(newRows, cellKey))
         }
     }
+
+    private data class TypingStyle(val blockId: String, val caret: Int, val formats: CharFormatFlags)
+
+    private var typingStyle: TypingStyle? = null
 
     private data class CharFormatFlags(
         var bold: Boolean = false,
@@ -2530,14 +2584,48 @@ abstract class BaseEditorViewModel(
         if (existing != null && !existing.isDeleted && getBlockText(existing) == newText) return
 
         val now = System.currentTimeMillis()
+        val pendingStyle = typingStyle?.takeIf { it.blockId == blockId }
+        typingStyle = null
+        val oldText = existing?.let { getBlockText(it) }
+        val caretNow = GlobalEditorState.currentSelection.takeIf { it.collapsed }?.start
+        val typedRange = if (pendingStyle != null && oldText != null) {
+            typedRangeAtCaret(oldText, newText, pendingStyle.caret)?.takeIf { it.end == caretNow }
+        } else {
+            null
+        }
+        val caretAfterBackspace = if (pendingStyle != null && oldText != null && typedRange == null) {
+            caretAfterBackspace(oldText, newText, pendingStyle.caret)?.takeIf { it == caretNow }
+        } else {
+            null
+        }
+        val caretToKeepStyleAt = typedRange?.end ?: caretAfterBackspace
+        if (pendingStyle != null && caretToKeepStyleAt != null) typingStyle = pendingStyle.copy(caret = caretToKeepStyleAt)
 
         modifyBlocks { list ->
             mapBlockById(list, blockId) { b ->
-                val shiftedSpans = shiftSpansForEdit(b.inlineSpansOrEmpty(), getBlockText(b), newText)
-                withText(b, newText, now, shiftedSpans)
+                if (pendingStyle != null && typedRange != null) {
+                    withTypedTextStyled(b, newText, typedRange, pendingStyle.formats, now)
+                } else {
+                    val shiftedSpans = shiftSpansForEdit(b.inlineSpansOrEmpty(), getBlockText(b), newText)
+                    withText(b, newText, now, shiftedSpans)
+                }
             }
         }
         scheduleAutosave()
+    }
+
+    private fun typedRangeAtCaret(oldText: String, newText: String, caret: Int): TextRange? {
+        val typedLength = newText.length - oldText.length
+        if (typedLength <= 0 || caret > oldText.length) return null
+        val keepsTextAroundCaret = newText.startsWith(oldText.substring(0, caret)) && newText.endsWith(oldText.substring(caret))
+        return if (keepsTextAroundCaret) TextRange(caret, caret + typedLength) else null
+    }
+
+    private fun caretAfterBackspace(oldText: String, newText: String, caret: Int): Int? {
+        val removedLength = oldText.length - newText.length
+        if (removedLength <= 0 || removedLength > caret || caret > oldText.length) return null
+        val newCaret = caret - removedLength
+        return newCaret.takeIf { newText == oldText.substring(0, newCaret) + oldText.substring(caret) }
     }
 
     protected fun findBlockById(blocks: List<NoteBlock>, id: String): NoteBlock? =

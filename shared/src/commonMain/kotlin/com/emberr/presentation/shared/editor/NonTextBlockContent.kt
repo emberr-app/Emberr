@@ -96,7 +96,8 @@ internal fun NonTextBlockContent(
                 onChangeTableShape = { rows, rowIds, columnIds -> actions.onChangeTableShape(block.id, rows, rowIds, columnIds) },
                 onUpdateTableStyle = { cellStyles, rowStyles, columnStyles ->
                     actions.onUpdateTableStyle(block.id, cellStyles, rowStyles, columnStyles)
-                }
+                },
+                onFormatSelectedText = { format -> actions.onToggleFormat(format) }
             )
         }
         is CanvasBlock -> CanvasBlockView(

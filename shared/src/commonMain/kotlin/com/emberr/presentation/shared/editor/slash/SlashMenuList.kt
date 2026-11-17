@@ -39,6 +39,7 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.presentation.shared.components.orHighContrastLine
@@ -166,7 +167,8 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
                                 icon = row.item.icon,
                                 isSelected = row.flatIndex == selectedIndex,
                                 onClick = row.item.action,
-                                modifier = boundsModifier
+                                modifier = boundsModifier,
+                                shortcutHint = row.item.shortcutHint
                             )
                         } else {
                             SlashMenuItemWithSubmenu(
@@ -236,7 +238,8 @@ private fun SlashMenuItem(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showsSubmenuChevron: Boolean = false
+    showsSubmenuChevron: Boolean = false,
+    shortcutHint: String? = null
 ) {
     Row(
         modifier = modifier
@@ -277,8 +280,19 @@ private fun SlashMenuItem(
             text,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = if (showsSubmenuChevron) Modifier.weight(1f) else Modifier
+            maxLines = if (shortcutHint != null) 1 else Int.MAX_VALUE,
+            autoSize = if (shortcutHint != null) shrinkToFitOneLine(MaterialTheme.typography.bodyLarge) else null,
+            modifier = if (showsSubmenuChevron || shortcutHint != null) Modifier.weight(1f) else Modifier
         )
+        if (shortcutHint != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                shortcutHint,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                maxLines = 1
+            )
+        }
         if (showsSubmenuChevron) {
             Icon(
                 painterResource(Res.drawable.chevron_right),

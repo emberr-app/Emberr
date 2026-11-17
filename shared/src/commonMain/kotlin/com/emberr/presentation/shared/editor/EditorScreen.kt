@@ -122,6 +122,7 @@ import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPa
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutFramesByRow
 import com.emberr.presentation.shared.editor.blockViews.callout.displayedIndentationLevelOf
 import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrames
+import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionBar
@@ -174,6 +175,7 @@ fun EditorScreen(
     selectionMenuContent: (@Composable (onCloseMenu: () -> Unit) -> Unit)? = null,
     onClearSelection: () -> Unit = {},
     onDeleteSelectedBlocks: () -> Unit = {},
+    onToggleFormatOfSelectedBlocks: (String) -> Unit = {},
     onSelectBlocks: ((Set<String>) -> Unit)? = null,
     bottomContentPadding: Dp = 0.dp,
     topContentPadding: Dp = 0.dp,
@@ -285,6 +287,7 @@ fun EditorScreen(
     val latestOnRedo by rememberUpdatedState(onRedo)
     val latestOnClearSelection by rememberUpdatedState(onClearSelection)
     val latestOnDeleteSelectedBlocks by rememberUpdatedState(onDeleteSelectedBlocks)
+    val latestOnToggleFormatOfSelectedBlocks by rememberUpdatedState(onToggleFormatOfSelectedBlocks)
     val latestSelectedBlockIds by rememberUpdatedState(selectedBlockIds)
     val latestOnSelectBlocks by rememberUpdatedState(onSelectBlocks)
 
@@ -324,6 +327,12 @@ fun EditorScreen(
         if (!isSelectionMode || !isDeleteKey || keyEvent.type != KeyEventType.KeyDown) return false
         closeSelectionMenu()
         latestOnDeleteSelectedBlocks()
+        return true
+    }
+
+    fun formatSelectedBlocksOnShortcut(keyEvent: KeyEvent): Boolean {
+        val format = formatForShortcut(keyEvent)?.takeIf { isSelectionMode } ?: return false
+        latestOnToggleFormatOfSelectedBlocks(format)
         return true
     }
 
@@ -946,6 +955,7 @@ fun EditorScreen(
                                 return@onPreviewKeyEvent true
                             }
                             if (deleteSelectedBlocksOnDeleteKey(keyEvent)) return@onPreviewKeyEvent true
+                            if (formatSelectedBlocksOnShortcut(keyEvent)) return@onPreviewKeyEvent true
                             if (moveCaretFromSelectedBlock(keyEvent)) return@onPreviewKeyEvent true
                             undoOrRedoOnShortcut(keyEvent)
                         }

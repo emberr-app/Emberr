@@ -519,6 +519,7 @@ fun NoteScreen(
             override fun onFocusBlock(id: String) = viewModel.setFocusedBlock(id)
             override fun onChangeBlockType(type: String) = viewModel.changeFocusedBlockType(type)
             override fun onToggleFormat(format: String) = viewModel.toggleFormat(format)
+            override fun onFormattingShortcut(format: String) = viewModel.toggleFormatFromShortcut(format)
             override fun onAdjustIndentation(increase: Boolean) = viewModel.adjustIndentation(increase)
             override fun onSetBlockAlignment(alignment: TextAlignment) = viewModel.setFocusedBlockAlignment(alignment)
             override fun onEnterPressed(id: String, before: String, after: String) = viewModel.handleEnter(id, before, after)
@@ -661,6 +662,7 @@ fun NoteScreen(
                     selectedBlockIds = selectedBlockIds,
                     onClearSelection = { viewModel.clearSelection() },
                     onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                    onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
                     onSelectBlocks = { viewModel.selectBlocks(it) },
                     selectionMenuContent = { closeMenu ->
                         BlockSelectionMenuContent(
