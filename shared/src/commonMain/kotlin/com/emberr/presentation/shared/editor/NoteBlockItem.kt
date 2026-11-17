@@ -108,6 +108,9 @@ import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.rememberNoteTitleNames
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.displayName
+import com.emberr.presentation.shared.editor.blockViews.code.CodeBlockHeader
+import com.emberr.presentation.shared.editor.blockViews.code.codeBlockLinesModifier
+import com.emberr.presentation.shared.editor.blockViews.code.rememberCodeHighlighting
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
 import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
 import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
@@ -153,6 +156,7 @@ import com.emberr.presentation.shared.editor.text.blockTextStyle
 import com.emberr.presentation.shared.editor.text.blockVerticalPadding
 import com.emberr.presentation.shared.editor.text.displayedCharacterRect
 import emberr.shared.generated.resources.common_untitled
+import emberr.shared.generated.resources.editor_code_placeholder
 import emberr.shared.generated.resources.editor_fold_callout
 import emberr.shared.generated.resources.editor_pinned
 import emberr.shared.generated.resources.editor_type_something
@@ -225,6 +229,7 @@ fun NoteBlockItem(
     val placeholderText = when {
         block is CheckboxBlock && block.reminderTimestamp != null -> stringResource(Res.string.editor_untitled_event)
         block is CalloutBlock -> block.calloutType.displayName()
+        block is CodeBlock -> stringResource(Res.string.editor_code_placeholder)
         isFirstChildOfToggleOrCallout -> stringResource(Res.string.editor_type_something)
         else -> emptyNotePlaceholder
     }
@@ -426,20 +431,29 @@ fun NoteBlockItem(
             val noteTitleNames = rememberNoteTitleNames()
             val noteTitlesById = remember(allLinkableNotes, noteTitleNames) { allLinkableNotes.associate { it.noteId to noteTitleNames.shown(it.title) } }
             val untitledNoteTitle = stringResource(Res.string.common_untitled)
+            val codeHighlighting = if (block is CodeBlock) rememberCodeHighlighting(block.language) else null
             val richTextTransformation: VisualTransformation = remember(
-                block is CodeBlock, linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle
+                codeHighlighting, linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle
             ) {
-                if (block is CodeBlock) VisualTransformation.None
-                else RichTextVisualTransformation(linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle)
+                codeHighlighting ?: RichTextVisualTransformation(linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle)
             }
             val latestText by rememberUpdatedState(text)
             val latestRichTextTransformation by rememberUpdatedState(richTextTransformation)
 
             Column(modifier = textFieldWrapperModifier) {
+                if (block is CodeBlock) {
+                    CodeBlockHeader(
+                        block = block,
+                        onUpdateOptions = { language, wrapsLines, showsLineNumbers ->
+                            actions.onUpdateCodeBlockOptions(block.id, language, wrapsLines, showsLineNumbers)
+                        }
+                    )
+                }
                 if (isTextBased) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(if (block is CodeBlock) codeBlockLinesModifier(block, textLayoutResult, textStyle) else Modifier)
                             .linkHover(linkHoverState, validNoteIds) { textLayoutResult }
                             .openLinksOnPress(
                                 validNoteIds = validNoteIds,

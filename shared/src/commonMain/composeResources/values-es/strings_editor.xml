@@ -289,4 +289,14 @@
         <item quantity="other">%1$d hechas</item>
     </plurals>
     <string name="editor_document_format_file">ARCHIVO</string>
+    <string name="editor_code_placeholder">Escribe o pega código...</string>
+    <string name="editor_code_plain_text">Texto sin formato</string>
+    <string name="editor_code_copy">Copiar código</string>
+    <string name="editor_code_copied">Código copiado</string>
+    <string name="editor_code_line_numbers">Números de línea</string>
+    <string name="editor_code_wrap_lines">Ajustar líneas</string>
+    <string name="editor_code_options">Opciones del código</string>
+    <string name="editor_code_search_languages">Buscar lenguajes</string>
+    <string name="editor_code_search_languages_with_dots">Buscar lenguajes...</string>
+    <string name="editor_code_no_languages_match">Ningún lenguaje coincide con "%1$s"</string>
 </resources>

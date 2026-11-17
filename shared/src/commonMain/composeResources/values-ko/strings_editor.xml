@@ -296,4 +296,14 @@
         <item quantity="other">%1$d개 완료</item>
     </plurals>
     <string name="editor_document_format_file">파일</string>
+    <string name="editor_code_placeholder">코드를 입력하거나 붙여넣기...</string>
+    <string name="editor_code_plain_text">일반 텍스트</string>
+    <string name="editor_code_copy">코드 복사</string>
+    <string name="editor_code_copied">코드 복사됨</string>
+    <string name="editor_code_line_numbers">줄 번호</string>
+    <string name="editor_code_wrap_lines">줄 바꿈</string>
+    <string name="editor_code_options">코드 옵션</string>
+    <string name="editor_code_search_languages">언어 검색</string>
+    <string name="editor_code_search_languages_with_dots">언어 검색...</string>
+    <string name="editor_code_no_languages_match">"%1$s"와(과) 일치하는 언어 없음</string>
 </resources>

@@ -299,6 +299,7 @@ fun TasksScreen(
                         override suspend fun getNoteMetadata(noteId: String) = viewModel.getNoteMetadata(noteId)
                         override fun onUpdateLinkedNoteOptions(id: String, showIcon: Boolean, showCoverImage: Boolean) {}
                         override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) {}
+                        override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) {}
                         override fun onUpdatePropertyText(id: String, text: String) {}
                         override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) {}
                         override fun onUpdatePropertyTags(id: String, tags: List<String>) {}

@@ -297,4 +297,14 @@
         <item quantity="other">Выполнено: %1$d</item>
     </plurals>
     <string name="editor_document_format_file">ФАЙЛ</string>
+    <string name="editor_code_placeholder">Введите или вставьте код...</string>
+    <string name="editor_code_plain_text">Обычный текст</string>
+    <string name="editor_code_copy">Копировать код</string>
+    <string name="editor_code_copied">Код скопирован</string>
+    <string name="editor_code_line_numbers">Номера строк</string>
+    <string name="editor_code_wrap_lines">Перенос строк</string>
+    <string name="editor_code_options">Параметры кода</string>
+    <string name="editor_code_search_languages">Поиск языков</string>
+    <string name="editor_code_search_languages_with_dots">Поиск языков...</string>
+    <string name="editor_code_no_languages_match">Нет языков по запросу «%1$s»</string>
 </resources>

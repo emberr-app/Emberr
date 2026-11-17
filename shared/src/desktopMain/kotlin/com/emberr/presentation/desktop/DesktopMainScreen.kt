@@ -2447,6 +2447,8 @@ fun DesktopMainScreen(
                                 dailyViewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
                             override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) =
                                 dailyViewModel.updateCalloutStyle(id, calloutType, isFoldable)
+                            override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) =
+                                dailyViewModel.updateCodeBlockOptions(id, language, wrapsLines, showsLineNumbers)
                             override fun onUpdatePropertyText(id: String, text: String) = dailyViewModel.updatePropertyText(id, text)
                             override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) = dailyViewModel.updatePropertyDate(id, range)
                             override fun onUpdatePropertyTags(id: String, tags: List<String>) = dailyViewModel.updatePropertyTags(id, tags)

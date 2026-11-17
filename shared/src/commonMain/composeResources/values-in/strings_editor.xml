@@ -296,4 +296,14 @@
         <item quantity="other">%1$d selesai</item>
     </plurals>
     <string name="editor_document_format_file">FILE</string>
+    <string name="editor_code_placeholder">Ketik atau tempel kode...</string>
+    <string name="editor_code_plain_text">Teks biasa</string>
+    <string name="editor_code_copy">Salin kode</string>
+    <string name="editor_code_copied">Kode disalin</string>
+    <string name="editor_code_line_numbers">Nomor baris</string>
+    <string name="editor_code_wrap_lines">Bungkus baris</string>
+    <string name="editor_code_options">Opsi kode</string>
+    <string name="editor_code_search_languages">Cari bahasa</string>
+    <string name="editor_code_search_languages_with_dots">Cari bahasa...</string>
+    <string name="editor_code_no_languages_match">Tidak ada bahasa yang cocok dengan "%1$s"</string>
 </resources>

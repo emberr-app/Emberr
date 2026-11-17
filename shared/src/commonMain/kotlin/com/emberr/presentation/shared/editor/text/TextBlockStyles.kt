@@ -112,7 +112,7 @@ internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
 
 internal fun blockVerticalPadding(block: NoteBlock): Dp = when (block) {
     is HeadingBlock -> 8.dp
-    is CodeBlock -> 4.dp
+    is CodeBlock -> 10.dp
     else -> 4.dp
 }
 
@@ -133,7 +133,7 @@ internal fun RowScope.blockContentModifier(block: NoteBlock): Modifier {
     val quoteAccentColor = Color(0xFFFFD54F)
     return if (block is CodeBlock) {
         Modifier.weight(1f).padding(horizontal = 4.dp)
-            .background(MaterialTheme.colorScheme.surface, DefaultBlockShape).padding(12.dp)
+            .background(MaterialTheme.colorScheme.surface, DefaultBlockShape).padding(16.dp)
     } else if (block is QuoteBlock) {
         Modifier.weight(1f).padding(horizontal = 4.dp).drawBehind {
             drawLine(color = quoteAccentColor, start = Offset(0f, 0f), end = Offset(0f, size.height), strokeWidth = 2.dp.toPx())

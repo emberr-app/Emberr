@@ -27,6 +27,7 @@ import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
+import com.emberr.domain.code.languageAfterCodeEdit
 import com.emberr.domain.model.CodeBlock
 import com.emberr.domain.model.CredentialField
 import com.emberr.domain.model.CredentialFieldKind
@@ -2694,12 +2695,15 @@ abstract class BaseEditorViewModel(
                     withTypedTextStyled(b, newText, typedRange, pendingStyle.formats, now)
                 } else {
                     val shiftedSpans = shiftSpansForEdit(b.inlineSpansOrEmpty(), getBlockText(b), newText)
-                    withText(b, newText, now, shiftedSpans)
+                    withText(b, newText, now, shiftedSpans).withLanguageGuessedFromPaste(getBlockText(b))
                 }
             }
         }
         scheduleAutosave()
     }
+
+    private fun NoteBlock.withLanguageGuessedFromPaste(codeBefore: String): NoteBlock =
+        if (this is CodeBlock) copy(language = languageAfterCodeEdit(codeBefore, code, language)) else this
 
     private fun typedRangeAtCaret(oldText: String, newText: String, caret: Int): TextRange? {
         val typedLength = newText.length - oldText.length
@@ -3242,6 +3246,20 @@ abstract class BaseEditorViewModel(
             mapBlockById(list, blockId) {
                 if (it is CalloutBlock) {
                     it.copy(calloutTypeName = calloutType.name, isFoldable = isFoldable, isExpanded = it.isExpanded || !isFoldable, updatedAt = now)
+                } else {
+                    it
+                }
+            }
+        }
+        scheduleAutosave()
+    }
+
+    fun updateCodeBlockOptions(blockId: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            mapBlockById(list, blockId) {
+                if (it is CodeBlock) {
+                    it.copy(language = language, wrapsLines = wrapsLines, showsLineNumbers = showsLineNumbers, updatedAt = now)
                 } else {
                     it
                 }

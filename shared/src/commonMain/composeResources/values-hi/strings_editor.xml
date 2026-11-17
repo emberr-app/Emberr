@@ -300,4 +300,14 @@
         <item quantity="other">%1$d पूरे</item>
     </plurals>
     <string name="editor_document_format_file">फ़ाइल</string>
+    <string name="editor_code_placeholder">कोड लिखें या पेस्ट करें...</string>
+    <string name="editor_code_plain_text">सादा टेक्स्ट</string>
+    <string name="editor_code_copy">कोड कॉपी करें</string>
+    <string name="editor_code_copied">कोड कॉपी किया गया</string>
+    <string name="editor_code_line_numbers">लाइन नंबर</string>
+    <string name="editor_code_wrap_lines">लाइनें रैप करें</string>
+    <string name="editor_code_options">कोड के विकल्प</string>
+    <string name="editor_code_search_languages">भाषाएँ खोजें</string>
+    <string name="editor_code_search_languages_with_dots">भाषाएँ खोजें...</string>
+    <string name="editor_code_no_languages_match">"%1$s" से कोई भाषा मेल नहीं खाती</string>
 </resources>

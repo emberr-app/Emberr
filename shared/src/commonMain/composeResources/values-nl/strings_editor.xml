@@ -300,4 +300,14 @@
         <item quantity="other">%1$d gereed</item>
     </plurals>
     <string name="editor_document_format_file">BESTAND</string>
+    <string name="editor_code_placeholder">Typ of plak code...</string>
+    <string name="editor_code_plain_text">Platte tekst</string>
+    <string name="editor_code_copy">Code kopiëren</string>
+    <string name="editor_code_copied">Code gekopieerd</string>
+    <string name="editor_code_line_numbers">Regelnummers</string>
+    <string name="editor_code_wrap_lines">Regels afbreken</string>
+    <string name="editor_code_options">Opties voor code</string>
+    <string name="editor_code_search_languages">Talen zoeken</string>
+    <string name="editor_code_search_languages_with_dots">Talen zoeken...</string>
+    <string name="editor_code_no_languages_match">Geen talen gevonden voor “%1$s”</string>
 </resources>

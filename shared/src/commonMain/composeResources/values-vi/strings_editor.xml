@@ -296,4 +296,14 @@
         <item quantity="other">%1$d đã xong</item>
     </plurals>
     <string name="editor_document_format_file">TỆP</string>
+    <string name="editor_code_placeholder">Nhập hoặc dán mã...</string>
+    <string name="editor_code_plain_text">Văn bản thuần</string>
+    <string name="editor_code_copy">Sao chép mã</string>
+    <string name="editor_code_copied">Đã sao chép mã</string>
+    <string name="editor_code_line_numbers">Số dòng</string>
+    <string name="editor_code_wrap_lines">Ngắt dòng</string>
+    <string name="editor_code_options">Tùy chọn mã</string>
+    <string name="editor_code_search_languages">Tìm ngôn ngữ</string>
+    <string name="editor_code_search_languages_with_dots">Tìm ngôn ngữ...</string>
+    <string name="editor_code_no_languages_match">Không có ngôn ngữ nào khớp với "%1$s"</string>
 </resources>

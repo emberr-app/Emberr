@@ -300,4 +300,14 @@
         <item quantity="other">%1$d Done</item>
     </plurals>
     <string name="editor_document_format_file">FILE</string>
+    <string name="editor_code_placeholder">Type or paste code...</string>
+    <string name="editor_code_plain_text">Plain text</string>
+    <string name="editor_code_copy">Copy code</string>
+    <string name="editor_code_copied">Copied code</string>
+    <string name="editor_code_line_numbers">Line numbers</string>
+    <string name="editor_code_wrap_lines">Wrap lines</string>
+    <string name="editor_code_options">Code options</string>
+    <string name="editor_code_search_languages">Search languages</string>
+    <string name="editor_code_search_languages_with_dots">Search languages...</string>
+    <string name="editor_code_no_languages_match">No languages match "%1$s"</string>
 </resources>

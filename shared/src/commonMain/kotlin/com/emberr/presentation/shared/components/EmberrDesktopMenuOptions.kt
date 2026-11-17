@@ -38,6 +38,7 @@ private val DESKTOP_ICON_GAP = 12.dp
 private val DESKTOP_TRAILING_GAP = 12.dp
 private val DESKTOP_SELECTED_DOT_SIZE = 8.dp
 private val DESKTOP_SUBMENU_CHEVRON_SIZE = 16.dp
+private const val DESKTOP_HIGHLIGHTED_OPTION_ALPHA = 0.08f
 
 @Composable
 fun EmberrDesktopMenuOption(
@@ -52,8 +53,14 @@ fun EmberrDesktopMenuOption(
     subtitleMaxLines: Int = 1,
     outerHorizontalPadding: Dp = DESKTOP_OPTION_OUTER_HORIZONTAL_PADDING,
     labelColor: Color? = null,
-    labelFontFamily: FontFamily? = null
+    labelFontFamily: FontFamily? = null,
+    isHighlighted: Boolean = false
 ) {
+    val rowBackground = when {
+        isSelected -> SelectedOptionBackground
+        isHighlighted -> MaterialTheme.colorScheme.onSurface.copy(alpha = DESKTOP_HIGHLIGHTED_OPTION_ALPHA)
+        else -> Color.Transparent
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -63,7 +70,7 @@ fun EmberrDesktopMenuOption(
             )
             .clip(DESKTOP_OPTION_SHAPE)
             .then(if (isSelected) Modifier.highContrastBorder(DESKTOP_OPTION_SHAPE) else Modifier)
-            .background(if (isSelected) SelectedOptionBackground else Color.Transparent)
+            .background(rowBackground)
             .clickable(onClick = onClick)
             .padding(
                 horizontal = DESKTOP_OPTION_INNER_HORIZONTAL_PADDING,

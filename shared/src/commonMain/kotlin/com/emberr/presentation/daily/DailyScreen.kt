@@ -376,6 +376,8 @@ fun DailyScreen(
                 viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
             override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) =
                 viewModel.updateCalloutStyle(id, calloutType, isFoldable)
+            override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) =
+                viewModel.updateCodeBlockOptions(id, language, wrapsLines, showsLineNumbers)
             override fun onUpdatePropertyText(id: String, text: String) = viewModel.updatePropertyText(id, text)
             override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) = viewModel.updatePropertyDate(id, range)
             override fun onUpdatePropertyTags(id: String, tags: List<String>) = viewModel.updatePropertyTags(id, tags)

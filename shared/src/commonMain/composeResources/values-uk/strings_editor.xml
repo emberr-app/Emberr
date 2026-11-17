@@ -308,4 +308,14 @@
         <item quantity="other">%1$d виконано</item>
     </plurals>
     <string name="editor_document_format_file">ФАЙЛ</string>
+    <string name="editor_code_placeholder">Введіть або вставте код...</string>
+    <string name="editor_code_plain_text">Звичайний текст</string>
+    <string name="editor_code_copy">Копіювати код</string>
+    <string name="editor_code_copied">Код скопійовано</string>
+    <string name="editor_code_line_numbers">Номери рядків</string>
+    <string name="editor_code_wrap_lines">Перенесення рядків</string>
+    <string name="editor_code_options">Параметри коду</string>
+    <string name="editor_code_search_languages">Пошук мов</string>
+    <string name="editor_code_search_languages_with_dots">Пошук мов...</string>
+    <string name="editor_code_no_languages_match">Немає мов за запитом «%1$s»</string>
 </resources>

@@ -300,4 +300,14 @@
         <item quantity="other">%1$d tamamlandı</item>
     </plurals>
     <string name="editor_document_format_file">DOSYA</string>
+    <string name="editor_code_placeholder">Kod yazın veya yapıştırın...</string>
+    <string name="editor_code_plain_text">Düz metin</string>
+    <string name="editor_code_copy">Kodu kopyala</string>
+    <string name="editor_code_copied">Kod kopyalandı</string>
+    <string name="editor_code_line_numbers">Satır numaraları</string>
+    <string name="editor_code_wrap_lines">Satırları kaydır</string>
+    <string name="editor_code_options">Kod seçenekleri</string>
+    <string name="editor_code_search_languages">Dillerde ara</string>
+    <string name="editor_code_search_languages_with_dots">Dillerde ara...</string>
+    <string name="editor_code_no_languages_match">"%1$s" ile eşleşen dil yok</string>
 </resources>
