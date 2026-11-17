@@ -223,8 +223,10 @@ fun DailyEditorPane(
                 return true
             }
             override fun onFillImageFromClipboard(blockId: String) = viewModel.fillImageBlockFromClipboard(blockId)
-            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit) =
+            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit): Boolean {
                 viewModel.pasteImageFromKeyboard(blockId, uriString, onImageSaved)
+                return true
+            }
             override fun onDocumentPicked(id: String, uri: String) = viewModel.handleDocumentPicked(id, uri)
             override fun onAddBlankBlock() = viewModel.addBlankBlockBelowFocused()
             override fun onInsertMediaBlock(type: String) {

@@ -47,6 +47,7 @@ import androidx.glance.layout.size
 import androidx.glance.unit.ColorProvider
 import com.emberr.R
 import com.emberr.presentation.widget.WidgetColorTheme
+import com.emberr.presentation.widget.WidgetIconImage
 import com.emberr.presentation.widget.WidgetNoteIconImage
 import com.emberr.presentation.widget.elevatedSurfaceColor
 import com.emberr.ui.theme.HighlightColor
@@ -161,8 +162,7 @@ internal fun NoteShortcutWidgetBody(
                 icon = content?.icon,
                 circleColor = elevatedSurfaceColor,
                 tapAction = actionStartActivity(openPickerIntent(context, appWidgetId)),
-                iconImagePath = content?.iconImageAbsolutePath,
-                isIconImageTintable = content?.isIconImageTintable == true
+                iconImage = content?.iconImage
             )
 
             content == null -> CompactShortcut(icon = null, circleColor = elevatedSurfaceColor, tapAction = null)
@@ -171,8 +171,7 @@ internal fun NoteShortcutWidgetBody(
                 icon = content.icon,
                 circleColor = iconCircleColorFor(content.noteId),
                 tapAction = actionStartActivity(openNoteIntent(context, content.noteId)),
-                iconImagePath = content.iconImageAbsolutePath,
-                isIconImageTintable = content.isIconImageTintable
+                iconImage = content.iconImage
             )
         }
         return
@@ -203,8 +202,7 @@ internal fun NoteShortcutWidgetBody(
         NoteIconCircle(
             icon = content.icon,
             circleColor = iconCircleColorFor(content.noteId),
-            iconImagePath = content.iconImageAbsolutePath,
-            isIconImageTintable = content.isIconImageTintable
+            iconImage = content.iconImage
         )
 
         Spacer(modifier = GlanceModifier.width(12.dp))
@@ -233,8 +231,7 @@ private fun DeletedShortcut(context: Context, content: NoteShortcutWidgetContent
         NoteIconCircle(
             icon = content?.icon,
             circleColor = elevatedSurfaceColor,
-            iconImagePath = content?.iconImageAbsolutePath,
-            isIconImageTintable = content?.isIconImageTintable == true
+            iconImage = content?.iconImage
         )
 
         Spacer(modifier = GlanceModifier.width(12.dp))
@@ -290,8 +287,7 @@ private fun CompactShortcut(
     icon: String?,
     circleColor: ColorProvider,
     tapAction: Action?,
-    iconImagePath: String? = null,
-    isIconImageTintable: Boolean = false,
+    iconImage: WidgetIconImage? = null,
     fallbackIconResource: Int = R.drawable.ic_widget_ghost
 ) {
     val widgetSize = LocalSize.current
@@ -308,8 +304,7 @@ private fun CompactShortcut(
             icon = icon,
             circleColor = circleColor,
             circleSize = circleSize,
-            iconImagePath = iconImagePath,
-            isIconImageTintable = isIconImageTintable,
+            iconImage = iconImage,
             fallbackIconResource = fallbackIconResource
         )
     }
@@ -320,8 +315,7 @@ private fun NoteIconCircle(
     icon: String?,
     circleColor: ColorProvider,
     circleSize: Dp = iconCircleSize,
-    iconImagePath: String? = null,
-    isIconImageTintable: Boolean = false,
+    iconImage: WidgetIconImage? = null,
     fallbackIconResource: Int = R.drawable.ic_widget_ghost
 ) {
     Box(
@@ -331,8 +325,8 @@ private fun NoteIconCircle(
             .cornerRadius(circleSize / 2),
         contentAlignment = Alignment.Center
     ) {
-        if (iconImagePath != null) {
-            WidgetNoteIconImage(iconImagePath, isIconImageTintable, primaryTextColor, circleSize * iconToCircleRatio)
+        if (iconImage != null) {
+            WidgetNoteIconImage(iconImage, primaryTextColor, circleSize * iconToCircleRatio)
         } else if (icon != null) {
             Text(text = icon, style = TextStyle(color = primaryTextColor, fontSize = (circleSize.value * iconToCircleRatio).sp))
         } else {

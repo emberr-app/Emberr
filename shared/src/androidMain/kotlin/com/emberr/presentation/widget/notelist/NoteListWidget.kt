@@ -298,10 +298,10 @@ private fun NoteRow(context: Context, note: NoteListWidgetRow) {
 
 @Composable
 private fun NoteRowIcon(row: NoteListWidgetRow) {
-    val iconImagePath = row.iconImageAbsolutePath
+    val iconImage = row.iconImage
     Box(modifier = GlanceModifier.width(rowIconSlotWidth), contentAlignment = Alignment.Center) {
-        if (iconImagePath != null) {
-            WidgetNoteIconImage(iconImagePath, row.isIconImageTintable, primaryTextColor, rowIconSize)
+        if (iconImage != null) {
+            WidgetNoteIconImage(iconImage, primaryTextColor, rowIconSize)
         } else if (row.icon != null) {
             Text(text = row.icon, style = TextStyle(color = primaryTextColor, fontSize = 20.sp))
         } else {

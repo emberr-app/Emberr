@@ -19,7 +19,7 @@ import emberr.shared.generated.resources.Res
 
 private val PrebuiltCoverShape = RoundedCornerShape(8.dp)
 
-internal val prebuiltCoverPaths = listOf(
+private val prebuiltCoverPaths = listOf(
     "files/covers/solid_clay.png",
     "files/covers/solid_sand.png",
     "files/covers/solid_sage.png",

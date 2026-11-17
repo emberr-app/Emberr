@@ -30,8 +30,8 @@ import com.emberr.domain.icons.NoteIconValue
 import com.emberr.domain.icons.PackIconShape
 import com.emberr.domain.icons.ReiconPack
 import com.emberr.domain.util.media.MediaStorageHelper
+import okio.Path.Companion.toPath
 import org.koin.compose.koinInject
-import java.io.File
 
 private val packIconVectors = mutableMapOf<String, ImageVector>()
 private val StrokeCaps = listOf(StrokeCap.Butt, StrokeCap.Round, StrokeCap.Square)
@@ -95,9 +95,9 @@ fun NoteIconView(
             }
             is NoteIconValue.ImageIcon -> {
                 val mediaStorageHelper = koinInject<MediaStorageHelper>()
-                val imageFile = remember(iconValue.fileName) { File(mediaStorageHelper.getAbsoluteMediaPath(iconValue.fileName)) }
+                val imagePath = remember(iconValue.fileName) { mediaStorageHelper.getAbsoluteMediaPath(iconValue.fileName).toPath() }
                 AsyncImage(
-                    model = imageFile,
+                    model = imagePath,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(iconSize).clip(RoundedCornerShape(iconSize * 0.22f))

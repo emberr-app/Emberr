@@ -1,6 +1,7 @@
 // The note details that the card widget stores and draws.
 package com.emberr.presentation.widget.notecard
 
+import com.emberr.presentation.widget.WidgetIconImage
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -11,6 +12,5 @@ data class NoteCardWidgetContent(
     val isFavorite: Boolean,
     val isCanvas: Boolean,
     val coverImageAbsolutePath: String?,
-    val iconImageAbsolutePath: String? = null,
-    val isIconImageTintable: Boolean = false
+    val iconImage: WidgetIconImage? = null
 )

@@ -27,8 +27,9 @@ sealed interface NoteIconValue {
         fun fromSaved(savedIcon: String?): NoteIconValue? {
             if (savedIcon.isNullOrBlank()) return null
             if (savedIcon.startsWith(PACK_ICON_PREFIX)) {
-                val weightName = savedIcon.removePrefix(PACK_ICON_PREFIX).substringBefore(':')
-                val name = savedIcon.removePrefix(PACK_ICON_PREFIX).substringAfter(':', missingDelimiterValue = "")
+                val packText = savedIcon.removePrefix(PACK_ICON_PREFIX)
+                val weightName = packText.substringBefore(':')
+                val name = packText.substringAfter(':', missingDelimiterValue = "")
                 val weight = PackIconWeight.entries.firstOrNull { it.savedName == weightName }
                 if (weight != null && name.isNotEmpty()) return PackIcon(name, weight)
             }

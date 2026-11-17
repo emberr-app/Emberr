@@ -5,8 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -50,6 +48,7 @@ import com.emberr.R
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetLog
 import com.emberr.presentation.widget.WidgetNoteIconImage
+import com.emberr.presentation.widget.loadSampledBitmap
 import com.emberr.presentation.widget.WidgetNoteSource
 import com.emberr.presentation.widget.surfaceColor
 import com.emberr.presentation.widget.highlightColor
@@ -177,15 +176,22 @@ internal fun NoteCardWidgetBody(
 
 @Composable
 private fun NoteCard(content: NoteCardWidgetContent, openNoteAction: Action) {
-    val iconImagePath = content.iconImageAbsolutePath
-    val hasIcon = content.icon != null || iconImagePath != null
+    val iconImage = content.iconImage
+    val hasIcon = content.icon != null || iconImage != null
     val hasCanvasIcon = content.isCanvas && !hasIcon
     val hasCoverBand = content.coverImageAbsolutePath != null || content.isCanvas || hasIcon
     val titleTopPadding = if (hasIcon || hasCanvasIcon) iconOverhang + titleGapBelowIcon else cardTextVerticalPadding
     val coverBandHeight = (LocalSize.current.height - titleTopPadding - titleLineHeight - cardTextBottomPadding)
         .coerceAtLeast(minimumCoverBandHeight)
     val coverBitmap = remember(content.coverImageAbsolutePath) {
-        content.coverImageAbsolutePath?.let(::loadCoverBitmap)
+        content.coverImageAbsolutePath?.let { path ->
+            loadSampledBitmap(
+                absolutePath = path,
+                targetSidePixels = coverBitmapTargetWidthPixels,
+                measuredSideOf = { width, _ -> width },
+                failureMessage = "Could not load the cover image for a note card"
+            )
+        }
     }
 
     Box(
@@ -238,9 +244,9 @@ private fun NoteCard(content: NoteCardWidgetContent, openNoteAction: Action) {
             }
         }
 
-        if (iconImagePath != null) {
+        if (iconImage != null) {
             Box(modifier = GlanceModifier.padding(start = noteContentSidePadding, top = coverBandHeight - iconOverhang)) {
-                WidgetNoteIconImage(iconImagePath, content.isIconImageTintable, primaryTextColor, canvasIconSize)
+                WidgetNoteIconImage(iconImage, primaryTextColor, canvasIconSize)
             }
         } else if (hasIcon) {
             Text(
@@ -315,25 +321,6 @@ private fun CardMessage(message: String, tapAction: Action?) {
         )
     }
 }
-
-private fun loadCoverBitmap(absolutePath: String): Bitmap? =
-    try {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(absolutePath, bounds)
-
-        if (bounds.outWidth <= 0) {
-            null
-        } else {
-            var sampleSize = 1
-            while (bounds.outWidth / (sampleSize * 2) >= coverBitmapTargetWidthPixels) {
-                sampleSize *= 2
-            }
-            BitmapFactory.decodeFile(absolutePath, BitmapFactory.Options().apply { inSampleSize = sampleSize })
-        }
-    } catch (cause: Exception) {
-        WidgetLog.e("Could not load the cover image for a note card", cause)
-        null
-    }
 
 private fun openNoteIntent(context: Context, noteId: String): Intent =
     Intent(context, MainActivity::class.java)
