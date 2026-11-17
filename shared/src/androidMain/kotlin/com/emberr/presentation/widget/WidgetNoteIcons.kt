@@ -22,8 +22,10 @@ import androidx.glance.unit.ColorProvider
 import com.emberr.domain.icons.NoteIconValue
 import com.emberr.domain.icons.PackIconShape
 import com.emberr.domain.icons.ReiconPack
+import com.emberr.domain.icons.emojiIconOrNull
 import com.emberr.domain.util.media.MediaStorageHelper
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -32,7 +34,10 @@ private const val ICON_BITMAP_TARGET_SIZE_PIXELS = 160
 private val strokeCaps = arrayOf(Paint.Cap.BUTT, Paint.Cap.ROUND, Paint.Cap.SQUARE)
 private val strokeJoins = arrayOf(Paint.Join.MITER, Paint.Join.ROUND, Paint.Join.BEVEL)
 
+@Serializable
 data class WidgetIconImage(val absolutePath: String, val isTintable: Boolean)
+
+fun widgetEmojiIcon(savedIcon: String?): String? = emojiIconOrNull(savedIcon)?.trim()?.takeIf { it.isNotEmpty() }
 
 class WidgetNoteIconFiles(
     private val context: Context,
@@ -41,12 +46,14 @@ class WidgetNoteIconFiles(
     suspend fun imageFor(savedIcon: String?): WidgetIconImage? =
         when (val iconValue = NoteIconValue.fromSaved(savedIcon)) {
             is NoteIconValue.PackIcon -> packIconFile(iconValue)?.let { file -> WidgetIconImage(file.absolutePath, isTintable = true) }
-            is NoteIconValue.ImageIcon -> WidgetIconImage(mediaStorageHelper.getAbsoluteMediaPath(iconValue.fileName), isTintable = false)
+            is NoteIconValue.ImageIcon -> mediaStorageHelper.getAbsoluteMediaPath(iconValue.fileName)
+                .takeIf { path -> File(path).exists() }
+                ?.let { path -> WidgetIconImage(path, isTintable = false) }
             is NoteIconValue.Emoji, null -> null
         }
 
     private suspend fun packIconFile(icon: NoteIconValue.PackIcon): File? {
-        val file = File(context.cacheDir, "widget_icons/${icon.weight.savedName}_${icon.name}.png")
+        val file = File(context.noBackupFilesDir, "widget_icons/${icon.weight.savedName}_${icon.name}.png")
         if (file.exists()) return file
         val shape = ReiconPack.icon(icon.name, icon.weight) ?: return null
         return try {
@@ -95,31 +102,44 @@ private fun PackIconShape.toBlackBitmap(sizePixels: Int): Bitmap {
 }
 
 @Composable
-fun WidgetNoteIconImage(absolutePath: String, isTintable: Boolean, tint: ColorProvider, size: Dp) {
-    val bitmap = remember(absolutePath) { loadWidgetIconBitmap(absolutePath) } ?: return
+fun WidgetNoteIconImage(image: WidgetIconImage, tint: ColorProvider, size: Dp) {
+    val bitmap = remember(image.absolutePath) {
+        loadSampledBitmap(
+            absolutePath = image.absolutePath,
+            targetSidePixels = ICON_BITMAP_TARGET_SIZE_PIXELS,
+            measuredSideOf = { width, height -> minOf(width, height) },
+            failureMessage = "Could not load a note icon for a widget"
+        )
+    } ?: return
     Image(
         provider = ImageProvider(bitmap),
         contentDescription = null,
-        colorFilter = if (isTintable) ColorFilter.tint(tint) else null,
+        colorFilter = if (image.isTintable) ColorFilter.tint(tint) else null,
         contentScale = ContentScale.Crop,
-        modifier = GlanceModifier.size(size).then(if (isTintable) GlanceModifier else GlanceModifier.cornerRadius(size * 0.22f))
+        modifier = GlanceModifier.size(size).then(if (image.isTintable) GlanceModifier else GlanceModifier.cornerRadius(size * 0.22f))
     )
 }
 
-private fun loadWidgetIconBitmap(absolutePath: String): Bitmap? =
+fun loadSampledBitmap(
+    absolutePath: String,
+    targetSidePixels: Int,
+    measuredSideOf: (width: Int, height: Int) -> Int,
+    failureMessage: String
+): Bitmap? =
     try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(absolutePath, bounds)
         if (bounds.outWidth <= 0) {
             null
         } else {
+            val measuredSide = measuredSideOf(bounds.outWidth, bounds.outHeight)
             var sampleSize = 1
-            while (minOf(bounds.outWidth, bounds.outHeight) / (sampleSize * 2) >= ICON_BITMAP_TARGET_SIZE_PIXELS) {
+            while (measuredSide / (sampleSize * 2) >= targetSidePixels) {
                 sampleSize *= 2
             }
             BitmapFactory.decodeFile(absolutePath, BitmapFactory.Options().apply { inSampleSize = sampleSize })
         }
     } catch (cause: Exception) {
-        WidgetLog.e("Could not load a note icon for a widget", cause)
+        WidgetLog.e(failureMessage, cause)
         null
     }

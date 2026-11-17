@@ -84,6 +84,8 @@ import emberr.shared.generated.resources.note_no_icons_found
 import emberr.shared.generated.resources.note_pick_emoji
 import emberr.shared.generated.resources.note_search_icons
 import emberr.shared.generated.resources.note_upload_icon
+import emberr.shared.generated.resources.note_remove_icon
+import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.upload2
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -93,6 +95,8 @@ private val PhoneIconSheetBarSpace = 78.dp
 private val PhoneIconSheetSidePadding = 20.dp
 private val FloatingIconButtonSize = 50.dp
 private val DesktopIconGridWidth = 384.dp
+private val DesktopIconPanelSidePadding = 8.dp
+internal val DesktopIconMenuWidth = DesktopIconGridWidth + DesktopIconPanelSidePadding * 2
 private val DesktopEmojiPickerWidth = 340.dp
 private val DesktopEmojiPickerHeight = 380.dp
 private val DesktopIconGridHeight = 300.dp
@@ -202,10 +206,31 @@ internal fun PhoneIconSheetBody(
 }
 
 @Composable
-internal fun DesktopIconPanel(
+internal fun DesktopIconOptionsContent(
+    noteIcon: String?,
+    onIconPicked: (savedIcon: String) -> Unit,
+    onUploadIcon: () -> Unit,
+    onRemoveIcon: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    DesktopIconPanel(
+        currentIcon = noteIcon,
+        onIconPicked = { savedIcon -> onDismiss(); onIconPicked(savedIcon) },
+        onUploadClick = { onDismiss(); onUploadIcon() },
+        modifier = Modifier.padding(horizontal = DesktopIconPanelSidePadding, vertical = 6.dp)
+    )
+    if (noteIcon != null) {
+        DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.note_remove_icon), isDestructive = true) {
+            onDismiss()
+            onRemoveIcon()
+        }
+    }
+}
+
+@Composable
+private fun DesktopIconPanel(
     currentIcon: String?,
-    onPackIconPicked: (savedIcon: String) -> Unit,
-    onEmojiPicked: (emoji: String) -> Unit,
+    onIconPicked: (savedIcon: String) -> Unit,
     onUploadClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -224,7 +249,7 @@ internal fun DesktopIconPanel(
                 placeholder = stringResource(Res.string.note_search_icons),
                 modifier = Modifier.weight(1f)
             )
-            DesktopEmojiSubmenuButton(onEmojiPicked = onEmojiPicked)
+            DesktopEmojiSubmenuButton(onEmojiPicked = onIconPicked)
             DesktopIconPanelButton(
                 icon = painterResource(Res.drawable.upload2),
                 label = stringResource(Res.string.note_upload_icon),
@@ -236,7 +261,7 @@ internal fun DesktopIconPanel(
                 shownIcons = shownIcons,
                 currentIcon = currentIcon,
                 gridState = gridState,
-                onPackIconPicked = onPackIconPicked,
+                onPackIconPicked = onIconPicked,
                 contentPadding = PaddingValues(top = weightPillsHeight + 8.dp, bottom = 4.dp),
                 modifier = Modifier.fillMaxSize().hazeSource(gridHazeState)
             )

@@ -4,6 +4,6 @@ import androidx.compose.runtime.Composable
 
 @Composable
 actual fun AcceptImagesFromKeyboard(
-    onImageFromKeyboard: ((uriString: String, onImageSaved: () -> Unit) -> Unit)?,
+    onImageFromKeyboard: ((uriString: String, onImageSaved: () -> Unit) -> Boolean)?,
     content: @Composable () -> Unit
 ) = content()

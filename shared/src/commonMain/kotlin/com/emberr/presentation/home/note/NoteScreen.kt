@@ -415,24 +415,17 @@ fun NoteScreen(
         showOptionsMenu = false
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.updateIcon(null) }
     }
-    val handleAddCover: () -> Unit = {
+    fun pickImageAfterMenuCloses(onImagePicked: (path: String) -> Unit): () -> Unit = {
         showOptionsMenu = false
         scope.launch {
             delay((if (!isDesktopPlatform) 250L else 100L).milliseconds)
             withContext(Dispatchers.IO) {
-                onPickImage { path -> viewModel.handleCoverImagePicked(path) }
+                onPickImage(onImagePicked)
             }
         }
     }
-    val handleUploadIcon: () -> Unit = {
-        showOptionsMenu = false
-        scope.launch {
-            delay((if (!isDesktopPlatform) 250L else 100L).milliseconds)
-            withContext(Dispatchers.IO) {
-                onPickImage { path -> viewModel.handleIconImagePicked(path) }
-            }
-        }
-    }
+    val handleAddCover = pickImageAfterMenuCloses { path -> viewModel.handleCoverImagePicked(path) }
+    val handleUploadIcon = pickImageAfterMenuCloses { path -> viewModel.handleIconImagePicked(path) }
     val handleRemoveCover: () -> Unit = {
         showOptionsMenu = false
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.removeCoverImage() }
@@ -563,8 +556,10 @@ fun NoteScreen(
                 return true
             }
             override fun onFillImageFromClipboard(blockId: String) = viewModel.fillImageBlockFromClipboard(blockId)
-            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit) =
+            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit): Boolean {
                 viewModel.pasteImageFromKeyboard(blockId, uriString, onImageSaved)
+                return true
+            }
             override fun onDocumentPicked(id: String, uri: String) = viewModel.handleDocumentPicked(id, uri)
             override fun onAddBlankBlock() = viewModel.addBlankBlockBelowFocused()
             override fun onInsertMediaBlock(type: String) {
@@ -913,7 +908,6 @@ fun NoteScreen(
                                 ) {
                                     NoteOptionsDesktopMenu(
                                         isFavorite = isFavorite,
-                                        hasIcon = noteIcon != null,
                                         noteIcon = noteIcon,
                                         hasCover = coverImagePath != null,
                                         showWordCount = showWordCount,
@@ -921,7 +915,7 @@ fun NoteScreen(
                                         onDismiss = { showOptionsMenu = false },
                                         onToggleFavorite = handleToggleFavorite,
                                         onRemoveIcon = handleRemoveIcon,
-                                        onPackIconPicked = viewModel::updateIcon,
+                                        onIconPicked = viewModel::updateIcon,
                                         onUploadIcon = handleUploadIcon,
                                         isEditingTemplate = isEditingTemplate,
                                         onAddCover = handleAddCover,
@@ -1008,7 +1002,7 @@ fun NoteScreen(
                         onDismiss = { showOptionsMenu = false },
                         onToggleFavorite = handleToggleFavorite,
                         onRemoveIcon = handleRemoveIcon,
-                        onPackIconPicked = viewModel::updateIcon,
+                        onIconPicked = viewModel::updateIcon,
                         onUploadIcon = handleUploadIcon,
                         isEditingTemplate = isEditingTemplate,
                         onAddCover = handleAddCover,
@@ -1068,8 +1062,7 @@ fun NoteScreen(
                         expanded = showIconOptions,
                         onDismiss = { showIconOptions = false },
                         noteIcon = noteIcon,
-                        onPackIconPicked = viewModel::updateIcon,
-                        onEmojiPicked = viewModel::updateIcon,
+                        onIconPicked = viewModel::updateIcon,
                         onUploadClick = handleUploadIcon,
                         onRemoveIcon = handleRemoveIcon
                     )
@@ -1194,20 +1187,14 @@ private fun NoteHeader(
                             expanded = showIconOptions,
                             onDismissRequest = onDismissIconOptions
                         ) {
-                            Column(modifier = Modifier.width(400.dp).padding(vertical = 4.dp)) {
-                                DesktopIconPanel(
-                                    currentIcon = noteIcon,
-                                    onPackIconPicked = { savedIcon -> onDismissIconOptions(); onIconChange(savedIcon) },
-                                    onEmojiPicked = { emoji -> onDismissIconOptions(); onIconChange(emoji) },
-                                    onUploadClick = { onDismissIconOptions(); onUploadIcon() },
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                            Column(modifier = Modifier.width(DesktopIconMenuWidth).padding(vertical = 4.dp)) {
+                                DesktopIconOptionsContent(
+                                    noteIcon = noteIcon,
+                                    onIconPicked = onIconChange,
+                                    onUploadIcon = onUploadIcon,
+                                    onRemoveIcon = { onIconChange(null) },
+                                    onDismiss = onDismissIconOptions
                                 )
-                                if (noteIcon != null) {
-                                    DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.note_remove_icon), isDestructive = true) {
-                                        onDismissIconOptions()
-                                        onIconChange(null)
-                                    }
-                                }
                             }
                         }
                     }
@@ -1729,7 +1716,6 @@ private fun EditingTemplatePill(hazeState: HazeState?, modifier: Modifier = Modi
 @Composable
 fun NoteOptionsDesktopMenu(
     isFavorite: Boolean,
-    hasIcon: Boolean,
     noteIcon: String?,
     hasCover: Boolean,
     showWordCount: Boolean,
@@ -1737,7 +1723,7 @@ fun NoteOptionsDesktopMenu(
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onRemoveIcon: () -> Unit,
-    onPackIconPicked: (savedIcon: String) -> Unit,
+    onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
     onAddCover: () -> Unit,
     onRemoveCover: () -> Unit,
@@ -1759,20 +1745,14 @@ fun NoteOptionsDesktopMenu(
     onOpenAsStickyNote: () -> Unit = {}
 ) {
     Column(modifier = Modifier.width(240.dp).padding(vertical = 4.dp)) {
-        DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_icon_options), menuWidth = 400.dp) {
-            DesktopIconPanel(
-                currentIcon = noteIcon,
-                onPackIconPicked = { savedIcon -> onDismiss(); onPackIconPicked(savedIcon) },
-                onEmojiPicked = { emoji -> onDismiss(); onPackIconPicked(emoji) },
-                onUploadClick = { onDismiss(); onUploadIcon() },
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+        DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_icon_options), menuWidth = DesktopIconMenuWidth) {
+            DesktopIconOptionsContent(
+                noteIcon = noteIcon,
+                onIconPicked = onIconPicked,
+                onUploadIcon = onUploadIcon,
+                onRemoveIcon = onRemoveIcon,
+                onDismiss = onDismiss
             )
-            if (hasIcon) {
-                DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.note_remove_icon), isDestructive = true) {
-                    onDismiss()
-                    onRemoveIcon()
-                }
-            }
         }
         DesktopSubmenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_cover_options), menuWidth = 400.dp) {
             PrebuiltCoverGrid(
@@ -2026,7 +2006,7 @@ fun NoteOptionsBottomSheet(
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onRemoveIcon: () -> Unit,
-    onPackIconPicked: (savedIcon: String) -> Unit,
+    onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
     onAddCover: () -> Unit,
     onRemoveCover: () -> Unit,
@@ -2185,8 +2165,7 @@ fun NoteOptionsBottomSheet(
         expanded = currentMenu == MenuLevel.ICON,
         onDismiss = { currentMenu = MenuLevel.MAIN },
         noteIcon = noteIcon,
-        onPackIconPicked = { savedIcon -> onPackIconPicked(savedIcon); onDismiss() },
-        onEmojiPicked = { emoji -> onPackIconPicked(emoji); onDismiss() },
+        onIconPicked = { savedIcon -> onIconPicked(savedIcon); onDismiss() },
         onUploadClick = { onUploadIcon(); onDismiss() },
         onRemoveIcon = { onRemoveIcon(); onDismiss() }
     )
@@ -2231,8 +2210,7 @@ private fun PhoneIconOptionsSheet(
     expanded: Boolean,
     onDismiss: () -> Unit,
     noteIcon: String?,
-    onPackIconPicked: (savedIcon: String) -> Unit,
-    onEmojiPicked: (emoji: String) -> Unit,
+    onIconPicked: (savedIcon: String) -> Unit,
     onUploadClick: () -> Unit,
     onRemoveIcon: () -> Unit
 ) {
@@ -2266,7 +2244,7 @@ private fun PhoneIconOptionsSheet(
       ) {
         PhoneIconSheetBody(
             currentIcon = noteIcon,
-            onPackIconPicked = { savedIcon -> closeAnd { onPackIconPicked(savedIcon) } },
+            onPackIconPicked = { savedIcon -> closeAnd { onIconPicked(savedIcon) } },
             onEmojiClick = { showsEmojiSheet = true },
             onUploadClick = { closeAnd(onUploadClick) }
         )
@@ -2288,7 +2266,7 @@ private fun PhoneIconOptionsSheet(
             onEmojiSelected = { emoji ->
                 showsEmojiSheet = false
                 onDismiss()
-                onEmojiPicked(emoji)
+                onIconPicked(emoji)
             }
         )
       }

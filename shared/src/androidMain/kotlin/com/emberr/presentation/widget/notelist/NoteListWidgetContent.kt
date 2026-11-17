@@ -1,6 +1,7 @@
 // The drawable rows of the note list that the widget stores and draws.
 package com.emberr.presentation.widget.notelist
 
+import com.emberr.presentation.widget.WidgetIconImage
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,6 +16,5 @@ data class NoteListWidgetRow(
     val title: String,
     val snippet: String,
     val icon: String? = null,
-    val iconImageAbsolutePath: String? = null,
-    val isIconImageTintable: Boolean = false
+    val iconImage: WidgetIconImage? = null
 )

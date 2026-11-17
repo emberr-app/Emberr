@@ -16,7 +16,7 @@ private val imageTypesTheKeyboardMaySend = arrayOf("image/*")
 
 @Composable
 actual fun AcceptImagesFromKeyboard(
-    onImageFromKeyboard: ((uriString: String, onImageSaved: () -> Unit) -> Unit)?,
+    onImageFromKeyboard: ((uriString: String, onImageSaved: () -> Unit) -> Boolean)?,
     content: @Composable () -> Unit
 ) {
     val latestOnImageFromKeyboard by rememberUpdatedState(onImageFromKeyboard)
@@ -27,8 +27,7 @@ actual fun AcceptImagesFromKeyboard(
                 if (latestOnImageFromKeyboard == null) return@PlatformTextInputMethodRequest inputConnection
                 outAttributes.contentMimeTypes = imageTypesTheKeyboardMaySend
                 ImageAcceptingInputConnection(inputConnection) { uriString, onImageSaved ->
-                    val handleImage = latestOnImageFromKeyboard
-                    if (handleImage != null) handleImage(uriString, onImageSaved) else onImageSaved()
+                    latestOnImageFromKeyboard?.invoke(uriString, onImageSaved) ?: false
                 }
             }
             nextHandler.startInputMethod(requestAcceptingImages)
@@ -39,7 +38,7 @@ actual fun AcceptImagesFromKeyboard(
 
 private class ImageAcceptingInputConnection(
     inputConnection: InputConnection,
-    private val onImageFromKeyboard: (uriString: String, onImageSaved: () -> Unit) -> Unit
+    private val onImageFromKeyboard: (uriString: String, onImageSaved: () -> Unit) -> Boolean
 ) : InputConnectionWrapper(inputConnection, false) {
     override fun commitContent(inputContentInfo: InputContentInfo, flags: Int, opts: Bundle?): Boolean {
         val description = inputContentInfo.description
@@ -52,7 +51,8 @@ private class ImageAcceptingInputConnection(
                 return false
             }
         }
-        onImageFromKeyboard(inputContentInfo.contentUri.toString()) { inputContentInfo.releasePermission() }
-        return true
+        val tookImage = onImageFromKeyboard(inputContentInfo.contentUri.toString()) { inputContentInfo.releasePermission() }
+        if (!tookImage) inputContentInfo.releasePermission()
+        return tookImage
     }
 }
