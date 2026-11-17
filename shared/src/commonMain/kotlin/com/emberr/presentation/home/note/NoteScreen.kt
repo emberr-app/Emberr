@@ -94,6 +94,7 @@ import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
@@ -918,6 +919,7 @@ fun NoteScreen(
                                         isEditingTemplate = isEditingTemplate,
                                         onAddCover = handleAddCover,
                                         onRemoveCover = handleRemoveCover,
+                                        onPrebuiltCoverPicked = viewModel::applyPrebuiltCover,
                                         coverLinkFetch = coverLinkFetch,
                                         onCoverLinkSubmitted = viewModel::handleCoverLinkSubmitted,
                                         onToggleWordCount = handleToggleWordCount,
@@ -1003,6 +1005,7 @@ fun NoteScreen(
                         isEditingTemplate = isEditingTemplate,
                         onAddCover = handleAddCover,
                         onRemoveCover = handleRemoveCover,
+                        onPrebuiltCoverPicked = viewModel::applyPrebuiltCover,
                         coverLinkFetch = coverLinkFetch,
                         onCoverLinkSubmitted = viewModel::handleCoverLinkSubmitted,
                         onToggleWordCount = handleToggleWordCount,
@@ -1728,6 +1731,7 @@ fun NoteOptionsDesktopMenu(
     onRemoveIcon: () -> Unit,
     onAddCover: () -> Unit,
     onRemoveCover: () -> Unit,
+    onPrebuiltCoverPicked: (resourcePath: String) -> Unit,
     coverLinkFetch: ImageLinkFetch?,
     onCoverLinkSubmitted: (address: String) -> Unit,
     onToggleWordCount: () -> Unit,
@@ -1757,7 +1761,12 @@ fun NoteOptionsDesktopMenu(
                 }
             }
         }
-        DesktopSubmenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_cover_options)) {
+        DesktopSubmenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_cover_options), menuWidth = 400.dp) {
+            PrebuiltCoverGrid(
+                coversPerRow = 4,
+                onCoverPicked = { resourcePath -> onDismiss(); onPrebuiltCoverPicked(resourcePath) },
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+            )
             CoverLinkField(
                 coverLinkFetch = coverLinkFetch,
                 onCoverLinkSubmitted = onCoverLinkSubmitted,
@@ -1844,16 +1853,17 @@ fun NoteOptionsDesktopMenu(
 private fun DesktopSubmenuItem(
     icon: Painter,
     text: String,
+    menuWidth: Dp = 240.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     EmberrDesktopSubmenu(
-        menuWidthEstimate = 240.dp,
+        menuWidthEstimate = menuWidth,
         anchor = { openSubmenu, _ -> DesktopMenuItem(icon, text, onClick = openSubmenu) }
     ) { isOpen, closeSubmenu ->
         EmberrDesktopMenu(
             expanded = isOpen,
             onDismissRequest = closeSubmenu,
-            modifier = Modifier.width(240.dp)
+            modifier = Modifier.width(menuWidth)
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
         }
@@ -2003,6 +2013,7 @@ fun NoteOptionsBottomSheet(
     onRemoveIcon: () -> Unit,
     onAddCover: () -> Unit,
     onRemoveCover: () -> Unit,
+    onPrebuiltCoverPicked: (resourcePath: String) -> Unit,
     coverLinkFetch: ImageLinkFetch?,
     onCoverLinkSubmitted: (address: String) -> Unit,
     onToggleWordCount: () -> Unit,
@@ -2190,39 +2201,32 @@ fun NoteOptionsBottomSheet(
         expanded = currentMenu == MenuLevel.COVER,
         onDismiss = { currentMenu = MenuLevel.MAIN },
         title = stringResource(Res.string.note_cover_options),
+        headerAction = if (hasCover) {
+            EmberrBottomSheetAction(
+                icon = painterResource(Res.drawable.trash),
+                contentDescription = stringResource(Res.string.note_remove_cover),
+                tint = MaterialTheme.colorScheme.error,
+                tooltip = stringResource(Res.string.note_remove_cover),
+                closesSheet = true,
+                onClick = { onRemoveCover(); onDismiss() }
+            )
+        } else {
+            null
+        },
+        contentHorizontalPadding = 0.dp,
+        scrollsContent = false
     ) { closeAnd ->
       CompositionLocalProvider(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-            CoverLinkField(
-                coverLinkFetch = coverLinkFetch,
-                onCoverLinkSubmitted = onCoverLinkSubmitted,
-                onCoverLinkApplied = { closeAnd { onDismiss() } },
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
-
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.image),
-                stringResource(Res.string.note_upload_cover)
-            ) { closeAnd { onAddCover(); onDismiss() } }
-
-            if (hasCover) {
-                BottomSheetOptionItem(
-                    painterResource(Res.drawable.trash),
-                    stringResource(Res.string.note_remove_cover),
-                    isDestructive = true
-                ) { closeAnd { onRemoveCover(); onDismiss() } }
-            }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { currentMenu = MenuLevel.MAIN },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
-            )
-        }
+        PhoneCoverSheetBody(
+            coverLinkFetch = coverLinkFetch,
+            onCoverLinkSubmitted = onCoverLinkSubmitted,
+            onCoverLinkApplied = { closeAnd { onDismiss() } },
+            onPrebuiltCoverPicked = { resourcePath -> closeAnd { onPrebuiltCoverPicked(resourcePath); onDismiss() } },
+            onUploadCover = { closeAnd { onAddCover(); onDismiss() } }
+        )
       }
     }
 }
