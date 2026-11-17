@@ -36,9 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 internal const val PLAY_TESTING_GROUP_URL = "https://groups.google.com/g/emberr-testers"
 
 @Composable
-expect fun PlayTestingInvite(isDueThisLaunch: Boolean)
-
-@Composable
 expect fun PlayTestingSettingsRow()
 
 @Composable
