@@ -507,8 +507,10 @@ private fun EmberrSheetHeader(
                     TopBarIconButton(
                         icon = headerAction.icon,
                         contentDescription = headerAction.contentDescription,
-                        bgColor = cardColor,
+                        bgColor = Color.Transparent,
                         tint = headerAction.tint ?: MaterialTheme.colorScheme.onSurface,
+                        hazeState = hazeState,
+                        hazeStyle = headerBlurStyle,
                         shadowElevation = EmberrShadowElevation.None,
                         tooltip = headerAction.tooltip,
                         onClick = { onActionClick(headerAction) }

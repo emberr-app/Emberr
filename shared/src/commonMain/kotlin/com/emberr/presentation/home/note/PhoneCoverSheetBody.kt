@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.EmberrBlur
+import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.LocalEmberrSheetHeaderSpace
 import com.emberr.presentation.shared.components.ReportSheetContentScrolled
 import com.emberr.presentation.shared.components.customEmberrShadow
@@ -108,21 +110,24 @@ internal fun PhoneCoverSheetBody(
 
 @Composable
 private fun FloatingUploadButton(hazeState: HazeState, onClick: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(FloatingUploadButtonSize)
-            .emberrBorder(CircleShape)
-            .customEmberrShadow(CircleShape)
-            .clip(CircleShape)
-            .emberrBlur(hazeState, EmberrBlur.Regular)
-            .clickable(interactionSource = null, indication = null, onClick = onClick)
-    ) {
-        Icon(
-            painter = painterResource(Res.drawable.upload2),
-            contentDescription = stringResource(Res.string.note_upload_cover),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-            modifier = Modifier.size(20.dp)
-        )
+    val uploadLabel = stringResource(Res.string.note_upload_cover)
+    IconTooltip(text = uploadLabel, position = IconTooltipPosition.Above) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(FloatingUploadButtonSize)
+                .emberrBorder(CircleShape)
+                .customEmberrShadow(CircleShape)
+                .clip(CircleShape)
+                .emberrBlur(hazeState, EmberrBlur.Regular)
+                .clickable(interactionSource = null, indication = null, onClick = onClick)
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.upload2),
+                contentDescription = uploadLabel,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }
