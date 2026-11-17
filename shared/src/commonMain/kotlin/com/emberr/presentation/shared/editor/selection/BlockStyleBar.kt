@@ -124,6 +124,8 @@ fun BlockStyleBar(
                         }
                         ToolbarLabel("H1", tint) { onChangeBlockType("h1") }
                         ToolbarLabel("H2", tint) { onChangeBlockType("h2") }
+                        ToolbarLabel("H3", tint) { onChangeBlockType("h3") }
+                        ToolbarLabel("H4", tint) { onChangeBlockType("h4") }
                         ToolbarButton(tooltip = stringResource(Res.string.editor_block_checkbox), onClick = { onChangeBlockType("checkbox") }) {
                             Icon(painterResource(Res.drawable.check_square), stringResource(Res.string.editor_block_checkbox), tint = tint, modifier = Modifier.size(customIconSize - 2.dp))
                         }

@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">实线</string>
     <string name="canvas_line_dotted_line">点线</string>
     <string name="canvas_line_dashed_line">虚线</string>
+    <string name="canvas_line_dash_dot_line">点划线</string>
 
     <string name="canvas_show_dots">显示网点</string>
     <string name="canvas_hide_dots">隐藏网点</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">删除方框</string>
     <string name="canvas_box_color">方框颜色</string>
+    <string name="canvas_delete_arrow">删除箭头</string>
+    <string name="canvas_arrow_color">箭头颜色</string>
     <string name="canvas_paste_image">粘贴图片</string>
     <string name="canvas_adding_image">正在添加图片...</string>
     <string name="canvas_add_label">添加文字</string>

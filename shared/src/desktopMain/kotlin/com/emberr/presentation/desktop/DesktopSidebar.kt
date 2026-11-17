@@ -80,6 +80,7 @@ import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.phraseParts
 import com.emberr.presentation.shared.components.shownFolderName
 import com.emberr.presentation.shared.components.shownNoteTitle
+import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_empty_space_start_with_note_or_folder
 import emberr.shared.generated.resources.file_text
@@ -609,7 +610,9 @@ fun SidebarNoteRow(
             Spacer(Modifier.width(ROW_ICON_LEADING_GAP))
             Box(Modifier.width(ROW_ICON_SLOT), contentAlignment = Alignment.Center) {
                 if (!note.icon.isNullOrEmpty()) {
-                    Text(text = note.icon, fontSize = 18.sp, textAlign = TextAlign.Center)
+                    NoteIconView(savedIcon = note.icon, iconSize = 18.dp) { emoji ->
+                        Text(text = emoji, fontSize = 18.sp, textAlign = TextAlign.Center)
+                    }
                 } else {
                     Icon(
                         painterResource(if (note.kind == NoteKind.CANVAS) Res.drawable.group else Res.drawable.file_text),

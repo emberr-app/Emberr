@@ -82,7 +82,8 @@ data class InlineSpan(
     val strikeThrough: Boolean = false,
     val underline: Boolean = false,
     val highlight: Boolean = false,
-    val highlightColorName: String? = null
+    val highlightColorName: String? = null,
+    val textColorName: String? = null
 )
 
 @Immutable
@@ -100,6 +101,8 @@ data class TextBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -121,6 +124,8 @@ data class HeadingBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -141,6 +146,8 @@ data class QuoteBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -162,6 +169,8 @@ data class CheckboxBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     val reminderTimestamp: Long? = null,
     val completedAt: Long? = null,
     val categoryId: String? = null,
@@ -193,6 +202,8 @@ data class BulletedListBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -214,6 +225,8 @@ data class NumberedListBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -235,6 +248,8 @@ data class ToggleBlock(
     override val isUnderlined: Boolean = false,
     override val isHighlighted: Boolean = false,
     val highlightColorName: String? = null,
+    val backgroundColorName: String? = null,
+    val textColorName: String? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L
@@ -289,6 +304,8 @@ data class CodeBlock(
     override val id: String,
     val code: String = "",
     val language: String = "plaintext",
+    val wrapsLines: Boolean = true,
+    val showsLineNumbers: Boolean = false,
     override val indentationLevel: Int = 0,
     val textAlignment: TextAlignment = TextAlignment.LEFT,
     override val isBold: Boolean = false,
@@ -850,6 +867,57 @@ fun NoteBlock.withHighlight(isHighlighted: Boolean, colorName: String?, now: Lon
     is CalloutBlock -> copy(isHighlighted = isHighlighted, highlightColorName = colorName, updatedAt = now)
     else -> this
 }
+
+fun NoteBlock.canHaveBlockColors(): Boolean =
+    this is TextBlock || this is HeadingBlock || this is QuoteBlock || this is CheckboxBlock ||
+        this is BulletedListBlock || this is NumberedListBlock || this is ToggleBlock
+
+fun NoteBlock.backgroundColorNameOrNull(): String? = when (this) {
+    is TextBlock -> backgroundColorName
+    is HeadingBlock -> backgroundColorName
+    is QuoteBlock -> backgroundColorName
+    is CheckboxBlock -> backgroundColorName
+    is BulletedListBlock -> backgroundColorName
+    is NumberedListBlock -> backgroundColorName
+    is ToggleBlock -> backgroundColorName
+    else -> null
+}
+
+fun NoteBlock.withBackgroundColor(colorName: String?, now: Long): NoteBlock = when (this) {
+    is TextBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is HeadingBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is QuoteBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is CheckboxBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is BulletedListBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is NumberedListBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is ToggleBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    else -> this
+}
+
+fun NoteBlock.textColorNameOrNull(): String? = when (this) {
+    is TextBlock -> textColorName
+    is HeadingBlock -> textColorName
+    is QuoteBlock -> textColorName
+    is CheckboxBlock -> textColorName
+    is BulletedListBlock -> textColorName
+    is NumberedListBlock -> textColorName
+    is ToggleBlock -> textColorName
+    else -> null
+}
+
+fun NoteBlock.withTextColor(colorName: String?, now: Long): NoteBlock = when (this) {
+    is TextBlock -> copy(textColorName = colorName, updatedAt = now)
+    is HeadingBlock -> copy(textColorName = colorName, updatedAt = now)
+    is QuoteBlock -> copy(textColorName = colorName, updatedAt = now)
+    is CheckboxBlock -> copy(textColorName = colorName, updatedAt = now)
+    is BulletedListBlock -> copy(textColorName = colorName, updatedAt = now)
+    is NumberedListBlock -> copy(textColorName = colorName, updatedAt = now)
+    is ToggleBlock -> copy(textColorName = colorName, updatedAt = now)
+    else -> this
+}
+
+fun NoteBlock.withBlockColorsOf(source: NoteBlock, now: Long): NoteBlock =
+    withBackgroundColor(source.backgroundColorNameOrNull(), now).withTextColor(source.textColorNameOrNull(), now)
 
 fun NoteBlock.withInlineSpans(spans: List<InlineSpan>, now: Long): NoteBlock = when (this) {
     is TextBlock -> copy(inlineSpans = spans, updatedAt = now)

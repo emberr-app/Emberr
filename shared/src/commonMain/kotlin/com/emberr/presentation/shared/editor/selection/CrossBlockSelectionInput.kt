@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.triggerHapticFeedback
+import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -385,6 +386,11 @@ fun handleCrossBlockSelectionKey(
 
     if (keyEvent.isCtrlPressed || keyEvent.isMetaPressed) {
         if (!isKeyDown) return false
+        val shortcutFormat = formatForShortcut(keyEvent)
+        if (shortcutFormat != null) {
+            commands.toggleFormat(shortcutFormat)
+            return true
+        }
         when (keyEvent.key) {
             Key.CtrlLeft, Key.CtrlRight, Key.MetaLeft, Key.MetaRight,
             Key.ShiftLeft, Key.ShiftRight, Key.AltLeft, Key.AltRight -> return false

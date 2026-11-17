@@ -1,5 +1,6 @@
 package com.emberr.presentation.shared.editor.slash
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -12,6 +13,9 @@ sealed interface SlashMenuIcon {
     data class Drawable(val resource: DrawableResource, val size: Dp = SlashMenuIconSize) : SlashMenuIcon
     data class Vector(val image: ImageVector, val size: Dp = SlashMenuIconSlot) : SlashMenuIcon
     data class Label(val text: String) : SlashMenuIcon
+    data class NoteIcon(val savedIcon: String) : SlashMenuIcon
+    data class ColorDot(val color: Color) : SlashMenuIcon
+    data class NoteColorDot(val colorName: String, val isTextColor: Boolean) : SlashMenuIcon
 }
 
 data class SlashMenuItemData(
@@ -19,7 +23,9 @@ data class SlashMenuItemData(
     val icon: SlashMenuIcon,
     val action: () -> Unit,
     val submenuSections: List<SlashMenuSectionData>?,
-    val searchWords: List<String> = emptyList()
+    val searchWords: List<String> = emptyList(),
+    val shortcutHint: String? = null,
+    val showsOnlyWhenSearching: Boolean = false
 ) {
     constructor(label: String, icon: SlashMenuIcon, action: () -> Unit) : this(label, icon, action, null)
 }

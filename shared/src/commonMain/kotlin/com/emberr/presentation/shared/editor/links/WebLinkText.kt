@@ -35,7 +35,8 @@ import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.ui.theme.LocalAppIsDark
-import com.emberr.ui.theme.highlightBackgroundFor
+import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.noteTextColorFor
 import emberr.shared.generated.resources.editor_copied_link
 import emberr.shared.generated.resources.editor_could_not_copy_link
 import emberr.shared.generated.resources.editor_could_not_open_email
@@ -466,8 +467,9 @@ data class WebLinkVisualTransformation(
                     fontWeight = if (span.bold) FontWeight.Bold else null,
                     fontStyle = if (span.italic) FontStyle.Italic else null,
                     textDecoration = decoration,
+                    color = noteTextColorFor(span.textColorName, isDarkTheme) ?: Color.Unspecified,
                     background = if (span.highlight) {
-                        highlightBackgroundFor(span.highlightColorName, isDarkTheme)
+                        noteHighlightColorFor(span.highlightColorName, isDarkTheme)
                     } else Color.Unspecified
                 ),
                 start,

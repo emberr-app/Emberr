@@ -63,6 +63,14 @@ actual object ImageClipboard {
         }
     }
 
+    actual fun holdsImageToPasteAsBlock(): Boolean = try {
+        val clipboard = Toolkit.getDefaultToolkit().systemClipboard
+        copiedImageFile() != null ||
+            (clipboard.isDataFlavorAvailable(DataFlavor.imageFlavor) && !clipboard.isDataFlavorAvailable(DataFlavor.stringFlavor))
+    } catch (e: Exception) {
+        false
+    }
+
     private fun copiedImageFile(): File? {
         val clipboard = Toolkit.getDefaultToolkit().systemClipboard
         if (!clipboard.isDataFlavorAvailable(DataFlavor.javaFileListFlavor)) return null

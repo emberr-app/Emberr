@@ -44,6 +44,7 @@ import androidx.glance.text.TextStyle
 import com.emberr.MainActivity
 import com.emberr.R
 import com.emberr.presentation.widget.WidgetColorTheme
+import com.emberr.presentation.widget.WidgetNoteIconImage
 import com.emberr.presentation.widget.WidgetTopFade
 import com.emberr.presentation.widget.WidgetAddButton
 import com.emberr.presentation.widget.elevatedSurfaceColor
@@ -268,7 +269,7 @@ private fun NoteRow(context: Context, note: NoteListWidgetRow) {
                 .clickable(actionStartActivity(openNoteIntent(context, note.noteId))),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
-            NoteRowIcon(icon = note.icon)
+            NoteRowIcon(row = note)
 
             Spacer(modifier = GlanceModifier.width(6.dp))
 
@@ -296,10 +297,13 @@ private fun NoteRow(context: Context, note: NoteListWidgetRow) {
 }
 
 @Composable
-private fun NoteRowIcon(icon: String?) {
+private fun NoteRowIcon(row: NoteListWidgetRow) {
+    val iconImage = row.iconImage
     Box(modifier = GlanceModifier.width(rowIconSlotWidth), contentAlignment = Alignment.Center) {
-        if (icon != null) {
-            Text(text = icon, style = TextStyle(color = primaryTextColor, fontSize = 20.sp))
+        if (iconImage != null) {
+            WidgetNoteIconImage(iconImage, primaryTextColor, rowIconSize)
+        } else if (row.icon != null) {
+            Text(text = row.icon, style = TextStyle(color = primaryTextColor, fontSize = 20.sp))
         } else {
             Image(
                 provider = ImageProvider(R.drawable.ic_widget_doc_text),

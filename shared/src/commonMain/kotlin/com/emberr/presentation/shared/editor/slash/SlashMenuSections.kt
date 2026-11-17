@@ -14,7 +14,41 @@ import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.property.labelResource
+import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
+import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
+import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
+import com.emberr.presentation.shared.editor.formatting.formatWithColor
 import emberr.shared.generated.resources.Res
+import com.emberr.ui.theme.HighlightColor
+import emberr.shared.generated.resources.background_color
+import emberr.shared.generated.resources.editor_color
+import emberr.shared.generated.resources.common_color_yellow
+import emberr.shared.generated.resources.common_color_lime
+import emberr.shared.generated.resources.common_color_grey
+import emberr.shared.generated.resources.common_color_red
+import emberr.shared.generated.resources.common_color_blue
+import emberr.shared.generated.resources.common_color_green
+import emberr.shared.generated.resources.common_color_orange
+import emberr.shared.generated.resources.common_color_pink
+import emberr.shared.generated.resources.common_color_purple
+import emberr.shared.generated.resources.editor_slash_yellow_text
+import emberr.shared.generated.resources.editor_slash_lime_text
+import emberr.shared.generated.resources.editor_slash_grey_text
+import emberr.shared.generated.resources.editor_slash_red_text
+import emberr.shared.generated.resources.editor_slash_blue_text
+import emberr.shared.generated.resources.editor_slash_green_text
+import emberr.shared.generated.resources.editor_slash_orange_text
+import emberr.shared.generated.resources.editor_slash_pink_text
+import emberr.shared.generated.resources.editor_slash_purple_text
+import emberr.shared.generated.resources.editor_slash_yellow_background
+import emberr.shared.generated.resources.editor_slash_lime_background
+import emberr.shared.generated.resources.editor_slash_grey_background
+import emberr.shared.generated.resources.editor_slash_red_background
+import emberr.shared.generated.resources.editor_slash_blue_background
+import emberr.shared.generated.resources.editor_slash_green_background
+import emberr.shared.generated.resources.editor_slash_orange_background
+import emberr.shared.generated.resources.editor_slash_pink_background
+import emberr.shared.generated.resources.editor_slash_purple_background
 import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.bookmark
 import emberr.shared.generated.resources.calendar_date
@@ -67,6 +101,8 @@ import emberr.shared.generated.resources.editor_block_database
 import emberr.shared.generated.resources.editor_block_document_file
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
+import emberr.shared.generated.resources.editor_block_heading_3
+import emberr.shared.generated.resources.editor_block_heading_4
 import emberr.shared.generated.resources.editor_block_image
 import emberr.shared.generated.resources.editor_block_link_to_canvas
 import emberr.shared.generated.resources.editor_block_link_to_database
@@ -117,6 +153,8 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_block_text,
     Res.string.editor_block_heading_1,
     Res.string.editor_block_heading_2,
+    Res.string.editor_block_heading_3,
+    Res.string.editor_block_heading_4,
     Res.string.editor_block_todo_list,
     Res.string.editor_block_bulleted_list,
     Res.string.editor_block_numbered_list,
@@ -161,8 +199,39 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_slash_section_alignment,
     Res.string.editor_slash_section_indentation,
     Res.string.editor_slash_section_dividers,
-    Res.string.editor_slash_section_date_time
-) + PropertyType.entries.map { it.labelResource }
+    Res.string.editor_slash_section_date_time,
+    Res.string.editor_color
+) + PropertyType.entries.map { it.labelResource } + HighlightColor.entries.flatMap { color ->
+    color.slashMenuColorLabels().let { labels -> listOf(labels.colorName, labels.textColor, labels.background) }
+}
+
+private class SlashMenuColorLabels(val colorName: StringResource, val textColor: StringResource, val background: StringResource)
+
+private fun HighlightColor.slashMenuColorLabels(): SlashMenuColorLabels = when (this) {
+    HighlightColor.YELLOW -> SlashMenuColorLabels(Res.string.common_color_yellow, Res.string.editor_slash_yellow_text, Res.string.editor_slash_yellow_background)
+    HighlightColor.LIME -> SlashMenuColorLabels(Res.string.common_color_lime, Res.string.editor_slash_lime_text, Res.string.editor_slash_lime_background)
+    HighlightColor.GREY -> SlashMenuColorLabels(Res.string.common_color_grey, Res.string.editor_slash_grey_text, Res.string.editor_slash_grey_background)
+    HighlightColor.RED -> SlashMenuColorLabels(Res.string.common_color_red, Res.string.editor_slash_red_text, Res.string.editor_slash_red_background)
+    HighlightColor.BLUE -> SlashMenuColorLabels(Res.string.common_color_blue, Res.string.editor_slash_blue_text, Res.string.editor_slash_blue_background)
+    HighlightColor.GREEN -> SlashMenuColorLabels(Res.string.common_color_green, Res.string.editor_slash_green_text, Res.string.editor_slash_green_background)
+    HighlightColor.ORANGE -> SlashMenuColorLabels(Res.string.common_color_orange, Res.string.editor_slash_orange_text, Res.string.editor_slash_orange_background)
+    HighlightColor.PINK -> SlashMenuColorLabels(Res.string.common_color_pink, Res.string.editor_slash_pink_text, Res.string.editor_slash_pink_background)
+    HighlightColor.PURPLE -> SlashMenuColorLabels(Res.string.common_color_purple, Res.string.editor_slash_purple_text, Res.string.editor_slash_purple_background)
+}
+
+private fun slashMenuColorItems(labels: SlashMenuLabels, onToggleFormat: (String) -> Unit): List<SlashMenuItemData> =
+    HighlightColor.entries.flatMap { color ->
+        val colorLabels = color.slashMenuColorLabels()
+        val searchWords = listOf(labels[colorLabels.colorName])
+        listOf(
+            SlashMenuItemData(labels[colorLabels.textColor], SlashMenuIcon.NoteColorDot(color.storageName, isTextColor = true)) {
+                onToggleFormat(formatWithColor(TextColorFormatName, color.storageName))
+            }.copy(searchWords = searchWords, showsOnlyWhenSearching = true),
+            SlashMenuItemData(labels[colorLabels.background], SlashMenuIcon.NoteColorDot(color.storageName, isTextColor = false)) {
+                onToggleFormat(formatWithColor(BackgroundFormatName, color.storageName))
+            }.copy(searchWords = searchWords, showsOnlyWhenSearching = true)
+        )
+    }
 
 @Composable
 fun rememberSlashMenuLabels(): SlashMenuLabels {
@@ -194,6 +263,8 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_text], Icons.AutoMirrored.Filled.Subject) { onChangeBlockType("text") },
         SlashMenuItemData(labels[Res.string.editor_block_heading_1], SlashMenuIcon.Label("H1")) { onChangeBlockType("h1") },
         SlashMenuItemData(labels[Res.string.editor_block_heading_2], SlashMenuIcon.Label("H2")) { onChangeBlockType("h2") },
+        SlashMenuItemData(labels[Res.string.editor_block_heading_3], SlashMenuIcon.Label("H3")) { onChangeBlockType("h3") },
+        SlashMenuItemData(labels[Res.string.editor_block_heading_4], SlashMenuIcon.Label("H4")) { onChangeBlockType("h4") },
         SlashMenuItemData(labels[Res.string.editor_block_todo_list], Res.drawable.check_square) { onChangeBlockType("checkbox") },
         SlashMenuItemData(labels[Res.string.editor_block_bulleted_list], Res.drawable.unordered_list, 15.dp) { onChangeBlockType("bullet") },
         SlashMenuItemData(labels[Res.string.editor_block_numbered_list], Res.drawable.ordered_list, 14.dp) { onChangeBlockType("number") },
@@ -236,8 +307,9 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_format_italic_text], Res.drawable.italic, 13.dp) { onToggleFormat("italic") },
         SlashMenuItemData(labels[Res.string.editor_format_underline_text], Res.drawable.underline, 15.dp) { onToggleFormat("underline") },
         SlashMenuItemData(labels[Res.string.editor_format_strikethrough_text], Res.drawable.text_x, 15.dp) { onToggleFormat("strike") },
-        SlashMenuItemData(labels[Res.string.editor_format_highlight_text], Res.drawable.text_highlight, 19.dp) { onToggleFormat("highlight") }
-    )),
+        SlashMenuItemData(labels[Res.string.editor_format_highlight_text], Res.drawable.text_highlight, 19.dp) { onToggleFormat("highlight") },
+        SlashMenuItemData(labels[Res.string.editor_color], Res.drawable.background_color, 19.dp) { onToggleFormat(ColorPickerFormatName) }
+    ) + slashMenuColorItems(labels, onToggleFormat)),
     SlashMenuSectionData(labels[Res.string.editor_slash_section_alignment], listOf(
         SlashMenuItemData(labels[Res.string.editor_align_left], Res.drawable.textalign_left2) { onSetAlignment(TextAlignment.LEFT) },
         SlashMenuItemData(labels[Res.string.editor_align_right], Res.drawable.textalign_right2) { onSetAlignment(TextAlignment.RIGHT) },
@@ -289,7 +361,11 @@ fun slashQueryCanStillMatch(query: String, slashMenuSearchTexts: List<String>): 
     !query.contains(" ") && (query.length <= 2 || slashMenuSearchTexts.any { it.contains(query, ignoreCase = true) })
 
 fun SlashMenuItemData.matchesSlashQuery(query: String): Boolean =
-    query.isBlank() || label.contains(query, ignoreCase = true) || searchWords.any { it.contains(query, ignoreCase = true) }
+    if (showsOnlyWhenSearching) {
+        query.isNotBlank() && searchWords.any { it.startsWith(query, ignoreCase = true) }
+    } else {
+        query.isBlank() || label.contains(query, ignoreCase = true) || searchWords.any { it.contains(query, ignoreCase = true) }
+    }
 
 fun filteredSlashMenuSections(
     labels: SlashMenuLabels,

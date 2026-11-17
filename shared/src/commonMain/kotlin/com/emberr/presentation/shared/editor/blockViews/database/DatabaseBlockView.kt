@@ -136,6 +136,7 @@ import emberr.shared.generated.resources.database_sort
 import emberr.shared.generated.resources.database_templates
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 internal const val MinimumColumnWidth = 40
 internal const val MaximumColumnWidth = 600
@@ -545,7 +546,8 @@ private fun DatabaseBlockContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .onSizeChanged { tableViewportWidth = it.width }
-                            .horizontalScrollFromBackAndForwardButtons(scrollState)
+                            .horizontalScrollFromBackAndForwardButtons(scrollState, movesPaperGrain = false)
+                            .paperGrainIgnoresScrollInside()
                             .horizontalScroll(scrollState)
                     ) {
                         Column(modifier = Modifier.padding(horizontal = DatabaseSidePadding)) {

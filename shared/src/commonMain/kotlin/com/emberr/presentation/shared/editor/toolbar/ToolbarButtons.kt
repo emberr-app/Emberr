@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,8 +36,18 @@ import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.EmberrShadowSpotColorSoft
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
+import com.emberr.presentation.shared.components.EmberrBlur
+import com.emberr.presentation.shared.components.customEmberrShadow
+import com.emberr.presentation.shared.components.emberrBlur
+import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.editor.formatting.ColorSectionHeading
+import com.emberr.presentation.shared.editor.formatting.HighlightFormatName
+import com.emberr.presentation.shared.editor.formatting.formatWithColor
 import com.emberr.presentation.shared.editor.formatting.removeHighlightMark
+import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.swatchColorOver
+import com.emberr.ui.theme.textColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
@@ -43,13 +56,16 @@ import emberr.shared.generated.resources.italic
 import emberr.shared.generated.resources.text_highlight
 import emberr.shared.generated.resources.text_x
 import emberr.shared.generated.resources.underline
+import dev.chrisbanes.haze.HazeState
 import org.jetbrains.compose.resources.painterResource
+import emberr.shared.generated.resources.editor_block_background
 import emberr.shared.generated.resources.editor_close_colours
 import emberr.shared.generated.resources.editor_format_bold
 import emberr.shared.generated.resources.editor_format_highlight
 import emberr.shared.generated.resources.editor_format_italic
 import emberr.shared.generated.resources.editor_format_strikethrough
 import emberr.shared.generated.resources.editor_format_underline
+import emberr.shared.generated.resources.editor_text_color
 import org.jetbrains.compose.resources.stringResource
 
 internal val DefaultCornerShape = RoundedCornerShape(12.dp)
@@ -62,25 +78,76 @@ internal fun InlineFormatButtons(
     onHighlightClick: () -> Unit,
     enabled: Boolean = true
 ) {
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_bold), onClick = { onToggleFormat("bold") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_bold), shortcutHint = shortcutHintForFormat("bold"), onClick = { onToggleFormat("bold") }) {
         Icon(painterResource(Res.drawable.format_bold), stringResource(Res.string.editor_format_bold), tint = tint, modifier = Modifier.size(iconSize - 4.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_italic), onClick = { onToggleFormat("italic") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_italic), shortcutHint = shortcutHintForFormat("italic"), onClick = { onToggleFormat("italic") }) {
         Icon(painterResource(Res.drawable.italic), stringResource(Res.string.editor_format_italic), tint = tint, modifier = Modifier.size(iconSize - 4.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_strikethrough), onClick = { onToggleFormat("strike") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_strikethrough), shortcutHint = shortcutHintForFormat("strike"), onClick = { onToggleFormat("strike") }) {
         Icon(painterResource(Res.drawable.text_x), stringResource(Res.string.editor_format_strikethrough), tint = tint, modifier = Modifier.size(iconSize - 2.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_underline), onClick = { onToggleFormat("underline") }) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_underline), shortcutHint = shortcutHintForFormat("underline"), onClick = { onToggleFormat("underline") }) {
         Icon(painterResource(Res.drawable.underline), stringResource(Res.string.editor_format_underline), tint = tint, modifier = Modifier.size(iconSize - 2.dp))
     }
-    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_highlight), onClick = onHighlightClick) {
+    ToolbarButton(enabled = enabled, tooltip = stringResource(Res.string.editor_format_highlight), shortcutHint = shortcutHintForFormat("highlight"), onClick = onHighlightClick) {
         Icon(painterResource(Res.drawable.text_highlight), stringResource(Res.string.editor_format_highlight), tint = tint, modifier = Modifier.size(iconSize + 1.dp))
     }
 }
 
 @Composable
 internal fun FloatingHighlightColors(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
+    val noteBackgroundColor = MaterialTheme.colorScheme.background
+    FloatingColorSwatches(
+        fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+        onColorNameChosen = { colorName -> onColorChosen(formatWithColor(HighlightFormatName, colorName)) },
+        onClose = onClose
+    )
+}
+
+@Composable
+internal fun FloatingTextAndBackgroundColors(
+    hazeState: HazeState,
+    onTextColorChosen: (String?) -> Unit,
+    onBackgroundColorChosen: (String?) -> Unit,
+    onClose: () -> Unit,
+    showsBlockBackground: Boolean = true
+) {
+    val noteBackgroundColor = MaterialTheme.colorScheme.background
+    Surface(
+        shape = DefaultCornerShape,
+        color = Color.Transparent,
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .fillMaxWidth()
+            .emberrBorder(DefaultCornerShape)
+            .customEmberrShadow(DefaultCornerShape)
+            .clip(DefaultCornerShape)
+            .emberrBlur(hazeState, EmberrBlur.Regular)
+    ) {
+        Column {
+            ColorSectionHeading(stringResource(Res.string.editor_text_color), FloatingHeadingPadding, FloatingCloseIconSize, onClose = onClose)
+            FloatingColorSwatches(
+                fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
+                onColorNameChosen = onTextColorChosen
+            )
+            if (showsBlockBackground) {
+                ColorSectionHeading(stringResource(Res.string.editor_block_background), FloatingHeadingPadding, FloatingCloseIconSize)
+                FloatingColorSwatches(
+                    fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+                    onColorNameChosen = onBackgroundColorChosen
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FloatingColorSwatches(
+    fillColorOf: (color: HighlightColor, isDarkTheme: Boolean) -> Color,
+    onColorNameChosen: (String?) -> Unit,
+    onClose: (() -> Unit)? = null
+) {
     val isDarkTheme = LocalAppIsDark.current
 
     Row(
@@ -91,28 +158,30 @@ internal fun FloatingHighlightColors(onColorChosen: (String) -> Unit, onClose: (
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FloatingSwatch(
-            fillColor = MaterialTheme.colorScheme.background,
-            onClick = onClose
-        ) {
-            Icon(
-                Icons.Default.Close,
-                stringResource(Res.string.editor_close_colours),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(FloatingSwatchSize / 2)
-            )
+        if (onClose != null) {
+            FloatingSwatch(
+                fillColor = MaterialTheme.colorScheme.background,
+                onClick = onClose
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    stringResource(Res.string.editor_close_colours),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(FloatingSwatchSize / 2)
+                )
+            }
         }
 
         FloatingSwatch(
-            fillColor = Color.Transparent,
+            fillColor = MaterialTheme.colorScheme.background,
             showsRemoveMark = true,
-            onClick = { onColorChosen("highlight:none") }
+            onClick = { onColorNameChosen(null) }
         )
 
         HighlightColor.entries.forEach { highlightColor ->
             FloatingSwatch(
-                fillColor = highlightColor.backgroundFor(isDarkTheme),
-                onClick = { onColorChosen("highlight:${highlightColor.storageName}") }
+                fillColor = fillColorOf(highlightColor, isDarkTheme),
+                onClick = { onColorNameChosen(highlightColor.storageName) }
             )
         }
     }
@@ -142,15 +211,18 @@ private fun FloatingSwatch(
 
 private val ToolbarButtonSize = 34.dp
 private val FloatingSwatchSize = 30.dp
+private val FloatingHeadingPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp)
+private val FloatingCloseIconSize = 16.dp
 
 @Composable
 internal fun ToolbarButton(
     enabled: Boolean = true,
     tooltip: String? = null,
+    shortcutHint: String? = null,
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    IconTooltip(text = tooltip, position = IconTooltipPosition.Above) {
+    IconTooltip(text = tooltip, position = IconTooltipPosition.Above, shortcutHint = shortcutHint) {
         Box(
             modifier = Modifier
                 .size(ToolbarButtonSize)

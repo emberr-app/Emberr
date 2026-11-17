@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">Суцільна лінія</string>
     <string name="canvas_line_dotted_line">Пунктирна лінія</string>
     <string name="canvas_line_dashed_line">Штрихова лінія</string>
+    <string name="canvas_line_dash_dot_line">Штрихпунктирна лінія</string>
 
     <string name="canvas_show_dots">Показати точки</string>
     <string name="canvas_hide_dots">Сховати точки</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">Видалити блок</string>
     <string name="canvas_box_color">Колір блока</string>
+    <string name="canvas_delete_arrow">Видалити стрілку</string>
+    <string name="canvas_arrow_color">Колір стрілки</string>
     <string name="canvas_paste_image">Вставити зображення</string>
     <string name="canvas_adding_image">Додавання зображення...</string>
     <string name="canvas_add_label">Додати підпис</string>

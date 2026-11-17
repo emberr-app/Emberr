@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -37,7 +38,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.media.webImageAddressOrNull
+import com.emberr.presentation.shared.components.EmberrBlur
+import com.emberr.presentation.shared.components.EmberrSearchTextField
+import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.editor.ImageLinkFetch
+import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.link
 import org.jetbrains.compose.resources.painterResource
@@ -47,6 +52,40 @@ import org.jetbrains.compose.resources.stringResource
 
 private val CoverLinkFieldShape = RoundedCornerShape(12.dp)
 
+private class CoverLinkInput(startingText: String) {
+    var linkText by mutableStateOf(startingText)
+    var hasEditedLinkSinceLastTry by mutableStateOf(false)
+
+    fun fetchCover(address: String, onCoverLinkSubmitted: (address: String) -> Unit) {
+        hasEditedLinkSinceLastTry = false
+        onCoverLinkSubmitted(address)
+    }
+
+    fun fetchTypedLink(onCoverLinkSubmitted: (address: String) -> Unit) {
+        webImageAddressOrNull(linkText)?.let { address -> fetchCover(address, onCoverLinkSubmitted) }
+    }
+
+    fun changeText(newText: String, onCoverLinkSubmitted: (address: String) -> Unit) {
+        val wasPasted = newText.length - linkText.length > 1
+        linkText = newText
+        hasEditedLinkSinceLastTry = true
+        val address = webImageAddressOrNull(newText)
+        if (wasPasted && address != null) fetchCover(address, onCoverLinkSubmitted)
+    }
+}
+
+@Composable
+private fun rememberCoverLinkInput(coverLinkFetch: ImageLinkFetch?, onCoverLinkApplied: () -> Unit): CoverLinkInput {
+    val input = remember { CoverLinkInput(coverLinkFetch?.address.orEmpty()) }
+    var hasSeenFetchRunning by remember { mutableStateOf(false) }
+
+    LaunchedEffect(coverLinkFetch) {
+        if (coverLinkFetch?.hasFailed == false) hasSeenFetchRunning = true
+        else if (coverLinkFetch == null && hasSeenFetchRunning) onCoverLinkApplied()
+    }
+    return input
+}
+
 @Composable
 internal fun CoverLinkField(
     coverLinkFetch: ImageLinkFetch?,
@@ -54,26 +93,10 @@ internal fun CoverLinkField(
     onCoverLinkApplied: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var linkText by remember { mutableStateOf(coverLinkFetch?.address.orEmpty()) }
-    var hasEditedLinkSinceLastTry by remember { mutableStateOf(false) }
-    var hasSeenFetchRunning by remember { mutableStateOf(false) }
+    val input = rememberCoverLinkInput(coverLinkFetch, onCoverLinkApplied)
     val isFetching = coverLinkFetch?.hasFailed == false
-    val hasFetchFailed = coverLinkFetch?.hasFailed == true && !hasEditedLinkSinceLastTry
+    val hasFetchFailed = coverLinkFetch?.hasFailed == true && !input.hasEditedLinkSinceLastTry
     val hintColor = MaterialTheme.colorScheme.outline
-
-    LaunchedEffect(coverLinkFetch) {
-        if (isFetching) hasSeenFetchRunning = true
-        else if (coverLinkFetch == null && hasSeenFetchRunning) onCoverLinkApplied()
-    }
-
-    fun fetchCover(address: String) {
-        hasEditedLinkSinceLastTry = false
-        onCoverLinkSubmitted(address)
-    }
-
-    fun fetchTypedLink() {
-        webImageAddressOrNull(linkText)?.let { address -> fetchCover(address) }
-    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -87,7 +110,7 @@ internal fun CoverLinkField(
             Icon(painterResource(Res.drawable.link), contentDescription = null, tint = hintColor, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
             Box(modifier = Modifier.weight(1f)) {
-                if (linkText.isEmpty()) {
+                if (input.linkText.isEmpty()) {
                     Text(
                         text = stringResource(Res.string.note_paste_image_link),
                         style = MaterialTheme.typography.bodyLarge,
@@ -97,37 +120,27 @@ internal fun CoverLinkField(
                     )
                 }
                 BasicTextField(
-                    value = linkText,
-                    onValueChange = { newText ->
-                        val wasPasted = newText.length - linkText.length > 1
-                        linkText = newText
-                        hasEditedLinkSinceLastTry = true
-                        val address = webImageAddressOrNull(newText)
-                        if (wasPasted && address != null) fetchCover(address)
-                    },
+                    value = input.linkText,
+                    onValueChange = { newText -> input.changeText(newText, onCoverLinkSubmitted) },
                     enabled = !isFetching,
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { fetchTypedLink() }),
+                    keyboardActions = KeyboardActions(onDone = { input.fetchTypedLink(onCoverLinkSubmitted) }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .onPreviewKeyEvent { event ->
                             val isEnterPress = event.type == KeyEventType.KeyDown &&
                                 (event.key == Key.Enter || event.key == Key.NumPadEnter)
-                            if (isEnterPress) fetchTypedLink()
+                            if (isEnterPress) input.fetchTypedLink(onCoverLinkSubmitted)
                             isEnterPress
                         }
                 )
             }
             if (isFetching) {
                 Spacer(Modifier.width(8.dp))
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(16.dp)
-                )
+                CoverLinkFetchSpinner()
             }
         }
 
@@ -140,4 +153,57 @@ internal fun CoverLinkField(
             )
         }
     }
+}
+
+@Composable
+internal fun FloatingCoverLinkBar(
+    coverLinkFetch: ImageLinkFetch?,
+    onCoverLinkSubmitted: (address: String) -> Unit,
+    onCoverLinkApplied: () -> Unit,
+    hazeState: HazeState,
+    modifier: Modifier = Modifier
+) {
+    val input = rememberCoverLinkInput(coverLinkFetch, onCoverLinkApplied)
+    val isFetching = coverLinkFetch?.hasFailed == false
+    val hasFetchFailed = coverLinkFetch?.hasFailed == true && !input.hasEditedLinkSinceLastTry
+
+    Column(modifier = modifier) {
+        if (hasFetchFailed) {
+            Text(
+                text = stringResource(Res.string.editor_could_not_load_image_from_link),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .padding(start = 8.dp, bottom = 8.dp)
+                    .clip(CircleShape)
+                    .emberrBlur(hazeState, EmberrBlur.Regular)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+        EmberrSearchTextField(
+            value = input.linkText,
+            onValueChange = { newText -> input.changeText(newText, onCoverLinkSubmitted) },
+            placeholder = stringResource(Res.string.note_paste_image_link),
+            hazeState = hazeState,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            onSubmit = { input.fetchTypedLink(onCoverLinkSubmitted) },
+            leadingIcon = painterResource(Res.drawable.link),
+            actions = {
+                if (isFetching) {
+                    CoverLinkFetchSpinner()
+                    Spacer(Modifier.width(8.dp))
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun CoverLinkFetchSpinner() {
+    CircularProgressIndicator(
+        color = MaterialTheme.colorScheme.onSurface,
+        strokeWidth = 2.dp,
+        modifier = Modifier.size(16.dp)
+    )
 }

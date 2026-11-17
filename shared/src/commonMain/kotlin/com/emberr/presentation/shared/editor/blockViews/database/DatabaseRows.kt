@@ -45,6 +45,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
@@ -74,6 +75,7 @@ import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagsVal
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTextValue
 import com.emberr.presentation.shared.editor.blockViews.property.toTextAlign
 import com.emberr.presentation.shared.editor.text.TapToCursorPosition
+import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
@@ -209,7 +211,10 @@ internal fun DatabaseRowItem(
 @Composable
 internal fun DatabaseRowIcon(icon: String?, emojiStyle: TextStyle, modifier: Modifier = Modifier) {
     if (icon != null) {
-        Text(text = icon, style = emojiStyle, modifier = modifier)
+        val customIconSize = with(LocalDensity.current) { emojiStyle.fontSize.toDp() }
+        NoteIconView(savedIcon = icon, iconSize = customIconSize, modifier = modifier) { emoji ->
+            Text(text = emoji, style = emojiStyle)
+        }
     } else {
         Icon(
             painter = painterResource(Res.drawable.file_text),

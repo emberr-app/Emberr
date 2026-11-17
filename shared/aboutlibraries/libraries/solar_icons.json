@@ -1,0 +1,14 @@
+{
+  "uniqueId": "480design:solar-icons",
+  "name": "Solar Icons",
+  "description": "Icon designs by 480 Design that the note icon pack (Reicon) is built from. Changed for Emberr: converted to vector paths and a smaller selection.",
+  "website": "https://solar-icons.vercel.app",
+  "developers": [
+    {
+      "name": "480 Design"
+    }
+  ],
+  "licenses": [
+    "solar-icons-cc-by-4-0"
+  ]
+}

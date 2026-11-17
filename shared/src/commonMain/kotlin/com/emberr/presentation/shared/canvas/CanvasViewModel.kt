@@ -41,6 +41,9 @@ import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.NoteSyncEvent
 import com.emberr.domain.util.sync.SyncEventBus
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_failed_to_paste_image
+import emberr.shared.generated.resources.editor_image_pasted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +68,7 @@ import com.emberr.domain.util.system.showNativeToast
 import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
+import org.jetbrains.compose.resources.getString
 
 private const val SAVE_DELAY_MILLIS = 500L
 private const val NEW_IMAGE_LONGEST_SIDE = 320f
@@ -301,7 +305,7 @@ class CanvasViewModel(
         addImage(worldCenter) { mediaStorageHelper.copyUriToInternalStorage(uriOrPath) }
     }
 
-    fun pasteImageFromClipboard(worldCenter: Offset) = addImage(worldCenter) {
+    fun pasteImageFromClipboard(worldCenter: Offset) = addImage(worldCenter, announcesPasteResult = true) {
         when (val image = ImageClipboard.readImage()) {
             null -> null
             is ClipboardImage.FromFile -> mediaStorageHelper.copyUriToInternalStorage(image.uriOrPath)
@@ -310,16 +314,20 @@ class CanvasViewModel(
         }
     }
 
-    private fun addImage(worldCenter: Offset, saveToMediaFolder: suspend () -> MediaInfo?) {
+    private fun addImage(worldCenter: Offset, announcesPasteResult: Boolean = false, saveToMediaFolder: suspend () -> MediaInfo?) {
         val targetNoteId = noteId ?: return
         if (_isAddingImage.value) return
         _isAddingImage.value = true
         viewModelScope.launch {
             try {
-                val (fileName, pixelSize) = withContext(Dispatchers.IO) {
+                val savedImage = withContext(Dispatchers.IO) {
                     val savedFileName = saveToMediaFolder()?.localFileName ?: return@withContext null
                     savedFileName to readImagePixelSize(mediaStorageHelper.getAbsoluteMediaPath(savedFileName))
-                } ?: return@launch
+                }
+                if (announcesPasteResult) {
+                    showNativeToast(getString(if (savedImage != null) Res.string.editor_image_pasted else Res.string.editor_failed_to_paste_image))
+                }
+                val (fileName, pixelSize) = savedImage ?: return@launch
                 if (noteId != targetNoteId) return@launch
                 placeImageNode(targetNoteId, fileName, pixelSize, worldCenter)
             } finally {
@@ -518,6 +526,16 @@ class CanvasViewModel(
         val edge = _canvas.value.edges.firstOrNull { it.edgeId == edgeId } ?: return
         val cleanedLabel = cleanedEdgeLabel(edge.label)
         if (cleanedLabel != edge.label) updateEdge(edgeId) { it.copy(label = cleanedLabel) }
+    }
+
+    fun setEdgeColor(edgeId: String, colorName: String?) {
+        beginUndoStep()
+        updateEdge(edgeId) { it.copy(color = colorName) }
+    }
+
+    fun setEdgeLinePattern(edgeId: String, linePattern: String?) {
+        beginUndoStep()
+        updateEdge(edgeId) { it.copy(linePattern = linePattern) }
     }
 
     fun deleteEdge(edgeId: String) {

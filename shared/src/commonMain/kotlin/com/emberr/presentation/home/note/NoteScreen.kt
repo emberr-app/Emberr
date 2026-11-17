@@ -22,8 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -72,6 +70,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emberr.presentation.shared.components.emberrBorder
+import emberr.shared.generated.resources.star
+import emberr.shared.generated.resources.star_outline
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.shared.stableStatusBarsPadding
 import com.emberr.presentation.shared.fullKeyboardHeightPx
@@ -94,6 +94,8 @@ import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
+import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
@@ -190,13 +192,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_untitled
-import emberr.shared.generated.resources.note_add_icon
 import emberr.shared.generated.resources.note_align_center
 import emberr.shared.generated.resources.note_align_justify
 import emberr.shared.generated.resources.note_align_left
 import emberr.shared.generated.resources.note_align_right
 import emberr.shared.generated.resources.note_alignment
-import emberr.shared.generated.resources.note_change_icon
 import emberr.shared.generated.resources.note_choose_icon
 import emberr.shared.generated.resources.note_copied_as_markdown
 import emberr.shared.generated.resources.note_copied_to_clipboard
@@ -329,7 +329,7 @@ fun NoteScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    var showIconPicker by remember { mutableStateOf(false) }
+    var showIconOptions by remember { mutableStateOf(false) }
 
     val isSelectionMode = selectedBlockIds.isNotEmpty()
     val selectedBlocksList = blocks.filter { it.id in selectedBlockIds }
@@ -411,23 +411,21 @@ fun NoteScreen(
     val handleToggleFavorite: () -> Unit = { viewModel.toggleFavorite() }
     val handleToggleWordCount: () -> Unit = { viewModel.toggleWordCount() }
     val handleSetAlignment: (TextAlignment) -> Unit = { viewModel.setAllBlocksAlignment(it) }
-    val handleAddIcon: () -> Unit = {
-        showOptionsMenu = false
-        showIconPicker = true
-    }
     val handleRemoveIcon: () -> Unit = {
         showOptionsMenu = false
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.updateIcon(null) }
     }
-    val handleAddCover: () -> Unit = {
+    fun pickImageAfterMenuCloses(onImagePicked: (path: String) -> Unit): () -> Unit = {
         showOptionsMenu = false
         scope.launch {
             delay((if (!isDesktopPlatform) 250L else 100L).milliseconds)
             withContext(Dispatchers.IO) {
-                onPickImage { path -> viewModel.handleCoverImagePicked(path) }
+                onPickImage(onImagePicked)
             }
         }
     }
+    val handleAddCover = pickImageAfterMenuCloses { path -> viewModel.handleCoverImagePicked(path) }
+    val handleUploadIcon = pickImageAfterMenuCloses { path -> viewModel.handleIconImagePicked(path) }
     val handleRemoveCover: () -> Unit = {
         showOptionsMenu = false
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.removeCoverImage() }
@@ -519,6 +517,7 @@ fun NoteScreen(
             override fun onFocusBlock(id: String) = viewModel.setFocusedBlock(id)
             override fun onChangeBlockType(type: String) = viewModel.changeFocusedBlockType(type)
             override fun onToggleFormat(format: String) = viewModel.toggleFormat(format)
+            override fun onFormattingShortcut(format: String) = viewModel.toggleFormatFromShortcut(format)
             override fun onAdjustIndentation(increase: Boolean) = viewModel.adjustIndentation(increase)
             override fun onSetBlockAlignment(alignment: TextAlignment) = viewModel.setFocusedBlockAlignment(alignment)
             override fun onEnterPressed(id: String, before: String, after: String) = viewModel.handleEnter(id, before, after)
@@ -552,6 +551,15 @@ fun NoteScreen(
             }
             override fun onUrlSubmit(id: String, url: String) = viewModel.handleUrlSubmit(id, url)
             override fun onImagePicked(id: String, uri: String) = viewModel.handleImagePicked(id, uri)
+            override fun onPasteImage(blockId: String): Boolean {
+                viewModel.pasteImageFromClipboard(blockId)
+                return true
+            }
+            override fun onFillImageFromClipboard(blockId: String) = viewModel.fillImageBlockFromClipboard(blockId)
+            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit): Boolean {
+                viewModel.pasteImageFromKeyboard(blockId, uriString, onImageSaved)
+                return true
+            }
             override fun onDocumentPicked(id: String, uri: String) = viewModel.handleDocumentPicked(id, uri)
             override fun onAddBlankBlock() = viewModel.addBlankBlockBelowFocused()
             override fun onInsertMediaBlock(type: String) {
@@ -623,6 +631,8 @@ fun NoteScreen(
                 viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
             override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) =
                 viewModel.updateCalloutStyle(id, calloutType, isFoldable)
+            override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) =
+                viewModel.updateCodeBlockOptions(id, language, wrapsLines, showsLineNumbers)
             override fun onUpdatePropertyText(id: String, text: String) = viewModel.updatePropertyText(id, text)
             override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) = viewModel.updatePropertyDate(id, range)
             override fun onUpdatePropertyTags(id: String, tags: List<String>) = viewModel.updatePropertyTags(id, tags)
@@ -661,6 +671,7 @@ fun NoteScreen(
                     selectedBlockIds = selectedBlockIds,
                     onClearSelection = { viewModel.clearSelection() },
                     onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                    onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
                     onSelectBlocks = { viewModel.selectBlocks(it) },
                     selectionMenuContent = { closeMenu ->
                         BlockSelectionMenuContent(
@@ -686,6 +697,8 @@ fun NoteScreen(
                             onToggleFormat = { viewModel.toggleFormatForSelectedBlocks(it) },
                             onSetAlignment = { viewModel.setSelectedBlocksAlignment(it) },
                             onAdjustIndentation = { viewModel.adjustIndentationForSelectedBlocks(it) },
+                            onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
+                            onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                             onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
                                 viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
                             }
@@ -718,11 +731,12 @@ fun NoteScreen(
                             noteIcon = noteIcon,
                             noteTitle = noteTitle,
                             coverImagePath = coverImagePath,
-                            showIconPicker = showIconPicker,
-                            onDismissIconPicker = { showIconPicker = false },
+                            showIconOptions = showIconOptions,
+                            onDismissIconOptions = { showIconOptions = false },
+                            onUploadIcon = handleUploadIcon,
                             onIconChange = { viewModel.updateIcon(it) },
                             onTitleChange = { viewModel.updateTitle(it) },
-                            onIconClick = { showIconPicker = true },
+                            onIconClick = { showIconOptions = true },
                             onTitlePositioned = { titleTopPx = it.positionInRoot().y },
                             contentMaxWidth = noteContentMaxWidth
                         )
@@ -894,17 +908,19 @@ fun NoteScreen(
                                 ) {
                                     NoteOptionsDesktopMenu(
                                         isFavorite = isFavorite,
-                                        hasIcon = noteIcon != null,
+                                        noteIcon = noteIcon,
                                         hasCover = coverImagePath != null,
                                         showWordCount = showWordCount,
                                         blockAlignment = blockAlignment,
                                         onDismiss = { showOptionsMenu = false },
                                         onToggleFavorite = handleToggleFavorite,
-                                        onAddIcon = handleAddIcon,
                                         onRemoveIcon = handleRemoveIcon,
+                                        onIconPicked = viewModel::updateIcon,
+                                        onUploadIcon = handleUploadIcon,
                                         isEditingTemplate = isEditingTemplate,
                                         onAddCover = handleAddCover,
                                         onRemoveCover = handleRemoveCover,
+                                        onPrebuiltCoverPicked = viewModel::applyPrebuiltCover,
                                         coverLinkFetch = coverLinkFetch,
                                         onCoverLinkSubmitted = viewModel::handleCoverLinkSubmitted,
                                         onToggleWordCount = handleToggleWordCount,
@@ -969,6 +985,8 @@ fun NoteScreen(
                         showStyleButton = true,
                         isStyleBarOpen = showBlockStyleBar,
                         onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
+                        onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
+                        onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                         hazeState = hazeState
                     )
                 }
@@ -977,17 +995,19 @@ fun NoteScreen(
                     NoteOptionsBottomSheet(
                         expanded = showOptionsMenu,
                         isFavorite = isFavorite,
-                        hasIcon = noteIcon != null,
+                        noteIcon = noteIcon,
                         hasCover = coverImagePath != null,
                         showWordCount = showWordCount,
                         blockAlignment = blockAlignment,
                         onDismiss = { showOptionsMenu = false },
                         onToggleFavorite = handleToggleFavorite,
-                        onAddIcon = handleAddIcon,
                         onRemoveIcon = handleRemoveIcon,
+                        onIconPicked = viewModel::updateIcon,
+                        onUploadIcon = handleUploadIcon,
                         isEditingTemplate = isEditingTemplate,
                         onAddCover = handleAddCover,
                         onRemoveCover = handleRemoveCover,
+                        onPrebuiltCoverPicked = viewModel::applyPrebuiltCover,
                         coverLinkFetch = coverLinkFetch,
                         onCoverLinkSubmitted = viewModel::handleCoverLinkSubmitted,
                         onToggleWordCount = handleToggleWordCount,
@@ -1038,25 +1058,14 @@ fun NoteScreen(
                 }
 
                 if (!isDesktopPlatform) {
-                    EmberrBottomSheet(
-                        expanded = showIconPicker,
-                        onDismiss = { showIconPicker = false },
-                        title = stringResource(Res.string.note_choose_icon),
-                        contentHorizontalPadding = 0.dp,
-                        scrollsContent = false
-                    ) { _ ->
-                      CompositionLocalProvider(
-                        LocalIndication provides NoRippleIndicationNodeFactory,
-                        LocalRippleConfiguration provides null
-                      ) {
-                        EmojiPickerSheetContent(
-                            onEmojiSelected = { emoji ->
-                                viewModel.updateIcon(emoji)
-                                showIconPicker = false
-                            }
-                        )
-                      }
-                    }
+                    PhoneIconOptionsSheet(
+                        expanded = showIconOptions,
+                        onDismiss = { showIconOptions = false },
+                        noteIcon = noteIcon,
+                        onIconPicked = viewModel::updateIcon,
+                        onUploadClick = handleUploadIcon,
+                        onRemoveIcon = handleRemoveIcon
+                    )
                 }
             }
         }
@@ -1065,6 +1074,8 @@ fun NoteScreen(
 }
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
+private val MenuIconSlotSize = 20.dp
+internal val SquareFrameMenuIconSize = 18.dp
 private val PhoneEmojiSearchBarSpace = 78.dp
 private val EmojiPickerSheetHeight = 450.dp
 private val PhoneEmojiPickerSidePadding = 20.dp
@@ -1077,8 +1088,9 @@ private fun NoteHeader(
     noteIcon: String?,
     noteTitle: String,
     coverImagePath: String?,
-    showIconPicker: Boolean,
-    onDismissIconPicker: () -> Unit,
+    showIconOptions: Boolean,
+    onDismissIconOptions: () -> Unit,
+    onUploadIcon: () -> Unit,
     onIconChange: (String?) -> Unit,
     onTitleChange: (String) -> Unit,
     onIconClick: () -> Unit,
@@ -1135,15 +1147,16 @@ private fun NoteHeader(
                                     ),
                                 contentAlignment = Alignment.CenterStart
                             ) {
-                                Text(
-                                    text = noteIcon,
-                                    style = TextStyle(
-                                        fontSize = 58.sp,
-                                        textAlign = TextAlign.Center,
-                                        lineHeight = 58.sp
-                                    ),
-                                    modifier = Modifier.padding(bottom = 4.dp)
-                                )
+                                NoteIconView(savedIcon = noteIcon, iconSize = 58.dp, modifier = Modifier.padding(bottom = 4.dp)) { emoji ->
+                                    Text(
+                                        text = emoji,
+                                        style = TextStyle(
+                                            fontSize = 58.sp,
+                                            textAlign = TextAlign.Center,
+                                            lineHeight = 58.sp
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
@@ -1171,16 +1184,16 @@ private fun NoteHeader(
                             .offset(y = 36.dp)
                     ) {
                         EmberrDesktopMenu(
-                            expanded = showIconPicker,
-                            onDismissRequest = onDismissIconPicker
+                            expanded = showIconOptions,
+                            onDismissRequest = onDismissIconOptions
                         ) {
-                            Box(modifier = Modifier.size(width = 340.dp, height = 380.dp).padding(horizontal = 8.dp, vertical = 6.dp)) {
-                                CategorizedEmojiPicker(
-                                    onEmojiSelected = { emoji ->
-                                        onIconChange(emoji)
-                                        onDismissIconPicker()
-                                    },
-                                    modifier = Modifier.fillMaxSize()
+                            Column(modifier = Modifier.width(DesktopIconMenuWidth).padding(vertical = 4.dp)) {
+                                DesktopIconOptionsContent(
+                                    noteIcon = noteIcon,
+                                    onIconPicked = onIconChange,
+                                    onUploadIcon = onUploadIcon,
+                                    onRemoveIcon = { onIconChange(null) },
+                                    onDismiss = onDismissIconOptions
                                 )
                             }
                         }
@@ -1703,16 +1716,18 @@ private fun EditingTemplatePill(hazeState: HazeState?, modifier: Modifier = Modi
 @Composable
 fun NoteOptionsDesktopMenu(
     isFavorite: Boolean,
-    hasIcon: Boolean,
+    noteIcon: String?,
     hasCover: Boolean,
     showWordCount: Boolean,
     blockAlignment: TextAlignment?,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onAddIcon: () -> Unit,
     onRemoveIcon: () -> Unit,
+    onIconPicked: (savedIcon: String) -> Unit,
+    onUploadIcon: () -> Unit,
     onAddCover: () -> Unit,
     onRemoveCover: () -> Unit,
+    onPrebuiltCoverPicked: (resourcePath: String) -> Unit,
     coverLinkFetch: ImageLinkFetch?,
     onCoverLinkSubmitted: (address: String) -> Unit,
     onToggleWordCount: () -> Unit,
@@ -1730,19 +1745,21 @@ fun NoteOptionsDesktopMenu(
     onOpenAsStickyNote: () -> Unit = {}
 ) {
     Column(modifier = Modifier.width(240.dp).padding(vertical = 4.dp)) {
-        DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_icon_options)) {
-            DesktopMenuItem(painterResource(Res.drawable.ghost_smile), if (hasIcon) stringResource(Res.string.note_change_icon) else stringResource(Res.string.note_add_icon)) {
-                onDismiss()
-                onAddIcon()
-            }
-            if (hasIcon) {
-                DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.note_remove_icon), isDestructive = true) {
-                    onDismiss()
-                    onRemoveIcon()
-                }
-            }
+        DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_icon_options), menuWidth = DesktopIconMenuWidth) {
+            DesktopIconOptionsContent(
+                noteIcon = noteIcon,
+                onIconPicked = onIconPicked,
+                onUploadIcon = onUploadIcon,
+                onRemoveIcon = onRemoveIcon,
+                onDismiss = onDismiss
+            )
         }
-        DesktopSubmenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_cover_options)) {
+        DesktopSubmenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_cover_options), menuWidth = 400.dp) {
+            PrebuiltCoverGrid(
+                coversPerRow = 4,
+                onCoverPicked = { resourcePath -> onDismiss(); onPrebuiltCoverPicked(resourcePath) },
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+            )
             CoverLinkField(
                 coverLinkFetch = coverLinkFetch,
                 onCoverLinkSubmitted = onCoverLinkSubmitted,
@@ -1790,7 +1807,7 @@ fun NoteOptionsDesktopMenu(
         }
 
         val favIcon =
-            if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder
+            painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
         val favText =
             if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
 
@@ -1800,12 +1817,13 @@ fun NoteOptionsDesktopMenu(
         if (showStickyNoteOption) {
             DesktopMenuItem(
                 painterResource(Res.drawable.square_arrow_out_up_right),
-                stringResource(Res.string.note_open_as_sticky_note)
+                stringResource(Res.string.note_open_as_sticky_note),
+                iconSize = SquareFrameMenuIconSize
             ) { onOpenAsStickyNote() }
         }
 
         if (!isEditingTemplate) {
-            DesktopSubmenuItem(painterResource(Res.drawable.share), stringResource(Res.string.note_export_note)) {
+            DesktopSubmenuItem(painterResource(Res.drawable.share), stringResource(Res.string.note_export_note), iconSize = SquareFrameMenuIconSize) {
                 DesktopMenuItem(painterResource(Res.drawable.copy), stringResource(Res.string.note_copy_text)) { onDismiss(); onCopyPlain() }
                 DesktopMenuItem(painterResource(Res.drawable.code), stringResource(Res.string.note_copy_as_markdown)) { onDismiss(); onCopyMarkdown() }
                 DesktopMenuItem(painterResource(Res.drawable.file_code_corner), stringResource(Res.string.note_download_markdown)) { onDismiss(); onDownloadMarkdown() }
@@ -1829,16 +1847,18 @@ fun NoteOptionsDesktopMenu(
 private fun DesktopSubmenuItem(
     icon: Painter,
     text: String,
+    menuWidth: Dp = 240.dp,
+    iconSize: Dp = MenuIconSlotSize,
     content: @Composable ColumnScope.() -> Unit
 ) {
     EmberrDesktopSubmenu(
-        menuWidthEstimate = 240.dp,
-        anchor = { openSubmenu, _ -> DesktopMenuItem(icon, text, onClick = openSubmenu) }
+        menuWidthEstimate = menuWidth,
+        anchor = { openSubmenu, _ -> DesktopMenuItem(icon, text, iconSize = iconSize, onClick = openSubmenu) }
     ) { isOpen, closeSubmenu ->
         EmberrDesktopMenu(
             expanded = isOpen,
             onDismissRequest = closeSubmenu,
-            modifier = Modifier.width(240.dp)
+            modifier = Modifier.width(menuWidth)
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
         }
@@ -1850,6 +1870,7 @@ internal fun DesktopMenuItem(
     icon: Painter,
     text: String,
     isDestructive: Boolean = false,
+    iconSize: Dp = MenuIconSlotSize,
     onClick: () -> Unit
 ) {
     val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -1868,7 +1889,7 @@ internal fun DesktopMenuItem(
             painter = icon,
             contentDescription = null,
             tint = iconColor,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
         )
         Spacer(modifier = Modifier.width(12.dp))
         val showsSubmenuChevron = LocalShowsSubmenuChevron.current
@@ -1978,16 +1999,18 @@ private fun AlignmentOptionIcon(option: AlignmentOption, isSelected: Boolean) {
 fun NoteOptionsBottomSheet(
     expanded: Boolean,
     isFavorite: Boolean,
-    hasIcon: Boolean,
+    noteIcon: String?,
     hasCover: Boolean,
     showWordCount: Boolean,
     blockAlignment: TextAlignment?,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onAddIcon: () -> Unit,
     onRemoveIcon: () -> Unit,
+    onIconPicked: (savedIcon: String) -> Unit,
+    onUploadIcon: () -> Unit,
     onAddCover: () -> Unit,
     onRemoveCover: () -> Unit,
+    onPrebuiltCoverPicked: (resourcePath: String) -> Unit,
     coverLinkFetch: ImageLinkFetch?,
     onCoverLinkSubmitted: (address: String) -> Unit,
     onToggleWordCount: () -> Unit,
@@ -2044,12 +2067,13 @@ fun NoteOptionsBottomSheet(
 
             if (!isEditingTemplate) {
                 OptionsGroupDivider()
-                val favIcon = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder
+                val favIcon = painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
                 val favText = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
                 BottomSheetOptionItem(favIcon, favText) { onToggleFavorite() }
                 BottomSheetOptionItem(
                     painterResource(Res.drawable.share),
-                    stringResource(Res.string.note_export_note)
+                    stringResource(Res.string.note_export_note),
+                    iconSize = SquareFrameMenuIconSize
                 ) { currentMenu = MenuLevel.EXPORT }
             }
 
@@ -2137,77 +2161,114 @@ fun NoteOptionsBottomSheet(
     }
 
     // --- Icon sub-sheet, stacked on top ---
-    EmberrBottomSheet(
+    PhoneIconOptionsSheet(
         expanded = currentMenu == MenuLevel.ICON,
         onDismiss = { currentMenu = MenuLevel.MAIN },
-        title = stringResource(Res.string.note_icon_options),
-    ) { closeAnd ->
-      CompositionLocalProvider(
-        LocalIndication provides NoRippleIndicationNodeFactory,
-        LocalRippleConfiguration provides null
-      ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.ghost_smile),
-                if (hasIcon) stringResource(Res.string.note_change_icon) else stringResource(Res.string.note_add_icon)
-            ) { closeAnd { onAddIcon(); onDismiss() } }
-
-            if (hasIcon) {
-                BottomSheetOptionItem(
-                    painterResource(Res.drawable.trash),
-                    stringResource(Res.string.note_remove_icon),
-                    isDestructive = true
-                ) { closeAnd { onRemoveIcon(); onDismiss() } }
-            }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { currentMenu = MenuLevel.MAIN },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
-            )
-        }
-      }
-    }
+        noteIcon = noteIcon,
+        onIconPicked = { savedIcon -> onIconPicked(savedIcon); onDismiss() },
+        onUploadClick = { onUploadIcon(); onDismiss() },
+        onRemoveIcon = { onRemoveIcon(); onDismiss() }
+    )
 
     // --- Cover sub-sheet, stacked on top ---
     EmberrBottomSheet(
         expanded = currentMenu == MenuLevel.COVER,
         onDismiss = { currentMenu = MenuLevel.MAIN },
         title = stringResource(Res.string.note_cover_options),
+        headerAction = if (hasCover) {
+            EmberrBottomSheetAction(
+                icon = painterResource(Res.drawable.trash),
+                contentDescription = stringResource(Res.string.note_remove_cover),
+                tint = MaterialTheme.colorScheme.error,
+                tooltip = stringResource(Res.string.note_remove_cover),
+                closesSheet = true,
+                onClick = { onRemoveCover(); onDismiss() }
+            )
+        } else {
+            null
+        },
+        contentHorizontalPadding = 0.dp,
+        scrollsContent = false
     ) { closeAnd ->
       CompositionLocalProvider(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-            CoverLinkField(
-                coverLinkFetch = coverLinkFetch,
-                onCoverLinkSubmitted = onCoverLinkSubmitted,
-                onCoverLinkApplied = { closeAnd { onDismiss() } },
-                modifier = Modifier.padding(vertical = 4.dp)
+        PhoneCoverSheetBody(
+            coverLinkFetch = coverLinkFetch,
+            onCoverLinkSubmitted = onCoverLinkSubmitted,
+            onCoverLinkApplied = { closeAnd { onDismiss() } },
+            onPrebuiltCoverPicked = { resourcePath -> closeAnd { onPrebuiltCoverPicked(resourcePath); onDismiss() } },
+            onUploadCover = { closeAnd { onAddCover(); onDismiss() } }
+        )
+      }
+    }
+}
+
+@Composable
+private fun PhoneIconOptionsSheet(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    noteIcon: String?,
+    onIconPicked: (savedIcon: String) -> Unit,
+    onUploadClick: () -> Unit,
+    onRemoveIcon: () -> Unit
+) {
+    var showsEmojiSheet by remember { mutableStateOf(false) }
+    LaunchedEffect(expanded) {
+        if (!expanded) showsEmojiSheet = false
+    }
+
+    EmberrBottomSheet(
+        expanded = expanded,
+        onDismiss = onDismiss,
+        title = stringResource(Res.string.note_icon_options),
+        headerAction = if (noteIcon != null) {
+            EmberrBottomSheetAction(
+                icon = painterResource(Res.drawable.trash),
+                contentDescription = stringResource(Res.string.note_remove_icon),
+                tint = MaterialTheme.colorScheme.error,
+                tooltip = stringResource(Res.string.note_remove_icon),
+                closesSheet = true,
+                onClick = onRemoveIcon
             )
+        } else {
+            null
+        },
+        contentHorizontalPadding = 0.dp,
+        scrollsContent = false
+    ) { closeAnd ->
+      CompositionLocalProvider(
+        LocalIndication provides NoRippleIndicationNodeFactory,
+        LocalRippleConfiguration provides null
+      ) {
+        PhoneIconSheetBody(
+            currentIcon = noteIcon,
+            onPackIconPicked = { savedIcon -> closeAnd { onIconPicked(savedIcon) } },
+            onEmojiClick = { showsEmojiSheet = true },
+            onUploadClick = { closeAnd(onUploadClick) }
+        )
+      }
+    }
 
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.image),
-                stringResource(Res.string.note_upload_cover)
-            ) { closeAnd { onAddCover(); onDismiss() } }
-
-            if (hasCover) {
-                BottomSheetOptionItem(
-                    painterResource(Res.drawable.trash),
-                    stringResource(Res.string.note_remove_cover),
-                    isDestructive = true
-                ) { closeAnd { onRemoveCover(); onDismiss() } }
+    EmberrBottomSheet(
+        expanded = expanded && showsEmojiSheet,
+        onDismiss = { showsEmojiSheet = false },
+        title = stringResource(Res.string.note_choose_icon),
+        contentHorizontalPadding = 0.dp,
+        scrollsContent = false
+    ) { _ ->
+      CompositionLocalProvider(
+        LocalIndication provides NoRippleIndicationNodeFactory,
+        LocalRippleConfiguration provides null
+      ) {
+        EmojiPickerSheetContent(
+            onEmojiSelected = { emoji ->
+                showsEmojiSheet = false
+                onDismiss()
+                onIconPicked(emoji)
             }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { currentMenu = MenuLevel.MAIN },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
-            )
-        }
+        )
       }
     }
 }
@@ -2250,6 +2311,7 @@ internal fun BottomSheetOptionItem(
     icon: Painter,
     text: String,
     isDestructive: Boolean = false,
+    iconSize: Dp = MenuIconSlotSize,
     onClick: () -> Unit
 ) {
     val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -2267,7 +2329,7 @@ internal fun BottomSheetOptionItem(
             icon,
             contentDescription = null,
             tint = iconColor,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(

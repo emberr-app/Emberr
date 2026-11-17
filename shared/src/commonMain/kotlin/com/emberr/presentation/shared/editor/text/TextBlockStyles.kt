@@ -29,12 +29,14 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.textAlignmentOrNull
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.ui.theme.LocalEmberrFontStyle
 import com.emberr.ui.theme.fontFamilyFor
-import com.emberr.ui.theme.highlightBackgroundFor
+import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.noteTextColorFor
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.unit.Dp
 import com.emberr.presentation.shared.editor.DefaultBlockShape
@@ -46,23 +48,27 @@ private fun TextAlignment.toComposeTextAlign(): TextAlign = when (this) {
     TextAlignment.JUSTIFY -> TextAlign.Justify
 }
 
+private const val SmallestHeadingAlpha = 0.8f
+
 @Composable
 internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
     val baseStyle = when (block) {
         is HeadingBlock -> TextStyle(
             fontFamily = fontFamilyFor(LocalEmberrFontStyle.current),
-            fontSize = if (block.level == 1) {
-                if (isDesktopPlatform) 32.sp else 26.sp
-            } else {
-                if (isDesktopPlatform) 24.sp else 20.sp
+            fontSize = when (block.level) {
+                1 -> if (isDesktopPlatform) 32.sp else 26.sp
+                2 -> if (isDesktopPlatform) 24.sp else 20.sp
+                3 -> if (isDesktopPlatform) 20.sp else 18.sp
+                else -> 16.sp
             },
-            lineHeight = if (block.level == 1) {
-                if (isDesktopPlatform) 40.sp else 32.sp
-            } else {
-                if (isDesktopPlatform) 32.sp else 26.sp
+            lineHeight = when (block.level) {
+                1 -> if (isDesktopPlatform) 40.sp else 32.sp
+                2 -> if (isDesktopPlatform) 32.sp else 26.sp
+                3 -> if (isDesktopPlatform) 28.sp else 25.sp
+                else -> 24.sp
             },
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = if (block.level >= 4) MaterialTheme.colorScheme.onBackground.copy(alpha = SmallestHeadingAlpha) else MaterialTheme.colorScheme.onBackground
         )
         is CodeBlock -> MaterialTheme.typography.bodyLarge.copy(
             fontFamily = FontFamily.Monospace,
@@ -94,16 +100,19 @@ internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
             else -> TextDecoration.None
         },
         textAlign = block.textAlignmentOrNull()?.toComposeTextAlign() ?: TextAlign.Unspecified,
-        color = if (isCheckboxChecked) MaterialTheme.colorScheme.outline else baseStyle.color,
+        color = when {
+            isCheckboxChecked -> MaterialTheme.colorScheme.outline
+            else -> noteTextColorFor(block.textColorNameOrNull(), isDarkTheme) ?: baseStyle.color
+        },
         background = if (block.isHighlighted) {
-            highlightBackgroundFor(block.highlightColorNameOrNull(), isDarkTheme)
+            noteHighlightColorFor(block.highlightColorNameOrNull(), isDarkTheme)
         } else Color.Unspecified
     )
 }
 
 internal fun blockVerticalPadding(block: NoteBlock): Dp = when (block) {
     is HeadingBlock -> 8.dp
-    is CodeBlock -> 4.dp
+    is CodeBlock -> 10.dp
     else -> 4.dp
 }
 
@@ -124,7 +133,7 @@ internal fun RowScope.blockContentModifier(block: NoteBlock): Modifier {
     val quoteAccentColor = Color(0xFFFFD54F)
     return if (block is CodeBlock) {
         Modifier.weight(1f).padding(horizontal = 4.dp)
-            .background(MaterialTheme.colorScheme.surface, DefaultBlockShape).padding(12.dp)
+            .background(MaterialTheme.colorScheme.surface, DefaultBlockShape).padding(16.dp)
     } else if (block is QuoteBlock) {
         Modifier.weight(1f).padding(horizontal = 4.dp).drawBehind {
             drawLine(color = quoteAccentColor, start = Offset(0f, 0f), end = Offset(0f, size.height), strokeWidth = 2.dp.toPx())

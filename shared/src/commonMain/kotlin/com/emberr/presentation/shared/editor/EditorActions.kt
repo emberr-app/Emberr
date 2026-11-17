@@ -35,6 +35,9 @@ interface EditorActions {
     fun onFocusBlock(id: String)
     fun onChangeBlockType(type: String)
     fun onToggleFormat(format: String)
+    fun onFormattingShortcut(format: String) {
+        if (!GlobalEditorState.currentSelection.collapsed) onToggleFormat(format)
+    }
     fun onAdjustIndentation(increase: Boolean)
     fun onSetBlockAlignment(alignment: TextAlignment)
     fun onEnterPressed(id: String, before: String, after: String)
@@ -57,6 +60,9 @@ interface EditorActions {
     fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {}
     fun onUrlSubmit(id: String, url: String)
     fun onImagePicked(id: String, uri: String)
+    fun onPasteImage(blockId: String): Boolean = false
+    fun onFillImageFromClipboard(blockId: String) {}
+    fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit): Boolean = false
     fun onDocumentPicked(id: String, uri: String)
     fun onAddBlankBlock()
     fun onInsertMediaBlock(type: String)
@@ -96,6 +102,7 @@ interface EditorActions {
     suspend fun getNoteMetadata(noteId: String): NoteMetadataEntity?
     fun onUpdateLinkedNoteOptions(id: String, showIcon: Boolean, showCoverImage: Boolean)
     fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean)
+    fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean)
     fun onUpdatePropertyText(id: String, text: String)
     fun onUpdatePropertyDate(id: String, range: PropertyDateRange)
     fun onUpdatePropertyTags(id: String, tags: List<String>)

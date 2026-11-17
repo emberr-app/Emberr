@@ -82,6 +82,7 @@
     <string name="canvas_line_solid_line">実線</string>
     <string name="canvas_line_dotted_line">点線</string>
     <string name="canvas_line_dashed_line">破線</string>
+    <string name="canvas_line_dash_dot_line">一点鎖線</string>
 
     <string name="canvas_show_dots">ドットを表示</string>
     <string name="canvas_hide_dots">ドットを非表示</string>
@@ -90,6 +91,8 @@
 
     <string name="canvas_delete_box">ボックスを削除</string>
     <string name="canvas_box_color">ボックスの色</string>
+    <string name="canvas_delete_arrow">矢印を削除</string>
+    <string name="canvas_arrow_color">矢印の色</string>
     <string name="canvas_paste_image">画像を貼り付け</string>
     <string name="canvas_adding_image">画像を追加中...</string>
     <string name="canvas_add_label">ラベルを追加</string>

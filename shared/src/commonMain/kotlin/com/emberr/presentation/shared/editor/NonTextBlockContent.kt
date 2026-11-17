@@ -77,7 +77,8 @@ internal fun NonTextBlockContent(
                 onRequestCamera = { actions.onRequestCamera(block.id) },
                 imageLinkFetch = imageLinkFetches[block.id],
                 onImageLinkSubmitted = { address -> actions.onImageLinkSubmitted(block.id, address) },
-                onDelete = { actions.onDeleteBlock(block.id) }
+                onDelete = { actions.onDeleteBlock(block.id) },
+                onPasteFromClipboard = { actions.onFillImageFromClipboard(block.id) }
             )
         }
         is DocumentBlock -> DocumentBlockView(
@@ -96,7 +97,8 @@ internal fun NonTextBlockContent(
                 onChangeTableShape = { rows, rowIds, columnIds -> actions.onChangeTableShape(block.id, rows, rowIds, columnIds) },
                 onUpdateTableStyle = { cellStyles, rowStyles, columnStyles ->
                     actions.onUpdateTableStyle(block.id, cellStyles, rowStyles, columnStyles)
-                }
+                },
+                onFormatSelectedText = { format -> actions.onToggleFormat(format) }
             )
         }
         is CanvasBlock -> CanvasBlockView(

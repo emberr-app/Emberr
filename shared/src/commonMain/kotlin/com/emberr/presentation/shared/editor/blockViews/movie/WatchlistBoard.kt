@@ -67,6 +67,7 @@ import kotlin.math.roundToInt
 import emberr.shared.generated.resources.movie_watchlist_drop_titles_here
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 private val BoardColumnMinWidth = 250.dp
 private val BoardColumnGap = 12.dp
@@ -152,7 +153,7 @@ internal fun WatchlistBoard(
         val columnWidth = maxOf(BoardColumnMinWidth, (maxWidth - BoardColumnGap * (statuses.size - 1)) / statuses.size)
         Column {
             Row(
-                modifier = Modifier.horizontalScroll(scrollState),
+                modifier = Modifier.paperGrainIgnoresScrollInside().horizontalScroll(scrollState),
                 horizontalArrangement = Arrangement.spacedBy(BoardColumnGap),
                 verticalAlignment = Alignment.Top
             ) {

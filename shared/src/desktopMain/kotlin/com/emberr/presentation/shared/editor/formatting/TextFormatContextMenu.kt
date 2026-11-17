@@ -18,6 +18,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextRange
+import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
@@ -28,11 +29,23 @@ import com.emberr.presentation.shared.editor.selection.TextSelectionMenuActions
 actual fun TextFormatContextMenu(
     onToggleFormat: (String) -> Unit,
     markdownClipboardActions: MarkdownClipboardActions?,
+    onPasteImage: (() -> Boolean)?,
     content: @Composable () -> Unit
 ) {
     val latestOnToggleFormat by rememberUpdatedState(onToggleFormat)
-    val textContextMenu = remember(markdownClipboardActions) {
-        EmberrTextContextMenu(markdownClipboardActions) { format -> latestOnToggleFormat(format) }
+    val latestOnPasteImage by rememberUpdatedState(onPasteImage)
+    val pastesImages = onPasteImage != null
+    val textContextMenu = remember(markdownClipboardActions, pastesImages) {
+        val pasteImage: (() -> Unit)? = if (pastesImages) {
+            { latestOnPasteImage?.invoke() }
+        } else {
+            null
+        }
+        EmberrTextContextMenu(
+            markdownClipboardActions = markdownClipboardActions,
+            onPasteImage = pasteImage,
+            onToggleFormat = { format -> latestOnToggleFormat(format) }
+        )
     }
     CompositionLocalProvider(LocalTextContextMenu provides textContextMenu, content = content)
 }
@@ -40,6 +53,7 @@ actual fun TextFormatContextMenu(
 @OptIn(ExperimentalFoundationApi::class)
 private class EmberrTextContextMenu(
     private val markdownClipboardActions: MarkdownClipboardActions?,
+    private val onPasteImage: (() -> Unit)?,
     private val onToggleFormat: (String) -> Unit
 ) : TextContextMenu {
 
@@ -90,7 +104,10 @@ private class EmberrTextContextMenu(
             cut = textManager.cut?.takeIf { it.enabled }?.let { defaultCut ->
                 { if (clipboardActions?.cutSelection?.invoke() != true) defaultCut.execute() }
             },
-            paste = textManager.paste?.takeIf { it.enabled }?.execute,
+            paste = onPasteImage?.takeIf { ImageClipboard.holdsImageToPasteAsBlock() }
+                ?: textManager.paste?.takeIf { it.enabled }?.let { defaultPaste ->
+                    { if (clipboardActions?.pasteFormattedText?.invoke() != true) defaultPaste.execute() }
+                },
             delete = clipboardActions?.deleteSelection?.takeIf { hasSelectedText }?.let { deleteSelection ->
                 { deleteSelection() }
             },
@@ -99,7 +116,8 @@ private class EmberrTextContextMenu(
                 GlobalEditorState.currentSelection = selectionWhenOpened
                 GlobalEditorState.currentlyFocusedTableCellKey = tableCellKeyWhenOpened
                 onToggleFormat(format)
-            }
+            },
+            canColorBlockBackground = tableCellKeyWhenOpened == null && selectionWhenOpened.collapsed
         )
     }
 }

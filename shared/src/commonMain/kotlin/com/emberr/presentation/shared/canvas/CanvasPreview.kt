@@ -87,9 +87,10 @@ fun CanvasPreview(canvasNoteId: String, lastUpdatedAt: Long, modifier: Modifier 
                 val curve = screenCurveFor(edge, nodesById, viewport, pixelDensity) ?: return@forEach
                 drawCanvasEdge(
                     curve = curve,
-                    color = edgeColor,
+                    color = CanvasInkColor.named(edge.color)?.color ?: edgeColor,
                     strokeWidth = EDGE_STROKE_WIDTH.toPx() * viewport.zoom,
-                    arrowSize = ARROW_SIZE.toPx() * viewport.zoom
+                    arrowSize = ARROW_SIZE.toPx() * viewport.zoom,
+                    linePattern = edge.linePattern
                 )
             }
         }

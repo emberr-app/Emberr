@@ -37,9 +37,13 @@ class MarkdownRoundTripTest {
     fun markdownExportedByEmberrComesBackUnchanged() {
         val blocks = listOf(
             HeadingBlock(id = "heading", text = "Plan", level = 2),
+            HeadingBlock(id = "subheading", text = "Details", level = 3),
+            HeadingBlock(id = "label", text = "Small label", level = 4),
             TextBlock(id = "mixed", text = "Mixed bold text", inlineSpans = listOf(InlineSpan(start = 6, end = 10, bold = true))),
             TextBlock(id = "underlined", text = "Whole line underlined", isUnderlined = true),
             TextBlock(id = "colored", text = "warm", inlineSpans = listOf(InlineSpan(start = 0, end = 4, highlight = true, highlightColorName = "red"))),
+            TextBlock(id = "inked", text = "blue words here", inlineSpans = listOf(InlineSpan(start = 0, end = 10, textColorName = "blue"))),
+            TextBlock(id = "green line", text = "All green", textColorName = "green"),
             TextBlock(id = "symbols", text = "Stars * and == stay plain"),
             BulletedListBlock(id = "bullet", text = "Bullet"),
             BulletedListBlock(id = "nested", text = "Nested", indentationLevel = 1),
@@ -60,6 +64,61 @@ class MarkdownRoundTripTest {
         val importedBlocks = ImportedNoteConverter.convert("Round trip.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
 
         assertEquals(exportedMarkdown, NoteMarkdownWriter.writeMarkdown(importedBlocks))
+    }
+
+    @Test
+    fun emptyLinesBetweenBlocksSurviveExportCopyAndImport() {
+        val blocks = listOf(
+            TextBlock(id = "top", text = "Top"),
+            TextBlock(id = "first gap", text = ""),
+            TextBlock(id = "second gap", text = ""),
+            BulletedListBlock(id = "item", text = "Item"),
+            ToggleBlock(id = "toggle", text = "Toggle"),
+            TextBlock(id = "child", text = "Child", indentationLevel = 1),
+            TextBlock(id = "child gap", text = "", indentationLevel = 1),
+            TextBlock(id = "second child", text = "Child two", indentationLevel = 1),
+            TextBlock(id = "trailing gap", text = "")
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val copiedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks, marksEmptyLines = false)
+
+        assertEquals("Top\n\n&nbsp;\n\n&nbsp;\n\n- Item\n- ▸ Toggle\n\n  Child\n\n  &nbsp;\n\n  Child two", exportedMarkdown)
+        assertEquals("Top\n\n\n\n- Item\n- ▸ Toggle\n\n  Child\n\n\n  Child two", copiedMarkdown)
+        for (markdown in listOf(exportedMarkdown, copiedMarkdown)) {
+            val importedBlocks = ImportedNoteConverter.convert("Gaps.md", markdown, NoImportedLinks, now = 1L).blocks
+            assertEquals(exportedMarkdown, NoteMarkdownWriter.writeMarkdown(importedBlocks))
+        }
+    }
+
+    @Test
+    fun blankLinesInsideCodeNestedInAListStayInTheCode() {
+        val code = "first\n\n\nlast"
+        val blocks = listOf(
+            BulletedListBlock(id = "outer", text = "Outer"),
+            BulletedListBlock(id = "inner", text = "Inner", indentationLevel = 1),
+            CodeBlock(id = "code", code = code, language = "kotlin", indentationLevel = 2)
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val importedBlocks = ImportedNoteConverter.convert("Nested code.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
+
+        assertEquals(code, importedBlocks.filterIsInstance<CodeBlock>().single().code)
+    }
+
+    @Test
+    fun commentMarkersInsideCodeNestedInAListStayInTheCode() {
+        val code = "%%\nsecret\n%%"
+        val blocks = listOf(
+            BulletedListBlock(id = "outer", text = "Outer"),
+            BulletedListBlock(id = "inner", text = "Inner", indentationLevel = 1),
+            CodeBlock(id = "code", code = code, language = "kotlin", indentationLevel = 2)
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val importedBlocks = ImportedNoteConverter.convert("Nested comment code.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
+
+        assertEquals(code, importedBlocks.filterIsInstance<CodeBlock>().single().code)
     }
 
     @Test

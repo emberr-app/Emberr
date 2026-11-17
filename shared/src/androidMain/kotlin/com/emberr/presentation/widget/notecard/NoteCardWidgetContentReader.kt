@@ -7,12 +7,15 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.presentation.shared.components.loadNoteTitleNames
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.WidgetNoteIconFiles
+import com.emberr.presentation.widget.widgetEmojiIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class NoteCardWidgetContentReader(
     private val noteDao: NoteDao,
-    private val mediaStorageHelper: MediaStorageHelper
+    private val mediaStorageHelper: MediaStorageHelper,
+    private val widgetNoteIconFiles: WidgetNoteIconFiles
 ) {
 
     suspend fun readContentOnce(noteId: String): NoteCardWidgetContent? =
@@ -31,10 +34,11 @@ class NoteCardWidgetContentReader(
         return NoteCardWidgetContent(
             noteId = note.noteId,
             title = loadNoteTitleNames().shown(note.title.trim()),
-            icon = note.icon?.trim()?.takeIf { it.isNotEmpty() },
+            icon = widgetEmojiIcon(note.icon),
             isFavorite = note.isFavorite,
             isCanvas = isCanvas,
-            coverImageAbsolutePath = note.coverImagePath?.let { path -> mediaStorageHelper.getAbsoluteMediaPath(path) }
+            coverImageAbsolutePath = note.coverImagePath?.let { path -> mediaStorageHelper.getAbsoluteMediaPath(path) },
+            iconImage = widgetNoteIconFiles.imageFor(note.icon)
         )
     }
 }

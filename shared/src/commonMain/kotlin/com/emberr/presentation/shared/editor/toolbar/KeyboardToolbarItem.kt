@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.prefs.SyncConstants
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_color
+import emberr.shared.generated.resources.background_color
 import emberr.shared.generated.resources.arrow_right2
 import emberr.shared.generated.resources.at
 import emberr.shared.generated.resources.bookmark
@@ -68,6 +70,8 @@ import emberr.shared.generated.resources.editor_block_database
 import emberr.shared.generated.resources.editor_block_document_file
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
+import emberr.shared.generated.resources.editor_block_heading_3
+import emberr.shared.generated.resources.editor_block_heading_4
 import emberr.shared.generated.resources.editor_block_image
 import emberr.shared.generated.resources.editor_block_link_to_canvas
 import emberr.shared.generated.resources.editor_block_link_to_database
@@ -111,6 +115,8 @@ enum class KeyboardToolbarItem(val titleResource: StringResource) {
     TEXT(Res.string.editor_block_text),
     HEADING_1(Res.string.editor_block_heading_1),
     HEADING_2(Res.string.editor_block_heading_2),
+    HEADING_3(Res.string.editor_block_heading_3),
+    HEADING_4(Res.string.editor_block_heading_4),
     CHECKBOX(Res.string.editor_block_checkbox),
     BULLETED_LIST(Res.string.editor_block_bulleted_list),
     NUMBERED_LIST(Res.string.editor_block_numbered_list),
@@ -135,6 +141,7 @@ enum class KeyboardToolbarItem(val titleResource: StringResource) {
     STRIKETHROUGH(Res.string.editor_format_strikethrough),
     UNDERLINE(Res.string.editor_format_underline),
     HIGHLIGHT(Res.string.editor_format_highlight),
+    COLOR(Res.string.editor_color),
     ALIGN_LEFT(Res.string.editor_align_left),
     ALIGN_RIGHT(Res.string.editor_align_right),
     ALIGN_CENTER(Res.string.editor_align_center),
@@ -227,6 +234,8 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.TEXT -> Icon(Icons.AutoMirrored.Filled.Subject, item.label(), tint = tint, modifier = Modifier.size(19.dp))
         KeyboardToolbarItem.HEADING_1 -> Text("H1", style = MaterialTheme.typography.labelSmall, color = tint)
         KeyboardToolbarItem.HEADING_2 -> Text("H2", style = MaterialTheme.typography.labelSmall, color = tint)
+        KeyboardToolbarItem.HEADING_3 -> Text("H3", style = MaterialTheme.typography.labelSmall, color = tint)
+        KeyboardToolbarItem.HEADING_4 -> Text("H4", style = MaterialTheme.typography.labelSmall, color = tint)
         KeyboardToolbarItem.CHECKBOX -> ToolbarItemDrawable(Res.drawable.check_square, item, tint, 16.dp)
         KeyboardToolbarItem.BULLETED_LIST -> ToolbarItemDrawable(Res.drawable.unordered_list, item, tint, 16.dp)
         KeyboardToolbarItem.NUMBERED_LIST -> ToolbarItemDrawable(Res.drawable.ordered_list, item, tint, 15.dp)
@@ -251,6 +260,7 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.STRIKETHROUGH -> ToolbarItemDrawable(Res.drawable.text_x, item, tint, 16.dp)
         KeyboardToolbarItem.UNDERLINE -> ToolbarItemDrawable(Res.drawable.underline, item, tint, 16.dp)
         KeyboardToolbarItem.HIGHLIGHT -> ToolbarItemDrawable(Res.drawable.text_highlight, item, tint, 19.dp)
+        KeyboardToolbarItem.COLOR -> ToolbarItemDrawable(Res.drawable.background_color, item, tint, 19.dp)
         KeyboardToolbarItem.ALIGN_LEFT -> ToolbarItemDrawable(Res.drawable.textalign_left2, item, tint, 18.dp)
         KeyboardToolbarItem.ALIGN_RIGHT -> ToolbarItemDrawable(Res.drawable.textalign_right2, item, tint, 18.dp)
         KeyboardToolbarItem.ALIGN_CENTER -> ToolbarItemDrawable(Res.drawable.textalign_center2, item, tint, 18.dp)

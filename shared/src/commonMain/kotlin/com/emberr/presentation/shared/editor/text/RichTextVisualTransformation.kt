@@ -14,7 +14,8 @@ import com.emberr.domain.model.InlineSpan
 import com.emberr.presentation.shared.editor.links.HoveredLink
 import com.emberr.presentation.shared.editor.links.NOTE_LINK_TAG
 import com.emberr.presentation.shared.editor.links.withInteractiveLinksHighlighted
-import com.emberr.ui.theme.highlightBackgroundFor
+import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.noteTextColorFor
 import kotlinx.coroutines.flow.first
 
 private const val NOTE_LINK_MARKER = "](emberr://note/"
@@ -94,6 +95,15 @@ data class RichTextVisualTransformation(
         mapping[finalTransformedLength] = finalOriginalLength
         inverse[finalOriginalLength] = finalTransformedLength
 
+        inlineSpans.forEach { span ->
+            val textColor = noteTextColorFor(span.textColorName, isDarkTheme) ?: return@forEach
+            val transformedStart = inverse[span.start.coerceIn(0, finalOriginalLength)]
+            val transformedEnd = inverse[span.end.coerceIn(0, finalOriginalLength)]
+            if (transformedStart < transformedEnd) {
+                builder.addStyle(SpanStyle(color = textColor), transformedStart, transformedEnd)
+            }
+        }
+
         pendingLinks.forEach { link ->
             val finalColor = if (link.isMissing) fadedColor else linkColor
             val decoration = if (link.isMissing) TextDecoration.LineThrough else TextDecoration.None
@@ -120,7 +130,7 @@ data class RichTextVisualTransformation(
                     fontStyle = if (span.italic) FontStyle.Italic else null,
                     textDecoration = decoration,
                     background = if (span.highlight) {
-                        highlightBackgroundFor(span.highlightColorName, isDarkTheme)
+                        noteHighlightColorFor(span.highlightColorName, isDarkTheme)
                     } else Color.Unspecified
                 ),
                 transformedStart,

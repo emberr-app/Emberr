@@ -3,6 +3,8 @@
     <string name="editor_block_text">Текст</string>
     <string name="editor_block_heading_1">Заголовок 1</string>
     <string name="editor_block_heading_2">Заголовок 2</string>
+    <string name="editor_block_heading_3">Заголовок 3</string>
+    <string name="editor_block_heading_4">Заголовок 4</string>
     <string name="editor_block_todo_list">Список задач</string>
     <string name="editor_block_bulleted_list">Маркированный список</string>
     <string name="editor_block_numbered_list">Нумерованный список</string>
@@ -85,6 +87,29 @@
     <string name="editor_cut">Вырезать</string>
     <string name="editor_preview">Предпросмотр</string>
     <string name="editor_turn_into">Преобразовать в</string>
+    <string name="editor_block_background">Фон</string>
+    <string name="editor_no_background">Без фона</string>
+    <string name="editor_color">Цвет</string>
+    <string name="editor_text_color">Цвет текста</string>
+    <string name="editor_default_text_color">По умолчанию</string>
+    <string name="editor_slash_yellow_text">Жёлтый текст</string>
+    <string name="editor_slash_yellow_background">Жёлтый фон</string>
+    <string name="editor_slash_lime_text">Лаймовый текст</string>
+    <string name="editor_slash_lime_background">Лаймовый фон</string>
+    <string name="editor_slash_grey_text">Серый текст</string>
+    <string name="editor_slash_grey_background">Серый фон</string>
+    <string name="editor_slash_red_text">Красный текст</string>
+    <string name="editor_slash_red_background">Красный фон</string>
+    <string name="editor_slash_blue_text">Синий текст</string>
+    <string name="editor_slash_blue_background">Синий фон</string>
+    <string name="editor_slash_green_text">Зелёный текст</string>
+    <string name="editor_slash_green_background">Зелёный фон</string>
+    <string name="editor_slash_orange_text">Оранжевый текст</string>
+    <string name="editor_slash_orange_background">Оранжевый фон</string>
+    <string name="editor_slash_pink_text">Розовый текст</string>
+    <string name="editor_slash_pink_background">Розовый фон</string>
+    <string name="editor_slash_purple_text">Фиолетовый текст</string>
+    <string name="editor_slash_purple_background">Фиолетовый фон</string>
     <string name="editor_formatting">Форматирование</string>
     <string name="editor_paste">Вставить</string>
     <string name="editor_select_all_title_case">Выбрать всё</string>
@@ -201,10 +226,13 @@
     <string name="editor_failed_to_save_image">Не удалось сохранить изображение</string>
     <string name="editor_image_copied">Изображение скопировано в буфер обмена</string>
     <string name="editor_failed_to_copy_image">Не удалось скопировать изображение</string>
+    <string name="editor_image_pasted">Изображение вставлено</string>
+    <string name="editor_failed_to_paste_image">Не удалось вставить изображение</string>
     <string name="editor_failed_to_download_image">Не удалось загрузить изображение — нажмите, чтобы повторить</string>
     <string name="editor_downloading_image">Загрузка изображения...</string>
     <string name="editor_note_image">Изображение заметки</string>
     <string name="editor_paste_image_link_or_upload">Вставьте ссылку на изображение или загрузите его</string>
+    <string name="editor_paste_image">Вставить изображение</string>
     <string name="editor_upload_image">Загрузить изображение</string>
     <string name="editor_upload_image_title_case">Загрузить изображение</string>
     <string name="editor_take_photo">Сделать фото</string>
@@ -269,4 +297,14 @@
         <item quantity="other">Выполнено: %1$d</item>
     </plurals>
     <string name="editor_document_format_file">ФАЙЛ</string>
+    <string name="editor_code_placeholder">Введите или вставьте код...</string>
+    <string name="editor_code_plain_text">Обычный текст</string>
+    <string name="editor_code_copy">Копировать код</string>
+    <string name="editor_code_copied">Код скопирован</string>
+    <string name="editor_code_line_numbers">Номера строк</string>
+    <string name="editor_code_wrap_lines">Перенос строк</string>
+    <string name="editor_code_options">Параметры кода</string>
+    <string name="editor_code_search_languages">Поиск языков</string>
+    <string name="editor_code_search_languages_with_dots">Поиск языков...</string>
+    <string name="editor_code_no_languages_match">Нет языков по запросу «%1$s»</string>
 </resources>

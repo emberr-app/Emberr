@@ -185,6 +185,7 @@ fun DailyEditorPane(
             override fun onFocusBlock(id: String) = viewModel.setFocusedBlock(id)
             override fun onChangeBlockType(type: String) = viewModel.changeFocusedBlockType(type)
             override fun onToggleFormat(format: String) = viewModel.toggleFormat(format)
+            override fun onFormattingShortcut(format: String) = viewModel.toggleFormatFromShortcut(format)
             override fun onAdjustIndentation(increase: Boolean) = viewModel.adjustIndentation(increase)
             override fun onSetBlockAlignment(alignment: TextAlignment) = viewModel.setFocusedBlockAlignment(alignment)
             override fun onEnterPressed(id: String, before: String, after: String) = viewModel.handleEnter(id, before, after)
@@ -217,6 +218,15 @@ fun DailyEditorPane(
             }
             override fun onUrlSubmit(id: String, url: String) = viewModel.handleUrlSubmit(id, url)
             override fun onImagePicked(id: String, uri: String) = viewModel.handleImagePicked(id, uri)
+            override fun onPasteImage(blockId: String): Boolean {
+                viewModel.pasteImageFromClipboard(blockId)
+                return true
+            }
+            override fun onFillImageFromClipboard(blockId: String) = viewModel.fillImageBlockFromClipboard(blockId)
+            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit): Boolean {
+                viewModel.pasteImageFromKeyboard(blockId, uriString, onImageSaved)
+                return true
+            }
             override fun onDocumentPicked(id: String, uri: String) = viewModel.handleDocumentPicked(id, uri)
             override fun onAddBlankBlock() = viewModel.addBlankBlockBelowFocused()
             override fun onInsertMediaBlock(type: String) {
@@ -288,6 +298,8 @@ fun DailyEditorPane(
                 viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
             override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) =
                 viewModel.updateCalloutStyle(id, calloutType, isFoldable)
+            override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) =
+                viewModel.updateCodeBlockOptions(id, language, wrapsLines, showsLineNumbers)
             override fun onUpdatePropertyText(id: String, text: String) = viewModel.updatePropertyText(id, text)
             override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) = viewModel.updatePropertyDate(id, range)
             override fun onUpdatePropertyTags(id: String, tags: List<String>) = viewModel.updatePropertyTags(id, tags)
@@ -320,6 +332,7 @@ fun DailyEditorPane(
             selectedBlockIds = selectedBlockIds,
             onClearSelection = { viewModel.clearSelection() },
             onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+            onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
             onSelectBlocks = { viewModel.selectBlocks(it) },
             selectionMenuContent = { closeMenu ->
                 BlockSelectionMenuContent(
@@ -345,6 +358,8 @@ fun DailyEditorPane(
                     onToggleFormat = { viewModel.toggleFormatForSelectedBlocks(it) },
                     onSetAlignment = { viewModel.setSelectedBlocksAlignment(it) },
                     onAdjustIndentation = { viewModel.adjustIndentationForSelectedBlocks(it) },
+                    onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
+                    onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                     onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
                         viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
                     }
@@ -497,6 +512,8 @@ fun DailyEditorPane(
                 showStyleButton = true,
                 isStyleBarOpen = showBlockStyleBar,
                 onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
+                onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
+                onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                 hazeState = hazeState
             )
         }

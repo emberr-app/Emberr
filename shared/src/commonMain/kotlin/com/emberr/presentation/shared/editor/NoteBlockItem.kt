@@ -108,7 +108,12 @@ import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.rememberNoteTitleNames
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.displayName
+import com.emberr.presentation.shared.editor.blockViews.code.CodeBlockHeader
+import com.emberr.presentation.shared.editor.blockViews.code.codeBlockLinesModifier
+import com.emberr.presentation.shared.editor.blockViews.code.rememberCodeHighlighting
+import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
+import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
 import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
 import com.emberr.presentation.shared.editor.formatting.TextFormatContextMenu
 import com.emberr.presentation.shared.editor.links.HoveredLink
@@ -137,16 +142,22 @@ import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminde
 import com.emberr.presentation.shared.editor.blockViews.checkbox.ReminderPickerState
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuPopups
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuSections
+import com.emberr.presentation.shared.editor.text.AcceptImagesFromKeyboard
+import com.emberr.presentation.shared.editor.text.BlockBackground
 import com.emberr.presentation.shared.editor.text.BlockLeadingMarker
 import com.emberr.presentation.shared.editor.text.IsolatedEditorTextField
 import com.emberr.presentation.shared.editor.text.RichTextVisualTransformation
+import com.emberr.presentation.shared.editor.text.blockBackgroundEndInset
+import com.emberr.presentation.shared.editor.text.blockBackgroundStartInset
 import com.emberr.presentation.shared.editor.text.blockContentModifier
+import com.emberr.presentation.shared.editor.text.drawBlockBackground
 import com.emberr.presentation.shared.editor.text.blockEndPadding
 import com.emberr.presentation.shared.editor.text.blockStartPadding
 import com.emberr.presentation.shared.editor.text.blockTextStyle
 import com.emberr.presentation.shared.editor.text.blockVerticalPadding
 import com.emberr.presentation.shared.editor.text.displayedCharacterRect
 import emberr.shared.generated.resources.common_untitled
+import emberr.shared.generated.resources.editor_code_placeholder
 import emberr.shared.generated.resources.editor_fold_callout
 import emberr.shared.generated.resources.editor_pinned
 import emberr.shared.generated.resources.editor_type_something
@@ -170,6 +181,7 @@ fun NoteBlockItem(
     activeBlockId: String?,
     onFocus: (String) -> Unit,
     modifier: Modifier = Modifier,
+    background: BlockBackground? = null,
     showSlashMenu: Boolean = false,
     slashQuery: String = "",
     allLinkableNotes: List<NoteMetadataEntity> = emptyList(),
@@ -218,6 +230,7 @@ fun NoteBlockItem(
     val placeholderText = when {
         block is CheckboxBlock && block.reminderTimestamp != null -> stringResource(Res.string.editor_untitled_event)
         block is CalloutBlock -> block.calloutType.displayName()
+        block is CodeBlock -> stringResource(Res.string.editor_code_placeholder)
         isFirstChildOfToggleOrCallout -> stringResource(Res.string.editor_type_something)
         else -> emptyNotePlaceholder
     }
@@ -287,7 +300,7 @@ fun NoteBlockItem(
     val isCanvasLinkMenuActiveHere = isDesktopPlatform && isActiveBlock && showCanvasLinkMenu
     val isDatabaseLinkMenuActiveHere = isDesktopPlatform && isActiveBlock && showDatabaseLinkMenu
 
-    var isChoosingHighlightColor by remember { mutableStateOf(false) }
+    var colorCirclesFormat by remember { mutableStateOf<String?>(null) }
 
     val slashMenuSections = rememberSlashMenuSections(
         isSlashMenuActiveHere = isSlashMenuActiveHere,
@@ -295,7 +308,7 @@ fun NoteBlockItem(
         customProperties = customProperties,
         actions = actions,
         onDismissSlashMenu = onDismissSlashMenu,
-        onChooseHighlightColor = { isChoosingHighlightColor = true }
+        onChooseColor = { formatName -> colorCirclesFormat = formatName }
     )
     val slashMenuFilteredItems = remember(slashMenuSections) { slashMenuSections.flatMap { it.items } }
     var slashMenuSelectedIndex by remember(slashQuery) { mutableIntStateOf(0) }
@@ -355,6 +368,12 @@ fun NoteBlockItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .drawBlockBackground(
+                background = background,
+                isDarkTheme = isDarkTheme,
+                startInset = blockBackgroundStartInset(block, startPadding),
+                endInset = blockBackgroundEndInset(endPadding)
+            )
             .then(blockMouseModifier)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -367,16 +386,20 @@ fun NoteBlockItem(
                 }
             )
     ) {
-        if (isChoosingHighlightColor) {
+        val openColorCirclesFormat = colorCirclesFormat
+        if (openColorCirclesFormat != null) {
             EmberrDesktopMenu(
                 expanded = true,
-                onDismissRequest = { isChoosingHighlightColor = false },
-                modifier = Modifier.width(HighlightColorMenuWidth)
+                onDismissRequest = { colorCirclesFormat = null },
+                modifier = if (openColorCirclesFormat == ColorPickerFormatName) Modifier else Modifier.width(HighlightColorMenuWidth)
             ) {
-                HighlightColorCircles(
-                    onColorChosen = { formatWithColor -> actions.onToggleFormat(formatWithColor) },
-                    onClose = { isChoosingHighlightColor = false }
-                )
+                val chooseColor: (String) -> Unit = { formatWithColor -> actions.onToggleFormat(formatWithColor) }
+                val closeColorCircles = { colorCirclesFormat = null }
+                if (openColorCirclesFormat == ColorPickerFormatName) {
+                    TextAndBackgroundColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
+                } else {
+                    HighlightColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
+                }
             }
         }
 
@@ -409,20 +432,29 @@ fun NoteBlockItem(
             val noteTitleNames = rememberNoteTitleNames()
             val noteTitlesById = remember(allLinkableNotes, noteTitleNames) { allLinkableNotes.associate { it.noteId to noteTitleNames.shown(it.title) } }
             val untitledNoteTitle = stringResource(Res.string.common_untitled)
+            val codeHighlighting = if (block is CodeBlock) rememberCodeHighlighting(block.language) else null
             val richTextTransformation: VisualTransformation = remember(
-                block is CodeBlock, linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle
+                codeHighlighting, linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle
             ) {
-                if (block is CodeBlock) VisualTransformation.None
-                else RichTextVisualTransformation(linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle)
+                codeHighlighting ?: RichTextVisualTransformation(linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle)
             }
             val latestText by rememberUpdatedState(text)
             val latestRichTextTransformation by rememberUpdatedState(richTextTransformation)
 
             Column(modifier = textFieldWrapperModifier) {
+                if (block is CodeBlock) {
+                    CodeBlockHeader(
+                        block = block,
+                        onUpdateOptions = { language, wrapsLines, showsLineNumbers ->
+                            actions.onUpdateCodeBlockOptions(block.id, language, wrapsLines, showsLineNumbers)
+                        }
+                    )
+                }
                 if (isTextBased) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(if (block is CodeBlock) codeBlockLinesModifier(block, textLayoutResult, textStyle) else Modifier)
                             .linkHover(linkHoverState, validNoteIds) { textLayoutResult }
                             .openLinksOnPress(
                                 validNoteIds = validNoteIds,
@@ -441,57 +473,64 @@ fun NoteBlockItem(
 
                             TextFormatContextMenu(
                                 onToggleFormat = { actions.onToggleFormat(it) },
-                                markdownClipboardActions = markdownClipboardActions
+                                markdownClipboardActions = markdownClipboardActions,
+                                onPasteImage = if (block is CodeBlock) null else ({ actions.onPasteImage(block.id) })
                             ) {
-                                IsolatedEditorTextField(
-                                    initialText = text,
-                                    placeholderText = placeholderText,
-                                    placeholderColor = if (block is CalloutBlock) block.calloutType.accentColor().copy(alpha = 0.7f) else Color.Unspecified,
-                                    blockId = block.id,
-                                    isCodeBlock = block is CodeBlock,
-                                    textStyle = textStyle,
-                                    inSelectionMode = inSelectionMode,
-                                    focusRequester = focusRequester,
-                                    onUpdateText = { id, newText -> actions.onUpdateText(id, newText) },
-                                    onEnterPressed = { id, before, after -> actions.onEnterPressed(id, before, after) },
-                                    onShiftEnterPressed = { id, before, after -> actions.onShiftEnterPressed(id, before, after) },
-                                    onBackspaceOnEmpty = { id -> actions.onBackspaceOnEmpty(id) },
-                                    onBackspaceAtStart = { id -> actions.onBackspaceAtStartOfText(id) },
-                                    onDeleteAtEnd = { id -> actions.onDeleteAtEndOfText(id) },
-                                    backspaceLeavesTopOfNote = { id -> actions.backspaceLeavesTopOfNote(id) },
-                                    breaksLineOnShiftEnter = block is TextBlock || block is HeadingBlock,
-                                    onIndentRequested = { increase -> actions.onAdjustIndentation(increase) },
-                                    onMarkdownShortcut = { id, literalText, shortcut -> actions.onMarkdownShortcut(id, literalText, shortcut) },
-                                    onPasteMarkdown = { id, pasted ->
-                                        actions.onPasteMarkdown(id, pasted.replacedStart, pasted.replacedEnd, pasted.text) != null
-                                    },
-                                    markdownClipboardActions = markdownClipboardActions,
-                                    onCopyAsMarkdown = if (block !is CodeBlock) {
-                                        { start, end -> clipboardManager.copyEmberrMarkdown(inlineMarkdownOf(block, start, end)) }
-                                    } else {
-                                        null
-                                    },
-                                    allLinkableNotes = allLinkableNotes,
-                                    onCreateLinkedNote = { actions.onCreateLinkedNote(it) },
-                                    onOpenNote = { actions.onNoteLinkClick(it) },
-                                    visualTransformation = richTextTransformation,
-                                    selectionRequest = selectionRequest,
-                                    focusRequest = focusRequest,
-                                    onTextLayout = { textLayoutResult = it },
-                                    displayedCursorOffsetFromTap = displayedCursorOffsetFromTap,
-                                    onCursorFromTapPlaced = { displayedCursorOffsetFromTap = null },
-                                    isSlashMenuOpen = isSlashMenuActiveHere,
-                                    onSlashMenuNavigate = { delta ->
-                                        val count = slashMenuFilteredItems.size
-                                        if (count > 0) {
-                                            slashMenuSelectedIndex = ((slashMenuSelectedIndex + delta) % count + count) % count
-                                        }
-                                    },
-                                    onSlashMenuConfirm = {
-                                        slashMenuFilteredItems.getOrNull(slashMenuSelectedIndex)?.action?.invoke()
-                                    },
-                                    onSlashMenuDismiss = onDismissSlashMenu
-                                )
+                                AcceptImagesFromKeyboard(
+                                    onImageFromKeyboard = if (block is CodeBlock) null else ({ uriString, onImageSaved -> actions.onImageFromKeyboard(block.id, uriString, onImageSaved) })
+                                ) {
+                                    IsolatedEditorTextField(
+                                        initialText = text,
+                                        placeholderText = placeholderText,
+                                        placeholderColor = if (block is CalloutBlock) block.calloutType.accentColor().copy(alpha = 0.7f) else Color.Unspecified,
+                                        blockId = block.id,
+                                        isCodeBlock = block is CodeBlock,
+                                        textStyle = textStyle,
+                                        inSelectionMode = inSelectionMode,
+                                        focusRequester = focusRequester,
+                                        onUpdateText = { id, newText -> actions.onUpdateText(id, newText) },
+                                        onEnterPressed = { id, before, after -> actions.onEnterPressed(id, before, after) },
+                                        onShiftEnterPressed = { id, before, after -> actions.onShiftEnterPressed(id, before, after) },
+                                        onBackspaceOnEmpty = { id -> actions.onBackspaceOnEmpty(id) },
+                                        onBackspaceAtStart = { id -> actions.onBackspaceAtStartOfText(id) },
+                                        onDeleteAtEnd = { id -> actions.onDeleteAtEndOfText(id) },
+                                        backspaceLeavesTopOfNote = { id -> actions.backspaceLeavesTopOfNote(id) },
+                                        breaksLineOnShiftEnter = block is TextBlock || block is HeadingBlock,
+                                        onIndentRequested = { increase -> actions.onAdjustIndentation(increase) },
+                                        onMarkdownShortcut = { id, literalText, shortcut -> actions.onMarkdownShortcut(id, literalText, shortcut) },
+                                        onPasteMarkdown = { id, pasted ->
+                                            actions.onPasteMarkdown(id, pasted.replacedStart, pasted.replacedEnd, pasted.text) != null
+                                        },
+                                        markdownClipboardActions = markdownClipboardActions,
+                                        onCopyAsMarkdown = if (block !is CodeBlock) {
+                                            { start, end -> clipboardManager.copyEmberrMarkdown(inlineMarkdownOf(block, start, end)) }
+                                        } else {
+                                            null
+                                        },
+                                        allLinkableNotes = allLinkableNotes,
+                                        onCreateLinkedNote = { actions.onCreateLinkedNote(it) },
+                                        onOpenNote = { actions.onNoteLinkClick(it) },
+                                        visualTransformation = richTextTransformation,
+                                        selectionRequest = selectionRequest,
+                                        focusRequest = focusRequest,
+                                        onTextLayout = { textLayoutResult = it },
+                                        displayedCursorOffsetFromTap = displayedCursorOffsetFromTap,
+                                        onCursorFromTapPlaced = { displayedCursorOffsetFromTap = null },
+                                        isSlashMenuOpen = isSlashMenuActiveHere,
+                                        onSlashMenuNavigate = { delta ->
+                                            val count = slashMenuFilteredItems.size
+                                            if (count > 0) {
+                                                slashMenuSelectedIndex = ((slashMenuSelectedIndex + delta) % count + count) % count
+                                            }
+                                        },
+                                        onSlashMenuConfirm = {
+                                            slashMenuFilteredItems.getOrNull(slashMenuSelectedIndex)?.action?.invoke()
+                                        },
+                                        onSlashMenuDismiss = onDismissSlashMenu,
+                                        onFormattingShortcut = { format -> actions.onFormattingShortcut(format) },
+                                        onPasteImage = { actions.onPasteImage(block.id) }
+                                    )
+                                }
                             }
 
                         }

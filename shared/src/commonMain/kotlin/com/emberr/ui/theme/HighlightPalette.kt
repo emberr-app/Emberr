@@ -1,6 +1,7 @@
 package com.emberr.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.emberr.domain.model.GREY_HIGHLIGHT_HEX
 import com.emberr.domain.model.LIME_HIGHLIGHT_HEX
 import com.emberr.domain.model.PINK_HIGHLIGHT_HEX
@@ -27,10 +28,41 @@ enum class HighlightColor(
     companion object {
         val defaultColor = YELLOW
 
-        fun named(storageName: String?): HighlightColor =
-            entries.firstOrNull { color -> color.storageName == storageName } ?: defaultColor
+        fun named(storageName: String?): HighlightColor = namedOrNull(storageName) ?: defaultColor
+
+        fun namedOrNull(storageName: String?): HighlightColor? = entries.firstOrNull { color -> color.storageName == storageName }
     }
 }
 
 fun highlightBackgroundFor(storageName: String?, isDarkTheme: Boolean): Color =
     HighlightColor.named(storageName).backgroundFor(isDarkTheme)
+
+private const val NoteHighlightAlpha = 0.6f
+
+fun noteHighlightColorFor(storageName: String?, isDarkTheme: Boolean): Color =
+    highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)
+
+fun HighlightColor.swatchColorOver(noteBackground: Color, isDarkTheme: Boolean): Color =
+    backgroundFor(isDarkTheme).copy(alpha = NoteHighlightAlpha).compositeOver(noteBackground)
+
+private class TextShades(val onLightTheme: Color, val onDarkTheme: Color)
+
+private fun HighlightColor.textShades(): TextShades = when (this) {
+    HighlightColor.YELLOW -> TextShades(Color(0xFFB8860B), Color(0xFFFDD835))
+    HighlightColor.LIME -> TextShades(Color(0xFF689F38), Color(0xFF9CCC65))
+    HighlightColor.GREY -> TextShades(Color(0xFF757575), Color(0xFFBDBDBD))
+    HighlightColor.RED -> TextShades(Color(0xFFD32F2F), Color(0xFFEF5350))
+    HighlightColor.BLUE -> TextShades(Color(0xFF1976D2), Color(0xFF42A5F5))
+    HighlightColor.GREEN -> TextShades(Color(0xFF388E3C), Color(0xFF66BB6A))
+    HighlightColor.ORANGE -> TextShades(Color(0xFFEF6C00), Color(0xFFFFA726))
+    HighlightColor.PINK -> TextShades(Color(0xFFC2185B), Color(0xFFEC407A))
+    HighlightColor.PURPLE -> TextShades(Color(0xFF7B1FA2), Color(0xFFAB47BC))
+}
+
+fun HighlightColor.textColorFor(isDarkTheme: Boolean): Color {
+    val shades = textShades()
+    return if (isDarkTheme) shades.onDarkTheme else shades.onLightTheme
+}
+
+fun noteTextColorFor(storageName: String?, isDarkTheme: Boolean): Color? =
+    HighlightColor.namedOrNull(storageName)?.textColorFor(isDarkTheme)

@@ -15,6 +15,7 @@ import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.deepCopyWithNewIds
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.model.withEditableText
@@ -23,6 +24,7 @@ import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withPin
 import com.emberr.domain.model.withUpdatedAt
 import com.emberr.domain.util.export.InlineMarkdownFormatter
+import com.emberr.domain.util.export.MarkdownClipboardHtml
 import com.emberr.domain.util.export.NoteMarkdownWriter
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.selection.BlockEditResult
@@ -34,17 +36,24 @@ class MarkdownClipboardActions {
     var copySelection: (() -> Boolean)? = null
     var cutSelection: (() -> Boolean)? = null
     var deleteSelection: (() -> Boolean)? = null
+    var pasteFormattedText: (() -> Boolean)? = null
 }
 
 fun ClipboardManager.copyEmberrMarkdown(markdown: String, copiedBlocks: List<NoteBlock>? = null) {
     GlobalEditorState.lastCopiedMarkdown = markdown
     GlobalEditorState.lastCopiedBlocks = copiedBlocks
-    setText(AnnotatedString(markdown))
+    val html = MarkdownClipboardHtml.htmlOf(markdown)
+    if (html == null || !FormattedClipboard.copy(plainText = markdown, html = html)) setText(AnnotatedString(markdown))
 }
 
 fun ClipboardManager.copyEmberrBlocks(blocks: List<NoteBlock>, linkableNotes: List<NoteMetadataEntity>) {
     val noteTitlesById = linkableNotes.associate { it.noteId to it.title }
-    val markdown = NoteMarkdownWriter.writeMarkdown(blocks, noteTitlesById = noteTitlesById, personNamesById = linkableNotes.personNamesById())
+    val markdown = NoteMarkdownWriter.writeMarkdown(
+        blocks,
+        noteTitlesById = noteTitlesById,
+        personNamesById = linkableNotes.personNamesById(),
+        marksEmptyLines = false
+    )
     copyEmberrMarkdown(markdown, blocks)
 }
 
@@ -114,7 +123,8 @@ fun inlineMarkdownOf(block: NoteBlock, start: Int, end: Int): String {
         isWholeBlockStrikeThrough = block.isStrikeThrough,
         isWholeBlockUnderlined = block.isUnderlined,
         isWholeBlockHighlighted = block.isHighlighted,
-        wholeBlockHighlightColorName = block.highlightColorNameOrNull()
+        wholeBlockHighlightColorName = block.highlightColorNameOrNull(),
+        wholeBlockTextColorName = block.textColorNameOrNull()
     )
 }
 

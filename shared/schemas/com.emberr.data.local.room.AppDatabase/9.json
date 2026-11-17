@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 9,
-    "identityHash": "26e88c4c3a904115e8bf525b0a1017c3",
+    "identityHash": "48be55cbb3c90376f80fe5f041fa7083",
     "entities": [
       {
         "tableName": "spaces",
@@ -1447,7 +1447,7 @@
       },
       {
         "tableName": "canvas_edges",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`edgeId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `fromNodeId` TEXT NOT NULL, `fromSide` TEXT NOT NULL, `toNodeId` TEXT NOT NULL, `toSide` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `label` TEXT, PRIMARY KEY(`noteId`, `edgeId`), FOREIGN KEY(`noteId`) REFERENCES `notes_metadata`(`noteId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`edgeId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `fromNodeId` TEXT NOT NULL, `fromSide` TEXT NOT NULL, `toNodeId` TEXT NOT NULL, `toSide` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `label` TEXT, `color` TEXT, `linePattern` TEXT, PRIMARY KEY(`noteId`, `edgeId`), FOREIGN KEY(`noteId`) REFERENCES `notes_metadata`(`noteId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "edgeId",
@@ -1506,6 +1506,16 @@
           {
             "fieldPath": "label",
             "columnName": "label",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "linePattern",
+            "columnName": "linePattern",
             "affinity": "TEXT"
           }
         ],
@@ -2035,7 +2045,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '26e88c4c3a904115e8bf525b0a1017c3')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '48be55cbb3c90376f80fe5f041fa7083')"
     ]
   }
 }

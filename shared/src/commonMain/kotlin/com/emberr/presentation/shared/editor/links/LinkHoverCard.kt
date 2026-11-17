@@ -16,11 +16,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +36,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +50,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.icons.emojiIconOrNull
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.util.network.HtmlMetadataFetcher
 import com.emberr.domain.util.network.UrlMetadata
@@ -54,6 +58,7 @@ import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
+import com.emberr.presentation.shared.icons.NoteIconView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -274,16 +279,23 @@ private fun WebLinkCardContent(url: String) {
 private fun NoteLinkCardContent(note: NoteMetadataEntity?) {
     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
         val icon = note?.icon
+        val emoji = emojiIconOrNull(icon)
         val title = note?.title?.let { shownNoteTitle(it) } ?: stringResource(Res.string.editor_note_not_found)
 
-        Text(
-            text = if (icon.isNullOrBlank()) title else "$icon  $title",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null && emoji == null) {
+                NoteIconView(savedIcon = icon, iconSize = 16.dp) {}
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                text = if (emoji == null) title else "$emoji  $title",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
         val snippet = note?.snippet?.trim()
         if (!snippet.isNullOrEmpty()) {

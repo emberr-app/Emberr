@@ -29,6 +29,8 @@ private const val NOTE_LINK_ADDRESS = "emberr://note/"
 private val blockTypesByMarker = mapOf(
     "# " to "h1",
     "## " to "h2",
+    "### " to "h3",
+    "#### " to "h4",
     "- " to "bullet",
     "* " to "bullet",
     "[] " to "checkbox",

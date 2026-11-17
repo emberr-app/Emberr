@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextAlignment
+import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.textAlignmentOrNull
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
@@ -64,6 +65,8 @@ import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_block_code_block
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
+import emberr.shared.generated.resources.editor_block_heading_3
+import emberr.shared.generated.resources.editor_block_heading_4
 import emberr.shared.generated.resources.editor_block_numbered_list
 import emberr.shared.generated.resources.editor_block_quote
 import emberr.shared.generated.resources.editor_block_text
@@ -105,6 +108,8 @@ fun BlockSelectionMenuContent(
     onToggleFormat: ((String) -> Unit)? = null,
     onSetAlignment: ((TextAlignment) -> Unit)? = null,
     onAdjustIndentation: ((Boolean) -> Unit)? = null,
+    onSetBackgroundColor: ((String?) -> Unit)? = null,
+    onSetTextColor: ((String?) -> Unit)? = null,
     onUpdateLinkedNoteOptions: ((id: String, showIcon: Boolean, showCoverImage: Boolean) -> Unit)? = null
 ) {
     fun closeThen(action: () -> Unit): () -> Unit = {
@@ -200,6 +205,8 @@ fun BlockSelectionMenuContent(
                             SlashMenuItemData(stringResource(Res.string.editor_block_text), Icons.AutoMirrored.Filled.Subject, action = closeThen { onChangeBlockType("text") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_heading_1), SlashMenuIcon.Label("H1"), closeThen { onChangeBlockType("h1") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_heading_2), SlashMenuIcon.Label("H2"), closeThen { onChangeBlockType("h2") }),
+                            SlashMenuItemData(stringResource(Res.string.editor_block_heading_3), SlashMenuIcon.Label("H3"), closeThen { onChangeBlockType("h3") }),
+                            SlashMenuItemData(stringResource(Res.string.editor_block_heading_4), SlashMenuIcon.Label("H4"), closeThen { onChangeBlockType("h4") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_todo_list), Res.drawable.check_square, action = closeThen { onChangeBlockType("checkbox") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_bulleted_list), Res.drawable.unordered_list, 15.dp, closeThen { onChangeBlockType("bullet") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_numbered_list), Res.drawable.ordered_list, 14.dp, closeThen { onChangeBlockType("number") }),
@@ -224,6 +231,21 @@ fun BlockSelectionMenuContent(
                             SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { onToggleFormat("strike") }),
                             SlashMenuItemData(stringResource(Res.string.editor_format_highlight), Res.drawable.text_highlight, 19.dp, closeThen { onToggleFormat("highlight") })
                         )
+                    )
+                )
+            }
+
+            if (onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBlockColors() }) {
+                add(
+                    colorMenuItem(
+                        onSetTextColor = { colorName ->
+                            onCloseMenu()
+                            onSetTextColor(colorName)
+                        },
+                        onSetBackgroundColor = { colorName ->
+                            onCloseMenu()
+                            onSetBackgroundColor(colorName)
+                        }
                     )
                 )
             }

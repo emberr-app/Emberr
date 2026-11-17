@@ -1,6 +1,7 @@
 package com.emberr.presentation.shared.editor.slash
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -39,8 +41,14 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
+import com.emberr.presentation.shared.icons.NoteIconView
+import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
+import com.emberr.ui.theme.swatchColorOver
+import com.emberr.ui.theme.textColorFor
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_right
@@ -166,7 +174,8 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
                                 icon = row.item.icon,
                                 isSelected = row.flatIndex == selectedIndex,
                                 onClick = row.item.action,
-                                modifier = boundsModifier
+                                modifier = boundsModifier,
+                                shortcutHint = row.item.shortcutHint
                             )
                         } else {
                             SlashMenuItemWithSubmenu(
@@ -236,7 +245,8 @@ private fun SlashMenuItem(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showsSubmenuChevron: Boolean = false
+    showsSubmenuChevron: Boolean = false,
+    shortcutHint: String? = null
 ) {
     Row(
         modifier = modifier
@@ -270,6 +280,18 @@ private fun SlashMenuItem(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+                is SlashMenuIcon.NoteIcon -> NoteIconView(savedIcon = icon.savedIcon, iconSize = SlashMenuIconSize) { emoji ->
+                    Text(emoji, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                }
+                is SlashMenuIcon.ColorDot -> SlashMenuColorDot(icon.color)
+                is SlashMenuIcon.NoteColorDot -> {
+                    val isDarkTheme = LocalAppIsDark.current
+                    val color = HighlightColor.named(icon.colorName)
+                    SlashMenuColorDot(
+                        if (icon.isTextColor) color.textColorFor(isDarkTheme)
+                        else color.swatchColorOver(MaterialTheme.colorScheme.background, isDarkTheme)
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -277,8 +299,19 @@ private fun SlashMenuItem(
             text,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = if (showsSubmenuChevron) Modifier.weight(1f) else Modifier
+            maxLines = if (shortcutHint != null) 1 else Int.MAX_VALUE,
+            autoSize = if (shortcutHint != null) shrinkToFitOneLine(MaterialTheme.typography.bodyLarge) else null,
+            modifier = if (showsSubmenuChevron || shortcutHint != null) Modifier.weight(1f) else Modifier
         )
+        if (shortcutHint != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                shortcutHint,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                maxLines = 1
+            )
+        }
         if (showsSubmenuChevron) {
             Icon(
                 painterResource(Res.drawable.chevron_right),
@@ -300,5 +333,18 @@ private fun SlashMenuHeader(title: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 6.dp)
+    )
+}
+
+private val SlashMenuColorDotSize = 14.dp
+
+@Composable
+private fun SlashMenuColorDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(SlashMenuColorDotSize)
+            .clip(CircleShape)
+            .background(color)
+            .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), CircleShape)
     )
 }

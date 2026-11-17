@@ -147,6 +147,7 @@ class EmberrBackupImporter(
         val mediaFileNames = mediaFileNamesUsedBy(
             blocks = (prepared.blocks + accountData.blocksToMerge + accountData.subNoteBlocks).mapNotNull { decodeBlockOrNull(it.blockDataJson) },
             coverImagePaths = (prepared.notes + accountData.notesToMerge + accountData.subNotes).mapNotNull { it.coverImagePath },
+            noteIcons = (prepared.notes + accountData.notesToMerge + accountData.subNotes).mapNotNull { it.icon },
             canvasImagePaths = (prepared.canvasNodes + accountData.canvasNodes).mapNotNull { it.imagePath }
         ).sorted()
 

@@ -13,7 +13,11 @@ private const val UNDERLINE_CLOSING_TAG = "</u>"
 private const val HIGHLIGHT_MARKER = "=="
 private const val COLORED_HIGHLIGHT_OPENING_PREFIX = "<mark class=\""
 private const val COLORED_HIGHLIGHT_OPENING_SUFFIX = "\">"
+private const val COLORED_HIGHLIGHT_STYLE_PREFIX = "\" style=\"background: "
 private const val COLORED_HIGHLIGHT_CLOSING_TAG = "</mark>"
+private const val TEXT_COLOR_OPENING_PREFIX = "<span style=\"color: "
+private const val TEXT_COLOR_OPENING_SUFFIX = "\">"
+private const val TEXT_COLOR_CLOSING_TAG = "</span>"
 
 private data class CharacterStyle(
     val isBold: Boolean,
@@ -21,10 +25,11 @@ private data class CharacterStyle(
     val isStrikeThrough: Boolean,
     val isUnderlined: Boolean,
     val isHighlighted: Boolean,
-    val highlightColorName: String?
+    val highlightColorName: String?,
+    val textColorHex: String?
 ) {
     val hasNoFormatting: Boolean
-        get() = !isBold && !isItalic && !isStrikeThrough && !isUnderlined && !isHighlighted
+        get() = !isBold && !isItalic && !isStrikeThrough && !isUnderlined && !isHighlighted && textColorHex == null
 }
 
 object InlineMarkdownFormatter {
@@ -39,7 +44,8 @@ object InlineMarkdownFormatter {
         isWholeBlockStrikeThrough: Boolean = false,
         isWholeBlockUnderlined: Boolean = false,
         isWholeBlockHighlighted: Boolean = false,
-        wholeBlockHighlightColorName: String? = null
+        wholeBlockHighlightColorName: String? = null,
+        wholeBlockTextColorName: String? = null
     ): String {
         if (text.isEmpty()) return ""
 
@@ -51,7 +57,8 @@ object InlineMarkdownFormatter {
             isWholeBlockStrikeThrough = isWholeBlockStrikeThrough,
             isWholeBlockUnderlined = isWholeBlockUnderlined,
             isWholeBlockHighlighted = isWholeBlockHighlighted,
-            wholeBlockHighlightColorName = wholeBlockHighlightColorName
+            wholeBlockHighlightColorName = wholeBlockHighlightColorName,
+            wholeBlockTextColorName = wholeBlockTextColorName
         )
         return renderStyledRuns(text, stylePerCharacter)
     }
@@ -75,7 +82,8 @@ object InlineMarkdownFormatter {
         isWholeBlockStrikeThrough: Boolean,
         isWholeBlockUnderlined: Boolean,
         isWholeBlockHighlighted: Boolean,
-        wholeBlockHighlightColorName: String?
+        wholeBlockHighlightColorName: String?,
+        wholeBlockTextColorName: String?
     ): Array<CharacterStyle> {
         val blockWideStyle = CharacterStyle(
             isBold = isWholeBlockBold,
@@ -83,7 +91,8 @@ object InlineMarkdownFormatter {
             isStrikeThrough = isWholeBlockStrikeThrough,
             isUnderlined = isWholeBlockUnderlined,
             isHighlighted = isWholeBlockHighlighted,
-            highlightColorName = wholeBlockHighlightColorName
+            highlightColorName = wholeBlockHighlightColorName,
+            textColorHex = wholeBlockTextColorName?.let(::markdownTextColorHexFor)
         )
         val stylePerCharacter = Array(textLength) { blockWideStyle }
 
@@ -99,7 +108,8 @@ object InlineMarkdownFormatter {
                     isUnderlined = existing.isUnderlined || span.underline,
                     isHighlighted = existing.isHighlighted || span.highlight,
                     highlightColorName =
-                        if (span.highlight) span.highlightColorName else existing.highlightColorName
+                        if (span.highlight) span.highlightColorName else existing.highlightColorName,
+                    textColorHex = span.textColorName?.let(::markdownTextColorHexFor) ?: existing.textColorHex
                 )
             }
         }
@@ -135,9 +145,12 @@ object InlineMarkdownFormatter {
     private fun usesDefaultHighlightColor(highlightColorName: String?): Boolean =
         highlightColorName == null || highlightColorName == defaultHighlightColorName
 
-    private fun highlightOpeningMarkerFor(highlightColorName: String?): String =
-        if (usesDefaultHighlightColor(highlightColorName)) HIGHLIGHT_MARKER
-        else COLORED_HIGHLIGHT_OPENING_PREFIX + highlightColorName + COLORED_HIGHLIGHT_OPENING_SUFFIX
+    private fun highlightOpeningMarkerFor(highlightColorName: String?): String {
+        if (highlightColorName == null || usesDefaultHighlightColor(highlightColorName)) return HIGHLIGHT_MARKER
+        val background = markdownHighlightBackgroundFor(highlightColorName)
+            ?: return COLORED_HIGHLIGHT_OPENING_PREFIX + highlightColorName + COLORED_HIGHLIGHT_OPENING_SUFFIX
+        return COLORED_HIGHLIGHT_OPENING_PREFIX + highlightColorName + COLORED_HIGHLIGHT_STYLE_PREFIX + background + COLORED_HIGHLIGHT_OPENING_SUFFIX
+    }
 
     private fun highlightClosingMarkerFor(highlightColorName: String?): String =
         if (usesDefaultHighlightColor(highlightColorName)) HIGHLIGHT_MARKER
@@ -157,6 +170,7 @@ object InlineMarkdownFormatter {
         val afterLastVisibleIndex = segment.indexOfLast { !it.isWhitespace() } + 1
 
         output.append(segment.substring(0, firstVisibleIndex))
+        if (style.textColorHex != null) output.append(TEXT_COLOR_OPENING_PREFIX + style.textColorHex + TEXT_COLOR_OPENING_SUFFIX)
         if (style.isBold) output.append(BOLD_MARKER)
         if (style.isItalic) output.append(ITALIC_MARKER)
         if (style.isStrikeThrough) output.append(STRIKE_THROUGH_MARKER)
@@ -168,6 +182,7 @@ object InlineMarkdownFormatter {
         if (style.isStrikeThrough) output.append(STRIKE_THROUGH_MARKER)
         if (style.isItalic) output.append(ITALIC_MARKER)
         if (style.isBold) output.append(BOLD_MARKER)
+        if (style.textColorHex != null) output.append(TEXT_COLOR_CLOSING_TAG)
         output.append(segment.substring(afterLastVisibleIndex))
     }
 }

@@ -5,10 +5,15 @@ import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.presentation.shared.components.loadNoteTitleNames
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.WidgetNoteIconFiles
+import com.emberr.presentation.widget.widgetEmojiIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class NoteShortcutWidgetContentReader(private val noteDao: NoteDao) {
+class NoteShortcutWidgetContentReader(
+    private val noteDao: NoteDao,
+    private val widgetNoteIconFiles: WidgetNoteIconFiles
+) {
 
     suspend fun readContentOnce(noteId: String): NoteShortcutWidgetContent? =
         withContext(Dispatchers.IO) {
@@ -21,10 +26,12 @@ class NoteShortcutWidgetContentReader(private val noteDao: NoteDao) {
             if (note == null || note.trashedAt != null) null else buildContent(note)
         }
 
-    suspend fun buildContent(note: NoteMetadataEntity): NoteShortcutWidgetContent =
-        NoteShortcutWidgetContent(
+    suspend fun buildContent(note: NoteMetadataEntity): NoteShortcutWidgetContent {
+        return NoteShortcutWidgetContent(
             noteId = note.noteId,
             title = loadNoteTitleNames().shown(note.title.trim()),
-            icon = note.icon?.trim()?.takeIf { it.isNotBlank() }
+            icon = widgetEmojiIcon(note.icon),
+            iconImage = widgetNoteIconFiles.imageFor(note.icon)
         )
+    }
 }

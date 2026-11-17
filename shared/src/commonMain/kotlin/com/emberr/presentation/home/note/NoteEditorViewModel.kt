@@ -1,6 +1,7 @@
 package com.emberr.presentation.home.note
 
 import androidx.lifecycle.viewModelScope
+import com.emberr.domain.icons.NoteIconValue
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.people.personNamesLinkedIn
 import com.emberr.domain.canvas.CanvasRepository
@@ -388,6 +389,28 @@ class NoteEditorViewModel(
     fun handleCoverImagePicked(uriString: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val mediaInfo = mediaStorageHelper.copyUriToInternalStorage(uriString)
+            if (mediaInfo != null) {
+                val previous = _coverImagePath.value
+                _coverImagePath.value = mediaInfo.localFileName
+                if (!performSave()) _coverImagePath.value = previous
+            }
+        }
+    }
+
+    fun handleIconImagePicked(uriString: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val mediaInfo = mediaStorageHelper.copyUriToInternalStorage(uriString)
+            if (mediaInfo != null) {
+                val previous = _noteIcon.value
+                _noteIcon.value = NoteIconValue.ImageIcon(mediaInfo.localFileName).savedText
+                if (!performSave()) _noteIcon.value = previous
+            }
+        }
+    }
+
+    fun applyPrebuiltCover(resourcePath: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val mediaInfo = mediaStorageHelper.saveBytesToInternalStorage(Res.readBytes(resourcePath), "png", "image/png")
             if (mediaInfo != null) {
                 val previous = _coverImagePath.value
                 _coverImagePath.value = mediaInfo.localFileName

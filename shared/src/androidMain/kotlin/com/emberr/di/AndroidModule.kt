@@ -241,9 +241,11 @@ val androidModule = module {
         )
     }
 
-    single { com.emberr.presentation.widget.notelist.NoteListWidgetContentReader(noteDao = get()) }
+    single { com.emberr.presentation.widget.WidgetNoteIconFiles(context = androidContext(), mediaStorageHelper = get()) }
 
-    single { com.emberr.presentation.widget.noteshortcut.NoteShortcutWidgetContentReader(noteDao = get()) }
+    single { com.emberr.presentation.widget.notelist.NoteListWidgetContentReader(noteDao = get(), widgetNoteIconFiles = get()) }
+
+    single { com.emberr.presentation.widget.noteshortcut.NoteShortcutWidgetContentReader(noteDao = get(), widgetNoteIconFiles = get()) }
 
     single {
         com.emberr.presentation.widget.noteshortcut.NoteShortcutWidgetCoordinator(
@@ -255,7 +257,8 @@ val androidModule = module {
     single {
         com.emberr.presentation.widget.notecard.NoteCardWidgetContentReader(
             noteDao = get(),
-            mediaStorageHelper = get()
+            mediaStorageHelper = get(),
+            widgetNoteIconFiles = get()
         )
     }
 

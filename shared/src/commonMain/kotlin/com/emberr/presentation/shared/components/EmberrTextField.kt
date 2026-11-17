@@ -178,6 +178,7 @@ fun EmberrSearchTextField(
     textFieldModifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onSubmit: (() -> Unit)? = null,
+    leadingIcon: Painter? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     Box(
@@ -195,7 +196,7 @@ fun EmberrSearchTextField(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                painter = painterResource(Res.drawable.search),
+                painter = leadingIcon ?: painterResource(Res.drawable.search),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp)

@@ -122,6 +122,7 @@ import emberr.shared.generated.resources.database_week_of_date
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
+import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 private val BoardColumnGap = 12.dp
 private val BoardColumnPadding = 6.dp
@@ -336,7 +337,7 @@ internal fun DatabaseBoard(
     ) {
         Column {
             Row(
-                modifier = Modifier.horizontalScroll(scrollState),
+                modifier = Modifier.paperGrainIgnoresScrollInside().horizontalScroll(scrollState),
                 horizontalArrangement = Arrangement.spacedBy(BoardColumnGap),
                 verticalAlignment = Alignment.Top
             ) {

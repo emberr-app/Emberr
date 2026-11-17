@@ -15,10 +15,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData
+import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
+import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
+import com.emberr.presentation.shared.editor.formatting.formatWithColor
 import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.clipboard_text3
@@ -54,7 +58,8 @@ class TextSelectionMenuActions(
     val paste: (() -> Unit)? = null,
     val delete: (() -> Unit)? = null,
     val selectAll: (() -> Unit)? = null,
-    val toggleFormat: ((String) -> Unit)? = null
+    val toggleFormat: ((String) -> Unit)? = null,
+    val canColorBlockBackground: Boolean = true
 )
 
 @Composable
@@ -103,11 +108,30 @@ fun TextSelectionMenu(
                     emptyList()
                 } else {
                     listOf(
-                        SlashMenuItemData(stringResource(Res.string.editor_format_bold), Res.drawable.format_bold, 13.dp, closeThen { toggleFormat("bold") }),
-                        SlashMenuItemData(stringResource(Res.string.editor_format_italic), Res.drawable.italic, 13.dp, closeThen { toggleFormat("italic") }),
-                        SlashMenuItemData(stringResource(Res.string.editor_format_underline), Res.drawable.underline, 15.dp, closeThen { toggleFormat("underline") }),
-                        SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { toggleFormat("strike") }),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_bold), Res.drawable.format_bold, 13.dp, closeThen { toggleFormat("bold") })
+                            .copy(shortcutHint = shortcutHintForFormat("bold")),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_italic), Res.drawable.italic, 13.dp, closeThen { toggleFormat("italic") })
+                            .copy(shortcutHint = shortcutHintForFormat("italic")),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_underline), Res.drawable.underline, 15.dp, closeThen { toggleFormat("underline") })
+                            .copy(shortcutHint = shortcutHintForFormat("underline")),
+                        SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { toggleFormat("strike") })
+                            .copy(shortcutHint = shortcutHintForFormat("strike")),
                         SlashMenuItemData(stringResource(Res.string.editor_format_highlight), Res.drawable.text_highlight, 19.dp) { isChoosingHighlightColor = true }
+                            .copy(shortcutHint = shortcutHintForFormat("highlight")),
+                        colorMenuItem(
+                            onSetTextColor = { colorName ->
+                                onClose()
+                                toggleFormat(formatWithColor(TextColorFormatName, colorName))
+                            },
+                            onSetBackgroundColor = if (actions.canColorBlockBackground) {
+                                { colorName ->
+                                    onClose()
+                                    toggleFormat(formatWithColor(BackgroundFormatName, colorName))
+                                }
+                            } else {
+                                null
+                            }
+                        )
                     )
                 }
                 SlashMenuList(

@@ -122,6 +122,7 @@ import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPa
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutFramesByRow
 import com.emberr.presentation.shared.editor.blockViews.callout.displayedIndentationLevelOf
 import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrames
+import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionBar
@@ -152,6 +153,7 @@ import com.emberr.presentation.shared.editor.slash.rememberSlashMenuLabels
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
 import com.emberr.presentation.shared.editor.slash.slashQueryCanStillMatch
 import com.emberr.presentation.shared.editor.text.ClearanceAwareBringIntoViewSpec
+import com.emberr.presentation.shared.editor.text.blockBackgroundsByRow
 import com.emberr.presentation.shared.editor.toolbar.HeightWithoutKeyboard
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.toolbar.keepsHeightWhileKeyboardShows
@@ -174,6 +176,7 @@ fun EditorScreen(
     selectionMenuContent: (@Composable (onCloseMenu: () -> Unit) -> Unit)? = null,
     onClearSelection: () -> Unit = {},
     onDeleteSelectedBlocks: () -> Unit = {},
+    onToggleFormatOfSelectedBlocks: (String) -> Unit = {},
     onSelectBlocks: ((Set<String>) -> Unit)? = null,
     bottomContentPadding: Dp = 0.dp,
     topContentPadding: Dp = 0.dp,
@@ -285,6 +288,7 @@ fun EditorScreen(
     val latestOnRedo by rememberUpdatedState(onRedo)
     val latestOnClearSelection by rememberUpdatedState(onClearSelection)
     val latestOnDeleteSelectedBlocks by rememberUpdatedState(onDeleteSelectedBlocks)
+    val latestOnToggleFormatOfSelectedBlocks by rememberUpdatedState(onToggleFormatOfSelectedBlocks)
     val latestSelectedBlockIds by rememberUpdatedState(selectedBlockIds)
     val latestOnSelectBlocks by rememberUpdatedState(onSelectBlocks)
 
@@ -324,6 +328,13 @@ fun EditorScreen(
         if (!isSelectionMode || !isDeleteKey || keyEvent.type != KeyEventType.KeyDown) return false
         closeSelectionMenu()
         latestOnDeleteSelectedBlocks()
+        return true
+    }
+
+    fun formatSelectedBlocksOnShortcut(keyEvent: KeyEvent): Boolean {
+        if (!isSelectionMode) return false
+        val format = formatForShortcut(keyEvent) ?: return false
+        latestOnToggleFormatOfSelectedBlocks(format)
         return true
     }
 
@@ -946,6 +957,7 @@ fun EditorScreen(
                                 return@onPreviewKeyEvent true
                             }
                             if (deleteSelectedBlocksOnDeleteKey(keyEvent)) return@onPreviewKeyEvent true
+                            if (formatSelectedBlocksOnShortcut(keyEvent)) return@onPreviewKeyEvent true
                             if (moveCaretFromSelectedBlock(keyEvent)) return@onPreviewKeyEvent true
                             undoOrRedoOnShortcut(keyEvent)
                         }
@@ -993,6 +1005,7 @@ fun EditorScreen(
             )
     ) {
         val calloutFrames = remember(blocks) { calloutFramesByRow(blocks) }
+        val blockBackgrounds = remember(blocks) { blockBackgroundsByRow(blocks) }
         val idsOfChildBlocks = remember(blocks) { blocks.idsOfBlocksInsideAToggleOrCallout() }
         val stopTypingOnEmptySpaceTap: () -> Unit = {
             focusManager.clearFocus()
@@ -1154,6 +1167,7 @@ fun EditorScreen(
                             displayedIndentationLevel = displayedIndentationLevelOf(block, calloutFrames[index]),
                             showsPinIcon = block.isPinned && block.id !in idsOfChildBlocks,
                             modifier = Modifier.calloutContentPadding(calloutFrames[index]),
+                            background = blockBackgrounds[index],
                             allLinkableNotes = allLinkableNotes,
                             customProperties = customProperties,
                             actions = wrappedActions,
@@ -1238,7 +1252,8 @@ fun EditorScreen(
                     paste = if (canEditText) ({ crossBlockCommands.paste() }) else null,
                     delete = if (canEditText) ({ crossBlockCommands.replaceWith("") }) else null,
                     selectAll = { crossBlockSelection.selectWholeNote() },
-                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null
+                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null,
+                    canColorBlockBackground = false
                 )
             )
         }
@@ -1262,7 +1277,8 @@ fun EditorScreen(
                     paste = if (canEditText) ({ crossBlockCommands.paste() }) else null,
                     delete = if (canEditText) ({ crossBlockCommands.replaceWith("") }) else null,
                     selectAll = { crossBlockSelection.selectWholeNote() },
-                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null
+                    toggleFormat = if (canEditText) ({ format -> crossBlockCommands.toggleFormat(format) }) else null,
+                    canColorBlockBackground = false
                 ),
                 onClose = {
                     crossBlockMenuPositionInEditor = null

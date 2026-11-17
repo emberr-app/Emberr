@@ -5,6 +5,7 @@ import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.MediaReferenceDao
 import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.entity.MediaReferenceEntity
+import com.emberr.domain.icons.iconImageFileNameOf
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.selfhost.media.MediaReferenceScanner
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ class MediaReferenceIndex(
         if (!settingsManager.isMediaReferenceListBuilt()) {
             rebuildFromStoredNotes()
         } else {
-            mediaReferenceDao.getAllReferencedFileNames().toSet() + loadCoverImageFileNames() + loadCanvasImageFileNames()
+            mediaReferenceDao.getAllReferencedFileNames().toSet() + loadCoverImageFileNames() + loadIconImageFileNames() + loadCanvasImageFileNames()
         }
     }
 
@@ -40,7 +41,10 @@ class MediaReferenceIndex(
         }
 
         mediaReferenceDao.getAllReferences().forEach { addReference(it.noteId, it.fileName) }
-        noteDao.getAllNotesForBackup().forEach { note -> note.coverImagePath?.let { addReference(note.noteId, it) } }
+        noteDao.getAllNotesForBackup().forEach { note ->
+            note.coverImagePath?.let { addReference(note.noteId, it) }
+            iconImageFileNameOf(note.icon)?.let { addReference(note.noteId, it) }
+        }
         canvasDao.getAllLiveImageNodes().forEach { node -> node.imagePath?.let { addReference(node.noteId, it) } }
         fileNamesByNoteId
     }
@@ -72,7 +76,7 @@ class MediaReferenceIndex(
             settingsManager.saveMediaReferenceListBuilt(true)
 
             LocalMediaGcLog.d("rebuildFromStoredNotes: recorded ${rebuiltReferences.size} block media reference(s)")
-            referencedFileNames + loadCoverImageFileNames() + loadCanvasImageFileNames()
+            referencedFileNames + loadCoverImageFileNames() + loadIconImageFileNames() + loadCanvasImageFileNames()
         }
     }
 
@@ -82,6 +86,9 @@ class MediaReferenceIndex(
             .map { it.substringAfterLast("/") }
             .filter { it.isNotBlank() }
             .toSet()
+
+    private suspend fun loadIconImageFileNames(): Set<String> =
+        noteDao.getAllImageIcons().mapNotNullTo(mutableSetOf(), ::iconImageFileNameOf)
 
     private suspend fun loadCanvasImageFileNames(): Set<String> =
         canvasDao.getAllLiveImagePaths()

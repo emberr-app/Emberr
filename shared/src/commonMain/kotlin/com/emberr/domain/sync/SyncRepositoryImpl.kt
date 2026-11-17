@@ -28,6 +28,7 @@ import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.canvas.liveImageFileNames
 import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
+import com.emberr.domain.icons.iconImageFileNameOf
 import com.emberr.domain.model.CredentialKey
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.media.MediaReferenceIndex
@@ -281,6 +282,7 @@ class SyncRepositoryImpl(
                 // Media downloads are queued after releasing the lock so large file downloads do not block editor saves.
                 var pendingMediaContent: NoteContent? = null
                 var pendingCoverImagePath: String? = null
+                var pendingIconImageFileName: String? = null
                 var pendingCanvasImageFileNames: Set<String> = emptySet()
 
                 val applied = withSyncLock {
@@ -330,6 +332,7 @@ class SyncRepositoryImpl(
                                         SyncEventBus.emitSyncCompleted(envelope.entityId, remoteMeta.spaceId)
                                         pendingMediaContent = remoteContent
                                         pendingCoverImagePath = remoteMeta.coverImagePath
+                                        pendingIconImageFileName = iconImageFileNameOf(remoteMeta.icon)
                                     }
                                 } else {
                                     val localContent = repository.getNoteContent(envelope.entityId)
@@ -343,6 +346,7 @@ class SyncRepositoryImpl(
                                     )
                                     pendingMediaContent = mergedNote.content
                                     pendingCoverImagePath = mergedNote.metadata.coverImagePath
+                                    pendingIconImageFileName = iconImageFileNameOf(mergedNote.metadata.icon)
                                     if (mergedNote.hasChanges) {
                                         if (mergedNote.metadata.spaceId != localMeta.spaceId) {
                                             repository.applyRemoteSpaceChangeWhileSyncLockHeld(localMeta.noteId, mergedNote.metadata.spaceId)
@@ -613,6 +617,7 @@ class SyncRepositoryImpl(
                 try {
                     pendingMediaContent?.let { downloadMissingMedia(MediaReferenceScanner.extractMediaFileNames(it.blocks)) }
                     downloadMissingMedia(pendingCanvasImageFileNames)
+                    downloadMissingMedia(setOfNotNull(pendingIconImageFileName))
                     pendingCoverImagePath?.let { path ->
                         val file = File(mediaStorageHelper.getAbsoluteMediaPath(path))
                         if (!file.exists()) {
@@ -828,7 +833,11 @@ class SyncRepositoryImpl(
                 val canvas = if (meta.kind == NoteKind.CANVAS) canvasRepository.loadCanvasIncludingDeleted(meta.noteId) else null
 
                 if (uploadMedia) {
-                    uploadLocalMedia(MediaReferenceScanner.extractMediaFileNames(content.blocks) + canvas?.liveImageFileNames().orEmpty(), remoteFileNames)
+                    uploadLocalMedia(
+                        MediaReferenceScanner.extractMediaFileNames(content.blocks) + canvas?.liveImageFileNames().orEmpty() +
+                            setOfNotNull(iconImageFileNameOf(meta.icon)),
+                        remoteFileNames
+                    )
 
                     val coverPath = meta.coverImagePath
                     if (!meta.isDaily && coverPath != null && coverPath !in remoteFileNames) {

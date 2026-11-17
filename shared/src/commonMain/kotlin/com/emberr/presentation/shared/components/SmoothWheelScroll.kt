@@ -29,11 +29,11 @@ private const val MIN_STEP_PX = 1f
 val DefaultMouseWheelNotch: Dp = 90.dp
 
 @Composable
-fun Modifier.horizontalScrollFromBackAndForwardButtons(state: ScrollableState): Modifier {
+fun Modifier.horizontalScrollFromBackAndForwardButtons(state: ScrollableState, movesPaperGrain: Boolean = true): Modifier {
     if (!horizontalScrollArrivesAsBackAndForwardButtons) return this
 
     val stepPx = with(LocalDensity.current) { DefaultMouseWheelNotch.toPx() }
-    val glide = rememberWheelGlide(state, horizontal = true)
+    val glide = rememberWheelGlide(state, horizontal = true, movesPaperGrain = movesPaperGrain)
 
     return this.pointerInput(state, stepPx) {
         awaitPointerEventScope {
@@ -54,11 +54,11 @@ fun Modifier.horizontalScrollFromBackAndForwardButtons(state: ScrollableState): 
 }
 
 @Composable
-private fun rememberWheelGlide(state: ScrollableState, horizontal: Boolean): WheelGlide {
+private fun rememberWheelGlide(state: ScrollableState, horizontal: Boolean, movesPaperGrain: Boolean): WheelGlide {
     val glide = remember(state) { WheelGlide() }
     val paperGrainMover by rememberUpdatedState(LocalPaperGrainMover.current)
 
-    LaunchedEffect(state) {
+    LaunchedEffect(state, movesPaperGrain) {
         while (true) {
             glide.wakeups.receive()
             state.scroll {
@@ -71,7 +71,7 @@ private fun rememberWheelGlide(state: ScrollableState, horizontal: Boolean): Whe
                     }
                     val requested = remaining * SETTLE_FRACTION
                     val consumed = scrollBy(if (abs(requested) < MIN_STEP_PX) remaining else requested)
-                    paperGrainMover.moveGrainBy(if (horizontal) Offset(-consumed, 0f) else Offset(0f, -consumed))
+                    if (movesPaperGrain) paperGrainMover.moveGrainBy(if (horizontal) Offset(-consumed, 0f) else Offset(0f, -consumed))
                     glide.pendingPx -= consumed
                     if (abs(consumed) < 0.01f) {
                         glide.pendingPx = 0f

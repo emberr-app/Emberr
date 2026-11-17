@@ -1,5 +1,6 @@
 package com.emberr.data.local.prefs
 
+import com.emberr.core.desktop.CustomWindowFrameDefault
 import com.emberr.core.desktop.DesktopAppStorage
 import com.emberr.core.security.secrets.DesktopSecretStore
 import com.emberr.core.security.secrets.SecretNamespace
@@ -638,7 +639,7 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
     private val _customWindowFrameEnabled = MutableStateFlow(
         prefs.getBoolean(
             SyncConstants.KEY_CUSTOM_WINDOW_FRAME,
-            SyncConstants.DEFAULT_CUSTOM_WINDOW_FRAME
+            CustomWindowFrameDefault.isOnForThisDesktop()
         )
     )
     override val customWindowFrameEnabledFlow: Flow<Boolean> = _customWindowFrameEnabled
