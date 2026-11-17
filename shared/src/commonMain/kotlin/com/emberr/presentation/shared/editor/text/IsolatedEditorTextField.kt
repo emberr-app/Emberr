@@ -68,11 +68,13 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
+import com.emberr.presentation.shared.editor.markdown.FormattedClipboard
 import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.markdown.PastedText
 import com.emberr.presentation.shared.editor.markdown.markdownShortcutAfterTyping
 import com.emberr.presentation.shared.editor.markdown.pastedTextToReadAsMarkdown
+import com.emberr.presentation.shared.editor.markdown.readsAsMarkdown
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
 import com.emberr.presentation.shared.editor.selection.SelectableTextField
@@ -80,6 +82,7 @@ import com.emberr.presentation.shared.editor.selection.SelectionStep
 import com.emberr.presentation.shared.editor.selection.selectionStepFor
 import com.emberr.presentation.shared.editor.selection.textInsertedBetween
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.editor_paste
 import emberr.shared.generated.resources.editor_paste_image
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -334,10 +337,48 @@ fun IsolatedEditorTextField(
 
     fun cutSelectionAsMarkdown(): Boolean = copySelectionAsMarkdown() && deleteSelection()
 
+    fun insertPlainText(pastedText: String) {
+        val selectionStart = tfv.selection.min
+        val newText = tfv.text.replaceRange(selectionStart, tfv.selection.max, pastedText)
+        val cursor = TextRange(selectionStart + pastedText.length)
+        tfv = tfv.copy(text = newText, selection = cursor, composition = null)
+        GlobalEditorState.currentSelection = cursor
+        lastSentText = newText
+        textsSentButNotYetEchoed += newText
+        onUpdateText(blockId, newText)
+    }
+
+    fun pasteFormattedText(): Boolean {
+        if (isCodeBlock || isTextSelectedAcrossBlocks) return false
+        val clipboardText = FormattedClipboard.plainText()
+        val isCopiedFromEmberr = clipboardText != null &&
+            clipboardText.replace("\r", "") == GlobalEditorState.lastCopiedMarkdown?.replace("\r", "")
+        if (isCopiedFromEmberr) return false
+        val markdown = FormattedClipboard.markdownOfFormattedText() ?: return false
+        return onPasteMarkdown(blockId, PastedText(tfv.selection.min, tfv.selection.max, markdown))
+    }
+
+    fun pastePlainText(): Boolean {
+        val clipboardText = FormattedClipboard.plainText()?.takeIf { it.isNotEmpty() } ?: return false
+        insertPlainText(clipboardText)
+        return true
+    }
+
+    fun pasteKeepingFormatting(): Boolean {
+        if (pasteFormattedText()) return true
+        val clipboardText = FormattedClipboard.plainText()?.takeIf { it.isNotEmpty() } ?: return false
+        val pastedText = PastedText(tfv.selection.min, tfv.selection.max, clipboardText)
+        val pastesAsMarkdown = !isCodeBlock && readsAsMarkdown(clipboardText, GlobalEditorState.lastCopiedMarkdown)
+        if (pastesAsMarkdown && onPasteMarkdown(blockId, pastedText)) return true
+        insertPlainText(clipboardText)
+        return true
+    }
+
     SideEffect {
         markdownClipboardActions?.copySelection = { copySelectionAsMarkdown() }
         markdownClipboardActions?.cutSelection = { cutSelectionAsMarkdown() }
         markdownClipboardActions?.deleteSelection = { deleteSelection() }
+        markdownClipboardActions?.pasteFormattedText = { pasteFormattedText() }
     }
 
     LaunchedEffect(isFieldFocused, imeBottom, tfv.selection.end) {
@@ -498,6 +539,7 @@ fun IsolatedEditorTextField(
     )
     val mentionMenuEntries = remember(mentionSections) { mentionSections.flatMap { section -> section.items } }
     val pasteImageLabel = stringResource(Res.string.editor_paste_image)
+    val pasteLabel = stringResource(Res.string.editor_paste)
 
     Box(modifier = modifier.fillMaxWidth()) {
         if (tfv.text.isEmpty() && placeholderText.isNotEmpty()) {
@@ -595,6 +637,7 @@ fun IsolatedEditorTextField(
                                 !isTextSelectedAcrossBlocks && !hidesTextMenuUntilTouched && tfv.selection.collapsed
                             }
                             .then(if (isCodeBlock) Modifier else Modifier.pasteImageMenuItem(pasteImageLabel) { onPasteImage() })
+                            .formattedPasteMenuItem(pasteLabel) { pasteKeepingFormatting() }
                     }
                 )
                 .drawBehind {
@@ -741,6 +784,16 @@ fun IsolatedEditorTextField(
                         !isTextSelectedAcrossBlocks &&
                         ImageClipboard.holdsImageToPasteAsBlock()
                     if (pastesImage && onPasteImage()) return@onPreviewKeyEvent true
+                    if (isPasteShortcut && pasteFormattedText()) return@onPreviewKeyEvent true
+                    val isPlainPasteShortcut = event.type == KeyEventType.KeyDown &&
+                        (event.isCtrlPressed || event.isMetaPressed) &&
+                        event.isShiftPressed &&
+                        !event.isAltPressed &&
+                        event.key == Key.V
+                    if (isPlainPasteShortcut && !isTextSelectedAcrossBlocks) {
+                        pastePlainText()
+                        return@onPreviewKeyEvent true
+                    }
 
                     val shortcutFormat = if (isCodeBlock || isTextSelectedAcrossBlocks) null else formatForShortcut(event)
                     if (shortcutFormat != null) {

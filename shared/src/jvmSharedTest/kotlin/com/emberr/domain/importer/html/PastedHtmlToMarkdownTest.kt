@@ -1,0 +1,38 @@
+package com.emberr.domain.importer.html
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class PastedHtmlToMarkdownTest {
+
+    @Test
+    fun googleDocsStyledTextAndNestedListsBecomeMarkdown() {
+        val copiedFromDocs = """
+            <meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1">
+            <p dir="ltr"><span style="font-weight:700;">Bold</span><span style="font-weight:400;"> and </span><span style="font-style:italic;">italic</span><span style="background-color:#ffff00;"> marked</span></p>
+            <ul><li><p><span>First</span></p></li><li><p><span>Second</span></p><ul><li><p>Nested</p></li></ul></li></ul>
+            </b>
+        """.trimIndent()
+
+        assertEquals(
+            "**Bold** and *italic* ==marked==\n\n- First\n- Second\n    - Nested",
+            PastedHtmlToMarkdown.markdownOf(copiedFromDocs)
+        )
+    }
+
+    @Test
+    fun htmlWithoutFormattingIsLeftToThePlainPaste() {
+        assertNull(PastedHtmlToMarkdown.markdownOf("<p>Just some text</p><p>and another line with ** stars</p>"))
+    }
+
+    @Test
+    fun pastedHighlightsMatchTheNearestEmberrColorAndPageBackgroundsAreIgnored() {
+        assertEquals("blue", PastedHighlightColors.nearestHighlightColorName("rgb(144, 202, 249)"))
+        assertEquals("pink", PastedHighlightColors.nearestHighlightColorName("#f8bbd0"))
+        assertEquals("green", PastedHighlightColors.nearestHighlightColorName("#00ff00"))
+        assertNull(PastedHighlightColors.nearestHighlightColorName("#ffffff"))
+        assertNull(PastedHighlightColors.nearestHighlightColorName("transparent"))
+        assertNull(PastedHighlightColors.nearestHighlightColorName("rgba(255, 255, 0, 0)"))
+    }
+}

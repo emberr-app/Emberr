@@ -105,7 +105,9 @@ private class EmberrTextContextMenu(
                 { if (clipboardActions?.cutSelection?.invoke() != true) defaultCut.execute() }
             },
             paste = onPasteImage?.takeIf { ImageClipboard.holdsImageToPasteAsBlock() }
-                ?: textManager.paste?.takeIf { it.enabled }?.execute,
+                ?: textManager.paste?.takeIf { it.enabled }?.let { defaultPaste ->
+                    { if (clipboardActions?.pasteFormattedText?.invoke() != true) defaultPaste.execute() }
+                },
             delete = clipboardActions?.deleteSelection?.takeIf { hasSelectedText }?.let { deleteSelection ->
                 { deleteSelection() }
             },
