@@ -396,6 +396,17 @@ class NoteEditorViewModel(
         }
     }
 
+    fun applyPrebuiltCover(resourcePath: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val mediaInfo = mediaStorageHelper.saveBytesToInternalStorage(Res.readBytes(resourcePath), "png", "image/png")
+            if (mediaInfo != null) {
+                val previous = _coverImagePath.value
+                _coverImagePath.value = mediaInfo.localFileName
+                if (!performSave()) _coverImagePath.value = previous
+            }
+        }
+    }
+
     fun handleCoverLinkSubmitted(address: String) {
         if (_coverLinkFetch.value?.hasFailed == false) return
         _coverLinkFetch.value = ImageLinkFetch(address, hasFailed = false)
