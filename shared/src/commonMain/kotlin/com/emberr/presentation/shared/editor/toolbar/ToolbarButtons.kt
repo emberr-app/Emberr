@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.EmberrShadowElevation
@@ -36,6 +37,7 @@ import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.editor.formatting.removeHighlightMark
 import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.noteHighlightColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
@@ -112,7 +114,7 @@ internal fun FloatingHighlightColors(onColorChosen: (String) -> Unit, onClose: (
 
         HighlightColor.entries.forEach { highlightColor ->
             FloatingSwatch(
-                fillColor = highlightColor.backgroundFor(isDarkTheme),
+                fillColor = noteHighlightColorFor(highlightColor.storageName, isDarkTheme).compositeOver(MaterialTheme.colorScheme.background),
                 onClick = { onColorChosen("highlight:${highlightColor.storageName}") }
             )
         }

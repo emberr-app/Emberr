@@ -84,6 +84,8 @@
     <string name="editor_cut">剪切</string>
     <string name="editor_preview">预览</string>
     <string name="editor_turn_into">转换为</string>
+    <string name="editor_block_background">背景</string>
+    <string name="editor_no_background">无背景</string>
     <string name="editor_formatting">格式</string>
 
     <string name="editor_paste">粘贴</string>

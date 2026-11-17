@@ -34,3 +34,8 @@ enum class HighlightColor(
 
 fun highlightBackgroundFor(storageName: String?, isDarkTheme: Boolean): Color =
     HighlightColor.named(storageName).backgroundFor(isDarkTheme)
+
+private const val NoteHighlightAlpha = 0.6f
+
+fun noteHighlightColorFor(storageName: String?, isDarkTheme: Boolean): Color =
+    highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)

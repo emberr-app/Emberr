@@ -84,6 +84,8 @@
     <string name="editor_cut">잘라내기</string>
     <string name="editor_preview">미리보기</string>
     <string name="editor_turn_into">변환</string>
+    <string name="editor_block_background">배경</string>
+    <string name="editor_no_background">배경 없음</string>
     <string name="editor_formatting">서식</string>
 
     <string name="editor_paste">붙여넣기</string>

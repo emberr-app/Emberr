@@ -2,16 +2,23 @@ package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Subject
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextAlignment
+import com.emberr.domain.model.canHaveBackgroundColor
 import com.emberr.domain.model.textAlignmentOrNull
+import com.emberr.presentation.shared.components.label
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData
+import com.emberr.presentation.shared.editor.text.blockBackgroundColor
+import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_right2
@@ -86,6 +93,9 @@ import emberr.shared.generated.resources.editor_select_more_blocks
 import emberr.shared.generated.resources.editor_slash_section_alignment
 import emberr.shared.generated.resources.editor_slash_section_indentation
 import emberr.shared.generated.resources.editor_turn_into
+import emberr.shared.generated.resources.editor_block_background
+import emberr.shared.generated.resources.editor_no_background
+import emberr.shared.generated.resources.palette
 
 @Composable
 fun BlockSelectionMenuContent(
@@ -105,6 +115,7 @@ fun BlockSelectionMenuContent(
     onToggleFormat: ((String) -> Unit)? = null,
     onSetAlignment: ((TextAlignment) -> Unit)? = null,
     onAdjustIndentation: ((Boolean) -> Unit)? = null,
+    onSetBackgroundColor: ((String?) -> Unit)? = null,
     onUpdateLinkedNoteOptions: ((id: String, showIcon: Boolean, showCoverImage: Boolean) -> Unit)? = null
 ) {
     fun closeThen(action: () -> Unit): () -> Unit = {
@@ -114,6 +125,8 @@ fun BlockSelectionMenuContent(
 
     val selectedLinkedNote = selectedBlocks.singleOrNull() as? LinkedNoteBlock
     val hasTextBlockSelected = selectedBlocks.any { it.textAlignmentOrNull() != null }
+    val isDarkTheme = LocalAppIsDark.current
+    val noteBackgroundColor = MaterialTheme.colorScheme.background
 
     val addBlockItems = buildList {
         if (onAddBlockAbove != null) {
@@ -224,6 +237,24 @@ fun BlockSelectionMenuContent(
                             SlashMenuItemData(stringResource(Res.string.editor_format_strikethrough), Res.drawable.text_x, 15.dp, closeThen { onToggleFormat("strike") }),
                             SlashMenuItemData(stringResource(Res.string.editor_format_highlight), Res.drawable.text_highlight, 19.dp, closeThen { onToggleFormat("highlight") })
                         )
+                    )
+                )
+            }
+
+            if (onSetBackgroundColor != null && selectedBlocks.any { it.canHaveBackgroundColor() }) {
+                add(
+                    optionThatOpensMenu(
+                        label = stringResource(Res.string.editor_block_background),
+                        icon = SlashMenuIcon.Drawable(Res.drawable.palette),
+                        items = listOf(
+                            SlashMenuItemData(stringResource(Res.string.editor_no_background), Res.drawable.x, 14.dp, closeThen { onSetBackgroundColor(null) })
+                        ) + HighlightColor.entries.map { color ->
+                            SlashMenuItemData(
+                                color.label(),
+                                SlashMenuIcon.ColorDot(blockBackgroundColor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor)),
+                                closeThen { onSetBackgroundColor(color.storageName) }
+                            )
+                        }
                     )
                 )
             }

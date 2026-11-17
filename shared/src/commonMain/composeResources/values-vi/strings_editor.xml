@@ -84,6 +84,8 @@
     <string name="editor_cut">Cắt</string>
     <string name="editor_preview">Xem trước</string>
     <string name="editor_turn_into">Chuyển thành</string>
+    <string name="editor_block_background">Nền</string>
+    <string name="editor_no_background">Không có nền</string>
     <string name="editor_formatting">Định dạng</string>
 
     <string name="editor_paste">Dán</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.LinkedNoteBlock
+import com.emberr.domain.model.canHaveBackgroundColor
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
@@ -57,12 +59,15 @@ import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.toolbar.DefaultCornerShape
+import com.emberr.presentation.shared.editor.toolbar.FloatingHighlightColors
 import emberr.shared.generated.resources.editor_pin
 import emberr.shared.generated.resources.editor_pin_block
 import emberr.shared.generated.resources.editor_unpin
 import emberr.shared.generated.resources.editor_unpin_block
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.common_delete
+import emberr.shared.generated.resources.editor_block_background
+import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.editor_add_above
 import emberr.shared.generated.resources.editor_add_below
 import emberr.shared.generated.resources.editor_add_block_above_sentence_case
@@ -100,10 +105,13 @@ fun BlockSelectionPill(
     showStyleButton: Boolean = false,
     isStyleBarOpen: Boolean = false,
     onToggleStyleBar: () -> Unit = {},
+    onSetBackgroundColor: ((String?) -> Unit)? = null,
     hazeState: HazeState
 ) {
     val selectedLinkedNoteBlock = selectedBlocks.singleOrNull() as? LinkedNoteBlock
     var showLinkedNoteOptions by remember { mutableStateOf(false) }
+    var isChoosingBackgroundColor by remember { mutableStateOf(false) }
+    val showsBackgroundButton = onSetBackgroundColor != null && selectedBlocks.any { it.canHaveBackgroundColor() }
 
     val tint = MaterialTheme.colorScheme.primary
 
@@ -113,110 +121,134 @@ fun BlockSelectionPill(
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         modifier = modifier.padding(horizontal = 24.dp)
     ) {
-        Surface(
-            shape = DefaultCornerShape,
-            color = Color.Transparent,
-            modifier = Modifier
-                .padding(bottom = if (isDesktopPlatform) 32.dp else BOTTOM_BAR_BOTTOM_PADDING)
-                .emberrBorder(DefaultCornerShape)
-                .customEmberrShadow(DefaultCornerShape)
-                .clip(DefaultCornerShape)
-                .emberrBlur(hazeState, EmberrBlur.Regular)
-        ) {
-            val scrollState = rememberScrollState()
-            val divider = @Composable {
-                Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (isChoosingBackgroundColor && showsBackgroundButton) {
+                FloatingHighlightColors(
+                    onColorChosen = { chosen -> onSetBackgroundColor?.invoke(chosen.removePrefix("highlight:").takeUnless { it == "none" }) },
+                    onClose = { isChoosingBackgroundColor = false }
+                )
             }
-
-            Row(
+            Surface(
+                shape = DefaultCornerShape,
+                color = Color.Transparent,
                 modifier = Modifier
-                    .horizontalScroll(scrollState)
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
+                    .padding(bottom = if (isDesktopPlatform) 32.dp else BOTTOM_BAR_BOTTOM_PADDING)
+                    .emberrBorder(DefaultCornerShape)
+                    .customEmberrShadow(DefaultCornerShape)
+                    .clip(DefaultCornerShape)
+                    .emberrBlur(hazeState, EmberrBlur.Regular)
             ) {
-                val iconSize = 18.dp
-                IconTooltip(text = stringResource(Res.string.editor_clear_selection_sentence_case), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.x), null, modifier = Modifier.size(iconSize).clickable { onClearSelection() }, tint = tint)
+                val scrollState = rememberScrollState()
+                val divider = @Composable {
+                    Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
                 }
-                Text("$selectedCount", style = MaterialTheme.typography.bodyLarge, color = tint)
-                divider()
 
-                IconTooltip(text = if (isSelectionPinned) stringResource(Res.string.editor_unpin) else stringResource(Res.string.editor_pin), position = IconTooltipPosition.Above) {
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(if (isSelectionPinned) tint.copy(alpha = 0.15f) else Color.Transparent)
-                            .clickable { onTogglePin() }
-                            .padding(4.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painterResource(Res.drawable.thumbtack),
-                            if (isSelectionPinned) stringResource(Res.string.editor_unpin_block) else stringResource(Res.string.editor_pin_block),
-                            modifier = Modifier.size(iconSize),
-                            tint = tint
-                        )
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(scrollState)
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    val iconSize = 18.dp
+                    IconTooltip(text = stringResource(Res.string.editor_clear_selection_sentence_case), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.x), null, modifier = Modifier.size(iconSize).clickable { onClearSelection() }, tint = tint)
                     }
-                }
-                IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.trash), stringResource(Res.string.common_delete), modifier = Modifier.size(iconSize).clickable { onDelete() }, tint = tint)
-                }
-                divider()
-
-                if (selectedLinkedNoteBlock != null) {
-                    Box {
-                        IconTooltip(text = stringResource(Res.string.editor_preview), position = IconTooltipPosition.Above) {
-                            Icon(
-                                painterResource(Res.drawable.eye_open),
-                                stringResource(Res.string.editor_preview),
-                                modifier = Modifier.size(iconSize + 3.dp).clickable { showLinkedNoteOptions = true },
-                                tint = tint
-                            )
-                        }
-                        LinkedNoteOptionsMenu(
-                            expanded = showLinkedNoteOptions,
-                            onDismiss = { showLinkedNoteOptions = false },
-                            block = selectedLinkedNoteBlock,
-                            onUpdateOptions = { showIcon, showCoverImage ->
-                                onUpdateLinkedNoteOptions(selectedLinkedNoteBlock.id, showIcon, showCoverImage)
-                            }
-                        )
-                    }
+                    Text("$selectedCount", style = MaterialTheme.typography.bodyLarge, color = tint)
                     divider()
-                }
 
-                if (showStyleButton) {
-                    IconTooltip(text = stringResource(Res.string.editor_style_blocks), position = IconTooltipPosition.Above) {
+                    IconTooltip(text = if (isSelectionPinned) stringResource(Res.string.editor_unpin) else stringResource(Res.string.editor_pin), position = IconTooltipPosition.Above) {
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(if (isStyleBarOpen) tint.copy(alpha = 0.15f) else Color.Transparent)
-                                .clickable { onToggleStyleBar() }
+                                .background(if (isSelectionPinned) tint.copy(alpha = 0.15f) else Color.Transparent)
+                                .clickable { onTogglePin() }
                                 .padding(4.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(painterResource(Res.drawable.text_tool_2), stringResource(Res.string.editor_style_selected_blocks), modifier = Modifier.size(iconSize + 3.dp), tint = tint)
+                            Icon(
+                                painterResource(Res.drawable.thumbtack),
+                                if (isSelectionPinned) stringResource(Res.string.editor_unpin_block) else stringResource(Res.string.editor_pin_block),
+                                modifier = Modifier.size(iconSize),
+                                tint = tint
+                            )
                         }
                     }
+                    IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.trash), stringResource(Res.string.common_delete), modifier = Modifier.size(iconSize).clickable { onDelete() }, tint = tint)
+                    }
                     divider()
-                }
 
-                IconTooltip(text = stringResource(Res.string.editor_select_all), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.select_all), stringResource(Res.string.editor_select_all_title_case), modifier = Modifier.size(iconSize).clickable { onSelectAll() }, tint = tint)
-                }
-                IconTooltip(text = stringResource(Res.string.editor_copy), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.copy), stringResource(Res.string.editor_copy), modifier = Modifier.size(iconSize).clickable { onCopy() }, tint = tint)
-                }
-                IconTooltip(text = stringResource(Res.string.editor_cut), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.scissor2), stringResource(Res.string.editor_cut), modifier = Modifier.size(iconSize).clickable { onCut() }, tint = tint)
-                }
-                divider()
-                IconTooltip(text = stringResource(Res.string.editor_add_block_above_sentence_case), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.arrow_up), stringResource(Res.string.editor_add_above), modifier = Modifier.size(iconSize).clickable { onAddBlockAbove() }, tint = tint)
-                }
-                IconTooltip(text = stringResource(Res.string.editor_add_block_below_sentence_case), position = IconTooltipPosition.Above) {
-                    Icon(painterResource(Res.drawable.arrow_down), stringResource(Res.string.editor_add_below), modifier = Modifier.size(iconSize).clickable { onAddBlockBelow() }, tint = tint)
+                    if (selectedLinkedNoteBlock != null) {
+                        Box {
+                            IconTooltip(text = stringResource(Res.string.editor_preview), position = IconTooltipPosition.Above) {
+                                Icon(
+                                    painterResource(Res.drawable.eye_open),
+                                    stringResource(Res.string.editor_preview),
+                                    modifier = Modifier.size(iconSize + 3.dp).clickable { showLinkedNoteOptions = true },
+                                    tint = tint
+                                )
+                            }
+                            LinkedNoteOptionsMenu(
+                                expanded = showLinkedNoteOptions,
+                                onDismiss = { showLinkedNoteOptions = false },
+                                block = selectedLinkedNoteBlock,
+                                onUpdateOptions = { showIcon, showCoverImage ->
+                                    onUpdateLinkedNoteOptions(selectedLinkedNoteBlock.id, showIcon, showCoverImage)
+                                }
+                            )
+                        }
+                        divider()
+                    }
+
+                    if (showsBackgroundButton) {
+                        IconTooltip(text = stringResource(Res.string.editor_block_background), position = IconTooltipPosition.Above) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (isChoosingBackgroundColor) tint.copy(alpha = 0.15f) else Color.Transparent)
+                                    .clickable { isChoosingBackgroundColor = !isChoosingBackgroundColor }
+                                    .padding(4.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(painterResource(Res.drawable.palette), stringResource(Res.string.editor_block_background), modifier = Modifier.size(iconSize), tint = tint)
+                            }
+                        }
+                    }
+                    if (showStyleButton) {
+                        IconTooltip(text = stringResource(Res.string.editor_style_blocks), position = IconTooltipPosition.Above) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(if (isStyleBarOpen) tint.copy(alpha = 0.15f) else Color.Transparent)
+                                    .clickable { onToggleStyleBar() }
+                                    .padding(4.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(painterResource(Res.drawable.text_tool_2), stringResource(Res.string.editor_style_selected_blocks), modifier = Modifier.size(iconSize + 3.dp), tint = tint)
+                            }
+                        }
+                    }
+                    if (showStyleButton || showsBackgroundButton) {
+                        divider()
+                    }
+
+                    IconTooltip(text = stringResource(Res.string.editor_select_all), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.select_all), stringResource(Res.string.editor_select_all_title_case), modifier = Modifier.size(iconSize).clickable { onSelectAll() }, tint = tint)
+                    }
+                    IconTooltip(text = stringResource(Res.string.editor_copy), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.copy), stringResource(Res.string.editor_copy), modifier = Modifier.size(iconSize).clickable { onCopy() }, tint = tint)
+                    }
+                    IconTooltip(text = stringResource(Res.string.editor_cut), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.scissor2), stringResource(Res.string.editor_cut), modifier = Modifier.size(iconSize).clickable { onCut() }, tint = tint)
+                    }
+                    divider()
+                    IconTooltip(text = stringResource(Res.string.editor_add_block_above_sentence_case), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.arrow_up), stringResource(Res.string.editor_add_above), modifier = Modifier.size(iconSize).clickable { onAddBlockAbove() }, tint = tint)
+                    }
+                    IconTooltip(text = stringResource(Res.string.editor_add_block_below_sentence_case), position = IconTooltipPosition.Above) {
+                        Icon(painterResource(Res.drawable.arrow_down), stringResource(Res.string.editor_add_below), modifier = Modifier.size(iconSize).clickable { onAddBlockBelow() }, tint = tint)
+                    }
                 }
             }
         }

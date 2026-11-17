@@ -83,6 +83,8 @@
     <string name="editor_cut">Taglia</string>
     <string name="editor_preview">Anteprima</string>
     <string name="editor_turn_into">Trasforma in</string>
+    <string name="editor_block_background">Sfondo</string>
+    <string name="editor_no_background">Nessuno sfondo</string>
     <string name="editor_formatting">Formattazione</string>
     <string name="editor_paste">Incolla</string>
     <string name="editor_select_all_title_case">Seleziona tutto</string>

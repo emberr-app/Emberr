@@ -61,6 +61,7 @@ import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.model.editableTextOrNull
+import com.emberr.domain.model.backgroundColorNameOrNull
 import com.emberr.domain.model.highlightColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.markDeleted
@@ -74,6 +75,7 @@ import com.emberr.domain.model.valueAsText
 import com.emberr.domain.model.withChildrenPinnedLikeTheirToggleOrCallout
 import com.emberr.domain.model.withDateRange
 import com.emberr.domain.model.withEditableText
+import com.emberr.domain.model.withBackgroundColor
 import com.emberr.domain.model.withHighlight
 import com.emberr.domain.model.withId
 import com.emberr.domain.model.withInlineSpans
@@ -532,6 +534,19 @@ abstract class BaseEditorViewModel(
         modifyBlocks { list -> list.map { b -> if (b.id in ids) b.withTextAlignment(alignment, now) else b } }
         scheduleAutosave()
     }
+
+    fun setSelectedBlocksBackgroundColor(colorName: String?) {
+        val ids = _selectedBlockIds.value
+        if (ids.isEmpty()) return
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            list.map { b -> if (b.id in ids && b.backgroundColorNameOrNull() != colorName) b.withBackgroundColor(colorName, now) else b }
+        }
+        scheduleAutosave()
+    }
+
+    private fun backgroundColorForNewLineAfter(block: NoteBlock): String? =
+        if (block is HeadingBlock) null else block.backgroundColorNameOrNull()
 
     protected fun modifyBlocks(action: (List<NoteBlock>) -> List<NoteBlock>) {
         lateinit var newList: List<NoteBlock>
@@ -1729,7 +1744,7 @@ abstract class BaseEditorViewModel(
             "divider_solid" -> SolidDividerBlock(id = id, indentationLevel = b.indentationLevel, updatedAt = now)
             "divider_dots" -> ThreeDotDividerBlock(id = id, indentationLevel = b.indentationLevel, updatedAt = now)
             else -> b
-        }
+        }.withBackgroundColor(b.backgroundColorNameOrNull(), now)
     }
 
     fun applyMarkdownShortcut(blockId: String, literalText: String, shortcut: MarkdownShortcut): Boolean {
@@ -1824,7 +1839,7 @@ abstract class BaseEditorViewModel(
                     "code" -> CodeBlock(b.id, text, textAlignment = alignment, updatedAt = now)
                     else -> b
                 }
-                newBlock.withPin(b.isPinned, now)
+                newBlock.withPin(b.isPinned, now).withBackgroundColor(b.backgroundColorNameOrNull(), now)
             }
         }
         scheduleAutosave()
@@ -1953,7 +1968,7 @@ abstract class BaseEditorViewModel(
             is NumberedListBlock -> NumberedListBlock(newId, "", block.number, block.indentationLevel, alignment, isPinned = block.isPinned, updatedAt = now)
             is CheckboxBlock -> CheckboxBlock(newId, "", false, block.indentationLevel, alignment, isPinned = block.isPinned, updatedAt = now)
             else -> TextBlock(newId, "", block.indentationLevel, alignment, isPinned = block.isPinned, updatedAt = now)
-        }
+        }.withBackgroundColor(backgroundColorForNewLineAfter(block), now)
         modifyBlocks { list ->
             spliceAtBlock(list, block.id) { mutable, idx -> mutable.add(idx, emptyLine) }
         }
@@ -2011,7 +2026,7 @@ abstract class BaseEditorViewModel(
                     }
                 }
                 else -> TextBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
-            }
+            }.withBackgroundColor(backgroundColorForNewLineAfter(cur), now)
 
             mutable[idx] = updatedCurrent
             mutable.add(insertIdx, newBlock)

@@ -34,7 +34,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.ui.theme.LocalEmberrFontStyle
 import com.emberr.ui.theme.fontFamilyFor
-import com.emberr.ui.theme.highlightBackgroundFor
+import com.emberr.ui.theme.noteHighlightColorFor
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.unit.Dp
 import com.emberr.presentation.shared.editor.DefaultBlockShape
@@ -96,7 +96,7 @@ internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
         textAlign = block.textAlignmentOrNull()?.toComposeTextAlign() ?: TextAlign.Unspecified,
         color = if (isCheckboxChecked) MaterialTheme.colorScheme.outline else baseStyle.color,
         background = if (block.isHighlighted) {
-            highlightBackgroundFor(block.highlightColorNameOrNull(), isDarkTheme)
+            noteHighlightColorFor(block.highlightColorNameOrNull(), isDarkTheme)
         } else Color.Unspecified
     )
 }

@@ -85,6 +85,8 @@
     <string name="editor_cut">Recortar</string>
     <string name="editor_preview">Pré-visualizar</string>
     <string name="editor_turn_into">Transformar em</string>
+    <string name="editor_block_background">Fundo</string>
+    <string name="editor_no_background">Sem fundo</string>
     <string name="editor_formatting">Formatação</string>
 
     <string name="editor_paste">Colar</string>

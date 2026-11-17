@@ -85,6 +85,8 @@
     <string name="editor_cut">Kes</string>
     <string name="editor_preview">Önizleme</string>
     <string name="editor_turn_into">Dönüştür</string>
+    <string name="editor_block_background">Arka plan</string>
+    <string name="editor_no_background">Arka plan yok</string>
     <string name="editor_formatting">Biçimlendirme</string>
 
     <string name="editor_paste">Yapıştır</string>

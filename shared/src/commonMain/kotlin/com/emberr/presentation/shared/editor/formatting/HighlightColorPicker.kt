@@ -20,9 +20,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.noteHighlightColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.editor_close_colours
 import emberr.shared.generated.resources.Res
@@ -72,7 +74,7 @@ fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) 
 
         HighlightColor.entries.forEach { highlightColor ->
             HighlightCircle(
-                fillColor = highlightColor.backgroundFor(isDarkTheme),
+                fillColor = noteHighlightColorFor(highlightColor.storageName, isDarkTheme).compositeOver(MaterialTheme.colorScheme.background),
                 onClick = { onColorChosen("highlight:${highlightColor.storageName}") }
             )
         }

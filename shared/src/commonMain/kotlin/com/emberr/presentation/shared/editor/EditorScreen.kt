@@ -153,6 +153,7 @@ import com.emberr.presentation.shared.editor.slash.rememberSlashMenuLabels
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
 import com.emberr.presentation.shared.editor.slash.slashQueryCanStillMatch
 import com.emberr.presentation.shared.editor.text.ClearanceAwareBringIntoViewSpec
+import com.emberr.presentation.shared.editor.text.blockBackgroundsByRow
 import com.emberr.presentation.shared.editor.toolbar.HeightWithoutKeyboard
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.toolbar.keepsHeightWhileKeyboardShows
@@ -1003,6 +1004,7 @@ fun EditorScreen(
             )
     ) {
         val calloutFrames = remember(blocks) { calloutFramesByRow(blocks) }
+        val blockBackgrounds = remember(blocks) { blockBackgroundsByRow(blocks) }
         val idsOfChildBlocks = remember(blocks) { blocks.idsOfBlocksInsideAToggleOrCallout() }
         val stopTypingOnEmptySpaceTap: () -> Unit = {
             focusManager.clearFocus()
@@ -1164,6 +1166,7 @@ fun EditorScreen(
                             displayedIndentationLevel = displayedIndentationLevelOf(block, calloutFrames[index]),
                             showsPinIcon = block.isPinned && block.id !in idsOfChildBlocks,
                             modifier = Modifier.calloutContentPadding(calloutFrames[index]),
+                            background = blockBackgrounds[index],
                             allLinkableNotes = allLinkableNotes,
                             customProperties = customProperties,
                             actions = wrappedActions,

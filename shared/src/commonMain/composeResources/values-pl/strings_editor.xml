@@ -87,6 +87,8 @@
     <string name="editor_cut">Wytnij</string>
     <string name="editor_preview">Podgląd</string>
     <string name="editor_turn_into">Zamień na</string>
+    <string name="editor_block_background">Tło</string>
+    <string name="editor_no_background">Bez tła</string>
     <string name="editor_formatting">Formatowanie</string>
 
     <string name="editor_paste">Wklej</string>
