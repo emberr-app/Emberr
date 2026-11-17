@@ -435,7 +435,7 @@ private fun EmptyImageBlock(
                                     event.key == Key.V &&
                                     onPasteFromClipboard != null &&
                                     ImageClipboard.holdsImageToPasteAsBlock()
-                                if (pastesImage) onPasteFromClipboard?.invoke()
+                                if (pastesImage) onPasteFromClipboard()
                                 isEnterPress || pastesImage
                             }
                     )
