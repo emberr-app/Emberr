@@ -283,6 +283,20 @@ private class GrainScrollFollower(
 }
 
 @Composable
+fun Modifier.paperGrainIgnoresScrollInside(): Modifier {
+    val grainScrollFollower = LocalPaperGrainMover.current as? GrainScrollFollower ?: return this
+    val scrollInsideIgnorer = remember(grainScrollFollower) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                grainScrollFollower.skipScrollFollowedInside(consumed)
+                return Offset.Zero
+            }
+        }
+    }
+    return nestedScroll(scrollInsideIgnorer)
+}
+
+@Composable
 fun PaperTextureBox(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,

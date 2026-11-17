@@ -75,6 +75,7 @@ import emberr.shared.generated.resources.database_rename
 import emberr.shared.generated.resources.database_rename_view
 import emberr.shared.generated.resources.database_view_name
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 internal fun DatabaseViewType.iconResource(): DrawableResource = when (this) {
     DatabaseViewType.TABLE -> Res.drawable.table
@@ -126,6 +127,7 @@ internal fun DatabaseViewTabs(
     Row(
         modifier = modifier
             .onSizeChanged { viewportWidth = it.width }
+            .paperGrainIgnoresScrollInside()
             .horizontalScroll(scrollState)
             .viewDropLine(dragState, viewIds, dropLineColor),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
