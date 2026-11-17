@@ -868,7 +868,7 @@ fun NoteBlock.withHighlight(isHighlighted: Boolean, colorName: String?, now: Lon
     else -> this
 }
 
-fun NoteBlock.canHaveBackgroundColor(): Boolean =
+fun NoteBlock.canHaveBlockColors(): Boolean =
     this is TextBlock || this is HeadingBlock || this is QuoteBlock || this is CheckboxBlock ||
         this is BulletedListBlock || this is NumberedListBlock || this is ToggleBlock
 

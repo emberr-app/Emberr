@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
@@ -27,12 +28,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.ui.theme.HighlightColor
-import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.swatchColorOver
 import com.emberr.ui.theme.textColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.editor_close_colours
@@ -44,6 +45,8 @@ import org.jetbrains.compose.resources.stringResource
 val HighlightColorMenuWidth = 380.dp
 private val HighlightCircleSize = 24.dp
 private val RemoveHighlightMarkColor = Color(0xFFE53935)
+private val ColorCirclesHeadingPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp)
+private val ColorCirclesCloseIconSize = 14.dp
 
 fun Modifier.removeHighlightMark(): Modifier = this.drawBehind {
     val inset = size.minDimension * 0.24f
@@ -60,9 +63,8 @@ fun Modifier.removeHighlightMark(): Modifier = this.drawBehind {
 fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
     val noteBackgroundColor = MaterialTheme.colorScheme.background
     ColorCircles(
-        formatName = "highlight",
-        fillColorOf = { color, isDarkTheme -> noteHighlightColorFor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor) },
-        onColorChosen = onColorChosen,
+        fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+        onColorNameChosen = { colorName -> onColorChosen(formatWithColor(HighlightFormatName, colorName)) },
         onClose = onClose
     )
 }
@@ -71,29 +73,23 @@ fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) 
 fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
     val noteBackgroundColor = MaterialTheme.colorScheme.background
     Column(modifier = Modifier.width(IntrinsicSize.Max)) {
-        ColorCirclesHeading(stringResource(Res.string.editor_text_color), onClose = onClose)
+        ColorSectionHeading(stringResource(Res.string.editor_text_color), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize, onClose = onClose)
         ColorCircles(
-            formatName = "textcolor",
             fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
-            onColorChosen = onColorChosen,
-            onClose = onClose,
-            showsCloseButton = false
+            onColorNameChosen = { colorName -> onColorChosen(formatWithColor(TextColorFormatName, colorName)) }
         )
-        ColorCirclesHeading(stringResource(Res.string.editor_block_background))
+        ColorSectionHeading(stringResource(Res.string.editor_block_background), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize)
         ColorCircles(
-            formatName = "background",
-            fillColorOf = { color, isDarkTheme -> noteHighlightColorFor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor) },
-            onColorChosen = onColorChosen,
-            onClose = onClose,
-            showsCloseButton = false
+            fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+            onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) }
         )
     }
 }
 
 @Composable
-private fun ColorCirclesHeading(title: String, onClose: (() -> Unit)? = null) {
+internal fun ColorSectionHeading(title: String, padding: PaddingValues, closeIconSize: Dp, onClose: (() -> Unit)? = null) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(padding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -109,7 +105,7 @@ private fun ColorCirclesHeading(title: String, onClose: (() -> Unit)? = null) {
                 stringResource(Res.string.editor_close_colours),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier
-                    .size(14.dp)
+                    .size(closeIconSize)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
             )
         }
@@ -118,11 +114,9 @@ private fun ColorCirclesHeading(title: String, onClose: (() -> Unit)? = null) {
 
 @Composable
 private fun ColorCircles(
-    formatName: String,
     fillColorOf: (color: HighlightColor, isDarkTheme: Boolean) -> Color,
-    onColorChosen: (String) -> Unit,
-    onClose: () -> Unit,
-    showsCloseButton: Boolean = true
+    onColorNameChosen: (String?) -> Unit,
+    onClose: (() -> Unit)? = null
 ) {
     val isDarkTheme = LocalAppIsDark.current
 
@@ -131,7 +125,7 @@ private fun ColorCircles(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (showsCloseButton) {
+        if (onClose != null) {
             HighlightCircle(
                 fillColor = MaterialTheme.colorScheme.background,
                 onClick = onClose
@@ -148,13 +142,13 @@ private fun ColorCircles(
         HighlightCircle(
             fillColor = Color.Transparent,
             showsRemoveMark = true,
-            onClick = { onColorChosen("$formatName:none") }
+            onClick = { onColorNameChosen(null) }
         )
 
         HighlightColor.entries.forEach { highlightColor ->
             HighlightCircle(
                 fillColor = fillColorOf(highlightColor, isDarkTheme),
-                onClick = { onColorChosen("$formatName:${highlightColor.storageName}") }
+                onClick = { onColorNameChosen(highlightColor.storageName) }
             )
         }
     }

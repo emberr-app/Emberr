@@ -111,6 +111,7 @@ import com.emberr.presentation.shared.editor.blockViews.callout.displayName
 import com.emberr.presentation.shared.editor.blockViews.code.CodeBlockHeader
 import com.emberr.presentation.shared.editor.blockViews.code.codeBlockLinesModifier
 import com.emberr.presentation.shared.editor.blockViews.code.rememberCodeHighlighting
+import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
 import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
 import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
@@ -390,11 +391,11 @@ fun NoteBlockItem(
             EmberrDesktopMenu(
                 expanded = true,
                 onDismissRequest = { colorCirclesFormat = null },
-                modifier = if (openColorCirclesFormat == "color") Modifier else Modifier.width(HighlightColorMenuWidth)
+                modifier = if (openColorCirclesFormat == ColorPickerFormatName) Modifier else Modifier.width(HighlightColorMenuWidth)
             ) {
                 val chooseColor: (String) -> Unit = { formatWithColor -> actions.onToggleFormat(formatWithColor) }
                 val closeColorCircles = { colorCirclesFormat = null }
-                if (openColorCirclesFormat == "color") {
+                if (openColorCirclesFormat == ColorPickerFormatName) {
                     TextAndBackgroundColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
                 } else {
                     HighlightColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)

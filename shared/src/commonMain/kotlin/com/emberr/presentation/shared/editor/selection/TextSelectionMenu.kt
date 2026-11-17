@@ -19,7 +19,10 @@ import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData
+import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
+import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
+import com.emberr.presentation.shared.editor.formatting.formatWithColor
 import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.clipboard_text3
@@ -116,9 +119,15 @@ fun TextSelectionMenu(
                         SlashMenuItemData(stringResource(Res.string.editor_format_highlight), Res.drawable.text_highlight, 19.dp) { isChoosingHighlightColor = true }
                             .copy(shortcutHint = shortcutHintForFormat("highlight")),
                         colorMenuItem(
-                            onSetTextColor = { colorName -> closeThen { toggleFormat("textcolor:${colorName ?: "none"}") }() },
+                            onSetTextColor = { colorName ->
+                                onClose()
+                                toggleFormat(formatWithColor(TextColorFormatName, colorName))
+                            },
                             onSetBackgroundColor = if (actions.canColorBlockBackground) {
-                                { colorName -> closeThen { toggleFormat("background:${colorName ?: "none"}") }() }
+                                { colorName ->
+                                    onClose()
+                                    toggleFormat(formatWithColor(BackgroundFormatName, colorName))
+                                }
                             } else {
                                 null
                             }

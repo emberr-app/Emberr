@@ -14,6 +14,10 @@ import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.property.labelResource
+import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
+import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
+import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
+import com.emberr.presentation.shared.editor.formatting.formatWithColor
 import emberr.shared.generated.resources.Res
 import com.emberr.ui.theme.HighlightColor
 import emberr.shared.generated.resources.background_color
@@ -221,10 +225,10 @@ private fun slashMenuColorItems(labels: SlashMenuLabels, onToggleFormat: (String
         val searchWords = listOf(labels[colorLabels.colorName])
         listOf(
             SlashMenuItemData(labels[colorLabels.textColor], SlashMenuIcon.NoteColorDot(color.storageName, isTextColor = true)) {
-                onToggleFormat("textcolor:${color.storageName}")
+                onToggleFormat(formatWithColor(TextColorFormatName, color.storageName))
             }.copy(searchWords = searchWords, showsOnlyWhenSearching = true),
             SlashMenuItemData(labels[colorLabels.background], SlashMenuIcon.NoteColorDot(color.storageName, isTextColor = false)) {
-                onToggleFormat("background:${color.storageName}")
+                onToggleFormat(formatWithColor(BackgroundFormatName, color.storageName))
             }.copy(searchWords = searchWords, showsOnlyWhenSearching = true)
         )
     }
@@ -304,7 +308,7 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_format_underline_text], Res.drawable.underline, 15.dp) { onToggleFormat("underline") },
         SlashMenuItemData(labels[Res.string.editor_format_strikethrough_text], Res.drawable.text_x, 15.dp) { onToggleFormat("strike") },
         SlashMenuItemData(labels[Res.string.editor_format_highlight_text], Res.drawable.text_highlight, 19.dp) { onToggleFormat("highlight") },
-        SlashMenuItemData(labels[Res.string.editor_color], Res.drawable.background_color, 19.dp) { onToggleFormat("color") }
+        SlashMenuItemData(labels[Res.string.editor_color], Res.drawable.background_color, 19.dp) { onToggleFormat(ColorPickerFormatName) }
     ) + slashMenuColorItems(labels, onToggleFormat)),
     SlashMenuSectionData(labels[Res.string.editor_slash_section_alignment], listOf(
         SlashMenuItemData(labels[Res.string.editor_align_left], Res.drawable.textalign_left2) { onSetAlignment(TextAlignment.LEFT) },

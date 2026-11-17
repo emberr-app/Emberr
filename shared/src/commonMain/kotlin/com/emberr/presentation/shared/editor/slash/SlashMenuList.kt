@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
@@ -48,7 +47,7 @@ import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
-import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.swatchColorOver
 import com.emberr.ui.theme.textColorFor
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
@@ -287,9 +286,10 @@ private fun SlashMenuItem(
                 is SlashMenuIcon.ColorDot -> SlashMenuColorDot(icon.color)
                 is SlashMenuIcon.NoteColorDot -> {
                     val isDarkTheme = LocalAppIsDark.current
+                    val color = HighlightColor.named(icon.colorName)
                     SlashMenuColorDot(
-                        if (icon.isTextColor) HighlightColor.named(icon.colorName).textColorFor(isDarkTheme)
-                        else noteHighlightColorFor(icon.colorName, isDarkTheme).compositeOver(MaterialTheme.colorScheme.background)
+                        if (icon.isTextColor) color.textColorFor(isDarkTheme)
+                        else color.swatchColorOver(MaterialTheme.colorScheme.background, isDarkTheme)
                     )
                 }
             }

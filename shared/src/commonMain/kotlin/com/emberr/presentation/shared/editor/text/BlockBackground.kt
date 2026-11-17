@@ -4,7 +4,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.BulletedListBlock
@@ -36,11 +35,9 @@ fun blockBackgroundsByRow(blocks: List<NoteBlock>): List<BlockBackground?> =
         )
     }
 
-fun blockBackgroundColor(colorName: String, isDarkTheme: Boolean): Color = noteHighlightColorFor(colorName, isDarkTheme)
-
 fun Modifier.drawBlockBackground(background: BlockBackground?, isDarkTheme: Boolean, startInset: Dp, endInset: Dp): Modifier {
     if (background == null) return this
-    val color = blockBackgroundColor(background.colorName, isDarkTheme)
+    val color = noteHighlightColorFor(background.colorName, isDarkTheme)
     return drawBehind {
         val left = startInset.toPx()
         val right = size.width - endInset.toPx()
