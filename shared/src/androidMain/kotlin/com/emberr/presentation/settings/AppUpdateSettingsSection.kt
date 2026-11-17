@@ -24,7 +24,7 @@ import org.koin.compose.koinInject
 @Composable
 actual fun AppUpdateSettingsSection() {
     val updateChecker = koinInject<AndroidUpdateChecker>()
-    if (updateChecker.installedVersion == null || updateChecker.isInstalledFromPlayStore) return
+    if (updateChecker.installedVersion == null || updateChecker.isDeliveredByPlay) return
 
     val checkState by updateChecker.state.collectAsState()
     val isAutomaticCheckEnabled by updateChecker.automaticCheckEnabledFlow

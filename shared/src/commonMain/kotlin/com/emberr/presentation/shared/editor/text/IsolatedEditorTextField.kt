@@ -774,22 +774,18 @@ fun IsolatedEditorTextField(
                         if (handled) return@onPreviewKeyEvent true
                     }
 
-                    val isPasteShortcut = event.type == KeyEventType.KeyDown &&
+                    val isCtrlV = event.type == KeyEventType.KeyDown &&
                         (event.isCtrlPressed || event.isMetaPressed) &&
-                        !event.isShiftPressed &&
                         !event.isAltPressed &&
                         event.key == Key.V
+                    val isPasteShortcut = isCtrlV && !event.isShiftPressed
                     val pastesImage = isPasteShortcut &&
                         !isCodeBlock &&
                         !isTextSelectedAcrossBlocks &&
                         ImageClipboard.holdsImageToPasteAsBlock()
                     if (pastesImage && onPasteImage()) return@onPreviewKeyEvent true
                     if (isPasteShortcut && pasteFormattedText()) return@onPreviewKeyEvent true
-                    val isPlainPasteShortcut = event.type == KeyEventType.KeyDown &&
-                        (event.isCtrlPressed || event.isMetaPressed) &&
-                        event.isShiftPressed &&
-                        !event.isAltPressed &&
-                        event.key == Key.V
+                    val isPlainPasteShortcut = isCtrlV && event.isShiftPressed
                     if (isPlainPasteShortcut && !isTextSelectedAcrossBlocks) {
                         pastePlainText()
                         return@onPreviewKeyEvent true

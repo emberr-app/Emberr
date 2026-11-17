@@ -534,7 +534,7 @@ fun TableBlockView(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScrollFromBackAndForwardButtons(scrollState)
+                    .horizontalScrollFromBackAndForwardButtons(scrollState, movesPaperGrain = false)
                     .paperGrainIgnoresScrollInside()
                     .horizontalScroll(scrollState)
             ) {

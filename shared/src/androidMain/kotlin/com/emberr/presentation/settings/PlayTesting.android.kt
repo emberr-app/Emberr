@@ -17,7 +17,7 @@ import org.koin.compose.koinInject
 @Composable
 actual fun PlayTestingSettingsRow() {
     val updateChecker = koinInject<AndroidUpdateChecker>()
-    if (updateChecker.isInstalledFromPlayStore) return
+    if (updateChecker.isDeliveredByPlay) return
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
 

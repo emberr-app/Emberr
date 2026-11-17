@@ -42,7 +42,7 @@ class AndroidUpdateChecker(
     private val checkScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val hasCheckedOnLaunch = AtomicBoolean(false)
 
-    val isInstalledFromPlayStore: Boolean by lazy {
+    val isDeliveredByPlay: Boolean by lazy {
         val installerPackageName = context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
         installerPackageName == PLAY_STORE_PACKAGE_NAME || isInstalledAsAppBundle()
     }
@@ -69,7 +69,7 @@ class AndroidUpdateChecker(
     fun setAutomaticCheckEnabled(enabled: Boolean) = settingsManager.saveAutomaticUpdateCheckEnabled(enabled)
 
     fun checkOnLaunchOnce() {
-        if (isInstalledFromPlayStore) return
+        if (isDeliveredByPlay) return
         if (!hasCheckedOnLaunch.compareAndSet(false, true)) return
         if (settingsManager.isAutomaticUpdateCheckEnabled()) {
             checkForUpdate(notifyWhenAvailable = true)
@@ -139,7 +139,7 @@ class AndroidUpdateChecker(
     }
 
     private fun releasePageIntent(): Intent {
-        val pageUrl = if (isInstalledFromPlayStore) {
+        val pageUrl = if (isDeliveredByPlay) {
             "https://play.google.com/store/apps/details?id=${context.packageName}"
         } else {
             LATEST_RELEASE_PAGE_URL

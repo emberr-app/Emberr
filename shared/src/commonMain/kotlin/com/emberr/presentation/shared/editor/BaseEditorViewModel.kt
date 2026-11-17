@@ -556,7 +556,6 @@ abstract class BaseEditorViewModel(
         scheduleAutosave()
     }
 
-
     protected fun modifyBlocks(action: (List<NoteBlock>) -> List<NoteBlock>) {
         lateinit var newList: List<NoteBlock>
         val currentList = _blocks.getAndUpdate { list ->

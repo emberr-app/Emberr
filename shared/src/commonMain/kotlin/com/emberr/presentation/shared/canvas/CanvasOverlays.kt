@@ -1720,7 +1720,7 @@ fun CanvasSelectionPill(
                 SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_box_color)) { showPalette = true }
                 EmberrDesktopMenu(expanded = showPalette, onDismissRequest = { showPalette = false }) {
                     CanvasColorPalette(
-                        swatchColorsByName = (listOf<String?>(null) + HighlightColor.entries.map { it.storageName }).map { colorName ->
+                        swatches = (listOf<String?>(null) + HighlightColor.entries.map { it.storageName }).map { colorName ->
                             colorName to canvasNodeBackgroundFor(colorName)
                         },
                         currentColorName = currentColorName,
@@ -1757,7 +1757,7 @@ fun CanvasEdgeSelectionPill(
             SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_arrow_color)) { showsColors = true }
             EmberrDesktopMenu(expanded = showsColors, onDismissRequest = { showsColors = false }) {
                 CanvasColorPalette(
-                    swatchColorsByName = strokeColorChoicesFor(CanvasStrokeTool.LINE).map { choice -> choice.colorName to choice.color },
+                    swatches = strokeColorChoicesFor(CanvasStrokeTool.LINE).map { choice -> choice.colorName to choice.color },
                     currentColorName = currentColorName,
                     onColorSelected = { colorName ->
                         onColorSelected(colorName)
@@ -1928,9 +1928,9 @@ private fun SelectionPillButton(icon: Painter, contentDescription: String, onCli
 }
 
 @Composable
-private fun CanvasColorPalette(swatchColorsByName: List<Pair<String?, Color>>, currentColorName: String?, onColorSelected: (String?) -> Unit) {
+private fun CanvasColorPalette(swatches: List<Pair<String?, Color>>, currentColorName: String?, onColorSelected: (String?) -> Unit) {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        swatchColorsByName.chunked(PALETTE_SWATCHES_PER_ROW).forEach { rowOfSwatches ->
+        swatches.chunked(PALETTE_SWATCHES_PER_ROW).forEach { rowOfSwatches ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 rowOfSwatches.forEach { (colorName, swatchColor) ->
                     val isCurrent = colorName == currentColorName

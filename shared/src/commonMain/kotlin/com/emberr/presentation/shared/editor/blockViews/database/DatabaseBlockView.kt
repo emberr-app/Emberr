@@ -546,7 +546,7 @@ private fun DatabaseBlockContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .onSizeChanged { tableViewportWidth = it.width }
-                            .horizontalScrollFromBackAndForwardButtons(scrollState)
+                            .horizontalScrollFromBackAndForwardButtons(scrollState, movesPaperGrain = false)
                             .paperGrainIgnoresScrollInside()
                             .horizontalScroll(scrollState)
                     ) {
