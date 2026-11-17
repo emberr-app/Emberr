@@ -11,7 +11,7 @@ private val yellowHighlight = Regex("""(?<!\\)==(?=\S)(.+?)(?<=\S)(?<!\\)==""")
 object MarkdownClipboardHtml {
 
     fun htmlOf(markdown: String): String? = runCatching {
-        val markdownWithHighlightTags = withYellowHighlightsAsTags(markdown)
+        val markdownWithHighlightTags = withYellowHighlightsAsTags(MarkdownEmptyLines.withExtraBlankLinesMarked(markdown))
         val flavour = GFMFlavourDescriptor()
         val root = MarkdownParser(flavour).buildMarkdownTreeFromString(markdownWithHighlightTags)
         HtmlGenerator(markdownWithHighlightTags, root, flavour).generateHtml()

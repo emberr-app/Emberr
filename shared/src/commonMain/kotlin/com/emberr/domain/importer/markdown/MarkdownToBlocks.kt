@@ -22,6 +22,7 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.util.export.MarkdownEmptyLines
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
@@ -114,7 +115,7 @@ internal object MarkdownToBlocks {
         baseIndentation: Int = 0,
         keepsEmberrNoteLinks: Boolean = false
     ): ConvertedMarkdown {
-        val markdownText: CharSequence = withBlockCommentsFenced(markdown)
+        val markdownText: CharSequence = MarkdownEmptyLines.withExtraBlankLinesMarked(withBlockCommentsFenced(markdown))
         val parsed = try {
             val root = MarkdownParser(
                 flavour = GFMFlavourDescriptor(),
@@ -249,7 +250,15 @@ private class MarkdownBlockBuilder(
             return
         }
         if (addStandaloneLink(paragraph, onlyChild, indentation)) return
+        if (addEmptyLines(document.textOf(paragraph), indentation)) return
         addInlineParts(inlinePartsOf(paragraph.children), indentation, ::textBlock)
+    }
+
+    private fun addEmptyLines(writtenText: String, indentation: Int): Boolean {
+        val lines = writtenText.trim('\n', '\r').lines()
+        if (!lines.all(MarkdownEmptyLines::isEmptyLineMarker)) return false
+        repeat(lines.size) { blocks += textBlock(StyledText.EMPTY, indentation) }
+        return true
     }
 
     private fun mathSourceOf(math: ASTNode): String = document.textOf(math).trim().removeSurrounding("\$\$").trim()
@@ -554,6 +563,7 @@ private class MarkdownBlockBuilder(
 
     private fun addHtmlBlock(htmlBlock: ASTNode, indentation: Int) {
         val html = document.textOf(htmlBlock).replace(htmlCommentPattern, "")
+        if (html.isNotBlank() && addEmptyLines(html, indentation)) return
         var textStart = 0
         htmlMediaTag.findAll(html).forEach { tag ->
             addHtmlText(html.substring(textStart, tag.range.first), indentation)

@@ -67,6 +67,31 @@ class MarkdownRoundTripTest {
     }
 
     @Test
+    fun emptyLinesBetweenBlocksSurviveExportCopyAndImport() {
+        val blocks = listOf(
+            TextBlock(id = "top", text = "Top"),
+            TextBlock(id = "first gap", text = ""),
+            TextBlock(id = "second gap", text = ""),
+            BulletedListBlock(id = "item", text = "Item"),
+            ToggleBlock(id = "toggle", text = "Toggle"),
+            TextBlock(id = "child", text = "Child", indentationLevel = 1),
+            TextBlock(id = "child gap", text = "", indentationLevel = 1),
+            TextBlock(id = "second child", text = "Child two", indentationLevel = 1),
+            TextBlock(id = "trailing gap", text = "")
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val copiedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks, marksEmptyLines = false)
+
+        assertEquals("Top\n\n&nbsp;\n\n&nbsp;\n\n- Item\n- ▸ Toggle\n\n  Child\n\n  &nbsp;\n\n  Child two", exportedMarkdown)
+        assertEquals("Top\n\n\n\n- Item\n- ▸ Toggle\n\n  Child\n\n\n  Child two", copiedMarkdown)
+        for (markdown in listOf(exportedMarkdown, copiedMarkdown)) {
+            val importedBlocks = ImportedNoteConverter.convert("Gaps.md", markdown, NoImportedLinks, now = 1L).blocks
+            assertEquals(exportedMarkdown, NoteMarkdownWriter.writeMarkdown(importedBlocks))
+        }
+    }
+
+    @Test
     fun taskDetailsExportedByEmberrComeBackOnTheSameTask() {
         val timeZone = TimeZone.currentSystemDefault()
         fun timestampAt(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
