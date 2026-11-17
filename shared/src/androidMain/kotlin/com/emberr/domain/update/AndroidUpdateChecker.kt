@@ -43,8 +43,11 @@ class AndroidUpdateChecker(
     private val hasCheckedOnLaunch = AtomicBoolean(false)
 
     val isInstalledFromPlayStore: Boolean by lazy {
-        context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName == PLAY_STORE_PACKAGE_NAME
+        val installerPackageName = context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        installerPackageName == PLAY_STORE_PACKAGE_NAME || isInstalledAsAppBundle()
     }
+
+    private fun isInstalledAsAppBundle(): Boolean = !context.applicationInfo.splitSourceDirs.isNullOrEmpty()
 
     private val httpClient by lazy {
         HttpClient {
