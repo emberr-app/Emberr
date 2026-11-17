@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroidSize
@@ -37,12 +38,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.isCtrlPressed
@@ -95,6 +106,7 @@ private const val ScaleWhenThumbnailBoundsAreUnknown = 0.92f
 private const val DismissDragHeightFraction = 0.18f
 private const val DismissFlingVelocity = 1200f
 private const val DismissShrinkAmount = 0.15f
+private const val CopyImageShortcutHint = "Ctrl+C"
 
 @Composable
 fun FullScreenImageScreen(
@@ -215,6 +227,9 @@ fun FullScreenImageScreen(
 
     KmpBackHandler(enabled = true) { closeFullScreen() }
 
+    val keyboardFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { keyboardFocusRequester.requestFocus() } }
+
     val hazeState = remember { HazeState() }
     val tint = MaterialTheme.colorScheme.primary
 
@@ -224,6 +239,16 @@ fun FullScreenImageScreen(
             .onGloballyPositioned { coordinates ->
                 containerSize = coordinates.size.toSize()
                 overlayPositionInRoot = coordinates.positionInRoot()
+            }
+            .focusRequester(keyboardFocusRequester)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                val isCopyShortcut = event.type == KeyEventType.KeyDown &&
+                    (event.isCtrlPressed || event.isMetaPressed) &&
+                    !event.isShiftPressed &&
+                    event.key == Key.C
+                if (isCopyShortcut && showsActionBar && hasLocalFile) onCopy()
+                isCopyShortcut
             }
     ) {
         Box(modifier = Modifier.fillMaxSize().hazeSource(state = hazeState)) {
@@ -433,7 +458,11 @@ fun FullScreenImageScreen(
 
                     Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
 
-                    IconTooltip(text = stringResource(Res.string.editor_copy_image), position = IconTooltipPosition.Above) {
+                    IconTooltip(
+                        text = stringResource(Res.string.editor_copy_image),
+                        position = IconTooltipPosition.Above,
+                        shortcutHint = CopyImageShortcutHint
+                    ) {
                         Icon(
                             painter = painterResource(Res.drawable.copy),
                             contentDescription = stringResource(Res.string.editor_copy_image_title_case),

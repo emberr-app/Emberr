@@ -207,10 +207,13 @@
     <string name="editor_failed_to_save_image">无法保存图片</string>
     <string name="editor_image_copied">图片已复制到剪贴板</string>
     <string name="editor_failed_to_copy_image">无法复制图片</string>
+    <string name="editor_image_pasted">图片已粘贴</string>
+    <string name="editor_failed_to_paste_image">无法粘贴图片</string>
     <string name="editor_failed_to_download_image">图片下载失败 - 点按重试</string>
     <string name="editor_downloading_image">正在下载图片...</string>
     <string name="editor_note_image">笔记图片</string>
     <string name="editor_paste_image_link_or_upload">粘贴图片链接，或上传图片</string>
+    <string name="editor_paste_image">粘贴图片</string>
     <string name="editor_upload_image">上传图片</string>
     <string name="editor_upload_image_title_case">上传图片</string>
     <string name="editor_take_photo">拍照</string>

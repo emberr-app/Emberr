@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">Görsel kaydedilemedi</string>
     <string name="editor_image_copied">Görsel panoya kopyalandı</string>
     <string name="editor_failed_to_copy_image">Görsel kopyalanamadı</string>
+    <string name="editor_image_pasted">Görsel yapıştırıldı</string>
+    <string name="editor_failed_to_paste_image">Görsel yapıştırılamadı</string>
     <string name="editor_failed_to_download_image">Görsel indirilemedi - yeniden denemek için dokunun</string>
     <string name="editor_downloading_image">Görsel indiriliyor...</string>
     <string name="editor_note_image">Not görseli</string>
     <string name="editor_paste_image_link_or_upload">Bir görsel bağlantısı yapıştırın veya görsel yükleyin</string>
+    <string name="editor_paste_image">Görsel yapıştır</string>
     <string name="editor_upload_image">Görsel yükle</string>
     <string name="editor_upload_image_title_case">Görsel yükle</string>
     <string name="editor_take_photo">Fotoğraf çek</string>

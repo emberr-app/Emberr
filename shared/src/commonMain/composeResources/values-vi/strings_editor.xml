@@ -207,10 +207,13 @@
     <string name="editor_failed_to_save_image">Không thể lưu ảnh</string>
     <string name="editor_image_copied">Đã sao chép ảnh vào bộ nhớ tạm</string>
     <string name="editor_failed_to_copy_image">Không thể sao chép ảnh</string>
+    <string name="editor_image_pasted">Đã dán ảnh</string>
+    <string name="editor_failed_to_paste_image">Không thể dán ảnh</string>
     <string name="editor_failed_to_download_image">Không thể tải ảnh xuống - nhấn để thử lại</string>
     <string name="editor_downloading_image">Đang tải ảnh xuống...</string>
     <string name="editor_note_image">Ảnh ghi chú</string>
     <string name="editor_paste_image_link_or_upload">Dán liên kết ảnh hoặc tải ảnh lên</string>
+    <string name="editor_paste_image">Dán ảnh</string>
     <string name="editor_upload_image">Tải ảnh lên</string>
     <string name="editor_upload_image_title_case">Tải ảnh lên</string>
     <string name="editor_take_photo">Chụp ảnh</string>

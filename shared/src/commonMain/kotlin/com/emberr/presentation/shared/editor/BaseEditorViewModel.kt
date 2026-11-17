@@ -81,6 +81,8 @@ import com.emberr.domain.model.withPin
 import com.emberr.domain.model.withTextAlignment
 import com.emberr.domain.model.withUpdatedAt
 import com.emberr.domain.table.withShape
+import com.emberr.domain.util.media.ClipboardImage
+import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.reminders.scheduleEventReminder
@@ -157,6 +159,8 @@ import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.StringResource
+import emberr.shared.generated.resources.editor_failed_to_paste_image
+import emberr.shared.generated.resources.editor_image_pasted
 import emberr.shared.generated.resources.notifications_unfinished_task
 
 @Stable
@@ -2966,6 +2970,55 @@ abstract class BaseEditorViewModel(
                     scheduleAutosave()
                 }
             }
+        }
+    }
+
+    fun pasteImageFromClipboard(blockId: String) {
+        viewModelScope.launch {
+            val localFileName = saveClipboardImageToMedia()
+            showNativeToast(getString(if (localFileName != null) Res.string.editor_image_pasted else Res.string.editor_failed_to_paste_image))
+            if (localFileName == null) return@launch
+            val now = System.currentTimeMillis()
+            var pastedBlockId: String? = null
+            modifyBlocks { list ->
+                spliceAtBlock(list, blockId) { mutable, index ->
+                    val currentBlock = mutable[index]
+                    val replacesEmptyLine = currentBlock is TextBlock && currentBlock.text.isEmpty()
+                    val imageBlock = ImageBlock(
+                        id = if (replacesEmptyLine) currentBlock.id else UUID.randomUUID().toString(),
+                        localFilePath = localFileName,
+                        indentationLevel = currentBlock.indentationLevel,
+                        isPinned = currentBlock.isPinned,
+                        updatedAt = now
+                    )
+                    pastedBlockId = imageBlock.id
+                    if (replacesEmptyLine) mutable[index] = imageBlock else mutable.add(index + 1, imageBlock)
+                }
+            }
+            pastedBlockId?.let { _focusRequest.value = FocusRequest(id = it) }
+            scheduleAutosave()
+        }
+    }
+
+    fun fillImageBlockFromClipboard(blockId: String) {
+        viewModelScope.launch {
+            val localFileName = saveClipboardImageToMedia()
+            showNativeToast(getString(if (localFileName != null) Res.string.editor_image_pasted else Res.string.editor_failed_to_paste_image))
+            if (localFileName == null) return@launch
+            val now = System.currentTimeMillis()
+            modifyBlocks { list -> mapBlockById(list, blockId) { if (it is ImageBlock) it.copy(localFilePath = localFileName, updatedAt = now) else it } }
+            scheduleAutosave()
+        }
+    }
+
+    private suspend fun saveClipboardImageToMedia(): String? {
+        val image = ImageClipboard.readImage() ?: return null
+        return withContext(Dispatchers.IO) {
+            val mediaInfo = when (image) {
+                is ClipboardImage.FromFile -> mediaStorageHelper.copyUriToInternalStorage(image.uriOrPath)
+                is ClipboardImage.FromPngBytes -> mediaStorageHelper.saveBytesToInternalStorage(image.bytes, extension = "png", mimeType = "image/png")
+            }
+            mediaInfo?.localFileName
         }
     }
 

@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">Failed to save image</string>
     <string name="editor_image_copied">Image copied to clipboard</string>
     <string name="editor_failed_to_copy_image">Failed to copy image</string>
+    <string name="editor_image_pasted">Image pasted</string>
+    <string name="editor_failed_to_paste_image">Failed to paste image</string>
     <string name="editor_failed_to_download_image">Failed to download image - tap to retry</string>
     <string name="editor_downloading_image">Downloading image...</string>
     <string name="editor_note_image">Note Image</string>
     <string name="editor_paste_image_link_or_upload">Paste an image link, or upload one</string>
+    <string name="editor_paste_image">Paste image</string>
     <string name="editor_upload_image">Upload image</string>
     <string name="editor_upload_image_title_case">Upload Image</string>
     <string name="editor_take_photo">Take photo</string>

@@ -77,7 +77,8 @@ internal fun NonTextBlockContent(
                 onRequestCamera = { actions.onRequestCamera(block.id) },
                 imageLinkFetch = imageLinkFetches[block.id],
                 onImageLinkSubmitted = { address -> actions.onImageLinkSubmitted(block.id, address) },
-                onDelete = { actions.onDeleteBlock(block.id) }
+                onDelete = { actions.onDeleteBlock(block.id) },
+                onPasteFromClipboard = { actions.onFillImageFromClipboard(block.id) }
             )
         }
         is DocumentBlock -> DocumentBlockView(

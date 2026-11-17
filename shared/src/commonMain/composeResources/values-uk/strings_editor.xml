@@ -210,10 +210,13 @@
     <string name="editor_failed_to_save_image">Не вдалося зберегти зображення</string>
     <string name="editor_image_copied">Зображення скопійовано в буфер обміну</string>
     <string name="editor_failed_to_copy_image">Не вдалося скопіювати зображення</string>
+    <string name="editor_image_pasted">Зображення вставлено</string>
+    <string name="editor_failed_to_paste_image">Не вдалося вставити зображення</string>
     <string name="editor_failed_to_download_image">Не вдалося завантажити зображення - торкніться, щоб повторити</string>
     <string name="editor_downloading_image">Завантаження зображення...</string>
     <string name="editor_note_image">Зображення нотатки</string>
     <string name="editor_paste_image_link_or_upload">Вставте посилання на зображення або завантажте його</string>
+    <string name="editor_paste_image">Вставити зображення</string>
     <string name="editor_upload_image">Завантажити зображення</string>
     <string name="editor_upload_image_title_case">Завантажити зображення</string>
     <string name="editor_take_photo">Зробити фото</string>

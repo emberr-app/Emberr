@@ -208,10 +208,13 @@
     <string name="editor_failed_to_save_image">इमेज सेव नहीं हो सकी</string>
     <string name="editor_image_copied">इमेज क्लिपबोर्ड पर कॉपी हो गई</string>
     <string name="editor_failed_to_copy_image">इमेज कॉपी नहीं हो सकी</string>
+    <string name="editor_image_pasted">इमेज पेस्ट हो गई</string>
+    <string name="editor_failed_to_paste_image">इमेज पेस्ट नहीं हो सकी</string>
     <string name="editor_failed_to_download_image">इमेज डाउनलोड नहीं हो सकी - फिर कोशिश करने के लिए टैप करें</string>
     <string name="editor_downloading_image">इमेज डाउनलोड हो रही है...</string>
     <string name="editor_note_image">नोट की इमेज</string>
     <string name="editor_paste_image_link_or_upload">इमेज का लिंक पेस्ट करें या कोई इमेज अपलोड करें</string>
+    <string name="editor_paste_image">इमेज पेस्ट करें</string>
     <string name="editor_upload_image">इमेज अपलोड करें</string>
     <string name="editor_upload_image_title_case">इमेज अपलोड करें</string>
     <string name="editor_take_photo">फ़ोटो लें</string>

@@ -441,7 +441,8 @@ fun NoteBlockItem(
 
                             TextFormatContextMenu(
                                 onToggleFormat = { actions.onToggleFormat(it) },
-                                markdownClipboardActions = markdownClipboardActions
+                                markdownClipboardActions = markdownClipboardActions,
+                                onPasteImage = if (block is CodeBlock) null else ({ actions.onPasteImage(block.id) })
                             ) {
                                 IsolatedEditorTextField(
                                     initialText = text,
@@ -491,7 +492,8 @@ fun NoteBlockItem(
                                         slashMenuFilteredItems.getOrNull(slashMenuSelectedIndex)?.action?.invoke()
                                     },
                                     onSlashMenuDismiss = onDismissSlashMenu,
-                                    onFormattingShortcut = { format -> actions.onFormattingShortcut(format) }
+                                    onFormattingShortcut = { format -> actions.onFormattingShortcut(format) },
+                                    onPasteImage = { actions.onPasteImage(block.id) }
                                 )
                             }
 

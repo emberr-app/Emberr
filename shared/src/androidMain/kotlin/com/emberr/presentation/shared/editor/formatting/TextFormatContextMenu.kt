@@ -7,6 +7,7 @@ import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 actual fun TextFormatContextMenu(
     onToggleFormat: (String) -> Unit,
     markdownClipboardActions: MarkdownClipboardActions?,
+    onPasteImage: (() -> Boolean)?,
     content: @Composable () -> Unit
 ) {
     content()
