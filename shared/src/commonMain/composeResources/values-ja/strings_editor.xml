@@ -3,6 +3,8 @@
     <string name="editor_block_text">テキスト</string>
     <string name="editor_block_heading_1">見出し1</string>
     <string name="editor_block_heading_2">見出し2</string>
+    <string name="editor_block_heading_3">見出し3</string>
+    <string name="editor_block_heading_4">見出し4</string>
     <string name="editor_block_todo_list">ToDoリスト</string>
     <string name="editor_block_bulleted_list">箇条書きリスト</string>
     <string name="editor_block_numbered_list">番号付きリスト</string>

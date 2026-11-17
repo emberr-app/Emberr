@@ -3,6 +3,8 @@
     <string name="editor_block_text">Teks</string>
     <string name="editor_block_heading_1">Judul 1</string>
     <string name="editor_block_heading_2">Judul 2</string>
+    <string name="editor_block_heading_3">Judul 3</string>
+    <string name="editor_block_heading_4">Judul 4</string>
     <string name="editor_block_todo_list">Daftar tugas</string>
     <string name="editor_block_bulleted_list">Daftar berpoin</string>
     <string name="editor_block_numbered_list">Daftar bernomor</string>

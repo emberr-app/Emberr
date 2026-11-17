@@ -48,23 +48,27 @@ private fun TextAlignment.toComposeTextAlign(): TextAlign = when (this) {
     TextAlignment.JUSTIFY -> TextAlign.Justify
 }
 
+private const val SmallestHeadingAlpha = 0.8f
+
 @Composable
 internal fun blockTextStyle(block: NoteBlock, isDarkTheme: Boolean): TextStyle {
     val baseStyle = when (block) {
         is HeadingBlock -> TextStyle(
             fontFamily = fontFamilyFor(LocalEmberrFontStyle.current),
-            fontSize = if (block.level == 1) {
-                if (isDesktopPlatform) 32.sp else 26.sp
-            } else {
-                if (isDesktopPlatform) 24.sp else 20.sp
+            fontSize = when (block.level) {
+                1 -> if (isDesktopPlatform) 32.sp else 26.sp
+                2 -> if (isDesktopPlatform) 24.sp else 20.sp
+                3 -> if (isDesktopPlatform) 20.sp else 18.sp
+                else -> 16.sp
             },
-            lineHeight = if (block.level == 1) {
-                if (isDesktopPlatform) 40.sp else 32.sp
-            } else {
-                if (isDesktopPlatform) 32.sp else 26.sp
+            lineHeight = when (block.level) {
+                1 -> if (isDesktopPlatform) 40.sp else 32.sp
+                2 -> if (isDesktopPlatform) 32.sp else 26.sp
+                3 -> if (isDesktopPlatform) 28.sp else 25.sp
+                else -> 24.sp
             },
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = if (block.level >= 4) MaterialTheme.colorScheme.onBackground.copy(alpha = SmallestHeadingAlpha) else MaterialTheme.colorScheme.onBackground
         )
         is CodeBlock -> MaterialTheme.typography.bodyLarge.copy(
             fontFamily = FontFamily.Monospace,

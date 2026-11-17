@@ -3,6 +3,8 @@
     <string name="editor_block_text">文本</string>
     <string name="editor_block_heading_1">标题 1</string>
     <string name="editor_block_heading_2">标题 2</string>
+    <string name="editor_block_heading_3">标题 3</string>
+    <string name="editor_block_heading_4">标题 4</string>
     <string name="editor_block_todo_list">待办列表</string>
     <string name="editor_block_bulleted_list">项目符号列表</string>
     <string name="editor_block_numbered_list">编号列表</string>

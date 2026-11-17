@@ -200,6 +200,8 @@ fun EditorToolbar(
             KeyboardToolbarItem.TEXT -> onChangeBlockType("text")
             KeyboardToolbarItem.HEADING_1 -> onChangeBlockType("h1")
             KeyboardToolbarItem.HEADING_2 -> onChangeBlockType("h2")
+            KeyboardToolbarItem.HEADING_3 -> onChangeBlockType("h3")
+            KeyboardToolbarItem.HEADING_4 -> onChangeBlockType("h4")
             KeyboardToolbarItem.CHECKBOX -> onChangeBlockType("checkbox")
             KeyboardToolbarItem.BULLETED_LIST -> onChangeBlockType("bullet")
             KeyboardToolbarItem.NUMBERED_LIST -> onChangeBlockType("number")

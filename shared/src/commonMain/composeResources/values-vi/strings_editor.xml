@@ -3,6 +3,8 @@
     <string name="editor_block_text">Văn bản</string>
     <string name="editor_block_heading_1">Tiêu đề 1</string>
     <string name="editor_block_heading_2">Tiêu đề 2</string>
+    <string name="editor_block_heading_3">Tiêu đề 3</string>
+    <string name="editor_block_heading_4">Tiêu đề 4</string>
     <string name="editor_block_todo_list">Danh sách việc cần làm</string>
     <string name="editor_block_bulleted_list">Danh sách dấu đầu dòng</string>
     <string name="editor_block_numbered_list">Danh sách đánh số</string>

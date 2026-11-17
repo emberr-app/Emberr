@@ -97,6 +97,8 @@ import emberr.shared.generated.resources.editor_block_database
 import emberr.shared.generated.resources.editor_block_document_file
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
+import emberr.shared.generated.resources.editor_block_heading_3
+import emberr.shared.generated.resources.editor_block_heading_4
 import emberr.shared.generated.resources.editor_block_image
 import emberr.shared.generated.resources.editor_block_link_to_canvas
 import emberr.shared.generated.resources.editor_block_link_to_database
@@ -147,6 +149,8 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_block_text,
     Res.string.editor_block_heading_1,
     Res.string.editor_block_heading_2,
+    Res.string.editor_block_heading_3,
+    Res.string.editor_block_heading_4,
     Res.string.editor_block_todo_list,
     Res.string.editor_block_bulleted_list,
     Res.string.editor_block_numbered_list,
@@ -255,6 +259,8 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_text], Icons.AutoMirrored.Filled.Subject) { onChangeBlockType("text") },
         SlashMenuItemData(labels[Res.string.editor_block_heading_1], SlashMenuIcon.Label("H1")) { onChangeBlockType("h1") },
         SlashMenuItemData(labels[Res.string.editor_block_heading_2], SlashMenuIcon.Label("H2")) { onChangeBlockType("h2") },
+        SlashMenuItemData(labels[Res.string.editor_block_heading_3], SlashMenuIcon.Label("H3")) { onChangeBlockType("h3") },
+        SlashMenuItemData(labels[Res.string.editor_block_heading_4], SlashMenuIcon.Label("H4")) { onChangeBlockType("h4") },
         SlashMenuItemData(labels[Res.string.editor_block_todo_list], Res.drawable.check_square) { onChangeBlockType("checkbox") },
         SlashMenuItemData(labels[Res.string.editor_block_bulleted_list], Res.drawable.unordered_list, 15.dp) { onChangeBlockType("bullet") },
         SlashMenuItemData(labels[Res.string.editor_block_numbered_list], Res.drawable.ordered_list, 14.dp) { onChangeBlockType("number") },

@@ -3,6 +3,8 @@
     <string name="editor_block_text">टेक्स्ट</string>
     <string name="editor_block_heading_1">हेडिंग 1</string>
     <string name="editor_block_heading_2">हेडिंग 2</string>
+    <string name="editor_block_heading_3">हेडिंग 3</string>
+    <string name="editor_block_heading_4">हेडिंग 4</string>
     <string name="editor_block_todo_list">काम की सूची</string>
     <string name="editor_block_bulleted_list">बुलेट सूची</string>
     <string name="editor_block_numbered_list">क्रमांकित सूची</string>

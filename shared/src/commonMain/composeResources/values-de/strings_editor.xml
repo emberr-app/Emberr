@@ -3,6 +3,8 @@
     <string name="editor_block_text">Text</string>
     <string name="editor_block_heading_1">Überschrift 1</string>
     <string name="editor_block_heading_2">Überschrift 2</string>
+    <string name="editor_block_heading_3">Überschrift 3</string>
+    <string name="editor_block_heading_4">Überschrift 4</string>
     <string name="editor_block_todo_list">Aufgabenliste</string>
     <string name="editor_block_bulleted_list">Aufzählung</string>
     <string name="editor_block_numbered_list">Nummerierte Liste</string>

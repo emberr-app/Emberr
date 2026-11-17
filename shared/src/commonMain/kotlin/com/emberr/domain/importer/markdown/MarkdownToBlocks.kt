@@ -222,7 +222,12 @@ private class MarkdownBlockBuilder(
         val content = heading.children.firstOrNull {
             it.type == MarkdownTokenTypes.ATX_CONTENT || it.type == MarkdownTokenTypes.SETEXT_CONTENT
         } ?: return
-        val level = if (heading.type in firstLevelHeadingTypes) 1 else 2
+        val level = when (heading.type) {
+            in firstLevelHeadingTypes -> 1
+            MarkdownElementTypes.ATX_2, MarkdownElementTypes.SETEXT_2 -> 2
+            MarkdownElementTypes.ATX_3 -> 3
+            else -> 4
+        }
         addInlineParts(inlinePartsOf(content.children), indentation) { styledText, blockIndentation ->
             HeadingBlock(
                 id = newBlockId(),

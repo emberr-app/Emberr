@@ -3,6 +3,8 @@
     <string name="editor_block_text">Testo</string>
     <string name="editor_block_heading_1">Titolo 1</string>
     <string name="editor_block_heading_2">Titolo 2</string>
+    <string name="editor_block_heading_3">Titolo 3</string>
+    <string name="editor_block_heading_4">Titolo 4</string>
     <string name="editor_block_todo_list">Elenco di attività</string>
     <string name="editor_block_bulleted_list">Elenco puntato</string>
     <string name="editor_block_numbered_list">Elenco numerato</string>

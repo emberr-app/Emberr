@@ -183,7 +183,8 @@ fun MarkdownText(
                             fontSize = when (block.level) {
                                 1 -> 22.sp
                                 2 -> 19.sp
-                                else -> 17.sp
+                                3 -> 17.sp
+                                else -> 16.sp
                             },
                             fontWeight = FontWeight.Bold
                         )
