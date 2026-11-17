@@ -2,15 +2,14 @@ package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.label
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData
-import com.emberr.presentation.shared.editor.text.blockBackgroundColor
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
+import com.emberr.ui.theme.swatchColorOver
 import com.emberr.ui.theme.textColorFor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.background_color
@@ -52,7 +51,7 @@ internal fun colorMenuItem(
                     ) + HighlightColor.entries.map { color ->
                         SlashMenuItemData(
                             color.label(),
-                            SlashMenuIcon.ColorDot(blockBackgroundColor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor))
+                            SlashMenuIcon.ColorDot(color.swatchColorOver(noteBackgroundColor, isDarkTheme))
                         ) {
                             setBackgroundColor(color.storageName)
                         }

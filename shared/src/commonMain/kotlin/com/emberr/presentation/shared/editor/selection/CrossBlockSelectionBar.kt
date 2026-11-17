@@ -38,6 +38,8 @@ import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
+import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
+import com.emberr.presentation.shared.editor.formatting.HighlightFormatName
 import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.clipboard_text3
@@ -80,13 +82,9 @@ fun CrossBlockSelectionBar(
     actions: TextSelectionMenuActions
 ) {
     val isShown by remember(selection) { derivedStateOf { selection.isActive && !selection.isBeingTouched } }
-    var isChoosingHighlightColor by remember { mutableStateOf(false) }
-    var isChoosingColor by remember { mutableStateOf(false) }
+    var openColorPicker by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(isShown) {
-        if (!isShown) {
-            isChoosingHighlightColor = false
-            isChoosingColor = false
-        }
+        if (!isShown) openColorPicker = null
     }
 
     Layout(
@@ -94,10 +92,8 @@ fun CrossBlockSelectionBar(
             if (isShown) {
                 SelectionBarContent(
                     actions = actions,
-                    isChoosingHighlightColor = isChoosingHighlightColor,
-                    onChoosingHighlightColorChange = { isChoosingHighlightColor = it },
-                    isChoosingColor = isChoosingColor,
-                    onChoosingColorChange = { isChoosingColor = it }
+                    openColorPicker = openColorPicker,
+                    onOpenColorPickerChange = { openColorPicker = it }
                 )
             }
         },
@@ -127,10 +123,8 @@ fun CrossBlockSelectionBar(
 @Composable
 private fun SelectionBarContent(
     actions: TextSelectionMenuActions,
-    isChoosingHighlightColor: Boolean,
-    onChoosingHighlightColorChange: (Boolean) -> Unit,
-    isChoosingColor: Boolean,
-    onChoosingColorChange: (Boolean) -> Unit
+    openColorPicker: String?,
+    onOpenColorPickerChange: (String?) -> Unit
 ) {
     val tint = MaterialTheme.colorScheme.primary
     val toggleFormat = actions.toggleFormat
@@ -142,24 +136,24 @@ private fun SelectionBarContent(
             .background(MaterialTheme.colorScheme.surface)
             .pointerInput(Unit) { detectTapGestures { } }
     ) {
-        if (isChoosingHighlightColor && toggleFormat != null) {
+        if (openColorPicker == HighlightFormatName && toggleFormat != null) {
             Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 HighlightColorCircles(
                     onColorChosen = { formatWithColor ->
-                        onChoosingHighlightColorChange(false)
+                        onOpenColorPickerChange(null)
                         toggleFormat(formatWithColor)
                     },
-                    onClose = { onChoosingHighlightColorChange(false) }
+                    onClose = { onOpenColorPickerChange(null) }
                 )
             }
-        } else if (isChoosingColor && toggleFormat != null) {
+        } else if (openColorPicker == ColorPickerFormatName && toggleFormat != null) {
             Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 TextAndBackgroundColorCircles(
                     onColorChosen = { formatWithColor ->
-                        onChoosingColorChange(false)
+                        onOpenColorPickerChange(null)
                         toggleFormat(formatWithColor)
                     },
-                    onClose = { onChoosingColorChange(false) }
+                    onClose = { onOpenColorPickerChange(null) }
                 )
             }
         } else {
@@ -182,8 +176,8 @@ private fun SelectionBarContent(
                     SelectionBarButton(Res.drawable.italic, stringResource(Res.string.editor_format_italic), 14.dp) { toggleFormat("italic") }
                     SelectionBarButton(Res.drawable.text_x, stringResource(Res.string.editor_format_strikethrough), 16.dp) { toggleFormat("strike") }
                     SelectionBarButton(Res.drawable.underline, stringResource(Res.string.editor_format_underline), 16.dp) { toggleFormat("underline") }
-                    SelectionBarButton(Res.drawable.text_highlight, stringResource(Res.string.editor_format_highlight), 19.dp) { onChoosingHighlightColorChange(true) }
-                    SelectionBarButton(Res.drawable.background_color, stringResource(Res.string.editor_color), 18.dp) { onChoosingColorChange(true) }
+                    SelectionBarButton(Res.drawable.text_highlight, stringResource(Res.string.editor_format_highlight), 19.dp) { onOpenColorPickerChange(HighlightFormatName) }
+                    SelectionBarButton(Res.drawable.background_color, stringResource(Res.string.editor_color), 18.dp) { onOpenColorPickerChange(ColorPickerFormatName) }
                 }
             }
         }

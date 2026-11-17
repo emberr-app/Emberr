@@ -1,6 +1,7 @@
 package com.emberr.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.emberr.domain.model.GREY_HIGHLIGHT_HEX
 import com.emberr.domain.model.LIME_HIGHLIGHT_HEX
 import com.emberr.domain.model.PINK_HIGHLIGHT_HEX
@@ -40,6 +41,9 @@ private const val NoteHighlightAlpha = 0.6f
 
 fun noteHighlightColorFor(storageName: String?, isDarkTheme: Boolean): Color =
     highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)
+
+fun HighlightColor.swatchColorOver(noteBackground: Color, isDarkTheme: Boolean): Color =
+    backgroundFor(isDarkTheme).copy(alpha = NoteHighlightAlpha).compositeOver(noteBackground)
 
 private class TextShades(val onLightTheme: Color, val onDarkTheme: Color)
 

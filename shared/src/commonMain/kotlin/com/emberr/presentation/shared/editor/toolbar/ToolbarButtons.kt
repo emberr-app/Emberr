@@ -4,10 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,14 +25,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.EmberrShadowElevation
@@ -43,10 +40,13 @@ import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.editor.formatting.ColorSectionHeading
+import com.emberr.presentation.shared.editor.formatting.HighlightFormatName
+import com.emberr.presentation.shared.editor.formatting.formatWithColor
 import com.emberr.presentation.shared.editor.formatting.removeHighlightMark
 import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.ui.theme.HighlightColor
-import com.emberr.ui.theme.noteHighlightColorFor
+import com.emberr.ui.theme.swatchColorOver
 import com.emberr.ui.theme.textColorFor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
@@ -99,9 +99,8 @@ internal fun InlineFormatButtons(
 internal fun FloatingHighlightColors(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
     val noteBackgroundColor = MaterialTheme.colorScheme.background
     FloatingColorSwatches(
-        formatName = "highlight",
-        fillColorOf = { color, isDarkTheme -> noteHighlightColorFor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor) },
-        onColorChosen = onColorChosen,
+        fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+        onColorNameChosen = { colorName -> onColorChosen(formatWithColor(HighlightFormatName, colorName)) },
         onClose = onClose
     )
 }
@@ -109,7 +108,8 @@ internal fun FloatingHighlightColors(onColorChosen: (String) -> Unit, onClose: (
 @Composable
 internal fun FloatingTextAndBackgroundColors(
     hazeState: HazeState,
-    onColorChosen: (String) -> Unit,
+    onTextColorChosen: (String?) -> Unit,
+    onBackgroundColorChosen: (String?) -> Unit,
     onClose: () -> Unit,
     showsBlockBackground: Boolean = true
 ) {
@@ -126,22 +126,16 @@ internal fun FloatingTextAndBackgroundColors(
             .emberrBlur(hazeState, EmberrBlur.Regular)
     ) {
         Column {
-            FloatingColorSwatchesHeading(stringResource(Res.string.editor_text_color), onClose = onClose)
+            ColorSectionHeading(stringResource(Res.string.editor_text_color), FloatingHeadingPadding, FloatingCloseIconSize, onClose = onClose)
             FloatingColorSwatches(
-                formatName = "textcolor",
                 fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
-                onColorChosen = onColorChosen,
-                onClose = onClose,
-                showsCloseButton = false
+                onColorNameChosen = onTextColorChosen
             )
             if (showsBlockBackground) {
-                FloatingColorSwatchesHeading(stringResource(Res.string.editor_block_background))
+                ColorSectionHeading(stringResource(Res.string.editor_block_background), FloatingHeadingPadding, FloatingCloseIconSize)
                 FloatingColorSwatches(
-                    formatName = "background",
-                    fillColorOf = { color, isDarkTheme -> noteHighlightColorFor(color.storageName, isDarkTheme).compositeOver(noteBackgroundColor) },
-                    onColorChosen = onColorChosen,
-                    onClose = onClose,
-                    showsCloseButton = false
+                    fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+                    onColorNameChosen = onBackgroundColorChosen
                 )
             }
         }
@@ -149,38 +143,10 @@ internal fun FloatingTextAndBackgroundColors(
 }
 
 @Composable
-private fun FloatingColorSwatchesHeading(title: String, onClose: (() -> Unit)? = null) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-            modifier = Modifier.weight(1f)
-        )
-        if (onClose != null) {
-            Icon(
-                Icons.Default.Close,
-                stringResource(Res.string.editor_close_colours),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                modifier = Modifier
-                    .size(16.dp)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
-            )
-        }
-    }
-}
-
-@Composable
 private fun FloatingColorSwatches(
-    formatName: String,
     fillColorOf: (color: HighlightColor, isDarkTheme: Boolean) -> Color,
-    onColorChosen: (String) -> Unit,
-    onClose: () -> Unit,
-    showsCloseButton: Boolean = true
+    onColorNameChosen: (String?) -> Unit,
+    onClose: (() -> Unit)? = null
 ) {
     val isDarkTheme = LocalAppIsDark.current
 
@@ -192,7 +158,7 @@ private fun FloatingColorSwatches(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (showsCloseButton) {
+        if (onClose != null) {
             FloatingSwatch(
                 fillColor = MaterialTheme.colorScheme.background,
                 onClick = onClose
@@ -209,13 +175,13 @@ private fun FloatingColorSwatches(
         FloatingSwatch(
             fillColor = MaterialTheme.colorScheme.background,
             showsRemoveMark = true,
-            onClick = { onColorChosen("$formatName:none") }
+            onClick = { onColorNameChosen(null) }
         )
 
         HighlightColor.entries.forEach { highlightColor ->
             FloatingSwatch(
                 fillColor = fillColorOf(highlightColor, isDarkTheme),
-                onClick = { onColorChosen("$formatName:${highlightColor.storageName}") }
+                onClick = { onColorNameChosen(highlightColor.storageName) }
             )
         }
     }
@@ -245,6 +211,8 @@ private fun FloatingSwatch(
 
 private val ToolbarButtonSize = 34.dp
 private val FloatingSwatchSize = 30.dp
+private val FloatingHeadingPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp)
+private val FloatingCloseIconSize = 16.dp
 
 @Composable
 internal fun ToolbarButton(

@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextAlignment
-import com.emberr.domain.model.canHaveBackgroundColor
+import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.textAlignmentOrNull
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
@@ -235,11 +235,17 @@ fun BlockSelectionMenuContent(
                 )
             }
 
-            if (onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBackgroundColor() }) {
+            if (onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBlockColors() }) {
                 add(
                     colorMenuItem(
-                        onSetTextColor = { colorName -> closeThen { onSetTextColor(colorName) }() },
-                        onSetBackgroundColor = { colorName -> closeThen { onSetBackgroundColor(colorName) }() }
+                        onSetTextColor = { colorName ->
+                            onCloseMenu()
+                            onSetTextColor(colorName)
+                        },
+                        onSetBackgroundColor = { colorName ->
+                            onCloseMenu()
+                            onSetBackgroundColor(colorName)
+                        }
                     )
                 )
             }

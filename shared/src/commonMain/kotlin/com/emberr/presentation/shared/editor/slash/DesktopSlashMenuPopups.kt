@@ -23,8 +23,10 @@ import com.emberr.presentation.shared.editor.links.CanvasLinkMenu
 import com.emberr.presentation.shared.editor.links.DatabaseLinkMenu
 import com.emberr.presentation.shared.editor.links.NoteLinkMenu
 import com.emberr.presentation.shared.editor.EditorActions
+import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
+import com.emberr.presentation.shared.editor.formatting.HighlightFormatName
 
-private val formatsChosenWithColorCircles = setOf("highlight", "color")
+private val formatsChosenWithColorCircles = setOf(HighlightFormatName, ColorPickerFormatName)
 
 @Composable
 internal fun rememberSlashMenuSections(

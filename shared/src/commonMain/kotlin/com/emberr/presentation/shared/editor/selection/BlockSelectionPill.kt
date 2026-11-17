@@ -34,7 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.LinkedNoteBlock
-import com.emberr.domain.model.canHaveBackgroundColor
+import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
@@ -112,7 +112,7 @@ fun BlockSelectionPill(
     val selectedLinkedNoteBlock = selectedBlocks.singleOrNull() as? LinkedNoteBlock
     var showLinkedNoteOptions by remember { mutableStateOf(false) }
     var isChoosingColor by remember { mutableStateOf(false) }
-    val showsColorButton = onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBackgroundColor() }
+    val showsColorButton = onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBlockColors() }
 
     val tint = MaterialTheme.colorScheme.primary
 
@@ -126,10 +126,8 @@ fun BlockSelectionPill(
             if (isChoosingColor && showsColorButton) {
                 FloatingTextAndBackgroundColors(
                     hazeState = hazeState,
-                    onColorChosen = { chosen ->
-                        val colorName = chosen.substringAfter(':').takeUnless { it == "none" }
-                        if (chosen.startsWith("textcolor:")) onSetTextColor?.invoke(colorName) else onSetBackgroundColor?.invoke(colorName)
-                    },
+                    onTextColorChosen = onSetTextColor,
+                    onBackgroundColorChosen = onSetBackgroundColor,
                     onClose = { isChoosingColor = false }
                 )
             }
