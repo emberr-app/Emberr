@@ -62,7 +62,7 @@ fun mentionMenuSections(
     val noteEntries = buildList {
         add(SlashMenuItemData(labels.createNewNote, SlashMenuIcon.Drawable(Res.drawable.doc_text_plus), onCreateBlankNote))
         notes.take(shownNoteCount).forEach { note ->
-            val icon = note.icon?.let { SlashMenuIcon.Label(it) } ?: SlashMenuIcon.Drawable(Res.drawable.doc_text)
+            val icon = note.icon?.let { SlashMenuIcon.NoteIcon(it) } ?: SlashMenuIcon.Drawable(Res.drawable.doc_text)
             add(SlashMenuItemData(labels.noteTitleNames.shown(note.title), icon) { onPick(note) })
         }
         if (notes.size > shownNoteCount) add(loadMoreEntry(labels.loadMore, onShowMoreNotes))

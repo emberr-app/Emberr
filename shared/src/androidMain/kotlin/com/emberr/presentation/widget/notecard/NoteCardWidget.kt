@@ -49,6 +49,7 @@ import com.emberr.MainActivity
 import com.emberr.R
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.WidgetNoteIconImage
 import com.emberr.presentation.widget.WidgetNoteSource
 import com.emberr.presentation.widget.surfaceColor
 import com.emberr.presentation.widget.highlightColor
@@ -176,7 +177,8 @@ internal fun NoteCardWidgetBody(
 
 @Composable
 private fun NoteCard(content: NoteCardWidgetContent, openNoteAction: Action) {
-    val hasIcon = content.icon != null
+    val iconImagePath = content.iconImageAbsolutePath
+    val hasIcon = content.icon != null || iconImagePath != null
     val hasCanvasIcon = content.isCanvas && !hasIcon
     val hasCoverBand = content.coverImageAbsolutePath != null || content.isCanvas || hasIcon
     val titleTopPadding = if (hasIcon || hasCanvasIcon) iconOverhang + titleGapBelowIcon else cardTextVerticalPadding
@@ -236,7 +238,11 @@ private fun NoteCard(content: NoteCardWidgetContent, openNoteAction: Action) {
             }
         }
 
-        if (hasIcon) {
+        if (iconImagePath != null) {
+            Box(modifier = GlanceModifier.padding(start = noteContentSidePadding, top = coverBandHeight - iconOverhang)) {
+                WidgetNoteIconImage(iconImagePath, content.isIconImageTintable, primaryTextColor, canvasIconSize)
+            }
+        } else if (hasIcon) {
             Text(
                 text = content.icon.orEmpty(),
                 style = TextStyle(color = primaryTextColor, fontSize = 24.sp),

@@ -10,5 +10,7 @@ data class NoteCardWidgetContent(
     val icon: String?,
     val isFavorite: Boolean,
     val isCanvas: Boolean,
-    val coverImageAbsolutePath: String?
+    val coverImageAbsolutePath: String?,
+    val iconImageAbsolutePath: String? = null,
+    val isIconImageTintable: Boolean = false
 )

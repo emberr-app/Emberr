@@ -1,0 +1,14 @@
+{
+  "uniqueId": "dqev:reicon",
+  "artifactVersion": "1.2.5",
+  "name": "Reicon",
+  "description": "Icons in the note icon picker. Built using elements from Solar Icons by 480 Design (CC BY 4.0) and Zappicon.",
+  "website": "https://reicon.dev",
+  "developers": [],
+  "scm": {
+    "url": "https://github.com/dqev/reicon"
+  },
+  "licenses": [
+    "reicon-mit"
+  ]
+}

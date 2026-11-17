@@ -37,6 +37,7 @@ import com.emberr.presentation.shared.components.phraseParts
 import com.emberr.presentation.shared.components.shownFolderName
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.components.shownSpaceName
+import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.presentation.shared.rememberStableStatusBarsPadding
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
@@ -1565,12 +1566,15 @@ fun NoteCard(
                     overflow = TextOverflow.Ellipsis)
             }
         }
-        if (hasIcon) Text(
-            text = note.icon,
-            fontSize = 22.sp,
+        if (hasIcon) NoteIconView(
+            savedIcon = note.icon,
+            iconSize = 22.dp,
+            tint = titleColor,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp)
                 .offset(y = coverHeight - iconOverhang)
-        )
+        ) { emoji ->
+            Text(text = emoji, fontSize = 22.sp)
+        }
         if (hasCanvasIcon) Icon(
             painterResource(Res.drawable.group),
             contentDescription = stringResource(Res.string.home_canvas),
@@ -1864,7 +1868,9 @@ private fun TemplateRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
             if (!template.icon.isNullOrEmpty()) {
-                Text(template.icon, fontSize = 15.sp)
+                NoteIconView(savedIcon = template.icon, iconSize = 16.dp) { emoji ->
+                    Text(emoji, fontSize = 15.sp)
+                }
             } else {
                 Icon(
                     painter = painterResource(Res.drawable.file_text),

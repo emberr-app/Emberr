@@ -44,6 +44,7 @@ import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
+import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.noteHighlightColorFor
@@ -279,6 +280,9 @@ private fun SlashMenuItem(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
+                is SlashMenuIcon.NoteIcon -> NoteIconView(savedIcon = icon.savedIcon, iconSize = SlashMenuIconSize) { emoji ->
+                    Text(emoji, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                }
                 is SlashMenuIcon.ColorDot -> SlashMenuColorDot(icon.color)
                 is SlashMenuIcon.NoteColorDot -> {
                     val isDarkTheme = LocalAppIsDark.current

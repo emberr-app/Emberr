@@ -18,6 +18,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.components_create_new_note
 import emberr.shared.generated.resources.components_link_to_note
@@ -83,7 +84,9 @@ fun NotePickerDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (note.icon != null) {
-                    Text(note.icon, style = MaterialTheme.typography.bodyLarge)
+                    NoteIconView(savedIcon = note.icon, iconSize = 18.dp) { emoji ->
+                        Text(emoji, style = MaterialTheme.typography.bodyLarge)
+                    }
                 } else {
                     Icon(painterResource(Res.drawable.doc_text), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 }
