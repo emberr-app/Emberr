@@ -135,7 +135,7 @@ class VoiceTaskSessionTest {
     }
 
     @Test
-    fun aNewRunAfterTappingTheOrbIsKeptSeparateFromTheLastOne() = runTest {
+    fun aNewRunAfterTappingTheMicIsKeptSeparateFromTheLastOne() = runTest {
         val recognizer = FakeVoiceRecognizer()
         val session = createSession(recognizer)
         session.startListening(onPermissionNeeded = {})

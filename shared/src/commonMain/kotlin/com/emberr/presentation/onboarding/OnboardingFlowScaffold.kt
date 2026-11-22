@@ -65,7 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrGhost
+import com.emberr.presentation.shared.components.EmberrLogo
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.stableStatusBarsPadding
 import emberr.shared.generated.resources.Res
@@ -98,7 +98,7 @@ private val SkipTapPadding = 12.dp
 private val DesktopSkipInset = 48.dp
 private val MobileSkipInset = 14.dp
 private val SkipLabelReserve = 22.dp
-private val DesktopEmberrGhostBoxSize = 56.dp
+private val DesktopEmberrLogoBoxSize = 56.dp
 private val MobileSystemBarsReserve = 48.dp
 private val WideMinStatementSpace = 160.dp
 private val CompactMinStatementSpace = 175.dp
@@ -126,7 +126,7 @@ fun OnboardingFlowScaffold(
     onSwipeBackward: (() -> Unit)?,
     panel: @Composable ColumnScope.() -> Unit,
     bottomBar: @Composable () -> Unit,
-    showFloatingEmberrGhost: Boolean = false
+    showFloatingEmberrLogo: Boolean = false
 ) {
     val grainBrush = rememberGrainBrush(speckColor = MaterialTheme.colorScheme.onBackground)
     val silk = if (ShowTexturedBackground) rememberOnboardingSilk() else null
@@ -269,19 +269,19 @@ fun OnboardingFlowScaffold(
                 modifier = Modifier.fillMaxSize()
             )
 
-            if (showFloatingEmberrGhost && isDesktopPlatform) {
+            if (showFloatingEmberrLogo && isDesktopPlatform) {
                 val skipLabelCenterY = skipInset + SkipTapPadding + SkipLabelReserve / 2
-                EmberrGhost(
+                EmberrLogo(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(
                             start = skipInset + SkipTapPadding / 2,
-                            top = skipLabelCenterY - DesktopEmberrGhostBoxSize / 2
+                            top = skipLabelCenterY - DesktopEmberrLogoBoxSize / 2
                         )
-                        .size(DesktopEmberrGhostBoxSize)
+                        .size(DesktopEmberrLogoBoxSize)
                 )
-            } else if (showFloatingEmberrGhost) {
-                FloatingEmberrGhost(modifier = Modifier.fillMaxSize())
+            } else if (showFloatingEmberrLogo) {
+                FloatingEmberrLogo(modifier = Modifier.fillMaxSize())
             }
         }
     }

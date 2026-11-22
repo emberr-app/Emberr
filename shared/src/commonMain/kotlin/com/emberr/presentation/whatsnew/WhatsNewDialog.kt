@@ -66,7 +66,7 @@ import coil3.request.ImageRequest
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrFrontGhost
+import com.emberr.presentation.shared.components.EmberrPeekingLogo
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.LocalDialogWindowTitleBar
 import com.emberr.presentation.shared.components.TopBarIconButton
@@ -102,7 +102,7 @@ import emberr.shared.generated.resources.whatsnew_version
 import emberr.shared.generated.resources.whatsnew_whats_new_question
 import org.jetbrains.compose.resources.stringResource
 
-private val UpdatePeekGhostSize = 56.dp
+private val UpdatePeekLogoSize = 56.dp
 private val UpdatePeekVisibleHeight = 32.dp
 private val UpdatePeekDelayAfterLaunch = 800.milliseconds
 private val UpdatePeekGoodbyeDuration = 1500.milliseconds
@@ -173,7 +173,7 @@ fun EmberrUpdatePeek(
 
         Spacer(Modifier.height(6.dp))
 
-        PeekingGhost(isPeeking = isPeeking)
+        PeekingLogo(isPeeking = isPeeking)
     }
 
     if (isDialogOpen) {
@@ -187,10 +187,10 @@ fun EmberrUpdatePeek(
 }
 
 @Composable
-private fun PeekingGhost(isPeeking: Boolean) {
+private fun PeekingLogo(isPeeking: Boolean) {
     Box(
         modifier = Modifier
-            .size(width = UpdatePeekGhostSize, height = UpdatePeekVisibleHeight)
+            .size(width = UpdatePeekLogoSize, height = UpdatePeekVisibleHeight)
             .clipToBounds()
     ) {
         AnimatedVisibility(
@@ -199,7 +199,7 @@ private fun PeekingGhost(isPeeking: Boolean) {
             enter = slideInVertically(tween(450, easing = FastOutSlowInEasing)) { fullHeight -> fullHeight },
             exit = slideOutVertically(tween(800, easing = FastOutSlowInEasing)) { fullHeight -> fullHeight }
         ) {
-            EmberrFrontGhost(modifier = Modifier.size(UpdatePeekGhostSize))
+            EmberrPeekingLogo(modifier = Modifier.size(UpdatePeekLogoSize))
         }
     }
 }

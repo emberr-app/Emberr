@@ -30,7 +30,7 @@ import com.emberr.presentation.settings.SettingsActionRow
 import com.emberr.presentation.settings.SettingsDivider
 import com.emberr.presentation.settings.SettingsGroup
 import com.emberr.presentation.settings.desktopSettingsSidePadding
-import com.emberr.presentation.shared.components.EmberrGhost
+import com.emberr.presentation.shared.components.EmberrLogo
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import dev.chrisbanes.haze.HazeState
@@ -82,14 +82,14 @@ fun AboutScreen(
                 bottom = 48.dp
             )
         ) {
-            item(key = "emberr_ghost") {
+            item(key = "emberr_logo") {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 16.dp)
                 ) {
-                    EmberrGhost(modifier = Modifier.size(88.dp))
+                    EmberrLogo(modifier = Modifier.size(88.dp))
                 }
             }
             item(key = "emberr_notice") {

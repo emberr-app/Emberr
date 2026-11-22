@@ -33,7 +33,7 @@ import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.common_back
-import emberr.shared.generated.resources.emberr_ghost
+import emberr.shared.generated.resources.emberr_logo
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.import_calendar
 import emberr.shared.generated.resources.import_calendar_subtitle
@@ -104,7 +104,7 @@ fun ImportScreen(
                     )
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.emberr_ghost),
+                        icon = painterResource(Res.drawable.emberr_logo),
                         title = "Emberr",
                         onClick = { showEmberrImportSheet = true }
                     )

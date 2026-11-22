@@ -65,6 +65,6 @@ fun OnboardingScreen(
                 onNext = ::goToNextStep
             )
         },
-        showFloatingEmberrGhost = true
+        showFloatingEmberrLogo = true
     )
 }

@@ -288,7 +288,7 @@ private fun CompactShortcut(
     circleColor: ColorProvider,
     tapAction: Action?,
     iconImage: WidgetIconImage? = null,
-    fallbackIconResource: Int = R.drawable.ic_widget_ghost
+    fallbackIconResource: Int = R.drawable.ic_widget_logo
 ) {
     val widgetSize = LocalSize.current
     val circleSize = (minOf(widgetSize.width, widgetSize.height) - compactCircleMargin)
@@ -316,7 +316,7 @@ private fun NoteIconCircle(
     circleColor: ColorProvider,
     circleSize: Dp = iconCircleSize,
     iconImage: WidgetIconImage? = null,
-    fallbackIconResource: Int = R.drawable.ic_widget_ghost
+    fallbackIconResource: Int = R.drawable.ic_widget_logo
 ) {
     Box(
         modifier = GlanceModifier
