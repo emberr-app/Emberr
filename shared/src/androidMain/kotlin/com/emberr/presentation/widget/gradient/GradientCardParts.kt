@@ -1,4 +1,4 @@
-// The pieces every gradient card widget shares: its background, the ghost and date row, its text color and its tap action.
+// The pieces every gradient card widget shares: its background, the logo and date row, its text color and its tap action.
 package com.emberr.presentation.widget.gradient
 
 import android.content.Context
@@ -32,7 +32,7 @@ import com.emberr.presentation.widget.widgetDailyScreenExtra
 
 internal val onGradientTextColor = ColorProvider(Color.White)
 internal val gradientCardPadding = 18.dp
-private val ghostIconSize = 22.dp
+private val logoIconSize = 22.dp
 private val dateOpticalInset = 2.dp
 
 internal fun GlanceModifier.gradientCardBackground(gradient: WidgetGradient): GlanceModifier =
@@ -54,10 +54,10 @@ internal fun GradientCardHeader(
         verticalAlignment = Alignment.Vertical.CenterVertically
     ) {
         Image(
-            provider = ImageProvider(R.drawable.ic_widget_ghost),
+            provider = ImageProvider(R.drawable.ic_widget_logo),
             contentDescription = null,
             colorFilter = ColorFilter.tint(onGradientTextColor),
-            modifier = GlanceModifier.size(ghostIconSize)
+            modifier = GlanceModifier.size(logoIconSize)
         )
 
         Box(

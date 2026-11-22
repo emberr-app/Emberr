@@ -209,7 +209,7 @@ internal fun NoteListWidgetBody(
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 Image(
-                    provider = ImageProvider(R.drawable.ic_widget_ghost),
+                    provider = ImageProvider(R.drawable.ic_widget_logo),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(primaryTextColor),
                     modifier = GlanceModifier.size(headerIconSize)

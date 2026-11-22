@@ -50,7 +50,7 @@ import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.fontFamilyFor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.whatsnew_note_card_cover
-import emberr.shared.generated.resources.emberr_ghost
+import emberr.shared.generated.resources.emberr_logo
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.star
 import kotlinx.coroutines.delay
@@ -175,7 +175,7 @@ private fun GradientCardHeader(todayLabel: String, dateFontFamily: FontFamily, s
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(Res.drawable.emberr_ghost),
+            painter = painterResource(Res.drawable.emberr_logo),
             contentDescription = null,
             tint = OnGradientTextColor,
             modifier = Modifier.size(22.dp)

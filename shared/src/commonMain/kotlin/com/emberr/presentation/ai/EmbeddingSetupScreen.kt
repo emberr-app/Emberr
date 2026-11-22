@@ -200,7 +200,7 @@ internal fun EmbeddingSetupScreen(
                 )
             }
         },
-        showFloatingEmberrGhost = true
+        showFloatingEmberrLogo = true
     )
 }
 

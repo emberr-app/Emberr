@@ -105,6 +105,8 @@ import emberr.shared.generated.resources.message_voice_unclear_audio
 
 private val VoiceTaskDialogShape = RoundedCornerShape(24.dp)
 private const val MIC_ICON_SIZE_FRACTION = 0.4f
+private val MicButtonSize = 72.dp
+private val MicButtonEditingSize = 48.dp
 private val KEYBOARD_CLOSE_WAIT = 500.milliseconds
 
 @Composable
@@ -122,7 +124,7 @@ fun VoiceTaskDialog(
     else MaterialTheme.colorScheme.background
     var editingTaskIndex by remember { mutableStateOf<Int?>(null) }
     val micButtonSize by animateDpAsState(
-        targetValue = if (editingTaskIndex != null) 48.dp else 72.dp,
+        targetValue = if (editingTaskIndex != null) MicButtonEditingSize else MicButtonSize,
         animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)
     )
     val timeZone = remember { TimeZone.currentSystemDefault() }
@@ -490,7 +492,7 @@ private fun VoiceMicButton(
         modifier = modifier
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-            .clickable(onClick = { if (!isListening) onClick() })
+            .clickable(enabled = !isListening, onClick = onClick)
     ) {
         Icon(
             painter = painterResource(Res.drawable.microphone),
