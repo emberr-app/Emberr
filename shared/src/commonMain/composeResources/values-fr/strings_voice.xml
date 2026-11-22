@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="voice_listening">Écoute...</string>
-    <string name="voice_tap_the_orb">Appuyez sur l'orbe pour parler</string>
+    <string name="voice_tap_the_mic">Appuyez sur le micro pour parler</string>
     <string name="voice_add_tasks_with_voice">(ajoutez des tâches à la voix)</string>
     <string name="voice_install_speech_app">Installez une app de reconnaissance vocale pour utiliser les tâches vocales</string>
     <string name="voice_tap_a_task_to_fix_it">Appuyez sur une tâche pour la corriger</string>

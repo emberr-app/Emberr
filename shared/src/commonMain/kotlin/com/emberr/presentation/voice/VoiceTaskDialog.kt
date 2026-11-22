@@ -4,12 +4,10 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,12 +63,13 @@ import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.ReminderPresetMenu
 import com.emberr.presentation.shared.components.TimePresetMenu
-import com.emberr.presentation.shared.components.drawEmberrLogo
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.clock_circle
+import emberr.shared.generated.resources.microphone
+import emberr.shared.generated.resources.app_shell_mic
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -91,7 +89,7 @@ import emberr.shared.generated.resources.voice_empty_tasks_are_skipped
 import emberr.shared.generated.resources.voice_install_speech_app
 import emberr.shared.generated.resources.voice_listening
 import emberr.shared.generated.resources.voice_tap_a_task_to_fix_it
-import emberr.shared.generated.resources.voice_tap_the_orb
+import emberr.shared.generated.resources.voice_tap_the_mic
 import emberr.shared.generated.resources.voice_today
 import emberr.shared.generated.resources.voice_tomorrow
 import org.jetbrains.compose.resources.stringResource
@@ -106,13 +104,13 @@ import emberr.shared.generated.resources.message_voice_unavailable
 import emberr.shared.generated.resources.message_voice_unclear_audio
 
 private val VoiceTaskDialogShape = RoundedCornerShape(24.dp)
-private const val EMBERR_LOGO_SIZE_FRACTION = 0.5f
+private const val MIC_ICON_SIZE_FRACTION = 0.4f
 private val KEYBOARD_CLOSE_WAIT = 500.milliseconds
 
 @Composable
 fun VoiceTaskDialog(
     state: VoiceTaskSessionState,
-    onOrbClick: () -> Unit,
+    onMicClick: () -> Unit,
     onTaskEditStart: () -> Unit,
     onTaskTextChange: (index: Int, newText: String) -> Unit,
     onTaskReminderChange: (index: Int, reminder: Long?) -> Unit,
@@ -123,8 +121,8 @@ fun VoiceTaskDialog(
     val dialogBackgroundColor = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface
     else MaterialTheme.colorScheme.background
     var editingTaskIndex by remember { mutableStateOf<Int?>(null) }
-    val orbSize by animateDpAsState(
-        targetValue = if (editingTaskIndex != null) 72.dp else 160.dp,
+    val micButtonSize by animateDpAsState(
+        targetValue = if (editingTaskIndex != null) 48.dp else 72.dp,
         animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)
     )
     val timeZone = remember { TimeZone.currentSystemDefault() }
@@ -132,7 +130,7 @@ fun VoiceTaskDialog(
     val statusText = when {
         state.isListening -> stringResource(Res.string.voice_listening)
         state.error != null -> state.error.message()
-        else -> stringResource(Res.string.voice_tap_the_orb)
+        else -> stringResource(Res.string.voice_tap_the_mic)
     }
     val taskListScrollState = rememberScrollState()
     LaunchedEffect(taskListScrollState, state.isListening) {
@@ -168,13 +166,13 @@ fun VoiceTaskDialog(
                     .animateContentSize(tween(durationMillis = 300, easing = FastOutSlowInEasing))
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-                    ListeningEmberrGhost(
+                    VoiceMicButton(
                         isListening = state.isListening,
                         onClick = {
                             focusManager.clearFocus()
-                            onOrbClick()
+                            onMicClick()
                         },
-                        modifier = Modifier.size(orbSize)
+                        modifier = Modifier.size(micButtonSize)
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
@@ -482,25 +480,24 @@ private fun VoiceTaskRowFrame(footer: @Composable () -> Unit, content: @Composab
 }
 
 @Composable
-private fun ListeningEmberrGhost(
+private fun VoiceMicButton(
     isListening: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val logoColor = MaterialTheme.colorScheme.onSurface
-
-    Canvas(
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(CircleShape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { if (!isListening) onClick() }
-            )
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+            .clickable(onClick = { if (!isListening) onClick() })
     ) {
-        val logoSize = size.minDimension * EMBERR_LOGO_SIZE_FRACTION
-        val logoTopLeft = Offset(center.x - logoSize / 2f, center.y - logoSize / 2f)
-        drawEmberrLogo(topLeft = logoTopLeft, logoSize = logoSize, color = logoColor)
+        Icon(
+            painter = painterResource(Res.drawable.microphone),
+            contentDescription = stringResource(Res.string.app_shell_mic),
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxSize(MIC_ICON_SIZE_FRACTION)
+        )
     }
 }
 
