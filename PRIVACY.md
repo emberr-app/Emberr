@@ -8,7 +8,7 @@ Emberr is an open-source, offline-first notes, calendar and reminder app for And
 
 * Emberr has no accounts (yet), no analytics, no ads and no tracking.
 * Your notes, tasks, reminders, attachments and chats are stored only on your device.
-* Nothing is sent to me (the developer) or to any server I run, except movie and show searches, which pass through a small proxy (see below). I have no way to see your notes.
+* Nothing is sent to us (the developers) or to any server we run, except movie and show searches, which pass through a small proxy (see below). We have no way to see your notes.
 * Emberr only connects to the internet for features you turn on or use, listed below.
 * AI features are disabled by default. Nothing related to AI is downloaded or sent until you turn them on.
 

@@ -63,4 +63,4 @@ Instead, use GitHub's private vulnerability reporting for this repository: go to
 
 Include as much detail as you can: the affected area (database, self-host sync, LAN sync, etc.), steps to reproduce, and the potential impact.
 
-This is currently a small, mostly solo-maintained project, so please be patient. I aim to acknowledge reports within a few days and will keep you updated as a fix is worked on. Once a fix is released, I will credit you in the advisory unless you ask to stay anonymous.
+This is currently a small, mostly solo-maintained project, so please be patient. We aim to acknowledge reports within a few days and will keep you updated as a fix is worked on. Once a fix is released, we will credit you in the advisory unless you ask to stay anonymous.
