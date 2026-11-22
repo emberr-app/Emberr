@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="voice_listening">Слушаю...</string>
-    <string name="voice_tap_the_orb">Нажмите на шар, чтобы говорить</string>
+    <string name="voice_tap_the_mic">Нажмите на микрофон, чтобы говорить</string>
     <string name="voice_add_tasks_with_voice">(добавляйте задачи голосом)</string>
     <string name="voice_install_speech_app">Установите приложение для распознавания речи, чтобы использовать голосовые задачи</string>
     <string name="voice_tap_a_task_to_fix_it">Нажмите на задачу, чтобы исправить её</string>

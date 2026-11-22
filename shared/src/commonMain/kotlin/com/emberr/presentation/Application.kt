@@ -1426,7 +1426,7 @@ fun EmberrApp(
                     if (isVoiceTaskDialogOpen) {
                         VoiceTaskDialog(
                             state = voiceTaskSessionState,
-                            onOrbClick = {
+                            onMicClick = {
                                 voiceTaskViewModel.startListening(
                                     onPermissionNeeded = { requestMicPermission() }
                                 )
