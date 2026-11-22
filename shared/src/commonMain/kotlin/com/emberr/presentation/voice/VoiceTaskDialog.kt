@@ -3,7 +3,6 @@ package com.emberr.presentation.voice
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -37,26 +36,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -76,10 +66,8 @@ import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.ReminderPresetMenu
 import com.emberr.presentation.shared.components.TimePresetMenu
-import com.emberr.presentation.shared.components.drawEmberrCat
-import com.emberr.presentation.shared.components.emberrCatColors
+import com.emberr.presentation.shared.components.drawEmberrLogo
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
-import com.emberr.presentation.shared.components.traceEmberrCatCloak
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add
@@ -90,8 +78,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.math.PI
-import kotlin.math.sin
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.painterResource
@@ -120,15 +106,7 @@ import emberr.shared.generated.resources.message_voice_unavailable
 import emberr.shared.generated.resources.message_voice_unclear_audio
 
 private val VoiceTaskDialogShape = RoundedCornerShape(24.dp)
-private const val EMBERR_CAT_SIZE_FRACTION = 0.5f
-private const val SOUND_WAVE_COUNT = 3
-private const val SOUND_WAVE_SECONDS = 1.4f
-private const val EAR_TWITCH_INTERVAL_SECONDS = 2.4f
-private const val EAR_TWITCH_SECONDS = 0.5f
-private const val SOUND_WAVE_START_RADIUS = 40f
-private const val SOUND_WAVE_END_RADIUS = 22f
-private const val SOUND_WAVE_STROKE_WIDTH = 2f
-private val SoundWaveCenter = Offset(24f, 26f)
+private const val EMBERR_LOGO_SIZE_FRACTION = 0.5f
 private val KEYBOARD_CLOSE_WAIT = 500.milliseconds
 
 @Composable
@@ -192,7 +170,6 @@ fun VoiceTaskDialog(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(24.dp)) {
                     ListeningEmberrGhost(
                         isListening = state.isListening,
-                        eyeColor = dialogBackgroundColor,
                         onClick = {
                             focusManager.clearFocus()
                             onOrbClick()
@@ -507,26 +484,10 @@ private fun VoiceTaskRowFrame(footer: @Composable () -> Unit, content: @Composab
 @Composable
 private fun ListeningEmberrGhost(
     isListening: Boolean,
-    eyeColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val energy by animateFloatAsState(
-        targetValue = if (isListening) 1f else 0f,
-        animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing)
-    )
-    var phase by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        var previousFrameNanos = withFrameNanos { it }
-        while (true) {
-            withFrameNanos { frameNanos ->
-                phase += (frameNanos - previousFrameNanos) / 1_000_000_000f * (1f + 0.5f * energy)
-                previousFrameNanos = frameNanos
-            }
-        }
-    }
-    val catColors = emberrCatColors(background = eyeColor, foreground = MaterialTheme.colorScheme.onSurface)
-    val cloakPath = remember { Path() }
+    val logoColor = MaterialTheme.colorScheme.onSurface
 
     Canvas(
         modifier = modifier
@@ -537,45 +498,9 @@ private fun ListeningEmberrGhost(
                 onClick = { if (!isListening) onClick() }
             )
     ) {
-        val catSize = size.minDimension * EMBERR_CAT_SIZE_FRACTION
-        val catCenter = Offset(center.x, center.y + sin(phase * 1.8f) * size.minDimension * 0.03f)
-        val catTopLeft = Offset(catCenter.x - catSize / 2f, catCenter.y - catSize / 2f)
-        val leanDegrees = sin(phase * 1.3f) * 2f - 5f * energy
-        val isTwitching = phase % EAR_TWITCH_INTERVAL_SECONDS < EAR_TWITCH_SECONDS
-        val twitchDegrees = if (isTwitching) sin(phase * 9f) * 4f * energy else 0f
-
-        rotate(degrees = leanDegrees, pivot = catCenter) {
-            cloakPath.traceEmberrCatCloak(phase)
-            drawEmberrCat(
-                cloakPath = cloakPath,
-                phase = phase,
-                topLeft = catTopLeft,
-                catSize = catSize,
-                colors = catColors,
-                leftEarDegrees = -12f * (1f - energy) + twitchDegrees,
-                rightEarDegrees = 12f * (1f - energy),
-                eyeScale = 1f + 0.1f * energy,
-                drawExtras = { drawSoundWaves(phase, energy, catColors.outline) }
-            )
-        }
-    }
-}
-
-private fun DrawScope.drawSoundWaves(phase: Float, energy: Float, color: Color) {
-    if (energy <= 0f) return
-    repeat(SOUND_WAVE_COUNT) { wave ->
-        val progress = (phase / SOUND_WAVE_SECONDS + wave.toFloat() / SOUND_WAVE_COUNT) % 1f
-        val radius = SOUND_WAVE_START_RADIUS - (SOUND_WAVE_START_RADIUS - SOUND_WAVE_END_RADIUS) * progress
-        drawArc(
-            color = color,
-            startAngle = 150f,
-            sweepAngle = 60f,
-            useCenter = false,
-            topLeft = Offset(SoundWaveCenter.x - radius, SoundWaveCenter.y - radius),
-            size = Size(radius * 2f, radius * 2f),
-            alpha = sin(progress * PI.toFloat()) * 0.55f * energy,
-            style = Stroke(width = SOUND_WAVE_STROKE_WIDTH, cap = StrokeCap.Round)
-        )
+        val logoSize = size.minDimension * EMBERR_LOGO_SIZE_FRACTION
+        val logoTopLeft = Offset(center.x - logoSize / 2f, center.y - logoSize / 2f)
+        drawEmberrLogo(topLeft = logoTopLeft, logoSize = logoSize, color = logoColor)
     }
 }
 
