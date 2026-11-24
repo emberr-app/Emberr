@@ -12,6 +12,7 @@ Emberr is a 100% open-source, offline-first, privacy-focused notes and productiv
 
 <a href="https://x.com/emberr_app"><img src="https://img.shields.io/badge/Follow_on_X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow Emberr on X" height="32" /></a>
 <a href="https://www.reddit.com/r/Emberr/"><img src="https://img.shields.io/badge/Join_r%2FEmberr-FF4500?style=for-the-badge&logo=reddit&logoColor=white" alt="Join r/Emberr on Reddit" height="32" /></a>
+<a href="https://emberr.app/donate"><img src="https://img.shields.io/badge/Donate-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Donate to Emberr" height="32" /></a>
 
 ### Why I Built This
 
