@@ -2,6 +2,7 @@ package com.emberr.presentation.share
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.DocumentBlock
@@ -16,6 +17,7 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.eventbus.ShareEventBus
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.system.showNativeToast
+import com.emberr.presentation.shared.canvas.CanvasBlockMover
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,7 @@ import org.jetbrains.compose.resources.getString
 class ShareViewModel(
     private val repository: NoteRepository,
     private val mediaStorageHelper: MediaStorageHelper,
+    private val canvasBlockMover: CanvasBlockMover,
     private val appScope: CoroutineScope
 ) : ViewModel() {
 
@@ -237,9 +240,20 @@ class ShareViewModel(
         _currentShare.value = null
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val targetNote = repository.getNoteById(noteId)
+                if (targetNote == null) {
+                    notify(getString(Res.string.share_note_no_longer_available))
+                    return@launch
+                }
                 val newBlocks = buildBlocks(share)
                 if (newBlocks.isEmpty()) {
                     notify(getString(Res.string.share_failed_to_save))
+                    return@launch
+                }
+
+                if (targetNote.kind == NoteKind.CANVAS) {
+                    val placedCount = canvasBlockMover.placeSharedBlocks(noteId, newBlocks)
+                    if (placedCount == 0) notify(getString(Res.string.share_failed_to_save)) else _navigateToNoteId.value = noteId
                     return@launch
                 }
 

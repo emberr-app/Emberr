@@ -192,6 +192,15 @@ val sharedModule = module {
     }
 
     single {
+        com.emberr.presentation.shared.canvas.CanvasBlockMover(
+            canvasRepository = get(),
+            noteRepository = get(),
+            viewPositionStore = get(),
+            mediaStorageHelper = get()
+        )
+    }
+
+    single {
         com.emberr.domain.template.DefaultTemplateSeeder(
             repository = get(),
             activeSpaceStore = get(),
@@ -384,6 +393,7 @@ val sharedModule = module {
         com.emberr.presentation.share.ShareViewModel(
             repository = get(),
             mediaStorageHelper = get(),
+            canvasBlockMover = get(),
             appScope = get(named("AppScope"))
         )
     }
@@ -429,6 +439,7 @@ val sharedModule = module {
             toolSettingsStore = get(),
             settingsManager = get(),
             mediaStorageHelper = get(),
+            canvasBlockMover = get(),
             appScope = get(named("AppScope"))
         )
     }

@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.model.PendingShare
@@ -142,11 +143,17 @@ fun ShareReceiverSheet(
     NotePickerDialog(
         expanded = showNotePicker,
         onDismiss = { showNotePicker = false },
-        allLinkableNotes = linkableNotes,
+        allLinkableNotes = if (lastShare?.containsDocument() == true) linkableNotes.filter { it.kind != NoteKind.CANVAS } else linkableNotes,
         onNoteSelected = onNoteSelected,
         onCreateNote = onCreateNote,
         onCreateBlankNote = onCreateBlankNote
     )
+}
+
+private fun PendingShare.containsDocument(): Boolean = when (this) {
+    is PendingShare.Document -> true
+    is PendingShare.Multiple -> items.any { it is PendingShare.Document }
+    else -> false
 }
 
 @Composable
