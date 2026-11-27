@@ -43,6 +43,18 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import com.emberr.ui.theme.stillPaperGrain
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.rotate
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.chevron_right
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+
+private const val SCROLL_CHEVRON_PAGE_SHARE = 0.75f
 
 object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     private class NoRippleIndicationNode : Modifier.Node(), DrawModifierNode {
@@ -220,6 +232,7 @@ fun TopBarIconButtonGroup(
     isVertical: Boolean = false,
     horizontalItemSpacing: Dp = 0.dp,
     isHorizontallyScrollable: Boolean = false,
+    scrollChevronLabel: String? = null,
     tooltipPosition: IconTooltipPosition = IconTooltipPosition.Below
 ) {
     val headerTint = LocalTopHeaderButtonTint.current
@@ -249,18 +262,75 @@ fun TopBarIconButtonGroup(
                     TopBarIconButtonGroupItem(item, tint, iconSize, selectedBackgroundWidth = 36.dp, tooltipPosition = tooltipPosition)
                 }
             }
-        } else {
-            Row(
-                modifier = Modifier
-                    .then(if (isHorizontallyScrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
-                    .padding(horizontal = horizontalPadding),
-                horizontalArrangement = Arrangement.spacedBy(horizontalItemSpacing),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                items.forEach { item ->
-                    TopBarIconButtonGroupItem(item, tint, iconSize, selectedBackgroundWidth = 36.dp + horizontalPadding * 2, tooltipPosition = tooltipPosition)
-                }
+        } else if (isHorizontallyScrollable && scrollChevronLabel != null) {
+            val scrollState = rememberScrollState()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TopBarIconButtonGroupRow(
+                    items, tint, iconSize, horizontalPadding, horizontalItemSpacing, tooltipPosition,
+                    modifier = Modifier.weight(1f, fill = false).horizontalScroll(scrollState)
+                )
+                if (scrollState.maxValue > 0) ScrollChevron(scrollState, scrollChevronLabel, tint, tooltipPosition)
             }
+        } else {
+            TopBarIconButtonGroupRow(
+                items, tint, iconSize, horizontalPadding, horizontalItemSpacing, tooltipPosition,
+                modifier = if (isHorizontallyScrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier
+            )
+        }
+    }
+}
+
+@Composable
+private fun TopBarIconButtonGroupRow(
+    items: List<TopBarIconButtonItem>,
+    tint: Color,
+    iconSize: Dp,
+    horizontalPadding: Dp,
+    horizontalItemSpacing: Dp,
+    tooltipPosition: IconTooltipPosition,
+    modifier: Modifier
+) {
+    Row(
+        modifier = modifier.padding(horizontal = horizontalPadding),
+        horizontalArrangement = Arrangement.spacedBy(horizontalItemSpacing),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEach { item ->
+            TopBarIconButtonGroupItem(item, tint, iconSize, selectedBackgroundWidth = 36.dp + horizontalPadding * 2, tooltipPosition = tooltipPosition)
+        }
+    }
+}
+
+@Composable
+private fun ScrollChevron(scrollState: ScrollState, label: String, tint: Color, tooltipPosition: IconTooltipPosition) {
+    val scrollScope = rememberCoroutineScope()
+    val chevronTurn by animateFloatAsState(if (scrollState.canScrollForward) 0f else 180f)
+    IconTooltip(text = label, position = tooltipPosition) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = NoRippleIndicationNodeFactory,
+                    onClick = {
+                        scrollScope.launch {
+                            if (scrollState.canScrollForward) {
+                                scrollState.animateScrollBy(scrollState.viewportSize * SCROLL_CHEVRON_PAGE_SHARE)
+                            } else {
+                                scrollState.animateScrollTo(0)
+                            }
+                        }
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(36.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
+            Icon(
+                painter = painterResource(Res.drawable.chevron_right),
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(18.dp).rotate(chevronTurn)
+            )
         }
     }
 }
@@ -285,7 +355,7 @@ private fun TopBarIconButtonGroupItem(
             contentAlignment = Alignment.Center
         ) {
             if (item.isSelected) {
-                Box(Modifier.requiredSize(width = selectedBackgroundWidth, height = 36.dp).background(tint.copy(alpha = 0.15f), CircleShape))
+                Box(Modifier.requiredSize(width = selectedBackgroundWidth, height = 36.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
             }
             Icon(
                 painter = item.icon,

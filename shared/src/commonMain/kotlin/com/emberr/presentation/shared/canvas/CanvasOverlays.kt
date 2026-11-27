@@ -141,6 +141,7 @@ import emberr.shared.generated.resources.canvas_line_dotted_line
 import emberr.shared.generated.resources.canvas_line_solid_line
 import emberr.shared.generated.resources.canvas_line_style
 import emberr.shared.generated.resources.canvas_more_options
+import emberr.shared.generated.resources.canvas_more_tools
 import emberr.shared.generated.resources.canvas_move_to_trash
 import emberr.shared.generated.resources.canvas_no_background
 import emberr.shared.generated.resources.canvas_opacity
@@ -198,6 +199,7 @@ import emberr.shared.generated.resources.canvas_width_thick
 import emberr.shared.generated.resources.canvas_width_thin
 import emberr.shared.generated.resources.canvas_zoom_in
 import emberr.shared.generated.resources.canvas_zoom_out
+import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_color_blue
@@ -510,7 +512,7 @@ fun CanvasTitlePill(title: String, hazeState: HazeState, modifier: Modifier = Mo
 fun CanvasBackButton(hazeState: HazeState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier) {
         TopBarIconButton(
-            icon = painterResource(Res.drawable.arrow_left),
+            icon = painterResource(Res.drawable.chevron_left),
             contentDescription = stringResource(Res.string.common_back),
             bgColor = Color.Transparent,
             tint = MaterialTheme.colorScheme.primary,
@@ -777,6 +779,7 @@ fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onToolClick: (C
         horizontalPadding = 8.dp,
         horizontalItemSpacing = 4.dp,
         isHorizontallyScrollable = true,
+        scrollChevronLabel = stringResource(Res.string.canvas_more_tools),
         tooltipPosition = IconTooltipPosition.Above
     )
 }
@@ -1442,7 +1445,7 @@ private fun MobilePillItem(label: String, isSelected: Boolean, onClick: () -> Un
             contentAlignment = Alignment.Center
         ) {
             if (isSelected) {
-                Box(Modifier.requiredSize(width = MobilePillSelectedBackgroundWidth, height = 36.dp).background(tint.copy(alpha = 0.15f), CircleShape))
+                Box(Modifier.requiredSize(width = MobilePillSelectedBackgroundWidth, height = 36.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
             }
             content(tint)
         }

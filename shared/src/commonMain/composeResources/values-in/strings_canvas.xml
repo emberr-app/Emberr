@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">Bentuk</string>
     <string name="canvas_tool_line">Garis</string>
     <string name="canvas_tool_image">Gambar</string>
+    <string name="canvas_more_tools">Alat lainnya</string>
 
     <string name="canvas_default_ink">Tinta default</string>
     <string name="canvas_no_background">Tanpa latar</string>
