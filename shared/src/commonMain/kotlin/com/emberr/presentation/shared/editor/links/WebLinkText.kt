@@ -63,11 +63,13 @@ private val CommonTopLevelDomains = listOf(
 
 private val WebLinkPattern = Regex(
     "(?:https?://|www\\.)[^\\s]+" +
-        "|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\\.[a-zA-Z0-9-]+)*\\.(?:" +
+        "|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\\.[a-zA-Z0-9-]+)*\\.(" +
         CommonTopLevelDomains.joinToString("|") +
-        ")(?:/[^\\s]*)?",
+        ")(/[^\\s]*)?",
     RegexOption.IGNORE_CASE
 )
+
+private val EndingsThatAreAlsoEverydayWords = setOf("in", "it", "me", "so", "us")
 
 private val EmailPattern = Regex(
     "[a-zA-Z0-9][a-zA-Z0-9._%+-]*@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
@@ -77,6 +79,9 @@ private const val SHORTEST_POSSIBLE_PHONE_DIGITS = 7
 private const val LONGEST_POSSIBLE_PHONE_DIGITS = 15
 private val PhonePattern = Regex("\\+?[0-9][0-9\\-.\\s()]{5,}[0-9]")
 private val PhoneSeparatorEdge = charArrayOf(' ', '-', '.', '(', ')')
+private val DatePattern = Regex(
+    "(?<![0-9])(?:[0-9]{4}[-./][0-9]{1,2}[-./][0-9]{1,2}|[0-9]{1,2}[-./][0-9]{1,2}[-./][0-9]{4})(?![0-9])"
+)
 
 @Immutable
 data class WebLink(val start: Int, val end: Int, val url: String)
@@ -153,6 +158,10 @@ fun findWebLinks(text: String): List<WebLink> {
         if (start > 0 && joinsTheWordBefore(text[start - 1])) continue
         if (matchEnd < text.length && joinsTheWordAfter(text[matchEnd])) continue
 
+        val ending = match.groups[1]?.value
+        val hasPath = match.groups[2] != null
+        if (ending != null && !looksLikeARealWebAddress(match.value, ending, hasPath)) continue
+
         var end = matchEnd
         while (end > start && text[end - 1] in PUNCTUATION_THAT_ENDS_A_SENTENCE) end--
         if (end - start < SHORTEST_POSSIBLE_LINK) continue
@@ -160,6 +169,12 @@ fun findWebLinks(text: String): List<WebLink> {
         foundLinks.add(WebLink(start, end, text.substring(start, end)))
     }
     return foundLinks
+}
+
+private fun looksLikeARealWebAddress(address: String, ending: String, hasPath: Boolean): Boolean {
+    if (ending != ending.lowercase()) return false
+    if (ending !in EndingsThatAreAlsoEverydayWords) return true
+    return hasPath || address.count { it == '.' } > 1
 }
 
 private fun joinsTheWordBefore(character: Char): Boolean =
@@ -199,6 +214,7 @@ fun findPhones(text: String): List<PhoneLink> {
         val candidate = text.substring(start, end)
         val digitCount = candidate.count { it.isDigit() }
         if (digitCount !in SHORTEST_POSSIBLE_PHONE_DIGITS..LONGEST_POSSIBLE_PHONE_DIGITS) continue
+        if (DatePattern.containsMatchIn(candidate)) continue
 
         foundPhones.add(PhoneLink(start, end, candidate))
     }
