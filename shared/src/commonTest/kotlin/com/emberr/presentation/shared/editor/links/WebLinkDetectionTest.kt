@@ -20,6 +20,7 @@ class WebLinkDetectionTest {
     fun linksWithoutASchemeAreDetected() {
         assertEquals(listOf("www.google.com"), detectedUrlsIn("open www.google.com now"))
         assertEquals(listOf("notion.so/page"), detectedUrlsIn("open notion.so/page now"))
+        assertEquals(listOf("google.co.in"), detectedUrlsIn("open google.co.in now"))
     }
 
     @Test
@@ -34,6 +35,15 @@ class WebLinkDetectionTest {
         assertTrue(detectedUrlsIn("that release was great.Company wide").isEmpty())
         assertTrue(detectedUrlsIn("open note.md and check v1.2").isEmpty())
         assertTrue(detectedUrlsIn("meeting at 3.30 pm").isEmpty())
+        assertTrue(detectedUrlsIn("we were done.so we left").isEmpty())
+        assertTrue(detectedUrlsIn("thanks for the help.It works now").isEmpty())
+    }
+
+    @Test
+    fun datesAreNotMistakenForPhoneNumbers() {
+        assertTrue(findPhones("due 2026.11.27 at noon").isEmpty())
+        assertTrue(findPhones("born 27-11-2026 here").isEmpty())
+        assertEquals(listOf("+1 555 123 4567"), findPhones("call +1 555 123 4567 today").map { it.phone })
     }
 
     @Test
