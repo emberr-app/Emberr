@@ -40,42 +40,43 @@ actual object ImageClipboard {
     actual suspend fun hasImage(): Boolean = withContext(Dispatchers.IO) {
         try {
             val clipboard = Toolkit.getDefaultToolkit().systemClipboard
-            clipboard.isDataFlavorAvailable(DataFlavor.imageFlavor) || copiedImageFile() != null
+            clipboard.isDataFlavorAvailable(DataFlavor.imageFlavor) || copiedImageFiles().isNotEmpty()
         } catch (e: Exception) {
             false
         }
     }
 
-    actual suspend fun readImage(): ClipboardImage? = withContext(Dispatchers.IO) {
+    actual suspend fun readImages(): List<ClipboardImage> = withContext(Dispatchers.IO) {
         try {
-            copiedImageFile()?.let { file -> return@withContext ClipboardImage.FromFile(file.absolutePath) }
+            val copiedFiles = copiedImageFiles()
+            if (copiedFiles.isNotEmpty()) return@withContext copiedFiles.map { file -> ClipboardImage.FromFile(file.absolutePath) }
             val clipboard = Toolkit.getDefaultToolkit().systemClipboard
-            if (!clipboard.isDataFlavorAvailable(DataFlavor.imageFlavor)) return@withContext null
-            val image = clipboard.getData(DataFlavor.imageFlavor) as? Image ?: return@withContext null
+            if (!clipboard.isDataFlavorAvailable(DataFlavor.imageFlavor)) return@withContext emptyList()
+            val image = clipboard.getData(DataFlavor.imageFlavor) as? Image ?: return@withContext emptyList()
             val pngBytes = ByteArrayOutputStream().use { output ->
-                if (!ImageIO.write(image.asBufferedImage(), "png", output)) return@withContext null
+                if (!ImageIO.write(image.asBufferedImage(), "png", output)) return@withContext emptyList()
                 output.toByteArray()
             }
-            ClipboardImage.FromPngBytes(pngBytes)
+            listOf(ClipboardImage.FromPngBytes(pngBytes))
         } catch (e: Exception) {
             e.printStackTrace()
-            null
+            emptyList()
         }
     }
 
     actual fun holdsImageToPasteAsBlock(): Boolean = try {
         val clipboard = Toolkit.getDefaultToolkit().systemClipboard
-        copiedImageFile() != null ||
+        copiedImageFiles().isNotEmpty() ||
             (clipboard.isDataFlavorAvailable(DataFlavor.imageFlavor) && !clipboard.isDataFlavorAvailable(DataFlavor.stringFlavor))
     } catch (e: Exception) {
         false
     }
 
-    private fun copiedImageFile(): File? {
+    private fun copiedImageFiles(): List<File> {
         val clipboard = Toolkit.getDefaultToolkit().systemClipboard
-        if (!clipboard.isDataFlavorAvailable(DataFlavor.javaFileListFlavor)) return null
-        val files = clipboard.getData(DataFlavor.javaFileListFlavor) as? List<*> ?: return null
-        return files.filterIsInstance<File>().firstOrNull { it.isFile && it.extension.lowercase() in pastableImageExtensions }
+        if (!clipboard.isDataFlavorAvailable(DataFlavor.javaFileListFlavor)) return emptyList()
+        val files = clipboard.getData(DataFlavor.javaFileListFlavor) as? List<*> ?: return emptyList()
+        return files.filterIsInstance<File>().filter { it.isFile && it.extension.lowercase() in pastableImageExtensions }
     }
 
     private fun Image.asBufferedImage(): BufferedImage {

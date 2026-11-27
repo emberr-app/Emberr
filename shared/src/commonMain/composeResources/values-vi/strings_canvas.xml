@@ -103,4 +103,7 @@
     <string name="canvas_image">Ảnh bảng vẽ</string>
     <string name="canvas_image_failed_to_download">Không thể tải ảnh xuống</string>
     <string name="canvas_downloading_image">Đang tải ảnh xuống...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="other">Đã dán %1$d ảnh</item>
+    </plurals>
 </resources>

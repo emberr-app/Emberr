@@ -103,4 +103,10 @@
     <string name="canvas_image">Зображення полотна</string>
     <string name="canvas_image_failed_to_download">Не вдалося завантажити зображення</string>
     <string name="canvas_downloading_image">Завантаження зображення...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">Вставлено %1$d зображення</item>
+        <item quantity="few">Вставлено %1$d зображення</item>
+        <item quantity="many">Вставлено %1$d зображень</item>
+        <item quantity="other">Вставлено %1$d зображення</item>
+    </plurals>
 </resources>

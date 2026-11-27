@@ -2,7 +2,6 @@ package com.emberr.presentation.shared.canvas
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.data.local.prefs.SettingsManager
@@ -42,6 +41,7 @@ import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.NoteSyncEvent
 import com.emberr.domain.util.sync.SyncEventBus
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.canvas_images_pasted
 import emberr.shared.generated.resources.editor_failed_to_paste_image
 import emberr.shared.generated.resources.editor_image_pasted
 import kotlinx.coroutines.CoroutineScope
@@ -66,6 +66,7 @@ import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
 import com.emberr.presentation.shared.components.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
 import java.util.UUID
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 
 private const val SAVE_DELAY_MILLIS = 500L
@@ -300,18 +301,33 @@ class CanvasViewModel(
     }
 
     fun addImagesFromFiles(urisOrPaths: List<String>, worldCenter: Offset) {
-        val targetNoteId = noteId ?: return
         val filesToAdd = urisOrPaths.filter { it.isNotBlank() }
-        if (filesToAdd.isEmpty() || _isAddingImage.value) return
+        if (filesToAdd.isEmpty()) return
+        addImages(worldCenter) { filesToAdd.mapNotNull { uriOrPath -> mediaStorageHelper.copyUriToInternalStorage(uriOrPath) } }
+    }
+
+    fun pasteImageFromClipboard(worldCenter: Offset) = addImages(worldCenter, announcesPasteResult = true) {
+        ImageClipboard.readImages().mapNotNull { image ->
+            when (image) {
+                is ClipboardImage.FromFile -> mediaStorageHelper.copyUriToInternalStorage(image.uriOrPath)
+                is ClipboardImage.FromPngBytes ->
+                    mediaStorageHelper.saveBytesToInternalStorage(image.bytes, extension = "png", mimeType = "image/png")
+            }
+        }
+    }
+
+    private fun addImages(worldCenter: Offset, announcesPasteResult: Boolean = false, saveToMediaFolder: suspend () -> List<MediaInfo>) {
+        val targetNoteId = noteId ?: return
+        if (_isAddingImage.value) return
         _isAddingImage.value = true
         viewModelScope.launch {
             try {
                 val savedImages = withContext(Dispatchers.IO) {
-                    filesToAdd.mapNotNull { uriOrPath ->
-                        val savedFileName = mediaStorageHelper.copyUriToInternalStorage(uriOrPath)?.localFileName ?: return@mapNotNull null
-                        savedFileName to readImagePixelSize(mediaStorageHelper.getAbsoluteMediaPath(savedFileName))
+                    saveToMediaFolder().map { mediaInfo ->
+                        mediaInfo.localFileName to readImagePixelSize(mediaStorageHelper.getAbsoluteMediaPath(mediaInfo.localFileName))
                     }
                 }
+                if (announcesPasteResult) showNativeToast(pasteResultMessage(savedImages.size))
                 if (savedImages.isEmpty() || noteId != targetNoteId) return@launch
                 val cardSizes = savedImages.map { (_, pixelSize) -> canvasImageCardSize(pixelSize) }
                 val grid = gridLayoutOf(cardSizes)
@@ -329,43 +345,10 @@ class CanvasViewModel(
         }
     }
 
-    fun pasteImageFromClipboard(worldCenter: Offset) = addImage(worldCenter, announcesPasteResult = true) {
-        when (val image = ImageClipboard.readImage()) {
-            null -> null
-            is ClipboardImage.FromFile -> mediaStorageHelper.copyUriToInternalStorage(image.uriOrPath)
-            is ClipboardImage.FromPngBytes ->
-                mediaStorageHelper.saveBytesToInternalStorage(image.bytes, extension = "png", mimeType = "image/png")
-        }
-    }
-
-    private fun addImage(worldCenter: Offset, announcesPasteResult: Boolean = false, saveToMediaFolder: suspend () -> MediaInfo?) {
-        val targetNoteId = noteId ?: return
-        if (_isAddingImage.value) return
-        _isAddingImage.value = true
-        viewModelScope.launch {
-            try {
-                val savedImage = withContext(Dispatchers.IO) {
-                    val savedFileName = saveToMediaFolder()?.localFileName ?: return@withContext null
-                    savedFileName to readImagePixelSize(mediaStorageHelper.getAbsoluteMediaPath(savedFileName))
-                }
-                if (announcesPasteResult) {
-                    showNativeToast(getString(if (savedImage != null) Res.string.editor_image_pasted else Res.string.editor_failed_to_paste_image))
-                }
-                val (fileName, pixelSize) = savedImage ?: return@launch
-                if (noteId != targetNoteId) return@launch
-                placeImageNode(targetNoteId, fileName, pixelSize, worldCenter)
-            } finally {
-                _isAddingImage.value = false
-            }
-        }
-    }
-
-    private fun placeImageNode(targetNoteId: String, fileName: String, pixelSize: IntSize?, worldCenter: Offset) {
-        val cardSize = canvasImageCardSize(pixelSize)
-        beginUndoStep()
-        val node = canvasImageNode(targetNoteId, fileName, gridTopLeftCenteredOn(worldCenter, cardSize), cardSize, System.currentTimeMillis())
-        _canvas.value = _canvas.value.copy(nodes = _canvas.value.nodes + node)
-        rememberUnsavedNode(node)
+    private suspend fun pasteResultMessage(pastedCount: Int): String = when (pastedCount) {
+        0 -> getString(Res.string.editor_failed_to_paste_image)
+        1 -> getString(Res.string.editor_image_pasted)
+        else -> getPluralString(Res.plurals.canvas_images_pasted, pastedCount, pastedCount)
     }
 
     fun createFreeText(worldTopLeft: Offset, startingHeight: Float, style: CanvasTextStyle): String {

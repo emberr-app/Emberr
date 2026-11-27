@@ -94,4 +94,8 @@
     <string name="canvas_image">Immagine della lavagna</string>
     <string name="canvas_image_failed_to_download">Download dell'immagine non riuscito</string>
     <string name="canvas_downloading_image">Download dell'immagine...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d immagine incollata</item>
+        <item quantity="other">%1$d immagini incollate</item>
+    </plurals>
 </resources>

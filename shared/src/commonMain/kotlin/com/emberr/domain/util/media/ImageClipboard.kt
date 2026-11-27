@@ -8,6 +8,6 @@ sealed interface ClipboardImage {
 expect object ImageClipboard {
     suspend fun copyImageToClipboard(filePath: String): Boolean
     suspend fun hasImage(): Boolean
-    suspend fun readImage(): ClipboardImage?
+    suspend fun readImages(): List<ClipboardImage>
     fun holdsImageToPasteAsBlock(): Boolean
 }

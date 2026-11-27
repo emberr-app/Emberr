@@ -103,4 +103,10 @@
     <string name="canvas_image">Obraz płótna</string>
     <string name="canvas_image_failed_to_download">Nie udało się pobrać obrazu</string>
     <string name="canvas_downloading_image">Pobieranie obrazu...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">Wklejono %1$d obraz</item>
+        <item quantity="few">Wklejono %1$d obrazy</item>
+        <item quantity="many">Wklejono %1$d obrazów</item>
+        <item quantity="other">Wklejono %1$d obrazu</item>
+    </plurals>
 </resources>

@@ -103,4 +103,8 @@
     <string name="canvas_image">कैनवास इमेज</string>
     <string name="canvas_image_failed_to_download">इमेज डाउनलोड नहीं हो सकी</string>
     <string name="canvas_downloading_image">इमेज डाउनलोड हो रही है...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d इमेज पेस्ट हो गई</item>
+        <item quantity="other">%1$d इमेज पेस्ट हो गईं</item>
+    </plurals>
 </resources>

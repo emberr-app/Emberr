@@ -103,4 +103,7 @@
     <string name="canvas_image">Gambar kanvas</string>
     <string name="canvas_image_failed_to_download">Gambar gagal diunduh</string>
     <string name="canvas_downloading_image">Mengunduh gambar...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="other">%1$d gambar ditempel</item>
+    </plurals>
 </resources>

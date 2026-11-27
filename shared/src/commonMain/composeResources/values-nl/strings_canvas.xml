@@ -103,4 +103,8 @@
     <string name="canvas_image">Canvasafbeelding</string>
     <string name="canvas_image_failed_to_download">Afbeelding downloaden mislukt</string>
     <string name="canvas_downloading_image">Afbeelding downloaden...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d afbeelding geplakt</item>
+        <item quantity="other">%1$d afbeeldingen geplakt</item>
+    </plurals>
 </resources>
