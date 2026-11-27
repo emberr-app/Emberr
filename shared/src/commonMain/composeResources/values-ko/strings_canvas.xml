@@ -103,4 +103,7 @@
     <string name="canvas_image">캔버스 이미지</string>
     <string name="canvas_image_failed_to_download">이미지를 다운로드하지 못했어요</string>
     <string name="canvas_downloading_image">이미지 다운로드 중...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="other">이미지 %1$d개를 붙여넣었어요</item>
+    </plurals>
 </resources>

@@ -94,4 +94,8 @@
     <string name="canvas_image">Imagen del lienzo</string>
     <string name="canvas_image_failed_to_download">No se pudo descargar la imagen</string>
     <string name="canvas_downloading_image">Descargando imagen...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d imagen pegada</item>
+        <item quantity="other">%1$d imágenes pegadas</item>
+    </plurals>
 </resources>

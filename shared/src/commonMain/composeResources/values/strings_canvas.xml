@@ -103,4 +103,8 @@
     <string name="canvas_image">Canvas image</string>
     <string name="canvas_image_failed_to_download">Image failed to download</string>
     <string name="canvas_downloading_image">Downloading image...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d image pasted</item>
+        <item quantity="other">%1$d images pasted</item>
+    </plurals>
 </resources>

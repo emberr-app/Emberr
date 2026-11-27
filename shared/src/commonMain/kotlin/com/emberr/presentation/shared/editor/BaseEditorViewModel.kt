@@ -3119,7 +3119,7 @@ abstract class BaseEditorViewModel(
     }
 
     private suspend fun saveClipboardImageToMedia(): String? {
-        val image = ImageClipboard.readImage() ?: return null
+        val image = ImageClipboard.readImages().firstOrNull() ?: return null
         return withContext(Dispatchers.IO) {
             val mediaInfo = when (image) {
                 is ClipboardImage.FromFile -> mediaStorageHelper.copyUriToInternalStorage(image.uriOrPath)

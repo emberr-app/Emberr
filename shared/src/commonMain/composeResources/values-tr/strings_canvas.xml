@@ -103,4 +103,8 @@
     <string name="canvas_image">Tuval görseli</string>
     <string name="canvas_image_failed_to_download">Görsel indirilemedi</string>
     <string name="canvas_downloading_image">Görsel indiriliyor...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d görsel yapıştırıldı</item>
+        <item quantity="other">%1$d görsel yapıştırıldı</item>
+    </plurals>
 </resources>

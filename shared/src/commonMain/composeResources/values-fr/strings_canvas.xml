@@ -103,4 +103,8 @@
     <string name="canvas_image">Image du canevas</string>
     <string name="canvas_image_failed_to_download">Échec du téléchargement de l'image</string>
     <string name="canvas_downloading_image">Téléchargement de l'image...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">%1$d image collée</item>
+        <item quantity="other">%1$d images collées</item>
+    </plurals>
 </resources>

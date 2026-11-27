@@ -36,11 +36,11 @@ actual object ImageClipboard {
         (0 until description.mimeTypeCount).any { index -> description.getMimeType(index).startsWith("image/") }
     }
 
-    actual suspend fun readImage(): ClipboardImage? = withContext(Dispatchers.Main) {
-        if (!hasImage()) return@withContext null
-        val clip = clipboardManager().primaryClip ?: return@withContext null
-        (0 until clip.itemCount).firstNotNullOfOrNull { index -> clip.getItemAt(index).uri }
-            ?.let { uri -> ClipboardImage.FromFile(uri.toString()) }
+    actual suspend fun readImages(): List<ClipboardImage> = withContext(Dispatchers.Main) {
+        if (!hasImage()) return@withContext emptyList()
+        val clip = clipboardManager().primaryClip ?: return@withContext emptyList()
+        (0 until clip.itemCount).mapNotNull { index -> clip.getItemAt(index).uri }
+            .map { uri -> ClipboardImage.FromFile(uri.toString()) }
     }
 
     actual fun holdsImageToPasteAsBlock(): Boolean {

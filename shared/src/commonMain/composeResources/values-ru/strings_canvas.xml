@@ -94,4 +94,10 @@
     <string name="canvas_image">Изображение холста</string>
     <string name="canvas_image_failed_to_download">Не удалось загрузить изображение</string>
     <string name="canvas_downloading_image">Загрузка изображения...</string>
+    <plurals name="canvas_images_pasted">
+        <item quantity="one">Вставлено %1$d изображение</item>
+        <item quantity="few">Вставлено %1$d изображения</item>
+        <item quantity="many">Вставлено %1$d изображений</item>
+        <item quantity="other">Вставлено %1$d изображения</item>
+    </plurals>
 </resources>
