@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">Caneta</string>
     <string name="canvas_tool_highlighter">Marca-texto</string>
     <string name="canvas_tool_eraser">Borracha</string>
+    <string name="canvas_tool_lasso">Laço</string>
     <string name="canvas_tool_text">Texto</string>
     <string name="canvas_tool_shapes">Formas</string>
     <string name="canvas_tool_line">Linha</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">Editar rótulo</string>
     <string name="canvas_ungroup">Desagrupar</string>
     <string name="canvas_create_group">Criar grupo</string>
+    <string name="canvas_duplicate">Duplicar</string>
 
     <string name="canvas_image">Imagem do canvas</string>
     <string name="canvas_image_failed_to_download">Falha ao baixar a imagem</string>

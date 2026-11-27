@@ -419,6 +419,19 @@ class CanvasViewModel(
         movedNodes.forEach { rememberUnsavedNode(it) }
     }
 
+    fun moveStrokes(startPositions: Map<String, Offset>, travel: Offset) {
+        val now = System.currentTimeMillis()
+        val movedStrokes = mutableListOf<CanvasStrokeEntity>()
+        _canvas.value = _canvas.value.copy(
+            strokes = _canvas.value.strokes.map { stroke ->
+                val startPosition = startPositions[stroke.strokeId] ?: return@map stroke
+                stroke.copy(x = startPosition.x + travel.x, y = startPosition.y + travel.y, updatedAt = now)
+                    .also { movedStrokes.add(it) }
+            }
+        )
+        movedStrokes.forEach { rememberUnsavedStroke(it) }
+    }
+
     fun setNodeBounds(nodeId: String, bounds: Rect) = updateNode(nodeId) {
         it.copy(x = bounds.left, y = bounds.top, width = bounds.width, height = bounds.height)
     }
@@ -457,6 +470,42 @@ class CanvasViewModel(
         val deletedGroups = current.nodes.filter { it.nodeId in nodeIds && it.isGroup }
         val groupContentIds = deletedGroups.flatMap { group -> current.membersOf(group) }.map { it.nodeId }
         deleteExactly(nodeIds + groupContentIds)
+    }
+
+    fun deleteNodesAndStrokes(nodeIds: Set<String>, strokeIds: Set<String>) {
+        deleteNodes(nodeIds)
+        eraseStrokes(strokeIds)
+    }
+
+    fun duplicateItems(nodeIds: Set<String>, strokeIds: Set<String>): CanvasItemIds? {
+        val current = _canvas.value
+        val selectedGroups = current.nodes.filter { it.nodeId in nodeIds && it.isGroup }
+        val copiedNodeIds = nodeIds + selectedGroups.flatMap { current.membersOf(it) }.map { it.nodeId }
+        val originals = CanvasContent(
+            nodes = current.nodes.filter { it.nodeId in copiedNodeIds },
+            edges = current.edges,
+            strokes = current.strokes.filter { it.strokeId in strokeIds }
+        )
+        if (originals.nodes.isEmpty() && originals.strokes.isEmpty()) return null
+        beginUndoStep()
+        val now = System.currentTimeMillis()
+        val copies = originals.copiedForNote(noteId.orEmpty(), now) { UUID.randomUUID().toString() }
+        val placedNodes = copies.nodes.mapIndexed { index, node ->
+            node.copy(x = node.x + CANVAS_DUPLICATE_OFFSET, y = node.y + CANVAS_DUPLICATE_OFFSET, createdAt = now + index)
+        }
+        val placedEdges = copies.edges.map { it.copy(createdAt = now) }
+        val placedStrokes = copies.strokes.mapIndexed { index, stroke ->
+            stroke.copy(x = stroke.x + CANVAS_DUPLICATE_OFFSET, y = stroke.y + CANVAS_DUPLICATE_OFFSET, createdAt = now + index)
+        }
+        _canvas.value = current.copy(
+            nodes = current.nodes + placedNodes,
+            edges = current.edges + placedEdges,
+            strokes = current.strokes + placedStrokes
+        )
+        placedNodes.forEach { rememberUnsavedNode(it) }
+        placedEdges.forEach { rememberUnsavedEdge(it) }
+        placedStrokes.forEach { rememberUnsavedStroke(it) }
+        return CanvasItemIds(placedNodes.mapTo(HashSet()) { it.nodeId }, placedStrokes.mapTo(HashSet()) { it.strokeId })
     }
 
     private fun deleteExactly(nodeIds: Set<String>) {

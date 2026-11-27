@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">Pena</string>
     <string name="canvas_tool_highlighter">Stabilo</string>
     <string name="canvas_tool_eraser">Penghapus</string>
+    <string name="canvas_tool_lasso">Laso</string>
     <string name="canvas_tool_text">Teks</string>
     <string name="canvas_tool_shapes">Bentuk</string>
     <string name="canvas_tool_line">Garis</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">Edit label</string>
     <string name="canvas_ungroup">Pisahkan grup</string>
     <string name="canvas_create_group">Buat grup</string>
+    <string name="canvas_duplicate">Duplikat</string>
 
     <string name="canvas_image">Gambar kanvas</string>
     <string name="canvas_image_failed_to_download">Gambar gagal diunduh</string>

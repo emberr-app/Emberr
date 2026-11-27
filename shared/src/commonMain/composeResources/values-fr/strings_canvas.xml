@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">Stylo</string>
     <string name="canvas_tool_highlighter">Surligneur</string>
     <string name="canvas_tool_eraser">Gomme</string>
+    <string name="canvas_tool_lasso">Lasso</string>
     <string name="canvas_tool_text">Texte</string>
     <string name="canvas_tool_shapes">Formes</string>
     <string name="canvas_tool_line">Ligne</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">Modifier l'étiquette</string>
     <string name="canvas_ungroup">Dissocier</string>
     <string name="canvas_create_group">Grouper</string>
+    <string name="canvas_duplicate">Dupliquer</string>
 
     <string name="canvas_image">Image du canevas</string>
     <string name="canvas_image_failed_to_download">Échec du téléchargement de l'image</string>
