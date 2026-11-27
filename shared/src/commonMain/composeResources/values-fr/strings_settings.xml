@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Aucun fichier de modèle à supprimer sur le disque.</string>
 
     <string name="settings_keyboard_toolbar">Barre d'outils du clavier</string>
+    <string name="settings_automatic_links">Liens automatiques</string>
+    <string name="settings_automatic_links_hint">Transforme adresses et numéros en liens.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Envoyer un avis</string>

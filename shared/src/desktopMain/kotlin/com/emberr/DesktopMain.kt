@@ -445,6 +445,10 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
             .firstDayOfWeek(desktopSystemFirstDayOfWeek())
 
+        val turnsTextIntoLinks by settingsManager.turnTextIntoLinksFlow.collectAsState(
+            initial = settingsManager.isTurnTextIntoLinksEnabled()
+        )
+
         val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
             initial = SyncConstants.DEFAULT_THEME_PREFERENCE
         )
@@ -471,6 +475,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             colorThemeSettings = colorThemeSettings,
             usesTwentyFourHourClock = usesTwentyFourHourClock,
             firstDayOfWeek = firstDayOfWeek,
+            turnsTextIntoLinks = turnsTextIntoLinks,
             interfaceScalePercent = interfaceScalePercent
         ) {
             MatchWindowsTitleBarToAppTheme(currentWindow)
@@ -607,6 +612,10 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
                     .firstDayOfWeek(desktopSystemFirstDayOfWeek())
 
+                val turnsTextIntoLinks by settingsManager.turnTextIntoLinksFlow.collectAsState(
+                    initial = settingsManager.isTurnTextIntoLinksEnabled()
+                )
+
                 val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
                     initial = SyncConstants.DEFAULT_THEME_PREFERENCE
                 )
@@ -640,6 +649,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                     colorThemeSettings = colorThemeSettings,
                     usesTwentyFourHourClock = usesTwentyFourHourClock,
                     firstDayOfWeek = firstDayOfWeek,
+                    turnsTextIntoLinks = turnsTextIntoLinks,
                     interfaceScalePercent = interfaceScalePercent
                 ) {
                     MatchWindowsTitleBarToAppTheme(stickyWindow)

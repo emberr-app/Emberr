@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Diskte kaldırılacak model dosyası yoktu.</string>
 
     <string name="settings_keyboard_toolbar">Klavye araç çubuğu</string>
+    <string name="settings_automatic_links">Otomatik bağlantılar</string>
+    <string name="settings_automatic_links_hint">Adresleri ve numaraları bağlantıya dönüştürür.</string>
 
     <string name="settings_faq">SSS</string>
     <string name="settings_send_feedback">Geri bildirim gönder</string>

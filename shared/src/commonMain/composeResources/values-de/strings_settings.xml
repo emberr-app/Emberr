@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Es gab keine Modelldateien zum Entfernen.</string>
 
     <string name="settings_keyboard_toolbar">Tastatur-Symbolleiste</string>
+    <string name="settings_automatic_links">Automatische Links</string>
+    <string name="settings_automatic_links_hint">Macht Adressen und Nummern zu Links.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Feedback senden</string>

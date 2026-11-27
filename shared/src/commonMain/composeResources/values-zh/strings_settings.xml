@@ -135,6 +135,8 @@
     <string name="settings_ai_purge_nothing_to_remove">磁盘上没有需要移除的模型文件。</string>
 
     <string name="settings_keyboard_toolbar">键盘工具栏</string>
+    <string name="settings_automatic_links">自动链接</string>
+    <string name="settings_automatic_links_hint">将地址和号码转为链接。</string>
 
     <string name="settings_faq">常见问题</string>
     <string name="settings_send_feedback">发送反馈</string>

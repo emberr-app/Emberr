@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Non c'erano file dei modelli da rimuovere.</string>
 
     <string name="settings_keyboard_toolbar">Barra della tastiera</string>
+    <string name="settings_automatic_links">Link automatici</string>
+    <string name="settings_automatic_links_hint">Trasforma indirizzi e numeri in link.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Invia feedback</string>

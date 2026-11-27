@@ -135,6 +135,8 @@
     <string name="settings_ai_purge_nothing_to_remove">削除するモデルファイルはありませんでした。</string>
 
     <string name="settings_keyboard_toolbar">キーボードツールバー</string>
+    <string name="settings_automatic_links">自動リンク</string>
+    <string name="settings_automatic_links_hint">アドレスや番号をリンクにします。</string>
 
     <string name="settings_faq">よくある質問</string>
     <string name="settings_send_feedback">フィードバックを送信</string>

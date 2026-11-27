@@ -130,6 +130,7 @@ import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoV
 import com.emberr.presentation.shared.editor.text.TapToCursorPosition
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
+import com.emberr.ui.theme.LocalTurnsTextIntoLinks
 import com.emberr.ui.theme.tableGridLineColor
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
@@ -738,8 +739,9 @@ private fun TableGridCell(
     val webLinkActions = rememberWebLinkActions()
     val linkHoverState = rememberLinkHoverState()
     val isDarkTheme = LocalAppIsDark.current
-    val webLinkTransformation = remember(spans, linkHoverState.hoveredLink, isDarkTheme) {
-        WebLinkVisualTransformation(spans, linkHoverState.hoveredLink, isDarkTheme)
+    val turnsTextIntoLinks = LocalTurnsTextIntoLinks.current
+    val webLinkTransformation = remember(spans, linkHoverState.hoveredLink, isDarkTheme, turnsTextIntoLinks) {
+        WebLinkVisualTransformation(spans, linkHoverState.hoveredLink, isDarkTheme, turnsTextIntoLinks)
     }
 
     var editorValue by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }

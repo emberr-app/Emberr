@@ -326,6 +326,8 @@ class MainActivity : FragmentActivity() {
             val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
                 .firstDayOfWeek(systemFirstDayOfWeek)
 
+            val turnsTextIntoLinks by settingsViewModel.turnTextIntoLinks.collectAsState()
+
             val themePreferenceName by settingsViewModel.themePreference.collectAsState()
             val themePreference = runCatching { ThemePreference.valueOf(themePreferenceName) }
                 .getOrDefault(ThemePreference.SYSTEM)
@@ -345,6 +347,7 @@ class MainActivity : FragmentActivity() {
                 colorThemeSettings = colorThemeSettings,
                 usesTwentyFourHourClock = usesTwentyFourHourClock,
                 firstDayOfWeek = firstDayOfWeek,
+                turnsTextIntoLinks = turnsTextIntoLinks,
                 interfaceScalePercent = interfaceScalePercent
             ) {
                 Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize()) {

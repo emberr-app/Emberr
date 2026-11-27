@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">No había archivos de modelos en el disco para eliminar.</string>
 
     <string name="settings_keyboard_toolbar">Barra de herramientas del teclado</string>
+    <string name="settings_automatic_links">Enlaces automáticos</string>
+    <string name="settings_automatic_links_hint">Convierte direcciones y números en enlaces.</string>
 
     <string name="settings_faq">Preguntas frecuentes</string>
     <string name="settings_send_feedback">Enviar comentarios</string>

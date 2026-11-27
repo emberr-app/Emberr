@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">No model files were on disk to remove.</string>
 
     <string name="settings_keyboard_toolbar">Keyboard Toolbar</string>
+    <string name="settings_automatic_links">Automatic Links</string>
+    <string name="settings_automatic_links_hint">Turns addresses and numbers into links.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Send Feedback</string>
