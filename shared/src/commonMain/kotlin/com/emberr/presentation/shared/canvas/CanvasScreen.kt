@@ -749,11 +749,16 @@ fun CanvasScreen(
                         snapTarget = hitTester().snapTargetNear(screenPoint, dragging.anchoredNodeId, TOUCH_EDGE_SNAP_RADIUS.toPx())
                     )
 
-                    suspend fun AwaitPointerEventScope.panAndPinchBoardThenGlide() {
-                        val releaseVelocity = trackPinchAndPan { centroid, pan, zoom ->
+                    suspend fun AwaitPointerEventScope.panAndPinchBoardThenGlide(fingerTapStart: PointerInputChange? = null) {
+                        val pinchEnd = trackPinchAndPan(fingerTapStart) { centroid, pan, zoom ->
                             viewport = viewport.pannedBy(pan).zoomedAround(centroid, zoom, density)
                         }
-                        glideBoard(releaseVelocity)
+                        val isEditingText = editingNodeId != null || editingEdgeId != null
+                        when {
+                            !isEditingText && pinchEnd.fingerTapCount == 2 -> viewModel.undo()
+                            !isEditingText && pinchEnd.fingerTapCount == 3 -> viewModel.redo()
+                            else -> glideBoard(pinchEnd.releaseVelocity)
+                        }
                     }
 
                     fun startPositionsOfSelectionAndGroupContents(): Map<String, Offset> {
@@ -772,7 +777,7 @@ fun CanvasScreen(
                         if (down.isFromStylus) hasSeenStylus = true
                         if (activeTool.drawsOnBoard && hasSeenStylus && !down.isFromStylus) {
                             down.consume()
-                            panAndPinchBoardThenGlide()
+                            panAndPinchBoardThenGlide(fingerTapStart = down)
                             return@awaitEachGesture
                         }
                         if (activeTool == CanvasTool.LINE) {
@@ -787,7 +792,7 @@ fun CanvasScreen(
                                 finishLiveLine(viewConfiguration.touchSlop)
                             } else {
                                 liveLine = null
-                                panAndPinchBoardThenGlide()
+                                panAndPinchBoardThenGlide(fingerTapStart = down)
                             }
                             return@awaitEachGesture
                         }
@@ -815,7 +820,7 @@ fun CanvasScreen(
                             }
                             eraserScreenPosition = null
                             if (strokeTool != null && gestureEnd == OnePointerGestureEnd.Lifted) finishLiveStroke() else liveStrokePoints.clear()
-                            if (gestureEnd == OnePointerGestureEnd.SecondFingerDown) panAndPinchBoardThenGlide()
+                            if (gestureEnd == OnePointerGestureEnd.SecondFingerDown) panAndPinchBoardThenGlide(fingerTapStart = down)
                             return@awaitEachGesture
                         }
                         val downPosition = down.position
@@ -843,7 +848,7 @@ fun CanvasScreen(
                         } ?: CanvasTouchStart.LongPress
 
                         when (touchStart) {
-                            CanvasTouchStart.Pinch -> panAndPinchBoardThenGlide()
+                            CanvasTouchStart.Pinch -> panAndPinchBoardThenGlide(fingerTapStart = down)
 
                             CanvasTouchStart.Tap -> {
                                 if (touchStoppedAGlide) return@awaitEachGesture
@@ -2300,15 +2305,32 @@ private suspend fun AwaitPointerEventScope.awaitTouchStart(downId: PointerId, do
     }
 }
 
-private suspend fun AwaitPointerEventScope.trackPinchAndPan(onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit): Velocity {
+private class BoardPinchEnd(val releaseVelocity: Velocity, val fingerTapCount: Int?)
+
+private suspend fun AwaitPointerEventScope.trackPinchAndPan(
+    fingerTapStart: PointerInputChange?,
+    onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit
+): BoardPinchEnd {
     val velocityTracker = VelocityTracker()
     var totalPan = Offset.Zero
+    val fingerStartPositions = mutableMapOf<PointerId, Offset>()
+    fingerTapStart?.let { fingerStartPositions[it.id] = it.position }
+    var mostFingersDown = 0
+    var anyFingerMoved = false
     while (true) {
         val event = awaitPointerEvent(PointerEventPass.Initial)
+        mostFingersDown = maxOf(mostFingersDown, event.changes.count { it.pressed || it.previousPressed })
+        event.changes.forEach { change ->
+            val startPosition = fingerStartPositions.getOrPut(change.id) { change.previousPosition }
+            if ((change.position - startPosition).getDistance() > viewConfiguration.touchSlop) anyFingerMoved = true
+        }
         if (event.changes.none { it.pressed }) {
             velocityTracker.addPosition(event.changes.first().uptimeMillis, totalPan)
             val fastestGlide = viewConfiguration.maximumFlingVelocity
-            return velocityTracker.calculateVelocity(Velocity(fastestGlide, fastestGlide))
+            val releaseVelocity = velocityTracker.calculateVelocity(Velocity(fastestGlide, fastestGlide))
+            val isFingerTap = fingerTapStart != null && !anyFingerMoved &&
+                event.changes.first().uptimeMillis - fingerTapStart.uptimeMillis <= viewConfiguration.longPressTimeoutMillis
+            return BoardPinchEnd(releaseVelocity, if (isFingerTap) mostFingersDown else null)
         }
         val centroid = event.calculateCentroid(useCurrent = true)
         val pan = event.calculatePan()
