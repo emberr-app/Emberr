@@ -152,6 +152,7 @@ import com.emberr.domain.reminders.ReminderClickBus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
@@ -1192,6 +1193,23 @@ fun DesktopMainScreen(
         if (splitState.isSplit) splitState.closePane(splitState.focusedIndex)
         else detail = if (isDailyNotesEnabled) DetailPane.Daily(selectedDate) else DetailPane.Empty
     }
+    val closePaneShowing: (DetailPane) -> Unit = { pane ->
+        val paneIndex = splitState.panes.indexOf(pane)
+        when {
+            paneIndex < 0 -> Unit
+            splitState.isSplit -> splitState.closePane(paneIndex)
+            else -> detail = if (isDailyNotesEnabled) DetailPane.Daily(selectedDate) else DetailPane.Empty
+        }
+    }
+
+    val trashedNoteIds by remember {
+        noteRepository.getTrashedNotes().map { trashedNotes -> trashedNotes.mapTo(HashSet()) { note -> note.noteId } }
+    }.collectAsState(initial = emptySet())
+    LaunchedEffect(trashedNoteIds) {
+        splitState.panes
+            .filter { pane -> pane is DetailPane.Note && pane.noteId in trashedNoteIds }
+            .forEach(closePaneShowing)
+    }
 
     LaunchedEffect(syncState) {
         if (syncState.shouldShowAsMessage) {
@@ -2040,11 +2058,11 @@ fun DesktopMainScreen(
                 when (noteKind) {
                     NoteKind.CANVAS -> CanvasScreen(
                         noteId = d.noteId,
-                        onNavigateBack = closeDetailPane
+                        onNavigateBack = { closePaneShowing(d) }
                     )
                     NoteKind.NOTE, NoteKind.DATABASE, NoteKind.PERSON -> NoteScreen(
                         noteId = d.noteId,
-                        onNavigateBack = closeDetailPane,
+                        onNavigateBack = { closePaneShowing(d) },
                         onSelectionModeChange = onSelectionModeChange,
                         onPickImage = onPickImage, onTakePhoto = onTakePhoto, onPickDocument = onPickDocument,
                         onOpenFile = onOpenFile, onExportMarkdown = onExportMarkdown, onExportPdf = onExportPdf,
