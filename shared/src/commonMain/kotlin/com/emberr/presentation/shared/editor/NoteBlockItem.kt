@@ -130,6 +130,7 @@ import com.emberr.presentation.shared.editor.markdown.inlineMarkdownOf
 import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
 import com.emberr.ui.theme.LocalAppIsDark
+import com.emberr.ui.theme.LocalTurnsTextIntoLinks
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -433,10 +434,11 @@ fun NoteBlockItem(
             val noteTitlesById = remember(allLinkableNotes, noteTitleNames) { allLinkableNotes.associate { it.noteId to noteTitleNames.shown(it.title) } }
             val untitledNoteTitle = stringResource(Res.string.common_untitled)
             val codeHighlighting = if (block is CodeBlock) rememberCodeHighlighting(block.language) else null
+            val turnsTextIntoLinks = LocalTurnsTextIntoLinks.current
             val richTextTransformation: VisualTransformation = remember(
-                codeHighlighting, linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle
+                codeHighlighting, linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle, turnsTextIntoLinks
             ) {
-                codeHighlighting ?: RichTextVisualTransformation(linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle)
+                codeHighlighting ?: RichTextVisualTransformation(linkColor, fadedLinkColor, isDarkTheme, validNoteIds, inlineSpans, linkHoverState.hoveredLink, noteTitlesById, untitledNoteTitle, turnsTextIntoLinks)
             }
             val latestText by rememberUpdatedState(text)
             val latestRichTextTransformation by rememberUpdatedState(richTextTransformation)

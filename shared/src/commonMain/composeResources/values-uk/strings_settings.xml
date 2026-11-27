@@ -138,6 +138,8 @@
     <string name="settings_ai_purge_nothing_to_remove">На диску не було файлів моделей для видалення.</string>
 
     <string name="settings_keyboard_toolbar">Панель інструментів клавіатури</string>
+    <string name="settings_automatic_links">Автоматичні посилання</string>
+    <string name="settings_automatic_links_hint">Перетворює адреси й номери на посилання.</string>
 
     <string name="settings_faq">Часті запитання</string>
     <string name="settings_send_feedback">Надіслати відгук</string>

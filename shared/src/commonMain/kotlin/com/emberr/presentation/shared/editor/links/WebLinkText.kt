@@ -236,7 +236,9 @@ private fun isCurrentlyHovered(hoveredLink: HoveredLink?, tag: String, start: In
     }
 }
 
-fun AnnotatedString.withInteractiveLinksHighlighted(hoveredLink: HoveredLink? = null): AnnotatedString {
+fun AnnotatedString.withInteractiveLinksHighlighted(turnsTextIntoLinks: Boolean, hoveredLink: HoveredLink? = null): AnnotatedString {
+    if (!turnsTextIntoLinks) return this
+
     val noteLinkRanges = getStringAnnotations(NOTE_LINK_TAG, 0, text.length).map { it.start to it.end }
 
     val webLinks = findWebLinks(text).filterNot { overlapsAny(it.start, it.end, noteLinkRanges) }
@@ -461,10 +463,11 @@ fun rememberWebLinkActions(): WebLinkActions {
 data class WebLinkVisualTransformation(
     private val inlineSpans: List<InlineSpan> = emptyList(),
     private val hoveredLink: HoveredLink? = null,
-    private val isDarkTheme: Boolean = false
+    private val isDarkTheme: Boolean = false,
+    private val turnsTextIntoLinks: Boolean = true
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
-        val highlighted = text.withInteractiveLinksHighlighted(hoveredLink)
+        val highlighted = text.withInteractiveLinksHighlighted(turnsTextIntoLinks, hoveredLink)
         if (inlineSpans.isEmpty()) return TransformedText(highlighted, OffsetMapping.Identity)
 
         val builder = AnnotatedString.Builder(highlighted)

@@ -127,6 +127,8 @@ import emberr.shared.generated.resources.settings_ai_off_hint
 import emberr.shared.generated.resources.settings_ai_on_hint
 import emberr.shared.generated.resources.settings_ai_removing_data
 import emberr.shared.generated.resources.settings_auto_hide_title_bar
+import emberr.shared.generated.resources.settings_automatic_links
+import emberr.shared.generated.resources.settings_automatic_links_hint
 import emberr.shared.generated.resources.settings_auto_hide_title_bar_hint
 import emberr.shared.generated.resources.settings_automatic_backups
 import emberr.shared.generated.resources.settings_backup_day
@@ -249,6 +251,7 @@ import emberr.shared.generated.resources.folder_sync
 import emberr.shared.generated.resources.house
 import emberr.shared.generated.resources.info
 import emberr.shared.generated.resources.keyboard
+import emberr.shared.generated.resources.link
 import emberr.shared.generated.resources.lock
 import emberr.shared.generated.resources.message_lan_sync_could_not_start
 import emberr.shared.generated.resources.message_lan_sync_port_in_use
@@ -391,6 +394,7 @@ fun SettingsScreen(
     val startOnHome by viewModel.startOnHome.collectAsState()
     val micButtonVisible by viewModel.micButtonVisible.collectAsState()
     val dailyQuoteVisible by viewModel.dailyQuoteVisible.collectAsState()
+    val turnTextIntoLinks by viewModel.turnTextIntoLinks.collectAsState()
     val hiddenOverviewSections by viewModel.hiddenOverviewSections.collectAsState()
     val customWindowFrameEnabled by viewModel.customWindowFrameEnabled.collectAsState()
     val autoHideTitleBar by viewModel.autoHideTitleBar.collectAsState()
@@ -502,13 +506,15 @@ fun SettingsScreen(
             }
         )
 
-        if (!isDesktopPlatform) {
-            add(
-                SettingsCategory(title = "Editor") {
-                    EditorSettingsSection(onKeyboardToolbarClick = onNavigateToKeyboardToolbarSettings)
-                }
-            )
-        }
+        add(
+            SettingsCategory(title = "Editor") {
+                EditorSettingsSection(
+                    turnTextIntoLinks = turnTextIntoLinks,
+                    onTurnTextIntoLinksChange = viewModel::setTurnTextIntoLinks,
+                    onKeyboardToolbarClick = onNavigateToKeyboardToolbarSettings
+                )
+            }
+        )
 
         add(
             SettingsCategory(title = "Appearance") {
@@ -1605,13 +1611,28 @@ private fun AiSettingsSection(
 }
 
 @Composable
-private fun EditorSettingsSection(onKeyboardToolbarClick: () -> Unit) {
+private fun EditorSettingsSection(
+    turnTextIntoLinks: Boolean,
+    onTurnTextIntoLinksChange: (Boolean) -> Unit,
+    onKeyboardToolbarClick: () -> Unit
+) {
     SettingsGroup(title = stringResource(Res.string.settings_group_editor)) {
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.keyboard),
-            title = stringResource(Res.string.settings_keyboard_toolbar),
-            onClick = onKeyboardToolbarClick
+        SettingsToggleRow(
+            icon = painterResource(Res.drawable.link),
+            title = stringResource(Res.string.settings_automatic_links),
+            isChecked = turnTextIntoLinks,
+            subtitle = stringResource(Res.string.settings_automatic_links_hint),
+            onCheckedChange = onTurnTextIntoLinksChange
         )
+
+        if (!isDesktopPlatform) {
+            SettingsDivider()
+            SettingsActionRow(
+                icon = painterResource(Res.drawable.keyboard),
+                title = stringResource(Res.string.settings_keyboard_toolbar),
+                onClick = onKeyboardToolbarClick
+            )
+        }
     }
 }
 

@@ -135,6 +135,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Tidak ada file model di disk untuk dihapus.</string>
 
     <string name="settings_keyboard_toolbar">Bilah alat keyboard</string>
+    <string name="settings_automatic_links">Tautan otomatis</string>
+    <string name="settings_automatic_links_hint">Mengubah alamat dan nomor menjadi tautan.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Kirim Masukan</string>

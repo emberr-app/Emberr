@@ -138,6 +138,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Na dysku nie było plików modeli do usunięcia.</string>
 
     <string name="settings_keyboard_toolbar">Pasek narzędzi klawiatury</string>
+    <string name="settings_automatic_links">Automatyczne linki</string>
+    <string name="settings_automatic_links_hint">Zamienia adresy i numery na linki.</string>
 
     <string name="settings_faq">Często zadawane pytania</string>
     <string name="settings_send_feedback">Wyślij opinię</string>

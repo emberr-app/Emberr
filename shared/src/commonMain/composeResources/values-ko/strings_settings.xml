@@ -135,6 +135,8 @@
     <string name="settings_ai_purge_nothing_to_remove">디스크에 제거할 모델 파일이 없었어요.</string>
 
     <string name="settings_keyboard_toolbar">키보드 도구 모음</string>
+    <string name="settings_automatic_links">자동 링크</string>
+    <string name="settings_automatic_links_hint">주소와 번호를 링크로 바꿔요.</string>
 
     <string name="settings_faq">자주 묻는 질문</string>
     <string name="settings_send_feedback">의견 보내기</string>

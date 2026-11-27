@@ -138,6 +138,8 @@
     <string name="settings_ai_purge_nothing_to_remove">На диске не было файлов моделей для удаления.</string>
 
     <string name="settings_keyboard_toolbar">Панель над клавиатурой</string>
+    <string name="settings_automatic_links">Автоматические ссылки</string>
+    <string name="settings_automatic_links_hint">Превращает адреса и номера в ссылки.</string>
 
     <string name="settings_faq">Вопросы и ответы</string>
     <string name="settings_send_feedback">Отправить отзыв</string>

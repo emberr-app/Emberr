@@ -35,6 +35,8 @@ val LocalUsesTwentyFourHourClock = staticCompositionLocalOf { false }
 
 val LocalFirstDayOfWeek = staticCompositionLocalOf { DayOfWeek.SUNDAY }
 
+val LocalTurnsTextIntoLinks = staticCompositionLocalOf { true }
+
 val highlightBackgroundColor: Color
     @Composable get() = if (LocalAppIsDark.current) HighlightLimeDark else HighlightLime
 
@@ -60,6 +62,7 @@ fun EmberrTheme(
     colorThemeSettings: ColorThemeSettings = ColorThemeSettings(),
     usesTwentyFourHourClock: Boolean = false,
     firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
+    turnsTextIntoLinks: Boolean = true,
     interfaceScalePercent: Int = SyncConstants.DEFAULT_INTERFACE_SCALE_PERCENT,
     content: @Composable () -> Unit
 ) {
@@ -101,6 +104,7 @@ fun EmberrTheme(
             LocalEmberrFontStyle provides fontStylePreference,
             LocalUsesTwentyFourHourClock provides usesTwentyFourHourClock,
             LocalFirstDayOfWeek provides firstDayOfWeek,
+            LocalTurnsTextIntoLinks provides turnsTextIntoLinks,
             LocalPaperTextureStrength provides colorThemeSettings.paperTextureStrength,
             LocalPaperTextureAreas provides colorThemeSettings.paperTextureAreas
         ) {

@@ -136,6 +136,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Er stonden geen modelbestanden op de schijf om te verwijderen.</string>
 
     <string name="settings_keyboard_toolbar">Toetsenbordwerkbalk</string>
+    <string name="settings_automatic_links">Automatische links</string>
+    <string name="settings_automatic_links_hint">Maakt van adressen en nummers links.</string>
 
     <string name="settings_faq">Veelgestelde vragen</string>
     <string name="settings_send_feedback">Feedback sturen</string>

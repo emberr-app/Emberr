@@ -29,18 +29,19 @@ data class RichTextVisualTransformation(
     private val inlineSpans: List<InlineSpan> = emptyList(),
     private val hoveredLink: HoveredLink? = null,
     private val noteTitlesById: Map<String, String> = emptyMap(),
-    private val untitledNoteTitle: String
+    private val untitledNoteTitle: String,
+    private val turnsTextIntoLinks: Boolean
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val originalText = text.text
 
         if (inlineSpans.isEmpty() && !originalText.contains(NOTE_LINK_MARKER)) {
-            return TransformedText(text.withInteractiveLinksHighlighted(hoveredLink), OffsetMapping.Identity)
+            return TransformedText(text.withInteractiveLinksHighlighted(turnsTextIntoLinks, hoveredLink), OffsetMapping.Identity)
         }
 
         val matches = NoteLinkRegex.findAll(originalText).toList()
         if (matches.isEmpty() && inlineSpans.isEmpty()) {
-            return TransformedText(text.withInteractiveLinksHighlighted(hoveredLink), OffsetMapping.Identity)
+            return TransformedText(text.withInteractiveLinksHighlighted(turnsTextIntoLinks, hoveredLink), OffsetMapping.Identity)
         }
 
         val builder = AnnotatedString.Builder()
@@ -139,7 +140,7 @@ data class RichTextVisualTransformation(
         }
 
         return TransformedText(
-            builder.toAnnotatedString().withInteractiveLinksHighlighted(hoveredLink),
+            builder.toAnnotatedString().withInteractiveLinksHighlighted(turnsTextIntoLinks, hoveredLink),
             object : OffsetMapping {
                 override fun originalToTransformed(offset: Int): Int {
                     if (offset <= 0) return 0

@@ -135,6 +135,8 @@
     <string name="settings_ai_purge_nothing_to_remove">Không có tệp mô hình nào trên ổ đĩa để xóa.</string>
 
     <string name="settings_keyboard_toolbar">Thanh công cụ bàn phím</string>
+    <string name="settings_automatic_links">Liên kết tự động</string>
+    <string name="settings_automatic_links_hint">Biến địa chỉ và số thành liên kết.</string>
 
     <string name="settings_faq">Câu hỏi thường gặp</string>
     <string name="settings_send_feedback">Gửi phản hồi</string>
