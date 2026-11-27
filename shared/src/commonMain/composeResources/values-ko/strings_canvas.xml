@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">도형</string>
     <string name="canvas_tool_line">선</string>
     <string name="canvas_tool_image">이미지</string>
+    <string name="canvas_more_tools">도구 더 보기</string>
 
     <string name="canvas_default_ink">기본 잉크</string>
     <string name="canvas_no_background">배경 없음</string>

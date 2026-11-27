@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">形状</string>
     <string name="canvas_tool_line">线条</string>
     <string name="canvas_tool_image">图片</string>
+    <string name="canvas_more_tools">更多工具</string>
 
     <string name="canvas_default_ink">默认墨色</string>
     <string name="canvas_no_background">无背景</string>

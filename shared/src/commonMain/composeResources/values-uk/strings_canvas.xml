@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">Фігури</string>
     <string name="canvas_tool_line">Лінія</string>
     <string name="canvas_tool_image">Зображення</string>
+    <string name="canvas_more_tools">Інші інструменти</string>
 
     <string name="canvas_default_ink">Типовий колір</string>
     <string name="canvas_no_background">Без фону</string>

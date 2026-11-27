@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">Hình</string>
     <string name="canvas_tool_line">Đường</string>
     <string name="canvas_tool_image">Hình ảnh</string>
+    <string name="canvas_more_tools">Thêm công cụ</string>
 
     <string name="canvas_default_ink">Mực mặc định</string>
     <string name="canvas_no_background">Không có nền</string>

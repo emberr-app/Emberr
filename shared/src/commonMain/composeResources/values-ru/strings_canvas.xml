@@ -42,6 +42,7 @@
     <string name="canvas_tool_shapes">Фигуры</string>
     <string name="canvas_tool_line">Линия</string>
     <string name="canvas_tool_image">Изображение</string>
+    <string name="canvas_more_tools">Другие инструменты</string>
     <string name="canvas_default_ink">Цвет по умолчанию</string>
     <string name="canvas_no_background">Без фона</string>
     <string name="canvas_stroke">Обводка</string>

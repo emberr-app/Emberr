@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">図形</string>
     <string name="canvas_tool_line">線</string>
     <string name="canvas_tool_image">画像</string>
+    <string name="canvas_more_tools">その他のツール</string>
 
     <string name="canvas_default_ink">デフォルトのインク</string>
     <string name="canvas_no_background">背景なし</string>

@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">आकृतियाँ</string>
     <string name="canvas_tool_line">रेखा</string>
     <string name="canvas_tool_image">इमेज</string>
+    <string name="canvas_more_tools">और टूल</string>
 
     <string name="canvas_default_ink">डिफ़ॉल्ट स्याही</string>
     <string name="canvas_no_background">कोई बैकग्राउंड नहीं</string>

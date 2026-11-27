@@ -42,6 +42,7 @@
     <string name="canvas_tool_shapes">Forme</string>
     <string name="canvas_tool_line">Linea</string>
     <string name="canvas_tool_image">Immagine</string>
+    <string name="canvas_more_tools">Altri strumenti</string>
     <string name="canvas_default_ink">Inchiostro predefinito</string>
     <string name="canvas_no_background">Nessuno sfondo</string>
     <string name="canvas_stroke">Tratto</string>

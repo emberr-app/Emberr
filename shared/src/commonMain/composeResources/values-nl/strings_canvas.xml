@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">Vormen</string>
     <string name="canvas_tool_line">Lijn</string>
     <string name="canvas_tool_image">Afbeelding</string>
+    <string name="canvas_more_tools">Meer gereedschap</string>
 
     <string name="canvas_default_ink">Standaardinkt</string>
     <string name="canvas_no_background">Geen achtergrond</string>

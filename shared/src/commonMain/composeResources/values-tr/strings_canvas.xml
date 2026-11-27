@@ -45,6 +45,7 @@
     <string name="canvas_tool_shapes">Şekiller</string>
     <string name="canvas_tool_line">Çizgi</string>
     <string name="canvas_tool_image">Görsel</string>
+    <string name="canvas_more_tools">Diğer araçlar</string>
 
     <string name="canvas_default_ink">Varsayılan mürekkep</string>
     <string name="canvas_no_background">Arka plan yok</string>
