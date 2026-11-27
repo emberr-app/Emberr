@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">Bút</string>
     <string name="canvas_tool_highlighter">Bút dạ quang</string>
     <string name="canvas_tool_eraser">Tẩy</string>
+    <string name="canvas_tool_lasso">Chọn vùng</string>
     <string name="canvas_tool_text">Văn bản</string>
     <string name="canvas_tool_shapes">Hình</string>
     <string name="canvas_tool_line">Đường</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">Sửa nhãn</string>
     <string name="canvas_ungroup">Bỏ nhóm</string>
     <string name="canvas_create_group">Tạo nhóm</string>
+    <string name="canvas_duplicate">Nhân bản</string>
 
     <string name="canvas_image">Ảnh bảng vẽ</string>
     <string name="canvas_image_failed_to_download">Không thể tải ảnh xuống</string>

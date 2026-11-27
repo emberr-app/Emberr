@@ -17,6 +17,7 @@ const val CANVAS_MIN_NODE_HEIGHT = 40f
 const val CANVAS_DEFAULT_NODE_WIDTH = 250f
 const val CANVAS_DEFAULT_NODE_HEIGHT = 80f
 const val CANVAS_GROUP_PADDING = 24f
+const val CANVAS_DUPLICATE_OFFSET = 24f
 const val CANVAS_GROUP_TITLE_HEIGHT = 32f
 const val CANVAS_FREE_TEXT_PADDING = 4f
 const val CANVAS_FREE_TEXT_STARTING_WIDTH = 16f
@@ -260,3 +261,12 @@ fun distanceFromPointToSegment(point: Offset, segmentStart: Offset, segmentEnd: 
 }
 
 fun freeTextStartingHeight(fontSize: Float): Float = fontSize * CANVAS_FREE_TEXT_LINE_HEIGHT_RATIO + CANVAS_FREE_TEXT_PADDING * 2
+
+fun autoscrollPushNear(pointer: Offset, boardSize: Size, edgeZone: Float): Offset {
+    fun pushAlong(position: Float, length: Float): Float = when {
+        position < edgeZone -> -((edgeZone - position) / edgeZone).coerceAtMost(1f)
+        position > length - edgeZone -> ((position - (length - edgeZone)) / edgeZone).coerceAtMost(1f)
+        else -> 0f
+    }
+    return Offset(pushAlong(pointer.x, boardSize.width), pushAlong(pointer.y, boardSize.height))
+}

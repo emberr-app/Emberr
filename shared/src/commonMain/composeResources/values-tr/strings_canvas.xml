@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">Kalem</string>
     <string name="canvas_tool_highlighter">Vurgulayıcı</string>
     <string name="canvas_tool_eraser">Silgi</string>
+    <string name="canvas_tool_lasso">Kement</string>
     <string name="canvas_tool_text">Metin</string>
     <string name="canvas_tool_shapes">Şekiller</string>
     <string name="canvas_tool_line">Çizgi</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">Etiketi düzenle</string>
     <string name="canvas_ungroup">Grubu çöz</string>
     <string name="canvas_create_group">Grup oluştur</string>
+    <string name="canvas_duplicate">Çoğalt</string>
 
     <string name="canvas_image">Tuval görseli</string>
     <string name="canvas_image_failed_to_download">Görsel indirilemedi</string>

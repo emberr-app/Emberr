@@ -37,6 +37,7 @@
     <string name="canvas_tool_pen">Ручка</string>
     <string name="canvas_tool_highlighter">Маркер</string>
     <string name="canvas_tool_eraser">Ластик</string>
+    <string name="canvas_tool_lasso">Лассо</string>
     <string name="canvas_tool_text">Текст</string>
     <string name="canvas_tool_shapes">Фигуры</string>
     <string name="canvas_tool_line">Линия</string>
@@ -91,6 +92,7 @@
     <string name="canvas_edit_label">Изменить подпись</string>
     <string name="canvas_ungroup">Разгруппировать</string>
     <string name="canvas_create_group">Сгруппировать</string>
+    <string name="canvas_duplicate">Дублировать</string>
     <string name="canvas_image">Изображение холста</string>
     <string name="canvas_image_failed_to_download">Не удалось загрузить изображение</string>
     <string name="canvas_downloading_image">Загрузка изображения...</string>

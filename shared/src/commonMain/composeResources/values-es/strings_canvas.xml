@@ -37,6 +37,7 @@
     <string name="canvas_tool_pen">Bolígrafo</string>
     <string name="canvas_tool_highlighter">Resaltador</string>
     <string name="canvas_tool_eraser">Borrador</string>
+    <string name="canvas_tool_lasso">Lazo</string>
     <string name="canvas_tool_text">Texto</string>
     <string name="canvas_tool_shapes">Formas</string>
     <string name="canvas_tool_line">Línea</string>
@@ -91,6 +92,7 @@
     <string name="canvas_edit_label">Editar etiqueta</string>
     <string name="canvas_ungroup">Desagrupar</string>
     <string name="canvas_create_group">Crear grupo</string>
+    <string name="canvas_duplicate">Duplicar</string>
     <string name="canvas_image">Imagen del lienzo</string>
     <string name="canvas_image_failed_to_download">No se pudo descargar la imagen</string>
     <string name="canvas_downloading_image">Descargando imagen...</string>

@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">Ручка</string>
     <string name="canvas_tool_highlighter">Маркер</string>
     <string name="canvas_tool_eraser">Гумка</string>
+    <string name="canvas_tool_lasso">Ласо</string>
     <string name="canvas_tool_text">Текст</string>
     <string name="canvas_tool_shapes">Фігури</string>
     <string name="canvas_tool_line">Лінія</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">Редагувати підпис</string>
     <string name="canvas_ungroup">Розгрупувати</string>
     <string name="canvas_create_group">Створити групу</string>
+    <string name="canvas_duplicate">Дублювати</string>
 
     <string name="canvas_image">Зображення полотна</string>
     <string name="canvas_image_failed_to_download">Не вдалося завантажити зображення</string>

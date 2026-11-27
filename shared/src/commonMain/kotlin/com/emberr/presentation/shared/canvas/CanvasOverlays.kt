@@ -182,6 +182,7 @@ import emberr.shared.generated.resources.canvas_title_placeholder
 import emberr.shared.generated.resources.canvas_tool_eraser
 import emberr.shared.generated.resources.canvas_tool_highlighter
 import emberr.shared.generated.resources.canvas_tool_image
+import emberr.shared.generated.resources.canvas_tool_lasso
 import emberr.shared.generated.resources.canvas_tool_line
 import emberr.shared.generated.resources.canvas_tool_pen
 import emberr.shared.generated.resources.canvas_tool_shapes
@@ -212,6 +213,7 @@ import emberr.shared.generated.resources.fuzzybubbles_bold
 import emberr.shared.generated.resources.fuzzybubbles_regular
 import emberr.shared.generated.resources.eraser
 import emberr.shared.generated.resources.image
+import emberr.shared.generated.resources.lasso
 import emberr.shared.generated.resources.line_tool
 import emberr.shared.generated.resources.maximize_2
 import emberr.shared.generated.resources.minimize_2
@@ -714,13 +716,14 @@ fun CanvasUndoRedoButtons(hazeState: HazeState, onUndo: () -> Unit, onRedo: () -
     )
 }
 
-enum class CanvasTool { PEN, HIGHLIGHTER, ERASER, TEXT, SHAPES, LINE, IMAGE }
+enum class CanvasTool { PEN, HIGHLIGHTER, ERASER, LASSO, TEXT, SHAPES, LINE, IMAGE }
 
 private val CanvasTool.icon: DrawableResource
     get() = when (this) {
         CanvasTool.PEN -> Res.drawable.pen
         CanvasTool.HIGHLIGHTER -> Res.drawable.text_highlight
         CanvasTool.ERASER -> Res.drawable.eraser
+        CanvasTool.LASSO -> Res.drawable.lasso
         CanvasTool.TEXT -> Res.drawable.text_input_focus
         CanvasTool.SHAPES -> Res.drawable.shapes
         CanvasTool.LINE -> Res.drawable.arrow_left
@@ -732,6 +735,7 @@ private val CanvasTool.iconSize: Dp
         CanvasTool.PEN -> 20.dp
         CanvasTool.HIGHLIGHTER -> 22.dp
         CanvasTool.ERASER -> 22.dp
+        CanvasTool.LASSO -> 22.dp
         CanvasTool.TEXT -> 24.dp
         CanvasTool.SHAPES -> 22.dp
         CanvasTool.LINE -> 22.dp
@@ -744,6 +748,7 @@ private fun CanvasTool.label(): String = stringResource(
         CanvasTool.PEN -> Res.string.canvas_tool_pen
         CanvasTool.HIGHLIGHTER -> Res.string.canvas_tool_highlighter
         CanvasTool.ERASER -> Res.string.canvas_tool_eraser
+        CanvasTool.LASSO -> Res.string.canvas_tool_lasso
         CanvasTool.TEXT -> Res.string.canvas_tool_text
         CanvasTool.SHAPES -> Res.string.canvas_tool_shapes
         CanvasTool.LINE -> Res.string.canvas_tool_line

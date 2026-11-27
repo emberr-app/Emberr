@@ -40,6 +40,7 @@
     <string name="canvas_tool_pen">पेन</string>
     <string name="canvas_tool_highlighter">हाइलाइटर</string>
     <string name="canvas_tool_eraser">इरेज़र</string>
+    <string name="canvas_tool_lasso">लैसो</string>
     <string name="canvas_tool_text">टेक्स्ट</string>
     <string name="canvas_tool_shapes">आकृतियाँ</string>
     <string name="canvas_tool_line">रेखा</string>
@@ -99,6 +100,7 @@
     <string name="canvas_edit_label">लेबल बदलें</string>
     <string name="canvas_ungroup">ग्रुप तोड़ें</string>
     <string name="canvas_create_group">ग्रुप बनाएँ</string>
+    <string name="canvas_duplicate">कॉपी बनाएँ</string>
 
     <string name="canvas_image">कैनवास इमेज</string>
     <string name="canvas_image_failed_to_download">इमेज डाउनलोड नहीं हो सकी</string>
