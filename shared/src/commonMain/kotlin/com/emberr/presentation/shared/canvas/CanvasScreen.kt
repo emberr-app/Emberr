@@ -137,7 +137,6 @@ import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.domain.canvas.membersOf
-import com.emberr.presentation.LocalImagePicker
 import com.emberr.presentation.shared.StickyNoteWindowBus
 import com.emberr.presentation.shared.components.DesktopSidebarToggleButton
 import com.emberr.presentation.shared.components.DesktopSidebarToggleGap
@@ -296,7 +295,6 @@ fun CanvasScreen(
     val boardGlideDecay = rememberSplineBasedDecay<Offset>()
     val zoomScope = rememberCoroutineScope()
     val pasteScope = rememberCoroutineScope()
-    val pickImage = LocalImagePicker.current
     val canvasFocusRequester = remember { FocusRequester() }
     val hazeState = remember { HazeState() }
     val nodeScrollStates = remember(noteId) { mutableMapOf<String, ScrollState>() }
@@ -618,6 +616,8 @@ fun CanvasScreen(
     }
 
     fun boardCenterInWorld(): Offset = viewport.screenToWorld(Offset(boardSize.width / 2f, boardSize.height / 2f), pixelDensity)
+
+    val pickImages = rememberCanvasImagesPicker { pickedFiles -> viewModel.addImagesFromFiles(pickedFiles, boardCenterInWorld()) }
 
     fun showPasteOptionIfClipboardHasImage(anchorOnScreen: Offset) {
         pasteScope.launch {
@@ -1916,7 +1916,7 @@ fun CanvasScreen(
                             }
                             canvasFocusRequester.requestFocus()
                             if (tool == CanvasTool.IMAGE) {
-                                pickImage { path -> viewModel.addImageFromFile(path, boardCenterInWorld()) }
+                                pickImages()
                             }
                         }
                     )

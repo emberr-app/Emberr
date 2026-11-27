@@ -66,12 +66,9 @@ import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
 import com.emberr.presentation.shared.components.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
 import java.util.UUID
-import kotlin.math.max
-import kotlin.math.min
 import org.jetbrains.compose.resources.getString
 
 private const val SAVE_DELAY_MILLIS = 500L
-private const val NEW_IMAGE_LONGEST_SIDE = 320f
 
 class CanvasViewModel(
     private val canvasRepository: CanvasRepository,
@@ -80,6 +77,7 @@ class CanvasViewModel(
     private val toolSettingsStore: CanvasToolSettingsStore,
     private val settingsManager: SettingsManager,
     private val mediaStorageHelper: MediaStorageHelper,
+    private val canvasBlockMover: CanvasBlockMover,
     private val appScope: CoroutineScope
 ) : ViewModel() {
 
@@ -203,6 +201,7 @@ class CanvasViewModel(
             textEditStepNodeId = null
             labelEditStepEdgeId = null
             _canvas.value = CanvasContent()
+            viewModelScope.launch { canvasBlockMover.moveLeftoverBlocksOntoCanvas(noteId) }
         }
         viewModelScope.launch { reloadFromDatabase() }
     }
@@ -300,9 +299,34 @@ class CanvasViewModel(
         return node.nodeId
     }
 
-    fun addImageFromFile(uriOrPath: String, worldCenter: Offset) {
-        if (uriOrPath.isBlank()) return
-        addImage(worldCenter) { mediaStorageHelper.copyUriToInternalStorage(uriOrPath) }
+    fun addImagesFromFiles(urisOrPaths: List<String>, worldCenter: Offset) {
+        val targetNoteId = noteId ?: return
+        val filesToAdd = urisOrPaths.filter { it.isNotBlank() }
+        if (filesToAdd.isEmpty() || _isAddingImage.value) return
+        _isAddingImage.value = true
+        viewModelScope.launch {
+            try {
+                val savedImages = withContext(Dispatchers.IO) {
+                    filesToAdd.mapNotNull { uriOrPath ->
+                        val savedFileName = mediaStorageHelper.copyUriToInternalStorage(uriOrPath)?.localFileName ?: return@mapNotNull null
+                        savedFileName to readImagePixelSize(mediaStorageHelper.getAbsoluteMediaPath(savedFileName))
+                    }
+                }
+                if (savedImages.isEmpty() || noteId != targetNoteId) return@launch
+                val cardSizes = savedImages.map { (_, pixelSize) -> canvasImageCardSize(pixelSize) }
+                val grid = gridLayoutOf(cardSizes)
+                val gridTopLeft = gridTopLeftCenteredOn(worldCenter, grid.size)
+                beginUndoStep()
+                val now = System.currentTimeMillis()
+                val newNodes = savedImages.mapIndexed { index, (fileName, _) ->
+                    canvasImageNode(targetNoteId, fileName, gridTopLeft + grid.topLeftCorners[index], cardSizes[index], now)
+                }
+                _canvas.value = _canvas.value.copy(nodes = _canvas.value.nodes + newNodes)
+                newNodes.forEach { rememberUnsavedNode(it) }
+            } finally {
+                _isAddingImage.value = false
+            }
+        }
     }
 
     fun pasteImageFromClipboard(worldCenter: Offset) = addImage(worldCenter, announcesPasteResult = true) {
@@ -337,26 +361,9 @@ class CanvasViewModel(
     }
 
     private fun placeImageNode(targetNoteId: String, fileName: String, pixelSize: IntSize?, worldCenter: Offset) {
-        val imageWidth = pixelSize?.width?.toFloat() ?: 4f
-        val imageHeight = pixelSize?.height?.toFloat() ?: 3f
-        val scale = max(NEW_IMAGE_LONGEST_SIDE / max(imageWidth, imageHeight), CANVAS_MIN_NODE_HEIGHT / min(imageWidth, imageHeight))
-        val width = imageWidth * scale
-        val height = imageHeight * scale
+        val cardSize = canvasImageCardSize(pixelSize)
         beginUndoStep()
-        val now = System.currentTimeMillis()
-        val node = CanvasNodeEntity(
-            nodeId = UUID.randomUUID().toString(),
-            noteId = targetNoteId,
-            x = worldCenter.x - width / 2f,
-            y = worldCenter.y - height / 2f,
-            width = width,
-            height = height,
-            text = "",
-            createdAt = now,
-            updatedAt = now,
-            type = CanvasNodeType.IMAGE,
-            imagePath = fileName
-        )
+        val node = canvasImageNode(targetNoteId, fileName, gridTopLeftCenteredOn(worldCenter, cardSize), cardSize, System.currentTimeMillis())
         _canvas.value = _canvas.value.copy(nodes = _canvas.value.nodes + node)
         rememberUnsavedNode(node)
     }

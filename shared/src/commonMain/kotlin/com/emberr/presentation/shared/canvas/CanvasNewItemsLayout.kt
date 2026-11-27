@@ -1,0 +1,134 @@
+package com.emberr.presentation.shared.canvas
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntSize
+import com.emberr.data.local.room.entity.CanvasNodeEntity
+import com.emberr.data.local.room.entity.CanvasNodeType
+import com.emberr.domain.canvas.CanvasContent
+import com.emberr.domain.canvas.CanvasStrokePoints
+import com.emberr.domain.canvas.CanvasViewPosition
+import com.emberr.domain.model.BookmarkBlock
+import com.emberr.domain.model.ImageBlock
+import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.model.TextBlock
+import java.util.UUID
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+
+private const val NEW_IMAGE_LONGEST_SIDE = 320f
+private const val NEW_ITEMS_GAP = 24f
+private val emptyCanvasTopLeft = Offset(NEW_ITEMS_GAP * 2f, NEW_ITEMS_GAP * 2f)
+
+class CanvasGridLayout(val topLeftCorners: List<Offset>, val size: Size)
+
+fun canvasImageCardSize(pixelSize: IntSize?): Size {
+    val imageWidth = pixelSize?.width?.toFloat() ?: 4f
+    val imageHeight = pixelSize?.height?.toFloat() ?: 3f
+    val scale = max(NEW_IMAGE_LONGEST_SIDE / max(imageWidth, imageHeight), CANVAS_MIN_NODE_HEIGHT / min(imageWidth, imageHeight))
+    return Size(imageWidth * scale, imageHeight * scale)
+}
+
+fun canvasImageNode(
+    canvasNoteId: String,
+    fileName: String,
+    topLeft: Offset,
+    size: Size,
+    now: Long,
+    nodeId: String = UUID.randomUUID().toString()
+) = CanvasNodeEntity(
+    nodeId = nodeId,
+    noteId = canvasNoteId,
+    x = topLeft.x,
+    y = topLeft.y,
+    width = size.width,
+    height = size.height,
+    text = "",
+    createdAt = now,
+    updatedAt = now,
+    type = CanvasNodeType.IMAGE,
+    imagePath = fileName
+)
+
+fun gridLayoutOf(itemSizes: List<Size>): CanvasGridLayout {
+    if (itemSizes.isEmpty()) return CanvasGridLayout(emptyList(), Size.Zero)
+    val columnCount = ceil(sqrt(itemSizes.size.toDouble())).toInt()
+    val topLeftCorners = mutableListOf<Offset>()
+    var rowTop = 0f
+    var widestRowWidth = 0f
+    itemSizes.chunked(columnCount).forEach { row ->
+        var nextLeft = 0f
+        row.forEach { itemSize ->
+            topLeftCorners += Offset(nextLeft, rowTop)
+            nextLeft += itemSize.width + NEW_ITEMS_GAP
+        }
+        widestRowWidth = max(widestRowWidth, nextLeft - NEW_ITEMS_GAP)
+        rowTop += row.maxOf { it.height } + NEW_ITEMS_GAP
+    }
+    return CanvasGridLayout(topLeftCorners, Size(widestRowWidth, rowTop - NEW_ITEMS_GAP))
+}
+
+fun gridTopLeftCenteredOn(worldCenter: Offset, gridSize: Size): Offset =
+    worldCenter - Offset(gridSize.width / 2f, gridSize.height / 2f)
+
+fun gridTopLeftForItemsAddedFromOutside(
+    gridSize: Size,
+    savedViewPosition: CanvasViewPosition?,
+    existingContent: CanvasContent
+): Offset {
+    if (savedViewPosition != null) {
+        return gridTopLeftCenteredOn(Offset(savedViewPosition.centerX, savedViewPosition.centerY), gridSize)
+    }
+    val contentBounds = liveContentBoundsOf(existingContent) ?: return emptyCanvasTopLeft
+    return Offset(contentBounds.right + NEW_ITEMS_GAP * 2f, contentBounds.center.y - gridSize.height / 2f)
+}
+
+private fun liveContentBoundsOf(content: CanvasContent): Rect? {
+    val live = content.liveOnly()
+    val nodeAreas = live.nodes.map { it.worldRect }
+    val strokeAreas = live.strokes.map { stroke -> CanvasStrokePoints.decode(stroke.points).bounds().translate(stroke.x, stroke.y) }
+    return (nodeAreas + strokeAreas).reduceOrNull { bounds, area -> bounds.expandedToInclude(area) }
+}
+
+fun canvasNodesFromBlocks(
+    blocks: List<NoteBlock>,
+    canvasNoteId: String,
+    savedViewPosition: CanvasViewPosition?,
+    existingContent: CanvasContent,
+    now: Long,
+    imagePixelSizeOf: (fileName: String) -> IntSize?
+): List<CanvasNodeEntity> {
+    val textCardSize = Size(CANVAS_DEFAULT_NODE_WIDTH, CANVAS_DEFAULT_NODE_HEIGHT)
+    val blocksWithCardSizes = blocks.filter { !it.isDeleted }.mapNotNull { block ->
+        when {
+            block is ImageBlock && !block.localFilePath.isNullOrBlank() ->
+                block to canvasImageCardSize(imagePixelSizeOf(block.localFilePath))
+            block is TextBlock && block.text.isNotBlank() -> block to textCardSize
+            block is BookmarkBlock && block.url.isNotBlank() -> block to textCardSize
+            else -> null
+        }
+    }
+    val grid = gridLayoutOf(blocksWithCardSizes.map { (_, cardSize) -> cardSize })
+    val gridTopLeft = gridTopLeftForItemsAddedFromOutside(grid.size, savedViewPosition, existingContent)
+    return blocksWithCardSizes.mapIndexed { index, (block, cardSize) ->
+        val topLeft = gridTopLeft + grid.topLeftCorners[index]
+        if (block is ImageBlock) {
+            canvasImageNode(canvasNoteId, block.localFilePath.orEmpty(), topLeft, cardSize, now, nodeId = block.id)
+        } else {
+            CanvasNodeEntity(
+                nodeId = block.id,
+                noteId = canvasNoteId,
+                x = topLeft.x,
+                y = topLeft.y,
+                width = cardSize.width,
+                height = cardSize.height,
+                text = if (block is BookmarkBlock) block.url else (block as TextBlock).text,
+                createdAt = now,
+                updatedAt = now
+            )
+        }
+    }
+}
