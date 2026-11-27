@@ -98,6 +98,11 @@ class ShareViewModel(
             description = null,
             previewImageUrl = null
         )
+        is PendingShare.Text -> TextBlock(
+            id = UUID.randomUUID().toString(),
+            text = share.text,
+            updatedAt = System.currentTimeMillis()
+        )
         is PendingShare.Image -> {
             val mediaInfo = mediaStorageHelper.copyUriToInternalStorage(share.uriString)
             if (mediaInfo == null) null else ImageBlock(

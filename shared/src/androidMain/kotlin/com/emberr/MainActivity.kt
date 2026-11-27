@@ -705,12 +705,9 @@ class MainActivity : FragmentActivity() {
     private fun handleSingleShare(intent: Intent) {
         when {
             intent.type == "text/plain" -> {
-                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-                if (!sharedText.isNullOrBlank()) {
-                    val extractedUrl = android.util.Patterns.WEB_URL.matcher(sharedText).let {
-                        if (it.find()) it.group() else sharedText
-                    }.trim()
-                    ShareEventBus.postPendingShare(PendingShare.Link(extractedUrl))
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+                if (!sharedText.isNullOrEmpty()) {
+                    ShareEventBus.postPendingShare(sharedTextToPendingShare(sharedText))
                 }
             }
             else -> {
@@ -724,6 +721,12 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    private fun sharedTextToPendingShare(sharedText: String): PendingShare {
+        val isOnlyOneWebAddress = sharedText.none { it.isWhitespace() } &&
+            (sharedText.startsWith("https://", ignoreCase = true) || sharedText.startsWith("http://", ignoreCase = true))
+        return if (isOnlyOneWebAddress) PendingShare.Link(sharedText) else PendingShare.Text(sharedText)
     }
 
     private fun handleMultipleShare(intent: Intent) {
