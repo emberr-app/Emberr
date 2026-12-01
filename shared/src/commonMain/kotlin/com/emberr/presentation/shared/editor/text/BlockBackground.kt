@@ -24,6 +24,8 @@ data class BlockBackground(
 private val BlockTextSidePadding = 4.dp
 private val ListBlockExtraStartPadding = 2.dp
 private val BlockBackgroundEndGap = 2.dp
+private val BlockBackgroundSideRoom = 4.dp
+private val BlockBackgroundEdgeRoom = 4.dp
 
 fun blockBackgroundsByRow(blocks: List<NoteBlock>): List<BlockBackground?> =
     blocks.mapIndexed { index, block ->
@@ -53,6 +55,15 @@ fun blockBackgroundStartInset(block: NoteBlock, blockStartPadding: Dp): Dp =
     else blockStartPadding + BlockTextSidePadding
 
 fun blockBackgroundEndInset(blockEndPadding: Dp): Dp = blockEndPadding + BlockTextSidePadding
+
+fun blockBackgroundSideRoom(background: BlockBackground?): Dp =
+    if (background == null) 0.dp else BlockBackgroundSideRoom
+
+fun blockBackgroundTopRoom(background: BlockBackground?): Dp =
+    if (background == null || background.joinsBlockAbove) 0.dp else BlockBackgroundEdgeRoom
+
+fun blockBackgroundBottomRoom(background: BlockBackground?): Dp =
+    if (background == null || background.joinsBlockBelow) 0.dp else BlockBackgroundEdgeRoom
 
 private fun NoteBlock.hasLeadingMarker(): Boolean =
     this is CheckboxBlock || this is BulletedListBlock || this is NumberedListBlock || this is ToggleBlock
