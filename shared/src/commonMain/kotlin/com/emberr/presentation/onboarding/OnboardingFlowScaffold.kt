@@ -116,6 +116,8 @@ private const val GrainSeed = 7
 
 internal val LocalOnboardingWideLayout = compositionLocalOf { false }
 
+enum class OnboardingLogoPlacement { None, BesideSkipOnDesktop, BesideText }
+
 @Composable
 fun OnboardingFlowScaffold(
     statements: List<OnboardingStep>,
@@ -126,8 +128,7 @@ fun OnboardingFlowScaffold(
     onSwipeBackward: (() -> Unit)?,
     panel: @Composable ColumnScope.() -> Unit,
     bottomBar: @Composable () -> Unit,
-    showFloatingEmberrLogo: Boolean = false,
-    alignsDesktopLogoWithText: Boolean = false
+    logoPlacement: OnboardingLogoPlacement = OnboardingLogoPlacement.None
 ) {
     val grainBrush = rememberGrainBrush(speckColor = MaterialTheme.colorScheme.onBackground)
     val silk = if (ShowTexturedBackground) rememberOnboardingSilk() else null
@@ -270,19 +271,21 @@ fun OnboardingFlowScaffold(
                 modifier = Modifier.fillMaxSize()
             )
 
-            if (showFloatingEmberrLogo && isDesktopPlatform && !alignsDesktopLogoWithText) {
-                val skipLabelCenterY = skipInset + SkipTapPadding + SkipLabelReserve / 2
-                EmberrLogo(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(
-                            start = skipInset + SkipTapPadding / 2,
-                            top = skipLabelCenterY - DesktopEmberrLogoBoxSize / 2
-                        )
-                        .size(DesktopEmberrLogoBoxSize)
-                )
-            } else if (showFloatingEmberrLogo) {
-                FloatingEmberrLogo(
+            when {
+                logoPlacement == OnboardingLogoPlacement.None -> Unit
+                logoPlacement == OnboardingLogoPlacement.BesideSkipOnDesktop && isDesktopPlatform -> {
+                    val skipLabelCenterY = skipInset + SkipTapPadding + SkipLabelReserve / 2
+                    EmberrLogo(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(
+                                start = skipInset + SkipTapPadding / 2,
+                                top = skipLabelCenterY - DesktopEmberrLogoBoxSize / 2
+                            )
+                            .size(DesktopEmberrLogoBoxSize)
+                    )
+                }
+                else -> FloatingEmberrLogo(
                     textStartX = { statementStackBoundsInRoot.left - scaffoldOriginInRoot.x },
                     modifier = Modifier.fillMaxSize()
                 )

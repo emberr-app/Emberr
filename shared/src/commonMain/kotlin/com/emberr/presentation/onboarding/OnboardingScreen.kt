@@ -65,6 +65,6 @@ fun OnboardingScreen(
                 onNext = ::goToNextStep
             )
         },
-        showFloatingEmberrLogo = true
+        logoPlacement = OnboardingLogoPlacement.BesideSkipOnDesktop
     )
 }
