@@ -1,6 +1,7 @@
 package com.emberr.presentation.calendar
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -9,6 +10,9 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,8 +23,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,9 +51,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.emberr.presentation.settings.label
-import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.FirstDayOfWeekPreference
@@ -65,7 +74,10 @@ import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
+import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.TopBarIconButton
+import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.TopHeaderTitlePlacement
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.ui.theme.LocalAppIsDark
@@ -119,6 +131,11 @@ private val DesktopPanelShape = RoundedCornerShape(18.dp)
 private val DesktopPanelEdgePadding = 16.dp
 private val DesktopPanelVerticalPadding = 12.dp
 private val DesktopPanelMaxWidth = 380.dp
+private val AndroidPanelShape = RoundedCornerShape(22.dp)
+private val AndroidPanelEdgePadding = 12.dp
+private val AndroidPanelRightEdgePadding = 6.dp
+private val AndroidPanelMaxWidth = 340.dp
+private val PanelSwipeCloseDistance = 80.dp
 private const val DesktopPanelWidthFraction = 0.9f
 private const val DesktopPanelScrimAlpha = 0.25f
 private const val DesktopLightCardTintAlpha = 0.05f
@@ -135,10 +152,22 @@ fun CalendarSettingsPanel(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val panelColor = MaterialTheme.colorScheme.surface
+    KmpBackHandler(enabled = isOpen, onBack = onClose)
+
+    val coroutineScope = rememberCoroutineScope()
+    val swipeOffsetPx = remember { Animatable(0f) }
+    val swipeCloseDistancePx = with(LocalDensity.current) { PanelSwipeCloseDistance.toPx() }
+    val panelColor = when {
+        isDesktopPlatform || LocalAppIsDark.current -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.background
+    }
+
+    LaunchedEffect(isOpen) {
+        if (isOpen) swipeOffsetPx.snapTo(0f)
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val panelWidth = minOf(maxWidth * DesktopPanelWidthFraction, DesktopPanelMaxWidth)
+        val panelWidth = minOf(maxWidth * DesktopPanelWidthFraction, if (isDesktopPlatform) DesktopPanelMaxWidth else AndroidPanelMaxWidth)
 
         AnimatedVisibility(
             visible = isOpen,
@@ -165,13 +194,33 @@ fun CalendarSettingsPanel(
         ) {
             Box(
                 modifier = Modifier
-                    .floatingPanel(hazeState, panelColor)
+                    .offset { IntOffset(swipeOffsetPx.value.roundToInt(), 0) }
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .then(if (isDesktopPlatform) Modifier.floatingPanel(hazeState, panelColor) else Modifier.androidPanel(panelColor))
                     .width(panelWidth)
                     .fillMaxHeight()
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) { }
+                    .then(
+                        if (isDesktopPlatform) Modifier else Modifier.draggable(
+                            orientation = Orientation.Horizontal,
+                            state = rememberDraggableState { dragAmount ->
+                                coroutineScope.launch {
+                                    swipeOffsetPx.snapTo((swipeOffsetPx.value + dragAmount).coerceAtLeast(0f))
+                                }
+                            },
+                            onDragStopped = {
+                                if (swipeOffsetPx.value > swipeCloseDistancePx) {
+                                    onClose()
+                                } else {
+                                    swipeOffsetPx.animateTo(0f)
+                                }
+                            }
+                        )
+                    )
             ) {
                 val panelHazeState = remember { HazeState() }
                 val panelScrollState = rememberScrollState()
@@ -213,31 +262,23 @@ fun CalendarSettingsPanel(
                         hazeStyle = headerBlurStyle,
                         applyStatusBarPadding = false,
                         contentPadding = topHeaderBarPadding(
-                            top = 8.dp,
+                            top = 16.dp,
                             horizontal = DesktopPanelContentHorizontalPadding + 16.dp,
                             bottom = 8.dp
                         ),
                         actions = {
                             val closeLabel = stringResource(Res.string.common_close)
-                            IconTooltip(text = closeLabel) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(TopHeaderBarButtonSize)
-                                        .clickable(
-                                            interactionSource = remember { MutableInteractionSource() },
-                                            indication = null,
-                                            onClick = onClose
-                                        ),
-                                    contentAlignment = Alignment.CenterEnd
-                                ) {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.x),
-                                        contentDescription = closeLabel,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
+                            TopBarIconButton(
+                                icon = painterResource(Res.drawable.x),
+                                contentDescription = closeLabel,
+                                bgColor = Color.Transparent,
+                                tint = MaterialTheme.colorScheme.primary,
+                                hazeState = panelHazeState,
+                                hazeStyle = EmberrBlur.Regular,
+                                shadowElevation = EmberrShadowElevation.None,
+                                tooltip = closeLabel,
+                                onClick = onClose
+                            )
                         }
                     )
                 }
@@ -245,6 +286,13 @@ fun CalendarSettingsPanel(
         }
     }
 }
+
+@Composable
+private fun Modifier.androidPanel(panelColor: Color): Modifier =
+    padding(start = AndroidPanelEdgePadding, top = AndroidPanelEdgePadding, bottom = AndroidPanelEdgePadding, end = AndroidPanelRightEdgePadding)
+        .emberrBorder(AndroidPanelShape)
+        .clip(AndroidPanelShape)
+        .background(panelColor)
 
 @Composable
 private fun Modifier.floatingPanel(hazeState: HazeState, panelColor: Color): Modifier =
@@ -304,7 +352,7 @@ fun CalendarSettingsContent(
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (viewMode != null) {
-            SettingsGroup(title = stringResource(Res.string.calendar_views), cardColor = cardColor, topPadding = 4.dp) {
+            SettingsGroup(title = stringResource(Res.string.calendar_views), cardColor = cardColor) {
                 calendarViewModeLabels.forEachIndexed { index, (mode, label) ->
                     if (index > 0) {
                         HorizontalDivider(
