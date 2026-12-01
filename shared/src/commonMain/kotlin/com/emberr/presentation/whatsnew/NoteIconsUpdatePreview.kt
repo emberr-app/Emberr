@@ -63,7 +63,7 @@ import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.image
 import emberr.shared.generated.resources.note_cover_options
-import emberr.shared.generated.resources.note_icon_options
+import emberr.shared.generated.resources.note_choose_icon
 import emberr.shared.generated.resources.note_upload_cover
 import emberr.shared.generated.resources.whatsnew_preview_icons_text
 import emberr.shared.generated.resources.whatsnew_preview_icons_title
@@ -318,7 +318,7 @@ private fun MobilePickerSheets(
 ) {
     Box(modifier = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.navigationBars)) {
         UpdatePreviewBottomSheet(isShown = isIconSheetOpen) {
-            UpdatePreviewSheetHeader(title = stringResource(Res.string.note_icon_options))
+            UpdatePreviewSheetHeader(title = stringResource(Res.string.note_choose_icon))
             Box(modifier = Modifier.fillMaxWidth().height(MobileSheetBodyHeight)) {
                 PhoneIconSheetBody(
                     currentIcon = highlightedIcon,

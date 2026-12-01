@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">代码块有复制按钮。</string>
     <string name="whatsnew_code_options">**⋮ → 代码选项** 里有 **行号** 和 **自动换行**。</string>
     <string name="whatsnew_icons_heading">图标和封面</string>
-    <string name="whatsnew_icons_where">笔记 ⋯ 菜单 → 图标选项或封面选项</string>
+    <string name="whatsnew_icons_where">笔记 ⋯ 菜单 → 选择图标或封面选项</string>
     <string name="whatsnew_icons_icons">有约 400 个图标可选，线条和填充风格都有，也可以 **上传图标** 用你自己的图片。它和其他内容一样会同步。</string>
     <string name="whatsnew_icons_covers">封面有 8 种纯色和 8 种渐变，也仍然可以用链接或你自己的图片。</string>
     <string name="whatsnew_templates_heading">模板里的日期</string>

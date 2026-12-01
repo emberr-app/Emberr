@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Bloki kodu mają przycisk kopiowania.</string>
     <string name="whatsnew_code_options">W **⋮ → Opcje kodu** znajdziesz **Numery wierszy** i **Zawijaj wiersze**.</string>
     <string name="whatsnew_icons_heading">Ikony i okładki</string>
-    <string name="whatsnew_icons_where">Menu ⋯ notatki → Opcje ikony lub Opcje okładki</string>
+    <string name="whatsnew_icons_where">Menu ⋯ notatki → Wybierz ikonę lub Opcje okładki</string>
     <string name="whatsnew_icons_icons">Masz do wyboru około 400 ikon, konturowych lub wypełnionych, albo możesz użyć **Prześlij ikonę** i ustawić własny obrazek. Synchronizuje się jak wszystko inne.</string>
     <string name="whatsnew_icons_covers">Okładki są w 8 jednolitych kolorach i 8 gradientach, a link lub własny obraz nadal działają.</string>
     <string name="whatsnew_templates_heading">Daty w szablonach</string>

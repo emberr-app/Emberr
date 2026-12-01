@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Code blocks have a copy button.</string>
     <string name="whatsnew_code_options">**⋮ → Code options** has **Line numbers** and **Wrap lines**.</string>
     <string name="whatsnew_icons_heading">Icons and Covers</string>
-    <string name="whatsnew_icons_where">Note ⋯ menu → Icon Options or Cover Options</string>
+    <string name="whatsnew_icons_where">Note ⋯ menu → Choose Icon or Cover Options</string>
     <string name="whatsnew_icons_icons">There are about 400 icons to pick from, outline or filled, or you can **Upload Icon** and use your own picture. It syncs like everything else.</string>
     <string name="whatsnew_icons_covers">Covers come in 8 solid colors and 8 gradients, and you can still use a link or your own image.</string>
     <string name="whatsnew_templates_heading">Dates in Templates</string>

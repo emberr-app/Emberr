@@ -23,7 +23,6 @@
     <string name="note_icon_filled">채우기</string>
     <string name="note_pick_emoji">이모지 선택</string>
     <string name="note_editing_template">템플릿 편집 중</string>
-    <string name="note_icon_options">아이콘 옵션</string>
     <string name="note_remove_icon">아이콘 삭제</string>
     <string name="note_cover_options">커버 옵션</string>
     <string name="note_upload_cover">커버 업로드</string>

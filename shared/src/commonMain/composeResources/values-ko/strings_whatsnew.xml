@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">코드 블록에 복사 버튼이 있어요.</string>
     <string name="whatsnew_code_options">**⋮ → 코드 옵션**에 **줄 번호**와 **줄 바꿈**이 있어요.</string>
     <string name="whatsnew_icons_heading">아이콘과 커버</string>
-    <string name="whatsnew_icons_where">노트 ⋯ 메뉴 → 아이콘 옵션 또는 커버 옵션</string>
+    <string name="whatsnew_icons_where">노트 ⋯ 메뉴 → 아이콘 선택 또는 커버 옵션</string>
     <string name="whatsnew_icons_icons">윤곽선이나 채우기 스타일의 아이콘 약 400개 중에서 고를 수 있고, **아이콘 업로드**로 내 사진을 쓸 수도 있어요. 다른 데이터처럼 동기화돼요.</string>
     <string name="whatsnew_icons_covers">커버는 단색 8개와 그라데이션 8개가 있고, 링크나 내 이미지도 여전히 쓸 수 있어요.</string>
     <string name="whatsnew_templates_heading">템플릿에 날짜 넣기</string>

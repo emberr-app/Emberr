@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Les blocs de code ont un bouton de copie.</string>
     <string name="whatsnew_code_options">**⋮ → Options du code** propose **Numéros de ligne** et **Retour à la ligne**.</string>
     <string name="whatsnew_icons_heading">Icônes et couvertures</string>
-    <string name="whatsnew_icons_where">Menu ⋯ de la note → Options de l'icône ou Options de couverture</string>
+    <string name="whatsnew_icons_where">Menu ⋯ de la note → Choisir une icône ou Options de couverture</string>
     <string name="whatsnew_icons_icons">Environ 400 icônes au choix, en contour ou pleines, ou alors **Importer une icône** pour utiliser votre propre image. Elle se synchronise comme tout le reste.</string>
     <string name="whatsnew_icons_covers">Les couvertures existent en 8 couleurs unies et 8 dégradés, et vous pouvez toujours utiliser un lien ou votre propre image.</string>
     <string name="whatsnew_templates_heading">Des dates dans les modèles</string>

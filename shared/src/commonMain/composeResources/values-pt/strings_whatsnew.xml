@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Os blocos de código têm um botão de copiar.</string>
     <string name="whatsnew_code_options">Em **⋮ → Opções do código** você encontra **Números de linha** e **Quebrar linhas**.</string>
     <string name="whatsnew_icons_heading">Ícones e capas</string>
-    <string name="whatsnew_icons_where">Menu ⋯ da nota → Opções do ícone ou Opções da capa</string>
+    <string name="whatsnew_icons_where">Menu ⋯ da nota → Escolher ícone ou Opções da capa</string>
     <string name="whatsnew_icons_icons">São uns 400 ícones para escolher, com contorno ou preenchidos, ou você pode usar **Enviar ícone** e colocar sua própria imagem. Ela sincroniza como todo o resto.</string>
     <string name="whatsnew_icons_covers">As capas vêm em 8 cores sólidas e 8 degradês, e você ainda pode usar um link ou uma imagem sua.</string>
     <string name="whatsnew_templates_heading">Datas em modelos</string>
