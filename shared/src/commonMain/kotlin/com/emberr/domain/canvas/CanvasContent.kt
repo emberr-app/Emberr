@@ -77,6 +77,9 @@ fun CanvasNodeEntity.isInside(group: CanvasNodeEntity): Boolean =
 fun CanvasContent.membersOf(group: CanvasNodeEntity): List<CanvasNodeEntity> =
     nodes.filter { it.nodeId != group.nodeId && it.isInside(group) }
 
+fun CanvasContent.withGroupMembers(nodeIds: Set<String>): Set<String> =
+    nodeIds + nodes.filter { it.nodeId in nodeIds && it.isGroup }.flatMap { membersOf(it) }.map { it.nodeId }
+
 object CanvasMerge {
 
     fun remoteItemsNewerThanLocal(local: CanvasContent, remote: CanvasContent): CanvasContent {

@@ -26,7 +26,7 @@ import com.emberr.domain.canvas.cleanedEdgeLabel
 import com.emberr.domain.canvas.isFreeText
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isInside
-import com.emberr.domain.canvas.membersOf
+import com.emberr.domain.canvas.withGroupMembers
 import com.emberr.domain.canvas.withTextStyle
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.repository.NoteRepository
@@ -466,10 +466,7 @@ class CanvasViewModel(
 
     fun deleteNodes(nodeIds: Set<String>) {
         beginUndoStep()
-        val current = _canvas.value
-        val deletedGroups = current.nodes.filter { it.nodeId in nodeIds && it.isGroup }
-        val groupContentIds = deletedGroups.flatMap { group -> current.membersOf(group) }.map { it.nodeId }
-        deleteExactly(nodeIds + groupContentIds)
+        deleteExactly(_canvas.value.withGroupMembers(nodeIds))
     }
 
     fun deleteNodesAndStrokes(nodeIds: Set<String>, strokeIds: Set<String>) {
@@ -480,8 +477,7 @@ class CanvasViewModel(
     fun duplicateItems(nodeIds: Set<String>, strokeIds: Set<String>): CanvasItemIds? {
         val targetNoteId = noteId ?: return null
         val current = _canvas.value
-        val selectedGroups = current.nodes.filter { it.nodeId in nodeIds && it.isGroup }
-        val copiedNodeIds = nodeIds + selectedGroups.flatMap { current.membersOf(it) }.map { it.nodeId }
+        val copiedNodeIds = current.withGroupMembers(nodeIds)
         val originals = CanvasContent(
             nodes = current.nodes.filter { it.nodeId in copiedNodeIds },
             edges = current.edges.filter { it.fromNodeId in copiedNodeIds && it.toNodeId in copiedNodeIds },
@@ -492,11 +488,13 @@ class CanvasViewModel(
         val now = System.currentTimeMillis()
         val copies = originals.copiedForNote(targetNoteId, now) { UUID.randomUUID().toString() }
         val placedNodes = copies.nodes.mapIndexed { index, node ->
-            node.copy(x = node.x + CANVAS_DUPLICATE_OFFSET, y = node.y + CANVAS_DUPLICATE_OFFSET, createdAt = now + index)
+            val stackingOrderStamp = now + index
+            node.copy(x = node.x + CANVAS_DUPLICATE_OFFSET, y = node.y + CANVAS_DUPLICATE_OFFSET, createdAt = stackingOrderStamp)
         }
         val placedEdges = copies.edges.map { it.copy(createdAt = now) }
         val placedStrokes = copies.strokes.mapIndexed { index, stroke ->
-            stroke.copy(x = stroke.x + CANVAS_DUPLICATE_OFFSET, y = stroke.y + CANVAS_DUPLICATE_OFFSET, createdAt = now + index)
+            val stackingOrderStamp = now + index
+            stroke.copy(x = stroke.x + CANVAS_DUPLICATE_OFFSET, y = stroke.y + CANVAS_DUPLICATE_OFFSET, createdAt = stackingOrderStamp)
         }
         _canvas.value = current.copy(
             nodes = current.nodes + placedNodes,
