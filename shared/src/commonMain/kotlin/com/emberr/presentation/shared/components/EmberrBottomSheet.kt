@@ -368,6 +368,7 @@ private fun EmberrModalBottomSheet(
             shouldDismissOnBackPress = false
         )
     ) {
+        IgnoreKeyboardWhileUnfocused()
         KmpBackHandler(enabled = true) {
             if (!latestIsDismissible) return@KmpBackHandler
             coroutineScope.launch {
