@@ -21,7 +21,6 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.components_create_new_note
-import emberr.shared.generated.resources.components_link_to_note
 import emberr.shared.generated.resources.components_link_to_note_heading
 import emberr.shared.generated.resources.components_new_named_note
 import emberr.shared.generated.resources.components_note_picker_hint
@@ -37,7 +36,9 @@ private val SheetRowHorizontalPadding = 20.dp
 @Composable
 fun NotePickerDialog(
     expanded: Boolean,
+    title: String,
     onDismiss: () -> Unit,
+    aboveNotesContent: @Composable () -> Unit,
     allLinkableNotes: List<NoteMetadataEntity>,
     onNoteSelected: (noteId: String) -> Unit,
     onCreateNote: (title: String) -> Unit,
@@ -172,6 +173,7 @@ fun NotePickerDialog(
                         placeholder = stringResource(Res.string.components_search_notes),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = DesktopRowHorizontalPadding, vertical = 8.dp)
                     )
+                    aboveNotesContent()
                     createBlankNoteRow(immediateClose)
                     Column(
                         modifier = Modifier
@@ -187,7 +189,7 @@ fun NotePickerDialog(
         EmberrBottomSheet(
             expanded = true,
             onDismiss = onDismiss,
-            title = stringResource(Res.string.components_link_to_note),
+            title = title,
             contentHorizontalPadding = 0.dp,
             scrollsContent = false
         ) { closeAnd ->
@@ -196,6 +198,7 @@ fun NotePickerDialog(
                 onSearchTextChange = { query = it },
                 placeholder = stringResource(Res.string.components_search_notes)
             ) {
+                aboveNotesContent()
                 createBlankNoteRow(closeAnd)
                 listContent(closeAnd)
             }

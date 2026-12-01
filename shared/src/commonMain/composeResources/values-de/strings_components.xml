@@ -18,7 +18,6 @@
     <string name="components_new_named_note">Neue Notiz „%1$s“</string>
     <string name="components_note_picker_hint">Tippe, um zu suchen, oder erstelle eine neue Notiz</string>
     <string name="components_link_to_note_heading">MIT NOTIZ VERKNÜPFEN</string>
-    <string name="components_link_to_note">Mit Notiz verknüpfen</string>
 
     <string name="components_load_more">Mehr laden</string>
     <string name="components_show_sidebar">Seitenleiste einblenden</string>

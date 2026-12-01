@@ -16,7 +16,6 @@
     <string name="components_new_named_note">새 노트 "%1$s"</string>
     <string name="components_note_picker_hint">입력해서 검색하거나 새 노트를 만드세요</string>
     <string name="components_link_to_note_heading">노트에 연결</string>
-    <string name="components_link_to_note">노트에 연결</string>
 
     <string name="components_load_more">더 불러오기</string>
     <string name="components_show_sidebar">사이드바 표시</string>

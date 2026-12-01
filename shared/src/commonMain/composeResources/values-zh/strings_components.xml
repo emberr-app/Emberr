@@ -16,7 +16,6 @@
     <string name="components_new_named_note">新建笔记“%1$s”</string>
     <string name="components_note_picker_hint">输入以搜索，或新建笔记</string>
     <string name="components_link_to_note_heading">链接到笔记</string>
-    <string name="components_link_to_note">链接到笔记</string>
 
     <string name="components_load_more">加载更多</string>
     <string name="components_show_sidebar">显示侧边栏</string>

@@ -21,7 +21,6 @@
     <string name="components_new_named_note">Nowa notatka „%1$s”</string>
     <string name="components_note_picker_hint">Zacznij pisać, aby wyszukać, lub utwórz nową notatkę</string>
     <string name="components_link_to_note_heading">LINK DO NOTATKI</string>
-    <string name="components_link_to_note">Link do notatki</string>
     <string name="components_load_more">Wczytaj więcej</string>
     <string name="components_show_sidebar">Pokaż pasek boczny</string>
     <string name="components_clear_search">Wyczyść wyszukiwanie</string>

@@ -16,7 +16,6 @@
     <string name="components_new_named_note">Ghi chú mới "%1$s"</string>
     <string name="components_note_picker_hint">Nhập để tìm, hoặc tạo ghi chú mới</string>
     <string name="components_link_to_note_heading">LIÊN KẾT ĐẾN GHI CHÚ</string>
-    <string name="components_link_to_note">Liên kết đến ghi chú</string>
 
     <string name="components_load_more">Tải thêm</string>
     <string name="components_show_sidebar">Hiện thanh bên</string>

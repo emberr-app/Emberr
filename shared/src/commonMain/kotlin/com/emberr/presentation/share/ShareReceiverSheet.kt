@@ -101,23 +101,6 @@ fun ShareReceiverSheet(
                     onClick = onSaveToTodaysDailyNote
                 )
             }
-            if (spaces.size > 1) {
-                EmberrChoiceRow(
-                    label = stringResource(Res.string.share_space),
-                    value = shownSpaceName(spaces.firstOrNull { it.spaceId == activeSpaceId }?.displayName.orEmpty()),
-                    icon = Res.drawable.folder,
-                    outerHorizontalPadding = 0.dp,
-                    innerHorizontalPadding = ShareSheetSidePadding
-                ) { closeMenuAnd ->
-                    spaces.forEach { space ->
-                        SpaceMenuOption(
-                            label = shownSpaceName(space.displayName),
-                            isSelected = space.spaceId == activeSpaceId,
-                            onClick = { closeMenuAnd { onSpaceSelected(space.spaceId) } }
-                        )
-                    }
-                }
-            }
             ShareTargetRow(
                 icon = painterResource(Res.drawable.download3),
                 label = stringResource(Res.string.share_save_to_overview),
@@ -148,7 +131,27 @@ fun ShareReceiverSheet(
 
     NotePickerDialog(
         expanded = showNotePicker,
+        title = stringResource(Res.string.share_save_to_a_note),
         onDismiss = { showNotePicker = false },
+        aboveNotesContent = {
+            if (spaces.size > 1) {
+                EmberrChoiceRow(
+                    label = stringResource(Res.string.share_space),
+                    value = shownSpaceName(spaces.firstOrNull { it.spaceId == activeSpaceId }?.displayName.orEmpty()),
+                    icon = Res.drawable.folder,
+                    outerHorizontalPadding = 0.dp,
+                    innerHorizontalPadding = ShareSheetSidePadding
+                ) { closeMenuAnd ->
+                    spaces.forEach { space ->
+                        SpaceMenuOption(
+                            label = shownSpaceName(space.displayName),
+                            isSelected = space.spaceId == activeSpaceId,
+                            onClick = { closeMenuAnd { onSpaceSelected(space.spaceId) } }
+                        )
+                    }
+                }
+            }
+        },
         allLinkableNotes = notesThatCanTakeShare,
         onNoteSelected = onNoteSelected,
         onCreateNote = onCreateNote,

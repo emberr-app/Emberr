@@ -18,7 +18,6 @@
     <string name="components_new_named_note">नया "%1$s" नोट</string>
     <string name="components_note_picker_hint">खोजने के लिए टाइप करें या नया नोट बनाएँ</string>
     <string name="components_link_to_note_heading">नोट से लिंक करें</string>
-    <string name="components_link_to_note">नोट से लिंक करें</string>
 
     <string name="components_load_more">और लोड करें</string>
     <string name="components_show_sidebar">साइडबार दिखाएँ</string>

@@ -17,7 +17,6 @@
     <string name="components_new_named_note">Nueva nota "%1$s"</string>
     <string name="components_note_picker_hint">Escribe para buscar o crea una nota nueva</string>
     <string name="components_link_to_note_heading">ENLAZAR A NOTA</string>
-    <string name="components_link_to_note">Enlazar a nota</string>
     <string name="components_load_more">Cargar más</string>
     <string name="components_show_sidebar">Mostrar barra lateral</string>
     <string name="components_clear_search">Borrar búsqueda</string>
