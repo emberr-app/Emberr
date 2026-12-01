@@ -68,7 +68,6 @@
     <string name="whatsnew_others_trash_closes_pane">Когда вы перемещаете заметку в корзину, её панель закрывается.</string>
     <string name="whatsnew_others_linux_window">В Linux окно теперь действительно появляется в KDE, COSMIC и с драйверами NVIDIA.</string>
     <string name="whatsnew_others_small_fixes">И куча мелких исправлений.</string>
-    <string name="whatsnew_preview_options">Параметры</string>
     <string name="whatsnew_preview_merge_title">План похода</string>
     <string name="whatsnew_preview_merge_original">Взять перекус и воду.</string>
     <string name="whatsnew_preview_merge_from_laptop">Взять крем от солнца, перекус и воду.</string>

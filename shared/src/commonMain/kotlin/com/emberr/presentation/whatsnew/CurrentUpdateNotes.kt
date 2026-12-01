@@ -74,7 +74,6 @@ internal class UpdateNotesSection(
     val description: StringResource? = null,
     val items: List<StringResource> = emptyList(),
     val isNew: Boolean = false,
-    val screenshotPaths: List<String> = emptyList(),
     val preview: (@Composable () -> Unit)? = null,
     val linkUrl: String? = null
 )

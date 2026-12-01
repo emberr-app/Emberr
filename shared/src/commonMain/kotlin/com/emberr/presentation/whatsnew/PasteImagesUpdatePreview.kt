@@ -93,7 +93,7 @@ internal fun PasteImagesUpdatePreview() {
                         .padding(horizontal = 24.dp)
                 )
                 if (!isDesktopPlatform) {
-                    PasteUpdatePreviewTextMenu(
+                    UpdatePreviewTextMenu(
                         labels = listOf(Res.string.editor_paste, Res.string.editor_paste_image),
                         pressedLabel = if (isMenuItemPressed) Res.string.editor_paste_image else null,
                         isShown = isMenuShown,
@@ -103,15 +103,9 @@ internal fun PasteImagesUpdatePreview() {
             }
         }
         if (isDesktopPlatform) {
-            UpdatePreviewKeyCaps(
-                keys = listOf("Ctrl", "V"),
-                isShown = areKeysShown,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 12.dp, end = 14.dp)
-            )
+            UpdatePreviewCornerKeyCaps(keys = listOf("Ctrl", "V"), isShown = areKeysShown)
         }
-        PasteUpdatePreviewToast(
+        UpdatePreviewToast(
             message = stringResource(Res.string.editor_image_pasted),
             isShown = isToastShown,
             modifier = Modifier

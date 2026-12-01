@@ -1,12 +1,5 @@
 package com.emberr.presentation.whatsnew
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,16 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrChoiceRow
 import com.emberr.presentation.shared.components.orHighContrastLine
-import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.daily
@@ -64,11 +54,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SHARED_LINK = "https://emberr.app/download"
-private val ShareSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 private val ShareSheetSidePadding = 20.dp
 private val PageBarShape = RoundedCornerShape(10.dp)
 private val PageLineShape = RoundedCornerShape(4.dp)
-private val ToastShape = RoundedCornerShape(50)
 private val PageLineWidthFractions = listOf(1f, 0.92f, 0.97f, 0.6f)
 
 @Composable
@@ -101,36 +89,21 @@ internal fun ShareSheetUpdatePreview() {
         }
     }
 
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (isSheetShown) 0.32f else 0f,
-        animationSpec = tween(300),
-        label = "share_preview_scrim"
-    )
-
     UpdatePreviewFrame {
-        SharingAppPageCopy()
-        Box(modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = scrimAlpha)))
-        AnimatedVisibility(
-            visible = isSheetShown,
-            enter = slideInVertically { fullHeight -> fullHeight },
-            exit = slideOutVertically { fullHeight -> fullHeight },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            ShareSheetCopy(isWorkSpaceChosen = isWorkSpaceChosen, isDailyRowPressed = isDailyRowPressed)
+        SharingAppPageReplica()
+        UpdatePreviewBottomSheet(isShown = isSheetShown) {
+            ShareSheetReplica(isWorkSpaceChosen = isWorkSpaceChosen, isDailyRowPressed = isDailyRowPressed)
         }
-        AnimatedVisibility(
-            visible = isToastShown,
-            enter = fadeIn(tween(250)),
-            exit = fadeOut(tween(250)),
+        UpdatePreviewToast(
+            message = stringResource(Res.string.share_saved_to_todays_daily),
+            isShown = isToastShown,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 36.dp)
-        ) {
-            SavedToastCopy(text = stringResource(Res.string.share_saved_to_todays_daily))
-        }
+        )
     }
 }
 
 @Composable
-private fun SharingAppPageCopy() {
+private fun SharingAppPageReplica() {
     val placeholderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f)
 
     Column(
@@ -174,28 +147,15 @@ private fun SharingAppPageCopy() {
 }
 
 @Composable
-private fun ShareSheetCopy(isWorkSpaceChosen: Boolean, isDailyRowPressed: Boolean) {
-    val sheetColor = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background
+private fun ShareSheetReplica(isWorkSpaceChosen: Boolean, isDailyRowPressed: Boolean) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(ShareSheetShape)
-            .background(sheetColor)
             .padding(bottom = 16.dp)
     ) {
-        Text(
-            text = stringResource(Res.string.share_save_shared_content),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = ShareSheetSidePadding, end = ShareSheetSidePadding, top = 28.dp, bottom = 20.dp)
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = ShareSheetSidePadding).padding(bottom = 12.dp),
-            color = dividerColor
-        )
+        UpdatePreviewSheetHeader(title = stringResource(Res.string.share_save_shared_content))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -221,7 +181,7 @@ private fun ShareSheetCopy(isWorkSpaceChosen: Boolean, isDailyRowPressed: Boolea
             modifier = Modifier.padding(vertical = 8.dp, horizontal = ShareSheetSidePadding),
             color = dividerColor
         )
-        ShareTargetRowCopy(
+        ShareTargetRowReplica(
             icon = painterResource(Res.drawable.daily),
             label = stringResource(Res.string.share_save_to_todays_daily),
             isPressed = isDailyRowPressed
@@ -237,11 +197,11 @@ private fun ShareSheetCopy(isWorkSpaceChosen: Boolean, isDailyRowPressed: Boolea
             outerHorizontalPadding = 0.dp,
             innerHorizontalPadding = ShareSheetSidePadding
         ) {}
-        ShareTargetRowCopy(
+        ShareTargetRowReplica(
             icon = painterResource(Res.drawable.download3),
             label = stringResource(Res.string.share_save_to_overview)
         )
-        ShareTargetRowCopy(
+        ShareTargetRowReplica(
             icon = painterResource(Res.drawable.floppy),
             label = stringResource(Res.string.share_save_to_a_note)
         )
@@ -257,7 +217,7 @@ private fun ShareSheetCopy(isWorkSpaceChosen: Boolean, isDailyRowPressed: Boolea
 }
 
 @Composable
-private fun ShareTargetRowCopy(icon: Painter, label: String, isPressed: Boolean = false) {
+private fun ShareTargetRowReplica(icon: Painter, label: String, isPressed: Boolean = false) {
     EmberrBottomSheetOption(
         label = label,
         isSelected = isPressed,
@@ -272,18 +232,5 @@ private fun ShareTargetRowCopy(icon: Painter, label: String, isPressed: Boolean 
         outerHorizontalPadding = 0.dp,
         innerHorizontalPadding = ShareSheetSidePadding,
         onClick = {}
-    )
-}
-
-@Composable
-private fun SavedToastCopy(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .clip(ToastShape)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f))
-            .padding(horizontal = 18.dp, vertical = 10.dp)
     )
 }

@@ -68,7 +68,6 @@
     <string name="whatsnew_others_trash_closes_pane">メモをゴミ箱に移動すると、そのペインが閉じます。</string>
     <string name="whatsnew_others_linux_window">Linuxで、KDE、COSMIC、NVIDIAドライバーの環境でもちゃんとウィンドウが表示されるようになりました。</string>
     <string name="whatsnew_others_small_fixes">ほかにも細かな修正がたくさんあります。</string>
-    <string name="whatsnew_preview_options">オプション</string>
     <string name="whatsnew_preview_merge_title">ハイキングの計画</string>
     <string name="whatsnew_preview_merge_original">おやつと水を持っていく。</string>
     <string name="whatsnew_preview_merge_from_laptop">日焼け止め、おやつと水を持っていく。</string>

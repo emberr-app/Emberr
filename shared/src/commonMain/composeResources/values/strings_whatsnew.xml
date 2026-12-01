@@ -68,7 +68,6 @@
     <string name="whatsnew_others_trash_closes_pane">Moving a note to the trash closes its pane.</string>
     <string name="whatsnew_others_linux_window">On Linux, the window actually shows up now on KDE, COSMIC and NVIDIA drivers.</string>
     <string name="whatsnew_others_small_fixes">And lots of little fixes.</string>
-    <string name="whatsnew_preview_options">Options</string>
     <string name="whatsnew_preview_merge_title">Hike plan</string>
     <string name="whatsnew_preview_merge_original">Bring snacks and water.</string>
     <string name="whatsnew_preview_merge_from_laptop">Bring sunscreen, snacks and water.</string>

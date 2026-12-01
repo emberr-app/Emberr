@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.export.MARKDOWN_ATTACHMENTS_FOLDER
 import com.emberr.domain.util.export.MARKDOWN_VAULT_FILE_NAME
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.BottomSheetShape
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
@@ -53,8 +53,7 @@ import com.emberr.presentation.shared.components.EmberrSwitchRow
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.emberrSoftBorderColor
-import com.emberr.presentation.shared.components.orHighContrastLine
-import com.emberr.ui.theme.LocalAppIsDark
+import com.emberr.presentation.shared.components.sheetCardColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.common_close
@@ -90,7 +89,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private val DesktopExportCardShape = RoundedCornerShape(22.dp)
-private val MobileExportSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 private val FormatMenuShape = RoundedCornerShape(18.dp)
 private val VaultTreeShape = RoundedCornerShape(18.dp)
 private val ExportSheetSidePadding = 20.dp
@@ -151,14 +149,14 @@ internal fun VaultExportUpdatePreview() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(40.dp)
             ) {
-                ExportSheetCopy(
+                ExportSheetReplica(
                     isVaultChosen = isVaultChosen,
                     isFormatMenuOpen = isFormatMenuOpen,
                     isExportPressed = isExportPressed,
                     shape = DesktopExportCardShape,
                     modifier = Modifier.width(DesktopExportCardWidth)
                 )
-                VaultTreeCopy(rows = treeRows, shownRowCount = shownTreeRowCount, modifier = Modifier.width(DesktopVaultTreeWidth))
+                ExportedVaultTree(rows = treeRows, shownRowCount = shownTreeRowCount, modifier = Modifier.width(DesktopVaultTreeWidth))
             }
         } else {
             AnimatedVisibility(
@@ -167,26 +165,18 @@ internal fun VaultExportUpdatePreview() {
                 exit = slideOutVertically { fullHeight -> fullHeight } + fadeOut(),
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    ExportSheetCopy(
-                        isVaultChosen = isVaultChosen,
-                        isFormatMenuOpen = false,
-                        isExportPressed = isExportPressed,
-                        shape = MobileExportSheetShape,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    FormatSheetScrim(isShown = isFormatMenuOpen, modifier = Modifier.matchParentSize())
-                }
+                ExportSheetReplica(
+                    isVaultChosen = isVaultChosen,
+                    isFormatMenuOpen = false,
+                    isExportPressed = isExportPressed,
+                    shape = BottomSheetShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            AnimatedVisibility(
-                visible = isFormatMenuOpen,
-                enter = slideInVertically { fullHeight -> fullHeight },
-                exit = slideOutVertically { fullHeight -> fullHeight },
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-                MobileFormatSheetCopy(isVaultChosen = isVaultChosen)
+            UpdatePreviewBottomSheet(isShown = isFormatMenuOpen) {
+                MobileFormatSheetContent(isVaultChosen = isVaultChosen)
             }
-            VaultTreeCopy(
+            ExportedVaultTree(
                 rows = treeRows,
                 shownRowCount = shownTreeRowCount,
                 modifier = Modifier.align(Alignment.Center).width(MobileVaultTreeWidth)
@@ -219,14 +209,10 @@ private fun rememberVaultTreeRows(): List<VaultTreeRow> {
 }
 
 @Composable
-private fun exportSheetColor(): Color = when {
-    isDesktopPlatform -> MaterialTheme.colorScheme.surface
-    LocalAppIsDark.current -> MaterialTheme.colorScheme.surface
-    else -> MaterialTheme.colorScheme.background
-}
+private fun exportSheetColor(): Color = if (isDesktopPlatform) MaterialTheme.colorScheme.surface else sheetCardColor()
 
 @Composable
-private fun ExportSheetCopy(
+private fun ExportSheetReplica(
     isVaultChosen: Boolean,
     isFormatMenuOpen: Boolean,
     isExportPressed: Boolean,
@@ -247,7 +233,7 @@ private fun ExportSheetCopy(
             .background(exportSheetColor())
             .emberrBorder(shape, color = emberrSoftBorderColor)
     ) {
-        SheetHeaderCopy(
+        UpdatePreviewSheetHeader(
             title = stringResource(Res.string.settings_export_backup),
             subtitle = stringResource(Res.string.settings_export_backup_subtitle)
         )
@@ -298,7 +284,7 @@ private fun ExportSheetCopy(
                         .padding(top = 10.dp, start = ExportSheetSidePadding, end = ExportSheetSidePadding)
                 )
             }
-            DesktopFormatMenuCopy(
+            DesktopFormatMenuReplica(
                 isShown = isFormatMenuOpen,
                 isVaultChosen = isVaultChosen,
                 modifier = Modifier
@@ -310,43 +296,7 @@ private fun ExportSheetCopy(
 }
 
 @Composable
-private fun SheetHeaderCopy(title: String, subtitle: String? = null) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = ExportSheetSidePadding,
-                    end = ExportSheetSidePadding,
-                    top = 28.dp,
-                    bottom = if (isDesktopPlatform) 16.dp else 20.dp
-                )
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-        if (!isDesktopPlatform) {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = ExportSheetSidePadding).padding(bottom = 12.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
-        }
-    }
-}
-
-@Composable
-private fun DesktopFormatMenuCopy(isShown: Boolean, isVaultChosen: Boolean, modifier: Modifier = Modifier) {
+private fun DesktopFormatMenuReplica(isShown: Boolean, isVaultChosen: Boolean, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = isShown,
         enter = fadeIn(tween(140)),
@@ -379,25 +329,13 @@ private fun DesktopFormatMenuCopy(isShown: Boolean, isVaultChosen: Boolean, modi
 }
 
 @Composable
-private fun FormatSheetScrim(isShown: Boolean, modifier: Modifier = Modifier) {
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (isShown) 0.32f else 0f,
-        animationSpec = tween(250),
-        label = "vault_preview_scrim"
-    )
-    Box(modifier = modifier.background(Color.Black.copy(alpha = scrimAlpha)))
-}
-
-@Composable
-private fun MobileFormatSheetCopy(isVaultChosen: Boolean) {
+private fun MobileFormatSheetContent(isVaultChosen: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MobileExportSheetShape)
-            .background(exportSheetColor())
             .padding(bottom = 24.dp)
     ) {
-        SheetHeaderCopy(title = stringResource(Res.string.settings_export_format))
+        UpdatePreviewSheetHeader(title = stringResource(Res.string.settings_export_format))
         EmberrBottomSheetOption(
             label = stringResource(Res.string.settings_export_format_backup),
             subtitle = stringResource(Res.string.settings_export_format_backup_subtitle),
@@ -421,7 +359,7 @@ private fun MobileFormatSheetCopy(isVaultChosen: Boolean) {
 }
 
 @Composable
-private fun VaultTreeCopy(rows: List<VaultTreeRow>, shownRowCount: Int, modifier: Modifier = Modifier) {
+private fun ExportedVaultTree(rows: List<VaultTreeRow>, shownRowCount: Int, modifier: Modifier = Modifier) {
     val cardAlpha by animateFloatAsState(
         targetValue = if (shownRowCount > 0) 1f else 0f,
         animationSpec = tween(TREE_ROW_FADE_MILLIS),

@@ -280,7 +280,7 @@ fun ColorThemeSettingsScreen(
 }
 
 @Composable
-internal fun PaperTextureAreasRow(
+private fun PaperTextureAreasRow(
     areas: Set<PaperTextureArea>,
     onToggleArea: (PaperTextureArea) -> Unit
 ) {
@@ -339,7 +339,7 @@ internal fun PaperTextureAreasRow(
 }
 
 @Composable
-internal fun PercentSliderRow(
+private fun PercentSliderRow(
     icon: Painter,
     title: String,
     percent: Int,

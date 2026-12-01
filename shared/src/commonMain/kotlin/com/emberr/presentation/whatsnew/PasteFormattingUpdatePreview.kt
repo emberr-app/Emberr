@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.noteHighlightColorFor
@@ -73,16 +72,14 @@ import emberr.shared.generated.resources.whatsnew_preview_paste_table_snacks
 import emberr.shared.generated.resources.whatsnew_preview_paste_table_tickets
 import emberr.shared.generated.resources.whatsnew_preview_paste_table_who
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private val SourceCardShape = RoundedCornerShape(16.dp)
 private val AddressPillShape = RoundedCornerShape(50)
-private val TextMenuShape = RoundedCornerShape(50)
 private val PastedTableLineWidth = 0.8.dp
-private val SourceTableLineColorAlpha = 0.35f
-private val SelectionAlpha = 0.16f
+private const val SOURCE_TABLE_LINE_ALPHA = 0.35f
+private const val SELECTION_ALPHA = 0.16f
 private const val PREVIEW_ADDRESS = "example.com/trip"
 
 private val TripTableCells = listOf(
@@ -137,13 +134,7 @@ internal fun PasteFormattingUpdatePreview() {
     UpdatePreviewFrame {
         if (isDesktopPlatform) {
             DesktopPasteFormattingScene(step)
-            UpdatePreviewKeyCaps(
-                keys = shownKeys,
-                isShown = areKeysShown,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 12.dp, end = 14.dp)
-            )
+            UpdatePreviewCornerKeyCaps(keys = shownKeys, isShown = areKeysShown)
         } else {
             MobilePasteFormattingScene(step, isMenuItemPressed)
         }
@@ -180,7 +171,7 @@ private fun MobilePasteFormattingScene(step: PasteFormattingStep, isMenuItemPres
                     isSelected = step == PasteFormattingStep.SELECTING_SOURCE,
                     modifier = Modifier.fillMaxSize()
                 )
-                PasteUpdatePreviewTextMenu(
+                UpdatePreviewTextMenu(
                     labels = listOf(Res.string.editor_copy, Res.string.editor_select_all),
                     pressedLabel = if (isMenuItemPressed) Res.string.editor_copy else null,
                     isShown = step == PasteFormattingStep.SELECTING_SOURCE,
@@ -196,7 +187,7 @@ private fun MobilePasteFormattingScene(step: PasteFormattingStep, isMenuItemPres
                         isPasted = step == PasteFormattingStep.PASTED,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
                     )
-                    PasteUpdatePreviewTextMenu(
+                    UpdatePreviewTextMenu(
                         labels = listOf(Res.string.editor_paste, Res.string.editor_select_all),
                         pressedLabel = if (isMenuItemPressed) Res.string.editor_paste else null,
                         isShown = step == PasteFormattingStep.PASTING,
@@ -211,7 +202,7 @@ private fun MobilePasteFormattingScene(step: PasteFormattingStep, isMenuItemPres
 @Composable
 private fun SourcePageCard(isSelected: Boolean, modifier: Modifier = Modifier) {
     val selectionColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = SelectionAlpha) else Color.Transparent,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = SELECTION_ALPHA) else Color.Transparent,
         animationSpec = tween(250),
         label = "paste_preview_selection"
     )
@@ -220,7 +211,7 @@ private fun SourcePageCard(isSelected: Boolean, modifier: Modifier = Modifier) {
         headingSize = if (isDesktopPlatform) 24.sp else 20.sp,
         bodySize = 15.sp,
         tableCellHeight = if (isDesktopPlatform) 32.dp else 30.dp,
-        tableLineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SourceTableLineColorAlpha)
+        tableLineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SOURCE_TABLE_LINE_ALPHA)
     )
 
     Column(
@@ -382,7 +373,6 @@ private fun TripTable(look: TripContentLook) {
                 val lineWidth = PastedTableLineWidth.toPx()
                 drawLine(lineColor, Offset(0f, 0f), Offset(size.width, 0f), lineWidth)
                 drawLine(lineColor, Offset(0f, 0f), Offset(0f, size.height), lineWidth)
-                drawLine(lineColor, Offset(size.width, 0f), Offset(size.width, size.height), lineWidth)
             }
     ) {
         TripTableCells.forEach { rowCells ->
@@ -411,63 +401,5 @@ private fun TripTable(look: TripContentLook) {
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun PasteUpdatePreviewTextMenu(
-    labels: List<StringResource>,
-    pressedLabel: StringResource?,
-    isShown: Boolean,
-    modifier: Modifier = Modifier
-) {
-    AnimatedVisibility(
-        visible = isShown,
-        enter = fadeIn(tween(180)),
-        exit = fadeOut(tween(180)),
-        modifier = modifier
-    ) {
-        Row(
-            modifier = Modifier
-                .customEmberrShadow(TextMenuShape)
-                .clip(TextMenuShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .emberrBorder(TextMenuShape)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            labels.forEach { label ->
-                val isPressed = label == pressedLabel
-                Text(
-                    text = stringResource(label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .clip(TextMenuShape)
-                        .background(if (isPressed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f) else Color.Transparent)
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun PasteUpdatePreviewToast(message: String, isShown: Boolean, modifier: Modifier = Modifier) {
-    AnimatedVisibility(
-        visible = isShown,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        modifier = modifier
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.inverseOnSurface,
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(50))
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-        )
     }
 }

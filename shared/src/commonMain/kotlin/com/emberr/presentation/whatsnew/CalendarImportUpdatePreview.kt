@@ -1,15 +1,12 @@
 package com.emberr.presentation.whatsnew
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +51,6 @@ import com.emberr.presentation.shared.components.SelectedOptionBackground
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.emberrSoftBorderColor
-import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.file_text
@@ -82,7 +78,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private val DesktopSheetShape = RoundedCornerShape(22.dp)
-private val PhoneSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 private val DesktopSettingsWidth = 380.dp
 private val DesktopSheetWidth = 440.dp
 private const val PICKED_CALENDAR_FILE_NAME = "family.ics"
@@ -135,7 +130,7 @@ internal fun CalendarImportUpdatePreview() {
                             enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.97f),
                             exit = fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.97f)
                         ) {
-                            CalendarImportSheetCopy(
+                            CalendarImportSheetReplica(
                                 importStep = importStep,
                                 modifier = Modifier
                                     .customEmberrShadow(DesktopSheetShape)
@@ -150,27 +145,8 @@ internal fun CalendarImportUpdatePreview() {
                 Box(modifier = Modifier.fillMaxSize().padding(top = 12.dp)) {
                     ImportSourcesGroup(isCalendarRowPressed = isCalendarRowPressed)
                 }
-                AnimatedVisibility(
-                    visible = isSheetShown,
-                    enter = fadeIn(tween(220)),
-                    exit = fadeOut(tween(220)),
-                    modifier = Modifier.matchParentSize()
-                ) {
-                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
-                }
-                AnimatedVisibility(
-                    visible = isSheetShown,
-                    enter = slideInVertically(tween(260)) { fullHeight -> fullHeight },
-                    exit = slideOutVertically(tween(220)) { fullHeight -> fullHeight },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                ) {
-                    CalendarImportSheetCopy(
-                        importStep = importStep,
-                        modifier = Modifier
-                            .clip(PhoneSheetShape)
-                            .background(phoneSheetColor())
-                            .emberrBorder(PhoneSheetShape, color = emberrSoftBorderColor)
-                    )
+                UpdatePreviewBottomSheet(isShown = isSheetShown) {
+                    CalendarImportSheetReplica(importStep = importStep)
                 }
             }
         }
@@ -199,7 +175,7 @@ private fun ImportSourcesGroup(isCalendarRowPressed: Boolean) {
 }
 
 @Composable
-private fun CalendarImportSheetCopy(importStep: CalendarImportStep, modifier: Modifier = Modifier) {
+private fun CalendarImportSheetReplica(importStep: CalendarImportStep, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -227,15 +203,14 @@ private fun CalendarImportSheetCopy(importStep: CalendarImportStep, modifier: Mo
             )
         }
         AnimatedContent(
-            targetState = importStep.isBeforeImport(),
+            targetState = importStep,
+            contentKey = { step -> step.isBeforeImport() },
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) }
-        ) { isBeforeImport ->
-            if (isBeforeImport) {
-                CalendarChoicesCopy(importStep = importStep)
-            } else if (importStep == CalendarImportStep.IMPORTING) {
-                ImportWorkingMessage(stringResource(Res.string.import_calendar_importing))
-            } else {
-                ImportOutcomeMessage(
+        ) { step ->
+            when {
+                step.isBeforeImport() -> CalendarChoicesReplica(importStep = step)
+                step == CalendarImportStep.IMPORTING -> ImportWorkingMessage(stringResource(Res.string.import_calendar_importing))
+                else -> ImportOutcomeMessage(
                     title = stringResource(Res.string.import_calendar_finished),
                     detailLines = listOf(
                         pluralStringResource(Res.plurals.import_calendar_added_events, PICKED_CALENDAR_EVENT_COUNT, PICKED_CALENDAR_EVENT_COUNT)
@@ -252,7 +227,7 @@ private fun CalendarImportStep.isBeforeImport(): Boolean =
     this == CalendarImportStep.CHOOSING || this == CalendarImportStep.READING || this == CalendarImportStep.READY
 
 @Composable
-private fun CalendarChoicesCopy(importStep: CalendarImportStep) {
+private fun CalendarChoicesReplica(importStep: CalendarImportStep) {
     Column {
         ImportChooseBox(
             isClickable = false,
@@ -303,7 +278,3 @@ private fun CalendarChoicesCopy(importStep: CalendarImportStep) {
         )
     }
 }
-
-@Composable
-private fun phoneSheetColor(): Color =
-    if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background

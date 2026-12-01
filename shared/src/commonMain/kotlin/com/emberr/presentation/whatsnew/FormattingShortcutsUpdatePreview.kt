@@ -1,6 +1,5 @@
 package com.emberr.presentation.whatsnew
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -126,19 +124,13 @@ internal fun FormattingShortcutsUpdatePreview() {
                 ),
                 modifier = Modifier.zIndex(1f),
                 popupBelowAnchor = {
-                    FormattingPreviewMenu(isShown = isFormattingMenuShown, width = ShortcutsMenuWidth) {
+                    UpdatePreviewPopupMenu(isShown = isFormattingMenuShown, width = ShortcutsMenuWidth) {
                         SlashMenuList(sections = formattingSections)
                     }
                 }
             )
         }
-        UpdatePreviewKeyCaps(
-            keys = pressedKeys,
-            isShown = areKeysShown,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 12.dp, end = 14.dp)
-        )
+        UpdatePreviewCornerKeyCaps(keys = pressedKeys, isShown = areKeysShown)
     }
 }
 
