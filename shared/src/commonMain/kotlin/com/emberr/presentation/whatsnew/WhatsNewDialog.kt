@@ -86,7 +86,6 @@ import coil3.request.ImageRequest
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrPeekingLogo
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.LocalDialogWindowTitleBar
@@ -130,7 +129,7 @@ import emberr.shared.generated.resources.whatsnew_version
 import emberr.shared.generated.resources.whatsnew_whats_new_question
 import org.jetbrains.compose.resources.stringResource
 
-private val UpdatePeekLogoSize = 56.dp
+private val UpdatePeekGhostSize = 56.dp
 private val UpdatePeekVisibleHeight = 32.dp
 private val UpdatePeekDelayAfterLaunch = 800.milliseconds
 private val UpdatePeekGoodbyeDuration = 1500.milliseconds
@@ -206,7 +205,7 @@ fun EmberrUpdatePeek(
 
         Spacer(Modifier.height(6.dp))
 
-        PeekingLogo(isPeeking = isPeeking)
+        PeekingGhost(isPeeking = isPeeking)
     }
 
     if (isDialogOpen) {
@@ -220,10 +219,10 @@ fun EmberrUpdatePeek(
 }
 
 @Composable
-private fun PeekingLogo(isPeeking: Boolean) {
+private fun PeekingGhost(isPeeking: Boolean) {
     Box(
         modifier = Modifier
-            .size(width = UpdatePeekLogoSize, height = UpdatePeekVisibleHeight)
+            .size(width = UpdatePeekGhostSize, height = UpdatePeekVisibleHeight)
             .clipToBounds()
     ) {
         AnimatedVisibility(
@@ -232,7 +231,7 @@ private fun PeekingLogo(isPeeking: Boolean) {
             enter = slideInVertically(tween(450, easing = FastOutSlowInEasing)) { fullHeight -> fullHeight },
             exit = slideOutVertically(tween(800, easing = FastOutSlowInEasing)) { fullHeight -> fullHeight }
         ) {
-            EmberrPeekingLogo(modifier = Modifier.size(UpdatePeekLogoSize))
+            UpdatePeekGhost(modifier = Modifier.size(UpdatePeekGhostSize))
         }
     }
 }
