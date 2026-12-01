@@ -254,7 +254,7 @@ jobs:
 
       - name: Write the update manifest
         run: |
-          download_base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          download_base="https://downloads.emberr.app/$GITHUB_REF_NAME"
           app_image=release-files/Emberr-x86_64.AppImage
           tarball=release-files/emberr-x86_64.tar.gz
           windows_installer=release-files/Emberr-Setup-x86_64.exe

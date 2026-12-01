@@ -3,8 +3,8 @@ package com.emberr.domain.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-const val LATEST_RELEASE_PAGE_URL = "https://github.com/emberr-app/Emberr/releases/latest"
-const val LATEST_UPDATE_MANIFEST_URL = "$LATEST_RELEASE_PAGE_URL/download/latest.json"
+const val LATEST_RELEASE_PAGE_URL = "https://emberr.app/download"
+const val LATEST_UPDATE_MANIFEST_URL = "https://downloads.emberr.app/latest/latest.json"
 
 @Serializable
 data class AppUpdateManifest(
