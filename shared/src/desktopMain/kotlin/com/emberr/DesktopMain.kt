@@ -339,7 +339,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
     if (isBackgroundStartupAllowed) {
     key(appliedAppLanguageTag) {
     EmberrSystemTray(
-        iconResourcePath = "app_icon.png",
+        iconResourcePath = "tray_icon.png",
         tooltip = "Emberr",
         onIconClick = {
             if (isMainWindowOnScreen) isMainWindowOpen = false else showMainWindow()
