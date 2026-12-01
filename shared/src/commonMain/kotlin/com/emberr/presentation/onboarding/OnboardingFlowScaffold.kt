@@ -281,7 +281,10 @@ fun OnboardingFlowScaffold(
                         .size(DesktopEmberrLogoBoxSize)
                 )
             } else if (showFloatingEmberrLogo) {
-                FloatingEmberrLogo(modifier = Modifier.fillMaxSize())
+                FloatingEmberrLogo(
+                    textStartX = { statementStackBoundsInRoot.left - scaffoldOriginInRoot.x },
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }

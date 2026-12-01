@@ -9,14 +9,15 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.drawEmberrLogoCentered
 
 private val FloatingEmberrLogoSize = 44.dp
-private val FloatingSpot = Offset(0.15f, 0.12f)
+private const val FLOATING_LOGO_HEIGHT_SHARE = 0.12f
 
 @Composable
-internal fun FloatingEmberrLogo(modifier: Modifier = Modifier) {
+internal fun FloatingEmberrLogo(textStartX: () -> Float, modifier: Modifier = Modifier) {
     val logoColor = MaterialTheme.colorScheme.onBackground
 
     Canvas(modifier = modifier) {
-        val logoCenter = Offset(FloatingSpot.x * size.width, FloatingSpot.y * size.height)
-        drawEmberrLogoCentered(logoCenter, FloatingEmberrLogoSize.toPx(), logoColor)
+        val logoSize = FloatingEmberrLogoSize.toPx()
+        val logoCenter = Offset(textStartX() + logoSize / 2f, FLOATING_LOGO_HEIGHT_SHARE * size.height)
+        drawEmberrLogoCentered(logoCenter, logoSize, logoColor)
     }
 }
