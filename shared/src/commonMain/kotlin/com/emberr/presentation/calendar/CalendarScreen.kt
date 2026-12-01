@@ -114,9 +114,6 @@ import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import emberr.shared.generated.resources.common_close
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrSelectionPill
 import com.emberr.presentation.shared.components.SelectionPillAction
 import dev.chrisbanes.haze.HazeState
@@ -199,7 +196,6 @@ fun CalendarScreen(
     val internalHazeState = remember { HazeState() }
 
     var showSettingsPanel by remember { mutableStateOf(false) }
-    var showSettingsSheet by remember { mutableStateOf(false) }
     val viewMode by viewModel.viewMode.collectAsState()
     var selectedDate by remember { mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault())) }
     val categories by viewModel.categories.collectAsState()
@@ -609,9 +605,7 @@ fun CalendarScreen(
                                 hazeState = internalHazeState,
                                 hazeStyle = EmberrBlur.Regular,
                                 tooltip = stringResource(Res.string.calendar_calendar_settings),
-                                onClick = {
-                                    if (isDesktopPlatform) showSettingsPanel = true else showSettingsSheet = true
-                                }
+                                onClick = { showSettingsPanel = true }
                             )
                         }
                     }
@@ -726,43 +720,22 @@ fun CalendarScreen(
                 KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
             }
 
-            if (isDesktopPlatform) {
-                CalendarSettingsPanel(
-                    title = stringResource(Res.string.calendar_settings),
-                    isOpen = showSettingsPanel,
-                    onClose = { showSettingsPanel = false },
-                    hazeState = internalHazeState,
-                    modifier = Modifier.zIndex(30f)
-                ) {
-                    CalendarSettingsFromViewModel(viewModel)
-                }
+            CalendarSettingsPanel(
+                title = stringResource(Res.string.calendar_settings),
+                isOpen = showSettingsPanel,
+                onClose = { showSettingsPanel = false },
+                hazeState = internalHazeState,
+                modifier = Modifier.zIndex(30f)
+            ) {
+                CalendarSettingsFromViewModel(
+                    viewModel = viewModel,
+                    viewMode = if (isDesktopPlatform) null else viewMode,
+                    onViewModeChange = { mode ->
+                        viewModel.setViewMode(mode)
+                        showSettingsPanel = false
+                    }
+                )
             }
-        }
-    }
-
-    if (!isDesktopPlatform) {
-        EmberrBottomSheet(
-            expanded = showSettingsSheet,
-            onDismiss = { showSettingsSheet = false },
-            title = stringResource(Res.string.calendar_settings),
-            contentHorizontalPadding = 0.dp
-        ) { closeAnd ->
-            CalendarSettingsFromViewModel(
-                viewModel = viewModel,
-                viewMode = viewMode,
-                onViewModeChange = { mode ->
-                    viewModel.setViewMode(mode)
-                    showSettingsSheet = false
-                }
-            )
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { closeAnd {} },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 24.dp, bottom = 16.dp)
-            )
         }
     }
 
