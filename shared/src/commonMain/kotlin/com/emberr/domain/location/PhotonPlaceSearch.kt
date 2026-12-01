@@ -143,6 +143,6 @@ class PhotonPlaceSearch(
 
     private fun userAgent(): String {
         val appName = appVersion()?.let { version -> "Emberr/$version" } ?: "Emberr"
-        return "$appName (+https://github.com/emberr-app/Emberr)"
+        return "$appName (+https://emberr.app)"
     }
 }

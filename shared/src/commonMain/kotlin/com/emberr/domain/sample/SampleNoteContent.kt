@@ -23,7 +23,7 @@ data class SampleDatabaseRow(val title: String, val status: String)
 
 object SampleNoteContent {
 
-    private const val PROJECT_PAGE_URL = "https://github.com/emberr-app/Emberr"
+    private const val PROJECT_PAGE_URL = "https://emberr.app"
     const val DATABASE_ID = "sample_note_database"
     const val CANVAS_NOTE_ID = "sample_note_canvas"
     const val DATABASE_TITLE = "Weekend plans"
@@ -300,7 +300,7 @@ object SampleNoteContent {
             BookmarkBlock(
                 id = "sample_note_bookmark",
                 url = PROJECT_PAGE_URL,
-                title = "Emberr on GitHub",
+                title = "Emberr",
                 description = "A saved link keeps its title and note, so you know why you kept it.",
                 previewImageUrl = null,
                 updatedAt = createdAt
