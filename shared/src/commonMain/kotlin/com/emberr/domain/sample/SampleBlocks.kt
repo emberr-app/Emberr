@@ -9,7 +9,8 @@ internal fun emphasisedWord(
     word: String,
     bold: Boolean = false,
     italic: Boolean = false,
-    strikeThrough: Boolean = false
+    strikeThrough: Boolean = false,
+    textColorName: String? = null
 ): InlineSpan? {
     val start = sentence.indexOf(word)
     if (start < 0) return null
@@ -18,7 +19,8 @@ internal fun emphasisedWord(
         end = start + word.length,
         bold = bold,
         italic = italic,
-        strikeThrough = strikeThrough
+        strikeThrough = strikeThrough,
+        textColorName = textColorName
     )
 }
 

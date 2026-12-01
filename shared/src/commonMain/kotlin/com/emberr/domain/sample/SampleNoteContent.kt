@@ -44,6 +44,8 @@ object SampleNoteContent {
             "Notes and folders live apart from your daily pages: on the Home tab on your phone, and in the sidebar on desktop. They are not tied to a day, so use them for anything you want to keep and come back to."
         val blockKitSentence =
             "Any line can become any of these. Make a word bold, lean on italic, or cross it out once it stops being true."
+        val colorSentence =
+            "Color a word to make it stand out, or give a whole block a soft background, like this one."
         val canvasSentence =
             "A canvas, for thinking in cards and arrows. Open Canvas tour in Favorites to see one."
         val safetyNetSentence =
@@ -198,6 +200,16 @@ object SampleNoteContent {
                     emphasisedWord(blockKitSentence, "italic", italic = true),
                     emphasisedWord(blockKitSentence, "cross it out", strikeThrough = true)
                 ),
+                updatedAt = createdAt
+            ),
+            spacers.next(),
+            TextBlock(
+                id = "sample_note_colors",
+                text = colorSentence,
+                inlineSpans = listOfNotNull(
+                    emphasisedWord(colorSentence, "Color a word", textColorName = "orange")
+                ),
+                backgroundColorName = "blue",
                 updatedAt = createdAt
             ),
             spacers.next(),
