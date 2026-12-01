@@ -38,6 +38,7 @@ import com.emberr.presentation.applock.SystemUnlockPrompt
 import com.emberr.presentation.applock.openAppLockScreen
 import com.emberr.presentation.settings.importer.backupProblemText
 import com.emberr.presentation.settings.selfhost.SelfHostUpdateRequiredDialog
+import com.emberr.presentation.share.removeBrowserHighlightLink
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import com.emberr.presentation.widget.calendar.refreshCalendarWidgets
@@ -708,7 +709,7 @@ class MainActivity : FragmentActivity() {
     private fun handleSingleShare(intent: Intent) {
         when {
             intent.type == "text/plain" -> {
-                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.let(::removeBrowserHighlightLink)?.trim()
                 if (!sharedText.isNullOrEmpty()) {
                     ShareEventBus.postPendingShare(sharedTextToPendingShare(sharedText))
                 }
