@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.emberr.presentation.settings.importer.fileDialogAboveActiveWindow
+import com.emberr.presentation.settings.importer.showOnlyImages
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_select_image
 import org.jetbrains.compose.resources.stringResource
@@ -17,7 +18,7 @@ actual fun rememberCanvasImagesPicker(onImagesPicked: (List<String>) -> Unit): (
         {
             val dialog = fileDialogAboveActiveWindow(pickerTitle)
             dialog.isMultipleMode = true
-            dialog.file = "*.png;*.jpg;*.jpeg;*.webp;*.gif"
+            dialog.showOnlyImages()
             dialog.isVisible = true
             val pickedPaths = dialog.files.map { it.absolutePath }
             if (pickedPaths.isNotEmpty()) latestOnImagesPicked(pickedPaths)

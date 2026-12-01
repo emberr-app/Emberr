@@ -63,9 +63,9 @@ private val CommonTopLevelDomains = listOf(
 
 private val WebLinkPattern = Regex(
     "(?:https?://|www\\.)[^\\s]+" +
-        "|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\\.[a-zA-Z0-9-]+)*\\.(" +
+        "|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\\.[a-zA-Z0-9-]+)*\\.(?<ending>" +
         CommonTopLevelDomains.joinToString("|") +
-        ")(/[^\\s]*)?",
+        ")(?<path>/[^\\s]*)?",
     RegexOption.IGNORE_CASE
 )
 
@@ -158,8 +158,8 @@ fun findWebLinks(text: String): List<WebLink> {
         if (start > 0 && joinsTheWordBefore(text[start - 1])) continue
         if (matchEnd < text.length && joinsTheWordAfter(text[matchEnd])) continue
 
-        val ending = match.groups[1]?.value
-        val hasPath = match.groups[2] != null
+        val ending = match.groups["ending"]?.value
+        val hasPath = match.groups["path"] != null
         if (ending != null && !looksLikeARealWebAddress(match.value, ending, hasPath)) continue
 
         var end = matchEnd
@@ -236,8 +236,8 @@ private fun isCurrentlyHovered(hoveredLink: HoveredLink?, tag: String, start: In
     }
 }
 
-fun AnnotatedString.withInteractiveLinksHighlighted(turnsTextIntoLinks: Boolean, hoveredLink: HoveredLink? = null): AnnotatedString {
-    if (!turnsTextIntoLinks) return this
+fun AnnotatedString.withInteractiveLinksHighlighted(automaticLinksEnabled: Boolean, hoveredLink: HoveredLink? = null): AnnotatedString {
+    if (!automaticLinksEnabled) return this
 
     val noteLinkRanges = getStringAnnotations(NOTE_LINK_TAG, 0, text.length).map { it.start to it.end }
 
@@ -464,10 +464,10 @@ data class WebLinkVisualTransformation(
     private val inlineSpans: List<InlineSpan> = emptyList(),
     private val hoveredLink: HoveredLink? = null,
     private val isDarkTheme: Boolean = false,
-    private val turnsTextIntoLinks: Boolean = true
+    private val automaticLinksEnabled: Boolean
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
-        val highlighted = text.withInteractiveLinksHighlighted(turnsTextIntoLinks, hoveredLink)
+        val highlighted = text.withInteractiveLinksHighlighted(automaticLinksEnabled, hoveredLink)
         if (inlineSpans.isEmpty()) return TransformedText(highlighted, OffsetMapping.Identity)
 
         val builder = AnnotatedString.Builder(highlighted)

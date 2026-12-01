@@ -253,7 +253,11 @@ class ShareViewModel(
 
                 if (targetNote.kind == NoteKind.CANVAS) {
                     val placedCount = canvasBlockPlacer.placeSharedBlocks(noteId, newBlocks)
-                    if (placedCount == 0) notify(getString(Res.string.share_failed_to_save)) else _navigateToNoteId.value = noteId
+                    if (placedCount == 0) {
+                        notify(getString(Res.string.share_failed_to_save))
+                    } else {
+                        _navigateToNoteId.value = noteId
+                    }
                     return@launch
                 }
 

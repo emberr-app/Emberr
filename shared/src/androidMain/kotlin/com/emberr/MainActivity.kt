@@ -38,6 +38,7 @@ import com.emberr.presentation.applock.SystemUnlockPrompt
 import com.emberr.presentation.applock.openAppLockScreen
 import com.emberr.presentation.settings.importer.backupProblemText
 import com.emberr.presentation.settings.selfhost.SelfHostUpdateRequiredDialog
+import com.emberr.presentation.share.pendingShareForSharedText
 import com.emberr.presentation.share.removeBrowserHighlightLink
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
@@ -327,7 +328,7 @@ class MainActivity : FragmentActivity() {
             val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
                 .firstDayOfWeek(systemFirstDayOfWeek)
 
-            val turnsTextIntoLinks by settingsViewModel.turnsTextIntoLinks.collectAsState()
+            val automaticLinksEnabled by settingsViewModel.automaticLinksEnabled.collectAsState()
 
             val themePreferenceName by settingsViewModel.themePreference.collectAsState()
             val themePreference = runCatching { ThemePreference.valueOf(themePreferenceName) }
@@ -348,7 +349,7 @@ class MainActivity : FragmentActivity() {
                 colorThemeSettings = colorThemeSettings,
                 usesTwentyFourHourClock = usesTwentyFourHourClock,
                 firstDayOfWeek = firstDayOfWeek,
-                turnsTextIntoLinks = turnsTextIntoLinks,
+                automaticLinksEnabled = automaticLinksEnabled,
                 interfaceScalePercent = interfaceScalePercent
             ) {
                 Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize()) {
@@ -711,7 +712,7 @@ class MainActivity : FragmentActivity() {
             intent.type == "text/plain" -> {
                 val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.let(::removeBrowserHighlightLink)?.trim()
                 if (!sharedText.isNullOrEmpty()) {
-                    ShareEventBus.postPendingShare(sharedTextToPendingShare(sharedText))
+                    ShareEventBus.postPendingShare(pendingShareForSharedText(sharedText))
                 }
             }
             else -> {
@@ -725,12 +726,6 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
-    }
-
-    private fun sharedTextToPendingShare(sharedText: String): PendingShare {
-        val isOnlyOneWebAddress = sharedText.none { it.isWhitespace() } &&
-            (sharedText.startsWith("https://", ignoreCase = true) || sharedText.startsWith("http://", ignoreCase = true))
-        return if (isOnlyOneWebAddress) PendingShare.Link(sharedText) else PendingShare.Text(sharedText)
     }
 
     private fun handleMultipleShare(intent: Intent) {

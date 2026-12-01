@@ -58,6 +58,13 @@ actual fun rememberCalendarFilePicker(onFilePicked: (String) -> Unit): () -> Uni
     }
 }
 
+private val pickableImageExtensions = listOf("png", "jpg", "jpeg", "webp", "gif")
+
+internal fun FileDialog.showOnlyImages() {
+    file = pickableImageExtensions.joinToString(";") { extension -> "*.$extension" }
+    setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in pickableImageExtensions }
+}
+
 internal fun fileDialogAboveActiveWindow(title: String): FileDialog =
     when (val activeWindow = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow) {
         is Dialog -> FileDialog(activeWindow, title, FileDialog.LOAD)

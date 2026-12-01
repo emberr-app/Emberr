@@ -1,5 +1,7 @@
 package com.emberr.presentation.share
 
+import com.emberr.domain.model.PendingShare
+
 private val highlightLinkAtEnd = Regex("""\s+https?://\S*#:~:text=\S*\s*$""", RegexOption.IGNORE_CASE)
 
 private val matchingQuotePairs = mapOf(
@@ -21,4 +23,10 @@ fun removeBrowserHighlightLink(sharedText: String): String {
         highlightedText
     }
     return textWithoutQuotes.ifEmpty { sharedText }
+}
+
+fun pendingShareForSharedText(sharedText: String): PendingShare {
+    val isOnlyOneWebAddress = sharedText.none { it.isWhitespace() } &&
+        (sharedText.startsWith("https://", ignoreCase = true) || sharedText.startsWith("http://", ignoreCase = true))
+    return if (isOnlyOneWebAddress) PendingShare.Link(sharedText) else PendingShare.Text(sharedText)
 }
