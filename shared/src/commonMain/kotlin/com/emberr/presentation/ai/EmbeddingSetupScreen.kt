@@ -42,6 +42,7 @@ import com.emberr.presentation.onboarding.OnboardingChatMock
 import com.emberr.presentation.onboarding.LocalOnboardingWideLayout
 import com.emberr.presentation.onboarding.OnboardingFlowBottomBar
 import com.emberr.presentation.onboarding.OnboardingFlowScaffold
+import com.emberr.presentation.onboarding.OnboardingLogoPlacement
 import com.emberr.presentation.onboarding.OnboardingPanelTransition
 import com.emberr.presentation.onboarding.OnboardingStep
 import emberr.shared.generated.resources.Res
@@ -200,8 +201,7 @@ internal fun EmbeddingSetupScreen(
                 )
             }
         },
-        showFloatingEmberrLogo = true,
-        alignsDesktopLogoWithText = true
+        logoPlacement = OnboardingLogoPlacement.BesideText
     )
 }
 
