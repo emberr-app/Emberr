@@ -22,7 +22,6 @@
     <string name="components_new_named_note">Новая заметка «%1$s»</string>
     <string name="components_note_picker_hint">Начните вводить для поиска или создайте новую заметку</string>
     <string name="components_link_to_note_heading">ССЫЛКА НА ЗАМЕТКУ</string>
-    <string name="components_link_to_note">Ссылка на заметку</string>
 
     <string name="components_load_more">Загрузить ещё</string>
     <string name="components_show_sidebar">Показать боковую панель</string>

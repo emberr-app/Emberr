@@ -22,7 +22,6 @@
     <string name="components_new_named_note">Нова нотатка «%1$s»</string>
     <string name="components_note_picker_hint">Почніть вводити для пошуку або створіть нову нотатку</string>
     <string name="components_link_to_note_heading">ПОСИЛАННЯ НА НОТАТКУ</string>
-    <string name="components_link_to_note">Посилання на нотатку</string>
 
     <string name="components_load_more">Завантажити ще</string>
     <string name="components_show_sidebar">Показати бічну панель</string>

@@ -16,7 +16,6 @@
     <string name="components_new_named_note">新しいメモ「%1$s」</string>
     <string name="components_note_picker_hint">入力して検索するか、新しいメモを作成します</string>
     <string name="components_link_to_note_heading">メモにリンク</string>
-    <string name="components_link_to_note">メモにリンク</string>
 
     <string name="components_load_more">さらに読み込む</string>
     <string name="components_show_sidebar">サイドバーを表示</string>

@@ -18,7 +18,6 @@
     <string name="components_new_named_note">Yeni not: "%1$s"</string>
     <string name="components_note_picker_hint">Aramak için yazmaya başlayın veya yeni bir not oluşturun</string>
     <string name="components_link_to_note_heading">NOTA BAĞLANTI</string>
-    <string name="components_link_to_note">Nota bağla</string>
 
     <string name="components_load_more">Daha fazla yükle</string>
     <string name="components_show_sidebar">Kenar çubuğunu göster</string>
