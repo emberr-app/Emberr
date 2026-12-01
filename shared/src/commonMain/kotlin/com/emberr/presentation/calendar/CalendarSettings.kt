@@ -2,6 +2,7 @@ package com.emberr.presentation.calendar
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -133,15 +134,15 @@ private val DesktopPanelVerticalPadding = 12.dp
 private val DesktopPanelMaxWidth = 380.dp
 private val AndroidPanelShape = RoundedCornerShape(22.dp)
 private val AndroidPanelEdgePadding = 12.dp
-private val AndroidPanelRightEdgePadding = 6.dp
+private val AndroidPanelEndPadding = 6.dp
 private val AndroidPanelMaxWidth = 340.dp
 private val PanelSwipeCloseDistance = 80.dp
-private const val DesktopPanelWidthFraction = 0.9f
-private const val DesktopPanelScrimAlpha = 0.25f
+private const val PanelWidthFraction = 0.9f
+private const val PanelScrimAlpha = 0.25f
 private const val DesktopLightCardTintAlpha = 0.05f
-private val DesktopPanelContentHorizontalPadding = 8.dp
-private val DesktopPanelHeaderBlurHeight = 90.dp
-private val DesktopPanelHeaderGradientHeight = 110.dp
+private val PanelContentHorizontalPadding = 8.dp
+private val PanelHeaderBlurHeight = 90.dp
+private val PanelHeaderGradientHeight = 110.dp
 
 @Composable
 fun CalendarSettingsPanel(
@@ -154,9 +155,7 @@ fun CalendarSettingsPanel(
 ) {
     KmpBackHandler(enabled = isOpen, onBack = onClose)
 
-    val coroutineScope = rememberCoroutineScope()
     val swipeOffsetPx = remember { Animatable(0f) }
-    val swipeCloseDistancePx = with(LocalDensity.current) { PanelSwipeCloseDistance.toPx() }
     val panelColor = when {
         isDesktopPlatform || LocalAppIsDark.current -> MaterialTheme.colorScheme.surface
         else -> MaterialTheme.colorScheme.background
@@ -167,7 +166,7 @@ fun CalendarSettingsPanel(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val panelWidth = minOf(maxWidth * DesktopPanelWidthFraction, if (isDesktopPlatform) DesktopPanelMaxWidth else AndroidPanelMaxWidth)
+        val panelWidth = minOf(maxWidth * PanelWidthFraction, if (isDesktopPlatform) DesktopPanelMaxWidth else AndroidPanelMaxWidth)
 
         AnimatedVisibility(
             visible = isOpen,
@@ -177,7 +176,7 @@ fun CalendarSettingsPanel(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = DesktopPanelScrimAlpha))
+                    .background(Color.Black.copy(alpha = PanelScrimAlpha))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -197,30 +196,14 @@ fun CalendarSettingsPanel(
                     .offset { IntOffset(swipeOffsetPx.value.roundToInt(), 0) }
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .then(if (isDesktopPlatform) Modifier.floatingPanel(hazeState, panelColor) else Modifier.androidPanel(panelColor))
+                    .then(if (isDesktopPlatform) Modifier.desktopFloatingPanel(hazeState, panelColor) else Modifier.androidPanel(panelColor))
                     .width(panelWidth)
                     .fillMaxHeight()
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) { }
-                    .then(
-                        if (isDesktopPlatform) Modifier else Modifier.draggable(
-                            orientation = Orientation.Horizontal,
-                            state = rememberDraggableState { dragAmount ->
-                                coroutineScope.launch {
-                                    swipeOffsetPx.snapTo((swipeOffsetPx.value + dragAmount).coerceAtLeast(0f))
-                                }
-                            },
-                            onDragStopped = {
-                                if (swipeOffsetPx.value > swipeCloseDistancePx) {
-                                    onClose()
-                                } else {
-                                    swipeOffsetPx.animateTo(0f)
-                                }
-                            }
-                        )
-                    )
+                    .then(if (isDesktopPlatform) Modifier else Modifier.swipeRightToClose(swipeOffsetPx, onClose))
             ) {
                 val panelHazeState = remember { HazeState() }
                 val panelScrollState = rememberScrollState()
@@ -237,7 +220,7 @@ fun CalendarSettingsPanel(
                         .fillMaxSize()
                         .hazeSource(state = panelHazeState)
                         .verticalScroll(panelScrollState)
-                        .padding(horizontal = DesktopPanelContentHorizontalPadding)
+                        .padding(horizontal = PanelContentHorizontalPadding)
                         .padding(top = headerHeight, bottom = 24.dp),
                     content = content
                 )
@@ -255,15 +238,15 @@ fun CalendarSettingsPanel(
                         reserveBackButtonSpace = false,
                         showsSidebarToggle = false,
                         topEdgeColor = panelColor,
-                        topEdgeBlurHeight = DesktopPanelHeaderBlurHeight,
-                        topEdgeGradientHeight = DesktopPanelHeaderGradientHeight,
+                        topEdgeBlurHeight = PanelHeaderBlurHeight,
+                        topEdgeGradientHeight = PanelHeaderGradientHeight,
                         flatFadeHeight = headerHeight + 4.dp,
                         hazeState = panelHazeState,
                         hazeStyle = headerBlurStyle,
                         applyStatusBarPadding = false,
                         contentPadding = topHeaderBarPadding(
                             top = 16.dp,
-                            horizontal = DesktopPanelContentHorizontalPadding + 16.dp,
+                            horizontal = PanelContentHorizontalPadding + 16.dp,
                             bottom = 8.dp
                         ),
                         actions = {
@@ -288,14 +271,35 @@ fun CalendarSettingsPanel(
 }
 
 @Composable
+private fun Modifier.swipeRightToClose(swipeOffsetPx: Animatable<Float, AnimationVector1D>, onClose: () -> Unit): Modifier {
+    val coroutineScope = rememberCoroutineScope()
+    val swipeCloseDistancePx = with(LocalDensity.current) { PanelSwipeCloseDistance.toPx() }
+    return draggable(
+        orientation = Orientation.Horizontal,
+        state = rememberDraggableState { dragAmount ->
+            coroutineScope.launch {
+                swipeOffsetPx.snapTo((swipeOffsetPx.value + dragAmount).coerceAtLeast(0f))
+            }
+        },
+        onDragStopped = {
+            if (swipeOffsetPx.value > swipeCloseDistancePx) {
+                onClose()
+            } else {
+                swipeOffsetPx.animateTo(0f)
+            }
+        }
+    )
+}
+
+@Composable
 private fun Modifier.androidPanel(panelColor: Color): Modifier =
-    padding(start = AndroidPanelEdgePadding, top = AndroidPanelEdgePadding, bottom = AndroidPanelEdgePadding, end = AndroidPanelRightEdgePadding)
+    padding(start = AndroidPanelEdgePadding, top = AndroidPanelEdgePadding, bottom = AndroidPanelEdgePadding, end = AndroidPanelEndPadding)
         .emberrBorder(AndroidPanelShape)
         .clip(AndroidPanelShape)
         .background(panelColor)
 
 @Composable
-private fun Modifier.floatingPanel(hazeState: HazeState, panelColor: Color): Modifier =
+private fun Modifier.desktopFloatingPanel(hazeState: HazeState, panelColor: Color): Modifier =
     padding(end = DesktopPanelEdgePadding, top = DesktopPanelVerticalPadding, bottom = DesktopPanelVerticalPadding)
         .clip(DesktopPanelShape)
         .emberrBlur(
