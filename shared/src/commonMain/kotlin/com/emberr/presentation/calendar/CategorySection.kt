@@ -293,7 +293,7 @@ fun CategorySection(
                 )
             }
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 if (state != null) {
                     CategoryEditor(
                         state = state,

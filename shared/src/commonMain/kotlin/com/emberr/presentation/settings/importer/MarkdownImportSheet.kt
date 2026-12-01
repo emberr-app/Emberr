@@ -81,7 +81,7 @@ fun MarkdownImportSheet(
         contentHorizontalPadding = 0.dp,
         isDismissible = importProgress !is ImportProgress.Importing && importProgress != ImportProgress.Stopping
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             when (importProgress) {
                 ImportProgress.NotStarted -> ImportChoices(
                     spaces = spaces,

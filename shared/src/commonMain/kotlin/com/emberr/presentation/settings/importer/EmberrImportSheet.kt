@@ -71,7 +71,7 @@ fun EmberrImportSheet(
         contentHorizontalPadding = 0.dp,
         isDismissible = !isImporting
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             when (importProgress) {
                 EmberrImportProgress.NotStarted -> BackupChoices(
                     pickedBackupState = pickedBackupState,

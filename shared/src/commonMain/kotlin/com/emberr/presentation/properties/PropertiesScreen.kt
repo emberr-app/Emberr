@@ -267,7 +267,7 @@ fun PropertiesScreen(
                 title = stringResource(if (state?.propertyId == null) Res.string.properties_new_property else Res.string.properties_edit_property)
             ) {
                 if (state != null) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         editorContent(state)
                     }
                 }

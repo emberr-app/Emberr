@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -63,7 +62,6 @@ import org.jetbrains.compose.resources.stringResource
 internal val DesktopDatabaseMenuMinWidth = 240.dp
 internal val DesktopDatabaseMenuMaxWidth = 300.dp
 private val DesktopMenuVerticalPadding = 4.dp
-private val SheetBottomPadding = 16.dp
 private val SheetOptionVerticalPadding = 10.dp
 private val SheetActionRowShape = RoundedCornerShape(12.dp)
 private val SheetActionRowSpacing = 2.dp
@@ -120,7 +118,7 @@ internal fun DatabaseMenu(
             if (hasSearchBar) {
                 content(closeAnd)
             } else {
-                Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = SheetBottomPadding)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     content(closeAnd)
                     if (showsCloseButton) {
                         DatabaseMenuContent {

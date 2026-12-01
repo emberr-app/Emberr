@@ -68,7 +68,7 @@ fun ExportSpacesSheet(
         subtitle = stringResource(Res.string.settings_export_backup_subtitle),
         contentHorizontalPadding = 0.dp
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             val backupLabel = stringResource(Res.string.settings_export_format_backup)
             val markdownVaultLabel = stringResource(Res.string.settings_export_format_vault)
             EmberrChoiceRow(

@@ -217,7 +217,7 @@ private fun ChatSessionOptionsBottomSheet(
         onDismiss = onDismiss,
         title = stringResource(Res.string.ai_chat_options_title),
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             ModelOptionCard(
                 icon = { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
                 title = stringResource(Res.string.ai_rename),
@@ -236,7 +236,7 @@ private fun ChatSessionOptionsBottomSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = { closeAnd { } },
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(top = 12.dp)
             )
         }
     }

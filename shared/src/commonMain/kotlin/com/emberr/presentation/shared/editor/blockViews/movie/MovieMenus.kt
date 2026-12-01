@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -47,7 +46,6 @@ import org.jetbrains.compose.resources.stringResource
 private val DesktopMenuMinWidth = 240.dp
 private val DesktopMenuMaxWidth = 300.dp
 private val DesktopMenuVerticalPadding = 4.dp
-private val SheetBottomPadding = 16.dp
 private val MenuTextInset = 20.dp
 private val SheetActionRowShape = RoundedCornerShape(12.dp)
 private val SheetActionRowSpacing = 2.dp
@@ -82,7 +80,7 @@ internal fun MovieMenu(
             title = title,
             contentHorizontalPadding = 0.dp
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = SheetBottomPadding)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 content(closeAnd)
                 if (showsCloseButton) {
                     EmberrButtonPrimary(

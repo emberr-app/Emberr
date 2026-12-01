@@ -470,7 +470,7 @@ fun CalendarSettingsContent(
             title = stringResource(Res.string.settings_first_day_of_week),
             contentHorizontalPadding = 0.dp
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 FirstDayOfWeekPreference.entries.forEach { option ->
                     EmberrBottomSheetOption(
                         label = option.label(),

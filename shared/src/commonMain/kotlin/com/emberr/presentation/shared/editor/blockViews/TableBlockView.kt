@@ -688,7 +688,7 @@ fun TableBlockView(
             onDismiss = { closeMenu() },
             title = stringResource(Res.string.editor_table_cell_actions)
         ) { _ ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 cellActionsBody()
                 EmberrButtonPrimary(
                     text = stringResource(Res.string.common_close),

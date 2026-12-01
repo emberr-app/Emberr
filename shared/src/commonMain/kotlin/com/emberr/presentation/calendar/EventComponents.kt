@@ -700,7 +700,7 @@ fun EventEditorSheet(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = if (isDesktopPlatform) 20.dp else 6.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             if (state != null) {
                 EventEditorFields(
                     state = state,
@@ -795,10 +795,7 @@ private fun EventEditorFields(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                top = 32.dp,
-                bottom = if (isDesktopPlatform) 0.dp else 20.dp
-            ),
+            .padding(top = 32.dp),
         verticalArrangement = Arrangement.spacedBy(EditorSpacing)
     ) {
         Row(
@@ -1437,7 +1434,7 @@ private fun EventChoiceMenu(
         title = title,
         contentHorizontalPadding = 0.dp
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             choices.forEach { choice ->
                 EmberrBottomSheetOption(
                     label = choice.label,
@@ -1486,10 +1483,7 @@ private fun EventViewFields(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                top = 32.dp,
-                bottom = if (isDesktopPlatform) 0.dp else 20.dp
-            ),
+            .padding(top = 32.dp),
         verticalArrangement = Arrangement.spacedBy(EditorSpacing)
     ) {
         Row(
@@ -1804,7 +1798,7 @@ fun RepeatOptionsDialog(
             LocalIndication provides NoRippleIndicationNodeFactory,
             LocalRippleConfiguration provides null
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 SheetOptionRow(stringResource(Res.string.calendar_repeat_never)) { closeAnd { onConfirm(null) } }
                 SheetOptionRow(stringResource(Res.string.calendar_repeat_daily)) { closeAnd { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.DAILY)) } }
                 SheetOptionRow(stringResource(Res.string.calendar_repeat_weekly)) {
@@ -1818,7 +1812,7 @@ fun RepeatOptionsDialog(
                     text = stringResource(Res.string.common_close),
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth()
-                        .padding(vertical = 12.dp)
+                        .padding(top = 12.dp)
                 )
             }
         }
@@ -1904,8 +1898,7 @@ private fun CustomRepeatDialog(
             initialRule = initialRule,
             anchorDate = anchorDate,
             onCancel = { closeAnd(onDismiss) },
-            onDone = { rule -> closeAnd { onConfirm(rule) } },
-            modifier = Modifier.padding(bottom = 30.dp)
+            onDone = { rule -> closeAnd { onConfirm(rule) } }
         )
     }
 }
@@ -2170,7 +2163,7 @@ fun RecurrenceScopeChooser(
             LocalIndication provides NoRippleIndicationNodeFactory,
             LocalRippleConfiguration provides null
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 SheetOptionRow(stringResource(Res.string.calendar_scope_this_event)) { closeAnd { onScopeSelected(RecurrenceEditScope.THIS_EVENT) } }
                 SheetOptionRow(stringResource(Res.string.calendar_scope_all_future_events)) { closeAnd { onScopeSelected(RecurrenceEditScope.ALL_FUTURE_EVENTS) } }
                 SheetOptionRow(stringResource(Res.string.calendar_scope_all_past_events)) { closeAnd { onScopeSelected(RecurrenceEditScope.ALL_PAST_EVENTS) } }
@@ -2180,7 +2173,7 @@ fun RecurrenceScopeChooser(
                     text = stringResource(Res.string.common_close),
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth()
-                        .padding(vertical = 12.dp)
+                        .padding(top = 12.dp)
                 )
             }
         }

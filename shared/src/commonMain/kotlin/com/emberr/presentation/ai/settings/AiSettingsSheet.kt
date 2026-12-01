@@ -46,7 +46,7 @@ internal fun AiSettingsSheet(
         title = stringResource(Res.string.ai_settings_title),
     ) { _ ->
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             ModelOptionCard(
                 title = stringResource(Res.string.ai_local_ai),
                 subtitle = if (viewModel.localAiUnsupportedReason == null)
@@ -75,7 +75,7 @@ internal fun AiSettingsSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(top = 12.dp)
             )
         }
     }

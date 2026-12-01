@@ -323,7 +323,7 @@ private fun CodeLineOptionsMenu(
             title = stringResource(Res.string.editor_code_options),
             contentHorizontalPadding = 0.dp
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 EmberrBottomSheetOption(label = lineNumbersLabel, onClick = toggleLineNumbers, trailing = { EmberrSwitch(isOn = block.showsLineNumbers) })
                 EmberrBottomSheetOption(label = wrapLinesLabel, onClick = toggleWrapLines, trailing = { EmberrSwitch(isOn = block.wrapsLines) })
                 EmberrButtonPrimary(

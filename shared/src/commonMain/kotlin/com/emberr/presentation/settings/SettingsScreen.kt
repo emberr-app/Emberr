@@ -791,7 +791,7 @@ fun SettingsScreen(
             ) {
                 wheelContent()
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = { showDayPicker = false }, modifier = Modifier.weight(1f))
@@ -827,7 +827,7 @@ fun SettingsScreen(
         ) {
             val selectedFadeStyle = topBarFadeStyleFor(topBarFadeStyle)
 
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 TopBarFadeStyle.entries.filter { isDebugBuild || it != TopBarFadeStyle.FALLBACK }.forEach { option ->
                     EmberrBottomSheetOption(
                         label = option.label(topBarFadeProgressive),
@@ -2194,7 +2194,7 @@ internal fun SettingsChoiceRow(
                 title = title,
                 contentHorizontalPadding = 0.dp
             ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     choices.forEach { choice -> sheetOption(choice) }
 
                     if (menuToggle != null) {

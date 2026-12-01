@@ -135,7 +135,6 @@ import com.emberr.presentation.shared.components.desktopDialogSize
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
 import com.emberr.ui.theme.PaperTextureBox
-import androidx.compose.foundation.layout.navigationBarsPadding
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.ghost_smile
 import emberr.shared.generated.resources.mail
@@ -799,7 +798,7 @@ internal fun PersonActionsMenu(
         }
     } else {
         EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = personName) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 20.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 options.forEach { option ->
                     EmberrBottomSheetOption(
                         label = option.label,

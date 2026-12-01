@@ -159,7 +159,7 @@ private fun UserSettingsBottomSheet(
 ) {
     EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.common_more)) { closeAnd ->
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             UserSettingsSheetRow(
                 text = stringResource(Res.string.people_title),
                 icon = painterResource(Res.drawable.people2)
@@ -183,7 +183,7 @@ private fun UserSettingsBottomSheet(
             EmberrButtonPrimary(
                 text = stringResource(Res.string.common_close),
                 onClick = { closeAnd(onDismiss) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
             )
         }
     }

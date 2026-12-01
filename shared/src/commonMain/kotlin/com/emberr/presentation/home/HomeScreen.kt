@@ -1621,7 +1621,7 @@ fun RenameBottomSheet(
         title = title,
         subtitle = subtitle
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
             EmberrTextField(
                 value = newName,
                 onValueChange = { newName = it },
@@ -1630,7 +1630,7 @@ fun RenameBottomSheet(
                 onSubmit = { if (newName.isNotBlank()) closeAnd { onRename(newName.trim()) } }
             )
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 EmberrButtonSecondary(
@@ -1663,7 +1663,7 @@ fun AddFolderBottomSheet(
         subtitle = if (destinationFolderName != null) stringResource(Res.string.home_nesting_inside_folder, destinationFolderName)
         else stringResource(Res.string.home_organize_your_notes)
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
             EmberrTextField(
                 value = folderName,
                 onValueChange = { folderName = it },
@@ -1672,7 +1672,7 @@ fun AddFolderBottomSheet(
                 onSubmit = { if (folderName.isNotBlank()) closeAnd { onCreate(folderName.trim()) } }
             )
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 EmberrButtonSecondary(
@@ -1987,7 +1987,7 @@ fun SortBottomSheet(expanded: Boolean, currentSortType: SortType, currentSortOrd
         title = stringResource(Res.string.home_sort_by),
         contentHorizontalPadding = 0.dp
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             EmberrBottomSheetOption(
                 label = stringResource(Res.string.home_sort_last_edited),
                 isSelected = currentSortType == SortType.LAST_EDITED,
@@ -2032,7 +2032,7 @@ fun SortBottomSheet(expanded: Boolean, currentSortType: SortType, currentSortOrd
                 text = stringResource(Res.string.common_close),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp, horizontal = 20.dp)
+                    .padding(top = 12.dp, start = 20.dp, end = 20.dp)
             )
         }
     }

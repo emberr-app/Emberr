@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -141,7 +140,6 @@ private val RemoveButtonStartPadding = 14.dp
 private val RemoveButtonEndPadding = 2.dp
 private val AndroidLabelPullTowardIcon = 6.dp
 internal val SheetRowInset = 8.dp
-internal val SheetBottomPadding = 16.dp
 private val SheetButtonHorizontalPadding = 20.dp
 
 internal class CredentialsEditStart(val blockAtStart: CredentialsBlock, val decryptedSecretsByFieldId: Map<String, String>)
@@ -776,7 +774,7 @@ private fun CredentialFieldKindMenu(
             title = title,
             contentHorizontalPadding = 0.dp
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = SheetBottomPadding)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 CredentialFieldKind.entries.forEach { kind ->
                     EmberrBottomSheetOption(
                         label = kind.menuLabel(),

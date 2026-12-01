@@ -67,7 +67,7 @@ fun CalloutOptionsMenu(
             title = stringResource(Res.string.editor_block_callout),
             contentHorizontalPadding = 0.dp
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 EmberrBottomSheetOption(label = stringResource(Res.string.editor_callout_foldable), onClick = toggleFoldable, trailing = foldableSwitch)
                 CalloutType.entries.forEach { calloutType ->
                     EmberrBottomSheetOption(

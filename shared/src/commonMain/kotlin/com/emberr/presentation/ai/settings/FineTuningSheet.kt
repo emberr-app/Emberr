@@ -45,7 +45,7 @@ internal fun FineTuningSheet(
         contentHorizontalPadding = 0.dp
     ) { closeAnd ->
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(Res.string.ai_knowledge_source),
                 style = MaterialTheme.typography.labelSmall,

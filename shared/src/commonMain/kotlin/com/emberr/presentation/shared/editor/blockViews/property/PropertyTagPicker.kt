@@ -436,7 +436,7 @@ private fun PropertyTagLayer(
             if (hasSearchBar) {
                 content(closeAnd)
             } else {
-                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     content(closeAnd)
                 }
             }

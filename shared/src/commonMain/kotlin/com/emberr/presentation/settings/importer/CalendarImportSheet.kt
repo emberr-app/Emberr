@@ -89,7 +89,7 @@ fun CalendarImportSheet(
         contentHorizontalPadding = 0.dp,
         isDismissible = importProgress != CalendarImportProgress.Importing
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             when (importProgress) {
                 CalendarImportProgress.NotStarted -> CalendarChoices(
                     pickedCalendarState = pickedCalendarState,

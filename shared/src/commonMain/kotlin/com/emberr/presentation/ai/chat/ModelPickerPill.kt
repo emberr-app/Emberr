@@ -160,7 +160,7 @@ internal fun ModelPickerPill(viewModel: RagViewModel) {
             title = stringResource(Res.string.ai_choose_ai_model_title),
             contentHorizontalPadding = 0.dp
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 selectableLocalModels.forEach { model ->
                     val isSelectedModel = aiGenerationMode == AiGenerationMode.LOCAL &&
                             selectedLocalModelFileName == model.fileName
