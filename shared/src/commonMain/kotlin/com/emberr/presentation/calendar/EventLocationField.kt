@@ -208,7 +208,7 @@ private fun LocationSearchButton(onClick: () -> Unit) {
 }
 
 @Stable
-private class LocationSearchState {
+internal class LocationSearchState {
     var choices by mutableStateOf<List<LocationChoice>?>(null)
     var isLoading by mutableStateOf(false)
     var hasOnlineChoices by mutableStateOf(false)
@@ -393,7 +393,7 @@ private fun PhoneLocationSearchSheet(
 }
 
 @Composable
-private fun LocationSearchResults(
+internal fun LocationSearchResults(
     query: String,
     searchState: LocationSearchState,
     highlightedIndex: Int,

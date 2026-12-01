@@ -206,21 +206,21 @@ private val EDGE_LABEL_VERTICAL_PADDING = 2.dp
 private val EDGE_LABEL_MIN_EDITING_WIDTH = 40.dp
 private const val EDGE_LABEL_TEXT_ALPHA = 0.8f
 internal val EDGE_STROKE_WIDTH = 1.5.dp
-private val SELECTED_EDGE_STROKE_WIDTH = 2.5.dp
+internal val SELECTED_EDGE_STROKE_WIDTH = 2.5.dp
 internal val ARROW_SIZE = 9.dp
 private val CARD_CORNER_RADIUS = 6.dp
 private val GROUP_CORNER_RADIUS = 10.dp
-private const val DOT_ALPHA = 0.18f
+internal const val DOT_ALPHA = 0.18f
 private const val COLORED_GROUP_FILL_ALPHA = 0.35f
 private const val GROUP_TITLE_ALPHA = 0.75f
 private const val GROUP_BORDER_ALPHA = 0.35f
 private const val SHAPE_LINE_ALPHA = 0.45f
 private const val LASSO_POINT_SPACING_PIXELS = 4f
-private val SELECTION_LINE_WIDTH = 1.5.dp
-private val SELECTION_DASH_LENGTH = 6.dp
-private val SELECTION_DASH_GAP = 4.dp
-private val SELECTION_BOX_PADDING = 6.dp
-private val SELECTION_BOX_CORNER_RADIUS = 6.dp
+internal val SELECTION_LINE_WIDTH = 1.5.dp
+internal val SELECTION_DASH_LENGTH = 6.dp
+internal val SELECTION_DASH_GAP = 4.dp
+internal val SELECTION_BOX_PADDING = 6.dp
+internal val SELECTION_BOX_CORNER_RADIUS = 6.dp
 private val AUTOSCROLL_EDGE_ZONE = 48.dp
 private const val AUTOSCROLL_TOP_SPEED_DP_PER_SECOND = 900f
 private const val AUTOSCROLL_TICK_MILLIS = 16L
@@ -2573,7 +2573,7 @@ private fun CanvasCurve.toScreen(viewport: CanvasViewport, density: Float): Canv
     end = viewport.worldToScreen(end, density)
 )
 
-private fun DrawScope.drawDotGrid(viewport: CanvasViewport, density: Float, color: Color) {
+internal fun DrawScope.drawDotGrid(viewport: CanvasViewport, density: Float, color: Color) {
     var spacing = GRID_SPACING_UNITS * viewport.pixelsPerUnit(density)
     while (spacing < 14f * density) spacing *= 2f
     val dots = mutableListOf<Offset>()
