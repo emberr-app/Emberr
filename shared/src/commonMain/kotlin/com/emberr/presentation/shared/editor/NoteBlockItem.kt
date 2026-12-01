@@ -150,6 +150,9 @@ import com.emberr.presentation.shared.editor.text.IsolatedEditorTextField
 import com.emberr.presentation.shared.editor.text.RichTextVisualTransformation
 import com.emberr.presentation.shared.editor.text.blockBackgroundEndInset
 import com.emberr.presentation.shared.editor.text.blockBackgroundStartInset
+import com.emberr.presentation.shared.editor.text.blockBackgroundSideRoom
+import com.emberr.presentation.shared.editor.text.blockBackgroundTopRoom
+import com.emberr.presentation.shared.editor.text.blockBackgroundBottomRoom
 import com.emberr.presentation.shared.editor.text.blockContentModifier
 import com.emberr.presentation.shared.editor.text.drawBlockBackground
 import com.emberr.presentation.shared.editor.text.blockEndPadding
@@ -407,7 +410,10 @@ fun NoteBlockItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = startPadding, end = endPadding)
+                .padding(
+                    start = startPadding + blockBackgroundSideRoom(background),
+                    end = endPadding + blockBackgroundSideRoom(background)
+                )
                 .then(
                     if (isDesktopPlatform && crossBlockSelection != null) {
                         Modifier.onPlaced { crossBlockSelection.rememberBlockContentCoordinates(block.id, it) }
@@ -415,7 +421,10 @@ fun NoteBlockItem(
                         Modifier
                     }
                 )
-                .padding(vertical = internalVerticalPadding),
+                .padding(
+                    top = internalVerticalPadding + blockBackgroundTopRoom(background),
+                    bottom = internalVerticalPadding + blockBackgroundBottomRoom(background)
+                ),
             verticalAlignment = Alignment.Top
         ) {
             BlockLeadingMarker(block = block, textStyle = textStyle, actions = actions, afterKeyboardCloses = afterKeyboardCloses)
