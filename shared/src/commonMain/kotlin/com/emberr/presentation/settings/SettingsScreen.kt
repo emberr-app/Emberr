@@ -283,7 +283,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.home.overview.label
 
-private const val PRIVACY_POLICY_URL = "https://github.com/emberr-app/Emberr/blob/main/PRIVACY.md"
+private const val PRIVACY_POLICY_URL = "https://emberr.app/privacy"
 private const val REPORT_ISSUE_URL = "https://github.com/emberr-app/Emberr/issues"
 private const val LANGUAGE_NAMES_ROLLED_PAST = 8
 private const val LANGUAGE_NAMES_SHOWN_BELOW = 2
