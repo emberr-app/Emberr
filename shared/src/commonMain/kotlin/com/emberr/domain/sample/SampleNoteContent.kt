@@ -209,7 +209,7 @@ object SampleNoteContent {
                 inlineSpans = listOfNotNull(
                     emphasisedWord(colorSentence, "Color a word", textColorName = "orange")
                 ),
-                backgroundColorName = "blue",
+                backgroundColorName = "green",
                 updatedAt = createdAt
             ),
             spacers.next(),
