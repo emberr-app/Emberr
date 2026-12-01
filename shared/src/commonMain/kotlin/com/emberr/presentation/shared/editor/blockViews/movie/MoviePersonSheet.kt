@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -76,8 +75,7 @@ internal fun MoviePersonSheet(member: MovieCastMember, personId: Long, onDismiss
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(top = 4.dp, bottom = 16.dp),
+                .padding(top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(PersonSectionGap)
         ) {
             MoviePersonHeader(member = member, person = person, livePerson = livePerson)

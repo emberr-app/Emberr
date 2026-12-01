@@ -118,18 +118,18 @@ internal fun LocalAiSettingsSheet(
     ) { _ ->
         val unsupportedHardwareReason = viewModel.localAiUnsupportedReason
         if (unsupportedHardwareReason != null) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 UnsupportedHardwareNotice(reason = unsupportedHardwareReason)
                 EmberrButtonPrimary(
                     text = stringResource(Res.string.common_close),
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 )
             }
             return@EmberrBottomSheet
         }
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             val currentDownloadProgress = downloadProgress
             val isDownloading = currentDownloadProgress is ModelDownloadProgress.Downloading
 
@@ -286,7 +286,7 @@ internal fun LocalAiSettingsSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(top = 12.dp)
             )
         }
     }

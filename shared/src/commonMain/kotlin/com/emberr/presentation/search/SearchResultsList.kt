@@ -266,7 +266,7 @@ private fun SearchResultOptionsSheet(
         onDismiss = onDismiss,
         title = shownNoteTitle(result.note.title)
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             if (result.canBeRenamed) {
                 EmberrBottomSheetOption(
                     label = stringResource(Res.string.search_rename),

@@ -62,12 +62,15 @@ private val SheetDividerGap = 4.dp
 private val SheetHeaderFadeOverhang = 24.dp
 private val FloatingDialogContentMaxHeight = 560.dp
 private val SheetIconSpacing = 8.dp
+private val SheetContentBottomPadding = 20.dp
 
 val LocalDialogWindowTitleBar = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
 class EmberrSheetHeaderSpace(val height: Dp, val onContentScrolledChange: (Boolean) -> Unit)
 
 val LocalEmberrSheetHeaderSpace = compositionLocalOf<EmberrSheetHeaderSpace?> { null }
+
+private fun Modifier.emberrSheetBottomPadding(): Modifier = this.navigationBarsPadding().padding(bottom = SheetContentBottomPadding)
 
 @Composable
 fun ReportSheetContentScrolled(state: ScrollableState) {
@@ -272,6 +275,7 @@ private fun EmberrFloatingDialog(
                             .hazeSource(state = dialogContentHazeState)
                             .then(if (scrollsContent) Modifier.verticalScroll(contentScrollState) else Modifier)
                             .padding(top = contentTopPadding)
+                            .then(if (scrollsContent) Modifier.emberrSheetBottomPadding() else Modifier)
                             .padding(horizontal = contentHorizontalPadding)
                     ) {
                         CompositionLocalProvider(LocalEmberrSheetHeaderSpace provides headerSpace.takeUnless { scrollsContent }) {
@@ -418,6 +422,7 @@ private fun EmberrModalBottomSheet(
                         .hazeSource(state = sheetContentHazeState)
                         .then(if (scrollsContent) Modifier.verticalScroll(contentScrollState) else Modifier)
                         .padding(top = contentTopPadding)
+                        .then(if (scrollsContent) Modifier.emberrSheetBottomPadding() else Modifier)
                         .padding(horizontal = contentHorizontalPadding)
                 ) {
                     CompositionLocalProvider(

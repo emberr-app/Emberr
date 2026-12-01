@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -202,7 +201,7 @@ internal fun PersonDetailSheet(editing: PersonDetailEditing) {
         title = stringResource(Res.string.people_add_detail),
         contentHorizontalPadding = 0.dp
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 20.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             PersonDetailKind.entries.forEach { kind ->
                 val isTaken = kind == PersonDetailKind.BIRTHDAY && editing.hasBirthday
                 EmberrBottomSheetOption(
@@ -244,7 +243,7 @@ internal fun PersonDetailSheet(editing: PersonDetailEditing) {
                 )
             }
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 20.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 DetailEditorContent(
                     popup = popup,
                     editing = editing,

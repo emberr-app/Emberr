@@ -457,7 +457,7 @@ private fun CanvasMobileOptionsSheets(
             LocalIndication provides NoRippleIndicationNodeFactory,
             LocalRippleConfiguration provides null
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 BottomSheetOptionItem(painterResource(Res.drawable.pen), stringResource(Res.string.canvas_rename)) { closeAnd(onOpenRename) }
                 if (showFavoriteOption) {
                     BottomSheetOptionItem(favoriteIconFor(isFavorite), favoriteLabelFor(isFavorite)) { closeAnd(onToggleFavorite) }

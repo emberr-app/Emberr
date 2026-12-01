@@ -86,7 +86,7 @@ fun ShareReceiverSheet(
         title = stringResource(Res.string.share_save_shared_content),
         contentHorizontalPadding = 0.dp
     ) { _ ->
-        Column(modifier = Modifier.padding(bottom = 16.dp)) {
+        Column {
             lastShare?.let { SharePreviewRow(it) }
 
             HorizontalDivider(
@@ -118,7 +118,7 @@ fun ShareReceiverSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp, horizontal = ShareSheetSidePadding)
+                    .padding(top = 12.dp, start = ShareSheetSidePadding, end = ShareSheetSidePadding)
             )
         }
     }

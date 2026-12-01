@@ -543,7 +543,7 @@ fun AllDayEventsSheet(
         title = date?.let { stringResource(Res.string.calendar_all_day_on_date, formatFullDate(it)) }
     ) { closeAnd ->
         Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             events.forEach { event ->

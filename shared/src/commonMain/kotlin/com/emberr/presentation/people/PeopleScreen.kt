@@ -830,7 +830,7 @@ private fun AddPeopleSheet(
     onImportFromFile: () -> Unit
 ) {
     EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.people_add_people)) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 20.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             AddPeopleOption(label = stringResource(Res.string.people_create_new_contact), icon = Res.drawable.plus, onClick = { closeAnd(onCreateNew) })
             if (onImportFromPhone != null) {
                 AddPeopleOption(label = stringResource(Res.string.people_import_from_phone), icon = Res.drawable.phone3, onClick = { closeAnd(onImportFromPhone) })

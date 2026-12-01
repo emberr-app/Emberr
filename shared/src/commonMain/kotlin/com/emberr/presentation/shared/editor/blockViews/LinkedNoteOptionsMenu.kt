@@ -77,13 +77,13 @@ fun LinkedNoteOptionsMenu(
             onDismiss = onDismiss,
             title = stringResource(Res.string.editor_preview_options)
         ) { _ ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 content()
                 EmberrButtonPrimary(
                     text = stringResource(Res.string.common_close),
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth()
-                        .padding(vertical = 12.dp))
+                        .padding(top = 12.dp))
             }
         }
     }

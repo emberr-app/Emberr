@@ -116,7 +116,7 @@ internal fun ExternalAiSettingsSheet(
             }
         }
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(Res.string.ai_provider),
                 style = MaterialTheme.typography.labelSmall,
@@ -226,7 +226,7 @@ internal fun ExternalAiSettingsSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = { closeAnd { } },
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(top = 12.dp)
             )
 
             if (showDeleteConfirm) {

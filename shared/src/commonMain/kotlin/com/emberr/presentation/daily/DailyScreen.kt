@@ -833,7 +833,7 @@ private fun DailyCalendarSheet(
         title = null,
         subtitle = null
     ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetMonthCalendar(
                 selectedDate = selectedDate,
                 today = initialDate,
@@ -852,7 +852,7 @@ private fun DailyCalendarSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp, horizontal = 20.dp)
+                    .padding(top = 12.dp, start = 20.dp, end = 20.dp)
             )
         }
     }

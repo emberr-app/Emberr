@@ -164,7 +164,7 @@ fun ReminderPresetMenu(
             LocalIndication provides NoRippleIndicationNodeFactory,
             LocalRippleConfiguration provides null
           ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 PresetSheetItem(painterResource(Res.drawable.calendar_day), stringResource(Res.string.components_reminder_later_today)) {
                     onPresetSelected(
                         getDatePresetTime(DatePresetType.LATER_TODAY)
@@ -207,7 +207,7 @@ fun ReminderPresetMenu(
                 EmberrButtonPrimary(
                     text = stringResource(Res.string.common_close),
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 )
             }
           }
@@ -288,7 +288,7 @@ fun TimePresetMenu(
             LocalIndication provides NoRippleIndicationNodeFactory,
             LocalRippleConfiguration provides null
           ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 if (onAllDaySelected != null) {
                     PresetSheetItem(painterResource(Res.drawable.calendar_day), stringResource(Res.string.components_reminder_all_day), isSelected = isAllDay) {
                         onAllDaySelected(); onDismiss()
@@ -331,7 +331,7 @@ fun TimePresetMenu(
                 EmberrButtonPrimary(
                     text = stringResource(Res.string.common_close),
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 )
             }
           }
@@ -716,7 +716,7 @@ fun MinimalDatePickerDialog(
             calendarContent()
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).padding(bottom = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
@@ -851,7 +851,7 @@ fun MinimalTimePickerDialog(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp).padding(bottom = 16.dp),
+                    .padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))

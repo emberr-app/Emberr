@@ -282,7 +282,7 @@ fun ManageNoteBottomSheet(
         subtitle = stringResource(Res.string.trash_manage_note_subtitle)
     ) { closeAnd ->
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetActionItem(Icons.Default.Restore, stringResource(Res.string.trash_restore_note)) {
                 closeAnd(onRestore)
             }
@@ -303,7 +303,7 @@ fun ManageNoteBottomSheet(
             EmberrButtonPrimary(
                 text = stringResource(Res.string.common_cancel),
                 onClick = { closeAnd(onDismiss) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp)
             )
         }
     }
@@ -324,7 +324,7 @@ fun EmptyTrashBottomSheet(
         subtitle = stringResource(Res.string.trash_empty_trash_subtitle)
     ) { closeAnd ->
 
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetActionItem(Icons.Default.DeleteSweep, stringResource(Res.string.trash_empty_trash), isDestructive = true) {
                 closeAnd {
                     scope.launch { delay(250.milliseconds); onConfirmEmpty() }
@@ -334,7 +334,7 @@ fun EmptyTrashBottomSheet(
             EmberrButtonPrimary(
                 text = stringResource(Res.string.common_cancel),
                 onClick = { closeAnd(onDismiss) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp)
             )
         }
     }

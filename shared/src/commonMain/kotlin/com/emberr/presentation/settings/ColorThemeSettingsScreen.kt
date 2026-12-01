@@ -324,7 +324,7 @@ private fun PaperTextureAreasRow(
             title = stringResource(Res.string.settings_paper_texture_show_on),
             contentHorizontalPadding = 0.dp
         ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 areaOptions()
                 EmberrButtonPrimary(
                     text = stringResource(Res.string.common_close),

@@ -284,7 +284,7 @@ private fun LibraryLicenseSheet(library: Library, onDismiss: () -> Unit) {
             EmberrButtonSecondary(
                 text = stringResource(Res.string.settings_licenses_visit_website),
                 onClick = { uriHandler.openUri(website) },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

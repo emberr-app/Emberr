@@ -2042,7 +2042,7 @@ fun NoteOptionsBottomSheet(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetOptionItem(
                 painterResource(Res.drawable.ghost_smile),
                 stringResource(Res.string.note_icon_options)
@@ -2089,7 +2089,7 @@ fun NoteOptionsBottomSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(top = 12.dp)
             )
         }
       }
@@ -2105,7 +2105,7 @@ fun NoteOptionsBottomSheet(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetOptionItem(painterResource(Res.drawable.copy), stringResource(Res.string.note_copy_text)) {
                 closeAnd { onCopyPlain(); onDismiss() }
             }
@@ -2123,7 +2123,7 @@ fun NoteOptionsBottomSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = { currentMenu = MenuLevel.MAIN },
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp, horizontal = 20.dp)
+                    .padding(top = 12.dp, start = 20.dp, end = 20.dp)
             )
         }
       }
@@ -2138,7 +2138,7 @@ fun NoteOptionsBottomSheet(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             ALIGNMENT_OPTIONS.forEach { option ->
                 val isSelected = option.alignment == blockAlignment
                 EmberrBottomSheetOption(
@@ -2154,7 +2154,7 @@ fun NoteOptionsBottomSheet(
                 text = stringResource(Res.string.common_close),
                 onClick = { currentMenu = MenuLevel.MAIN },
                 modifier = Modifier.fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .padding(top = 12.dp)
             )
         }
       }
