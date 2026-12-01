@@ -23,7 +23,6 @@
     <string name="note_icon_filled">Plein</string>
     <string name="note_pick_emoji">Choisir un emoji</string>
     <string name="note_editing_template">Modification du modèle</string>
-    <string name="note_icon_options">Options de l'icône</string>
     <string name="note_remove_icon">Supprimer l'icône</string>
     <string name="note_cover_options">Options de couverture</string>
     <string name="note_upload_cover">Importer une couverture</string>

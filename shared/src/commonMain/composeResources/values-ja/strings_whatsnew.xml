@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">コードブロックにコピーボタンがあります。</string>
     <string name="whatsnew_code_options">**⋮ → コードのオプション**には**行番号**と**行を折り返す**があります。</string>
     <string name="whatsnew_icons_heading">アイコンとカバー</string>
-    <string name="whatsnew_icons_where">メモの⋯メニュー → アイコンのオプションまたはカバーのオプション</string>
+    <string name="whatsnew_icons_where">メモの⋯メニュー → アイコンを選択またはカバーのオプション</string>
     <string name="whatsnew_icons_icons">線と塗りの2種類で、約400個のアイコンから選べます。**アイコンをアップロード**で自分の画像を使うこともでき、ほかのデータと同じように同期されます。</string>
     <string name="whatsnew_icons_covers">カバーは単色8種類とグラデーション8種類があり、これまでどおりリンクや自分の画像も使えます。</string>
     <string name="whatsnew_templates_heading">テンプレートに日付を</string>

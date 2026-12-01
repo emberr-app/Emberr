@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Codeblöcke haben einen Kopieren-Button.</string>
     <string name="whatsnew_code_options">**⋮ → Optionen für Code** bietet **Zeilennummern** und **Zeilen umbrechen**.</string>
     <string name="whatsnew_icons_heading">Symbole und Titelbilder</string>
-    <string name="whatsnew_icons_where">Notizmenü ⋯ → Symboloptionen oder Titelbildoptionen</string>
+    <string name="whatsnew_icons_where">Notizmenü ⋯ → Symbol wählen oder Titelbildoptionen</string>
     <string name="whatsnew_icons_icons">Du hast etwa 400 Symbole zur Auswahl, als Kontur oder gefüllt, oder du nimmst mit **Symbol hochladen** ein eigenes Bild. Das wird wie alles andere synchronisiert.</string>
     <string name="whatsnew_icons_covers">Titelbilder gibt es in 8 Uni-Farben und 8 Farbverläufen, und ein Link oder ein eigenes Bild geht weiterhin.</string>
     <string name="whatsnew_templates_heading">Datum in Vorlagen</string>

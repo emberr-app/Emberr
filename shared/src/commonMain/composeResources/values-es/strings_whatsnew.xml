@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Los bloques de código tienen un botón de copiar.</string>
     <string name="whatsnew_code_options">**⋮ → Opciones del código** tiene **Números de línea** y **Ajustar líneas**.</string>
     <string name="whatsnew_icons_heading">Iconos y portadas</string>
-    <string name="whatsnew_icons_where">Menú ⋯ de la nota → Opciones de icono u Opciones de portada</string>
+    <string name="whatsnew_icons_where">Menú ⋯ de la nota → Elegir icono u Opciones de portada</string>
     <string name="whatsnew_icons_icons">Hay unos 400 iconos para elegir, de contorno o rellenos, o puedes usar **Subir icono** y poner tu propia imagen. Se sincroniza como todo lo demás.</string>
     <string name="whatsnew_icons_covers">Las portadas vienen en 8 colores sólidos y 8 degradados, y todavía puedes usar un enlace o tu propia imagen.</string>
     <string name="whatsnew_templates_heading">Fechas en las plantillas</string>

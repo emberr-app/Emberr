@@ -212,7 +212,6 @@ import emberr.shared.generated.resources.note_export_note
 import emberr.shared.generated.resources.note_export_options
 import emberr.shared.generated.resources.note_favorite
 import emberr.shared.generated.resources.note_hide_word_count
-import emberr.shared.generated.resources.note_icon_options
 import emberr.shared.generated.resources.note_more_options
 import emberr.shared.generated.resources.note_move_to_trash
 import emberr.shared.generated.resources.note_no_emojis_found
@@ -220,6 +219,7 @@ import emberr.shared.generated.resources.note_note_options
 import emberr.shared.generated.resources.note_note_width
 import emberr.shared.generated.resources.note_open_as_sticky_note
 import emberr.shared.generated.resources.note_options
+import emberr.shared.generated.resources.note_pick_emoji
 import emberr.shared.generated.resources.note_remove_cover
 import emberr.shared.generated.resources.note_remove_icon
 import emberr.shared.generated.resources.note_emoji_group_activities
@@ -1747,7 +1747,7 @@ fun NoteOptionsDesktopMenu(
     onOpenAsStickyNote: () -> Unit = {}
 ) {
     Column(modifier = Modifier.width(240.dp).padding(vertical = 4.dp)) {
-        DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_icon_options), menuWidth = DesktopIconMenuWidth) {
+        DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_choose_icon), menuWidth = DesktopIconMenuWidth) {
             DesktopIconOptionsContent(
                 noteIcon = noteIcon,
                 onIconPicked = onIconPicked,
@@ -2047,7 +2047,7 @@ fun NoteOptionsBottomSheet(
         Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetOptionItem(
                 painterResource(Res.drawable.ghost_smile),
-                stringResource(Res.string.note_icon_options)
+                stringResource(Res.string.note_choose_icon)
             ) { currentMenu = MenuLevel.ICON }
 
             BottomSheetOptionItem(
@@ -2224,7 +2224,7 @@ private fun PhoneIconOptionsSheet(
     EmberrBottomSheet(
         expanded = expanded,
         onDismiss = onDismiss,
-        title = stringResource(Res.string.note_icon_options),
+        title = stringResource(Res.string.note_choose_icon),
         headerAction = if (noteIcon != null) {
             EmberrBottomSheetAction(
                 icon = painterResource(Res.drawable.trash),
@@ -2256,7 +2256,7 @@ private fun PhoneIconOptionsSheet(
     EmberrBottomSheet(
         expanded = expanded && showsEmojiSheet,
         onDismiss = { showsEmojiSheet = false },
-        title = stringResource(Res.string.note_choose_icon),
+        title = stringResource(Res.string.note_pick_emoji),
         contentHorizontalPadding = 0.dp,
         scrollsContent = false
     ) { _ ->

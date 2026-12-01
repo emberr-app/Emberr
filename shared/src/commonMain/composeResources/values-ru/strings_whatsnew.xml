@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">У блоков кода есть кнопка копирования.</string>
     <string name="whatsnew_code_options">В **⋮ → Параметры кода** есть **Номера строк** и **Перенос строк**.</string>
     <string name="whatsnew_icons_heading">Значки и обложки</string>
-    <string name="whatsnew_icons_where">Меню ⋯ заметки → Параметры значка или Параметры обложки</string>
+    <string name="whatsnew_icons_where">Меню ⋯ заметки → Выбрать значок или Параметры обложки</string>
     <string name="whatsnew_icons_icons">На выбор около 400 значков, контурных или с заливкой, а можно нажать **«Загрузить значок»** и поставить свою картинку. Она синхронизируется, как и всё остальное.</string>
     <string name="whatsnew_icons_covers">Для обложек есть 8 однотонных цветов и 8 градиентов, и по-прежнему можно указать ссылку или взять своё изображение.</string>
     <string name="whatsnew_templates_heading">Даты в шаблонах</string>

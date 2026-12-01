@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">I blocchi di codice hanno un pulsante per copiare.</string>
     <string name="whatsnew_code_options">**⋮ → Opzioni codice** ha **Numeri di riga** e **A capo automatico**.</string>
     <string name="whatsnew_icons_heading">Icone e copertine</string>
-    <string name="whatsnew_icons_where">Menu ⋯ della nota → Opzioni icona o Opzioni copertina</string>
+    <string name="whatsnew_icons_where">Menu ⋯ della nota → Scegli icona o Opzioni copertina</string>
     <string name="whatsnew_icons_icons">Ci sono circa 400 icone tra cui scegliere, a contorno o piene, oppure puoi usare **Carica icona** e mettere una tua immagine. Si sincronizza come tutto il resto.</string>
     <string name="whatsnew_icons_covers">Le copertine ci sono in 8 tinte unite e 8 sfumature, e puoi ancora usare un link o una tua immagine.</string>
     <string name="whatsnew_templates_heading">Date nei modelli</string>

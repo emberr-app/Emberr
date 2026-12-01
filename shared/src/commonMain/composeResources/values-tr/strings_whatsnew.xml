@@ -38,7 +38,7 @@
     <string name="whatsnew_code_copy">Kod bloklarında bir kopyala düğmesi var.</string>
     <string name="whatsnew_code_options">**⋮ → Kod seçenekleri** içinde **Satır numaraları** ve **Satırları kaydır** bulunuyor.</string>
     <string name="whatsnew_icons_heading">Simgeler ve kapaklar</string>
-    <string name="whatsnew_icons_where">Not ⋯ menüsü → Simge seçenekleri veya Kapak seçenekleri</string>
+    <string name="whatsnew_icons_where">Not ⋯ menüsü → Simge seçin veya Kapak seçenekleri</string>
     <string name="whatsnew_icons_icons">Çizgili veya dolgulu yaklaşık 400 simge arasından seçim yapabilir ya da **Simge yükle** ile kendi resminizi kullanabilirsiniz. O da her şey gibi eşitlenir.</string>
     <string name="whatsnew_icons_covers">Kapaklarda 8 düz renk ve 8 renk geçişi var; bağlantı ya da kendi resminizi kullanmaya da devam edebilirsiniz.</string>
     <string name="whatsnew_templates_heading">Şablonlarda tarihler</string>

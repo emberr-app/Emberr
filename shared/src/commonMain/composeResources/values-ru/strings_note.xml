@@ -23,7 +23,6 @@
     <string name="note_icon_filled">Заливка</string>
     <string name="note_pick_emoji">Выбрать эмодзи</string>
     <string name="note_editing_template">Редактирование шаблона</string>
-    <string name="note_icon_options">Параметры значка</string>
     <string name="note_remove_icon">Убрать значок</string>
     <string name="note_cover_options">Параметры обложки</string>
     <string name="note_upload_cover">Загрузить обложку</string>
