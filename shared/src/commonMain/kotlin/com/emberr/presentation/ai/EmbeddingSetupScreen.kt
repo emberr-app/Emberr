@@ -200,7 +200,8 @@ internal fun EmbeddingSetupScreen(
                 )
             }
         },
-        showFloatingEmberrLogo = true
+        showFloatingEmberrLogo = true,
+        alignsDesktopLogoWithText = true
     )
 }
 

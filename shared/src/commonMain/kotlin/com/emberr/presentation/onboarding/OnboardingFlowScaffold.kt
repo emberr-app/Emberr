@@ -126,7 +126,8 @@ fun OnboardingFlowScaffold(
     onSwipeBackward: (() -> Unit)?,
     panel: @Composable ColumnScope.() -> Unit,
     bottomBar: @Composable () -> Unit,
-    showFloatingEmberrLogo: Boolean = false
+    showFloatingEmberrLogo: Boolean = false,
+    alignsDesktopLogoWithText: Boolean = false
 ) {
     val grainBrush = rememberGrainBrush(speckColor = MaterialTheme.colorScheme.onBackground)
     val silk = if (ShowTexturedBackground) rememberOnboardingSilk() else null
@@ -269,7 +270,7 @@ fun OnboardingFlowScaffold(
                 modifier = Modifier.fillMaxSize()
             )
 
-            if (showFloatingEmberrLogo && isDesktopPlatform) {
+            if (showFloatingEmberrLogo && isDesktopPlatform && !alignsDesktopLogoWithText) {
                 val skipLabelCenterY = skipInset + SkipTapPadding + SkipLabelReserve / 2
                 EmberrLogo(
                     modifier = Modifier
