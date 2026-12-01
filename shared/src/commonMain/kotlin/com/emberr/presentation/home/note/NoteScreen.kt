@@ -1444,7 +1444,7 @@ fun EmojiPickerSheetContent(onEmojiSelected: (String) -> Unit) {
         val pickerHeight = with(density) {
             heightWhileKeyboardMoves(EmojiPickerSheetHeight + sheetHeaderHeight, maxHeight, keyboardHeightNow.toDp(), fullKeyboardHeight.toDp())
         }
-        Box(modifier = Modifier.fillMaxWidth().height(pickerHeight).navigationBarsPadding()) {
+        Box(modifier = Modifier.fillMaxWidth().height(pickerHeight)) {
             CategorizedEmojiPicker(onEmojiSelected = onEmojiSelected, modifier = Modifier.fillMaxSize())
         }
     }
@@ -1598,6 +1598,7 @@ fun CategorizedEmojiPicker(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier
                             .align(if (isDesktopPlatform) Alignment.TopCenter else Alignment.BottomCenter)
+                            .navigationBarsPadding()
                             .padding(bottom = if (isDesktopPlatform) 0.dp else PhoneEmojiSearchBarSpace)
                             .fillMaxWidth()
                             .horizontalScrollFromBackAndForwardButtons(tabRowState)
@@ -1626,6 +1627,7 @@ fun CategorizedEmojiPicker(
                 onSubmit = { focusManager.clearFocus() },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
                     .fillMaxWidth()
                     .padding(horizontal = sidePadding, vertical = 14.dp)
                     .hidesEditorToolbarWhileFocused()
