@@ -109,7 +109,7 @@ internal fun PhoneCoverSheetBody(
 }
 
 @Composable
-private fun FloatingUploadButton(hazeState: HazeState, onClick: () -> Unit) {
+internal fun FloatingUploadButton(hazeState: HazeState, onClick: () -> Unit) {
     val uploadLabel = stringResource(Res.string.note_upload_cover)
     IconTooltip(text = uploadLabel, position = IconTooltipPosition.Above) {
         Box(

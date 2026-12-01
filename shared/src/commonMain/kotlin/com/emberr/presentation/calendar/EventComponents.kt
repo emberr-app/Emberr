@@ -1206,7 +1206,7 @@ private fun RepeatChip(state: EventEditorState, isEnabled: Boolean, onRecurrence
 }
 
 @Composable
-private fun EventEditorChip(
+internal fun EventEditorChip(
     label: String,
     onClick: (() -> Unit)?,
     icon: Painter? = null,
