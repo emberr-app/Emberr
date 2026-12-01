@@ -319,14 +319,14 @@ class SettingsViewModel(
         settingsManager.saveDailyQuoteVisible(visible)
     }
 
-    val turnsTextIntoLinks: StateFlow<Boolean> = settingsManager.turnsTextIntoLinksFlow.stateIn(
+    val automaticLinksEnabled: StateFlow<Boolean> = settingsManager.automaticLinksEnabledFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = settingsManager.isTurnTextIntoLinksEnabled()
+        initialValue = settingsManager.isAutomaticLinksEnabled()
     )
 
-    fun setTurnTextIntoLinks(enabled: Boolean) {
-        settingsManager.saveTurnTextIntoLinks(enabled)
+    fun setAutomaticLinksEnabled(enabled: Boolean) {
+        settingsManager.saveAutomaticLinksEnabled(enabled)
     }
 
     val hiddenOverviewSections: StateFlow<Set<String>> = settingsManager.hiddenOverviewSectionsFlow.stateIn(

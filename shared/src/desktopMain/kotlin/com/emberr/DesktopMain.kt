@@ -62,6 +62,7 @@ import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import com.emberr.presentation.EmberrApp
 import com.emberr.presentation.LocalImagePicker
 import com.emberr.presentation.settings.PlainTextSecretWarningDialog
+import com.emberr.presentation.settings.importer.showOnlyImages
 import com.emberr.presentation.desktop.DesktopEscapeKeyBus
 import com.emberr.presentation.desktop.DesktopSearchShortcutBus
 import com.emberr.presentation.desktop.DesktopRestartBus
@@ -445,8 +446,8 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
             .firstDayOfWeek(desktopSystemFirstDayOfWeek())
 
-        val turnsTextIntoLinks by settingsManager.turnsTextIntoLinksFlow.collectAsState(
-            initial = settingsManager.isTurnTextIntoLinksEnabled()
+        val automaticLinksEnabled by settingsManager.automaticLinksEnabledFlow.collectAsState(
+            initial = settingsManager.isAutomaticLinksEnabled()
         )
 
         val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
@@ -475,7 +476,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             colorThemeSettings = colorThemeSettings,
             usesTwentyFourHourClock = usesTwentyFourHourClock,
             firstDayOfWeek = firstDayOfWeek,
-            turnsTextIntoLinks = turnsTextIntoLinks,
+            automaticLinksEnabled = automaticLinksEnabled,
             interfaceScalePercent = interfaceScalePercent
         ) {
             MatchWindowsTitleBarToAppTheme(currentWindow)
@@ -492,7 +493,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                         startRoute = Screen.Splash.route,
                         onPickImage = { onPathSelected ->
                             val dialog = java.awt.FileDialog(currentWindow, selectImageTitle, java.awt.FileDialog.LOAD)
-                            dialog.file = "*.png;*.jpg;*.jpeg;*.webp;*.gif"
+                            dialog.showOnlyImages()
                             dialog.isVisible = true
                             dialog.files.firstOrNull()?.let { file -> onPathSelected(file.absolutePath) }
                         },
@@ -612,8 +613,8 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
                     .firstDayOfWeek(desktopSystemFirstDayOfWeek())
 
-                val turnsTextIntoLinks by settingsManager.turnsTextIntoLinksFlow.collectAsState(
-                    initial = settingsManager.isTurnTextIntoLinksEnabled()
+                val automaticLinksEnabled by settingsManager.automaticLinksEnabledFlow.collectAsState(
+                    initial = settingsManager.isAutomaticLinksEnabled()
                 )
 
                 val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
@@ -649,7 +650,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                     colorThemeSettings = colorThemeSettings,
                     usesTwentyFourHourClock = usesTwentyFourHourClock,
                     firstDayOfWeek = firstDayOfWeek,
-                    turnsTextIntoLinks = turnsTextIntoLinks,
+                    automaticLinksEnabled = automaticLinksEnabled,
                     interfaceScalePercent = interfaceScalePercent
                 ) {
                     MatchWindowsTitleBarToAppTheme(stickyWindow)
@@ -667,7 +668,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                     }
                     val pickStickyImage: (onPathSelected: (String) -> Unit) -> Unit = { onPathSelected ->
                         val dialog = java.awt.FileDialog(stickyWindow, selectImageTitle, java.awt.FileDialog.LOAD)
-                        dialog.file = "*.png;*.jpg;*.jpeg;*.webp;*.gif"
+                        dialog.showOnlyImages()
                         dialog.isVisible = true
                         dialog.files.firstOrNull()?.let { file -> onPathSelected(file.absolutePath) }
                     }

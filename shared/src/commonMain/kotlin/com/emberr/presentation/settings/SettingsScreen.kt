@@ -394,7 +394,7 @@ fun SettingsScreen(
     val startOnHome by viewModel.startOnHome.collectAsState()
     val micButtonVisible by viewModel.micButtonVisible.collectAsState()
     val dailyQuoteVisible by viewModel.dailyQuoteVisible.collectAsState()
-    val turnsTextIntoLinks by viewModel.turnsTextIntoLinks.collectAsState()
+    val automaticLinksEnabled by viewModel.automaticLinksEnabled.collectAsState()
     val hiddenOverviewSections by viewModel.hiddenOverviewSections.collectAsState()
     val customWindowFrameEnabled by viewModel.customWindowFrameEnabled.collectAsState()
     val autoHideTitleBar by viewModel.autoHideTitleBar.collectAsState()
@@ -509,8 +509,8 @@ fun SettingsScreen(
         add(
             SettingsCategory(title = "Editor") {
                 EditorSettingsSection(
-                    turnsTextIntoLinks = turnsTextIntoLinks,
-                    onTurnsTextIntoLinksChange = viewModel::setTurnTextIntoLinks,
+                    automaticLinksEnabled = automaticLinksEnabled,
+                    onAutomaticLinksEnabledChange = viewModel::setAutomaticLinksEnabled,
                     onKeyboardToolbarClick = onNavigateToKeyboardToolbarSettings
                 )
             }
@@ -1612,17 +1612,17 @@ private fun AiSettingsSection(
 
 @Composable
 private fun EditorSettingsSection(
-    turnsTextIntoLinks: Boolean,
-    onTurnsTextIntoLinksChange: (Boolean) -> Unit,
+    automaticLinksEnabled: Boolean,
+    onAutomaticLinksEnabledChange: (Boolean) -> Unit,
     onKeyboardToolbarClick: () -> Unit
 ) {
     SettingsGroup(title = stringResource(Res.string.settings_group_editor)) {
         SettingsToggleRow(
             icon = painterResource(Res.drawable.link),
             title = stringResource(Res.string.settings_automatic_links),
-            isChecked = turnsTextIntoLinks,
+            isChecked = automaticLinksEnabled,
             subtitle = stringResource(Res.string.settings_automatic_links_hint),
-            onCheckedChange = onTurnsTextIntoLinksChange
+            onCheckedChange = onAutomaticLinksEnabledChange
         )
 
         if (!isDesktopPlatform) {
@@ -1963,7 +1963,7 @@ fun SettingsActionRow(
 }
 
 @Composable
-internal fun InterfaceScaleStepperRow(
+private fun InterfaceScaleStepperRow(
     savedPercent: Int,
     onPercentChosen: (Int) -> Unit
 ) {

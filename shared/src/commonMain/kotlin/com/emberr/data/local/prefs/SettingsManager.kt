@@ -195,9 +195,9 @@ interface SettingsManager {
     fun isDailyQuoteVisible(): Boolean
     fun saveDailyQuoteVisible(visible: Boolean)
 
-    val turnsTextIntoLinksFlow: Flow<Boolean>
-    fun isTurnTextIntoLinksEnabled(): Boolean
-    fun saveTurnTextIntoLinks(enabled: Boolean)
+    val automaticLinksEnabledFlow: Flow<Boolean>
+    fun isAutomaticLinksEnabled(): Boolean
+    fun saveAutomaticLinksEnabled(enabled: Boolean)
 
     val hiddenOverviewSectionsFlow: Flow<Set<String>>
     fun getHiddenOverviewSections(): Set<String>

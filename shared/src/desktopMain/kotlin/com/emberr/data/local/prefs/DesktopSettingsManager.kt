@@ -560,16 +560,16 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         _dailyQuoteVisible.value = visible
     }
 
-    private val _turnsTextIntoLinks = MutableStateFlow(
-        prefs.getBoolean(SyncConstants.KEY_TURN_TEXT_INTO_LINKS, SyncConstants.DEFAULT_TURN_TEXT_INTO_LINKS)
+    private val _automaticLinksEnabled = MutableStateFlow(
+        prefs.getBoolean(SyncConstants.KEY_AUTOMATIC_LINKS_ENABLED, SyncConstants.DEFAULT_AUTOMATIC_LINKS_ENABLED)
     )
-    override val turnsTextIntoLinksFlow: Flow<Boolean> = _turnsTextIntoLinks
+    override val automaticLinksEnabledFlow: Flow<Boolean> = _automaticLinksEnabled
 
-    override fun isTurnTextIntoLinksEnabled(): Boolean = _turnsTextIntoLinks.value
+    override fun isAutomaticLinksEnabled(): Boolean = _automaticLinksEnabled.value
 
-    override fun saveTurnTextIntoLinks(enabled: Boolean) {
-        prefs.putBoolean(SyncConstants.KEY_TURN_TEXT_INTO_LINKS, enabled)
-        _turnsTextIntoLinks.value = enabled
+    override fun saveAutomaticLinksEnabled(enabled: Boolean) {
+        prefs.putBoolean(SyncConstants.KEY_AUTOMATIC_LINKS_ENABLED, enabled)
+        _automaticLinksEnabled.value = enabled
     }
 
     private val _hiddenOverviewSections = MutableStateFlow(
