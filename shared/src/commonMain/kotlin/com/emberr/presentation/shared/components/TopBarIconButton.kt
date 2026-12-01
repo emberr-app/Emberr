@@ -1,10 +1,13 @@
 package com.emberr.presentation.shared.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +27,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -43,12 +49,6 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import com.emberr.ui.theme.stillPaperGrain
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.draw.rotate
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_right
 import kotlinx.coroutines.launch
@@ -266,14 +266,24 @@ fun TopBarIconButtonGroup(
             val scrollState = rememberScrollState()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TopBarIconButtonGroupRow(
-                    items, tint, iconSize, horizontalPadding, horizontalItemSpacing, tooltipPosition,
+                    items = items,
+                    tint = tint,
+                    iconSize = iconSize,
+                    horizontalPadding = horizontalPadding,
+                    horizontalItemSpacing = horizontalItemSpacing,
+                    tooltipPosition = tooltipPosition,
                     modifier = Modifier.weight(1f, fill = false).horizontalScroll(scrollState)
                 )
                 if (scrollState.maxValue > 0) ScrollChevron(scrollState, scrollChevronLabel, tint, tooltipPosition)
             }
         } else {
             TopBarIconButtonGroupRow(
-                items, tint, iconSize, horizontalPadding, horizontalItemSpacing, tooltipPosition,
+                items = items,
+                tint = tint,
+                iconSize = iconSize,
+                horizontalPadding = horizontalPadding,
+                horizontalItemSpacing = horizontalItemSpacing,
+                tooltipPosition = tooltipPosition,
                 modifier = if (isHorizontallyScrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier
             )
         }

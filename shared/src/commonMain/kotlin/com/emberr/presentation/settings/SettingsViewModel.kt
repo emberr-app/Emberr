@@ -319,7 +319,7 @@ class SettingsViewModel(
         settingsManager.saveDailyQuoteVisible(visible)
     }
 
-    val turnTextIntoLinks: StateFlow<Boolean> = settingsManager.turnTextIntoLinksFlow.stateIn(
+    val turnsTextIntoLinks: StateFlow<Boolean> = settingsManager.turnsTextIntoLinksFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = settingsManager.isTurnTextIntoLinksEnabled()

@@ -1193,7 +1193,7 @@ fun DesktopMainScreen(
         if (splitState.isSplit) splitState.closePane(splitState.focusedIndex)
         else detail = if (isDailyNotesEnabled) DetailPane.Daily(selectedDate) else DetailPane.Empty
     }
-    val closePaneShowing: (DetailPane) -> Unit = { pane ->
+    val closePaneFor: (DetailPane) -> Unit = { pane ->
         val paneIndex = splitState.panes.indexOf(pane)
         when {
             paneIndex < 0 -> Unit
@@ -1208,7 +1208,7 @@ fun DesktopMainScreen(
     LaunchedEffect(trashedNoteIds) {
         splitState.panes
             .filter { pane -> pane is DetailPane.Note && pane.noteId in trashedNoteIds }
-            .forEach(closePaneShowing)
+            .forEach(closePaneFor)
     }
 
     LaunchedEffect(syncState) {
@@ -2058,11 +2058,11 @@ fun DesktopMainScreen(
                 when (noteKind) {
                     NoteKind.CANVAS -> CanvasScreen(
                         noteId = d.noteId,
-                        onNavigateBack = { closePaneShowing(d) }
+                        onNavigateBack = { closePaneFor(d) }
                     )
                     NoteKind.NOTE, NoteKind.DATABASE, NoteKind.PERSON -> NoteScreen(
                         noteId = d.noteId,
-                        onNavigateBack = { closePaneShowing(d) },
+                        onNavigateBack = { closePaneFor(d) },
                         onSelectionModeChange = onSelectionModeChange,
                         onPickImage = onPickImage, onTakePhoto = onTakePhoto, onPickDocument = onPickDocument,
                         onOpenFile = onOpenFile, onExportMarkdown = onExportMarkdown, onExportPdf = onExportPdf,

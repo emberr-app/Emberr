@@ -140,10 +140,16 @@ fun ShareReceiverSheet(
         }
     }
 
+    val notesThatCanTakeShare = if (lastShare?.containsDocument() == true) {
+        linkableNotes.filter { it.kind != NoteKind.CANVAS }
+    } else {
+        linkableNotes
+    }
+
     NotePickerDialog(
         expanded = showNotePicker,
         onDismiss = { showNotePicker = false },
-        allLinkableNotes = if (lastShare?.containsDocument() == true) linkableNotes.filter { it.kind != NoteKind.CANVAS } else linkableNotes,
+        allLinkableNotes = notesThatCanTakeShare,
         onNoteSelected = onNoteSelected,
         onCreateNote = onCreateNote,
         onCreateBlankNote = onCreateBlankNote

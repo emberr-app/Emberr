@@ -216,11 +216,11 @@ private const val GROUP_TITLE_ALPHA = 0.75f
 private const val GROUP_BORDER_ALPHA = 0.35f
 private const val SHAPE_LINE_ALPHA = 0.45f
 private const val LASSO_POINT_SPACING_PIXELS = 4f
-private val LASSO_LINE_WIDTH = 1.5.dp
-private val LASSO_DASH_LENGTH = 6.dp
-private val LASSO_DASH_GAP = 4.dp
-private val LASSO_BOX_PADDING = 6.dp
-private val LASSO_BOX_CORNER_RADIUS = 6.dp
+private val SELECTION_LINE_WIDTH = 1.5.dp
+private val SELECTION_DASH_LENGTH = 6.dp
+private val SELECTION_DASH_GAP = 4.dp
+private val SELECTION_BOX_PADDING = 6.dp
+private val SELECTION_BOX_CORNER_RADIUS = 6.dp
 private val AUTOSCROLL_EDGE_ZONE = 48.dp
 private const val AUTOSCROLL_TOP_SPEED_DP_PER_SECOND = 900f
 private const val AUTOSCROLL_TICK_MILLIS = 16L
@@ -537,12 +537,12 @@ fun CanvasScreen(
         isSelectingMultiple = !isDesktopPlatform && !pickedItems.isEmpty
     }
 
-    fun selectedItemsScreenBounds(): Rect? {
+    fun selectedItemsBoundsOnScreen(): Rect? {
         val worldBounds = boundsOfItems(canvas, selection.selectedNodeIds, selection.selectedStrokeIds, strokeCache) ?: return null
-        return viewport.worldRectToScreen(worldBounds, pixelDensity).inflate(LASSO_BOX_PADDING.value * pixelDensity)
+        return viewport.worldRectToScreen(worldBounds, pixelDensity).inflate(SELECTION_BOX_PADDING.value * pixelDensity)
     }
 
-    fun selectionBoxOnScreen(): Rect? = if (selection.showsSelectionBox) selectedItemsScreenBounds() else null
+    fun visibleSelectionBoxOnScreen(): Rect? = if (selection.showsSelectionBox) selectedItemsBoundsOnScreen() else null
 
     fun scrollBoardNear(pointer: Offset, elapsedMillis: Long): Boolean {
         val push = autoscrollPushNear(pointer, boardSize.toSize(), AUTOSCROLL_EDGE_ZONE.value * pixelDensity)
@@ -838,15 +838,36 @@ fun CanvasScreen(
                         snapTarget = hitTester().snapTargetNear(screenPoint, dragging.anchoredNodeId, TOUCH_EDGE_SNAP_RADIUS.toPx())
                     )
 
-                    suspend fun AwaitPointerEventScope.panAndPinchBoardThenGlide(fingerTapStart: PointerInputChange? = null) {
-                        val pinchEnd = trackPinchAndPan(fingerTapStart) { centroid, pan, zoom ->
+                    suspend fun AwaitPointerEventScope.trackTouchDrag(onMove: (Offset) -> Unit) = trackDragUntilRelease(
+                        isStillHeld = { event -> event.changes.any { it.pressed } },
+                        scrollBoardNear = ::scrollBoardNear,
+                        onMove = onMove
+                    )
+
+                    suspend fun AwaitPointerEventScope.panAndPinchBoardThenGlide(firstFingerDown: PointerInputChange? = null) {
+                        val pinchEnd = trackPinchAndPan(firstFingerDown) { centroid, pan, zoom ->
                             viewport = viewport.pannedBy(pan).zoomedAround(centroid, zoom, density)
                         }
                         val isEditingText = editingNodeId != null || editingEdgeId != null
                         when {
-                            !isEditingText && pinchEnd.fingerTapCount == 2 -> viewModel.undo()
-                            !isEditingText && pinchEnd.fingerTapCount == 3 -> viewModel.redo()
+                            !isEditingText && pinchEnd.tapFingerCount == 2 -> viewModel.undo()
+                            !isEditingText && pinchEnd.tapFingerCount == 3 -> viewModel.redo()
                             else -> glideBoard(pinchEnd.releaseVelocity)
+                        }
+                    }
+
+                    suspend fun AwaitPointerEventScope.drawLassoLoopOrPan(down: PointerInputChange) {
+                        startLassoLoop(down.position)
+                        val loopEnd = if (currentEvent.changes.count { it.pressed } >= 2) {
+                            OnePointerGestureEnd.SecondFingerDown
+                        } else {
+                            trackOnePointerUntilLift(down.id, scrollBoardNear = ::scrollBoardNear) { position, _ -> addLassoLoopPoint(position) }
+                        }
+                        if (loopEnd == OnePointerGestureEnd.Lifted) {
+                            finishLassoLoop()
+                        } else {
+                            lassoLoopPoints.clear()
+                            panAndPinchBoardThenGlide(firstFingerDown = down)
                         }
                     }
 
@@ -859,30 +880,17 @@ fun CanvasScreen(
                         if (down.isFromStylus) hasSeenStylus = true
                         if (activeTool == CanvasTool.LASSO) {
                             down.consume()
-                            val pressedSelectedItems = selectedItemsScreenBounds()?.contains(down.position) == true
+                            val pressedSelectedItems = selectedItemsBoundsOnScreen()?.contains(down.position) == true
                             when {
                                 pressedSelectedItems -> dragSelectedItems(down.position)
-                                hasSeenStylus && !down.isFromStylus -> panAndPinchBoardThenGlide(fingerTapStart = down)
-                                else -> {
-                                    startLassoLoop(down.position)
-                                    val loopEnd = if (currentEvent.changes.count { it.pressed } >= 2) {
-                                        OnePointerGestureEnd.SecondFingerDown
-                                    } else {
-                                        trackOnePointerUntilLift(down.id, scrollBoardNear = ::scrollBoardNear) { position, _ -> addLassoLoopPoint(position) }
-                                    }
-                                    if (loopEnd == OnePointerGestureEnd.Lifted) {
-                                        finishLassoLoop()
-                                    } else {
-                                        lassoLoopPoints.clear()
-                                        panAndPinchBoardThenGlide(fingerTapStart = down)
-                                    }
-                                }
+                                hasSeenStylus && !down.isFromStylus -> panAndPinchBoardThenGlide(firstFingerDown = down)
+                                else -> drawLassoLoopOrPan(down)
                             }
                             return@awaitEachGesture
                         }
                         if (activeTool.drawsOnBoard && hasSeenStylus && !down.isFromStylus) {
                             down.consume()
-                            panAndPinchBoardThenGlide(fingerTapStart = down)
+                            panAndPinchBoardThenGlide(firstFingerDown = down)
                             return@awaitEachGesture
                         }
                         if (activeTool == CanvasTool.LINE) {
@@ -897,7 +905,7 @@ fun CanvasScreen(
                                 finishLiveLine(viewConfiguration.touchSlop)
                             } else {
                                 liveLine = null
-                                panAndPinchBoardThenGlide(fingerTapStart = down)
+                                panAndPinchBoardThenGlide(firstFingerDown = down)
                             }
                             return@awaitEachGesture
                         }
@@ -925,7 +933,7 @@ fun CanvasScreen(
                             }
                             eraserScreenPosition = null
                             if (strokeTool != null && gestureEnd == OnePointerGestureEnd.Lifted) finishLiveStroke() else liveStrokePoints.clear()
-                            if (gestureEnd == OnePointerGestureEnd.SecondFingerDown) panAndPinchBoardThenGlide(fingerTapStart = down)
+                            if (gestureEnd == OnePointerGestureEnd.SecondFingerDown) panAndPinchBoardThenGlide(firstFingerDown = down)
                             return@awaitEachGesture
                         }
                         val downPosition = down.position
@@ -947,14 +955,14 @@ fun CanvasScreen(
                         val pressedEdge = if (pressedTextNode == null) tester.edgeAt(downPosition, TOUCH_EDGE_HIT_DISTANCE.toPx()) else null
                         val pressedGroup = if (pressedTextNode == null && pressedEdge == null) tester.groupAt(downPosition) else null
                         val pressedNode = pressedTextNode ?: pressedGroup
-                        val pressedSelectionBox = selectionBoxOnScreen()?.contains(downPosition) == true
+                        val pressedSelectionBox = visibleSelectionBoxOnScreen()?.contains(downPosition) == true
 
                         val touchStart = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                             awaitTouchStart(down.id, downPosition)
                         } ?: CanvasTouchStart.LongPress
 
                         when (touchStart) {
-                            CanvasTouchStart.Pinch -> panAndPinchBoardThenGlide(fingerTapStart = down)
+                            CanvasTouchStart.Pinch -> panAndPinchBoardThenGlide(firstFingerDown = down)
 
                             CanvasTouchStart.Tap -> {
                                 if (touchStoppedAGlide) return@awaitEachGesture
@@ -1046,7 +1054,7 @@ fun CanvasScreen(
                                             looseEndWorld = downWorld
                                         )
                                         dragPreview = newEdgeEnd
-                                        trackDragUntilRelease(isStillHeld = { event -> event.changes.any { it.pressed } }, scrollBoardNear = ::scrollBoardNear) { position ->
+                                        trackTouchDrag { position ->
                                             dragPreview = movedLooseEnd(newEdgeEnd, position)
                                         }
                                         val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
@@ -1059,7 +1067,7 @@ fun CanvasScreen(
                                         val (nodeToResize, grabbedEdges) = resizeZone
                                         viewModel.beginUndoStep()
                                         val startBounds = nodeToResize.worldRect
-                                        trackDragUntilRelease(isStillHeld = { event -> event.changes.any { it.pressed } }, scrollBoardNear = ::scrollBoardNear) { position ->
+                                        trackTouchDrag { position ->
                                             val pointerTravel = viewport.screenToWorld(position, density) - downWorld
                                             val newBounds = startBounds.resizedFor(nodeToResize, grabbedEdges, pointerTravel)
                                             viewModel.setNodeBounds(nodeToResize.nodeId, newBounds)
@@ -1086,7 +1094,7 @@ fun CanvasScreen(
                                             detachedEdgeId = pressedEdge.edgeId
                                         )
                                         dragPreview = detachedEnd
-                                        trackDragUntilRelease(isStillHeld = { event -> event.changes.any { it.pressed } }, scrollBoardNear = ::scrollBoardNear) { position ->
+                                        trackTouchDrag { position ->
                                             dragPreview = movedLooseEnd(detachedEnd, position)
                                         }
                                         val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
@@ -1148,6 +1156,12 @@ fun CanvasScreen(
                         snapTarget = snapTargetNear(screenPoint, dragging.anchoredNodeId)
                     )
 
+                    suspend fun AwaitPointerEventScope.trackMouseDrag(onMove: (Offset) -> Unit) = trackDragUntilRelease(
+                        isStillHeld = { event -> event.changes.first().pressed },
+                        scrollBoardNear = ::scrollBoardNear,
+                        onMove = onMove
+                    )
+
                     awaitEachGesture {
                         val pressEvent = awaitPressWhileTrackingHoverAndWheel(
                             onHover = { screenPoint ->
@@ -1160,14 +1174,14 @@ fun CanvasScreen(
                                     pointerIcon = PointerIcon.Text
                                 } else if (activeTool == CanvasTool.LASSO) {
                                     hoveredNodeId = null
-                                    val isOverSelectedItems = screenPoint != null && selectedItemsScreenBounds()?.contains(screenPoint) == true
+                                    val isOverSelectedItems = screenPoint != null && selectedItemsBoundsOnScreen()?.contains(screenPoint) == true
                                     pointerIcon = if (isOverSelectedItems) PointerIcon.Hand else PointerIcon.Crosshair
                                 } else {
                                     hoveredNodeId = screenPoint?.let { nodeAt(it, margin = HANDLE_HIT_RADIUS.toPx())?.nodeId }
                                     val resizeEdges = screenPoint
                                         ?.takeIf { handleAt(it) == null }
                                         ?.let { resizeZoneAt(it)?.second }
-                                    val isOverSelectionBox = screenPoint != null && selectionBoxOnScreen()?.contains(screenPoint) == true
+                                    val isOverSelectionBox = screenPoint != null && visibleSelectionBoxOnScreen()?.contains(screenPoint) == true
                                     pointerIcon = resizeEdges?.let { canvasResizePointerIcon(it) }
                                         ?: if (isOverSelectionBox) PointerIcon.Hand else PointerIcon.Default
                                 }
@@ -1252,7 +1266,7 @@ fun CanvasScreen(
                         if (activeTool == CanvasTool.LASSO && !pressEvent.buttons.isSecondaryPressed) {
                             pressChange.consume()
                             canvasFocusRequester.requestFocus()
-                            if (selectedItemsScreenBounds()?.contains(pressPosition) == true) {
+                            if (selectedItemsBoundsOnScreen()?.contains(pressPosition) == true) {
                                 dragSelectedItems(pressPosition)
                             } else {
                                 startLassoLoop(pressPosition)
@@ -1280,7 +1294,7 @@ fun CanvasScreen(
                             val clickedEdge = if (clickedTextNode == null) edgeAt(pressPosition) else null
                             val clickedGroup = if (clickedTextNode == null && clickedEdge == null) groupAt(pressPosition) else null
                             val clickedNodeId = (clickedTextNode ?: clickedGroup)?.nodeId
-                            val clickedInsideSelectionBox = selectionBoxOnScreen()?.contains(pressPosition) == true
+                            val clickedInsideSelectionBox = visibleSelectionBoxOnScreen()?.contains(pressPosition) == true
                             val clickedTarget = when {
                                 clickedNodeId != null && clickedNodeId in selection.selectedNodeIds -> selection
                                 clickedNodeId == null && clickedInsideSelectionBox -> selection
@@ -1313,7 +1327,7 @@ fun CanvasScreen(
                                 looseEndWorld = pressWorld
                             )
                             dragPreview = newEdgeEnd
-                            trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }, scrollBoardNear = ::scrollBoardNear) { position ->
+                            trackMouseDrag { position ->
                                 dragPreview = movedLooseEnd(newEdgeEnd, position)
                             }
                             val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
@@ -1330,7 +1344,7 @@ fun CanvasScreen(
                             selection = CanvasSelection.Items(setOf(nodeToResize.nodeId))
                             viewModel.beginUndoStep()
                             val startBounds = nodeToResize.worldRect
-                            trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }, scrollBoardNear = ::scrollBoardNear) { position ->
+                            trackMouseDrag { position ->
                                 val pointerTravel = viewport.screenToWorld(position, density) - pressWorld
                                 val newBounds = startBounds.resizedFor(nodeToResize, grabbedEdges, pointerTravel)
                                 viewModel.setNodeBounds(nodeToResize.nodeId, newBounds)
@@ -1342,7 +1356,7 @@ fun CanvasScreen(
                         val pressedEdge = if (pressedTextNode == null) edgeAt(pressPosition) else null
                         val pressedGroup = if (pressedTextNode == null && pressedEdge == null) groupAt(pressPosition) else null
                         val pressedNode = pressedTextNode ?: pressedGroup
-                        val pressedSelectionBox = selectionBoxOnScreen()?.contains(pressPosition) == true
+                        val pressedSelectionBox = visibleSelectionBoxOnScreen()?.contains(pressPosition) == true
 
                         if (pressedNode != null && isShiftPressed) {
                             val currentlySelected = selection.selectedNodeIds
@@ -1391,7 +1405,7 @@ fun CanvasScreen(
                             val pressedCurve = screenCurveFor(pressedEdge, canvas.nodes.associateBy { it.nodeId }, viewport, density)
                             val grabbedArrowHead = (pressedCurve?.closestProgressTo(pressPosition) ?: 1f) >= 0.5f
                             var detachedEnd: CanvasDragPreview.DraggingEdgeEnd? = null
-                            trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }, scrollBoardNear = ::scrollBoardNear) { position ->
+                            trackMouseDrag { position ->
                                 if (detachedEnd == null && (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
                                     detachedEnd = CanvasDragPreview.DraggingEdgeEnd(
                                         anchoredNodeId = if (grabbedArrowHead) pressedEdge.fromNodeId else pressedEdge.toNodeId,
@@ -1608,10 +1622,10 @@ fun CanvasScreen(
                         style = Stroke(width = EDGE_STROKE_WIDTH.toPx())
                     )
                 }
-                val lassoLineStyle = Stroke(
-                    width = LASSO_LINE_WIDTH.toPx(),
+                val dashedSelectionLineStyle = Stroke(
+                    width = SELECTION_LINE_WIDTH.toPx(),
                     cap = StrokeCap.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(LASSO_DASH_LENGTH.toPx(), LASSO_DASH_GAP.toPx()))
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(SELECTION_DASH_LENGTH.toPx(), SELECTION_DASH_GAP.toPx()))
                 )
                 if (lassoLoopPoints.size >= 2) {
                     val loopPath = Path()
@@ -1619,15 +1633,15 @@ fun CanvasScreen(
                         val screenPoint = viewport.worldToScreen(worldPoint, pixelDensity)
                         if (index == 0) loopPath.moveTo(screenPoint.x, screenPoint.y) else loopPath.lineTo(screenPoint.x, screenPoint.y)
                     }
-                    drawPath(loopPath, CanvasSelectionColor, style = lassoLineStyle)
+                    drawPath(loopPath, CanvasSelectionColor, style = dashedSelectionLineStyle)
                 }
-                selectionBoxOnScreen()?.let { selectionBox ->
+                visibleSelectionBoxOnScreen()?.let { selectionBox ->
                     drawRoundRect(
                         color = CanvasSelectionColor,
                         topLeft = selectionBox.topLeft,
                         size = selectionBox.size,
-                        cornerRadius = CornerRadius(LASSO_BOX_CORNER_RADIUS.toPx()),
-                        style = lassoLineStyle
+                        cornerRadius = CornerRadius(SELECTION_BOX_CORNER_RADIUS.toPx()),
+                        style = dashedSelectionLineStyle
                     )
                 }
                 val draggingEdgeEnd = dragPreview as? CanvasDragPreview.DraggingEdgeEnd
@@ -2440,16 +2454,16 @@ private suspend fun AwaitPointerEventScope.awaitTouchStart(downId: PointerId, do
     }
 }
 
-private class BoardPinchEnd(val releaseVelocity: Velocity, val fingerTapCount: Int?)
+private class BoardPinchEnd(val releaseVelocity: Velocity, val tapFingerCount: Int?)
 
 private suspend fun AwaitPointerEventScope.trackPinchAndPan(
-    fingerTapStart: PointerInputChange?,
+    firstFingerDown: PointerInputChange?,
     onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit
 ): BoardPinchEnd {
     val velocityTracker = VelocityTracker()
     var totalPan = Offset.Zero
     val fingerStartPositions = mutableMapOf<PointerId, Offset>()
-    fingerTapStart?.let { fingerStartPositions[it.id] = it.position }
+    firstFingerDown?.let { fingerStartPositions[it.id] = it.position }
     var mostFingersDown = 0
     var anyFingerMoved = false
     while (true) {
@@ -2463,8 +2477,8 @@ private suspend fun AwaitPointerEventScope.trackPinchAndPan(
             velocityTracker.addPosition(event.changes.first().uptimeMillis, totalPan)
             val fastestGlide = viewConfiguration.maximumFlingVelocity
             val releaseVelocity = velocityTracker.calculateVelocity(Velocity(fastestGlide, fastestGlide))
-            val isFingerTap = fingerTapStart != null && !anyFingerMoved &&
-                event.changes.first().uptimeMillis - fingerTapStart.uptimeMillis <= viewConfiguration.longPressTimeoutMillis
+            val isFingerTap = firstFingerDown != null && !anyFingerMoved &&
+                event.changes.first().uptimeMillis - firstFingerDown.uptimeMillis <= viewConfiguration.longPressTimeoutMillis
             return BoardPinchEnd(releaseVelocity, if (isFingerTap) mostFingersDown else null)
         }
         val centroid = event.calculateCentroid(useCurrent = true)

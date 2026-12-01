@@ -327,7 +327,7 @@ class MainActivity : FragmentActivity() {
             val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
                 .firstDayOfWeek(systemFirstDayOfWeek)
 
-            val turnsTextIntoLinks by settingsViewModel.turnTextIntoLinks.collectAsState()
+            val turnsTextIntoLinks by settingsViewModel.turnsTextIntoLinks.collectAsState()
 
             val themePreferenceName by settingsViewModel.themePreference.collectAsState()
             val themePreference = runCatching { ThemePreference.valueOf(themePreferenceName) }

@@ -25,6 +25,8 @@ private val emptyCanvasTopLeft = Offset(NEW_ITEMS_GAP * 2f, NEW_ITEMS_GAP * 2f)
 
 class CanvasGridLayout(val topLeftCorners: List<Offset>, val size: Size)
 
+private class CardFromBlock(val blockId: String, val size: Size, val imageFileName: String?, val text: String)
+
 fun canvasImageCardSize(pixelSize: IntSize?): Size {
     val imageWidth = pixelSize?.width?.toFloat() ?: 4f
     val imageHeight = pixelSize?.height?.toFloat() ?: 3f
@@ -102,30 +104,36 @@ fun canvasNodesFromBlocks(
     imagePixelSizeOf: (fileName: String) -> IntSize?
 ): List<CanvasNodeEntity> {
     val textCardSize = Size(CANVAS_DEFAULT_NODE_WIDTH, CANVAS_DEFAULT_NODE_HEIGHT)
-    val blocksWithCardSizes = blocks.filter { !it.isDeleted }.mapNotNull { block ->
+    val cards = blocks.filter { !it.isDeleted }.mapNotNull { block ->
         when {
-            block is ImageBlock && !block.localFilePath.isNullOrBlank() ->
-                block to canvasImageCardSize(imagePixelSizeOf(block.localFilePath))
-            block is TextBlock && block.text.isNotBlank() -> block to textCardSize
-            block is BookmarkBlock && block.url.isNotBlank() -> block to textCardSize
+            block is ImageBlock && !block.localFilePath.isNullOrBlank() -> CardFromBlock(
+                blockId = block.id,
+                size = canvasImageCardSize(imagePixelSizeOf(block.localFilePath)),
+                imageFileName = block.localFilePath,
+                text = ""
+            )
+            block is TextBlock && block.text.isNotBlank() ->
+                CardFromBlock(blockId = block.id, size = textCardSize, imageFileName = null, text = block.text)
+            block is BookmarkBlock && block.url.isNotBlank() ->
+                CardFromBlock(blockId = block.id, size = textCardSize, imageFileName = null, text = block.url)
             else -> null
         }
     }
-    val grid = gridLayoutOf(blocksWithCardSizes.map { (_, cardSize) -> cardSize })
+    val grid = gridLayoutOf(cards.map { it.size })
     val gridTopLeft = gridTopLeftForItemsAddedFromOutside(grid.size, savedViewPosition, existingContent)
-    return blocksWithCardSizes.mapIndexed { index, (block, cardSize) ->
+    return cards.mapIndexed { index, card ->
         val topLeft = gridTopLeft + grid.topLeftCorners[index]
-        if (block is ImageBlock) {
-            canvasImageNode(canvasNoteId, block.localFilePath.orEmpty(), topLeft, cardSize, now, nodeId = block.id)
+        if (card.imageFileName != null) {
+            canvasImageNode(canvasNoteId, card.imageFileName, topLeft, card.size, now, nodeId = card.blockId)
         } else {
             CanvasNodeEntity(
-                nodeId = block.id,
+                nodeId = card.blockId,
                 noteId = canvasNoteId,
                 x = topLeft.x,
                 y = topLeft.y,
-                width = cardSize.width,
-                height = cardSize.height,
-                text = if (block is BookmarkBlock) block.url else (block as TextBlock).text,
+                width = card.size.width,
+                height = card.size.height,
+                text = card.text,
                 createdAt = now,
                 updatedAt = now
             )

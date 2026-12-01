@@ -78,7 +78,7 @@ class CanvasViewModel(
     private val toolSettingsStore: CanvasToolSettingsStore,
     private val settingsManager: SettingsManager,
     private val mediaStorageHelper: MediaStorageHelper,
-    private val canvasBlockMover: CanvasBlockMover,
+    private val canvasBlockPlacer: CanvasBlockPlacer,
     private val appScope: CoroutineScope
 ) : ViewModel() {
 
@@ -202,7 +202,7 @@ class CanvasViewModel(
             textEditStepNodeId = null
             labelEditStepEdgeId = null
             _canvas.value = CanvasContent()
-            viewModelScope.launch { canvasBlockMover.moveLeftoverBlocksOntoCanvas(noteId) }
+            viewModelScope.launch { canvasBlockPlacer.moveLeftoverBlocksOntoCanvas(noteId) }
         }
         viewModelScope.launch { reloadFromDatabase() }
     }
@@ -478,18 +478,19 @@ class CanvasViewModel(
     }
 
     fun duplicateItems(nodeIds: Set<String>, strokeIds: Set<String>): CanvasItemIds? {
+        val targetNoteId = noteId ?: return null
         val current = _canvas.value
         val selectedGroups = current.nodes.filter { it.nodeId in nodeIds && it.isGroup }
         val copiedNodeIds = nodeIds + selectedGroups.flatMap { current.membersOf(it) }.map { it.nodeId }
         val originals = CanvasContent(
             nodes = current.nodes.filter { it.nodeId in copiedNodeIds },
-            edges = current.edges,
+            edges = current.edges.filter { it.fromNodeId in copiedNodeIds && it.toNodeId in copiedNodeIds },
             strokes = current.strokes.filter { it.strokeId in strokeIds }
         )
         if (originals.nodes.isEmpty() && originals.strokes.isEmpty()) return null
         beginUndoStep()
         val now = System.currentTimeMillis()
-        val copies = originals.copiedForNote(noteId.orEmpty(), now) { UUID.randomUUID().toString() }
+        val copies = originals.copiedForNote(targetNoteId, now) { UUID.randomUUID().toString() }
         val placedNodes = copies.nodes.mapIndexed { index, node ->
             node.copy(x = node.x + CANVAS_DUPLICATE_OFFSET, y = node.y + CANVAS_DUPLICATE_OFFSET, createdAt = now + index)
         }
