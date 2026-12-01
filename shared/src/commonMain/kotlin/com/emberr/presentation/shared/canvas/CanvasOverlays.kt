@@ -778,7 +778,6 @@ fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onToolClick: (C
         hazeStyle = EmberrBlur.Regular,
         horizontalPadding = 8.dp,
         horizontalItemSpacing = 4.dp,
-        isHorizontallyScrollable = true,
         scrollChevronLabel = stringResource(Res.string.canvas_more_tools),
         tooltipPosition = IconTooltipPosition.Above
     )

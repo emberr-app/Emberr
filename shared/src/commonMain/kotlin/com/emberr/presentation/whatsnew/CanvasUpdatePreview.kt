@@ -29,11 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -58,16 +56,16 @@ import com.emberr.presentation.shared.canvas.CanvasZoomButtons
 import com.emberr.presentation.shared.canvas.DOT_ALPHA
 import com.emberr.presentation.shared.canvas.EDGE_STROKE_WIDTH
 import com.emberr.presentation.shared.canvas.SELECTED_EDGE_STROKE_WIDTH
-import com.emberr.presentation.shared.canvas.SELECTION_BOX_CORNER_RADIUS
 import com.emberr.presentation.shared.canvas.SELECTION_BOX_PADDING
-import com.emberr.presentation.shared.canvas.SELECTION_DASH_GAP
-import com.emberr.presentation.shared.canvas.SELECTION_DASH_LENGTH
-import com.emberr.presentation.shared.canvas.SELECTION_LINE_WIDTH
 import com.emberr.presentation.shared.canvas.canvasViewportCenteredOn
+import com.emberr.presentation.shared.canvas.combinedBoundsOrNull
+import com.emberr.presentation.shared.canvas.dashedSelectionLine
 import com.emberr.presentation.shared.canvas.drawCanvasEdge
 import com.emberr.presentation.shared.canvas.drawDotGrid
+import com.emberr.presentation.shared.canvas.drawSelectionBox
 import com.emberr.presentation.shared.canvas.screenCurveFor
 import com.emberr.presentation.shared.canvas.worldCurveFor
+import com.emberr.presentation.shared.canvas.worldRect
 import com.emberr.ui.theme.HighlightColor
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -382,42 +380,22 @@ internal fun CanvasUpdatePreview() {
                                 join = StrokeJoin.Round
                             )
                         )
-                        val dashedSelectionLineStyle = Stroke(
-                            width = SELECTION_LINE_WIDTH.toPx(),
-                            cap = StrokeCap.Round,
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(SELECTION_DASH_LENGTH.toPx(), SELECTION_DASH_GAP.toPx()))
-                        )
                         if (isLassoShown) {
                             val shownPointCount = (lassoLoop.size * lassoProgress.value).toInt().coerceIn(0, lassoLoop.size)
                             val shownLoop = lassoLoop.take(shownPointCount).map { point -> viewport.worldToScreen(point, pixelDensity) }
                             if (shownLoop.size >= 2) {
-                                drawPath(smoothPathThrough(shownLoop), CanvasSelectionColor, style = dashedSelectionLineStyle)
+                                drawPath(smoothPathThrough(shownLoop), CanvasSelectionColor, style = dashedSelectionLine())
                                 drawCircle(CanvasSelectionColor, radius = LassoHeadRadius.toPx(), center = shownLoop.last())
                             }
                         }
-                        if (selectionBoxAlpha > 0f) {
-                            val movedNodeBounds = nodes
-                                .filter { it.nodeId in layout.movedCardIds }
-                                .map { Rect(it.x, it.y, it.x + it.width, it.y + it.height) }
-                                .reduce { bounds, nodeBounds ->
-                                    Rect(
-                                        left = minOf(bounds.left, nodeBounds.left),
-                                        top = minOf(bounds.top, nodeBounds.top),
-                                        right = maxOf(bounds.right, nodeBounds.right),
-                                        bottom = maxOf(bounds.bottom, nodeBounds.bottom)
-                                    )
-                                }
-                                .includingPoints(movedPenStroke)
-                            val selectionBox = viewport.worldRectToScreen(movedNodeBounds, pixelDensity)
+                        val movedNodeBounds = nodes
+                            .filter { it.nodeId in layout.movedCardIds }
+                            .map { it.worldRect }
+                            .combinedBoundsOrNull()
+                        if (selectionBoxAlpha > 0f && movedNodeBounds != null) {
+                            val selectionBox = viewport.worldRectToScreen(movedNodeBounds.includingPoints(movedPenStroke), pixelDensity)
                                 .inflate(SELECTION_BOX_PADDING.toPx())
-                            drawRoundRect(
-                                color = CanvasSelectionColor,
-                                topLeft = selectionBox.topLeft,
-                                size = selectionBox.size,
-                                cornerRadius = CornerRadius(SELECTION_BOX_CORNER_RADIUS.toPx()),
-                                alpha = selectionBoxAlpha,
-                                style = dashedSelectionLineStyle
-                            )
+                            drawSelectionBox(selectionBox, alpha = selectionBoxAlpha)
                         }
                     }
                 }

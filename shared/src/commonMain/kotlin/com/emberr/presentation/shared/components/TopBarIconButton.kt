@@ -231,7 +231,6 @@ fun TopBarIconButtonGroup(
     shadowAmbientColor: Color = EmberrShadowAmbientColor,
     isVertical: Boolean = false,
     horizontalItemSpacing: Dp = 0.dp,
-    isHorizontallyScrollable: Boolean = false,
     scrollChevronLabel: String? = null,
     tooltipPosition: IconTooltipPosition = IconTooltipPosition.Below
 ) {
@@ -262,7 +261,7 @@ fun TopBarIconButtonGroup(
                     TopBarIconButtonGroupItem(item, tint, iconSize, selectedBackgroundWidth = 36.dp, tooltipPosition = tooltipPosition)
                 }
             }
-        } else if (isHorizontallyScrollable && scrollChevronLabel != null) {
+        } else if (scrollChevronLabel != null) {
             val scrollState = rememberScrollState()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TopBarIconButtonGroupRow(
@@ -284,7 +283,7 @@ fun TopBarIconButtonGroup(
                 horizontalPadding = horizontalPadding,
                 horizontalItemSpacing = horizontalItemSpacing,
                 tooltipPosition = tooltipPosition,
-                modifier = if (isHorizontallyScrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier
+                modifier = Modifier
             )
         }
     }

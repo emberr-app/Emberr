@@ -31,10 +31,10 @@ fun itemsMostlyInsideLoop(canvas: CanvasContent, loop: List<Offset>, strokeCache
 fun boundsOfItems(canvas: CanvasContent, nodeIds: Set<String>, strokeIds: Set<String>, strokeCache: CanvasStrokeCache): Rect? {
     val nodeRects = canvas.nodes.filter { it.nodeId in nodeIds }.map { it.worldRect }
     val strokeRects = canvas.strokes.filter { it.strokeId in strokeIds }.map { strokeCache.boundsOnBoard(it) }
-    return (nodeRects + strokeRects).reduceOrNull { bounds, rect -> bounds.expandedToInclude(rect) }
+    return (nodeRects + strokeRects).combinedBoundsOrNull()
 }
 
-fun Offset.isInsideLoop(loop: List<Offset>): Boolean {
+private fun Offset.isInsideLoop(loop: List<Offset>): Boolean {
     var isInside = false
     var previous = loop.last()
     for (current in loop) {

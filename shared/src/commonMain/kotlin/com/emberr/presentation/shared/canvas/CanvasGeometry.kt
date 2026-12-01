@@ -147,6 +147,8 @@ fun Rect.expandedToInclude(other: Rect): Rect = Rect(
     bottom = max(bottom, other.bottom)
 )
 
+fun List<Rect>.combinedBoundsOrNull(): Rect? = reduceOrNull { bounds, rect -> bounds.expandedToInclude(rect) }
+
 fun rectCenteredOn(center: Offset, width: Float, height: Float): Rect = Rect(
     left = center.x - width / 2f,
     top = center.y - height / 2f,
