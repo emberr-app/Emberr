@@ -119,8 +119,7 @@ fun FullScreenImageScreen(
     onDownload: () -> Unit,
     onCopy: () -> Unit,
     onDelete: () -> Unit,
-    onOpenSourceLink: (() -> Unit)? = null,
-    showsActionBar: Boolean = true
+    onOpenSourceLink: (() -> Unit)? = null
 ) {
     val density = LocalDensity.current
     val gestureScope = rememberCoroutineScope()
@@ -247,7 +246,7 @@ fun FullScreenImageScreen(
                     (event.isCtrlPressed || event.isMetaPressed) &&
                     !event.isShiftPressed &&
                     event.key == Key.C
-                if (isCopyShortcut && showsActionBar && hasLocalFile) onCopy()
+                if (isCopyShortcut && hasLocalFile) onCopy()
                 isCopyShortcut
             }
     ) {
@@ -412,79 +411,77 @@ fun FullScreenImageScreen(
             onBackClick = closeFullScreen
         )
 
-        if (showsActionBar) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .graphicsLayer { alpha = currentExpansion() }
-                    .navigationBarsPadding()
-                    .padding(bottom = 32.dp, start = 24.dp, end = 24.dp)
-                    .pointerInput(Unit) { detectTapGestures { } }
-                    .emberrBorder(DefaultBlockShape)
-                    .clip(DefaultBlockShape)
-                    .emberrBlur(hazeState, EmberrBlur.Regular)
-                    .background(Color.Transparent)
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .graphicsLayer { alpha = currentExpansion() }
+                .navigationBarsPadding()
+                .padding(bottom = 32.dp, start = 24.dp, end = 24.dp)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .emberrBorder(DefaultBlockShape)
+                .clip(DefaultBlockShape)
+                .emberrBlur(hazeState, EmberrBlur.Regular)
+                .background(Color.Transparent)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(22.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(22.dp)
+                val iconSize = 18.dp
+
+                IconTooltip(text = stringResource(Res.string.editor_download), position = IconTooltipPosition.Above) {
+                    Icon(
+                        painter = painterResource(Res.drawable.download),
+                        contentDescription = stringResource(Res.string.editor_download),
+                        modifier = Modifier.size(iconSize).clickable {
+                            if (hasLocalFile) onDownload()
+                        },
+                        tint = tint
+                    )
+                }
+
+                if (onOpenSourceLink != null) {
+                    Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
+
+                    IconTooltip(text = stringResource(Res.string.editor_open_link), position = IconTooltipPosition.Above) {
+                        Icon(
+                            painter = painterResource(Res.drawable.square_top_down),
+                            contentDescription = stringResource(Res.string.editor_open_link_title_case),
+                            modifier = Modifier.size(iconSize).clickable { onOpenSourceLink() },
+                            tint = tint
+                        )
+                    }
+                }
+
+                Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
+
+                IconTooltip(
+                    text = stringResource(Res.string.editor_copy_image),
+                    position = IconTooltipPosition.Above,
+                    shortcutHint = CopyImageShortcutHint
                 ) {
-                    val iconSize = 18.dp
+                    Icon(
+                        painter = painterResource(Res.drawable.copy),
+                        contentDescription = stringResource(Res.string.editor_copy_image_title_case),
+                        modifier = Modifier.size(iconSize).clickable {
+                            if (hasLocalFile) onCopy()
+                        },
+                        tint = tint
+                    )
+                }
 
-                    IconTooltip(text = stringResource(Res.string.editor_download), position = IconTooltipPosition.Above) {
-                        Icon(
-                            painter = painterResource(Res.drawable.download),
-                            contentDescription = stringResource(Res.string.editor_download),
-                            modifier = Modifier.size(iconSize).clickable {
-                                if (hasLocalFile) onDownload()
-                            },
-                            tint = tint
-                        )
-                    }
+                Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
 
-                    if (onOpenSourceLink != null) {
-                        Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
-
-                        IconTooltip(text = stringResource(Res.string.editor_open_link), position = IconTooltipPosition.Above) {
-                            Icon(
-                                painter = painterResource(Res.drawable.square_top_down),
-                                contentDescription = stringResource(Res.string.editor_open_link_title_case),
-                                modifier = Modifier.size(iconSize).clickable { onOpenSourceLink() },
-                                tint = tint
-                            )
-                        }
-                    }
-
-                    Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
-
-                    IconTooltip(
-                        text = stringResource(Res.string.editor_copy_image),
-                        position = IconTooltipPosition.Above,
-                        shortcutHint = CopyImageShortcutHint
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.copy),
-                            contentDescription = stringResource(Res.string.editor_copy_image_title_case),
-                            modifier = Modifier.size(iconSize).clickable {
-                                if (hasLocalFile) onCopy()
-                            },
-                            tint = tint
-                        )
-                    }
-
-                    Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
-
-                    IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
-                        Icon(
-                            painter = painterResource(Res.drawable.trash),
-                            contentDescription = stringResource(Res.string.common_delete),
-                            modifier = Modifier.size(iconSize).clickable {
-                                onDelete()
-                            },
-                            tint = tint
-                        )
-                    }
+                IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
+                    Icon(
+                        painter = painterResource(Res.drawable.trash),
+                        contentDescription = stringResource(Res.string.common_delete),
+                        modifier = Modifier.size(iconSize).clickable {
+                            onDelete()
+                        },
+                        tint = tint
+                    )
                 }
             }
         }

@@ -68,7 +68,6 @@
     <string name="whatsnew_others_trash_closes_pane">Коли ви переміщуєте нотатку в кошик, її панель закривається.</string>
     <string name="whatsnew_others_linux_window">У Linux вікно тепер справді з'являється в KDE, COSMIC і з драйверами NVIDIA.</string>
     <string name="whatsnew_others_small_fixes">І купа дрібних виправлень.</string>
-    <string name="whatsnew_preview_options">Параметри</string>
     <string name="whatsnew_preview_merge_title">План походу</string>
     <string name="whatsnew_preview_merge_original">Взяти перекус і воду.</string>
     <string name="whatsnew_preview_merge_from_laptop">Взяти крем від сонця, перекус і воду.</string>

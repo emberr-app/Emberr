@@ -1,15 +1,8 @@
 package com.emberr.presentation.whatsnew
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,8 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -72,7 +63,6 @@ import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.emberrSoftBorderColor
 import com.emberr.presentation.shared.components.orHighContrastLine
-import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add_a_location
@@ -106,18 +96,17 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 private val DesktopEventCardShape = RoundedCornerShape(22.dp)
-private val PhoneEventSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
-private val DesktopSearchMenuShape = RoundedCornerShape(18.dp)
 private val DesktopEventCardWidth = 420.dp
 private val DesktopSearchMenuWidth = 340.dp
 private val DesktopSearchResultsHeight = 270.dp
 private val PreviewEditorSpacing = 20.dp
-private val SearchMenuGrowsFromTopStart = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0f)
 private val TypingDelay = 180.milliseconds
 private const val EVENT_START_HOUR = 19
 private const val EVENT_DURATION_MINUTES = 60
 private const val TYPED_QUERY_LENGTH = 5
 private const val DAYS_IN_A_WEEK = 7
+private const val MINUTES_IN_AN_HOUR = 60
+private const val DESKTOP_SEARCH_MENU_ANIMATION_MILLIS = 140
 
 private class PreviewEventDetails(
     val title: String,
@@ -129,8 +118,8 @@ private class PreviewEventDetails(
 
 private fun secondSameWeekdayOfThisMonth(): LocalDate {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-    val secondWeekDay = (today.day - 1) % DAYS_IN_A_WEEK + 1 + DAYS_IN_A_WEEK
-    return LocalDate(today.year, today.month, secondWeekDay)
+    val firstSameWeekdayDay = (today.day - 1) % DAYS_IN_A_WEEK + 1
+    return LocalDate(today.year, today.month, firstSameWeekdayDay + DAYS_IN_A_WEEK)
 }
 
 @Composable
@@ -190,6 +179,7 @@ internal fun CalendarUpdatePreview() {
         }
     }
 
+    val eventEndMinutes = EVENT_START_HOUR * MINUTES_IN_AN_HOUR + EVENT_DURATION_MINUTES
     val monthlyRule = RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)
     val weekdayRule = RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY, monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION)
     val eventDetails = PreviewEventDetails(
@@ -199,7 +189,7 @@ internal fun CalendarUpdatePreview() {
                 append(formatDate(eventDate, DateTextStyle.FULL_WEEKDAY_SHORT_MONTH_DAY))
             }
             append(", ${formatTimeOfDay(EVENT_START_HOUR, 0, usesTwentyFourHourClock)} – ")
-            append(formatTimeOfDay(EVENT_START_HOUR + 1, 0, usesTwentyFourHourClock))
+            append(formatTimeOfDay(eventEndMinutes / MINUTES_IN_AN_HOUR, eventEndMinutes % MINUTES_IN_AN_HOUR, usesTwentyFourHourClock))
         },
         durationLabel = formatDuration(EVENT_DURATION_MINUTES),
         repeatLabel = formatRecurrenceSummary(if (repeatsOnWeekday) weekdayRule else monthlyRule, eventDate),
@@ -277,40 +267,31 @@ private fun DesktopCalendarScene(
             EventCardContent(eventDetails = eventDetails, isSaved = isSaved, isLocationUnderlined = isLocationUnderlined)
         }
         Box(modifier = Modifier.width(DesktopSearchMenuWidth)) {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isSearchOpen,
-                enter = fadeIn(tween(140)) + scaleIn(tween(140), initialScale = 0.96f, transformOrigin = SearchMenuGrowsFromTopStart),
-                exit = fadeOut(tween(140)) + scaleOut(tween(140), targetScale = 0.96f, transformOrigin = SearchMenuGrowsFromTopStart)
+            UpdatePreviewPopupMenu(
+                isShown = isSearchOpen,
+                width = DesktopSearchMenuWidth,
+                animationMillis = DESKTOP_SEARCH_MENU_ANIMATION_MILLIS,
+                verticalPadding = 8.dp
             ) {
+                EmberrTextField(
+                    value = query,
+                    onValueChange = {},
+                    placeholder = stringResource(Res.string.calendar_search_places_placeholder),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(6.dp))
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .customEmberrShadow(DesktopSearchMenuShape)
-                        .clip(DesktopSearchMenuShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .emberrBorder(DesktopSearchMenuShape, color = emberrSoftBorderColor)
-                        .padding(horizontal = 6.dp, vertical = 8.dp)
+                    modifier = Modifier.fillMaxWidth().height(DesktopSearchResultsHeight),
+                    verticalArrangement = if (!searchState.isLoading && searchState.choices.isNullOrEmpty()) Arrangement.Center else Arrangement.Top
                 ) {
-                    EmberrTextField(
-                        value = query,
-                        onValueChange = {},
-                        placeholder = stringResource(Res.string.calendar_search_places_placeholder),
-                        modifier = Modifier.fillMaxWidth()
+                    LocationSearchResults(
+                        query = query,
+                        searchState = searchState,
+                        highlightedIndex = highlightedIndex,
+                        onHighlight = {},
+                        onPick = {},
+                        rowVerticalPadding = 6.dp
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Column(
-                        modifier = Modifier.fillMaxWidth().height(DesktopSearchResultsHeight),
-                        verticalArrangement = if (!searchState.isLoading && searchState.choices.isNullOrEmpty()) Arrangement.Center else Arrangement.Top
-                    ) {
-                        LocationSearchResults(
-                            query = query,
-                            searchState = searchState,
-                            highlightedIndex = highlightedIndex,
-                            onHighlight = {},
-                            onPick = {},
-                            rowVerticalPadding = 6.dp
-                        )
-                    }
                 }
             }
         }
@@ -333,41 +314,20 @@ private fun PhoneCalendarScene(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .animateContentSize()
-                .clip(PhoneEventSheetShape)
-                .background(phoneSheetColor())
-                .emberrBorder(PhoneEventSheetShape, color = emberrSoftBorderColor)
+                .updatePreviewSheetSurface()
                 .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 20.dp)
         ) {
             EventCardContent(eventDetails = eventDetails, isSaved = isSaved, isLocationUnderlined = isLocationUnderlined)
         }
-        AnimatedVisibility(
-            visible = isSearchOpen,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(220)),
-            modifier = Modifier.matchParentSize()
-        ) {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
-        }
-        AnimatedVisibility(
-            visible = isSearchOpen,
-            enter = slideInVertically(tween(260)) { fullHeight -> fullHeight },
-            exit = slideOutVertically(tween(220)) { fullHeight -> fullHeight },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            PhoneSearchSheet(query = query, searchState = searchState, highlightedIndex = highlightedIndex)
+        UpdatePreviewBottomSheet(isShown = isSearchOpen) {
+            PhoneSearchSheetContent(query = query, searchState = searchState, highlightedIndex = highlightedIndex)
         }
     }
 }
 
 @Composable
-private fun PhoneSearchSheet(query: String, searchState: LocationSearchState, highlightedIndex: Int) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(PhoneEventSheetShape)
-            .background(phoneSheetColor())
-            .emberrBorder(PhoneEventSheetShape, color = emberrSoftBorderColor)
-    ) {
+private fun PhoneSearchSheetContent(query: String, searchState: LocationSearchState, highlightedIndex: Int) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(Res.string.calendar_search_places),
             style = MaterialTheme.typography.bodyLarge,
@@ -532,7 +492,3 @@ private fun SavedEventFields(eventDetails: PreviewEventDetails, isLocationUnderl
         }
     }
 }
-
-@Composable
-private fun phoneSheetColor(): Color =
-    if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background

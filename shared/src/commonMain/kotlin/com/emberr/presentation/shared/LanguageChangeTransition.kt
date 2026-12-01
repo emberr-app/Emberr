@@ -68,7 +68,7 @@ object LanguageChangeTransition {
     }
 }
 
-internal class LanguageNameRollState {
+private class LanguageNameRollState {
     val blurAmount = Animatable(0f)
     val namesAlpha = Animatable(0f)
     val rollPosition = Animatable(0f)
@@ -117,7 +117,7 @@ fun LanguageChangeTransitionHost(languageTag: String, content: @Composable () ->
 }
 
 @Composable
-internal fun LanguageNameRollLayer(rollState: LanguageNameRollState, content: @Composable () -> Unit) {
+private fun LanguageNameRollLayer(rollState: LanguageNameRollState, content: @Composable () -> Unit) {
     val nameStyle = MaterialTheme.typography.titleLarge
     val nameColor = MaterialTheme.colorScheme.onBackground
     val rollLineHeight = with(LocalDensity.current) { (nameStyle.fontSize * ROLL_LINE_HEIGHT_TIMES_FONT_SIZE).toDp() }

@@ -49,7 +49,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.math.abs
 
 private val BottomSheetCornerRadius = 26.dp
-private val BottomSheetShape = RoundedCornerShape(topEnd = BottomSheetCornerRadius, topStart = BottomSheetCornerRadius)
+internal val BottomSheetShape = RoundedCornerShape(topEnd = BottomSheetCornerRadius, topStart = BottomSheetCornerRadius)
 private val FloatingBottomSheetShape = RoundedCornerShape(BottomSheetCornerRadius)
 private val FloatingBottomSheetEdgeGap = 12.dp
 private val FloatingDialogShape = RoundedCornerShape(22.dp)
@@ -124,7 +124,7 @@ private class KeepScrolledContentAwayFromSheet : NestedScrollConnection {
 }
 
 @Composable
-private fun sheetCardColor(): Color = if (LocalAppIsDark.current) {
+internal fun sheetCardColor(): Color = if (LocalAppIsDark.current) {
     MaterialTheme.colorScheme.surface
 } else {
     MaterialTheme.colorScheme.background

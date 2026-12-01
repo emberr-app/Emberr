@@ -1,19 +1,10 @@
 package com.emberr.presentation.whatsnew
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,9 +20,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,22 +32,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.emberr.domain.icons.NoteIconValue
@@ -72,12 +56,8 @@ import com.emberr.presentation.home.note.FloatingCoverLinkBar
 import com.emberr.presentation.home.note.FloatingUploadButton
 import com.emberr.presentation.home.note.PhoneIconSheetBody
 import com.emberr.presentation.home.note.PrebuiltCoverGrid
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBorderWidth
-import com.emberr.presentation.shared.components.emberrSoftBorderColor
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.home.note.prebuiltCoverPaths
 import com.emberr.presentation.shared.icons.NoteIconView
-import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -94,12 +74,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val PICKED_ICON_NAME = "Leaf"
 private const val PICKED_COVER_PATH = "files/covers/gradient_forest.png"
-private const val PICKED_COVER_INDEX = 15
 private const val DESKTOP_COVERS_PER_ROW = 4
 private const val MOBILE_COVERS_PER_ROW = 2
-private const val SCRIM_ALPHA = 0.32f
-private val PreviewMenuShape = RoundedCornerShape(18.dp)
-private val PreviewSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
 private val PreviewCoverCellShapeRadius = 10.dp
 private val PreviewCoverCellGap = 8.dp
 private val PickRingWidth = 2.dp
@@ -114,7 +90,7 @@ private val MobileSheetBodyHeight = 248.dp
 private val MobileSheetBarSpace = 78.dp
 private val MobileSheetSidePadding = 20.dp
 private val DesktopMenuTopPadding = 60.dp
-private val MenuGrowsFromTopEnd = TransformOrigin(pivotFractionX = 1f, pivotFractionY = 0f)
+private const val DESKTOP_MENU_ANIMATION_MILLIS = 160
 
 @Composable
 internal fun NoteIconsUpdatePreview() {
@@ -279,71 +255,55 @@ private fun DesktopPickerMenus(
 ) {
     var iconMenuHeightPx by remember { mutableIntStateOf(0) }
     val iconMenuHeight = with(LocalDensity.current) { iconMenuHeightPx.toDp() }
+    val keepsHeightBeforeRemoveRowAppears = highlightedIcon != null && iconMenuHeightPx > 0
 
     Box(modifier = modifier) {
-        PreviewMenuPopIn(isShown = isIconMenuOpen) {
-            PreviewMenuCard(width = DesktopIconMenuWidth) {
-                Column(
-                    modifier = Modifier
-                        .then(
-                            if (highlightedIcon != null && iconMenuHeightPx > 0) {
-                                Modifier.height(iconMenuHeight)
-                            } else {
-                                Modifier.onSizeChanged { size -> iconMenuHeightPx = size.height }
-                            }
-                        )
-                        .clipToBounds()
-                ) {
-                    DesktopIconOptionsContent(
-                        noteIcon = highlightedIcon,
-                        onIconPicked = {},
-                        onUploadIcon = {},
-                        onRemoveIcon = {},
-                        onDismiss = {}
+        DesktopPickerMenu(isShown = isIconMenuOpen) {
+            Column(
+                modifier = Modifier
+                    .then(
+                        if (keepsHeightBeforeRemoveRowAppears) {
+                            Modifier.height(iconMenuHeight)
+                        } else {
+                            Modifier.onSizeChanged { size -> iconMenuHeightPx = size.height }
+                        }
                     )
-                }
+                    .clipToBounds()
+            ) {
+                DesktopIconOptionsContent(
+                    noteIcon = highlightedIcon,
+                    onIconPicked = {},
+                    onUploadIcon = {},
+                    onRemoveIcon = {},
+                    onDismiss = {}
+                )
             }
         }
-        PreviewMenuPopIn(isShown = isCoverMenuOpen) {
-            PreviewMenuCard(width = DesktopIconMenuWidth) {
-                CoverGridWithPickRing(
-                    coversPerRow = DESKTOP_COVERS_PER_ROW,
-                    isRingShown = isCoverRingShown,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                )
-                CoverLinkField(
-                    coverLinkFetch = null,
-                    onCoverLinkSubmitted = {},
-                    onCoverLinkApplied = {},
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                )
-                DesktopMenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_upload_cover)) {}
-            }
+        DesktopPickerMenu(isShown = isCoverMenuOpen) {
+            CoverGridWithPickRing(
+                coversPerRow = DESKTOP_COVERS_PER_ROW,
+                isRingShown = isCoverRingShown,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+            )
+            CoverLinkField(
+                coverLinkFetch = null,
+                onCoverLinkSubmitted = {},
+                onCoverLinkApplied = {},
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+            DesktopMenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_upload_cover)) {}
         }
     }
 }
 
 @Composable
-private fun PreviewMenuPopIn(isShown: Boolean, content: @Composable () -> Unit) {
-    AnimatedVisibility(
-        visible = isShown,
-        enter = fadeIn(tween(160)) + scaleIn(tween(160), initialScale = 0.96f, transformOrigin = MenuGrowsFromTopEnd),
-        exit = fadeOut(tween(160)) + scaleOut(tween(160), targetScale = 0.96f, transformOrigin = MenuGrowsFromTopEnd)
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun PreviewMenuCard(width: Dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .width(width)
-            .customEmberrShadow(PreviewMenuShape)
-            .clip(PreviewMenuShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(emberrBorderWidth, emberrSoftBorderColor, PreviewMenuShape)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+private fun DesktopPickerMenu(isShown: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    UpdatePreviewPopupMenu(
+        isShown = isShown,
+        width = DesktopIconMenuWidth,
+        growsFrom = UpdatePreviewMenuGrowsFromTopEnd,
+        animationMillis = DESKTOP_MENU_ANIMATION_MILLIS,
+        verticalPadding = 4.dp,
         content = content
     )
 }
@@ -356,68 +316,22 @@ private fun MobilePickerSheets(
     isCoverRingShown: Boolean,
     coverScrollState: ScrollState
 ) {
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (isIconSheetOpen || isCoverSheetOpen) SCRIM_ALPHA else 0f,
-        animationSpec = tween(300),
-        label = "note_icons_preview_scrim"
-    )
-
     Box(modifier = Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.navigationBars)) {
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrimAlpha)))
-        PreviewSheetSlideIn(isShown = isIconSheetOpen, modifier = Modifier.align(Alignment.BottomCenter)) {
-            PreviewSheetCard(title = stringResource(Res.string.note_icon_options)) {
-                Box(modifier = Modifier.fillMaxWidth().height(MobileSheetBodyHeight)) {
-                    PhoneIconSheetBody(
-                        currentIcon = highlightedIcon,
-                        onPackIconPicked = {},
-                        onEmojiClick = {},
-                        onUploadClick = {}
-                    )
-                }
+        UpdatePreviewBottomSheet(isShown = isIconSheetOpen) {
+            UpdatePreviewSheetHeader(title = stringResource(Res.string.note_icon_options))
+            Box(modifier = Modifier.fillMaxWidth().height(MobileSheetBodyHeight)) {
+                PhoneIconSheetBody(
+                    currentIcon = highlightedIcon,
+                    onPackIconPicked = {},
+                    onEmojiClick = {},
+                    onUploadClick = {}
+                )
             }
         }
-        PreviewSheetSlideIn(isShown = isCoverSheetOpen, modifier = Modifier.align(Alignment.BottomCenter)) {
-            PreviewSheetCard(title = stringResource(Res.string.note_cover_options)) {
-                MobileCoverSheetBody(isCoverRingShown = isCoverRingShown, coverScrollState = coverScrollState)
-            }
+        UpdatePreviewBottomSheet(isShown = isCoverSheetOpen) {
+            UpdatePreviewSheetHeader(title = stringResource(Res.string.note_cover_options))
+            MobileCoverSheetBody(isCoverRingShown = isCoverRingShown, coverScrollState = coverScrollState)
         }
-    }
-}
-
-@Composable
-private fun PreviewSheetSlideIn(isShown: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    AnimatedVisibility(
-        visible = isShown,
-        enter = slideInVertically(tween(320)) { fullHeight -> fullHeight } + fadeIn(tween(200)),
-        exit = slideOutVertically(tween(280)) { fullHeight -> fullHeight } + fadeOut(tween(280)),
-        modifier = modifier
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun PreviewSheetCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    val sheetColor = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(PreviewSheetShape)
-            .background(sheetColor)
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = MobileSheetSidePadding, top = 28.dp, end = MobileSheetSidePadding, bottom = 20.dp)
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = MobileSheetSidePadding).padding(bottom = 12.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
-        content()
     }
 }
 
@@ -462,6 +376,7 @@ private fun MobileCoverSheetBody(isCoverRingShown: Boolean, coverScrollState: Sc
 @Composable
 private fun CoverGridWithPickRing(coversPerRow: Int, isRingShown: Boolean, modifier: Modifier = Modifier) {
     val ringColor = MaterialTheme.colorScheme.primary
+    val pickedCoverIndex = prebuiltCoverPaths.indexOf(PICKED_COVER_PATH)
     val ringAlpha by animateFloatAsState(
         targetValue = if (isRingShown) 1f else 0f,
         animationSpec = tween(200),
@@ -477,8 +392,8 @@ private fun CoverGridWithPickRing(coversPerRow: Int, isRingShown: Boolean, modif
                 val gap = PreviewCoverCellGap.toPx()
                 val cellWidth = (size.width - gap * (coversPerRow - 1)) / coversPerRow
                 val cellHeight = cellWidth / 2f
-                val column = PICKED_COVER_INDEX % coversPerRow
-                val row = PICKED_COVER_INDEX / coversPerRow
+                val column = pickedCoverIndex % coversPerRow
+                val row = pickedCoverIndex / coversPerRow
                 val cell = Rect(
                     offset = Offset(column * (cellWidth + gap), row * (cellHeight + gap)),
                     size = Size(cellWidth, cellHeight)

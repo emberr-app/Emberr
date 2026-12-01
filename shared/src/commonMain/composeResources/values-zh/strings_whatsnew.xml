@@ -68,7 +68,6 @@
     <string name="whatsnew_others_trash_closes_pane">把笔记移到废纸篓会关闭它所在的窗格。</string>
     <string name="whatsnew_others_linux_window">在 Linux 上，KDE、COSMIC 和 NVIDIA 驱动下的窗口现在终于能正常显示了。</string>
     <string name="whatsnew_others_small_fixes">还有很多小修复。</string>
-    <string name="whatsnew_preview_options">选项</string>
     <string name="whatsnew_preview_merge_title">徒步计划</string>
     <string name="whatsnew_preview_merge_original">带上零食和水。</string>
     <string name="whatsnew_preview_merge_from_laptop">带上防晒霜、零食和水。</string>

@@ -56,7 +56,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private val MergeTypingDelay = 110.milliseconds
-private val MergeCaretBlinkDelay = 500.milliseconds
 private val LaptopScreenShape = RoundedCornerShape(14.dp)
 private val LaptopBaseShape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
 private val PhoneShape = RoundedCornerShape(26.dp)
@@ -186,7 +185,7 @@ internal fun MergeEditsUpdatePreview() {
 
     UpdatePreviewFrame {
         val laptop: @Composable () -> Unit = {
-            LaptopCopy(sizes = sizes) {
+            LaptopFrame(sizes = sizes) {
                 DeviceNote(
                     text = laptopText,
                     caretIndex = laptopCaretIndex,
@@ -197,7 +196,7 @@ internal fun MergeEditsUpdatePreview() {
             }
         }
         val phone: @Composable () -> Unit = {
-            PhoneCopy(sizes = sizes) {
+            PhoneFrame(sizes = sizes) {
                 DeviceNote(
                     text = phoneText,
                     caretIndex = phoneCaretIndex,
@@ -233,7 +232,7 @@ internal fun MergeEditsUpdatePreview() {
 }
 
 @Composable
-private fun LaptopCopy(sizes: DeviceSizes, content: @Composable () -> Unit) {
+private fun LaptopFrame(sizes: DeviceSizes, content: @Composable () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
@@ -255,7 +254,7 @@ private fun LaptopCopy(sizes: DeviceSizes, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PhoneCopy(sizes: DeviceSizes, content: @Composable () -> Unit) {
+private fun PhoneFrame(sizes: DeviceSizes, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .size(width = sizes.phoneWidth, height = sizes.phoneHeight)
@@ -341,10 +340,13 @@ private fun TextWithCaret(text: AnnotatedString, caretIndex: Int?, textStyle: Te
     var isCaretShown by remember { mutableStateOf(true) }
     val caretColor = MaterialTheme.colorScheme.onSurface
 
-    LaunchedEffect(caretIndex != null) {
+    val isCaretActive = caretIndex != null
+
+    LaunchedEffect(isCaretActive) {
         isCaretShown = true
-        while (caretIndex != null) {
-            delay(MergeCaretBlinkDelay)
+        if (!isCaretActive) return@LaunchedEffect
+        while (true) {
+            delay(UpdatePreviewCaretBlinkDelay)
             isCaretShown = !isCaretShown
         }
     }

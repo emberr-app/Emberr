@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -51,7 +50,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -69,7 +67,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -80,9 +77,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBlur
@@ -99,7 +93,6 @@ import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.fullScreenDialogProperties
 import com.emberr.presentation.shared.components.mobileDialogSize
 import com.emberr.presentation.shared.components.topHeaderBarPadding
-import com.emberr.presentation.shared.editor.components.FullScreenImageScreen
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureBox
 import dev.chrisbanes.haze.HazeState
@@ -112,10 +105,8 @@ import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.square_arrow_out_up_right
 import emberr.shared.generated.resources.x
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.common_close
@@ -138,15 +129,12 @@ private val UpdateDialogShape = RoundedCornerShape(22.dp)
 private val UpdateDialogPadding = 24.dp
 private val UpdateDialogHeaderBlurHeight = 110.dp
 private val UpdateDialogHeaderGradientHeight = 130.dp
-private val UpdateScreenshotShape = RoundedCornerShape(12.dp)
 private val DesktopSectionListWidth = 230.dp
 private val UpdateSectionListItemShape = RoundedCornerShape(10.dp)
 private val UpdateTourBottomPadding = 96.dp
 private const val UPDATE_FLOATING_BUTTON_TINT_ALPHA = 0.65f
 private const val MOBILE_PREVIEW_SHARE_OF_PAGE_HEIGHT = 0.55f
 private const val UPDATE_NEW_LABEL_SEPARATOR = "  ·  "
-private val UpdateScreenshotWidthToHeightRatio = if (isDesktopPlatform) 1834f / 1019f else 407f / 858f
-private val UpdateScreenshotMaxHeight = if (isDesktopPlatform) 400.dp else 360.dp
 
 @Composable
 fun EmberrUpdatePeek(
@@ -626,10 +614,6 @@ private fun UpdateNotesSectionView(
     previewMaxWidth: Dp = Dp.Unspecified
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (section.screenshotPaths.isNotEmpty()) {
-            UpdateScreenshotCarousel(section.screenshotPaths)
-        }
-
         section.preview?.let { preview ->
             Box(
                 modifier = Modifier
@@ -723,130 +707,6 @@ private fun UpdateNotesSectionHeading(section: UpdateNotesSection) {
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(top = 4.dp)
             )
-        }
-    }
-}
-
-@Composable
-private fun UpdateScreenshotCarousel(screenshotPaths: List<String>) {
-    val pagerState = rememberPagerState { screenshotPaths.size }
-    val coroutineScope = rememberCoroutineScope()
-    var fullScreenScreenshotPath by remember { mutableStateOf<String?>(null) }
-
-    Column(
-        modifier = Modifier.padding(bottom = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val pageWidth = minOf(maxWidth, UpdateScreenshotMaxHeight * UpdateScreenshotWidthToHeightRatio)
-            val sidePadding = (maxWidth - pageWidth) / 2
-
-            HorizontalPager(
-                state = pagerState,
-                pageSize = PageSize.Fixed(pageWidth),
-                pageSpacing = 12.dp,
-                contentPadding = PaddingValues(horizontal = sidePadding),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(pageWidth / UpdateScreenshotWidthToHeightRatio)
-            ) { page ->
-                UpdateScreenshot(
-                    path = screenshotPaths[page],
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(UpdateScreenshotShape)
-                        .clickable { fullScreenScreenshotPath = screenshotPaths[page] }
-                )
-            }
-        }
-
-        UpdatePageDots(
-            pageCount = screenshotPaths.size,
-            currentPage = pagerState.currentPage,
-            onPageClick = { page -> coroutineScope.launch { pagerState.animateScrollToPage(page) } }
-        )
-    }
-
-    fullScreenScreenshotPath?.let { path ->
-        FullScreenUpdateScreenshot(path = path, onBack = { fullScreenScreenshotPath = null })
-    }
-}
-
-@Composable
-private fun UpdatePageDots(
-    pageCount: Int,
-    currentPage: Int,
-    onPageClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier) {
-        repeat(pageCount) { page ->
-            val dotColor = if (currentPage == page) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-            }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(16.dp)
-                    .clip(CircleShape)
-                    .clickable { onPageClick(page) }
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(dotColor)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun UpdateScreenshot(path: String, modifier: Modifier) {
-    val request = rememberUpdateScreenshotRequest(path) ?: return
-
-    AsyncImage(
-        model = request,
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
-        modifier = modifier
-    )
-}
-
-@Composable
-private fun FullScreenUpdateScreenshot(path: String, onBack: () -> Unit) {
-    Dialog(onDismissRequest = onBack, properties = fullScreenDialogProperties()) {
-        FullScreenImageScreen(
-            request = rememberUpdateScreenshotRequest(path),
-            localImagePath = null,
-            hasLocalFile = false,
-            thumbnailBoundsInRoot = null,
-            imageWidthToHeightRatio = UpdateScreenshotWidthToHeightRatio,
-            onBack = onBack,
-            onDownload = {},
-            onCopy = {},
-            onDelete = {},
-            showsActionBar = false
-        )
-    }
-}
-
-@Composable
-private fun rememberUpdateScreenshotRequest(path: String): ImageRequest? {
-    val screenshotBytes by produceState<ByteArray?>(initialValue = null, path) {
-        value = withContext(Dispatchers.IO) { runCatching { Res.readBytes(path) }.getOrNull() }
-    }
-    val context = LocalPlatformContext.current
-    return remember(screenshotBytes, context) {
-        screenshotBytes?.let { bytes ->
-            ImageRequest.Builder(context)
-                .data(bytes)
-                .memoryCacheKey(path)
-                .build()
         }
     }
 }
