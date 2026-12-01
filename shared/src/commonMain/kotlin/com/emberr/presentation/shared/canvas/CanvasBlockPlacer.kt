@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-class CanvasBlockMover(
+class CanvasBlockPlacer(
     private val canvasRepository: CanvasRepository,
     private val noteRepository: NoteRepository,
     private val viewPositionStore: CanvasViewPositionStore,

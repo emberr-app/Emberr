@@ -127,10 +127,10 @@ import emberr.shared.generated.resources.settings_ai_off_hint
 import emberr.shared.generated.resources.settings_ai_on_hint
 import emberr.shared.generated.resources.settings_ai_removing_data
 import emberr.shared.generated.resources.settings_auto_hide_title_bar
-import emberr.shared.generated.resources.settings_automatic_links
-import emberr.shared.generated.resources.settings_automatic_links_hint
 import emberr.shared.generated.resources.settings_auto_hide_title_bar_hint
 import emberr.shared.generated.resources.settings_automatic_backups
+import emberr.shared.generated.resources.settings_automatic_links
+import emberr.shared.generated.resources.settings_automatic_links_hint
 import emberr.shared.generated.resources.settings_backup_day
 import emberr.shared.generated.resources.settings_backup_frequency_daily
 import emberr.shared.generated.resources.settings_backup_frequency_weekly
@@ -394,7 +394,7 @@ fun SettingsScreen(
     val startOnHome by viewModel.startOnHome.collectAsState()
     val micButtonVisible by viewModel.micButtonVisible.collectAsState()
     val dailyQuoteVisible by viewModel.dailyQuoteVisible.collectAsState()
-    val turnTextIntoLinks by viewModel.turnTextIntoLinks.collectAsState()
+    val turnsTextIntoLinks by viewModel.turnsTextIntoLinks.collectAsState()
     val hiddenOverviewSections by viewModel.hiddenOverviewSections.collectAsState()
     val customWindowFrameEnabled by viewModel.customWindowFrameEnabled.collectAsState()
     val autoHideTitleBar by viewModel.autoHideTitleBar.collectAsState()
@@ -509,8 +509,8 @@ fun SettingsScreen(
         add(
             SettingsCategory(title = "Editor") {
                 EditorSettingsSection(
-                    turnTextIntoLinks = turnTextIntoLinks,
-                    onTurnTextIntoLinksChange = viewModel::setTurnTextIntoLinks,
+                    turnsTextIntoLinks = turnsTextIntoLinks,
+                    onTurnsTextIntoLinksChange = viewModel::setTurnTextIntoLinks,
                     onKeyboardToolbarClick = onNavigateToKeyboardToolbarSettings
                 )
             }
@@ -1612,17 +1612,17 @@ private fun AiSettingsSection(
 
 @Composable
 private fun EditorSettingsSection(
-    turnTextIntoLinks: Boolean,
-    onTurnTextIntoLinksChange: (Boolean) -> Unit,
+    turnsTextIntoLinks: Boolean,
+    onTurnsTextIntoLinksChange: (Boolean) -> Unit,
     onKeyboardToolbarClick: () -> Unit
 ) {
     SettingsGroup(title = stringResource(Res.string.settings_group_editor)) {
         SettingsToggleRow(
             icon = painterResource(Res.drawable.link),
             title = stringResource(Res.string.settings_automatic_links),
-            isChecked = turnTextIntoLinks,
+            isChecked = turnsTextIntoLinks,
             subtitle = stringResource(Res.string.settings_automatic_links_hint),
-            onCheckedChange = onTurnTextIntoLinksChange
+            onCheckedChange = onTurnsTextIntoLinksChange
         )
 
         if (!isDesktopPlatform) {

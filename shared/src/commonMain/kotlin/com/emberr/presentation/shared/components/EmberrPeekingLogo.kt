@@ -14,6 +14,6 @@ fun EmberrPeekingLogo(modifier: Modifier = Modifier) {
     val logoColor = MaterialTheme.colorScheme.onBackground
 
     Canvas(modifier = modifier) {
-        drawEmberrLogoBelow(PeekingLogoTopMargin.toPx(), size.minDimension * PEEKING_LOGO_FILL_FRACTION, logoColor)
+        drawEmberrLogoWithTopAt(PeekingLogoTopMargin.toPx(), size.minDimension * PEEKING_LOGO_FILL_FRACTION, logoColor)
     }
 }

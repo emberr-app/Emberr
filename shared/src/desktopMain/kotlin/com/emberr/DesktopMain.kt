@@ -445,7 +445,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
             .firstDayOfWeek(desktopSystemFirstDayOfWeek())
 
-        val turnsTextIntoLinks by settingsManager.turnTextIntoLinksFlow.collectAsState(
+        val turnsTextIntoLinks by settingsManager.turnsTextIntoLinksFlow.collectAsState(
             initial = settingsManager.isTurnTextIntoLinksEnabled()
         )
 
@@ -612,7 +612,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
                     .firstDayOfWeek(desktopSystemFirstDayOfWeek())
 
-                val turnsTextIntoLinks by settingsManager.turnTextIntoLinksFlow.collectAsState(
+                val turnsTextIntoLinks by settingsManager.turnsTextIntoLinksFlow.collectAsState(
                     initial = settingsManager.isTurnTextIntoLinksEnabled()
                 )
 

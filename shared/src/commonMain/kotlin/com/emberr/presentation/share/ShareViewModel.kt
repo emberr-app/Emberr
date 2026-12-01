@@ -17,7 +17,7 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.eventbus.ShareEventBus
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.shared.canvas.CanvasBlockMover
+import com.emberr.presentation.shared.canvas.CanvasBlockPlacer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.getString
 class ShareViewModel(
     private val repository: NoteRepository,
     private val mediaStorageHelper: MediaStorageHelper,
-    private val canvasBlockMover: CanvasBlockMover,
+    private val canvasBlockPlacer: CanvasBlockPlacer,
     private val appScope: CoroutineScope
 ) : ViewModel() {
 
@@ -252,7 +252,7 @@ class ShareViewModel(
                 }
 
                 if (targetNote.kind == NoteKind.CANVAS) {
-                    val placedCount = canvasBlockMover.placeSharedBlocks(noteId, newBlocks)
+                    val placedCount = canvasBlockPlacer.placeSharedBlocks(noteId, newBlocks)
                     if (placedCount == 0) notify(getString(Res.string.share_failed_to_save)) else _navigateToNoteId.value = noteId
                     return@launch
                 }

@@ -36,7 +36,7 @@ internal fun DrawScope.drawEmberrLogoCentered(center: Offset, logoSize: Float, c
     drawEmberrLogo(Offset(center.x - logoSize / 2f, center.y - logoSize / 2f), logoSize, color)
 }
 
-internal fun DrawScope.drawEmberrLogoBelow(top: Float, logoSize: Float, color: Color) {
+internal fun DrawScope.drawEmberrLogoWithTopAt(top: Float, logoSize: Float, color: Color) {
     drawEmberrLogo(Offset((size.width - logoSize) / 2f, top - LOGO_TOP_INSET_FRACTION * logoSize), logoSize, color)
 }
 
