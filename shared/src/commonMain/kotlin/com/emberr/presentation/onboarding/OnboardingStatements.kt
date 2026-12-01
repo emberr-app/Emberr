@@ -486,16 +486,6 @@ private fun statementHeadlineStyle(isWideLayout: Boolean): TextStyle {
     )
 }
 
-private fun alphaForDistance(stepsBehind: Int): Float = when (stepsBehind) {
-    0 -> 1f
-    1 -> 0.3f
-    2 -> 0.13f
-    3 -> 0.05f
-    else -> 0f
-}
+private fun alphaForDistance(stepsBehind: Int): Float = if (stepsBehind == 0) 1f else 0f
 
-private fun blurForDistance(stepsBehind: Int): Dp = when (stepsBehind) {
-    1 -> 3.dp
-    2 -> 6.dp
-    else -> 0.dp
-}
+private fun blurForDistance(stepsBehind: Int): Dp = if (stepsBehind > 0) 3.dp else 0.dp
