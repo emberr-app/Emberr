@@ -24,7 +24,7 @@ data class BlockBackground(
 private val BlockTextSidePadding = 4.dp
 private val ListBlockExtraStartPadding = 2.dp
 private val BlockBackgroundEndGap = 2.dp
-private val BlockBackgroundSideRoom = 4.dp
+private val BlockBackgroundSideRoom = 2.dp
 private val BlockBackgroundEdgeRoom = 4.dp
 
 fun blockBackgroundsByRow(blocks: List<NoteBlock>): List<BlockBackground?> =
