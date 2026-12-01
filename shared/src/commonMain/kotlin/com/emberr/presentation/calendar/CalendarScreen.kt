@@ -978,8 +978,8 @@ internal fun formatMonthYear(date: LocalDate): String = formatDate(date, DateTex
 @Composable
 private fun CalendarSettingsFromViewModel(
     viewModel: CalendarViewModel,
-    viewMode: CalendarViewMode? = null,
-    onViewModeChange: (CalendarViewMode) -> Unit = {}
+    viewMode: CalendarViewMode?,
+    onViewModeChange: (CalendarViewMode) -> Unit
 ) {
     val categories by viewModel.categories.collectAsState()
     val hiddenCategoryVisibilityKeys by viewModel.hiddenCategoryVisibilityKeys.collectAsState()
