@@ -152,7 +152,6 @@ fun EmberrBottomSheet(
     onDismiss: () -> Unit,
     title: String? = null,
     subtitle: String? = null,
-    applyNavPadding: Boolean = false,
     headerAction: EmberrBottomSheetAction? = null,
     contentHorizontalPadding: Dp = SheetHorizontalPadding,
     isDismissible: Boolean = true,
@@ -184,7 +183,6 @@ fun EmberrBottomSheet(
                 onDismiss = onDismiss,
                 title = title,
                 subtitle = subtitle,
-                applyNavPadding = applyNavPadding,
                 headerAction = headerAction,
                 contentHorizontalPadding = contentHorizontalPadding,
                 isDismissible = isDismissible,
@@ -310,7 +308,6 @@ private fun EmberrModalBottomSheet(
     onDismiss: () -> Unit,
     title: String?,
     subtitle: String?,
-    applyNavPadding: Boolean,
     headerAction: EmberrBottomSheetAction? = null,
     contentHorizontalPadding: Dp,
     isDismissible: Boolean,
@@ -368,7 +365,7 @@ private fun EmberrModalBottomSheet(
             shouldDismissOnBackPress = false
         )
     ) {
-        IgnoreKeyboardWhileUnfocused()
+        IgnoreKeyboardWhileWindowUnfocused()
         KmpBackHandler(enabled = true) {
             if (!latestIsDismissible) return@KmpBackHandler
             coroutineScope.launch {
@@ -415,7 +412,6 @@ private fun EmberrModalBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding()
-                    .then(if (applyNavPadding) Modifier.padding(bottom = 16.dp) else Modifier)
             ) {
                 Column(
                     modifier = Modifier

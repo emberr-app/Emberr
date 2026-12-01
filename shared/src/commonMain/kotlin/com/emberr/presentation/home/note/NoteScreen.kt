@@ -1494,7 +1494,7 @@ fun CategorizedEmojiPicker(
 
     val pagerState = rememberPagerState(pageCount = { categoryNames.size })
     val coroutineScope = rememberCoroutineScope()
-    val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val navBarPadding = WindowInsets.navigationBars.exclude(WindowInsets.ime).asPaddingValues().calculateBottomPadding()
 
     val onTabClick: (Int) -> Unit = remember(pagerState, coroutineScope) {
         { index -> coroutineScope.launch { pagerState.animateScrollToPage(index) } }

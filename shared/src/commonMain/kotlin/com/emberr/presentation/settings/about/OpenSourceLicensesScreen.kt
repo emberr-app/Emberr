@@ -263,20 +263,19 @@ private fun LibraryLicenseSheet(library: Library, onDismiss: () -> Unit) {
         title = library.name,
         subtitle = sheetSubtitle
     ) { _ ->
-        library.licensesToShow().forEach { license ->
+        library.licensesToShow().forEachIndexed { index, license ->
             Text(
                 text = license.name.ifBlank { stringResource(Res.string.settings_licenses_unnamed_license) },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
             )
             Text(
                 text = license.licenseContent?.takeIf { it.isNotBlank() }
                     ?: stringResource(Res.string.settings_licenses_full_text_at, license.url.orEmpty()),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-                modifier = Modifier.padding(bottom = 24.dp)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
             )
         }
 
@@ -284,7 +283,7 @@ private fun LibraryLicenseSheet(library: Library, onDismiss: () -> Unit) {
             EmberrButtonSecondary(
                 text = stringResource(Res.string.settings_licenses_visit_website),
                 onClick = { uriHandler.openUri(website) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
             )
         }
     }
