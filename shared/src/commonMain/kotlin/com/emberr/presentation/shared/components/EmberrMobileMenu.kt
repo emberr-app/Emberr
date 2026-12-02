@@ -467,6 +467,19 @@ private class MobileMenuPositionProvider(
 }
 
 @Composable
+fun Modifier.mobileMenuDragOption(enabled: Boolean = true, onSelect: () -> Unit): Modifier {
+    val dragSelection = LocalMobileMenuDragSelection.current
+    if (dragSelection == null || !enabled) return this
+    val option = remember { Any() }
+    val latestOnSelect by rememberUpdatedState(onSelect)
+    DisposableEffect(dragSelection) {
+        dragSelection.addOption(option) { latestOnSelect() }
+        onDispose { dragSelection.removeOption(option) }
+    }
+    return onGloballyPositioned { dragSelection.placeOption(option, it) }
+}
+
+@Composable
 fun EmberrMobileMenuOption(
     label: String,
     onClick: () -> Unit,
@@ -476,22 +489,12 @@ fun EmberrMobileMenuOption(
     labelColor: Color? = null,
     icon: (@Composable () -> Unit)? = null
 ) {
-    val dragSelection = LocalMobileMenuDragSelection.current
-    val option = remember { Any() }
-    val latestOnClick by rememberUpdatedState(onClick)
-    if (dragSelection != null && enabled) {
-        DisposableEffect(dragSelection) {
-            dragSelection.addOption(option) { latestOnClick() }
-            onDispose { dragSelection.removeOption(option) }
-        }
-    }
-
     EmberrDesktopMenuOption(
         label = label,
         onClick = if (enabled) onClick else ({}),
         modifier = modifier
             .heightIn(min = MobileMenuOptionMinHeight)
-            .then(if (dragSelection != null && enabled) Modifier.onGloballyPositioned { dragSelection.placeOption(option, it) } else Modifier),
+            .mobileMenuDragOption(enabled = enabled, onSelect = onClick),
         isSelected = isSelected,
         icon = icon,
         outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding,

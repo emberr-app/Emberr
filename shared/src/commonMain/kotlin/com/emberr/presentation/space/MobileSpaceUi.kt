@@ -45,6 +45,7 @@ import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuDragOption
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.reorderGestures
 import com.emberr.presentation.shared.components.reorderRowMotion
@@ -245,7 +246,9 @@ private fun SpaceReorderList(
                     displayName = shownSpaceName(space.displayName),
                     isActive = space.spaceId == activeSpaceId,
                     isBeingMoved = space.spaceId == reorder.draggedKey,
-                    modifier = Modifier.reorderRowMotion(index, space.spaceId, reorder)
+                    modifier = Modifier
+                        .reorderRowMotion(index, space.spaceId, reorder)
+                        .mobileMenuDragOption { onOpenSpace(space.spaceId) }
                 )
             }
         }
