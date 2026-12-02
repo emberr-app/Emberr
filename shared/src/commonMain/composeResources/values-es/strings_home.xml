@@ -48,8 +48,6 @@
     <string name="home_selected">Seleccionado</string>
     <string name="home_rename_subtitle">Elige un nombre nuevo.</string>
     <string name="home_name_placeholder">Nombre...</string>
-    <string name="home_nesting_inside_folder">Dentro de %1$s.</string>
-    <string name="home_organize_your_notes">Organiza tus notas.</string>
     <string name="home_search_templates_placeholder">Buscar plantillas...</string>
     <string name="home_search_templates">Buscar plantillas</string>
     <string name="home_no_templates_yet">Aún no hay plantillas</string>

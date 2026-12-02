@@ -48,8 +48,6 @@
     <string name="home_selected">Вибрано</string>
     <string name="home_rename_subtitle">Виберіть нову назву.</string>
     <string name="home_name_placeholder">Назва...</string>
-    <string name="home_nesting_inside_folder">Усередині «%1$s».</string>
-    <string name="home_organize_your_notes">Упорядкуйте свої нотатки.</string>
     <string name="home_search_templates_placeholder">Шукати шаблони...</string>
     <string name="home_search_templates">Шукати шаблони</string>
     <string name="home_no_templates_yet">Шаблонів поки немає</string>

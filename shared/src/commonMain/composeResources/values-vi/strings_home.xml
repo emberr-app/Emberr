@@ -48,8 +48,6 @@
     <string name="home_selected">Đã chọn</string>
     <string name="home_rename_subtitle">Chọn tên mới.</string>
     <string name="home_name_placeholder">Tên...</string>
-    <string name="home_nesting_inside_folder">Đặt bên trong %1$s.</string>
-    <string name="home_organize_your_notes">Sắp xếp ghi chú của bạn.</string>
     <string name="home_search_templates_placeholder">Tìm mẫu...</string>
     <string name="home_search_templates">Tìm mẫu</string>
     <string name="home_no_templates_yet">Chưa có mẫu nào</string>
