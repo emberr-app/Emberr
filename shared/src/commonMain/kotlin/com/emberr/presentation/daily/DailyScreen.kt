@@ -94,6 +94,7 @@ import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
+import com.emberr.presentation.shared.components.MobileStartTitleExtraPadding
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
@@ -691,6 +692,7 @@ fun DailyScreen(
                         titleStyle = MaterialTheme.typography.titleLarge,
                         titleColor = MaterialTheme.colorScheme.onBackground,
                         titlePadding = PaddingValues(top = 10.dp, bottom = 8.dp),
+                        titleModifier = if (isDesktopPlatform) Modifier else Modifier.padding(start = MobileStartTitleExtraPadding),
                         onTitleClick = { showCalendarSheet = true },
                         showBackButton = false,
                         reserveBackButtonSpace = false,

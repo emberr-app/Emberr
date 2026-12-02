@@ -90,6 +90,8 @@ enum class TopHeaderTitlePlacement { Center, Start }
 val TopHeaderBarTopPadding: Dp
     get() = if (isDesktopPlatform) 20.dp else 10.dp
 
+val MobileStartTitleExtraPadding = 4.dp
+
 fun topHeaderBarPadding(
     top: Dp = TopHeaderBarTopPadding,
     horizontal: Dp = 16.dp,
