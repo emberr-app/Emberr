@@ -47,8 +47,6 @@
     <string name="note_align_center">Midden</string>
     <string name="note_align_right">Rechts</string>
     <string name="note_align_justify">Uitvullen</string>
-    <string name="note_note_options">Notitieopties</string>
-    <string name="note_export_options">Exportopties</string>
     <string name="note_paste_image_link">Plak een afbeeldingslink</string>
     <string name="note_cover_image">Omslagafbeelding</string>
     <string name="note_drag_image_to_reposition">Sleep de afbeelding om te verplaatsen</string>

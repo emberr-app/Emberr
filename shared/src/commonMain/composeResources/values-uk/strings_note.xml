@@ -47,8 +47,6 @@
     <string name="note_align_center">По центру</string>
     <string name="note_align_right">Праворуч</string>
     <string name="note_align_justify">За шириною</string>
-    <string name="note_note_options">Параметри нотатки</string>
-    <string name="note_export_options">Параметри експорту</string>
     <string name="note_paste_image_link">Вставте посилання на зображення</string>
     <string name="note_cover_image">Зображення обкладинки</string>
     <string name="note_drag_image_to_reposition">Перетягніть зображення, щоб змінити положення</string>

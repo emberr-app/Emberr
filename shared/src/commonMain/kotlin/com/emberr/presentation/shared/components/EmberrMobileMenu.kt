@@ -61,8 +61,10 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -86,6 +88,7 @@ private val MobileMenuOptionMinHeight = 48.dp
 private val MobileMenuGapFromTrigger = 6.dp
 private val MobileMenuShadowPadding = 24.dp
 private val MobileMenuWindowMargin = 12.dp
+private val MobileSubmenuLeftShift = 96.dp
 private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
@@ -217,17 +220,20 @@ fun EmberrMobileMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    dimsScreen: Boolean = true,
+    leftShift: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
     val bounds = anchor.triggerBounds
     val triggerSize = with(density) { DpSize(bounds.width.toDp(), bounds.height.toDp()) }
-    val positionProvider = remember(density) {
+    val positionProvider = remember(density, leftShift) {
         with(density) {
             MobileMenuPositionProvider(
                 gapPx = MobileMenuGapFromTrigger.roundToPx(),
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
-                windowMarginPx = MobileMenuWindowMargin.roundToPx()
+                windowMarginPx = MobileMenuWindowMargin.roundToPx(),
+                leftShiftPx = leftShift.roundToPx()
             )
         }
     }
@@ -237,7 +243,7 @@ fun EmberrMobileMenu(
     val menuVisibility = remember { MutableTransitionState(false) }
     menuVisibility.targetState = expanded
 
-    if (scrim != null && expanded) {
+    if (scrim != null && expanded && dimsScreen) {
         DisposableEffect(scrim, triggerBoundsInWindow) {
             scrim.cutoutInWindow = triggerBoundsInWindow
             scrim.liftedTrigger = anchor.liftedTriggerLayer
@@ -375,7 +381,7 @@ internal class MobileMenuDragSelection {
 
     fun highlightOptionAt(positionInMenu: Offset, ticksOnChange: Boolean) {
         val menu = menuCoordinates?.takeIf { it.isAttached } ?: return
-        val optionUnderFinger = optionCoordinates.entries.firstNotNullOfOrNull { (option, coordinates) ->
+        val optionUnderFinger = optionCoordinates.entries.reversed().firstNotNullOfOrNull { (option, coordinates) ->
             if (!coordinates.isAttached) return@firstNotNullOfOrNull null
             val bounds = menu.localBoundingBoxOf(coordinates, clipBounds = false)
             if (bounds.contains(positionInMenu)) option to bounds else null
@@ -440,7 +446,8 @@ private fun Modifier.selectsOptionsByDragging(dragSelection: MobileMenuDragSelec
 private class MobileMenuPositionProvider(
     private val gapPx: Int,
     private val shadowPaddingPx: Int,
-    private val windowMarginPx: Int
+    private val windowMarginPx: Int,
+    private val leftShiftPx: Int
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -451,11 +458,12 @@ private class MobileMenuPositionProvider(
         val menuWidth = popupContentSize.width - shadowPaddingPx * 2
         val menuHeight = popupContentSize.height - shadowPaddingPx * 2
 
-        val menuLeft = if (anchorBounds.left + menuWidth <= windowSize.width - windowMarginPx) {
+        val alignedMenuLeft = if (anchorBounds.left + menuWidth <= windowSize.width - windowMarginPx) {
             anchorBounds.left
         } else {
-            (anchorBounds.right - menuWidth).coerceAtLeast(windowMarginPx)
+            anchorBounds.right - menuWidth
         }
+        val menuLeft = (alignedMenuLeft - leftShiftPx).coerceAtLeast(windowMarginPx)
 
         val belowTop = anchorBounds.bottom + gapPx
         val aboveTop = anchorBounds.top - gapPx - menuHeight
@@ -488,6 +496,7 @@ fun EmberrMobileMenuOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
+    isHighlighted: Boolean = false,
     enabled: Boolean = true,
     labelColor: Color? = null,
     icon: (@Composable () -> Unit)? = null
@@ -501,6 +510,32 @@ fun EmberrMobileMenuOption(
         isSelected = isSelected,
         icon = icon,
         outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding,
-        labelColor = if (enabled) labelColor else (labelColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = MobileMenuDisabledAlpha)
+        labelColor = if (enabled) labelColor else (labelColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = MobileMenuDisabledAlpha),
+        isHighlighted = isHighlighted
     )
+}
+
+@Composable
+fun EmberrMobileSubmenuOption(
+    label: String,
+    isOpen: Boolean,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    icon: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val submenuAnchor = rememberMobileMenuAnchor()
+    Box(modifier = Modifier.onSizeChanged { size -> submenuAnchor.triggerBounds = Rect(Offset.Zero, size.toSize()) }) {
+        CompositionLocalProvider(LocalShowsSubmenuChevron provides true) {
+            EmberrMobileMenuOption(label = label, onClick = onOpen, isHighlighted = isOpen, icon = icon)
+        }
+        EmberrMobileMenu(
+            anchor = submenuAnchor,
+            expanded = isOpen,
+            onDismissRequest = onClose,
+            dimsScreen = false,
+            leftShift = MobileSubmenuLeftShift,
+            content = content
+        )
+    }
 }

@@ -47,8 +47,6 @@
     <string name="note_align_center">Giữa</string>
     <string name="note_align_right">Phải</string>
     <string name="note_align_justify">Đều hai bên</string>
-    <string name="note_note_options">Tùy chọn ghi chú</string>
-    <string name="note_export_options">Tùy chọn xuất</string>
     <string name="note_paste_image_link">Dán liên kết hình ảnh</string>
     <string name="note_cover_image">Ảnh bìa</string>
     <string name="note_drag_image_to_reposition">Kéo ảnh để đổi vị trí</string>

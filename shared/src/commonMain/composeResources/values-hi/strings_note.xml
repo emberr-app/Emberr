@@ -47,8 +47,6 @@
     <string name="note_align_center">बीच में</string>
     <string name="note_align_right">दाएँ</string>
     <string name="note_align_justify">दोनों तरफ़ बराबर</string>
-    <string name="note_note_options">नोट के विकल्प</string>
-    <string name="note_export_options">एक्सपोर्ट के विकल्प</string>
     <string name="note_paste_image_link">इमेज का लिंक पेस्ट करें</string>
     <string name="note_cover_image">कवर इमेज</string>
     <string name="note_drag_image_to_reposition">जगह बदलने के लिए इमेज खींचें</string>

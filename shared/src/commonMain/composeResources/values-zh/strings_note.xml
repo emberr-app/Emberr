@@ -47,8 +47,6 @@
     <string name="note_align_center">居中</string>
     <string name="note_align_right">右对齐</string>
     <string name="note_align_justify">两端对齐</string>
-    <string name="note_note_options">笔记选项</string>
-    <string name="note_export_options">导出选项</string>
     <string name="note_paste_image_link">粘贴图片链接</string>
     <string name="note_cover_image">封面图片</string>
     <string name="note_drag_image_to_reposition">拖动图片调整位置</string>
