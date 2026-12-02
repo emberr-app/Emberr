@@ -1,5 +1,6 @@
 package com.emberr.presentation.settings
 
+import com.emberr.presentation.shared.components.EmberrChoiceOption
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -15,13 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.backup.manual.BackupContentChoice
-import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrChoiceRow
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrSpaceCheckboxOptions
 import com.emberr.presentation.shared.components.EmberrSwitchRow
 import com.emberr.presentation.shared.components.checkedSpacesLabel
@@ -142,9 +140,5 @@ fun ExportSpacesSheet(
 
 @Composable
 private fun ExportFormatOption(label: String, subtitle: String, isSelected: Boolean, onClick: () -> Unit) {
-    if (isDesktopPlatform) {
-        EmberrDesktopMenuOption(label = label, subtitle = subtitle, isSelected = isSelected, onClick = onClick)
-    } else {
-        EmberrBottomSheetOption(label = label, subtitle = subtitle, isSelected = isSelected, onClick = onClick)
-    }
+    EmberrChoiceOption(label = label, subtitle = subtitle, isSelected = isSelected, onClick = onClick)
 }
