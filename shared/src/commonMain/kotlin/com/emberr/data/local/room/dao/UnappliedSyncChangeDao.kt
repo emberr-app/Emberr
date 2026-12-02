@@ -23,4 +23,7 @@ interface UnappliedSyncChangeDao {
 
     @Query("DELETE FROM unapplied_sync_changes WHERE entityType = :entityType AND entityId = :entityId")
     suspend fun deleteChange(entityType: String, entityId: String)
+
+    @Query("DELETE FROM unapplied_sync_changes")
+    suspend fun deleteAllChanges()
 }

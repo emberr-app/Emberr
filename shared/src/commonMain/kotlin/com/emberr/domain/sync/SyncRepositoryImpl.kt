@@ -54,7 +54,9 @@ import com.emberr.domain.sync.merge.rememberDecodedBlocksBothSidesHave
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -273,12 +275,13 @@ class SyncRepositoryImpl(
 
             var syncLockWaitForThisRun = SYNC_LOCK_MAX_WAIT
             suspend fun <T> withSyncLock(block: suspend () -> T): T? =
-                withSyncCoordinatorWaitingAtMost(syncLockWaitForThisRun, block)
+                withSyncCoordinatorWaitingAtMost(syncLockWaitForThisRun) { withContext(NonCancellable) { block() } }
                     .also { result -> if (result == null) syncLockWaitForThisRun = Duration.ZERO }
 
             var appliedDailyNotesOrCategories = false
 
             changesToApply.forEach { (envelope, wasWaitingToRetry) ->
+                ensureActive()
                 // Media downloads are queued after releasing the lock so large file downloads do not block editor saves.
                 var pendingMediaContent: NoteContent? = null
                 var pendingCoverImagePath: String? = null
@@ -768,6 +771,15 @@ class SyncRepositoryImpl(
         } catch (e: Exception) {
             LanSyncLog.e("countChangesWaitingToRetry: could not count changes waiting to retry: ${e.message}", e)
             0
+        }
+
+    override suspend fun forgetChangesWaitingToRetry() =
+        try {
+            unappliedSyncChangeDao.deleteAllChanges()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            LanSyncLog.e("forgetChangesWaitingToRetry: could not clear changes waiting to retry: ${e.message}", e)
         }
 
     override suspend fun collectLocalChanges(since: Long, uploadMedia: Boolean): List<SyncEnvelope> =
