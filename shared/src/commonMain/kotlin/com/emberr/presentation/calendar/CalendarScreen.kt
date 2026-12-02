@@ -75,14 +75,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -94,6 +92,7 @@ import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrExpandingSearchBar
@@ -1126,7 +1125,6 @@ private fun DayHourGrid(
     val density = LocalDensity.current
     val hourHeightPx = with(density) { hourHeight.toPx() }
     val bottomPadding = if (isDesktopPlatform) 0.dp else calendarSearchBarBottomPadding()
-    val haptics = LocalHapticFeedback.current
     val resizeAutoScroll = rememberEventResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
     SideEffect {
         moveTracker.autoScroll = resizeAutoScroll
@@ -1139,7 +1137,7 @@ private fun DayHourGrid(
             .fillMaxSize()
             .onPlaced { resizeAutoScroll.viewportCoordinates = it }
             .verticalScroll(scrollState)
-            .selectEventsWithBox(eventSelection) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+            .selectEventsWithBox(eventSelection) { triggerHapticFeedback() }
             .padding(top = topBarHeightDp + headerHeight, bottom = bottomPadding)
     ) {
         HourLabelColumn(hours = hours, hourHeight = hourHeight)
@@ -1228,7 +1226,6 @@ private fun DayColumnBody(
 ) {
     var columnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var activeResize by remember { mutableStateOf<ActiveEventResize?>(null) }
-    val haptics = LocalHapticFeedback.current
 
     fun showResizePreview(resize: ActiveEventResize) {
         val pointerYInColumn = columnCoordinates?.takeIf { it.isAttached }
@@ -1382,7 +1379,7 @@ private fun DayColumnBody(
                     },
                     onLongClick = if (isDesktopPlatform) null else {
                         {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            triggerHapticFeedback()
                             if (eventSelection.hasSelection) eventSelection.toggle(event) else eventSelection.selectOnly(event)
                         }
                     },
@@ -1600,7 +1597,6 @@ private fun MultiDayGridContent(
     val density = LocalDensity.current
     val hourHeightPx = with(density) { hourHeight.toPx() }
     val bottomPadding = if (isDesktopPlatform) 0.dp else calendarSearchBarBottomPadding()
-    val haptics = LocalHapticFeedback.current
     val resizeAutoScroll = rememberEventResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
     SideEffect {
         moveTracker.autoScroll = resizeAutoScroll
@@ -1613,7 +1609,7 @@ private fun MultiDayGridContent(
             .fillMaxSize()
             .onPlaced { resizeAutoScroll.viewportCoordinates = it }
             .verticalScroll(scrollState)
-            .selectEventsWithBox(eventSelection) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+            .selectEventsWithBox(eventSelection) { triggerHapticFeedback() }
             .padding(top = topBarHeightDp + headerHeight, bottom = bottomPadding)
     ) {
         HourLabelColumn(hours = hours, hourHeight = hourHeight)

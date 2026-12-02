@@ -21,17 +21,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.domain.util.system.triggerHapticFeedback
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -87,7 +86,6 @@ fun Modifier.mobileFavoriteDragSource(
     val currentOnLongPress by rememberUpdatedState(onLongPress)
     val currentOnDrop by rememberUpdatedState(onDrop)
     val currentDragEnabled by rememberUpdatedState(dragEnabled)
-    val haptics = LocalHapticFeedback.current
 
     var cardStartInRoot by remember { mutableStateOf(0f) }
 
@@ -114,7 +112,7 @@ fun Modifier.mobileFavoriteDragSource(
                 }
                 if (releasedEarly) return@awaitEachGesture
 
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                triggerHapticFeedback()
 
                 if (!currentDragEnabled) {
                     waitForUpOrCancellation()

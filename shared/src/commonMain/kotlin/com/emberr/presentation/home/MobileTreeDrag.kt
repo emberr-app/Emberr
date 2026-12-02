@@ -17,13 +17,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LocalPinnableContainer
 import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.domain.util.system.triggerHapticFeedback
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.abs
 import kotlin.math.min
@@ -86,7 +85,6 @@ fun Modifier.mobileTreeDragSource(
     val currentOnDrop by rememberUpdatedState(onDrop)
     val currentDragEnabled by rememberUpdatedState(dragEnabled)
     val currentBlockedKeys by rememberUpdatedState(blockedTargetKeys)
-    val haptics = LocalHapticFeedback.current
 
     var rowPositionInRoot by remember { mutableStateOf(Offset.Zero) }
     var rowSize by remember { mutableStateOf(IntSize.Zero) }
@@ -117,7 +115,7 @@ fun Modifier.mobileTreeDragSource(
                 }
                 if (releasedEarly) return@awaitEachGesture
 
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                triggerHapticFeedback()
 
                 if (!currentDragEnabled) {
                     waitForUpOrCancellation()
