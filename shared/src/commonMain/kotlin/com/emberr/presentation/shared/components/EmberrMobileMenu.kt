@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -74,6 +75,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.util.system.triggerHapticFeedback
+import com.emberr.ui.theme.PaperTextureBox
 import com.emberr.domain.util.system.triggerTickHapticFeedback
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
@@ -306,7 +308,7 @@ private fun MobileMenuSurface(
         enter = fadeIn(tween(MobileMenuAppearMillis)) + scaleIn(tween(MobileMenuAppearMillis), initialScale = 0.92f),
         exit = fadeOut(tween(MobileMenuAppearMillis)) + scaleOut(tween(MobileMenuAppearMillis), targetScale = 0.92f)
     ) {
-        Column(
+        PaperTextureBox(
             modifier = modifier
                 .padding(MobileMenuShadowPadding)
                 .width(MobileMenuWidth)
@@ -335,13 +337,14 @@ private fun MobileMenuSurface(
                         )
                     }
                 }
-                .padding(MobileMenuInnerPadding)
         ) {
-            CompositionLocalProvider(
-                LocalMobileMenuDragSelection provides dragSelection,
-                LocalIndication provides NoRippleIndicationNodeFactory
-            ) {
-                content()
+            Column(modifier = Modifier.fillMaxWidth().padding(MobileMenuInnerPadding)) {
+                CompositionLocalProvider(
+                    LocalMobileMenuDragSelection provides dragSelection,
+                    LocalIndication provides NoRippleIndicationNodeFactory
+                ) {
+                    content()
+                }
             }
         }
     }
