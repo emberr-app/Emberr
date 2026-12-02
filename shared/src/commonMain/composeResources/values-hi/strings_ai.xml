@@ -43,7 +43,6 @@
     <string name="ai_chat_name">चैट का नाम</string>
     <string name="ai_delete_this_chat">यह चैट मिटाएँ?</string>
     <string name="ai_delete_this_chat_message">यह चैट और इसका इतिहास हमेशा के लिए मिटा दिया जाएगा।</string>
-    <string name="ai_chat_options_title">चैट विकल्प</string>
     <string name="ai_on_device_unavailable">डिवाइस पर चलने वाला AI यहाँ उपलब्ध नहीं है</string>
     <string name="ai_model_local">लोकल</string>
     <string name="ai_model_unavailable">उपलब्ध नहीं</string>

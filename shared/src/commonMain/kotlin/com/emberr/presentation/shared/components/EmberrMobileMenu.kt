@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,11 +87,13 @@ import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.ui.theme.PaperTextureBox
 import com.emberr.domain.util.system.triggerTickHapticFeedback
+import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-private val MobileMenuWidth = 220.dp
+private val MobileMenuMinWidth = 220.dp
+private val MobileMenuMaxWidth = 300.dp
 private val MobileMenuOptionMinHeight = 48.dp
 private val MobileMenuGapFromTrigger = 6.dp
 private val MobileMenuShadowPadding = 24.dp
@@ -109,6 +113,8 @@ private val MobileMenuHighlightInset = 2.dp
 private val MobileMenuHighlightCornerRadius = 12.dp
 private val MobileMenuHighlightSpring = spring<Float>(stiffness = Spring.StiffnessMedium)
 
+enum class MobileMenuPlacement { Trigger, Finger, TriggerAtFinger }
+
 @Stable
 class MobileMenuAnchor {
     var triggerBounds by mutableStateOf(Rect.Zero)
@@ -117,12 +123,14 @@ class MobileMenuAnchor {
     internal var liftedTriggerLayer: GraphicsLayer? = null
 
     internal var touchPositionInArea by mutableStateOf<Offset?>(null)
+    internal var triggerShape by mutableStateOf<Shape?>(null)
 
-    internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?, touchPositionInTrigger: Offset) {
+    internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?, touchPositionInTrigger: Offset, shape: Shape?) {
         val area = areaCoordinates?.takeIf { it.isAttached } ?: return
         val trigger = triggerCoordinates?.takeIf { it.isAttached } ?: return
         triggerBounds = area.localBoundingBoxOf(trigger, clipBounds = false)
         touchPositionInArea = area.localPositionOf(trigger, touchPositionInTrigger)
+        triggerShape = shape
     }
 }
 
@@ -141,7 +149,7 @@ class MobileMenuScrimState {
 val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { null }
 
 @Composable
-fun MobileMenuScrim(state: MobileMenuScrimState) {
+fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) {
     val scrimAlpha by animateFloatAsState(
         targetValue = if (state.isShown || state.isHeldBySheet) MobileMenuScrimAlpha else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)
@@ -153,7 +161,7 @@ fun MobileMenuScrim(state: MobileMenuScrimState) {
     var scrimOriginInWindow by remember { mutableStateOf(Offset.Zero) }
     if (scrimAlpha == 0f) return
 
-    Canvas(modifier = Modifier.fillMaxSize().onGloballyPositioned { scrimOriginInWindow = it.positionInWindow() }) {
+    Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { scrimOriginInWindow = it.positionInWindow() }) {
         val cutout = state.cutoutInWindow.translate(-scrimOriginInWindow)
         val liftedTrigger = state.liftedTrigger
         if (liftedTrigger != null) {
@@ -194,13 +202,13 @@ fun MobileMenuScrim(state: MobileMenuScrimState) {
 fun Modifier.mobileMenuArea(anchor: MobileMenuAnchor): Modifier =
     onGloballyPositioned { anchor.areaCoordinates = it }
 
-fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor): Modifier = composed {
+fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor, cutoutShape: Shape? = null): Modifier = composed {
     var triggerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     onGloballyPositioned { triggerCoordinates = it }
-        .pointerInput(anchor) {
+        .pointerInput(anchor, cutoutShape) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                anchor.recordTrigger(triggerCoordinates, down.position)
+                anchor.recordTrigger(triggerCoordinates, down.position, cutoutShape)
             }
         }
 }
@@ -263,21 +271,23 @@ fun EmberrMobileMenu(
     dimsScreen: Boolean = true,
     leftShift: Dp = 0.dp,
     cutoutShape: Shape? = null,
-    opensAtTouch: Boolean = false,
+    placement: MobileMenuPlacement = MobileMenuPlacement.Trigger,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
     val bounds = anchor.triggerBounds
     val triggerSize = with(density) { DpSize(bounds.width.toDp(), bounds.height.toDp()) }
-    val touchPositionInTrigger = anchor.touchPositionInArea?.takeIf { opensAtTouch }?.minus(bounds.topLeft)
-    val positionProvider = remember(density, leftShift, opensAtTouch) {
+    val touchPositionInTrigger = anchor.touchPositionInArea
+        ?.takeIf { placement != MobileMenuPlacement.Trigger }
+        ?.minus(bounds.topLeft)
+    val positionProvider = remember(density, leftShift, placement) {
         with(density) {
             MobileMenuPositionProvider(
                 gapPx = MobileMenuGapFromTrigger.roundToPx(),
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
                 leftShiftPx = leftShift.roundToPx(),
-                centersOnAnchor = opensAtTouch
+                centersOnAnchor = placement != MobileMenuPlacement.Trigger
             )
         }
     }
@@ -288,9 +298,9 @@ fun EmberrMobileMenu(
     menuVisibility.targetState = expanded
 
     if (scrim != null && expanded && dimsScreen) {
-        DisposableEffect(scrim, triggerBoundsInWindow, cutoutShape) {
+        DisposableEffect(scrim, triggerBoundsInWindow, cutoutShape, anchor.triggerShape) {
             scrim.cutoutInWindow = triggerBoundsInWindow
-            scrim.cutoutShape = cutoutShape
+            scrim.cutoutShape = cutoutShape ?: anchor.triggerShape
             scrim.liftedTrigger = anchor.liftedTriggerLayer
             scrim.isShown = true
             onDispose { scrim.isShown = false }
@@ -313,10 +323,18 @@ fun EmberrMobileMenu(
                     MobileMenuSurface(anchor = anchor, visibleState = menuVisibility, modifier = modifier, content = content)
                 }
             }
-            if (touchPositionInTrigger != null) {
-                Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
-            } else {
-                menuPopup()
+            when {
+                touchPositionInTrigger == null -> menuPopup()
+                placement == MobileMenuPlacement.Finger -> {
+                    Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
+                }
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .offset { IntOffset(touchPositionInTrigger.x.roundToInt(), 0) }
+                            .size(width = 0.dp, height = triggerSize.height)
+                    ) { menuPopup() }
+                }
             }
         }
     }
@@ -372,7 +390,8 @@ private fun MobileMenuSurface(
             PaperTextureBox(
                 modifier = modifier
                     .padding(MobileMenuShadowPadding)
-                    .width(MobileMenuWidth)
+                    .width(IntrinsicSize.Max)
+                    .widthIn(min = MobileMenuMinWidth, max = MobileMenuMaxWidth)
                     .heightIn(max = menuMaxHeight)
                     .onGloballyPositioned { dragSelection.menuCoordinates = it }
                     .selectsOptionsByDragging(dragSelection)

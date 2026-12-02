@@ -43,7 +43,6 @@
     <string name="ai_chat_name">チャット名</string>
     <string name="ai_delete_this_chat">このチャットを削除しますか？</string>
     <string name="ai_delete_this_chat_message">このチャットとその履歴は完全に削除されます。</string>
-    <string name="ai_chat_options_title">チャットのオプション</string>
     <string name="ai_on_device_unavailable">ここではオンデバイスAIを利用できません</string>
     <string name="ai_model_local">ローカル</string>
     <string name="ai_model_unavailable">利用不可</string>

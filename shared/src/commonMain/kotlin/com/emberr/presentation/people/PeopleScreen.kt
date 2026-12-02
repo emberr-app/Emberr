@@ -1,5 +1,12 @@
 package com.emberr.presentation.people
 
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -79,9 +86,8 @@ import com.emberr.presentation.settings.SettingsDivider
 import com.emberr.presentation.settings.settingsRowSize
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.EmberrButtonSecondaryShape
 import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrExpandingSearchBar
@@ -107,7 +113,6 @@ import emberr.shared.generated.resources.search
 import emberr.shared.generated.resources.select_all
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.common_back
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.people_add_people
 import emberr.shared.generated.resources.people_clear_selection
 import emberr.shared.generated.resources.people_create_named
@@ -199,8 +204,9 @@ fun PeopleScreen(
             showNativeToast(contactImportMessage(result))
         }
     }
-    var isAddPeopleSheetOpen by remember { mutableStateOf(false) }
-    val showImportOptions = if (isDesktopPlatform) pickContactFiles else ({ isAddPeopleSheetOpen = true })
+    var isAddPeopleMenuOpen by remember { mutableStateOf(false) }
+    val addPeopleMenuAnchor = rememberMobileMenuAnchor()
+    val showImportOptions = if (isDesktopPlatform) pickContactFiles else ({ isAddPeopleMenuOpen = true })
 
     val density = LocalDensity.current
     var topAreaHeightPx by remember { mutableFloatStateOf(0f) }
@@ -240,7 +246,7 @@ fun PeopleScreen(
     KmpBackHandler(enabled = isSelecting) { viewModel.clearSelection() }
     KmpBackHandler(enabled = isSearchOpen && !isSelecting, onBack = closeSearch)
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().mobileMenuArea(addPeopleMenuAnchor)) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -252,6 +258,7 @@ fun PeopleScreen(
                 allRows.isEmpty() -> PeopleEmptyState(
                     onNewPerson = { createPerson("") },
                     onImportContacts = showImportOptions,
+                    importContactsModifier = Modifier.mobileMenuTrigger(addPeopleMenuAnchor, cutoutShape = EmberrButtonSecondaryShape),
                     modifier = Modifier.padding(top = topAreaHeight)
                 )
                 else -> {
@@ -312,7 +319,8 @@ fun PeopleScreen(
                         onToggleSelectAll = toggleSelectAll,
                         onImportFromFile = pickContactFiles,
                         onNewPerson = { createPerson("") },
-                        onAddPeople = { isAddPeopleSheetOpen = true }
+                        onAddPeople = { isAddPeopleMenuOpen = true },
+                        addPeopleMenuAnchor = addPeopleMenuAnchor
                     )
                 }
             )
@@ -346,15 +354,19 @@ fun PeopleScreen(
             hazeState = hazeState,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+
+        if (!isDesktopPlatform) {
+            AddPeopleMobileMenu(
+                anchor = addPeopleMenuAnchor,
+                expanded = isAddPeopleMenuOpen,
+                onDismiss = { isAddPeopleMenuOpen = false },
+                onCreateNew = { createPerson("") },
+                onImportFromPhone = pickPhoneContacts,
+                onImportFromFile = pickContactFiles
+            )
+        }
     }
 
-    AddPeopleSheet(
-        expanded = isAddPeopleSheetOpen,
-        onDismiss = { isAddPeopleSheetOpen = false },
-        onCreateNew = { createPerson("") },
-        onImportFromPhone = pickPhoneContacts,
-        onImportFromFile = pickContactFiles
-    )
 
     openedPerson?.let { opened ->
         PersonView(
@@ -376,7 +388,8 @@ private fun PeopleHeaderActions(
     onToggleSelectAll: () -> Unit,
     onImportFromFile: () -> Unit,
     onNewPerson: () -> Unit,
-    onAddPeople: () -> Unit
+    onAddPeople: () -> Unit,
+    addPeopleMenuAnchor: MobileMenuAnchor
 ) {
     if (isSelecting) {
         val selectAllLabel = stringResource(if (areAllMatchingSelected) Res.string.people_deselect_all else Res.string.people_select_all)
@@ -397,7 +410,15 @@ private fun PeopleHeaderActions(
     } else {
         var isDesktopAddMenuOpen by remember { mutableStateOf(false) }
         val addPeopleLabel = stringResource(Res.string.people_add_people)
-        Box {
+        Box(
+            modifier = if (isDesktopPlatform) {
+                Modifier
+            } else {
+                Modifier
+                    .mobileMenuTrigger(addPeopleMenuAnchor)
+                    .opensMobileMenuOnHold(addPeopleMenuAnchor, onOpen = onAddPeople)
+            }
+        ) {
             TopBarIconButton(
                 icon = painterResource(Res.drawable.plus),
                 contentDescription = addPeopleLabel,
@@ -774,7 +795,12 @@ private fun SelectableAvatar(
 }
 
 @Composable
-private fun PeopleEmptyState(onNewPerson: () -> Unit, onImportContacts: () -> Unit, modifier: Modifier) {
+private fun PeopleEmptyState(
+    onNewPerson: () -> Unit,
+    onImportContacts: () -> Unit,
+    importContactsModifier: Modifier,
+    modifier: Modifier
+) {
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 80.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -797,7 +823,7 @@ private fun PeopleEmptyState(onNewPerson: () -> Unit, onImportContacts: () -> Un
         Spacer(modifier = Modifier.height(22.dp))
         EmberrButtonPrimary(text = stringResource(Res.string.people_new_person), onClick = onNewPerson, modifier = Modifier.widthIn(min = 160.dp))
         Spacer(modifier = Modifier.height(10.dp))
-        EmberrButtonSecondary(text = stringResource(Res.string.people_import_contacts), onClick = onImportContacts, modifier = Modifier.widthIn(min = 160.dp))
+        EmberrButtonSecondary(text = stringResource(Res.string.people_import_contacts), onClick = onImportContacts, modifier = importContactsModifier.widthIn(min = 160.dp))
     }
 }
 
@@ -822,36 +848,33 @@ private fun ImportingContactsPill(progress: ContactImportProgress.Importing, haz
 }
 
 @Composable
-private fun AddPeopleSheet(
+private fun AddPeopleMobileMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onCreateNew: () -> Unit,
     onImportFromPhone: (() -> Unit)?,
     onImportFromFile: () -> Unit
 ) {
-    EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.people_add_people)) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth()) {
-            AddPeopleOption(label = stringResource(Res.string.people_create_new_contact), icon = Res.drawable.plus, onClick = { closeAnd(onCreateNew) })
-            if (onImportFromPhone != null) {
-                AddPeopleOption(label = stringResource(Res.string.people_import_from_phone), icon = Res.drawable.phone3, onClick = { closeAnd(onImportFromPhone) })
-            }
-            AddPeopleOption(label = stringResource(Res.string.people_import_from_vcf_file), icon = Res.drawable.file_down, onClick = { closeAnd(onImportFromFile) })
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-            )
+    fun closeMenuAnd(action: () -> Unit) {
+        onDismiss()
+        action()
+    }
+
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        AddPeopleMenuOption(label = stringResource(Res.string.people_create_new_contact), icon = Res.drawable.plus, onClick = { closeMenuAnd(onCreateNew) })
+        if (onImportFromPhone != null) {
+            AddPeopleMenuOption(label = stringResource(Res.string.people_import_from_phone), icon = Res.drawable.phone3, onClick = { closeMenuAnd(onImportFromPhone) })
         }
+        AddPeopleMenuOption(label = stringResource(Res.string.people_import_from_vcf_file), icon = Res.drawable.file_down, onClick = { closeMenuAnd(onImportFromFile) })
     }
 }
 
 @Composable
-private fun AddPeopleOption(label: String, icon: DrawableResource, onClick: () -> Unit) {
-    EmberrBottomSheetOption(
+private fun AddPeopleMenuOption(label: String, icon: DrawableResource, onClick: () -> Unit) {
+    EmberrMobileMenuOption(
         label = label,
         icon = { Icon(painter = painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
-        outerHorizontalPadding = 0.dp,
-        innerHorizontalPadding = 0.dp,
         onClick = onClick
     )
 }

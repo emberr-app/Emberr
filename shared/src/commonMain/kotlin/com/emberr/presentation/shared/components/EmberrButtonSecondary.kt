@@ -13,6 +13,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
+
+val EmberrButtonSecondaryShape = RoundedCornerShape(12.dp)
+
 @Composable
 fun EmberrButtonSecondary(
     text: String,
@@ -25,7 +28,7 @@ fun EmberrButtonSecondary(
         onClick = onClick,
         modifier = modifier.height(46.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(12.dp),
+        shape = EmberrButtonSecondaryShape,
         border = highContrastBorderStroke,
         colors = ButtonDefaults.buttonColors(
             containerColor = emberrControlContainerColor(),

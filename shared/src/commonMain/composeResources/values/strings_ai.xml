@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Chat name</string>
     <string name="ai_delete_this_chat">Delete this chat?</string>
     <string name="ai_delete_this_chat_message">This chat and its history will be permanently deleted.</string>
-    <string name="ai_chat_options_title">Chat Options</string>
     <string name="ai_on_device_unavailable">On-device AI is unavailable here</string>
     <string name="ai_model_local">Local</string>
     <string name="ai_model_unavailable">Unavailable</string>

@@ -44,6 +44,7 @@ fun EmberrBottomSheetOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
+    showsSelectedDot: Boolean = true,
     subtitle: String? = null,
     icon: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -104,7 +105,7 @@ fun EmberrBottomSheetOption(
             }
         }
 
-        if (isSelected) {
+        if (isSelected && showsSelectedDot) {
             Spacer(modifier = Modifier.width(TRAILING_GAP))
             Box(
                 modifier = Modifier

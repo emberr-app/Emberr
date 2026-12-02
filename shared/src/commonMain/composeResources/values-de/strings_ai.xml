@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Chatname</string>
     <string name="ai_delete_this_chat">Diesen Chat löschen?</string>
     <string name="ai_delete_this_chat_message">Dieser Chat und sein Verlauf werden endgültig gelöscht.</string>
-    <string name="ai_chat_options_title">Chat-Optionen</string>
     <string name="ai_on_device_unavailable">KI auf dem Gerät ist hier nicht verfügbar</string>
     <string name="ai_model_local">Lokal</string>
     <string name="ai_model_unavailable">Nicht verfügbar</string>

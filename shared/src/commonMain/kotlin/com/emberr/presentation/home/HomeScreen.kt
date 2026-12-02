@@ -1501,7 +1501,8 @@ fun NoteCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     handlesGestures: Boolean = true,
-    parentTitle: String? = null
+    parentTitle: String? = null,
+    modifier: Modifier = Modifier
 ) {
     val mediaStorageHelper: com.emberr.domain.util.media.MediaStorageHelper = koinInject()
     val bgColor = when {
@@ -1520,7 +1521,7 @@ fun NoteCard(
     val hasHeader = hasCover || hasIcon
 
     Box(
-        modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(DefaultCornerShape)
+        modifier = modifier.fillMaxWidth().aspectRatio(1f).clip(DefaultCornerShape)
             .background(bgColor)
             .cardGestures(handlesGestures, onClick, onLongClick)
     ) {

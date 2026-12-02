@@ -43,7 +43,6 @@
     <string name="ai_chat_name">聊天名称</string>
     <string name="ai_delete_this_chat">删除此聊天？</string>
     <string name="ai_delete_this_chat_message">此聊天及其记录将被永久删除。</string>
-    <string name="ai_chat_options_title">聊天选项</string>
     <string name="ai_on_device_unavailable">此处无法使用设备端 AI</string>
     <string name="ai_model_local">本地</string>
     <string name="ai_model_unavailable">不可用</string>
