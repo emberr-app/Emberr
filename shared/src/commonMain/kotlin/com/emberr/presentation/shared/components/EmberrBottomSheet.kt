@@ -174,7 +174,8 @@ fun EmberrBottomSheet(
 
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides SheetBringIntoViewSpec,
-        LocalBottomBarInput provides null
+        LocalBottomBarInput provides null,
+        LocalMobileMenuScrim provides null
     ) {
         if (isDesktopPlatform) {
             EmberrFloatingDialog(
@@ -335,6 +336,7 @@ private fun EmberrModalBottomSheet(
         confirmValueChange = { newValue -> newValue != SheetValue.Hidden || latestIsDismissible }
     )
     val nonScrollingAreaDragRelay = rememberScrollableState { 0f }
+    val sheetMenuScrim = remember { MobileMenuScrimState() }
     val keepScrolledContentAwayFromSheet = remember { KeepScrolledContentAwayFromSheet() }
     val sheetContentHazeState = remember { HazeState() }
     val hasHeader = title != null || subtitle != null
@@ -437,7 +439,8 @@ private fun EmberrModalBottomSheet(
                 ) {
                     CompositionLocalProvider(
                         LocalIndication provides NoRippleIndicationNodeFactory,
-                        LocalEmberrSheetHeaderSpace provides headerSpace.takeUnless { scrollsContent }
+                        LocalEmberrSheetHeaderSpace provides headerSpace.takeUnless { scrollsContent },
+                        LocalMobileMenuScrim provides sheetMenuScrim
                     ) {
                         content { action -> closeAnd(action) }
                     }
@@ -458,6 +461,8 @@ private fun EmberrModalBottomSheet(
                             .onSizeChanged { size -> headerHeightPx = size.height }
                     )
                 }
+
+                MobileMenuScrim(sheetMenuScrim, modifier = Modifier.matchParentSize())
             }
         }
     }

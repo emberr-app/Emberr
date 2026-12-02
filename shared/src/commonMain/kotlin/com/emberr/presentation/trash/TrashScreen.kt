@@ -1,5 +1,15 @@
 package com.emberr.presentation.trash
 
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.MobileMenuPlacement
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.clickable
@@ -55,12 +65,11 @@ import emberr.shared.generated.resources.trash_empty_trash_question
 import emberr.shared.generated.resources.trash_empty_trash_subtitle
 import emberr.shared.generated.resources.trash_empty_trash_tooltip
 import emberr.shared.generated.resources.trash_is_empty
-import emberr.shared.generated.resources.trash_manage_note
-import emberr.shared.generated.resources.trash_manage_note_subtitle
 import emberr.shared.generated.resources.trash_restore_note
 import emberr.shared.generated.resources.trash_title
 import org.jetbrains.compose.resources.stringResource
 
+private val TrashCardShape = RoundedCornerShape(12.dp)
 private val HORIZONTAL_PADDING = 16.dp
 
 @Composable
@@ -70,7 +79,14 @@ fun TrashScreen(
 ) {
     val trashedNotes by viewModel.trashedNotes.collectAsState()
     val parentTitlesByNoteId by viewModel.parentTitlesByNoteId.collectAsState()
-    var selectedNoteToManage by remember { mutableStateOf<NoteMetadataEntity?>(null) }
+    var noteToManage by remember { mutableStateOf<NoteMetadataEntity?>(null) }
+    var isManageMenuOpen by remember { mutableStateOf(false) }
+    val manageMenuAnchor = rememberMobileMenuAnchor()
+    val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
+    val openManageMenu = { note: NoteMetadataEntity ->
+        noteToManage = note
+        isManageMenuOpen = true
+    }
     var showEmptyTrashConfirm by remember { mutableStateOf(false) }
 
     val density = LocalDensity.current
@@ -87,7 +103,7 @@ fun TrashScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().mobileMenuArea(manageMenuAnchor)) {
         if (trashedNotes.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -132,9 +148,12 @@ fun TrashScreen(
                         NoteCard(
                             note = note,
                             isSelected = false,
-                            onClick = { selectedNoteToManage = note },
-                            onLongClick = { selectedNoteToManage = note },
-                            parentTitle = parentTitlesByNoteId[note.noteId]
+                            onClick = { openManageMenu(note) },
+                            onLongClick = { openManageMenu(note) },
+                            parentTitle = parentTitlesByNoteId[note.noteId],
+                            modifier = Modifier
+                                .mobileMenuTrigger(manageMenuAnchor)
+                                .opensMobileMenuOnHold(manageMenuAnchor, holdMillis = longPressMillis) { openManageMenu(note) }
                         )
                     }
                 }
@@ -180,20 +199,15 @@ fun TrashScreen(
             )
         }
 
-        ManageNoteBottomSheet(
-            expanded = selectedNoteToManage != null,
-            onDismiss = { selectedNoteToManage = null },
-            onRestore = {
-                val noteId = selectedNoteToManage?.noteId ?: return@ManageNoteBottomSheet
-                selectedNoteToManage = null
-                viewModel.restoreNote(noteId)
-            },
-            onPermanentlyDelete = {
-                val note = selectedNoteToManage ?: return@ManageNoteBottomSheet
-                selectedNoteToManage = null
-                viewModel.permanentlyDelete(note.noteId, note.filePath)
-            }
-        )
+        if (!isDesktopPlatform) {
+            TrashNoteMobileMenu(
+                anchor = manageMenuAnchor,
+                expanded = isManageMenuOpen,
+                onDismiss = { isManageMenuOpen = false },
+                onRestore = { noteToManage?.let { note -> viewModel.restoreNote(note.noteId) } },
+                onPermanentlyDelete = { noteToManage?.let { note -> viewModel.permanentlyDelete(note.noteId, note.filePath) } }
+            )
+        }
 
         EmptyTrashBottomSheet(
             expanded = showEmptyTrashConfirm,
@@ -268,44 +282,46 @@ private fun DesktopTrashNoteCard(
 }
 
 @Composable
-fun ManageNoteBottomSheet(
+private fun TrashNoteMobileMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onRestore: () -> Unit,
     onPermanentlyDelete: () -> Unit
 ) {
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = stringResource(Res.string.trash_manage_note),
-        subtitle = stringResource(Res.string.trash_manage_note_subtitle)
-    ) { closeAnd ->
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            BottomSheetActionItem(Icons.Default.Restore, stringResource(Res.string.trash_restore_note)) {
-                closeAnd(onRestore)
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 20.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
-
-            BottomSheetActionItem(
-                Icons.Default.DeleteForever,
-                stringResource(Res.string.trash_delete_permanently),
-                isDestructive = true
-            ) {
-                closeAnd(onPermanentlyDelete)
-            }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_cancel),
-                onClick = { closeAnd(onDismiss) },
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp)
-            )
-        }
+    fun closeMenuAnd(action: () -> Unit) {
+        onDismiss()
+        action()
     }
+
+    EmberrMobileMenu(
+        anchor = anchor,
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        cutoutShape = TrashCardShape,
+        placement = MobileMenuPlacement.TriggerAtFinger
+    ) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.trash_restore_note),
+            icon = { TrashMenuIcon(Icons.Default.Restore, MaterialTheme.colorScheme.onSurface) },
+            onClick = { closeMenuAnd(onRestore) }
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.trash_delete_permanently),
+            icon = { TrashMenuIcon(Icons.Default.DeleteForever, MaterialTheme.colorScheme.error) },
+            labelColor = MaterialTheme.colorScheme.error,
+            onClick = { closeMenuAnd(onPermanentlyDelete) }
+        )
+    }
+}
+
+@Composable
+private fun TrashMenuIcon(icon: ImageVector, tint: Color) {
+    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
 }
 
 @Composable

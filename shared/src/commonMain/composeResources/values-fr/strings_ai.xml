@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Nom du chat</string>
     <string name="ai_delete_this_chat">Supprimer ce chat ?</string>
     <string name="ai_delete_this_chat_message">Ce chat et son historique seront supprimés définitivement.</string>
-    <string name="ai_chat_options_title">Options du chat</string>
     <string name="ai_on_device_unavailable">L'IA locale n'est pas disponible ici</string>
     <string name="ai_model_local">Local</string>
     <string name="ai_model_unavailable">Indisponible</string>

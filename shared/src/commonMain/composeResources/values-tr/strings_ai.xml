@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Sohbet adı</string>
     <string name="ai_delete_this_chat">Bu sohbet silinsin mi?</string>
     <string name="ai_delete_this_chat_message">Bu sohbet ve geçmişi kalıcı olarak silinecek.</string>
-    <string name="ai_chat_options_title">Sohbet seçenekleri</string>
     <string name="ai_on_device_unavailable">Cihaz üzerinde yapay zeka burada kullanılamıyor</string>
     <string name="ai_model_local">Yerel</string>
     <string name="ai_model_unavailable">Kullanılamıyor</string>

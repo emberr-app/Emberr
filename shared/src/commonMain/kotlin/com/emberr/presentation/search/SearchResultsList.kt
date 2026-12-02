@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
@@ -288,7 +289,7 @@ private fun SearchResultOptionsMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
         cutoutShape = ResultShape,
-        opensAtTouch = true
+        placement = MobileMenuPlacement.Finger
     ) {
         if (result.canBeRenamed) {
             EmberrMobileMenuOption(

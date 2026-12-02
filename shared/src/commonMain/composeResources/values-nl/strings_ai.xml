@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Chatnaam</string>
     <string name="ai_delete_this_chat">Deze chat verwijderen?</string>
     <string name="ai_delete_this_chat_message">Deze chat en de geschiedenis worden definitief verwijderd.</string>
-    <string name="ai_chat_options_title">Chatopties</string>
     <string name="ai_on_device_unavailable">Lokale AI is hier niet beschikbaar</string>
     <string name="ai_model_local">Lokaal</string>
     <string name="ai_model_unavailable">Niet beschikbaar</string>

@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Tên cuộc trò chuyện</string>
     <string name="ai_delete_this_chat">Xóa cuộc trò chuyện này?</string>
     <string name="ai_delete_this_chat_message">Cuộc trò chuyện này và lịch sử của nó sẽ bị xóa vĩnh viễn.</string>
-    <string name="ai_chat_options_title">Tùy chọn trò chuyện</string>
     <string name="ai_on_device_unavailable">AI trên thiết bị không khả dụng ở đây</string>
     <string name="ai_model_local">Cục bộ</string>
     <string name="ai_model_unavailable">Không khả dụng</string>

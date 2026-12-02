@@ -1,8 +1,14 @@
 package com.emberr.presentation.ai.history
 
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,10 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.domain.ai.chat.ChatSession
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.ai.components.ModelOptionCard
 import com.emberr.presentation.ai.components.clickableWithoutMobileRipple
 import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
@@ -45,13 +49,11 @@ import com.emberr.presentation.shared.components.shownChatTitle
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_chat_name
 import emberr.shared.generated.resources.ai_chat_options
-import emberr.shared.generated.resources.ai_chat_options_title
 import emberr.shared.generated.resources.ai_delete_this_chat
 import emberr.shared.generated.resources.ai_delete_this_chat_message
 import emberr.shared.generated.resources.ai_rename
 import emberr.shared.generated.resources.ai_rename_chat
 import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_delete
 import emberr.shared.generated.resources.common_save
 import org.jetbrains.compose.resources.stringResource
@@ -65,11 +67,21 @@ internal fun ChatSessionRow(
     onDelete: () -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    val optionsMenuAnchor = rememberMobileMenuAnchor()
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val chatOptionsButton: @Composable () -> Unit = {
-        Box {
+        Box(
+            modifier = if (isDesktopPlatform) {
+                Modifier
+            } else {
+                Modifier
+                    .mobileMenuArea(optionsMenuAnchor)
+                    .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                    .opensMobileMenuOnHold(optionsMenuAnchor) { showMenu = true }
+            }
+        ) {
             IconTooltip(text = stringResource(Res.string.ai_chat_options)) {
                 Icon(
                     Icons.Default.MoreVert,
@@ -101,6 +113,14 @@ internal fun ChatSessionRow(
                         }
                     )
                 }
+            } else {
+                ChatSessionOptionsMenu(
+                    anchor = optionsMenuAnchor,
+                    expanded = showMenu,
+                    onDismiss = { showMenu = false },
+                    onRenameClick = { showRenameDialog = true },
+                    onDeleteClick = { showDeleteConfirm = true }
+                )
             }
         }
     }
@@ -118,19 +138,11 @@ internal fun ChatSessionRow(
             label = shownChatTitle(session.title),
             subtitle = session.messages.lastOrNull()?.text.orEmpty(),
             isSelected = isActive,
+            showsSelectedDot = false,
             labelMaxLines = 1,
             subtitleMaxLines = 1,
             trailing = chatOptionsButton,
             onClick = onClick
-        )
-    }
-
-    if (!isDesktopPlatform) {
-        ChatSessionOptionsBottomSheet(
-            expanded = showMenu,
-            onDismiss = { showMenu = false },
-            onRenameClick = { showRenameDialog = true },
-            onDeleteClick = { showDeleteConfirm = true }
         )
     }
 
@@ -206,38 +218,30 @@ internal fun ChatSessionRow(
 }
 
 @Composable
-private fun ChatSessionOptionsBottomSheet(
+private fun ChatSessionOptionsMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onRenameClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = stringResource(Res.string.ai_chat_options_title),
-    ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth()) {
-            ModelOptionCard(
-                icon = { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
-                title = stringResource(Res.string.ai_rename),
-                subtitle = null,
-                onClick = { closeAnd { onRenameClick() } }
-            )
-            Spacer(Modifier.height(10.dp))
-            ModelOptionCard(
-                icon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp)) },
-                title = stringResource(Res.string.common_delete),
-                subtitle = null,
-                onClick = { closeAnd { onDeleteClick() } }
-            )
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { closeAnd { } },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(top = 12.dp)
-            )
-        }
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.ai_rename),
+            icon = { Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
+            onClick = {
+                onDismiss()
+                onRenameClick()
+            }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.common_delete),
+            icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp)) },
+            labelColor = MaterialTheme.colorScheme.error,
+            onClick = {
+                onDismiss()
+                onDeleteClick()
+            }
+        )
     }
 }

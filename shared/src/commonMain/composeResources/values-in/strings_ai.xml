@@ -43,7 +43,6 @@
     <string name="ai_chat_name">Nama obrolan</string>
     <string name="ai_delete_this_chat">Hapus obrolan ini?</string>
     <string name="ai_delete_this_chat_message">Obrolan ini beserta riwayatnya akan dihapus secara permanen.</string>
-    <string name="ai_chat_options_title">Opsi obrolan</string>
     <string name="ai_on_device_unavailable">AI di perangkat tidak tersedia di sini</string>
     <string name="ai_model_local">Lokal</string>
     <string name="ai_model_unavailable">Tidak tersedia</string>
