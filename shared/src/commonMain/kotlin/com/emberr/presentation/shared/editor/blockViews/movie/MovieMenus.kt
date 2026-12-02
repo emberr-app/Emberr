@@ -1,5 +1,9 @@
 package com.emberr.presentation.shared.editor.blockViews.movie
 
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.orHighContrastLine
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -96,6 +100,7 @@ internal fun MovieMenu(
 
 @Composable
 internal fun MovieOptionsMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     title: String,
     onDismiss: () -> Unit,
@@ -104,6 +109,37 @@ internal fun MovieOptionsMenu(
     deleteLabel: String,
     onDelete: () -> Unit
 ) {
+    if (!isDesktopPlatform) {
+        fun closeMenuAnd(action: () -> Unit) {
+            onDismiss()
+            action()
+        }
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorInset = BlockOptionsMenuAnchorInset) {
+            if (onChangeTitle != null) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.movie_change_title),
+                    icon = { MovieMobileMenuIcon(Res.drawable.search, MaterialTheme.colorScheme.onSurface) },
+                    onClick = { closeMenuAnd(onChangeTitle) }
+                )
+            }
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.movie_refresh_details),
+                icon = { MovieMobileMenuIcon(Res.drawable.refresh_cw, MaterialTheme.colorScheme.onSurface) },
+                onClick = { closeMenuAnd(onRefreshDetails) }
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+            )
+            EmberrMobileMenuOption(
+                label = deleteLabel,
+                icon = { MovieMobileMenuIcon(Res.drawable.trash, MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { closeMenuAnd(onDelete) }
+            )
+        }
+        return
+    }
     MovieMenu(expanded = expanded, title = title, onDismiss = onDismiss) { closeAnd ->
         if (onChangeTitle != null) {
             MovieMenuOption(label = stringResource(Res.string.movie_change_title), icon = Res.drawable.search, onClick = { closeAnd(onChangeTitle) })
@@ -116,6 +152,13 @@ internal fun MovieOptionsMenu(
             onClick = { closeAnd(onDelete) }
         )
     }
+}
+
+internal val BlockOptionsMenuAnchorInset = 11.dp
+
+@Composable
+private fun MovieMobileMenuIcon(icon: DrawableResource, tint: Color) {
+    Icon(painter = painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
 }
 
 @Composable

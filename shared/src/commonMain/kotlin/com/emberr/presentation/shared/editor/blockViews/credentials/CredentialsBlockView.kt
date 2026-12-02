@@ -1,5 +1,13 @@
 package com.emberr.presentation.shared.editor.blockViews.credentials
 
+import com.emberr.presentation.shared.editor.blockViews.movie.BlockOptionsMenuAnchorInset
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,8 +55,6 @@ import com.emberr.domain.model.CredentialsEdit
 import com.emberr.domain.model.openableLoginUrl
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.LocalSitsOnCard
@@ -72,7 +78,6 @@ import emberr.shared.generated.resources.credentials_open
 import emberr.shared.generated.resources.credentials_open_sign_in_page
 import emberr.shared.generated.resources.credentials_options
 import emberr.shared.generated.resources.credentials_untitled
-import emberr.shared.generated.resources.editor_block_credentials
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.square_arrow_out_up_right
@@ -240,7 +245,6 @@ private fun CredentialsViewHeader(
     val openableUrl = openableLoginUrl(block.loginUrl)
     var isMenuOpen by remember { mutableStateOf(false) }
     val untitledCredentials = stringResource(Res.string.credentials_untitled)
-    val credentialsBlockName = stringResource(Res.string.editor_block_credentials)
     val clipboardManager = LocalClipboardManager.current
     val copiedUrlMessage = stringResource(Res.string.credentials_copied_url)
     val hasLoginUrl = block.loginUrl.isNotBlank()
@@ -287,16 +291,27 @@ private fun CredentialsViewHeader(
         }
         if (showsOptions) {
             if (openableUrl != null) Spacer(modifier = Modifier.width(8.dp))
-            Box {
+            val optionsMenuAnchor = rememberMobileMenuAnchor()
+            Box(
+                modifier = if (isDesktopPlatform) {
+                    Modifier
+                } else {
+                    Modifier
+                        .mobileMenuArea(optionsMenuAnchor)
+                        .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                        .opensMobileMenuOnHold(optionsMenuAnchor) { runAfterKeyboardCloses { isMenuOpen = true } }
+                }
+            ) {
                 CredentialIconButton(
                     painter = painterResource(Res.drawable.ellipsis),
                     description = stringResource(Res.string.credentials_options),
+                    showsRipple = isDesktopPlatform,
                     onClick = { runAfterKeyboardCloses { isMenuOpen = true } },
                     modifier = Modifier.alpha(if (!isDesktopPlatform || isCardHovered || isMenuOpen) 1f else 0f)
                 )
                 CredentialsOptionsMenu(
+                    anchor = optionsMenuAnchor,
                     expanded = isMenuOpen,
-                    title = block.serviceName.ifBlank { credentialsBlockName },
                     updatedAt = block.updatedAt,
                     onDismiss = { isMenuOpen = false },
                     onEditFields = onEditFields,
@@ -355,8 +370,8 @@ internal fun editedAgoText(updatedAtMillis: Long, nowMillis: Long): String {
 
 @Composable
 private fun CredentialsOptionsMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
-    title: String,
     updatedAt: Long,
     onDismiss: () -> Unit,
     onEditFields: () -> Unit,
@@ -413,29 +428,33 @@ private fun CredentialsOptionsMenu(
             }
         }
     } else {
-        EmberrBottomSheet(
-            expanded = expanded,
-            onDismiss = onDismiss,
-            title = title,
-            subtitle = editedText,
-            contentHorizontalPadding = 0.dp
-        ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                EmberrBottomSheetOption(
-                    label = stringResource(Res.string.credentials_edit_fields),
-                    icon = { optionIcon(editIcon) },
-                    outerHorizontalPadding = SheetRowInset,
-                    onClick = { closeAnd(onEditFields) }
-                )
-                if (onCopyUrl != null) {
-                    EmberrBottomSheetOption(
-                        label = stringResource(Res.string.credentials_copy_url),
-                        icon = { optionIcon(copyIcon) },
-                        outerHorizontalPadding = SheetRowInset,
-                        onClick = { closeAnd(onCopyUrl) }
-                    )
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorInset = BlockOptionsMenuAnchorInset) {
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.credentials_edit_fields),
+                icon = { optionIcon(editIcon) },
+                onClick = {
+                    onDismiss()
+                    onEditFields()
                 }
-                SheetCloseButton(onClick = { closeAnd { } })
+            )
+            if (onCopyUrl != null) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.credentials_copy_url),
+                    icon = { optionIcon(copyIcon) },
+                    onClick = {
+                        onDismiss()
+                        onCopyUrl()
+                    }
+                )
+            }
+            if (editedText != null) {
+                CredentialsDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text(
+                    text = editedText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                )
             }
         }
     }

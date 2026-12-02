@@ -1,5 +1,10 @@
 package com.emberr.presentation.shared.editor.blockViews.movie
 
+import androidx.compose.foundation.LocalIndication
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -258,7 +263,19 @@ internal fun MovieTicketCard(
             )
             TitleSelectionCheckbox(isSelected = watchlistSelection.isSelected, modifier = cornerModifier)
         } else if (editor != null) {
-            Box(modifier = cornerModifier) {
+            val optionsMenuAnchor = rememberMobileMenuAnchor()
+            Box(
+                modifier = cornerModifier.then(
+                    if (isDesktopPlatform) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .mobileMenuArea(optionsMenuAnchor)
+                            .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                            .opensMobileMenuOnHold(optionsMenuAnchor) { runAfterKeyboardCloses { isMenuOpen = true } }
+                    }
+                )
+            ) {
                 if (!isDesktopPlatform || isHovered || isMenuOpen) {
                     val optionsLabel = stringResource(Res.string.movie_options)
                     IconTooltip(text = optionsLabel) {
@@ -268,13 +285,17 @@ internal fun MovieTicketCard(
                             tint = MaterialTheme.colorScheme.outline,
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .clickable { runAfterKeyboardCloses { isMenuOpen = true } }
-                                .padding(6.dp)
-                                .size(16.dp)
+                                .clickable(
+                                    interactionSource = null,
+                                    indication = if (isDesktopPlatform) LocalIndication.current else null
+                                ) { runAfterKeyboardCloses { isMenuOpen = true } }
+                                .padding(if (isDesktopPlatform) 6.dp else BlockOptionsMenuAnchorInset)
+                                .size(if (isDesktopPlatform) 16.dp else 18.dp)
                         )
                     }
                 }
                 MovieOptionsMenu(
+                    anchor = optionsMenuAnchor,
                     expanded = isMenuOpen,
                     title = details.title,
                     onDismiss = { isMenuOpen = false },

@@ -1,5 +1,9 @@
 package com.emberr.presentation.shared.components
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import com.emberr.ui.theme.LocalAppIsDark
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
@@ -113,6 +117,16 @@ private val MobileMenuHighlightInset = 2.dp
 private val MobileMenuHighlightCornerRadius = 12.dp
 private val MobileMenuHighlightSpring = spring<Float>(stiffness = Spring.StiffnessMedium)
 
+object MobileMenuPressClaim {
+    private var claimedPointer: PointerId? = null
+
+    internal fun claim(pointer: PointerId) {
+        claimedPointer = pointer
+    }
+
+    fun isClaimed(pointer: PointerId): Boolean = claimedPointer == pointer
+}
+
 enum class MobileMenuPlacement { Trigger, Finger, TriggerAtFinger, Highlight }
 
 @Stable
@@ -161,6 +175,7 @@ fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) 
         animationSpec = tween(MobileMenuScrimFadeMillis)
     )
     var scrimOriginInWindow by remember { mutableStateOf(Offset.Zero) }
+    val liftedTriggerTint = if (LocalAppIsDark.current) null else MaterialTheme.colorScheme.onSurface
     if (scrimAlpha == 0f) return
 
     Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { scrimOriginInWindow = it.positionInWindow() }) {
@@ -170,10 +185,14 @@ fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) 
             drawRect(Color.Black.copy(alpha = scrimAlpha))
             val liftedTriggerAlpha = 1f - cutoutFill
             translate(cutout.left, cutout.top) {
-                if (liftedTriggerAlpha >= 1f) {
+                if (liftedTriggerAlpha >= 1f && liftedTriggerTint == null) {
                     drawLayer(liftedTrigger)
                 } else if (liftedTriggerAlpha > 0f) {
-                    drawContext.canvas.saveLayer(Rect(Offset.Zero, cutout.size), Paint().apply { alpha = liftedTriggerAlpha })
+                    val liftedTriggerPaint = Paint().apply {
+                        alpha = liftedTriggerAlpha
+                        if (liftedTriggerTint != null) colorFilter = ColorFilter.tint(liftedTriggerTint, BlendMode.SrcIn)
+                    }
+                    drawContext.canvas.saveLayer(Rect(Offset.Zero, cutout.size), liftedTriggerPaint)
                     drawLayer(liftedTrigger)
                     drawContext.canvas.restore()
                 }
@@ -252,6 +271,7 @@ fun Modifier.opensMobileMenuOnHold(
                 }
                 if (endedBeforeHold != null) return@awaitEachGesture
 
+                MobileMenuPressClaim.claim(down.id)
                 triggerHapticFeedback()
                 latestOnOpen()
                 while (true) {
@@ -279,6 +299,7 @@ fun EmberrMobileMenu(
     leftShift: Dp = 0.dp,
     cutoutShape: Shape? = null,
     placement: MobileMenuPlacement = MobileMenuPlacement.Trigger,
+    anchorInset: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
@@ -346,7 +367,9 @@ fun EmberrMobileMenu(
                             .size(with(density) { DpSize(highlightInTrigger.width.toDp(), highlightInTrigger.height.toDp()) })
                     ) { menuPopup() }
                 }
-                touchPositionInTrigger == null -> menuPopup()
+                touchPositionInTrigger == null -> {
+                    Box(modifier = Modifier.fillMaxSize().padding(anchorInset)) { menuPopup() }
+                }
                 placement == MobileMenuPlacement.Finger -> {
                     Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
                 }
