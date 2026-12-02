@@ -89,6 +89,7 @@ import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.valueAsText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.LocalImageOverlay
+import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrCheckbox
 import com.emberr.presentation.shared.components.EmberrSearchTextField
@@ -201,7 +202,8 @@ fun DailyTimelineDialog(
         var fullScreenOverlayContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
 
         CompositionLocalProvider(
-            LocalImageOverlay provides { content -> fullScreenOverlayContent = content }
+            LocalImageOverlay provides { content -> fullScreenOverlayContent = content },
+            LocalBottomBarInput provides null
         ) {
             val hazeState = remember { HazeState() }
             val dialogBackgroundColor = if (LocalAppIsDark.current) {

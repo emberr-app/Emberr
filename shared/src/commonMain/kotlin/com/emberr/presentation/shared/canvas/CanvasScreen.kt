@@ -1749,8 +1749,7 @@ fun CanvasScreen(
                         onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
                         onToggleFavorite = { viewModel.toggleFavorite() },
                         onOpenAsStickyNote = { StickyNoteWindowBus.open(noteId) },
-                        onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) },
-                        usesBottomBarInput = !isFullScreen
+                        onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
                     )
                     if (onToggleFullScreen != null) {
                         CanvasFullScreenButton(hazeState = hazeState, isFullScreen = isFullScreen, onToggle = onToggleFullScreen)
