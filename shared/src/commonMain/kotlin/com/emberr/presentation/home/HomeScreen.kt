@@ -82,6 +82,7 @@ import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.EmberrPillShadowAmbientColor
 import com.emberr.presentation.shared.components.EmberrPillShadowSpotColor
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.MobileStartTitleExtraPadding
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
@@ -1145,6 +1146,7 @@ fun HomeScreen(
                     { showSpaceOptions = true }
                 },
                 titleModifier = Modifier
+                    .padding(start = MobileStartTitleExtraPadding)
                     .mobileMenuLiftedTrigger(spaceMenuAnchor)
                     .opensMobileMenuOnHold(spaceMenuAnchor) { showSpaceOptions = true },
                 showBackButton = false,
