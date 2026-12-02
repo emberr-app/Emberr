@@ -5,9 +5,6 @@
     <string name="canvas_rename">Переименовать</string>
     <string name="canvas_open_as_sticky_note">Открыть как стикер</string>
     <string name="canvas_move_to_trash">Переместить в корзину</string>
-    <string name="canvas_add_to_favorites">Добавить в избранное</string>
-    <string name="canvas_remove_from_favorites">Убрать из избранного</string>
-    <string name="canvas_sheet_title">Холст</string>
     <string name="canvas_rename_canvas">Переименовать холст</string>
     <string name="canvas_rename_canvas_named">Переименовать холст «%1$s»</string>
     <string name="canvas_title_placeholder">Название холста...</string>

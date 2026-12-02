@@ -1480,13 +1480,13 @@ fun EmberrApp(
                         onDismiss = { shareViewModel.dismiss() }
                     )
 
-                    MobileMenuScrim(mobileMenuScrim)
-
                     fullScreenContent?.let { content ->
                         Box(modifier = Modifier.fillMaxSize().hazeSource(state = hazeState, zIndex = FULL_SCREEN_OVERLAY_BLUR_Z_INDEX)) {
                             content()
                         }
                     }
+
+                    MobileMenuScrim(mobileMenuScrim)
 
                     AnimatedVisibility(
                         visible = !isOnboardingCompleted,

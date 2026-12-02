@@ -5,9 +5,6 @@
     <string name="canvas_rename">이름 변경</string>
     <string name="canvas_open_as_sticky_note">스티커 메모로 열기</string>
     <string name="canvas_move_to_trash">휴지통으로 이동</string>
-    <string name="canvas_add_to_favorites">즐겨찾기에 추가</string>
-    <string name="canvas_remove_from_favorites">즐겨찾기에서 제거</string>
-    <string name="canvas_sheet_title">캔버스</string>
     <string name="canvas_rename_canvas">캔버스 이름 변경</string>
     <string name="canvas_rename_canvas_named">캔버스 ‘%1$s’ 이름 변경</string>
     <string name="canvas_title_placeholder">캔버스 제목...</string>
