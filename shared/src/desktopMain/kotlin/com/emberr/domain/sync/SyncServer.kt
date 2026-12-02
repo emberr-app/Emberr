@@ -159,6 +159,7 @@ fun startSyncServer(
                 if (call.rejectedUnacceptableRequest(settingsManager, seal)) return@post
 
                 pairingState.unpairLocally()
+                syncRepository.forgetChangesWaitingToRetry()
                 call.respondSealed(seal)
             }
 

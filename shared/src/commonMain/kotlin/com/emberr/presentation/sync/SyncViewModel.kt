@@ -11,6 +11,7 @@ import com.emberr.domain.sync.LanSyncLog
 import com.emberr.domain.sync.LanSyncSchemaMismatchException
 import com.emberr.domain.sync.LanSyncServerController
 import com.emberr.domain.sync.SyncClient
+import com.emberr.domain.sync.SyncEnvelope
 import com.emberr.domain.sync.SyncPairingData
 import com.emberr.domain.sync.SyncPairingState
 import com.emberr.domain.sync.SyncRepository
@@ -18,17 +19,28 @@ import com.emberr.domain.sync.SyncServerStatus
 import com.emberr.domain.sync.mustStartOverWithDesktop
 import com.emberr.domain.sync.sinceWithSafetyOverlap
 import com.emberr.domain.util.system.isDesktopPlatform
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val MEDIA_RECONCILE_INTERVAL_MS = 60_000L
+private val STOPPED_SYNC_MAX_WAIT = 10.seconds
 
 class SyncViewModel(
     private val syncRepository: SyncRepository,
@@ -46,6 +58,9 @@ class SyncViewModel(
 
     // Prevents concurrent sync cycles (e.g. manual trigger vs background watchdog) from executing simultaneously.
     private val syncMutex = Mutex()
+
+    @Volatile
+    private var runningSync: Job? = null
 
     // Single client instance reused across all sync cycles to avoid leaking HTTP resources.
     private val syncClient = SyncClient(settingsManager, hmacSigner, syncEncryptionManager)
@@ -102,6 +117,7 @@ class SyncViewModel(
         val encryptionKey = generateSecureToken() + generateSecureToken()
         settingsManager.saveSyncAuthToken(token)
         settingsManager.saveSyncEncryptionKey(encryptionKey)
+        viewModelScope.launch { syncRepository.forgetChangesWaitingToRetry() }
         return SyncPairingData(
             ipAddress = getLocalNetworkIp(),
             port = settingsManager.getSyncPort(),
@@ -118,6 +134,7 @@ class SyncViewModel(
         settingsManager.saveLastPushedTimestamp(0L)
         settingsManager.saveLastFetchedTimestamp(0L)
         pairingState.markPaired()
+        viewModelScope.launch { syncRepository.forgetChangesWaitingToRetry() }
     }
 
     private fun startOverIfThisIsADifferentDesktop(reportedDesktopId: String?, thisSyncStartedFromScratch: Boolean): Boolean {
@@ -146,6 +163,7 @@ class SyncViewModel(
             }
 
             pairingState.unpairLocally()
+            syncRepository.forgetChangesWaitingToRetry()
             lanSyncServerController.stopNow()
             _syncStatus.value = LanSyncStatus.Idle
         }
@@ -162,9 +180,13 @@ class SyncViewModel(
             }
 
             if (!syncMutex.tryLock()) {
-                _syncStatus.value = LanSyncStatus.AlreadyInProgress
-                return@launch
+                runningSync?.cancelAndJoin()
+                if (withTimeoutOrNull(STOPPED_SYNC_MAX_WAIT) { syncMutex.lock() } == null) {
+                    _syncStatus.value = LanSyncStatus.AlreadyInProgress
+                    return@launch
+                }
             }
+            runningSync = coroutineContext.job
 
             _syncStatus.value = LanSyncStatus.Syncing
 
@@ -177,10 +199,7 @@ class SyncViewModel(
             try {
                 val localChanges = syncRepository.collectLocalChanges(sinceWithSafetyOverlap(lastPushedTimestamp), uploadMedia = true)
                 val pushedCleanly = syncClient.pushChanges(localChanges)
-                if (pushedCleanly) {
-                    settingsManager.saveLastPushedTimestamp(syncStart)
-                    syncRepository.rememberChangesSentToDesktop(localChanges)
-                }
+                if (pushedCleanly) rememberCleanPush(syncStart, localChanges)
 
                 _syncStatus.value = LanSyncStatus.FetchingFromDesktop
                 val fetched = syncClient.fetchChanges(sinceWithSafetyOverlap(lastFetchedTimestamp))
@@ -203,13 +222,21 @@ class SyncViewModel(
             } catch (e: LanSyncSchemaMismatchException) {
                 LanSyncLog.e("manual sync blocked by schema mismatch: ${e.message}", e)
                 _syncStatus.value = LanSyncStatus.UpdateBothDevices
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 e.printStackTrace()
                 _syncStatus.value = LanSyncStatus.Failed(e.message)
             } finally {
+                runningSync = null
                 syncMutex.unlock()
             }
         }
+    }
+
+    private suspend fun rememberCleanPush(syncStart: Long, pushedChanges: List<SyncEnvelope>) = withContext(NonCancellable) {
+        settingsManager.saveLastPushedTimestamp(syncStart)
+        syncRepository.rememberChangesSentToDesktop(pushedChanges)
     }
 
     private suspend fun statusAfterCleanSync(changesWaitingOnDesktop: Int, successStatus: LanSyncStatus): LanSyncStatus {
@@ -239,12 +266,23 @@ class SyncViewModel(
         }
     }
 
+    private suspend fun performSilentSync(): Boolean? = coroutineScope {
+        val silentSync = async { runSilentSync() }
+        try {
+            silentSync.await()
+        } catch (stoppedForManualSync: CancellationException) {
+            ensureActive()
+            null
+        }
+    }
+
     // Returns null if skipped due to lock contention, preserving the current watchdog backoff state.
-    private suspend fun performSilentSync(): Boolean? = withContext(Dispatchers.IO) {
+    private suspend fun runSilentSync(): Boolean? = withContext(Dispatchers.IO) {
         // Obtains syncMutex to isolate background sync runs without locking local editor saves.
         if (!syncMutex.tryLock()) {
             return@withContext null
         }
+        runningSync = coroutineContext.job
         try {
             val syncStart = System.currentTimeMillis()
             val lastPushedTimestamp = settingsManager.getLastPushedTimestamp()
@@ -253,10 +291,7 @@ class SyncViewModel(
 
             val localChanges = syncRepository.collectLocalChanges(sinceWithSafetyOverlap(lastPushedTimestamp), uploadMedia = true)
             val pushedCleanly = syncClient.pushChanges(localChanges)
-            if (pushedCleanly) {
-                settingsManager.saveLastPushedTimestamp(syncStart)
-                syncRepository.rememberChangesSentToDesktop(localChanges)
-            }
+            if (pushedCleanly) rememberCleanPush(syncStart, localChanges)
 
             val fetched = syncClient.fetchChanges(sinceWithSafetyOverlap(lastFetchedTimestamp))
             val startedOver = startOverIfThisIsADifferentDesktop(
@@ -280,11 +315,14 @@ class SyncViewModel(
         } catch (_: java.net.ConnectException) {
             _syncStatus.value = LanSyncStatus.DesktopOffline
             false
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             _syncStatus.value = LanSyncStatus.SyncError(e.javaClass.simpleName)
             false
         } finally {
+            runningSync = null
             syncMutex.unlock()
         }
     }
