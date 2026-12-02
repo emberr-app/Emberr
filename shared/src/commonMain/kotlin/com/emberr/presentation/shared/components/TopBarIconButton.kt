@@ -212,7 +212,8 @@ data class TopBarIconButtonItem(
     val onClick: () -> Unit,
     val isSelected: Boolean = false,
     val iconSize: Dp? = null,
-    val tooltip: String? = null
+    val tooltip: String? = null,
+    val modifier: Modifier = Modifier
 )
 
 // Wraps multiple icons in a single pill Surface - shares one bg/shadow/border/haze instead of
@@ -354,7 +355,7 @@ private fun TopBarIconButtonGroupItem(
 ) {
     IconTooltip(text = item.tooltip, position = tooltipPosition) {
         Box(
-            modifier = Modifier
+            modifier = item.modifier
                 .size(44.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
