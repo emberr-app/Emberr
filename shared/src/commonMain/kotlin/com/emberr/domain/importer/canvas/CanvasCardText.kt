@@ -3,7 +3,6 @@ package com.emberr.domain.importer.canvas
 import com.emberr.domain.importer.ImportLinkResolver
 import com.emberr.domain.importer.ImportPaths
 import com.emberr.domain.importer.markdown.MarkdownToBlocks
-import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CheckboxBlock
@@ -58,7 +57,6 @@ internal object CanvasCardText {
             is NumberedListBlock -> "${block.number}. ${block.text}"
             is CheckboxBlock -> (if (block.isChecked) CHECKED_PREFIX else UNCHECKED_PREFIX) + block.text
             is CodeBlock -> block.code
-            is BookmarkBlock -> block.title?.let { title -> "$title (${block.url})" } ?: block.url
             is TableBlock -> block.rows.joinToString("\n") { row -> row.joinToString(TABLE_CELL_SEPARATOR) }
             is DocumentBlock -> block.fileName
             is SolidDividerBlock, is ThreeDotDividerBlock -> DIVIDER_LINE

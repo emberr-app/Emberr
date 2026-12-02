@@ -19,7 +19,6 @@ internal sealed interface InlinePart {
     data class Words(val styledText: StyledText) : InlinePart
     data class Attachment(val relativePath: String, val plainLinkFileName: String? = null) : InlinePart
     data class WebImage(val url: String, val altText: String) : InlinePart
-    data class Embed(val url: String) : InlinePart
 }
 
 internal class HtmlMedia(val part: InlinePart?, val fallbackText: String)
@@ -33,7 +32,7 @@ internal fun htmlMediaOf(tagName: String, tagAttributes: String, linkResolver: I
             val fileName = if (isExternalDestination(source)) "" else internalPathOf(source).substringAfterLast('/')
             HtmlMedia(imagePartOf(source, altText, linkResolver), fallbackText = altText.ifEmpty { fileName })
         }
-        "iframe" -> HtmlMedia(webAddressOf(source)?.let(InlinePart::Embed), fallbackText = source)
+        "iframe" -> HtmlMedia(part = null, fallbackText = source)
         else -> null
     }
 }

@@ -13,7 +13,6 @@ import com.emberr.domain.importer.markdown.ConvertedNote
 import com.emberr.domain.importer.markdown.ImportedNoteConverter
 import com.emberr.domain.importer.markdown.PendingAttachment
 import com.emberr.domain.importer.markdown.PendingWebImage
-import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.DocumentBlock
@@ -425,10 +424,9 @@ class MarkdownNotesImporter(
             if (mediaInfo != null && block is ImageBlock) {
                 block.copy(localFilePath = mediaInfo.localFileName, sourceUrl = webImage.url)
             } else {
-                BookmarkBlock(
+                TextBlock(
                     id = block.id,
-                    url = webImage.url,
-                    title = webImage.altText.takeIf { it.isNotBlank() && it != webImage.url },
+                    text = webImage.altText.takeIf { it.isNotBlank() && it != webImage.url }?.let { "$it (${webImage.url})" } ?: webImage.url,
                     indentationLevel = block.indentationLevel,
                     updatedAt = now
                 )
