@@ -45,6 +45,9 @@ import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
+import com.emberr.presentation.shared.components.LocalMobileMenuScrim
+import com.emberr.presentation.shared.components.MobileMenuScrim
+import com.emberr.presentation.shared.components.MobileMenuScrimState
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.LocalEmberrBlurSource
 import com.emberr.presentation.shared.components.isBlurFallbackForced
@@ -329,6 +332,7 @@ fun EmberrApp(
     }
 
     var fullScreenContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
+    val mobileMenuScrim = remember { MobileMenuScrimState() }
 
     var isStatusBarInsetReady by remember { mutableStateOf(isDesktopPlatform) }
     if (!isDesktopPlatform) {
@@ -349,7 +353,8 @@ fun EmberrApp(
         LocalDocumentPicker provides onPickDocument,
         LocalFileOpener provides onOpenFile,
         LocalNoteOpener provides if (isDesktopPlatform) null else { noteId -> navController.navigate(Screen.Note.createRoute(noteId)) },
-        LocalEmberrBlurSource provides if (isDesktopPlatform) null else hazeState
+        LocalEmberrBlurSource provides if (isDesktopPlatform) null else hazeState,
+        LocalMobileMenuScrim provides mobileMenuScrim
     ) {
         if (isDesktopPlatform) {
             var isOnboardingCompleted by remember { mutableStateOf(settingsManager.isOnboardingCompleted()) }
@@ -1459,6 +1464,8 @@ fun EmberrApp(
                         onCreateBlankNote = { shareViewModel.createNoteAndSave("") },
                         onDismiss = { shareViewModel.dismiss() }
                     )
+
+                    MobileMenuScrim(mobileMenuScrim)
 
                     fullScreenContent?.invoke()
 
