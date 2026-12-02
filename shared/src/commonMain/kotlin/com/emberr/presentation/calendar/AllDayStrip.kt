@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,13 +49,13 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
@@ -195,7 +194,6 @@ fun AllDayStrip(
     modifier: Modifier = Modifier
 ) {
     val layout = remember(events, windowDates) { layoutAllDayStrip(events, windowDates) }
-    val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     LaunchedEffect(events) {
         if (!dragState.isDragging) dragState.preview = null
@@ -298,7 +296,7 @@ fun AllDayStrip(
                         isSelected = bar.event.isSameOccurrenceAs(dragState.selectedEvent),
                         canBeChanged = !bar.event.isBirthday,
                         onLongPress = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            triggerHapticFeedback()
                             dragState.selectedEvent = bar.event
                         },
                         onDrag = { kind, dragX, pointerInWindow, pointerId ->
