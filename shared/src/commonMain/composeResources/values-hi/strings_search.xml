@@ -13,8 +13,6 @@
     <string name="search_pinned">पिन किए गए</string>
     <string name="search_in_parent">%1$s में</string>
     <string name="search_daily">दैनिक</string>
-    <string name="search_add_to_favorites">पसंदीदा में जोड़ें</string>
-    <string name="search_remove_from_favorites">पसंदीदा से हटाएँ</string>
     <plurals name="search_show_all_people">
         <item quantity="one">सभी %1$d व्यक्ति दिखाएँ</item>
         <item quantity="other">सभी %1$d लोग दिखाएँ</item>

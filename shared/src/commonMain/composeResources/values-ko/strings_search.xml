@@ -13,8 +13,6 @@
     <string name="search_pinned">고정됨</string>
     <string name="search_in_parent">%1$s 안</string>
     <string name="search_daily">데일리</string>
-    <string name="search_add_to_favorites">즐겨찾기에 추가</string>
-    <string name="search_remove_from_favorites">즐겨찾기에서 제거</string>
     <plurals name="search_show_all_people">
         <item quantity="other">%1$d명 모두 보기</item>
     </plurals>

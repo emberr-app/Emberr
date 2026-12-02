@@ -55,6 +55,8 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.translate
@@ -114,10 +116,13 @@ class MobileMenuAnchor {
     internal var openMenuDragSelection: MobileMenuDragSelection? = null
     internal var liftedTriggerLayer: GraphicsLayer? = null
 
-    internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?) {
+    internal var touchPositionInArea by mutableStateOf<Offset?>(null)
+
+    internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?, touchPositionInTrigger: Offset) {
         val area = areaCoordinates?.takeIf { it.isAttached } ?: return
         val trigger = triggerCoordinates?.takeIf { it.isAttached } ?: return
         triggerBounds = area.localBoundingBoxOf(trigger, clipBounds = false)
+        touchPositionInArea = area.localPositionOf(trigger, touchPositionInTrigger)
     }
 }
 
@@ -129,6 +134,7 @@ class MobileMenuScrimState {
     var isShown by mutableStateOf(false)
     var isHeldBySheet by mutableStateOf(false)
     var cutoutInWindow by mutableStateOf(Rect.Zero)
+    var cutoutShape by mutableStateOf<Shape?>(null)
     var liftedTrigger by mutableStateOf<GraphicsLayer?>(null)
 }
 
@@ -163,19 +169,23 @@ fun MobileMenuScrim(state: MobileMenuScrimState) {
                 }
             }
         } else {
+            val cutoutOutline = Path().apply {
+                val shape = state.cutoutShape
+                if (shape == null) {
+                    addRoundRect(RoundRect(cutout, CornerRadius(cutout.height / 2)))
+                } else {
+                    addOutline(shape.createOutline(cutout.size, layoutDirection, this@Canvas))
+                    translate(cutout.topLeft)
+                }
+            }
             val scrimWithCutout = Path().apply {
                 fillType = PathFillType.EvenOdd
                 addRect(Rect(Offset.Zero, size))
-                addRoundRect(RoundRect(cutout, CornerRadius(cutout.height / 2)))
+                addPath(cutoutOutline)
             }
             drawPath(scrimWithCutout, Color.Black.copy(alpha = scrimAlpha))
             if (cutoutFill > 0f) {
-                drawRoundRect(
-                    color = Color.Black.copy(alpha = scrimAlpha * cutoutFill),
-                    topLeft = cutout.topLeft,
-                    size = cutout.size,
-                    cornerRadius = CornerRadius(cutout.height / 2)
-                )
+                drawPath(cutoutOutline, Color.Black.copy(alpha = scrimAlpha * cutoutFill))
             }
         }
     }
@@ -189,8 +199,8 @@ fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor): Modifier = composed {
     onGloballyPositioned { triggerCoordinates = it }
         .pointerInput(anchor) {
             awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                anchor.recordTrigger(triggerCoordinates)
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                anchor.recordTrigger(triggerCoordinates, down.position)
             }
         }
 }
@@ -207,14 +217,18 @@ fun Modifier.mobileMenuLiftedTrigger(anchor: MobileMenuAnchor): Modifier = compo
     }
 }
 
-fun Modifier.opensMobileMenuOnHold(anchor: MobileMenuAnchor, onOpen: () -> Unit): Modifier = composed {
+fun Modifier.opensMobileMenuOnHold(
+    anchor: MobileMenuAnchor,
+    holdMillis: Long = MobileMenuHoldToOpenMillis,
+    onOpen: () -> Unit
+): Modifier = composed {
     val latestOnOpen by rememberUpdatedState(onOpen)
     var buttonCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     onGloballyPositioned { buttonCoordinates = it }
-        .pointerInput(anchor) {
+        .pointerInput(anchor, holdMillis) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                val endedBeforeHold = withTimeoutOrNull(MobileMenuHoldToOpenMillis) {
+                val endedBeforeHold = withTimeoutOrNull(holdMillis) {
                     while (true) {
                         val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                         if (!change.pressed || change.isConsumed) break
@@ -226,7 +240,7 @@ fun Modifier.opensMobileMenuOnHold(anchor: MobileMenuAnchor, onOpen: () -> Unit)
                 triggerHapticFeedback()
                 latestOnOpen()
                 while (true) {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
                     change.consume()
                     val positionOnScreen = buttonCoordinates?.takeIf { it.isAttached }?.localToScreen(change.position)
                     val openMenu = anchor.openMenuDragSelection
@@ -248,18 +262,22 @@ fun EmberrMobileMenu(
     modifier: Modifier = Modifier,
     dimsScreen: Boolean = true,
     leftShift: Dp = 0.dp,
+    cutoutShape: Shape? = null,
+    opensAtTouch: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
     val bounds = anchor.triggerBounds
     val triggerSize = with(density) { DpSize(bounds.width.toDp(), bounds.height.toDp()) }
-    val positionProvider = remember(density, leftShift) {
+    val touchPositionInTrigger = anchor.touchPositionInArea?.takeIf { opensAtTouch }?.minus(bounds.topLeft)
+    val positionProvider = remember(density, leftShift, opensAtTouch) {
         with(density) {
             MobileMenuPositionProvider(
                 gapPx = MobileMenuGapFromTrigger.roundToPx(),
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
-                leftShiftPx = leftShift.roundToPx()
+                leftShiftPx = leftShift.roundToPx(),
+                centersOnAnchor = opensAtTouch
             )
         }
     }
@@ -270,8 +288,9 @@ fun EmberrMobileMenu(
     menuVisibility.targetState = expanded
 
     if (scrim != null && expanded && dimsScreen) {
-        DisposableEffect(scrim, triggerBoundsInWindow) {
+        DisposableEffect(scrim, triggerBoundsInWindow, cutoutShape) {
             scrim.cutoutInWindow = triggerBoundsInWindow
+            scrim.cutoutShape = cutoutShape
             scrim.liftedTrigger = anchor.liftedTriggerLayer
             scrim.isShown = true
             onDispose { scrim.isShown = false }
@@ -285,12 +304,19 @@ fun EmberrMobileMenu(
             .onGloballyPositioned { triggerBoundsInWindow = Rect(it.positionInWindow(), it.size.toSize()) }
     ) {
         if (menuVisibility.currentState || menuVisibility.targetState) {
-            Popup(
-                popupPositionProvider = positionProvider,
-                onDismissRequest = onDismissRequest,
-                properties = PopupProperties(focusable = true)
-            ) {
-                MobileMenuSurface(anchor = anchor, visibleState = menuVisibility, modifier = modifier, content = content)
+            val menuPopup: @Composable () -> Unit = {
+                Popup(
+                    popupPositionProvider = positionProvider,
+                    onDismissRequest = onDismissRequest,
+                    properties = PopupProperties(focusable = true)
+                ) {
+                    MobileMenuSurface(anchor = anchor, visibleState = menuVisibility, modifier = modifier, content = content)
+                }
+            }
+            if (touchPositionInTrigger != null) {
+                Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
+            } else {
+                menuPopup()
             }
         }
     }
@@ -483,7 +509,8 @@ private class MobileMenuPositionProvider(
     private val gapPx: Int,
     private val shadowPaddingPx: Int,
     private val windowMarginPx: Int,
-    private val leftShiftPx: Int
+    private val leftShiftPx: Int,
+    private val centersOnAnchor: Boolean
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -494,10 +521,11 @@ private class MobileMenuPositionProvider(
         val menuWidth = popupContentSize.width - shadowPaddingPx * 2
         val menuHeight = popupContentSize.height - shadowPaddingPx * 2
 
-        val alignedMenuLeft = if (anchorBounds.left + menuWidth <= windowSize.width - windowMarginPx) {
-            anchorBounds.left
-        } else {
-            anchorBounds.right - menuWidth
+        val alignedMenuLeft = when {
+            centersOnAnchor -> (anchorBounds.left + anchorBounds.width / 2 - menuWidth / 2)
+                .coerceAtMost(windowSize.width - windowMarginPx - menuWidth)
+            anchorBounds.left + menuWidth <= windowSize.width - windowMarginPx -> anchorBounds.left
+            else -> anchorBounds.right - menuWidth
         }
         val menuLeft = (alignedMenuLeft - leftShiftPx).coerceAtLeast(windowMarginPx)
 

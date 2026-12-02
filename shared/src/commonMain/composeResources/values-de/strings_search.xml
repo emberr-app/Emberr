@@ -13,8 +13,6 @@
     <string name="search_pinned">Angeheftet</string>
     <string name="search_in_parent">in %1$s</string>
     <string name="search_daily">Tagesnotiz</string>
-    <string name="search_add_to_favorites">Zu Favoriten hinzufügen</string>
-    <string name="search_remove_from_favorites">Aus Favoriten entfernen</string>
     <plurals name="search_show_all_people">
         <item quantity="one">%1$d Person anzeigen</item>
         <item quantity="other">Alle %1$d Personen anzeigen</item>

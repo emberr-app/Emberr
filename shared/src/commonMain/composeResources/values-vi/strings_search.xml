@@ -13,8 +13,6 @@
     <string name="search_pinned">Đã ghim</string>
     <string name="search_in_parent">trong %1$s</string>
     <string name="search_daily">Hằng ngày</string>
-    <string name="search_add_to_favorites">Thêm vào Yêu thích</string>
-    <string name="search_remove_from_favorites">Xóa khỏi Yêu thích</string>
     <plurals name="search_show_all_people">
         <item quantity="other">Hiện tất cả %1$d người</item>
     </plurals>

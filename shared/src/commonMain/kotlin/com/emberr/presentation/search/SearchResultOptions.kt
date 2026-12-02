@@ -7,8 +7,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.search_add_to_favorites
-import emberr.shared.generated.resources.search_remove_from_favorites
+import emberr.shared.generated.resources.note_unfavorite
+import emberr.shared.generated.resources.note_favorite
 import org.jetbrains.compose.resources.stringResource
 
 private const val PINNED_BLOCKS_DAILY_NOTE_DATE = "global_pinned"
@@ -31,5 +31,5 @@ val NoteSearchResult.dailyDateToOpen: String?
 
 val NoteSearchResult.favoriteOptionLabel: String
     @Composable get() = stringResource(
-        if (note.isFavorite) Res.string.search_remove_from_favorites else Res.string.search_add_to_favorites
+        if (note.isFavorite) Res.string.note_unfavorite else Res.string.note_favorite
     )

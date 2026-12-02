@@ -13,8 +13,6 @@
     <string name="search_pinned">Закреплённые</string>
     <string name="search_in_parent">в «%1$s»</string>
     <string name="search_daily">Ежедневник</string>
-    <string name="search_add_to_favorites">Добавить в избранное</string>
-    <string name="search_remove_from_favorites">Убрать из избранного</string>
     <plurals name="search_show_all_people">
         <item quantity="one">Показать всех: %1$d</item>
         <item quantity="few">Показать всех: %1$d</item>
