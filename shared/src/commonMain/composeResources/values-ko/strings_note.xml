@@ -47,8 +47,6 @@
     <string name="note_align_center">가운데</string>
     <string name="note_align_right">오른쪽</string>
     <string name="note_align_justify">양쪽</string>
-    <string name="note_note_options">노트 옵션</string>
-    <string name="note_export_options">내보내기 옵션</string>
     <string name="note_paste_image_link">이미지 링크 붙여넣기</string>
     <string name="note_cover_image">커버 이미지</string>
     <string name="note_drag_image_to_reposition">이미지를 드래그해 위치 조정</string>

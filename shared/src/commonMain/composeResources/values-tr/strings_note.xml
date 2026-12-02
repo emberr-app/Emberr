@@ -47,8 +47,6 @@
     <string name="note_align_center">Orta</string>
     <string name="note_align_right">Sağ</string>
     <string name="note_align_justify">İki yana yasla</string>
-    <string name="note_note_options">Not seçenekleri</string>
-    <string name="note_export_options">Dışa aktarma seçenekleri</string>
     <string name="note_paste_image_link">Görsel bağlantısı yapıştırın</string>
     <string name="note_cover_image">Kapak görseli</string>
     <string name="note_drag_image_to_reposition">Konumlandırmak için görseli sürükleyin</string>

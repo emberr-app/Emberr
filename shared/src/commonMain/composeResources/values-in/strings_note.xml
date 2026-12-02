@@ -47,8 +47,6 @@
     <string name="note_align_center">Tengah</string>
     <string name="note_align_right">Kanan</string>
     <string name="note_align_justify">Rata kiri-kanan</string>
-    <string name="note_note_options">Opsi catatan</string>
-    <string name="note_export_options">Opsi ekspor</string>
     <string name="note_paste_image_link">Tempel tautan gambar</string>
     <string name="note_cover_image">Gambar sampul</string>
     <string name="note_drag_image_to_reposition">Seret gambar untuk mengatur posisi</string>

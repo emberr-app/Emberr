@@ -47,8 +47,6 @@
     <string name="note_align_center">Centro</string>
     <string name="note_align_right">Direita</string>
     <string name="note_align_justify">Justificado</string>
-    <string name="note_note_options">Opções da nota</string>
-    <string name="note_export_options">Opções de exportação</string>
     <string name="note_paste_image_link">Cole um link de imagem</string>
     <string name="note_cover_image">Imagem de capa</string>
     <string name="note_drag_image_to_reposition">Arraste a imagem para reposicionar</string>

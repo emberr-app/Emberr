@@ -1,5 +1,13 @@
 package com.emberr.presentation.home.note
 
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -96,7 +104,6 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.icons.NoteIconView
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import dev.chrisbanes.haze.HazeState
@@ -156,7 +163,6 @@ import com.emberr.data.local.prefs.SyncConstants
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.painter.Painter
 import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrSearchTextField
 import com.emberr.presentation.shared.components.EmberrSlider
 import com.emberr.presentation.shared.components.EmberrTextField
@@ -190,7 +196,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.common_back
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_untitled
 import emberr.shared.generated.resources.note_align_center
 import emberr.shared.generated.resources.note_align_justify
@@ -209,13 +214,11 @@ import emberr.shared.generated.resources.editor_template_placeholder_hint
 import emberr.shared.generated.resources.note_editing_template
 import emberr.shared.generated.resources.note_empty_note_placeholder
 import emberr.shared.generated.resources.note_export_note
-import emberr.shared.generated.resources.note_export_options
 import emberr.shared.generated.resources.note_favorite
 import emberr.shared.generated.resources.note_hide_word_count
 import emberr.shared.generated.resources.note_more_options
 import emberr.shared.generated.resources.note_move_to_trash
 import emberr.shared.generated.resources.note_no_emojis_found
-import emberr.shared.generated.resources.note_note_options
 import emberr.shared.generated.resources.note_note_width
 import emberr.shared.generated.resources.note_open_as_sticky_note
 import emberr.shared.generated.resources.note_options
@@ -242,8 +245,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-enum class MenuLevel { MAIN, EXPORT, ICON, COVER, ALIGNMENT }
 
 private val WordCountPillShape = RoundedCornerShape(20.dp)
 
@@ -341,6 +342,7 @@ fun NoteScreen(
     }
 
     var showOptionsMenu by remember { mutableStateOf(false) }
+    val optionsMenuAnchor = rememberMobileMenuAnchor()
     var subNotePanelId by remember { mutableStateOf<String?>(null) }
     var linkedPersonNoteId by remember { mutableStateOf<String?>(null) }
     val settingsManager: SettingsManager = org.koin.compose.koinInject()
@@ -889,7 +891,16 @@ fun NoteScreen(
                         }
                     },
                     actions = {
-                        Box {
+                        Box(
+                            modifier = if (isDesktopPlatform) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .mobileMenuArea(optionsMenuAnchor)
+                                    .mobileMenuTrigger(optionsMenuAnchor)
+                                    .opensMobileMenuOnHold(optionsMenuAnchor) { showOptionsMenu = true }
+                            }
+                        ) {
                             TopBarIconButton(
                                 icon = painterResource(Res.drawable.ellipsis),
                                 contentDescription = stringResource(Res.string.note_options),
@@ -942,6 +953,34 @@ fun NoteScreen(
                                         }
                                     )
                                 }
+                            } else {
+                                NoteOptionsMobileMenu(
+                                    anchor = optionsMenuAnchor,
+                                    expanded = showOptionsMenu,
+                                    isFavorite = isFavorite,
+                                    noteIcon = noteIcon,
+                                    hasCover = coverImagePath != null,
+                                    showWordCount = showWordCount,
+                                    blockAlignment = blockAlignment,
+                                    onDismiss = { showOptionsMenu = false },
+                                    onToggleFavorite = handleToggleFavorite,
+                                    onRemoveIcon = handleRemoveIcon,
+                                    onIconPicked = viewModel::updateIcon,
+                                    onUploadIcon = handleUploadIcon,
+                                    onAddCover = handleAddCover,
+                                    onRemoveCover = handleRemoveCover,
+                                    onPrebuiltCoverPicked = viewModel::applyPrebuiltCover,
+                                    coverLinkFetch = coverLinkFetch,
+                                    onCoverLinkSubmitted = viewModel::handleCoverLinkSubmitted,
+                                    onToggleWordCount = handleToggleWordCount,
+                                    onSetAlignment = handleSetAlignment,
+                                    onMoveToTrash = handleMoveToTrash,
+                                    onCopyPlain = handleCopyPlain,
+                                    onCopyMarkdown = handleCopyMarkdown,
+                                    isEditingTemplate = isEditingTemplate,
+                                    onDownloadMarkdown = handleDownloadMarkdown,
+                                    onDownloadPdf = handleDownloadPdf
+                                )
                             }
                         }
                     }
@@ -988,35 +1027,6 @@ fun NoteScreen(
                         onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
                         onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                         hazeState = hazeState
-                    )
-                }
-
-                if (!isDesktopPlatform) {
-                    NoteOptionsBottomSheet(
-                        expanded = showOptionsMenu,
-                        isFavorite = isFavorite,
-                        noteIcon = noteIcon,
-                        hasCover = coverImagePath != null,
-                        showWordCount = showWordCount,
-                        blockAlignment = blockAlignment,
-                        onDismiss = { showOptionsMenu = false },
-                        onToggleFavorite = handleToggleFavorite,
-                        onRemoveIcon = handleRemoveIcon,
-                        onIconPicked = viewModel::updateIcon,
-                        onUploadIcon = handleUploadIcon,
-                        isEditingTemplate = isEditingTemplate,
-                        onAddCover = handleAddCover,
-                        onRemoveCover = handleRemoveCover,
-                        onPrebuiltCoverPicked = viewModel::applyPrebuiltCover,
-                        coverLinkFetch = coverLinkFetch,
-                        onCoverLinkSubmitted = viewModel::handleCoverLinkSubmitted,
-                        onToggleWordCount = handleToggleWordCount,
-                        onSetAlignment = handleSetAlignment,
-                        onMoveToTrash = handleMoveToTrash,
-                        onCopyPlain = handleCopyPlain,
-                        onCopyMarkdown = handleCopyMarkdown,
-                        onDownloadMarkdown = handleDownloadMarkdown,
-                        onDownloadPdf = handleDownloadPdf
                     )
                 }
 
@@ -1996,9 +2006,14 @@ private fun AlignmentOptionIcon(option: AlignmentOption, isSelected: Boolean) {
     )
 }
 
+private enum class NoteOptionsSubmenu { EXPORT, ALIGNMENT }
+
+private enum class NoteOptionsSheet { ICON, COVER }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteOptionsBottomSheet(
+fun NoteOptionsMobileMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     isFavorite: Boolean,
     noteIcon: String?,
@@ -2018,164 +2033,115 @@ fun NoteOptionsBottomSheet(
     onToggleWordCount: () -> Unit,
     onSetAlignment: (TextAlignment) -> Unit,
     onMoveToTrash: () -> Unit,
-    onCopyPlain: () -> Unit = {},
-    onCopyMarkdown: () -> Unit = {},
-    isEditingTemplate: Boolean = false,
-    onDownloadMarkdown: () -> Unit = {},
-    onDownloadPdf: () -> Unit = {}
+    onCopyPlain: () -> Unit,
+    onCopyMarkdown: () -> Unit,
+    isEditingTemplate: Boolean,
+    onDownloadMarkdown: () -> Unit,
+    onDownloadPdf: () -> Unit
 ) {
-    var currentMenu by remember { mutableStateOf(MenuLevel.MAIN) }
+    var openSubmenu by remember { mutableStateOf<NoteOptionsSubmenu?>(null) }
+    var openSheet by remember { mutableStateOf<NoteOptionsSheet?>(null) }
 
-    // Reset back to MAIN once everything is fully closed
     LaunchedEffect(expanded) {
-        if (!expanded) {
-            delay(300.milliseconds)
-            currentMenu = MenuLevel.MAIN
-        }
+        if (!expanded) openSubmenu = null
     }
 
-    // --- Main options sheet (always the base layer while `expanded`) ---
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = stringResource(Res.string.note_note_options),
-    ) { closeAnd ->
-      CompositionLocalProvider(
-        LocalIndication provides NoRippleIndicationNodeFactory,
-        LocalRippleConfiguration provides null
-      ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.ghost_smile),
-                stringResource(Res.string.note_choose_icon)
-            ) { currentMenu = MenuLevel.ICON }
-
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.image),
-                stringResource(Res.string.note_cover_options)
-            ) { currentMenu = MenuLevel.COVER }
-
-            OptionsGroupDivider()
-
-            val wordCountText = if (showWordCount) stringResource(Res.string.note_hide_word_count) else stringResource(Res.string.note_show_word_count)
-            BottomSheetOptionItem(Icons.Default.FormatSize, wordCountText) {
-                onToggleWordCount()
-            }
-
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.textalign_left2),
-                stringResource(Res.string.note_alignment)
-            ) { currentMenu = MenuLevel.ALIGNMENT }
-
-            if (!isEditingTemplate) {
-                OptionsGroupDivider()
-                val favIcon = painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
-                val favText = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
-                BottomSheetOptionItem(favIcon, favText) { onToggleFavorite() }
-                BottomSheetOptionItem(
-                    painterResource(Res.drawable.share),
-                    stringResource(Res.string.note_export_note),
-                    iconSize = SquareFrameMenuIconSize
-                ) { currentMenu = MenuLevel.EXPORT }
-            }
-
-            OptionsGroupDivider()
-
-            BottomSheetOptionItem(
-                painterResource(Res.drawable.trash),
-                stringResource(Res.string.note_move_to_trash),
-                isDestructive = true
-            ) { closeAnd { onMoveToTrash() } }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth()
-                    .padding(top = 12.dp)
-            )
-        }
-      }
+    fun closeMenuAnd(action: () -> Unit) {
+        onDismiss()
+        action()
     }
 
-    // --- Export sub-sheet, stacked on top ---
-    EmberrBottomSheet(
-        expanded = currentMenu == MenuLevel.EXPORT,
-        onDismiss = { currentMenu = MenuLevel.MAIN },
-        title = stringResource(Res.string.note_export_options),
-    ) { closeAnd ->
-      CompositionLocalProvider(
-        LocalIndication provides NoRippleIndicationNodeFactory,
-        LocalRippleConfiguration provides null
-      ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            BottomSheetOptionItem(painterResource(Res.drawable.copy), stringResource(Res.string.note_copy_text)) {
-                closeAnd { onCopyPlain(); onDismiss() }
-            }
-            BottomSheetOptionItem(painterResource(Res.drawable.code), stringResource(Res.string.note_copy_as_markdown)) {
-                closeAnd { onCopyMarkdown(); onDismiss() }
-            }
-            BottomSheetOptionItem(painterResource(Res.drawable.file_code_corner), stringResource(Res.string.note_download_markdown)) {
-                closeAnd { onDownloadMarkdown(); onDismiss() }
-            }
-            BottomSheetOptionItem(painterResource(Res.drawable.file_pdf), stringResource(Res.string.note_download_pdf)) {
-                closeAnd { onDownloadPdf(); onDismiss() }
-            }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { currentMenu = MenuLevel.MAIN },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(top = 12.dp, start = 20.dp, end = 20.dp)
-            )
-        }
-      }
-    }
-
-    EmberrBottomSheet(
-        expanded = currentMenu == MenuLevel.ALIGNMENT,
-        onDismiss = { currentMenu = MenuLevel.MAIN },
-        title = stringResource(Res.string.note_alignment),
-    ) { _ ->
-      CompositionLocalProvider(
-        LocalIndication provides NoRippleIndicationNodeFactory,
-        LocalRippleConfiguration provides null
-      ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.note_choose_icon),
+            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.ghost_smile)) },
+            onClick = { closeMenuAnd { openSheet = NoteOptionsSheet.ICON } }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.note_cover_options),
+            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.image)) },
+            onClick = { closeMenuAnd { openSheet = NoteOptionsSheet.COVER } }
+        )
+        OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        EmberrMobileMenuOption(
+            label = if (showWordCount) stringResource(Res.string.note_hide_word_count) else stringResource(Res.string.note_show_word_count),
+            icon = { NoteOptionsMenuIcon(rememberVectorPainter(Icons.Default.FormatSize)) },
+            onClick = { closeMenuAnd(onToggleWordCount) }
+        )
+        EmberrMobileSubmenuOption(
+            label = stringResource(Res.string.note_alignment),
+            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.textalign_left2)) },
+            isOpen = openSubmenu == NoteOptionsSubmenu.ALIGNMENT,
+            onOpen = { openSubmenu = NoteOptionsSubmenu.ALIGNMENT },
+            onClose = { openSubmenu = null }
+        ) {
             ALIGNMENT_OPTIONS.forEach { option ->
                 val isSelected = option.alignment == blockAlignment
-                EmberrBottomSheetOption(
+                EmberrMobileMenuOption(
                     label = stringResource(option.label),
                     isSelected = isSelected,
                     icon = { AlignmentOptionIcon(option, isSelected) },
-                    outerHorizontalPadding = 0.dp,
-                    onClick = { onSetAlignment(option.alignment) }
+                    onClick = { closeMenuAnd { onSetAlignment(option.alignment) } }
                 )
             }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { currentMenu = MenuLevel.MAIN },
-                modifier = Modifier.fillMaxWidth()
-                    .padding(top = 12.dp)
-            )
         }
-      }
+        if (!isEditingTemplate) {
+            OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            EmberrMobileMenuOption(
+                label = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite),
+                icon = { NoteOptionsMenuIcon(painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)) },
+                onClick = { closeMenuAnd(onToggleFavorite) }
+            )
+            EmberrMobileSubmenuOption(
+                label = stringResource(Res.string.note_export_note),
+                icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.share), iconSize = SquareFrameMenuIconSize) },
+                isOpen = openSubmenu == NoteOptionsSubmenu.EXPORT,
+                onOpen = { openSubmenu = NoteOptionsSubmenu.EXPORT },
+                onClose = { openSubmenu = null }
+            ) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.note_copy_text),
+                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.copy)) },
+                    onClick = { closeMenuAnd(onCopyPlain) }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.note_copy_as_markdown),
+                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.code)) },
+                    onClick = { closeMenuAnd(onCopyMarkdown) }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.note_download_markdown),
+                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.file_code_corner)) },
+                    onClick = { closeMenuAnd(onDownloadMarkdown) }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.note_download_pdf),
+                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.file_pdf)) },
+                    onClick = { closeMenuAnd(onDownloadPdf) }
+                )
+            }
+        }
+        OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.note_move_to_trash),
+            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+            labelColor = MaterialTheme.colorScheme.error,
+            onClick = { closeMenuAnd(onMoveToTrash) }
+        )
     }
 
-    // --- Icon sub-sheet, stacked on top ---
     PhoneIconOptionsSheet(
-        expanded = currentMenu == MenuLevel.ICON,
-        onDismiss = { currentMenu = MenuLevel.MAIN },
+        expanded = openSheet == NoteOptionsSheet.ICON,
+        onDismiss = { openSheet = null },
         noteIcon = noteIcon,
-        onIconPicked = { savedIcon -> onIconPicked(savedIcon); onDismiss() },
-        onUploadClick = { onUploadIcon(); onDismiss() },
-        onRemoveIcon = { onRemoveIcon(); onDismiss() }
+        onIconPicked = { savedIcon -> onIconPicked(savedIcon); openSheet = null },
+        onUploadClick = { onUploadIcon(); openSheet = null },
+        onRemoveIcon = { onRemoveIcon(); openSheet = null }
     )
 
-    // --- Cover sub-sheet, stacked on top ---
     EmberrBottomSheet(
-        expanded = currentMenu == MenuLevel.COVER,
-        onDismiss = { currentMenu = MenuLevel.MAIN },
+        expanded = openSheet == NoteOptionsSheet.COVER,
+        onDismiss = { openSheet = null },
         title = stringResource(Res.string.note_cover_options),
         headerAction = if (hasCover) {
             EmberrBottomSheetAction(
@@ -2184,7 +2150,7 @@ fun NoteOptionsBottomSheet(
                 tint = MaterialTheme.colorScheme.error,
                 tooltip = stringResource(Res.string.note_remove_cover),
                 closesSheet = true,
-                onClick = { onRemoveCover(); onDismiss() }
+                onClick = onRemoveCover
             )
         } else {
             null
@@ -2199,12 +2165,26 @@ fun NoteOptionsBottomSheet(
         PhoneCoverSheetBody(
             coverLinkFetch = coverLinkFetch,
             onCoverLinkSubmitted = onCoverLinkSubmitted,
-            onCoverLinkApplied = { closeAnd { onDismiss() } },
-            onPrebuiltCoverPicked = { resourcePath -> closeAnd { onPrebuiltCoverPicked(resourcePath); onDismiss() } },
-            onUploadCover = { closeAnd { onAddCover(); onDismiss() } }
+            onCoverLinkApplied = { closeAnd { } },
+            onPrebuiltCoverPicked = { resourcePath -> closeAnd { onPrebuiltCoverPicked(resourcePath) } },
+            onUploadCover = { closeAnd { onAddCover() } }
         )
       }
     }
+}
+
+@Composable
+private fun NoteOptionsMenuIcon(
+    icon: Painter,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    iconSize: Dp = MenuIconSlotSize
+) {
+    Icon(
+        painter = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
+    )
 }
 
 @Composable
@@ -2272,39 +2252,6 @@ private fun PhoneIconOptionsSheet(
             }
         )
       }
-    }
-}
-
-@Composable
-private fun BottomSheetOptionItem(
-    icon: ImageVector,
-    text: String,
-    isDestructive: Boolean = false,
-    onClick: () -> Unit
-) {
-    val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val iconColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = iconColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColor
-        )
     }
 }
 

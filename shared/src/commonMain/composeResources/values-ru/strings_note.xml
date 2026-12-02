@@ -47,8 +47,6 @@
     <string name="note_align_center">По центру</string>
     <string name="note_align_right">По правому краю</string>
     <string name="note_align_justify">По ширине</string>
-    <string name="note_note_options">Параметры заметки</string>
-    <string name="note_export_options">Параметры экспорта</string>
     <string name="note_paste_image_link">Вставьте ссылку на изображение</string>
     <string name="note_cover_image">Обложка</string>
     <string name="note_drag_image_to_reposition">Перетащите изображение, чтобы сдвинуть его</string>

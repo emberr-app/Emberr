@@ -47,8 +47,6 @@
     <string name="note_align_center">Do środka</string>
     <string name="note_align_right">Do prawej</string>
     <string name="note_align_justify">Wyjustuj</string>
-    <string name="note_note_options">Opcje notatki</string>
-    <string name="note_export_options">Opcje eksportu</string>
     <string name="note_paste_image_link">Wklej link do obrazu</string>
     <string name="note_cover_image">Obraz okładki</string>
     <string name="note_drag_image_to_reposition">Przeciągnij obraz, aby zmienić położenie</string>

@@ -47,8 +47,6 @@
     <string name="note_align_center">中央揃え</string>
     <string name="note_align_right">右揃え</string>
     <string name="note_align_justify">両端揃え</string>
-    <string name="note_note_options">メモのオプション</string>
-    <string name="note_export_options">エクスポートのオプション</string>
     <string name="note_paste_image_link">画像のリンクを貼り付け</string>
     <string name="note_cover_image">カバー画像</string>
     <string name="note_drag_image_to_reposition">ドラッグして画像の位置を調整</string>
