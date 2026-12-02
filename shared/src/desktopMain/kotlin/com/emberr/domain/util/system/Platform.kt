@@ -23,6 +23,8 @@ actual fun showFeedback(message: String) {
 
 actual fun triggerHapticFeedback() {}
 
+actual fun triggerTickHapticFeedback() {}
+
 actual fun restartApplication() {
     DesktopRestartBus.requestRestart()
 }

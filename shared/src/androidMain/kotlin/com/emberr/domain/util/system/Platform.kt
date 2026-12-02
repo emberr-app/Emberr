@@ -40,6 +40,13 @@ actual fun triggerHapticFeedback() {
     vibrator.vibrate(VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE))
 }
 
+actual fun triggerTickHapticFeedback() {
+    val context = KoinPlatform.getKoin().get<Context>()
+    val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+    if (!vibrator.hasVibrator()) return
+    vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+}
+
 actual fun restartApplication() {
     val context = KoinPlatform.getKoin().get<Context>()
     val launchComponent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component ?: return

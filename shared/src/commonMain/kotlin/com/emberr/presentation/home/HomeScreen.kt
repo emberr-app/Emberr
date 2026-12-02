@@ -83,6 +83,7 @@ import com.emberr.presentation.shared.components.EmberrPillShadowAmbientColor
 import com.emberr.presentation.shared.components.EmberrPillShadowSpotColor
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.noRippleClickable
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
@@ -873,7 +874,8 @@ fun HomeScreen(
                                                     icon = painterResource(Res.drawable.arrow_up_down),
                                                     contentDescription = stringResource(Res.string.home_sort),
                                                     onClick = { showSortMenu = true },
-                                                    tooltip = stringResource(Res.string.home_sort_notes)
+                                                    tooltip = stringResource(Res.string.home_sort_notes),
+                                                    modifier = Modifier.opensMobileMenuOnHold(newNoteMenuAnchor) { showSortMenu = true }
                                                 ),
                                                 TopBarIconButtonItem(
                                                     icon = painterResource(Res.drawable.folder_plus),
@@ -891,7 +893,11 @@ fun HomeScreen(
                                                         addNoteTargetFolderId = null
                                                         showAddNoteDialog = true
                                                     },
-                                                    tooltip = stringResource(Res.string.home_new_note_tooltip)
+                                                    tooltip = stringResource(Res.string.home_new_note_tooltip),
+                                                    modifier = Modifier.opensMobileMenuOnHold(newNoteMenuAnchor) {
+                                                        addNoteTargetFolderId = null
+                                                        showAddNoteDialog = true
+                                                    }
                                                 )
                                             )
                                         )
@@ -1174,7 +1180,8 @@ fun HomeScreen(
                                     icon = painterResource(Res.drawable.ellipsis),
                                     contentDescription = stringResource(Res.string.home_settings),
                                     onClick = { showUserSettingsMenu = true },
-                                    tooltip = stringResource(Res.string.home_more_settings)
+                                    tooltip = stringResource(Res.string.home_more_settings),
+                                    modifier = Modifier.opensMobileMenuOnHold(userSettingsMenuAnchor) { showUserSettingsMenu = true }
                                 )
                             )
                         )

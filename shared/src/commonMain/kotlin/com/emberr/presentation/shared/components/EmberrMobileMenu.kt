@@ -1,14 +1,18 @@
 package com.emberr.presentation.shared.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -24,20 +28,26 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -58,6 +68,11 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.emberr.domain.util.system.triggerHapticFeedback
+import com.emberr.domain.util.system.triggerTickHapticFeedback
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 private val MobileMenuWidth = 220.dp
 private val MobileMenuOptionMinHeight = 48.dp
@@ -70,11 +85,18 @@ private val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
 private const val MobileMenuScrimAlpha = 0.3f
 private const val MobileMenuScrimFadeMillis = 150
+private const val MobileMenuHoldToOpenMillis = 250L
+private const val MobileMenuHighlightFadeMillis = 90
+private const val MobileMenuHighlightAlpha = 0.08f
+private val MobileMenuHighlightInset = 2.dp
+private val MobileMenuHighlightCornerRadius = 12.dp
+private val MobileMenuHighlightSpring = spring<Float>(stiffness = Spring.StiffnessMedium)
 
 @Stable
 class MobileMenuAnchor {
     var triggerBounds by mutableStateOf(Rect.Zero)
     internal var areaCoordinates: LayoutCoordinates? = null
+    internal var openMenuDragSelection: MobileMenuDragSelection? = null
 
     internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?) {
         val area = areaCoordinates?.takeIf { it.isAttached } ?: return
@@ -128,6 +150,39 @@ fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor): Modifier = composed {
         }
 }
 
+fun Modifier.opensMobileMenuOnHold(anchor: MobileMenuAnchor, onOpen: () -> Unit): Modifier = composed {
+    val latestOnOpen by rememberUpdatedState(onOpen)
+    var buttonCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    onGloballyPositioned { buttonCoordinates = it }
+        .pointerInput(anchor) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val endedBeforeHold = withTimeoutOrNull(MobileMenuHoldToOpenMillis) {
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed || change.isConsumed) break
+                        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+                    }
+                }
+                if (endedBeforeHold != null) return@awaitEachGesture
+
+                triggerHapticFeedback()
+                latestOnOpen()
+                while (true) {
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                    change.consume()
+                    val positionOnScreen = buttonCoordinates?.takeIf { it.isAttached }?.localToScreen(change.position)
+                    val openMenu = anchor.openMenuDragSelection
+                    if (positionOnScreen != null) openMenu?.highlightOptionAtScreenPosition(positionOnScreen)
+                    if (!change.pressed) {
+                        openMenu?.selectHighlightedOption()
+                        break
+                    }
+                }
+            }
+        }
+}
+
 @Composable
 fun EmberrMobileMenu(
     anchor: MobileMenuAnchor,
@@ -174,7 +229,7 @@ fun EmberrMobileMenu(
                 onDismissRequest = onDismissRequest,
                 properties = PopupProperties(focusable = true)
             ) {
-                MobileMenuSurface(visibleState = menuVisibility, modifier = modifier, content = content)
+                MobileMenuSurface(anchor = anchor, visibleState = menuVisibility, modifier = modifier, content = content)
             }
         }
     }
@@ -182,11 +237,42 @@ fun EmberrMobileMenu(
 
 @Composable
 private fun MobileMenuSurface(
+    anchor: MobileMenuAnchor,
     visibleState: MutableTransitionState<Boolean>,
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val blurSource = LocalEmberrBlurSource.current
+    val dragSelection = remember { MobileMenuDragSelection() }
+    val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = MobileMenuHighlightAlpha)
+    val highlightTop = remember { Animatable(0f) }
+    val highlightBottom = remember { Animatable(0f) }
+    val highlightOpacity = remember { Animatable(0f) }
+    var highlightEdges by remember { mutableStateOf(Rect.Zero) }
+
+    DisposableEffect(anchor, dragSelection) {
+        anchor.openMenuDragSelection = dragSelection
+        onDispose { if (anchor.openMenuDragSelection === dragSelection) anchor.openMenuDragSelection = null }
+    }
+
+    LaunchedEffect(dragSelection) {
+        snapshotFlow { dragSelection.highlightedBounds }.collectLatest { bounds ->
+            if (bounds == null) {
+                highlightOpacity.animateTo(0f, tween(MobileMenuHighlightFadeMillis))
+                return@collectLatest
+            }
+            highlightEdges = bounds
+            if (highlightOpacity.value == 0f) {
+                highlightTop.snapTo(bounds.top)
+                highlightBottom.snapTo(bounds.bottom)
+            }
+            coroutineScope {
+                launch { highlightOpacity.animateTo(1f, tween(MobileMenuHighlightFadeMillis)) }
+                launch { highlightTop.animateTo(bounds.top, MobileMenuHighlightSpring) }
+                launch { highlightBottom.animateTo(bounds.bottom, MobileMenuHighlightSpring) }
+            }
+        }
+    }
 
     AnimatedVisibility(
         visibleState = visibleState,
@@ -197,6 +283,8 @@ private fun MobileMenuSurface(
             modifier = modifier
                 .padding(MobileMenuShadowPadding)
                 .width(MobileMenuWidth)
+                .onGloballyPositioned { dragSelection.menuCoordinates = it }
+                .selectsOptionsByDragging(dragSelection)
                 .emberrBorder(MobileMenuShape)
                 .customEmberrShadow(
                     shape = MobileMenuShape,
@@ -208,11 +296,116 @@ private fun MobileMenuSurface(
                     if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
                     else Modifier.background(MaterialTheme.colorScheme.background)
                 )
-                .padding(MobileMenuInnerPadding),
-            content = content
-        )
+                .drawBehind {
+                    val opacity = highlightOpacity.value
+                    if (opacity > 0f) {
+                        val inset = MobileMenuHighlightInset.toPx()
+                        drawRoundRect(
+                            color = highlightColor.copy(alpha = highlightColor.alpha * opacity),
+                            topLeft = Offset(highlightEdges.left + inset, highlightTop.value + inset),
+                            size = Size(highlightEdges.width - inset * 2, highlightBottom.value - highlightTop.value - inset * 2),
+                            cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
+                        )
+                    }
+                }
+                .padding(MobileMenuInnerPadding)
+        ) {
+            CompositionLocalProvider(
+                LocalMobileMenuDragSelection provides dragSelection,
+                LocalIndication provides NoRippleIndicationNodeFactory
+            ) {
+                content()
+            }
+        }
     }
 }
+
+@Stable
+internal class MobileMenuDragSelection {
+    private val optionCoordinates = mutableMapOf<Any, LayoutCoordinates>()
+    private val optionClicks = mutableMapOf<Any, () -> Unit>()
+    private var highlightedOption: Any? = null
+    var menuCoordinates: LayoutCoordinates? = null
+    var highlightedBounds by mutableStateOf<Rect?>(null)
+        private set
+
+    fun addOption(option: Any, onClick: () -> Unit) {
+        optionClicks[option] = onClick
+    }
+
+    fun removeOption(option: Any) {
+        optionClicks.remove(option)
+        optionCoordinates.remove(option)
+        if (highlightedOption == option) clearHighlight()
+    }
+
+    fun placeOption(option: Any, coordinates: LayoutCoordinates) {
+        optionCoordinates[option] = coordinates
+    }
+
+    fun highlightOptionAt(positionInMenu: Offset, ticksOnChange: Boolean) {
+        val menu = menuCoordinates?.takeIf { it.isAttached } ?: return
+        val optionUnderFinger = optionCoordinates.entries.firstNotNullOfOrNull { (option, coordinates) ->
+            if (!coordinates.isAttached) return@firstNotNullOfOrNull null
+            val bounds = menu.localBoundingBoxOf(coordinates, clipBounds = false)
+            if (bounds.contains(positionInMenu)) option to bounds else null
+        }
+        val option = optionUnderFinger?.first
+        if (ticksOnChange && option != null && option != highlightedOption) triggerTickHapticFeedback()
+        highlightedOption = option
+        highlightedBounds = optionUnderFinger?.second
+    }
+
+    fun highlightOptionAtScreenPosition(positionOnScreen: Offset) {
+        val menu = menuCoordinates?.takeIf { it.isAttached } ?: return
+        highlightOptionAt(menu.screenToLocal(positionOnScreen), ticksOnChange = true)
+    }
+
+    fun clearHighlight() {
+        highlightedOption = null
+        highlightedBounds = null
+    }
+
+    fun selectHighlightedOption() {
+        val option = highlightedOption ?: return
+        clearHighlight()
+        optionClicks[option]?.invoke()
+    }
+}
+
+private val LocalMobileMenuDragSelection = staticCompositionLocalOf<MobileMenuDragSelection?> { null }
+
+private fun Modifier.selectsOptionsByDragging(dragSelection: MobileMenuDragSelection): Modifier =
+    pointerInput(dragSelection) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            dragSelection.highlightOptionAt(down.position, ticksOnChange = false)
+            var isDragging = false
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                if (change == null) {
+                    dragSelection.clearHighlight()
+                    break
+                }
+                if (!change.pressed) {
+                    if (isDragging) {
+                        change.consume()
+                        dragSelection.selectHighlightedOption()
+                    } else {
+                        dragSelection.clearHighlight()
+                    }
+                    break
+                }
+                if (!isDragging && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                    isDragging = true
+                }
+                if (isDragging) {
+                    change.consume()
+                    dragSelection.highlightOptionAt(change.position, ticksOnChange = true)
+                }
+            }
+        }
+    }
 
 private class MobileMenuPositionProvider(
     private val gapPx: Int,
@@ -254,10 +447,22 @@ fun EmberrMobileMenuOption(
     isSelected: Boolean = false,
     icon: (@Composable () -> Unit)? = null
 ) {
+    val dragSelection = LocalMobileMenuDragSelection.current
+    val option = remember { Any() }
+    val latestOnClick by rememberUpdatedState(onClick)
+    if (dragSelection != null) {
+        DisposableEffect(dragSelection) {
+            dragSelection.addOption(option) { latestOnClick() }
+            onDispose { dragSelection.removeOption(option) }
+        }
+    }
+
     EmberrDesktopMenuOption(
         label = label,
         onClick = onClick,
-        modifier = modifier.heightIn(min = MobileMenuOptionMinHeight),
+        modifier = modifier
+            .heightIn(min = MobileMenuOptionMinHeight)
+            .then(if (dragSelection != null) Modifier.onGloballyPositioned { dragSelection.placeOption(option, it) } else Modifier),
         isSelected = isSelected,
         icon = icon,
         outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding

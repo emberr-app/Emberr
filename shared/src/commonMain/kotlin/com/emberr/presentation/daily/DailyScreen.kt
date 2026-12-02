@@ -95,6 +95,7 @@ import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
 import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
@@ -736,7 +737,8 @@ fun DailyScreen(
                                                 icon = painterResource(Res.drawable.ellipsis),
                                                 contentDescription = stringResource(Res.string.daily_settings),
                                                 onClick = { showSettingsMenu = true },
-                                                tooltip = stringResource(Res.string.daily_more_settings)
+                                                tooltip = stringResource(Res.string.daily_more_settings),
+                                                modifier = Modifier.opensMobileMenuOnHold(userSettingsMenuAnchor) { showSettingsMenu = true }
                                             )
                                         )
                                     )
