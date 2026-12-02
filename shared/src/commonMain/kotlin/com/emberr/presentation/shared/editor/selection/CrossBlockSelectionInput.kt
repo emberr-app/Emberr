@@ -1,5 +1,6 @@
 package com.emberr.presentation.shared.editor.selection
 
+import com.emberr.presentation.shared.components.MobileMenuPressClaim
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -226,12 +227,13 @@ fun Modifier.selectTextAcrossBlocksByTouch(
                 var isSelectingAcrossBlocks = false
                 val vibrationOnLongPress = gestureScope.launch {
                     delay(viewConfiguration.longPressTimeoutMillis)
-                    if (pressedBlockId != null) triggerHapticFeedback()
+                    if (pressedBlockId != null && !MobileMenuPressClaim.isClaimed(down.id)) triggerHapticFeedback()
                 }
                 try {
                     while (true) {
                         val change = awaitPointerEvent(PointerEventPass.Initial).changes
                             .firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                        if (MobileMenuPressClaim.isClaimed(down.id)) return@awaitEachGesture
                         if (change.uptimeMillis >= longPressTime) isLongPress = true
                         if (!change.pressed) {
                             if (isSelectingAcrossBlocks) {
