@@ -5,7 +5,6 @@
     <string name="search_people">Mọi người</string>
     <string name="search_events">Sự kiện</string>
     <string name="search_notes">Ghi chú</string>
-    <string name="search_rename_note">Đổi tên ghi chú</string>
     <string name="search_note_title_placeholder">Tiêu đề ghi chú...</string>
     <string name="search_rename">Đổi tên</string>
     <string name="search_move_to_trash">Chuyển vào thùng rác</string>

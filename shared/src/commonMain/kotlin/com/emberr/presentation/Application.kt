@@ -1290,6 +1290,9 @@ fun EmberrApp(
                         exit = fadeOut(tween(150)),
                         modifier = Modifier.fillMaxSize()
                     ) {
+                        val keyboardOrNavigationBarHeight = WindowInsets.ime.union(WindowInsets.navigationBars)
+                            .asPaddingValues()
+                            .calculateBottomPadding()
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -1300,9 +1303,6 @@ fun EmberrApp(
                                     indication = null
                                 ) { }
                                 .statusBarsPadding()
-                                .imePadding()
-                                .navigationBarsPadding()
-                                .padding(bottom = SEARCH_BAR_RESERVED_HEIGHT)
                         ) {
                             SearchResultsList(
                                 query = searchQuery,
@@ -1343,7 +1343,12 @@ fun EmberrApp(
                                 onTrashNote = { noteId ->
                                     HomeViewModel.trashNote(noteId, onDone = searchViewModel::refreshResults)
                                 },
-                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp)
+                                contentPadding = PaddingValues(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 16.dp,
+                                    bottom = 24.dp + SEARCH_BAR_RESERVED_HEIGHT + keyboardOrNavigationBarHeight
+                                )
                             )
                         }
                     }
