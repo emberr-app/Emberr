@@ -24,6 +24,8 @@
     <string name="home_settings">Ayarlar</string>
     <string name="home_more_settings">Diğer ayarlar</string>
     <string name="home_rename">Yeniden adlandır</string>
+    <string name="home_rename_folder_named">“%1$s” klasörünü yeniden adlandır</string>
+    <string name="home_rename_note_named">“%1$s” notunu yeniden adlandır</string>
     <string name="home_move_to_trash">Çöp Kutusuna taşı</string>
     <string name="home_add_to_favorites">Favorilere ekle</string>
     <string name="home_remove_from_favorites">Favorilerden kaldır</string>

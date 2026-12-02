@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">즐겨찾기에서 제거</string>
     <string name="canvas_sheet_title">캔버스</string>
     <string name="canvas_rename_canvas">캔버스 이름 변경</string>
+    <string name="canvas_rename_canvas_named">캔버스 ‘%1$s’ 이름 변경</string>
     <string name="canvas_title_placeholder">캔버스 제목...</string>
     <string name="canvas_untitled_canvas">제목 없는 캔버스</string>
 

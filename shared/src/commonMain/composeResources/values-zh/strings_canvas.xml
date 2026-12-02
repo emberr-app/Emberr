@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">从收藏中移除</string>
     <string name="canvas_sheet_title">画布</string>
     <string name="canvas_rename_canvas">重命名画布</string>
+    <string name="canvas_rename_canvas_named">重命名画布“%1$s”</string>
     <string name="canvas_title_placeholder">画布标题...</string>
     <string name="canvas_untitled_canvas">无标题画布</string>
 

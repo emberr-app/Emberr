@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">Bereich erstellen</string>
     <string name="space_rename_space">Bereich umbenennen</string>
+    <string name="space_rename_space_named">Bereich „%1$s“ umbenennen</string>
     <string name="space_delete_space">Bereich löschen</string>
     <string name="space_new_space">Neuer Bereich</string>
     <string name="space_name_placeholder">Name des Bereichs...</string>

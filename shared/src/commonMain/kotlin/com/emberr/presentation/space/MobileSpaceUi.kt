@@ -67,7 +67,9 @@ import emberr.shared.generated.resources.space_delete_space
 import emberr.shared.generated.resources.space_delete_space_message
 import emberr.shared.generated.resources.space_delete_space_question
 import emberr.shared.generated.resources.space_name_placeholder
+import emberr.shared.generated.resources.space_new_space
 import emberr.shared.generated.resources.space_rename_space
+import emberr.shared.generated.resources.space_rename_space_named
 import emberr.shared.generated.resources.space_reorder_space
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,6 +113,7 @@ fun SpaceOptionsSheets(
                 onDismiss()
                 bottomBarInput?.open(
                     BottomBarInputRequest(
+                        caption = { stringResource(Res.string.space_new_space) },
                         placeholder = spaceNamePlaceholder,
                         confirmDescription = createLabel,
                         onConfirm = onCreateSpace
@@ -123,8 +126,10 @@ fun SpaceOptionsSheets(
             icon = { SpaceMenuIcon(painterResource(Res.drawable.pen_square), MaterialTheme.colorScheme.onSurface) },
             onClick = {
                 onDismiss()
+                val spaceName = activeSpaceName
                 bottomBarInput?.open(
                     BottomBarInputRequest(
+                        caption = { stringResource(Res.string.space_rename_space_named, spaceName) },
                         placeholder = spaceNamePlaceholder,
                         confirmDescription = saveLabel,
                         initialText = activeSpaceName,

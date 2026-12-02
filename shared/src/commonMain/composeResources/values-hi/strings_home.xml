@@ -24,6 +24,8 @@
     <string name="home_settings">सेटिंग</string>
     <string name="home_more_settings">और सेटिंग</string>
     <string name="home_rename">नाम बदलें</string>
+    <string name="home_rename_folder_named">फ़ोल्डर “%1$s” का नाम बदलें</string>
+    <string name="home_rename_note_named">नोट “%1$s” का नाम बदलें</string>
     <string name="home_move_to_trash">ट्रैश में ले जाएँ</string>
     <string name="home_add_to_favorites">पसंदीदा में जोड़ें</string>
     <string name="home_remove_from_favorites">पसंदीदा से हटाएँ</string>

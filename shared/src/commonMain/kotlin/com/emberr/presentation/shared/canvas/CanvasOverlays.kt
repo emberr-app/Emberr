@@ -43,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +88,8 @@ import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.home.note.BottomSheetOptionItem
 import com.emberr.presentation.home.note.DesktopMenuItem
 import com.emberr.presentation.home.note.SquareFrameMenuIconSize
+import com.emberr.presentation.shared.components.BottomBarInputRequest
+import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
@@ -153,6 +156,7 @@ import emberr.shared.generated.resources.canvas_redo
 import emberr.shared.generated.resources.canvas_remove_from_favorites
 import emberr.shared.generated.resources.canvas_rename
 import emberr.shared.generated.resources.canvas_rename_canvas
+import emberr.shared.generated.resources.canvas_rename_canvas_named
 import emberr.shared.generated.resources.canvas_same_thickness
 import emberr.shared.generated.resources.canvas_shape_circle
 import emberr.shared.generated.resources.canvas_shape_database
@@ -239,6 +243,7 @@ import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.undo_circle
 import emberr.shared.generated.resources.x
 import emberr.shared.generated.resources.yuyushort_regular
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.StringResource
@@ -304,10 +309,15 @@ fun CanvasOptionsButton(
     onToggleFavorite: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    usesBottomBarInput: Boolean = false
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenamePopup by remember { mutableStateOf(false) }
+    val bottomBarInput = LocalBottomBarInput.current?.takeIf { usesBottomBarInput }
+    val renameScope = rememberCoroutineScope()
+    val titlePlaceholder = stringResource(Res.string.canvas_title_placeholder)
+    val saveLabel = stringResource(Res.string.common_save)
 
     Box(modifier) {
         TopBarIconButton(
@@ -331,7 +341,27 @@ fun CanvasOptionsButton(
                 loadCurrentTitle = loadCurrentTitle,
                 onOpenRename = {
                     showOptionsMenu = false
-                    showRenamePopup = true
+                    if (bottomBarInput != null) {
+                        renameScope.launch {
+                            val currentTitle = loadCurrentTitle()
+                            bottomBarInput.open(
+                                BottomBarInputRequest(
+                                    caption = {
+                                        stringResource(
+                                            Res.string.canvas_rename_canvas_named,
+                                            currentTitle.ifBlank { stringResource(Res.string.canvas_untitled_canvas) }
+                                        )
+                                    },
+                                    placeholder = titlePlaceholder,
+                                    confirmDescription = saveLabel,
+                                    initialText = currentTitle,
+                                    onConfirm = onRename
+                                )
+                            )
+                        }
+                    } else {
+                        showRenamePopup = true
+                    }
                 },
                 onDismissOptions = { showOptionsMenu = false },
                 onDismissRename = { showRenamePopup = false },

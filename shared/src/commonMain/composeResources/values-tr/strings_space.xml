@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">Alan oluştur</string>
     <string name="space_rename_space">Alanı yeniden adlandır</string>
+    <string name="space_rename_space_named">“%1$s” alanını yeniden adlandır</string>
     <string name="space_delete_space">Alanı sil</string>
     <string name="space_new_space">Yeni alan</string>
     <string name="space_name_placeholder">Alan adı...</string>

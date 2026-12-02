@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Убрать из избранного</string>
     <string name="canvas_sheet_title">Холст</string>
     <string name="canvas_rename_canvas">Переименовать холст</string>
+    <string name="canvas_rename_canvas_named">Переименовать холст «%1$s»</string>
     <string name="canvas_title_placeholder">Название холста...</string>
     <string name="canvas_untitled_canvas">Холст без названия</string>
     <string name="canvas_shapes">Фигуры</string>

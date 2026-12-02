@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Favorilerden kaldır</string>
     <string name="canvas_sheet_title">Tuval</string>
     <string name="canvas_rename_canvas">Tuvali yeniden adlandır</string>
+    <string name="canvas_rename_canvas_named">“%1$s” tuvalini yeniden adlandır</string>
     <string name="canvas_title_placeholder">Tuval başlığı...</string>
     <string name="canvas_untitled_canvas">Adsız tuval</string>
 

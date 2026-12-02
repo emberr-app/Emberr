@@ -24,6 +24,8 @@
     <string name="home_settings">Настройки</string>
     <string name="home_more_settings">Другие настройки</string>
     <string name="home_rename">Переименовать</string>
+    <string name="home_rename_folder_named">Переименовать папку «%1$s»</string>
+    <string name="home_rename_note_named">Переименовать заметку «%1$s»</string>
     <string name="home_move_to_trash">Переместить в корзину</string>
     <string name="home_add_to_favorites">Добавить в избранное</string>
     <string name="home_remove_from_favorites">Убрать из избранного</string>

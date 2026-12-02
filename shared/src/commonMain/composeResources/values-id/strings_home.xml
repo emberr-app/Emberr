@@ -24,6 +24,8 @@
     <string name="home_settings">Setelan</string>
     <string name="home_more_settings">Setelan lainnya</string>
     <string name="home_rename">Ganti nama</string>
+    <string name="home_rename_folder_named">Ganti nama folder “%1$s”</string>
+    <string name="home_rename_note_named">Ganti nama catatan “%1$s”</string>
     <string name="home_move_to_trash">Pindahkan ke Sampah</string>
     <string name="home_add_to_favorites">Tambahkan ke Favorit</string>
     <string name="home_remove_from_favorites">Hapus dari Favorit</string>

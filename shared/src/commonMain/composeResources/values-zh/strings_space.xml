@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">创建空间</string>
     <string name="space_rename_space">重命名空间</string>
+    <string name="space_rename_space_named">重命名空间“%1$s”</string>
     <string name="space_delete_space">删除空间</string>
     <string name="space_new_space">新建空间</string>
     <string name="space_name_placeholder">空间名称...</string>

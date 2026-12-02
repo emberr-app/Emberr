@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Aus Favoriten entfernen</string>
     <string name="canvas_sheet_title">Leinwand</string>
     <string name="canvas_rename_canvas">Leinwand umbenennen</string>
+    <string name="canvas_rename_canvas_named">Leinwand „%1$s“ umbenennen</string>
     <string name="canvas_title_placeholder">Titel der Leinwand...</string>
     <string name="canvas_untitled_canvas">Leinwand ohne Titel</string>
 
