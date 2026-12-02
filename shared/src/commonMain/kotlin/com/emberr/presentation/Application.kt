@@ -45,6 +45,8 @@ import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
+import com.emberr.presentation.shared.components.BottomBarInputState
+import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.LocalMobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuScrimState
@@ -333,6 +335,7 @@ fun EmberrApp(
 
     var fullScreenContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     val mobileMenuScrim = remember { MobileMenuScrimState() }
+    val bottomBarInput = remember { BottomBarInputState() }
 
     var isStatusBarInsetReady by remember { mutableStateOf(isDesktopPlatform) }
     if (!isDesktopPlatform) {
@@ -354,7 +357,8 @@ fun EmberrApp(
         LocalFileOpener provides onOpenFile,
         LocalNoteOpener provides if (isDesktopPlatform) null else { noteId -> navController.navigate(Screen.Note.createRoute(noteId)) },
         LocalEmberrBlurSource provides if (isDesktopPlatform) null else hazeState,
-        LocalMobileMenuScrim provides mobileMenuScrim
+        LocalMobileMenuScrim provides mobileMenuScrim,
+        LocalBottomBarInput provides bottomBarInput
     ) {
         if (isDesktopPlatform) {
             var isOnboardingCompleted by remember { mutableStateOf(settingsManager.isOnboardingCompleted()) }
@@ -1345,6 +1349,7 @@ fun EmberrApp(
                     }
 
                     KmpBackHandler(enabled = isSearchBarOpen) { closeSearchBar() }
+                    KmpBackHandler(enabled = bottomBarInput.request != null) { bottomBarInput.cancel() }
 
                     openedPersonNoteId?.let { personNoteId ->
                         PersonView(personNoteId = personNoteId, onDismiss = { openedPersonNoteId = null })
@@ -1364,7 +1369,8 @@ fun EmberrApp(
                             canShow = isBottomBarVisible &&
                                 currentRoute != Screen.Note.route &&
                                 !isBottomBarCompact &&
-                                !isSearchBarOpen,
+                                !isSearchBarOpen &&
+                                bottomBarInput.request == null,
                             hazeState = hazeState,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
@@ -1415,6 +1421,7 @@ fun EmberrApp(
                                 searchQuery = searchQuery,
                                 onSearchQueryChange = searchViewModel::onQueryChange,
                                 onCloseSearch = closeSearchBar,
+                                inputState = bottomBarInput,
                                 onMicClick = {
                                     isVoiceTaskDialogOpen = true
                                     voiceTaskViewModel.startListening(

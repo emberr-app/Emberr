@@ -11,6 +11,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -34,6 +36,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,6 +60,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -64,10 +71,13 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.navigation.Screen
+import com.emberr.presentation.shared.components.BottomBarInputRequest
+import com.emberr.presentation.shared.components.BottomBarInputState
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
+import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.emberrBorder
@@ -76,6 +86,7 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.first
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.astroid
+import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.daily
 import emberr.shared.generated.resources.house
 import emberr.shared.generated.resources.microphone
@@ -91,6 +102,7 @@ import emberr.shared.generated.resources.app_shell_mic
 import emberr.shared.generated.resources.app_shell_search
 import emberr.shared.generated.resources.app_shell_search_anything
 import emberr.shared.generated.resources.app_shell_voice_task
+import emberr.shared.generated.resources.common_cancel
 import org.jetbrains.compose.resources.stringResource
 
 internal val EXPANDED_BOTTOM_BAR_PILL_HEIGHT = 52.dp
@@ -100,6 +112,15 @@ internal val COMPACT_BOTTOM_BAR_BOTTOM_PADDING = 10.dp
 internal val BOTTOM_BAR_PILL_SHRINK_COMPENSATION = (EXPANDED_BOTTOM_BAR_PILL_HEIGHT - COMPACT_BOTTOM_BAR_PILL_HEIGHT) / 2
 private const val ALWAYS_SHOWN_BOTTOM_BAR_ITEM_COUNT = 2
 private const val MAX_BOTTOM_BAR_ITEM_COUNT = 5
+private val BOTTOM_BAR_INPUT_CONFIRM_GAP = 8.dp
+private val BOTTOM_BAR_INPUT_CONFIRM_ICON_SIZE = 20.dp
+private const val BOTTOM_BAR_INPUT_DISABLED_ALPHA = 0.4f
+
+private sealed interface BottomBarMode {
+    data object Navigation : BottomBarMode
+    data object Search : BottomBarMode
+    data class Input(val request: BottomBarInputRequest) : BottomBarMode
+}
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -122,13 +143,28 @@ fun EmberrBottomBar(
     isSearchMode: Boolean = false,
     searchQuery: String = "",
     onSearchQueryChange: (String) -> Unit = {},
-    onCloseSearch: () -> Unit = {}
+    onCloseSearch: () -> Unit = {},
+    inputState: BottomBarInputState? = null
 ) {
     val defaultContentColor = MaterialTheme.colorScheme.onSurface
+    val inputRequest = inputState?.request
+    val isTyping = isSearchMode || inputRequest != null
+    val barMode = when {
+        isSearchMode -> BottomBarMode.Search
+        inputRequest != null -> BottomBarMode.Input(inputRequest)
+        else -> BottomBarMode.Navigation
+    }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val confirmInput = {
+        if (inputState?.canConfirm == true) {
+            keyboardController?.hide()
+            inputState.confirm()
+        }
+    }
 
     val barAnimationSpec = tween<Dp>(durationMillis = 350, easing = FastOutSlowInEasing)
     val barSize by animateDpAsState(
-        targetValue = if (isCompact && !isSearchMode) {
+        targetValue = if (isCompact && !isTyping) {
             COMPACT_BOTTOM_BAR_PILL_HEIGHT
         } else {
             EXPANDED_BOTTOM_BAR_PILL_HEIGHT
@@ -136,24 +172,28 @@ fun EmberrBottomBar(
         animationSpec = barAnimationSpec
     )
     val bottomGap by animateDpAsState(
-        targetValue = if (isCompact && !isSearchMode) COMPACT_BOTTOM_BAR_BOTTOM_PADDING else BOTTOM_BAR_BOTTOM_PADDING,
+        targetValue = if (isCompact && !isTyping) COMPACT_BOTTOM_BAR_BOTTOM_PADDING else BOTTOM_BAR_BOTTOM_PADDING,
         animationSpec = barAnimationSpec
     )
     val topGap = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING - barSize - bottomGap
     val horizontalInset by animateDpAsState(
         targetValue = when {
-            isSearchMode -> 0.dp
+            isTyping -> 0.dp
             isCompact -> 24.dp
             else -> 12.dp
         },
         animationSpec = barAnimationSpec
     )
     val navItemHeight = barSize - 12.dp
+    val inputConfirmSpace by animateDpAsState(
+        targetValue = if (inputRequest != null) EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_INPUT_CONFIRM_GAP else 0.dp,
+        animationSpec = barAnimationSpec
+    )
 
     val optionalItemsShown = listOf(isDailyNotesEnabled, isAiEnabled, !isDesktopPlatform && isMicButtonVisible).count { isShown -> isShown }
     val shownItemCount = ALWAYS_SHOWN_BOTTOM_BAR_ITEM_COUNT + optionalItemsShown
     val barWidthFraction by animateFloatAsState(
-        targetValue = if (isSearchMode) 1f else shownItemCount.toFloat() / MAX_BOTTOM_BAR_ITEM_COUNT,
+        targetValue = if (isTyping) 1f else shownItemCount.toFloat() / MAX_BOTTOM_BAR_ITEM_COUNT,
         animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing)
     )
 
@@ -165,8 +205,8 @@ fun EmberrBottomBar(
     val keyboardInsets = WindowInsets.ime
     val navigationBarInsets = WindowInsets.navigationBars
     var isFollowingKeyboard by remember { mutableStateOf(false) }
-    LaunchedEffect(isSearchMode) {
-        if (isSearchMode) {
+    LaunchedEffect(isTyping) {
+        if (isTyping) {
             isFollowingKeyboard = true
         } else {
             snapshotFlow { keyboardInsets.getBottom(density) }.first { it == 0 }
@@ -215,6 +255,7 @@ fun EmberrBottomBar(
                     color = Color.Transparent,
                     modifier = Modifier
                         .padding(horizontal = horizontalInset)
+                        .padding(end = inputConfirmSpace)
                         .fillMaxWidth(barWidthFraction)
                         .height(barSize)
                         .then(
@@ -233,7 +274,7 @@ fun EmberrBottomBar(
                         .emberrBlur(hazeState, EmberrBlur.Regular)
                 ) {
                     AnimatedContent(
-                        targetState = isSearchMode,
+                        targetState = barMode,
                         transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
                         modifier = with(sharedTransitionScope) {
                             Modifier
@@ -242,14 +283,22 @@ fun EmberrBottomBar(
                                 .skipToLookaheadSize()
                         },
                         label = "bottom_bar_search_morph"
-                    ) { showSearchField ->
-                        if (showSearchField) {
+                    ) { shownMode ->
+                        if (shownMode is BottomBarMode.Search) {
                             BottomBarSearchField(
                                 query = searchQuery,
                                 onQueryChange = onSearchQueryChange,
                                 onCloseClick = {
                                     if (searchQuery.isEmpty()) onCloseSearch() else onSearchQueryChange("")
                                 }
+                            )
+                        } else if (shownMode is BottomBarMode.Input && inputState != null) {
+                            BottomBarInputField(
+                                initialText = shownMode.request.initialText,
+                                onTextChange = { typedText -> inputState.text = typedText },
+                                placeholder = shownMode.request.placeholder,
+                                onDone = confirmInput,
+                                onCancel = inputState::cancel
                             )
                         } else {
                             Row(
@@ -328,6 +377,108 @@ fun EmberrBottomBar(
                         }
                     }
                 }
+
+                AnimatedVisibility(
+                    visible = inputRequest != null,
+                    enter = fadeIn(tween(200)) + scaleIn(tween(durationMillis = 350, easing = FastOutSlowInEasing), initialScale = 0.4f),
+                    exit = fadeOut(tween(150)) + scaleOut(tween(durationMillis = 250, easing = FastOutSlowInEasing), targetScale = 0.4f),
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                ) {
+                    val canConfirm = inputState?.canConfirm == true
+                    Box(
+                        modifier = Modifier
+                            .size(EXPANDED_BOTTOM_BAR_PILL_HEIGHT)
+                            .stillPaperGrain(CircleShape, holdsStill = true)
+                            .emberrBorder(CircleShape)
+                            .customEmberrShadow(CircleShape, elevation = EmberrShadowElevation.Standard)
+                            .clip(CircleShape)
+                            .emberrBlur(hazeState, EmberrBlur.Regular)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = NoRippleIndicationNodeFactory,
+                                enabled = canConfirm,
+                                onClick = confirmInput
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.check),
+                            contentDescription = inputRequest?.confirmDescription,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(BOTTOM_BAR_INPUT_CONFIRM_ICON_SIZE)
+                                .alpha(if (canConfirm) 1f else BOTTOM_BAR_INPUT_DISABLED_ALPHA)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBarInputField(
+    initialText: String,
+    onTextChange: (String) -> Unit,
+    placeholder: String,
+    onDone: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var fieldValue by remember { mutableStateOf(TextFieldValue(initialText, TextRange(initialText.length))) }
+    val cancelLabel = stringResource(Res.string.common_cancel)
+
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+        keyboardController?.show()
+    }
+
+    Row(
+        modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BasicTextField(
+            value = fieldValue,
+            onValueChange = { newValue ->
+                fieldValue = newValue
+                onTextChange(newValue.text)
+            },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.primary),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            modifier = Modifier.weight(1f).focusRequester(focusRequester),
+            decorationBox = { innerTextField ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (fieldValue.text.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    innerTextField()
+                }
+            }
+        )
+        IconTooltip(text = cancelLabel, position = IconTooltipPosition.Above) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable(remember { MutableInteractionSource() }, null, onClick = onCancel),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.x),
+                    contentDescription = cancelLabel,
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                    modifier = Modifier.size(17.dp)
+                )
             }
         }
     }
