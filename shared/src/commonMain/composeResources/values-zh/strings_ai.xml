@@ -47,7 +47,6 @@
     <string name="ai_model_local">本地</string>
     <string name="ai_model_unavailable">不可用</string>
     <string name="ai_choose_ai_model">选择 AI 模型</string>
-    <string name="ai_choose_ai_model_title">选择 AI 模型</string>
     <string name="ai_setting_up_your_ai">正在设置你的 AI</string>
     <string name="ai_no_ai_connected">尚未连接 AI</string>
     <string name="ai_run_on_this_device">在此设备上运行 AI</string>
