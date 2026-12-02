@@ -48,8 +48,6 @@
     <string name="home_selected">選択中</string>
     <string name="home_rename_subtitle">新しい名前を入力してください。</string>
     <string name="home_name_placeholder">名前...</string>
-    <string name="home_nesting_inside_folder">%1$sの中に作成します。</string>
-    <string name="home_organize_your_notes">メモを整理しましょう。</string>
     <string name="home_search_templates_placeholder">テンプレートを検索...</string>
     <string name="home_search_templates">テンプレートを検索</string>
     <string name="home_no_templates_yet">テンプレートはまだありません</string>

@@ -81,6 +81,8 @@ import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.EmberrPillShadowAmbientColor
 import com.emberr.presentation.shared.components.EmberrPillShadowSpotColor
+import com.emberr.presentation.shared.components.BottomBarInputRequest
+import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.MobileStartTitleExtraPadding
 import com.emberr.presentation.shared.components.mobileMenuArea
@@ -150,13 +152,11 @@ import emberr.shared.generated.resources.home_in_parent
 import emberr.shared.generated.resources.home_more_settings
 import emberr.shared.generated.resources.home_move_to_trash
 import emberr.shared.generated.resources.home_name_placeholder
-import emberr.shared.generated.resources.home_nesting_inside_folder
 import emberr.shared.generated.resources.home_new_folder
 import emberr.shared.generated.resources.home_new_folder_tooltip
 import emberr.shared.generated.resources.home_new_note
 import emberr.shared.generated.resources.home_new_note_in_folder
 import emberr.shared.generated.resources.home_new_note_tooltip
-import emberr.shared.generated.resources.home_new_subfolder
 import emberr.shared.generated.resources.home_new_template
 import emberr.shared.generated.resources.home_no_templates_match
 import emberr.shared.generated.resources.home_no_templates_yet
@@ -164,7 +164,6 @@ import emberr.shared.generated.resources.home_note
 import emberr.shared.generated.resources.home_note_title_placeholder
 import emberr.shared.generated.resources.home_notes
 import emberr.shared.generated.resources.home_open_calendar
-import emberr.shared.generated.resources.home_organize_your_notes
 import emberr.shared.generated.resources.home_overview_attached
 import emberr.shared.generated.resources.home_overview_saved
 import emberr.shared.generated.resources.home_overview_tasks_left
@@ -393,7 +392,6 @@ fun HomeScreen(
     var showSortMenu by remember { mutableStateOf(false) }
 
     var showAddNoteDialog by remember { mutableStateOf(false) }
-    var showAddFolderDialog by remember { mutableStateOf(false) }
     var addFolderParentId by remember { mutableStateOf<String?>(null) }
 
     var showAddNotePopup by remember { mutableStateOf(false) }
@@ -449,7 +447,11 @@ fun HomeScreen(
         treeSelectionMenu(selectedNoteIds, selectedFolderIds) { noteId -> noteId in favoriteNoteIds }
     }
 
-    var showRenameSheet by remember { mutableStateOf(false) }
+    val bottomBarInput = LocalBottomBarInput.current
+    val itemNamePlaceholder = stringResource(Res.string.home_name_placeholder)
+    val folderNamePlaceholder = stringResource(Res.string.home_folder_name_placeholder)
+    val saveLabel = stringResource(Res.string.common_save)
+    val createLabel = stringResource(Res.string.common_create)
     val renameTargetNoteId = if (selectedFolderIds.isEmpty()) selectedNoteIds.singleOrNull() else null
     val renameTargetFolderId = if (selectedNoteIds.isEmpty()) selectedFolderIds.singleOrNull() else null
     val renameCurrentName = when {
@@ -482,7 +484,39 @@ fun HomeScreen(
         if (parentFolderId == null) viewModel.createNewFolder(name)
         else viewModel.createFolderInParent(parentFolderId, name = name, autoExpand = true)
         addFolderParentId = null
-        showAddFolderDialog = false
+    }
+
+    val openNewFolderInput = { parentFolderId: String? ->
+        bottomBarInput?.open(
+            BottomBarInputRequest(
+                placeholder = folderNamePlaceholder,
+                confirmDescription = createLabel,
+                onConfirm = { name ->
+                    if (parentFolderId == null) viewModel.createNewFolder(name)
+                    else viewModel.createFolderInParent(parentFolderId, name = name, autoExpand = true)
+                }
+            )
+        )
+    }
+
+    val openRenameInput = {
+        val noteId = renameTargetNoteId
+        val folderId = renameTargetFolderId
+        val currentName = renameCurrentName
+        viewModel.clearSelection()
+        bottomBarInput?.open(
+            BottomBarInputRequest(
+                placeholder = itemNamePlaceholder,
+                confirmDescription = saveLabel,
+                initialText = currentName,
+                onConfirm = { newName ->
+                    when {
+                        noteId != null -> viewModel.renameNote(noteId, newName)
+                        folderId != null -> viewModel.renameFolder(folderId, newName)
+                    }
+                }
+            )
+        )
     }
 
     val handleCreateNote = { title: String, kind: NoteKind ->
@@ -718,7 +752,7 @@ fun HomeScreen(
                                                         addFolderParentId = null
                                                         if (isDesktopPlatform) {
                                                             addFolderInput = ""; showAddFolderPopup = true
-                                                        } else showAddFolderDialog = true
+                                                        } else openNewFolderInput(null)
                                                     },
                                                 tint = MaterialTheme.colorScheme.onSurface
                                             )
@@ -883,10 +917,7 @@ fun HomeScreen(
                                                 TopBarIconButtonItem(
                                                     icon = painterResource(Res.drawable.folder_plus),
                                                     contentDescription = stringResource(Res.string.home_new_folder),
-                                                    onClick = {
-                                                        addFolderParentId = null
-                                                        showAddFolderDialog = true
-                                                    },
+                                                    onClick = { openNewFolderInput(null) },
                                                     tooltip = stringResource(Res.string.home_new_folder_tooltip)
                                                 ),
                                                 TopBarIconButtonItem(
@@ -918,10 +949,7 @@ fun HomeScreen(
                                         addNoteTargetFolderId = null
                                         showAddNoteDialog = true
                                     },
-                                    onCreateFolder = {
-                                        addFolderParentId = null
-                                        showAddFolderDialog = true
-                                    },
+                                    onCreateFolder = { openNewFolderInput(null) },
                                     newNoteActionModifier = Modifier.mobileMenuTrigger(newNoteMenuAnchor),
                                     modifier = Modifier.animateItem(
                                         fadeInSpec = if (areRowAnimationsEnabled) tween(200, easing = FastOutSlowInEasing) else null,
@@ -996,10 +1024,7 @@ fun HomeScreen(
                                             },
                                             showAddSubfolderAction = !isDesktopPlatform &&
                                                     !isSelectionMode && !treeDragState.isDragging,
-                                            onAddSubfolder = {
-                                                addFolderParentId = row.folder.folderId
-                                                showAddFolderDialog = true
-                                            }
+                                            onAddSubfolder = { openNewFolderInput(row.folder.folderId) }
                                         )
 
                                         if (isDesktopPlatform) {
@@ -1251,7 +1276,7 @@ fun HomeScreen(
                 onClearSelection = { viewModel.clearSelection() },
                 actions = buildList {
                     if (selectionMenu.showRename) {
-                        add(SelectionPillAction(Res.drawable.pen, stringResource(Res.string.home_rename)) { showRenameSheet = true })
+                        add(SelectionPillAction(Res.drawable.pen, stringResource(Res.string.home_rename)) { openRenameInput() })
                     }
                     if (selectionMenu.showFavorite) {
                         add(SelectionPillAction(Res.drawable.star, selectionMenu.favoriteLabel()) {
@@ -1265,33 +1290,12 @@ fun HomeScreen(
             )
 
             if (!isDesktopPlatform) {
-                AddFolderBottomSheet(
-                    expanded = showAddFolderDialog,
-                    onDismiss = { showAddFolderDialog = false; addFolderParentId = null },
-                    onCreate = handleCreateFolder,
-                    destinationFolderName = addFolderParentId?.let { folderId ->
-                        foldersByParent.values.flatten().find { it.folderId == folderId }?.name?.let { shownFolderName(it) }
-                    }
-                )
                 NewNoteMobileMenu(
                     anchor = newNoteMenuAnchor,
                     expanded = showAddNoteDialog,
                     onDismissRequest = { showAddNoteDialog = false },
                     onCreateNote = { kind -> handleCreateNote("", kind) },
                     onOpenTemplates = handleOpenTemplates
-                )
-                RenameBottomSheet(
-                    expanded = showRenameSheet,
-                    currentName = renameCurrentName,
-                    onDismiss = { showRenameSheet = false },
-                    onRename = { newName ->
-                        when {
-                            renameTargetNoteId != null -> viewModel.renameNote(renameTargetNoteId, newName)
-                            renameTargetFolderId != null -> viewModel.renameFolder(renameTargetFolderId, newName)
-                        }
-                        showRenameSheet = false
-                        viewModel.clearSelection()
-                    }
                 )
                 SortMobileMenu(
                     anchor = newNoteMenuAnchor,
@@ -1657,48 +1661,6 @@ fun RenameBottomSheet(
                 EmberrButtonPrimary(
                     text = confirmLabel,
                     onClick = { if (newName.isNotBlank()) closeAnd { onRename(newName.trim()) } },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun AddFolderBottomSheet(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    onCreate: (String) -> Unit,
-    destinationFolderName: String? = null
-) {
-    var folderName by remember { mutableStateOf("") }
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = if (destinationFolderName != null) stringResource(Res.string.home_new_subfolder) else stringResource(Res.string.home_new_folder),
-        subtitle = if (destinationFolderName != null) stringResource(Res.string.home_nesting_inside_folder, destinationFolderName)
-        else stringResource(Res.string.home_organize_your_notes)
-    ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            EmberrTextField(
-                value = folderName,
-                onValueChange = { folderName = it },
-                placeholder = stringResource(Res.string.home_folder_name_placeholder),
-                modifier = Modifier.fillMaxWidth(),
-                onSubmit = { if (folderName.isNotBlank()) closeAnd { onCreate(folderName.trim()) } }
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = { closeAnd(onDismiss) },
-                    modifier = Modifier.weight(1f)
-                )
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_create),
-                    onClick = { if (folderName.isNotBlank()) closeAnd { onCreate(folderName.trim()) } },
                     modifier = Modifier.weight(1f)
                 )
             }

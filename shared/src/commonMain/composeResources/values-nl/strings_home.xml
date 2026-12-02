@@ -48,8 +48,6 @@
     <string name="home_selected">Geselecteerd</string>
     <string name="home_rename_subtitle">Kies een nieuwe naam.</string>
     <string name="home_name_placeholder">Naam...</string>
-    <string name="home_nesting_inside_folder">Komt in %1$s.</string>
-    <string name="home_organize_your_notes">Orden je notities.</string>
     <string name="home_search_templates_placeholder">Sjablonen zoeken...</string>
     <string name="home_search_templates">Sjablonen zoeken</string>
     <string name="home_no_templates_yet">Nog geen sjablonen</string>
