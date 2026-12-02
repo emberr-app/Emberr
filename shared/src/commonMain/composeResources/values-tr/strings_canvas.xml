@@ -5,9 +5,6 @@
     <string name="canvas_rename">Yeniden adlandır</string>
     <string name="canvas_open_as_sticky_note">Yapışkan not olarak aç</string>
     <string name="canvas_move_to_trash">Çöp Kutusuna taşı</string>
-    <string name="canvas_add_to_favorites">Favorilere ekle</string>
-    <string name="canvas_remove_from_favorites">Favorilerden kaldır</string>
-    <string name="canvas_sheet_title">Tuval</string>
     <string name="canvas_rename_canvas">Tuvali yeniden adlandır</string>
     <string name="canvas_rename_canvas_named">“%1$s” tuvalini yeniden adlandır</string>
     <string name="canvas_title_placeholder">Tuval başlığı...</string>

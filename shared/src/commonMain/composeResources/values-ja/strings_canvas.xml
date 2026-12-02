@@ -5,9 +5,6 @@
     <string name="canvas_rename">名前を変更</string>
     <string name="canvas_open_as_sticky_note">付箋として開く</string>
     <string name="canvas_move_to_trash">ゴミ箱に移動</string>
-    <string name="canvas_add_to_favorites">お気に入りに追加</string>
-    <string name="canvas_remove_from_favorites">お気に入りから削除</string>
-    <string name="canvas_sheet_title">キャンバス</string>
     <string name="canvas_rename_canvas">キャンバスの名前を変更</string>
     <string name="canvas_rename_canvas_named">キャンバス「%1$s」の名前を変更</string>
     <string name="canvas_title_placeholder">キャンバスのタイトル...</string>

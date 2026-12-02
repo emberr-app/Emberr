@@ -5,9 +5,6 @@
     <string name="canvas_rename">Đổi tên</string>
     <string name="canvas_open_as_sticky_note">Mở dưới dạng ghi chú dán</string>
     <string name="canvas_move_to_trash">Chuyển vào thùng rác</string>
-    <string name="canvas_add_to_favorites">Thêm vào Yêu thích</string>
-    <string name="canvas_remove_from_favorites">Xóa khỏi Yêu thích</string>
-    <string name="canvas_sheet_title">Bảng vẽ</string>
     <string name="canvas_rename_canvas">Đổi tên bảng vẽ</string>
     <string name="canvas_rename_canvas_named">Đổi tên bảng vẽ “%1$s”</string>
     <string name="canvas_title_placeholder">Tiêu đề bảng vẽ...</string>

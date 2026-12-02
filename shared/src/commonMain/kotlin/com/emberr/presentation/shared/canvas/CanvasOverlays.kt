@@ -1,11 +1,18 @@
 package com.emberr.presentation.shared.canvas
 
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.orHighContrastLine
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,15 +37,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,13 +89,11 @@ import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.home.RenameBottomSheet
-import com.emberr.presentation.home.note.BottomSheetOptionItem
 import com.emberr.presentation.home.note.DesktopMenuItem
 import com.emberr.presentation.home.note.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.components.BottomBarInputRequest
 import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
@@ -113,7 +115,6 @@ import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_left
-import emberr.shared.generated.resources.canvas_add_to_favorites
 import emberr.shared.generated.resources.canvas_adding_image
 import emberr.shared.generated.resources.canvas_align
 import emberr.shared.generated.resources.canvas_align_center
@@ -153,7 +154,6 @@ import emberr.shared.generated.resources.canvas_options
 import emberr.shared.generated.resources.canvas_paste_image
 import emberr.shared.generated.resources.canvas_pressure
 import emberr.shared.generated.resources.canvas_redo
-import emberr.shared.generated.resources.canvas_remove_from_favorites
 import emberr.shared.generated.resources.canvas_rename
 import emberr.shared.generated.resources.canvas_rename_canvas
 import emberr.shared.generated.resources.canvas_rename_canvas_named
@@ -175,7 +175,6 @@ import emberr.shared.generated.resources.canvas_shape_square
 import emberr.shared.generated.resources.canvas_shape_trapezoid
 import emberr.shared.generated.resources.canvas_shape_triangle
 import emberr.shared.generated.resources.canvas_shapes
-import emberr.shared.generated.resources.canvas_sheet_title
 import emberr.shared.generated.resources.canvas_show_dots
 import emberr.shared.generated.resources.canvas_size
 import emberr.shared.generated.resources.canvas_size_large
@@ -194,6 +193,8 @@ import emberr.shared.generated.resources.canvas_tool_shapes
 import emberr.shared.generated.resources.canvas_tool_text
 import emberr.shared.generated.resources.canvas_undo
 import emberr.shared.generated.resources.canvas_untitled_canvas
+import emberr.shared.generated.resources.note_unfavorite
+import emberr.shared.generated.resources.note_favorite
 import emberr.shared.generated.resources.canvas_weight
 import emberr.shared.generated.resources.canvas_weight_bold
 import emberr.shared.generated.resources.canvas_weight_medium
@@ -313,12 +314,24 @@ fun CanvasOptionsButton(
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenamePopup by remember { mutableStateOf(false) }
+    val optionsMenuAnchor = rememberMobileMenuAnchor()
     val bottomBarInput = LocalBottomBarInput.current
     val renameScope = rememberCoroutineScope()
     val titlePlaceholder = stringResource(Res.string.canvas_title_placeholder)
     val saveLabel = stringResource(Res.string.common_save)
 
-    Box(modifier) {
+    Box(
+        modifier = modifier.then(
+            if (isDesktopPlatform) {
+                Modifier
+            } else {
+                Modifier
+                    .mobileMenuArea(optionsMenuAnchor)
+                    .mobileMenuTrigger(optionsMenuAnchor)
+                    .opensMobileMenuOnHold(optionsMenuAnchor) { showOptionsMenu = true }
+            }
+        )
+    ) {
         TopBarIconButton(
             icon = painterResource(Res.drawable.ellipsis),
             contentDescription = stringResource(Res.string.canvas_options),
@@ -331,8 +344,9 @@ fun CanvasOptionsButton(
             onClick = { showOptionsMenu = true }
         )
         if (!isDesktopPlatform) {
-            CanvasMobileOptionsSheets(
-                showOptionsSheet = showOptionsMenu,
+            CanvasMobileOptionsMenu(
+                anchor = optionsMenuAnchor,
+                showOptionsMenu = showOptionsMenu,
                 showRenameSheet = showRenamePopup,
                 showFavoriteOption = showFavoriteOption,
                 showMoveToTrashOption = showMoveToTrashOption,
@@ -458,12 +472,12 @@ private fun favoriteIconFor(isFavorite: Boolean): Painter =
 
 @Composable
 private fun favoriteLabelFor(isFavorite: Boolean): String =
-    stringResource(if (isFavorite) Res.string.canvas_remove_from_favorites else Res.string.canvas_add_to_favorites)
+    stringResource(if (isFavorite) Res.string.note_unfavorite else Res.string.note_favorite)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CanvasMobileOptionsSheets(
-    showOptionsSheet: Boolean,
+private fun CanvasMobileOptionsMenu(
+    anchor: MobileMenuAnchor,
+    showOptionsMenu: Boolean,
     showRenameSheet: Boolean,
     showFavoriteOption: Boolean,
     showMoveToTrashOption: Boolean,
@@ -481,22 +495,36 @@ private fun CanvasMobileOptionsSheets(
         if (showRenameSheet) currentTitle = loadCurrentTitle()
     }
 
-    EmberrBottomSheet(expanded = showOptionsSheet, onDismiss = onDismissOptions, title = stringResource(Res.string.canvas_sheet_title)) { closeAnd ->
-        CompositionLocalProvider(
-            LocalIndication provides NoRippleIndicationNodeFactory,
-            LocalRippleConfiguration provides null
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                BottomSheetOptionItem(painterResource(Res.drawable.pen), stringResource(Res.string.canvas_rename)) { closeAnd(onOpenRename) }
-                if (showFavoriteOption) {
-                    BottomSheetOptionItem(favoriteIconFor(isFavorite), favoriteLabelFor(isFavorite)) { closeAnd(onToggleFavorite) }
+    EmberrMobileMenu(anchor = anchor, expanded = showOptionsMenu, onDismissRequest = onDismissOptions) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.canvas_rename),
+            icon = { CanvasMenuIcon(painterResource(Res.drawable.pen)) },
+            onClick = onOpenRename
+        )
+        if (showFavoriteOption) {
+            EmberrMobileMenuOption(
+                label = favoriteLabelFor(isFavorite),
+                icon = { CanvasMenuIcon(favoriteIconFor(isFavorite)) },
+                onClick = {
+                    onDismissOptions()
+                    onToggleFavorite()
                 }
-                if (showMoveToTrashOption) {
-                    BottomSheetOptionItem(painterResource(Res.drawable.trash), stringResource(Res.string.canvas_move_to_trash), isDestructive = true) {
-                        closeAnd(onMoveToTrash)
-                    }
+            )
+        }
+        if (showMoveToTrashOption) {
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.canvas_move_to_trash),
+                icon = { CanvasMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = {
+                    onDismissOptions()
+                    onMoveToTrash()
                 }
-            }
+            )
         }
     }
     RenameBottomSheet(
@@ -510,6 +538,11 @@ private fun CanvasMobileOptionsSheets(
         title = stringResource(Res.string.canvas_rename_canvas),
         placeholder = stringResource(Res.string.canvas_title_placeholder)
     )
+}
+
+@Composable
+private fun CanvasMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface) {
+    Icon(painter = icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
 }
 
 @Composable

@@ -5,9 +5,6 @@
     <string name="canvas_rename">Перейменувати</string>
     <string name="canvas_open_as_sticky_note">Відкрити як стікер</string>
     <string name="canvas_move_to_trash">Перемістити в кошик</string>
-    <string name="canvas_add_to_favorites">Додати до вибраного</string>
-    <string name="canvas_remove_from_favorites">Прибрати з вибраного</string>
-    <string name="canvas_sheet_title">Полотно</string>
     <string name="canvas_rename_canvas">Перейменувати полотно</string>
     <string name="canvas_rename_canvas_named">Перейменувати полотно «%1$s»</string>
     <string name="canvas_title_placeholder">Назва полотна...</string>

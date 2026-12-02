@@ -2254,37 +2254,3 @@ private fun PhoneIconOptionsSheet(
       }
     }
 }
-
-@Composable
-internal fun BottomSheetOptionItem(
-    icon: Painter,
-    text: String,
-    isDestructive: Boolean = false,
-    iconSize: Dp = MenuIconSlotSize,
-    onClick: () -> Unit
-) {
-    val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val iconColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = iconColor,
-            modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColor
-        )
-    }
-}

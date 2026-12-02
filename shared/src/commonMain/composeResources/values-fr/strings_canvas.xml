@@ -5,9 +5,6 @@
     <string name="canvas_rename">Renommer</string>
     <string name="canvas_open_as_sticky_note">Ouvrir en note adhésive</string>
     <string name="canvas_move_to_trash">Placer dans la corbeille</string>
-    <string name="canvas_add_to_favorites">Ajouter aux favoris</string>
-    <string name="canvas_remove_from_favorites">Retirer des favoris</string>
-    <string name="canvas_sheet_title">Canevas</string>
     <string name="canvas_rename_canvas">Renommer le canevas</string>
     <string name="canvas_rename_canvas_named">Renommer le canevas « %1$s »</string>
     <string name="canvas_title_placeholder">Titre du canevas...</string>

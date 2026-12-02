@@ -5,9 +5,6 @@
     <string name="canvas_rename">Umbenennen</string>
     <string name="canvas_open_as_sticky_note">Als Haftnotiz öffnen</string>
     <string name="canvas_move_to_trash">In den Papierkorb</string>
-    <string name="canvas_add_to_favorites">Zu Favoriten hinzufügen</string>
-    <string name="canvas_remove_from_favorites">Aus Favoriten entfernen</string>
-    <string name="canvas_sheet_title">Leinwand</string>
     <string name="canvas_rename_canvas">Leinwand umbenennen</string>
     <string name="canvas_rename_canvas_named">Leinwand „%1$s“ umbenennen</string>
     <string name="canvas_title_placeholder">Titel der Leinwand...</string>
