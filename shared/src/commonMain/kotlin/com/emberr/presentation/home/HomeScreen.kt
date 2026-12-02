@@ -74,7 +74,6 @@ import com.emberr.presentation.shared.components.SelectionPillAction
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrSearchSheetBody
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.KmpBackHandler
@@ -129,7 +128,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.home_breadcrumb_home
@@ -176,7 +174,6 @@ import emberr.shared.generated.resources.home_selected
 import emberr.shared.generated.resources.home_settings
 import emberr.shared.generated.resources.home_sort
 import emberr.shared.generated.resources.home_sort_ascending
-import emberr.shared.generated.resources.home_sort_by
 import emberr.shared.generated.resources.home_sort_date_created
 import emberr.shared.generated.resources.home_sort_descending
 import emberr.shared.generated.resources.home_sort_last_edited
@@ -267,6 +264,7 @@ fun HomeScreen(
     val hazeState = remember { HazeState() }
 
     var showUserSettingsMenu by remember { mutableStateOf(false) }
+    val userSettingsMenuAnchor = rememberMobileMenuAnchor()
     var showSpaceOptions by remember { mutableStateOf(false) }
 
     val spaces by spaceViewModel.spaces.collectAsState()
@@ -1159,7 +1157,7 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    Box {
+                    Box(modifier = Modifier.mobileMenuArea(userSettingsMenuAnchor).mobileMenuTrigger(userSettingsMenuAnchor)) {
                         TopBarIconButtonGroup(
                             bgColor = Color.Transparent,
                             tint = MaterialTheme.colorScheme.primary,
@@ -1182,6 +1180,7 @@ fun HomeScreen(
                         )
 
                         UserSettings(
+                            mobileMenuAnchor = userSettingsMenuAnchor,
                             expanded = showUserSettingsMenu,
                             onDismiss = { showUserSettingsMenu = false },
                             onNavigateToPeople = {
@@ -1278,7 +1277,8 @@ fun HomeScreen(
                         viewModel.clearSelection()
                     }
                 )
-                SortBottomSheet(
+                SortMobileMenu(
+                    anchor = newNoteMenuAnchor,
                     expanded = showSortMenu,
                     currentSortType = currentSortType,
                     currentSortOrder = currentSortOrder,
@@ -1980,61 +1980,54 @@ fun TemplatesDesktopMenu(
 }
 
 @Composable
-fun SortBottomSheet(expanded: Boolean, currentSortType: SortType, currentSortOrder: SortOrder, onDismiss: () -> Unit, onSortChanged: (SortType, SortOrder) -> Unit) {
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = stringResource(Res.string.home_sort_by),
-        contentHorizontalPadding = 0.dp
-    ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth()) {
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_last_edited),
-                isSelected = currentSortType == SortType.LAST_EDITED,
-                onClick = { closeAnd { onSortChanged(SortType.LAST_EDITED, currentSortOrder) } }
-            )
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_date_created),
-                isSelected = currentSortType == SortType.DATE_CREATED,
-                onClick = { closeAnd { onSortChanged(SortType.DATE_CREATED, currentSortOrder) } }
-            )
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_name),
-                isSelected = currentSortType == SortType.NAME,
-                onClick = { closeAnd { onSortChanged(SortType.NAME, currentSortOrder) } }
-            )
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_type),
-                isSelected = currentSortType == SortType.TYPE,
-                onClick = { closeAnd { onSortChanged(SortType.TYPE, currentSortOrder) } }
-            )
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_manual),
-                isSelected = currentSortType == SortType.MANUAL,
-                onClick = { closeAnd { onSortChanged(SortType.MANUAL, currentSortOrder) } }
-            )
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 26.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_ascending),
-                isSelected = currentSortOrder == SortOrder.ASCENDING,
-                onClick = { closeAnd { onSortChanged(currentSortType, SortOrder.ASCENDING) } }
-            )
-            EmberrBottomSheetOption(
-                label = stringResource(Res.string.home_sort_descending),
-                isSelected = currentSortOrder == SortOrder.DESCENDING,
-                onClick = { closeAnd { onSortChanged(currentSortType, SortOrder.DESCENDING) } }
-            )
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth()
-                    .padding(top = 12.dp, start = 20.dp, end = 20.dp)
-            )
-        }
+private fun SortMobileMenu(
+    anchor: MobileMenuAnchor,
+    expanded: Boolean,
+    currentSortType: SortType,
+    currentSortOrder: SortOrder,
+    onDismiss: () -> Unit,
+    onSortChanged: (SortType, SortOrder) -> Unit
+) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_last_edited),
+            isSelected = currentSortType == SortType.LAST_EDITED,
+            onClick = { onSortChanged(SortType.LAST_EDITED, currentSortOrder) }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_date_created),
+            isSelected = currentSortType == SortType.DATE_CREATED,
+            onClick = { onSortChanged(SortType.DATE_CREATED, currentSortOrder) }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_name),
+            isSelected = currentSortType == SortType.NAME,
+            onClick = { onSortChanged(SortType.NAME, currentSortOrder) }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_type),
+            isSelected = currentSortType == SortType.TYPE,
+            onClick = { onSortChanged(SortType.TYPE, currentSortOrder) }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_manual),
+            isSelected = currentSortType == SortType.MANUAL,
+            onClick = { onSortChanged(SortType.MANUAL, currentSortOrder) }
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_ascending),
+            isSelected = currentSortOrder == SortOrder.ASCENDING,
+            onClick = { onSortChanged(currentSortType, SortOrder.ASCENDING) }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_sort_descending),
+            isSelected = currentSortOrder == SortOrder.DESCENDING,
+            onClick = { onSortChanged(currentSortType, SortOrder.DESCENDING) }
+        )
     }
 }
 

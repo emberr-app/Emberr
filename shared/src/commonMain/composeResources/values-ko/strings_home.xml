@@ -34,7 +34,6 @@
     <string name="home_sort_manual">직접 정렬</string>
     <string name="home_sort_ascending">오름차순</string>
     <string name="home_sort_descending">내림차순</string>
-    <string name="home_sort_by">정렬 기준</string>
     <string name="home_empty_space_start_with">이 스페이스는 비어 있어요. 이렇게 시작해 보세요:</string>
     <string name="home_empty_space_a_new_note">새 노트</string>
     <string name="home_empty_space_note_or_folder">%1$s 또는 %2$s</string>

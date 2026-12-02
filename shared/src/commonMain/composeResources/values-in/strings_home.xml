@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Manual</string>
     <string name="home_sort_ascending">Naik</string>
     <string name="home_sort_descending">Turun</string>
-    <string name="home_sort_by">Urutkan menurut</string>
     <string name="home_empty_space_start_with">Ruang ini kosong. Mulai dengan</string>
     <string name="home_empty_space_a_new_note">catatan baru</string>
     <string name="home_empty_space_note_or_folder">%1$s atau %2$s</string>

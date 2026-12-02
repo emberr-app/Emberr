@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Manual</string>
     <string name="home_sort_ascending">Crescente</string>
     <string name="home_sort_descending">Decrescente</string>
-    <string name="home_sort_by">Ordenar por</string>
     <string name="home_empty_space_start_with">Este espaço está vazio. Comece com</string>
     <string name="home_empty_space_a_new_note">uma nova nota</string>
     <string name="home_empty_space_note_or_folder">%1$s ou %2$s</string>

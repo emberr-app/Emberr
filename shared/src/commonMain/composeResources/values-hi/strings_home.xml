@@ -34,7 +34,6 @@
     <string name="home_sort_manual">मैन्युअल</string>
     <string name="home_sort_ascending">बढ़ते क्रम में</string>
     <string name="home_sort_descending">घटते क्रम में</string>
-    <string name="home_sort_by">इसके अनुसार क्रम</string>
     <string name="home_empty_space_start_with">यह स्पेस खाली है। शुरू करें</string>
     <string name="home_empty_space_a_new_note">नए नोट</string>
     <string name="home_empty_space_note_or_folder">%1$s या %2$s से</string>

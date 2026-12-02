@@ -34,7 +34,6 @@
     <string name="home_sort_manual">手動</string>
     <string name="home_sort_ascending">昇順</string>
     <string name="home_sort_descending">降順</string>
-    <string name="home_sort_by">並べ替えの基準</string>
     <string name="home_empty_space_start_with">このスペースは空です。まずは</string>
     <string name="home_empty_space_a_new_note">新しいメモ</string>
     <string name="home_empty_space_note_or_folder">%1$sか%2$sを作成しましょう</string>

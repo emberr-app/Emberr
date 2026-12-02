@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Elle</string>
     <string name="home_sort_ascending">Artan</string>
     <string name="home_sort_descending">Azalan</string>
-    <string name="home_sort_by">Sıralama ölçütü</string>
     <string name="home_empty_space_start_with">Bu alan boş. Başlamak için</string>
     <string name="home_empty_space_a_new_note">yeni bir not</string>
     <string name="home_empty_space_note_or_folder">%1$s veya %2$s ekleyin</string>

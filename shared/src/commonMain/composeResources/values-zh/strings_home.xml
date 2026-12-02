@@ -34,7 +34,6 @@
     <string name="home_sort_manual">手动</string>
     <string name="home_sort_ascending">升序</string>
     <string name="home_sort_descending">降序</string>
-    <string name="home_sort_by">排序方式</string>
     <string name="home_empty_space_start_with">此空间为空。可以先创建</string>
     <string name="home_empty_space_a_new_note">一条新笔记</string>
     <string name="home_empty_space_note_or_folder">%1$s或%2$s</string>
