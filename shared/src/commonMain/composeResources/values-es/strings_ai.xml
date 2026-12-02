@@ -47,7 +47,6 @@
     <string name="ai_model_local">Local</string>
     <string name="ai_model_unavailable">No disponible</string>
     <string name="ai_choose_ai_model">Elegir modelo de IA</string>
-    <string name="ai_choose_ai_model_title">Elegir modelo de IA</string>
     <string name="ai_setting_up_your_ai">Configurando tu IA</string>
     <string name="ai_no_ai_connected">Aún no hay ninguna IA conectada</string>
     <string name="ai_run_on_this_device">Ejecutar la IA en este dispositivo</string>

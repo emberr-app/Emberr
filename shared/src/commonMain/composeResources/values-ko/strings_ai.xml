@@ -47,7 +47,6 @@
     <string name="ai_model_local">로컬</string>
     <string name="ai_model_unavailable">사용할 수 없음</string>
     <string name="ai_choose_ai_model">AI 모델 선택</string>
-    <string name="ai_choose_ai_model_title">AI 모델 선택</string>
     <string name="ai_setting_up_your_ai">AI 설정 중</string>
     <string name="ai_no_ai_connected">아직 연결된 AI가 없어요</string>
     <string name="ai_run_on_this_device">이 기기에서 AI 실행</string>

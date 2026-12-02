@@ -47,7 +47,6 @@
     <string name="ai_model_local">Локальна</string>
     <string name="ai_model_unavailable">Недоступна</string>
     <string name="ai_choose_ai_model">Вибрати модель ШІ</string>
-    <string name="ai_choose_ai_model_title">Вибір моделі ШІ</string>
     <string name="ai_setting_up_your_ai">Налаштування ШІ</string>
     <string name="ai_no_ai_connected">ШІ ще не підключено</string>
     <string name="ai_run_on_this_device">Запускати ШІ на цьому пристрої</string>
