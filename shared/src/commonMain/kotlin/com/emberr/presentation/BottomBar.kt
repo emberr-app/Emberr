@@ -154,9 +154,13 @@ fun EmberrBottomBar(
     val inputRequest = inputState?.request
     val isTyping = isSearchMode || inputRequest != null
     val barMode = when {
-        isSearchMode -> BottomBarMode.Search
         inputRequest != null -> BottomBarMode.Input(inputRequest)
+        isSearchMode -> BottomBarMode.Search
         else -> BottomBarMode.Navigation
+    }
+    var isSearchReturningFromInput by remember(isSearchMode) { mutableStateOf(false) }
+    LaunchedEffect(isSearchMode, inputRequest) {
+        if (isSearchMode && inputRequest != null) isSearchReturningFromInput = true
     }
     val keyboardController = LocalSoftwareKeyboardController.current
     val confirmInput = {
@@ -294,7 +298,8 @@ fun EmberrBottomBar(
                                 onQueryChange = onSearchQueryChange,
                                 onCloseClick = {
                                     if (searchQuery.isEmpty()) onCloseSearch() else onSearchQueryChange("")
-                                }
+                                },
+                                focusesOnStart = !isSearchReturningFromInput
                             )
                         } else if (shownMode is BottomBarMode.Input && inputState != null) {
                             BottomBarInputField(
@@ -529,7 +534,8 @@ internal fun BottomBarSearchField(
     onQueryChange: (String) -> Unit,
     onCloseClick: () -> Unit,
     placeholder: String = stringResource(Res.string.app_shell_search_anything),
-    isSearchIconVisible: Boolean = true
+    isSearchIconVisible: Boolean = true,
+    focusesOnStart: Boolean = true
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -537,6 +543,7 @@ internal fun BottomBarSearchField(
     // Runs once when the field enters the composition, which is exactly when search mode opens -
     // asking for focus here is what raises the keyboard, and the keyboard inset then lifts the bar.
     LaunchedEffect(Unit) {
+        if (!focusesOnStart) return@LaunchedEffect
         runCatching { focusRequester.requestFocus() }
         keyboardController?.show()
     }

@@ -49,12 +49,14 @@ import com.emberr.presentation.calendar.CalendarEventSearchResult
 import com.emberr.presentation.calendar.matchingDetail
 import com.emberr.presentation.calendar.searchResultDateLabel
 import com.emberr.presentation.calendar.toCategoryColor
-import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.people.personDetailSearchLine
 import com.emberr.presentation.people.shownPersonName
+import com.emberr.presentation.shared.components.BottomBarInputRequest
+import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.PersonAvatar
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.shownNoteTitle
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_day
@@ -74,7 +76,9 @@ import emberr.shared.generated.resources.search_nothing_found
 import emberr.shared.generated.resources.search_people
 import emberr.shared.generated.resources.search_pinned
 import emberr.shared.generated.resources.search_rename
-import emberr.shared.generated.resources.search_rename_note
+import emberr.shared.generated.resources.common_close
+import emberr.shared.generated.resources.common_save
+import emberr.shared.generated.resources.home_rename_note_named
 import emberr.shared.generated.resources.search_repeats
 import emberr.shared.generated.resources.search_show_all_events
 import emberr.shared.generated.resources.search_show_all_people
@@ -113,7 +117,9 @@ fun SearchResultsList(
     var hasSettledOnNoResults by remember { mutableStateOf(false) }
     var resultWithOptions by remember { mutableStateOf<NoteSearchResult?>(null) }
     var showOptionsSheet by remember { mutableStateOf(false) }
-    var showRenameSheet by remember { mutableStateOf(false) }
+    val bottomBarInput = LocalBottomBarInput.current
+    val titlePlaceholder = stringResource(Res.string.search_note_title_placeholder)
+    val saveLabel = stringResource(Res.string.common_save)
     var areAllEventsShown by remember(query) { mutableStateOf(false) }
     var areAllPeopleShown by remember(query) { mutableStateOf(false) }
     val hasNoResults = results.isEmpty() && eventResults.isEmpty() && personResults.isEmpty()
@@ -132,9 +138,9 @@ fun SearchResultsList(
 
     Box(modifier = modifier) {
         when {
-            query.isBlank() -> SearchMessage(stringResource(Res.string.search_start_typing))
+            query.isBlank() -> SearchMessage(stringResource(Res.string.search_start_typing), contentPadding)
             hasNoResults ->
-                if (hasSettledOnNoResults) SearchMessage(stringResource(Res.string.search_nothing_found))
+                if (hasSettledOnNoResults) SearchMessage(stringResource(Res.string.search_nothing_found), contentPadding)
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = contentPadding,
@@ -234,20 +240,21 @@ fun SearchResultsList(
             expanded = showOptionsSheet,
             result = result,
             onDismiss = { showOptionsSheet = false },
-            onOpenRename = { showRenameSheet = true },
+            onOpenRename = {
+                val noteId = result.note.noteId
+                val currentTitle = result.note.title
+                bottomBarInput?.open(
+                    BottomBarInputRequest(
+                        caption = { stringResource(Res.string.home_rename_note_named, shownNoteTitle(currentTitle)) },
+                        placeholder = titlePlaceholder,
+                        confirmDescription = saveLabel,
+                        initialText = currentTitle,
+                        onConfirm = { newTitle -> onRenameNote(noteId, newTitle) }
+                    )
+                )
+            },
             onToggleFavorite = { onSetNoteFavorite(result.note.noteId, !result.note.isFavorite) },
             onTrash = { onTrashNote(result.note.noteId) }
-        )
-        RenameBottomSheet(
-            expanded = showRenameSheet,
-            currentName = result.note.title,
-            onDismiss = { showRenameSheet = false },
-            onRename = { newTitle ->
-                onRenameNote(result.note.noteId, newTitle)
-                showRenameSheet = false
-            },
-            title = stringResource(Res.string.search_rename_note),
-            placeholder = stringResource(Res.string.search_note_title_placeholder)
         )
     }
 }
@@ -272,7 +279,8 @@ private fun SearchResultOptionsSheet(
                     label = stringResource(Res.string.search_rename),
                     onClick = { closeAnd(onOpenRename) },
                     icon = { SearchResultOptionIcon(painterResource(Res.drawable.pen), MaterialTheme.colorScheme.onSurface) },
-                    outerHorizontalPadding = 0.dp
+                    outerHorizontalPadding = 0.dp,
+                    innerHorizontalPadding = 0.dp
                 )
             }
             if (result.canBeFavoritedOrTrashed) {
@@ -285,16 +293,23 @@ private fun SearchResultOptionsSheet(
                             MaterialTheme.colorScheme.onSurface
                         )
                     },
-                    outerHorizontalPadding = 0.dp
+                    outerHorizontalPadding = 0.dp,
+                    innerHorizontalPadding = 0.dp
                 )
                 EmberrBottomSheetOption(
                     label = stringResource(Res.string.search_move_to_trash),
                     onClick = { closeAnd(onTrash) },
                     icon = { SearchResultOptionIcon(painterResource(Res.drawable.trash), MaterialTheme.colorScheme.error) },
                     outerHorizontalPadding = 0.dp,
+                    innerHorizontalPadding = 0.dp,
                     labelColor = MaterialTheme.colorScheme.error
                 )
             }
+            EmberrButtonPrimary(
+                text = stringResource(Res.string.common_close),
+                onClick = { closeAnd(onDismiss) },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+            )
         }
     }
 }
@@ -443,8 +458,8 @@ private fun PersonSearchResultRow(
 }
 
 @Composable
-private fun SearchMessage(text: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun SearchMessage(text: String, contentPadding: PaddingValues) {
+    Box(modifier = Modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,

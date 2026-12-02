@@ -5,7 +5,6 @@
     <string name="search_people">人物</string>
     <string name="search_events">日程</string>
     <string name="search_notes">笔记</string>
-    <string name="search_rename_note">重命名笔记</string>
     <string name="search_note_title_placeholder">笔记标题...</string>
     <string name="search_rename">重命名</string>
     <string name="search_move_to_trash">移到废纸篓</string>
