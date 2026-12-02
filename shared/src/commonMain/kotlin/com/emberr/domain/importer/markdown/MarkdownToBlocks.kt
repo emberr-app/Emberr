@@ -2,7 +2,6 @@ package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
 import com.emberr.domain.importer.ImportPaths
-import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CalloutType
@@ -252,11 +251,6 @@ private class MarkdownBlockBuilder(
         if (onlyChild == null || onlyChild.type !in linkNodeTypes) return false
         val destination = document.destinationOf(onlyChild) ?: return false
 
-        val webAddress = webAddressOf(destination)
-        if (webAddress != null) {
-            blocks += bookmarkBlock(webAddress, document.plainTextOf(document.labelNodesOf(onlyChild)), indentation)
-            return true
-        }
         if (isExternalDestination(destination)) return false
 
         val noteId = internalPathOf(destination).takeIf { it.isNotEmpty() }?.let(linkResolver::noteIdFor) ?: return false
@@ -578,7 +572,6 @@ private class MarkdownBlockBuilder(
                 is InlinePart.Words -> blocks += wordsBlock(part.styledText, indentation)
                 is InlinePart.Attachment -> addAttachment(part.relativePath, indentation, part.plainLinkFileName)
                 is InlinePart.WebImage -> addWebImage(part.url, part.altText, indentation)
-                is InlinePart.Embed -> blocks += bookmarkBlock(part.url, labelText = "", indentation)
             }
         }
     }
@@ -615,14 +608,6 @@ private class MarkdownBlockBuilder(
         text = styledText.text,
         indentationLevel = indentation,
         inlineSpans = styledText.spans,
-        updatedAt = now
-    )
-
-    private fun bookmarkBlock(url: String, labelText: String, indentation: Int): NoteBlock = BookmarkBlock(
-        id = newBlockId(),
-        url = url,
-        title = labelText.takeIf { it.isNotBlank() && !isSameAddress(it, url) },
-        indentationLevel = indentation,
         updatedAt = now
     )
 

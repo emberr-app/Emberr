@@ -14,7 +14,6 @@ import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.canvas.CanvasRepository
-import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.DocumentBlock
 import com.emberr.domain.model.HeadingBlock
@@ -451,7 +450,7 @@ class MarkdownNotesImporterTest {
     }
 
     @Test
-    fun webImagesAreDownloadedOnceAndBecomeBookmarksWhenTheyCannotBe() = runTest {
+    fun webImagesAreDownloadedOnceAndBecomeTextLinksWhenTheyCannotBe() = runTest {
         webImages.savedImagesByUrl["https://example.com/logo.png"] =
             MediaInfo(localFileName = "media_web.png", originalName = "media_web.png", mimeType = "image/png", sizeBytes = 9)
 
@@ -466,9 +465,7 @@ class MarkdownNotesImporterTest {
         val firstBlocks = repository.getNoteContent(importedNotes().single { it.title == "First" }.noteId)!!.blocks
         assertEquals("media_web.png", (firstBlocks[0] as ImageBlock).localFilePath)
         assertEquals("https://example.com/logo.png", (firstBlocks[0] as ImageBlock).sourceUrl)
-        val fallback = firstBlocks[1] as BookmarkBlock
-        assertEquals("https://example.com/gone.png", fallback.url)
-        assertEquals("gone", fallback.title)
+        assertEquals("gone (https://example.com/gone.png)", (firstBlocks[1] as TextBlock).text)
         assertEquals(listOf("https://example.com/logo.png", "https://example.com/gone.png"), webImages.requestedUrls)
         assertEquals(1, result.copiedAttachmentCount)
         assertEquals(emptyList(), result.failedNames)

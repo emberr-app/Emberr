@@ -1,7 +1,6 @@
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
-import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CheckboxBlock
@@ -229,14 +228,16 @@ class ImportedNoteConverterTest {
     }
 
     @Test
-    fun anIframeBecomesABookmark() {
+    fun aLinkOnItsOwnLineAndAnIframeStayText() {
         assertEquals(
             listOf(
-                BookmarkBlock(id = "", url = "https://www.youtube.com/embed/xyz", updatedAt = NOW),
-                BookmarkBlock(id = "", url = "https://example.com/embed", updatedAt = NOW)
+                TextBlock(id = "", text = "https://example.com/page", updatedAt = NOW),
+                TextBlock(id = "", text = "https://www.youtube.com/embed/xyz", updatedAt = NOW),
+                TextBlock(id = "", text = "https://example.com/embed", updatedAt = NOW)
             ),
             blocksOf(
-                "<iframe src=\"https://www.youtube.com/embed/xyz\" width=\"560\"></iframe>\n\n" +
+                "https://example.com/page\n\n" +
+                    "<iframe src=\"https://www.youtube.com/embed/xyz\" width=\"560\"></iframe>\n\n" +
                     "<div>\n<iframe src=\"https://example.com/embed\"></iframe>\n</div>"
             )
         )
