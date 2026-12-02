@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="space_spaces">스페이스</string>
     <string name="space_create_space">스페이스 만들기</string>
     <string name="space_rename_space">스페이스 이름 변경</string>
     <string name="space_delete_space">스페이스 삭제</string>

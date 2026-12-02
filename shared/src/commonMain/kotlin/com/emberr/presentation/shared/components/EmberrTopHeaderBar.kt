@@ -110,6 +110,7 @@ fun EmberrTopHeaderBar(
     titleLeadingIcon: (@Composable () -> Unit)? = null,
     titleTrailingIcon: (@Composable () -> Unit)? = null,
     onTitleClick: (() -> Unit)? = null,
+    titleModifier: Modifier = Modifier,
     showBackButton: Boolean = true,
     reserveBackButtonSpace: Boolean = true,
     showsSidebarToggle: Boolean = true,
@@ -269,7 +270,8 @@ fun EmberrTopHeaderBar(
                                     padding = titlePadding,
                                     leadingIcon = titleLeadingIcon,
                                     trailingIcon = titleTrailingIcon,
-                                    onClick = onTitleClick
+                                    onClick = onTitleClick,
+                                    modifier = titleModifier
                                 )
                             }
                         }
@@ -294,7 +296,7 @@ fun EmberrTopHeaderBar(
                             leadingIcon = titleLeadingIcon,
                             trailingIcon = titleTrailingIcon,
                             onClick = onTitleClick,
-                            modifier = Modifier
+                            modifier = titleModifier
                                 .align(Alignment.Center)
                                 .fillMaxWidth()
                                 .padding(horizontal = titleSideInset)

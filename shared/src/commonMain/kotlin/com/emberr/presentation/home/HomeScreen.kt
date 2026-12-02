@@ -83,6 +83,7 @@ import com.emberr.presentation.shared.components.EmberrPillShadowAmbientColor
 import com.emberr.presentation.shared.components.EmberrPillShadowSpotColor
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.noRippleClickable
@@ -267,6 +268,7 @@ fun HomeScreen(
     var showUserSettingsMenu by remember { mutableStateOf(false) }
     val userSettingsMenuAnchor = rememberMobileMenuAnchor()
     var showSpaceOptions by remember { mutableStateOf(false) }
+    val spaceMenuAnchor = rememberMobileMenuAnchor()
 
     val spaces by spaceViewModel.spaces.collectAsState()
     val activeSpaceId by spaceViewModel.activeSpaceId.collectAsState()
@@ -1142,6 +1144,9 @@ fun HomeScreen(
                 onTitleClick = if (isSelectionMode) null else {
                     { showSpaceOptions = true }
                 },
+                titleModifier = Modifier
+                    .mobileMenuLiftedTrigger(spaceMenuAnchor)
+                    .opensMobileMenuOnHold(spaceMenuAnchor) { showSpaceOptions = true },
                 showBackButton = false,
                 reserveBackButtonSpace = false,
                 hazeState = hazeState,
@@ -1220,11 +1225,13 @@ fun HomeScreen(
                 .consumeWindowInsets(paddingValues)
                 .onSizeChanged { rootWidthPx = it.width }
                 .mobileMenuArea(newNoteMenuAnchor)
+                .mobileMenuArea(spaceMenuAnchor)
         ) {
 
             homeGridContent()
 
             SpaceOptionsSheets(
+                anchor = spaceMenuAnchor,
                 expanded = showSpaceOptions,
                 spaces = spaces,
                 activeSpaceId = activeSpaceId,

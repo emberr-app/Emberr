@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="space_spaces">Espaços</string>
     <string name="space_create_space">Criar espaço</string>
     <string name="space_rename_space">Renomear espaço</string>
     <string name="space_delete_space">Excluir espaço</string>

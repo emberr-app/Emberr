@@ -4,8 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,11 +41,11 @@ import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.reorderGestures
 import com.emberr.presentation.shared.components.reorderRowMotion
 import com.emberr.presentation.shared.components.rememberRowReorderState
@@ -60,7 +57,6 @@ import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.common_delete
 import emberr.shared.generated.resources.space_create_space
@@ -73,7 +69,6 @@ import emberr.shared.generated.resources.space_new_space_subtitle
 import emberr.shared.generated.resources.space_rename_space
 import emberr.shared.generated.resources.space_rename_subtitle
 import emberr.shared.generated.resources.space_reorder_space
-import emberr.shared.generated.resources.space_spaces
 import org.jetbrains.compose.resources.stringResource
 
 private val SPACE_ROW_HEIGHT = 48.dp
@@ -83,11 +78,13 @@ private val ROW_SHAPE = RoundedCornerShape(12.dp)
 
 private const val ACTIVE_ROW_ALPHA = 0.11f
 private const val MOVING_ROW_ALPHA = 0.18f
+private const val DISABLED_ALPHA = 0.38f
 
 private val RowColorSpec = tween<Color>(durationMillis = 160, easing = FastOutSlowInEasing)
 
 @Composable
 fun SpaceOptionsSheets(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     spaces: List<SpaceEntity>,
     activeSpaceId: String,
@@ -104,44 +101,50 @@ fun SpaceOptionsSheets(
 
     val activeSpaceName = shownSpaceName(spaces.firstOrNull { it.spaceId == activeSpaceId }?.displayName.orEmpty())
 
-    EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.space_spaces)) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth()) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.space_create_space),
+            icon = { SpaceMenuIcon(painterResource(Res.drawable.plus), MaterialTheme.colorScheme.onSurface) },
+            onClick = {
+                onDismiss()
+                showCreateSheet = true
+            }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.space_rename_space),
+            icon = { SpaceMenuIcon(painterResource(Res.drawable.pen_square), MaterialTheme.colorScheme.onSurface) },
+            onClick = {
+                onDismiss()
+                showRenameSheet = true
+            }
+        )
+        val canDeleteSpace = spaces.size > 1
+        val deleteColor = MaterialTheme.colorScheme.error.copy(alpha = if (canDeleteSpace) 1f else DISABLED_ALPHA)
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.space_delete_space),
+            icon = { SpaceMenuIcon(painterResource(Res.drawable.trash), deleteColor) },
+            enabled = canDeleteSpace,
+            labelColor = MaterialTheme.colorScheme.error,
+            onClick = {
+                onDismiss()
+                showDeleteConfirm = true
+            }
+        )
 
-            SpaceSheetRow(
-                text = stringResource(Res.string.space_create_space),
-                icon = painterResource(Res.drawable.plus)
-            ) { closeAnd { showCreateSheet = true } }
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+        )
 
-            SpaceSheetRow(
-                text = stringResource(Res.string.space_rename_space),
-                icon = painterResource(Res.drawable.pen_square)
-            ) { closeAnd { showRenameSheet = true } }
-
-            SpaceSheetRow(
-                text = stringResource(Res.string.space_delete_space),
-                icon = painterResource(Res.drawable.trash),
-                isDestructive = true,
-                enabled = spaces.size > 1
-            ) { closeAnd { showDeleteConfirm = true } }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f).orHighContrastLine()
-            )
-
-            SpaceReorderList(
-                spaces = spaces,
-                activeSpaceId = activeSpaceId,
-                onOpenSpace = { spaceId -> closeAnd { onOpenSpace(spaceId) } },
-                onReorderSpaces = onReorderSpaces
-            )
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { closeAnd { } },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-            )
-        }
+        SpaceReorderList(
+            spaces = spaces,
+            activeSpaceId = activeSpaceId,
+            onOpenSpace = { spaceId ->
+                onDismiss()
+                onOpenSpace(spaceId)
+            },
+            onReorderSpaces = onReorderSpaces
+        )
     }
 
     RenameBottomSheet(
@@ -295,36 +298,11 @@ private fun SpaceRow(displayName: String, isActive: Boolean, isBeingMoved: Boole
 }
 
 @Composable
-private fun SpaceSheetRow(
-    text: String,
-    icon: Painter,
-    isDestructive: Boolean = false,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    val baseColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val contentColor = if (enabled) baseColor else baseColor.copy(alpha = 0.38f)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = NoRippleIndicationNodeFactory,
-                enabled = enabled,
-                onClick = onClick
-            )
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = contentColor)
-    }
+private fun SpaceMenuIcon(icon: Painter, tint: Color) {
+    Icon(
+        painter = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(20.dp)
+    )
 }

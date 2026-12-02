@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="space_spaces">Không gian</string>
     <string name="space_create_space">Tạo không gian</string>
     <string name="space_rename_space">Đổi tên không gian</string>
     <string name="space_delete_space">Xóa không gian</string>

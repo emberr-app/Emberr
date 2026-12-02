@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="space_spaces">スペース</string>
     <string name="space_create_space">スペースを作成</string>
     <string name="space_rename_space">スペースの名前を変更</string>
     <string name="space_delete_space">スペースを削除</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="space_spaces">Ruang</string>
     <string name="space_create_space">Buat ruang</string>
     <string name="space_rename_space">Ganti nama ruang</string>
     <string name="space_delete_space">Hapus ruang</string>
