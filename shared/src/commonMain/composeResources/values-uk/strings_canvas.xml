@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Прибрати з вибраного</string>
     <string name="canvas_sheet_title">Полотно</string>
     <string name="canvas_rename_canvas">Перейменувати полотно</string>
+    <string name="canvas_rename_canvas_named">Перейменувати полотно «%1$s»</string>
     <string name="canvas_title_placeholder">Назва полотна...</string>
     <string name="canvas_untitled_canvas">Полотно без назви</string>
 

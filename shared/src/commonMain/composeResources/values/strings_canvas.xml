@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Remove from Favorites</string>
     <string name="canvas_sheet_title">Canvas</string>
     <string name="canvas_rename_canvas">Rename Canvas</string>
+    <string name="canvas_rename_canvas_named">Rename canvas “%1$s”</string>
     <string name="canvas_title_placeholder">Canvas title...</string>
     <string name="canvas_untitled_canvas">Untitled canvas</string>
 

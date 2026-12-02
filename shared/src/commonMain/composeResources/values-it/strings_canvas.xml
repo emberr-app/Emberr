@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Rimuovi dai Preferiti</string>
     <string name="canvas_sheet_title">Lavagna</string>
     <string name="canvas_rename_canvas">Rinomina lavagna</string>
+    <string name="canvas_rename_canvas_named">Rinomina lavagna “%1$s”</string>
     <string name="canvas_title_placeholder">Titolo della lavagna...</string>
     <string name="canvas_untitled_canvas">Lavagna senza titolo</string>
     <string name="canvas_shapes">Forme</string>

@@ -24,6 +24,8 @@
     <string name="home_settings">Cài đặt</string>
     <string name="home_more_settings">Cài đặt khác</string>
     <string name="home_rename">Đổi tên</string>
+    <string name="home_rename_folder_named">Đổi tên thư mục “%1$s”</string>
+    <string name="home_rename_note_named">Đổi tên ghi chú “%1$s”</string>
     <string name="home_move_to_trash">Chuyển vào thùng rác</string>
     <string name="home_add_to_favorites">Thêm vào Yêu thích</string>
     <string name="home_remove_from_favorites">Xóa khỏi Yêu thích</string>

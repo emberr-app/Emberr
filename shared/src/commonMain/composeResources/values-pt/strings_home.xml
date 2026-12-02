@@ -24,6 +24,8 @@
     <string name="home_settings">Configurações</string>
     <string name="home_more_settings">Mais configurações</string>
     <string name="home_rename">Renomear</string>
+    <string name="home_rename_folder_named">Renomear pasta “%1$s”</string>
+    <string name="home_rename_note_named">Renomear nota “%1$s”</string>
     <string name="home_move_to_trash">Mover para a lixeira</string>
     <string name="home_add_to_favorites">Adicionar aos favoritos</string>
     <string name="home_remove_from_favorites">Remover dos favoritos</string>

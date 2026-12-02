@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">Создать пространство</string>
     <string name="space_rename_space">Переименовать пространство</string>
+    <string name="space_rename_space_named">Переименовать пространство «%1$s»</string>
     <string name="space_delete_space">Удалить пространство</string>
     <string name="space_new_space">Новое пространство</string>
     <string name="space_name_placeholder">Название пространства...</string>

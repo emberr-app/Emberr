@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">पसंदीदा से हटाएँ</string>
     <string name="canvas_sheet_title">कैनवास</string>
     <string name="canvas_rename_canvas">कैनवास का नाम बदलें</string>
+    <string name="canvas_rename_canvas_named">कैनवास “%1$s” का नाम बदलें</string>
     <string name="canvas_title_placeholder">कैनवास का शीर्षक...</string>
     <string name="canvas_untitled_canvas">बिना शीर्षक कैनवास</string>
 

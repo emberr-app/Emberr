@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Usuń z ulubionych</string>
     <string name="canvas_sheet_title">Płótno</string>
     <string name="canvas_rename_canvas">Zmień nazwę płótna</string>
+    <string name="canvas_rename_canvas_named">Zmień nazwę płótna „%1$s”</string>
     <string name="canvas_title_placeholder">Tytuł płótna...</string>
     <string name="canvas_untitled_canvas">Płótno bez tytułu</string>
 

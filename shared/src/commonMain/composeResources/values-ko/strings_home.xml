@@ -24,6 +24,8 @@
     <string name="home_settings">설정</string>
     <string name="home_more_settings">설정 더 보기</string>
     <string name="home_rename">이름 변경</string>
+    <string name="home_rename_folder_named">폴더 ‘%1$s’ 이름 변경</string>
+    <string name="home_rename_note_named">노트 ‘%1$s’ 이름 변경</string>
     <string name="home_move_to_trash">휴지통으로 이동</string>
     <string name="home_add_to_favorites">즐겨찾기에 추가</string>
     <string name="home_remove_from_favorites">즐겨찾기에서 제거</string>

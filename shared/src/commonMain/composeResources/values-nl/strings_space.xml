@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">Ruimte maken</string>
     <string name="space_rename_space">Naam ruimte wijzigen</string>
+    <string name="space_rename_space_named">Naam van ruimte “%1$s” wijzigen</string>
     <string name="space_delete_space">Ruimte verwijderen</string>
     <string name="space_new_space">Nieuwe ruimte</string>
     <string name="space_name_placeholder">Naam van ruimte...</string>

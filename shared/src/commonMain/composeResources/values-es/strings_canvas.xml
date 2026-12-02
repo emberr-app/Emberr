@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Quitar de Favoritos</string>
     <string name="canvas_sheet_title">Lienzo</string>
     <string name="canvas_rename_canvas">Renombrar lienzo</string>
+    <string name="canvas_rename_canvas_named">Renombrar lienzo “%1$s”</string>
     <string name="canvas_title_placeholder">Título del lienzo...</string>
     <string name="canvas_untitled_canvas">Lienzo sin título</string>
     <string name="canvas_shapes">Formas</string>

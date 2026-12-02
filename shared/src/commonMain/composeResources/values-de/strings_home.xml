@@ -24,6 +24,8 @@
     <string name="home_settings">Einstellungen</string>
     <string name="home_more_settings">Weitere Einstellungen</string>
     <string name="home_rename">Umbenennen</string>
+    <string name="home_rename_folder_named">Ordner „%1$s“ umbenennen</string>
+    <string name="home_rename_note_named">Notiz „%1$s“ umbenennen</string>
     <string name="home_move_to_trash">In den Papierkorb</string>
     <string name="home_add_to_favorites">Zu Favoriten hinzufügen</string>
     <string name="home_remove_from_favorites">Aus Favoriten entfernen</string>

@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Verwijderen uit Favorieten</string>
     <string name="canvas_sheet_title">Canvas</string>
     <string name="canvas_rename_canvas">Naam van canvas wijzigen</string>
+    <string name="canvas_rename_canvas_named">Naam van canvas “%1$s” wijzigen</string>
     <string name="canvas_title_placeholder">Titel van canvas...</string>
     <string name="canvas_untitled_canvas">Naamloos canvas</string>
 

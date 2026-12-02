@@ -24,6 +24,8 @@
     <string name="home_settings">Instellingen</string>
     <string name="home_more_settings">Meer instellingen</string>
     <string name="home_rename">Naam wijzigen</string>
+    <string name="home_rename_folder_named">Naam van map “%1$s” wijzigen</string>
+    <string name="home_rename_note_named">Naam van notitie “%1$s” wijzigen</string>
     <string name="home_move_to_trash">Naar prullenbak</string>
     <string name="home_add_to_favorites">Toevoegen aan favorieten</string>
     <string name="home_remove_from_favorites">Verwijderen uit favorieten</string>

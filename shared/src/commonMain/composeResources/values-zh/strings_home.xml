@@ -24,6 +24,8 @@
     <string name="home_settings">设置</string>
     <string name="home_more_settings">更多设置</string>
     <string name="home_rename">重命名</string>
+    <string name="home_rename_folder_named">重命名文件夹“%1$s”</string>
+    <string name="home_rename_note_named">重命名笔记“%1$s”</string>
     <string name="home_move_to_trash">移到废纸篓</string>
     <string name="home_add_to_favorites">添加到收藏</string>
     <string name="home_remove_from_favorites">从收藏中移除</string>

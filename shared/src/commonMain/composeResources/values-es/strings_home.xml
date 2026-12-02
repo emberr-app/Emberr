@@ -24,6 +24,8 @@
     <string name="home_settings">Ajustes</string>
     <string name="home_more_settings">Más ajustes</string>
     <string name="home_rename">Renombrar</string>
+    <string name="home_rename_folder_named">Renombrar carpeta “%1$s”</string>
+    <string name="home_rename_note_named">Renombrar nota “%1$s”</string>
     <string name="home_move_to_trash">Mover a la papelera</string>
     <string name="home_add_to_favorites">Agregar a Favoritos</string>
     <string name="home_remove_from_favorites">Quitar de Favoritos</string>

@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">स्पेस बनाएँ</string>
     <string name="space_rename_space">स्पेस का नाम बदलें</string>
+    <string name="space_rename_space_named">स्पेस “%1$s” का नाम बदलें</string>
     <string name="space_delete_space">स्पेस मिटाएँ</string>
     <string name="space_new_space">नया स्पेस</string>
     <string name="space_name_placeholder">स्पेस का नाम...</string>

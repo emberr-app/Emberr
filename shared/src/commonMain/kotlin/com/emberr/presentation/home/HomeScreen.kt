@@ -153,6 +153,7 @@ import emberr.shared.generated.resources.home_more_settings
 import emberr.shared.generated.resources.home_move_to_trash
 import emberr.shared.generated.resources.home_name_placeholder
 import emberr.shared.generated.resources.home_new_folder
+import emberr.shared.generated.resources.home_new_subfolder_in_folder
 import emberr.shared.generated.resources.home_new_folder_tooltip
 import emberr.shared.generated.resources.home_new_note
 import emberr.shared.generated.resources.home_new_note_in_folder
@@ -169,6 +170,8 @@ import emberr.shared.generated.resources.home_overview_saved
 import emberr.shared.generated.resources.home_overview_tasks_left
 import emberr.shared.generated.resources.home_recents
 import emberr.shared.generated.resources.home_rename
+import emberr.shared.generated.resources.home_rename_folder_named
+import emberr.shared.generated.resources.home_rename_note_named
 import emberr.shared.generated.resources.home_rename_subtitle
 import emberr.shared.generated.resources.home_search_templates
 import emberr.shared.generated.resources.home_search_templates_placeholder
@@ -487,8 +490,15 @@ fun HomeScreen(
     }
 
     val openNewFolderInput = { parentFolderId: String? ->
+        val parentFolderName = parentFolderId?.let { folderId ->
+            foldersByParent.values.flatten().find { it.folderId == folderId }?.name
+        }
         bottomBarInput?.open(
             BottomBarInputRequest(
+                caption = {
+                    if (parentFolderName == null) stringResource(Res.string.home_new_folder)
+                    else stringResource(Res.string.home_new_subfolder_in_folder, shownFolderName(parentFolderName))
+                },
                 placeholder = folderNamePlaceholder,
                 confirmDescription = createLabel,
                 onConfirm = { name ->
@@ -506,6 +516,10 @@ fun HomeScreen(
         viewModel.clearSelection()
         bottomBarInput?.open(
             BottomBarInputRequest(
+                caption = {
+                    if (noteId != null) stringResource(Res.string.home_rename_note_named, shownNoteTitle(currentName))
+                    else stringResource(Res.string.home_rename_folder_named, currentName)
+                },
                 placeholder = itemNamePlaceholder,
                 confirmDescription = saveLabel,
                 initialText = currentName,

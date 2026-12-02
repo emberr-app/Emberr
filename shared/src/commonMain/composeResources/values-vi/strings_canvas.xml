@@ -9,6 +9,7 @@
     <string name="canvas_remove_from_favorites">Xóa khỏi Yêu thích</string>
     <string name="canvas_sheet_title">Bảng vẽ</string>
     <string name="canvas_rename_canvas">Đổi tên bảng vẽ</string>
+    <string name="canvas_rename_canvas_named">Đổi tên bảng vẽ “%1$s”</string>
     <string name="canvas_title_placeholder">Tiêu đề bảng vẽ...</string>
     <string name="canvas_untitled_canvas">Bảng vẽ không có tiêu đề</string>
 

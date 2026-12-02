@@ -3,6 +3,7 @@ package com.emberr.presentation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -58,6 +59,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
@@ -115,6 +117,8 @@ private const val MAX_BOTTOM_BAR_ITEM_COUNT = 5
 private val BOTTOM_BAR_INPUT_CONFIRM_GAP = 8.dp
 private val BOTTOM_BAR_INPUT_CONFIRM_ICON_SIZE = 20.dp
 private const val BOTTOM_BAR_INPUT_DISABLED_ALPHA = 0.4f
+private val BOTTOM_BAR_INPUT_CAPTION_GAP = 8.dp
+private const val BOTTOM_BAR_INPUT_CAPTION_ALPHA = 0.7f
 
 private sealed interface BottomBarMode {
     data object Navigation : BottomBarMode
@@ -233,7 +237,7 @@ fun EmberrBottomBar(
         contentAlignment = Alignment.BottomCenter
     ) {
         AnimatedVisibility(
-            visible = currentRoute != Screen.Note.route,
+            visible = currentRoute != Screen.Note.route || inputRequest != null,
             enter = slideInVertically(
                 initialOffsetY = { it },
                 animationSpec = tween(300, easing = FastOutSlowInEasing)
@@ -378,6 +382,20 @@ fun EmberrBottomBar(
                     }
                 }
 
+                AnimatedContent(
+                    targetState = inputRequest,
+                    transitionSpec = {
+                        (fadeIn(tween(durationMillis = 200, delayMillis = 100)) +
+                            slideInVertically(tween(durationMillis = 350, easing = FastOutSlowInEasing)) { height -> height / 2 }) togetherWith
+                            fadeOut(tween(150)) using SizeTransform(clip = false)
+                    },
+                    contentAlignment = Alignment.BottomStart,
+                    modifier = Modifier.align(Alignment.TopStart).placedAbove(BOTTOM_BAR_INPUT_CAPTION_GAP),
+                    label = "bottom_bar_input_caption"
+                ) { shownRequest ->
+                    if (shownRequest != null) BottomBarInputCaption(shownRequest.caption(), hazeState)
+                }
+
                 AnimatedVisibility(
                     visible = inputRequest != null,
                     enter = fadeIn(tween(200)) + scaleIn(tween(durationMillis = 350, easing = FastOutSlowInEasing), initialScale = 0.4f),
@@ -414,6 +432,27 @@ fun EmberrBottomBar(
             }
         }
     }
+}
+
+private fun Modifier.placedAbove(gap: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    layout(placeable.width, 0) { placeable.place(0, -placeable.height - gap.roundToPx()) }
+}
+
+@Composable
+private fun BottomBarInputCaption(caption: String, hazeState: HazeState) {
+    Text(
+        text = caption,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = BOTTOM_BAR_INPUT_CAPTION_ALPHA),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .emberrBorder(CircleShape)
+            .clip(CircleShape)
+            .emberrBlur(hazeState, EmberrBlur.Regular)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    )
 }
 
 @Composable

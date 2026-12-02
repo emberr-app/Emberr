@@ -2,6 +2,7 @@
 <resources>
     <string name="space_create_space">Crear espacio</string>
     <string name="space_rename_space">Renombrar espacio</string>
+    <string name="space_rename_space_named">Renombrar espacio “%1$s”</string>
     <string name="space_delete_space">Eliminar espacio</string>
     <string name="space_new_space">Nuevo espacio</string>
     <string name="space_name_placeholder">Nombre del espacio...</string>
