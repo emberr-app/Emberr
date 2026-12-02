@@ -1,5 +1,6 @@
 package com.emberr.presentation.settings.importer
 
+import com.emberr.presentation.shared.components.EmberrChoiceOption
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,10 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_percent_value
@@ -199,24 +198,13 @@ internal fun ImportMenuOption(
     subtitle: String? = null,
     isAvailable: Boolean = true
 ) {
-    val availabilityModifier = if (isAvailable) Modifier else Modifier.alpha(UNAVAILABLE_OPTION_ALPHA)
-    if (isDesktopPlatform) {
-        EmberrDesktopMenuOption(
-            label = label,
-            subtitle = subtitle,
-            isSelected = isSelected,
-            onClick = onClick,
-            modifier = availabilityModifier
-        )
-    } else {
-        EmberrBottomSheetOption(
-            label = label,
-            subtitle = subtitle,
-            isSelected = isSelected,
-            onClick = onClick,
-            modifier = availabilityModifier
-        )
-    }
+    EmberrChoiceOption(
+        label = label,
+        subtitle = subtitle,
+        isSelected = isSelected,
+        onClick = onClick,
+        modifier = if (isAvailable) Modifier else Modifier.alpha(UNAVAILABLE_OPTION_ALPHA)
+    )
 }
 
 @Composable

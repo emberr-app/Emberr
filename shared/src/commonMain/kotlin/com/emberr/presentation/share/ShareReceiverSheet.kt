@@ -1,5 +1,6 @@
 package com.emberr.presentation.share
 
+import com.emberr.presentation.shared.components.EmberrChoiceOption
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,12 +30,10 @@ import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.model.PendingShare
-import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrChoiceRow
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.NotePickerDialog
 import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.shownSpaceName
@@ -286,9 +285,5 @@ private fun ShareTargetRow(
 
 @Composable
 private fun SpaceMenuOption(label: String, isSelected: Boolean, onClick: () -> Unit) {
-    if (isDesktopPlatform) {
-        EmberrDesktopMenuOption(label = label, isSelected = isSelected, onClick = onClick)
-    } else {
-        EmberrBottomSheetOption(label = label, isSelected = isSelected, onClick = onClick)
-    }
+    EmberrChoiceOption(label = label, isSelected = isSelected, onClick = onClick)
 }

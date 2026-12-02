@@ -113,7 +113,7 @@ private val MobileMenuHighlightInset = 2.dp
 private val MobileMenuHighlightCornerRadius = 12.dp
 private val MobileMenuHighlightSpring = spring<Float>(stiffness = Spring.StiffnessMedium)
 
-enum class MobileMenuPlacement { Trigger, Finger, TriggerAtFinger }
+enum class MobileMenuPlacement { Trigger, Finger, TriggerAtFinger, Highlight }
 
 @Stable
 class MobileMenuAnchor {
@@ -124,6 +124,8 @@ class MobileMenuAnchor {
 
     internal var touchPositionInArea by mutableStateOf<Offset?>(null)
     internal var triggerShape by mutableStateOf<Shape?>(null)
+    internal var highlightCoordinates: LayoutCoordinates? = null
+    internal var highlightShape: Shape? = null
 
     internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?, touchPositionInTrigger: Offset, shape: Shape?) {
         val area = areaCoordinates?.takeIf { it.isAttached } ?: return
@@ -202,6 +204,11 @@ fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) 
 fun Modifier.mobileMenuArea(anchor: MobileMenuAnchor): Modifier =
     onGloballyPositioned { anchor.areaCoordinates = it }
 
+fun Modifier.mobileMenuHighlight(anchor: MobileMenuAnchor, shape: Shape): Modifier = onGloballyPositioned { coordinates ->
+    anchor.highlightCoordinates = coordinates
+    anchor.highlightShape = shape
+}
+
 fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor, cutoutShape: Shape? = null): Modifier = composed {
     var triggerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     onGloballyPositioned { triggerCoordinates = it }
@@ -278,8 +285,15 @@ fun EmberrMobileMenu(
     val bounds = anchor.triggerBounds
     val triggerSize = with(density) { DpSize(bounds.width.toDp(), bounds.height.toDp()) }
     val touchPositionInTrigger = anchor.touchPositionInArea
-        ?.takeIf { placement != MobileMenuPlacement.Trigger }
+        ?.takeIf { placement == MobileMenuPlacement.Finger || placement == MobileMenuPlacement.TriggerAtFinger }
         ?.minus(bounds.topLeft)
+    val highlightInTrigger = if (placement == MobileMenuPlacement.Highlight) {
+        val highlight = anchor.highlightCoordinates?.takeIf { it.isAttached }
+        val area = anchor.areaCoordinates?.takeIf { it.isAttached }
+        if (highlight != null && area != null) area.localBoundingBoxOf(highlight, clipBounds = false).translate(-bounds.topLeft) else null
+    } else {
+        null
+    }
     val positionProvider = remember(density, leftShift, placement) {
         with(density) {
             MobileMenuPositionProvider(
@@ -287,7 +301,7 @@ fun EmberrMobileMenu(
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
                 leftShiftPx = leftShift.roundToPx(),
-                centersOnAnchor = placement != MobileMenuPlacement.Trigger
+                centersOnAnchor = placement == MobileMenuPlacement.Finger || placement == MobileMenuPlacement.TriggerAtFinger
             )
         }
     }
@@ -299,8 +313,9 @@ fun EmberrMobileMenu(
 
     if (scrim != null && expanded && dimsScreen) {
         DisposableEffect(scrim, triggerBoundsInWindow, cutoutShape, anchor.triggerShape) {
-            scrim.cutoutInWindow = triggerBoundsInWindow
-            scrim.cutoutShape = cutoutShape ?: anchor.triggerShape
+            val highlight = anchor.highlightCoordinates?.takeIf { it.isAttached }
+            scrim.cutoutInWindow = highlight?.let { Rect(it.positionInWindow(), it.size.toSize()) } ?: triggerBoundsInWindow
+            scrim.cutoutShape = cutoutShape ?: (if (highlight != null) anchor.highlightShape else anchor.triggerShape)
             scrim.liftedTrigger = anchor.liftedTriggerLayer
             scrim.isShown = true
             onDispose { scrim.isShown = false }
@@ -324,6 +339,13 @@ fun EmberrMobileMenu(
                 }
             }
             when {
+                highlightInTrigger != null -> {
+                    Box(
+                        modifier = Modifier
+                            .offset { highlightInTrigger.topLeft.round() }
+                            .size(with(density) { DpSize(highlightInTrigger.width.toDp(), highlightInTrigger.height.toDp()) })
+                    ) { menuPopup() }
+                }
                 touchPositionInTrigger == null -> menuPopup()
                 placement == MobileMenuPlacement.Finger -> {
                     Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
@@ -492,6 +514,9 @@ internal class MobileMenuDragSelection {
 
 private val LocalMobileMenuDragSelection = staticCompositionLocalOf<MobileMenuDragSelection?> { null }
 
+@Composable
+internal fun isInsideMobileMenu(): Boolean = LocalMobileMenuDragSelection.current != null
+
 private fun Modifier.selectsOptionsByDragging(dragSelection: MobileMenuDragSelection): Modifier =
     pointerInput(dragSelection) {
         awaitEachGesture {
@@ -582,6 +607,7 @@ fun EmberrMobileMenuOption(
     isHighlighted: Boolean = false,
     enabled: Boolean = true,
     labelColor: Color? = null,
+    subtitle: String? = null,
     icon: (@Composable () -> Unit)? = null
 ) {
     EmberrDesktopMenuOption(
@@ -594,7 +620,8 @@ fun EmberrMobileMenuOption(
         icon = icon,
         outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding,
         labelColor = if (enabled) labelColor else (labelColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = MobileMenuDisabledAlpha),
-        isHighlighted = isHighlighted
+        isHighlighted = isHighlighted,
+        subtitle = subtitle
     )
 }
 

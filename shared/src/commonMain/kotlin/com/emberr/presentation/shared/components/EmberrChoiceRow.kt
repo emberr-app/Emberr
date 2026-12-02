@@ -1,5 +1,6 @@
 package com.emberr.presentation.shared.components
 
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -34,7 +35,6 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.util.system.isDesktopPlatform
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_down
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.components_select_all
 import emberr.shared.generated.resources.components_spaces_all
 import emberr.shared.generated.resources.components_spaces_none
@@ -45,7 +45,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val ChoiceSheetButtonPadding = 20.dp
 private val ChoiceMenuMinWidth = 160.dp
 private val ChoiceMenuMaxWidth = 280.dp
 private val ChoiceMenuVerticalPadding = 6.dp
@@ -67,48 +66,93 @@ fun EmberrChoiceRow(
     menuContent: @Composable (closeMenuAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
+    val choiceMenuAnchor = rememberMobileMenuAnchor()
+    val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
 
-    EmberrBottomSheetOption(
-        label = label,
-        outerHorizontalPadding = outerHorizontalPadding,
-        innerHorizontalPadding = innerHorizontalPadding,
-        icon = {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(ChoiceRowIconSize)
-            )
-        },
-        trailing = {
-            EmberrChoiceValueMenu(
-                value = value,
-                isMenuOpen = isMenuOpen,
-                onMenuOpenChange = { isOpen -> isMenuOpen = isOpen },
-                menuContent = menuContent
-            )
-        },
-        onClick = { isMenuOpen = true }
-    )
-
-    if (!isDesktopPlatform) {
-        EmberrBottomSheet(
-            expanded = isMenuOpen,
-            onDismiss = { isMenuOpen = false },
-            title = label,
-            contentHorizontalPadding = 0.dp
-        ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                menuContent(closeAnd)
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = { closeAnd {} },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp, start = ChoiceSheetButtonPadding, end = ChoiceSheetButtonPadding)
+    Box(
+        modifier = if (isDesktopPlatform) {
+            Modifier
+        } else {
+            Modifier
+                .mobileMenuArea(choiceMenuAnchor)
+                .mobileMenuTrigger(choiceMenuAnchor)
+                .opensMobileMenuOnHold(choiceMenuAnchor, holdMillis = longPressMillis) { isMenuOpen = true }
+        }
+    ) {
+        EmberrBottomSheetOption(
+            label = label,
+            outerHorizontalPadding = outerHorizontalPadding,
+            innerHorizontalPadding = innerHorizontalPadding,
+            icon = {
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(ChoiceRowIconSize)
                 )
+            },
+            trailing = {
+                EmberrChoiceValueMenu(
+                    value = value,
+                    isMenuOpen = isMenuOpen,
+                    onMenuOpenChange = { isOpen -> isMenuOpen = isOpen },
+                    valueButtonModifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuHighlight(choiceMenuAnchor, ValueButtonShape),
+                    menuContent = menuContent
+                )
+            },
+            onClick = { isMenuOpen = true }
+        )
+
+        if (!isDesktopPlatform) {
+            EmberrMobileMenu(
+                anchor = choiceMenuAnchor,
+                expanded = isMenuOpen,
+                onDismissRequest = { isMenuOpen = false },
+                placement = MobileMenuPlacement.Highlight
+            ) {
+                menuContent { action ->
+                    action()
+                    isMenuOpen = false
+                }
             }
         }
+    }
+}
+
+@Composable
+fun EmberrChoiceOption(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
+    subtitle: String? = null,
+    icon: (@Composable () -> Unit)? = null
+) {
+    when {
+        isDesktopPlatform -> EmberrDesktopMenuOption(
+            label = label,
+            onClick = onClick,
+            modifier = modifier,
+            isSelected = isSelected,
+            subtitle = subtitle,
+            icon = icon
+        )
+        isInsideMobileMenu() -> EmberrMobileMenuOption(
+            label = label,
+            onClick = onClick,
+            modifier = modifier,
+            isSelected = isSelected,
+            subtitle = subtitle,
+            icon = icon
+        )
+        else -> EmberrBottomSheetOption(
+            label = label,
+            onClick = onClick,
+            modifier = modifier,
+            isSelected = isSelected,
+            subtitle = subtitle,
+            icon = icon
+        )
     }
 }
 
@@ -118,12 +162,15 @@ fun EmberrChoiceValueMenu(
     isMenuOpen: Boolean,
     onMenuOpenChange: (Boolean) -> Unit,
     menuMaxHeight: Dp = Dp.Unspecified,
+    valueButtonModifier: Modifier = Modifier,
     menuContent: @Composable (closeMenuAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     EmberrChoiceMenu(
         isMenuOpen = isMenuOpen,
         onMenuOpenChange = onMenuOpenChange,
-        anchor = { ChoiceValueButton(value = value, isMenuOpen = isMenuOpen, onClick = { onMenuOpenChange(true) }) },
+        anchor = {
+            ChoiceValueButton(value = value, isMenuOpen = isMenuOpen, onClick = { onMenuOpenChange(true) }, modifier = valueButtonModifier)
+        },
         menuMaxHeight = menuMaxHeight,
         menuContent = menuContent
     )
@@ -158,7 +205,7 @@ fun EmberrChoiceMenu(
 }
 
 @Composable
-private fun ChoiceValueButton(value: String, isMenuOpen: Boolean, onClick: () -> Unit) {
+private fun ChoiceValueButton(value: String, isMenuOpen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val showsBackground = isHovered || isMenuOpen || !isDesktopPlatform
@@ -166,7 +213,7 @@ private fun ChoiceValueButton(value: String, isMenuOpen: Boolean, onClick: () ->
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .clip(ValueButtonShape)
             .background(
                 if (showsBackground) MaterialTheme.colorScheme.onSurface.copy(alpha = VALUE_BUTTON_BACKGROUND_ALPHA) else Color.Transparent
@@ -211,14 +258,11 @@ fun EmberrSwitchRow(label: String, icon: DrawableResource, isOn: Boolean, onClic
 
 @Composable
 fun EmberrCheckboxOption(label: String, isChecked: Boolean, onClick: () -> Unit) {
-    val checkbox: @Composable () -> Unit = {
-        EmberrCheckbox(checked = isChecked, onCheckedChange = null)
-    }
-    if (isDesktopPlatform) {
-        EmberrDesktopMenuOption(label = label, icon = checkbox, onClick = onClick)
-    } else {
-        EmberrBottomSheetOption(label = label, icon = checkbox, onClick = onClick)
-    }
+    EmberrChoiceOption(
+        label = label,
+        icon = { EmberrCheckbox(checked = isChecked, onCheckedChange = null) },
+        onClick = onClick
+    )
 }
 
 @Composable
