@@ -309,12 +309,11 @@ fun CanvasOptionsButton(
     onToggleFavorite: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit,
-    modifier: Modifier = Modifier,
-    usesBottomBarInput: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenamePopup by remember { mutableStateOf(false) }
-    val bottomBarInput = LocalBottomBarInput.current?.takeIf { usesBottomBarInput }
+    val bottomBarInput = LocalBottomBarInput.current
     val renameScope = rememberCoroutineScope()
     val titlePlaceholder = stringResource(Res.string.canvas_title_placeholder)
     val saveLabel = stringResource(Res.string.common_save)

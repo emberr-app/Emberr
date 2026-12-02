@@ -85,6 +85,8 @@ private const val ONBOARDING_OVERLAY_FADE_MILLIS = 650
 private const val ONBOARDING_SWAP_FADE_OUT_MILLIS = 300
 private const val ONBOARDING_SWAP_FADE_IN_MILLIS = 380
 
+private const val BOTTOM_BAR_ABOVE_OVERLAYS_Z_INDEX = 1f
+private const val FULL_SCREEN_OVERLAY_BLUR_Z_INDEX = 2f
 private val SEARCH_BAR_RESERVED_HEIGHT = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING + 6.dp
 
 private val ABOUT_SUB_SCREEN_ROUTES = setOf(Screen.OpenSourceLicenses.route, Screen.ThirdPartyServices.route)
@@ -1406,6 +1408,7 @@ fun EmberrApp(
                             ) + fadeOut(tween(durationMillis = 200)),
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
+                                .zIndex(if (bottomBarInput.request != null) BOTTOM_BAR_ABOVE_OVERLAYS_Z_INDEX else 0f)
                                 .onGloballyPositioned { coords ->
                                     measuredBottomBarHeight = with(density) { coords.size.height.toDp() }
                                 }
@@ -1479,7 +1482,11 @@ fun EmberrApp(
 
                     MobileMenuScrim(mobileMenuScrim)
 
-                    fullScreenContent?.invoke()
+                    fullScreenContent?.let { content ->
+                        Box(modifier = Modifier.fillMaxSize().hazeSource(state = hazeState, zIndex = FULL_SCREEN_OVERLAY_BLUR_Z_INDEX)) {
+                            content()
+                        }
+                    }
 
                     AnimatedVisibility(
                         visible = !isOnboardingCompleted,

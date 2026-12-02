@@ -164,7 +164,10 @@ fun EmberrBottomSheet(
     val showsSheet = if (isDesktopPlatform) expanded else rememberShowAfterKeyboardCloses(isRequested = expanded)
     if (!showsSheet) return
 
-    CompositionLocalProvider(LocalBringIntoViewSpec provides SheetBringIntoViewSpec) {
+    CompositionLocalProvider(
+        LocalBringIntoViewSpec provides SheetBringIntoViewSpec,
+        LocalBottomBarInput provides null
+    ) {
         if (isDesktopPlatform) {
             EmberrFloatingDialog(
                 onDismiss = onDismiss,
