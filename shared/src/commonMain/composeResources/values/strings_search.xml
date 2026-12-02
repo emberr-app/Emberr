@@ -13,8 +13,6 @@
     <string name="search_pinned">Pinned</string>
     <string name="search_in_parent">in %1$s</string>
     <string name="search_daily">Daily</string>
-    <string name="search_add_to_favorites">Add to Favorites</string>
-    <string name="search_remove_from_favorites">Remove from Favorites</string>
     <plurals name="search_show_all_people">
         <item quantity="one">Show all %1$d people</item>
         <item quantity="other">Show all %1$d people</item>

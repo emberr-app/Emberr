@@ -13,8 +13,6 @@
     <string name="search_pinned">Épinglé</string>
     <string name="search_in_parent">dans %1$s</string>
     <string name="search_daily">Quotidien</string>
-    <string name="search_add_to_favorites">Ajouter aux favoris</string>
-    <string name="search_remove_from_favorites">Retirer des favoris</string>
     <plurals name="search_show_all_people">
         <item quantity="one">Afficher %1$d personne</item>
         <item quantity="other">Afficher les %1$d personnes</item>

@@ -13,8 +13,6 @@
     <string name="search_pinned">Sabitlenmiş</string>
     <string name="search_in_parent">%1$s içinde</string>
     <string name="search_daily">Günlük</string>
-    <string name="search_add_to_favorites">Favorilere ekle</string>
-    <string name="search_remove_from_favorites">Favorilerden kaldır</string>
     <plurals name="search_show_all_people">
         <item quantity="one">%1$d kişinin tümünü göster</item>
         <item quantity="other">%1$d kişinin tümünü göster</item>

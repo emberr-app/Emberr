@@ -1,9 +1,17 @@
 package com.emberr.presentation.search
 
-import androidx.compose.foundation.ExperimentalFoundationApi
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import androidx.compose.ui.platform.LocalViewConfiguration
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.orHighContrastLine
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,9 +62,6 @@ import com.emberr.presentation.people.shownPersonName
 import com.emberr.presentation.shared.components.BottomBarInputRequest
 import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.PersonAvatar
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.shownNoteTitle
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_day
@@ -76,7 +81,6 @@ import emberr.shared.generated.resources.search_nothing_found
 import emberr.shared.generated.resources.search_people
 import emberr.shared.generated.resources.search_pinned
 import emberr.shared.generated.resources.search_rename
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.home_rename_note_named
 import emberr.shared.generated.resources.search_repeats
@@ -116,7 +120,9 @@ fun SearchResultsList(
 ) {
     var hasSettledOnNoResults by remember { mutableStateOf(false) }
     var resultWithOptions by remember { mutableStateOf<NoteSearchResult?>(null) }
-    var showOptionsSheet by remember { mutableStateOf(false) }
+    var showOptionsMenu by remember { mutableStateOf(false) }
+    val optionsMenuAnchor = rememberMobileMenuAnchor()
+    val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
     val bottomBarInput = LocalBottomBarInput.current
     val titlePlaceholder = stringResource(Res.string.search_note_title_placeholder)
     val saveLabel = stringResource(Res.string.common_save)
@@ -136,7 +142,7 @@ fun SearchResultsList(
     val eventsHeader = stringResource(Res.string.search_events)
     val notesHeader = stringResource(Res.string.search_notes)
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier.mobileMenuArea(optionsMenuAnchor)) {
         when {
             query.isBlank() -> SearchMessage(stringResource(Res.string.search_start_typing), contentPadding)
             hasNoResults ->
@@ -221,14 +227,16 @@ fun SearchResultsList(
                                 onNoteClick(result.note.noteId)
                             }
                         },
-                        onLongClick = if (result.canBeRenamed || result.canBeFavoritedOrTrashed) {
-                            {
-                                resultWithOptions = result
-                                showOptionsSheet = true
+                        modifier = Modifier.mobileMenuTrigger(optionsMenuAnchor).then(
+                            if (result.canBeRenamed || result.canBeFavoritedOrTrashed) {
+                                Modifier.opensMobileMenuOnHold(optionsMenuAnchor, holdMillis = longPressMillis) {
+                                    resultWithOptions = result
+                                    showOptionsMenu = true
+                                }
+                            } else {
+                                Modifier
                             }
-                        } else {
-                            null
-                        }
+                        )
                     )
                 }
             }
@@ -236,10 +244,11 @@ fun SearchResultsList(
     }
 
     resultWithOptions?.let { result ->
-        SearchResultOptionsSheet(
-            expanded = showOptionsSheet,
+        SearchResultOptionsMenu(
+            anchor = optionsMenuAnchor,
+            expanded = showOptionsMenu,
             result = result,
-            onDismiss = { showOptionsSheet = false },
+            onDismiss = { showOptionsMenu = false },
             onOpenRename = {
                 val noteId = result.note.noteId
                 val currentTitle = result.note.title
@@ -260,7 +269,8 @@ fun SearchResultsList(
 }
 
 @Composable
-private fun SearchResultOptionsSheet(
+private fun SearchResultOptionsMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     result: NoteSearchResult,
     onDismiss: () -> Unit,
@@ -268,47 +278,45 @@ private fun SearchResultOptionsSheet(
     onToggleFavorite: () -> Unit,
     onTrash: () -> Unit
 ) {
-    EmberrBottomSheet(
+    fun closeMenuAnd(action: () -> Unit) {
+        onDismiss()
+        action()
+    }
+
+    EmberrMobileMenu(
+        anchor = anchor,
         expanded = expanded,
-        onDismiss = onDismiss,
-        title = shownNoteTitle(result.note.title)
-    ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth()) {
-            if (result.canBeRenamed) {
-                EmberrBottomSheetOption(
-                    label = stringResource(Res.string.search_rename),
-                    onClick = { closeAnd(onOpenRename) },
-                    icon = { SearchResultOptionIcon(painterResource(Res.drawable.pen), MaterialTheme.colorScheme.onSurface) },
-                    outerHorizontalPadding = 0.dp,
-                    innerHorizontalPadding = 0.dp
-                )
-            }
-            if (result.canBeFavoritedOrTrashed) {
-                EmberrBottomSheetOption(
-                    label = result.favoriteOptionLabel,
-                    onClick = { closeAnd(onToggleFavorite) },
-                    icon = {
-                        SearchResultOptionIcon(
-                            rememberVectorPainter(if (result.note.isFavorite) Icons.Default.Star else Icons.Default.StarBorder),
-                            MaterialTheme.colorScheme.onSurface
-                        )
-                    },
-                    outerHorizontalPadding = 0.dp,
-                    innerHorizontalPadding = 0.dp
-                )
-                EmberrBottomSheetOption(
-                    label = stringResource(Res.string.search_move_to_trash),
-                    onClick = { closeAnd(onTrash) },
-                    icon = { SearchResultOptionIcon(painterResource(Res.drawable.trash), MaterialTheme.colorScheme.error) },
-                    outerHorizontalPadding = 0.dp,
-                    innerHorizontalPadding = 0.dp,
-                    labelColor = MaterialTheme.colorScheme.error
-                )
-            }
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { closeAnd(onDismiss) },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+        onDismissRequest = onDismiss,
+        cutoutShape = ResultShape,
+        opensAtTouch = true
+    ) {
+        if (result.canBeRenamed) {
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.search_rename),
+                icon = { SearchResultOptionIcon(painterResource(Res.drawable.pen), MaterialTheme.colorScheme.onSurface) },
+                onClick = { closeMenuAnd(onOpenRename) }
+            )
+        }
+        if (result.canBeFavoritedOrTrashed) {
+            EmberrMobileMenuOption(
+                label = result.favoriteOptionLabel,
+                icon = {
+                    SearchResultOptionIcon(
+                        rememberVectorPainter(if (result.note.isFavorite) Icons.Default.Star else Icons.Default.StarBorder),
+                        MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                onClick = { closeMenuAnd(onToggleFavorite) }
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.search_move_to_trash),
+                icon = { SearchResultOptionIcon(painterResource(Res.drawable.trash), MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { closeMenuAnd(onTrash) }
             )
         }
     }
@@ -470,13 +478,12 @@ private fun SearchMessage(text: String, contentPadding: PaddingValues) {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SearchResultRow(
     result: NoteSearchResult,
     query: String,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)?
+    modifier: Modifier = Modifier
 ) {
     val note: NoteMetadataEntity = result.note
     val highlightStyle = defaultHighlightStyle(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
@@ -487,15 +494,14 @@ private fun SearchResultRow(
     val titleText = if (result.isPinnedBlocks) stringResource(Res.string.search_pinned) else dailyDateString ?: shownNoteTitle(note.title)
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(ResultShape)
             .background(MaterialTheme.colorScheme.surface)
-            .combinedClickable(
+            .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick
+                onClick = onClick
             )
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {

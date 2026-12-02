@@ -13,8 +13,6 @@
     <string name="search_pinned">Disematkan</string>
     <string name="search_in_parent">di %1$s</string>
     <string name="search_daily">Harian</string>
-    <string name="search_add_to_favorites">Tambahkan ke Favorit</string>
-    <string name="search_remove_from_favorites">Hapus dari Favorit</string>
     <plurals name="search_show_all_people">
         <item quantity="other">Tampilkan semua %1$d orang</item>
     </plurals>

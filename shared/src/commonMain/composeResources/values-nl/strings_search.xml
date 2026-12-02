@@ -13,8 +13,6 @@
     <string name="search_pinned">Vastgezet</string>
     <string name="search_in_parent">in %1$s</string>
     <string name="search_daily">Dagelijks</string>
-    <string name="search_add_to_favorites">Toevoegen aan favorieten</string>
-    <string name="search_remove_from_favorites">Verwijderen uit favorieten</string>
     <plurals name="search_show_all_people">
         <item quantity="one">%1$d persoon tonen</item>
         <item quantity="other">Alle %1$d personen tonen</item>

@@ -13,8 +13,6 @@
     <string name="search_pinned">ピン留め</string>
     <string name="search_in_parent">%1$s内</string>
     <string name="search_daily">デイリー</string>
-    <string name="search_add_to_favorites">お気に入りに追加</string>
-    <string name="search_remove_from_favorites">お気に入りから削除</string>
     <plurals name="search_show_all_people">
         <item quantity="other">%1$d人すべて表示</item>
     </plurals>
