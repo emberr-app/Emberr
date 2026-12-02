@@ -94,6 +94,9 @@ import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.presentation.sync.text
@@ -168,6 +171,7 @@ fun DailyScreen(
 
     // User Settings & Sync State
     var showSettingsMenu by remember { mutableStateOf(false) }
+    val userSettingsMenuAnchor = rememberMobileMenuAnchor()
     val syncState by syncViewModel.syncStatus.collectAsState()
     val syncStateText = syncState.text()
 
@@ -715,7 +719,7 @@ fun DailyScreen(
                                     }
                                 )
 
-                                Box {
+                                Box(modifier = Modifier.mobileMenuArea(userSettingsMenuAnchor).mobileMenuTrigger(userSettingsMenuAnchor)) {
                                     TopBarIconButtonGroup(
                                         bgColor = Color.Transparent,
                                         tint = MaterialTheme.colorScheme.primary,
@@ -738,6 +742,7 @@ fun DailyScreen(
                                     )
 
                                     UserSettings(
+                                        mobileMenuAnchor = userSettingsMenuAnchor,
                                         expanded = showSettingsMenu,
                                         onDismiss = { showSettingsMenu = false },
                                         onNavigateToPeople = onNavigateToPeople,

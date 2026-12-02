@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Thủ công</string>
     <string name="home_sort_ascending">Tăng dần</string>
     <string name="home_sort_descending">Giảm dần</string>
-    <string name="home_sort_by">Sắp xếp theo</string>
     <string name="home_empty_space_start_with">Không gian này trống. Bắt đầu với</string>
     <string name="home_empty_space_a_new_note">một ghi chú mới</string>
     <string name="home_empty_space_note_or_folder">%1$s hoặc %2$s</string>

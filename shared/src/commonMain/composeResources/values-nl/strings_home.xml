@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Handmatig</string>
     <string name="home_sort_ascending">Oplopend</string>
     <string name="home_sort_descending">Aflopend</string>
-    <string name="home_sort_by">Sorteren op</string>
     <string name="home_empty_space_start_with">Deze ruimte is leeg. Begin met</string>
     <string name="home_empty_space_a_new_note">een nieuwe notitie</string>
     <string name="home_empty_space_note_or_folder">%1$s of %2$s</string>

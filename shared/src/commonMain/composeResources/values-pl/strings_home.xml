@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Ręcznie</string>
     <string name="home_sort_ascending">Rosnąco</string>
     <string name="home_sort_descending">Malejąco</string>
-    <string name="home_sort_by">Sortuj według</string>
     <string name="home_empty_space_start_with">Ta przestrzeń jest pusta. Zacznij od</string>
     <string name="home_empty_space_a_new_note">nowej notatki</string>
     <string name="home_empty_space_note_or_folder">%1$s lub %2$s</string>

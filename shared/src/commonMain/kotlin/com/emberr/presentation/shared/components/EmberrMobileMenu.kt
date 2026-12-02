@@ -50,7 +50,8 @@ private val MobileMenuOptionMinHeight = 48.dp
 private val MobileMenuGapFromTrigger = 6.dp
 private val MobileMenuShadowPadding = 24.dp
 private val MobileMenuWindowMargin = 12.dp
-private val MobileMenuHorizontalPadding = 6.dp
+private val MobileMenuInnerPadding = 6.dp
+private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
 
@@ -149,7 +150,7 @@ private fun MobileMenuSurface(
                     if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
                     else Modifier.background(MaterialTheme.colorScheme.background)
                 )
-                .padding(horizontal = MobileMenuHorizontalPadding, vertical = 4.dp),
+                .padding(MobileMenuInnerPadding),
             content = content
         )
     }
@@ -192,12 +193,15 @@ fun EmberrMobileMenuOption(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
     icon: (@Composable () -> Unit)? = null
 ) {
     EmberrDesktopMenuOption(
         label = label,
         onClick = onClick,
         modifier = modifier.heightIn(min = MobileMenuOptionMinHeight),
-        icon = icon
+        isSelected = isSelected,
+        icon = icon,
+        outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding
     )
 }

@@ -1,26 +1,22 @@
 package com.emberr.presentation.shared
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.cog
-import emberr.shared.generated.resources.common_close
-import emberr.shared.generated.resources.common_more
 import emberr.shared.generated.resources.people2
 import emberr.shared.generated.resources.people_title
 import emberr.shared.generated.resources.properties_title
@@ -35,6 +31,7 @@ private val MenuWidth = 220.dp
 
 @Composable
 fun UserSettings(
+    mobileMenuAnchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onNavigateToPeople: () -> Unit,
@@ -56,7 +53,8 @@ fun UserSettings(
             )
         }
     } else {
-        UserSettingsBottomSheet(
+        UserSettingsMobileMenu(
+            anchor = mobileMenuAnchor,
             expanded = expanded,
             onDismiss = onDismiss,
             onNavigateToPeople = onNavigateToPeople,
@@ -146,10 +144,9 @@ private fun UserSettingsMenuRow(
     }
 }
 
-// Mobile Bottom Sheet
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun UserSettingsBottomSheet(
+private fun UserSettingsMobileMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onNavigateToPeople: () -> Unit,
@@ -157,69 +154,48 @@ private fun UserSettingsBottomSheet(
     onNavigateToProperties: () -> Unit,
     onNavigateToTrash: () -> Unit
 ) {
-    EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.common_more)) { closeAnd ->
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            UserSettingsSheetRow(
-                text = stringResource(Res.string.people_title),
-                icon = painterResource(Res.drawable.people2)
-            ) { closeAnd { onNavigateToPeople() } }
-
-            UserSettingsSheetRow(
-                text = stringResource(Res.string.properties_title),
-                icon = painterResource(Res.drawable.sliders_horizontal)
-            ) { closeAnd { onNavigateToProperties() } }
-
-            UserSettingsSheetRow(
-                text = stringResource(Res.string.settings_title),
-                icon = painterResource(Res.drawable.cog)
-            ) { closeAnd { onNavigateToSettings() } }
-
-            UserSettingsSheetRow(
-                text = stringResource(Res.string.trash_title),
-                icon = painterResource(Res.drawable.trash)
-            ) { closeAnd { onNavigateToTrash() } }
-
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { closeAnd(onDismiss) },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-            )
-        }
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.people_title),
+            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.people2)) },
+            onClick = {
+                onDismiss()
+                onNavigateToPeople()
+            }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.properties_title),
+            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.sliders_horizontal)) },
+            onClick = {
+                onDismiss()
+                onNavigateToProperties()
+            }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.settings_title),
+            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.cog)) },
+            onClick = {
+                onDismiss()
+                onNavigateToSettings()
+            }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.trash_title),
+            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.trash)) },
+            onClick = {
+                onDismiss()
+                onNavigateToTrash()
+            }
+        )
     }
 }
 
 @Composable
-private fun UserSettingsSheetRow(
-    text: String,
-    icon: Painter,
-    isDestructive: Boolean = false,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    val baseColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val contentColor = if (enabled) baseColor else baseColor.copy(alpha = 0.38f)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = NoRippleIndicationNodeFactory,
-                enabled = enabled,
-                onClick = onClick
-            )
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = contentColor)
-    }
+private fun UserSettingsMenuIcon(icon: Painter) {
+    Icon(
+        painter = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.size(20.dp)
+    )
 }

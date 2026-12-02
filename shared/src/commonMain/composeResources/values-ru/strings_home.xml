@@ -34,7 +34,6 @@
     <string name="home_sort_manual">Вручную</string>
     <string name="home_sort_ascending">По возрастанию</string>
     <string name="home_sort_descending">По убыванию</string>
-    <string name="home_sort_by">Сортировать по</string>
     <string name="home_empty_space_start_with">Это пространство пустое. Начните с</string>
     <string name="home_empty_space_a_new_note">новой заметки</string>
     <string name="home_empty_space_note_or_folder">%1$s или %2$s</string>
