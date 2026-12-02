@@ -17,6 +17,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +54,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.translate
@@ -88,7 +92,7 @@ private val MobileMenuOptionMinHeight = 48.dp
 private val MobileMenuGapFromTrigger = 6.dp
 private val MobileMenuShadowPadding = 24.dp
 private val MobileMenuWindowMargin = 12.dp
-private val MobileSubmenuLeftShift = 96.dp
+private val MobileSubmenuLeftShift = 76.dp
 private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
@@ -123,6 +127,7 @@ fun rememberMobileMenuAnchor(): MobileMenuAnchor = remember { MobileMenuAnchor()
 @Stable
 class MobileMenuScrimState {
     var isShown by mutableStateOf(false)
+    var isHeldBySheet by mutableStateOf(false)
     var cutoutInWindow by mutableStateOf(Rect.Zero)
     var liftedTrigger by mutableStateOf<GraphicsLayer?>(null)
 }
@@ -132,7 +137,11 @@ val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { nul
 @Composable
 fun MobileMenuScrim(state: MobileMenuScrimState) {
     val scrimAlpha by animateFloatAsState(
-        targetValue = if (state.isShown) MobileMenuScrimAlpha else 0f,
+        targetValue = if (state.isShown || state.isHeldBySheet) MobileMenuScrimAlpha else 0f,
+        animationSpec = tween(MobileMenuScrimFadeMillis)
+    )
+    val cutoutFill by animateFloatAsState(
+        targetValue = if (state.isHeldBySheet && !state.isShown) 1f else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)
     )
     var scrimOriginInWindow by remember { mutableStateOf(Offset.Zero) }
@@ -143,7 +152,16 @@ fun MobileMenuScrim(state: MobileMenuScrimState) {
         val liftedTrigger = state.liftedTrigger
         if (liftedTrigger != null) {
             drawRect(Color.Black.copy(alpha = scrimAlpha))
-            translate(cutout.left, cutout.top) { drawLayer(liftedTrigger) }
+            val liftedTriggerAlpha = 1f - cutoutFill
+            translate(cutout.left, cutout.top) {
+                if (liftedTriggerAlpha >= 1f) {
+                    drawLayer(liftedTrigger)
+                } else if (liftedTriggerAlpha > 0f) {
+                    drawContext.canvas.saveLayer(Rect(Offset.Zero, cutout.size), Paint().apply { alpha = liftedTriggerAlpha })
+                    drawLayer(liftedTrigger)
+                    drawContext.canvas.restore()
+                }
+            }
         } else {
             val scrimWithCutout = Path().apply {
                 fillType = PathFillType.EvenOdd
@@ -151,6 +169,14 @@ fun MobileMenuScrim(state: MobileMenuScrimState) {
                 addRoundRect(RoundRect(cutout, CornerRadius(cutout.height / 2)))
             }
             drawPath(scrimWithCutout, Color.Black.copy(alpha = scrimAlpha))
+            if (cutoutFill > 0f) {
+                drawRoundRect(
+                    color = Color.Black.copy(alpha = scrimAlpha * cutoutFill),
+                    topLeft = cutout.topLeft,
+                    size = cutout.size,
+                    cornerRadius = CornerRadius(cutout.height / 2)
+                )
+            }
         }
     }
 }
@@ -309,47 +335,57 @@ private fun MobileMenuSurface(
         }
     }
 
-    AnimatedVisibility(
-        visibleState = visibleState,
-        enter = fadeIn(tween(MobileMenuAppearMillis)) + scaleIn(tween(MobileMenuAppearMillis), initialScale = 0.92f),
-        exit = fadeOut(tween(MobileMenuAppearMillis)) + scaleOut(tween(MobileMenuAppearMillis), targetScale = 0.92f)
-    ) {
-        PaperTextureBox(
-            modifier = modifier
-                .padding(MobileMenuShadowPadding)
-                .width(MobileMenuWidth)
-                .onGloballyPositioned { dragSelection.menuCoordinates = it }
-                .selectsOptionsByDragging(dragSelection)
-                .emberrBorder(MobileMenuShape)
-                .customEmberrShadow(
-                    shape = MobileMenuShape,
-                    spotColor = EmberrPillShadowSpotColor,
-                    ambientColor = EmberrPillShadowAmbientColor
-                )
-                .clip(MobileMenuShape)
-                .then(
-                    if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
-                    else Modifier.background(MaterialTheme.colorScheme.background)
-                )
-                .drawBehind {
-                    val opacity = highlightOpacity.value
-                    if (opacity > 0f) {
-                        val inset = MobileMenuHighlightInset.toPx()
-                        drawRoundRect(
-                            color = highlightColor.copy(alpha = highlightColor.alpha * opacity),
-                            topLeft = Offset(highlightEdges.left + inset, highlightTop.value + inset),
-                            size = Size(highlightEdges.width - inset * 2, highlightBottom.value - highlightTop.value - inset * 2),
-                            cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
-                        )
-                    }
-                }
+    BoxWithConstraints {
+        val menuMaxHeight = (maxHeight - MobileMenuShadowPadding * 2 - MobileMenuWindowMargin * 2).coerceAtLeast(MobileMenuOptionMinHeight)
+        val menuScrollState = rememberScrollState()
+        AnimatedVisibility(
+            visibleState = visibleState,
+            enter = fadeIn(tween(MobileMenuAppearMillis)) + scaleIn(tween(MobileMenuAppearMillis), initialScale = 0.92f),
+            exit = fadeOut(tween(MobileMenuAppearMillis)) + scaleOut(tween(MobileMenuAppearMillis), targetScale = 0.92f)
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(MobileMenuInnerPadding)) {
-                CompositionLocalProvider(
-                    LocalMobileMenuDragSelection provides dragSelection,
-                    LocalIndication provides NoRippleIndicationNodeFactory
+            PaperTextureBox(
+                modifier = modifier
+                    .padding(MobileMenuShadowPadding)
+                    .width(MobileMenuWidth)
+                    .heightIn(max = menuMaxHeight)
+                    .onGloballyPositioned { dragSelection.menuCoordinates = it }
+                    .selectsOptionsByDragging(dragSelection)
+                    .emberrBorder(MobileMenuShape)
+                    .customEmberrShadow(
+                        shape = MobileMenuShape,
+                        spotColor = EmberrPillShadowSpotColor,
+                        ambientColor = EmberrPillShadowAmbientColor
+                    )
+                    .clip(MobileMenuShape)
+                    .then(
+                        if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
+                        else Modifier.background(MaterialTheme.colorScheme.background)
+                    )
+                    .drawBehind {
+                        val opacity = highlightOpacity.value
+                        if (opacity > 0f) {
+                            val inset = MobileMenuHighlightInset.toPx()
+                            drawRoundRect(
+                                color = highlightColor.copy(alpha = highlightColor.alpha * opacity),
+                                topLeft = Offset(highlightEdges.left + inset, highlightTop.value + inset),
+                                size = Size(highlightEdges.width - inset * 2, highlightBottom.value - highlightTop.value - inset * 2),
+                                cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
+                            )
+                        }
+                    }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(menuScrollState, enabled = menuScrollState.maxValue > 0)
+                        .padding(MobileMenuInnerPadding)
                 ) {
-                    content()
+                    CompositionLocalProvider(
+                        LocalMobileMenuDragSelection provides dragSelection,
+                        LocalIndication provides NoRippleIndicationNodeFactory
+                    ) {
+                        content()
+                    }
                 }
             }
         }
