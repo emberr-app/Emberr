@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -51,6 +52,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -88,6 +93,7 @@ private const val MobileMenuScrimFadeMillis = 150
 private const val MobileMenuHoldToOpenMillis = 250L
 private const val MobileMenuHighlightFadeMillis = 90
 private const val MobileMenuHighlightAlpha = 0.08f
+private const val MobileMenuDisabledAlpha = 0.38f
 private val MobileMenuHighlightInset = 2.dp
 private val MobileMenuHighlightCornerRadius = 12.dp
 private val MobileMenuHighlightSpring = spring<Float>(stiffness = Spring.StiffnessMedium)
@@ -97,6 +103,7 @@ class MobileMenuAnchor {
     var triggerBounds by mutableStateOf(Rect.Zero)
     internal var areaCoordinates: LayoutCoordinates? = null
     internal var openMenuDragSelection: MobileMenuDragSelection? = null
+    internal var liftedTriggerLayer: GraphicsLayer? = null
 
     internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?) {
         val area = areaCoordinates?.takeIf { it.isAttached } ?: return
@@ -112,6 +119,7 @@ fun rememberMobileMenuAnchor(): MobileMenuAnchor = remember { MobileMenuAnchor()
 class MobileMenuScrimState {
     var isShown by mutableStateOf(false)
     var cutoutInWindow by mutableStateOf(Rect.Zero)
+    var liftedTrigger by mutableStateOf<GraphicsLayer?>(null)
 }
 
 val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { null }
@@ -127,12 +135,18 @@ fun MobileMenuScrim(state: MobileMenuScrimState) {
 
     Canvas(modifier = Modifier.fillMaxSize().onGloballyPositioned { scrimOriginInWindow = it.positionInWindow() }) {
         val cutout = state.cutoutInWindow.translate(-scrimOriginInWindow)
-        val scrimWithCutout = Path().apply {
-            fillType = PathFillType.EvenOdd
-            addRect(Rect(Offset.Zero, size))
-            addRoundRect(RoundRect(cutout, CornerRadius(cutout.height / 2)))
+        val liftedTrigger = state.liftedTrigger
+        if (liftedTrigger != null) {
+            drawRect(Color.Black.copy(alpha = scrimAlpha))
+            translate(cutout.left, cutout.top) { drawLayer(liftedTrigger) }
+        } else {
+            val scrimWithCutout = Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(Offset.Zero, size))
+                addRoundRect(RoundRect(cutout, CornerRadius(cutout.height / 2)))
+            }
+            drawPath(scrimWithCutout, Color.Black.copy(alpha = scrimAlpha))
         }
-        drawPath(scrimWithCutout, Color.Black.copy(alpha = scrimAlpha))
     }
 }
 
@@ -148,6 +162,18 @@ fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor): Modifier = composed {
                 anchor.recordTrigger(triggerCoordinates)
             }
         }
+}
+
+fun Modifier.mobileMenuLiftedTrigger(anchor: MobileMenuAnchor): Modifier = composed {
+    val triggerLayer = rememberGraphicsLayer()
+    DisposableEffect(anchor, triggerLayer) {
+        anchor.liftedTriggerLayer = triggerLayer
+        onDispose { if (anchor.liftedTriggerLayer === triggerLayer) anchor.liftedTriggerLayer = null }
+    }
+    mobileMenuTrigger(anchor).drawWithContent {
+        triggerLayer.record { this@drawWithContent.drawContent() }
+        drawLayer(triggerLayer)
+    }
 }
 
 fun Modifier.opensMobileMenuOnHold(anchor: MobileMenuAnchor, onOpen: () -> Unit): Modifier = composed {
@@ -212,6 +238,7 @@ fun EmberrMobileMenu(
     if (scrim != null && expanded) {
         DisposableEffect(scrim, triggerBoundsInWindow) {
             scrim.cutoutInWindow = triggerBoundsInWindow
+            scrim.liftedTrigger = anchor.liftedTriggerLayer
             scrim.isShown = true
             onDispose { scrim.isShown = false }
         }
@@ -383,7 +410,7 @@ private fun Modifier.selectsOptionsByDragging(dragSelection: MobileMenuDragSelec
             var isDragging = false
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
-                if (change == null) {
+                if (change == null || change.isConsumed) {
                     dragSelection.clearHighlight()
                     break
                 }
@@ -445,12 +472,14 @@ fun EmberrMobileMenuOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
+    enabled: Boolean = true,
+    labelColor: Color? = null,
     icon: (@Composable () -> Unit)? = null
 ) {
     val dragSelection = LocalMobileMenuDragSelection.current
     val option = remember { Any() }
     val latestOnClick by rememberUpdatedState(onClick)
-    if (dragSelection != null) {
+    if (dragSelection != null && enabled) {
         DisposableEffect(dragSelection) {
             dragSelection.addOption(option) { latestOnClick() }
             onDispose { dragSelection.removeOption(option) }
@@ -459,12 +488,13 @@ fun EmberrMobileMenuOption(
 
     EmberrDesktopMenuOption(
         label = label,
-        onClick = onClick,
+        onClick = if (enabled) onClick else ({}),
         modifier = modifier
             .heightIn(min = MobileMenuOptionMinHeight)
-            .then(if (dragSelection != null) Modifier.onGloballyPositioned { dragSelection.placeOption(option, it) } else Modifier),
+            .then(if (dragSelection != null && enabled) Modifier.onGloballyPositioned { dragSelection.placeOption(option, it) } else Modifier),
         isSelected = isSelected,
         icon = icon,
-        outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding
+        outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding,
+        labelColor = if (enabled) labelColor else (labelColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = MobileMenuDisabledAlpha)
     )
 }

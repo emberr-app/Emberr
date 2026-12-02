@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="space_spaces">Bereiche</string>
     <string name="space_create_space">Bereich erstellen</string>
     <string name="space_rename_space">Bereich umbenennen</string>
     <string name="space_delete_space">Bereich löschen</string>
