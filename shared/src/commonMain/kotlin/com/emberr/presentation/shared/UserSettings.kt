@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
@@ -157,7 +158,7 @@ private fun UserSettingsMobileMenu(
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.people_title),
-            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.people2)) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.people2)) },
             onClick = {
                 onDismiss()
                 onNavigateToPeople()
@@ -165,7 +166,7 @@ private fun UserSettingsMobileMenu(
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.properties_title),
-            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.sliders_horizontal)) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.sliders_horizontal)) },
             onClick = {
                 onDismiss()
                 onNavigateToProperties()
@@ -173,7 +174,7 @@ private fun UserSettingsMobileMenu(
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.settings_title),
-            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.cog)) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.cog)) },
             onClick = {
                 onDismiss()
                 onNavigateToSettings()
@@ -181,7 +182,7 @@ private fun UserSettingsMobileMenu(
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_title),
-            icon = { UserSettingsMenuIcon(painterResource(Res.drawable.trash)) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.trash)) },
             onClick = {
                 onDismiss()
                 onNavigateToTrash()
@@ -190,12 +191,3 @@ private fun UserSettingsMobileMenu(
     }
 }
 
-@Composable
-private fun UserSettingsMenuIcon(icon: Painter) {
-    Icon(
-        painter = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(20.dp)
-    )
-}

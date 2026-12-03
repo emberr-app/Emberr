@@ -1,6 +1,7 @@
 package com.emberr.presentation.shared.canvas
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
@@ -481,13 +482,13 @@ private fun CanvasMobileOptionsMenu(
     EmberrMobileMenu(anchor = anchor, expanded = showOptionsMenu, onDismissRequest = onDismissOptions) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.canvas_rename),
-            icon = { CanvasMenuIcon(painterResource(Res.drawable.pen)) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.pen)) },
             onClick = onOpenRename
         )
         if (showFavoriteOption) {
             EmberrMobileMenuOption(
                 label = favoriteLabelFor(isFavorite),
-                icon = { CanvasMenuIcon(favoriteIconFor(isFavorite)) },
+                icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
                 onClick = {
                     onDismissOptions()
                     onToggleFavorite()
@@ -498,7 +499,7 @@ private fun CanvasMobileOptionsMenu(
             EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.canvas_move_to_trash),
-                icon = { CanvasMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
                 labelColor = MaterialTheme.colorScheme.error,
                 onClick = {
                     onDismissOptions()
@@ -507,11 +508,6 @@ private fun CanvasMobileOptionsMenu(
             )
         }
     }
-}
-
-@Composable
-private fun CanvasMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface) {
-    Icon(painter = icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
 }
 
 @Composable

@@ -1,6 +1,7 @@
 package com.emberr.presentation.search
 
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import androidx.compose.ui.platform.LocalViewConfiguration
 import com.emberr.presentation.shared.components.EmberrMobileMenu
@@ -43,8 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -293,7 +292,7 @@ private fun SearchResultOptionsMenu(
         if (result.canBeRenamed) {
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.search_rename),
-                icon = { SearchResultOptionIcon(painterResource(Res.drawable.pen), MaterialTheme.colorScheme.onSurface) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.pen), MaterialTheme.colorScheme.onSurface) },
                 onClick = { closeMenuAnd(onOpenRename) }
             )
         }
@@ -301,7 +300,7 @@ private fun SearchResultOptionsMenu(
             EmberrMobileMenuOption(
                 label = result.favoriteOptionLabel,
                 icon = {
-                    SearchResultOptionIcon(
+                    EmberrMenuIcon(
                         rememberVectorPainter(if (result.note.isFavorite) Icons.Default.Star else Icons.Default.StarBorder),
                         MaterialTheme.colorScheme.onSurface
                     )
@@ -311,17 +310,12 @@ private fun SearchResultOptionsMenu(
             EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.search_move_to_trash),
-                icon = { SearchResultOptionIcon(painterResource(Res.drawable.trash), MaterialTheme.colorScheme.error) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), MaterialTheme.colorScheme.error) },
                 labelColor = MaterialTheme.colorScheme.error,
                 onClick = { closeMenuAnd(onTrash) }
             )
         }
     }
-}
-
-@Composable
-private fun SearchResultOptionIcon(icon: Painter, tint: Color) {
-    Icon(painter = icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
 }
 
 @Composable

@@ -77,6 +77,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.ColumnWidthSlider
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
 import com.emberr.presentation.shared.components.rememberSheetSlot
@@ -733,36 +734,36 @@ private fun TableCellMobileMenu(
         if (rowIndex in 0 until rowCount && colIndex in 0 until columnCount) {
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.editor_table_insert),
-                icon = { TableMenuIcon(painterResource(Res.drawable.plus)) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.plus)) },
                 isOpen = openSubmenu == TableCellSubmenu.INSERT,
                 onOpen = { openSubmenu = TableCellSubmenu.INSERT },
                 onClose = { openSubmenu = null }
             ) {
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_insert_row_above),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.arrow_up)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_up)) },
                     onClick = { actions.insertRowAt(rowIndex); actions.closeMenu() }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_insert_row_below),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.arrow_down)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_down)) },
                     onClick = { actions.insertRowAt(rowIndex + 1); actions.closeMenu() }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_insert_column_left),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.arrow_left)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_left)) },
                     onClick = { actions.insertColumnAt(colIndex); actions.closeMenu() }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_insert_column_right),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.arrow_right)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_right)) },
                     onClick = { actions.insertColumnAt(colIndex + 1); actions.closeMenu() }
                 )
             }
             if (rowCount > 1 || columnCount > 1) {
                 EmberrMobileSubmenuOption(
                     label = stringResource(Res.string.editor_table_move),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.move_right)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.move_right)) },
                     isOpen = openSubmenu == TableCellSubmenu.MOVE,
                     onOpen = { openSubmenu = TableCellSubmenu.MOVE },
                     onClose = { openSubmenu = null }
@@ -770,28 +771,28 @@ private fun TableCellMobileMenu(
                     if (rowIndex > 0) {
                         EmberrMobileMenuOption(
                             label = stringResource(Res.string.editor_table_move_row_up),
-                            icon = { TableMenuIcon(painterResource(Res.drawable.move_up)) },
+                            icon = { EmberrMenuIcon(painterResource(Res.drawable.move_up)) },
                             onClick = { actions.moveRow(rowIndex, rowIndex - 1); actions.closeMenu() }
                         )
                     }
                     if (rowIndex < rowCount - 1) {
                         EmberrMobileMenuOption(
                             label = stringResource(Res.string.editor_table_move_row_down),
-                            icon = { TableMenuIcon(painterResource(Res.drawable.move_down)) },
+                            icon = { EmberrMenuIcon(painterResource(Res.drawable.move_down)) },
                             onClick = { actions.moveRow(rowIndex, rowIndex + 1); actions.closeMenu() }
                         )
                     }
                     if (colIndex > 0) {
                         EmberrMobileMenuOption(
                             label = stringResource(Res.string.editor_table_move_column_left),
-                            icon = { TableMenuIcon(painterResource(Res.drawable.move_left)) },
+                            icon = { EmberrMenuIcon(painterResource(Res.drawable.move_left)) },
                             onClick = { actions.moveColumn(colIndex, colIndex - 1); actions.closeMenu() }
                         )
                     }
                     if (colIndex < columnCount - 1) {
                         EmberrMobileMenuOption(
                             label = stringResource(Res.string.editor_table_move_column_right),
-                            icon = { TableMenuIcon(painterResource(Res.drawable.move_right)) },
+                            icon = { EmberrMenuIcon(painterResource(Res.drawable.move_right)) },
                             onClick = { actions.moveColumn(colIndex, colIndex + 1); actions.closeMenu() }
                         )
                     }
@@ -799,24 +800,24 @@ private fun TableCellMobileMenu(
             }
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.editor_table_style),
-                icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.palette)) },
                 isOpen = openSubmenu == TableCellSubmenu.STYLE,
                 onOpen = { openSubmenu = TableCellSubmenu.STYLE },
                 onClose = { openSubmenu = null }
             ) {
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_style_cell),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.palette)) },
                     onClick = { actions.openStyleSheet(TableStyleScope.CELL) }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_style_row),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.palette)) },
                     onClick = { actions.openStyleSheet(TableStyleScope.ROW) }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.editor_table_style_column),
-                    icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.palette)) },
                     onClick = { actions.openStyleSheet(TableStyleScope.COLUMN) }
                 )
             }
@@ -832,13 +833,13 @@ private fun TableCellMobileMenu(
             EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.editor_table_delete_row),
-                icon = { TableMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
                 labelColor = MaterialTheme.colorScheme.error,
                 onClick = { actions.deleteRowAt(rowIndex); actions.closeMenu() }
             )
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.editor_table_delete_column),
-                icon = { TableMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
                 labelColor = MaterialTheme.colorScheme.error,
                 onClick = { actions.deleteColumnAt(colIndex); actions.closeMenu() }
             )
@@ -847,11 +848,6 @@ private fun TableCellMobileMenu(
 }
 
 private enum class TableCellSubmenu { INSERT, MOVE, STYLE }
-
-@Composable
-private fun TableMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface) {
-    Icon(painter = icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-}
 
 @Composable
 private fun TableMenuPopupContent(title: String, content: @Composable () -> Unit) {

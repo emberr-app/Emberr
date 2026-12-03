@@ -33,12 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.presentation.shared.components.EmberrAlertDialog
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.BottomBarInputRequest
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
@@ -107,7 +107,7 @@ fun SpaceOptionsSheets(
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.space_create_space),
-            icon = { SpaceMenuIcon(painterResource(Res.drawable.plus), MaterialTheme.colorScheme.onSurface) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.plus), MaterialTheme.colorScheme.onSurface) },
             onClick = {
                 onDismiss()
                 bottomBarInput?.open(
@@ -122,7 +122,7 @@ fun SpaceOptionsSheets(
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.space_rename_space),
-            icon = { SpaceMenuIcon(painterResource(Res.drawable.pen_square), MaterialTheme.colorScheme.onSurface) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.pen_square), MaterialTheme.colorScheme.onSurface) },
             onClick = {
                 onDismiss()
                 val spaceName = activeSpaceName
@@ -141,7 +141,7 @@ fun SpaceOptionsSheets(
         val deleteColor = MaterialTheme.colorScheme.error.copy(alpha = if (canDeleteSpace) 1f else DISABLED_ALPHA)
         EmberrMobileMenuOption(
             label = stringResource(Res.string.space_delete_space),
-            icon = { SpaceMenuIcon(painterResource(Res.drawable.trash), deleteColor) },
+            icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), deleteColor) },
             enabled = canDeleteSpace,
             labelColor = MaterialTheme.colorScheme.error,
             onClick = {
@@ -294,12 +294,3 @@ private fun SpaceRow(displayName: String, isActive: Boolean, isBeingMoved: Boole
     }
 }
 
-@Composable
-private fun SpaceMenuIcon(icon: Painter, tint: Color) {
-    Icon(
-        painter = icon,
-        contentDescription = null,
-        tint = tint,
-        modifier = Modifier.size(20.dp)
-    )
-}

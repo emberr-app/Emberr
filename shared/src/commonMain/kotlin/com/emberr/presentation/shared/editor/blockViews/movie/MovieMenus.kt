@@ -1,6 +1,7 @@
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
@@ -118,19 +119,19 @@ internal fun MovieOptionsMenu(
             if (onChangeTitle != null) {
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.movie_change_title),
-                    icon = { MovieMobileMenuIcon(Res.drawable.search, MaterialTheme.colorScheme.onSurface) },
+                    icon = { EmberrMenuIcon(Res.drawable.search, MaterialTheme.colorScheme.onSurface) },
                     onClick = { closeMenuAnd(onChangeTitle) }
                 )
             }
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.movie_refresh_details),
-                icon = { MovieMobileMenuIcon(Res.drawable.refresh_cw, MaterialTheme.colorScheme.onSurface) },
+                icon = { EmberrMenuIcon(Res.drawable.refresh_cw, MaterialTheme.colorScheme.onSurface) },
                 onClick = { closeMenuAnd(onRefreshDetails) }
             )
             EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = deleteLabel,
-                icon = { MovieMobileMenuIcon(Res.drawable.trash, MaterialTheme.colorScheme.error) },
+                icon = { EmberrMenuIcon(Res.drawable.trash, MaterialTheme.colorScheme.error) },
                 labelColor = MaterialTheme.colorScheme.error,
                 onClick = { closeMenuAnd(onDelete) }
             )
@@ -152,11 +153,6 @@ internal fun MovieOptionsMenu(
 }
 
 internal val BlockOptionsMenuAnchorInset = 11.dp
-
-@Composable
-private fun MovieMobileMenuIcon(icon: DrawableResource, tint: Color) {
-    Icon(painter = painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-}
 
 @Composable
 internal fun MovieMenuLayer(

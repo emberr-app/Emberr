@@ -68,6 +68,7 @@ import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.home.note.NoteEditorViewModel
 import com.emberr.presentation.home.note.NoteScreen
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
@@ -805,7 +806,7 @@ internal fun PersonActionsMenu(
             options.forEach { option ->
                 EmberrDesktopMenuOption(
                     label = option.label,
-                    icon = { MenuIcon(icon = option.icon, tint = option.color ?: MaterialTheme.colorScheme.onSurface) },
+                    icon = { EmberrMenuIcon(icon = option.icon, tint = option.color ?: MaterialTheme.colorScheme.onSurface) },
                     labelColor = option.color,
                     onClick = {
                         onDismiss()
@@ -822,7 +823,7 @@ internal fun PersonActionsMenu(
                 }
                 EmberrMobileMenuOption(
                     label = option.label,
-                    icon = { MenuIcon(icon = option.icon, tint = option.color ?: MaterialTheme.colorScheme.onSurface) },
+                    icon = { EmberrMenuIcon(icon = option.icon, tint = option.color ?: MaterialTheme.colorScheme.onSurface) },
                     labelColor = option.color,
                     onClick = {
                         onDismiss()
@@ -840,11 +841,6 @@ private class PersonMenuOption(
     val color: Color?,
     val onClick: () -> Unit
 )
-
-@Composable
-private fun MenuIcon(icon: DrawableResource, tint: Color) {
-    Icon(painter = painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-}
 
 @Composable
 private fun Modifier.personGlow(personNoteId: String): Modifier {
