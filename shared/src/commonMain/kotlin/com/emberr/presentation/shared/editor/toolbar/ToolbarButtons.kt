@@ -111,13 +111,14 @@ internal fun FloatingTextAndBackgroundColors(
     onTextColorChosen: (String?) -> Unit,
     onBackgroundColorChosen: (String?) -> Unit,
     onClose: () -> Unit,
-    showsBlockBackground: Boolean = true
+    showsBlockBackground: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     val noteBackgroundColor = MaterialTheme.colorScheme.background
     Surface(
         shape = DefaultCornerShape,
         color = Color.Transparent,
-        modifier = Modifier
+        modifier = modifier
             .padding(bottom = 8.dp)
             .fillMaxWidth()
             .emberrBorder(DefaultCornerShape)

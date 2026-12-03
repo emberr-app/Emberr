@@ -223,7 +223,6 @@
     <string name="editor_cover_image">Image de couverture</string>
     <string name="editor_show_icon">Afficher l'icône</string>
     <string name="editor_show_cover_image_sentence_case">Afficher l'image de couverture</string>
-    <string name="editor_preview_options">Options d'aperçu</string>
     <string name="editor_downloading_progress">Téléchargement %1$d% · %2$s sur %3$s</string>
     <string name="editor_uploading_progress">Envoi %1$d% · %2$s sur %3$s</string>
     <string name="editor_uploading">Envoi...</string>

@@ -222,7 +222,6 @@
     <string name="editor_cover_image">カバー画像</string>
     <string name="editor_show_icon">アイコンを表示</string>
     <string name="editor_show_cover_image_sentence_case">カバー画像を表示</string>
-    <string name="editor_preview_options">プレビューのオプション</string>
     <string name="editor_downloading_progress">ダウンロード中 %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading_progress">アップロード中 %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading">アップロード中...</string>

@@ -222,7 +222,6 @@
     <string name="editor_cover_image">Ảnh bìa</string>
     <string name="editor_show_icon">Hiện biểu tượng</string>
     <string name="editor_show_cover_image_sentence_case">Hiện ảnh bìa</string>
-    <string name="editor_preview_options">Tùy chọn xem trước</string>
     <string name="editor_downloading_progress">Đang tải xuống %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading_progress">Đang tải lên %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading">Đang tải lên...</string>

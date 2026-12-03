@@ -1,5 +1,17 @@
 package com.emberr.presentation.shared.editor.blockViews
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
+import com.emberr.presentation.shared.components.EmberrSwitch
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.emberr.presentation.shared.components.EmberrBlur
+import com.emberr.presentation.shared.components.customEmberrShadow
+import com.emberr.presentation.shared.components.emberrBlur
+import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.editor.toolbar.DefaultCornerShape
+import dev.chrisbanes.haze.HazeState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,12 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.model.LinkedNoteBlock
-import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import emberr.shared.generated.resources.common_close
-import emberr.shared.generated.resources.editor_preview_options
 import emberr.shared.generated.resources.editor_show_cover_image_sentence_case
 import emberr.shared.generated.resources.editor_show_icon
 import emberr.shared.generated.resources.Res
@@ -62,29 +69,64 @@ fun LinkedNoteOptionsMenu(
             )
         }
     }
-    if (isDesktopPlatform) {
-        EmberrDesktopMenu(
-            expanded = expanded,
-            onDismissRequest = onDismiss,
-            properties = PopupProperties(focusable = true),
-            modifier = Modifier.width(260.dp)
-        ) {
-            content()
+    EmberrDesktopMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        properties = PopupProperties(focusable = true),
+        modifier = Modifier.width(260.dp)
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun FloatingLinkedNotePreviewOptions(
+    block: LinkedNoteBlock,
+    hazeState: HazeState,
+    onUpdateOptions: (showIcon: Boolean, showCoverImage: Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = DefaultCornerShape,
+        color = Color.Transparent,
+        modifier = modifier
+            .padding(bottom = 8.dp)
+            .emberrBorder(DefaultCornerShape)
+            .customEmberrShadow(DefaultCornerShape)
+            .clip(DefaultCornerShape)
+            .emberrBlur(hazeState, EmberrBlur.Regular)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            LinkedNotePreviewSwitchRow(
+                label = stringResource(Res.string.editor_show_icon),
+                isOn = block.showIcon,
+                onClick = { onUpdateOptions(!block.showIcon, block.showCoverImage) }
+            )
+            LinkedNotePreviewSwitchRow(
+                label = stringResource(Res.string.editor_show_cover_image_sentence_case),
+                isOn = block.showCoverImage,
+                onClick = { onUpdateOptions(block.showIcon, !block.showCoverImage) }
+            )
         }
-    } else {
-        EmberrBottomSheet(
-            expanded = expanded,
-            onDismiss = onDismiss,
-            title = stringResource(Res.string.editor_preview_options)
-        ) { _ ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                content()
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(top = 12.dp))
-            }
-        }
+    }
+}
+
+@Composable
+private fun LinkedNotePreviewSwitchRow(label: String, isOn: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(24.dp))
+        EmberrSwitch(isOn = isOn)
     }
 }
