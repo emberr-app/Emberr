@@ -70,10 +70,12 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
@@ -99,7 +101,7 @@ private val MobileMenuOptionMinHeight = 48.dp
 private val MobileMenuGapFromTrigger = 6.dp
 private val MobileMenuShadowPadding = 24.dp
 private val MobileMenuWindowMargin = 16.dp
-private val MobileSubmenuLeftShift = 76.dp
+private val MobileSubmenuSideShift = 80.dp
 private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
@@ -214,6 +216,11 @@ fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) 
     }
 }
 
+private fun Modifier.takesNoSpaceInParent(): Modifier = layout { measurable, _ ->
+    val placeable = measurable.measure(Constraints())
+    layout(0, 0) { placeable.place(0, 0) }
+}
+
 fun Modifier.mobileMenuArea(anchor: MobileMenuAnchor): Modifier =
     onGloballyPositioned { anchor.areaCoordinates = it }
 
@@ -291,6 +298,7 @@ fun EmberrMobileMenu(
     modifier: Modifier = Modifier,
     dimsScreen: Boolean = true,
     leftShift: Dp = 0.dp,
+    towardMoreSpaceShift: Dp = 0.dp,
     cutoutShape: Shape? = null,
     placement: MobileMenuPlacement = MobileMenuPlacement.Trigger,
     anchorVerticalInset: Dp = 0.dp,
@@ -309,13 +317,14 @@ fun EmberrMobileMenu(
     } else {
         null
     }
-    val positionProvider = remember(density, leftShift, placement) {
+    val positionProvider = remember(density, leftShift, towardMoreSpaceShift, placement) {
         with(density) {
             MobileMenuPositionProvider(
                 gapPx = MobileMenuGapFromTrigger.roundToPx(),
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
                 leftShiftPx = leftShift.roundToPx(),
+                towardMoreSpaceShiftPx = towardMoreSpaceShift.roundToPx(),
                 centersOnAnchor = placement == MobileMenuPlacement.Finger
             )
         }
@@ -339,6 +348,7 @@ fun EmberrMobileMenu(
 
     Box(
         modifier = Modifier
+            .takesNoSpaceInParent()
             .offset { bounds.topLeft.round() }
             .size(triggerSize)
             .onGloballyPositioned { triggerBoundsInWindow = Rect(it.positionInWindow(), it.size.toSize()) }
@@ -564,6 +574,7 @@ private class MobileMenuPositionProvider(
     private val shadowPaddingPx: Int,
     private val windowMarginPx: Int,
     private val leftShiftPx: Int,
+    private val towardMoreSpaceShiftPx: Int,
     private val centersOnAnchor: Boolean
 ) : PopupPositionProvider {
     override fun calculatePosition(
@@ -581,7 +592,11 @@ private class MobileMenuPositionProvider(
             anchorBounds.left + menuWidth <= windowSize.width - windowMarginPx -> anchorBounds.left
             else -> anchorBounds.right - menuWidth
         }
-        val menuLeft = (alignedMenuLeft - leftShiftPx).coerceAtLeast(windowMarginPx)
+        val hasMoreSpaceOnRight = windowSize.width - anchorBounds.right > anchorBounds.left
+        val sideShiftPx = if (hasMoreSpaceOnRight) -towardMoreSpaceShiftPx else towardMoreSpaceShiftPx
+        val menuLeft = (alignedMenuLeft - leftShiftPx - sideShiftPx)
+            .coerceAtMost(windowSize.width - windowMarginPx - menuWidth)
+            .coerceAtLeast(windowMarginPx)
 
         val belowTop = anchorBounds.bottom + gapPx
         val aboveTop = anchorBounds.top - gapPx - menuHeight
@@ -656,7 +671,7 @@ fun EmberrMobileSubmenuOption(
             expanded = isOpen,
             onDismissRequest = onClose,
             dimsScreen = false,
-            leftShift = MobileSubmenuLeftShift,
+            towardMoreSpaceShift = MobileSubmenuSideShift,
             content = content
         )
     }
