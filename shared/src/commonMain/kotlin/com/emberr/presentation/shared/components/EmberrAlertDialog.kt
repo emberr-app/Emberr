@@ -12,12 +12,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureBox
 
@@ -29,6 +32,14 @@ fun EmberrAlertDialog(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val menuScrim = LocalMobileMenuScrim.current
+    val takesOverMenuDim = remember { !isDesktopPlatform && menuScrim?.isShown == true }
+    if (takesOverMenuDim && menuScrim != null) {
+        DisposableEffect(menuScrim) {
+            menuScrim.isHeldBySheet = true
+            onDispose { menuScrim.isHeldBySheet = false }
+        }
+    }
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
