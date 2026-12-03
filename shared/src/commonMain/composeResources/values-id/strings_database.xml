@@ -252,6 +252,7 @@
     <string name="database_row">Baris</string>
     <string name="database_open">Buka</string>
     <string name="database_rename_view">Ganti nama tampilan</string>
+    <string name="database_rename_view_named">Ganti nama tampilan “%1$s”</string>
     <string name="database_rename">Ganti nama</string>
     <string name="database_delete_view">Hapus tampilan</string>
     <string name="database_view_name">Nama tampilan</string>

@@ -83,6 +83,9 @@ import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.GestureCoordinates
 import com.emberr.presentation.shared.components.LoadMoreButton
 import com.emberr.presentation.shared.components.MenuAtTap
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.boardDragGesture
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.menuTapAnchor
@@ -120,6 +123,7 @@ import emberr.shared.generated.resources.database_no_column_value
 import emberr.shared.generated.resources.database_unchecked
 import emberr.shared.generated.resources.database_week_of_date
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
@@ -678,14 +682,17 @@ private fun DatabaseBoardColumnHeader(
     val latestOnDrop by rememberUpdatedState(onDrop)
     val optionName = (group.value as? DatabaseBoardGroupValue.Option)?.name
     val tapAnchor = rememberMenuTapAnchor()
+    val menuAnchor = rememberMobileMenuAnchor()
+    var showsColorSheet by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.menuTapAnchor(tapAnchor)) {
+    Box(modifier = Modifier.menuTapAnchor(tapAnchor).then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { gestureCoordinates.coordinates = it }
+                .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor, cutoutShape = RoundedCornerShape(8.dp)))
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(enabled = !inSelectionMode) { runAfterKeyboardCloses { showMenu = true } }
+                .clickable(enabled = !inSelectionMode) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
                 .boardDragGesture(
                     key = group.key,
                     isEnabled = canBeDragged,
@@ -721,31 +728,38 @@ private fun DatabaseBoardColumnHeader(
             }
         }
 
-        MenuAtTap(tapAnchor, menuWidth = DesktopDatabaseMenuMaxWidth) {
-            DatabaseMenu(
+        val groupMenu = @Composable {
+            DatabaseActionsMenu(
+                anchor = menuAnchor,
                 expanded = showMenu,
                 title = labelText,
-                onDismiss = { showMenu = false }
+                onDismiss = { showMenu = false },
+                cutoutShape = RoundedCornerShape(8.dp)
             ) { closeAnd ->
                 if (optionName != null && tagPoolKey != null) {
-                    DatabaseMenuLayer(
-                        title = stringResource(Res.string.database_color),
-                        anchor = { openLayer ->
-                            DatabaseMenuOption(
-                                label = stringResource(Res.string.database_color),
-                                icon = { DatabaseOptionIcon(Res.drawable.palette) },
-                                onClick = openLayer
+                    if (isDesktopPlatform) {
+                        DatabaseMenuLayer(
+                            title = stringResource(Res.string.database_color),
+                            anchor = { openLayer ->
+                                DatabaseMenuOption(
+                                    label = stringResource(Res.string.database_color),
+                                    icon = { DatabaseOptionIcon(Res.drawable.palette) },
+                                    onClick = openLayer
+                                )
+                            }
+                        ) { _ ->
+                            DatabaseGroupColorChoices(
+                                optionName = optionName,
+                                tagPoolKey = tagPoolKey,
+                                onColorChosen = onColorChosen
                             )
                         }
-                    ) { _ ->
-                        DatabaseMenuContent {
-                            PropertyTagColorChoices(
-                                tagName = optionName,
-                                selectedColorName = rememberPropertyTagColorName(tagPoolKey, optionName),
-                                onColorChosen = { colorName -> onColorChosen(optionName, colorName) },
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
-                        }
+                    } else {
+                        DatabaseMenuOption(
+                            label = stringResource(Res.string.database_color),
+                            icon = { DatabaseOptionIcon(Res.drawable.palette) },
+                            onClick = { closeAnd { showsColorSheet = true } }
+                        )
                     }
                 }
                 DatabaseMenuOption(
@@ -760,6 +774,41 @@ private fun DatabaseBoardColumnHeader(
                 )
             }
         }
+
+        if (isDesktopPlatform) {
+            MenuAtTap(tapAnchor, menuWidth = DesktopDatabaseMenuMaxWidth) { groupMenu() }
+        } else {
+            groupMenu()
+            if (optionName != null && tagPoolKey != null) {
+                DatabaseMenu(
+                    expanded = showsColorSheet,
+                    title = stringResource(Res.string.database_color),
+                    onDismiss = { showsColorSheet = false }
+                ) { _ ->
+                    DatabaseGroupColorChoices(
+                        optionName = optionName,
+                        tagPoolKey = tagPoolKey,
+                        onColorChosen = onColorChosen
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DatabaseGroupColorChoices(
+    optionName: String,
+    tagPoolKey: String,
+    onColorChosen: (optionName: String, colorName: String?) -> Unit
+) {
+    DatabaseMenuContent {
+        PropertyTagColorChoices(
+            tagName = optionName,
+            selectedColorName = rememberPropertyTagColorName(tagPoolKey, optionName),
+            onColorChosen = { colorName -> onColorChosen(optionName, colorName) },
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
     }
 }
 

@@ -252,6 +252,7 @@
     <string name="database_row">Hàng</string>
     <string name="database_open">Mở</string>
     <string name="database_rename_view">Đổi tên chế độ xem</string>
+    <string name="database_rename_view_named">Đổi tên chế độ xem “%1$s”</string>
     <string name="database_rename">Đổi tên</string>
     <string name="database_delete_view">Xóa chế độ xem</string>
     <string name="database_view_name">Tên chế độ xem</string>

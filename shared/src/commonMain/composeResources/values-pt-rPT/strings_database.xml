@@ -42,6 +42,7 @@
     <string name="database_delete_database">Eliminar base de dados</string>
     <string name="database_set_property_for_selected_rows">Define uma propriedade para todas as linhas selecionadas</string>
     <string name="database_rename_view">Mudar o nome da vista</string>
+    <string name="database_rename_view_named">Mudar o nome da vista “%1$s”</string>
     <string name="database_delete_view">Eliminar vista</string>
     <string name="database_view_name">Nome da vista</string>
     <string name="database_add_view">Adicionar vista</string>

@@ -273,6 +273,7 @@
     <string name="database_row">Wiersz</string>
     <string name="database_open">Otwórz</string>
     <string name="database_rename_view">Zmień nazwę widoku</string>
+    <string name="database_rename_view_named">Zmień nazwę widoku „%1$s”</string>
     <string name="database_rename">Zmień nazwę</string>
     <string name="database_delete_view">Usuń widok</string>
     <string name="database_view_name">Nazwa widoku</string>
