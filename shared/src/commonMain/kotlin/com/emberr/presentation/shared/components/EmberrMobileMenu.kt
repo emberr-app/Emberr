@@ -1,8 +1,5 @@
 package com.emberr.presentation.shared.components
 
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.ColorFilter
-import com.emberr.ui.theme.LocalAppIsDark
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -175,7 +172,6 @@ fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) 
         animationSpec = tween(MobileMenuScrimFadeMillis)
     )
     var scrimOriginInWindow by remember { mutableStateOf(Offset.Zero) }
-    val liftedTriggerTint = if (LocalAppIsDark.current) null else MaterialTheme.colorScheme.onSurface
     if (scrimAlpha == 0f) return
 
     Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { scrimOriginInWindow = it.positionInWindow() }) {
@@ -185,14 +181,10 @@ fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) 
             drawRect(Color.Black.copy(alpha = scrimAlpha))
             val liftedTriggerAlpha = 1f - cutoutFill
             translate(cutout.left, cutout.top) {
-                if (liftedTriggerAlpha >= 1f && liftedTriggerTint == null) {
+                if (liftedTriggerAlpha >= 1f) {
                     drawLayer(liftedTrigger)
                 } else if (liftedTriggerAlpha > 0f) {
-                    val liftedTriggerPaint = Paint().apply {
-                        alpha = liftedTriggerAlpha
-                        if (liftedTriggerTint != null) colorFilter = ColorFilter.tint(liftedTriggerTint, BlendMode.SrcIn)
-                    }
-                    drawContext.canvas.saveLayer(Rect(Offset.Zero, cutout.size), liftedTriggerPaint)
+                    drawContext.canvas.saveLayer(Rect(Offset.Zero, cutout.size), Paint().apply { alpha = liftedTriggerAlpha })
                     drawLayer(liftedTrigger)
                     drawContext.canvas.restore()
                 }
@@ -631,6 +623,7 @@ fun EmberrMobileMenuOption(
     enabled: Boolean = true,
     labelColor: Color? = null,
     subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null
 ) {
     EmberrDesktopMenuOption(
@@ -644,7 +637,8 @@ fun EmberrMobileMenuOption(
         outerHorizontalPadding = MobileMenuOptionOuterHorizontalPadding,
         labelColor = if (enabled) labelColor else (labelColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = MobileMenuDisabledAlpha),
         isHighlighted = isHighlighted,
-        subtitle = subtitle
+        subtitle = subtitle,
+        trailing = trailing
     )
 }
 

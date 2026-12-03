@@ -1,5 +1,13 @@
 package com.emberr.presentation.shared.editor.blockViews.code
 
+import androidx.compose.foundation.LocalIndication
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,7 +58,6 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrSearchSheetBody
@@ -61,8 +66,8 @@ import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.IconTooltip
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_down
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.copy
+import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.editor_block_code
 import emberr.shared.generated.resources.editor_code_copied
 import emberr.shared.generated.resources.editor_code_copy
@@ -80,6 +85,7 @@ internal val CodeBlockSideInset = 2.dp
 internal val CodeBlockVerticalInset = 4.dp
 private val HeaderReachesOutward = 3.dp
 private val CodeMenuWidth = 220.dp
+private val CodeHeaderIconSize = if (isDesktopPlatform) 16.dp else 18.dp
 private val CodeLanguageMenuWidth = 280.dp
 private val CodeLanguageMenuMaxHeight = 420.dp
 
@@ -138,24 +144,38 @@ internal fun CodeBlockHeader(
                         showNativeToast(copiedMessage)
                     }
                     .padding(horizontal = CodeBlockSideInset, vertical = CodeBlockVerticalInset)
-                    .size(16.dp)
+                    .size(CodeHeaderIconSize)
             )
         }
-        Box {
+        val optionsMenuAnchor = rememberMobileMenuAnchor()
+        Box(modifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(optionsMenuAnchor)) {
             IconTooltip(text = stringResource(Res.string.editor_code_options)) {
                 Icon(
-                    Icons.Default.MoreVert,
+                    painter = painterResource(Res.drawable.ellipsis),
                     contentDescription = stringResource(Res.string.editor_code_options),
                     tint = headerColor,
                     modifier = Modifier
-                        .padding(start = 14.dp)
+                        .padding(start = 20.dp)
+                        .then(
+                            if (isDesktopPlatform) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                                    .opensMobileMenuOnHold(optionsMenuAnchor) { showsOptions = true }
+                            }
+                        )
                         .clip(RoundedCornerShape(6.dp))
-                        .clickable { showsOptions = true }
+                        .clickable(
+                            interactionSource = null,
+                            indication = if (isDesktopPlatform) LocalIndication.current else null
+                        ) { showsOptions = true }
                         .padding(horizontal = CodeBlockSideInset, vertical = CodeBlockVerticalInset)
-                        .size(16.dp)
+                        .size(CodeHeaderIconSize)
                 )
             }
             CodeLineOptionsMenu(
+                anchor = optionsMenuAnchor,
                 expanded = showsOptions,
                 block = block,
                 onDismiss = { showsOptions = false },
@@ -297,6 +317,7 @@ private fun CodeMenuMessage(text: String) {
 
 @Composable
 private fun CodeLineOptionsMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     block: CodeBlock,
     onDismiss: () -> Unit,
@@ -317,21 +338,9 @@ private fun CodeLineOptionsMenu(
             EmberrDesktopMenuOption(label = wrapLinesLabel, onClick = toggleWrapLines, trailing = { EmberrSwitch(isOn = block.wrapsLines) })
         }
     } else {
-        EmberrBottomSheet(
-            expanded = expanded,
-            onDismiss = onDismiss,
-            title = stringResource(Res.string.editor_code_options),
-            contentHorizontalPadding = 0.dp
-        ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                EmberrBottomSheetOption(label = lineNumbersLabel, onClick = toggleLineNumbers, trailing = { EmberrSwitch(isOn = block.showsLineNumbers) })
-                EmberrBottomSheetOption(label = wrapLinesLabel, onClick = toggleWrapLines, trailing = { EmberrSwitch(isOn = block.wrapsLines) })
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = { closeAnd { } },
-                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp)
-                )
-            }
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+            EmberrMobileMenuOption(label = lineNumbersLabel, onClick = toggleLineNumbers, trailing = { EmberrSwitch(isOn = block.showsLineNumbers) })
+            EmberrMobileMenuOption(label = wrapLinesLabel, onClick = toggleWrapLines, trailing = { EmberrSwitch(isOn = block.wrapsLines) })
         }
     }
 }
