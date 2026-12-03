@@ -1,6 +1,7 @@
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
@@ -44,6 +45,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.BottomBarInputRequest
+import com.emberr.presentation.shared.components.LocalBottomBarInput
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.allViews
 import com.emberr.domain.model.DatabaseBlock
@@ -74,6 +82,7 @@ import emberr.shared.generated.resources.database_delete_view
 import emberr.shared.generated.resources.database_rename
 import emberr.shared.generated.resources.database_rename_view
 import emberr.shared.generated.resources.database_view_name
+import emberr.shared.generated.resources.database_rename_view_named
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
@@ -169,8 +178,17 @@ private fun DatabaseViewTab(
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    val menuAnchor = rememberMobileMenuAnchor()
+    val bottomBarInput = LocalBottomBarInput.current
+    val viewName = view.shownName()
+    val viewNamePlaceholder = stringResource(Res.string.database_view_name)
+    val saveLabel = stringResource(Res.string.common_save)
     val color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
-    val openMenu = { if (canEdit) runAfterKeyboardCloses { showMenu = true } }
+    val openMenu = {
+        if (canEdit) {
+            if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true
+        }
+    }
     val latestOpenMenu by rememberUpdatedState(openMenu)
     val latestOnDrop by rememberUpdatedState(onDrop)
     val isDragged = dragState.draggedViewId == view.id
@@ -186,6 +204,7 @@ private fun DatabaseViewTab(
 
     Box(
         modifier = Modifier
+            .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor))
             .onPlaced { coordinates ->
                 val pillLeft = coordinates.positionInParent().x
                 val span = ViewPillSpan(left = pillLeft, right = pillLeft + coordinates.size.width)
@@ -203,6 +222,7 @@ private fun DatabaseViewTab(
         Row(
             modifier = Modifier
                 .graphicsLayer { translationX = dragState.offsetOf(view.id) }
+                .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor, cutoutShape = RoundedCornerShape(8.dp)))
                 .clip(RoundedCornerShape(8.dp))
                 .background(pillBackground)
                 .then(
@@ -242,18 +262,44 @@ private fun DatabaseViewTab(
             )
         }
 
-        DatabaseMenu(expanded = showMenu, title = view.shownName(), onDismiss = { showMenu = false }) { closeAnd ->
-            DatabaseMenuLayer(
-                title = stringResource(Res.string.database_rename_view),
-                showsCloseButton = false,
-                anchor = { openLayer ->
-                    DatabaseMenuOption(label = stringResource(Res.string.database_rename), icon = { DatabaseOptionIcon(Res.drawable.pen) }, onClick = openLayer)
+        DatabaseActionsMenu(
+            anchor = menuAnchor,
+            expanded = showMenu,
+            title = viewName,
+            onDismiss = { showMenu = false },
+            cutoutShape = RoundedCornerShape(8.dp)
+        ) { closeAnd ->
+            if (isDesktopPlatform) {
+                DatabaseMenuLayer(
+                    title = stringResource(Res.string.database_rename_view),
+                    showsCloseButton = false,
+                    anchor = { openLayer ->
+                        DatabaseMenuOption(label = stringResource(Res.string.database_rename), icon = { DatabaseOptionIcon(Res.drawable.pen) }, onClick = openLayer)
+                    }
+                ) { closeLayerAnd ->
+                    DatabaseRenameViewPage(
+                        currentName = viewName,
+                        onCancel = { closeLayerAnd { } },
+                        onRename = { name -> closeLayerAnd { closeAnd { editor.renameView(block.id, view.id, name) } } }
+                    )
                 }
-            ) { closeLayerAnd ->
-                DatabaseRenameViewPage(
-                    currentName = view.shownName(),
-                    onCancel = { closeLayerAnd { } },
-                    onRename = { name -> closeLayerAnd { closeAnd { editor.renameView(block.id, view.id, name) } } }
+            } else {
+                DatabaseMenuOption(
+                    label = stringResource(Res.string.database_rename),
+                    icon = { DatabaseOptionIcon(Res.drawable.pen) },
+                    onClick = {
+                        closeAnd {
+                            bottomBarInput?.open(
+                                BottomBarInputRequest(
+                                    caption = { stringResource(Res.string.database_rename_view_named, viewName) },
+                                    placeholder = viewNamePlaceholder,
+                                    confirmDescription = saveLabel,
+                                    initialText = viewName,
+                                    onConfirm = { name -> if (name.isNotBlank()) editor.renameView(block.id, view.id, name.trim()) }
+                                )
+                            )
+                        }
+                    }
                 )
             }
             if (canDelete) {
@@ -298,22 +344,41 @@ private fun DatabaseAddViewButton(
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    val menuAnchor = rememberMobileMenuAnchor()
 
-    Box {
+    Box(modifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor)) {
         IconTooltip(text = stringResource(Res.string.database_add_view)) {
             Icon(
                 painter = painterResource(Res.drawable.plus),
                 contentDescription = stringResource(Res.string.database_add_view),
                 tint = MaterialTheme.colorScheme.outline,
                 modifier = Modifier
+                    .then(
+                        if (isDesktopPlatform || !enabled) {
+                            Modifier
+                        } else {
+                            Modifier
+                                .mobileMenuLiftedTrigger(menuAnchor)
+                                .opensMobileMenuOnHold(menuAnchor) { showMenu = true }
+                        }
+                    )
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(enabled = enabled) { runAfterKeyboardCloses { showMenu = true } }
+                    .clickable(
+                        enabled = enabled,
+                        interactionSource = null,
+                        indication = if (isDesktopPlatform) LocalIndication.current else null
+                    ) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
                     .padding(6.dp)
                     .size(16.dp)
             )
         }
 
-        DatabaseMenu(expanded = showMenu, title = stringResource(Res.string.database_add_view), onDismiss = { showMenu = false }) { closeAnd ->
+        DatabaseActionsMenu(
+            anchor = menuAnchor,
+            expanded = showMenu,
+            title = stringResource(Res.string.database_add_view),
+            onDismiss = { showMenu = false }
+        ) { closeAnd ->
             DatabaseViewType.entries.forEach { type ->
                 DatabaseMenuOption(
                     label = type.displayName(),
