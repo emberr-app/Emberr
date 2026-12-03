@@ -218,6 +218,9 @@
     <string name="editor_table_content_phone">फ़ोन</string>
     <string name="editor_table_content_email">ईमेल</string>
     <string name="editor_table_reset_style">स्टाइल रीसेट करें</string>
+    <string name="editor_table_insert">जोड़ें</string>
+    <string name="editor_table_move">ले जाएँ</string>
+    <string name="editor_table_style">स्टाइल</string>
 
     <string name="editor_loading">लोड हो रहा है...</string>
     <string name="editor_cover_image">कवर इमेज</string>

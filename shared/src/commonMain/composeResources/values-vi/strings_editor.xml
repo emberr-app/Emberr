@@ -217,6 +217,9 @@
     <string name="editor_table_content_phone">Điện thoại</string>
     <string name="editor_table_content_email">Email</string>
     <string name="editor_table_reset_style">Đặt lại kiểu</string>
+    <string name="editor_table_insert">Chèn</string>
+    <string name="editor_table_move">Di chuyển</string>
+    <string name="editor_table_style">Kiểu</string>
 
     <string name="editor_loading">Đang tải...</string>
     <string name="editor_cover_image">Ảnh bìa</string>

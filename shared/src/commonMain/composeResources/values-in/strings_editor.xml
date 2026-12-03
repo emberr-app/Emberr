@@ -217,6 +217,9 @@
     <string name="editor_table_content_phone">Telepon</string>
     <string name="editor_table_content_email">Email</string>
     <string name="editor_table_reset_style">Atur ulang gaya</string>
+    <string name="editor_table_insert">Sisipkan</string>
+    <string name="editor_table_move">Pindahkan</string>
+    <string name="editor_table_style">Gaya</string>
 
     <string name="editor_loading">Memuat...</string>
     <string name="editor_cover_image">Gambar sampul</string>

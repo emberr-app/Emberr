@@ -217,6 +217,9 @@
     <string name="editor_table_content_phone">전화</string>
     <string name="editor_table_content_email">이메일</string>
     <string name="editor_table_reset_style">스타일 초기화</string>
+    <string name="editor_table_insert">삽입</string>
+    <string name="editor_table_move">이동</string>
+    <string name="editor_table_style">스타일</string>
 
     <string name="editor_loading">불러오는 중...</string>
     <string name="editor_cover_image">커버 이미지</string>
