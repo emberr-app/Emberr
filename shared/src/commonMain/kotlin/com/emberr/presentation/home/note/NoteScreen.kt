@@ -1,6 +1,5 @@
 package com.emberr.presentation.home.note
 
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
@@ -396,8 +395,7 @@ fun NoteScreen(
         previousImeBottom = imeBottom
     }
 
-    val isBottomBarInputOpen = LocalBottomBarInput.current?.request != null
-    val showToolbar = !isSelectionMode && !isSearchActive && GlobalEditorState.focusedFieldsHidingToolbar == 0 && !isBottomBarInputOpen &&
+    val showToolbar = !isSelectionMode && !isSearchActive && GlobalEditorState.focusedFieldsHidingToolbar == 0 &&
         (isKeyboardOpen || isDesktopPlatform || mobileMenuState != MobileMenuState.MAIN)
 
     SelectionModeObserver(isSelectionMode, onSelectionModeChange)

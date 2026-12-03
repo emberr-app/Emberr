@@ -24,8 +24,6 @@
     <string name="home_settings">設定</string>
     <string name="home_more_settings">その他の設定</string>
     <string name="home_rename">名前を変更</string>
-    <string name="home_rename_folder_named">フォルダ「%1$s」の名前を変更</string>
-    <string name="home_rename_note_named">メモ「%1$s」の名前を変更</string>
     <string name="home_move_to_trash">ゴミ箱に移動</string>
     <string name="home_add_to_favorites">お気に入りに追加</string>
     <string name="home_remove_from_favorites">お気に入りから削除</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">空のメモ...</string>
     <string name="home_favorite">お気に入り</string>
     <string name="home_selected">選択中</string>
+    <string name="home_rename_subtitle">新しい名前を入力してください。</string>
     <string name="home_name_placeholder">名前...</string>
+    <string name="home_nesting_inside_folder">%1$sの中に作成します。</string>
+    <string name="home_organize_your_notes">メモを整理しましょう。</string>
     <string name="home_search_templates_placeholder">テンプレートを検索...</string>
     <string name="home_search_templates">テンプレートを検索</string>
     <string name="home_no_templates_yet">テンプレートはまだありません</string>

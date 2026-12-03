@@ -24,8 +24,6 @@
     <string name="home_settings">Settings</string>
     <string name="home_more_settings">More settings</string>
     <string name="home_rename">Rename</string>
-    <string name="home_rename_folder_named">Rename folder “%1$s”</string>
-    <string name="home_rename_note_named">Rename note “%1$s”</string>
     <string name="home_move_to_trash">Move to Trash</string>
     <string name="home_add_to_favorites">Add to Favorites</string>
     <string name="home_remove_from_favorites">Remove from Favorites</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">Empty note...</string>
     <string name="home_favorite">Favorite</string>
     <string name="home_selected">Selected</string>
+    <string name="home_rename_subtitle">Pick a new name.</string>
     <string name="home_name_placeholder">Name...</string>
+    <string name="home_nesting_inside_folder">Nesting inside %1$s.</string>
+    <string name="home_organize_your_notes">Organize your notes.</string>
     <string name="home_search_templates_placeholder">Search templates...</string>
     <string name="home_search_templates">Search templates</string>
     <string name="home_no_templates_yet">No templates yet</string>

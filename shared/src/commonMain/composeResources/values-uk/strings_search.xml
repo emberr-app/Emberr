@@ -5,6 +5,7 @@
     <string name="search_people">Люди</string>
     <string name="search_events">Події</string>
     <string name="search_notes">Нотатки</string>
+    <string name="search_rename_note">Перейменувати нотатку</string>
     <string name="search_note_title_placeholder">Назва нотатки...</string>
     <string name="search_rename">Перейменувати</string>
     <string name="search_move_to_trash">Перемістити в кошик</string>

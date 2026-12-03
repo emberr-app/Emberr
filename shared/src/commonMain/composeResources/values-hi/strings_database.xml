@@ -259,7 +259,6 @@
     <string name="database_row">पंक्ति</string>
     <string name="database_open">खोलें</string>
     <string name="database_rename_view">व्यू का नाम बदलें</string>
-    <string name="database_rename_view_named">व्यू “%1$s” का नाम बदलें</string>
     <string name="database_rename">नाम बदलें</string>
     <string name="database_delete_view">व्यू मिटाएँ</string>
     <string name="database_view_name">व्यू का नाम</string>

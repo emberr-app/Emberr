@@ -24,8 +24,6 @@
     <string name="home_settings">设置</string>
     <string name="home_more_settings">更多设置</string>
     <string name="home_rename">重命名</string>
-    <string name="home_rename_folder_named">重命名文件夹“%1$s”</string>
-    <string name="home_rename_note_named">重命名笔记“%1$s”</string>
     <string name="home_move_to_trash">移到废纸篓</string>
     <string name="home_add_to_favorites">添加到收藏</string>
     <string name="home_remove_from_favorites">从收藏中移除</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">空笔记...</string>
     <string name="home_favorite">收藏</string>
     <string name="home_selected">已选择</string>
+    <string name="home_rename_subtitle">起一个新名称。</string>
     <string name="home_name_placeholder">名称...</string>
+    <string name="home_nesting_inside_folder">将放在 %1$s 中。</string>
+    <string name="home_organize_your_notes">整理你的笔记。</string>
     <string name="home_search_templates_placeholder">搜索模板...</string>
     <string name="home_search_templates">搜索模板</string>
     <string name="home_no_templates_yet">还没有模板</string>

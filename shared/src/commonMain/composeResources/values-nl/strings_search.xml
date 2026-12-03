@@ -5,6 +5,7 @@
     <string name="search_people">Personen</string>
     <string name="search_events">Afspraken</string>
     <string name="search_notes">Notities</string>
+    <string name="search_rename_note">Naam notitie wijzigen</string>
     <string name="search_note_title_placeholder">Titel van notitie...</string>
     <string name="search_rename">Naam wijzigen</string>
     <string name="search_move_to_trash">Naar prullenbak</string>

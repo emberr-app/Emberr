@@ -252,7 +252,6 @@
     <string name="database_row">行</string>
     <string name="database_open">開く</string>
     <string name="database_rename_view">ビューの名前を変更</string>
-    <string name="database_rename_view_named">ビュー「%1$s」の名前を変更</string>
     <string name="database_rename">名前を変更</string>
     <string name="database_delete_view">ビューを削除</string>
     <string name="database_view_name">ビュー名</string>

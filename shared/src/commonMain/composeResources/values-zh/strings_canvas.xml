@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">以便签打开</string>
     <string name="canvas_move_to_trash">移到废纸篓</string>
     <string name="canvas_rename_canvas">重命名画布</string>
-    <string name="canvas_rename_canvas_named">重命名画布“%1$s”</string>
     <string name="canvas_title_placeholder">画布标题...</string>
     <string name="canvas_untitled_canvas">无标题画布</string>
 

@@ -24,8 +24,6 @@
     <string name="home_settings">Configurações</string>
     <string name="home_more_settings">Mais configurações</string>
     <string name="home_rename">Renomear</string>
-    <string name="home_rename_folder_named">Renomear pasta “%1$s”</string>
-    <string name="home_rename_note_named">Renomear nota “%1$s”</string>
     <string name="home_move_to_trash">Mover para a lixeira</string>
     <string name="home_add_to_favorites">Adicionar aos favoritos</string>
     <string name="home_remove_from_favorites">Remover dos favoritos</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">Nota vazia...</string>
     <string name="home_favorite">Favorito</string>
     <string name="home_selected">Selecionado</string>
+    <string name="home_rename_subtitle">Escolha um novo nome.</string>
     <string name="home_name_placeholder">Nome...</string>
+    <string name="home_nesting_inside_folder">Dentro de %1$s.</string>
+    <string name="home_organize_your_notes">Organize suas notas.</string>
     <string name="home_search_templates_placeholder">Pesquisar modelos...</string>
     <string name="home_search_templates">Pesquisar modelos</string>
     <string name="home_no_templates_yet">Nenhum modelo ainda</string>

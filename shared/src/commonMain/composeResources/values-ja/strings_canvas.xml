@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">付箋として開く</string>
     <string name="canvas_move_to_trash">ゴミ箱に移動</string>
     <string name="canvas_rename_canvas">キャンバスの名前を変更</string>
-    <string name="canvas_rename_canvas_named">キャンバス「%1$s」の名前を変更</string>
     <string name="canvas_title_placeholder">キャンバスのタイトル...</string>
     <string name="canvas_untitled_canvas">無題のキャンバス</string>
 

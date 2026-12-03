@@ -24,8 +24,6 @@
     <string name="home_settings">Impostazioni</string>
     <string name="home_more_settings">Altre impostazioni</string>
     <string name="home_rename">Rinomina</string>
-    <string name="home_rename_folder_named">Rinomina cartella “%1$s”</string>
-    <string name="home_rename_note_named">Rinomina nota “%1$s”</string>
     <string name="home_move_to_trash">Sposta nel cestino</string>
     <string name="home_add_to_favorites">Aggiungi ai Preferiti</string>
     <string name="home_remove_from_favorites">Rimuovi dai Preferiti</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">Nota vuota...</string>
     <string name="home_favorite">Preferito</string>
     <string name="home_selected">Selezionato</string>
+    <string name="home_rename_subtitle">Scegli un nuovo nome.</string>
     <string name="home_name_placeholder">Nome...</string>
+    <string name="home_nesting_inside_folder">Dentro %1$s.</string>
+    <string name="home_organize_your_notes">Organizza le tue note.</string>
     <string name="home_search_templates_placeholder">Cerca modelli...</string>
     <string name="home_search_templates">Cerca modelli</string>
     <string name="home_no_templates_yet">Ancora nessun modello</string>

@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Mở dưới dạng ghi chú dán</string>
     <string name="canvas_move_to_trash">Chuyển vào thùng rác</string>
     <string name="canvas_rename_canvas">Đổi tên bảng vẽ</string>
-    <string name="canvas_rename_canvas_named">Đổi tên bảng vẽ “%1$s”</string>
     <string name="canvas_title_placeholder">Tiêu đề bảng vẽ...</string>
     <string name="canvas_untitled_canvas">Bảng vẽ không có tiêu đề</string>
 

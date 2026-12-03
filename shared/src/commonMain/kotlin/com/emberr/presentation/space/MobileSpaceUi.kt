@@ -37,12 +37,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
-import com.emberr.presentation.shared.components.BottomBarInputRequest
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
@@ -60,15 +59,15 @@ import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.space_create_space
 import emberr.shared.generated.resources.space_delete_space
 import emberr.shared.generated.resources.space_delete_space_message
 import emberr.shared.generated.resources.space_delete_space_question
 import emberr.shared.generated.resources.space_name_placeholder
 import emberr.shared.generated.resources.space_new_space
+import emberr.shared.generated.resources.space_new_space_subtitle
 import emberr.shared.generated.resources.space_rename_space
-import emberr.shared.generated.resources.space_rename_space_named
+import emberr.shared.generated.resources.space_rename_subtitle
 import emberr.shared.generated.resources.space_reorder_space
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,10 +95,8 @@ fun SpaceOptionsSheets(
     onRenameSpace: (String) -> Unit,
     onDeleteSpace: () -> Unit
 ) {
-    val bottomBarInput = LocalBottomBarInput.current
-    val spaceNamePlaceholder = stringResource(Res.string.space_name_placeholder)
-    val createLabel = stringResource(Res.string.common_create)
-    val saveLabel = stringResource(Res.string.common_save)
+    var showCreateSheet by remember { mutableStateOf(false) }
+    var showRenameSheet by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val activeSpaceName = shownSpaceName(spaces.firstOrNull { it.spaceId == activeSpaceId }?.displayName.orEmpty())
@@ -110,14 +107,7 @@ fun SpaceOptionsSheets(
             icon = { EmberrMenuIcon(painterResource(Res.drawable.plus), MaterialTheme.colorScheme.onSurface) },
             onClick = {
                 onDismiss()
-                bottomBarInput?.open(
-                    BottomBarInputRequest(
-                        caption = { stringResource(Res.string.space_new_space) },
-                        placeholder = spaceNamePlaceholder,
-                        confirmDescription = createLabel,
-                        onConfirm = onCreateSpace
-                    )
-                )
+                showCreateSheet = true
             }
         )
         EmberrMobileMenuOption(
@@ -125,16 +115,7 @@ fun SpaceOptionsSheets(
             icon = { EmberrMenuIcon(painterResource(Res.drawable.pen_square), MaterialTheme.colorScheme.onSurface) },
             onClick = {
                 onDismiss()
-                val spaceName = activeSpaceName
-                bottomBarInput?.open(
-                    BottomBarInputRequest(
-                        caption = { stringResource(Res.string.space_rename_space_named, spaceName) },
-                        placeholder = spaceNamePlaceholder,
-                        confirmDescription = saveLabel,
-                        initialText = activeSpaceName,
-                        onConfirm = onRenameSpace
-                    )
-                )
+                showRenameSheet = true
             }
         )
         val canDeleteSpace = spaces.size > 1
@@ -162,6 +143,27 @@ fun SpaceOptionsSheets(
             onReorderSpaces = onReorderSpaces
         )
     }
+
+    RenameBottomSheet(
+        expanded = showCreateSheet,
+        currentName = "",
+        onDismiss = { showCreateSheet = false },
+        onRename = { name -> showCreateSheet = false; onCreateSpace(name) },
+        title = stringResource(Res.string.space_new_space),
+        subtitle = stringResource(Res.string.space_new_space_subtitle),
+        confirmLabel = stringResource(Res.string.common_create),
+        placeholder = stringResource(Res.string.space_name_placeholder)
+    )
+
+    RenameBottomSheet(
+        expanded = showRenameSheet,
+        currentName = activeSpaceName,
+        onDismiss = { showRenameSheet = false },
+        onRename = { name -> showRenameSheet = false; onRenameSpace(name) },
+        title = stringResource(Res.string.space_rename_space),
+        subtitle = stringResource(Res.string.space_rename_subtitle),
+        placeholder = stringResource(Res.string.space_name_placeholder)
+    )
 
     if (showDeleteConfirm) {
         EmberrAlertDialog(

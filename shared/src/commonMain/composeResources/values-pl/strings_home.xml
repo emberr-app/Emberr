@@ -24,8 +24,6 @@
     <string name="home_settings">Ustawienia</string>
     <string name="home_more_settings">Więcej ustawień</string>
     <string name="home_rename">Zmień nazwę</string>
-    <string name="home_rename_folder_named">Zmień nazwę folderu „%1$s”</string>
-    <string name="home_rename_note_named">Zmień nazwę notatki „%1$s”</string>
     <string name="home_move_to_trash">Przenieś do kosza</string>
     <string name="home_add_to_favorites">Dodaj do ulubionych</string>
     <string name="home_remove_from_favorites">Usuń z ulubionych</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">Pusta notatka...</string>
     <string name="home_favorite">Ulubione</string>
     <string name="home_selected">Zaznaczone</string>
+    <string name="home_rename_subtitle">Wybierz nową nazwę.</string>
     <string name="home_name_placeholder">Nazwa...</string>
+    <string name="home_nesting_inside_folder">Zagnieżdżanie w: %1$s.</string>
+    <string name="home_organize_your_notes">Uporządkuj swoje notatki.</string>
     <string name="home_search_templates_placeholder">Szukaj szablonów...</string>
     <string name="home_search_templates">Szukaj szablonów</string>
     <string name="home_no_templates_yet">Jeszcze brak szablonów</string>

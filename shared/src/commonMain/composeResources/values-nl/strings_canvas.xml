@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Openen als plaknotitie</string>
     <string name="canvas_move_to_trash">Naar prullenbak</string>
     <string name="canvas_rename_canvas">Naam van canvas wijzigen</string>
-    <string name="canvas_rename_canvas_named">Naam van canvas “%1$s” wijzigen</string>
     <string name="canvas_title_placeholder">Titel van canvas...</string>
     <string name="canvas_untitled_canvas">Naamloos canvas</string>
 

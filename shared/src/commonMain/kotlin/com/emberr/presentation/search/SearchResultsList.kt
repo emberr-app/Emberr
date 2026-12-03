@@ -56,10 +56,9 @@ import com.emberr.presentation.calendar.CalendarEventSearchResult
 import com.emberr.presentation.calendar.matchingDetail
 import com.emberr.presentation.calendar.searchResultDateLabel
 import com.emberr.presentation.calendar.toCategoryColor
+import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.people.personDetailSearchLine
 import com.emberr.presentation.people.shownPersonName
-import com.emberr.presentation.shared.components.BottomBarInputRequest
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.PersonAvatar
 import com.emberr.presentation.shared.components.shownNoteTitle
 import emberr.shared.generated.resources.Res
@@ -80,8 +79,7 @@ import emberr.shared.generated.resources.search_nothing_found
 import emberr.shared.generated.resources.search_people
 import emberr.shared.generated.resources.search_pinned
 import emberr.shared.generated.resources.search_rename
-import emberr.shared.generated.resources.common_save
-import emberr.shared.generated.resources.home_rename_note_named
+import emberr.shared.generated.resources.search_rename_note
 import emberr.shared.generated.resources.search_repeats
 import emberr.shared.generated.resources.search_show_all_events
 import emberr.shared.generated.resources.search_show_all_people
@@ -122,9 +120,7 @@ fun SearchResultsList(
     var showOptionsMenu by remember { mutableStateOf(false) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
     val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
-    val bottomBarInput = LocalBottomBarInput.current
-    val titlePlaceholder = stringResource(Res.string.search_note_title_placeholder)
-    val saveLabel = stringResource(Res.string.common_save)
+    var showRenameSheet by remember { mutableStateOf(false) }
     var areAllEventsShown by remember(query) { mutableStateOf(false) }
     var areAllPeopleShown by remember(query) { mutableStateOf(false) }
     val hasNoResults = results.isEmpty() && eventResults.isEmpty() && personResults.isEmpty()
@@ -248,21 +244,20 @@ fun SearchResultsList(
             expanded = showOptionsMenu,
             result = result,
             onDismiss = { showOptionsMenu = false },
-            onOpenRename = {
-                val noteId = result.note.noteId
-                val currentTitle = result.note.title
-                bottomBarInput?.open(
-                    BottomBarInputRequest(
-                        caption = { stringResource(Res.string.home_rename_note_named, shownNoteTitle(currentTitle)) },
-                        placeholder = titlePlaceholder,
-                        confirmDescription = saveLabel,
-                        initialText = currentTitle,
-                        onConfirm = { newTitle -> onRenameNote(noteId, newTitle) }
-                    )
-                )
-            },
+            onOpenRename = { showRenameSheet = true },
             onToggleFavorite = { onSetNoteFavorite(result.note.noteId, !result.note.isFavorite) },
             onTrash = { onTrashNote(result.note.noteId) }
+        )
+        RenameBottomSheet(
+            expanded = showRenameSheet,
+            currentName = result.note.title,
+            onDismiss = { showRenameSheet = false },
+            onRename = { newTitle ->
+                onRenameNote(result.note.noteId, newTitle)
+                showRenameSheet = false
+            },
+            title = stringResource(Res.string.search_rename_note),
+            placeholder = stringResource(Res.string.search_note_title_placeholder)
         )
     }
 }

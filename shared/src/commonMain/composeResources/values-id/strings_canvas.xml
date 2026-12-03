@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Buka sebagai catatan tempel</string>
     <string name="canvas_move_to_trash">Pindahkan ke Sampah</string>
     <string name="canvas_rename_canvas">Ganti nama kanvas</string>
-    <string name="canvas_rename_canvas_named">Ganti nama kanvas “%1$s”</string>
     <string name="canvas_title_placeholder">Judul kanvas...</string>
     <string name="canvas_untitled_canvas">Kanvas tanpa judul</string>
 
