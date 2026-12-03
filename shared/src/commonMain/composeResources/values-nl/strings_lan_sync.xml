@@ -6,14 +6,12 @@
     <string name="lan_sync_status_syncing">Synchroniseren...</string>
     <string name="lan_sync_status_fetching_from_desktop">Ophalen van desktop...</string>
     <string name="lan_sync_status_success">Gelukt!</string>
-    <string name="lan_sync_status_synced_successfully">Gesynchroniseerd</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="one">Gesynchroniseerd, %1$d item kon niet worden opgeslagen</item>
         <item quantity="other">Gesynchroniseerd, %1$d items konden niet worden opgeslagen</item>
     </plurals>
     <string name="lan_sync_status_partial">Gedeeltelijk gesynchroniseerd, wordt opnieuw geprobeerd</string>
     <string name="lan_sync_status_update_both_devices">Werk Emberr bij op beide apparaten</string>
-    <string name="lan_sync_status_desktop_offline">Desktop offline</string>
     <string name="lan_sync_status_desktop_not_reachable">Kan je desktop niet bereiken. Houd Emberr daar open en gebruik hetzelfde wifi-netwerk.</string>
     <string name="lan_sync_status_pair_again">Je desktop heeft deze telefoon niet geaccepteerd. Scan de QR-code opnieuw.</string>
     <string name="lan_sync_status_clocks_differ">Je telefoon en desktop geven een andere tijd aan. Zet automatische tijd op beide aan.</string>
@@ -24,6 +22,7 @@
     <string name="lan_sync_pair_dialog_message">Scan deze QR-code met de mobiele Emberr-app om veilig met je desktop te verbinden.</string>
     <string name="lan_sync_pair_dialog_address">Adres: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Geheim token: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">Deze desktop is niet met een netwerk verbonden. Verbind hem met wifi of een netwerkkabel en probeer het opnieuw.</string>
 
     <string name="lan_sync_scanner_instruction">Scan de QR-code op je desktop.</string>
     <string name="lan_sync_scanner_desktop_hint">Open op je desktop Instellingen → LAN-synchronisatie → Mobiel apparaat koppelen.</string>

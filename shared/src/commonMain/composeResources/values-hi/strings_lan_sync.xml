@@ -6,14 +6,12 @@
     <string name="lan_sync_status_syncing">सिंक हो रहा है...</string>
     <string name="lan_sync_status_fetching_from_desktop">डेस्कटॉप से लाया जा रहा है...</string>
     <string name="lan_sync_status_success">हो गया!</string>
-    <string name="lan_sync_status_synced_successfully">सफलतापूर्वक सिंक हुआ</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="one">सिंक हुआ, %1$d आइटम सेव नहीं हो सका</item>
         <item quantity="other">सिंक हुआ, %1$d आइटम सेव नहीं हो सके</item>
     </plurals>
     <string name="lan_sync_status_partial">आंशिक सिंक, फिर से कोशिश होगी</string>
     <string name="lan_sync_status_update_both_devices">दोनों डिवाइस पर Emberr अपडेट करें</string>
-    <string name="lan_sync_status_desktop_offline">डेस्कटॉप ऑफ़लाइन है</string>
     <string name="lan_sync_status_desktop_not_reachable">आपके डेस्कटॉप से जुड़ नहीं पा रहे हैं। उस पर Emberr खुला रखें और एक ही Wi-Fi इस्तेमाल करें।</string>
     <string name="lan_sync_status_pair_again">आपके डेस्कटॉप ने इस फ़ोन को स्वीकार नहीं किया। QR कोड फिर से स्कैन करें।</string>
     <string name="lan_sync_status_clocks_differ">आपके फ़ोन और डेस्कटॉप पर अलग-अलग समय है। दोनों पर अपने-आप समय सेट होना चालू करें।</string>
@@ -24,6 +22,7 @@
     <string name="lan_sync_pair_dialog_message">अपने डेस्कटॉप से सुरक्षित रूप से जुड़ने के लिए Emberr मोबाइल ऐप से यह QR कोड स्कैन करें।</string>
     <string name="lan_sync_pair_dialog_address">पता: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">गुप्त टोकन: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">यह डेस्कटॉप किसी नेटवर्क से नहीं जुड़ा है। इसे Wi-Fi या नेटवर्क केबल से जोड़ें, फिर दोबारा कोशिश करें।</string>
 
     <string name="lan_sync_scanner_instruction">अपने डेस्कटॉप पर दिखाया गया QR कोड स्कैन करें।</string>
     <string name="lan_sync_scanner_desktop_hint">अपने डेस्कटॉप पर सेटिंग → LAN सिंक → मोबाइल डिवाइस पेयर करें खोलें।</string>

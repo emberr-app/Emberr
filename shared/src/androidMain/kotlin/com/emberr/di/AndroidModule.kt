@@ -405,7 +405,7 @@ val androidModule = module {
     single<com.emberr.domain.sync.LanSyncServerController> {
         com.emberr.domain.sync.AndroidLanSyncServerController()
     }
-    single { com.emberr.presentation.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
+    single { com.emberr.domain.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
     viewModel { SyncViewModel(get(), get(), get(), get(), get(), get()) }
 
     single {

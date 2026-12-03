@@ -41,9 +41,10 @@ enum class MediaTransferOutcome { SUCCESS, PEER_NOT_READY, FAILED }
 
 enum class DesktopCheckOutcome { REACHED, NOT_PAIRED_WITH_THIS_PHONE, CLOCKS_DIFFER, NEEDS_UPDATE, NO_ANSWER }
 
-fun ClientRequestException.meansClocksDiffer(): Boolean {
-    if (response.status != HttpStatusCode.Unauthorized) return false
-    val desktopTime = response.headers[SyncConstants.HEADER_SYNC_DESKTOP_TIME]?.toLongOrNull() ?: return false
+fun Throwable.meansClocksDiffer(): Boolean {
+    val rejection = (this as? ClientRequestException)?.response ?: return false
+    if (rejection.status != HttpStatusCode.Unauthorized) return false
+    val desktopTime = rejection.headers[SyncConstants.HEADER_SYNC_DESKTOP_TIME]?.toLongOrNull() ?: return false
     return abs(Clock.System.now().toEpochMilliseconds() - desktopTime) > SyncConstants.MAX_REQUEST_AGE_MS
 }
 

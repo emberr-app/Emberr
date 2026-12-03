@@ -8,7 +8,7 @@ import java.util.UUID
 
 private const val MOST_ADDRESSES_IN_PAIRING_CODE = 4
 private const val ANY_ADDRESS_OUTSIDE_THE_HOME_NETWORK = "192.0.2.1"
-private const val ANY_PORT = 9
+private const val UNUSED_PORT = 9
 
 private val virtualAdapterNameStarts = listOf(
     "docker", "br-", "vnet", "virbr", "veth", "vmnet", "vboxnet", "bridge",
@@ -51,7 +51,7 @@ actual fun getLocalNetworkAddresses(): List<String> {
 
 private fun addressTheComputerUsesByDefault(): String? = try {
     DatagramSocket().use { socket ->
-        socket.connect(InetAddress.getByName(ANY_ADDRESS_OUTSIDE_THE_HOME_NETWORK), ANY_PORT)
+        socket.connect(InetAddress.getByName(ANY_ADDRESS_OUTSIDE_THE_HOME_NETWORK), UNUSED_PORT)
         socket.localAddress.hostAddress
     }
 } catch (e: Exception) {

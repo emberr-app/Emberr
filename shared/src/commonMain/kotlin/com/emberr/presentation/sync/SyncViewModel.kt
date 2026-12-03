@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.cloud.account.CloudSignInSignal
 import com.emberr.domain.selfhost.sync.SelfHostConnectionState
+import com.emberr.domain.sync.LanSyncRunner
 import com.emberr.domain.sync.LanSyncServerController
 import com.emberr.domain.sync.SyncPairingData
 import com.emberr.domain.sync.SyncPairingState
@@ -65,7 +66,7 @@ class SyncViewModel(
         viewModelScope.launch { syncRepository.forgetChangesWaitingToRetry() }
         val addresses = getLocalNetworkAddresses()
         return SyncPairingData(
-            ipAddress = addresses.firstOrNull() ?: "127.0.0.1",
+            ipAddress = addresses.firstOrNull().orEmpty(),
             port = settingsManager.getSyncPort(),
             authToken = token,
             encryptionKey = encryptionKey,
@@ -98,7 +99,7 @@ class SyncViewModel(
             pairingState.unpairLocally()
             syncRepository.forgetChangesWaitingToRetry()
             lanSyncServerController.stopNow()
-            lanSyncRunner.forgetLastSync()
+            lanSyncRunner.clearSyncMessages()
         }
     }
 

@@ -6,13 +6,11 @@
     <string name="lan_sync_status_syncing">동기화 중...</string>
     <string name="lan_sync_status_fetching_from_desktop">데스크톱에서 가져오는 중...</string>
     <string name="lan_sync_status_success">성공!</string>
-    <string name="lan_sync_status_synced_successfully">동기화 완료</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="other">동기화됨, 항목 %1$d개를 저장하지 못했어요</item>
     </plurals>
     <string name="lan_sync_status_partial">일부만 동기화됨, 다시 시도할게요</string>
     <string name="lan_sync_status_update_both_devices">두 기기 모두 Emberr를 업데이트하세요</string>
-    <string name="lan_sync_status_desktop_offline">데스크톱 오프라인</string>
     <string name="lan_sync_status_desktop_not_reachable">데스크톱에 연결할 수 없어요. 데스크톱에서 Emberr를 열어 두고 같은 Wi-Fi를 사용하세요.</string>
     <string name="lan_sync_status_pair_again">데스크톱이 이 휴대전화를 허용하지 않았어요. QR 코드를 다시 스캔하세요.</string>
     <string name="lan_sync_status_clocks_differ">휴대전화와 데스크톱의 시간이 달라요. 두 기기 모두 자동 시간 설정을 켜세요.</string>
@@ -23,6 +21,7 @@
     <string name="lan_sync_pair_dialog_message">Emberr 모바일 앱으로 이 QR 코드를 스캔하면 데스크톱에 안전하게 연결돼요.</string>
     <string name="lan_sync_pair_dialog_address">주소: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">비밀 토큰: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">이 데스크톱이 네트워크에 연결되어 있지 않아요. Wi-Fi나 네트워크 케이블에 연결한 뒤 다시 시도하세요.</string>
 
     <string name="lan_sync_scanner_instruction">데스크톱에 표시된 QR 코드를 스캔하세요.</string>
     <string name="lan_sync_scanner_desktop_hint">데스크톱에서 설정 → LAN 동기화 → 모바일 기기 페어링을 여세요.</string>

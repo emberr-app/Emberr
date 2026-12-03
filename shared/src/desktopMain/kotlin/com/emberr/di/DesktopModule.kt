@@ -179,7 +179,7 @@ val desktopModule = module {
             lastSyncState = get()
         )
     }
-    single { com.emberr.presentation.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
+    single { com.emberr.domain.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
     factory { SyncViewModel(get(), get(), get(), get(), get(), get(), get<com.emberr.domain.sync.SyncServerAvailability>().status) }
 
     // Automatic Backup

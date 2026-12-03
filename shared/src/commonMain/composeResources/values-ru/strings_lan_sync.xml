@@ -6,7 +6,6 @@
     <string name="lan_sync_status_syncing">Синхронизация...</string>
     <string name="lan_sync_status_fetching_from_desktop">Получение с компьютера...</string>
     <string name="lan_sync_status_success">Готово!</string>
-    <string name="lan_sync_status_synced_successfully">Синхронизировано</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="one">Синхронизировано, %1$d элемент не удалось сохранить</item>
         <item quantity="few">Синхронизировано, %1$d элемента не удалось сохранить</item>
@@ -15,7 +14,6 @@
     </plurals>
     <string name="lan_sync_status_partial">Частичная синхронизация, будет повтор</string>
     <string name="lan_sync_status_update_both_devices">Обновите Emberr на обоих устройствах</string>
-    <string name="lan_sync_status_desktop_offline">Компьютер не в сети</string>
     <string name="lan_sync_status_desktop_not_reachable">Не удаётся подключиться к компьютеру. Не закрывайте на нём Emberr и используйте ту же сеть Wi-Fi.</string>
     <string name="lan_sync_status_pair_again">Компьютер не принял этот телефон. Отсканируйте QR-код ещё раз.</string>
     <string name="lan_sync_status_clocks_differ">На телефоне и компьютере разное время. Включите автоматическое время на обоих устройствах.</string>
@@ -26,6 +24,7 @@
     <string name="lan_sync_pair_dialog_message">Отсканируйте этот QR-код в мобильном приложении Emberr, чтобы безопасно подключиться к компьютеру.</string>
     <string name="lan_sync_pair_dialog_address">Адрес: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Секретный токен: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">Этот компьютер не подключён к сети. Подключите его к Wi-Fi или сетевому кабелю и попробуйте снова.</string>
 
     <string name="lan_sync_scanner_instruction">Отсканируйте QR-код, показанный на компьютере.</string>
     <string name="lan_sync_scanner_desktop_hint">На компьютере откройте «Настройки» → «Синхронизация по LAN» → «Подключить мобильное устройство».</string>

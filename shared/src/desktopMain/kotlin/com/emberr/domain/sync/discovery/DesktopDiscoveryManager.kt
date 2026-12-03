@@ -28,7 +28,7 @@ class DesktopDiscoveryManager : SyncDiscoveryManager {
     override val discoveredDevices = MutableStateFlow<List<DiscoveredDevice>>(emptyList())
 
     override fun startBroadcasting(port: Int, deviceName: String) {
-        synchronized(announceLock) { announce(port, deviceName) }
+        synchronized(announceLock) { announce(port, deviceName, getLocalNetworkAddresses().firstOrNull()) }
 
         addressWatch?.cancel()
         addressWatch = addressWatchScope.launch {
@@ -40,16 +40,15 @@ class DesktopDiscoveryManager : SyncDiscoveryManager {
                 synchronized(announceLock) {
                     if (isActive) {
                         stopAnnouncing()
-                        announce(port, deviceName)
+                        announce(port, deviceName, currentAddress)
                     }
                 }
             }
         }
     }
 
-    private fun announce(port: Int, deviceName: String) {
+    private fun announce(port: Int, deviceName: String, bestAddress: String?) {
         try {
-            val bestAddress = getLocalNetworkAddresses().firstOrNull()
             val inetAddress = bestAddress?.let(InetAddress::getByName) ?: InetAddress.getLocalHost()
             jmdns = JmDNS.create(inetAddress)
 

@@ -35,11 +35,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import com.emberr.domain.util.time.formatTimeOfDay
-import androidx.compose.runtime.Composable
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.selfhost_could_not_check_passphrase
 import emberr.shared.generated.resources.selfhost_could_not_check_vault
@@ -47,8 +42,6 @@ import emberr.shared.generated.resources.selfhost_could_not_reach_server
 import emberr.shared.generated.resources.selfhost_could_not_set_up
 import emberr.shared.generated.resources.selfhost_existing_vault_found
 import emberr.shared.generated.resources.selfhost_invalid_credentials
-import emberr.shared.generated.resources.selfhost_last_synced
-import emberr.shared.generated.resources.selfhost_never_synced
 import emberr.shared.generated.resources.selfhost_no_existing_vault
 import emberr.shared.generated.resources.selfhost_no_vault_file_to_restore
 import emberr.shared.generated.resources.selfhost_no_vault_on_server
@@ -59,9 +52,6 @@ import emberr.shared.generated.resources.selfhost_unknown_error
 import emberr.shared.generated.resources.selfhost_vault_exists_enter_passphrase
 import emberr.shared.generated.resources.selfhost_wrong_passphrase
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
-import com.emberr.domain.util.time.formatDate
-import com.emberr.domain.util.time.DateTextStyle
 import emberr.shared.generated.resources.message_selfhost_update_required
 import emberr.shared.generated.resources.message_webdav_address_not_valid
 import emberr.shared.generated.resources.message_webdav_needs_https
@@ -137,16 +127,6 @@ private val WebDavAddressProblem.phrase: StringResource
         WebDavAddressProblem.NOT_A_URL -> Res.string.message_webdav_not_a_url
         WebDavAddressProblem.PLAIN_HTTP_OUTSIDE_LOCAL_NETWORK -> Res.string.message_webdav_needs_https
     }
-
-@Composable
-fun formatLastSynced(epochMillis: Long?, usesTwentyFourHourClock: Boolean): String {
-    if (epochMillis == null || epochMillis == 0L) return stringResource(Res.string.selfhost_never_synced)
-    val local = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(TimeZone.currentSystemDefault())
-    return stringResource(
-        Res.string.selfhost_last_synced,
-        "${formatDate(local.date, DateTextStyle.SHORT_MONTH_DAY)}, ${formatTimeOfDay(local.hour, local.minute, usesTwentyFourHourClock)}"
-    )
-}
 
 class SelfHostSetupViewModel(
     private val webDavSyncClient: WebDavSyncClient,

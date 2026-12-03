@@ -67,7 +67,6 @@ import com.emberr.presentation.settings.importer.ImportScreen
 import com.emberr.presentation.settings.cloud.CloudAccountScreen
 import com.emberr.presentation.settings.cloud.PasswordField
 import com.emberr.presentation.settings.selfhost.SelfHostSetupScreen
-import com.emberr.presentation.settings.selfhost.formatLastSynced
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrButtonPrimary

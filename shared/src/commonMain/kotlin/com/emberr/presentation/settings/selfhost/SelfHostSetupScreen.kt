@@ -155,6 +155,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
+import com.emberr.presentation.settings.formatLastSynced
 
 @Composable
 fun SelfHostSetupScreen(

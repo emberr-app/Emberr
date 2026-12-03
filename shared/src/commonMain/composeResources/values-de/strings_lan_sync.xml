@@ -6,14 +6,12 @@
     <string name="lan_sync_status_syncing">Wird synchronisiert...</string>
     <string name="lan_sync_status_fetching_from_desktop">Wird vom Desktop abgerufen...</string>
     <string name="lan_sync_status_success">Erfolgreich!</string>
-    <string name="lan_sync_status_synced_successfully">Erfolgreich synchronisiert</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="one">Synchronisiert, %1$d Element konnte nicht gespeichert werden</item>
         <item quantity="other">Synchronisiert, %1$d Elemente konnten nicht gespeichert werden</item>
     </plurals>
     <string name="lan_sync_status_partial">Teilweise synchronisiert, neuer Versuch folgt</string>
     <string name="lan_sync_status_update_both_devices">Aktualisiere Emberr auf beiden Geräten</string>
-    <string name="lan_sync_status_desktop_offline">Desktop offline</string>
     <string name="lan_sync_status_desktop_not_reachable">Desktop nicht erreichbar. Lass Emberr dort geöffnet und nutze dasselbe WLAN.</string>
     <string name="lan_sync_status_pair_again">Dein Desktop hat dieses Handy nicht akzeptiert. Scanne den QR-Code erneut.</string>
     <string name="lan_sync_status_clocks_differ">Handy und Desktop zeigen unterschiedliche Uhrzeiten. Aktiviere auf beiden die automatische Uhrzeit.</string>
@@ -24,6 +22,7 @@
     <string name="lan_sync_pair_dialog_message">Scanne diesen QR-Code mit der Emberr-App auf dem Handy, um dich sicher mit deinem Desktop zu verbinden.</string>
     <string name="lan_sync_pair_dialog_address">Adresse: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Geheimer Token: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">Dieser Desktop ist mit keinem Netzwerk verbunden. Verbinde ihn mit einem WLAN oder Netzwerkkabel und versuche es dann erneut.</string>
 
     <string name="lan_sync_scanner_instruction">Scanne den QR-Code, der auf deinem Desktop angezeigt wird.</string>
     <string name="lan_sync_scanner_desktop_hint">Öffne auf deinem Desktop Einstellungen → LAN-Synchronisierung → Mobilgerät koppeln.</string>
