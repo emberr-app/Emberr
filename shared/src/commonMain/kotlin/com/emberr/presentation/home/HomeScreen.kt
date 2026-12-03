@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import com.emberr.presentation.shared.components.PhrasePart
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.phraseParts
 import com.emberr.presentation.shared.components.shownFolderName
@@ -127,7 +128,6 @@ import emberr.shared.generated.resources.group
 import emberr.shared.generated.resources.template
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.x
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.common_cancel
@@ -1635,31 +1635,21 @@ private fun NewNoteMobileMenu(
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismissRequest) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.home_note),
-            icon = { NewNoteMenuIcon(Res.drawable.file_text) },
+            icon = { EmberrMenuIcon(Res.drawable.file_text) },
             onClick = { onCreateNote(NoteKind.NOTE) }
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.home_canvas),
-            icon = { NewNoteMenuIcon(Res.drawable.group) },
+            icon = { EmberrMenuIcon(Res.drawable.group) },
             onClick = { onCreateNote(NoteKind.CANVAS) }
         )
         EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.home_templates),
-            icon = { NewNoteMenuIcon(Res.drawable.template) },
+            icon = { EmberrMenuIcon(Res.drawable.template) },
             onClick = onOpenTemplates
         )
     }
-}
-
-@Composable
-private fun NewNoteMenuIcon(icon: DrawableResource) {
-    Icon(
-        painter = painterResource(icon),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(20.dp)
-    )
 }
 
 @Composable

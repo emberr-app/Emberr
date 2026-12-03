@@ -1,6 +1,7 @@
 package com.emberr.presentation.people
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
@@ -460,7 +461,7 @@ private fun AddPeopleDesktopMenu(
 private fun AddPeopleDesktopMenuOption(label: String, icon: DrawableResource, onClick: () -> Unit) {
     EmberrDesktopMenuOption(
         label = label,
-        icon = { Icon(painter = painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
+        icon = { EmberrMenuIcon(icon) },
         onClick = onClick
     )
 }
@@ -890,7 +891,7 @@ private fun AddPeopleMobileMenu(
 private fun AddPeopleMenuOption(label: String, icon: DrawableResource, onClick: () -> Unit) {
     EmberrMobileMenuOption(
         label = label,
-        icon = { Icon(painter = painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
+        icon = { EmberrMenuIcon(icon) },
         onClick = onClick
     )
 }

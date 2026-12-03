@@ -1,6 +1,7 @@
 package com.emberr.presentation.trash
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
@@ -9,6 +10,7 @@ import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.items
@@ -301,22 +303,17 @@ private fun TrashNoteMobileMenu(
     ) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_restore_note),
-            icon = { TrashMenuIcon(Icons.Default.Restore, MaterialTheme.colorScheme.onSurface) },
+            icon = { EmberrMenuIcon(rememberVectorPainter(Icons.Default.Restore), MaterialTheme.colorScheme.onSurface) },
             onClick = { closeMenuAnd(onRestore) }
         )
         EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_delete_permanently),
-            icon = { TrashMenuIcon(Icons.Default.DeleteForever, MaterialTheme.colorScheme.error) },
+            icon = { EmberrMenuIcon(rememberVectorPainter(Icons.Default.DeleteForever), MaterialTheme.colorScheme.error) },
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeMenuAnd(onPermanentlyDelete) }
         )
     }
-}
-
-@Composable
-private fun TrashMenuIcon(icon: ImageVector, tint: Color) {
-    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
 }
 
 @Composable
