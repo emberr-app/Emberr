@@ -10,7 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
+import com.emberr.presentation.shared.components.drawEdgesInside
+import com.emberr.presentation.shared.components.wholePixelLineWidth
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -46,8 +47,7 @@ internal fun Modifier.staysInPlaceWhileScrolling(
 private fun Modifier.leftBorderOnceScrolled(scrollState: ScrollState, color: Color): Modifier = drawWithContent {
     drawContent()
     if (scrollState.value <= DatabaseSidePadding.toPx()) return@drawWithContent
-    val lineWidth = DatabaseTableBorderWidth.toPx()
-    drawLine(color, Offset(lineWidth / 2, 0f), Offset(lineWidth / 2, size.height), lineWidth)
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), left = true)
 }
 
 @Stable

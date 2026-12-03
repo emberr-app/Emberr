@@ -50,10 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
+import com.emberr.presentation.shared.components.drawEdgesInside
+import com.emberr.presentation.shared.components.drawSidesOutside
+import com.emberr.presentation.shared.components.wholePixelLineWidth
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
@@ -158,23 +159,17 @@ internal fun defaultColumnWidth(target: DatabaseColumnTarget): Int =
     if (target == DatabaseColumnTarget.NotesTitle) NotesColumnDefaultWidth else PropertyColumnDefaultWidth
 
 internal fun Modifier.databaseCellLines(color: Color): Modifier = drawBehind {
-    val lineWidth = DatabaseTableBorderWidth.toPx()
-    drawLine(color, Offset(size.width, 0f), Offset(size.width, size.height), lineWidth)
-    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), lineWidth)
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), right = true, bottom = true)
 }
 
 internal fun Modifier.databaseGutterLines(color: Color): Modifier = drawBehind {
-    val lineWidth = DatabaseTableBorderWidth.toPx()
-    drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), lineWidth)
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), bottom = true)
 }
 
-private fun Modifier.databaseTableOutline(color: Color, drawsBottomLine: Boolean): Modifier = drawWithContent {
-    drawContent()
-    val lineWidth = DatabaseTableBorderWidth.toPx()
-    drawLine(color, Offset(0f, 0f), Offset(size.width, 0f), lineWidth)
-    drawLine(color, Offset(0f, 0f), Offset(0f, size.height), lineWidth)
-    drawLine(color, Offset(size.width, 0f), Offset(size.width, size.height), lineWidth)
-    if (drawsBottomLine) drawLine(color, Offset(0f, size.height), Offset(size.width, size.height), lineWidth)
+private fun Modifier.databaseTableOutline(color: Color, drawsBottomLine: Boolean): Modifier = drawBehind {
+    val lineWidth = wholePixelLineWidth(DatabaseTableBorderWidth)
+    drawSidesOutside(color, lineWidth)
+    drawEdgesInside(color, lineWidth, bottom = drawsBottomLine)
 }
 
 @Composable
@@ -589,6 +584,7 @@ private fun DatabaseBlockContent(
                                                 shownRowIds = shownRowIds,
                                                 rowCount = rows.size,
                                                 columnWidth = ::columnWidth,
+                                                onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
                                                 onColumnWidthChosen = ::chooseColumnWidth,
                                                 showsIcon = activeView.showsIcon,
                                                 wrapsText = activeView.wrapsCellText,
