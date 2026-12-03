@@ -31,9 +31,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +58,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
@@ -157,6 +153,8 @@ import emberr.shared.generated.resources.link
 import emberr.shared.generated.resources.mail
 import emberr.shared.generated.resources.move_left
 import emberr.shared.generated.resources.move_right
+import emberr.shared.generated.resources.move_down
+import emberr.shared.generated.resources.move_up
 import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.phone
 import emberr.shared.generated.resources.plus
@@ -441,12 +439,12 @@ fun TableBlockView(
             TableMenuDivider()
 
             if (rowIndex > 0) {
-                SheetMenuRow(rememberVectorPainter(Icons.Default.ArrowUpward), stringResource(Res.string.editor_table_move_row_up)) {
+                SheetMenuRow(painterResource(Res.drawable.move_up), stringResource(Res.string.editor_table_move_row_up)) {
                     moveRow(rowIndex, rowIndex - 1); closeMenu()
                 }
             }
             if (rowIndex < rows.lastIndex) {
-                SheetMenuRow(rememberVectorPainter(Icons.Default.ArrowDownward), stringResource(Res.string.editor_table_move_row_down)) {
+                SheetMenuRow(painterResource(Res.drawable.move_down), stringResource(Res.string.editor_table_move_row_down)) {
                     moveRow(rowIndex, rowIndex + 1); closeMenu()
                 }
             }
@@ -539,14 +537,14 @@ fun TableBlockView(
                         if (rowIndex > 0) {
                             EmberrMobileMenuOption(
                                 label = stringResource(Res.string.editor_table_move_row_up),
-                                icon = { TableMenuIcon(rememberVectorPainter(Icons.Default.ArrowUpward)) },
+                                icon = { TableMenuIcon(painterResource(Res.drawable.move_up)) },
                                 onClick = { moveRow(rowIndex, rowIndex - 1); closeMenu() }
                             )
                         }
                         if (rowIndex < rows.lastIndex) {
                             EmberrMobileMenuOption(
                                 label = stringResource(Res.string.editor_table_move_row_down),
-                                icon = { TableMenuIcon(rememberVectorPainter(Icons.Default.ArrowDownward)) },
+                                icon = { TableMenuIcon(painterResource(Res.drawable.move_down)) },
                                 onClick = { moveRow(rowIndex, rowIndex + 1); closeMenu() }
                             )
                         }
