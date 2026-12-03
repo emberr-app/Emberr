@@ -320,7 +320,7 @@ private fun UpdateTour(dialogColor: Color, onClose: () -> Unit) {
     }
     val headerBlurStyle = EmberrBlur.Regular.copy(
         backgroundColor = dialogColor,
-        tints = listOf(HazeTint(dialogColor.copy(alpha = 0.45f))),
+        tints = listOf(HazeTint(dialogColor.copy(alpha = EmberrBlur.ChromeTintAlpha))),
         fallbackTint = HazeTint(dialogColor)
     )
     val contentPadding = PaddingValues(top = headerHeight + 16.dp, bottom = UpdateTourBottomPadding)

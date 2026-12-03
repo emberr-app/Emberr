@@ -486,7 +486,7 @@ private fun EmberrSheetHeader(
 ) {
     val headerBlurStyle = EmberrBlur.Regular.copy(
         backgroundColor = cardColor,
-        tints = listOf(HazeTint(cardColor.copy(alpha = 0.45f))),
+        tints = listOf(HazeTint(cardColor.copy(alpha = EmberrBlur.ChromeTintAlpha))),
         fallbackTint = HazeTint(cardColor)
     )
     Column(modifier = modifier.fillMaxWidth()) {

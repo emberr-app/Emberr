@@ -211,7 +211,7 @@ fun CalendarSettingsPanel(
                 val headerHeight = with(LocalDensity.current) { headerHeightPx.toDp() }
                 val headerBlurStyle = EmberrBlur.Regular.copy(
                     backgroundColor = panelColor,
-                    tints = listOf(HazeTint(panelColor.copy(alpha = 0.45f))),
+                    tints = listOf(HazeTint(panelColor.copy(alpha = EmberrBlur.ChromeTintAlpha))),
                     fallbackTint = HazeTint(panelColor)
                 )
 
