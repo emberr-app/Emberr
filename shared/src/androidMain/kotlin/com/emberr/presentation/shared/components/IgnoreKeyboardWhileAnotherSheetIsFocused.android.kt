@@ -17,7 +17,7 @@ import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 
 private object FocusedSheetWindows {
-    var count by mutableIntStateOf(0)
+    var focusedSheetCount by mutableIntStateOf(0)
 }
 
 @Composable
@@ -26,12 +26,12 @@ actual fun IgnoreKeyboardWhileAnotherSheetIsFocused() {
     val isWindowFocused = LocalWindowInfo.current.isWindowFocused
 
     DisposableEffect(isWindowFocused) {
-        if (isWindowFocused) FocusedSheetWindows.count++
-        onDispose { if (isWindowFocused) FocusedSheetWindows.count-- }
+        if (isWindowFocused) FocusedSheetWindows.focusedSheetCount++
+        onDispose { if (isWindowFocused) FocusedSheetWindows.focusedSheetCount-- }
     }
 
-    val isAnotherSheetFocused = !isWindowFocused && FocusedSheetWindows.count > 0
-    val ignoresKeyboard by rememberUpdatedState(isAnotherSheetFocused)
+    val isAnotherSheetFocused = !isWindowFocused && FocusedSheetWindows.focusedSheetCount > 0
+    val latestIsAnotherSheetFocused by rememberUpdatedState(isAnotherSheetFocused)
 
     DisposableEffect(composeView) {
         val sheetWindowLayout = composeView.parent as? View
@@ -39,7 +39,7 @@ actual fun IgnoreKeyboardWhileAnotherSheetIsFocused() {
             return@DisposableEffect onDispose { }
         }
 
-        val keyboardFilter = KeyboardHidingInsetsFilter(ignoresKeyboard = { ignoresKeyboard })
+        val keyboardFilter = KeyboardHidingInsetsFilter(ignoresKeyboard = { latestIsAnotherSheetFocused })
         ViewCompat.setOnApplyWindowInsetsListener(sheetWindowLayout, keyboardFilter)
         ViewCompat.setWindowInsetsAnimationCallback(sheetWindowLayout, keyboardFilter)
 
