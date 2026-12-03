@@ -252,6 +252,7 @@
     <string name="database_row">行</string>
     <string name="database_open">打开</string>
     <string name="database_rename_view">重命名视图</string>
+    <string name="database_rename_view_named">重命名视图“%1$s”</string>
     <string name="database_rename">重命名</string>
     <string name="database_delete_view">删除视图</string>
     <string name="database_view_name">视图名称</string>

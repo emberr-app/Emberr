@@ -259,6 +259,7 @@
     <string name="database_row">Satır</string>
     <string name="database_open">Aç</string>
     <string name="database_rename_view">Görünümü yeniden adlandır</string>
+    <string name="database_rename_view_named">“%1$s” görünümünü yeniden adlandır</string>
     <string name="database_rename">Yeniden adlandır</string>
     <string name="database_delete_view">Görünümü sil</string>
     <string name="database_view_name">Görünüm adı</string>

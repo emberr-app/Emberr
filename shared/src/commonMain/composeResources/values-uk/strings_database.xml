@@ -273,6 +273,7 @@
     <string name="database_row">Рядок</string>
     <string name="database_open">Відкрити</string>
     <string name="database_rename_view">Перейменувати подання</string>
+    <string name="database_rename_view_named">Перейменувати подання «%1$s»</string>
     <string name="database_rename">Перейменувати</string>
     <string name="database_delete_view">Видалити подання</string>
     <string name="database_view_name">Назва подання</string>

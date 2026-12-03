@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.LayoutModifier
@@ -48,6 +49,10 @@ import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.isInsideMobileMenu
 import com.emberr.presentation.shared.components.SheetBringIntoViewSpec
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.components.orHighContrastLine
@@ -135,6 +140,27 @@ internal fun DatabaseMenu(
 }
 
 @Composable
+internal fun DatabaseActionsMenu(
+    anchor: MobileMenuAnchor,
+    expanded: Boolean,
+    title: String,
+    onDismiss: () -> Unit,
+    cutoutShape: Shape? = null,
+    content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
+) {
+    if (isDesktopPlatform) {
+        DatabaseMenu(expanded = expanded, title = title, onDismiss = onDismiss, content = content)
+        return
+    }
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = cutoutShape) {
+        content { action ->
+            onDismiss()
+            action()
+        }
+    }
+}
+
+@Composable
 internal fun DatabaseMenuLayer(
     title: String,
     anchor: @Composable (openLayer: () -> Unit) -> Unit,
@@ -173,6 +199,15 @@ internal fun DatabaseMenuOption(
     val isPartOfAnOptionList = isSelected != null
     if (isDesktopPlatform) {
         EmberrDesktopMenuOption(
+            label = label,
+            onClick = onClick,
+            isSelected = isSelected == true,
+            icon = icon,
+            trailing = trailing,
+            labelColor = labelColor
+        )
+    } else if (isInsideMobileMenu()) {
+        EmberrMobileMenuOption(
             label = label,
             onClick = onClick,
             isSelected = isSelected == true,
@@ -236,7 +271,7 @@ internal fun DatabaseOptionIcon(icon: DrawableResource, tint: Color = MaterialTh
         painter = painterResource(icon),
         contentDescription = null,
         tint = tint,
-        modifier = Modifier.size(18.dp)
+        modifier = Modifier.size(if (isInsideMobileMenu()) 20.dp else 18.dp)
     )
 }
 

@@ -259,6 +259,7 @@
     <string name="database_row">Linha</string>
     <string name="database_open">Abrir</string>
     <string name="database_rename_view">Renomear visualização</string>
+    <string name="database_rename_view_named">Renomear visualização “%1$s”</string>
     <string name="database_rename">Renomear</string>
     <string name="database_delete_view">Excluir visualização</string>
     <string name="database_view_name">Nome da visualização</string>
