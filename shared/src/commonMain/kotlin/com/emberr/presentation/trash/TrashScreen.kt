@@ -3,7 +3,6 @@ package com.emberr.presentation.trash
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
@@ -298,8 +297,7 @@ private fun TrashNoteMobileMenu(
         anchor = anchor,
         expanded = expanded,
         onDismissRequest = onDismiss,
-        cutoutShape = TrashCardShape,
-        placement = MobileMenuPlacement.TriggerAtFinger
+        cutoutShape = TrashCardShape
     ) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_restore_note),

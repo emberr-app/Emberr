@@ -1,5 +1,7 @@
 package com.emberr.presentation.shared.editor.blockViews.code
 
+import androidx.compose.foundation.shape.CircleShape
+import com.emberr.presentation.shared.editor.blockViews.movie.BlockOptionsMenuAnchorInset
 import androidx.compose.foundation.LocalIndication
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
@@ -86,6 +88,7 @@ internal val CodeBlockVerticalInset = 4.dp
 private val HeaderReachesOutward = 3.dp
 private val CodeMenuWidth = 220.dp
 private val CodeHeaderIconSize = if (isDesktopPlatform) 16.dp else 18.dp
+private val CodeHeaderIconsOutwardShift = if (isDesktopPlatform) 0.dp else 5.dp
 private val CodeLanguageMenuWidth = 280.dp
 private val CodeLanguageMenuMaxHeight = 420.dp
 
@@ -138,6 +141,7 @@ internal fun CodeBlockHeader(
                 contentDescription = stringResource(Res.string.editor_code_copy),
                 tint = headerColor,
                 modifier = Modifier
+                    .offset(x = CodeHeaderIconsOutwardShift)
                     .clip(RoundedCornerShape(6.dp))
                     .clickable {
                         clipboardManager.setText(AnnotatedString(block.code))
@@ -155,7 +159,8 @@ internal fun CodeBlockHeader(
                     contentDescription = stringResource(Res.string.editor_code_options),
                     tint = headerColor,
                     modifier = Modifier
-                        .padding(start = 20.dp)
+                        .offset(x = CodeHeaderIconsOutwardShift)
+                        .padding(start = if (isDesktopPlatform) 20.dp else 20.dp - BlockOptionsMenuAnchorInset + CodeBlockSideInset)
                         .then(
                             if (isDesktopPlatform) {
                                 Modifier
@@ -165,12 +170,18 @@ internal fun CodeBlockHeader(
                                     .opensMobileMenuOnHold(optionsMenuAnchor) { showsOptions = true }
                             }
                         )
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(if (isDesktopPlatform) RoundedCornerShape(6.dp) else CircleShape)
                         .clickable(
                             interactionSource = null,
                             indication = if (isDesktopPlatform) LocalIndication.current else null
                         ) { showsOptions = true }
-                        .padding(horizontal = CodeBlockSideInset, vertical = CodeBlockVerticalInset)
+                        .then(
+                            if (isDesktopPlatform) {
+                                Modifier.padding(horizontal = CodeBlockSideInset, vertical = CodeBlockVerticalInset)
+                            } else {
+                                Modifier.padding(BlockOptionsMenuAnchorInset)
+                            }
+                        )
                         .size(CodeHeaderIconSize)
                 )
             }
@@ -338,7 +349,7 @@ private fun CodeLineOptionsMenu(
             EmberrDesktopMenuOption(label = wrapLinesLabel, onClick = toggleWrapLines, trailing = { EmberrSwitch(isOn = block.wrapsLines) })
         }
     } else {
-        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorVerticalInset = BlockOptionsMenuAnchorInset) {
             EmberrMobileMenuOption(label = lineNumbersLabel, onClick = toggleLineNumbers, trailing = { EmberrSwitch(isOn = block.showsLineNumbers) })
             EmberrMobileMenuOption(label = wrapLinesLabel, onClick = toggleWrapLines, trailing = { EmberrSwitch(isOn = block.wrapsLines) })
         }

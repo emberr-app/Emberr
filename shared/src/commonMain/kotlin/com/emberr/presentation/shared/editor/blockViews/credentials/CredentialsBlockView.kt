@@ -428,7 +428,7 @@ private fun CredentialsOptionsMenu(
             }
         }
     } else {
-        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorInset = BlockOptionsMenuAnchorInset) {
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorVerticalInset = BlockOptionsMenuAnchorInset) {
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.credentials_edit_fields),
                 icon = { optionIcon(editIcon) },
