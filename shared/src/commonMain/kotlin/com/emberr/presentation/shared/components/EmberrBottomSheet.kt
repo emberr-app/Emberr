@@ -59,6 +59,7 @@ private val SheetHeaderTopPadding = 28.dp
 private val DesktopSheetHeaderWithActionTopPadding = 16.dp
 private val SheetHeaderBottomPadding = if (isDesktopPlatform) 16.dp else 20.dp
 private val SheetDividerGap = 10.dp
+private const val SheetCardBlurZIndex = 3f
 private val SheetHeaderFadeOverhang = 24.dp
 private val FloatingDialogContentMaxHeight = 560.dp
 private val SheetIconSpacing = 8.dp
@@ -339,6 +340,7 @@ private fun EmberrModalBottomSheet(
     val sheetMenuScrim = remember { MobileMenuScrimState() }
     val keepScrolledContentAwayFromSheet = remember { KeepScrolledContentAwayFromSheet() }
     val sheetContentHazeState = remember { HazeState() }
+    val screenBlurSource = LocalEmberrBlurSource.current
     val hasHeader = title != null || subtitle != null
     var headerHeightPx by remember { mutableIntStateOf(0) }
     val headerHeight = if (hasHeader) with(LocalDensity.current) { headerHeightPx.toDp() } else 0.dp
@@ -421,6 +423,7 @@ private fun EmberrModalBottomSheet(
                     }
                 )
                 .clip(if (floats) FloatingBottomSheetShape else BottomSheetShape)
+                .then(if (screenBlurSource != null) Modifier.hazeSource(state = screenBlurSource, zIndex = SheetCardBlurZIndex) else Modifier)
                 .sheetCardBackground()
         ) {
             Box(
@@ -440,7 +443,8 @@ private fun EmberrModalBottomSheet(
                     CompositionLocalProvider(
                         LocalIndication provides NoRippleIndicationNodeFactory,
                         LocalEmberrSheetHeaderSpace provides headerSpace.takeUnless { scrollsContent },
-                        LocalMobileMenuScrim provides sheetMenuScrim
+                        LocalMobileMenuScrim provides sheetMenuScrim,
+                        LocalEmberrBlurSource provides (screenBlurSource ?: sheetContentHazeState)
                     ) {
                         content { action -> closeAnd(action) }
                     }
