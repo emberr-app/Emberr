@@ -48,7 +48,6 @@
     <string name="home_empty_note">空笔记...</string>
     <string name="home_favorite">收藏</string>
     <string name="home_selected">已选择</string>
-    <string name="home_rename_subtitle">起一个新名称。</string>
     <string name="home_name_placeholder">名称...</string>
     <string name="home_search_templates_placeholder">搜索模板...</string>
     <string name="home_search_templates">搜索模板</string>

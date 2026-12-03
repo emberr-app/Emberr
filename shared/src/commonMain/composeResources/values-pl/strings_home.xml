@@ -48,7 +48,6 @@
     <string name="home_empty_note">Pusta notatka...</string>
     <string name="home_favorite">Ulubione</string>
     <string name="home_selected">Zaznaczone</string>
-    <string name="home_rename_subtitle">Wybierz nową nazwę.</string>
     <string name="home_name_placeholder">Nazwa...</string>
     <string name="home_search_templates_placeholder">Szukaj szablonów...</string>
     <string name="home_search_templates">Szukaj szablonów</string>

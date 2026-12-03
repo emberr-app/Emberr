@@ -48,7 +48,6 @@
     <string name="home_empty_note">खाली नोट...</string>
     <string name="home_favorite">पसंदीदा</string>
     <string name="home_selected">चुने गए</string>
-    <string name="home_rename_subtitle">नया नाम चुनें।</string>
     <string name="home_name_placeholder">नाम...</string>
     <string name="home_search_templates_placeholder">टेम्पलेट खोजें...</string>
     <string name="home_search_templates">टेम्पलेट खोजें</string>

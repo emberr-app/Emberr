@@ -48,7 +48,6 @@
     <string name="home_empty_note">Порожня нотатка...</string>
     <string name="home_favorite">Вибране</string>
     <string name="home_selected">Вибрано</string>
-    <string name="home_rename_subtitle">Виберіть нову назву.</string>
     <string name="home_name_placeholder">Назва...</string>
     <string name="home_search_templates_placeholder">Шукати шаблони...</string>
     <string name="home_search_templates">Шукати шаблони</string>

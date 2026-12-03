@@ -172,7 +172,6 @@ import emberr.shared.generated.resources.home_recents
 import emberr.shared.generated.resources.home_rename
 import emberr.shared.generated.resources.home_rename_folder_named
 import emberr.shared.generated.resources.home_rename_note_named
-import emberr.shared.generated.resources.home_rename_subtitle
 import emberr.shared.generated.resources.home_search_templates
 import emberr.shared.generated.resources.home_search_templates_placeholder
 import emberr.shared.generated.resources.home_selected
@@ -1634,51 +1633,6 @@ fun NoteCard(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)
             )
-        }
-    }
-}
-
-@Composable
-fun RenameBottomSheet(
-    expanded: Boolean,
-    currentName: String,
-    onDismiss: () -> Unit,
-    onRename: (String) -> Unit,
-    title: String = stringResource(Res.string.home_rename),
-    subtitle: String = stringResource(Res.string.home_rename_subtitle),
-    confirmLabel: String = stringResource(Res.string.common_save),
-    placeholder: String = stringResource(Res.string.home_name_placeholder)
-) {
-    var newName by remember(currentName) { mutableStateOf(currentName) }
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = title,
-        subtitle = subtitle
-    ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            EmberrTextField(
-                value = newName,
-                onValueChange = { newName = it },
-                placeholder = placeholder,
-                modifier = Modifier.fillMaxWidth(),
-                onSubmit = { if (newName.isNotBlank()) closeAnd { onRename(newName.trim()) } }
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = { closeAnd(onDismiss) },
-                    modifier = Modifier.weight(1f)
-                )
-                EmberrButtonPrimary(
-                    text = confirmLabel,
-                    onClick = { if (newName.isNotBlank()) closeAnd { onRename(newName.trim()) } },
-                    modifier = Modifier.weight(1f)
-                )
-            }
         }
     }
 }
