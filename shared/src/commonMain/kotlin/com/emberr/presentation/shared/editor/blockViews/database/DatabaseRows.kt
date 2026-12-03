@@ -1,6 +1,7 @@
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -57,6 +58,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.effectiveStyleOf
@@ -494,9 +500,11 @@ private fun DatabaseRowMenuButton(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val lineColor = tableGridLineColor
+    val menuAnchor = rememberMobileMenuAnchor()
 
     Box(
         modifier = Modifier
+            .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor))
             .width(DatabaseGutterWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
@@ -510,36 +518,55 @@ private fun DatabaseRowMenuButton(
                     contentDescription = stringResource(Res.string.database_row_options),
                     tint = MaterialTheme.colorScheme.outline,
                     modifier = Modifier
+                        .then(
+                            if (isDesktopPlatform) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .mobileMenuLiftedTrigger(menuAnchor)
+                                    .opensMobileMenuOnHold(menuAnchor) { showMenu = true }
+                            }
+                        )
                         .clip(CircleShape)
-                        .clickable { runAfterKeyboardCloses { showMenu = true } }
+                        .clickable(
+                            interactionSource = null,
+                            indication = if (isDesktopPlatform) LocalIndication.current else null
+                        ) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
                         .padding(6.dp)
                         .size(16.dp)
                 )
             }
         }
 
-        DatabaseMenu(expanded = showMenu, title = stringResource(Res.string.database_row), onDismiss = { showMenu = false }) { closeAnd ->
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_open),
-                icon = { DatabaseOptionIcon(Res.drawable.square_arrow_out_up_right) },
-                onClick = { closeAnd(onOpen) }
-            )
-            if (!isLocked) {
+        Box(modifier = Modifier.matchParentSize()) {
+            DatabaseActionsMenu(
+                anchor = menuAnchor,
+                expanded = showMenu,
+                title = stringResource(Res.string.database_row),
+                onDismiss = { showMenu = false }
+            ) { closeAnd ->
                 DatabaseMenuOption(
-                    label = stringResource(Res.string.database_duplicate_row),
-                    icon = { DatabaseOptionIcon(Res.drawable.copy) },
-                    onClick = { closeAnd(onDuplicate) }
+                    label = stringResource(Res.string.database_open),
+                    icon = { DatabaseOptionIcon(Res.drawable.square_arrow_out_up_right) },
+                    onClick = { closeAnd(onOpen) }
                 )
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_select_row),
-                    icon = { DatabaseOptionIcon(Res.drawable.square_check) },
-                    onClick = { closeAnd(onSelect) }
-                )
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_delete_row),
-                    icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
-                    onClick = { closeAnd(onDelete) }
-                )
+                if (!isLocked) {
+                    DatabaseMenuOption(
+                        label = stringResource(Res.string.database_duplicate_row),
+                        icon = { DatabaseOptionIcon(Res.drawable.copy) },
+                        onClick = { closeAnd(onDuplicate) }
+                    )
+                    DatabaseMenuOption(
+                        label = stringResource(Res.string.database_select_row),
+                        icon = { DatabaseOptionIcon(Res.drawable.square_check) },
+                        onClick = { closeAnd(onSelect) }
+                    )
+                    DatabaseMenuOption(
+                        label = stringResource(Res.string.database_delete_row),
+                        icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                        onClick = { closeAnd(onDelete) }
+                    )
+                }
             }
         }
     }
