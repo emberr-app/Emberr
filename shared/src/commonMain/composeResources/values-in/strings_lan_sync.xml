@@ -6,13 +6,11 @@
     <string name="lan_sync_status_syncing">Menyinkronkan...</string>
     <string name="lan_sync_status_fetching_from_desktop">Mengambil dari desktop...</string>
     <string name="lan_sync_status_success">Berhasil!</string>
-    <string name="lan_sync_status_synced_successfully">Berhasil disinkronkan</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="other">Tersinkron, %1$d item tidak dapat disimpan</item>
     </plurals>
     <string name="lan_sync_status_partial">Sinkronisasi sebagian, akan dicoba lagi</string>
     <string name="lan_sync_status_update_both_devices">Perbarui Emberr di kedua perangkat</string>
-    <string name="lan_sync_status_desktop_offline">Desktop offline</string>
     <string name="lan_sync_status_desktop_not_reachable">Tidak dapat terhubung ke desktop Anda. Biarkan Emberr tetap terbuka di sana dan gunakan Wi-Fi yang sama.</string>
     <string name="lan_sync_status_pair_again">Desktop Anda tidak menerima ponsel ini. Pindai kode QR lagi.</string>
     <string name="lan_sync_status_clocks_differ">Ponsel dan desktop Anda menunjukkan waktu yang berbeda. Aktifkan waktu otomatis di keduanya.</string>
@@ -23,6 +21,7 @@
     <string name="lan_sync_pair_dialog_message">Pindai kode QR ini dengan aplikasi seluler Emberr untuk terhubung dengan aman ke desktop Anda.</string>
     <string name="lan_sync_pair_dialog_address">Alamat: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Token rahasia: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">Desktop ini tidak terhubung ke jaringan. Hubungkan ke Wi-Fi atau kabel jaringan, lalu coba lagi.</string>
 
     <string name="lan_sync_scanner_instruction">Pindai kode QR yang ditampilkan di desktop Anda.</string>
     <string name="lan_sync_scanner_desktop_hint">Di desktop Anda, buka Setelan → Sinkronisasi LAN → Pasangkan perangkat seluler.</string>

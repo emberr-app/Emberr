@@ -85,7 +85,7 @@ import com.emberr.domain.media.LocalMediaGarbageCollector
 import com.emberr.domain.media.LocalMediaGcTrigger
 import com.emberr.domain.space.DeletedSpaceTrigger
 import com.emberr.domain.sync.AutoSyncTrigger
-import com.emberr.presentation.sync.LanSyncRunner
+import com.emberr.domain.sync.LanSyncRunner
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop

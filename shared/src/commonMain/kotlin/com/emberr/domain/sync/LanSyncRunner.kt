@@ -1,18 +1,7 @@
-package com.emberr.presentation.sync
+package com.emberr.domain.sync
 
 import com.emberr.data.local.prefs.SettingsManager
-import com.emberr.domain.sync.DesktopCheckOutcome
-import com.emberr.domain.sync.LanLastSyncState
-import com.emberr.domain.sync.LanSyncLog
-import com.emberr.domain.sync.LanSyncSchemaMismatchException
-import com.emberr.domain.sync.SyncClient
-import com.emberr.domain.sync.SyncEnvelope
-import com.emberr.domain.sync.SyncRepository
 import com.emberr.domain.sync.discovery.SyncDiscoveryManager
-import com.emberr.domain.sync.meansClocksDiffer
-import com.emberr.domain.sync.mustStartOverWithDesktop
-import com.emberr.domain.sync.sinceWithSafetyOverlap
-import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +22,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.IOException
@@ -48,6 +38,8 @@ private val WIFI_SEARCH_CHECK_INTERVAL = 200.milliseconds
 
 private data class DesktopCheck(val address: String, val outcome: DesktopCheckOutcome)
 
+private class ChangeExchange(val wasClean: Boolean, val changesWaitingOnDesktop: Int)
+
 class LanSyncRunner(
     private val syncRepository: SyncRepository,
     private val settingsManager: SettingsManager,
@@ -55,7 +47,7 @@ class LanSyncRunner(
     private val discoveryManager: SyncDiscoveryManager,
     private val lastSyncState: LanLastSyncState
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val appLifetimeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private val _syncStatus = MutableStateFlow<LanSyncStatus>(LanSyncStatus.Idle)
     val syncStatus = _syncStatus.asStateFlow()
@@ -67,6 +59,8 @@ class LanSyncRunner(
 
     // Prevents concurrent sync cycles (e.g. manual trigger vs background watchdog) from executing simultaneously.
     private val syncMutex = Mutex()
+
+    private val wifiSearchLock = Mutex()
 
     @Volatile
     private var runningSync: Job? = null
@@ -91,7 +85,7 @@ class LanSyncRunner(
         _syncStatus.value = LanSyncStatus.Idle
     }
 
-    fun forgetLastSync() {
+    fun clearSyncMessages() {
         _syncStatus.value = LanSyncStatus.Idle
         _lastProblem.value = null
     }
@@ -105,22 +99,22 @@ class LanSyncRunner(
     }
 
     fun syncRightAfterPairing(addressesToTry: List<String>) {
-        scope.launch {
+        appLifetimeScope.launch {
             syncRepository.forgetChangesWaitingToRetry()
             syncWithDesktop(addressesToTry)
         }
     }
 
     fun triggerManualSync() {
-        scope.launch { syncWithDesktop(listOf(settingsManager.getSyncIpAddress())) }
+        appLifetimeScope.launch { syncWithDesktop(listOf(settingsManager.getSyncIpAddress())) }
     }
 
-    private fun showResult(status: LanSyncStatus) {
+    private fun finishManualSync(status: LanSyncStatus) {
         _syncStatus.value = status
-        recordOutcome(status)
+        rememberLastSyncResult(status)
     }
 
-    private fun recordOutcome(status: LanSyncStatus) {
+    private fun rememberLastSyncResult(status: LanSyncStatus) {
         if (status.finishedSyncing) lastSyncState.markSyncedNow()
         _lastProblem.value = status.takeIf { it.isProblem }
     }
@@ -137,6 +131,32 @@ class LanSyncRunner(
             settingsManager.saveLastFetchedTimestamp(0L)
         }
         return mustStartOver
+    }
+
+    private suspend fun exchangeChangesWithDesktop(onFetching: () -> Unit = {}): ChangeExchange {
+        // Collecting and pushing changes run without holding SyncCoordinator.mutex.
+        // Database writes acquire the mutex per envelope inside applyRemoteChanges.
+        val syncStart = System.currentTimeMillis()
+        val lastPushedTimestamp = settingsManager.getLastPushedTimestamp()
+        val lastFetchedTimestamp = settingsManager.getLastFetchedTimestamp()
+
+        val localChanges = syncRepository.collectLocalChanges(sinceWithSafetyOverlap(lastPushedTimestamp), uploadMedia = true)
+        val pushedCleanly = syncClient.pushChanges(localChanges)
+        if (pushedCleanly) rememberCleanPush(syncStart, localChanges)
+
+        onFetching()
+        val fetched = syncClient.fetchChanges(sinceWithSafetyOverlap(lastFetchedTimestamp))
+        val startedOver = startOverIfThisIsADifferentDesktop(
+            reportedDesktopId = fetched.desktopId,
+            thisSyncStartedFromScratch = lastPushedTimestamp == 0L && lastFetchedTimestamp == 0L
+        )
+        val appliedCleanly = syncRepository.applyRemoteChanges(fetched.changes)
+        if (appliedCleanly && !startedOver) settingsManager.saveLastFetchedTimestamp(fetched.serverSnapshotAt ?: syncStart)
+
+        return ChangeExchange(
+            wasClean = pushedCleanly && appliedCleanly && !startedOver,
+            changesWaitingOnDesktop = fetched.changesWaitingToRetry
+        )
     }
 
     private suspend fun syncWithDesktop(addressesToTry: List<String>) {
@@ -158,68 +178,49 @@ class LanSyncRunner(
 
         _syncStatus.value = LanSyncStatus.Syncing
 
-        // Collecting and pushing changes run without holding SyncCoordinator.mutex.
-        // Database writes acquire the mutex per envelope inside applyRemoteChanges.
-        val syncStart = System.currentTimeMillis()
-        val lastPushedTimestamp = settingsManager.getLastPushedTimestamp()
-        val lastFetchedTimestamp = settingsManager.getLastFetchedTimestamp()
-
         try {
             val desktop = reachPairedDesktop(addressesToTry)
             when (desktop.outcome) {
                 DesktopCheckOutcome.REACHED -> settingsManager.saveSyncIpAddress(desktop.address)
                 DesktopCheckOutcome.NOT_PAIRED_WITH_THIS_PHONE -> {
-                    showResult(LanSyncStatus.PairAgain)
+                    finishManualSync(LanSyncStatus.PairAgain)
                     return
                 }
                 DesktopCheckOutcome.CLOCKS_DIFFER -> {
-                    showResult(LanSyncStatus.ClocksDiffer)
+                    finishManualSync(LanSyncStatus.ClocksDiffer)
                     return
                 }
                 DesktopCheckOutcome.NEEDS_UPDATE -> {
-                    showResult(LanSyncStatus.UpdateBothDevices)
+                    finishManualSync(LanSyncStatus.UpdateBothDevices)
                     return
                 }
                 DesktopCheckOutcome.NO_ANSWER -> {
-                    showResult(LanSyncStatus.DesktopNotReachable)
+                    finishManualSync(LanSyncStatus.DesktopNotReachable)
                     return
                 }
             }
 
-            val localChanges = syncRepository.collectLocalChanges(sinceWithSafetyOverlap(lastPushedTimestamp), uploadMedia = true)
-            val pushedCleanly = syncClient.pushChanges(localChanges)
-            if (pushedCleanly) rememberCleanPush(syncStart, localChanges)
-
-            _syncStatus.value = LanSyncStatus.FetchingFromDesktop
-            val fetched = syncClient.fetchChanges(sinceWithSafetyOverlap(lastFetchedTimestamp))
-            val startedOver = startOverIfThisIsADifferentDesktop(
-                reportedDesktopId = fetched.desktopId,
-                thisSyncStartedFromScratch = lastPushedTimestamp == 0L && lastFetchedTimestamp == 0L
-            )
-            val appliedCleanly = syncRepository.applyRemoteChanges(fetched.changes)
-            if (appliedCleanly && !startedOver) settingsManager.saveLastFetchedTimestamp(fetched.serverSnapshotAt ?: syncStart)
-
-            if (pushedCleanly && appliedCleanly && !startedOver) {
-                showResult(statusAfterCleanSync(fetched.changesWaitingToRetry, successStatus = LanSyncStatus.Success))
+            val exchange = exchangeChangesWithDesktop(onFetching = { _syncStatus.value = LanSyncStatus.FetchingFromDesktop })
+            if (exchange.wasClean) {
+                finishManualSync(statusAfterCleanSync(exchange.changesWaitingOnDesktop))
 
                 // Reconcile files after a successful sync.
                 syncRepository.reconcileMedia()
             } else {
-                showResult(LanSyncStatus.PartialSync)
+                finishManualSync(LanSyncStatus.PartialSync)
             }
 
         } catch (e: LanSyncSchemaMismatchException) {
             LanSyncLog.e("manual sync blocked by schema mismatch: ${e.message}", e)
-            showResult(LanSyncStatus.UpdateBothDevices)
+            finishManualSync(LanSyncStatus.UpdateBothDevices)
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
             LanSyncLog.e("manual sync lost the desktop: ${e.message}", e)
-            showResult(LanSyncStatus.DesktopNotReachable)
+            finishManualSync(LanSyncStatus.DesktopNotReachable)
         } catch (e: Exception) {
             e.printStackTrace()
-            val clocksDiffer = (e as? ClientRequestException)?.meansClocksDiffer() == true
-            showResult(if (clocksDiffer) LanSyncStatus.ClocksDiffer else LanSyncStatus.Failed(e.message))
+            finishManualSync(if (e.meansClocksDiffer()) LanSyncStatus.ClocksDiffer else LanSyncStatus.Failed(e.message))
         } finally {
             runningSync = null
             syncMutex.unlock()
@@ -235,29 +236,29 @@ class LanSyncRunner(
     }
 
     private suspend fun checkDesktopAtEachAddress(addresses: List<String>): DesktopCheck {
-        val answers = mutableListOf<DesktopCheck>()
+        val allReplies = mutableListOf<DesktopCheck>()
         val reached = channelFlow {
             addresses.filter { it.isNotBlank() }.distinct().forEach { address ->
                 launch { send(DesktopCheck(address, syncClient.checkDesktopAt(address))) }
             }
         }
-            .onEach { answers += it }
+            .onEach { allReplies += it }
             .firstOrNull { it.outcome == DesktopCheckOutcome.REACHED }
 
         return reached
-            ?: answers.firstOrNull { it.outcome != DesktopCheckOutcome.NO_ANSWER }
+            ?: allReplies.firstOrNull { it.outcome != DesktopCheckOutcome.NO_ANSWER }
             ?: DesktopCheck(addresses.firstOrNull().orEmpty(), DesktopCheckOutcome.NO_ANSWER)
     }
 
-    private suspend fun addressesFoundOnWifi(): List<String> {
+    private suspend fun addressesFoundOnWifi(): List<String> = wifiSearchLock.withLock {
         discoveryManager.startScanning()
         try {
             repeat(WIFI_SEARCH_CHECKS) {
                 delay(WIFI_SEARCH_CHECK_INTERVAL)
                 val devices = discoveryManager.discoveredDevices.value
-                if (devices.isNotEmpty()) return devices.map { it.ipAddress }
+                if (devices.isNotEmpty()) return@withLock devices.map { it.ipAddress }
             }
-            return emptyList()
+            emptyList()
         } finally {
             discoveryManager.stopScanning()
         }
@@ -268,13 +269,13 @@ class LanSyncRunner(
         syncRepository.rememberChangesSentToDesktop(pushedChanges)
     }
 
-    private suspend fun statusAfterCleanSync(changesWaitingOnDesktop: Int, successStatus: LanSyncStatus): LanSyncStatus {
+    private suspend fun statusAfterCleanSync(changesWaitingOnDesktop: Int): LanSyncStatus {
         val changesWaiting = syncRepository.countChangesWaitingToRetry() + changesWaitingOnDesktop
-        return if (changesWaiting == 0) successStatus else LanSyncStatus.SyncedWithUnsavedItems(changesWaiting)
+        return if (changesWaiting == 0) LanSyncStatus.Success else LanSyncStatus.SyncedWithUnsavedItems(changesWaiting)
     }
 
     fun triggerAutoSync() {
-        scope.launch {
+        appLifetimeScope.launch {
             val currentAuth = withContext(Dispatchers.IO) { settingsManager.getSyncAuthToken() }
             if (currentAuth.isBlank()) return@launch
 
@@ -310,42 +311,26 @@ class LanSyncRunner(
         }
         runningSync = coroutineContext.job
         try {
-            val syncStart = System.currentTimeMillis()
-            val lastPushedTimestamp = settingsManager.getLastPushedTimestamp()
-            val lastFetchedTimestamp = settingsManager.getLastFetchedTimestamp()
-
-            val localChanges = syncRepository.collectLocalChanges(sinceWithSafetyOverlap(lastPushedTimestamp), uploadMedia = true)
-            val pushedCleanly = syncClient.pushChanges(localChanges)
-            if (pushedCleanly) rememberCleanPush(syncStart, localChanges)
-
-            val fetched = syncClient.fetchChanges(sinceWithSafetyOverlap(lastFetchedTimestamp))
-            val startedOver = startOverIfThisIsADifferentDesktop(
-                reportedDesktopId = fetched.desktopId,
-                thisSyncStartedFromScratch = lastPushedTimestamp == 0L && lastFetchedTimestamp == 0L
-            )
-            val appliedCleanly = syncRepository.applyRemoteChanges(fetched.changes)
-            if (appliedCleanly && !startedOver) settingsManager.saveLastFetchedTimestamp(fetched.serverSnapshotAt ?: syncStart)
-
-            if (pushedCleanly && appliedCleanly && !startedOver) {
-                recordOutcome(statusAfterCleanSync(fetched.changesWaitingToRetry, successStatus = LanSyncStatus.SyncedSuccessfully))
+            val exchange = exchangeChangesWithDesktop()
+            if (exchange.wasClean) {
+                rememberLastSyncResult(statusAfterCleanSync(exchange.changesWaitingOnDesktop))
                 true
             } else {
-                recordOutcome(LanSyncStatus.PartialSync)
+                rememberLastSyncResult(LanSyncStatus.PartialSync)
                 false
             }
         } catch (e: LanSyncSchemaMismatchException) {
             LanSyncLog.e("auto sync blocked by schema mismatch: ${e.message}", e)
-            recordOutcome(LanSyncStatus.UpdateBothDevices)
+            rememberLastSyncResult(LanSyncStatus.UpdateBothDevices)
             false
         } catch (_: IOException) {
-            recordOutcome(LanSyncStatus.DesktopOffline)
+            rememberLastSyncResult(LanSyncStatus.DesktopNotReachable)
             false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             e.printStackTrace()
-            val clocksDiffer = (e as? ClientRequestException)?.meansClocksDiffer() == true
-            recordOutcome(if (clocksDiffer) LanSyncStatus.ClocksDiffer else LanSyncStatus.SyncError(e.javaClass.simpleName))
+            rememberLastSyncResult(if (e.meansClocksDiffer()) LanSyncStatus.ClocksDiffer else LanSyncStatus.SyncError(e.javaClass.simpleName))
             false
         } finally {
             runningSync = null
@@ -354,7 +339,7 @@ class LanSyncRunner(
     }
 
     fun triggerFastSync() {
-        scope.launch {
+        appLifetimeScope.launch {
             val currentAuth = settingsManager.getSyncAuthToken()
             if (currentAuth.isBlank()) return@launch
 
@@ -363,7 +348,7 @@ class LanSyncRunner(
     }
 
     fun syncBeforeLeaving() {
-        scope.launch {
+        appLifetimeScope.launch {
             if (settingsManager.getSyncAuthToken().isBlank()) return@launch
 
             performSilentSync(waitForLock = true)
@@ -373,7 +358,7 @@ class LanSyncRunner(
     fun startForegroundWatchdog() {
         if (watchdogJob?.isActive == true) return
 
-        watchdogJob = scope.launch {
+        watchdogJob = appLifetimeScope.launch {
             var currentDelay = 1500L
             val maxDelay = 30000L // Cap at 30 seconds
 

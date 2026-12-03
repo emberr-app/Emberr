@@ -14,6 +14,7 @@
     <string name="lan_sync_status_clocks_differ">O teu telemóvel e o teu computador mostram horas diferentes. Ativa a hora automática nos dois.</string>
     <string name="lan_sync_pair_dialog_title">Vincular telemóvel</string>
     <string name="lan_sync_pair_dialog_message">Lê este código QR com a app Emberr no telemóvel para te ligares com segurança ao teu computador.</string>
+    <string name="lan_sync_pair_dialog_no_network">Este computador não está ligado a nenhuma rede. Liga-o ao Wi-Fi ou a um cabo de rede e tenta outra vez.</string>
     <string name="lan_sync_scanner_instruction">Lê o código QR mostrado no teu computador.</string>
     <string name="lan_sync_scanner_desktop_hint">No computador, abre Definições → Sincronização LAN → Vincular telemóvel.</string>
     <string name="lan_sync_camera_access_needed">Acesso à câmara necessário</string>

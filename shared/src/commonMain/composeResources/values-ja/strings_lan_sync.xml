@@ -6,13 +6,11 @@
     <string name="lan_sync_status_syncing">同期中...</string>
     <string name="lan_sync_status_fetching_from_desktop">デスクトップから取得中...</string>
     <string name="lan_sync_status_success">成功しました</string>
-    <string name="lan_sync_status_synced_successfully">同期が完了しました</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="other">同期しました。%1$d件の項目を保存できませんでした</item>
     </plurals>
     <string name="lan_sync_status_partial">一部のみ同期しました。再試行します</string>
     <string name="lan_sync_status_update_both_devices">両方のデバイスで Emberrをアップデートしてください</string>
-    <string name="lan_sync_status_desktop_offline">デスクトップがオフラインです</string>
     <string name="lan_sync_status_desktop_not_reachable">デスクトップに接続できません。デスクトップでEmberrを開いたまま、同じWi-Fiを使ってください。</string>
     <string name="lan_sync_status_pair_again">デスクトップがこのスマートフォンを受け入れませんでした。QRコードをもう一度スキャンしてください。</string>
     <string name="lan_sync_status_clocks_differ">スマートフォンとデスクトップの時刻が違います。両方で時刻の自動設定をオンにしてください。</string>
@@ -23,6 +21,7 @@
     <string name="lan_sync_pair_dialog_message">EmberrモバイルアプリでこのQRコードをスキャンすると、デスクトップに安全に接続できます。</string>
     <string name="lan_sync_pair_dialog_address">アドレス: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">シークレットトークン: %1$s...</string>
+    <string name="lan_sync_pair_dialog_no_network">このデスクトップはネットワークに接続されていません。Wi-Fiまたはネットワークケーブルに接続してから、もう一度お試しください。</string>
 
     <string name="lan_sync_scanner_instruction">デスクトップに表示されたQRコードをスキャンしてください。</string>
     <string name="lan_sync_scanner_desktop_hint">デスクトップで「設定 → LAN同期 → モバイルデバイスをペアリング」を開いてください。</string>

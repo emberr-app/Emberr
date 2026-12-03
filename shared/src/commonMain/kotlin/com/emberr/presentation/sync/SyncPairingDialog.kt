@@ -19,6 +19,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.lan_sync_pair_dialog_address
 import emberr.shared.generated.resources.lan_sync_pair_dialog_message
+import emberr.shared.generated.resources.lan_sync_pair_dialog_no_network
 import emberr.shared.generated.resources.lan_sync_pair_dialog_secret_token
 import emberr.shared.generated.resources.lan_sync_pair_dialog_title
 import kotlinx.serialization.json.Json
@@ -43,43 +44,52 @@ fun SyncPairingDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(Res.string.lan_sync_pair_dialog_message),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
+            if (pairingData.ipAddress.isBlank()) {
+                Text(
+                    text = stringResource(Res.string.lan_sync_pair_dialog_no_network),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center
+                )
+            } else {
+                Text(
+                    text = stringResource(Res.string.lan_sync_pair_dialog_message),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
 
-            Box(
-                modifier = Modifier
-                    .size(200.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White),
-                contentAlignment = Alignment.Center
-            ) {
-                QrCodeDisplay(
-                    data = jsonString,
-                    size = 180,
+                Box(
                     modifier = Modifier
+                        .size(200.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    QrCodeDisplay(
+                        data = jsonString,
+                        size = 180,
+                        modifier = Modifier
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = stringResource(Res.string.lan_sync_pair_dialog_address, "${pairingData.ipAddress}:${pairingData.port}"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = stringResource(Res.string.lan_sync_pair_dialog_secret_token, pairingData.authToken.take(8)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(Res.string.lan_sync_pair_dialog_address, "${pairingData.ipAddress}:${pairingData.port}"),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = stringResource(Res.string.lan_sync_pair_dialog_secret_token, pairingData.authToken.take(8)),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
 
             Spacer(modifier = Modifier.height(20.dp))
 
