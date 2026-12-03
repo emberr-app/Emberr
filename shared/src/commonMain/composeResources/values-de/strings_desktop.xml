@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">Seitenleiste einklappen</string>
     <string name="desktop_select_a_note">Wähle eine Notiz in der Seitenleiste aus</string>
     <string name="desktop_folder">Ordner</string>
-    <string name="desktop_sync">Synchronisieren</string>
 </resources>

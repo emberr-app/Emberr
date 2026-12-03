@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">Contraer barra lateral</string>
     <string name="desktop_select_a_note">Selecciona una nota de la barra lateral</string>
     <string name="desktop_folder">Carpeta</string>
-    <string name="desktop_sync">Sincronizar</string>
 </resources>

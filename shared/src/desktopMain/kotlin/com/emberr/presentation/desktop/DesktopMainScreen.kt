@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -62,6 +61,7 @@ import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.LocalCanvasFullScreenOverlay
 import com.emberr.presentation.shared.components.OTHERS_FOLDER_NAME
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.rememberNoteTitleNames
 import com.emberr.presentation.shared.components.shownFolderName
 import com.emberr.presentation.shared.components.shownNoteTitle
@@ -87,7 +87,6 @@ import com.emberr.presentation.shared.components.TopHeaderBarTopPadding
 import com.emberr.presentation.shared.components.flippedHorizontally
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.sync.SyncViewModel
-import com.emberr.presentation.sync.text
 import com.emberr.domain.util.eventbus.WidgetCalendarEventBus
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.presentation.calendar.CalendarEvent
@@ -164,7 +163,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.TopBarIconButton
-import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
@@ -211,7 +209,6 @@ import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.app_shell_ask_ai
 import emberr.shared.generated.resources.app_shell_clear_search
 import emberr.shared.generated.resources.app_shell_search_anything
-import emberr.shared.generated.resources.desktop_sync
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.common_delete
@@ -1165,11 +1162,6 @@ fun DesktopMainScreen(
         DesktopEscapeKeyBus.presses.collect { goBackFromSettingsSubPage() }
     }
 
-    // Sync
-    val snackbarHostState = remember { SnackbarHostState() }
-    val syncState by syncViewModel.syncStatus.collectAsState()
-    val syncStateText = syncState.text()
-
     LaunchedEffect(isSidebarVisible) {
         if (isSidebarVisible) isPeeking = false
     }
@@ -1209,13 +1201,6 @@ fun DesktopMainScreen(
         splitState.panes
             .filter { pane -> pane is DetailPane.Note && pane.noteId in trashedNoteIds }
             .forEach(closePaneFor)
-    }
-
-    LaunchedEffect(syncState) {
-        if (syncState.shouldShowAsMessage) {
-            snackbarHostState.showSnackbar(message = syncStateText)
-            syncViewModel.resetSyncStatus()
-        }
     }
 
     LaunchedEffect(isSelectionMode) { onSelectionModeChange(isSelectionMode) }
@@ -1348,6 +1333,7 @@ fun DesktopMainScreen(
 
     val settingsMenuSlot = @Composable {
         UserSettings(
+            mobileMenuAnchor = rememberMobileMenuAnchor(),
             expanded = showSettingsMenu,
             onDismiss = { showSettingsMenu = false },
             onNavigateToPeople = { showSettingsMenu = false; detail = DetailPane.People },
@@ -2494,32 +2480,6 @@ fun DesktopMainScreen(
                             dailyViewModel.openTimelineBlock(date, blockId)
                         }
                     )
-                }
-
-                SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 66.dp)) { data ->
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        shadowElevation = EmberrShadowElevation.Standard,
-                        modifier = Modifier.padding(horizontal = 24.dp).wrapContentWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Sync,
-                                contentDescription = stringResource(Res.string.desktop_sync),
-                                modifier = Modifier.size(30.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = data.visuals.message,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    }
                 }
             }
         }

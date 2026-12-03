@@ -67,6 +67,7 @@ import com.emberr.presentation.settings.importer.ImportScreen
 import com.emberr.presentation.settings.cloud.CloudAccountScreen
 import com.emberr.presentation.settings.cloud.PasswordField
 import com.emberr.presentation.settings.selfhost.SelfHostSetupScreen
+import com.emberr.presentation.settings.selfhost.formatLastSynced
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
@@ -345,6 +346,10 @@ fun SettingsScreen(
     val cloudEraseErrorMessage by viewModel.cloudEraseErrorMessage.collectAsState()
     val syncStatus by syncViewModel.syncStatus.collectAsState()
     val syncStatusText = syncStatus.text()
+    val lanLastSyncedAt by syncViewModel.lastSyncedAt.collectAsState()
+    val lanLastProblem by syncViewModel.lastProblem.collectAsState()
+    val lanLastSyncSummary = lanLastProblem?.text()
+        ?: formatLastSynced(lanLastSyncedAt.takeIf { it > 0L }, LocalUsesTwentyFourHourClock.current)
     val serverStatus = syncViewModel.serverStatus?.collectAsState()?.value
     val serverUnavailableReason = (serverStatus as? SyncServerStatus.Unavailable)?.let { unavailable ->
         when {
@@ -414,9 +419,13 @@ fun SettingsScreen(
         }
     }
 
+    LaunchedEffect(isPaired) {
+        if (isPaired) showPairingDialog = false
+    }
+
     LaunchedEffect(syncStatus) {
         if (syncStatus.shouldShowAsMessage) {
-            showNativeToast(syncStatusText)
+            showNativeToast(syncStatusText, staysLonger = syncStatus.isProblem)
             syncViewModel.resetSyncStatus()
         }
     }
@@ -475,6 +484,7 @@ fun SettingsScreen(
                     syncNetwork = syncNetwork,
                     onSyncNetworkSelected = viewModel::setSyncNetwork,
                     syncStatus = syncStatusText,
+                    lastSyncSummary = lanLastSyncSummary,
                     serverUnavailableReason = serverUnavailableReason,
                     syncPortInput = syncPortInput,
                     onSyncPortChange = { input ->
@@ -1187,6 +1197,7 @@ private fun SyncSettingsSection(
     syncNetwork: SelfHostSyncNetwork,
     onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit,
     syncStatus: String,
+    lastSyncSummary: String,
     serverUnavailableReason: String?,
     syncPortInput: String,
     onSyncPortChange: (String) -> Unit,
@@ -1259,17 +1270,25 @@ private fun SyncSettingsSection(
         when {
             isPaired -> {
                 if (isDesktopPlatform) {
-                    Text(
-                        text = stringResource(Res.string.settings_lan_sync_paired_desktop),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
-                    )
+                    Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
+                        Text(
+                            text = stringResource(Res.string.settings_lan_sync_paired_desktop),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                        )
+                        Text(
+                            text = lastSyncSummary,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
                 } else {
                     SettingsActionRow(
                         icon = painterResource(Res.drawable.refresh_cw),
                         title = stringResource(Res.string.settings_sync_now),
                         trailingLabel = syncStatus,
+                        subtitle = lastSyncSummary,
                         onClick = onSyncNow
                     )
                 }

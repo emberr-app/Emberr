@@ -4,7 +4,6 @@
     <string name="lan_sync_status_not_paired">Não vinculado!</string>
     <string name="lan_sync_status_already_in_progress">Sincronização já em andamento</string>
     <string name="lan_sync_status_syncing">Sincronizando...</string>
-    <string name="lan_sync_status_auto_syncing">Sincronizando automaticamente...</string>
     <string name="lan_sync_status_fetching_from_desktop">Buscando do desktop...</string>
     <string name="lan_sync_status_success">Sucesso!</string>
     <string name="lan_sync_status_synced_successfully">Sincronizado com sucesso</string>
@@ -15,11 +14,15 @@
     <string name="lan_sync_status_partial">Sincronização parcial, vai tentar de novo</string>
     <string name="lan_sync_status_update_both_devices">Atualize o Emberr nos dois dispositivos</string>
     <string name="lan_sync_status_desktop_offline">Desktop offline</string>
+    <string name="lan_sync_status_desktop_not_reachable">Não foi possível conectar ao seu desktop. Deixe o Emberr aberto nele e use o mesmo Wi-Fi.</string>
+    <string name="lan_sync_status_pair_again">Seu desktop não aceitou este celular. Escaneie o QR code de novo.</string>
+    <string name="lan_sync_status_clocks_differ">Seu celular e seu desktop mostram horários diferentes. Ative a hora automática nos dois.</string>
     <string name="lan_sync_status_failed">Falhou: %1$s</string>
     <string name="lan_sync_status_sync_error">Erro de sincronização: %1$s</string>
 
     <string name="lan_sync_pair_dialog_title">Vincular celular</string>
     <string name="lan_sync_pair_dialog_message">Escaneie este QR code com o app Emberr no celular para se conectar com segurança ao seu desktop.</string>
+    <string name="lan_sync_pair_dialog_address">Endereço: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Token secreto: %1$s...</string>
 
     <string name="lan_sync_scanner_instruction">Escaneie o QR code mostrado no seu desktop.</string>

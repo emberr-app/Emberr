@@ -29,9 +29,9 @@ fun DesktopToastHost() {
     var isShowing by remember { mutableStateOf(false) }
 
     LaunchedEffect(toast) {
-        if (toast == null) return@LaunchedEffect
+        val shownToast = toast ?: return@LaunchedEffect
         isShowing = true
-        delay(2.seconds)
+        delay(if (shownToast.staysLonger) 4.seconds else 2.seconds)
         isShowing = false
     }
 

@@ -79,6 +79,7 @@ private suspend fun ApplicationCall.rejectedUnacceptableRequest(
     }
 
     if (!hasValidSyncSignature(settingsManager, seal, lockedBody)) {
+        response.header(SyncConstants.HEADER_SYNC_DESKTOP_TIME, System.currentTimeMillis().toString())
         respond(HttpStatusCode.Unauthorized, "Invalid or expired sync signature")
         return true
     }
@@ -107,7 +108,8 @@ fun startSyncServer(
     hmacSigner: SyncHmacSigner,
     syncEncryptionManager: SyncEncryptionManager,
     pairingState: SyncPairingState,
-    serverAvailability: SyncServerAvailability
+    serverAvailability: SyncServerAvailability,
+    lastSyncState: LanLastSyncState
 ): RunningSyncServer? {
     val port = settingsManager.getSyncPort().let { if (it <= 0) defaultSyncPortFor(DesktopAppStorage.isDebugBuild) else it }
 
@@ -132,6 +134,7 @@ fun startSyncServer(
                     changesWaitingToRetry = syncRepository.countChangesWaitingToRetry()
                 )
                 call.respondSealed(seal, seal.lockMessage(syncJson.encodeToString(payload)))
+                lastSyncState.markSyncedNow()
             }
 
             post(SyncConstants.ROUTE_PUSH) {
@@ -153,6 +156,13 @@ fun startSyncServer(
                     e.printStackTrace()
                     call.respond(io.ktor.http.HttpStatusCode.BadRequest, e.message ?: "Sync push failed")
                 }
+            }
+
+            get(SyncConstants.ROUTE_HELLO) {
+                if (call.rejectedUnacceptableRequest(settingsManager, seal)) return@get
+
+                pairingState.markPaired()
+                call.respondSealed(seal)
             }
 
             post(SyncConstants.ROUTE_UNPAIR) {

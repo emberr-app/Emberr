@@ -17,6 +17,7 @@ import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_close
+import emberr.shared.generated.resources.lan_sync_pair_dialog_address
 import emberr.shared.generated.resources.lan_sync_pair_dialog_message
 import emberr.shared.generated.resources.lan_sync_pair_dialog_secret_token
 import emberr.shared.generated.resources.lan_sync_pair_dialog_title
@@ -65,6 +66,14 @@ fun SyncPairingDialog(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = stringResource(Res.string.lan_sync_pair_dialog_address, "${pairingData.ipAddress}:${pairingData.port}"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = stringResource(Res.string.lan_sync_pair_dialog_secret_token, pairingData.authToken.take(8)),

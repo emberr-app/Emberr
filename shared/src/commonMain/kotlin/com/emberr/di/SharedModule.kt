@@ -543,6 +543,7 @@ val sharedModule = module {
     single<TaskExtractor> { HeuristicTaskExtractor() }
 
     single { com.emberr.domain.sync.SyncPairingState(settingsManager = get()) }
+    single { com.emberr.domain.sync.LanLastSyncState(settingsManager = get()) }
     single { com.emberr.domain.selfhost.sync.SelfHostConnectionState(secureSyncKeyStorage = get()) }
 
     single {

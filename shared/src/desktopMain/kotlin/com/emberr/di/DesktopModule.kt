@@ -175,10 +175,12 @@ val desktopModule = module {
             syncEncryptionManager = get(),
             pairingState = get(),
             serverAvailability = get(),
-            discoveryManager = get()
+            discoveryManager = get(),
+            lastSyncState = get()
         )
     }
-    factory { SyncViewModel(get(), get(), get(), get(), get(), get(), get(), get<com.emberr.domain.sync.SyncServerAvailability>().status) }
+    single { com.emberr.presentation.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
+    factory { SyncViewModel(get(), get(), get(), get(), get(), get(), get<com.emberr.domain.sync.SyncServerAvailability>().status) }
 
     // Automatic Backup
     single<BackupRescheduler> { DesktopBackupRescheduler() }
