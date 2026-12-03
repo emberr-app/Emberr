@@ -415,6 +415,7 @@ class NoteRepositoryImpl(
 
     override suspend fun moveDailyNotesAndCategoriesToAccount(reindexScope: CoroutineScope) {
         try {
+            if (dailyNotesAndCategoriesAreAlreadyInAccount()) return
             val movedDailyNotes = withContext(Dispatchers.IO) {
                 SyncCoordinator.mutex.withLock {
                     val movedNotes = moveDailyNotesToAccount()
@@ -437,6 +438,10 @@ class NoteRepositoryImpl(
             hasMovedDailyNotesToAccount.value = true
         }
     }
+
+    private suspend fun dailyNotesAndCategoriesAreAlreadyInAccount(): Boolean =
+        !noteDao.hasDailyNotesOutsideSpace(ACCOUNT_SPACE_ID) &&
+            categoryDao.getCategoriesOutsideSpaceIncludingDeleted(ACCOUNT_SPACE_ID).isEmpty()
 
     override suspend fun mergeDailyNotesAndCategoriesIntoAccount(): AccountMergeResult =
         withContext(Dispatchers.IO) {
