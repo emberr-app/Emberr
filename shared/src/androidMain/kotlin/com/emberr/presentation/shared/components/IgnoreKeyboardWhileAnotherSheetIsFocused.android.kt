@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.graphics.Insets
@@ -14,10 +16,22 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 
+private object FocusedSheetWindows {
+    var count by mutableIntStateOf(0)
+}
+
 @Composable
-actual fun IgnoreKeyboardWhileWindowUnfocused() {
+actual fun IgnoreKeyboardWhileAnotherSheetIsFocused() {
     val composeView = LocalView.current
-    val isWindowFocused by rememberUpdatedState(LocalWindowInfo.current.isWindowFocused)
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+
+    DisposableEffect(isWindowFocused) {
+        if (isWindowFocused) FocusedSheetWindows.count++
+        onDispose { if (isWindowFocused) FocusedSheetWindows.count-- }
+    }
+
+    val isAnotherSheetFocused = !isWindowFocused && FocusedSheetWindows.count > 0
+    val ignoresKeyboard by rememberUpdatedState(isAnotherSheetFocused)
 
     DisposableEffect(composeView) {
         val sheetWindowLayout = composeView.parent as? View
@@ -25,7 +39,7 @@ actual fun IgnoreKeyboardWhileWindowUnfocused() {
             return@DisposableEffect onDispose { }
         }
 
-        val keyboardFilter = KeyboardHidingInsetsFilter(isWindowFocused = { isWindowFocused })
+        val keyboardFilter = KeyboardHidingInsetsFilter(ignoresKeyboard = { ignoresKeyboard })
         ViewCompat.setOnApplyWindowInsetsListener(sheetWindowLayout, keyboardFilter)
         ViewCompat.setWindowInsetsAnimationCallback(sheetWindowLayout, keyboardFilter)
 
@@ -35,13 +49,13 @@ actual fun IgnoreKeyboardWhileWindowUnfocused() {
         }
     }
 
-    LaunchedEffect(composeView, isWindowFocused) {
+    LaunchedEffect(composeView, isAnotherSheetFocused) {
         composeView.requestApplyInsets()
     }
 }
 
 private class KeyboardHidingInsetsFilter(
-    private val isWindowFocused: () -> Boolean
+    private val ignoresKeyboard: () -> Boolean
 ) : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE),
     OnApplyWindowInsetsListener {
 
@@ -54,7 +68,7 @@ private class KeyboardHidingInsetsFilter(
     ): WindowInsetsCompat = insetsForThisWindow(insets)
 
     private fun insetsForThisWindow(insets: WindowInsetsCompat): WindowInsetsCompat =
-        if (isWindowFocused()) insets else insets.withoutKeyboard()
+        if (ignoresKeyboard()) insets.withoutKeyboard() else insets
 }
 
 private fun WindowInsetsCompat.withoutKeyboard(): WindowInsetsCompat =
