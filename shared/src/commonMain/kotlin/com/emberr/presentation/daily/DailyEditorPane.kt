@@ -1,5 +1,6 @@
 package com.emberr.presentation.daily
 
+import com.emberr.presentation.shared.components.LocalBottomBarInput
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -152,7 +153,8 @@ fun DailyEditorPane(
         }
     }
 
-    val showToolbar = !isSelectionMode && GlobalEditorState.focusedFieldsHidingToolbar == 0 &&
+    val isBottomBarInputOpen = LocalBottomBarInput.current?.request != null
+    val showToolbar = !isSelectionMode && GlobalEditorState.focusedFieldsHidingToolbar == 0 && !isBottomBarInputOpen &&
         (isKeyboardOpen || isDesktopPlatform || mobileMenuState != MobileMenuState.MAIN)
 
     var subNotePanelId by remember { mutableStateOf<String?>(null) }
