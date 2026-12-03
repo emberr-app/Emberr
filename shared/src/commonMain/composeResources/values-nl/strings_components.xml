@@ -34,14 +34,12 @@
     <string name="components_reminder_next_week">Volgende week</string>
     <string name="components_reminder_custom_date">Aangepaste datum...</string>
     <string name="components_reminder_remove">Herinnering verwijderen</string>
-    <string name="components_reminder_date">Datum</string>
     <string name="components_reminder_all_day">Hele dag</string>
     <string name="components_reminder_in_15_mins">Over 15 min</string>
     <string name="components_reminder_in_1_hour">Over 1 uur</string>
     <string name="components_reminder_in_3_hours">Over 3 uur</string>
     <string name="components_reminder_this_evening">Vanavond</string>
     <string name="components_reminder_custom_time">Aangepaste tijd...</string>
-    <string name="components_reminder_time">Tijd</string>
     <string name="components_choose_month_or_year">Kies maand of jaar</string>
     <string name="components_previous_month">Vorige maand</string>
     <string name="components_next_month">Volgende maand</string>

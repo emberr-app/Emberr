@@ -36,14 +36,12 @@
     <string name="components_reminder_next_week">다음 주</string>
     <string name="components_reminder_custom_date">날짜 직접 선택...</string>
     <string name="components_reminder_remove">알림 삭제</string>
-    <string name="components_reminder_date">날짜</string>
     <string name="components_reminder_all_day">종일</string>
     <string name="components_reminder_in_15_mins">15분 후</string>
     <string name="components_reminder_in_1_hour">1시간 후</string>
     <string name="components_reminder_in_3_hours">3시간 후</string>
     <string name="components_reminder_this_evening">오늘 저녁</string>
     <string name="components_reminder_custom_time">시간 직접 선택...</string>
-    <string name="components_reminder_time">시간</string>
     <string name="components_choose_month_or_year">월 또는 연도 선택</string>
     <string name="components_previous_month">이전 달</string>
     <string name="components_next_month">다음 달</string>

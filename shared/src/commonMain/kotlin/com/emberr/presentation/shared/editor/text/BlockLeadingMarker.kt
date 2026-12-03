@@ -54,8 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun BlockLeadingMarker(
     block: NoteBlock,
     textStyle: TextStyle,
-    actions: EditorActions,
-    afterKeyboardCloses: (action: () -> Unit) -> Unit
+    actions: EditorActions
 ) {
     var showCalloutOptions by remember { mutableStateOf(false) }
     val iconOffset = when (block) {
@@ -104,13 +103,13 @@ internal fun BlockLeadingMarker(
                                     } else {
                                         Modifier
                                             .mobileMenuLiftedTrigger(calloutOptionsAnchor)
-                                            .opensMobileMenuOnHold(calloutOptionsAnchor) { afterKeyboardCloses { showCalloutOptions = true } }
+                                            .opensMobileMenuOnHold(calloutOptionsAnchor) { showCalloutOptions = true }
                                     }
                                 )
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
-                                ) { afterKeyboardCloses { showCalloutOptions = true } }
+                                ) { showCalloutOptions = true }
                                 .padding(2.dp)
                         )
                         CalloutOptionsMenu(
