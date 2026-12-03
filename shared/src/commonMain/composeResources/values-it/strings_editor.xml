@@ -180,7 +180,6 @@
     <string name="editor_callout_options">Opzioni riquadro</string>
     <string name="editor_no_results_found">Nessun risultato</string>
     <string name="editor_block_needs_newer_version">Questo blocco richiede una versione più recente di Emberr</string>
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Inserisci riga sopra</string>
     <string name="editor_table_insert_row_below">Inserisci riga sotto</string>
     <string name="editor_table_insert_column_left">Inserisci colonna a sinistra</string>
@@ -190,8 +189,6 @@
     <string name="editor_table_move_column_left">Sposta colonna a sinistra</string>
     <string name="editor_table_move_column_right">Sposta colonna a destra</string>
     <string name="editor_table_column_width">Larghezza colonna</string>
-    <string name="editor_table_decrease_column_width">Riduci larghezza colonna</string>
-    <string name="editor_table_increase_column_width">Aumenta larghezza colonna</string>
     <string name="editor_table_style_cell">Stile cella</string>
     <string name="editor_table_style_row">Stile riga</string>
     <string name="editor_table_style_column">Stile colonna</string>

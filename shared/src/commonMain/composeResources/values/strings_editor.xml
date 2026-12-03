@@ -188,7 +188,6 @@
     <string name="editor_no_results_found">No results found</string>
     <string name="editor_block_needs_newer_version">This block needs a newer version of Emberr</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Insert Row Above</string>
     <string name="editor_table_insert_row_below">Insert Row Below</string>
     <string name="editor_table_insert_column_left">Insert Column Left</string>
@@ -198,8 +197,6 @@
     <string name="editor_table_move_column_left">Move Column Left</string>
     <string name="editor_table_move_column_right">Move Column Right</string>
     <string name="editor_table_column_width">Column Width</string>
-    <string name="editor_table_decrease_column_width">Decrease column width</string>
-    <string name="editor_table_increase_column_width">Increase column width</string>
     <string name="editor_table_style_cell">Style Cell</string>
     <string name="editor_table_style_row">Style Row</string>
     <string name="editor_table_style_column">Style Column</string>

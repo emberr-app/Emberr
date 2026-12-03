@@ -141,7 +141,6 @@ import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 internal const val MinimumColumnWidth = 40
 internal const val MaximumColumnWidth = 600
-internal const val ColumnWidthStep = 20
 internal val DatabaseCellMinHeight = 44.dp
 internal val DatabaseGutterWidth = 44.dp
 internal val DatabaseCellHorizontalPadding = 12.dp

@@ -200,75 +200,87 @@ internal fun DatabaseNumberFormatOption(
     column: DatabaseColumnTarget,
     editor: DatabaseBlockEditor
 ) {
+    DatabaseMenuLayer(
+        title = stringResource(Res.string.database_number_format),
+        anchor = { openLayer -> DatabaseNumberFormatMenuRow(block = block, column = column, onClick = openLayer) }
+    ) { _ ->
+        DatabaseNumberFormatChoices(block = block, column = column, editor = editor)
+    }
+}
+
+@Composable
+internal fun DatabaseNumberFormatMenuRow(block: DatabaseBlock, column: DatabaseColumnTarget, onClick: () -> Unit) {
+    DatabaseMenuOption(
+        label = stringResource(Res.string.database_number_format),
+        icon = { DatabaseOptionIcon(Res.drawable.hash) },
+        trailing = { DatabaseMenuTrailingText(text = block.numberFormatOf(column).style.displayName()) },
+        onClick = onClick
+    )
+}
+
+@Composable
+internal fun DatabaseNumberFormatChoices(
+    block: DatabaseBlock,
+    column: DatabaseColumnTarget,
+    editor: DatabaseBlockEditor
+) {
     val format = block.numberFormatOf(column)
     fun save(changedFormat: DatabaseNumberFormat) = editor.setNumberFormat(block.id, column, changedFormat)
 
+    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_format))
+    DatabaseNumberStyle.entries.forEach { style ->
+        DatabaseMenuOption(
+            label = style.displayName(),
+            isSelected = style == format.style,
+            trailing = { DatabaseMenuTrailingText(text = format.copy(style = style, display = DatabaseNumberDisplay.NUMBER).textFor(1234.5)) },
+            onClick = { save(format.copy(style = style)) }
+        )
+    }
+
+    DatabaseMenuSectionDivider()
     DatabaseMenuLayer(
-        title = stringResource(Res.string.database_number_format),
+        title = stringResource(Res.string.database_decimal_places),
         anchor = { openLayer ->
             DatabaseMenuOption(
-                label = stringResource(Res.string.database_number_format),
-                icon = { DatabaseOptionIcon(Res.drawable.hash) },
-                trailing = { DatabaseMenuTrailingText(text = format.style.displayName()) },
+                label = stringResource(Res.string.database_decimal_places),
+                trailing = { DatabaseMenuTrailingText(text = format.decimalPlaces?.toString() ?: stringResource(Res.string.database_decimal_places_default)) },
                 onClick = openLayer
             )
         }
-    ) { _ ->
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_format))
-        DatabaseNumberStyle.entries.forEach { style ->
+    ) { closeLayerAnd ->
+        DatabaseMenuOption(
+            label = stringResource(Res.string.database_decimal_places_default),
+            isSelected = format.decimalPlaces == null,
+            onClick = { closeLayerAnd { save(format.copy(decimalPlaces = null)) } }
+        )
+        (0..MOST_DECIMAL_PLACES).forEach { places ->
             DatabaseMenuOption(
-                label = style.displayName(),
-                isSelected = style == format.style,
-                trailing = { DatabaseMenuTrailingText(text = format.copy(style = style, display = DatabaseNumberDisplay.NUMBER).textFor(1234.5)) },
-                onClick = { save(format.copy(style = style)) }
+                label = places.toString(),
+                isSelected = format.decimalPlaces == places,
+                onClick = { closeLayerAnd { save(format.copy(decimalPlaces = places)) } }
             )
         }
+    }
 
-        DatabaseMenuSectionDivider()
-        DatabaseMenuLayer(
-            title = stringResource(Res.string.database_decimal_places),
-            anchor = { openLayer ->
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_decimal_places),
-                    trailing = { DatabaseMenuTrailingText(text = format.decimalPlaces?.toString() ?: stringResource(Res.string.database_decimal_places_default)) },
-                    onClick = openLayer
-                )
-            }
-        ) { closeLayerAnd ->
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_decimal_places_default),
-                isSelected = format.decimalPlaces == null,
-                onClick = { closeLayerAnd { save(format.copy(decimalPlaces = null)) } }
-            )
-            (0..MOST_DECIMAL_PLACES).forEach { places ->
-                DatabaseMenuOption(
-                    label = places.toString(),
-                    isSelected = format.decimalPlaces == places,
-                    onClick = { closeLayerAnd { save(format.copy(decimalPlaces = places)) } }
-                )
-            }
+    DatabaseMenuSectionDivider()
+    DatabaseMenuSectionLabel(text = stringResource(Res.string.database_show_as))
+    DatabaseNumberDisplay.entries.forEach { display ->
+        DatabaseMenuOption(
+            label = display.displayName(),
+            isSelected = display == format.display,
+            onClick = { save(format.copy(display = display)) }
+        )
+    }
+    if (format.display != DatabaseNumberDisplay.NUMBER) {
+        DatabaseMenuSectionLabel(text = stringResource(Res.string.database_full_at))
+        DatabaseMenuContent {
+            DatabaseProgressGoalField(goal = format.progressGoal, onGoalChange = { save(format.copy(progressGoal = it)) })
         }
-
-        DatabaseMenuSectionDivider()
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.database_show_as))
-        DatabaseNumberDisplay.entries.forEach { display ->
-            DatabaseMenuOption(
-                label = display.displayName(),
-                isSelected = display == format.display,
-                onClick = { save(format.copy(display = display)) }
-            )
-        }
-        if (format.display != DatabaseNumberDisplay.NUMBER) {
-            DatabaseMenuSectionLabel(text = stringResource(Res.string.database_full_at))
-            DatabaseMenuContent {
-                DatabaseProgressGoalField(goal = format.progressGoal, onGoalChange = { save(format.copy(progressGoal = it)) })
-            }
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_show_number),
-                trailing = { EmberrSwitch(isOn = format.showsNumberWithProgress) },
-                onClick = { save(format.copy(showsNumberWithProgress = !format.showsNumberWithProgress)) }
-            )
-        }
+        DatabaseMenuOption(
+            label = stringResource(Res.string.database_show_number),
+            trailing = { EmberrSwitch(isOn = format.showsNumberWithProgress) },
+            onClick = { save(format.copy(showsNumberWithProgress = !format.showsNumberWithProgress)) }
+        )
     }
 }
 

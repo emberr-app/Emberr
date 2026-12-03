@@ -188,7 +188,6 @@
     <string name="editor_no_results_found">कोई नतीजा नहीं मिला</string>
     <string name="editor_block_needs_newer_version">इस ब्लॉक के लिए Emberr का नया वर्शन चाहिए</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">ऊपर पंक्ति जोड़ें</string>
     <string name="editor_table_insert_row_below">नीचे पंक्ति जोड़ें</string>
     <string name="editor_table_insert_column_left">बाएँ कॉलम जोड़ें</string>
@@ -198,8 +197,6 @@
     <string name="editor_table_move_column_left">कॉलम बाएँ ले जाएँ</string>
     <string name="editor_table_move_column_right">कॉलम दाएँ ले जाएँ</string>
     <string name="editor_table_column_width">कॉलम की चौड़ाई</string>
-    <string name="editor_table_decrease_column_width">कॉलम की चौड़ाई घटाएँ</string>
-    <string name="editor_table_increase_column_width">कॉलम की चौड़ाई बढ़ाएँ</string>
     <string name="editor_table_style_cell">सेल की स्टाइल</string>
     <string name="editor_table_style_row">पंक्ति की स्टाइल</string>
     <string name="editor_table_style_column">कॉलम की स्टाइल</string>

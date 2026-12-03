@@ -187,7 +187,6 @@
     <string name="editor_no_results_found">결과 없음</string>
     <string name="editor_block_needs_newer_version">이 블록을 보려면 최신 버전의 Emberr가 필요해요</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">위에 행 삽입</string>
     <string name="editor_table_insert_row_below">아래에 행 삽입</string>
     <string name="editor_table_insert_column_left">왼쪽에 열 삽입</string>
@@ -197,8 +196,6 @@
     <string name="editor_table_move_column_left">열 왼쪽으로 이동</string>
     <string name="editor_table_move_column_right">열 오른쪽으로 이동</string>
     <string name="editor_table_column_width">열 너비</string>
-    <string name="editor_table_decrease_column_width">열 너비 줄이기</string>
-    <string name="editor_table_increase_column_width">열 너비 늘리기</string>
     <string name="editor_table_style_cell">셀 스타일</string>
     <string name="editor_table_style_row">행 스타일</string>
     <string name="editor_table_style_column">열 스타일</string>

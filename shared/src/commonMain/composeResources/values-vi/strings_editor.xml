@@ -187,7 +187,6 @@
     <string name="editor_no_results_found">Không tìm thấy kết quả</string>
     <string name="editor_block_needs_newer_version">Khối này cần phiên bản Emberr mới hơn</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Chèn hàng phía trên</string>
     <string name="editor_table_insert_row_below">Chèn hàng phía dưới</string>
     <string name="editor_table_insert_column_left">Chèn cột bên trái</string>
@@ -197,8 +196,6 @@
     <string name="editor_table_move_column_left">Di chuyển cột sang trái</string>
     <string name="editor_table_move_column_right">Di chuyển cột sang phải</string>
     <string name="editor_table_column_width">Độ rộng cột</string>
-    <string name="editor_table_decrease_column_width">Giảm độ rộng cột</string>
-    <string name="editor_table_increase_column_width">Tăng độ rộng cột</string>
     <string name="editor_table_style_cell">Tạo kiểu ô</string>
     <string name="editor_table_style_row">Tạo kiểu hàng</string>
     <string name="editor_table_style_column">Tạo kiểu cột</string>

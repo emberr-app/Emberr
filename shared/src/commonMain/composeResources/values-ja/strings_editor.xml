@@ -187,7 +187,6 @@
     <string name="editor_no_results_found">結果が見つかりません</string>
     <string name="editor_block_needs_newer_version">このブロックには新しいバージョンのEmberrが必要です</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">上に行を挿入</string>
     <string name="editor_table_insert_row_below">下に行を挿入</string>
     <string name="editor_table_insert_column_left">左に列を挿入</string>
@@ -197,8 +196,6 @@
     <string name="editor_table_move_column_left">列を左に移動</string>
     <string name="editor_table_move_column_right">列を右に移動</string>
     <string name="editor_table_column_width">列の幅</string>
-    <string name="editor_table_decrease_column_width">列の幅を狭める</string>
-    <string name="editor_table_increase_column_width">列の幅を広げる</string>
     <string name="editor_table_style_cell">セルのスタイル</string>
     <string name="editor_table_style_row">行のスタイル</string>
     <string name="editor_table_style_column">列のスタイル</string>
