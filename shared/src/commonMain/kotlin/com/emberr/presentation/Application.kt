@@ -3,7 +3,6 @@ package com.emberr.presentation
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,7 +26,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.zIndex
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -47,10 +45,6 @@ import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
-import com.emberr.presentation.shared.components.BottomBarInputState
-import com.emberr.presentation.shared.components.LocalBottomBarInput
-import com.emberr.presentation.shared.components.MobileMenuScrimFadeMillis
-import com.emberr.presentation.shared.components.shownMobileMenuScrimAlpha
 import com.emberr.presentation.shared.components.LocalMobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuScrimState
@@ -89,7 +83,6 @@ private const val ONBOARDING_OVERLAY_FADE_MILLIS = 650
 private const val ONBOARDING_SWAP_FADE_OUT_MILLIS = 300
 private const val ONBOARDING_SWAP_FADE_IN_MILLIS = 380
 
-private const val BOTTOM_BAR_ABOVE_OVERLAYS_Z_INDEX = 1f
 private const val FULL_SCREEN_OVERLAY_BLUR_Z_INDEX = 2f
 private val SEARCH_BAR_RESERVED_HEIGHT = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING + 6.dp
 
@@ -341,7 +334,6 @@ fun EmberrApp(
 
     var fullScreenContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
     val mobileMenuScrim = remember { MobileMenuScrimState() }
-    val bottomBarInput = remember { BottomBarInputState() }
 
     var isStatusBarInsetReady by remember { mutableStateOf(isDesktopPlatform) }
     if (!isDesktopPlatform) {
@@ -363,8 +355,7 @@ fun EmberrApp(
         LocalFileOpener provides onOpenFile,
         LocalNoteOpener provides if (isDesktopPlatform) null else { noteId -> navController.navigate(Screen.Note.createRoute(noteId)) },
         LocalEmberrBlurSource provides if (isDesktopPlatform) null else hazeState,
-        LocalMobileMenuScrim provides mobileMenuScrim,
-        LocalBottomBarInput provides bottomBarInput
+        LocalMobileMenuScrim provides mobileMenuScrim
     ) {
         if (isDesktopPlatform) {
             var isOnboardingCompleted by remember { mutableStateOf(settingsManager.isOnboardingCompleted()) }
@@ -1361,7 +1352,6 @@ fun EmberrApp(
                     }
 
                     KmpBackHandler(enabled = isSearchBarOpen) { closeSearchBar() }
-                    KmpBackHandler(enabled = bottomBarInput.request != null) { bottomBarInput.cancel() }
 
                     openedPersonNoteId?.let { personNoteId ->
                         PersonView(personNoteId = personNoteId, onDismiss = { openedPersonNoteId = null })
@@ -1381,31 +1371,13 @@ fun EmberrApp(
                             canShow = isBottomBarVisible &&
                                 currentRoute != Screen.Note.route &&
                                 !isBottomBarCompact &&
-                                !isSearchBarOpen &&
-                                bottomBarInput.request == null,
+                                !isSearchBarOpen,
                             hazeState = hazeState,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
                                 .padding(bottom = updatePeekBottomGap)
                         )
-
-                        val bottomBarInputDimAlpha by animateFloatAsState(
-                            targetValue = if (bottomBarInput.request != null) shownMobileMenuScrimAlpha() else 0f,
-                            animationSpec = tween(MobileMenuScrimFadeMillis)
-                        )
-                        if (bottomBarInputDimAlpha > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .zIndex(BOTTOM_BAR_ABOVE_OVERLAYS_Z_INDEX)
-                                    .background(Color.Black.copy(alpha = bottomBarInputDimAlpha))
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) { bottomBarInput.cancel() }
-                            )
-                        }
 
                         AnimatedVisibility(
                             visible = isBottomBarVisible,
@@ -1430,7 +1402,6 @@ fun EmberrApp(
                             ) + fadeOut(tween(durationMillis = 200)),
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .zIndex(if (bottomBarInput.request != null) BOTTOM_BAR_ABOVE_OVERLAYS_Z_INDEX else 0f)
                                 .onGloballyPositioned { coords ->
                                     measuredBottomBarHeight = with(density) { coords.size.height.toDp() }
                                 }
@@ -1451,7 +1422,6 @@ fun EmberrApp(
                                 searchQuery = searchQuery,
                                 onSearchQueryChange = searchViewModel::onQueryChange,
                                 onCloseSearch = closeSearchBar,
-                                inputState = bottomBarInput,
                                 onMicClick = {
                                     isVoiceTaskDialogOpen = true
                                     voiceTaskViewModel.startListening(

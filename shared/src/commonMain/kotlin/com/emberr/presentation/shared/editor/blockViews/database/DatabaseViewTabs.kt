@@ -45,8 +45,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.BottomBarInputRequest
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
 import com.emberr.presentation.shared.components.mobileMenuTrigger
@@ -82,7 +80,6 @@ import emberr.shared.generated.resources.database_delete_view
 import emberr.shared.generated.resources.database_rename
 import emberr.shared.generated.resources.database_rename_view
 import emberr.shared.generated.resources.database_view_name
-import emberr.shared.generated.resources.database_rename_view_named
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
@@ -180,10 +177,7 @@ private fun DatabaseViewTab(
     var showMenu by remember { mutableStateOf(false) }
     var showsRenameSheet by remember { mutableStateOf(false) }
     val menuAnchor = rememberMobileMenuAnchor()
-    val bottomBarInput = LocalBottomBarInput.current
     val viewName = view.shownName()
-    val viewNamePlaceholder = stringResource(Res.string.database_view_name)
-    val saveLabel = stringResource(Res.string.common_save)
     val color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
     val openMenu = {
         if (canEdit) {
@@ -288,23 +282,7 @@ private fun DatabaseViewTab(
                 DatabaseMenuOption(
                     label = stringResource(Res.string.database_rename),
                     icon = { DatabaseOptionIcon(Res.drawable.pen) },
-                    onClick = {
-                        closeAnd {
-                            if (bottomBarInput == null) {
-                                showsRenameSheet = true
-                            } else {
-                                bottomBarInput.open(
-                                    BottomBarInputRequest(
-                                        caption = { stringResource(Res.string.database_rename_view_named, viewName) },
-                                        placeholder = viewNamePlaceholder,
-                                        confirmDescription = saveLabel,
-                                        initialText = viewName,
-                                        onConfirm = { name -> if (name.isNotBlank()) editor.renameView(block.id, view.id, name.trim()) }
-                                    )
-                                )
-                            }
-                        }
-                    }
+                    onClick = { closeAnd { showsRenameSheet = true } }
                 )
             }
             if (canDelete) {

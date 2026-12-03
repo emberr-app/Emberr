@@ -5,6 +5,7 @@
     <string name="search_people">사람</string>
     <string name="search_events">일정</string>
     <string name="search_notes">노트</string>
+    <string name="search_rename_note">노트 이름 변경</string>
     <string name="search_note_title_placeholder">노트 제목...</string>
     <string name="search_rename">이름 변경</string>
     <string name="search_move_to_trash">휴지통으로 이동</string>

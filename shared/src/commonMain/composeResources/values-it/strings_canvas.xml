@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Apri come nota adesiva</string>
     <string name="canvas_move_to_trash">Sposta nel cestino</string>
     <string name="canvas_rename_canvas">Rinomina lavagna</string>
-    <string name="canvas_rename_canvas_named">Rinomina lavagna “%1$s”</string>
     <string name="canvas_title_placeholder">Titolo della lavagna...</string>
     <string name="canvas_untitled_canvas">Lavagna senza titolo</string>
     <string name="canvas_shapes">Forme</string>

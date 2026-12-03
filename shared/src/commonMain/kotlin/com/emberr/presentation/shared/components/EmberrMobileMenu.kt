@@ -109,7 +109,7 @@ private val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
 private const val MobileMenuScrimAlpha = 0.3f
 private const val MobileMenuDarkScrimAlpha = 0.6f
-internal const val MobileMenuScrimFadeMillis = 150
+private const val MobileMenuScrimFadeMillis = 150
 private const val MobileMenuHoldToOpenMillis = 250L
 private const val MobileMenuHighlightFadeMillis = 90
 private const val MobileMenuHighlightAlpha = 0.08f
@@ -166,11 +166,8 @@ class MobileMenuScrimState {
 val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { null }
 
 @Composable
-internal fun shownMobileMenuScrimAlpha(): Float = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
-
-@Composable
 fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) {
-    val shownScrimAlpha = shownMobileMenuScrimAlpha()
+    val shownScrimAlpha = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
     val scrimAlpha by animateFloatAsState(
         targetValue = if (state.isShown || state.isHeldByNextLayer) shownScrimAlpha else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)

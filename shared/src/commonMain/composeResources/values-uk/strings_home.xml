@@ -24,8 +24,6 @@
     <string name="home_settings">Налаштування</string>
     <string name="home_more_settings">Більше налаштувань</string>
     <string name="home_rename">Перейменувати</string>
-    <string name="home_rename_folder_named">Перейменувати папку «%1$s»</string>
-    <string name="home_rename_note_named">Перейменувати нотатку «%1$s»</string>
     <string name="home_move_to_trash">Перемістити в кошик</string>
     <string name="home_add_to_favorites">Додати у вибране</string>
     <string name="home_remove_from_favorites">Прибрати з вибраного</string>
@@ -48,7 +46,10 @@
     <string name="home_empty_note">Порожня нотатка...</string>
     <string name="home_favorite">Вибране</string>
     <string name="home_selected">Вибрано</string>
+    <string name="home_rename_subtitle">Виберіть нову назву.</string>
     <string name="home_name_placeholder">Назва...</string>
+    <string name="home_nesting_inside_folder">Усередині «%1$s».</string>
+    <string name="home_organize_your_notes">Упорядкуйте свої нотатки.</string>
     <string name="home_search_templates_placeholder">Шукати шаблони...</string>
     <string name="home_search_templates">Шукати шаблони</string>
     <string name="home_no_templates_yet">Шаблонів поки немає</string>

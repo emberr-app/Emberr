@@ -47,7 +47,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,10 +87,9 @@ import com.emberr.domain.canvas.CanvasStrokeStyle
 import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.home.note.DesktopMenuItem
 import com.emberr.presentation.home.note.SquareFrameMenuIconSize
-import com.emberr.presentation.shared.components.BottomBarInputRequest
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
@@ -155,7 +153,6 @@ import emberr.shared.generated.resources.canvas_pressure
 import emberr.shared.generated.resources.canvas_redo
 import emberr.shared.generated.resources.canvas_rename
 import emberr.shared.generated.resources.canvas_rename_canvas
-import emberr.shared.generated.resources.canvas_rename_canvas_named
 import emberr.shared.generated.resources.canvas_same_thickness
 import emberr.shared.generated.resources.canvas_shape_circle
 import emberr.shared.generated.resources.canvas_shape_database
@@ -243,7 +240,6 @@ import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.undo_circle
 import emberr.shared.generated.resources.x
 import emberr.shared.generated.resources.yuyushort_regular
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.StringResource
@@ -314,10 +310,6 @@ fun CanvasOptionsButton(
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenamePopup by remember { mutableStateOf(false) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
-    val bottomBarInput = LocalBottomBarInput.current
-    val renameScope = rememberCoroutineScope()
-    val titlePlaceholder = stringResource(Res.string.canvas_title_placeholder)
-    val saveLabel = stringResource(Res.string.common_save)
 
     Box(
         modifier = modifier.then(
@@ -346,32 +338,18 @@ fun CanvasOptionsButton(
             CanvasMobileOptionsMenu(
                 anchor = optionsMenuAnchor,
                 showOptionsMenu = showOptionsMenu,
+                showRenameSheet = showRenamePopup,
                 showFavoriteOption = showFavoriteOption,
                 showMoveToTrashOption = showMoveToTrashOption,
                 isFavorite = isFavorite,
+                loadCurrentTitle = loadCurrentTitle,
                 onOpenRename = {
                     showOptionsMenu = false
-                    if (bottomBarInput != null) {
-                        renameScope.launch {
-                            val currentTitle = loadCurrentTitle()
-                            bottomBarInput.open(
-                                BottomBarInputRequest(
-                                    caption = {
-                                        stringResource(
-                                            Res.string.canvas_rename_canvas_named,
-                                            currentTitle.ifBlank { stringResource(Res.string.canvas_untitled_canvas) }
-                                        )
-                                    },
-                                    placeholder = titlePlaceholder,
-                                    confirmDescription = saveLabel,
-                                    initialText = currentTitle,
-                                    onConfirm = onRename
-                                )
-                            )
-                        }
-                    }
+                    showRenamePopup = true
                 },
                 onDismissOptions = { showOptionsMenu = false },
+                onDismissRename = { showRenamePopup = false },
+                onRename = onRename,
                 onToggleFavorite = onToggleFavorite,
                 onMoveToTrash = onMoveToTrash
             )
@@ -471,14 +449,23 @@ private fun favoriteLabelFor(isFavorite: Boolean): String =
 private fun CanvasMobileOptionsMenu(
     anchor: MobileMenuAnchor,
     showOptionsMenu: Boolean,
+    showRenameSheet: Boolean,
     showFavoriteOption: Boolean,
     showMoveToTrashOption: Boolean,
     isFavorite: Boolean,
+    loadCurrentTitle: suspend () -> String,
     onOpenRename: () -> Unit,
     onDismissOptions: () -> Unit,
+    onDismissRename: () -> Unit,
+    onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onMoveToTrash: () -> Unit
 ) {
+    var currentTitle by remember { mutableStateOf("") }
+    LaunchedEffect(showRenameSheet) {
+        if (showRenameSheet) currentTitle = loadCurrentTitle()
+    }
+
     EmberrMobileMenu(anchor = anchor, expanded = showOptionsMenu, onDismissRequest = onDismissOptions) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.canvas_rename),
@@ -508,6 +495,17 @@ private fun CanvasMobileOptionsMenu(
             )
         }
     }
+    RenameBottomSheet(
+        expanded = showRenameSheet,
+        currentName = currentTitle,
+        onDismiss = onDismissRename,
+        onRename = { newTitle ->
+            onRename(newTitle)
+            onDismissRename()
+        },
+        title = stringResource(Res.string.canvas_rename_canvas),
+        placeholder = stringResource(Res.string.canvas_title_placeholder)
+    )
 }
 
 @Composable

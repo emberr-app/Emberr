@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Abrir como nota adhesiva</string>
     <string name="canvas_move_to_trash">Mover a la papelera</string>
     <string name="canvas_rename_canvas">Renombrar lienzo</string>
-    <string name="canvas_rename_canvas_named">Renombrar lienzo “%1$s”</string>
     <string name="canvas_title_placeholder">Título del lienzo...</string>
     <string name="canvas_untitled_canvas">Lienzo sin título</string>
     <string name="canvas_shapes">Formas</string>

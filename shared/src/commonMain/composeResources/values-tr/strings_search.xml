@@ -5,6 +5,7 @@
     <string name="search_people">Kişiler</string>
     <string name="search_events">Etkinlikler</string>
     <string name="search_notes">Notlar</string>
+    <string name="search_rename_note">Notu yeniden adlandır</string>
     <string name="search_note_title_placeholder">Not başlığı...</string>
     <string name="search_rename">Yeniden adlandır</string>
     <string name="search_move_to_trash">Çöp Kutusuna taşı</string>

@@ -252,7 +252,6 @@
     <string name="database_row">행</string>
     <string name="database_open">열기</string>
     <string name="database_rename_view">보기 이름 변경</string>
-    <string name="database_rename_view_named">보기 ‘%1$s’ 이름 변경</string>
     <string name="database_rename">이름 변경</string>
     <string name="database_delete_view">보기 삭제</string>
     <string name="database_view_name">보기 이름</string>

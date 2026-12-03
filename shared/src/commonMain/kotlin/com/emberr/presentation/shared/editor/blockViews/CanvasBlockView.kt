@@ -57,7 +57,6 @@ import com.emberr.presentation.LocalImageOverlay
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.canvas.CanvasViewModel
 import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
@@ -131,9 +130,8 @@ fun CanvasBlockView(
         }
     }
 
-    val isBottomBarInputOpen = LocalBottomBarInput.current?.request != null
-    KmpBackHandler(enabled = isActive && !isBottomBarInputOpen) { stopEditingCanvas() }
-    KmpBackHandler(enabled = isFullScreen && !isLeavingFullScreen && !isBottomBarInputOpen) { isLeavingFullScreen = true }
+    KmpBackHandler(enabled = isActive) { stopEditingCanvas() }
+    KmpBackHandler(enabled = isFullScreen && !isLeavingFullScreen) { isLeavingFullScreen = true }
 
     Box(
         modifier = Modifier

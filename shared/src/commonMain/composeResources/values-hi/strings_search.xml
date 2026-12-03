@@ -5,6 +5,7 @@
     <string name="search_people">लोग</string>
     <string name="search_events">इवेंट</string>
     <string name="search_notes">नोट</string>
+    <string name="search_rename_note">नोट का नाम बदलें</string>
     <string name="search_note_title_placeholder">नोट का शीर्षक...</string>
     <string name="search_rename">नाम बदलें</string>
     <string name="search_move_to_trash">ट्रैश में ले जाएँ</string>

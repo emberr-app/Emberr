@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Abrir como nota adesiva</string>
     <string name="canvas_move_to_trash">Mover para a lixeira</string>
     <string name="canvas_rename_canvas">Renomear canvas</string>
-    <string name="canvas_rename_canvas_named">Renomear canvas “%1$s”</string>
     <string name="canvas_title_placeholder">Título do canvas...</string>
     <string name="canvas_untitled_canvas">Canvas sem título</string>
 

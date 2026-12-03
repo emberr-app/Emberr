@@ -259,7 +259,6 @@
     <string name="database_row">Riga</string>
     <string name="database_open">Apri</string>
     <string name="database_rename_view">Rinomina vista</string>
-    <string name="database_rename_view_named">Rinomina vista “%1$s”</string>
     <string name="database_rename">Rinomina</string>
     <string name="database_delete_view">Elimina vista</string>
     <string name="database_view_name">Nome vista</string>

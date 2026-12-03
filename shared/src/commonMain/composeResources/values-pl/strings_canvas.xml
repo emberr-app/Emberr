@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">Otwórz jako karteczkę</string>
     <string name="canvas_move_to_trash">Przenieś do kosza</string>
     <string name="canvas_rename_canvas">Zmień nazwę płótna</string>
-    <string name="canvas_rename_canvas_named">Zmień nazwę płótna „%1$s”</string>
     <string name="canvas_title_placeholder">Tytuł płótna...</string>
     <string name="canvas_untitled_canvas">Płótno bez tytułu</string>
 

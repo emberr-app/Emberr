@@ -5,6 +5,7 @@
     <string name="search_people">Personas</string>
     <string name="search_events">Eventos</string>
     <string name="search_notes">Notas</string>
+    <string name="search_rename_note">Renombrar nota</string>
     <string name="search_note_title_placeholder">Título de la nota...</string>
     <string name="search_rename">Renombrar</string>
     <string name="search_move_to_trash">Mover a la papelera</string>

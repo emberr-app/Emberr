@@ -1,6 +1,5 @@
 package com.emberr.presentation.daily
 
-import com.emberr.presentation.shared.components.LocalBottomBarInput
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
 import androidx.compose.animation.*
@@ -208,8 +207,7 @@ fun DailyScreen(
         dateArg?.let { viewModel.selectDate(LocalDate.parse(it)) }
     }
 
-    val isBottomBarInputOpen = LocalBottomBarInput.current?.request != null
-    val showToolbar = !isSelectionMode && !showAddNoteDialog && !showTimelineDialog && !isBottomBarInputOpen &&
+    val showToolbar = !isSelectionMode && !showAddNoteDialog && !showTimelineDialog &&
         !isSearchActive && isKeyboardOpen && GlobalEditorState.focusedFieldsHidingToolbar == 0
 
     val calendarTaskMap by viewModel.calendarTaskMap.collectAsState()

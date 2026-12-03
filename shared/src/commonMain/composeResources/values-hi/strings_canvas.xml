@@ -6,7 +6,6 @@
     <string name="canvas_open_as_sticky_note">स्टिकी नोट की तरह खोलें</string>
     <string name="canvas_move_to_trash">ट्रैश में ले जाएँ</string>
     <string name="canvas_rename_canvas">कैनवास का नाम बदलें</string>
-    <string name="canvas_rename_canvas_named">कैनवास “%1$s” का नाम बदलें</string>
     <string name="canvas_title_placeholder">कैनवास का शीर्षक...</string>
     <string name="canvas_untitled_canvas">बिना शीर्षक कैनवास</string>
 
