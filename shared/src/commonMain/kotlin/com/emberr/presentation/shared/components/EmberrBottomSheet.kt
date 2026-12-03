@@ -423,12 +423,12 @@ private fun EmberrModalBottomSheet(
                     }
                 )
                 .clip(if (floats) FloatingBottomSheetShape else BottomSheetShape)
-                .then(if (screenBlurSource != null) Modifier.hazeSource(state = screenBlurSource, zIndex = SheetCardBlurZIndex) else Modifier)
-                .sheetCardBackground()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .then(if (screenBlurSource != null) Modifier.hazeSource(state = screenBlurSource, zIndex = SheetCardBlurZIndex) else Modifier)
+                    .sheetCardBackground()
                     .imePadding()
             ) {
                 Column(
@@ -465,9 +465,9 @@ private fun EmberrModalBottomSheet(
                             .onSizeChanged { size -> headerHeightPx = size.height }
                     )
                 }
-
-                MobileMenuScrim(sheetMenuScrim, modifier = Modifier.matchParentSize())
             }
+
+            MobileMenuScrim(sheetMenuScrim, modifier = Modifier.matchParentSize())
         }
     }
 }
