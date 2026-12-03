@@ -21,6 +21,8 @@ val isBlurFallbackForced = mutableStateOf(false)
 
 object EmberrBlur {
 
+    const val ChromeTintAlpha = 0.6f
+
     /** Chrome floating over content — icon buttons, pills, top bars. */
     val Regular: HazeStyle
         @Composable
@@ -28,7 +30,7 @@ object EmberrBlur {
         get() = HazeStyle(
             backgroundColor = MaterialTheme.colorScheme.background,
             tints = listOf(
-                HazeTint(MaterialTheme.colorScheme.background.copy(alpha = 0.45f))
+                HazeTint(MaterialTheme.colorScheme.background.copy(alpha = ChromeTintAlpha))
             ),
             blurRadius = 32.dp,
             noiseFactor = 0f,
@@ -40,7 +42,7 @@ object EmberrBlur {
     fun headerFadeTint(fadeProgress: Float, fullTintAlpha: Float): HazeStyle = HazeStyle(
         backgroundColor = MaterialTheme.colorScheme.background,
         tints = listOf(
-            HazeTint(MaterialTheme.colorScheme.background.copy(alpha = lerp(0.45f, fullTintAlpha, fadeProgress)))
+            HazeTint(MaterialTheme.colorScheme.background.copy(alpha = lerp(ChromeTintAlpha, maxOf(ChromeTintAlpha, fullTintAlpha), fadeProgress)))
         ),
         blurRadius = 32.dp,
         noiseFactor = 0f,

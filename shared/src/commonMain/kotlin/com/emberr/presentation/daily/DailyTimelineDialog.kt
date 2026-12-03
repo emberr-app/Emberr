@@ -306,7 +306,7 @@ private fun TimelineHeader(
 ) {
     val headerBlurStyle = EmberrBlur.Regular.copy(
         backgroundColor = backgroundColor,
-        tints = listOf(HazeTint(backgroundColor.copy(alpha = 0.45f))),
+        tints = listOf(HazeTint(backgroundColor.copy(alpha = EmberrBlur.ChromeTintAlpha))),
         fallbackTint = HazeTint(backgroundColor)
     )
     val density = LocalDensity.current
