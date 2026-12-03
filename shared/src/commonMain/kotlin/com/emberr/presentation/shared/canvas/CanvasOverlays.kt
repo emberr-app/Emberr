@@ -5,6 +5,7 @@ import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.NameBottomSheet
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
@@ -87,7 +88,6 @@ import com.emberr.domain.canvas.CanvasStrokeStyle
 import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.home.note.DesktopMenuItem
 import com.emberr.presentation.home.note.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.components.EmberrBlur
@@ -232,7 +232,6 @@ import emberr.shared.generated.resources.star
 import emberr.shared.generated.resources.star_outline
 import emberr.shared.generated.resources.text_highlight
 import emberr.shared.generated.resources.text_input_focus
-import emberr.shared.generated.resources.text_type
 import emberr.shared.generated.resources.textalign_center2
 import emberr.shared.generated.resources.textalign_left2
 import emberr.shared.generated.resources.textalign_right2
@@ -308,7 +307,7 @@ fun CanvasOptionsButton(
     modifier: Modifier = Modifier
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
-    var showRenamePopup by remember { mutableStateOf(false) }
+    var showRenameUi by remember { mutableStateOf(false) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
 
     Box(
@@ -338,17 +337,17 @@ fun CanvasOptionsButton(
             CanvasMobileOptionsMenu(
                 anchor = optionsMenuAnchor,
                 showOptionsMenu = showOptionsMenu,
-                showRenameSheet = showRenamePopup,
+                showRenameSheet = showRenameUi,
                 showFavoriteOption = showFavoriteOption,
                 showMoveToTrashOption = showMoveToTrashOption,
                 isFavorite = isFavorite,
                 loadCurrentTitle = loadCurrentTitle,
                 onOpenRename = {
                     showOptionsMenu = false
-                    showRenamePopup = true
+                    showRenameUi = true
                 },
                 onDismissOptions = { showOptionsMenu = false },
-                onDismissRename = { showRenamePopup = false },
+                onDismissRename = { showRenameUi = false },
                 onRename = onRename,
                 onToggleFavorite = onToggleFavorite,
                 onMoveToTrash = onMoveToTrash
@@ -356,7 +355,7 @@ fun CanvasOptionsButton(
         } else {
             CanvasDesktopOptionsMenus(
                 showOptionsMenu = showOptionsMenu,
-                showRenamePopup = showRenamePopup,
+                showRenamePopup = showRenameUi,
                 showStickyNoteOption = showStickyNoteOption,
                 showFavoriteOption = showFavoriteOption,
                 showMoveToTrashOption = showMoveToTrashOption,
@@ -364,10 +363,10 @@ fun CanvasOptionsButton(
                 loadCurrentTitle = loadCurrentTitle,
                 onOpenRename = {
                     showOptionsMenu = false
-                    showRenamePopup = true
+                    showRenameUi = true
                 },
                 onDismissOptions = { showOptionsMenu = false },
-                onDismissRename = { showRenamePopup = false },
+                onDismissRename = { showRenameUi = false },
                 onRename = onRename,
                 onToggleFavorite = onToggleFavorite,
                 onOpenAsStickyNote = onOpenAsStickyNote,
@@ -495,14 +494,11 @@ private fun CanvasMobileOptionsMenu(
             )
         }
     }
-    RenameBottomSheet(
+    NameBottomSheet(
         expanded = showRenameSheet,
         currentName = currentTitle,
         onDismiss = onDismissRename,
-        onRename = { newTitle ->
-            onRename(newTitle)
-            onDismissRename()
-        },
+        onConfirm = onRename,
         title = stringResource(Res.string.canvas_rename_canvas),
         placeholder = stringResource(Res.string.canvas_title_placeholder)
     )

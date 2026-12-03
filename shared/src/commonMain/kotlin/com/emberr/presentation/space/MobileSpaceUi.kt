@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
-import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
@@ -45,6 +44,7 @@ import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.NameBottomSheet
 import com.emberr.presentation.shared.components.mobileMenuDragOption
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.reorderGestures
@@ -144,22 +144,22 @@ fun SpaceOptionsSheets(
         )
     }
 
-    RenameBottomSheet(
+    NameBottomSheet(
         expanded = showCreateSheet,
         currentName = "",
         onDismiss = { showCreateSheet = false },
-        onRename = { name -> showCreateSheet = false; onCreateSpace(name) },
+        onConfirm = onCreateSpace,
         title = stringResource(Res.string.space_new_space),
         subtitle = stringResource(Res.string.space_new_space_subtitle),
         confirmLabel = stringResource(Res.string.common_create),
         placeholder = stringResource(Res.string.space_name_placeholder)
     )
 
-    RenameBottomSheet(
+    NameBottomSheet(
         expanded = showRenameSheet,
         currentName = activeSpaceName,
         onDismiss = { showRenameSheet = false },
-        onRename = { name -> showRenameSheet = false; onRenameSpace(name) },
+        onConfirm = onRenameSpace,
         title = stringResource(Res.string.space_rename_space),
         subtitle = stringResource(Res.string.space_rename_subtitle),
         placeholder = stringResource(Res.string.space_name_placeholder)
