@@ -155,7 +155,7 @@ internal fun DatabaseEditFormulaOption(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DatabaseFormulaPage(
+internal fun DatabaseFormulaPage(
     block: DatabaseBlock,
     column: DatabaseColumnTarget,
     savedFormula: String,

@@ -187,7 +187,6 @@
     <string name="editor_no_results_found">未找到结果</string>
     <string name="editor_block_needs_newer_version">此块需要更新版本的 Emberr</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">在上方插入行</string>
     <string name="editor_table_insert_row_below">在下方插入行</string>
     <string name="editor_table_insert_column_left">在左侧插入列</string>
@@ -197,8 +196,6 @@
     <string name="editor_table_move_column_left">左移列</string>
     <string name="editor_table_move_column_right">右移列</string>
     <string name="editor_table_column_width">列宽</string>
-    <string name="editor_table_decrease_column_width">减小列宽</string>
-    <string name="editor_table_increase_column_width">增大列宽</string>
     <string name="editor_table_style_cell">设置单元格样式</string>
     <string name="editor_table_style_row">设置行样式</string>
     <string name="editor_table_style_column">设置列样式</string>

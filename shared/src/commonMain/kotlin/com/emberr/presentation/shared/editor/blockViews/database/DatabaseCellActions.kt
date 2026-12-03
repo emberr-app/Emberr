@@ -6,8 +6,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
@@ -17,7 +15,6 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,14 +43,12 @@ import com.emberr.presentation.shared.components.wholePixelWidth
 import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
-import com.emberr.presentation.shared.components.EmberrSlider
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.isInsideMobileMenu
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
 import emberr.shared.generated.resources.Res
@@ -83,7 +78,6 @@ import emberr.shared.generated.resources.database_move_row_down
 import emberr.shared.generated.resources.database_move_row_up
 import emberr.shared.generated.resources.database_remove_column
 import emberr.shared.generated.resources.database_select_row
-import emberr.shared.generated.resources.database_column_width
 import emberr.shared.generated.resources.database_style_cell
 import emberr.shared.generated.resources.database_style_column
 import emberr.shared.generated.resources.database_style_row
@@ -92,7 +86,6 @@ import emberr.shared.generated.resources.editor_table_move
 import emberr.shared.generated.resources.editor_table_style
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.StringResource
-import kotlin.math.roundToInt
 
 @Composable
 internal fun DatabaseCellWithActions(
@@ -425,33 +418,6 @@ private fun DatabaseMobileMenuDivider() {
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
     )
 }
-
-@Composable
-private fun DatabaseColumnWidthSlider(width: Int, onWidthDragged: (Int) -> Unit, onWidthChosen: (Int) -> Unit) {
-    val latestWidth by rememberUpdatedState(width)
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-        Text(
-            text = stringResource(Res.string.database_column_width),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
-        )
-        EmberrSlider(
-            value = width.toFloat(),
-            onValueChange = { newWidth ->
-                val snappedWidth = (newWidth / DatabaseWidthSliderStep).roundToInt() * DatabaseWidthSliderStep
-                if (snappedWidth != latestWidth) onWidthDragged(snappedWidth)
-            },
-            onValueChangeFinished = { onWidthChosen(latestWidth) },
-            valueRange = MinimumColumnWidth.toFloat()..MaximumColumnWidth.toFloat(),
-            steps = (MaximumColumnWidth - MinimumColumnWidth) / DatabaseWidthSliderStep - 1,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-    }
-}
-
-private const val DatabaseWidthSliderStep = 10
 
 private suspend fun PointerInputScope.detectCellLongPress(onLongPress: () -> Unit) {
     awaitEachGesture {

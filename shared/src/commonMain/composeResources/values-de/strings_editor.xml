@@ -188,7 +188,6 @@
     <string name="editor_no_results_found">Keine Ergebnisse gefunden</string>
     <string name="editor_block_needs_newer_version">Dieser Block braucht eine neuere Version von Emberr</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Zeile darüber einfügen</string>
     <string name="editor_table_insert_row_below">Zeile darunter einfügen</string>
     <string name="editor_table_insert_column_left">Spalte links einfügen</string>
@@ -198,8 +197,6 @@
     <string name="editor_table_move_column_left">Spalte nach links</string>
     <string name="editor_table_move_column_right">Spalte nach rechts</string>
     <string name="editor_table_column_width">Spaltenbreite</string>
-    <string name="editor_table_decrease_column_width">Spaltenbreite verringern</string>
-    <string name="editor_table_increase_column_width">Spaltenbreite erhöhen</string>
     <string name="editor_table_style_cell">Zelle gestalten</string>
     <string name="editor_table_style_row">Zeile gestalten</string>
     <string name="editor_table_style_column">Spalte gestalten</string>

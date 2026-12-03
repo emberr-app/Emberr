@@ -180,7 +180,6 @@
     <string name="editor_callout_options">Opciones del destacado</string>
     <string name="editor_no_results_found">No se encontraron resultados</string>
     <string name="editor_block_needs_newer_version">Este bloque necesita una versión más reciente de Emberr</string>
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Insertar fila arriba</string>
     <string name="editor_table_insert_row_below">Insertar fila abajo</string>
     <string name="editor_table_insert_column_left">Insertar columna a la izquierda</string>
@@ -190,8 +189,6 @@
     <string name="editor_table_move_column_left">Mover columna a la izquierda</string>
     <string name="editor_table_move_column_right">Mover columna a la derecha</string>
     <string name="editor_table_column_width">Ancho de columna</string>
-    <string name="editor_table_decrease_column_width">Reducir ancho de columna</string>
-    <string name="editor_table_increase_column_width">Aumentar ancho de columna</string>
     <string name="editor_table_style_cell">Estilo de celda</string>
     <string name="editor_table_style_row">Estilo de fila</string>
     <string name="editor_table_style_column">Estilo de columna</string>

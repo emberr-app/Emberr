@@ -188,7 +188,6 @@
     <string name="editor_no_results_found">Geen resultaten gevonden</string>
     <string name="editor_block_needs_newer_version">Voor dit blok is een nieuwere versie van Emberr nodig</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Rij erboven invoegen</string>
     <string name="editor_table_insert_row_below">Rij eronder invoegen</string>
     <string name="editor_table_insert_column_left">Kolom links invoegen</string>
@@ -198,8 +197,6 @@
     <string name="editor_table_move_column_left">Kolom naar links</string>
     <string name="editor_table_move_column_right">Kolom naar rechts</string>
     <string name="editor_table_column_width">Kolombreedte</string>
-    <string name="editor_table_decrease_column_width">Kolom smaller maken</string>
-    <string name="editor_table_increase_column_width">Kolom breder maken</string>
     <string name="editor_table_style_cell">Cel opmaken</string>
     <string name="editor_table_style_row">Rij opmaken</string>
     <string name="editor_table_style_column">Kolom opmaken</string>

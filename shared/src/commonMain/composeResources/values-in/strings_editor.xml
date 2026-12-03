@@ -187,7 +187,6 @@
     <string name="editor_no_results_found">Tidak ada hasil</string>
     <string name="editor_block_needs_newer_version">Blok ini memerlukan versi Emberr yang lebih baru</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Sisipkan baris di atas</string>
     <string name="editor_table_insert_row_below">Sisipkan baris di bawah</string>
     <string name="editor_table_insert_column_left">Sisipkan kolom di kiri</string>
@@ -197,8 +196,6 @@
     <string name="editor_table_move_column_left">Pindahkan kolom ke kiri</string>
     <string name="editor_table_move_column_right">Pindahkan kolom ke kanan</string>
     <string name="editor_table_column_width">Lebar kolom</string>
-    <string name="editor_table_decrease_column_width">Perkecil lebar kolom</string>
-    <string name="editor_table_increase_column_width">Perbesar lebar kolom</string>
     <string name="editor_table_style_cell">Gaya sel</string>
     <string name="editor_table_style_row">Gaya baris</string>
     <string name="editor_table_style_column">Gaya kolom</string>

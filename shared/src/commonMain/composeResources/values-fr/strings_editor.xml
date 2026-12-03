@@ -188,7 +188,6 @@
     <string name="editor_no_results_found">Aucun résultat</string>
     <string name="editor_block_needs_newer_version">Ce bloc nécessite une version plus récente d'Emberr</string>
 
-    <string name="editor_table_column_width_px">%1$d px</string>
     <string name="editor_table_insert_row_above">Insérer une ligne au-dessus</string>
     <string name="editor_table_insert_row_below">Insérer une ligne en dessous</string>
     <string name="editor_table_insert_column_left">Insérer une colonne à gauche</string>
@@ -198,8 +197,6 @@
     <string name="editor_table_move_column_left">Déplacer la colonne à gauche</string>
     <string name="editor_table_move_column_right">Déplacer la colonne à droite</string>
     <string name="editor_table_column_width">Largeur de colonne</string>
-    <string name="editor_table_decrease_column_width">Réduire la largeur de colonne</string>
-    <string name="editor_table_increase_column_width">Augmenter la largeur de colonne</string>
     <string name="editor_table_style_cell">Styliser la cellule</string>
     <string name="editor_table_style_row">Styliser la ligne</string>
     <string name="editor_table_style_column">Styliser la colonne</string>

@@ -182,7 +182,6 @@
     <string name="editor_callout_options">Параметры выноски</string>
     <string name="editor_no_results_found">Ничего не найдено</string>
     <string name="editor_block_needs_newer_version">Для этого блока нужна более новая версия Emberr</string>
-    <string name="editor_table_column_width_px">%1$d пикс.</string>
     <string name="editor_table_insert_row_above">Вставить строку выше</string>
     <string name="editor_table_insert_row_below">Вставить строку ниже</string>
     <string name="editor_table_insert_column_left">Вставить столбец слева</string>
@@ -192,8 +191,6 @@
     <string name="editor_table_move_column_left">Переместить столбец влево</string>
     <string name="editor_table_move_column_right">Переместить столбец вправо</string>
     <string name="editor_table_column_width">Ширина столбца</string>
-    <string name="editor_table_decrease_column_width">Уменьшить ширину столбца</string>
-    <string name="editor_table_increase_column_width">Увеличить ширину столбца</string>
     <string name="editor_table_style_cell">Оформить ячейку</string>
     <string name="editor_table_style_row">Оформить строку</string>
     <string name="editor_table_style_column">Оформить столбец</string>
