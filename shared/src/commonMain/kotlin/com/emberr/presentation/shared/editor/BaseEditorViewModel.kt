@@ -214,7 +214,7 @@ abstract class BaseEditorViewModel(
     protected val webImageFetcher: WebImageFetcher,
     protected val reminderScheduler: ReminderScheduler,
     protected val audioRecorder: AudioRecorder,
-    private val appScope: CoroutineScope,
+    protected val appScope: CoroutineScope,
     private val deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
     peopleRepository: PeopleRepository
