@@ -52,6 +52,9 @@ interface NoteDao {
     @Query("SELECT * FROM notes_metadata WHERE isDaily = 1 AND isTemplate = 0")
     suspend fun getAllDailyNoteMetadataAcrossSpaces(): List<NoteMetadataEntity>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM notes_metadata WHERE isDaily = 1 AND isTemplate = 0 AND dateString IS NOT NULL AND spaceId != :spaceId)")
+    suspend fun hasDailyNotesOutsideSpace(spaceId: String): Boolean
+
     @Query("SELECT * FROM notes_metadata WHERE spaceId = :spaceId AND isDaily = 1 AND isTemplate = 0 AND snippet LIKE '%' || :query || '%' ORDER BY dateString DESC")
     fun searchDailyNotes(spaceId: String, query: String): Flow<List<NoteMetadataEntity>>
 
