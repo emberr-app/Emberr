@@ -83,6 +83,7 @@ import com.emberr.presentation.shared.components.emberrBorder
 import emberr.shared.generated.resources.star
 import emberr.shared.generated.resources.star_outline
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import com.emberr.presentation.shared.stableStatusBarsPadding
 import com.emberr.presentation.shared.fullKeyboardHeightPx
 import com.emberr.presentation.shared.heightWhileKeyboardMoves
@@ -279,7 +280,8 @@ fun NoteScreen(
     customHeader: (@Composable LazyItemScope.() -> Unit)? = null,
     emptyNotePlaceholder: String = stringResource(Res.string.note_empty_note_placeholder),
     extraBlockSidePadding: Dp = 0.dp,
-    viewModel: NoteEditorViewModel = koinViewModel(key = noteId)
+    preloadedNote: PreloadedNote? = null,
+    viewModel: NoteEditorViewModel = koinViewModel(key = noteId) { parametersOf(preloadedNote) }
 ) {
 
     val hazeState = externalHazeState ?: remember { HazeState() }
@@ -661,8 +663,13 @@ fun NoteScreen(
                 .consumeWindowInsets(PaddingValues(bottom = paddingValues.calculateBottomPadding()))
         ) {
             if (isLoading) {
+                var isLoadingSlowly by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    delay(300.milliseconds)
+                    isLoadingSlowly = true
+                }
                 Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    if (isLoadingSlowly) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else {
                 EditorScreen(

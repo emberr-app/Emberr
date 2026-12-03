@@ -681,10 +681,10 @@ fun EmberrApp(
                             }
                         ) { backStackEntry ->
                             val routedNoteId = backStackEntry.savedStateHandle.get<String>("noteId") ?: ""
-                            val routedNoteKind by produceState<NoteKind?>(initialValue = null, routedNoteId) {
-                                value = noteRepository.getNoteById(routedNoteId)?.kind ?: NoteKind.NOTE
+                            val noteToOpen by produceState<com.emberr.presentation.home.note.NoteToOpen?>(initialValue = null, routedNoteId) {
+                                value = com.emberr.presentation.home.note.loadNoteToOpen(noteRepository, routedNoteId)
                             }
-                            when (routedNoteKind) {
+                            when (noteToOpen?.kind) {
                                 NoteKind.CANVAS -> CanvasScreen(
                                     noteId = routedNoteId,
                                     onNavigateBack = { if (!navController.popBackStack()) onExitApp() }
@@ -695,6 +695,7 @@ fun EmberrApp(
                                 }
                                 NoteKind.NOTE, NoteKind.DATABASE -> com.emberr.presentation.home.note.NoteScreen(
                                     noteId = routedNoteId,
+                                    preloadedNote = noteToOpen?.preloaded,
                                     onNavigateBack = { if (!navController.popBackStack()) onExitApp() },
                                     onNavigateToEditor = { subNoteId ->
                                         navController.navigate(Screen.Note.createRoute(subNoteId))

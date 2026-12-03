@@ -397,7 +397,7 @@ val sharedModule = module {
             appScope = get(named("AppScope"))
         )
     }
-    viewModel {
+    viewModel { parameters ->
         com.emberr.presentation.home.note.NoteEditorViewModel(
             repository = get(),
             mediaStorageHelper = get(),
@@ -408,7 +408,8 @@ val sharedModule = module {
             deviceTableLayoutStore = get(),
             movieTitleSource = get(),
             peopleRepository = get(),
-            canvasRepository = get()
+            canvasRepository = get(),
+            preloadedNote = parameters.getOrNull()
         )
     }
     viewModel {
