@@ -1,5 +1,6 @@
 package com.emberr.presentation.shared.components
 
+import com.emberr.ui.theme.LocalAppIsDark
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -104,6 +105,7 @@ private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
 private const val MobileMenuScrimAlpha = 0.3f
+private const val MobileMenuDarkScrimAlpha = 0.4f
 private const val MobileMenuScrimFadeMillis = 150
 private const val MobileMenuHoldToOpenMillis = 250L
 private const val MobileMenuHighlightFadeMillis = 90
@@ -162,8 +164,9 @@ val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { nul
 
 @Composable
 fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) {
+    val shownScrimAlpha = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
     val scrimAlpha by animateFloatAsState(
-        targetValue = if (state.isShown || state.isHeldBySheet) MobileMenuScrimAlpha else 0f,
+        targetValue = if (state.isShown || state.isHeldBySheet) shownScrimAlpha else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)
     )
     val cutoutFill by animateFloatAsState(
