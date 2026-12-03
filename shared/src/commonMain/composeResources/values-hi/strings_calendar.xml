@@ -101,20 +101,17 @@
     <string name="calendar_could_not_search_places">अभी स्थान नहीं खोजे जा सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="calendar_add_a_description">विवरण जोड़ें</string>
     <string name="calendar_delete_event">इवेंट मिटाएँ</string>
-    <string name="calendar_duration">अवधि</string>
     <string name="calendar_custom_end_time">खत्म होने का अपना समय…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d दिन</item>
         <item quantity="other">%1$d दिन</item>
     </plurals>
     <string name="calendar_no_reminder">कोई रिमाइंडर नहीं</string>
-    <string name="calendar_reminder">रिमाइंडर</string>
     <string name="calendar_reminder_at_time">%1$s बजे</string>
     <string name="calendar_reminder_on_each_day">हर दिन</string>
     <string name="calendar_reminder_on_this_day">इसी दिन</string>
     <string name="calendar_pick_a_time">समय चुनें…</string>
     <string name="calendar_no_category">कोई श्रेणी नहीं</string>
-    <string name="calendar_category">श्रेणी</string>
     <string name="calendar_people">लोग</string>
     <plurals name="calendar_people_count">
         <item quantity="one">%1$d व्यक्ति</item>
@@ -123,7 +120,6 @@
     <string name="calendar_does_not_repeat">दोहराता नहीं है</string>
     <string name="calendar_fewer_details">कम जानकारी</string>
     <string name="calendar_add_details">जानकारी जोड़ें</string>
-    <string name="calendar_repeat">दोहराएँ</string>
     <string name="calendar_repeat_never">कभी नहीं</string>
     <string name="calendar_repeat_custom">अपने हिसाब से…</string>
     <string name="calendar_custom_repeat">अपने हिसाब से दोहराएँ</string>

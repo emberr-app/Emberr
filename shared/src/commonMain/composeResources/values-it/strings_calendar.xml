@@ -101,20 +101,17 @@
     <string name="calendar_could_not_search_places">Impossibile cercare luoghi in questo momento. Controlla la connessione e riprova.</string>
     <string name="calendar_add_a_description">Aggiungi una descrizione</string>
     <string name="calendar_delete_event">Elimina evento</string>
-    <string name="calendar_duration">Durata</string>
     <string name="calendar_custom_end_time">Ora di fine personalizzata…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d giorno</item>
         <item quantity="other">%1$d giorni</item>
     </plurals>
     <string name="calendar_no_reminder">Nessun promemoria</string>
-    <string name="calendar_reminder">Promemoria</string>
     <string name="calendar_reminder_at_time">Alle %1$s</string>
     <string name="calendar_reminder_on_each_day">Ogni giorno</string>
     <string name="calendar_reminder_on_this_day">In questo giorno</string>
     <string name="calendar_pick_a_time">Scegli un orario…</string>
     <string name="calendar_no_category">Nessuna categoria</string>
-    <string name="calendar_category">Categoria</string>
     <string name="calendar_people">Persone</string>
     <plurals name="calendar_people_count">
         <item quantity="one">%1$d persona</item>
@@ -123,7 +120,6 @@
     <string name="calendar_does_not_repeat">Non si ripete</string>
     <string name="calendar_fewer_details">Meno dettagli</string>
     <string name="calendar_add_details">Aggiungi dettagli</string>
-    <string name="calendar_repeat">Ripeti</string>
     <string name="calendar_repeat_never">Mai</string>
     <string name="calendar_repeat_custom">Personalizzato…</string>
     <string name="calendar_custom_repeat">Ripetizione personalizzata</string>

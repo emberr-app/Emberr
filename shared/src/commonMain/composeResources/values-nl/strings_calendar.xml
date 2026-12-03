@@ -101,20 +101,17 @@
     <string name="calendar_could_not_search_places">Plaatsen zoeken lukt nu niet. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="calendar_add_a_description">Beschrijving toevoegen</string>
     <string name="calendar_delete_event">Afspraak verwijderen</string>
-    <string name="calendar_duration">Duur</string>
     <string name="calendar_custom_end_time">Aangepaste eindtijd…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dagen</item>
     </plurals>
     <string name="calendar_no_reminder">Geen herinnering</string>
-    <string name="calendar_reminder">Herinnering</string>
     <string name="calendar_reminder_at_time">Om %1$s</string>
     <string name="calendar_reminder_on_each_day">Op elke dag</string>
     <string name="calendar_reminder_on_this_day">Op deze dag</string>
     <string name="calendar_pick_a_time">Kies een tijd…</string>
     <string name="calendar_no_category">Geen categorie</string>
-    <string name="calendar_category">Categorie</string>
     <string name="calendar_people">Personen</string>
     <plurals name="calendar_people_count">
         <item quantity="one">%1$d persoon</item>
@@ -123,7 +120,6 @@
     <string name="calendar_does_not_repeat">Herhaalt niet</string>
     <string name="calendar_fewer_details">Minder details</string>
     <string name="calendar_add_details">Details toevoegen</string>
-    <string name="calendar_repeat">Herhalen</string>
     <string name="calendar_repeat_never">Nooit</string>
     <string name="calendar_repeat_custom">Aangepast…</string>
     <string name="calendar_custom_repeat">Aangepaste herhaling</string>

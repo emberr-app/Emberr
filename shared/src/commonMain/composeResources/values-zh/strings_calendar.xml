@@ -96,19 +96,16 @@
     <string name="calendar_could_not_search_places">暂时无法搜索地点。请检查网络连接后重试。</string>
     <string name="calendar_add_a_description">添加描述</string>
     <string name="calendar_delete_event">删除日程</string>
-    <string name="calendar_duration">时长</string>
     <string name="calendar_custom_end_time">自定义结束时间…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d 天</item>
     </plurals>
     <string name="calendar_no_reminder">不提醒</string>
-    <string name="calendar_reminder">提醒</string>
     <string name="calendar_reminder_at_time">在 %1$s</string>
     <string name="calendar_reminder_on_each_day">每天提醒</string>
     <string name="calendar_reminder_on_this_day">当天</string>
     <string name="calendar_pick_a_time">选择时间…</string>
     <string name="calendar_no_category">无类别</string>
-    <string name="calendar_category">类别</string>
     <string name="calendar_people">人物</string>
     <plurals name="calendar_people_count">
         <item quantity="other">%1$d 人</item>
@@ -116,7 +113,6 @@
     <string name="calendar_does_not_repeat">不重复</string>
     <string name="calendar_fewer_details">收起详情</string>
     <string name="calendar_add_details">添加详情</string>
-    <string name="calendar_repeat">重复</string>
     <string name="calendar_repeat_never">永不</string>
     <string name="calendar_repeat_custom">自定义…</string>
     <string name="calendar_custom_repeat">自定义重复</string>

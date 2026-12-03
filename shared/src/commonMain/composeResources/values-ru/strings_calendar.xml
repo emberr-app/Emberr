@@ -111,7 +111,6 @@
     <string name="calendar_could_not_search_places">Сейчас не удаётся найти места. Проверьте подключение и попробуйте снова.</string>
     <string name="calendar_add_a_description">Добавить описание</string>
     <string name="calendar_delete_event">Удалить событие</string>
-    <string name="calendar_duration">Длительность</string>
     <string name="calendar_custom_end_time">Своё время окончания…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d день</item>
@@ -120,13 +119,11 @@
         <item quantity="other">%1$d дня</item>
     </plurals>
     <string name="calendar_no_reminder">Без напоминания</string>
-    <string name="calendar_reminder">Напоминание</string>
     <string name="calendar_reminder_at_time">В %1$s</string>
     <string name="calendar_reminder_on_each_day">В каждый день</string>
     <string name="calendar_reminder_on_this_day">В этот день</string>
     <string name="calendar_pick_a_time">Выбрать время…</string>
     <string name="calendar_no_category">Без категории</string>
-    <string name="calendar_category">Категория</string>
     <string name="calendar_people">Люди</string>
     <plurals name="calendar_people_count">
         <item quantity="one">%1$d человек</item>
@@ -137,7 +134,6 @@
     <string name="calendar_does_not_repeat">Не повторяется</string>
     <string name="calendar_fewer_details">Меньше деталей</string>
     <string name="calendar_add_details">Добавить детали</string>
-    <string name="calendar_repeat">Повторять</string>
     <string name="calendar_repeat_never">Никогда</string>
     <string name="calendar_repeat_custom">Настроить…</string>
     <string name="calendar_custom_repeat">Свой повтор</string>

@@ -96,19 +96,16 @@
     <string name="calendar_could_not_search_places">지금은 장소를 검색할 수 없어요. 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="calendar_add_a_description">설명 추가</string>
     <string name="calendar_delete_event">일정 삭제</string>
-    <string name="calendar_duration">기간</string>
     <string name="calendar_custom_end_time">종료 시간 직접 설정…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d일</item>
     </plurals>
     <string name="calendar_no_reminder">알림 없음</string>
-    <string name="calendar_reminder">알림</string>
     <string name="calendar_reminder_at_time">%1$s에</string>
     <string name="calendar_reminder_on_each_day">날마다</string>
     <string name="calendar_reminder_on_this_day">당일</string>
     <string name="calendar_pick_a_time">시간 선택…</string>
     <string name="calendar_no_category">카테고리 없음</string>
-    <string name="calendar_category">카테고리</string>
     <string name="calendar_people">사람</string>
     <plurals name="calendar_people_count">
         <item quantity="other">%1$d명</item>
@@ -116,7 +113,6 @@
     <string name="calendar_does_not_repeat">반복 안 함</string>
     <string name="calendar_fewer_details">간단히 보기</string>
     <string name="calendar_add_details">세부정보 추가</string>
-    <string name="calendar_repeat">반복</string>
     <string name="calendar_repeat_never">안 함</string>
     <string name="calendar_repeat_custom">사용자 지정…</string>
     <string name="calendar_custom_repeat">사용자 지정 반복</string>

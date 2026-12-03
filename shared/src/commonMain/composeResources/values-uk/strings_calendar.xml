@@ -111,7 +111,6 @@
     <string name="calendar_could_not_search_places">Зараз не вдається знайти місця. Перевірте з'єднання та спробуйте ще раз.</string>
     <string name="calendar_add_a_description">Додати опис</string>
     <string name="calendar_delete_event">Видалити подію</string>
-    <string name="calendar_duration">Тривалість</string>
     <string name="calendar_custom_end_time">Свій час завершення…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d день</item>
@@ -120,13 +119,11 @@
         <item quantity="other">%1$d дня</item>
     </plurals>
     <string name="calendar_no_reminder">Без нагадування</string>
-    <string name="calendar_reminder">Нагадування</string>
     <string name="calendar_reminder_at_time">О %1$s</string>
     <string name="calendar_reminder_on_each_day">Щодня</string>
     <string name="calendar_reminder_on_this_day">У цей день</string>
     <string name="calendar_pick_a_time">Вибрати час…</string>
     <string name="calendar_no_category">Без категорії</string>
-    <string name="calendar_category">Категорія</string>
     <string name="calendar_people">Люди</string>
     <plurals name="calendar_people_count">
         <item quantity="one">%1$d людина</item>
@@ -137,7 +134,6 @@
     <string name="calendar_does_not_repeat">Не повторюється</string>
     <string name="calendar_fewer_details">Менше деталей</string>
     <string name="calendar_add_details">Додати деталі</string>
-    <string name="calendar_repeat">Повторювати</string>
     <string name="calendar_repeat_never">Ніколи</string>
     <string name="calendar_repeat_custom">Власний…</string>
     <string name="calendar_custom_repeat">Власне повторення</string>
