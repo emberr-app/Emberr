@@ -3,6 +3,7 @@ package com.emberr.presentation
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.zIndex
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -47,6 +49,8 @@ import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.BottomBarInputState
 import com.emberr.presentation.shared.components.LocalBottomBarInput
+import com.emberr.presentation.shared.components.MobileMenuScrimFadeMillis
+import com.emberr.presentation.shared.components.shownMobileMenuScrimAlpha
 import com.emberr.presentation.shared.components.LocalMobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuScrimState
@@ -1384,6 +1388,23 @@ fun EmberrApp(
                                 .navigationBarsPadding()
                                 .padding(bottom = updatePeekBottomGap)
                         )
+
+                        val bottomBarInputDimAlpha by animateFloatAsState(
+                            targetValue = if (bottomBarInput.request != null) shownMobileMenuScrimAlpha() else 0f,
+                            animationSpec = tween(MobileMenuScrimFadeMillis)
+                        )
+                        if (bottomBarInputDimAlpha > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .zIndex(BOTTOM_BAR_ABOVE_OVERLAYS_Z_INDEX)
+                                    .background(Color.Black.copy(alpha = bottomBarInputDimAlpha))
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) { bottomBarInput.cancel() }
+                            )
+                        }
 
                         AnimatedVisibility(
                             visible = isBottomBarVisible,

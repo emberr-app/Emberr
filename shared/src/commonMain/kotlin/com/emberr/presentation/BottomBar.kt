@@ -118,7 +118,6 @@ private val BOTTOM_BAR_INPUT_CONFIRM_GAP = 8.dp
 private val BOTTOM_BAR_INPUT_CONFIRM_ICON_SIZE = 20.dp
 private const val BOTTOM_BAR_INPUT_DISABLED_ALPHA = 0.4f
 private val BOTTOM_BAR_INPUT_CAPTION_GAP = 8.dp
-private const val BOTTOM_BAR_INPUT_CAPTION_ALPHA = 0.7f
 
 private sealed interface BottomBarMode {
     data object Navigation : BottomBarMode
@@ -449,7 +448,7 @@ private fun BottomBarInputCaption(caption: String, hazeState: HazeState) {
     Text(
         text = caption,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = BOTTOM_BAR_INPUT_CAPTION_ALPHA),
+        color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
