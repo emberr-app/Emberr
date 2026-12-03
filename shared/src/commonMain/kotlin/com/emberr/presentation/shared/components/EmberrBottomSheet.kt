@@ -175,7 +175,6 @@ fun EmberrBottomSheet(
 
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides SheetBringIntoViewSpec,
-        LocalBottomBarInput provides null,
         LocalMobileMenuScrim provides null
     ) {
         if (isDesktopPlatform) {
@@ -382,7 +381,7 @@ private fun EmberrModalBottomSheet(
             shouldDismissOnBackPress = false
         )
     ) {
-        IgnoreKeyboardWhileWindowUnfocused()
+        IgnoreKeyboardWhileAnotherSheetIsFocused()
         KmpBackHandler(enabled = true) {
             if (!latestIsDismissible) return@KmpBackHandler
             coroutineScope.launch {
