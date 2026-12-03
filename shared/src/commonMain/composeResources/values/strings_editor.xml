@@ -218,6 +218,9 @@
     <string name="editor_table_content_phone">Phone</string>
     <string name="editor_table_content_email">Email</string>
     <string name="editor_table_reset_style">Reset style</string>
+    <string name="editor_table_insert">Insert</string>
+    <string name="editor_table_move">Move</string>
+    <string name="editor_table_style">Style</string>
 
     <string name="editor_loading">Loading...</string>
     <string name="editor_cover_image">Cover Image</string>

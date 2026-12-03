@@ -218,6 +218,9 @@
     <string name="editor_table_content_phone">Telefoon</string>
     <string name="editor_table_content_email">E-mail</string>
     <string name="editor_table_reset_style">Opmaak herstellen</string>
+    <string name="editor_table_insert">Invoegen</string>
+    <string name="editor_table_move">Verplaatsen</string>
+    <string name="editor_table_style">Opmaak</string>
 
     <string name="editor_loading">Laden...</string>
     <string name="editor_cover_image">Omslagafbeelding</string>

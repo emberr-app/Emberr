@@ -212,6 +212,9 @@
     <string name="editor_table_content_phone">Телефон</string>
     <string name="editor_table_content_email">Эл. почта</string>
     <string name="editor_table_reset_style">Сбросить оформление</string>
+    <string name="editor_table_insert">Вставить</string>
+    <string name="editor_table_move">Переместить</string>
+    <string name="editor_table_style">Оформление</string>
     <string name="editor_loading">Загрузка...</string>
     <string name="editor_cover_image">Обложка</string>
     <string name="editor_show_icon">Показать значок</string>

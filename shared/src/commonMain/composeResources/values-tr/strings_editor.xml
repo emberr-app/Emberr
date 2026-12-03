@@ -218,6 +218,9 @@
     <string name="editor_table_content_phone">Telefon</string>
     <string name="editor_table_content_email">E-posta</string>
     <string name="editor_table_reset_style">Biçimi sıfırla</string>
+    <string name="editor_table_insert">Ekle</string>
+    <string name="editor_table_move">Taşı</string>
+    <string name="editor_table_style">Biçim</string>
 
     <string name="editor_loading">Yükleniyor...</string>
     <string name="editor_cover_image">Kapak görseli</string>

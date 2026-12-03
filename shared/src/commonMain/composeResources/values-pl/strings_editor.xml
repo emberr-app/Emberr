@@ -220,6 +220,9 @@
     <string name="editor_table_content_phone">Telefon</string>
     <string name="editor_table_content_email">E-mail</string>
     <string name="editor_table_reset_style">Resetuj styl</string>
+    <string name="editor_table_insert">Wstaw</string>
+    <string name="editor_table_move">Przenieś</string>
+    <string name="editor_table_style">Styl</string>
 
     <string name="editor_loading">Wczytywanie...</string>
     <string name="editor_cover_image">Okładka</string>

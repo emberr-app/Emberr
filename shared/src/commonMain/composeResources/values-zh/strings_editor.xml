@@ -217,6 +217,9 @@
     <string name="editor_table_content_phone">电话</string>
     <string name="editor_table_content_email">电子邮件</string>
     <string name="editor_table_reset_style">重置样式</string>
+    <string name="editor_table_insert">插入</string>
+    <string name="editor_table_move">移动</string>
+    <string name="editor_table_style">样式</string>
 
     <string name="editor_loading">正在加载...</string>
     <string name="editor_cover_image">封面图片</string>

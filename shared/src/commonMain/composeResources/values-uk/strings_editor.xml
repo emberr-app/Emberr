@@ -220,6 +220,9 @@
     <string name="editor_table_content_phone">Телефон</string>
     <string name="editor_table_content_email">Email</string>
     <string name="editor_table_reset_style">Скинути стиль</string>
+    <string name="editor_table_insert">Вставити</string>
+    <string name="editor_table_move">Перемістити</string>
+    <string name="editor_table_style">Стиль</string>
 
     <string name="editor_loading">Завантаження...</string>
     <string name="editor_cover_image">Обкладинка</string>
