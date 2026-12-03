@@ -68,6 +68,8 @@ import com.emberr.presentation.shared.components.MobileMenuScrimState
 import com.emberr.presentation.shared.components.ReminderPresetMenu
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.TimePresetMenu
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
@@ -420,6 +422,7 @@ private fun ReminderChip(icon: Painter, label: String, menuAnchor: MobileMenuAnc
         modifier = Modifier
             .padding(top = 4.dp)
             .mobileMenuTrigger(menuAnchor, cutoutShape = RoundedCornerShape(6.dp))
+            .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor, onOpen = onClick))
             .clip(RoundedCornerShape(6.dp))
             .background(chipColor.copy(alpha = 0.06f))
             .clickable(onClick = onClick)

@@ -38,6 +38,8 @@ import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.ReminderPresetMenu
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.TimePresetMenu
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
@@ -150,6 +152,7 @@ internal fun ColumnScope.CheckboxReminderRow(
                     Row(
                         modifier = Modifier
                             .mobileMenuTrigger(dateMenuAnchor, cutoutShape = RoundedCornerShape(5.dp))
+                            .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(dateMenuAnchor) { pickerState.showPresetMenu = true })
                             .clip(RoundedCornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surface)
                             .clickable { pickerState.showPresetMenu = true }
@@ -190,6 +193,7 @@ internal fun ColumnScope.CheckboxReminderRow(
                     Row(
                         modifier = Modifier
                             .mobileMenuTrigger(timeMenuAnchor, cutoutShape = RoundedCornerShape(5.dp))
+                            .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(timeMenuAnchor) { pickerState.showTimePresetMenu = true })
                             .clip(RoundedCornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surface)
                             .clickable { pickerState.showTimePresetMenu = true }
