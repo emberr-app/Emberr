@@ -166,8 +166,8 @@ fun EmberrBottomSheet(
     val takesOverMenuDim = remember(expanded) { expanded && !isDesktopPlatform && menuScrim?.isShown == true }
     if (takesOverMenuDim && menuScrim != null) {
         DisposableEffect(menuScrim) {
-            menuScrim.isHeldBySheet = true
-            onDispose { menuScrim.isHeldBySheet = false }
+            menuScrim.isHeldByNextLayer = true
+            onDispose { menuScrim.isHeldByNextLayer = false }
         }
     }
     val showsSheet = if (isDesktopPlatform) expanded else rememberShowAfterKeyboardCloses(isRequested = expanded)

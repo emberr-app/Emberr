@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,13 +68,13 @@ import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.home.note.NoteEditorViewModel
 import com.emberr.presentation.home.note.NoteScreen
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
@@ -819,10 +818,7 @@ internal fun PersonActionsMenu(
         EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = cutoutShape) {
             options.forEach { option ->
                 if (option.color != null) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                    )
+                    EmberrMobileMenuDivider()
                 }
                 EmberrMobileMenuOption(
                     label = option.label,

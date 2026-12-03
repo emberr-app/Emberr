@@ -226,7 +226,7 @@ fun VoiceTaskDialog(
                                             reminder = task.timestamp,
                                             today = today,
                                             timeZone = timeZone,
-                                            onReminderPickerOpen = onTaskEditStart,
+                                            onReminderMenuOpen = onTaskEditStart,
                                             onReminderChange = { reminder -> onTaskReminderChange(index, reminder) },
                                             onEditStart = {
                                                 editingTaskIndex = index
@@ -282,7 +282,7 @@ private fun EditableVoiceTaskRow(
     reminder: Long?,
     today: LocalDate,
     timeZone: TimeZone,
-    onReminderPickerOpen: () -> Unit,
+    onReminderMenuOpen: () -> Unit,
     onReminderChange: (Long?) -> Unit,
     onEditStart: () -> Unit,
     onEditEnd: () -> Unit,
@@ -316,7 +316,7 @@ private fun EditableVoiceTaskRow(
                             tomorrowLabel = stringResource(Res.string.voice_tomorrow)
                         ),
                         menuAnchor = dateMenuAnchor,
-                        onClick = { onReminderPickerOpen(); isDateMenuOpen = true }
+                        onClick = { onReminderMenuOpen(); isDateMenuOpen = true }
                     )
                     ReminderPresetMenu(
                         anchor = dateMenuAnchor,
@@ -341,7 +341,7 @@ private fun EditableVoiceTaskRow(
                             addTimeLabel = stringResource(Res.string.voice_add_time)
                         ),
                         menuAnchor = timeMenuAnchor,
-                        onClick = { onReminderPickerOpen(); isTimeMenuOpen = true }
+                        onClick = { onReminderMenuOpen(); isTimeMenuOpen = true }
                     )
                     TimePresetMenu(
                         anchor = timeMenuAnchor,

@@ -53,7 +53,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.emberr.presentation.shared.components.drawEdgesInside
-import com.emberr.presentation.shared.components.drawSidesOutside
+import com.emberr.presentation.shared.components.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.wholePixelLineWidth
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -167,7 +167,7 @@ internal fun Modifier.databaseGutterLines(color: Color): Modifier = drawBehind {
 
 private fun Modifier.databaseTableOutline(color: Color, drawsBottomLine: Boolean): Modifier = drawBehind {
     val lineWidth = wholePixelLineWidth(DatabaseTableBorderWidth)
-    drawSidesOutside(color, lineWidth)
+    drawTopAndSidesOutside(color, lineWidth)
     drawEdgesInside(color, lineWidth, bottom = drawsBottomLine)
 }
 

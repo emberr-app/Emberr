@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import com.emberr.presentation.shared.components.PhrasePart
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.phraseParts
 import com.emberr.presentation.shared.components.shownFolderName
 import com.emberr.presentation.shared.components.shownNoteTitle
@@ -1642,10 +1643,7 @@ private fun NewNoteMobileMenu(
             icon = { NewNoteMenuIcon(Res.drawable.group) },
             onClick = { onCreateNote(NoteKind.CANVAS) }
         )
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
+        EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.home_templates),
             icon = { NewNoteMenuIcon(Res.drawable.template) },
@@ -1947,10 +1945,7 @@ private fun SortMobileMenu(
             isSelected = currentSortType == SortType.MANUAL,
             onClick = { onSortChanged(SortType.MANUAL, currentSortOrder) }
         )
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
+        EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.home_sort_ascending),
             isSelected = currentSortOrder == SortOrder.ASCENDING,

@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,13 +32,16 @@ import com.emberr.domain.model.DatabaseCellStyle
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.wholePixelWidth
+import com.emberr.presentation.shared.components.ColumnWidthSlider
+import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
+import com.emberr.presentation.shared.components.rememberSheetSlot
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
@@ -60,6 +61,7 @@ import emberr.shared.generated.resources.square_check
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.DrawableResource
 import emberr.shared.generated.resources.database_add_property
+import emberr.shared.generated.resources.database_column_width
 import emberr.shared.generated.resources.database_cell_actions
 import emberr.shared.generated.resources.database_delete_row
 import emberr.shared.generated.resources.database_duplicate_row
@@ -103,8 +105,7 @@ internal fun DatabaseCellWithActions(
     var showsActions by remember { mutableStateOf(false) }
     val tapAnchor = rememberMenuTapAnchor()
     val menuAnchor = rememberMobileMenuAnchor()
-    var openSheet by remember { mutableStateOf<DatabaseCellSheet?>(null) }
-    var shownSheet by remember { mutableStateOf<DatabaseCellSheet?>(null) }
+    val actionSheet = rememberSheetSlot<DatabaseCellSheet>()
     val latestRunAfterKeyboardCloses by rememberUpdatedState(runAfterKeyboardCloses)
     val backgroundColor = databaseBackgroundColorNamed(style.backgroundColorName)
 
@@ -133,7 +134,7 @@ internal fun DatabaseCellWithActions(
                     }
                 }
             )
-            .then(if (showsActions) Modifier.border(wholePixelWidth(1.5.dp), MaterialTheme.colorScheme.primary) else Modifier)
+            .then(if (showsActions) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary) else Modifier)
     ) {
         cell()
 
@@ -164,22 +165,19 @@ internal fun DatabaseCellWithActions(
                 onWidthChosen = onWidthChosen,
                 onSelectRow = onSelectRow,
                 editor = editor,
-                onOpenSheet = { sheet ->
-                    shownSheet = sheet
-                    openSheet = sheet
-                },
+                onOpenSheet = actionSheet::open,
                 onDismiss = { showsActions = false }
             )
-            shownSheet?.let { sheet ->
+            actionSheet.shownSheet?.let { sheet ->
                 DatabaseCellActionSheet(
                     sheet = sheet,
-                    expanded = openSheet != null,
+                    expanded = actionSheet.isOpen,
                     block = block,
                     rowNoteId = rowNoteId,
                     column = column,
                     rowCount = rowCount,
                     editor = editor,
-                    onDismiss = { openSheet = null }
+                    onDismiss = actionSheet::close
                 )
             }
         }
@@ -226,18 +224,15 @@ private fun DatabaseCellActionsMobileMenu(
     onOpenSheet: (DatabaseCellSheet) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val places = DatabaseCellPlaces(block, rowNoteId, column, shownRowIds)
-    val viewId = places.view.id
-    var openSubmenu by remember { mutableStateOf<DatabaseCellSubmenu?>(null) }
-    LaunchedEffect(expanded) {
-        if (!expanded) openSubmenu = null
-    }
+    var openSubmenu by remember(expanded) { mutableStateOf<DatabaseCellSubmenu?>(null) }
     fun closeMenuAnd(action: () -> Unit) {
         onDismiss()
         action()
     }
 
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = RectangleShape) {
+        val places = DatabaseCellPlaces(block, rowNoteId, column, shownRowIds)
+        val viewId = places.view.id
         EmberrMobileSubmenuOption(
             label = stringResource(Res.string.editor_table_insert),
             icon = { DatabaseOptionIcon(Res.drawable.plus) },
@@ -321,9 +316,16 @@ private fun DatabaseCellActionsMobileMenu(
                 )
             }
         }
-        DatabaseMobileMenuDivider()
-        DatabaseColumnWidthSlider(width = width, onWidthDragged = onWidthDragged, onWidthChosen = onWidthChosen)
-        DatabaseMobileMenuDivider()
+        EmberrMobileMenuDivider()
+        ColumnWidthSlider(
+            label = stringResource(Res.string.database_column_width),
+            width = width,
+            widthRange = MinimumColumnWidth..MaximumColumnWidth,
+            onWidthDragged = onWidthDragged,
+            onWidthChosen = onWidthChosen,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        EmberrMobileMenuDivider()
         DatabaseMenuOption(
             label = stringResource(Res.string.database_duplicate_row),
             icon = { DatabaseOptionIcon(Res.drawable.copy) },
@@ -334,7 +336,7 @@ private fun DatabaseCellActionsMobileMenu(
             icon = { DatabaseOptionIcon(Res.drawable.square_check) },
             onClick = { closeMenuAnd(onSelectRow) }
         )
-        DatabaseMobileMenuDivider()
+        EmberrMobileMenuDivider()
         DatabaseMenuOption(
             label = stringResource(Res.string.database_delete_row),
             icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
@@ -406,14 +408,6 @@ private fun DatabaseStyleTarget.label(): StringResource = when (this) {
     DatabaseStyleTarget.COLUMN -> Res.string.database_style_column
 }
 
-@Composable
-private fun DatabaseMobileMenuDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-    )
-}
-
 private suspend fun PointerInputScope.detectCellLongPress(onLongPress: () -> Unit) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -447,27 +441,18 @@ private fun DatabaseCellActionsMenu(
     onDismiss: () -> Unit
 ) {
     val places = DatabaseCellPlaces(block, rowNoteId, column, shownRowIds)
-    val view = places.view
-    val canPlaceRows = places.canPlaceRows
-    val rowAbove = places.rowAbove
-    val rowBelow = places.rowBelow
-    val isPropertyColumn = places.isPropertyColumn
-    val columnToTheLeft = places.columnToTheLeft
-    val columnToTheRight = places.columnToTheRight
-    val columnAfterThisOne = places.columnAfterThisOne
-    val canMoveSomething = places.canMoveSomething
 
     DatabaseMenu(expanded = expanded, title = stringResource(Res.string.database_cell_actions), onDismiss = onDismiss) { closeAnd ->
-        if (canPlaceRows) {
+        if (places.canPlaceRows) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_insert_row_above),
                 icon = { DatabaseOptionIcon(Res.drawable.arrow_up) },
-                onClick = { closeAnd { editor.insertRow(block.id, view.id, shownRowIds, rowNoteId, isAfter = false) } }
+                onClick = { closeAnd { editor.insertRow(block.id, places.view.id, shownRowIds, rowNoteId, isAfter = false) } }
             )
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_insert_row_below),
                 icon = { DatabaseOptionIcon(Res.drawable.arrow_down) },
-                onClick = { closeAnd { editor.insertRow(block.id, view.id, shownRowIds, rowNoteId, isAfter = true) } }
+                onClick = { closeAnd { editor.insertRow(block.id, places.view.id, shownRowIds, rowNoteId, isAfter = true) } }
             )
         }
         DatabaseInsertColumnOption(
@@ -484,40 +469,40 @@ private fun DatabaseCellActionsMenu(
             icon = Res.drawable.arrow_right,
             block = block,
             rowCount = rowCount,
-            beforeColumn = columnAfterThisOne,
+            beforeColumn = places.columnAfterThisOne,
             editor = editor,
             closeMenuAnd = closeAnd
         )
 
-        if (canMoveSomething) {
+        if (places.canMoveSomething) {
             DatabaseMenuSectionDivider()
         }
-        if (rowAbove != null) {
+        if (places.rowAbove != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_row_up),
                 icon = { DatabaseOptionIcon(Res.drawable.move_up) },
-                onClick = { closeAnd { editor.moveRow(block.id, view.id, shownRowIds, rowNoteId, rowAbove, isAfter = false) } }
+                onClick = { closeAnd { editor.moveRow(block.id, places.view.id, shownRowIds, rowNoteId, places.rowAbove, isAfter = false) } }
             )
         }
-        if (rowBelow != null) {
+        if (places.rowBelow != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_row_down),
                 icon = { DatabaseOptionIcon(Res.drawable.move_down) },
-                onClick = { closeAnd { editor.moveRow(block.id, view.id, shownRowIds, rowNoteId, rowBelow, isAfter = true) } }
+                onClick = { closeAnd { editor.moveRow(block.id, places.view.id, shownRowIds, rowNoteId, places.rowBelow, isAfter = true) } }
             )
         }
-        if (columnToTheLeft != null) {
+        if (places.columnToTheLeft != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_column_left),
                 icon = { DatabaseOptionIcon(Res.drawable.move_left) },
-                onClick = { closeAnd { editor.moveColumnBefore(block.id, column, columnToTheLeft) } }
+                onClick = { closeAnd { editor.moveColumnBefore(block.id, column, places.columnToTheLeft) } }
             )
         }
-        if (columnToTheRight != null) {
+        if (places.columnToTheRight != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_column_right),
                 icon = { DatabaseOptionIcon(Res.drawable.move_right) },
-                onClick = { closeAnd { editor.moveColumnBefore(block.id, columnToTheRight, column) } }
+                onClick = { closeAnd { editor.moveColumnBefore(block.id, places.columnToTheRight, column) } }
             )
         }
 
@@ -528,7 +513,7 @@ private fun DatabaseCellActionsMenu(
         DatabaseMenuOption(
             label = stringResource(Res.string.database_duplicate_row),
             icon = { DatabaseOptionIcon(Res.drawable.copy) },
-            onClick = { closeAnd { editor.duplicateRow(block.id, view.id, shownRowIds, rowNoteId) } }
+            onClick = { closeAnd { editor.duplicateRow(block.id, places.view.id, shownRowIds, rowNoteId) } }
         )
         DatabaseMenuOption(
             label = stringResource(Res.string.database_select_row),
@@ -541,7 +526,7 @@ private fun DatabaseCellActionsMenu(
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeAnd { editor.deleteRow(rowNoteId) } }
         )
-        if (isPropertyColumn) {
+        if (places.isPropertyColumn) {
             DatabaseMenuLayer(
                 title = stringResource(Res.string.database_remove_column),
                 showsCloseButton = false,

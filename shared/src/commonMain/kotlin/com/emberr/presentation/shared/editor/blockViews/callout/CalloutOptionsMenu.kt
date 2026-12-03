@@ -1,12 +1,9 @@
 package com.emberr.presentation.shared.editor.blockViews.callout
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.orHighContrastLine
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -65,12 +62,9 @@ fun CalloutOptionsMenu(
             }
         }
     } else {
-        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, leftShift = -CalloutMenuRightShift) {
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, fixedLeftShift = -CalloutMenuRightShift) {
             EmberrMobileMenuOption(label = stringResource(Res.string.editor_callout_foldable), onClick = toggleFoldable, trailing = foldableSwitch)
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
+            EmberrMobileMenuDivider()
             CalloutType.entries.forEach { calloutType ->
                 EmberrMobileMenuOption(
                     label = calloutType.displayName(),

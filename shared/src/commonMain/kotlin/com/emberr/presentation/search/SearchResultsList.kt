@@ -1,6 +1,7 @@
 package com.emberr.presentation.search
 
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import androidx.compose.ui.platform.LocalViewConfiguration
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
@@ -9,8 +10,6 @@ import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.orHighContrastLine
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -309,10 +308,7 @@ private fun SearchResultOptionsMenu(
                 },
                 onClick = { closeMenuAnd(onToggleFavorite) }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.search_move_to_trash),
                 icon = { SearchResultOptionIcon(painterResource(Res.drawable.trash), MaterialTheme.colorScheme.error) },

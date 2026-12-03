@@ -36,8 +36,8 @@ fun EmberrAlertDialog(
     val takesOverMenuDim = remember { !isDesktopPlatform && menuScrim?.isShown == true }
     if (takesOverMenuDim && menuScrim != null) {
         DisposableEffect(menuScrim) {
-            menuScrim.isHeldBySheet = true
-            onDispose { menuScrim.isHeldBySheet = false }
+            menuScrim.isHeldByNextLayer = true
+            onDispose { menuScrim.isHeldByNextLayer = false }
         }
     }
     Dialog(
