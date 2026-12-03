@@ -51,7 +51,8 @@ class NoteEditorViewModel(
     deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
     peopleRepository: PeopleRepository,
-    private val canvasRepository: CanvasRepository
+    private val canvasRepository: CanvasRepository,
+    preloadedNote: PreloadedNote? = null
 ) : BaseEditorViewModel(repository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
 
     private val _isLoading = MutableStateFlow(true)
@@ -140,6 +141,25 @@ class NoteEditorViewModel(
                     adoptMetadataChangedOutsideEditor(storedMetadata)
                 }
         }
+        if (preloadedNote != null) {
+            val noteId = preloadedNote.metadata.noteId
+            currentlyLoadedNoteId = noteId
+            com.emberr.domain.util.eventbus.AiEventBus.activeNoteId = noteId
+            showLoadedNote(preloadedNote.metadata, preloadedNote.content)
+            _isLoading.value = false
+        }
+    }
+
+    private fun showLoadedNote(metadata: NoteMetadataEntity, content: NoteContent?) {
+        currentMetadata = metadata
+        _noteTitle.value = metadata.title
+        _noteIcon.value = metadata.icon
+        _isFavorite.value = metadata.isFavorite
+        _coverImagePath.value = metadata.coverImagePath
+        _showWordCount.value = metadata.showWordCount
+        _noteUpdatedAt.value = metadata.updatedAt
+        _isTemplate.value = metadata.isTemplate
+        _blocks.value = recalculateNumberedLists(content?.blocks.orEmpty().withSomewhereToType())
     }
 
     private fun List<NoteBlock>.withSomewhereToType(): List<NoteBlock> =
@@ -316,24 +336,9 @@ class NoteEditorViewModel(
                 }
                 editorDiskReconciler.forgetBlocksShown()
 
-                currentMetadata = repository.getNoteById(noteId)
-
-                if (currentMetadata != null) {
-                    _noteTitle.value = currentMetadata?.title ?: ""
-                    _noteIcon.value = currentMetadata?.icon
-                    _isFavorite.value = currentMetadata?.isFavorite ?: false
-                    _coverImagePath.value = currentMetadata?.coverImagePath
-                    _showWordCount.value = currentMetadata?.showWordCount ?: false
-                    _noteUpdatedAt.value = currentMetadata?.updatedAt ?: 0L
-                    _isTemplate.value = currentMetadata?.isTemplate ?: false
-
-                    val content = repository.getNoteContent(noteId)
-                    val existingBlocks = content?.blocks ?: emptyList()
-
-                    _blocks.value = recalculateNumberedLists(
-                        existingBlocks.withSomewhereToType()
-                    )
-                }
+                val metadata = repository.getNoteById(noteId)
+                currentMetadata = metadata
+                if (metadata != null) showLoadedNote(metadata, repository.getNoteContent(noteId))
                 isAiIndexDirty = false
                 lastIndexedContentHash = 0
             } finally {

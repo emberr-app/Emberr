@@ -117,6 +117,8 @@ import com.emberr.presentation.home.flattenFolderTree
 import com.emberr.presentation.home.rowsBetween
 import com.emberr.presentation.home.treeSelectionMenu
 import com.emberr.presentation.home.note.NoteScreen
+import com.emberr.presentation.home.note.NoteToOpen
+import com.emberr.presentation.home.note.loadNoteToOpen
 import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.home.overview.bookmarks.BookmarksScreen
 import com.emberr.presentation.home.overview.documents.DocumentsScreen
@@ -2038,16 +2040,17 @@ fun DesktopMainScreen(
                 PaneSidebarToggle(hazeState = hazeState)
             }
             is DetailPane.Note -> key(d.noteId) {
-                val noteKind by produceState<NoteKind?>(initialValue = null) {
-                    value = noteRepository.getNoteById(d.noteId)?.kind ?: NoteKind.NOTE
+                val noteToOpen by produceState<NoteToOpen?>(initialValue = null) {
+                    value = loadNoteToOpen(noteRepository, d.noteId)
                 }
-                when (noteKind) {
+                when (noteToOpen?.kind) {
                     NoteKind.CANVAS -> CanvasScreen(
                         noteId = d.noteId,
                         onNavigateBack = { closePaneFor(d) }
                     )
                     NoteKind.NOTE, NoteKind.DATABASE, NoteKind.PERSON -> NoteScreen(
                         noteId = d.noteId,
+                        preloadedNote = noteToOpen?.preloaded,
                         onNavigateBack = { closePaneFor(d) },
                         onSelectionModeChange = onSelectionModeChange,
                         onPickImage = onPickImage, onTakePhoto = onTakePhoto, onPickDocument = onPickDocument,
