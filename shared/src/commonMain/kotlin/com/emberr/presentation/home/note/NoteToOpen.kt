@@ -7,10 +7,10 @@ import com.emberr.domain.repository.NoteRepository
 
 class PreloadedNote(val metadata: NoteMetadataEntity, val content: NoteContent?)
 
-class NoteToOpen(val kind: NoteKind, val preloaded: PreloadedNote?)
+class NoteToOpen(val kind: NoteKind, val preloadedNote: PreloadedNote?)
 
 suspend fun loadNoteToOpen(noteRepository: NoteRepository, noteId: String): NoteToOpen {
-    val metadata = noteRepository.getNoteById(noteId) ?: return NoteToOpen(NoteKind.NOTE, preloaded = null)
-    if (metadata.kind == NoteKind.CANVAS) return NoteToOpen(NoteKind.CANVAS, preloaded = null)
+    val metadata = noteRepository.getNoteById(noteId) ?: return NoteToOpen(NoteKind.NOTE, preloadedNote = null)
+    if (metadata.kind == NoteKind.CANVAS) return NoteToOpen(NoteKind.CANVAS, preloadedNote = null)
     return NoteToOpen(metadata.kind, PreloadedNote(metadata, noteRepository.getNoteContent(noteId)))
 }

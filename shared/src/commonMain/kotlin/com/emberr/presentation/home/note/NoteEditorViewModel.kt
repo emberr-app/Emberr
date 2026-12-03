@@ -141,13 +141,14 @@ class NoteEditorViewModel(
                     adoptMetadataChangedOutsideEditor(storedMetadata)
                 }
         }
-        if (preloadedNote != null) {
-            val noteId = preloadedNote.metadata.noteId
-            currentlyLoadedNoteId = noteId
-            com.emberr.domain.util.eventbus.AiEventBus.activeNoteId = noteId
-            showLoadedNote(preloadedNote.metadata, preloadedNote.content)
-            _isLoading.value = false
-        }
+        if (preloadedNote != null) showPreloadedNote(preloadedNote)
+    }
+
+    private fun showPreloadedNote(note: PreloadedNote) {
+        currentlyLoadedNoteId = note.metadata.noteId
+        com.emberr.domain.util.eventbus.AiEventBus.activeNoteId = note.metadata.noteId
+        showLoadedNote(note.metadata, note.content)
+        _isLoading.value = false
     }
 
     private fun showLoadedNote(metadata: NoteMetadataEntity, content: NoteContent?) {
@@ -447,29 +448,44 @@ class NoteEditorViewModel(
     }
 
     fun moveToTrash(onMoved: () -> Unit) {
-        val meta = currentMetadata ?: return
+        val editedMeta = (currentMetadata ?: return).withDetailsFromEditor()
+        val trashedMeta = editedMeta.copy(trashedAt = System.currentTimeMillis())
         val snapshot = _blocks.value.toList()
-        val trashedMeta = meta.withDetailsFromEditor().copy(trashedAt = System.currentTimeMillis())
         currentMetadata = trashedMeta
         discardPendingWrites()
         onMoved()
 
         appScope.launch(Dispatchers.IO) {
             try {
-                SyncCoordinator.mutex.withLock {
-                    val reconciled = reconcileWithDisk(meta.noteId, snapshot)
-                    repository.saveNote(
-                        trashedMeta.copy(snippet = generateSnippet(reconciled)),
-                        NoteContent(blocks = reconciled)
-                    )
-                }
+                saveNoteOfClosedEditor(trashedMeta, snapshot)
                 withContext(Dispatchers.Main) { showNativeToast(movedToTrashMessage(trashedMeta.title)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
+                keepEditsOfNoteThatCouldNotBeTrashed(editedMeta.copy(updatedAt = System.currentTimeMillis()), snapshot)
                 withContext(Dispatchers.Main) { showNativeToast(couldNotMoveToTrashMessage()) }
             }
+        }
+    }
+
+    private suspend fun saveNoteOfClosedEditor(metadata: NoteMetadataEntity, blocks: List<NoteBlock>) {
+        SyncCoordinator.mutex.withLock {
+            val reconciled = reconcileWithDisk(metadata.noteId, blocks)
+            repository.saveNote(
+                metadata.copy(snippet = generateSnippet(reconciled)),
+                NoteContent(blocks = reconciled)
+            )
+        }
+    }
+
+    private suspend fun keepEditsOfNoteThatCouldNotBeTrashed(metadata: NoteMetadataEntity, blocks: List<NoteBlock>) {
+        try {
+            saveNoteOfClosedEditor(metadata, blocks)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

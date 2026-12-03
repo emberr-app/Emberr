@@ -695,7 +695,7 @@ fun EmberrApp(
                                 }
                                 NoteKind.NOTE, NoteKind.DATABASE -> com.emberr.presentation.home.note.NoteScreen(
                                     noteId = routedNoteId,
-                                    preloadedNote = noteToOpen?.preloaded,
+                                    preloadedNote = noteToOpen?.preloadedNote,
                                     onNavigateBack = { if (!navController.popBackStack()) onExitApp() },
                                     onNavigateToEditor = { subNoteId ->
                                         navController.navigate(Screen.Note.createRoute(subNoteId))

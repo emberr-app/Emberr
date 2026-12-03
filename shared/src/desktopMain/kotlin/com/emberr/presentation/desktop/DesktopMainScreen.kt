@@ -2050,7 +2050,7 @@ fun DesktopMainScreen(
                     )
                     NoteKind.NOTE, NoteKind.DATABASE, NoteKind.PERSON -> NoteScreen(
                         noteId = d.noteId,
-                        preloadedNote = noteToOpen?.preloaded,
+                        preloadedNote = noteToOpen?.preloadedNote,
                         onNavigateBack = { closePaneFor(d) },
                         onSelectionModeChange = onSelectionModeChange,
                         onPickImage = onPickImage, onTakePhoto = onTakePhoto, onPickDocument = onPickDocument,
