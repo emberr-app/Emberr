@@ -48,6 +48,8 @@ val emberrSoftBorderColor: Color
 fun Modifier.emberrBorder(shape: Shape, color: Color = emberrBorderColor): Modifier =
     border(width = emberrBorderWidth, color = color, shape = shape)
 
+val SelectedCellOutlineWidth = 1.5.dp
+
 @Composable
 fun wholePixelWidth(width: Dp): Dp = with(LocalDensity.current) { width.roundToPx().coerceAtLeast(1).toDp() }
 
@@ -56,18 +58,16 @@ fun DrawScope.wholePixelLineWidth(width: Dp): Float = width.toPx().roundToInt().
 fun DrawScope.drawEdgesInside(
     color: Color,
     lineWidth: Float,
-    top: Boolean = false,
     left: Boolean = false,
     right: Boolean = false,
     bottom: Boolean = false
 ) {
-    if (top) drawRect(color, Offset.Zero, Size(size.width, lineWidth))
     if (left) drawRect(color, Offset.Zero, Size(lineWidth, size.height))
     if (right) drawRect(color, Offset(size.width - lineWidth, 0f), Size(lineWidth, size.height))
     if (bottom) drawRect(color, Offset(0f, size.height - lineWidth), Size(size.width, lineWidth))
 }
 
-fun DrawScope.drawSidesOutside(color: Color, lineWidth: Float) {
+fun DrawScope.drawTopAndSidesOutside(color: Color, lineWidth: Float) {
     drawRect(color, Offset(-lineWidth, -lineWidth), Size(size.width + lineWidth * 2, lineWidth))
     drawRect(color, Offset(-lineWidth, 0f), Size(lineWidth, size.height))
     drawRect(color, Offset(size.width, 0f), Size(lineWidth, size.height))

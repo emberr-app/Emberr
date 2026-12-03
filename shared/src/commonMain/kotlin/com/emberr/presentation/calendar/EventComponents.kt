@@ -105,6 +105,7 @@ import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.shared.components.shownCategoryName
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.IconTooltip
@@ -1452,10 +1453,7 @@ private fun BoxScope.EventChoiceMenu(
             )
         }
         if (customTime != null) {
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(label = customTime.label, onClick = { showsCustomTimePicker = true })
         }
     }
@@ -1805,10 +1803,7 @@ private fun BoxScope.RepeatOptionsMenu(
         )
         EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_monthly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)) })
         EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_yearly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.YEARLY)) })
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
+        EmberrMobileMenuDivider()
         EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_custom), onClick = { showsCustomRepeat = true })
     }
 

@@ -1,6 +1,7 @@
 package com.emberr.presentation.home.note
 
 import com.emberr.presentation.shared.components.LocalBottomBarInput
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
@@ -170,7 +171,6 @@ import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.LocalEmberrSheetHeaderSpace
 import com.emberr.presentation.shared.components.ReportSheetContentScrolled
 import com.emberr.presentation.shared.components.horizontalScrollFromBackAndForwardButtons
-import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
 import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
@@ -1789,7 +1789,7 @@ fun NoteOptionsDesktopMenu(
             }
         }
 
-        OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        EmberrMobileMenuDivider()
 
         val wordCountText =
             if (showWordCount) stringResource(Res.string.note_hide_word_count) else stringResource(Res.string.note_show_word_count)
@@ -1820,7 +1820,7 @@ fun NoteOptionsDesktopMenu(
         }
 
         if (showStickyNoteOption || !isEditingTemplate) {
-            OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            EmberrMobileMenuDivider()
         }
 
         val favIcon =
@@ -1847,7 +1847,7 @@ fun NoteOptionsDesktopMenu(
                 DesktopMenuItem(painterResource(Res.drawable.file_pdf), stringResource(Res.string.note_download_pdf)) { onDismiss(); onDownloadPdf() }
             }
 
-            OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            EmberrMobileMenuDivider()
 
             DesktopMenuItem(
                 painterResource(Res.drawable.trash),
@@ -1961,14 +1961,6 @@ private fun DesktopMenuItem(
     }
 }
 
-@Composable
-private fun OptionsGroupDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(
-        modifier = modifier.padding(vertical = 4.dp),
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-    )
-}
-
 private const val NARROWEST_NOTE_WIDTH = 600f
 
 @Composable
@@ -2067,7 +2059,7 @@ fun NoteOptionsMobileMenu(
             icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.image)) },
             onClick = { closeMenuAnd { openSheet = NoteOptionsSheet.COVER } }
         )
-        OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = if (showWordCount) stringResource(Res.string.note_hide_word_count) else stringResource(Res.string.note_show_word_count),
             icon = { NoteOptionsMenuIcon(rememberVectorPainter(Icons.Default.FormatSize)) },
@@ -2091,7 +2083,7 @@ fun NoteOptionsMobileMenu(
             }
         }
         if (!isEditingTemplate) {
-            OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite),
                 icon = { NoteOptionsMenuIcon(painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)) },
@@ -2126,7 +2118,7 @@ fun NoteOptionsMobileMenu(
                 )
             }
         }
-        OptionsGroupDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.note_move_to_trash),
             icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },

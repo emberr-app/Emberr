@@ -177,14 +177,14 @@ fun ReminderPresetMenu(
                 icon = { ReminderMenuIcon(Res.drawable.square_arrows_right) },
                 onClick = { onPresetSelected(getDatePresetTime(DatePresetType.NEXT_WEEK)); onDismiss() }
             )
-            ReminderMenuDivider()
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.components_reminder_custom_date),
                 icon = { ReminderMenuIcon(Res.drawable.calendar_add3) },
                 onClick = { onDismiss(); onCustomSelected() }
             )
             if (onRemove != null) {
-                ReminderMenuDivider()
+                EmberrMobileMenuDivider()
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.components_reminder_remove),
                     icon = { ReminderMenuIcon(Res.drawable.bell_off2, tint = MaterialTheme.colorScheme.error) },
@@ -273,7 +273,7 @@ fun TimePresetMenu(
                     icon = { ReminderMenuIcon(Res.drawable.calendar_day) },
                     onClick = { onAllDaySelected(); onDismiss() }
                 )
-                ReminderMenuDivider()
+                EmberrMobileMenuDivider()
             }
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.components_reminder_in_15_mins),
@@ -295,7 +295,7 @@ fun TimePresetMenu(
                 icon = { ReminderMenuIcon(Res.drawable.moon_cloud) },
                 onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
             )
-            ReminderMenuDivider()
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.components_reminder_custom_time),
                 icon = { ReminderMenuIcon(Res.drawable.clock_circle) },
@@ -303,14 +303,6 @@ fun TimePresetMenu(
             )
         }
     }
-}
-
-@Composable
-private fun ReminderMenuDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-    )
 }
 
 @Composable

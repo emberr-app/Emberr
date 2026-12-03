@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -156,7 +157,7 @@ fun rememberMobileMenuAnchor(): MobileMenuAnchor = remember { MobileMenuAnchor()
 @Stable
 class MobileMenuScrimState {
     var isShown by mutableStateOf(false)
-    var isHeldBySheet by mutableStateOf(false)
+    var isHeldByNextLayer by mutableStateOf(false)
     var cutoutInWindow by mutableStateOf(Rect.Zero)
     var cutoutShape by mutableStateOf<Shape?>(null)
     var liftedTrigger by mutableStateOf<GraphicsLayer?>(null)
@@ -171,11 +172,11 @@ internal fun shownMobileMenuScrimAlpha(): Float = if (LocalAppIsDark.current) Mo
 fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) {
     val shownScrimAlpha = shownMobileMenuScrimAlpha()
     val scrimAlpha by animateFloatAsState(
-        targetValue = if (state.isShown || state.isHeldBySheet) shownScrimAlpha else 0f,
+        targetValue = if (state.isShown || state.isHeldByNextLayer) shownScrimAlpha else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)
     )
     val cutoutFill by animateFloatAsState(
-        targetValue = if (state.isHeldBySheet && !state.isShown) 1f else 0f,
+        targetValue = if (state.isHeldByNextLayer && !state.isShown) 1f else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)
     )
     var scrimOriginInWindow by remember { mutableStateOf(Offset.Zero) }
@@ -300,7 +301,7 @@ fun EmberrMobileMenu(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     dimsScreen: Boolean = true,
-    leftShift: Dp = 0.dp,
+    fixedLeftShift: Dp = 0.dp,
     towardMoreSpaceShift: Dp = 0.dp,
     cutoutShape: Shape? = null,
     placement: MobileMenuPlacement = MobileMenuPlacement.Trigger,
@@ -320,13 +321,13 @@ fun EmberrMobileMenu(
     } else {
         null
     }
-    val positionProvider = remember(density, leftShift, towardMoreSpaceShift, placement) {
+    val positionProvider = remember(density, fixedLeftShift, towardMoreSpaceShift, placement) {
         with(density) {
             MobileMenuPositionProvider(
                 gapPx = MobileMenuGapFromTrigger.roundToPx(),
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
-                leftShiftPx = leftShift.roundToPx(),
+                fixedLeftShiftPx = fixedLeftShift.roundToPx(),
                 towardMoreSpaceShiftPx = towardMoreSpaceShift.roundToPx(),
                 centersOnAnchor = placement == MobileMenuPlacement.Finger
             )
@@ -576,7 +577,7 @@ private class MobileMenuPositionProvider(
     private val gapPx: Int,
     private val shadowPaddingPx: Int,
     private val windowMarginPx: Int,
-    private val leftShiftPx: Int,
+    private val fixedLeftShiftPx: Int,
     private val towardMoreSpaceShiftPx: Int,
     private val centersOnAnchor: Boolean
 ) : PopupPositionProvider {
@@ -597,7 +598,7 @@ private class MobileMenuPositionProvider(
         }
         val hasMoreSpaceOnRight = windowSize.width - anchorBounds.right > anchorBounds.left
         val sideShiftPx = if (hasMoreSpaceOnRight) -towardMoreSpaceShiftPx else towardMoreSpaceShiftPx
-        val menuLeft = (alignedMenuLeft - leftShiftPx - sideShiftPx)
+        val menuLeft = (alignedMenuLeft - fixedLeftShiftPx - sideShiftPx)
             .coerceAtMost(windowSize.width - windowMarginPx - menuWidth)
             .coerceAtLeast(windowMarginPx)
 
@@ -624,6 +625,14 @@ fun Modifier.mobileMenuDragOption(enabled: Boolean = true, onSelect: () -> Unit)
         onDispose { dragSelection.removeOption(option) }
     }
     return onGloballyPositioned { dragSelection.placeOption(option, it) }
+}
+
+@Composable
+fun EmberrMobileMenuDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+    )
 }
 
 @Composable

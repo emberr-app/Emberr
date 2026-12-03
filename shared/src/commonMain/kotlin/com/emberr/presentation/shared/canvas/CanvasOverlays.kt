@@ -1,13 +1,13 @@
 package com.emberr.presentation.shared.canvas
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.orHighContrastLine
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -496,10 +495,7 @@ private fun CanvasMobileOptionsMenu(
             )
         }
         if (showMoveToTrashOption) {
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.canvas_move_to_trash),
                 icon = { CanvasMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },

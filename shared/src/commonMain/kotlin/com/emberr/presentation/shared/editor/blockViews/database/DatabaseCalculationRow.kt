@@ -12,7 +12,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +30,7 @@ import com.emberr.domain.database.formatCalculatedNumber
 import com.emberr.domain.database.textFor
 import com.emberr.domain.database.visibleColumnsInTableOrder
 import com.emberr.domain.model.DatabaseBlock
+import com.emberr.domain.model.DatabaseCalculation
 import com.emberr.domain.model.DatabaseCalculationGroup
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseNumberFormat
@@ -177,6 +177,9 @@ internal fun DatabaseCalculateMenuRow(block: DatabaseBlock, column: DatabaseColu
     )
 }
 
+private fun DatabaseBlock.calculationGroupsFor(column: DatabaseColumnTarget): Map<DatabaseCalculationGroup, List<DatabaseCalculation>> =
+    calculationsFor(valueTypeOf(column) ?: PropertyValueType.TEXT).groupBy { it.group }
+
 @Composable
 internal fun DatabaseCalculateSubmenu(
     block: DatabaseBlock,
@@ -188,12 +191,7 @@ internal fun DatabaseCalculateSubmenu(
     closeMenuAnd: (() -> Unit) -> Unit
 ) {
     val calculation = block.calculationOf(column)
-    val valueType = block.valueTypeOf(column) ?: PropertyValueType.TEXT
-    val calculationsByGroup = calculationsFor(valueType).groupBy { it.group }
-    var openGroup by remember { mutableStateOf<DatabaseCalculationGroup?>(null) }
-    LaunchedEffect(isOpen) {
-        if (!isOpen) openGroup = null
-    }
+    var openGroup by remember(isOpen) { mutableStateOf<DatabaseCalculationGroup?>(null) }
 
     EmberrMobileSubmenuOption(
         label = stringResource(Res.string.database_calculate),
@@ -202,7 +200,7 @@ internal fun DatabaseCalculateSubmenu(
         onOpen = onOpen,
         onClose = onClose
     ) {
-        calculationsByGroup.forEach { (group, options) ->
+        block.calculationGroupsFor(column).forEach { (group, options) ->
             key(group) {
                 EmberrMobileSubmenuOption(
                     label = group.displayName(),
@@ -239,10 +237,8 @@ internal fun DatabaseCalculateChoices(
     closeAnd: (() -> Unit) -> Unit
 ) {
     val calculation = block.calculationOf(column)
-    val valueType = block.valueTypeOf(column) ?: PropertyValueType.TEXT
-    val calculationsByGroup = calculationsFor(valueType).groupBy { it.group }
 
-    calculationsByGroup.forEach { (group, options) ->
+    block.calculationGroupsFor(column).forEach { (group, options) ->
         key(group) {
             DatabaseMenuLayer(
                 title = group.displayName(),

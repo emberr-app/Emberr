@@ -24,11 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -46,16 +44,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.EmberrSlider
+import com.emberr.presentation.shared.components.ColumnWidthSlider
+import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
+import com.emberr.presentation.shared.components.rememberSheetSlot
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.wholePixelWidth
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.isInsideMobileMenu
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.builtInPropertiesNotYetAdded
 import com.emberr.domain.database.canFormatNumbersIn
@@ -121,7 +119,6 @@ import emberr.shared.generated.resources.editor_remove
 import emberr.shared.generated.resources.editor_table_add_column
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 @Composable
 internal fun DatabaseHeaderRow(
@@ -220,8 +217,7 @@ private fun DatabaseColumnHeader(
     val latestOnDrop by rememberUpdatedState(onDrop)
     val tapAnchor = rememberMenuTapAnchor()
     val menuAnchor = rememberMobileMenuAnchor()
-    var openSheet by remember { mutableStateOf<DatabaseColumnSheet?>(null) }
-    var shownSheet by remember { mutableStateOf<DatabaseColumnSheet?>(null) }
+    val actionSheet = rememberSheetSlot<DatabaseColumnSheet>()
 
     Box(
         modifier = Modifier
@@ -247,7 +243,7 @@ private fun DatabaseColumnHeader(
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
             .clickable(enabled = canOpenMenu) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
             .columnDragGesture(dragState, column, isEnabled = canOpenMenu, onDrop = { latestOnDrop() })
-            .then(if (showMenu) Modifier.border(wholePixelWidth(1.5.dp), MaterialTheme.colorScheme.primary) else Modifier)
+            .then(if (showMenu) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary) else Modifier)
     ) {
         Box(
             modifier = Modifier
@@ -317,21 +313,18 @@ private fun DatabaseColumnHeader(
                 onWidthDragged = onWidthDragged,
                 onWidthChosen = onWidthChosen,
                 editor = editor,
-                onOpenSheet = { sheet ->
-                    shownSheet = sheet
-                    openSheet = sheet
-                },
+                onOpenSheet = actionSheet::open,
                 onDismiss = { showMenu = false }
             )
-            shownSheet?.let { sheet ->
+            actionSheet.shownSheet?.let { sheet ->
                 DatabaseColumnActionSheet(
                     sheet = sheet,
-                    expanded = openSheet != null,
+                    expanded = actionSheet.isOpen,
                     block = block,
                     column = column,
                     rowCount = rowCount,
                     editor = editor,
-                    onDismiss = { openSheet = null }
+                    onDismiss = actionSheet::close
                 )
             }
         }
@@ -353,11 +346,8 @@ private fun DatabaseColumnMobileMenu(
     onOpenSheet: (DatabaseColumnSheet) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val customProperty = (column as? DatabaseColumnTarget.CustomProperty)?.let { block.customPropertyWithId(it.propertyId) }
-    var isCalculateOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(expanded) {
-        if (!expanded) isCalculateOpen = false
-    }
+    val customProperty = block.customPropertyOf(column)
+    var isCalculateOpen by remember(expanded) { mutableStateOf(false) }
     fun closeMenuAnd(action: () -> Unit) {
         onDismiss()
         action()
@@ -365,8 +355,15 @@ private fun DatabaseColumnMobileMenu(
     fun openSheet(sheet: DatabaseColumnSheet) = closeMenuAnd { onOpenSheet(sheet) }
 
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = RectangleShape) {
-        DatabaseColumnWidthSlider(width = width, onWidthDragged = onWidthDragged, onWidthChosen = onWidthChosen)
-        DatabaseColumnMenuDivider()
+        ColumnWidthSlider(
+            label = stringResource(Res.string.database_column_width),
+            width = width,
+            widthRange = MinimumColumnWidth..MaximumColumnWidth,
+            onWidthDragged = onWidthDragged,
+            onWidthChosen = onWidthChosen,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        EmberrMobileMenuDivider()
         if (customProperty != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_edit_property),
@@ -394,7 +391,7 @@ private fun DatabaseColumnMobileMenu(
             closeMenuAnd = ::closeMenuAnd
         )
         if (column != DatabaseColumnTarget.NotesTitle) {
-            DatabaseColumnMenuDivider()
+            EmberrMobileMenuDivider()
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_remove_column),
                 icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
@@ -415,7 +412,7 @@ private fun DatabaseColumnActionSheet(
     editor: DatabaseBlockEditor,
     onDismiss: () -> Unit
 ) {
-    val customProperty = (column as? DatabaseColumnTarget.CustomProperty)?.let { block.customPropertyWithId(it.propertyId) }
+    val customProperty = block.customPropertyOf(column)
     val title = stringResource(
         when (sheet) {
             DatabaseColumnSheet.EDIT_PROPERTY -> Res.string.database_edit_property
@@ -454,14 +451,6 @@ private fun DatabaseColumnActionSheet(
             )
         }
     }
-}
-
-@Composable
-private fun DatabaseColumnMenuDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-    )
 }
 
 @Composable
@@ -508,7 +497,7 @@ private fun DatabaseColumnMenu(
     onDismiss: () -> Unit
 ) {
     val label = block.displayLabelOf(column)
-    val customProperty = (column as? DatabaseColumnTarget.CustomProperty)?.let { block.customPropertyWithId(it.propertyId) }
+    val customProperty = block.customPropertyOf(column)
 
     DatabaseMenu(expanded = expanded, title = label, onDismiss = onDismiss) { closeMenuAnd ->
         if (customProperty != null) {
@@ -612,32 +601,8 @@ private fun DatabaseDeletePropertyConfirmation(
 @Composable
 internal fun rowCountText(rowCount: Int): String = pluralStringResource(Res.plurals.database_row_count, rowCount, rowCount)
 
-@Composable
-internal fun DatabaseColumnWidthSlider(width: Int, onWidthDragged: (Int) -> Unit, onWidthChosen: (Int) -> Unit) {
-    val latestWidth by rememberUpdatedState(width)
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = if (isInsideMobileMenu()) 16.dp else DatabaseMenuTextInset, vertical = 6.dp)) {
-        Text(
-            text = stringResource(Res.string.database_column_width),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
-        )
-        EmberrSlider(
-            value = width.toFloat(),
-            onValueChange = { newWidth ->
-                val snappedWidth = (newWidth / DatabaseWidthSliderStep).roundToInt() * DatabaseWidthSliderStep
-                if (snappedWidth != latestWidth) onWidthDragged(snappedWidth)
-            },
-            onValueChangeFinished = { onWidthChosen(latestWidth) },
-            valueRange = MinimumColumnWidth.toFloat()..MaximumColumnWidth.toFloat(),
-            steps = (MaximumColumnWidth - MinimumColumnWidth) / DatabaseWidthSliderStep - 1,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-    }
-}
-
-private const val DatabaseWidthSliderStep = 10
+private fun DatabaseBlock.customPropertyOf(column: DatabaseColumnTarget): DatabaseCustomProperty? =
+    (column as? DatabaseColumnTarget.CustomProperty)?.let { customPropertyWithId(it.propertyId) }
 
 private val PropertyChoicesMaxHeight = 420.dp
 private val NewPropertyValueTypesMaxHeight = 280.dp

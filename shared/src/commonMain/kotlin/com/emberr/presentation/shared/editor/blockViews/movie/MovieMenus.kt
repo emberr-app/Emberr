@@ -1,9 +1,9 @@
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.orHighContrastLine
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -127,10 +127,7 @@ internal fun MovieOptionsMenu(
                 icon = { MovieMobileMenuIcon(Res.drawable.refresh_cw, MaterialTheme.colorScheme.onSurface) },
                 onClick = { closeMenuAnd(onRefreshDetails) }
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
+            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = deleteLabel,
                 icon = { MovieMobileMenuIcon(Res.drawable.trash, MaterialTheme.colorScheme.error) },

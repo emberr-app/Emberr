@@ -178,6 +178,7 @@ private fun DatabaseViewTab(
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    var showsRenameSheet by remember { mutableStateOf(false) }
     val menuAnchor = rememberMobileMenuAnchor()
     val bottomBarInput = LocalBottomBarInput.current
     val viewName = view.shownName()
@@ -289,15 +290,19 @@ private fun DatabaseViewTab(
                     icon = { DatabaseOptionIcon(Res.drawable.pen) },
                     onClick = {
                         closeAnd {
-                            bottomBarInput?.open(
-                                BottomBarInputRequest(
-                                    caption = { stringResource(Res.string.database_rename_view_named, viewName) },
-                                    placeholder = viewNamePlaceholder,
-                                    confirmDescription = saveLabel,
-                                    initialText = viewName,
-                                    onConfirm = { name -> if (name.isNotBlank()) editor.renameView(block.id, view.id, name.trim()) }
+                            if (bottomBarInput == null) {
+                                showsRenameSheet = true
+                            } else {
+                                bottomBarInput.open(
+                                    BottomBarInputRequest(
+                                        caption = { stringResource(Res.string.database_rename_view_named, viewName) },
+                                        placeholder = viewNamePlaceholder,
+                                        confirmDescription = saveLabel,
+                                        initialText = viewName,
+                                        onConfirm = { name -> if (name.isNotBlank()) editor.renameView(block.id, view.id, name.trim()) }
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                 )
@@ -308,6 +313,21 @@ private fun DatabaseViewTab(
                     icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
                     labelColor = MaterialTheme.colorScheme.error,
                     onClick = { closeAnd { editor.deleteView(block.id, view.id) } }
+                )
+            }
+        }
+
+        if (!isDesktopPlatform) {
+            DatabaseMenu(
+                expanded = showsRenameSheet,
+                title = stringResource(Res.string.database_rename_view),
+                onDismiss = { showsRenameSheet = false },
+                showsCloseButton = false
+            ) { closeAnd ->
+                DatabaseRenameViewPage(
+                    currentName = viewName,
+                    onCancel = { closeAnd { } },
+                    onRename = { name -> closeAnd { editor.renameView(block.id, view.id, name) } }
                 )
             }
         }

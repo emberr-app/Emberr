@@ -1,6 +1,7 @@
 package com.emberr.presentation.trash
 
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
@@ -48,7 +49,6 @@ import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.home.NoteCard
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
-import com.emberr.presentation.shared.components.orHighContrastLine
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -304,10 +304,7 @@ private fun TrashNoteMobileMenu(
             icon = { TrashMenuIcon(Icons.Default.Restore, MaterialTheme.colorScheme.onSurface) },
             onClick = { closeMenuAnd(onRestore) }
         )
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
+        EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_delete_permanently),
             icon = { TrashMenuIcon(Icons.Default.DeleteForever, MaterialTheme.colorScheme.error) },
