@@ -94,28 +94,39 @@ private fun DatabaseStyleOption(
             DatabaseMenuOption(label = label, icon = { DatabaseOptionIcon(Res.drawable.palette) }, onClick = openLayer)
         }
     ) { _ ->
-        val style = block.styleOf(target, rowNoteId, column)
-        fun choose(newStyle: DatabaseCellStyle) = editor.setStyle(block.id, target, rowNoteId, column, newStyle)
-
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_text_color))
-        DatabaseStyleColorChoices(
-            selectedColorName = style.textColorName,
-            colorOf = { databaseTextColorNamed(it.storageName) },
-            onColorChosen = { choose(style.copy(textColorName = it)) }
-        )
-
-        DatabaseMenuSectionDivider()
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_background_color))
-        DatabaseStyleColorChoices(
-            selectedColorName = style.backgroundColorName,
-            colorOf = { databaseBackgroundColorNamed(it.storageName) },
-            onColorChosen = { choose(style.copy(backgroundColorName = it)) }
-        )
-
-        DatabaseMenuSectionDivider()
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.database_alignment))
-        DatabaseAlignmentOptions(selectedAlignment = style.alignment) { choose(style.copy(alignment = it)) }
+        DatabaseStyleChoices(block = block, target = target, rowNoteId = rowNoteId, column = column, editor = editor)
     }
+}
+
+@Composable
+internal fun DatabaseStyleChoices(
+    block: DatabaseBlock,
+    target: DatabaseStyleTarget,
+    rowNoteId: String,
+    column: DatabaseColumnTarget,
+    editor: DatabaseBlockEditor
+) {
+    val style = block.styleOf(target, rowNoteId, column)
+    fun choose(newStyle: DatabaseCellStyle) = editor.setStyle(block.id, target, rowNoteId, column, newStyle)
+
+    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_text_color))
+    DatabaseStyleColorChoices(
+        selectedColorName = style.textColorName,
+        colorOf = { databaseTextColorNamed(it.storageName) },
+        onColorChosen = { choose(style.copy(textColorName = it)) }
+    )
+
+    DatabaseMenuSectionDivider()
+    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_background_color))
+    DatabaseStyleColorChoices(
+        selectedColorName = style.backgroundColorName,
+        colorOf = { databaseBackgroundColorNamed(it.storageName) },
+        onColorChosen = { choose(style.copy(backgroundColorName = it)) }
+    )
+
+    DatabaseMenuSectionDivider()
+    DatabaseMenuSectionLabel(text = stringResource(Res.string.database_alignment))
+    DatabaseAlignmentOptions(selectedAlignment = style.alignment) { choose(style.copy(alignment = it)) }
 }
 
 @Composable

@@ -109,6 +109,7 @@ internal fun DatabaseRowItem(
     shownRowIds: List<String>,
     rowCount: Int,
     columnWidth: (DatabaseColumnTarget) -> Int,
+    onColumnWidthDragged: (DatabaseColumnTarget, Int) -> Unit,
     onColumnWidthChosen: (DatabaseColumnTarget, Int) -> Unit,
     showsIcon: Boolean,
     wrapsText: Boolean,
@@ -151,6 +152,7 @@ internal fun DatabaseRowItem(
                     shownRowIds = shownRowIds,
                     rowCount = rowCount,
                     width = columnWidth(column),
+                    onWidthDragged = { onColumnWidthDragged(column, it) },
                     onWidthChosen = { onColumnWidthChosen(column, it) },
                     inSelectionMode = blocksEdits,
                     onSelectRow = { rowSelection.select(row.noteId) },
@@ -564,6 +566,7 @@ private fun DatabaseRowMenuButton(
                     DatabaseMenuOption(
                         label = stringResource(Res.string.database_delete_row),
                         icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                        labelColor = MaterialTheme.colorScheme.error,
                         onClick = { closeAnd(onDelete) }
                     )
                 }

@@ -53,7 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -103,6 +102,10 @@ import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.components.EmberrSlider
+import com.emberr.presentation.shared.components.wholePixelWidth
+import com.emberr.presentation.shared.components.drawEdgesInside
+import com.emberr.presentation.shared.components.drawSidesOutside
+import com.emberr.presentation.shared.components.wholePixelLineWidth
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
@@ -231,12 +234,10 @@ private fun String.toColorOrNull(): Color? = try {
     null
 }
 
-private fun Modifier.tableOutline(color: Color): Modifier = drawWithContent {
-    drawContent()
-    val lineWidth = TableLineWidth.toPx()
-    drawLine(color, Offset(0f, 0f), Offset(size.width, 0f), lineWidth)
-    drawLine(color, Offset(0f, 0f), Offset(0f, size.height), lineWidth)
-    drawLine(color, Offset(size.width, 0f), Offset(size.width, size.height), lineWidth)
+private val SelectedCellBorderWidth = 1.5.dp
+
+private fun Modifier.tableOutline(color: Color): Modifier = drawBehind {
+    drawSidesOutside(color, wholePixelLineWidth(TableLineWidth))
 }
 
 private enum class TableStyleScope { CELL, ROW, COLUMN }
@@ -714,8 +715,7 @@ fun TableBlockView(
                                             .fillMaxHeight()
                                             .defaultMinSize(minHeight = CellMinHeight)
                                             .drawBehind {
-                                                val px = TableLineWidth.toPx()
-                                                drawLine(borderColor, Offset(0f, size.height), Offset(size.width, size.height), px)
+                                                drawEdgesInside(borderColor, wholePixelLineWidth(TableLineWidth), bottom = true)
                                             }
                                             .then(
                                                 if (rowIndex == 0 && !inSelectionMode) Modifier.clickable { addColumn() } else Modifier
@@ -950,11 +950,9 @@ private fun TableGridCell(
             .defaultMinSize(minHeight = CellMinHeight)
             .background(backgroundColor)
             .drawBehind {
-                val px = TableLineWidth.toPx()
-                drawLine(borderColor, Offset(size.width, 0f), Offset(size.width, size.height), px)
-                drawLine(borderColor, Offset(0f, size.height), Offset(size.width, size.height), px)
+                drawEdgesInside(borderColor, wholePixelLineWidth(TableLineWidth), right = true, bottom = true)
             }
-            .then(if (isHighlighted) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary) else Modifier)
+            .then(if (isHighlighted) Modifier.border(wholePixelWidth(SelectedCellBorderWidth), MaterialTheme.colorScheme.primary) else Modifier)
             .pointerInput(inSelectionMode) {
                 val textAreaStart = Offset(CellHorizontalPadding.toPx(), CellVerticalPadding.toPx())
                 awaitEachGesture {

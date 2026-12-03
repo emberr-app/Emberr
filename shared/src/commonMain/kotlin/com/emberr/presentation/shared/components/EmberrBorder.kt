@@ -11,10 +11,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.ui.theme.ColorThemePreference
 import com.emberr.ui.theme.LocalAppIsDark
@@ -44,6 +47,31 @@ val emberrSoftBorderColor: Color
 @Composable
 fun Modifier.emberrBorder(shape: Shape, color: Color = emberrBorderColor): Modifier =
     border(width = emberrBorderWidth, color = color, shape = shape)
+
+@Composable
+fun wholePixelWidth(width: Dp): Dp = with(LocalDensity.current) { width.roundToPx().coerceAtLeast(1).toDp() }
+
+fun DrawScope.wholePixelLineWidth(width: Dp): Float = width.toPx().roundToInt().coerceAtLeast(1).toFloat()
+
+fun DrawScope.drawEdgesInside(
+    color: Color,
+    lineWidth: Float,
+    top: Boolean = false,
+    left: Boolean = false,
+    right: Boolean = false,
+    bottom: Boolean = false
+) {
+    if (top) drawRect(color, Offset.Zero, Size(size.width, lineWidth))
+    if (left) drawRect(color, Offset.Zero, Size(lineWidth, size.height))
+    if (right) drawRect(color, Offset(size.width - lineWidth, 0f), Size(lineWidth, size.height))
+    if (bottom) drawRect(color, Offset(0f, size.height - lineWidth), Size(size.width, lineWidth))
+}
+
+fun DrawScope.drawSidesOutside(color: Color, lineWidth: Float) {
+    drawRect(color, Offset(-lineWidth, -lineWidth), Size(size.width + lineWidth * 2, lineWidth))
+    drawRect(color, Offset(-lineWidth, 0f), Size(lineWidth, size.height))
+    drawRect(color, Offset(size.width, 0f), Size(lineWidth, size.height))
+}
 
 @Composable
 fun Color.orHighContrastLine(): Color =
