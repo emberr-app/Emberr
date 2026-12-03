@@ -4,7 +4,6 @@
     <string name="lan_sync_status_not_paired">未配对！</string>
     <string name="lan_sync_status_already_in_progress">同步已在进行中</string>
     <string name="lan_sync_status_syncing">正在同步...</string>
-    <string name="lan_sync_status_auto_syncing">正在自动同步...</string>
     <string name="lan_sync_status_fetching_from_desktop">正在从电脑获取...</string>
     <string name="lan_sync_status_success">成功！</string>
     <string name="lan_sync_status_synced_successfully">同步成功</string>
@@ -14,11 +13,15 @@
     <string name="lan_sync_status_partial">部分同步，将重试</string>
     <string name="lan_sync_status_update_both_devices">请在两台设备上更新 Emberr</string>
     <string name="lan_sync_status_desktop_offline">电脑离线</string>
+    <string name="lan_sync_status_desktop_not_reachable">无法连接到电脑。请在电脑上保持 Emberr 打开，并使用同一 Wi-Fi。</string>
+    <string name="lan_sync_status_pair_again">电脑未接受此手机。请重新扫描二维码。</string>
+    <string name="lan_sync_status_clocks_differ">手机和电脑的时间不一致。请在两台设备上开启自动设置时间。</string>
     <string name="lan_sync_status_failed">失败：%1$s</string>
     <string name="lan_sync_status_sync_error">同步错误：%1$s</string>
 
     <string name="lan_sync_pair_dialog_title">配对移动设备</string>
     <string name="lan_sync_pair_dialog_message">使用 Emberr 移动应用扫描此二维码，即可安全连接到你的电脑。</string>
+    <string name="lan_sync_pair_dialog_address">地址：%1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">密钥令牌：%1$s...</string>
 
     <string name="lan_sync_scanner_instruction">扫描电脑上显示的二维码。</string>

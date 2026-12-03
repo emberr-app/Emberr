@@ -2,7 +2,6 @@
 <resources>
     <string name="lan_sync_status_already_in_progress">Sincronização já em curso</string>
     <string name="lan_sync_status_syncing">A sincronizar...</string>
-    <string name="lan_sync_status_auto_syncing">A sincronizar automaticamente...</string>
     <string name="lan_sync_status_fetching_from_desktop">A obter do computador...</string>
     <plurals name="lan_sync_status_synced_with_unsaved_items">
         <item quantity="one">Sincronizado, %1$d item não pôde ser guardado</item>
@@ -10,6 +9,9 @@
     </plurals>
     <string name="lan_sync_status_partial">Sincronização parcial, vai tentar novamente</string>
     <string name="lan_sync_status_update_both_devices">Atualiza o Emberr nos dois dispositivos</string>
+    <string name="lan_sync_status_desktop_not_reachable">Não foi possível ligar ao teu computador. Mantém o Emberr aberto nele e usa a mesma rede Wi-Fi.</string>
+    <string name="lan_sync_status_pair_again">O teu computador não aceitou este telemóvel. Lê o código QR outra vez.</string>
+    <string name="lan_sync_status_clocks_differ">O teu telemóvel e o teu computador mostram horas diferentes. Ativa a hora automática nos dois.</string>
     <string name="lan_sync_pair_dialog_title">Vincular telemóvel</string>
     <string name="lan_sync_pair_dialog_message">Lê este código QR com a app Emberr no telemóvel para te ligares com segurança ao teu computador.</string>
     <string name="lan_sync_scanner_instruction">Lê o código QR mostrado no teu computador.</string>

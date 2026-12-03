@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">사이드바 접기</string>
     <string name="desktop_select_a_note">사이드바에서 노트를 선택하세요</string>
     <string name="desktop_folder">폴더</string>
-    <string name="desktop_sync">동기화</string>
 </resources>

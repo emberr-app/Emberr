@@ -49,6 +49,8 @@ interface SettingsManager {
     fun getOrCreateLanSyncDesktopId(): String
     fun getLastSyncedDesktopId(): String
     fun saveLastSyncedDesktopId(desktopId: String)
+    fun getLanLastSyncTimestamp(): Long
+    fun saveLanLastSyncTimestamp(timestamp: Long)
 
     fun getSelfHostLastSyncTimestamp(): Long
     fun saveSelfHostLastSyncTimestamp(timestamp: Long)

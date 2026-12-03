@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">サイドバーを折りたたむ</string>
     <string name="desktop_select_a_note">サイドバーからメモを選択してください</string>
     <string name="desktop_folder">フォルダ</string>
-    <string name="desktop_sync">同期</string>
 </resources>

@@ -161,6 +161,10 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
 
     override fun saveLastSyncedDesktopId(desktopId: String) = prefs.put(SyncConstants.KEY_LAST_SYNCED_DESKTOP_ID, desktopId)
 
+    override fun getLanLastSyncTimestamp(): Long = prefs.getLong(SyncConstants.KEY_LAN_LAST_SYNC_TIMESTAMP, 0L)
+
+    override fun saveLanLastSyncTimestamp(timestamp: Long) = prefs.putLong(SyncConstants.KEY_LAN_LAST_SYNC_TIMESTAMP, timestamp)
+
     override fun getSelfHostLastSyncTimestamp(): Long {
         return prefs.getLong(SyncConstants.KEY_SELF_HOST_SYNC_TIMESTAMP, 0L)
     }

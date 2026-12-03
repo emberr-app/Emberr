@@ -13,7 +13,8 @@ class DesktopLanSyncServerController(
     private val syncEncryptionManager: SyncEncryptionManager,
     private val pairingState: SyncPairingState,
     private val serverAvailability: SyncServerAvailability,
-    private val discoveryManager: SyncDiscoveryManager
+    private val discoveryManager: SyncDiscoveryManager,
+    private val lastSyncState: LanLastSyncState
 ) : LanSyncServerController {
 
     private val startStopLock = Any()
@@ -50,7 +51,8 @@ class DesktopLanSyncServerController(
                 hmacSigner,
                 syncEncryptionManager,
                 pairingState,
-                serverAvailability
+                serverAvailability,
+                lastSyncState
             )
 
             if (startedServer == null) {

@@ -97,9 +97,6 @@ import com.emberr.presentation.shared.components.TopHeaderTitlePlacement
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
-import com.emberr.presentation.sync.SyncViewModel
-import com.emberr.presentation.sync.text
-import com.emberr.domain.util.system.showNativeToast
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.home_empty_space_note_or_folder
@@ -262,7 +259,6 @@ fun HomeScreen(
     onNavigateToDocuments: () -> Unit,
     onToggleSidebar: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
-    syncViewModel: SyncViewModel = koinViewModel(),
     spaceViewModel: com.emberr.presentation.space.SpaceViewModel = koinViewModel(),
 ) {
     val hazeState = remember { HazeState() }
@@ -465,16 +461,6 @@ fun HomeScreen(
             shownFolderName(foldersByParent.values.flatten().find { it.folderId == renameTargetFolderId }?.name.orEmpty())
 
         else -> ""
-    }
-
-    val syncState by syncViewModel.syncStatus.collectAsState()
-    val syncStateText = syncState.text()
-
-    LaunchedEffect(syncState) {
-        if (syncState.shouldShowAsMessage) {
-            showNativeToast(syncStateText)
-            syncViewModel.resetSyncStatus()
-        }
     }
 
     KmpBackHandler(enabled = isSelectionMode) { viewModel.clearSelection() }

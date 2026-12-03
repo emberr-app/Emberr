@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">收起侧边栏</string>
     <string name="desktop_select_a_note">从侧边栏中选择一条笔记</string>
     <string name="desktop_folder">文件夹</string>
-    <string name="desktop_sync">同步</string>
 </resources>

@@ -85,8 +85,7 @@ import com.emberr.domain.media.LocalMediaGarbageCollector
 import com.emberr.domain.media.LocalMediaGcTrigger
 import com.emberr.domain.space.DeletedSpaceTrigger
 import com.emberr.domain.sync.AutoSyncTrigger
-import com.emberr.domain.sync.discovery.SyncDiscoveryManager
-import com.emberr.presentation.sync.SyncViewModel
+import com.emberr.presentation.sync.LanSyncRunner
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
@@ -220,8 +219,7 @@ class MainActivity : FragmentActivity() {
 
         handleIntent(intent)
 
-        val syncViewModel: SyncViewModel by inject()
-        val discoveryManager: SyncDiscoveryManager by inject()
+        val lanSyncRunner: LanSyncRunner by inject()
 
         var hasResumedBefore = false
         var pendingLanSyncStart: Job? = null
@@ -238,15 +236,16 @@ class MainActivity : FragmentActivity() {
                     hasResumedBefore = true
                     pendingLanSyncStart = lifecycleScope.launch {
                         delay(waitBeforeLanSync)
-                        syncViewModel.triggerAutoSync(discoveryManager)
-                        syncViewModel.startForegroundWatchdog()
+                        lanSyncRunner.triggerAutoSync()
+                        lanSyncRunner.startForegroundWatchdog()
                     }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
                     pendingLanSyncStart?.cancel()
-                    syncViewModel.stopForegroundWatchdog()
+                    lanSyncRunner.stopForegroundWatchdog()
                     lifecycleScope.launch(Dispatchers.Default) {
                         ActiveEditorRegistry.flushAllPending()
+                        lanSyncRunner.syncBeforeLeaving()
                         refreshNoteWidgets(this@MainActivity)
                         refreshTaskWidgets(this@MainActivity)
                         refreshNoteListWidgets(this@MainActivity)
@@ -270,7 +269,7 @@ class MainActivity : FragmentActivity() {
             AutoSyncTrigger.syncRequests
                 .debounce(1500L.milliseconds)
                 .collect {
-                    syncViewModel.triggerFastSync()
+                    lanSyncRunner.triggerFastSync()
                 }
         }
 

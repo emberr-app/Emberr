@@ -24,8 +24,10 @@ import io.ktor.http.contentType
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import io.ktor.utils.io.jvm.javaio.toInputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -37,13 +39,22 @@ import java.nio.file.StandardCopyOption
 // FAILED indicates a standard transfer failure (404, timeout, or connection error).
 enum class MediaTransferOutcome { SUCCESS, PEER_NOT_READY, FAILED }
 
+enum class DesktopCheckOutcome { REACHED, NOT_PAIRED_WITH_THIS_PHONE, CLOCKS_DIFFER, NEEDS_UPDATE, NO_ANSWER }
+
+fun ClientRequestException.meansClocksDiffer(): Boolean {
+    if (response.status != HttpStatusCode.Unauthorized) return false
+    val desktopTime = response.headers[SyncConstants.HEADER_SYNC_DESKTOP_TIME]?.toLongOrNull() ?: return false
+    return abs(Clock.System.now().toEpochMilliseconds() - desktopTime) > SyncConstants.MAX_REQUEST_AGE_MS
+}
+
 class SyncClient(
     private val settingsManager: SettingsManager,
     private val hmacSigner: SyncHmacSigner,
     private val syncEncryptionManager: SyncEncryptionManager
 ) {
     private companion object {
-        const val CONNECT_TIMEOUT_MS = 15_000L
+        const val CONNECT_TIMEOUT_MS = 5_000L
+        const val DESKTOP_CHECK_TIMEOUT_MS = 5_000L
         const val REQUEST_TIMEOUT_MS = 10 * 60_000L
         const val SOCKET_TIMEOUT_MS = 60_000L
         const val NOTE_CHANGES_SOCKET_TIMEOUT_MS = 10 * 60_000L
@@ -97,17 +108,48 @@ class SyncClient(
     }
 
     private val serverUrl: String
-        get() {
-            val ip = settingsManager.getSyncIpAddress()
-            if (!LocalNetworkHostValidator.isLocalNetworkHost(ip)) {
-                throw LanSyncConfigurationException(
-                    "Sync target '$ip' is not a local network address - refusing to send " +
-                            "unencrypted-transport traffic outside the LAN"
-                )
-            }
-            val port = settingsManager.getSyncPort()
-            return "http://$ip:$port"
+        get() = urlFor(settingsManager.getSyncIpAddress())
+
+    private fun urlFor(ip: String): String {
+        if (!LocalNetworkHostValidator.isLocalNetworkHost(ip)) {
+            throw LanSyncConfigurationException(
+                "Sync target '$ip' is not a local network address - refusing to send " +
+                        "unencrypted-transport traffic outside the LAN"
+            )
         }
+        val port = settingsManager.getSyncPort()
+        return "http://$ip:$port"
+    }
+
+    suspend fun checkDesktopAt(ip: String): DesktopCheckOutcome {
+        return try {
+            val response = client.get("${urlFor(ip)}${SyncConstants.ROUTE_HELLO}") {
+                timeout {
+                    requestTimeoutMillis = DESKTOP_CHECK_TIMEOUT_MS
+                    socketTimeoutMillis = DESKTOP_CHECK_TIMEOUT_MS
+                }
+            }
+            if (runCatching { requireSealedReply(response) }.isSuccess) {
+                DesktopCheckOutcome.REACHED
+            } else {
+                DesktopCheckOutcome.NOT_PAIRED_WITH_THIS_PHONE
+            }
+        } catch (e: ClientRequestException) {
+            when {
+                e.response.status == HttpStatusCode.NotFound -> DesktopCheckOutcome.REACHED
+                e.meansClocksDiffer() -> DesktopCheckOutcome.CLOCKS_DIFFER
+                e.response.status == HttpStatusCode.Unauthorized -> DesktopCheckOutcome.NOT_PAIRED_WITH_THIS_PHONE
+                else -> DesktopCheckOutcome.NO_ANSWER
+            }
+        } catch (_: LanSyncSchemaMismatchException) {
+            DesktopCheckOutcome.NEEDS_UPDATE
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LanSyncLog.d("checkDesktopAt: no answer from $ip (${e::class.simpleName}: ${e.message})")
+            DesktopCheckOutcome.NO_ANSWER
+        }
+    }
 
     suspend fun pushChanges(changes: List<SyncEnvelope>): Boolean {
         return try {

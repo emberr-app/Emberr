@@ -4,7 +4,7 @@ import java.net.NetworkInterface
 import java.util.Collections
 import java.util.UUID
 
-actual fun getLocalNetworkIp(): String {
+actual fun getLocalNetworkAddresses(): List<String> {
     try {
         val interfaces = Collections.list(NetworkInterface.getNetworkInterfaces())
         for (intf in interfaces) {
@@ -13,15 +13,15 @@ actual fun getLocalNetworkIp(): String {
                 if (!addr.isLoopbackAddress) {
                     val sAddr = addr.hostAddress ?: continue
                     if (sAddr.contains('.')) {
-                        return sAddr
+                        return listOf(sAddr)
                     }
                 }
             }
         }
     } catch (e: Exception) {
-        return "127.0.0.1"
+        return emptyList()
     }
-    return "127.0.0.1"
+    return emptyList()
 }
 
 actual fun generateSecureToken(): String {

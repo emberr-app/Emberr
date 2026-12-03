@@ -1,4 +1,4 @@
 package com.emberr.presentation.sync
 
-expect fun getLocalNetworkIp(): String
+expect fun getLocalNetworkAddresses(): List<String>
 expect fun generateSecureToken(): String

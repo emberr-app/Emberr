@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">Свернуть боковую панель</string>
     <string name="desktop_select_a_note">Выберите заметку на боковой панели</string>
     <string name="desktop_folder">Папка</string>
-    <string name="desktop_sync">Синхронизация</string>
 </resources>

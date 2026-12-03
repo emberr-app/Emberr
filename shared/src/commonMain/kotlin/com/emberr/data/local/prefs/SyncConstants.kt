@@ -114,6 +114,7 @@ object SyncConstants {
     const val KEY_SYNC_FETCHED_TIMESTAMP = "last_sync_fetched_timestamp"
     const val KEY_LAN_SYNC_DESKTOP_ID = "lan_sync_desktop_id"
     const val KEY_LAST_SYNCED_DESKTOP_ID = "last_synced_desktop_id"
+    const val KEY_LAN_LAST_SYNC_TIMESTAMP = "lan_last_sync_timestamp"
     const val KEY_SELF_HOST_SYNC_TIMESTAMP = "self_host_last_sync_timestamp"
     const val KEY_SELF_HOST_SUPPORTS_ETAGS = "self_host_supports_etags"
     const val KEY_SELF_HOST_MANIFEST_ETAG = "self_host_manifest_etag"
@@ -134,10 +135,12 @@ object SyncConstants {
     const val ROUTE_FETCH = "/sync/fetch"
     const val ROUTE_PUSH = "/sync/push"
     const val ROUTE_UNPAIR = "/sync/unpair"
+    const val ROUTE_HELLO = "/sync/hello"
     // HMAC Auth
     const val HEADER_SYNC_TIMESTAMP = "X-Sync-Timestamp"
     const val HEADER_SYNC_SIGNATURE = "X-Sync-Signature"
     const val HEADER_SYNC_REPLY_SIGNATURE = "X-Sync-Reply-Signature"
+    const val HEADER_SYNC_DESKTOP_TIME = "X-Sync-Desktop-Time"
     const val HEADER_SYNC_MEDIA_REQUEST = "X-Sync-Media-Request"
     const val HEADER_SYNC_SCHEMA_VERSION = "X-Sync-Schema-Version"
     const val MAX_REQUEST_AGE_MS = 30_000L

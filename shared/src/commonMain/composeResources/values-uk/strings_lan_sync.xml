@@ -4,7 +4,6 @@
     <string name="lan_sync_status_not_paired">Пару не створено!</string>
     <string name="lan_sync_status_already_in_progress">Синхронізація вже триває</string>
     <string name="lan_sync_status_syncing">Синхронізація...</string>
-    <string name="lan_sync_status_auto_syncing">Автосинхронізація...</string>
     <string name="lan_sync_status_fetching_from_desktop">Отримання з комп'ютера...</string>
     <string name="lan_sync_status_success">Успішно!</string>
     <string name="lan_sync_status_synced_successfully">Синхронізовано успішно</string>
@@ -17,11 +16,15 @@
     <string name="lan_sync_status_partial">Часткова синхронізація, буде повторено</string>
     <string name="lan_sync_status_update_both_devices">Оновіть Emberr на обох пристроях</string>
     <string name="lan_sync_status_desktop_offline">Комп'ютер не в мережі</string>
+    <string name="lan_sync_status_desktop_not_reachable">Не вдається підключитися до комп'ютера. Не закривайте на ньому Emberr і використовуйте ту саму мережу Wi-Fi.</string>
+    <string name="lan_sync_status_pair_again">Комп'ютер не прийняв цей телефон. Відскануйте QR-код ще раз.</string>
+    <string name="lan_sync_status_clocks_differ">На телефоні й комп'ютері різний час. Увімкніть автоматичний час на обох пристроях.</string>
     <string name="lan_sync_status_failed">Помилка: %1$s</string>
     <string name="lan_sync_status_sync_error">Помилка синхронізації: %1$s</string>
 
     <string name="lan_sync_pair_dialog_title">Створити пару з мобільним пристроєм</string>
     <string name="lan_sync_pair_dialog_message">Відскануйте цей QR-код у мобільному застосунку Emberr, щоб безпечно підключитися до комп'ютера.</string>
+    <string name="lan_sync_pair_dialog_address">Адреса: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Секретний токен: %1$s...</string>
 
     <string name="lan_sync_scanner_instruction">Відскануйте QR-код, показаний на комп'ютері.</string>

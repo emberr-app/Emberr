@@ -4,7 +4,6 @@
     <string name="lan_sync_status_not_paired">Not Paired!</string>
     <string name="lan_sync_status_already_in_progress">Sync already in progress</string>
     <string name="lan_sync_status_syncing">Syncing...</string>
-    <string name="lan_sync_status_auto_syncing">Auto-Syncing...</string>
     <string name="lan_sync_status_fetching_from_desktop">Fetching from Desktop...</string>
     <string name="lan_sync_status_success">Success!</string>
     <string name="lan_sync_status_synced_successfully">Synced Successfully</string>
@@ -15,11 +14,15 @@
     <string name="lan_sync_status_partial">Partial sync, will retry</string>
     <string name="lan_sync_status_update_both_devices">Update Emberr on both devices</string>
     <string name="lan_sync_status_desktop_offline">Desktop Offline</string>
+    <string name="lan_sync_status_desktop_not_reachable">Can't reach your desktop. Keep Emberr open on it and use the same Wi-Fi.</string>
+    <string name="lan_sync_status_pair_again">Your desktop didn't accept this phone. Scan the QR code again.</string>
+    <string name="lan_sync_status_clocks_differ">Your phone and desktop show different times. Turn on automatic time on both.</string>
     <string name="lan_sync_status_failed">Failed: %1$s</string>
     <string name="lan_sync_status_sync_error">Sync Error: %1$s</string>
 
     <string name="lan_sync_pair_dialog_title">Pair Mobile Device</string>
     <string name="lan_sync_pair_dialog_message">Scan this QR code using the Emberr mobile app to connect securely to your desktop.</string>
+    <string name="lan_sync_pair_dialog_address">Address: %1$s</string>
     <string name="lan_sync_pair_dialog_secret_token">Secret Token: %1$s...</string>
 
     <string name="lan_sync_scanner_instruction">Scan the QR code shown on your desktop.</string>

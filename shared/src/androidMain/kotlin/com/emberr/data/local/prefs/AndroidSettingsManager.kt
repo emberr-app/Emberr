@@ -205,6 +205,14 @@ class AndroidSettingsManager(
         sharedPreferences.edit(commit = true) { putString(SyncConstants.KEY_LAST_SYNCED_DESKTOP_ID, desktopId) }
     }
 
+    override fun getLanLastSyncTimestamp(): Long {
+        return sharedPreferences.getLong(SyncConstants.KEY_LAN_LAST_SYNC_TIMESTAMP, 0L)
+    }
+
+    override fun saveLanLastSyncTimestamp(timestamp: Long) {
+        sharedPreferences.edit { putLong(SyncConstants.KEY_LAN_LAST_SYNC_TIMESTAMP, timestamp) }
+    }
+
     override fun getSelfHostLastSyncTimestamp(): Long {
         return sharedPreferences.getLong(SyncConstants.KEY_SELF_HOST_SYNC_TIMESTAMP, 0L)
     }

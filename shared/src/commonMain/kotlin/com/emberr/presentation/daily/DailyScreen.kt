@@ -101,9 +101,6 @@ import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
-import com.emberr.presentation.sync.SyncViewModel
-import com.emberr.presentation.sync.text
-import com.emberr.domain.util.system.showNativeToast
 import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.hazeSource
@@ -135,7 +132,6 @@ fun DailyScreen(
     isSearchActive: Boolean = false,
     dateArg: String? = null,
     viewModel: DailyEditorViewModel = koinViewModel(),
-    syncViewModel: SyncViewModel = koinViewModel(),
     calendarViewModel: CalendarViewModel = koinViewModel()
 ) {
     val hazeState = remember { HazeState() }
@@ -172,11 +168,9 @@ fun DailyScreen(
     val timelineDays by viewModel.timelineDays.collectAsState()
     val isTimelineLoading by viewModel.isTimelineLoading.collectAsState()
 
-    // User Settings & Sync State
+    // User Settings
     var showSettingsMenu by remember { mutableStateOf(false) }
     val userSettingsMenuAnchor = rememberMobileMenuAnchor()
-    val syncState by syncViewModel.syncStatus.collectAsState()
-    val syncStateText = syncState.text()
 
     val density = LocalDensity.current
     val imeBottom = WindowInsets.ime.getBottom(density)
@@ -212,13 +206,6 @@ fun DailyScreen(
     // screen re-triggers the jump even though the composable itself isn't recreated.
     LaunchedEffect(dateArg) {
         dateArg?.let { viewModel.selectDate(LocalDate.parse(it)) }
-    }
-
-    LaunchedEffect(syncState) {
-        if (syncState.shouldShowAsMessage) {
-            showNativeToast(syncStateText)
-            syncViewModel.resetSyncStatus()
-        }
     }
 
     val isBottomBarInputOpen = LocalBottomBarInput.current?.request != null

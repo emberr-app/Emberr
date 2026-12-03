@@ -42,5 +42,4 @@
     <string name="desktop_collapse_sidebar">Recolher barra lateral</string>
     <string name="desktop_select_a_note">Selecione uma nota na barra lateral</string>
     <string name="desktop_folder">Pasta</string>
-    <string name="desktop_sync">Sincronizar</string>
 </resources>
