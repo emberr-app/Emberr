@@ -8,11 +8,6 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -24,7 +19,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -44,7 +38,6 @@ import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.isInsideMobileMenu
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.orHighContrastLine
@@ -59,6 +52,8 @@ import emberr.shared.generated.resources.arrow_up
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.move_left
 import emberr.shared.generated.resources.move_right
+import emberr.shared.generated.resources.move_down
+import emberr.shared.generated.resources.move_up
 import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.square_check
@@ -284,14 +279,14 @@ private fun DatabaseCellActionsMobileMenu(
                 places.rowAbove?.let { rowAbove ->
                     DatabaseMenuOption(
                         label = stringResource(Res.string.database_move_row_up),
-                        icon = { DatabaseOptionVectorIcon(Icons.Default.ArrowUpward) },
+                        icon = { DatabaseOptionIcon(Res.drawable.move_up) },
                         onClick = { closeMenuAnd { editor.moveRow(block.id, viewId, shownRowIds, rowNoteId, rowAbove, isAfter = false) } }
                     )
                 }
                 places.rowBelow?.let { rowBelow ->
                     DatabaseMenuOption(
                         label = stringResource(Res.string.database_move_row_down),
-                        icon = { DatabaseOptionVectorIcon(Icons.Default.ArrowDownward) },
+                        icon = { DatabaseOptionIcon(Res.drawable.move_down) },
                         onClick = { closeMenuAnd { editor.moveRow(block.id, viewId, shownRowIds, rowNoteId, rowBelow, isAfter = true) } }
                     )
                 }
@@ -500,14 +495,14 @@ private fun DatabaseCellActionsMenu(
         if (rowAbove != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_row_up),
-                icon = { DatabaseOptionVectorIcon(Icons.Default.ArrowUpward) },
+                icon = { DatabaseOptionIcon(Res.drawable.move_up) },
                 onClick = { closeAnd { editor.moveRow(block.id, view.id, shownRowIds, rowNoteId, rowAbove, isAfter = false) } }
             )
         }
         if (rowBelow != null) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_row_down),
-                icon = { DatabaseOptionVectorIcon(Icons.Default.ArrowDownward) },
+                icon = { DatabaseOptionIcon(Res.drawable.move_down) },
                 onClick = { closeAnd { editor.moveRow(block.id, view.id, shownRowIds, rowNoteId, rowBelow, isAfter = true) } }
             )
         }
@@ -595,14 +590,4 @@ private fun DatabaseInsertColumnOption(
             beforeColumn = beforeColumn
         )
     }
-}
-
-@Composable
-private fun DatabaseOptionVectorIcon(icon: ImageVector) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(if (isInsideMobileMenu()) 20.dp else 18.dp)
-    )
 }
