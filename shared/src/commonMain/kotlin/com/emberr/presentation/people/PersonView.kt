@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -67,8 +69,14 @@ import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.home.note.NoteEditorViewModel
 import com.emberr.presentation.home.note.NoteScreen
 import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrTextField
@@ -743,10 +751,20 @@ private fun PersonTopBarButton(icon: DrawableResource, description: String, haze
 @Composable
 private fun PersonMoreButton(page: PersonPage, hazeState: HazeState) {
     var showsMenu by remember { mutableStateOf(false) }
-    Box {
+    val menuAnchor = rememberMobileMenuAnchor()
+    Box(
+        modifier = if (isDesktopPlatform) {
+            Modifier
+        } else {
+            Modifier
+                .mobileMenuArea(menuAnchor)
+                .mobileMenuTrigger(menuAnchor)
+                .opensMobileMenuOnHold(menuAnchor) { showsMenu = true }
+        }
+    ) {
         PersonTopBarButton(icon = Res.drawable.ellipsis, description = stringResource(Res.string.people_more), hazeState = hazeState, onClick = { showsMenu = true })
         PersonActionsMenu(
-            personName = shownPersonName(page.savedName),
+            anchor = menuAnchor,
             expanded = showsMenu,
             onDismiss = { showsMenu = false },
             onOpen = null,
@@ -760,14 +778,15 @@ private fun PersonMoreButton(page: PersonPage, hazeState: HazeState) {
 
 @Composable
 internal fun PersonActionsMenu(
-    personName: String,
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onOpen: (() -> Unit)?,
     onMoveToTrash: () -> Unit,
     onChangeIcon: (() -> Unit)? = null,
     onChangePhoto: (() -> Unit)? = null,
-    onRemovePhoto: (() -> Unit)? = null
+    onRemovePhoto: (() -> Unit)? = null,
+    cutoutShape: Shape? = null
 ) {
     val trashColor = MaterialTheme.colorScheme.error
     val openLabel = stringResource(Res.string.people_open)
@@ -797,22 +816,22 @@ internal fun PersonActionsMenu(
             }
         }
     } else {
-        EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = personName) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                options.forEach { option ->
-                    EmberrBottomSheetOption(
-                        label = option.label,
-                        icon = { MenuIcon(icon = option.icon, tint = option.color ?: MaterialTheme.colorScheme.onSurface) },
-                        labelColor = option.color,
-                        outerHorizontalPadding = 0.dp,
-                        innerHorizontalPadding = 0.dp,
-                        onClick = { closeAnd(option.onClick) }
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = cutoutShape) {
+            options.forEach { option ->
+                if (option.color != null) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
                     )
                 }
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = { closeAnd(onDismiss) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                EmberrMobileMenuOption(
+                    label = option.label,
+                    icon = { MenuIcon(icon = option.icon, tint = option.color ?: MaterialTheme.colorScheme.onSurface) },
+                    labelColor = option.color,
+                    onClick = {
+                        onDismiss()
+                        option.onClick()
+                    }
                 )
             }
         }

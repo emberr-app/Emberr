@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
@@ -67,6 +68,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -583,6 +585,7 @@ private fun PeopleList(
                         }
                         PersonListRowItem(
                             row = item.row,
+                            rowShape = personRowShape(item),
                             today = today,
                             isSelected = item.row.person.noteId in selectedPersonNoteIds,
                             isSelecting = isSelecting,
@@ -614,6 +617,7 @@ private fun personRowShape(item: PersonItem): RoundedCornerShape {
 @Composable
 private fun PersonListRowItem(
     row: PersonListRow,
+    rowShape: Shape,
     today: LocalDate,
     isSelected: Boolean,
     isSelecting: Boolean,
@@ -624,14 +628,25 @@ private fun PersonListRowItem(
 ) {
     var showsMenu by remember { mutableStateOf(false) }
     var menuPosition by remember { mutableStateOf(DpOffset.Zero) }
+    val menuAnchor = rememberMobileMenuAnchor()
+    val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
     val name = row.person.title.trim()
     val shownName = shownPersonName(name)
     val nextDate = row.nextEvent?.let(::eventDate)
 
-    Box {
+    Box(modifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(
+                    if (isDesktopPlatform || isSelecting) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .mobileMenuTrigger(menuAnchor, cutoutShape = rowShape)
+                            .opensMobileMenuOnHold(menuAnchor, holdMillis = longPressMillis) { showsMenu = true }
+                    }
+                )
                 .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = SelectedRowTintAlpha) else Color.Transparent)
                 .personRowGestures(
                     isSelecting = isSelecting,
@@ -701,7 +716,7 @@ private fun PersonListRowItem(
                     )
                 } else {
                     PersonActionsMenu(
-                        personName = shownName,
+                        anchor = menuAnchor,
                         expanded = showsMenu,
                         onDismiss = { showsMenu = false },
                         onOpen = onOpen,
@@ -711,11 +726,12 @@ private fun PersonListRowItem(
             }
         } else {
             PersonActionsMenu(
-                personName = shownName,
+                anchor = menuAnchor,
                 expanded = showsMenu,
                 onDismiss = { showsMenu = false },
                 onOpen = onOpen,
-                onMoveToTrash = onMoveToTrash
+                onMoveToTrash = onMoveToTrash,
+                cutoutShape = rowShape
             )
         }
     }
