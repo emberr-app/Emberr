@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.NameBottomSheet
 import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
@@ -56,7 +57,6 @@ import com.emberr.presentation.calendar.CalendarEventSearchResult
 import com.emberr.presentation.calendar.matchingDetail
 import com.emberr.presentation.calendar.searchResultDateLabel
 import com.emberr.presentation.calendar.toCategoryColor
-import com.emberr.presentation.home.RenameBottomSheet
 import com.emberr.presentation.people.personDetailSearchLine
 import com.emberr.presentation.people.shownPersonName
 import com.emberr.presentation.shared.components.PersonAvatar
@@ -248,14 +248,11 @@ fun SearchResultsList(
             onToggleFavorite = { onSetNoteFavorite(result.note.noteId, !result.note.isFavorite) },
             onTrash = { onTrashNote(result.note.noteId) }
         )
-        RenameBottomSheet(
+        NameBottomSheet(
             expanded = showRenameSheet,
             currentName = result.note.title,
             onDismiss = { showRenameSheet = false },
-            onRename = { newTitle ->
-                onRenameNote(result.note.noteId, newTitle)
-                showRenameSheet = false
-            },
+            onConfirm = { newTitle -> onRenameNote(result.note.noteId, newTitle) },
             title = stringResource(Res.string.search_rename_note),
             placeholder = stringResource(Res.string.search_note_title_placeholder)
         )
