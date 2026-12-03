@@ -1,6 +1,5 @@
 package com.emberr.presentation.shared.editor.blockViews
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +59,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -94,8 +94,15 @@ import com.emberr.domain.table.effectiveRowIds
 import com.emberr.domain.table.newTableLineId
 import com.emberr.domain.table.withSwapped
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.EmberrSlider
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
@@ -106,6 +113,7 @@ import com.emberr.presentation.shared.components.rememberKeyboardHandoff
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAlignmentOptions
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
@@ -144,7 +152,6 @@ import emberr.shared.generated.resources.format_bold
 import emberr.shared.generated.resources.italic
 import emberr.shared.generated.resources.link
 import emberr.shared.generated.resources.mail
-import emberr.shared.generated.resources.minus
 import emberr.shared.generated.resources.move_left
 import emberr.shared.generated.resources.move_right
 import emberr.shared.generated.resources.palette
@@ -158,10 +165,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
-import emberr.shared.generated.resources.editor_table_column_width_px
 import org.jetbrains.compose.resources.stringResource
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.editor_block_code
 import emberr.shared.generated.resources.editor_format_bold
 import emberr.shared.generated.resources.editor_format_italic
@@ -177,12 +183,10 @@ import emberr.shared.generated.resources.editor_table_content_email
 import emberr.shared.generated.resources.editor_table_content_link
 import emberr.shared.generated.resources.editor_table_content_phone
 import emberr.shared.generated.resources.editor_table_content_type
-import emberr.shared.generated.resources.editor_table_decrease_column_width
 import emberr.shared.generated.resources.editor_table_delete_column
 import emberr.shared.generated.resources.editor_table_delete_row
 import emberr.shared.generated.resources.editor_table_delete_table
 import emberr.shared.generated.resources.editor_table_format
-import emberr.shared.generated.resources.editor_table_increase_column_width
 import emberr.shared.generated.resources.editor_table_insert_column_left
 import emberr.shared.generated.resources.editor_table_insert_column_right
 import emberr.shared.generated.resources.editor_table_insert_row_above
@@ -193,6 +197,9 @@ import emberr.shared.generated.resources.editor_table_move_row_down
 import emberr.shared.generated.resources.editor_table_move_row_up
 import emberr.shared.generated.resources.editor_table_new_row
 import emberr.shared.generated.resources.editor_table_reset_style
+import emberr.shared.generated.resources.editor_table_insert
+import emberr.shared.generated.resources.editor_table_move
+import emberr.shared.generated.resources.editor_table_style
 import emberr.shared.generated.resources.editor_table_style_cell
 import emberr.shared.generated.resources.editor_table_style_column
 import emberr.shared.generated.resources.editor_table_style_row
@@ -259,6 +266,9 @@ fun TableBlockView(
     var activeRowIndex by remember { mutableStateOf(-1) }
     var activeColIndex by remember { mutableStateOf(-1) }
     var showCellActions by remember { mutableStateOf(false) }
+    var styleSheetScope by remember { mutableStateOf(TableStyleScope.CELL) }
+    var showsStyleSheet by remember { mutableStateOf(false) }
+    var lastMenuCellKey by remember { mutableStateOf<String?>(null) }
 
     fun closeMenu() {
         showCellActions = false
@@ -269,7 +279,8 @@ fun TableBlockView(
     fun openCellActions(rowIndex: Int, colIndex: Int) {
         activeRowIndex = rowIndex
         activeColIndex = colIndex
-        keyboardHandoff.run { showCellActions = true }
+        lastMenuCellKey = "$rowIndex:$colIndex"
+        if (isDesktopPlatform) keyboardHandoff.run { showCellActions = true } else showCellActions = true
     }
 
     fun updateCell(rowIndex: Int, colIndex: Int, newValue: String) {
@@ -337,10 +348,6 @@ fun TableBlockView(
 
     fun saveColumnWidth(colIndex: Int, width: Int) {
         tableLayoutStore.setColumnWidth(block.id, columnIds.getOrNull(colIndex) ?: "$colIndex", width.coerceIn(40, 600))
-    }
-
-    fun updateColumnWidthBy(colIndex: Int, delta: Int) {
-        saveColumnWidth(colIndex, columnWidthFor(colIndex) + delta)
     }
 
     fun moveRow(index: Int, targetIndex: Int) {
@@ -453,57 +460,6 @@ fun TableBlockView(
                 }
             }
 
-            if (!isDesktopPlatform) {
-                TableMenuDivider()
-
-                StyleSectionLabel(stringResource(Res.string.editor_table_column_width))
-                Row(
-                    modifier = Modifier.padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    IconTooltip(text = stringResource(Res.string.editor_table_decrease_column_width)) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                            modifier = Modifier.clickable { updateColumnWidthBy(colIndex, -20) }
-                        ) {
-                            Icon(
-                                painterResource(Res.drawable.minus),
-                                contentDescription = stringResource(Res.string.editor_table_decrease_column_width),
-                                modifier = Modifier.padding(8.dp).size(18.dp),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = stringResource(Res.string.editor_table_column_width_px, columnWidthFor(colIndex)),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.widthIn(min = 50.dp),
-                        textAlign = TextAlign.Center
-                    )
-
-                    IconTooltip(text = stringResource(Res.string.editor_table_increase_column_width)) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                            modifier = Modifier.clickable { updateColumnWidthBy(colIndex, 20) }
-                        ) {
-                            Icon(
-                                painterResource(Res.drawable.plus),
-                                contentDescription = stringResource(Res.string.editor_table_increase_column_width),
-                                modifier = Modifier.padding(8.dp).size(18.dp),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            }
-
             TableMenuDivider()
 
             listOf(
@@ -526,6 +482,131 @@ fun TableBlockView(
             }
             SheetMenuRow(painterResource(Res.drawable.trash), stringResource(Res.string.editor_table_delete_column), MaterialTheme.colorScheme.error) {
                 deleteColumnAt(colIndex); closeMenu()
+            }
+        }
+    }
+
+    val mobileCellActionsMenu = @Composable { rowIndex: Int, colIndex: Int, anchor: MobileMenuAnchor, expanded: Boolean ->
+        var openSubmenu by remember { mutableStateOf<TableCellSubmenu?>(null) }
+        LaunchedEffect(expanded) {
+            if (!expanded) openSubmenu = null
+        }
+        fun openStyleSheet(scope: TableStyleScope) {
+            showCellActions = false
+            styleSheetScope = scope
+            showsStyleSheet = true
+        }
+
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = { closeMenu() }, cutoutShape = RectangleShape) {
+            if (rowIndex in rows.indices && colIndex in 0 until columnCount) {
+                EmberrMobileSubmenuOption(
+                    label = stringResource(Res.string.editor_table_insert),
+                    icon = { TableMenuIcon(painterResource(Res.drawable.plus)) },
+                    isOpen = openSubmenu == TableCellSubmenu.INSERT,
+                    onOpen = { openSubmenu = TableCellSubmenu.INSERT },
+                    onClose = { openSubmenu = null }
+                ) {
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_insert_row_above),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.arrow_up)) },
+                        onClick = { insertRowAt(rowIndex); closeMenu() }
+                    )
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_insert_row_below),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.arrow_down)) },
+                        onClick = { insertRowAt(rowIndex + 1); closeMenu() }
+                    )
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_insert_column_left),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.arrow_left)) },
+                        onClick = { insertColumnAt(colIndex); closeMenu() }
+                    )
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_insert_column_right),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.arrow_right)) },
+                        onClick = { insertColumnAt(colIndex + 1); closeMenu() }
+                    )
+                }
+                if (rows.size > 1 || columnCount > 1) {
+                    EmberrMobileSubmenuOption(
+                        label = stringResource(Res.string.editor_table_move),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.move_right)) },
+                        isOpen = openSubmenu == TableCellSubmenu.MOVE,
+                        onOpen = { openSubmenu = TableCellSubmenu.MOVE },
+                        onClose = { openSubmenu = null }
+                    ) {
+                        if (rowIndex > 0) {
+                            EmberrMobileMenuOption(
+                                label = stringResource(Res.string.editor_table_move_row_up),
+                                icon = { TableMenuIcon(rememberVectorPainter(Icons.Default.ArrowUpward)) },
+                                onClick = { moveRow(rowIndex, rowIndex - 1); closeMenu() }
+                            )
+                        }
+                        if (rowIndex < rows.lastIndex) {
+                            EmberrMobileMenuOption(
+                                label = stringResource(Res.string.editor_table_move_row_down),
+                                icon = { TableMenuIcon(rememberVectorPainter(Icons.Default.ArrowDownward)) },
+                                onClick = { moveRow(rowIndex, rowIndex + 1); closeMenu() }
+                            )
+                        }
+                        if (colIndex > 0) {
+                            EmberrMobileMenuOption(
+                                label = stringResource(Res.string.editor_table_move_column_left),
+                                icon = { TableMenuIcon(painterResource(Res.drawable.move_left)) },
+                                onClick = { moveColumn(colIndex, colIndex - 1); closeMenu() }
+                            )
+                        }
+                        if (colIndex < columnCount - 1) {
+                            EmberrMobileMenuOption(
+                                label = stringResource(Res.string.editor_table_move_column_right),
+                                icon = { TableMenuIcon(painterResource(Res.drawable.move_right)) },
+                                onClick = { moveColumn(colIndex, colIndex + 1); closeMenu() }
+                            )
+                        }
+                    }
+                }
+                EmberrMobileSubmenuOption(
+                    label = stringResource(Res.string.editor_table_style),
+                    icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                    isOpen = openSubmenu == TableCellSubmenu.STYLE,
+                    onOpen = { openSubmenu = TableCellSubmenu.STYLE },
+                    onClose = { openSubmenu = null }
+                ) {
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_style_cell),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                        onClick = { openStyleSheet(TableStyleScope.CELL) }
+                    )
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_style_row),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                        onClick = { openStyleSheet(TableStyleScope.ROW) }
+                    )
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.editor_table_style_column),
+                        icon = { TableMenuIcon(painterResource(Res.drawable.palette)) },
+                        onClick = { openStyleSheet(TableStyleScope.COLUMN) }
+                    )
+                }
+                TableMobileMenuDivider()
+                ColumnWidthSlider(
+                    widthPx = columnWidthFor(colIndex),
+                    onWidthChange = { width -> liveColumnWidths[colIndex] = width },
+                    onWidthChangeFinished = { liveColumnWidths[colIndex]?.let { saveColumnWidth(colIndex, it) } }
+                )
+                TableMobileMenuDivider()
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.editor_table_delete_row),
+                    icon = { TableMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                    labelColor = MaterialTheme.colorScheme.error,
+                    onClick = { deleteRowAt(rowIndex); closeMenu() }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.editor_table_delete_column),
+                    icon = { TableMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                    labelColor = MaterialTheme.colorScheme.error,
+                    onClick = { deleteColumnAt(colIndex); closeMenu() }
+                )
             }
         }
     }
@@ -554,8 +635,21 @@ fun TableBlockView(
                                         val cellStyle = effectiveStyle(rowIndex, columnIndex)
                                         val cellKey = "$rowIndex:$columnIndex"
                                         val tapAnchor = rememberMenuTapAnchor()
+                                        val cellMenuAnchor = rememberMobileMenuAnchor()
 
-                                        Box(modifier = Modifier.menuTapAnchor(tapAnchor)) {
+                                        Box(
+                                            modifier = Modifier
+                                                .menuTapAnchor(tapAnchor)
+                                                .then(
+                                                    if (isDesktopPlatform) {
+                                                        Modifier
+                                                    } else {
+                                                        Modifier
+                                                            .mobileMenuArea(cellMenuAnchor)
+                                                            .mobileMenuTrigger(cellMenuAnchor, cutoutShape = RectangleShape)
+                                                    }
+                                                )
+                                        ) {
                                             TableGridCell(
                                                 value = cellValue,
                                                 cellKey = cellKey,
@@ -569,6 +663,10 @@ fun TableBlockView(
                                                 onLongPress = { openCellActions(rowIndex, columnIndex) },
                                                 onFormatSelectedText = onFormatSelectedText
                                             )
+
+                                            if (!isDesktopPlatform && cellKey == lastMenuCellKey) {
+                                                mobileCellActionsMenu(rowIndex, columnIndex, cellMenuAnchor, isActiveCell && showCellActions)
+                                            }
 
                                             if (isDesktopPlatform) {
                                                 MenuAtTap(tapAnchor, menuWidth = MenuMaxWidth) {
@@ -683,23 +781,71 @@ fun TableBlockView(
     }
 
     if (!isDesktopPlatform) {
-        EmberrBottomSheet(
-            expanded = showCellActions,
-            onDismiss = { closeMenu() },
-            title = stringResource(Res.string.editor_table_cell_actions)
-        ) { _ ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                cellActionsBody()
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = { closeMenu() },
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(top = 12.dp)
-                )
+        DatabaseMenu(
+            expanded = showsStyleSheet,
+            title = stringResource(
+                when (styleSheetScope) {
+                    TableStyleScope.CELL -> Res.string.editor_table_style_cell
+                    TableStyleScope.ROW -> Res.string.editor_table_style_row
+                    TableStyleScope.COLUMN -> Res.string.editor_table_style_column
+                }
+            ),
+            onDismiss = {
+                showsStyleSheet = false
+                closeMenu()
             }
+        ) { closeAnd ->
+            TableStyleSheetContent(
+                style = currentStyleFor(styleSheetScope),
+                onStyleChange = { applyStyle(styleSheetScope, it) },
+                onReset = { closeAnd { resetStyle(styleSheetScope) } }
+            )
         }
     }
 }
+
+private enum class TableCellSubmenu { INSERT, MOVE, STYLE }
+
+@Composable
+private fun TableMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface) {
+    Icon(painter = icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+}
+
+@Composable
+private fun TableMobileMenuDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+    )
+}
+
+@Composable
+private fun ColumnWidthSlider(widthPx: Int, onWidthChange: (Int) -> Unit, onWidthChangeFinished: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Text(
+            text = stringResource(Res.string.editor_table_column_width),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodyLarge)
+        )
+        EmberrSlider(
+            value = widthPx.toFloat(),
+            onValueChange = { newWidth ->
+                val width = (newWidth / ColumnWidthSliderStep).roundToInt() * ColumnWidthSliderStep
+                if (width != widthPx) onWidthChange(width)
+            },
+            onValueChangeFinished = onWidthChangeFinished,
+            valueRange = ShortestColumnWidth.toFloat()..WidestColumnWidth.toFloat(),
+            steps = (WidestColumnWidth - ShortestColumnWidth) / ColumnWidthSliderStep - 1,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
+}
+
+private const val ShortestColumnWidth = 40
+private const val WidestColumnWidth = 600
+private const val ColumnWidthSliderStep = 10
 
 @Composable
 private fun TableMenuPopupContent(title: String, content: @Composable () -> Unit) {
@@ -1009,22 +1155,6 @@ private fun highlightColorForHex(hex: String?): HighlightColor? =
 private fun colorChoiceNameFor(hex: String?): String? = hex?.let { highlightColorForHex(it)?.storageName ?: it }
 
 private fun cellHexFor(colorName: String?): String? = colorName?.let { HighlightColor.named(it).cellBackgroundHex }
-
-@Composable
-private fun StyleSectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-        modifier = Modifier.padding(
-            start = MenuTextInset,
-            end = MenuTextInset,
-            top = if (isDesktopPlatform) 8.dp else 14.dp,
-            bottom = if (isDesktopPlatform) 4.dp else 8.dp
-        )
-    )
-}
 
 @Composable
 private fun TableMenuDivider() {
