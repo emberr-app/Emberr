@@ -444,38 +444,26 @@ class NoteEditorViewModel(
     fun moveToTrash(onMoved: () -> Unit) {
         val meta = currentMetadata ?: return
         val snapshot = _blocks.value.toList()
+        val trashedMeta = meta.withDetailsFromEditor().copy(trashedAt = System.currentTimeMillis())
+        currentMetadata = trashedMeta
+        discardPendingWrites()
+        onMoved()
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val trashedTitle = try {
+        appScope.launch(Dispatchers.IO) {
+            try {
                 SyncCoordinator.mutex.withLock {
                     val reconciled = reconcileWithDisk(meta.noteId, snapshot)
-                    val trashedMeta = meta.withDetailsFromEditor().copy(
-                        snippet = generateSnippet(reconciled),
-                        trashedAt = System.currentTimeMillis()
+                    repository.saveNote(
+                        trashedMeta.copy(snippet = generateSnippet(reconciled)),
+                        NoteContent(blocks = reconciled)
                     )
-
-                    val content = NoteContent(blocks = reconciled)
-
-                    repository.saveNote(trashedMeta, content)
-                    repository.indexNote(trashedMeta, content)
-
-                    currentMetadata = trashedMeta
-                    trashedMeta.title
                 }
+                withContext(Dispatchers.Main) { showNativeToast(movedToTrashMessage(trashedMeta.title)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                null
-            }
-
-            withContext(Dispatchers.Main) {
-                if (trashedTitle == null) {
-                    showNativeToast(couldNotMoveToTrashMessage())
-                } else {
-                    showNativeToast(movedToTrashMessage(trashedTitle))
-                    onMoved()
-                }
+                withContext(Dispatchers.Main) { showNativeToast(couldNotMoveToTrashMessage()) }
             }
         }
     }
