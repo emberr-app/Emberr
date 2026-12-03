@@ -42,14 +42,12 @@
     <string name="components_reminder_next_week">Наступного тижня</string>
     <string name="components_reminder_custom_date">Інша дата...</string>
     <string name="components_reminder_remove">Видалити нагадування</string>
-    <string name="components_reminder_date">Дата</string>
     <string name="components_reminder_all_day">Увесь день</string>
     <string name="components_reminder_in_15_mins">Через 15 хв</string>
     <string name="components_reminder_in_1_hour">Через 1 годину</string>
     <string name="components_reminder_in_3_hours">Через 3 години</string>
     <string name="components_reminder_this_evening">Сьогодні ввечері</string>
     <string name="components_reminder_custom_time">Інший час...</string>
-    <string name="components_reminder_time">Час</string>
     <string name="components_choose_month_or_year">Вибрати місяць або рік</string>
     <string name="components_previous_month">Попередній місяць</string>
     <string name="components_next_month">Наступний місяць</string>

@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,7 +46,6 @@ import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.clock_circle
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.components_choose_month_or_year
 import emberr.shared.generated.resources.components_month_and_year
@@ -56,7 +54,6 @@ import emberr.shared.generated.resources.components_previous_month
 import emberr.shared.generated.resources.components_reminder_all_day
 import emberr.shared.generated.resources.components_reminder_custom_date
 import emberr.shared.generated.resources.components_reminder_custom_time
-import emberr.shared.generated.resources.components_reminder_date
 import emberr.shared.generated.resources.components_reminder_in_15_mins
 import emberr.shared.generated.resources.components_reminder_in_1_hour
 import emberr.shared.generated.resources.components_reminder_in_3_hours
@@ -65,7 +62,6 @@ import emberr.shared.generated.resources.components_reminder_next_week
 import emberr.shared.generated.resources.components_reminder_remove
 import emberr.shared.generated.resources.components_reminder_this_evening
 import emberr.shared.generated.resources.components_reminder_this_weekend
-import emberr.shared.generated.resources.components_reminder_time
 import emberr.shared.generated.resources.components_reminder_tomorrow
 import emberr.shared.generated.resources.components_select_date
 import emberr.shared.generated.resources.components_select_time
@@ -94,6 +90,7 @@ internal val DesktopDatePickerMenuWidth = 312.dp
 internal val DesktopTimePickerMenuWidth = 292.dp
 @Composable
 fun ReminderPresetMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onPresetSelected: (Long) -> Unit,
@@ -159,64 +156,49 @@ fun ReminderPresetMenu(
             }
         }
     } else {
-        EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.components_reminder_date)) {
-          CompositionLocalProvider(
-            LocalIndication provides NoRippleIndicationNodeFactory,
-            LocalRippleConfiguration provides null
-          ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                PresetSheetItem(painterResource(Res.drawable.calendar_day), stringResource(Res.string.components_reminder_later_today)) {
-                    onPresetSelected(
-                        getDatePresetTime(DatePresetType.LATER_TODAY)
-                    ); onDismiss()
-                }
-                PresetSheetItem(painterResource(Res.drawable.calendar_day), stringResource(Res.string.components_reminder_tomorrow)) {
-                    onPresetSelected(
-                        getDatePresetTime(DatePresetType.TOMORROW)
-                    ); onDismiss()
-                }
-                PresetSheetItem(painterResource(Res.drawable.sofa), stringResource(Res.string.components_reminder_this_weekend)) {
-                    onPresetSelected(
-                        getDatePresetTime(DatePresetType.THIS_WEEKEND)
-                    ); onDismiss()
-                }
-                PresetSheetItem(painterResource(Res.drawable.square_arrows_right), stringResource(Res.string.components_reminder_next_week)) {
-                    onPresetSelected(
-                        getDatePresetTime(DatePresetType.NEXT_WEEK)
-                    ); onDismiss()
-                }
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                )
-                PresetSheetItem(
-                    painterResource(Res.drawable.calendar_add3),
-                    stringResource(Res.string.components_reminder_custom_date)
-                ) { onCustomSelected(); onDismiss() }
-                if (onRemove != null) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                    )
-                    PresetSheetItem(
-                        painterResource(Res.drawable.bell_off2),
-                        stringResource(Res.string.components_reminder_remove),
-                        isDestructive = true
-                    ) { onRemove(); onDismiss() }
-                }
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_later_today),
+                icon = { ReminderMenuIcon(Res.drawable.calendar_day) },
+                onClick = { onPresetSelected(getDatePresetTime(DatePresetType.LATER_TODAY)); onDismiss() }
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_tomorrow),
+                icon = { ReminderMenuIcon(Res.drawable.calendar_day) },
+                onClick = { onPresetSelected(getDatePresetTime(DatePresetType.TOMORROW)); onDismiss() }
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_this_weekend),
+                icon = { ReminderMenuIcon(Res.drawable.sofa) },
+                onClick = { onPresetSelected(getDatePresetTime(DatePresetType.THIS_WEEKEND)); onDismiss() }
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_next_week),
+                icon = { ReminderMenuIcon(Res.drawable.square_arrows_right) },
+                onClick = { onPresetSelected(getDatePresetTime(DatePresetType.NEXT_WEEK)); onDismiss() }
+            )
+            ReminderMenuDivider()
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_custom_date),
+                icon = { ReminderMenuIcon(Res.drawable.calendar_add3) },
+                onClick = { onDismiss(); onCustomSelected() }
+            )
+            if (onRemove != null) {
+                ReminderMenuDivider()
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.components_reminder_remove),
+                    icon = { ReminderMenuIcon(Res.drawable.bell_off2, tint = MaterialTheme.colorScheme.error) },
+                    labelColor = MaterialTheme.colorScheme.error,
+                    onClick = { onRemove(); onDismiss() }
                 )
             }
-          }
         }
     }
 }
 
 @Composable
 fun TimePresetMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismiss: () -> Unit,
     onPresetSelected: (Long) -> Unit,
@@ -283,60 +265,52 @@ fun TimePresetMenu(
             }
         }
     } else {
-        EmberrBottomSheet(expanded = expanded, onDismiss = onDismiss, title = stringResource(Res.string.components_reminder_time)) {
-          CompositionLocalProvider(
-            LocalIndication provides NoRippleIndicationNodeFactory,
-            LocalRippleConfiguration provides null
-          ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                if (onAllDaySelected != null) {
-                    PresetSheetItem(painterResource(Res.drawable.calendar_day), stringResource(Res.string.components_reminder_all_day), isSelected = isAllDay) {
-                        onAllDaySelected(); onDismiss()
-                    }
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                    )
-                }
-                PresetSheetItem(painterResource(Res.drawable.history2), stringResource(Res.string.components_reminder_in_15_mins)) {
-                    onPresetSelected(
-                        getTimePreset(
-                            TimePresetType.IN_15_MINS
-                        )
-                    ); onDismiss()
-                }
-                PresetSheetItem(painterResource(Res.drawable.history2), stringResource(Res.string.components_reminder_in_1_hour)) {
-                    onPresetSelected(
-                        getTimePreset(TimePresetType.IN_1_HOUR)
-                    ); onDismiss()
-                }
-                PresetSheetItem(painterResource(Res.drawable.history3), stringResource(Res.string.components_reminder_in_3_hours)) {
-                    onPresetSelected(
-                        getTimePreset(TimePresetType.IN_3_HOURS)
-                    ); onDismiss()
-                }
-                PresetSheetItem(painterResource(Res.drawable.moon_cloud), stringResource(Res.string.components_reminder_this_evening)) {
-                    onPresetSelected(
-                        getTimePreset(TimePresetType.THIS_EVENING)
-                    ); onDismiss()
-                }
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+            if (onAllDaySelected != null) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.components_reminder_all_day),
+                    isSelected = isAllDay,
+                    icon = { ReminderMenuIcon(Res.drawable.calendar_day) },
+                    onClick = { onAllDaySelected(); onDismiss() }
                 )
-                PresetSheetItem(
-                    painterResource(Res.drawable.clock_circle),
-                    stringResource(Res.string.components_reminder_custom_time)
-                ) { onCustomSelected(); onDismiss() }
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                )
+                ReminderMenuDivider()
             }
-          }
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_in_15_mins),
+                icon = { ReminderMenuIcon(Res.drawable.history2) },
+                onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_15_MINS)); onDismiss() }
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_in_1_hour),
+                icon = { ReminderMenuIcon(Res.drawable.history2) },
+                onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_1_HOUR)); onDismiss() }
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_in_3_hours),
+                icon = { ReminderMenuIcon(Res.drawable.history3) },
+                onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_3_HOURS)); onDismiss() }
+            )
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_this_evening),
+                icon = { ReminderMenuIcon(Res.drawable.moon_cloud) },
+                onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
+            )
+            ReminderMenuDivider()
+            EmberrMobileMenuOption(
+                label = stringResource(Res.string.components_reminder_custom_time),
+                icon = { ReminderMenuIcon(Res.drawable.clock_circle) },
+                onClick = { onDismiss(); onCustomSelected() }
+            )
         }
     }
+}
+
+@Composable
+private fun ReminderMenuDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+    )
 }
 
 @Composable
@@ -349,33 +323,6 @@ private fun ReminderMenuIcon(icon: DrawableResource, tint: Color = MaterialTheme
     )
 }
 
-@Composable
-private fun PresetSheetItem(
-    icon: Painter,
-    text: String,
-    isDestructive: Boolean = false,
-    isSelected: Boolean = false,
-    onClick: () -> Unit
-) {
-    val textColor = when {
-        isDestructive -> MaterialTheme.colorScheme.error
-        isSelected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(painter = icon, contentDescription = null, tint = textColor, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = textColor)
-    }
-}
 // Custom date picker
 private data class CalendarDate(val year: Int, val month: Int, val day: Int) // month is 0-11
 

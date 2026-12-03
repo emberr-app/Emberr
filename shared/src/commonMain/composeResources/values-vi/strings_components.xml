@@ -36,14 +36,12 @@
     <string name="components_reminder_next_week">Tuần sau</string>
     <string name="components_reminder_custom_date">Ngày tùy chỉnh...</string>
     <string name="components_reminder_remove">Xóa lời nhắc</string>
-    <string name="components_reminder_date">Ngày</string>
     <string name="components_reminder_all_day">Cả ngày</string>
     <string name="components_reminder_in_15_mins">Sau 15 phút</string>
     <string name="components_reminder_in_1_hour">Sau 1 giờ</string>
     <string name="components_reminder_in_3_hours">Sau 3 giờ</string>
     <string name="components_reminder_this_evening">Tối nay</string>
     <string name="components_reminder_custom_time">Giờ tùy chỉnh...</string>
-    <string name="components_reminder_time">Giờ</string>
     <string name="components_choose_month_or_year">Chọn tháng hoặc năm</string>
     <string name="components_previous_month">Tháng trước</string>
     <string name="components_next_month">Tháng sau</string>

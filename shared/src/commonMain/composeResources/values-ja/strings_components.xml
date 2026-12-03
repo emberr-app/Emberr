@@ -36,14 +36,12 @@
     <string name="components_reminder_next_week">来週</string>
     <string name="components_reminder_custom_date">日付を指定...</string>
     <string name="components_reminder_remove">リマインダーを削除</string>
-    <string name="components_reminder_date">日付</string>
     <string name="components_reminder_all_day">終日</string>
     <string name="components_reminder_in_15_mins">15分後</string>
     <string name="components_reminder_in_1_hour">1時間後</string>
     <string name="components_reminder_in_3_hours">3時間後</string>
     <string name="components_reminder_this_evening">今晩</string>
     <string name="components_reminder_custom_time">時刻を指定...</string>
-    <string name="components_reminder_time">時刻</string>
     <string name="components_choose_month_or_year">月または年を選択</string>
     <string name="components_previous_month">前の月</string>
     <string name="components_next_month">次の月</string>

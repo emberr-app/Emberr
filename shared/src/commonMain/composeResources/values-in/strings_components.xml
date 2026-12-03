@@ -36,14 +36,12 @@
     <string name="components_reminder_next_week">Minggu depan</string>
     <string name="components_reminder_custom_date">Tanggal khusus...</string>
     <string name="components_reminder_remove">Hapus pengingat</string>
-    <string name="components_reminder_date">Tanggal</string>
     <string name="components_reminder_all_day">Sepanjang hari</string>
     <string name="components_reminder_in_15_mins">Dalam 15 menit</string>
     <string name="components_reminder_in_1_hour">Dalam 1 jam</string>
     <string name="components_reminder_in_3_hours">Dalam 3 jam</string>
     <string name="components_reminder_this_evening">Malam ini</string>
     <string name="components_reminder_custom_time">Waktu khusus...</string>
-    <string name="components_reminder_time">Waktu</string>
     <string name="components_choose_month_or_year">Pilih bulan atau tahun</string>
     <string name="components_previous_month">Bulan sebelumnya</string>
     <string name="components_next_month">Bulan berikutnya</string>

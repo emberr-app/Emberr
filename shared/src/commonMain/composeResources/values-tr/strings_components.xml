@@ -38,14 +38,12 @@
     <string name="components_reminder_next_week">Gelecek hafta</string>
     <string name="components_reminder_custom_date">Özel tarih...</string>
     <string name="components_reminder_remove">Anımsatıcıyı kaldır</string>
-    <string name="components_reminder_date">Tarih</string>
     <string name="components_reminder_all_day">Tüm gün</string>
     <string name="components_reminder_in_15_mins">15 dk sonra</string>
     <string name="components_reminder_in_1_hour">1 saat sonra</string>
     <string name="components_reminder_in_3_hours">3 saat sonra</string>
     <string name="components_reminder_this_evening">Bu akşam</string>
     <string name="components_reminder_custom_time">Özel saat...</string>
-    <string name="components_reminder_time">Saat</string>
     <string name="components_choose_month_or_year">Ay veya yıl seçin</string>
     <string name="components_previous_month">Önceki ay</string>
     <string name="components_next_month">Sonraki ay</string>

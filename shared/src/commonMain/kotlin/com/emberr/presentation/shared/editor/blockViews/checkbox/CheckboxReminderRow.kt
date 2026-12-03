@@ -22,13 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.CheckboxBlock
@@ -39,13 +36,14 @@ import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.ReminderPresetMenu
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.TimePresetMenu
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.clock_circle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -55,7 +53,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import com.emberr.presentation.shared.editor.EditorActions
 import androidx.compose.foundation.layout.ColumnScope
@@ -106,12 +103,8 @@ internal fun ColumnScope.CheckboxReminderRow(
     actions: EditorActions,
     isActiveBlock: Boolean,
     pickerState: ReminderPickerState,
-    isKeyboardOpen: Boolean,
     afterKeyboardCloses: (action: () -> Unit) -> Unit
 ) {
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val scope = rememberCoroutineScope()
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
     val hasReminder = block.reminderTimestamp != null
     val isPickerOpen = pickerState.showPresetMenu || pickerState.showTimePresetMenu || pickerState.showDatePicker ||
@@ -151,24 +144,15 @@ internal fun ColumnScope.CheckboxReminderRow(
                     }
                 }
             }
-            Box {
+            val dateMenuAnchor = rememberMobileMenuAnchor()
+            Box(modifier = Modifier.mobileMenuArea(dateMenuAnchor)) {
                 IconTooltip(text = stringResource(Res.string.editor_date)) {
                     Row(
                         modifier = Modifier
+                            .mobileMenuTrigger(dateMenuAnchor, cutoutShape = RoundedCornerShape(5.dp))
                             .clip(RoundedCornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surface)
-                            .clickable {
-                                pickerState.isReminderPickerOpening = true
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
-                                scope.launch {
-                                    if (isKeyboardOpen) delay(500L.milliseconds) else delay(
-                                        50L.milliseconds
-                                    )
-                                    pickerState.showPresetMenu = true
-                                    pickerState.isReminderPickerOpening = false
-                                }
-                            }
+                            .clickable { pickerState.showPresetMenu = true }
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -180,6 +164,7 @@ internal fun ColumnScope.CheckboxReminderRow(
                     }
                 }
                 ReminderPresetMenu(
+                    anchor = dateMenuAnchor,
                     expanded = pickerState.showPresetMenu,
                     onDismiss = { pickerState.showPresetMenu = false },
                     onPresetSelected = {
@@ -199,24 +184,15 @@ internal fun ColumnScope.CheckboxReminderRow(
                     } else null
                 )
             }
-            Box {
+            val timeMenuAnchor = rememberMobileMenuAnchor()
+            Box(modifier = Modifier.mobileMenuArea(timeMenuAnchor)) {
                 IconTooltip(text = stringResource(Res.string.editor_time)) {
                     Row(
                         modifier = Modifier
+                            .mobileMenuTrigger(timeMenuAnchor, cutoutShape = RoundedCornerShape(5.dp))
                             .clip(RoundedCornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surface)
-                            .clickable {
-                                pickerState.isReminderPickerOpening = true
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
-                                scope.launch {
-                                    if (isKeyboardOpen) delay(500L.milliseconds) else delay(
-                                        50L.milliseconds
-                                    )
-                                    pickerState.showTimePresetMenu = true
-                                    pickerState.isReminderPickerOpening = false
-                                }
-                            }
+                            .clickable { pickerState.showTimePresetMenu = true }
                             .padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -228,6 +204,7 @@ internal fun ColumnScope.CheckboxReminderRow(
                     }
                 }
                 TimePresetMenu(
+                    anchor = timeMenuAnchor,
                     expanded = pickerState.showTimePresetMenu,
                     onDismiss = { pickerState.showTimePresetMenu = false },
                     onPresetSelected = {

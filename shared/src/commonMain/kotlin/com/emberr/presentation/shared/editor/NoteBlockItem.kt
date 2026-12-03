@@ -427,7 +427,7 @@ fun NoteBlockItem(
                 ),
             verticalAlignment = Alignment.Top
         ) {
-            BlockLeadingMarker(block = block, textStyle = textStyle, actions = actions, afterKeyboardCloses = afterKeyboardCloses)
+            BlockLeadingMarker(block = block, textStyle = textStyle, actions = actions)
 
             val textFieldWrapperModifier = blockContentModifier(block)
                 .onFocusChanged { focusState ->
@@ -626,7 +626,6 @@ fun NoteBlockItem(
                             actions = actions,
                             isActiveBlock = isActiveBlock,
                             pickerState = reminderPickerState,
-                            isKeyboardOpen = isKeyboardOpen,
                             afterKeyboardCloses = afterKeyboardCloses
                         )
                     }

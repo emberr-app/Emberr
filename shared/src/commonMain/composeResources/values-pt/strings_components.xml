@@ -38,14 +38,12 @@
     <string name="components_reminder_next_week">Próxima semana</string>
     <string name="components_reminder_custom_date">Data personalizada...</string>
     <string name="components_reminder_remove">Remover lembrete</string>
-    <string name="components_reminder_date">Data</string>
     <string name="components_reminder_all_day">Dia inteiro</string>
     <string name="components_reminder_in_15_mins">Em 15 min</string>
     <string name="components_reminder_in_1_hour">Em 1 hora</string>
     <string name="components_reminder_in_3_hours">Em 3 horas</string>
     <string name="components_reminder_this_evening">Hoje à noite</string>
     <string name="components_reminder_custom_time">Horário personalizado...</string>
-    <string name="components_reminder_time">Horário</string>
     <string name="components_choose_month_or_year">Escolher mês ou ano</string>
     <string name="components_previous_month">Mês anterior</string>
     <string name="components_next_month">Próximo mês</string>
