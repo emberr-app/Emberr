@@ -102,8 +102,7 @@ private val ChoiceChipVerticalPadding = 5.dp
 private val EventDividerStart = 70.dp
 
 @Composable
-internal fun personPageColor(): Color =
-    if (LocalAppIsDark.current) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background
+internal fun personPageColor(): Color = MaterialTheme.colorScheme.background
 
 @Composable
 internal fun personCardColor(): Color =
