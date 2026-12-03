@@ -223,7 +223,6 @@
     <string name="editor_cover_image">कवर इमेज</string>
     <string name="editor_show_icon">आइकन दिखाएँ</string>
     <string name="editor_show_cover_image_sentence_case">कवर इमेज दिखाएँ</string>
-    <string name="editor_preview_options">प्रीव्यू के विकल्प</string>
     <string name="editor_downloading_progress">डाउनलोड हो रहा है %1$d% · %3$s में से %2$s</string>
     <string name="editor_uploading_progress">अपलोड हो रहा है %1$d% · %3$s में से %2$s</string>
     <string name="editor_uploading">अपलोड हो रहा है...</string>

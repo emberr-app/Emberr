@@ -993,15 +993,18 @@ fun NoteScreen(
                         .then(if (isDesktopPlatform) Modifier.padding(bottom = 16.dp) else Modifier.navigationBarsPadding()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    var selectionBarWidth by remember { mutableStateOf(Dp.Unspecified) }
                     BlockStyleBar(
                         isVisible = isSelectionMode && showBlockStyleBar,
                         onChangeBlockType = { viewModel.changeBlockTypeForSelectedBlocks(it) },
                         onToggleFormat = { viewModel.toggleFormatForSelectedBlocks(it) },
                         onAdjustIndentation = { viewModel.adjustIndentationForSelectedBlocks(it) },
                         onSetAlignment = { viewModel.setSelectedBlocksAlignment(it) },
-                        hazeState = hazeState
+                        hazeState = hazeState,
+                        width = selectionBarWidth
                     )
                     BlockSelectionPill(
+                        onSelectionBarWidthChange = { width -> selectionBarWidth = width },
                         isVisible = isSelectionMode && !isDesktopPlatform,
                         selectedCount = selectedBlockIds.size,
                         onClearSelection = { viewModel.clearSelection() },

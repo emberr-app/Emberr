@@ -222,7 +222,6 @@
     <string name="editor_cover_image">커버 이미지</string>
     <string name="editor_show_icon">아이콘 표시</string>
     <string name="editor_show_cover_image_sentence_case">커버 이미지 표시</string>
-    <string name="editor_preview_options">미리보기 옵션</string>
     <string name="editor_downloading_progress">다운로드 중 %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading_progress">업로드 중 %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading">업로드 중...</string>

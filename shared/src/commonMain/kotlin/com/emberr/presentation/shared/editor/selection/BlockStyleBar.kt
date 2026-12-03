@@ -1,5 +1,7 @@
 package com.emberr.presentation.shared.editor.selection
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -80,7 +82,8 @@ fun BlockStyleBar(
     onToggleFormat: (String) -> Unit,
     onAdjustIndentation: (Boolean) -> Unit,
     onSetAlignment: (TextAlignment) -> Unit,
-    hazeState: HazeState
+    hazeState: HazeState,
+    width: Dp = Dp.Unspecified
 ) {
     val tint = MaterialTheme.colorScheme.primary
     val iconSize = 19.dp
@@ -105,6 +108,7 @@ fun BlockStyleBar(
                 shape = DefaultCornerShape,
                 color = Color.Transparent,
                 modifier = Modifier
+                    .width(width)
                     .padding(bottom = 8.dp)
                     .emberrBorder(DefaultCornerShape)
                     .customEmberrShadow(DefaultCornerShape)

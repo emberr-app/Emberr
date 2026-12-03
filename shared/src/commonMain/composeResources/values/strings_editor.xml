@@ -223,7 +223,6 @@
     <string name="editor_cover_image">Cover Image</string>
     <string name="editor_show_icon">Show icon</string>
     <string name="editor_show_cover_image_sentence_case">Show cover image</string>
-    <string name="editor_preview_options">Preview Options</string>
     <string name="editor_downloading_progress">Downloading %1$d% · %2$s of %3$s</string>
     <string name="editor_uploading_progress">Uploading %1$d% · %2$s of %3$s</string>
     <string name="editor_uploading">Uploading...</string>

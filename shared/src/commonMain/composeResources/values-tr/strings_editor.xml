@@ -223,7 +223,6 @@
     <string name="editor_cover_image">Kapak görseli</string>
     <string name="editor_show_icon">Simgeyi göster</string>
     <string name="editor_show_cover_image_sentence_case">Kapak görselini göster</string>
-    <string name="editor_preview_options">Önizleme seçenekleri</string>
     <string name="editor_downloading_progress">İndiriliyor %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading_progress">Yükleniyor %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading">Yükleniyor...</string>

@@ -1,5 +1,10 @@
 package com.emberr.presentation.shared.editor.text
 
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.domain.util.system.isDesktopPlatform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,23 +91,36 @@ internal fun BlockLeadingMarker(
                     )
                 }
                 is CalloutBlock -> {
-                    Icon(
-                        painterResource(block.calloutType.icon()), stringResource(Res.string.editor_callout_options),
-                        tint = block.calloutType.accentColor(),
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { afterKeyboardCloses { showCalloutOptions = true } }
-                            .padding(2.dp)
-                    )
-                    CalloutOptionsMenu(
-                        expanded = showCalloutOptions,
-                        block = block,
-                        onDismiss = { showCalloutOptions = false },
-                        onUpdateStyle = { calloutType, isFoldable -> actions.onUpdateCalloutStyle(block.id, calloutType, isFoldable) }
-                    )
+                    val calloutOptionsAnchor = rememberMobileMenuAnchor()
+                    Box(modifier = Modifier.mobileMenuArea(calloutOptionsAnchor)) {
+                        Icon(
+                            painterResource(block.calloutType.icon()), stringResource(Res.string.editor_callout_options),
+                            tint = block.calloutType.accentColor(),
+                            modifier = Modifier
+                                .size(24.dp)
+                                .then(
+                                    if (isDesktopPlatform) {
+                                        Modifier
+                                    } else {
+                                        Modifier
+                                            .mobileMenuLiftedTrigger(calloutOptionsAnchor)
+                                            .opensMobileMenuOnHold(calloutOptionsAnchor) { afterKeyboardCloses { showCalloutOptions = true } }
+                                    }
+                                )
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) { afterKeyboardCloses { showCalloutOptions = true } }
+                                .padding(2.dp)
+                        )
+                        CalloutOptionsMenu(
+                            anchor = calloutOptionsAnchor,
+                            expanded = showCalloutOptions,
+                            block = block,
+                            onDismiss = { showCalloutOptions = false },
+                            onUpdateStyle = { calloutType, isFoldable -> actions.onUpdateCalloutStyle(block.id, calloutType, isFoldable) }
+                        )
+                    }
                 }
             }
         }

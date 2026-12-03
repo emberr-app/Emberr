@@ -1,7 +1,12 @@
 package com.emberr.presentation.shared.editor.blockViews.callout
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.orHighContrastLine
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -11,19 +16,19 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrSwitch
 import org.jetbrains.compose.resources.painterResource
-import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_callout_foldable
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 
+private val CalloutMenuRightShift = 8.dp
+
 @Composable
 fun CalloutOptionsMenu(
+    anchor: MobileMenuAnchor,
     expanded: Boolean,
     block: CalloutBlock,
     onDismiss: () -> Unit,
@@ -60,22 +65,22 @@ fun CalloutOptionsMenu(
             }
         }
     } else {
-        EmberrBottomSheet(
-            expanded = expanded,
-            onDismiss = onDismiss,
-            title = stringResource(Res.string.editor_block_callout),
-            contentHorizontalPadding = 0.dp
-        ) { closeAnd ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                EmberrBottomSheetOption(label = stringResource(Res.string.editor_callout_foldable), onClick = toggleFoldable, trailing = foldableSwitch)
-                CalloutType.entries.forEach { calloutType ->
-                    EmberrBottomSheetOption(
-                        label = calloutType.displayName(),
-                        isSelected = calloutType == block.calloutType,
-                        icon = { calloutTypeIcon(calloutType) },
-                        onClick = { closeAnd { onUpdateStyle(calloutType, block.isFoldable) } }
-                    )
-                }
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, leftShift = -CalloutMenuRightShift) {
+            EmberrMobileMenuOption(label = stringResource(Res.string.editor_callout_foldable), onClick = toggleFoldable, trailing = foldableSwitch)
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+            )
+            CalloutType.entries.forEach { calloutType ->
+                EmberrMobileMenuOption(
+                    label = calloutType.displayName(),
+                    isSelected = calloutType == block.calloutType,
+                    icon = { calloutTypeIcon(calloutType) },
+                    onClick = {
+                        onDismiss()
+                        onUpdateStyle(calloutType, block.isFoldable)
+                    }
+                )
             }
         }
     }

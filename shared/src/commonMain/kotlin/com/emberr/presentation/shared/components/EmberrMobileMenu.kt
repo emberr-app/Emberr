@@ -88,7 +88,6 @@ import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.ui.theme.PaperTextureBox
 import com.emberr.domain.util.system.triggerTickHapticFeedback
-import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -124,7 +123,7 @@ object MobileMenuPressClaim {
     fun isClaimed(pointer: PointerId): Boolean = claimedPointer == pointer
 }
 
-enum class MobileMenuPlacement { Trigger, Finger, TriggerAtFinger, Highlight }
+enum class MobileMenuPlacement { Trigger, Finger, Highlight }
 
 @Stable
 class MobileMenuAnchor {
@@ -298,7 +297,7 @@ fun EmberrMobileMenu(
     val bounds = anchor.triggerBounds
     val triggerSize = with(density) { DpSize(bounds.width.toDp(), bounds.height.toDp()) }
     val touchPositionInTrigger = anchor.touchPositionInArea
-        ?.takeIf { placement == MobileMenuPlacement.Finger || placement == MobileMenuPlacement.TriggerAtFinger }
+        ?.takeIf { placement == MobileMenuPlacement.Finger }
         ?.minus(bounds.topLeft)
     val highlightInTrigger = if (placement == MobileMenuPlacement.Highlight) {
         val highlight = anchor.highlightCoordinates?.takeIf { it.isAttached }
@@ -314,7 +313,7 @@ fun EmberrMobileMenu(
                 shadowPaddingPx = MobileMenuShadowPadding.roundToPx(),
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
                 leftShiftPx = leftShift.roundToPx(),
-                centersOnAnchor = placement == MobileMenuPlacement.Finger || placement == MobileMenuPlacement.TriggerAtFinger
+                centersOnAnchor = placement == MobileMenuPlacement.Finger
             )
         }
     }
@@ -362,15 +361,8 @@ fun EmberrMobileMenu(
                 touchPositionInTrigger == null -> {
                     Box(modifier = Modifier.fillMaxSize().padding(vertical = anchorVerticalInset)) { menuPopup() }
                 }
-                placement == MobileMenuPlacement.Finger -> {
-                    Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
-                }
                 else -> {
-                    Box(
-                        modifier = Modifier
-                            .offset { IntOffset(touchPositionInTrigger.x.roundToInt(), 0) }
-                            .size(width = 0.dp, height = triggerSize.height)
-                    ) { menuPopup() }
+                    Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }
                 }
             }
         }

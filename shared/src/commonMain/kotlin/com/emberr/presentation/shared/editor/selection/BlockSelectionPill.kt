@@ -1,5 +1,9 @@
 package com.emberr.presentation.shared.editor.selection
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import com.emberr.presentation.shared.editor.blockViews.FloatingLinkedNotePreviewOptions
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -107,10 +111,13 @@ fun BlockSelectionPill(
     onToggleStyleBar: () -> Unit = {},
     onSetBackgroundColor: ((String?) -> Unit)? = null,
     onSetTextColor: ((String?) -> Unit)? = null,
-    hazeState: HazeState
+    hazeState: HazeState,
+    onSelectionBarWidthChange: (Dp) -> Unit = {}
 ) {
     val selectedLinkedNoteBlock = selectedBlocks.singleOrNull() as? LinkedNoteBlock
     var showLinkedNoteOptions by remember { mutableStateOf(false) }
+    var selectionBarWidth by remember { mutableStateOf(Dp.Unspecified) }
+    val density = LocalDensity.current
     var isChoosingColor by remember { mutableStateOf(false) }
     val showsColorButton = onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBlockColors() }
 
@@ -123,18 +130,36 @@ fun BlockSelectionPill(
         modifier = modifier.padding(horizontal = 24.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (!isDesktopPlatform && showLinkedNoteOptions && selectedLinkedNoteBlock != null) {
+                FloatingLinkedNotePreviewOptions(
+                    block = selectedLinkedNoteBlock,
+                    hazeState = hazeState,
+                    onUpdateOptions = { showIcon, showCoverImage ->
+                        onUpdateLinkedNoteOptions(selectedLinkedNoteBlock.id, showIcon, showCoverImage)
+                    },
+                    modifier = Modifier.width(selectionBarWidth)
+                )
+            }
             if (isChoosingColor && showsColorButton) {
                 FloatingTextAndBackgroundColors(
                     hazeState = hazeState,
                     onTextColorChosen = onSetTextColor,
                     onBackgroundColorChosen = onSetBackgroundColor,
-                    onClose = { isChoosingColor = false }
+                    onClose = { isChoosingColor = false },
+                    modifier = Modifier.width(selectionBarWidth)
                 )
             }
             Surface(
                 shape = DefaultCornerShape,
                 color = Color.Transparent,
                 modifier = Modifier
+                    .onSizeChanged { size ->
+                        val measuredWidth = with(density) { size.width.toDp() }
+                        if (measuredWidth != selectionBarWidth) {
+                            selectionBarWidth = measuredWidth
+                            onSelectionBarWidthChange(measuredWidth)
+                        }
+                    }
                     .padding(bottom = if (isDesktopPlatform) 32.dp else BOTTOM_BAR_BOTTOM_PADDING)
                     .emberrBorder(DefaultCornerShape)
                     .customEmberrShadow(DefaultCornerShape)
@@ -185,14 +210,25 @@ fun BlockSelectionPill(
                     if (selectedLinkedNoteBlock != null) {
                         Box {
                             IconTooltip(text = stringResource(Res.string.editor_preview), position = IconTooltipPosition.Above) {
-                                Icon(
-                                    painterResource(Res.drawable.eye_open),
-                                    stringResource(Res.string.editor_preview),
-                                    modifier = Modifier.size(iconSize + 3.dp).clickable { showLinkedNoteOptions = true },
-                                    tint = tint
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (showLinkedNoteOptions && !isDesktopPlatform) tint.copy(alpha = 0.15f) else Color.Transparent
+                                        )
+                                        .clickable { showLinkedNoteOptions = !showLinkedNoteOptions }
+                                        .padding(4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painterResource(Res.drawable.eye_open),
+                                        stringResource(Res.string.editor_preview),
+                                        modifier = Modifier.size(iconSize + 3.dp),
+                                        tint = tint
+                                    )
+                                }
                             }
-                            LinkedNoteOptionsMenu(
+                            if (isDesktopPlatform) LinkedNoteOptionsMenu(
                                 expanded = showLinkedNoteOptions,
                                 onDismiss = { showLinkedNoteOptions = false },
                                 block = selectedLinkedNoteBlock,

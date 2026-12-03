@@ -222,7 +222,6 @@
     <string name="editor_cover_image">封面图片</string>
     <string name="editor_show_icon">显示图标</string>
     <string name="editor_show_cover_image_sentence_case">显示封面图片</string>
-    <string name="editor_preview_options">预览选项</string>
     <string name="editor_downloading_progress">正在下载 %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading_progress">正在上传 %1$d% · %2$s / %3$s</string>
     <string name="editor_uploading">正在上传...</string>

@@ -216,7 +216,6 @@
     <string name="editor_cover_image">Обложка</string>
     <string name="editor_show_icon">Показать значок</string>
     <string name="editor_show_cover_image_sentence_case">Показать обложку</string>
-    <string name="editor_preview_options">Параметры предпросмотра</string>
     <string name="editor_downloading_progress">Загрузка %1$d% · %2$s из %3$s</string>
     <string name="editor_uploading_progress">Выгрузка %1$d% · %2$s из %3$s</string>
     <string name="editor_uploading">Выгрузка...</string>
