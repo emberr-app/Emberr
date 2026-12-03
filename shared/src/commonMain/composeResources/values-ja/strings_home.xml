@@ -48,7 +48,6 @@
     <string name="home_empty_note">空のメモ...</string>
     <string name="home_favorite">お気に入り</string>
     <string name="home_selected">選択中</string>
-    <string name="home_rename_subtitle">新しい名前を入力してください。</string>
     <string name="home_name_placeholder">名前...</string>
     <string name="home_search_templates_placeholder">テンプレートを検索...</string>
     <string name="home_search_templates">テンプレートを検索</string>

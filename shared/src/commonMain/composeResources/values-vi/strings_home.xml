@@ -48,7 +48,6 @@
     <string name="home_empty_note">Ghi chú trống...</string>
     <string name="home_favorite">Yêu thích</string>
     <string name="home_selected">Đã chọn</string>
-    <string name="home_rename_subtitle">Chọn tên mới.</string>
     <string name="home_name_placeholder">Tên...</string>
     <string name="home_search_templates_placeholder">Tìm mẫu...</string>
     <string name="home_search_templates">Tìm mẫu</string>

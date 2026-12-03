@@ -48,7 +48,6 @@
     <string name="home_empty_note">Пустая заметка...</string>
     <string name="home_favorite">Избранное</string>
     <string name="home_selected">Выбрано</string>
-    <string name="home_rename_subtitle">Выберите новое название.</string>
     <string name="home_name_placeholder">Название...</string>
     <string name="home_search_templates_placeholder">Поиск шаблонов...</string>
     <string name="home_search_templates">Поиск шаблонов</string>

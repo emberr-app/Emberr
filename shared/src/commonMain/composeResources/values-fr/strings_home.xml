@@ -48,7 +48,6 @@
     <string name="home_empty_note">Note vide...</string>
     <string name="home_favorite">Favori</string>
     <string name="home_selected">Sélectionné</string>
-    <string name="home_rename_subtitle">Choisissez un nouveau nom.</string>
     <string name="home_name_placeholder">Nom...</string>
     <string name="home_search_templates_placeholder">Rechercher des modèles...</string>
     <string name="home_search_templates">Rechercher des modèles</string>
