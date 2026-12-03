@@ -98,7 +98,7 @@ private val MobileMenuMaxWidth = 300.dp
 private val MobileMenuOptionMinHeight = 48.dp
 private val MobileMenuGapFromTrigger = 6.dp
 private val MobileMenuShadowPadding = 24.dp
-private val MobileMenuWindowMargin = 12.dp
+private val MobileMenuWindowMargin = 16.dp
 private val MobileSubmenuLeftShift = 76.dp
 private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
@@ -291,7 +291,7 @@ fun EmberrMobileMenu(
     leftShift: Dp = 0.dp,
     cutoutShape: Shape? = null,
     placement: MobileMenuPlacement = MobileMenuPlacement.Trigger,
-    anchorInset: Dp = 0.dp,
+    anchorVerticalInset: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
@@ -346,7 +346,7 @@ fun EmberrMobileMenu(
                 Popup(
                     popupPositionProvider = positionProvider,
                     onDismissRequest = onDismissRequest,
-                    properties = PopupProperties(focusable = true)
+                    properties = PopupProperties(focusable = true, clippingEnabled = false)
                 ) {
                     MobileMenuSurface(anchor = anchor, visibleState = menuVisibility, modifier = modifier, content = content)
                 }
@@ -360,7 +360,7 @@ fun EmberrMobileMenu(
                     ) { menuPopup() }
                 }
                 touchPositionInTrigger == null -> {
-                    Box(modifier = Modifier.fillMaxSize().padding(anchorInset)) { menuPopup() }
+                    Box(modifier = Modifier.fillMaxSize().padding(vertical = anchorVerticalInset)) { menuPopup() }
                 }
                 placement == MobileMenuPlacement.Finger -> {
                     Box(modifier = Modifier.offset { touchPositionInTrigger.round() }.size(0.dp)) { menuPopup() }

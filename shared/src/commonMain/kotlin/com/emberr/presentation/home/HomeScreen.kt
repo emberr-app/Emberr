@@ -1185,9 +1185,9 @@ fun HomeScreen(
                     { showSpaceOptions = true }
                 },
                 titleModifier = Modifier
-                    .padding(start = MobileStartTitleExtraPadding)
                     .mobileMenuLiftedTrigger(spaceMenuAnchor)
-                    .opensMobileMenuOnHold(spaceMenuAnchor) { showSpaceOptions = true },
+                    .opensMobileMenuOnHold(spaceMenuAnchor) { showSpaceOptions = true }
+                    .padding(start = MobileStartTitleExtraPadding),
                 showBackButton = false,
                 reserveBackButtonSpace = false,
                 hazeState = hazeState,

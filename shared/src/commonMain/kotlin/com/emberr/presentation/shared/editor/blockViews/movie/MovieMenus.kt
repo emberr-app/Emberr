@@ -114,7 +114,7 @@ internal fun MovieOptionsMenu(
             onDismiss()
             action()
         }
-        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorInset = BlockOptionsMenuAnchorInset) {
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, anchorVerticalInset = BlockOptionsMenuAnchorInset) {
             if (onChangeTitle != null) {
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.movie_change_title),
