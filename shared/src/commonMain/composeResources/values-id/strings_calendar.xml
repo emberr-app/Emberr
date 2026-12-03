@@ -96,19 +96,16 @@
     <string name="calendar_could_not_search_places">Tidak dapat mencari tempat saat ini. Periksa koneksi Anda dan coba lagi.</string>
     <string name="calendar_add_a_description">Tambahkan deskripsi</string>
     <string name="calendar_delete_event">Hapus acara</string>
-    <string name="calendar_duration">Durasi</string>
     <string name="calendar_custom_end_time">Waktu selesai khusus…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d hari</item>
     </plurals>
     <string name="calendar_no_reminder">Tanpa pengingat</string>
-    <string name="calendar_reminder">Pengingat</string>
     <string name="calendar_reminder_at_time">Pukul %1$s</string>
     <string name="calendar_reminder_on_each_day">Pada setiap hari</string>
     <string name="calendar_reminder_on_this_day">Pada hari ini</string>
     <string name="calendar_pick_a_time">Pilih waktu…</string>
     <string name="calendar_no_category">Tanpa kategori</string>
-    <string name="calendar_category">Kategori</string>
     <string name="calendar_people">Orang</string>
     <plurals name="calendar_people_count">
         <item quantity="other">%1$d orang</item>
@@ -116,7 +113,6 @@
     <string name="calendar_does_not_repeat">Tidak berulang</string>
     <string name="calendar_fewer_details">Lebih sedikit detail</string>
     <string name="calendar_add_details">Tambahkan detail</string>
-    <string name="calendar_repeat">Ulangi</string>
     <string name="calendar_repeat_never">Tidak pernah</string>
     <string name="calendar_repeat_custom">Khusus…</string>
     <string name="calendar_custom_repeat">Pengulangan khusus</string>

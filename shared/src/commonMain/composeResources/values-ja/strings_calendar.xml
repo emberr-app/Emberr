@@ -96,19 +96,16 @@
     <string name="calendar_could_not_search_places">現在、場所を検索できません。接続を確認して、もう一度お試しください。</string>
     <string name="calendar_add_a_description">説明を追加</string>
     <string name="calendar_delete_event">予定を削除</string>
-    <string name="calendar_duration">所要時間</string>
     <string name="calendar_custom_end_time">終了時刻を指定…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d日間</item>
     </plurals>
     <string name="calendar_no_reminder">リマインダーなし</string>
-    <string name="calendar_reminder">リマインダー</string>
     <string name="calendar_reminder_at_time">%1$s</string>
     <string name="calendar_reminder_on_each_day">各日</string>
     <string name="calendar_reminder_on_this_day">当日</string>
     <string name="calendar_pick_a_time">時刻を選択…</string>
     <string name="calendar_no_category">カテゴリなし</string>
-    <string name="calendar_category">カテゴリ</string>
     <string name="calendar_people">人物</string>
     <plurals name="calendar_people_count">
         <item quantity="other">%1$d人</item>
@@ -116,7 +113,6 @@
     <string name="calendar_does_not_repeat">繰り返さない</string>
     <string name="calendar_fewer_details">詳細を閉じる</string>
     <string name="calendar_add_details">詳細を追加</string>
-    <string name="calendar_repeat">繰り返す</string>
     <string name="calendar_repeat_never">しない</string>
     <string name="calendar_repeat_custom">カスタム…</string>
     <string name="calendar_custom_repeat">カスタムの繰り返し</string>

@@ -96,19 +96,16 @@
     <string name="calendar_could_not_search_places">Hiện không thể tìm địa điểm. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="calendar_add_a_description">Thêm mô tả</string>
     <string name="calendar_delete_event">Xóa sự kiện</string>
-    <string name="calendar_duration">Thời lượng</string>
     <string name="calendar_custom_end_time">Giờ kết thúc tùy chỉnh…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d ngày</item>
     </plurals>
     <string name="calendar_no_reminder">Không nhắc</string>
-    <string name="calendar_reminder">Lời nhắc</string>
     <string name="calendar_reminder_at_time">Lúc %1$s</string>
     <string name="calendar_reminder_on_each_day">Vào mỗi ngày</string>
     <string name="calendar_reminder_on_this_day">Vào ngày này</string>
     <string name="calendar_pick_a_time">Chọn giờ…</string>
     <string name="calendar_no_category">Không có danh mục</string>
-    <string name="calendar_category">Danh mục</string>
     <string name="calendar_people">Mọi người</string>
     <plurals name="calendar_people_count">
         <item quantity="other">%1$d người</item>
@@ -116,7 +113,6 @@
     <string name="calendar_does_not_repeat">Không lặp lại</string>
     <string name="calendar_fewer_details">Ẩn bớt chi tiết</string>
     <string name="calendar_add_details">Thêm chi tiết</string>
-    <string name="calendar_repeat">Lặp lại</string>
     <string name="calendar_repeat_never">Không bao giờ</string>
     <string name="calendar_repeat_custom">Tùy chỉnh…</string>
     <string name="calendar_custom_repeat">Lặp lại tùy chỉnh</string>

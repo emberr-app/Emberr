@@ -117,7 +117,6 @@ import emberr.shared.generated.resources.calendar_add_a_description
 import emberr.shared.generated.resources.calendar_add_a_link
 import emberr.shared.generated.resources.calendar_add_details
 import emberr.shared.generated.resources.calendar_all_day
-import emberr.shared.generated.resources.calendar_category
 import emberr.shared.generated.resources.calendar_choose_end_date
 import emberr.shared.generated.resources.calendar_custom_end_time
 import emberr.shared.generated.resources.calendar_custom_repeat
@@ -126,7 +125,6 @@ import emberr.shared.generated.resources.calendar_decrease
 import emberr.shared.generated.resources.calendar_delete_event
 import emberr.shared.generated.resources.calendar_does_not_repeat
 import emberr.shared.generated.resources.calendar_done
-import emberr.shared.generated.resources.calendar_duration
 import emberr.shared.generated.resources.calendar_duration_hours
 import emberr.shared.generated.resources.calendar_duration_hours_minutes
 import emberr.shared.generated.resources.calendar_duration_minutes
@@ -142,11 +140,9 @@ import emberr.shared.generated.resources.calendar_on_these_days
 import emberr.shared.generated.resources.calendar_people
 import emberr.shared.generated.resources.calendar_people_count
 import emberr.shared.generated.resources.calendar_pick_a_time
-import emberr.shared.generated.resources.calendar_reminder
 import emberr.shared.generated.resources.calendar_reminder_at_time
 import emberr.shared.generated.resources.calendar_reminder_on_each_day
 import emberr.shared.generated.resources.calendar_reminder_on_this_day
-import emberr.shared.generated.resources.calendar_repeat
 import emberr.shared.generated.resources.calendar_repeat_custom
 import emberr.shared.generated.resources.calendar_repeat_daily
 import emberr.shared.generated.resources.calendar_repeat_every
@@ -183,7 +179,13 @@ import emberr.shared.generated.resources.common_save
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.isoDayNumber
 import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.mobileMenuArea
+import com.emberr.presentation.shared.components.mobileMenuTrigger
+import com.emberr.presentation.shared.components.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
@@ -1007,35 +1009,38 @@ private fun DeleteEventButton(alignedTo: TextStyle, onDelete: () -> Unit) {
 @Composable
 private fun DurationChip(state: EventEditorState, onDurationChange: (minutes: Int) -> Unit) {
     var showMenu by remember { mutableStateOf(false) }
-    Box {
+    val menuAnchor = rememberMobileMenuAnchor()
+    Box(modifier = Modifier.mobileMenuArea(menuAnchor)) {
         EventEditorChip(
             label = formatDuration(state.durationMinutes),
             icon = painterResource(Res.drawable.clock_circle),
+            modifier = Modifier
+                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showMenu = true }),
             onClick = { showMenu = true }
         )
-        if (showMenu) BelowPill {
-            EventChoiceMenu(
-                title = stringResource(Res.string.calendar_duration),
-                onDismiss = { showMenu = false },
-                choices = DurationPresetsInMinutes.map { minutes ->
-                    EventChoice(
-                        label = formatDuration(minutes),
-                        isSelected = minutes == state.durationMinutes,
-                        onClick = { onDurationChange(minutes) }
-                    )
-                },
-                customTime = EventCustomTimeChoice(
-                    label = stringResource(Res.string.calendar_custom_end_time),
-                    initialTimestamp = state.toEndEpochMillis(),
-                    onTimeChosen = { hour, minute ->
-                        val startTotal = state.hour * 60 + state.minute
-                        var endTotal = hour * 60 + minute
-                        if (endTotal <= startTotal) endTotal += 24 * 60
-                        onDurationChange((endTotal - startTotal).coerceAtLeast(5))
-                    }
+        EventChoiceMenu(
+            anchor = menuAnchor,
+            expanded = showMenu,
+            onDismiss = { showMenu = false },
+            choices = DurationPresetsInMinutes.map { minutes ->
+                EventChoice(
+                    label = formatDuration(minutes),
+                    isSelected = minutes == state.durationMinutes,
+                    onClick = { onDurationChange(minutes) }
                 )
+            },
+            customTime = EventCustomTimeChoice(
+                label = stringResource(Res.string.calendar_custom_end_time),
+                initialTimestamp = state.toEndEpochMillis(),
+                onTimeChosen = { hour, minute ->
+                    val startTotal = state.hour * 60 + state.minute
+                    var endTotal = hour * 60 + minute
+                    if (endTotal <= startTotal) endTotal += 24 * 60
+                    onDurationChange((endTotal - startTotal).coerceAtLeast(5))
+                }
             )
-        }
+        )
     }
 }
 
@@ -1071,39 +1076,42 @@ private fun AllDayReminderChip(
     var showMenu by remember { mutableStateOf(false) }
     val reminderTime = formatTimeOfDay(state.hour, state.minute, LocalUsesTwentyFourHourClock.current)
 
-    Box {
+    val menuAnchor = rememberMobileMenuAnchor()
+    Box(modifier = Modifier.mobileMenuArea(menuAnchor)) {
         EventEditorChip(
             label = if (allDay.isReminderOn) reminderTime else stringResource(Res.string.calendar_no_reminder),
             icon = painterResource(if (allDay.isReminderOn) Res.drawable.bell else Res.drawable.bell_off2),
+            modifier = Modifier
+                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showMenu = true }),
             onClick = { showMenu = true }
         )
-        if (showMenu) BelowPill {
-            EventChoiceMenu(
-                title = stringResource(Res.string.calendar_reminder),
-                onDismiss = { showMenu = false },
-                choices = listOf(
-                    EventChoice(
-                        label = stringResource(Res.string.calendar_no_reminder),
-                        isSelected = !allDay.isReminderOn,
-                        onClick = { onAllDayChange(allDay.copy(isReminderOn = false)) }
-                    ),
-                    EventChoice(
-                        label = stringResource(Res.string.calendar_reminder_at_time, reminderTime),
-                        subtitle = if (allDay.lengthInDays > 1) stringResource(Res.string.calendar_reminder_on_each_day) else stringResource(Res.string.calendar_reminder_on_this_day),
-                        isSelected = allDay.isReminderOn,
-                        onClick = { onAllDayChange(allDay.copy(isReminderOn = true)) }
-                    )
+        EventChoiceMenu(
+            anchor = menuAnchor,
+            expanded = showMenu,
+            onDismiss = { showMenu = false },
+            choices = listOf(
+                EventChoice(
+                    label = stringResource(Res.string.calendar_no_reminder),
+                    isSelected = !allDay.isReminderOn,
+                    onClick = { onAllDayChange(allDay.copy(isReminderOn = false)) }
                 ),
-                customTime = EventCustomTimeChoice(
-                    label = stringResource(Res.string.calendar_pick_a_time),
-                    initialTimestamp = state.toEpochMillis(),
-                    onTimeChosen = { hour, minute ->
-                        onTimeChange(hour, minute)
-                        onAllDayChange(allDay.copy(isReminderOn = true))
-                    }
+                EventChoice(
+                    label = stringResource(Res.string.calendar_reminder_at_time, reminderTime),
+                    subtitle = if (allDay.lengthInDays > 1) stringResource(Res.string.calendar_reminder_on_each_day) else stringResource(Res.string.calendar_reminder_on_this_day),
+                    isSelected = allDay.isReminderOn,
+                    onClick = { onAllDayChange(allDay.copy(isReminderOn = true)) }
                 )
+            ),
+            customTime = EventCustomTimeChoice(
+                label = stringResource(Res.string.calendar_pick_a_time),
+                initialTimestamp = state.toEpochMillis(),
+                onTimeChosen = { hour, minute ->
+                    onTimeChange(hour, minute)
+                    onAllDayChange(allDay.copy(isReminderOn = true))
+                }
             )
-        }
+        )
     }
 }
 
@@ -1117,33 +1125,36 @@ private fun CategoryChoiceChip(
     val category = categories.firstOrNull { it.id == categoryId }
     val noCategoryColor = MaterialTheme.colorScheme.outline
 
-    Box {
+    val menuAnchor = rememberMobileMenuAnchor()
+    Box(modifier = Modifier.mobileMenuArea(menuAnchor)) {
         EventEditorChip(
             label = category?.let { shownCategoryName(it.name) } ?: stringResource(Res.string.calendar_no_category),
             dotColor = category?.colorHex?.toCategoryColor() ?: noCategoryColor,
+            modifier = Modifier
+                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showMenu = true }),
             onClick = { showMenu = true }
         )
-        if (showMenu) BelowPill {
-            EventChoiceMenu(
-                title = stringResource(Res.string.calendar_category),
-                onDismiss = { showMenu = false },
-                choices = listOf(
-                    EventChoice(
-                        label = stringResource(Res.string.calendar_no_category),
-                        isSelected = category == null,
-                        dotColor = noCategoryColor,
-                        onClick = { onCategoryChange(null) }
-                    )
-                ) + categories.filterNot { choice -> choice.id == BIRTHDAYS_CATEGORY_ID }.map { choice ->
-                    EventChoice(
-                        label = choice.name,
-                        isSelected = choice.id == category?.id,
-                        dotColor = choice.colorHex.toCategoryColor(),
-                        onClick = { onCategoryChange(choice.id) }
-                    )
-                }
-            )
-        }
+        EventChoiceMenu(
+            anchor = menuAnchor,
+            expanded = showMenu,
+            onDismiss = { showMenu = false },
+            choices = listOf(
+                EventChoice(
+                    label = stringResource(Res.string.calendar_no_category),
+                    isSelected = category == null,
+                    dotColor = noCategoryColor,
+                    onClick = { onCategoryChange(null) }
+                )
+            ) + categories.filterNot { choice -> choice.id == BIRTHDAYS_CATEGORY_ID }.map { choice ->
+                EventChoice(
+                    label = choice.name,
+                    isSelected = choice.id == category?.id,
+                    dotColor = choice.colorHex.toCategoryColor(),
+                    onClick = { onCategoryChange(choice.id) }
+                )
+            }
+        )
     }
 }
 
@@ -1180,25 +1191,29 @@ private fun PeopleChoiceChip(
 
 @Composable
 private fun RepeatChip(state: EventEditorState, isEnabled: Boolean, onRecurrenceChange: (RecurrenceRule?) -> Unit) {
-    var showRepeatDialog by remember { mutableStateOf(false) }
-    Box {
+    var showRepeatMenu by remember { mutableStateOf(false) }
+    val menuAnchor = rememberMobileMenuAnchor()
+    Box(modifier = Modifier.mobileMenuArea(menuAnchor)) {
         EventEditorChip(
             label = state.recurrenceRule?.let { rule -> formatRecurrenceSummary(rule, state.date) } ?: stringResource(Res.string.calendar_does_not_repeat),
             icon = painterResource(Res.drawable.refresh_cw),
             isEnabled = isEnabled,
-            onClick = { showRepeatDialog = true }
+            modifier = Modifier
+                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .then(if (isDesktopPlatform || !isEnabled) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showRepeatMenu = true }),
+            onClick = { showRepeatMenu = true }
         )
-        if (showRepeatDialog) BelowPill {
-            RepeatOptionsDialog(
-                initialRule = state.recurrenceRule,
-                anchorDate = state.date,
-                onDismiss = { showRepeatDialog = false },
-                onConfirm = { rule ->
-                    onRecurrenceChange(rule)
-                    showRepeatDialog = false
-                }
-            )
-        }
+        RepeatOptionsMenu(
+            anchor = menuAnchor,
+            expanded = showRepeatMenu,
+            initialRule = state.recurrenceRule,
+            anchorDate = state.date,
+            onDismiss = { showRepeatMenu = false },
+            onConfirm = { rule ->
+                onRecurrenceChange(rule)
+                showRepeatMenu = false
+            }
+        )
     }
 }
 
@@ -1210,13 +1225,14 @@ internal fun EventEditorChip(
     dotColor: Color? = null,
     isSelected: Boolean = false,
     isEnabled: Boolean = true,
-    opensMenu: Boolean = true
+    opensMenu: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else chipContainerColor()
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .alpha(if (isEnabled) 1f else 0.5f)
             .clip(ChipShape)
             .background(containerColor)
@@ -1368,48 +1384,51 @@ private class EventCustomTimeChoice(
 )
 
 @Composable
-private fun EventChoiceMenu(
-    title: String,
+private fun BoxScope.EventChoiceMenu(
+    anchor: MobileMenuAnchor,
+    expanded: Boolean,
     choices: List<EventChoice>,
     onDismiss: () -> Unit,
     customTime: EventCustomTimeChoice? = null
 ) {
     if (isDesktopPlatform) {
-        EmberrDesktopMenu(
-            expanded = true,
-            onDismissRequest = onDismiss,
-            modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
-        ) {
-            Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                choices.forEach { choice ->
-                    EmberrDesktopMenuOption(
-                        label = choice.label,
-                        subtitle = choice.subtitle,
-                        isSelected = choice.isSelected,
-                        icon = if (choice.dotColor != null) { { ChoiceDot(choice.dotColor) } } else null,
-                        onClick = {
-                            choice.onClick()
-                            onDismiss()
-                        }
-                    )
-                }
-                if (customTime != null) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
-                    EmberrDesktopSubmenu(
-                        menuWidthEstimate = DesktopTimePickerMenuWidth,
-                        anchor = { openPicker, _ ->
-                            EmberrDesktopMenuOption(label = customTime.label, onClick = openPicker)
-                        }
-                    ) { isPickerOpen, closePicker ->
-                        MinimalTimePickerDialog(
-                            expanded = isPickerOpen,
-                            initialTimestamp = customTime.initialTimestamp,
-                            onDismiss = closePicker,
-                            onConfirm = { hour, minute ->
-                                customTime.onTimeChosen(hour, minute)
+        if (expanded) BelowPill {
+            EmberrDesktopMenu(
+                expanded = true,
+                onDismissRequest = onDismiss,
+                modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
+            ) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    choices.forEach { choice ->
+                        EmberrDesktopMenuOption(
+                            label = choice.label,
+                            subtitle = choice.subtitle,
+                            isSelected = choice.isSelected,
+                            icon = if (choice.dotColor != null) { { ChoiceDot(choice.dotColor) } } else null,
+                            onClick = {
+                                choice.onClick()
                                 onDismiss()
                             }
                         )
+                    }
+                    if (customTime != null) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                        EmberrDesktopSubmenu(
+                            menuWidthEstimate = DesktopTimePickerMenuWidth,
+                            anchor = { openPicker, _ ->
+                                EmberrDesktopMenuOption(label = customTime.label, onClick = openPicker)
+                            }
+                        ) { isPickerOpen, closePicker ->
+                            MinimalTimePickerDialog(
+                                expanded = isPickerOpen,
+                                initialTimestamp = customTime.initialTimestamp,
+                                onDismiss = closePicker,
+                                onConfirm = { hour, minute ->
+                                    customTime.onTimeChosen(hour, minute)
+                                    onDismiss()
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -1419,47 +1438,37 @@ private fun EventChoiceMenu(
 
     var showsCustomTimePicker by remember { mutableStateOf(false) }
 
-    if (customTime != null && showsCustomTimePicker) {
-        MinimalTimePickerDialog(
-            initialTimestamp = customTime.initialTimestamp,
-            onDismiss = onDismiss,
-            onConfirm = { hour, minute -> customTime.onTimeChosen(hour, minute) }
-        )
-        return
-    }
-
-    EmberrBottomSheet(
-        expanded = true,
-        onDismiss = onDismiss,
-        title = title,
-        contentHorizontalPadding = 0.dp
-    ) { closeAnd ->
-        Column(modifier = Modifier.fillMaxWidth()) {
-            choices.forEach { choice ->
-                EmberrBottomSheetOption(
-                    label = choice.label,
-                    subtitle = choice.subtitle,
-                    isSelected = choice.isSelected,
-                    icon = if (choice.dotColor != null) { { ChoiceDot(choice.dotColor) } } else null,
-                    onClick = { closeAnd(choice.onClick) }
-                )
-            }
-            if (customTime != null) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                )
-                EmberrBottomSheetOption(label = customTime.label, onClick = { showsCustomTimePicker = true })
-            }
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_close),
-                onClick = { closeAnd {} },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 16.dp)
+    EmberrMobileMenu(anchor = anchor, expanded = expanded && !showsCustomTimePicker, onDismissRequest = onDismiss) {
+        choices.forEach { choice ->
+            EmberrMobileMenuOption(
+                label = choice.label,
+                subtitle = choice.subtitle,
+                isSelected = choice.isSelected,
+                icon = if (choice.dotColor != null) { { ChoiceDot(choice.dotColor) } } else null,
+                onClick = {
+                    choice.onClick()
+                    onDismiss()
+                }
             )
         }
+        if (customTime != null) {
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+            )
+            EmberrMobileMenuOption(label = customTime.label, onClick = { showsCustomTimePicker = true })
+        }
+    }
+
+    if (customTime != null && expanded && showsCustomTimePicker) {
+        MinimalTimePickerDialog(
+            initialTimestamp = customTime.initialTimestamp,
+            onDismiss = {
+                showsCustomTimePicker = false
+                onDismiss()
+            },
+            onConfirm = { hour, minute -> customTime.onTimeChosen(hour, minute) }
+        )
     }
 }
 
@@ -1765,57 +1774,57 @@ private fun RepeatDesktopMenu(
 }
 
 @Composable
-fun RepeatOptionsDialog(
+private fun BoxScope.RepeatOptionsMenu(
+    anchor: MobileMenuAnchor,
+    expanded: Boolean,
     initialRule: RecurrenceRule?,
     anchorDate: LocalDate,
     onDismiss: () -> Unit,
     onConfirm: (RecurrenceRule?) -> Unit
 ) {
     if (isDesktopPlatform) {
-        RepeatDesktopMenu(
-            initialRule = initialRule,
-            anchorDate = anchorDate,
-            onDismiss = onDismiss,
-            onConfirm = onConfirm
-        )
+        if (expanded) BelowPill {
+            RepeatDesktopMenu(
+                initialRule = initialRule,
+                anchorDate = anchorDate,
+                onDismiss = onDismiss,
+                onConfirm = onConfirm
+            )
+        }
         return
     }
 
-    var showCustom by remember { mutableStateOf(false) }
+    var showsCustomRepeat by remember { mutableStateOf(false) }
 
-    if (showCustom) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded && !showsCustomRepeat, onDismissRequest = onDismiss) {
+        EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_never), onClick = { onConfirm(null) })
+        EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_daily), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.DAILY)) })
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.calendar_repeat_weekly),
+            onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.WEEKLY, daysOfWeek = setOf(anchorDate.dayOfWeek))) }
+        )
+        EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_monthly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)) })
+        EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_yearly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.YEARLY)) })
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+        )
+        EmberrMobileMenuOption(label = stringResource(Res.string.calendar_repeat_custom), onClick = { showsCustomRepeat = true })
+    }
+
+    if (expanded && showsCustomRepeat) {
         CustomRepeatDialog(
             initialRule = initialRule,
             anchorDate = anchorDate,
-            onDismiss = onDismiss,
-            onConfirm = onConfirm
-        )
-        return
-    }
-
-    EmberrBottomSheet(expanded = true, onDismiss = onDismiss, title = stringResource(Res.string.calendar_repeat)) { closeAnd ->
-        CompositionLocalProvider(
-            LocalIndication provides NoRippleIndicationNodeFactory,
-            LocalRippleConfiguration provides null
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                SheetOptionRow(stringResource(Res.string.calendar_repeat_never)) { closeAnd { onConfirm(null) } }
-                SheetOptionRow(stringResource(Res.string.calendar_repeat_daily)) { closeAnd { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.DAILY)) } }
-                SheetOptionRow(stringResource(Res.string.calendar_repeat_weekly)) {
-                    closeAnd { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.WEEKLY, daysOfWeek = setOf(anchorDate.dayOfWeek))) }
-                }
-                SheetOptionRow(stringResource(Res.string.calendar_repeat_monthly)) { closeAnd { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)) } }
-                SheetOptionRow(stringResource(Res.string.calendar_repeat_yearly)) { closeAnd { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.YEARLY)) } }
-                SheetOptionRow(stringResource(Res.string.calendar_repeat_custom)) { showCustom = true }
-
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_close),
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(top = 12.dp)
-                )
+            onDismiss = {
+                showsCustomRepeat = false
+                onDismiss()
+            },
+            onConfirm = { rule ->
+                showsCustomRepeat = false
+                onConfirm(rule)
             }
-        }
+        )
     }
 }
 

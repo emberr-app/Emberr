@@ -101,20 +101,17 @@
     <string name="calendar_could_not_search_places">Şu anda yer aranamıyor. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="calendar_add_a_description">Açıklama ekle</string>
     <string name="calendar_delete_event">Etkinliği sil</string>
-    <string name="calendar_duration">Süre</string>
     <string name="calendar_custom_end_time">Özel bitiş saati…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>
     </plurals>
     <string name="calendar_no_reminder">Anımsatıcı yok</string>
-    <string name="calendar_reminder">Anımsatıcı</string>
     <string name="calendar_reminder_at_time">Saat %1$s</string>
     <string name="calendar_reminder_on_each_day">Her gün</string>
     <string name="calendar_reminder_on_this_day">Bu günde</string>
     <string name="calendar_pick_a_time">Saat seçin…</string>
     <string name="calendar_no_category">Kategori yok</string>
-    <string name="calendar_category">Kategori</string>
     <string name="calendar_people">Kişiler</string>
     <plurals name="calendar_people_count">
         <item quantity="one">%1$d kişi</item>
@@ -123,7 +120,6 @@
     <string name="calendar_does_not_repeat">Tekrarlanmaz</string>
     <string name="calendar_fewer_details">Daha az ayrıntı</string>
     <string name="calendar_add_details">Ayrıntı ekle</string>
-    <string name="calendar_repeat">Tekrarla</string>
     <string name="calendar_repeat_never">Hiçbir zaman</string>
     <string name="calendar_repeat_custom">Özel…</string>
     <string name="calendar_custom_repeat">Özel tekrar</string>
