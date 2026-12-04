@@ -103,6 +103,11 @@
     <string name="canvas_image">Gambar kanvas</string>
     <string name="canvas_image_failed_to_download">Gambar gagal diunduh</string>
     <string name="canvas_downloading_image">Mengunduh gambar...</string>
+    <string name="canvas_zoom">Zoom</string>
+    <string name="canvas_choose_tool">Pilih alat</string>
+    <string name="canvas_tool_settings">Pengaturan alat</string>
+    <string name="canvas_hide_controls">Sembunyikan kontrol</string>
+    <string name="canvas_show_controls">Tampilkan kontrol</string>
     <plurals name="canvas_images_pasted">
         <item quantity="other">%1$d gambar ditempel</item>
     </plurals>

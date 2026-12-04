@@ -103,6 +103,11 @@
     <string name="canvas_image">Obraz płótna</string>
     <string name="canvas_image_failed_to_download">Nie udało się pobrać obrazu</string>
     <string name="canvas_downloading_image">Pobieranie obrazu...</string>
+    <string name="canvas_zoom">Powiększenie</string>
+    <string name="canvas_choose_tool">Wybierz narzędzie</string>
+    <string name="canvas_tool_settings">Ustawienia narzędzia</string>
+    <string name="canvas_hide_controls">Ukryj przyciski</string>
+    <string name="canvas_show_controls">Pokaż przyciski</string>
     <plurals name="canvas_images_pasted">
         <item quantity="one">Wklejono %1$d obraz</item>
         <item quantity="few">Wklejono %1$d obrazy</item>

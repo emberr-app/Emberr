@@ -103,6 +103,11 @@
     <string name="canvas_image">画布图片</string>
     <string name="canvas_image_failed_to_download">图片下载失败</string>
     <string name="canvas_downloading_image">正在下载图片...</string>
+    <string name="canvas_zoom">缩放</string>
+    <string name="canvas_choose_tool">选择工具</string>
+    <string name="canvas_tool_settings">工具设置</string>
+    <string name="canvas_hide_controls">隐藏控件</string>
+    <string name="canvas_show_controls">显示控件</string>
     <plurals name="canvas_images_pasted">
         <item quantity="other">已粘贴 %1$d 张图片</item>
     </plurals>
