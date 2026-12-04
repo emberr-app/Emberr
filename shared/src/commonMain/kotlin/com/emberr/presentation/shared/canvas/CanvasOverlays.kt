@@ -1,15 +1,5 @@
 package com.emberr.presentation.shared.canvas
 
-import com.emberr.presentation.shared.components.EmberrMobileMenu
-import com.emberr.presentation.shared.components.EmberrMenuIcon
-import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
-import com.emberr.presentation.shared.components.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.NameBottomSheet
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,7 +9,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -207,7 +198,6 @@ import emberr.shared.generated.resources.common_color_blue
 import emberr.shared.generated.resources.common_color_green
 import emberr.shared.generated.resources.common_color_orange
 import emberr.shared.generated.resources.common_color_red
-import emberr.shared.generated.resources.common_percent_value
 import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.dot_grid
 import emberr.shared.generated.resources.dot_grid_off
@@ -261,7 +251,14 @@ private val ShapeOptionShape = RoundedCornerShape(10.dp)
 private val ShapeIconSize = 22.dp
 private const val MAX_SHAPE_ICON_RATIO = 1.6f
 private val ToolPanelShape = RoundedCornerShape(16.dp)
-private val ToolPanelWidth = 212.dp
+private val ToolPanelWidth = if (isDesktopPlatform) 212.dp else 320.dp
+private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 20.dp
+private val ToolPanelExtraSectionSpacing = if (isDesktopPlatform) 0.dp else 4.dp
+private const val LINE_STYLE_COLUMNS = 3
+private val ToolPanelSwatchSize = if (isDesktopPlatform) 28.dp else 36.dp
+private val ToolPanelOptionWidth = if (isDesktopPlatform) 44.dp else 52.dp
+private val ToolPanelOptionHeight = if (isDesktopPlatform) 36.dp else 40.dp
+private val ToolPanelFontOptionWidth = if (isDesktopPlatform) 32.dp else 40.dp
 private val ToolPanelSwatchShape = RoundedCornerShape(6.dp)
 private val ToolPanelSwatchRingShape = RoundedCornerShape(8.dp)
 private val ToolPanelOptionShape = RoundedCornerShape(10.dp)
@@ -279,10 +276,12 @@ private val TextWeightOptions = listOf(
 )
 private val TextSizeOptions = listOf(16f to Res.string.canvas_size_small, 24f to Res.string.canvas_size_medium, 32f to Res.string.canvas_size_large)
 private val TextSizePreviewSizes = listOf(11.sp, 14.sp, 17.sp)
-private val MobilePillHorizontalPadding = 8.dp
-private val MobilePillItemSpacing = 4.dp
-private val MobilePillSelectedBackgroundWidth = 36.dp + MobilePillHorizontalPadding * 2
-private val MobileOpacitySliderWidth = 150.dp
+private val MobilePillHeight = 48.dp
+private val MobilePillHorizontalPadding = 12.dp
+private val MobilePillItemSpacing = 8.dp
+private val MobilePillItemWidth = 44.dp
+private val MobilePillSelectedBackgroundHeight = 38.dp
+private val MobilePillSelectedBackgroundExtraWidth = 8.dp
 private val TextBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
 
 @Composable
@@ -308,20 +307,8 @@ fun CanvasOptionsButton(
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenameUi by remember { mutableStateOf(false) }
-    val optionsMenuAnchor = rememberMobileMenuAnchor()
 
-    Box(
-        modifier = modifier.then(
-            if (isDesktopPlatform) {
-                Modifier
-            } else {
-                Modifier
-                    .mobileMenuArea(optionsMenuAnchor)
-                    .mobileMenuTrigger(optionsMenuAnchor)
-                    .opensMobileMenuOnHold(optionsMenuAnchor) { showOptionsMenu = true }
-            }
-        )
-    ) {
+    Box(modifier = modifier) {
         TopBarIconButton(
             icon = painterResource(Res.drawable.ellipsis),
             contentDescription = stringResource(Res.string.canvas_options),
@@ -333,46 +320,25 @@ fun CanvasOptionsButton(
             tooltipPosition = IconTooltipPosition.Start,
             onClick = { showOptionsMenu = true }
         )
-        if (!isDesktopPlatform) {
-            CanvasMobileOptionsMenu(
-                anchor = optionsMenuAnchor,
-                showOptionsMenu = showOptionsMenu,
-                showRenameSheet = showRenameUi,
-                showFavoriteOption = showFavoriteOption,
-                showMoveToTrashOption = showMoveToTrashOption,
-                isFavorite = isFavorite,
-                loadCurrentTitle = loadCurrentTitle,
-                onOpenRename = {
-                    showOptionsMenu = false
-                    showRenameUi = true
-                },
-                onDismissOptions = { showOptionsMenu = false },
-                onDismissRename = { showRenameUi = false },
-                onRename = onRename,
-                onToggleFavorite = onToggleFavorite,
-                onMoveToTrash = onMoveToTrash
-            )
-        } else {
-            CanvasDesktopOptionsMenus(
-                showOptionsMenu = showOptionsMenu,
-                showRenamePopup = showRenameUi,
-                showStickyNoteOption = showStickyNoteOption,
-                showFavoriteOption = showFavoriteOption,
-                showMoveToTrashOption = showMoveToTrashOption,
-                isFavorite = isFavorite,
-                loadCurrentTitle = loadCurrentTitle,
-                onOpenRename = {
-                    showOptionsMenu = false
-                    showRenameUi = true
-                },
-                onDismissOptions = { showOptionsMenu = false },
-                onDismissRename = { showRenameUi = false },
-                onRename = onRename,
-                onToggleFavorite = onToggleFavorite,
-                onOpenAsStickyNote = onOpenAsStickyNote,
-                onMoveToTrash = onMoveToTrash
-            )
-        }
+        CanvasDesktopOptionsMenus(
+            showOptionsMenu = showOptionsMenu,
+            showRenamePopup = showRenameUi,
+            showStickyNoteOption = showStickyNoteOption,
+            showFavoriteOption = showFavoriteOption,
+            showMoveToTrashOption = showMoveToTrashOption,
+            isFavorite = isFavorite,
+            loadCurrentTitle = loadCurrentTitle,
+            onOpenRename = {
+                showOptionsMenu = false
+                showRenameUi = true
+            },
+            onDismissOptions = { showOptionsMenu = false },
+            onDismissRename = { showRenameUi = false },
+            onRename = onRename,
+            onToggleFavorite = onToggleFavorite,
+            onOpenAsStickyNote = onOpenAsStickyNote,
+            onMoveToTrash = onMoveToTrash
+        )
     }
 }
 
@@ -437,72 +403,12 @@ private fun CanvasDesktopOptionsMenus(
 }
 
 @Composable
-private fun favoriteIconFor(isFavorite: Boolean): Painter =
+internal fun favoriteIconFor(isFavorite: Boolean): Painter =
     painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
 
 @Composable
-private fun favoriteLabelFor(isFavorite: Boolean): String =
+internal fun favoriteLabelFor(isFavorite: Boolean): String =
     stringResource(if (isFavorite) Res.string.note_unfavorite else Res.string.note_favorite)
-
-@Composable
-private fun CanvasMobileOptionsMenu(
-    anchor: MobileMenuAnchor,
-    showOptionsMenu: Boolean,
-    showRenameSheet: Boolean,
-    showFavoriteOption: Boolean,
-    showMoveToTrashOption: Boolean,
-    isFavorite: Boolean,
-    loadCurrentTitle: suspend () -> String,
-    onOpenRename: () -> Unit,
-    onDismissOptions: () -> Unit,
-    onDismissRename: () -> Unit,
-    onRename: (String) -> Unit,
-    onToggleFavorite: () -> Unit,
-    onMoveToTrash: () -> Unit
-) {
-    var currentTitle by remember { mutableStateOf("") }
-    LaunchedEffect(showRenameSheet) {
-        if (showRenameSheet) currentTitle = loadCurrentTitle()
-    }
-
-    EmberrMobileMenu(anchor = anchor, expanded = showOptionsMenu, onDismissRequest = onDismissOptions) {
-        EmberrMobileMenuOption(
-            label = stringResource(Res.string.canvas_rename),
-            icon = { EmberrMenuIcon(painterResource(Res.drawable.pen)) },
-            onClick = onOpenRename
-        )
-        if (showFavoriteOption) {
-            EmberrMobileMenuOption(
-                label = favoriteLabelFor(isFavorite),
-                icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
-                onClick = {
-                    onDismissOptions()
-                    onToggleFavorite()
-                }
-            )
-        }
-        if (showMoveToTrashOption) {
-            EmberrMobileMenuDivider()
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.canvas_move_to_trash),
-                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
-                labelColor = MaterialTheme.colorScheme.error,
-                onClick = {
-                    onDismissOptions()
-                    onMoveToTrash()
-                }
-            )
-        }
-    }
-    NameBottomSheet(
-        expanded = showRenameSheet,
-        currentName = currentTitle,
-        onDismiss = onDismissRename,
-        onConfirm = onRename,
-        title = stringResource(Res.string.canvas_rename_canvas),
-        placeholder = stringResource(Res.string.canvas_title_placeholder)
-    )
-}
 
 @Composable
 fun CanvasTitlePill(title: String, hazeState: HazeState, modifier: Modifier = Modifier) {
@@ -549,7 +455,7 @@ fun CanvasBackButton(hazeState: HazeState, onClick: () -> Unit, modifier: Modifi
 private fun CanvasShapeGrid(tint: Color, onShapeSelected: (CanvasNodeShape) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CanvasNodeShape.entries.chunked(SHAPE_PICKER_COLUMNS).forEach { rowOfShapes ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            ToolPanelSpreadRow(spacing = 4.dp) {
                 rowOfShapes.forEach { shape ->
                     CanvasShapeOption(shape = shape, tint = tint, onClick = { onShapeSelected(shape) })
                 }
@@ -596,19 +502,6 @@ fun CanvasShapePanel(hazeState: HazeState, onShapeSelected: (CanvasNodeShape) ->
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_shapes)) {
             CanvasShapeGrid(tint = MaterialTheme.colorScheme.primary, onShapeSelected = onShapeSelected)
-        }
-    }
-}
-
-@Composable
-fun CanvasMobileShapeSettings(hazeState: HazeState, onShapeSelected: (CanvasNodeShape) -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier) {
-        CanvasMobilePill(hazeState, isScrollable = true) {
-            CanvasNodeShape.entries.forEach { shape ->
-                MobilePillItem(label = shape.label(), isSelected = false, onClick = { onShapeSelected(shape) }) { color ->
-                    ShapeIcon(shape = shape, tint = color)
-                }
-            }
         }
     }
 }
@@ -741,7 +634,7 @@ fun CanvasUndoRedoButtons(hazeState: HazeState, onUndo: () -> Unit, onRedo: () -
 
 enum class CanvasTool { PEN, HIGHLIGHTER, ERASER, LASSO, TEXT, SHAPES, LINE, IMAGE }
 
-private val CanvasTool.icon: DrawableResource
+internal val CanvasTool.icon: DrawableResource
     get() = when (this) {
         CanvasTool.PEN -> Res.drawable.pen
         CanvasTool.HIGHLIGHTER -> Res.drawable.text_highlight
@@ -753,7 +646,7 @@ private val CanvasTool.icon: DrawableResource
         CanvasTool.IMAGE -> Res.drawable.image
     }
 
-private val CanvasTool.iconSize: Dp
+internal val CanvasTool.iconSize: Dp
     get() = when (this) {
         CanvasTool.PEN -> 20.dp
         CanvasTool.HIGHLIGHTER -> 22.dp
@@ -766,7 +659,7 @@ private val CanvasTool.iconSize: Dp
     }
 
 @Composable
-private fun CanvasTool.label(): String = stringResource(
+internal fun CanvasTool.label(): String = stringResource(
     when (this) {
         CanvasTool.PEN -> Res.string.canvas_tool_pen
         CanvasTool.HIGHLIGHTER -> Res.string.canvas_tool_highlighter
@@ -804,10 +697,10 @@ fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onToolClick: (C
     )
 }
 
-private data class StrokeColorChoice(val colorName: String?, val color: Color, val label: String)
+internal data class StrokeColorChoice(val colorName: String?, val color: Color, val label: String)
 
 @Composable
-private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoice> {
+internal fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoice> {
     val isDarkTheme = LocalAppIsDark.current
     return when (tool) {
         CanvasStrokeTool.PEN, CanvasStrokeTool.LINE -> listOf(StrokeColorChoice(null, MaterialTheme.colorScheme.onSurface, stringResource(Res.string.canvas_default_ink))) +
@@ -850,7 +743,7 @@ fun CanvasStrokeStylePanel(
 
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_stroke)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ToolPanelSpreadRow(spacing = 6.dp) {
                 strokeColorChoicesFor(tool).forEach { choice ->
                     ToolPanelColorSwatch(
                         color = choice.color,
@@ -862,9 +755,10 @@ fun CanvasStrokeStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke_width)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 tool.widthOptions.forEachIndexed { index, width ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = stringResource(WidthOptionLabels[index]),
                         isSelected = style.width == width,
                         onClick = { change(style.copy(width = width)) }
@@ -873,13 +767,15 @@ fun CanvasStrokeStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_pressure)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 ToolPanelOptionButton(
+                    modifier = mobileShareOfRow(),
                     label = stringResource(Res.string.canvas_same_thickness),
                     isSelected = !style.usesPressure,
                     onClick = { change(style.copy(usesPressure = false)) }
                 ) { color -> PressurePreview(usesPressure = false, color = color) }
                 ToolPanelOptionButton(
+                    modifier = mobileShareOfRow(),
                     label = stringResource(Res.string.canvas_follow_pressure),
                     isSelected = style.usesPressure,
                     onClick = { change(style.copy(usesPressure = true)) }
@@ -910,9 +806,10 @@ fun CanvasEraserSizePanel(
 ) {
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_size)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 ERASER_RADIUS_OPTIONS.forEachIndexed { index, option ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = stringResource(EraserSizeLabels[index]),
                         isSelected = radius == option,
                         onClick = {
@@ -988,21 +885,23 @@ fun CanvasTextStylePanel(
 
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier, sectionSpacing = 12.dp) {
         ToolPanelSection(stringResource(Res.string.canvas_font)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            ToolPanelRow(spacing = 5.dp) {
                 CanvasTextFont.entries.forEach { font ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = font.label(),
                         isSelected = style.fontFamily == font.storageName,
                         onClick = { onStyleChange(style.withFont(font)) },
-                        width = 32.dp
+                        width = ToolPanelFontOptionWidth
                     ) { color -> Text("Aa", color = color, fontFamily = font.fontFamily(), fontSize = 14.sp) }
                 }
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_weight)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 weightOptionsFor(style).forEach { (weight, label) ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = stringResource(label),
                         isSelected = style.fontWeight == weight,
                         onClick = { onStyleChange(style.copy(fontWeight = weight)) }
@@ -1011,7 +910,7 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_color)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ToolPanelSpreadRow(spacing = 6.dp) {
                 ToolPanelColorSwatch(
                     color = MaterialTheme.colorScheme.onSurface,
                     label = stringResource(Res.string.canvas_default_ink),
@@ -1029,7 +928,7 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_background)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ToolPanelSpreadRow(spacing = 6.dp) {
                 ToolPanelColorSwatch(
                     color = null,
                     label = stringResource(Res.string.canvas_no_background),
@@ -1047,9 +946,10 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_size)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 TextSizeOptions.forEachIndexed { index, (size, label) ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = stringResource(label),
                         isSelected = style.fontSize == size,
                         onClick = { onStyleChange(style.copy(fontSize = size)) }
@@ -1058,9 +958,10 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_align)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 CanvasTextAlignment.entries.forEach { alignment ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = stringResource(alignment.label),
                         isSelected = style.textAlign == alignment.storageName,
                         onClick = { onStyleChange(style.copy(textAlign = alignment.storageName)) }
@@ -1082,15 +983,15 @@ private fun CanvasToolPanelSurface(
         shape = ToolPanelShape,
         color = Color.Transparent,
         modifier = modifier
-            .width(ToolPanelWidth)
+            .then(if (isDesktopPlatform) Modifier.width(ToolPanelWidth) else Modifier.widthIn(max = ToolPanelWidth))
             .emberrBorder(ToolPanelShape)
             .customEmberrShadow(ToolPanelShape)
             .clip(ToolPanelShape)
             .emberrBlur(hazeState, EmberrBlur.Regular)
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(ToolPanelPadding),
+            verticalArrangement = Arrangement.spacedBy(sectionSpacing + ToolPanelExtraSectionSpacing)
         ) {
             content()
         }
@@ -1114,7 +1015,7 @@ private fun ToolPanelColorSwatch(color: Color?, label: String, isSelected: Boole
     val emptySwatchSlashColor = MaterialTheme.colorScheme.outline
     Box(
         modifier = Modifier
-            .size(28.dp)
+            .size(ToolPanelSwatchSize)
             .border(width = 2.dp, color = if (isSelected) CanvasSelectionColor else Color.Transparent, shape = ToolPanelSwatchRingShape)
             .padding(3.dp)
             .clip(ToolPanelSwatchShape)
@@ -1134,26 +1035,50 @@ private fun ToolPanelOptionButton(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-    width: Dp = 44.dp,
+    modifier: Modifier = Modifier,
+    width: Dp = ToolPanelOptionWidth,
     content: @Composable (Color) -> Unit
 ) {
     val tint = MaterialTheme.colorScheme.primary
     val contentColor = if (isSelected) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-    IconTooltip(text = label) {
-        Box(
-            modifier = Modifier
-                .size(width = width, height = 36.dp)
-                .clip(ToolPanelOptionShape)
-                .background(if (isSelected) tint.copy(alpha = 0.15f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-                .focusProperties { canFocus = false }
-                .clickable(onClick = onClick)
-                .semantics { contentDescription = label },
-            contentAlignment = Alignment.Center
-        ) {
-            content(contentColor)
+    Box(modifier = modifier) {
+        IconTooltip(text = label) {
+            Box(
+                modifier = Modifier
+                    .then(if (isDesktopPlatform) Modifier.width(width) else Modifier.fillMaxWidth())
+                    .height(ToolPanelOptionHeight)
+                    .clip(ToolPanelOptionShape)
+                    .background(if (isSelected) tint.copy(alpha = 0.15f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                    .focusProperties { canFocus = false }
+                    .clickable(onClick = onClick)
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center
+            ) {
+                content(contentColor)
+            }
         }
     }
 }
+
+@Composable
+private fun ToolPanelRow(spacing: Dp, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = if (isDesktopPlatform) Modifier else Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        content = content
+    )
+}
+
+@Composable
+private fun ToolPanelSpreadRow(spacing: Dp, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = if (isDesktopPlatform) Modifier else Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isDesktopPlatform) Arrangement.spacedBy(spacing) else Arrangement.SpaceBetween,
+        content = content
+    )
+}
+
+private fun RowScope.mobileShareOfRow(): Modifier = if (isDesktopPlatform) Modifier else Modifier.weight(1f)
 
 @Composable
 private fun PressurePreview(usesPressure: Boolean, color: Color) {
@@ -1171,277 +1096,24 @@ private fun PressurePreview(usesPressure: Boolean, color: Color) {
     }
 }
 
-enum class CanvasStrokeSettingsCategory(val label: StringResource) {
-    STROKE(Res.string.canvas_stroke),
-    WIDTH(Res.string.canvas_stroke_width),
-    PRESSURE(Res.string.canvas_pressure),
-    OPACITY(Res.string.canvas_opacity)
-}
-
-enum class CanvasTextSettingsCategory(val label: StringResource) {
-    FONT(Res.string.canvas_font),
-    WEIGHT(Res.string.canvas_weight),
-    COLOR(Res.string.canvas_color),
-    BACKGROUND(Res.string.canvas_background),
-    SIZE(Res.string.canvas_size),
-    ALIGN(Res.string.canvas_align)
-}
-
-@Composable
-fun CanvasMobileStrokeSettings(
-    tool: CanvasStrokeTool,
-    style: CanvasStrokeStyle,
-    openCategory: CanvasStrokeSettingsCategory?,
-    hazeState: HazeState,
-    onCategoryClick: (CanvasStrokeSettingsCategory) -> Unit,
-    onStyleChange: (CanvasStrokeStyle) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colorChoices = strokeColorChoicesFor(tool)
-    val currentColor = (colorChoices.firstOrNull { it.colorName == style.colorName } ?: colorChoices.first()).color
-    val widthOptions = tool.widthOptions
-    val selectedWidthIndex = widthOptions.indexOf(style.width).coerceAtLeast(0)
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        when (openCategory) {
-            CanvasStrokeSettingsCategory.STROKE -> CanvasMobilePill(hazeState) {
-                colorChoices.forEach { choice ->
-                    MobileColorOption(
-                        color = choice.color,
-                        label = choice.label,
-                        isSelected = style.colorName == choice.colorName,
-                        onClick = { onStyleChange(style.copy(colorName = choice.colorName)) }
-                    )
-                }
-            }
-            CanvasStrokeSettingsCategory.WIDTH -> CanvasMobilePill(hazeState) {
-                widthOptions.forEachIndexed { index, width ->
-                    MobilePillItem(
-                        label = stringResource(WidthOptionLabels[index]),
-                        isSelected = style.width == width,
-                        onClick = { onStyleChange(style.copy(width = width)) }
-                    ) { color -> WidthPreview(thickness = WidthPreviewThicknesses[index], color = color) }
-                }
-            }
-            CanvasStrokeSettingsCategory.PRESSURE -> CanvasMobilePill(hazeState) {
-                MobilePillItem(
-                    label = stringResource(Res.string.canvas_same_thickness),
-                    isSelected = !style.usesPressure,
-                    onClick = { onStyleChange(style.copy(usesPressure = false)) }
-                ) { color -> PressurePreview(usesPressure = false, color = color) }
-                MobilePillItem(
-                    label = stringResource(Res.string.canvas_follow_pressure),
-                    isSelected = style.usesPressure,
-                    onClick = { onStyleChange(style.copy(usesPressure = true)) }
-                ) { color -> PressurePreview(usesPressure = true, color = color) }
-            }
-            CanvasStrokeSettingsCategory.OPACITY -> CanvasMobilePill(hazeState) {
-                EmberrSlider(
-                    value = style.opacity,
-                    onValueChange = { opacity -> onStyleChange(style.copy(opacity = opacity)) },
-                    modifier = Modifier.width(MobileOpacitySliderWidth).padding(start = 8.dp)
-                )
-                Text(
-                    text = stringResource(Res.string.common_percent_value, (style.opacity * 100).roundToInt()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.width(44.dp).padding(start = 8.dp)
-                )
-            }
-            null -> Unit
-        }
-
-        CanvasMobilePill(hazeState) {
-            CanvasStrokeSettingsCategory.entries.forEach { category ->
-                MobilePillItem(
-                    label = stringResource(category.label),
-                    isSelected = openCategory == category,
-                    onClick = { onCategoryClick(category) }
-                ) { color ->
-                    when (category) {
-                        CanvasStrokeSettingsCategory.STROKE -> SettingsColorDot(color = currentColor)
-                        CanvasStrokeSettingsCategory.WIDTH -> WidthPreview(thickness = WidthPreviewThicknesses[selectedWidthIndex], color = color)
-                        CanvasStrokeSettingsCategory.PRESSURE -> PressurePreview(usesPressure = style.usesPressure, color = color)
-                        CanvasStrokeSettingsCategory.OPACITY -> Box(
-                            Modifier
-                                .size(18.dp)
-                                .clip(CircleShape)
-                                .background(color.copy(alpha = style.opacity))
-                                .border(width = 1.5.dp, color = color, shape = CircleShape)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CanvasMobileEraserSettings(
-    radius: Float,
-    hazeState: HazeState,
-    onRadiusChange: (Float) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(modifier) {
-        CanvasMobilePill(hazeState) {
-            ERASER_RADIUS_OPTIONS.forEachIndexed { index, option ->
-                MobilePillItem(
-                    label = stringResource(EraserSizeLabels[index]),
-                    isSelected = radius == option,
-                    onClick = { onRadiusChange(option) }
-                ) { color ->
-                    Canvas(Modifier.size(18.dp)) {
-                        drawCircle(color = color, radius = EraserPreviewRadii[index].toPx(), style = Stroke(width = 1.5.dp.toPx()))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CanvasMobileTextSettings(
-    style: CanvasTextStyle,
-    openCategory: CanvasTextSettingsCategory?,
-    hazeState: HazeState,
-    onCategoryClick: (CanvasTextSettingsCategory) -> Unit,
-    onStyleChange: (CanvasTextStyle) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val isDarkTheme = LocalAppIsDark.current
-    val currentFont = CanvasTextFont.named(style.fontFamily)
-    val textColorChoices = strokeColorChoicesFor(CanvasStrokeTool.PEN)
-    val currentTextColor = (textColorChoices.firstOrNull { it.colorName == style.textColor } ?: textColorChoices.first()).color
-    val currentBackground = TextBackgroundColors.firstOrNull { it.storageName == style.backgroundColor }?.backgroundFor(isDarkTheme)
-    val selectedSizeIndex = TextSizeOptions.indexOfFirst { (size, _) -> size == style.fontSize }.coerceAtLeast(0)
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        when (openCategory) {
-            CanvasTextSettingsCategory.FONT -> CanvasMobilePill(hazeState) {
-                CanvasTextFont.entries.forEach { font ->
-                    MobilePillItem(
-                        label = font.label(),
-                        isSelected = style.fontFamily == font.storageName,
-                        onClick = { onStyleChange(style.withFont(font)) }
-                    ) { color -> Text("Aa", color = color, fontFamily = font.fontFamily(), fontSize = 14.sp) }
-                }
-            }
-            CanvasTextSettingsCategory.WEIGHT -> CanvasMobilePill(hazeState) {
-                weightOptionsFor(style).forEach { (weight, label) ->
-                    MobilePillItem(
-                        label = stringResource(label),
-                        isSelected = style.fontWeight == weight,
-                        onClick = { onStyleChange(style.copy(fontWeight = weight)) }
-                    ) { color -> Text("Aa", color = color, fontFamily = currentFont.fontFamily(), fontWeight = FontWeight(weight), fontSize = 14.sp) }
-                }
-            }
-            CanvasTextSettingsCategory.COLOR -> CanvasMobilePill(hazeState) {
-                textColorChoices.forEach { choice ->
-                    MobileColorOption(
-                        color = choice.color,
-                        label = choice.label,
-                        isSelected = style.textColor == choice.colorName,
-                        onClick = { onStyleChange(style.copy(textColor = choice.colorName)) }
-                    )
-                }
-            }
-            CanvasTextSettingsCategory.BACKGROUND -> CanvasMobilePill(hazeState) {
-                MobileColorOption(
-                    color = null,
-                    label = stringResource(Res.string.canvas_no_background),
-                    isSelected = style.backgroundColor == null,
-                    onClick = { onStyleChange(style.copy(backgroundColor = null)) }
-                )
-                TextBackgroundColors.forEach { highlightColor ->
-                    MobileColorOption(
-                        color = highlightColor.backgroundFor(isDarkTheme),
-                        label = highlightColor.label(),
-                        isSelected = style.backgroundColor == highlightColor.storageName,
-                        onClick = { onStyleChange(style.copy(backgroundColor = highlightColor.storageName)) }
-                    )
-                }
-            }
-            CanvasTextSettingsCategory.SIZE -> CanvasMobilePill(hazeState) {
-                TextSizeOptions.forEachIndexed { index, (size, label) ->
-                    MobilePillItem(
-                        label = stringResource(label),
-                        isSelected = style.fontSize == size,
-                        onClick = { onStyleChange(style.copy(fontSize = size)) }
-                    ) { color -> Text("A", color = color, fontSize = TextSizePreviewSizes[index]) }
-                }
-            }
-            CanvasTextSettingsCategory.ALIGN -> CanvasMobilePill(hazeState) {
-                CanvasTextAlignment.entries.forEach { alignment ->
-                    MobilePillItem(
-                        label = stringResource(alignment.label),
-                        isSelected = style.textAlign == alignment.storageName,
-                        onClick = { onStyleChange(style.copy(textAlign = alignment.storageName)) }
-                    ) { color -> Icon(painterResource(alignment.icon), contentDescription = null, tint = color, modifier = Modifier.size(18.dp)) }
-                }
-            }
-            null -> Unit
-        }
-
-        CanvasMobilePill(hazeState) {
-            CanvasTextSettingsCategory.entries.forEach { category ->
-                MobilePillItem(
-                    label = stringResource(category.label),
-                    isSelected = openCategory == category,
-                    onClick = { onCategoryClick(category) }
-                ) { color ->
-                    when (category) {
-                        CanvasTextSettingsCategory.FONT -> Text("Aa", color = color, fontFamily = currentFont.fontFamily(), fontSize = 14.sp)
-                        CanvasTextSettingsCategory.WEIGHT -> Text("B", color = color, fontWeight = FontWeight(style.fontWeight), fontSize = 15.sp)
-                        CanvasTextSettingsCategory.COLOR -> SettingsColorDot(color = currentTextColor)
-                        CanvasTextSettingsCategory.BACKGROUND -> SettingsColorDot(color = currentBackground)
-                        CanvasTextSettingsCategory.SIZE -> Text("A", color = color, fontSize = TextSizePreviewSizes[selectedSizeIndex])
-                        CanvasTextSettingsCategory.ALIGN -> Icon(
-                            painterResource(CanvasTextAlignment.named(style.textAlign).icon),
-                            contentDescription = null,
-                            tint = color,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsColorDot(color: Color?) {
-    val emptySlashColor = MaterialTheme.colorScheme.outline
-    Box(
-        Modifier
-            .size(18.dp)
-            .clip(CircleShape)
-            .background(color ?: Color.Transparent)
-            .then(if (color == null) Modifier.drawBehind { drawEmptySwatchSlash(emptySlashColor) } else Modifier)
-            .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), shape = CircleShape)
-    )
-}
-
 private fun DrawScope.drawEmptySwatchSlash(color: Color) {
     drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.5.dp.toPx())
 }
 
 @Composable
-private fun CanvasMobilePill(hazeState: HazeState, isScrollable: Boolean = false, content: @Composable RowScope.() -> Unit) {
+internal fun CanvasMobilePill(hazeState: HazeState, content: @Composable RowScope.() -> Unit) {
     Surface(
         shape = CircleShape,
         color = Color.Transparent,
         modifier = Modifier
-            .height(44.dp)
+            .height(MobilePillHeight)
             .emberrBorder(CircleShape)
             .customEmberrShadow(CircleShape)
             .clip(CircleShape)
             .emberrBlur(hazeState, EmberrBlur.Regular)
     ) {
         Row(
-            modifier = Modifier
-                .then(if (isScrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
-                .padding(horizontal = MobilePillHorizontalPadding),
+            modifier = Modifier.padding(horizontal = MobilePillHorizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(MobilePillItemSpacing),
             verticalAlignment = Alignment.CenterVertically,
             content = content
@@ -1450,12 +1122,18 @@ private fun CanvasMobilePill(hazeState: HazeState, isScrollable: Boolean = false
 }
 
 @Composable
-private fun MobilePillItem(label: String, isSelected: Boolean, onClick: () -> Unit, content: @Composable (Color) -> Unit) {
+internal fun MobilePillItem(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    width: Dp = MobilePillItemWidth,
+    content: @Composable (Color) -> Unit
+) {
     val tint = MaterialTheme.colorScheme.primary
     IconTooltip(text = label, position = IconTooltipPosition.Above) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(width = width, height = MobilePillHeight)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = NoRippleIndicationNodeFactory,
@@ -1465,37 +1143,14 @@ private fun MobilePillItem(label: String, isSelected: Boolean, onClick: () -> Un
             contentAlignment = Alignment.Center
         ) {
             if (isSelected) {
-                Box(Modifier.requiredSize(width = MobilePillSelectedBackgroundWidth, height = 36.dp).background(MaterialTheme.colorScheme.surface, CircleShape))
+                Box(
+                    Modifier
+                        .requiredSize(width = width + MobilePillSelectedBackgroundExtraWidth, height = MobilePillSelectedBackgroundHeight)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                )
             }
             content(tint)
         }
-    }
-}
-
-@Composable
-private fun MobileColorOption(color: Color?, label: String, isSelected: Boolean, onClick: () -> Unit) {
-    val emptySlashColor = MaterialTheme.colorScheme.outline
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = NoRippleIndicationNodeFactory,
-                onClick = onClick
-            )
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            Modifier
-                .size(32.dp)
-                .border(width = 2.dp, color = if (isSelected) CanvasSelectionColor else Color.Transparent, shape = CircleShape)
-                .padding(4.dp)
-                .clip(CircleShape)
-                .background(color ?: Color.Transparent)
-                .then(if (color == null) Modifier.drawBehind { drawEmptySwatchSlash(emptySlashColor) } else Modifier)
-                .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), shape = CircleShape)
-        )
     }
 }
 
@@ -1550,21 +1205,25 @@ fun CanvasLinePanel(
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_line)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CanvasLineStyle.entries.chunked(3).forEach { rowOfStyles ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CanvasLineStyle.entries.chunked(LINE_STYLE_COLUMNS).forEach { rowOfStyles ->
+                    ToolPanelRow(spacing = 8.dp) {
                         rowOfStyles.forEach { style ->
                             ToolPanelOptionButton(
+                                modifier = mobileShareOfRow(),
                                 label = style.label(),
                                 isSelected = selectedStyle == style,
                                 onClick = { onStyleChange(style) }
                             ) { color -> LinePreview(style = style, color = color) }
+                        }
+                        if (!isDesktopPlatform) {
+                            repeat(LINE_STYLE_COLUMNS - rowOfStyles.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ToolPanelSpreadRow(spacing = 6.dp) {
                 strokeColorChoicesFor(CanvasStrokeTool.LINE).forEach { choice ->
                     ToolPanelColorSwatch(
                         color = choice.color,
@@ -1576,86 +1235,14 @@ fun CanvasLinePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke_width)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToolPanelRow(spacing = 8.dp) {
                 CanvasStrokeTool.LINE.widthOptions.forEachIndexed { index, width ->
                     ToolPanelOptionButton(
+                        modifier = mobileShareOfRow(),
                         label = stringResource(WidthOptionLabels[index]),
                         isSelected = strokeStyle.width == width,
                         onClick = { onStrokeStyleChange(strokeStyle.copy(width = width)) }
                     ) { color -> WidthPreview(thickness = WidthPreviewThicknesses[index], color = color) }
-                }
-            }
-        }
-    }
-}
-
-enum class CanvasLineSettingsCategory(val label: StringResource) {
-    STYLE(Res.string.canvas_line_style),
-    STROKE(Res.string.canvas_stroke),
-    WIDTH(Res.string.canvas_stroke_width)
-}
-
-@Composable
-fun CanvasMobileLineSettings(
-    selectedStyle: CanvasLineStyle,
-    strokeStyle: CanvasStrokeStyle,
-    openCategory: CanvasLineSettingsCategory?,
-    hazeState: HazeState,
-    onCategoryClick: (CanvasLineSettingsCategory) -> Unit,
-    onStyleChange: (CanvasLineStyle) -> Unit,
-    onStrokeStyleChange: (CanvasStrokeStyle) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colorChoices = strokeColorChoicesFor(CanvasStrokeTool.LINE)
-    val currentColor = (colorChoices.firstOrNull { it.colorName == strokeStyle.colorName } ?: colorChoices.first()).color
-    val widthOptions = CanvasStrokeTool.LINE.widthOptions
-    val selectedWidthIndex = widthOptions.indexOf(strokeStyle.width).coerceAtLeast(0)
-
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        when (openCategory) {
-            CanvasLineSettingsCategory.STYLE -> CanvasMobilePill(hazeState) {
-                CanvasLineStyle.entries.forEach { style ->
-                    MobilePillItem(
-                        label = style.label(),
-                        isSelected = selectedStyle == style,
-                        onClick = { onStyleChange(style) }
-                    ) { color -> LinePreview(style = style, color = color) }
-                }
-            }
-            CanvasLineSettingsCategory.STROKE -> CanvasMobilePill(hazeState) {
-                colorChoices.forEach { choice ->
-                    MobileColorOption(
-                        color = choice.color,
-                        label = choice.label,
-                        isSelected = strokeStyle.colorName == choice.colorName,
-                        onClick = { onStrokeStyleChange(strokeStyle.copy(colorName = choice.colorName)) }
-                    )
-                }
-            }
-            CanvasLineSettingsCategory.WIDTH -> CanvasMobilePill(hazeState) {
-                widthOptions.forEachIndexed { index, width ->
-                    MobilePillItem(
-                        label = stringResource(WidthOptionLabels[index]),
-                        isSelected = strokeStyle.width == width,
-                        onClick = { onStrokeStyleChange(strokeStyle.copy(width = width)) }
-                    ) { color -> WidthPreview(thickness = WidthPreviewThicknesses[index], color = color) }
-                }
-            }
-            null -> Unit
-        }
-
-        CanvasMobilePill(hazeState) {
-            CanvasLineSettingsCategory.entries.forEach { category ->
-                MobilePillItem(
-                    label = stringResource(category.label),
-                    isSelected = openCategory == category,
-                    onClick = { onCategoryClick(category) }
-                ) { color ->
-                    when (category) {
-                        CanvasLineSettingsCategory.STYLE -> LinePreview(style = selectedStyle, color = color)
-                        CanvasLineSettingsCategory.STROKE -> SettingsColorDot(color = currentColor)
-                        CanvasLineSettingsCategory.WIDTH -> WidthPreview(thickness = WidthPreviewThicknesses[selectedWidthIndex], color = color)
-                    }
                 }
             }
         }
