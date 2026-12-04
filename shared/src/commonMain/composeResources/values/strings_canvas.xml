@@ -103,6 +103,11 @@
     <string name="canvas_image">Canvas image</string>
     <string name="canvas_image_failed_to_download">Image failed to download</string>
     <string name="canvas_downloading_image">Downloading image...</string>
+    <string name="canvas_zoom">Zoom</string>
+    <string name="canvas_choose_tool">Choose tool</string>
+    <string name="canvas_tool_settings">Tool settings</string>
+    <string name="canvas_hide_controls">Hide controls</string>
+    <string name="canvas_show_controls">Show controls</string>
     <plurals name="canvas_images_pasted">
         <item quantity="one">%1$d image pasted</item>
         <item quantity="other">%1$d images pasted</item>

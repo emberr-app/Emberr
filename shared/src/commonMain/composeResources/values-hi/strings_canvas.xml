@@ -103,6 +103,11 @@
     <string name="canvas_image">कैनवास इमेज</string>
     <string name="canvas_image_failed_to_download">इमेज डाउनलोड नहीं हो सकी</string>
     <string name="canvas_downloading_image">इमेज डाउनलोड हो रही है...</string>
+    <string name="canvas_zoom">ज़ूम</string>
+    <string name="canvas_choose_tool">टूल चुनें</string>
+    <string name="canvas_tool_settings">टूल सेटिंग</string>
+    <string name="canvas_hide_controls">नियंत्रण छिपाएँ</string>
+    <string name="canvas_show_controls">नियंत्रण दिखाएँ</string>
     <plurals name="canvas_images_pasted">
         <item quantity="one">%1$d इमेज पेस्ट हो गई</item>
         <item quantity="other">%1$d इमेज पेस्ट हो गईं</item>

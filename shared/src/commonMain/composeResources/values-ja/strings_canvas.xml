@@ -103,6 +103,11 @@
     <string name="canvas_image">キャンバスの画像</string>
     <string name="canvas_image_failed_to_download">画像をダウンロードできませんでした</string>
     <string name="canvas_downloading_image">画像をダウンロード中...</string>
+    <string name="canvas_zoom">ズーム</string>
+    <string name="canvas_choose_tool">ツールを選択</string>
+    <string name="canvas_tool_settings">ツールの設定</string>
+    <string name="canvas_hide_controls">コントロールを非表示</string>
+    <string name="canvas_show_controls">コントロールを表示</string>
     <plurals name="canvas_images_pasted">
         <item quantity="other">%1$d枚の画像を貼り付けました</item>
     </plurals>

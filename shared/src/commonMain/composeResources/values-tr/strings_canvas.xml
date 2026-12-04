@@ -103,6 +103,11 @@
     <string name="canvas_image">Tuval görseli</string>
     <string name="canvas_image_failed_to_download">Görsel indirilemedi</string>
     <string name="canvas_downloading_image">Görsel indiriliyor...</string>
+    <string name="canvas_zoom">Yakınlaştırma</string>
+    <string name="canvas_choose_tool">Araç seç</string>
+    <string name="canvas_tool_settings">Araç ayarları</string>
+    <string name="canvas_hide_controls">Kontrolleri gizle</string>
+    <string name="canvas_show_controls">Kontrolleri göster</string>
     <plurals name="canvas_images_pasted">
         <item quantity="one">%1$d görsel yapıştırıldı</item>
         <item quantity="other">%1$d görsel yapıştırıldı</item>

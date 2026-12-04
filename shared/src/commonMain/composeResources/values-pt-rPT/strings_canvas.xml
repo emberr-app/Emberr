@@ -10,4 +10,7 @@
     <string name="canvas_adding_image">A adicionar imagem...</string>
     <string name="canvas_image_failed_to_download">Falha ao transferir a imagem</string>
     <string name="canvas_downloading_image">A transferir imagem...</string>
+    <string name="canvas_hide_controls">Ocultar controlos</string>
+    <string name="canvas_show_controls">Mostrar controlos</string>
+    <string name="canvas_tool_settings">Definições da ferramenta</string>
 </resources>

@@ -103,6 +103,11 @@
     <string name="canvas_image">Leinwandbild</string>
     <string name="canvas_image_failed_to_download">Bild konnte nicht heruntergeladen werden</string>
     <string name="canvas_downloading_image">Bild wird heruntergeladen...</string>
+    <string name="canvas_zoom">Zoom</string>
+    <string name="canvas_choose_tool">Werkzeug wählen</string>
+    <string name="canvas_tool_settings">Werkzeugeinstellungen</string>
+    <string name="canvas_hide_controls">Steuerelemente ausblenden</string>
+    <string name="canvas_show_controls">Steuerelemente einblenden</string>
     <plurals name="canvas_images_pasted">
         <item quantity="one">%1$d Bild eingefügt</item>
         <item quantity="other">%1$d Bilder eingefügt</item>

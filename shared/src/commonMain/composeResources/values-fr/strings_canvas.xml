@@ -103,6 +103,11 @@
     <string name="canvas_image">Image du canevas</string>
     <string name="canvas_image_failed_to_download">Échec du téléchargement de l'image</string>
     <string name="canvas_downloading_image">Téléchargement de l'image...</string>
+    <string name="canvas_zoom">Zoom</string>
+    <string name="canvas_choose_tool">Choisir un outil</string>
+    <string name="canvas_tool_settings">Réglages de l'outil</string>
+    <string name="canvas_hide_controls">Masquer les commandes</string>
+    <string name="canvas_show_controls">Afficher les commandes</string>
     <plurals name="canvas_images_pasted">
         <item quantity="one">%1$d image collée</item>
         <item quantity="other">%1$d images collées</item>
