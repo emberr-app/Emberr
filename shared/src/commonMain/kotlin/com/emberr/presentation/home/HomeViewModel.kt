@@ -197,8 +197,9 @@ class HomeViewModel(
                         val noteId = HomeItemKey.noteIdOf(rowKey)
                         val meta = repository.getNoteById(noteId) ?: return false
                         val content = repository.getNoteContent(noteId) ?: NoteContent(blocks = emptyList())
+                        val now = System.currentTimeMillis()
                         repository.saveNote(
-                            meta.copy(folderId = newParentFolderId, updatedAt = System.currentTimeMillis()),
+                            meta.copy(folderId = newParentFolderId, folderUpdatedAt = now, updatedAt = now),
                             content
                         )
                     }
