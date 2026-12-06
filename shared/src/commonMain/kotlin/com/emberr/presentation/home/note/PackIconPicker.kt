@@ -58,6 +58,8 @@ import com.emberr.domain.icons.ReiconPack
 import com.emberr.domain.icons.matching
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.EmberrSearchTextField
 import com.emberr.presentation.shared.components.EmberrTextField
@@ -220,10 +222,15 @@ internal fun DesktopIconOptionsContent(
         modifier = Modifier.padding(horizontal = DesktopIconPanelSidePadding, vertical = 6.dp)
     )
     if (noteIcon != null) {
-        DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.note_remove_icon), isDestructive = true) {
-            onDismiss()
-            onRemoveIcon()
-        }
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.note_remove_icon),
+            icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+            labelColor = MaterialTheme.colorScheme.error,
+            onClick = {
+                onDismiss()
+                onRemoveIcon()
+            }
+        )
     }
 }
 

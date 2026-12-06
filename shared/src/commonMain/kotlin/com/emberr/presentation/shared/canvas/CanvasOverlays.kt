@@ -85,18 +85,19 @@ import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.home.note.DesktopMenuItem
-import com.emberr.presentation.home.note.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.EmberrSlider
 import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
+import com.emberr.presentation.shared.components.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
@@ -372,28 +373,41 @@ private fun CanvasDesktopOptionsMenus(
 ) {
     EmberrDesktopMenu(expanded = showOptionsMenu, onDismissRequest = onDismissOptions) {
         Column(Modifier.width(240.dp).padding(vertical = 4.dp)) {
-            DesktopMenuItem(painterResource(Res.drawable.pen), stringResource(Res.string.canvas_rename)) { onOpenRename() }
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.canvas_rename),
+                icon = { EmberrMenuIcon(Res.drawable.pen) },
+                onClick = onOpenRename
+            )
             if (showFavoriteOption) {
-                DesktopMenuItem(favoriteIconFor(isFavorite), favoriteLabelFor(isFavorite)) {
-                    onDismissOptions()
-                    onToggleFavorite()
-                }
+                EmberrDesktopMenuOption(
+                    label = favoriteLabelFor(isFavorite),
+                    icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
+                    onClick = {
+                        onDismissOptions()
+                        onToggleFavorite()
+                    }
+                )
             }
             if (showStickyNoteOption) {
-                DesktopMenuItem(
-                    painterResource(Res.drawable.square_arrow_out_up_right),
-                    stringResource(Res.string.canvas_open_as_sticky_note),
-                    iconSize = SquareFrameMenuIconSize
-                ) {
-                    onDismissOptions()
-                    onOpenAsStickyNote()
-                }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.canvas_open_as_sticky_note),
+                    icon = { EmberrMenuIcon(Res.drawable.square_arrow_out_up_right, iconSize = SquareFrameMenuIconSize) },
+                    onClick = {
+                        onDismissOptions()
+                        onOpenAsStickyNote()
+                    }
+                )
             }
             if (showMoveToTrashOption) {
-                DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.canvas_move_to_trash), isDestructive = true) {
-                    onDismissOptions()
-                    onMoveToTrash()
-                }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.canvas_move_to_trash),
+                    icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                    labelColor = MaterialTheme.colorScheme.error,
+                    onClick = {
+                        onDismissOptions()
+                        onMoveToTrash()
+                    }
+                )
             }
         }
     }
@@ -1613,10 +1627,16 @@ fun CanvasContextMenu(
         EmberrDesktopMenu(expanded = options.isNotEmpty(), onDismissRequest = onDismiss) {
             Column(Modifier.width(200.dp).padding(vertical = 4.dp)) {
                 options.forEach { option ->
-                    DesktopMenuItem(painterResource(option.icon), stringResource(option.label), isDestructive = option.isDestructive) {
-                        option.onClick()
-                        onDismiss()
-                    }
+                    val optionColor = if (option.isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                    EmberrDesktopMenuOption(
+                        label = stringResource(option.label),
+                        icon = { EmberrMenuIcon(option.icon, tint = optionColor) },
+                        labelColor = optionColor,
+                        onClick = {
+                            option.onClick()
+                            onDismiss()
+                        }
+                    )
                 }
             }
         }

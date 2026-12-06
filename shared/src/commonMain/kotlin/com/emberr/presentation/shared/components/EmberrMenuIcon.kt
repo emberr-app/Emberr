@@ -1,5 +1,6 @@
 package com.emberr.presentation.shared.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -7,18 +8,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 private val MenuIconSize = 20.dp
+val SquareFrameMenuIconSize = 18.dp
 
 @Composable
-fun EmberrMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface) {
-    Icon(painter = icon, contentDescription = null, tint = tint, modifier = Modifier.size(MenuIconSize))
+fun EmberrMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface, iconSize: Dp = MenuIconSize) {
+    Icon(
+        painter = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(MenuIconSize).padding((MenuIconSize - iconSize) / 2)
+    )
 }
 
 @Composable
-fun EmberrMenuIcon(icon: DrawableResource, tint: Color = MaterialTheme.colorScheme.onSurface) {
-    EmberrMenuIcon(icon = painterResource(icon), tint = tint)
+fun EmberrMenuIcon(icon: DrawableResource, tint: Color = MaterialTheme.colorScheme.onSurface, iconSize: Dp = MenuIconSize) {
+    EmberrMenuIcon(icon = painterResource(icon), tint = tint, iconSize = iconSize)
 }

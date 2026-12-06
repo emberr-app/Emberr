@@ -22,9 +22,9 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.ai.RagViewModel
 import com.emberr.presentation.ai.components.DesktopMenuRowHorizontalPadding
-import com.emberr.presentation.ai.components.RagDesktopMenuItem
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrSearchSheetBody
 import com.emberr.presentation.shared.components.EmberrTextField
 import emberr.shared.generated.resources.Res
@@ -110,7 +110,7 @@ internal fun ChatHistoryMenuContent(
             )
         }
         if (isDesktopPlatform) {
-            RagDesktopMenuItem(icon = newChatIcon, text = stringResource(Res.string.ai_new_chat), onClick = { closeAnd { viewModel.clearChat() } })
+            EmberrDesktopMenuOption(label = stringResource(Res.string.ai_new_chat), icon = newChatIcon, onClick = { closeAnd { viewModel.clearChat() } })
         } else {
             EmberrBottomSheetOption(label = stringResource(Res.string.ai_new_chat), icon = newChatIcon, onClick = { closeAnd { viewModel.clearChat() } })
         }

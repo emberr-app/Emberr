@@ -2,10 +2,8 @@ package com.emberr.presentation.ai.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,12 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.ai.AiGenerationMode
 import com.emberr.domain.ai.KnowledgeMode
 import com.emberr.presentation.ai.RagViewModel
-import com.emberr.presentation.ai.components.RagDesktopMenuItem
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_left
-import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_back_to_options
 import emberr.shared.generated.resources.ai_external_ai
 import emberr.shared.generated.resources.ai_external_ai_with_provider
@@ -53,30 +50,30 @@ internal fun AiSettingsMenuContent(
     Column(modifier = Modifier.width(260.dp).padding(vertical = 4.dp)) {
         when (currentMenu) {
             AiSettingsMenuLevel.MAIN -> {
-                RagDesktopMenuItem(
-                    text = if (viewModel.localAiUnsupportedReason == null)
+                EmberrDesktopMenuOption(
+                    label = if (viewModel.localAiUnsupportedReason == null)
                         stringResource(Res.string.ai_local_ai)
                     else
                         stringResource(Res.string.ai_local_ai_unavailable),
                     onClick = onLocalAiClick
                 )
-                RagDesktopMenuItem(
-                    text = if (aiGenerationMode == AiGenerationMode.EXTERNAL)
+                EmberrDesktopMenuOption(
+                    label = if (aiGenerationMode == AiGenerationMode.EXTERNAL)
                         stringResource(Res.string.ai_external_ai_with_provider, selectedExternalAiProvider.label())
                     else
                         stringResource(Res.string.ai_external_ai),
                     onClick = onExternalAiClick
                 )
-                RagDesktopMenuItem(
-                    text = stringResource(Res.string.ai_fine_tuning),
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.ai_fine_tuning),
                     onClick = { currentMenu = AiSettingsMenuLevel.FINE_TUNING }
                 )
             }
 
             AiSettingsMenuLevel.FINE_TUNING -> {
-                RagDesktopMenuItem(
-                    icon = { Icon(painterResource(Res.drawable.chevron_left), contentDescription = null, modifier = Modifier.size(20.dp)) },
-                    text = stringResource(Res.string.ai_back_to_options),
+                EmberrDesktopMenuOption(
+                    icon = { EmberrMenuIcon(Res.drawable.chevron_left) },
+                    label = stringResource(Res.string.ai_back_to_options),
                     onClick = { currentMenu = AiSettingsMenuLevel.MAIN }
                 )
                 HorizontalDivider(
