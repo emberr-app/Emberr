@@ -13,24 +13,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,7 +48,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -113,7 +105,6 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -145,13 +136,7 @@ import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.domain.canvas.withGroupMembers
-import com.emberr.presentation.shared.StickyNoteWindowBus
-import com.emberr.presentation.shared.components.DesktopSidebarToggleButton
-import com.emberr.presentation.shared.components.DesktopSidebarToggleGap
 import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.LocalDesktopSidebarToggle
-import com.emberr.presentation.shared.components.MobileMenuScrimFadeMillis
-import com.emberr.presentation.shared.components.mobileMenuScrimAlpha
 import com.emberr.presentation.shared.components.shownCanvasGroupTitle
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.highlightBackgroundFor
@@ -200,8 +185,6 @@ private val TOUCH_RESIZE_GRAB_DISTANCE = 14.dp
 private val TOUCH_EDGE_HIT_DISTANCE = 14.dp
 private val TOUCH_EDGE_SNAP_RADIUS = 32.dp
 private val FREE_TEXT_MIN_TEXT_WIDTH = 8.dp
-private val TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
-private val TOOL_PANEL_MIN_HEIGHT = 120.dp
 private const val FREE_TEXT_SIZE_CHANGE_TO_SAVE = 0.5f
 private val KEYBOARD_CLEARANCE = 24.dp
 private const val ZOOM_BUTTON_STEP = 1.25f
@@ -210,9 +193,6 @@ private const val TOOL_SETTINGS_SAVE_DELAY_MILLIS = 300L
 private const val CONTROLS_RETURN_DELAY_MILLIS = 600L
 private const val CONTROLS_FADE_OUT_MILLIS = 150
 private const val CONTROLS_FADE_IN_MILLIS = 250
-private val MOBILE_TOOL_PANEL_TOP_CLEARANCE = 66.dp
-private val MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
-private val MOBILE_TITLE_PILL_END_SPACE = 116.dp
 private val EDGE_HIT_DISTANCE = 6.dp
 private val EDGE_LABEL_CORNER_RADIUS = 4.dp
 private val EDGE_LABEL_HORIZONTAL_PADDING = 6.dp
@@ -330,8 +310,6 @@ fun CanvasScreen(
     val lassoLoopPoints = remember(noteId) { mutableStateListOf<Offset>() }
     var isToolPanelOpen by remember(noteId) { mutableStateOf(false) }
     var isToolListOpen by remember(noteId) { mutableStateOf(false) }
-    var toolPillWidthPx by remember(noteId) { mutableIntStateOf(0) }
-    var toolListWidthPx by remember(noteId) { mutableIntStateOf(0) }
     var shapeToDraw by remember(noteId) { mutableStateOf(CanvasNodeShape.RECTANGLE) }
     var areControlsHidden by remember(noteId) { mutableStateOf(false) }
     var isFinishedStrokeWaitingToAppear by remember(noteId) { mutableStateOf(false) }
@@ -1791,8 +1769,7 @@ fun CanvasScreen(
 
         CompositionLocalProvider(LocalHoldsPaperGrainStill provides true) {
             val areControlsVisible = !isEmbedded || isActive
-            val drawsUnderSystemBars = !isEmbedded || isFullScreen
-            val isSelectionBarVisible = !isDesktopPlatform && isSelectingMultiple && selection != CanvasSelection.None
+            val drawingFadeModifier = Modifier.graphicsLayer { alpha = drawingControlsAlpha.value }
 
             fun undoCanvasStep() {
                 editingNodeId = null
@@ -1807,275 +1784,6 @@ fun CanvasScreen(
             fun toggleDotGrid() {
                 isDotGridVisible = !isDotGridVisible
                 viewModel.saveDotGridVisible(noteId, isDotGridVisible)
-            }
-
-            val areShownControlsVisible = areControlsVisible && !areControlsHidden
-            val drawingFadeModifier = Modifier.graphicsLayer { alpha = drawingControlsAlpha.value }
-
-            AnimatedVisibility(
-                visible = areShownControlsVisible,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .then(
-                        when {
-                            isDesktopPlatform -> Modifier.padding(top = 20.dp, end = 22.dp)
-                            drawsUnderSystemBars -> Modifier.statusBarsPadding().padding(top = 10.dp, end = 16.dp)
-                            else -> Modifier.padding(top = 10.dp, end = 16.dp)
-                        }
-                    )
-                    .then(drawingFadeModifier)
-            ) {
-                if (isDesktopPlatform) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CanvasOptionsButton(
-                            hazeState = hazeState,
-                            showStickyNoteOption = !isStickyNote,
-                            showFavoriteOption = !isEmbedded,
-                            showMoveToTrashOption = !isEmbedded,
-                            isFavorite = isFavorite,
-                            loadCurrentTitle = { viewModel.currentTitle() },
-                            onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
-                            onToggleFavorite = { viewModel.toggleFavorite() },
-                            onOpenAsStickyNote = { StickyNoteWindowBus.open(noteId) },
-                            onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
-                        )
-                        if (onToggleFullScreen != null) {
-                            CanvasFullScreenButton(hazeState = hazeState, isFullScreen = isFullScreen, onToggle = onToggleFullScreen)
-                        }
-                        CanvasZoomButtons(
-                            hazeState = hazeState,
-                            onZoomIn = { zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
-                            onShowBusiestArea = { showBusiestArea() },
-                            onZoomOut = { zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) }
-                        )
-                        CanvasUndoRedoButtons(
-                            hazeState = hazeState,
-                            onUndo = { undoCanvasStep() },
-                            onRedo = { redoCanvasStep() }
-                        )
-                        CanvasDotGridButton(
-                            hazeState = hazeState,
-                            isDotGridVisible = isDotGridVisible,
-                            onToggle = { toggleDotGrid() }
-                        )
-                    }
-                } else {
-                    CanvasMobileTopBar(
-                        hazeState = hazeState,
-                        isFullScreen = isFullScreen,
-                        onToggleFullScreen = onToggleFullScreen,
-                        zoomPercent = { (viewport.zoom * 100).roundToInt() },
-                        onZoomIn = { zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
-                        onZoomOut = { zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
-                        onShowBusiestArea = { showBusiestArea() },
-                        isDotGridVisible = isDotGridVisible,
-                        onToggleDotGrid = { toggleDotGrid() },
-                        onHideControls = { areControlsHidden = true },
-                        showFavoriteOption = !isEmbedded,
-                        showMoveToTrashOption = !isEmbedded,
-                        isFavorite = isFavorite,
-                        loadCurrentTitle = { viewModel.currentTitle() },
-                        onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
-                        onToggleFavorite = { viewModel.toggleFavorite() },
-                        onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
-                    )
-                }
-            }
-
-            val isDesktopBackButtonVisible = isDesktopPlatform && !isEmbedded && !isStickyNote && showBackButton
-            if (isDesktopBackButtonVisible) {
-                val onShowSidebar = LocalDesktopSidebarToggle.current
-                Row(
-                    modifier = Modifier.align(Alignment.TopStart).padding(top = 20.dp, start = 22.dp),
-                    horizontalArrangement = Arrangement.spacedBy(DesktopSidebarToggleGap)
-                ) {
-                    if (onShowSidebar != null) {
-                        DesktopSidebarToggleButton(onClick = onShowSidebar, hazeState = hazeState)
-                    }
-                    CanvasBackButton(hazeState = hazeState, onClick = onNavigateBack)
-                }
-            }
-
-            val hasControlAboveToolPanel = isEmbedded || isDesktopBackButtonVisible
-            val toolPanelTop = if (hasControlAboveToolPanel) 76.dp else 20.dp
-            val boardHeight = with(LocalDensity.current) { boardSize.height.toDp() }
-            val toolPanelMaxHeight = (boardHeight - toolPanelTop - TOOL_PANEL_BOTTOM_CLEARANCE).coerceAtLeast(TOOL_PANEL_MIN_HEIGHT)
-            val toolPanelModifier = if (isDesktopPlatform) {
-                Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 22.dp, top = toolPanelTop)
-                    .heightIn(max = toolPanelMaxHeight)
-            } else {
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .then(if (drawsUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
-                    .padding(start = 16.dp, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
-                    .then(drawingFadeModifier)
-            }
-            val areMobileToolPanelsAllowed = areShownControlsVisible && !isSelectionBarVisible && editingNodeId == null
-
-            fun isToolPanelShown(tool: CanvasTool): Boolean =
-                activeTool == tool && (isDesktopPlatform || (isToolPanelOpen && areMobileToolPanelsAllowed))
-
-            if (isEmbedded && !areControlsHidden) {
-                val canvasTitle by viewModel.title.collectAsState()
-                CanvasTitlePill(
-                    title = canvasTitle,
-                    hazeState = hazeState,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .then(
-                            if (isDesktopPlatform) Modifier.padding(start = 22.dp, top = 20.dp, end = 82.dp)
-                            else Modifier.then(if (drawsUnderSystemBars) Modifier.statusBarsPadding() else Modifier).padding(start = 16.dp, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
-                        )
-                        .then(drawingFadeModifier)
-                )
-            }
-
-            if (!isDesktopPlatform && !isEmbedded && !areControlsHidden) {
-                CanvasBackButton(
-                    hazeState = hazeState,
-                    onClick = onNavigateBack,
-                    modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 10.dp, start = 16.dp).then(drawingFadeModifier)
-                )
-            }
-
-            val selectedFreeText = selection.singleSelectedNodeId?.let { nodeId ->
-                canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isFreeText }
-            }
-            val hasCardToOpen = activeTool.hasToolSettings() || selectedFreeText != null
-            LaunchedEffect(hasCardToOpen) {
-                if (!hasCardToOpen) isToolPanelOpen = false
-            }
-            val isMobileOverlayOpen = !isDesktopPlatform && areMobileToolPanelsAllowed && (isToolListOpen || (isToolPanelOpen && hasCardToOpen))
-            val toolCardScrimAlpha = mobileMenuScrimAlpha()
-            AnimatedVisibility(
-                visible = isMobileOverlayOpen,
-                enter = fadeIn(tween(MobileMenuScrimFadeMillis)),
-                exit = fadeOut(tween(MobileMenuScrimFadeMillis)),
-                modifier = Modifier.matchParentSize()
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = toolCardScrimAlpha))
-                        .clickable(interactionSource = null, indication = null) { closeToolCards() }
-                )
-            }
-
-            AnimatedVisibility(
-                visible = isToolPanelShown(CanvasTool.PEN),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = toolPanelModifier
-            ) {
-                CanvasStrokeStylePanel(
-                    tool = CanvasStrokeTool.PEN,
-                    style = penStyle,
-                    hazeState = hazeState,
-                    onStyleChange = { newStyle -> penStyle = newStyle },
-                    onInteractionFinished = { canvasFocusRequester.requestFocus() }
-                )
-            }
-            AnimatedVisibility(
-                visible = isToolPanelShown(CanvasTool.HIGHLIGHTER),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = toolPanelModifier
-            ) {
-                CanvasStrokeStylePanel(
-                    tool = CanvasStrokeTool.HIGHLIGHTER,
-                    style = highlighterStyle,
-                    hazeState = hazeState,
-                    onStyleChange = { newStyle -> highlighterStyle = newStyle },
-                    onInteractionFinished = { canvasFocusRequester.requestFocus() }
-                )
-            }
-            AnimatedVisibility(
-                visible = isToolPanelShown(CanvasTool.TEXT) || (selectedFreeText != null && (isDesktopPlatform || (isToolPanelOpen && areMobileToolPanelsAllowed))),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = toolPanelModifier
-            ) {
-                CanvasTextStylePanel(
-                    style = selectedFreeText?.textStyle ?: textToolStyle,
-                    hazeState = hazeState,
-                    onStyleChange = { newStyle ->
-                        textToolStyle = newStyle
-                        selectedFreeText?.let { viewModel.setFreeTextStyle(it.nodeId, newStyle) }
-                    }
-                )
-            }
-            AnimatedVisibility(
-                visible = isToolPanelShown(CanvasTool.LINE),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = toolPanelModifier
-            ) {
-                CanvasLinePanel(
-                    selectedStyle = lineStyle,
-                    strokeStyle = lineStrokeStyle,
-                    hazeState = hazeState,
-                    onStyleChange = { newStyle -> lineStyle = newStyle },
-                    onStrokeStyleChange = { newStyle -> lineStrokeStyle = newStyle }
-                )
-            }
-            AnimatedVisibility(
-                visible = isToolPanelShown(CanvasTool.SHAPES),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = toolPanelModifier
-            ) {
-                CanvasShapePanel(
-                    hazeState = hazeState,
-                    selectedShape = if (isDesktopPlatform) shapeToDraw else null,
-                    onShapeSelected = { shape ->
-                        if (isDesktopPlatform) shapeToDraw = shape else placeShapeAtBoardCenter(shape)
-                    }
-                )
-            }
-            AnimatedVisibility(
-                visible = isToolPanelShown(CanvasTool.ERASER),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = toolPanelModifier
-            ) {
-                CanvasEraserSizePanel(
-                    radius = eraserRadius,
-                    hazeState = hazeState,
-                    onRadiusChange = { newRadius -> eraserRadius = newRadius },
-                    onInteractionFinished = { canvasFocusRequester.requestFocus() }
-                )
-            }
-
-            if (!isDesktopPlatform) {
-                if (areControlsVisible && areControlsHidden) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .then(if (drawsUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
-                            .padding(end = 16.dp, bottom = 16.dp)
-                            .then(drawingFadeModifier)
-                    ) {
-                        CanvasShowControlsButton(hazeState = hazeState, onClick = { areControlsHidden = false })
-                    }
-                }
-
-                CanvasSelectionActionBar(
-                    isVisible = isSelectionBarVisible,
-                    selectedCount = if (selection is CanvasSelection.Edge) 1 else selection.selectedItemCount,
-                    options = contextMenuOptionsFor(selection).map { option ->
-                        option.copy(onClick = {
-                            option.onClick()
-                            isSelectingMultiple = selection.showsSelectionBox
-                        })
-                    },
-                    onClose = { leaveEditingAndSelection() },
-                    hazeState = hazeState,
-                    modifier = Modifier.align(Alignment.BottomCenter).then(if (drawsUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
-                )
             }
 
             fun chooseTool(tool: CanvasTool) {
@@ -2097,29 +1805,170 @@ fun CanvasScreen(
                 }
             }
 
-            val navigationBarSidesPx = if (drawsUnderSystemBars) {
-                WindowInsets.navigationBars.getLeft(LocalDensity.current, LocalLayoutDirection.current) +
-                    WindowInsets.navigationBars.getRight(LocalDensity.current, LocalLayoutDirection.current)
-            } else {
-                0
+            val selectedFreeText = selection.singleSelectedNodeId?.let { nodeId ->
+                canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isFreeText }
             }
-            val toolListStart = with(LocalDensity.current) {
-                ((boardSize.width - navigationBarSidesPx - maxOf(toolPillWidthPx, toolListWidthPx)) / 2).coerceAtLeast(0).toDp()
+            val hasCardToOpen = activeTool.hasToolSettings() || selectedFreeText != null
+            LaunchedEffect(hasCardToOpen) {
+                if (!hasCardToOpen) isToolPanelOpen = false
             }
-            AnimatedVisibility(
-                visible = !isDesktopPlatform && isToolListOpen && areMobileToolPanelsAllowed,
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .then(if (drawsUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
-                    .padding(start = toolListStart, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
-                    .then(drawingFadeModifier)
-            ) {
-                CanvasMobileToolList(
+
+            val toolCards: @Composable (Modifier, Boolean) -> Unit = { cardModifier, areCardsOpen ->
+                AnimatedVisibility(
+                    visible = activeTool == CanvasTool.PEN && areCardsOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = cardModifier
+                ) {
+                    CanvasStrokeStylePanel(
+                        tool = CanvasStrokeTool.PEN,
+                        style = penStyle,
+                        hazeState = hazeState,
+                        onStyleChange = { newStyle -> penStyle = newStyle },
+                        onInteractionFinished = { canvasFocusRequester.requestFocus() }
+                    )
+                }
+                AnimatedVisibility(
+                    visible = activeTool == CanvasTool.HIGHLIGHTER && areCardsOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = cardModifier
+                ) {
+                    CanvasStrokeStylePanel(
+                        tool = CanvasStrokeTool.HIGHLIGHTER,
+                        style = highlighterStyle,
+                        hazeState = hazeState,
+                        onStyleChange = { newStyle -> highlighterStyle = newStyle },
+                        onInteractionFinished = { canvasFocusRequester.requestFocus() }
+                    )
+                }
+                AnimatedVisibility(
+                    visible = (activeTool == CanvasTool.TEXT || selectedFreeText != null) && areCardsOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = cardModifier
+                ) {
+                    CanvasTextStylePanel(
+                        style = selectedFreeText?.textStyle ?: textToolStyle,
+                        hazeState = hazeState,
+                        onStyleChange = { newStyle ->
+                            textToolStyle = newStyle
+                            selectedFreeText?.let { viewModel.setFreeTextStyle(it.nodeId, newStyle) }
+                        }
+                    )
+                }
+                AnimatedVisibility(
+                    visible = activeTool == CanvasTool.LINE && areCardsOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = cardModifier
+                ) {
+                    CanvasLinePanel(
+                        selectedStyle = lineStyle,
+                        strokeStyle = lineStrokeStyle,
+                        hazeState = hazeState,
+                        onStyleChange = { newStyle -> lineStyle = newStyle },
+                        onStrokeStyleChange = { newStyle -> lineStrokeStyle = newStyle }
+                    )
+                }
+                AnimatedVisibility(
+                    visible = activeTool == CanvasTool.SHAPES && areCardsOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = cardModifier
+                ) {
+                    CanvasShapePanel(
+                        hazeState = hazeState,
+                        selectedShape = if (isDesktopPlatform) shapeToDraw else null,
+                        onShapeSelected = { shape ->
+                            if (isDesktopPlatform) shapeToDraw = shape else placeShapeAtBoardCenter(shape)
+                        }
+                    )
+                }
+                AnimatedVisibility(
+                    visible = activeTool == CanvasTool.ERASER && areCardsOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = cardModifier
+                ) {
+                    CanvasEraserSizePanel(
+                        radius = eraserRadius,
+                        hazeState = hazeState,
+                        onRadiusChange = { newRadius -> eraserRadius = newRadius },
+                        onInteractionFinished = { canvasFocusRequester.requestFocus() }
+                    )
+                }
+            }
+
+            if (isDesktopPlatform) {
+                CanvasDesktopLayer(
+                    noteId = noteId,
+                    viewModel = viewModel,
                     hazeState = hazeState,
+                    isEmbedded = isEmbedded,
+                    isStickyNote = isStickyNote,
+                    showBackButton = showBackButton,
+                    isFullScreen = isFullScreen,
+                    onToggleFullScreen = onToggleFullScreen,
+                    onNavigateBack = onNavigateBack,
+                    isFavorite = isFavorite,
+                    areControlsVisible = areControlsVisible,
+                    areControlsHidden = areControlsHidden,
+                    drawingFadeModifier = drawingFadeModifier,
+                    boardHeight = with(LocalDensity.current) { boardSize.height.toDp() },
                     activeTool = activeTool,
-                    modifier = Modifier.onSizeChanged { toolListWidthPx = it.width },
+                    isDotGridVisible = isDotGridVisible,
+                    onToggleDotGrid = { toggleDotGrid() },
+                    onZoomIn = { zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
+                    onZoomOut = { zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
+                    onShowBusiestArea = { showBusiestArea() },
+                    onUndo = { undoCanvasStep() },
+                    onRedo = { redoCanvasStep() },
+                    onMoveClick = {
+                        dropActiveTool()
+                        canvasFocusRequester.requestFocus()
+                    },
+                    onToolClick = { tool -> chooseTool(tool) },
+                    toolCards = toolCards
+                )
+            } else {
+                CanvasPhoneLayer(
+                    noteId = noteId,
+                    viewModel = viewModel,
+                    hazeState = hazeState,
+                    isEmbedded = isEmbedded,
+                    isFullScreen = isFullScreen,
+                    onToggleFullScreen = onToggleFullScreen,
+                    onNavigateBack = onNavigateBack,
+                    isFavorite = isFavorite,
+                    areControlsVisible = areControlsVisible,
+                    areControlsHidden = areControlsHidden,
+                    onHideControls = { areControlsHidden = true },
+                    onShowControls = { areControlsHidden = false },
+                    drawingFadeModifier = drawingFadeModifier,
+                    boardWidthPx = boardSize.width,
+                    zoomPercent = { (viewport.zoom * 100).roundToInt() },
+                    onZoomIn = { zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
+                    onZoomOut = { zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
+                    onShowBusiestArea = { showBusiestArea() },
+                    isDotGridVisible = isDotGridVisible,
+                    onToggleDotGrid = { toggleDotGrid() },
+                    onUndo = { undoCanvasStep() },
+                    onRedo = { redoCanvasStep() },
+                    activeTool = activeTool,
+                    isEditingText = editingNodeId != null,
+                    isToolListOpen = isToolListOpen,
+                    isToolPanelOpen = isToolPanelOpen,
+                    hasCardToOpen = hasCardToOpen,
+                    onToolButtonClick = {
+                        isToolListOpen = !isToolListOpen
+                        isToolPanelOpen = false
+                    },
+                    onToolSettingsClick = {
+                        isToolListOpen = false
+                        isToolPanelOpen = !isToolPanelOpen
+                    },
+                    onCloseToolCards = { closeToolCards() },
                     onMovePicked = {
                         isToolListOpen = false
                         dropActiveTool()
@@ -2127,57 +1976,18 @@ fun CanvasScreen(
                     onToolPicked = { tool ->
                         isToolListOpen = false
                         chooseTool(tool)
-                    }
+                    },
+                    isSelectionBarVisible = isSelectingMultiple && selection != CanvasSelection.None,
+                    selectedCount = if (selection is CanvasSelection.Edge) 1 else selection.selectedItemCount,
+                    selectionOptions = contextMenuOptionsFor(selection).map { option ->
+                        option.copy(onClick = {
+                            option.onClick()
+                            isSelectingMultiple = selection.showsSelectionBox
+                        })
+                    },
+                    onCloseSelection = { leaveEditingAndSelection() },
+                    toolCards = toolCards
                 )
-            }
-
-            if (isDesktopPlatform || (!isSelectionBarVisible && editingNodeId == null)) {
-                AnimatedVisibility(
-                    visible = areShownControlsVisible,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
-                    modifier = Modifier
-                        .align(if (isDesktopPlatform) Alignment.BottomStart else Alignment.BottomCenter)
-                        .then(
-                            when {
-                                isDesktopPlatform -> Modifier.padding(start = 22.dp, end = 22.dp, bottom = 20.dp)
-                                drawsUnderSystemBars -> Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                                else -> Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                            }
-                        )
-                        .then(drawingFadeModifier)
-                ) {
-                    if (isDesktopPlatform) {
-                        CanvasToolbar(
-                            hazeState = hazeState,
-                            activeTool = activeTool,
-                            onMoveClick = {
-                                dropActiveTool()
-                                canvasFocusRequester.requestFocus()
-                            },
-                            onToolClick = { tool -> chooseTool(tool) }
-                        )
-                    } else {
-                        CanvasMobileToolPill(
-                            hazeState = hazeState,
-                            activeTool = activeTool,
-                            isToolListOpen = isToolListOpen,
-                            isToolPanelOpen = isToolPanelOpen,
-                            showsToolSettings = hasCardToOpen,
-                            onToolButtonClick = {
-                                isToolListOpen = !isToolListOpen
-                                isToolPanelOpen = false
-                            },
-                            onToolSettingsClick = {
-                                isToolListOpen = false
-                                isToolPanelOpen = !isToolPanelOpen
-                            },
-                            onUndo = { undoCanvasStep() },
-                            onRedo = { redoCanvasStep() },
-                            modifier = Modifier.onSizeChanged { toolPillWidthPx = it.width }
-                        )
-                    }
-                }
             }
         }
     }
