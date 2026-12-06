@@ -277,7 +277,6 @@ private data class CanvasContextMenuRequest(val target: CanvasSelection, val anc
 private data class CanvasClick(val targetKey: String, val uptimeMillis: Long, val position: Offset)
 
 private sealed interface CanvasDragPreview {
-    data class DrawingBox(val startWorld: Offset, val currentWorld: Offset) : CanvasDragPreview
     data class DraggingEdgeEnd(
         val anchoredNodeId: String,
         val anchoredSide: CanvasSide,
@@ -286,6 +285,8 @@ private sealed interface CanvasDragPreview {
         val snapTarget: CanvasHandle? = null,
         val detachedEdgeId: String? = null
     ) : CanvasDragPreview
+
+    data class DrawingShape(val startWorld: Offset, val currentWorld: Offset) : CanvasDragPreview
 }
 
 @Composable
@@ -333,6 +334,7 @@ fun CanvasScreen(
     var isToolGridOpen by remember(noteId) { mutableStateOf(false) }
     var toolPillWidthPx by remember(noteId) { mutableIntStateOf(0) }
     var toolListWidthPx by remember(noteId) { mutableIntStateOf(0) }
+    var shapeToDraw by remember(noteId) { mutableStateOf(CanvasNodeShape.RECTANGLE) }
     var areControlsHidden by remember(noteId) { mutableStateOf(false) }
     var isFinishedStrokeWaitingToAppear by remember(noteId) { mutableStateOf(false) }
     var eraserScreenPosition by remember(noteId) { mutableStateOf<Offset?>(null) }
@@ -379,7 +381,7 @@ fun CanvasScreen(
             selection = CanvasSelection.None
             isSelectingMultiple = false
             hoveredNodeId = null
-            pointerIcon = PointerIcon.Default
+            pointerIcon = PointerIcon.Hand
             activeTool = null
             eraserScreenPosition = null
             isToolPanelOpen = false
@@ -491,7 +493,7 @@ fun CanvasScreen(
         activeTool = null
         isToolPanelOpen = false
         eraserScreenPosition = null
-        pointerIcon = PointerIcon.Default
+        pointerIcon = PointerIcon.Hand
         lassoLoopPoints.clear()
     }
 
@@ -1225,6 +1227,9 @@ fun CanvasScreen(
                                 } else if (activeTool == CanvasTool.TEXT) {
                                     hoveredNodeId = null
                                     pointerIcon = PointerIcon.Text
+                                } else if (activeTool == CanvasTool.SHAPES) {
+                                    hoveredNodeId = null
+                                    pointerIcon = PointerIcon.Default
                                 } else if (activeTool == CanvasTool.LASSO) {
                                     hoveredNodeId = null
                                     val isHoveringSelectedItems = screenPoint != null && isOverSelectedItems(screenPoint)
@@ -1234,9 +1239,7 @@ fun CanvasScreen(
                                     val resizeEdges = screenPoint
                                         ?.takeIf { handleAt(it) == null }
                                         ?.let { resizeZoneAt(it)?.second }
-                                    val isHoveringSelectionBox = screenPoint != null && isOverSelectionBox(screenPoint)
-                                    pointerIcon = resizeEdges?.let { canvasResizePointerIcon(it) }
-                                        ?: if (isHoveringSelectionBox) PointerIcon.Hand else PointerIcon.Default
+                                    pointerIcon = resizeEdges?.let { canvasResizePointerIcon(it) } ?: PointerIcon.Hand
                                 }
                             },
                             onWheel = { event ->
@@ -1266,7 +1269,6 @@ fun CanvasScreen(
                         )
                         val pressChange = pressEvent.changes.first()
                         val pressPosition = pressChange.position
-                        if (activeTool == CanvasTool.SHAPES) dropActiveTool()
 
                         if (pressEvent.buttons.isBackPressed || pressEvent.buttons.isForwardPressed) {
                             if (horizontalScrollArrivesAsBackAndForwardButtons) {
@@ -1362,6 +1364,31 @@ fun CanvasScreen(
                             editingNodeId = null
                             selection = clickedTarget
                             contextMenuRequest = CanvasContextMenuRequest(clickedTarget, pressPosition)
+                            return@awaitEachGesture
+                        }
+
+                        if (activeTool == CanvasTool.SHAPES) {
+                            pressChange.consume()
+                            editingNodeId = null
+                            canvasFocusRequester.requestFocus()
+                            val shapeStartWorld = viewport.screenToWorld(pressPosition, density)
+                            trackMouseDrag { position ->
+                                if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
+                                    dragPreview = CanvasDragPreview.DrawingShape(shapeStartWorld, viewport.screenToWorld(position, density))
+                                }
+                            }
+                            val drawnShape = dragPreview as? CanvasDragPreview.DrawingShape
+                            dragPreview = null
+                            if (drawnShape != null) {
+                                val newNodeId = viewModel.createNode(
+                                    worldRect = shapeToDraw.rectDrawnBetween(drawnShape.startWorld, drawnShape.currentWorld),
+                                    shape = shapeToDraw
+                                )
+                                selection = CanvasSelection.Items(setOf(newNodeId))
+                                editingNodeId = newNodeId
+                            } else {
+                                createBoxAt(shapeStartWorld, groupToGrowId = null, shape = shapeToDraw)
+                            }
                             return@awaitEachGesture
                         }
 
@@ -1475,18 +1502,14 @@ fun CanvasScreen(
                         }
 
                         if (!isShiftPressed) selection = CanvasSelection.None
+                        var previousPosition = pressPosition
+                        var hasPannedBoard = false
                         trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) { position ->
-                            if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
-                                dragPreview = CanvasDragPreview.DrawingBox(pressWorld, viewport.screenToWorld(position, density))
-                            }
+                            if ((position - pressPosition).getDistance() > viewConfiguration.touchSlop) hasPannedBoard = true
+                            viewport = viewport.pannedBy(position - previousPosition)
+                            previousPosition = position
                         }
-                        val drawnBox = dragPreview as? CanvasDragPreview.DrawingBox
-                        dragPreview = null
-                        if (drawnBox != null) {
-                            val newNodeId = viewModel.createNode(rectBetween(drawnBox.startWorld, drawnBox.currentWorld))
-                            selection = CanvasSelection.Items(setOf(newNodeId))
-                            editingNodeId = newNodeId
-                        } else if (registerClick("empty", pressChange.uptimeMillis, pressPosition)) {
+                        if (!hasPannedBoard && registerClick("empty", pressChange.uptimeMillis, pressPosition)) {
                             createBoxAt(pressWorld, groupToGrowId = null)
                         }
                     }
@@ -1660,8 +1683,8 @@ fun CanvasScreen(
             }
 
             Canvas(Modifier.fillMaxSize()) {
-                (dragPreview as? CanvasDragPreview.DrawingBox)?.let { preview ->
-                    val screenRect = viewport.worldRectToScreen(rectBetween(preview.startWorld, preview.currentWorld), pixelDensity)
+                (dragPreview as? CanvasDragPreview.DrawingShape)?.let { preview ->
+                    val screenRect = viewport.worldRectToScreen(shapeToDraw.rectDrawnBetween(preview.startWorld, preview.currentWorld), pixelDensity)
                     drawRect(
                         color = accentColor,
                         topLeft = screenRect.topLeft,
@@ -2002,7 +2025,13 @@ fun CanvasScreen(
                 exit = fadeOut(),
                 modifier = toolPanelModifier
             ) {
-                CanvasShapePanel(hazeState = hazeState, onShapeSelected = { shape -> placeShapeAtBoardCenter(shape) })
+                CanvasShapePanel(
+                    hazeState = hazeState,
+                    selectedShape = if (isDesktopPlatform) shapeToDraw else null,
+                    onShapeSelected = { shape ->
+                        if (isDesktopPlatform) shapeToDraw = shape else placeShapeAtBoardCenter(shape)
+                    }
+                )
             }
             AnimatedVisibility(
                 visible = isToolPanelShown(CanvasTool.ERASER),
@@ -2117,6 +2146,10 @@ fun CanvasScreen(
                         CanvasToolbar(
                             hazeState = hazeState,
                             activeTool = activeTool,
+                            onMoveClick = {
+                                dropActiveTool()
+                                canvasFocusRequester.requestFocus()
+                            },
                             onToolClick = { tool -> chooseTool(tool) }
                         )
                     } else {

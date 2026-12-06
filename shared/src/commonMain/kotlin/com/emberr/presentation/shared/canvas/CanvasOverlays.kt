@@ -180,6 +180,7 @@ import emberr.shared.generated.resources.canvas_tool_highlighter
 import emberr.shared.generated.resources.canvas_tool_image
 import emberr.shared.generated.resources.canvas_tool_lasso
 import emberr.shared.generated.resources.canvas_tool_line
+import emberr.shared.generated.resources.canvas_tool_move
 import emberr.shared.generated.resources.canvas_tool_pen
 import emberr.shared.generated.resources.canvas_tool_shapes
 import emberr.shared.generated.resources.canvas_tool_text
@@ -216,6 +217,7 @@ import emberr.shared.generated.resources.line_tool
 import emberr.shared.generated.resources.maximize_2
 import emberr.shared.generated.resources.minimize_2
 import emberr.shared.generated.resources.minus
+import emberr.shared.generated.resources.move
 import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.plus
@@ -458,12 +460,12 @@ fun CanvasBackButton(hazeState: HazeState, onClick: () -> Unit, modifier: Modifi
 }
 
 @Composable
-private fun CanvasShapeGrid(tint: Color, onShapeSelected: (CanvasNodeShape) -> Unit) {
+private fun CanvasShapeGrid(tint: Color, selectedShape: CanvasNodeShape?, onShapeSelected: (CanvasNodeShape) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CanvasNodeShape.entries.chunked(SHAPE_PICKER_COLUMNS).forEach { rowOfShapes ->
             ToolPanelSpreadRow(spacing = 4.dp) {
                 rowOfShapes.forEach { shape ->
-                    CanvasShapeOption(shape = shape, tint = tint, onClick = { onShapeSelected(shape) })
+                    CanvasShapeOption(shape = shape, tint = tint, isSelected = shape == selectedShape, onClick = { onShapeSelected(shape) })
                 }
             }
         }
@@ -471,13 +473,14 @@ private fun CanvasShapeGrid(tint: Color, onShapeSelected: (CanvasNodeShape) -> U
 }
 
 @Composable
-private fun CanvasShapeOption(shape: CanvasNodeShape, tint: Color, onClick: () -> Unit) {
+private fun CanvasShapeOption(shape: CanvasNodeShape, tint: Color, isSelected: Boolean, onClick: () -> Unit) {
     val label = shape.label()
     IconTooltip(text = label) {
         Box(
             modifier = Modifier
                 .size(ShapeOptionSize)
                 .clip(ShapeOptionShape)
+                .background(if (isSelected) tint.copy(alpha = 0.15f) else Color.Transparent)
                 .focusProperties { canFocus = false }
                 .clickable(onClick = onClick)
                 .semantics { contentDescription = label },
@@ -504,10 +507,10 @@ private fun ShapeIcon(shape: CanvasNodeShape, tint: Color) {
 }
 
 @Composable
-fun CanvasShapePanel(hazeState: HazeState, onShapeSelected: (CanvasNodeShape) -> Unit, modifier: Modifier = Modifier) {
+fun CanvasShapePanel(hazeState: HazeState, selectedShape: CanvasNodeShape?, onShapeSelected: (CanvasNodeShape) -> Unit, modifier: Modifier = Modifier) {
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_shapes)) {
-            CanvasShapeGrid(tint = MaterialTheme.colorScheme.primary, onShapeSelected = onShapeSelected)
+            CanvasShapeGrid(tint = MaterialTheme.colorScheme.primary, selectedShape = selectedShape, onShapeSelected = onShapeSelected)
         }
     }
 }
@@ -679,9 +682,17 @@ internal fun CanvasTool.label(): String = stringResource(
 )
 
 @Composable
-fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onToolClick: (CanvasTool) -> Unit) {
+fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onMoveClick: () -> Unit, onToolClick: (CanvasTool) -> Unit) {
+    val moveLabel = stringResource(Res.string.canvas_tool_move)
+    val moveItem = TopBarIconButtonItem(
+        icon = painterResource(Res.drawable.move),
+        contentDescription = moveLabel,
+        onClick = onMoveClick,
+        isSelected = activeTool == null,
+        tooltip = moveLabel
+    )
     TopBarIconButtonGroup(
-        items = CanvasTool.entries.map { tool ->
+        items = listOf(moveItem) + CanvasTool.entries.map { tool ->
             val toolLabel = tool.label()
             TopBarIconButtonItem(
                 icon = painterResource(tool.icon),

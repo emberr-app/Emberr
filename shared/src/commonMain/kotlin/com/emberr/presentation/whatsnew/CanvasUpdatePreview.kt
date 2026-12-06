@@ -440,7 +440,7 @@ internal fun CanvasUpdatePreview() {
                     .align(Alignment.BottomStart)
                     .padding(if (isDesktopPlatform) CanvasPreviewDesktopToolbarPadding else CanvasPreviewMobileToolbarPadding)
             ) {
-                CanvasToolbar(hazeState = hazeState, activeTool = activeTool, onToolClick = {})
+                CanvasToolbar(hazeState = hazeState, activeTool = activeTool, onMoveClick = {}, onToolClick = {})
             }
         }
     }
