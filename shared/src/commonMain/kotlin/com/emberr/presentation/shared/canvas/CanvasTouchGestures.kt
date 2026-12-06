@@ -79,7 +79,6 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
         if (touchStoppedAGlide) board.scope.launch { board.boardGlideAnimation.stop() }
         board.pastePillAnchor = null
         board.isToolPanelOpen = false
-        if (board.activeTool == CanvasTool.SHAPES) board.dropActiveTool()
         if (down.isFromStylus) board.hasSeenStylus = true
         if (board.activeTool == CanvasTool.LASSO) {
             down.consume()

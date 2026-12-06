@@ -376,7 +376,7 @@ fun CanvasScreen(
     }
 
     fun placeShapeAtBoardCenter(shape: CanvasNodeShape) {
-        board.dropActiveTool()
+        board.isToolPanelOpen = false
         val boardCenter = Offset(board.boardSize.width / 2f, board.boardSize.height / 2f)
         board.createBoxAt(board.viewport.screenToWorld(boardCenter, pixelDensity), groupToGrowId = null, shape = shape)
     }
