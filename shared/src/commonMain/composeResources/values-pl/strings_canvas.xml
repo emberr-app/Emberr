@@ -34,6 +34,7 @@
     <string name="canvas_undo">Cofnij</string>
     <string name="canvas_redo">Ponów</string>
 
+    <string name="canvas_tool_move">Przesuwanie</string>
     <string name="canvas_tool_pen">Pióro</string>
     <string name="canvas_tool_highlighter">Zakreślacz</string>
     <string name="canvas_tool_eraser">Gumka</string>

@@ -34,6 +34,7 @@
     <string name="canvas_undo">Urungkan</string>
     <string name="canvas_redo">Ulangi</string>
 
+    <string name="canvas_tool_move">Geser</string>
     <string name="canvas_tool_pen">Pena</string>
     <string name="canvas_tool_highlighter">Stabilo</string>
     <string name="canvas_tool_eraser">Penghapus</string>

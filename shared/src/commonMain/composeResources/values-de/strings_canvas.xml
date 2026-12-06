@@ -34,6 +34,7 @@
     <string name="canvas_undo">Rückgängig</string>
     <string name="canvas_redo">Wiederholen</string>
 
+    <string name="canvas_tool_move">Verschieben</string>
     <string name="canvas_tool_pen">Stift</string>
     <string name="canvas_tool_highlighter">Textmarker</string>
     <string name="canvas_tool_eraser">Radierer</string>

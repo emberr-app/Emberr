@@ -31,6 +31,7 @@
     <string name="canvas_go_to_boxes">Vai ai riquadri</string>
     <string name="canvas_undo">Annulla</string>
     <string name="canvas_redo">Ripeti</string>
+    <string name="canvas_tool_move">Sposta</string>
     <string name="canvas_tool_pen">Penna</string>
     <string name="canvas_tool_highlighter">Evidenziatore</string>
     <string name="canvas_tool_eraser">Gomma</string>

@@ -34,6 +34,7 @@
     <string name="canvas_undo">Undo</string>
     <string name="canvas_redo">Redo</string>
 
+    <string name="canvas_tool_move">Move</string>
     <string name="canvas_tool_pen">Pen</string>
     <string name="canvas_tool_highlighter">Highlighter</string>
     <string name="canvas_tool_eraser">Eraser</string>

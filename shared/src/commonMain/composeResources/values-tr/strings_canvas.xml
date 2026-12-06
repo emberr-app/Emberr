@@ -34,6 +34,7 @@
     <string name="canvas_undo">Geri al</string>
     <string name="canvas_redo">Yinele</string>
 
+    <string name="canvas_tool_move">Taşı</string>
     <string name="canvas_tool_pen">Kalem</string>
     <string name="canvas_tool_highlighter">Vurgulayıcı</string>
     <string name="canvas_tool_eraser">Silgi</string>

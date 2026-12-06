@@ -34,6 +34,7 @@
     <string name="canvas_undo">실행 취소</string>
     <string name="canvas_redo">다시 실행</string>
 
+    <string name="canvas_tool_move">이동</string>
     <string name="canvas_tool_pen">펜</string>
     <string name="canvas_tool_highlighter">형광펜</string>
     <string name="canvas_tool_eraser">지우개</string>
