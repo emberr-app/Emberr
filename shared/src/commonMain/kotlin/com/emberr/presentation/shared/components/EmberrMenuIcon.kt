@@ -13,20 +13,20 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-private val MenuIconSize = 20.dp
+val EmberrMenuIconSize = 20.dp
 val SquareFrameMenuIconSize = 18.dp
 
 @Composable
-fun EmberrMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface, iconSize: Dp = MenuIconSize) {
+fun EmberrMenuIcon(icon: Painter, tint: Color = MaterialTheme.colorScheme.onSurface, iconSize: Dp = EmberrMenuIconSize) {
     Icon(
         painter = icon,
         contentDescription = null,
         tint = tint,
-        modifier = Modifier.size(MenuIconSize).padding((MenuIconSize - iconSize) / 2)
+        modifier = Modifier.size(EmberrMenuIconSize).padding((EmberrMenuIconSize - iconSize) / 2)
     )
 }
 
 @Composable
-fun EmberrMenuIcon(icon: DrawableResource, tint: Color = MaterialTheme.colorScheme.onSurface, iconSize: Dp = MenuIconSize) {
+fun EmberrMenuIcon(icon: DrawableResource, tint: Color = MaterialTheme.colorScheme.onSurface, iconSize: Dp = EmberrMenuIconSize) {
     EmberrMenuIcon(icon = painterResource(icon), tint = tint, iconSize = iconSize)
 }

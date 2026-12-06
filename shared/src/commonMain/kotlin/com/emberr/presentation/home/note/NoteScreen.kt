@@ -107,6 +107,7 @@ import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrMenuIcon
+import com.emberr.presentation.shared.components.EmberrMenuIconSize
 import com.emberr.presentation.shared.components.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import dev.chrisbanes.haze.HazeState
@@ -1093,7 +1094,6 @@ fun NoteScreen(
 }
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
-private val MenuIconSlotSize = 20.dp
 private val PhoneEmojiSearchBarSpace = 78.dp
 private val EmojiPickerSheetHeight = 450.dp
 private val PhoneEmojiPickerSidePadding = 20.dp
@@ -1898,7 +1898,7 @@ private fun DesktopSubmenuItem(
     icon: Painter,
     text: String,
     menuWidth: Dp = 240.dp,
-    iconSize: Dp = MenuIconSlotSize,
+    iconSize: Dp = EmberrMenuIconSize,
     content: @Composable ColumnScope.() -> Unit
 ) {
     EmberrDesktopSubmenu(
@@ -2007,23 +2007,23 @@ fun NoteOptionsMobileMenu(
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.note_choose_icon),
-            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.ghost_smile)) },
+            icon = { EmberrMenuIcon(Res.drawable.ghost_smile) },
             onClick = { closeMenuAnd { openSheet = NoteOptionsSheet.ICON } }
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.note_cover_options),
-            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.image)) },
+            icon = { EmberrMenuIcon(Res.drawable.image) },
             onClick = { closeMenuAnd { openSheet = NoteOptionsSheet.COVER } }
         )
         EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = if (showWordCount) stringResource(Res.string.note_hide_word_count) else stringResource(Res.string.note_show_word_count),
-            icon = { NoteOptionsMenuIcon(rememberVectorPainter(Icons.Default.FormatSize)) },
+            icon = { EmberrMenuIcon(rememberVectorPainter(Icons.Default.FormatSize)) },
             onClick = { closeMenuAnd(onToggleWordCount) }
         )
         EmberrMobileSubmenuOption(
             label = stringResource(Res.string.note_alignment),
-            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.textalign_left2)) },
+            icon = { EmberrMenuIcon(Res.drawable.textalign_left2) },
             isOpen = openSubmenu == NoteOptionsSubmenu.ALIGNMENT,
             onOpen = { openSubmenu = NoteOptionsSubmenu.ALIGNMENT },
             onClose = { openSubmenu = null }
@@ -2042,34 +2042,34 @@ fun NoteOptionsMobileMenu(
             EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite),
-                icon = { NoteOptionsMenuIcon(painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)) },
+                icon = { EmberrMenuIcon(if (isFavorite) Res.drawable.star else Res.drawable.star_outline) },
                 onClick = { closeMenuAnd(onToggleFavorite) }
             )
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.note_export_note),
-                icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.share), iconSize = SquareFrameMenuIconSize) },
+                icon = { EmberrMenuIcon(Res.drawable.share, iconSize = SquareFrameMenuIconSize) },
                 isOpen = openSubmenu == NoteOptionsSubmenu.EXPORT,
                 onOpen = { openSubmenu = NoteOptionsSubmenu.EXPORT },
                 onClose = { openSubmenu = null }
             ) {
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.note_copy_text),
-                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.copy)) },
+                    icon = { EmberrMenuIcon(Res.drawable.copy) },
                     onClick = { closeMenuAnd(onCopyPlain) }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.note_copy_as_markdown),
-                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.code)) },
+                    icon = { EmberrMenuIcon(Res.drawable.code) },
                     onClick = { closeMenuAnd(onCopyMarkdown) }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.note_download_markdown),
-                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.file_code_corner)) },
+                    icon = { EmberrMenuIcon(Res.drawable.file_code_corner) },
                     onClick = { closeMenuAnd(onDownloadMarkdown) }
                 )
                 EmberrMobileMenuOption(
                     label = stringResource(Res.string.note_download_pdf),
-                    icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.file_pdf)) },
+                    icon = { EmberrMenuIcon(Res.drawable.file_pdf) },
                     onClick = { closeMenuAnd(onDownloadPdf) }
                 )
             }
@@ -2077,7 +2077,7 @@ fun NoteOptionsMobileMenu(
         EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.note_move_to_trash),
-            icon = { NoteOptionsMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+            icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeMenuAnd(onMoveToTrash) }
         )
@@ -2124,20 +2124,6 @@ fun NoteOptionsMobileMenu(
         )
       }
     }
-}
-
-@Composable
-private fun NoteOptionsMenuIcon(
-    icon: Painter,
-    tint: Color = MaterialTheme.colorScheme.onSurface,
-    iconSize: Dp = MenuIconSlotSize
-) {
-    Icon(
-        painter = icon,
-        contentDescription = null,
-        tint = tint,
-        modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
-    )
 }
 
 @Composable
