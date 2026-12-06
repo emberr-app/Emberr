@@ -51,12 +51,13 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.home.note.CoverLinkField
 import com.emberr.presentation.home.note.DesktopIconMenuWidth
 import com.emberr.presentation.home.note.DesktopIconOptionsContent
-import com.emberr.presentation.home.note.DesktopMenuItem
 import com.emberr.presentation.home.note.FloatingCoverLinkBar
 import com.emberr.presentation.home.note.FloatingUploadButton
 import com.emberr.presentation.home.note.PhoneIconSheetBody
 import com.emberr.presentation.home.note.PrebuiltCoverGrid
 import com.emberr.presentation.home.note.prebuiltCoverPaths
+import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.icons.NoteIconView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -68,7 +69,6 @@ import emberr.shared.generated.resources.note_upload_cover
 import emberr.shared.generated.resources.whatsnew_preview_icons_text
 import emberr.shared.generated.resources.whatsnew_preview_icons_title
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -291,7 +291,11 @@ private fun DesktopPickerMenus(
                 onCoverLinkApplied = {},
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
             )
-            DesktopMenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_upload_cover)) {}
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.note_upload_cover),
+                icon = { EmberrMenuIcon(Res.drawable.image) },
+                onClick = {}
+            )
         }
     }
 }

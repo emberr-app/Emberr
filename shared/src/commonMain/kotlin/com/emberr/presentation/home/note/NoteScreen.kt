@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -107,6 +106,8 @@ import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.EmberrMenuIcon
+import com.emberr.presentation.shared.components.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -154,7 +155,6 @@ import com.emberr.domain.util.search.searchFormOf
 import com.emberr.domain.util.system.showFeedback
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
-import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.topHeaderBarPadding
@@ -178,7 +178,6 @@ import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.code
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.ellipsis
@@ -1095,7 +1094,6 @@ fun NoteScreen(
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
 private val MenuIconSlotSize = 20.dp
-internal val SquareFrameMenuIconSize = 18.dp
 private val PhoneEmojiSearchBarSpace = 78.dp
 private val EmojiPickerSheetHeight = 450.dp
 private val PhoneEmojiPickerSidePadding = 20.dp
@@ -1788,9 +1786,18 @@ fun NoteOptionsDesktopMenu(
                 onCoverLinkApplied = onDismiss,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
             )
-            DesktopMenuItem(painterResource(Res.drawable.image), stringResource(Res.string.note_upload_cover)) { onDismiss(); onAddCover() }
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.note_upload_cover),
+                icon = { EmberrMenuIcon(Res.drawable.image) },
+                onClick = { onDismiss(); onAddCover() }
+            )
             if (hasCover) {
-                DesktopMenuItem(painterResource(Res.drawable.trash), stringResource(Res.string.note_remove_cover), isDestructive = true) { onDismiss(); onRemoveCover() }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.note_remove_cover),
+                    icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                    labelColor = MaterialTheme.colorScheme.error,
+                    onClick = { onDismiss(); onRemoveCover() }
+                )
             }
         }
 
@@ -1798,10 +1805,11 @@ fun NoteOptionsDesktopMenu(
 
         val wordCountText =
             if (showWordCount) stringResource(Res.string.note_hide_word_count) else stringResource(Res.string.note_show_word_count)
-        DesktopMenuItem(
-            Icons.Default.FormatSize,
-            wordCountText
-        ) { onToggleWordCount() }
+        EmberrDesktopMenuOption(
+            label = wordCountText,
+            icon = { EmberrMenuIcon(rememberVectorPainter(Icons.Default.FormatSize)) },
+            onClick = onToggleWordCount
+        )
 
         DesktopSubmenuItem(painterResource(Res.drawable.textalign_left2), stringResource(Res.string.note_alignment)) {
             ALIGNMENT_OPTIONS.forEach { option ->
@@ -1834,33 +1842,53 @@ fun NoteOptionsDesktopMenu(
             if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
 
         if (!isEditingTemplate) {
-        DesktopMenuItem(favIcon, favText) { onToggleFavorite() }}
+            EmberrDesktopMenuOption(
+                label = favText,
+                icon = { EmberrMenuIcon(favIcon) },
+                onClick = onToggleFavorite
+            )
+        }
 
         if (showStickyNoteOption) {
-            DesktopMenuItem(
-                painterResource(Res.drawable.square_arrow_out_up_right),
-                stringResource(Res.string.note_open_as_sticky_note),
-                iconSize = SquareFrameMenuIconSize
-            ) { onOpenAsStickyNote() }
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.note_open_as_sticky_note),
+                icon = { EmberrMenuIcon(Res.drawable.square_arrow_out_up_right, iconSize = SquareFrameMenuIconSize) },
+                onClick = onOpenAsStickyNote
+            )
         }
 
         if (!isEditingTemplate) {
             DesktopSubmenuItem(painterResource(Res.drawable.share), stringResource(Res.string.note_export_note), iconSize = SquareFrameMenuIconSize) {
-                DesktopMenuItem(painterResource(Res.drawable.copy), stringResource(Res.string.note_copy_text)) { onDismiss(); onCopyPlain() }
-                DesktopMenuItem(painterResource(Res.drawable.code), stringResource(Res.string.note_copy_as_markdown)) { onDismiss(); onCopyMarkdown() }
-                DesktopMenuItem(painterResource(Res.drawable.file_code_corner), stringResource(Res.string.note_download_markdown)) { onDismiss(); onDownloadMarkdown() }
-                DesktopMenuItem(painterResource(Res.drawable.file_pdf), stringResource(Res.string.note_download_pdf)) { onDismiss(); onDownloadPdf() }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.note_copy_text),
+                    icon = { EmberrMenuIcon(Res.drawable.copy) },
+                    onClick = { onDismiss(); onCopyPlain() }
+                )
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.note_copy_as_markdown),
+                    icon = { EmberrMenuIcon(Res.drawable.code) },
+                    onClick = { onDismiss(); onCopyMarkdown() }
+                )
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.note_download_markdown),
+                    icon = { EmberrMenuIcon(Res.drawable.file_code_corner) },
+                    onClick = { onDismiss(); onDownloadMarkdown() }
+                )
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.note_download_pdf),
+                    icon = { EmberrMenuIcon(Res.drawable.file_pdf) },
+                    onClick = { onDismiss(); onDownloadPdf() }
+                )
             }
 
             EmberrMobileMenuDivider()
 
-            DesktopMenuItem(
-                painterResource(Res.drawable.trash),
-                stringResource(Res.string.note_move_to_trash),
-                isDestructive = true
-            ) {
-                onDismiss(); onMoveToTrash()
-            }
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.note_move_to_trash),
+                icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { onDismiss(); onMoveToTrash() }
+            )
         }
     }
 }
@@ -1875,7 +1903,9 @@ private fun DesktopSubmenuItem(
 ) {
     EmberrDesktopSubmenu(
         menuWidthEstimate = menuWidth,
-        anchor = { openSubmenu, _ -> DesktopMenuItem(icon, text, iconSize = iconSize, onClick = openSubmenu) }
+        anchor = { openSubmenu, _ ->
+            EmberrDesktopMenuOption(label = text, icon = { EmberrMenuIcon(icon, iconSize = iconSize) }, onClick = openSubmenu)
+        }
     ) { isOpen, closeSubmenu ->
         EmberrDesktopMenu(
             expanded = isOpen,
@@ -1884,85 +1914,6 @@ private fun DesktopSubmenuItem(
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
         }
-    }
-}
-
-@Composable
-internal fun DesktopMenuItem(
-    icon: Painter,
-    text: String,
-    isDestructive: Boolean = false,
-    iconSize: Dp = MenuIconSlotSize,
-    onClick: () -> Unit
-) {
-    val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val iconColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = icon,
-            contentDescription = null,
-            tint = iconColor,
-            modifier = Modifier.size(MenuIconSlotSize).padding((MenuIconSlotSize - iconSize) / 2)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        val showsSubmenuChevron = LocalShowsSubmenuChevron.current
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColor,
-            modifier = if (showsSubmenuChevron) Modifier.weight(1f) else Modifier
-        )
-        if (showsSubmenuChevron) {
-            Icon(
-                painter = painterResource(Res.drawable.chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun DesktopMenuItem(
-    icon: ImageVector,
-    text: String,
-    isDestructive: Boolean = false,
-    onClick: () -> Unit
-) {
-    val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val iconColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColor
-        )
     }
 }
 
