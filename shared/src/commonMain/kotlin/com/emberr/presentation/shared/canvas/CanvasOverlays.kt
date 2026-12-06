@@ -1,6 +1,9 @@
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -12,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.layout
@@ -252,7 +257,7 @@ private val ShapeIconSize = 22.dp
 private const val MAX_SHAPE_ICON_RATIO = 1.6f
 private val ToolPanelShape = RoundedCornerShape(16.dp)
 private val ToolPanelWidth = if (isDesktopPlatform) 212.dp else 320.dp
-private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 20.dp
+private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 24.dp
 private val ToolPanelExtraSectionSpacing = if (isDesktopPlatform) 0.dp else 4.dp
 private const val LINE_STYLE_COLUMNS = 3
 private val ToolPanelSwatchSize = if (isDesktopPlatform) 28.dp else 36.dp
@@ -277,11 +282,12 @@ private val TextWeightOptions = listOf(
 private val TextSizeOptions = listOf(16f to Res.string.canvas_size_small, 24f to Res.string.canvas_size_medium, 32f to Res.string.canvas_size_large)
 private val TextSizePreviewSizes = listOf(11.sp, 14.sp, 17.sp)
 private val MobilePillHeight = 48.dp
-private val MobilePillHorizontalPadding = 12.dp
-private val MobilePillItemSpacing = 8.dp
+internal val MobilePillItemSpacing = 8.dp
 private val MobilePillItemWidth = 44.dp
 private val MobilePillSelectedBackgroundHeight = 38.dp
 private val MobilePillSelectedBackgroundExtraWidth = 8.dp
+private const val MOBILE_PILL_PRESS_FADE_MILLIS = 200
+private val MobilePillHorizontalPadding = (MobilePillHeight - MobilePillSelectedBackgroundHeight) / 2 + MobilePillSelectedBackgroundExtraWidth / 2
 private val TextBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
 
 @Composable
@@ -697,10 +703,10 @@ fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onToolClick: (C
     )
 }
 
-internal data class StrokeColorChoice(val colorName: String?, val color: Color, val label: String)
+private data class StrokeColorChoice(val colorName: String?, val color: Color, val label: String)
 
 @Composable
-internal fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoice> {
+private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoice> {
     val isDarkTheme = LocalAppIsDark.current
     return when (tool) {
         CanvasStrokeTool.PEN, CanvasStrokeTool.LINE -> listOf(StrokeColorChoice(null, MaterialTheme.colorScheme.onSurface, stringResource(Res.string.canvas_default_ink))) +
@@ -788,9 +794,11 @@ fun CanvasStrokeStylePanel(
                 onValueChange = { opacity -> onStyleChange(style.copy(opacity = opacity)) },
                 onValueChangeFinished = onInteractionFinished
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
-                Text("100", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+            if (isDesktopPlatform) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text("100", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                }
             }
         }
     }
@@ -985,7 +993,7 @@ private fun CanvasToolPanelSurface(
         modifier = modifier
             .then(if (isDesktopPlatform) Modifier.width(ToolPanelWidth) else Modifier.widthIn(max = ToolPanelWidth))
             .emberrBorder(ToolPanelShape)
-            .customEmberrShadow(ToolPanelShape)
+            .then(if (isDesktopPlatform) Modifier.customEmberrShadow(ToolPanelShape) else Modifier)
             .clip(ToolPanelShape)
             .emberrBlur(hazeState, EmberrBlur.Regular)
     ) {
@@ -1126,26 +1134,33 @@ internal fun MobilePillItem(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-    width: Dp = MobilePillItemWidth,
     content: @Composable (Color) -> Unit
 ) {
     val tint = MaterialTheme.colorScheme.primary
     IconTooltip(text = label, position = IconTooltipPosition.Above) {
+        val interactionSource = remember { MutableInteractionSource() }
+        val isPressed by interactionSource.collectIsPressedAsState()
+        val pressHighlightAlpha by animateFloatAsState(
+            targetValue = if (isPressed) 1f else 0f,
+            animationSpec = if (isPressed) snap() else tween(MOBILE_PILL_PRESS_FADE_MILLIS)
+        )
+        val highlightAlpha = if (isSelected) 1f else pressHighlightAlpha
         Box(
             modifier = Modifier
-                .size(width = width, height = MobilePillHeight)
+                .size(width = MobilePillItemWidth, height = MobilePillHeight)
                 .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
+                    interactionSource = interactionSource,
                     indication = NoRippleIndicationNodeFactory,
                     onClick = onClick
                 )
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center
         ) {
-            if (isSelected) {
+            if (highlightAlpha > 0f) {
                 Box(
                     Modifier
-                        .requiredSize(width = width + MobilePillSelectedBackgroundExtraWidth, height = MobilePillSelectedBackgroundHeight)
+                        .requiredSize(width = MobilePillItemWidth + MobilePillSelectedBackgroundExtraWidth, height = MobilePillSelectedBackgroundHeight)
+                        .graphicsLayer { alpha = highlightAlpha }
                         .background(MaterialTheme.colorScheme.surface, CircleShape)
                 )
             }

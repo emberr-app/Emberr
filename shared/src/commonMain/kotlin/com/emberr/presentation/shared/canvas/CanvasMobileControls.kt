@@ -1,19 +1,21 @@
 package com.emberr.presentation.shared.canvas
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,28 +32,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.data.local.room.entity.CanvasStrokeTool
-import com.emberr.domain.canvas.CanvasStrokeStyle
-import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenu
+import com.emberr.presentation.shared.components.EmberrMobileMenuCard
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.NameBottomSheet
-import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuDragOption
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.canvas_choose_tool
@@ -68,12 +64,12 @@ import emberr.shared.generated.resources.canvas_rename_canvas
 import emberr.shared.generated.resources.canvas_show_controls
 import emberr.shared.generated.resources.canvas_show_dots
 import emberr.shared.generated.resources.canvas_title_placeholder
+import emberr.shared.generated.resources.canvas_tool_move
 import emberr.shared.generated.resources.canvas_tool_settings
 import emberr.shared.generated.resources.canvas_undo
 import emberr.shared.generated.resources.canvas_zoom
 import emberr.shared.generated.resources.canvas_zoom_in
 import emberr.shared.generated.resources.canvas_zoom_out
-import emberr.shared.generated.resources.chevron_down
 import emberr.shared.generated.resources.common_percent_value
 import emberr.shared.generated.resources.dot_grid
 import emberr.shared.generated.resources.dot_grid_off
@@ -83,6 +79,7 @@ import emberr.shared.generated.resources.eye_open
 import emberr.shared.generated.resources.maximize_2
 import emberr.shared.generated.resources.minimize_2
 import emberr.shared.generated.resources.minus
+import emberr.shared.generated.resources.move
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.redo_circle
@@ -95,15 +92,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val TOOL_GRID_COLUMNS = 4
-private val ToolGridCellSize = 64.dp
-private val ToolGridSpacing = 4.dp
-private val ToolGridCellShape = RoundedCornerShape(14.dp)
 private val PillToolIconSize = 20.dp
-private val PillToolChevronSize = 16.dp
-private val PillToolButtonWidth = 72.dp
-private val PillToolChevronGap = 8.dp
-private val ToolColorDotSize = 20.dp
 private val ZoomStepButtonSize = 36.dp
 private val ZoomPercentWidth = 48.dp
 
@@ -258,55 +247,39 @@ private fun ZoomStepButton(icon: DrawableResource, label: String, onClick: () ->
 fun CanvasMobileToolPill(
     hazeState: HazeState,
     activeTool: CanvasTool?,
-    lastPickedTool: CanvasTool,
+    isToolGridOpen: Boolean,
     isToolPanelOpen: Boolean,
-    penStyle: CanvasStrokeStyle,
-    highlighterStyle: CanvasStrokeStyle,
-    lineStrokeStyle: CanvasStrokeStyle,
-    textStyle: CanvasTextStyle,
-    onToolPicked: (CanvasTool) -> Unit,
+    showsToolSettings: Boolean,
+    onToolButtonClick: () -> Unit,
     onToolSettingsClick: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showToolGrid by remember { mutableStateOf(false) }
-    val toolGridAnchor = rememberMobileMenuAnchor()
-    val shownTool = activeTool ?: lastPickedTool
-    val settingsColor = when (activeTool) {
-        CanvasTool.PEN -> inkColorOf(CanvasStrokeTool.PEN, penStyle.colorName)
-        CanvasTool.HIGHLIGHTER -> inkColorOf(CanvasStrokeTool.HIGHLIGHTER, highlighterStyle.colorName)
-        CanvasTool.LINE -> inkColorOf(CanvasStrokeTool.LINE, lineStrokeStyle.colorName)
-        CanvasTool.TEXT -> inkColorOf(CanvasStrokeTool.PEN, textStyle.textColor)
-        else -> null
-    }
-    val hasToolSettings = settingsColor != null || activeTool == CanvasTool.ERASER || activeTool == CanvasTool.SHAPES
-
-    Box(modifier.mobileMenuArea(toolGridAnchor).mobileMenuTrigger(toolGridAnchor)) {
+    Box(modifier) {
         CanvasMobilePill(hazeState) {
-            Box(Modifier.opensMobileMenuOnHold(toolGridAnchor) { showToolGrid = true }) {
-                MobilePillItem(
-                    label = stringResource(Res.string.canvas_choose_tool),
-                    isSelected = activeTool != null,
-                    onClick = { showToolGrid = true },
-                    width = PillToolButtonWidth
-                ) { tint ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PillToolChevronGap)) {
-                        Icon(painterResource(shownTool.icon), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
-                        Icon(painterResource(Res.drawable.chevron_down), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolChevronSize))
-                    }
-                }
+            MobilePillItem(
+                label = stringResource(Res.string.canvas_choose_tool),
+                isSelected = activeTool != null || isToolGridOpen,
+                onClick = onToolButtonClick
+            ) { tint ->
+                Icon(painterResource(activeTool?.icon ?: Res.drawable.move), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
             }
-            if (hasToolSettings) {
-                CanvasMobilePillDivider()
-                MobilePillItem(
-                    label = stringResource(Res.string.canvas_tool_settings),
-                    isSelected = isToolPanelOpen,
-                    onClick = onToolSettingsClick
-                ) { tint ->
-                    if (settingsColor != null) {
-                        ToolColorDot(settingsColor)
-                    } else {
+            AnimatedVisibility(
+                visible = showsToolSettings,
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally()
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(MobilePillItemSpacing),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CanvasMobilePillDivider()
+                    MobilePillItem(
+                        label = stringResource(Res.string.canvas_tool_settings),
+                        isSelected = isToolPanelOpen,
+                        onClick = onToolSettingsClick
+                    ) { tint ->
                         Icon(painterResource(Res.drawable.sliders_horizontal), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
                     }
                 }
@@ -315,77 +288,41 @@ fun CanvasMobileToolPill(
             PillIconItem(Res.drawable.undo_circle, stringResource(Res.string.canvas_undo), onClick = onUndo)
             PillIconItem(Res.drawable.redo_circle, stringResource(Res.string.canvas_redo), onClick = onRedo)
         }
+    }
+}
 
-        EmberrMobileMenu(anchor = toolGridAnchor, expanded = showToolGrid, onDismissRequest = { showToolGrid = false }) {
-            ToolGrid(
-                activeTool = activeTool,
-                onToolPicked = { tool ->
-                    showToolGrid = false
-                    onToolPicked(tool)
-                }
+@Composable
+fun CanvasMobileToolList(
+    hazeState: HazeState,
+    activeTool: CanvasTool?,
+    onMovePicked: () -> Unit,
+    onToolPicked: (CanvasTool) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    EmberrMobileMenuCard(hazeState = hazeState, modifier = modifier) {
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.canvas_tool_move),
+            isSelected = activeTool == null,
+            icon = { EmberrMenuIcon(Res.drawable.move) },
+            onClick = onMovePicked,
+            selectedBackgroundColor = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth()
+        )
+        CanvasTool.entries.forEach { tool ->
+            EmberrMobileMenuOption(
+                label = tool.label(),
+                isSelected = tool == activeTool,
+                icon = { EmberrMenuIcon(tool.icon) },
+                onClick = { onToolPicked(tool) },
+                selectedBackgroundColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
 }
 
-@Composable
-private fun inkColorOf(tool: CanvasStrokeTool, colorName: String?): Color {
-    val choices = strokeColorChoicesFor(tool)
-    return (choices.firstOrNull { it.colorName == colorName } ?: choices.first()).color
-}
-
-@Composable
-private fun ToolColorDot(color: Color) {
-    Box(
-        Modifier
-            .size(ToolColorDotSize)
-            .clip(CircleShape)
-            .background(color)
-            .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), shape = CircleShape)
-    )
-}
-
-@Composable
-private fun ToolGrid(activeTool: CanvasTool?, onToolPicked: (CanvasTool) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(ToolGridSpacing)) {
-        CanvasTool.entries.chunked(TOOL_GRID_COLUMNS).forEach { rowOfTools ->
-            Row(horizontalArrangement = Arrangement.spacedBy(ToolGridSpacing)) {
-                rowOfTools.forEach { tool ->
-                    ToolGridCell(tool = tool, isSelected = tool == activeTool, onClick = { onToolPicked(tool) })
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ToolGridCell(tool: CanvasTool, isSelected: Boolean, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .size(ToolGridCellSize)
-            .clip(ToolGridCellShape)
-            .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
-            .mobileMenuDragOption(onSelect = onClick)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = NoRippleIndicationNodeFactory,
-                onClick = onClick
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
-    ) {
-        Icon(painterResource(tool.icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(tool.iconSize))
-        Text(
-            text = tool.label(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall),
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-    }
-}
+fun CanvasTool?.hasToolSettings(): Boolean =
+    this != null && this != CanvasTool.LASSO && this != CanvasTool.IMAGE
 
 @Composable
 private fun PillIconItem(icon: DrawableResource, label: String, iconSize: Dp = 22.dp, onClick: () -> Unit) {
