@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,9 +55,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -134,7 +134,6 @@ import com.emberr.data.local.room.entity.CanvasNodeEntity
 import com.emberr.data.local.room.entity.CanvasNodeShape
 import com.emberr.data.local.room.entity.CanvasSide
 import com.emberr.data.local.room.entity.CanvasStrokeTool
-import com.emberr.domain.canvas.CanvasLineStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.canvas.CanvasStrokeStyle
 import com.emberr.domain.canvas.CanvasViewPosition
@@ -151,9 +150,8 @@ import com.emberr.presentation.shared.components.DesktopSidebarToggleButton
 import com.emberr.presentation.shared.components.DesktopSidebarToggleGap
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.LocalDesktopSidebarToggle
-import com.emberr.presentation.shared.components.MobileMenuDarkScrimAlpha
-import com.emberr.presentation.shared.components.MobileMenuScrimAlpha
 import com.emberr.presentation.shared.components.MobileMenuScrimFadeMillis
+import com.emberr.presentation.shared.components.mobileMenuScrimAlpha
 import com.emberr.presentation.shared.components.shownCanvasGroupTitle
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.highlightBackgroundFor
@@ -331,7 +329,7 @@ fun CanvasScreen(
     var liveLine by remember(noteId) { mutableStateOf<Pair<Offset, Offset>?>(null) }
     val lassoLoopPoints = remember(noteId) { mutableStateListOf<Offset>() }
     var isToolPanelOpen by remember(noteId) { mutableStateOf(false) }
-    var isToolGridOpen by remember(noteId) { mutableStateOf(false) }
+    var isToolListOpen by remember(noteId) { mutableStateOf(false) }
     var toolPillWidthPx by remember(noteId) { mutableIntStateOf(0) }
     var toolListWidthPx by remember(noteId) { mutableIntStateOf(0) }
     var shapeToDraw by remember(noteId) { mutableStateOf(CanvasNodeShape.RECTANGLE) }
@@ -385,7 +383,7 @@ fun CanvasScreen(
             activeTool = null
             eraserScreenPosition = null
             isToolPanelOpen = false
-            isToolGridOpen = false
+            isToolListOpen = false
             areControlsHidden = false
             pastePillAnchor = null
         }
@@ -705,6 +703,11 @@ fun CanvasScreen(
         animatePanTo(viewport.panOffset - Offset(0f, minOf(hiddenBelowKeyboard, roomAboveBox)))
     }
 
+    fun closeToolCards() {
+        isToolListOpen = false
+        isToolPanelOpen = false
+    }
+
     KmpBackHandler(enabled = !isDesktopPlatform && activeTool != null) {
         dropActiveTool()
     }
@@ -713,9 +716,8 @@ fun CanvasScreen(
         leaveEditingAndSelection()
     }
 
-    KmpBackHandler(enabled = !isDesktopPlatform && (isToolGridOpen || isToolPanelOpen)) {
-        isToolGridOpen = false
-        isToolPanelOpen = false
+    KmpBackHandler(enabled = !isDesktopPlatform && (isToolListOpen || isToolPanelOpen)) {
+        closeToolCards()
     }
 
     val drawingControlsAlpha = remember(noteId) { Animatable(1f) }
@@ -743,15 +745,15 @@ fun CanvasScreen(
         selection = CanvasSelection.None
     }
 
-    fun createBoxAt(worldCenter: Offset, groupToGrowId: String?, shape: CanvasNodeShape = CanvasNodeShape.RECTANGLE) {
-        val shapeSize = shape.defaultWorldSize
-        val newNodeId = viewModel.createNode(
-            worldRect = rectCenteredOn(worldCenter, shapeSize.width, shapeSize.height),
-            groupToGrowId = groupToGrowId,
-            shape = shape
-        )
+    fun createAndEditNode(worldRect: Rect, shape: CanvasNodeShape, groupToGrowId: String? = null) {
+        val newNodeId = viewModel.createNode(worldRect = worldRect, groupToGrowId = groupToGrowId, shape = shape)
         selection = CanvasSelection.Items(setOf(newNodeId))
         editingNodeId = newNodeId
+    }
+
+    fun createBoxAt(worldCenter: Offset, groupToGrowId: String?, shape: CanvasNodeShape = CanvasNodeShape.RECTANGLE) {
+        val shapeSize = shape.defaultWorldSize
+        createAndEditNode(rectCenteredOn(worldCenter, shapeSize.width, shapeSize.height), shape, groupToGrowId)
     }
 
     fun placeShapeAtBoardCenter(shape: CanvasNodeShape) {
@@ -1218,6 +1220,33 @@ fun CanvasScreen(
                         onMove = onMove
                     )
 
+                    suspend fun AwaitPointerEventScope.drawShapeWithMouse(pressPosition: Offset, groupToGrowId: String?) {
+                        val pressWorld = viewport.screenToWorld(pressPosition, density)
+                        trackMouseDrag { position ->
+                            if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
+                                dragPreview = CanvasDragPreview.DrawingShape(pressWorld, viewport.screenToWorld(position, density))
+                            }
+                        }
+                        val drawnShape = dragPreview as? CanvasDragPreview.DrawingShape
+                        dragPreview = null
+                        if (drawnShape != null) {
+                            createAndEditNode(shapeToDraw.rectDrawnBetween(drawnShape.startWorld, drawnShape.currentWorld), shapeToDraw, groupToGrowId)
+                        } else {
+                            createBoxAt(pressWorld, groupToGrowId = groupToGrowId, shape = shapeToDraw)
+                        }
+                    }
+
+                    suspend fun AwaitPointerEventScope.panBoardWithMouse(pressPosition: Offset): Boolean {
+                        var previousPosition = pressPosition
+                        var movedPastClickDistance = false
+                        trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) { position ->
+                            if ((position - pressPosition).getDistance() > viewConfiguration.touchSlop) movedPastClickDistance = true
+                            viewport = viewport.pannedBy(position - previousPosition)
+                            previousPosition = position
+                        }
+                        return movedPastClickDistance
+                    }
+
                     awaitEachGesture {
                         val pressEvent = awaitPressWhileTrackingHoverAndWheel(
                             onHover = { screenPoint ->
@@ -1481,36 +1510,12 @@ fun CanvasScreen(
                         if (!isShiftPressed) selection = CanvasSelection.None
 
                         if (activeTool == CanvasTool.SHAPES) {
-                            trackMouseDrag { position ->
-                                if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
-                                    dragPreview = CanvasDragPreview.DrawingShape(pressWorld, viewport.screenToWorld(position, density))
-                                }
-                            }
-                            val drawnShape = dragPreview as? CanvasDragPreview.DrawingShape
-                            dragPreview = null
-                            val groupToGrowId = groupUnderPress?.nodeId
-                            if (drawnShape != null) {
-                                val newNodeId = viewModel.createNode(
-                                    worldRect = shapeToDraw.rectDrawnBetween(drawnShape.startWorld, drawnShape.currentWorld),
-                                    groupToGrowId = groupToGrowId,
-                                    shape = shapeToDraw
-                                )
-                                selection = CanvasSelection.Items(setOf(newNodeId))
-                                editingNodeId = newNodeId
-                            } else {
-                                createBoxAt(pressWorld, groupToGrowId = groupToGrowId, shape = shapeToDraw)
-                            }
+                            drawShapeWithMouse(pressPosition, groupToGrowId = groupUnderPress?.nodeId)
                             return@awaitEachGesture
                         }
 
-                        var previousPosition = pressPosition
-                        var hasPannedBoard = false
-                        trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) { position ->
-                            if ((position - pressPosition).getDistance() > viewConfiguration.touchSlop) hasPannedBoard = true
-                            viewport = viewport.pannedBy(position - previousPosition)
-                            previousPosition = position
-                        }
-                        if (!hasPannedBoard && registerClick("empty", pressChange.uptimeMillis, pressPosition)) {
+                        val movedPastClickDistance = panBoardWithMouse(pressPosition)
+                        if (!movedPastClickDistance && registerClick("empty", pressChange.uptimeMillis, pressPosition)) {
                             createBoxAt(pressWorld, groupToGrowId = null)
                         }
                     }
@@ -1786,7 +1791,7 @@ fun CanvasScreen(
 
         CompositionLocalProvider(LocalHoldsPaperGrainStill provides true) {
             val areControlsVisible = !isEmbedded || isActive
-            val reachesUnderSystemBars = !isEmbedded || isFullScreen
+            val drawsUnderSystemBars = !isEmbedded || isFullScreen
             val isSelectionBarVisible = !isDesktopPlatform && isSelectingMultiple && selection != CanvasSelection.None
 
             fun undoCanvasStep() {
@@ -1816,8 +1821,8 @@ fun CanvasScreen(
                     .then(
                         when {
                             isDesktopPlatform -> Modifier.padding(top = 20.dp, end = 22.dp)
-                            !reachesUnderSystemBars -> Modifier.padding(top = 10.dp, end = 16.dp)
-                            else -> Modifier.statusBarsPadding().padding(top = 10.dp, end = 16.dp)
+                            drawsUnderSystemBars -> Modifier.statusBarsPadding().padding(top = 10.dp, end = 16.dp)
+                            else -> Modifier.padding(top = 10.dp, end = 16.dp)
                         }
                     )
                     .then(drawingFadeModifier)
@@ -1905,7 +1910,7 @@ fun CanvasScreen(
             } else {
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .then(if (reachesUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
+                    .then(if (drawsUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
                     .padding(start = 16.dp, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
                     .then(drawingFadeModifier)
             }
@@ -1923,7 +1928,7 @@ fun CanvasScreen(
                         .align(Alignment.TopStart)
                         .then(
                             if (isDesktopPlatform) Modifier.padding(start = 22.dp, top = 20.dp, end = 82.dp)
-                            else Modifier.then(if (reachesUnderSystemBars) Modifier.statusBarsPadding() else Modifier).padding(start = 16.dp, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
+                            else Modifier.then(if (drawsUnderSystemBars) Modifier.statusBarsPadding() else Modifier).padding(start = 16.dp, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
                         )
                         .then(drawingFadeModifier)
                 )
@@ -1944,8 +1949,8 @@ fun CanvasScreen(
             LaunchedEffect(hasCardToOpen) {
                 if (!hasCardToOpen) isToolPanelOpen = false
             }
-            val isMobileOverlayOpen = !isDesktopPlatform && areMobileToolPanelsAllowed && (isToolGridOpen || (isToolPanelOpen && hasCardToOpen))
-            val toolCardScrimAlpha = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
+            val isMobileOverlayOpen = !isDesktopPlatform && areMobileToolPanelsAllowed && (isToolListOpen || (isToolPanelOpen && hasCardToOpen))
+            val toolCardScrimAlpha = mobileMenuScrimAlpha()
             AnimatedVisibility(
                 visible = isMobileOverlayOpen,
                 enter = fadeIn(tween(MobileMenuScrimFadeMillis)),
@@ -1956,10 +1961,7 @@ fun CanvasScreen(
                     Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = toolCardScrimAlpha))
-                        .clickable(interactionSource = null, indication = null) {
-                            isToolGridOpen = false
-                            isToolPanelOpen = false
-                        }
+                        .clickable(interactionSource = null, indication = null) { closeToolCards() }
                 )
             }
 
@@ -2053,7 +2055,7 @@ fun CanvasScreen(
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .then(if (reachesUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
+                            .then(if (drawsUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
                             .padding(end = 16.dp, bottom = 16.dp)
                             .then(drawingFadeModifier)
                     ) {
@@ -2072,7 +2074,7 @@ fun CanvasScreen(
                     },
                     onClose = { leaveEditingAndSelection() },
                     hazeState = hazeState,
-                    modifier = Modifier.align(Alignment.BottomCenter).then(if (reachesUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
+                    modifier = Modifier.align(Alignment.BottomCenter).then(if (drawsUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
                 )
             }
 
@@ -2095,20 +2097,22 @@ fun CanvasScreen(
                 }
             }
 
-            val navigationBarSidesPx = if (!reachesUnderSystemBars) 0 else {
+            val navigationBarSidesPx = if (drawsUnderSystemBars) {
                 WindowInsets.navigationBars.getLeft(LocalDensity.current, LocalLayoutDirection.current) +
                     WindowInsets.navigationBars.getRight(LocalDensity.current, LocalLayoutDirection.current)
+            } else {
+                0
             }
             val toolListStart = with(LocalDensity.current) {
                 ((boardSize.width - navigationBarSidesPx - maxOf(toolPillWidthPx, toolListWidthPx)) / 2).coerceAtLeast(0).toDp()
             }
             AnimatedVisibility(
-                visible = !isDesktopPlatform && isToolGridOpen && areMobileToolPanelsAllowed,
+                visible = !isDesktopPlatform && isToolListOpen && areMobileToolPanelsAllowed,
                 enter = fadeIn(),
                 exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .then(if (reachesUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
+                    .then(if (drawsUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
                     .padding(start = toolListStart, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
                     .then(drawingFadeModifier)
             ) {
@@ -2117,11 +2121,11 @@ fun CanvasScreen(
                     activeTool = activeTool,
                     modifier = Modifier.onSizeChanged { toolListWidthPx = it.width },
                     onMovePicked = {
-                        isToolGridOpen = false
+                        isToolListOpen = false
                         dropActiveTool()
                     },
                     onToolPicked = { tool ->
-                        isToolGridOpen = false
+                        isToolListOpen = false
                         chooseTool(tool)
                     }
                 )
@@ -2137,8 +2141,8 @@ fun CanvasScreen(
                         .then(
                             when {
                                 isDesktopPlatform -> Modifier.padding(start = 22.dp, end = 22.dp, bottom = 20.dp)
-                                !reachesUnderSystemBars -> Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                                else -> Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                                drawsUnderSystemBars -> Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                                else -> Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                             }
                         )
                         .then(drawingFadeModifier)
@@ -2157,15 +2161,15 @@ fun CanvasScreen(
                         CanvasMobileToolPill(
                             hazeState = hazeState,
                             activeTool = activeTool,
-                            isToolGridOpen = isToolGridOpen,
+                            isToolListOpen = isToolListOpen,
                             isToolPanelOpen = isToolPanelOpen,
                             showsToolSettings = hasCardToOpen,
                             onToolButtonClick = {
-                                isToolGridOpen = !isToolGridOpen
+                                isToolListOpen = !isToolListOpen
                                 isToolPanelOpen = false
                             },
                             onToolSettingsClick = {
-                                isToolGridOpen = false
+                                isToolListOpen = false
                                 isToolPanelOpen = !isToolPanelOpen
                             },
                             onUndo = { undoCanvasStep() },

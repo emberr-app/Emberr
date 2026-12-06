@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -246,7 +245,7 @@ private fun ZoomStepButton(icon: DrawableResource, label: String, onClick: () ->
 fun CanvasMobileToolPill(
     hazeState: HazeState,
     activeTool: CanvasTool?,
-    isToolGridOpen: Boolean,
+    isToolListOpen: Boolean,
     isToolPanelOpen: Boolean,
     showsToolSettings: Boolean,
     onToolButtonClick: () -> Unit,
@@ -255,38 +254,36 @@ fun CanvasMobileToolPill(
     onRedo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier) {
-        CanvasMobilePill(hazeState) {
-            MobilePillItem(
-                label = stringResource(Res.string.canvas_choose_tool),
-                isSelected = activeTool != null || isToolGridOpen,
-                onClick = onToolButtonClick
-            ) { tint ->
-                Icon(painterResource(activeTool?.icon ?: Res.drawable.move), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
-            }
-            AnimatedVisibility(
-                visible = showsToolSettings,
-                enter = fadeIn() + expandHorizontally(),
-                exit = fadeOut() + shrinkHorizontally()
+    CanvasMobilePill(hazeState, modifier) {
+        MobilePillItem(
+            label = stringResource(Res.string.canvas_choose_tool),
+            isSelected = activeTool != null || isToolListOpen,
+            onClick = onToolButtonClick
+        ) { tint ->
+            Icon(painterResource(activeTool?.icon ?: Res.drawable.move), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
+        }
+        AnimatedVisibility(
+            visible = showsToolSettings,
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally()
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MobilePillItemSpacing),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(MobilePillItemSpacing),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CanvasMobilePillDivider()
-                    MobilePillItem(
-                        label = stringResource(Res.string.canvas_tool_settings),
-                        isSelected = isToolPanelOpen,
-                        onClick = onToolSettingsClick
-                    ) { tint ->
-                        Icon(painterResource(Res.drawable.sliders_horizontal), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
-                    }
+                CanvasMobilePillDivider()
+                MobilePillItem(
+                    label = stringResource(Res.string.canvas_tool_settings),
+                    isSelected = isToolPanelOpen,
+                    onClick = onToolSettingsClick
+                ) { tint ->
+                    Icon(painterResource(Res.drawable.sliders_horizontal), contentDescription = null, tint = tint, modifier = Modifier.size(PillToolIconSize))
                 }
             }
-            CanvasMobilePillDivider()
-            PillIconItem(Res.drawable.undo_circle, stringResource(Res.string.canvas_undo), onClick = onUndo)
-            PillIconItem(Res.drawable.redo_circle, stringResource(Res.string.canvas_redo), onClick = onRedo)
         }
+        CanvasMobilePillDivider()
+        PillIconItem(Res.drawable.undo_circle, stringResource(Res.string.canvas_undo), onClick = onUndo)
+        PillIconItem(Res.drawable.redo_circle, stringResource(Res.string.canvas_redo), onClick = onRedo)
     }
 }
 
@@ -304,8 +301,7 @@ fun CanvasMobileToolList(
             isSelected = activeTool == null,
             icon = { EmberrMenuIcon(Res.drawable.move) },
             onClick = onMovePicked,
-            selectedBackgroundColor = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth()
+            selectedBackgroundColor = MaterialTheme.colorScheme.surface
         )
         CanvasTool.entries.forEach { tool ->
             EmberrMobileMenuOption(
@@ -313,8 +309,7 @@ fun CanvasMobileToolList(
                 isSelected = tool == activeTool,
                 icon = { EmberrMenuIcon(tool.icon) },
                 onClick = { onToolPicked(tool) },
-                selectedBackgroundColor = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
+                selectedBackgroundColor = MaterialTheme.colorScheme.surface
             )
         }
     }
