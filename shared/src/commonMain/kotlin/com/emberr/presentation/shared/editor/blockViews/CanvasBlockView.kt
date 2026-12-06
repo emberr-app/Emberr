@@ -12,13 +12,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -196,7 +192,6 @@ private fun FullScreenCanvasFrame(
 ) {
     val expandProgress = remember { Animatable(0f) }
     var framePositionInRoot by remember { mutableStateOf<Offset?>(null) }
-    val systemBarInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     val backgroundColor = MaterialTheme.colorScheme.background
 
     LaunchedEffect(isLeaving) {
@@ -227,12 +222,7 @@ private fun FullScreenCanvasFrame(
             modifier = Modifier
                 .layout { measurable, constraints ->
                     val startBounds = blockBoundsInRoot().translate(-(framePositionInRoot ?: Offset.Zero))
-                    val fullScreenBounds = Rect(
-                        left = systemBarInsets.getLeft(this, layoutDirection).toFloat(),
-                        top = systemBarInsets.getTop(this).toFloat(),
-                        right = (constraints.maxWidth - systemBarInsets.getRight(this, layoutDirection)).toFloat(),
-                        bottom = (constraints.maxHeight - systemBarInsets.getBottom(this)).toFloat()
-                    )
+                    val fullScreenBounds = Rect(0f, 0f, constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
                     val currentBounds = lerp(startBounds, fullScreenBounds, expandProgress.value)
                     val placeable = measurable.measure(
                         Constraints.fixed(
