@@ -90,6 +90,12 @@ fun Rect.resizedForShape(shape: CanvasNodeShape, edges: CanvasResizeEdges, delta
     return if (shape.keepsEqualSides) resized.withEqualSides(edges, minimumSide = CANVAS_MIN_NODE_WIDTH) else resized
 }
 
+fun CanvasNodeShape.rectDrawnBetween(startCorner: Offset, currentCorner: Offset): Rect {
+    val delta = currentCorner - startCorner
+    val draggedEdges = CanvasResizeEdges(left = delta.x < 0f, top = delta.y < 0f, right = delta.x >= 0f, bottom = delta.y >= 0f)
+    return Rect(startCorner, startCorner).resizedForShape(this, draggedEdges, delta)
+}
+
 fun Rect.resizedFor(node: CanvasNodeEntity, edges: CanvasResizeEdges, delta: Offset): Rect =
     if (node.isImage) resizedKeepingAspectRatio(edges, delta, minimumShortSide = CANVAS_MIN_NODE_HEIGHT) else resizedForShape(node.shape, edges, delta)
 

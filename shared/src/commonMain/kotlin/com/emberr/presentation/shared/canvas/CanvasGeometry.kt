@@ -206,13 +206,6 @@ fun Rect.resizedBy(edges: CanvasResizeEdges, delta: Offset, minimumWidth: Float,
     bottom = if (edges.bottom) max(bottom + delta.y, top + minimumHeight) else bottom
 )
 
-fun rectBetween(firstCorner: Offset, secondCorner: Offset): Rect = Rect(
-    left = min(firstCorner.x, secondCorner.x),
-    top = min(firstCorner.y, secondCorner.y),
-    right = max(firstCorner.x, secondCorner.x),
-    bottom = max(firstCorner.y, secondCorner.y)
-)
-
 data class CanvasCurve(
     val start: Offset,
     val startControl: Offset,
