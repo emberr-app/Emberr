@@ -34,6 +34,7 @@
     <string name="canvas_undo">Annuler</string>
     <string name="canvas_redo">Rétablir</string>
 
+    <string name="canvas_tool_move">Déplacer</string>
     <string name="canvas_tool_pen">Stylo</string>
     <string name="canvas_tool_highlighter">Surligneur</string>
     <string name="canvas_tool_eraser">Gomme</string>

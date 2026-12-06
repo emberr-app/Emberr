@@ -34,6 +34,7 @@
     <string name="canvas_undo">元に戻す</string>
     <string name="canvas_redo">やり直す</string>
 
+    <string name="canvas_tool_move">移動</string>
     <string name="canvas_tool_pen">ペン</string>
     <string name="canvas_tool_highlighter">蛍光ペン</string>
     <string name="canvas_tool_eraser">消しゴム</string>

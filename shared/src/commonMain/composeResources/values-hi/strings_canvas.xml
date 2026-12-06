@@ -34,6 +34,7 @@
     <string name="canvas_undo">पहले जैसा करें</string>
     <string name="canvas_redo">फिर से करें</string>
 
+    <string name="canvas_tool_move">खिसकाएँ</string>
     <string name="canvas_tool_pen">पेन</string>
     <string name="canvas_tool_highlighter">हाइलाइटर</string>
     <string name="canvas_tool_eraser">इरेज़र</string>

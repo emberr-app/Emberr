@@ -31,6 +31,7 @@
     <string name="canvas_go_to_boxes">К блокам</string>
     <string name="canvas_undo">Отменить</string>
     <string name="canvas_redo">Повторить</string>
+    <string name="canvas_tool_move">Перемещение</string>
     <string name="canvas_tool_pen">Ручка</string>
     <string name="canvas_tool_highlighter">Маркер</string>
     <string name="canvas_tool_eraser">Ластик</string>

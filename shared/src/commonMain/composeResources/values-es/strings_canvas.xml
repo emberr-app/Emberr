@@ -31,6 +31,7 @@
     <string name="canvas_go_to_boxes">Ir a los cuadros</string>
     <string name="canvas_undo">Deshacer</string>
     <string name="canvas_redo">Rehacer</string>
+    <string name="canvas_tool_move">Mover</string>
     <string name="canvas_tool_pen">Bolígrafo</string>
     <string name="canvas_tool_highlighter">Resaltador</string>
     <string name="canvas_tool_eraser">Borrador</string>

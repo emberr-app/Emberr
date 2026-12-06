@@ -34,6 +34,7 @@
     <string name="canvas_undo">Desfazer</string>
     <string name="canvas_redo">Refazer</string>
 
+    <string name="canvas_tool_move">Mover</string>
     <string name="canvas_tool_pen">Caneta</string>
     <string name="canvas_tool_highlighter">Marca-texto</string>
     <string name="canvas_tool_eraser">Borracha</string>

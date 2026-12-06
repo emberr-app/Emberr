@@ -34,6 +34,7 @@
     <string name="canvas_undo">Скасувати</string>
     <string name="canvas_redo">Повторити</string>
 
+    <string name="canvas_tool_move">Переміщення</string>
     <string name="canvas_tool_pen">Ручка</string>
     <string name="canvas_tool_highlighter">Маркер</string>
     <string name="canvas_tool_eraser">Гумка</string>
