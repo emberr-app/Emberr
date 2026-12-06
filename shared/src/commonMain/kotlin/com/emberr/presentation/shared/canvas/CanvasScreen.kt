@@ -1762,6 +1762,7 @@ fun CanvasScreen(
 
         CompositionLocalProvider(LocalHoldsPaperGrainStill provides true) {
             val areControlsVisible = !isEmbedded || isActive
+            val reachesUnderSystemBars = !isEmbedded || isFullScreen
             val isSelectionBarVisible = !isDesktopPlatform && isSelectingMultiple && selection != CanvasSelection.None
 
             fun undoCanvasStep() {
@@ -1791,7 +1792,7 @@ fun CanvasScreen(
                     .then(
                         when {
                             isDesktopPlatform -> Modifier.padding(top = 20.dp, end = 22.dp)
-                            isEmbedded -> Modifier.padding(top = 10.dp, end = 16.dp)
+                            !reachesUnderSystemBars -> Modifier.padding(top = 10.dp, end = 16.dp)
                             else -> Modifier.statusBarsPadding().padding(top = 10.dp, end = 16.dp)
                         }
                     )
@@ -1880,7 +1881,7 @@ fun CanvasScreen(
             } else {
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .then(if (isEmbedded) Modifier else Modifier.systemBarsPadding())
+                    .then(if (reachesUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
                     .padding(start = 16.dp, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
                     .then(drawingFadeModifier)
             }
@@ -1898,7 +1899,7 @@ fun CanvasScreen(
                         .align(Alignment.TopStart)
                         .then(
                             if (isDesktopPlatform) Modifier.padding(start = 22.dp, top = 20.dp, end = 82.dp)
-                            else Modifier.padding(start = 16.dp, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
+                            else Modifier.then(if (reachesUnderSystemBars) Modifier.statusBarsPadding() else Modifier).padding(start = 16.dp, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
                         )
                         .then(drawingFadeModifier)
                 )
@@ -2022,7 +2023,7 @@ fun CanvasScreen(
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .then(if (isEmbedded) Modifier else Modifier.navigationBarsPadding())
+                            .then(if (reachesUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
                             .padding(end = 16.dp, bottom = 16.dp)
                             .then(drawingFadeModifier)
                     ) {
@@ -2041,7 +2042,7 @@ fun CanvasScreen(
                     },
                     onClose = { leaveEditingAndSelection() },
                     hazeState = hazeState,
-                    modifier = Modifier.align(Alignment.BottomCenter).then(if (isEmbedded) Modifier else Modifier.navigationBarsPadding())
+                    modifier = Modifier.align(Alignment.BottomCenter).then(if (reachesUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
                 )
             }
 
@@ -2064,7 +2065,7 @@ fun CanvasScreen(
                 }
             }
 
-            val navigationBarSidesPx = if (isEmbedded) 0 else {
+            val navigationBarSidesPx = if (!reachesUnderSystemBars) 0 else {
                 WindowInsets.navigationBars.getLeft(LocalDensity.current, LocalLayoutDirection.current) +
                     WindowInsets.navigationBars.getRight(LocalDensity.current, LocalLayoutDirection.current)
             }
@@ -2077,7 +2078,7 @@ fun CanvasScreen(
                 exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .then(if (isEmbedded) Modifier else Modifier.systemBarsPadding())
+                    .then(if (reachesUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
                     .padding(start = toolListStart, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
                     .then(drawingFadeModifier)
             ) {
@@ -2106,7 +2107,7 @@ fun CanvasScreen(
                         .then(
                             when {
                                 isDesktopPlatform -> Modifier.padding(start = 22.dp, end = 22.dp, bottom = 20.dp)
-                                isEmbedded -> Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                                !reachesUnderSystemBars -> Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                                 else -> Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                             }
                         )
