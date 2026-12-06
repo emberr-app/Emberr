@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.ui.theme.LocalAppIsDark
 
 private val OPTION_SHAPE = RoundedCornerShape(12.dp)
 private val OPTION_VERTICAL_SPACING = 2.dp
@@ -37,6 +39,10 @@ private val OPTION_MIN_HEIGHT = 48.dp
 private val ICON_GAP = 14.dp
 private val TRAILING_GAP = 12.dp
 private val SELECTED_DOT_SIZE = 8.dp
+
+@Composable
+private fun sheetSelectedOptionBackground(): Color =
+    if (isDesktopPlatform || LocalAppIsDark.current) SelectedOptionBackground else MaterialTheme.colorScheme.surface
 
 @Composable
 fun EmberrBottomSheetOption(
@@ -66,7 +72,7 @@ fun EmberrBottomSheetOption(
             .heightIn(min = OPTION_MIN_HEIGHT)
             .clip(OPTION_SHAPE)
             .then(if (isSelected) Modifier.highContrastBorder(OPTION_SHAPE) else Modifier)
-            .background(if (isSelected) SelectedOptionBackground else Color.Transparent)
+            .background(if (isSelected) sheetSelectedOptionBackground() else Color.Transparent)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = NoRippleIndicationNodeFactory,
