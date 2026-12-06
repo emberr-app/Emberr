@@ -130,11 +130,13 @@ class CanvasViewModel(
         }
     }
 
+    /** Reads the open canvas note's title from the database, or returns an empty string if none is open. */
     suspend fun currentTitle(): String {
         val targetNoteId = noteId ?: return ""
         return noteRepository.getNoteById(targetNoteId)?.title.orEmpty()
     }
 
+    /** Saves a new title for the open canvas note in the background and refreshes its AI search index. */
     fun renameCanvas(newTitle: String) {
         val targetNoteId = noteId ?: return
         appScope.launch(Dispatchers.IO) {
@@ -148,6 +150,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Flips the open canvas note between favorite and not favorite and saves it in the background. */
     fun toggleFavorite() {
         val targetNoteId = noteId ?: return
         appScope.launch(Dispatchers.IO) {
@@ -162,6 +165,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Saves pending changes, moves the open canvas note to the trash, shows a toast and then calls onMoved. */
     fun moveCanvasToTrash(onMoved: () -> Unit) {
         val targetNoteId = noteId ?: return
         saveJob?.cancel()
@@ -189,6 +193,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Opens a canvas note: saves and resets the previous one if it changed, then loads the new one from the database. */
     fun loadCanvas(noteId: String) {
         if (this.noteId != noteId) {
             saveJob?.cancel()
@@ -207,42 +212,55 @@ class CanvasViewModel(
         viewModelScope.launch { reloadFromDatabase() }
     }
 
+    /** Returns the last saved pan and zoom position for a canvas, or null if none was saved. */
     fun savedViewPosition(canvasNoteId: String): CanvasViewPosition? = viewPositionStore.load(canvasNoteId)
 
+    /** Remembers the current pan and zoom position of a canvas so it reopens in the same place. */
     fun saveViewPosition(canvasNoteId: String, position: CanvasViewPosition) {
         viewPositionStore.save(canvasNoteId, position)
     }
 
+    /** Returns the last used width, color and opacity for a drawing tool. */
     fun savedStrokeStyle(tool: CanvasStrokeTool): CanvasStrokeStyle = toolSettingsStore.loadStrokeStyle(tool)
 
+    /** Remembers the width, color and opacity chosen for a drawing tool. */
     fun saveStrokeStyle(tool: CanvasStrokeTool, style: CanvasStrokeStyle) {
         toolSettingsStore.saveStrokeStyle(tool, style)
     }
 
+    /** Returns the last used eraser size. */
     fun savedEraserRadius(): Float = toolSettingsStore.loadEraserRadius()
 
+    /** Returns the last used style for free text on the canvas. */
     fun savedTextStyle(): CanvasTextStyle = toolSettingsStore.loadTextStyle()
 
+    /** Returns the last used line pattern and arrow head setting for the line tool. */
     fun savedLineStyle(): CanvasLineStyle = toolSettingsStore.loadLineStyle()
 
+    /** Remembers the line pattern and arrow head setting chosen for the line tool. */
     fun saveLineStyle(style: CanvasLineStyle) {
         toolSettingsStore.saveLineStyle(style)
     }
 
+    /** Remembers the style chosen for free text on the canvas. */
     fun saveTextStyle(style: CanvasTextStyle) {
         toolSettingsStore.saveTextStyle(style)
     }
 
+    /** Remembers the eraser size the user picked. */
     fun saveEraserRadius(radius: Float) {
         toolSettingsStore.saveEraserRadius(radius)
     }
 
+    /** Returns whether the dot grid background is turned on for a canvas. */
     fun isDotGridVisible(canvasNoteId: String): Boolean = settingsManager.isCanvasDotGridVisible(canvasNoteId)
 
+    /** Saves whether the dot grid background is shown for a canvas. */
     fun saveDotGridVisible(canvasNoteId: String, isVisible: Boolean) {
         settingsManager.saveCanvasDotGridVisible(canvasNoteId, isVisible)
     }
 
+    /** Starts a new undo step from the current canvas and resets the text, label and new free text tracking. */
     fun beginUndoStep() {
         history.beginStep(_canvas.value)
         textEditStepNodeId = null
@@ -250,6 +268,7 @@ class CanvasViewModel(
         freeTextCreatedInOpenStepId = null
     }
 
+    /** Ends text editing on a node and deletes it if it is free text that was left empty. */
     fun finishTextEditing(nodeId: String) {
         textEditStepNodeId = null
         freeTextCreatedInOpenStepId = null
@@ -257,6 +276,7 @@ class CanvasViewModel(
         if (node.isFreeText && node.text.isBlank()) deleteExactly(setOf(nodeId))
     }
 
+    /** Takes back the last change by restoring the items to how they were before it. */
     fun undo() {
         val step = history.takeStepToUndo(_canvas.value) ?: return
         textEditStepNodeId = null
@@ -264,6 +284,7 @@ class CanvasViewModel(
         restoreStates(step.nodesBefore, step.edgesBefore, step.strokesBefore)
     }
 
+    /** Applies the last undone change again by restoring the items to how they were after it. */
     fun redo() {
         val step = history.takeStepToRedo(_canvas.value) ?: return
         textEditStepNodeId = null
@@ -271,6 +292,7 @@ class CanvasViewModel(
         restoreStates(step.nodesAfter, step.edgesAfter, step.strokesAfter)
     }
 
+    /** Adds a new empty card in the given area, grows a target group to fit it, and returns the new card's id. */
     fun createNode(
         worldRect: Rect,
         groupToGrowId: String? = null,
@@ -300,12 +322,14 @@ class CanvasViewModel(
         return node.nodeId
     }
 
+    /** Copies the picked image files into app storage and adds them to the canvas around the given point. */
     fun addImagesFromFiles(urisOrPaths: List<String>, worldCenter: Offset) {
         val filesToAdd = urisOrPaths.filter { it.isNotBlank() }
         if (filesToAdd.isEmpty()) return
         addImages(worldCenter) { filesToAdd.mapNotNull { uriOrPath -> mediaStorageHelper.copyUriToInternalStorage(uriOrPath) } }
     }
 
+    /** Saves any images on the clipboard into app storage and adds them to the canvas around the given point. */
     fun pasteImageFromClipboard(worldCenter: Offset) = addImages(worldCenter, announcesPasteResult = true) {
         ImageClipboard.readImages().mapNotNull { image ->
             when (image) {
@@ -316,6 +340,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Saves images with the given function, then places them as image cards in a grid centered on a point. */
     private fun addImages(worldCenter: Offset, announcesPasteResult: Boolean = false, saveToMediaFolder: suspend () -> List<MediaInfo>) {
         val targetNoteId = noteId ?: return
         if (_isAddingImage.value) return
@@ -345,12 +370,14 @@ class CanvasViewModel(
         }
     }
 
+    /** Returns the toast text for a paste: failed, one image pasted, or how many images were pasted. */
     private suspend fun pasteResultMessage(pastedCount: Int): String = when (pastedCount) {
         0 -> getString(Res.string.editor_failed_to_paste_image)
         1 -> getString(Res.string.editor_image_pasted)
         else -> getPluralString(Res.plurals.canvas_images_pasted, pastedCount, pastedCount)
     }
 
+    /** Adds a new empty free text item at the given point with the given style and returns its id. */
     fun createFreeText(worldTopLeft: Offset, startingHeight: Float, style: CanvasTextStyle): String {
         beginUndoStep()
         val now = System.currentTimeMillis()
@@ -372,15 +399,18 @@ class CanvasViewModel(
         return node.nodeId
     }
 
+    /** Changes the style of a free text item, starting an undo step unless it was just created. */
     fun setFreeTextStyle(nodeId: String, style: CanvasTextStyle) {
         if (freeTextCreatedInOpenStepId != nodeId) beginUndoStep()
         updateNode(nodeId) { it.withTextStyle(style) }
     }
 
+    /** Sets the width and height of a free text item. */
     fun setFreeTextSize(nodeId: String, width: Float, height: Float) = updateNode(nodeId) {
         it.copy(width = width, height = height)
     }
 
+    /** Adds a group box around the given cards with some padding and returns its id, or null if no cards were given. */
     fun createGroup(memberNodeIds: Set<String>): String? {
         val members = _canvas.value.nodes.filter { it.nodeId in memberNodeIds }
         if (members.isEmpty()) return null
@@ -406,6 +436,7 @@ class CanvasViewModel(
         return group.nodeId
     }
 
+    /** Moves the given cards from their start positions by the drag distance and queues them for saving. */
     fun moveNodes(startPositions: Map<String, Offset>, travel: Offset) {
         val now = System.currentTimeMillis()
         val movedNodes = mutableListOf<CanvasNodeEntity>()
@@ -419,6 +450,7 @@ class CanvasViewModel(
         movedNodes.forEach { rememberUnsavedNode(it) }
     }
 
+    /** Moves the given drawn strokes from their start positions by the drag distance and queues them for saving. */
     fun moveStrokes(startPositions: Map<String, Offset>, travel: Offset) {
         val now = System.currentTimeMillis()
         val movedStrokes = mutableListOf<CanvasStrokeEntity>()
@@ -432,10 +464,12 @@ class CanvasViewModel(
         movedStrokes.forEach { rememberUnsavedStroke(it) }
     }
 
+    /** Sets a card's position and size to the given rectangle. */
     fun setNodeBounds(nodeId: String, bounds: Rect) = updateNode(nodeId) {
         it.copy(x = bounds.left, y = bounds.top, width = bounds.width, height = bounds.height)
     }
 
+    /** Makes a card taller (or bigger for equal-sided shapes) when its text no longer fits; never shrinks it. */
     fun growNodeToFitText(nodeId: String, textHeight: Float) {
         val node = _canvas.value.nodes.firstOrNull { it.nodeId == nodeId } ?: return
         val neededHeight = node.shape.heightToFitText(node.width, node.height, textHeight)
@@ -446,6 +480,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Changes a card's text, grouping all typing in one card into a single undo step. */
     fun updateNodeText(nodeId: String, text: String) {
         if (textEditStepNodeId != nodeId) {
             if (freeTextCreatedInOpenStepId != nodeId) beginUndoStep()
@@ -454,26 +489,31 @@ class CanvasViewModel(
         updateNode(nodeId) { it.copy(text = text) }
     }
 
+    /** Changes a card's color as one undoable step. */
     fun setNodeColor(nodeId: String, colorName: String?) {
         beginUndoStep()
         updateNode(nodeId) { it.copy(color = colorName) }
     }
 
+    /** Removes a group box but keeps the cards that were inside it. */
     fun ungroup(groupId: String) {
         beginUndoStep()
         deleteExactly(setOf(groupId))
     }
 
+    /** Deletes the given cards, plus the cards inside any deleted group, as one undoable step. */
     fun deleteNodes(nodeIds: Set<String>) {
         beginUndoStep()
         deleteExactly(_canvas.value.withGroupMembers(nodeIds))
     }
 
+    /** Deletes the given cards and erases the given drawn strokes. */
     fun deleteNodesAndStrokes(nodeIds: Set<String>, strokeIds: Set<String>) {
         deleteNodes(nodeIds)
         eraseStrokes(strokeIds)
     }
 
+    /** Copies the given cards, strokes and arrows between them slightly offset, and returns the ids of the copies. */
     fun duplicateItems(nodeIds: Set<String>, strokeIds: Set<String>): CanvasItemIds? {
         val targetNoteId = noteId ?: return null
         val current = _canvas.value
@@ -507,6 +547,7 @@ class CanvasViewModel(
         return CanvasItemIds(placedNodes.mapTo(HashSet()) { it.nodeId }, placedStrokes.mapTo(HashSet()) { it.strokeId })
     }
 
+    /** Soft-deletes exactly the given cards and any arrows connected to them, without adding group members. */
     private fun deleteExactly(nodeIds: Set<String>) {
         val now = System.currentTimeMillis()
         val current = _canvas.value
@@ -518,6 +559,7 @@ class CanvasViewModel(
         connectedEdges.forEach { rememberUnsavedEdge(it.copy(isDeleted = true, updatedAt = now)) }
     }
 
+    /** Adds an arrow between two different cards, attached to the given sides. */
     fun createEdge(fromNodeId: String, fromSide: CanvasSide, toNodeId: String, toSide: CanvasSide) {
         if (fromNodeId == toNodeId) return
         beginUndoStep()
@@ -536,6 +578,7 @@ class CanvasViewModel(
         rememberUnsavedEdge(edge)
     }
 
+    /** Moves one end of an arrow to a new card and side, unless both ends would land on the same card. */
     fun reconnectEdge(edgeId: String, moveArrowHead: Boolean, newNodeId: String, newSide: CanvasSide) {
         val current = _canvas.value
         val edge = current.edges.firstOrNull { it.edgeId == edgeId } ?: return
@@ -551,6 +594,7 @@ class CanvasViewModel(
         rememberUnsavedEdge(stampedEdge)
     }
 
+    /** Changes an arrow's label, grouping all typing in one label into a single undo step. */
     fun updateEdgeLabel(edgeId: String, label: String) {
         if (labelEditStepEdgeId != edgeId) {
             beginUndoStep()
@@ -559,6 +603,7 @@ class CanvasViewModel(
         updateEdge(edgeId) { it.copy(label = label) }
     }
 
+    /** Ends editing of an arrow's label and saves a cleaned-up version of the text if it changed. */
     fun finishEdgeLabelEditing(edgeId: String) {
         labelEditStepEdgeId = null
         val edge = _canvas.value.edges.firstOrNull { it.edgeId == edgeId } ?: return
@@ -566,16 +611,19 @@ class CanvasViewModel(
         if (cleanedLabel != edge.label) updateEdge(edgeId) { it.copy(label = cleanedLabel) }
     }
 
+    /** Changes an arrow's color as one undoable step. */
     fun setEdgeColor(edgeId: String, colorName: String?) {
         beginUndoStep()
         updateEdge(edgeId) { it.copy(color = colorName) }
     }
 
+    /** Changes an arrow's line pattern, such as solid or dashed, as one undoable step. */
     fun setEdgeLinePattern(edgeId: String, linePattern: String?) {
         beginUndoStep()
         updateEdge(edgeId) { it.copy(linePattern = linePattern) }
     }
 
+    /** Removes an arrow from the canvas and marks it deleted so sync sees it. */
     fun deleteEdge(edgeId: String) {
         val current = _canvas.value
         val deletedEdge = current.edges.firstOrNull { it.edgeId == edgeId } ?: return
@@ -584,6 +632,7 @@ class CanvasViewModel(
         rememberUnsavedEdge(deletedEdge.copy(isDeleted = true, updatedAt = System.currentTimeMillis()))
     }
 
+    /** Adds a freehand drawn stroke, storing its points relative to the first point. */
     fun addStroke(
         tool: CanvasStrokeTool,
         worldPoints: List<CanvasStrokePoint>,
@@ -613,6 +662,7 @@ class CanvasViewModel(
         rememberUnsavedStroke(stroke)
     }
 
+    /** Adds a straight line from start to end with the chosen pattern, arrow head, width and color. */
     fun addLine(worldStart: Offset, worldEnd: Offset, lineStyle: CanvasLineStyle, strokeStyle: CanvasStrokeStyle) {
         beginUndoStep()
         val now = System.currentTimeMillis()
@@ -637,6 +687,7 @@ class CanvasViewModel(
         rememberUnsavedStroke(line)
     }
 
+    /** Removes the given drawn strokes from the canvas and marks them deleted so sync sees it. */
     fun eraseStrokes(strokeIds: Set<String>) {
         val current = _canvas.value
         val (erasedStrokes, remainingStrokes) = current.strokes.partition { it.strokeId in strokeIds }
@@ -646,6 +697,7 @@ class CanvasViewModel(
         erasedStrokes.forEach { rememberUnsavedStroke(it.copy(isDeleted = true, updatedAt = now)) }
     }
 
+    /** Applies a change to one arrow, stamps the updated time and queues it for saving. */
     private fun updateEdge(edgeId: String, change: (CanvasEdgeEntity) -> CanvasEdgeEntity) {
         var updatedEdge: CanvasEdgeEntity? = null
         _canvas.value = _canvas.value.copy(
@@ -657,6 +709,7 @@ class CanvasViewModel(
         updatedEdge?.let { rememberUnsavedEdge(it) }
     }
 
+    /** Applies a change to one card, stamps the updated time and queues it for saving. */
     private fun updateNode(nodeId: String, change: (CanvasNodeEntity) -> CanvasNodeEntity) {
         var updatedNode: CanvasNodeEntity? = null
         _canvas.value = _canvas.value.copy(
@@ -668,6 +721,7 @@ class CanvasViewModel(
         updatedNode?.let { rememberUnsavedNode(it) }
     }
 
+    /** Puts cards, arrows and strokes back to saved states for undo or redo, deleting those whose state is null. */
     private fun restoreStates(
         nodeStates: Map<String, CanvasNodeEntity?>,
         edgeStates: Map<String, CanvasEdgeEntity?>,
@@ -715,24 +769,28 @@ class CanvasViewModel(
         ).liveOnly()
     }
 
+    /** Queues a changed card for saving, records it in the undo step and schedules a save. */
     private fun rememberUnsavedNode(node: CanvasNodeEntity) {
         unsavedNodes[node.nodeId] = node
         history.recordTouchedNode(node.nodeId)
         scheduleSave()
     }
 
+    /** Queues a changed arrow for saving, records it in the undo step and schedules a save. */
     private fun rememberUnsavedEdge(edge: CanvasEdgeEntity) {
         unsavedEdges[edge.edgeId] = edge
         history.recordTouchedEdge(edge.edgeId)
         scheduleSave()
     }
 
+    /** Queues a changed stroke for saving, records it in the undo step and schedules a save. */
     private fun rememberUnsavedStroke(stroke: CanvasStrokeEntity) {
         unsavedStrokes[stroke.strokeId] = stroke
         history.recordTouchedStroke(stroke.strokeId)
         scheduleSave()
     }
 
+    /** Restarts a short timer and saves all queued changes when it ends, so quick edits are saved together. */
     private fun scheduleSave() {
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
@@ -741,6 +799,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Writes all queued changes to the database in the app scope and tracks them until the write finishes. */
     private fun saveUnsavedChanges() {
         val targetNoteId = noteId ?: return
         val nodesToSave = unsavedNodes.values.toList()
@@ -769,6 +828,7 @@ class CanvasViewModel(
         }
     }
 
+    /** Reloads the canvas from the database, laying unsaved and still-saving changes on top so no edits are lost. */
     private suspend fun reloadFromDatabase() {
         val targetNoteId = noteId ?: return
         val stored = canvasRepository.loadCanvasIncludingDeleted(targetNoteId)
@@ -793,16 +853,19 @@ class CanvasViewModel(
         }
     }
 
+    /** Updates the AI search index for this canvas right away if its text or arrows changed since the last index. */
     suspend fun indexForAiNowIfChanged() {
         val (targetNoteId, canvasToIndex) = claimIndexingIfChanged() ?: return
         noteRepository.indexCanvas(targetNoteId, canvasToIndex)
     }
 
+    /** Starts updating the AI search index in the app scope if the canvas text or arrows changed. */
     private fun indexInBackgroundIfChanged() {
         val (targetNoteId, canvasToIndex) = claimIndexingIfChanged() ?: return
         appScope.launch { noteRepository.indexCanvas(targetNoteId, canvasToIndex) }
     }
 
+    /** Returns the note id and canvas to index if they changed since the last index, and marks them as indexed. */
     private fun claimIndexingIfChanged(): Pair<String, CanvasContent>? {
         val targetNoteId = noteId ?: return null
         if (needsIndexBaseline) return null
@@ -813,11 +876,13 @@ class CanvasViewModel(
         return targetNoteId to canvasToIndex
     }
 
+    /** Returns a number built from card texts, types and arrow ends, used to tell if the AI index is out of date. */
     private fun indexSignatureOf(canvas: CanvasContent): Int = listOf(
         canvas.nodes.map { Triple(it.nodeId, it.text, it.type) },
         canvas.edges.map { it.fromNodeId to it.toNodeId }
     ).hashCode()
 
+    /** Runs when the screen is closed for good: saves pending changes, updates the AI index and unregisters the canvas. */
     override fun onCleared() {
         super.onCleared()
         saveJob?.cancel()

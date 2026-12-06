@@ -25,6 +25,7 @@ private const val TEXT_FIT_ROUNDS = 12
 
 data class CanvasTextPadding(val start: Float, val top: Float, val end: Float, val bottom: Float) {
     companion object {
+        /** Creates padding with one value for the left and right sides and another for the top and bottom. */
         fun symmetric(horizontal: Float, vertical: Float) = CanvasTextPadding(horizontal, vertical, horizontal, vertical)
     }
 }
@@ -56,6 +57,7 @@ val CanvasNodeShape.defaultWorldSize: Size
         CanvasNodeShape.DOUBLE_RECTANGLE -> Size(250f, 90f)
     }
 
+/** Returns the inner padding that keeps text inside this shape for the given width and height. */
 fun CanvasNodeShape.textPadding(width: Float, height: Float): CanvasTextPadding = when (this) {
     CanvasNodeShape.RECTANGLE, CanvasNodeShape.SQUARE -> CanvasTextPadding.symmetric(12f, 10f)
     CanvasNodeShape.DOUBLE_RECTANGLE, CanvasNodeShape.DOUBLE_SQUARE ->
@@ -76,6 +78,7 @@ fun CanvasNodeShape.textPadding(width: Float, height: Float): CanvasTextPadding 
     }
 }
 
+/** Returns a height tall enough for the text plus this shape's padding, never shorter than the current height. */
 fun CanvasNodeShape.heightToFitText(width: Float, currentHeight: Float, textHeight: Float): Float {
     var height = currentHeight
     repeat(TEXT_FIT_ROUNDS) {
@@ -85,20 +88,24 @@ fun CanvasNodeShape.heightToFitText(width: Float, currentHeight: Float, textHeig
     return height
 }
 
+/** Returns this rectangle resized by a drag, keeping width and height equal for square and circle shapes. */
 fun Rect.resizedForShape(shape: CanvasNodeShape, edges: CanvasResizeEdges, delta: Offset): Rect {
     val resized = resizedBy(edges, delta, CANVAS_MIN_NODE_WIDTH, CANVAS_MIN_NODE_HEIGHT)
     return if (shape.keepsEqualSides) resized.withEqualSides(edges, minimumSide = CANVAS_MIN_NODE_WIDTH) else resized
 }
 
+/** Returns the rectangle for this shape drawn by dragging from the start corner to the current corner. */
 fun CanvasNodeShape.rectDrawnBetween(startCorner: Offset, currentCorner: Offset): Rect {
     val delta = currentCorner - startCorner
     val draggedEdges = CanvasResizeEdges(left = delta.x < 0f, top = delta.y < 0f, right = delta.x >= 0f, bottom = delta.y >= 0f)
     return Rect(startCorner, startCorner).resizedForShape(this, draggedEdges, delta)
 }
 
+/** Returns this rectangle resized for the node, keeping the aspect ratio for images and using shape rules otherwise. */
 fun Rect.resizedFor(node: CanvasNodeEntity, edges: CanvasResizeEdges, delta: Offset): Rect =
     if (node.isImage) resizedKeepingAspectRatio(edges, delta, minimumShortSide = CANVAS_MIN_NODE_HEIGHT) else resizedForShape(node.shape, edges, delta)
 
+/** Returns this rectangle scaled by a drag while keeping its width-to-height ratio and a minimum short side. */
 fun Rect.resizedKeepingAspectRatio(grabbedEdges: CanvasResizeEdges, delta: Offset, minimumShortSide: Float): Rect {
     val isChangingWidth = grabbedEdges.left || grabbedEdges.right
     val isChangingHeight = grabbedEdges.top || grabbedEdges.bottom
@@ -116,6 +123,7 @@ fun Rect.resizedKeepingAspectRatio(grabbedEdges: CanvasResizeEdges, delta: Offse
     return Rect(newLeft, newTop, newLeft + newWidth, newTop + newHeight)
 }
 
+/** Returns a square version of this rectangle that stays pinned to the edges opposite the grabbed ones. */
 fun Rect.withEqualSides(grabbedEdges: CanvasResizeEdges, minimumSide: Float): Rect {
     val isChangingWidth = grabbedEdges.left || grabbedEdges.right
     val isChangingHeight = grabbedEdges.top || grabbedEdges.bottom
@@ -129,6 +137,7 @@ fun Rect.withEqualSides(grabbedEdges: CanvasResizeEdges, minimumSide: Float): Re
     return Rect(newLeft, newTop, newLeft + side, newTop + side)
 }
 
+/** Returns the corner points of this shape inside a box of the given size, or null if it is not a polygon. */
 fun CanvasNodeShape.polygonCorners(size: Size): List<Offset>? {
     val width = size.width
     val height = size.height
@@ -167,9 +176,11 @@ fun CanvasNodeShape.polygonCorners(size: Size): List<Offset>? {
     }
 }
 
+/** Returns the board (world) point where an edge attaches to the given side of this node's outline. */
 fun CanvasNodeEntity.anchorOn(side: CanvasSide): Offset =
     Offset(x, y) + shape.anchorOffsetOn(side, Size(width, height))
 
+/** Returns where a side's connection point touches this shape's outline, measured from the shape's top-left corner. */
 fun CanvasNodeShape.anchorOffsetOn(side: CanvasSide, size: Size): Offset {
     val boxAnchor = Rect(Offset.Zero, size).anchorOn(side)
     val corners = polygonCorners(size) ?: return boxAnchor
@@ -183,20 +194,24 @@ fun CanvasNodeShape.anchorOffsetOn(side: CanvasSide, size: Size): Offset {
     } ?: boxAnchor
 }
 
+/** Returns the positions where a straight horizontal or vertical line crosses the polygon's outline. */
 private fun outlineCrossings(corners: List<Offset>, lineAt: Float, isVerticalLine: Boolean): List<Float> {
-    fun Offset.alongLine() = if (isVerticalLine) x else y
-    fun Offset.acrossLine() = if (isVerticalLine) y else x
+    /** Returns how far across the line this point is: x for a vertical line, y for a horizontal one. */
+    fun Offset.positionAcrossLine() = if (isVerticalLine) x else y
+    /** Returns how far along the line this point is: y for a vertical line, x for a horizontal one. */
+    fun Offset.positionAlongLine() = if (isVerticalLine) y else x
     return corners.indices.mapNotNull { index ->
         val start = corners[index]
         val end = corners[(index + 1) % corners.size]
-        val isParallelToLine = start.alongLine() == end.alongLine()
-        val missesLine = lineAt < min(start.alongLine(), end.alongLine()) || lineAt > max(start.alongLine(), end.alongLine())
+        val isParallelToLine = start.positionAcrossLine() == end.positionAcrossLine()
+        val missesLine = lineAt < min(start.positionAcrossLine(), end.positionAcrossLine()) || lineAt > max(start.positionAcrossLine(), end.positionAcrossLine())
         if (isParallelToLine || missesLine) return@mapNotNull null
-        val progress = (lineAt - start.alongLine()) / (end.alongLine() - start.alongLine())
-        start.acrossLine() + (end.acrossLine() - start.acrossLine()) * progress
+        val progress = (lineAt - start.positionAcrossLine()) / (end.positionAcrossLine() - start.positionAcrossLine())
+        start.positionAlongLine() + (end.positionAlongLine() - start.positionAlongLine()) * progress
     }
 }
 
+/** Returns the triangle's corners pulled toward its center so every side moves the given distance inward. */
 fun triangleCornersInsetBy(corners: List<Offset>, distance: Float): List<Offset> {
     val (first, second, third) = corners
     val sideOppositeFirst = (second - third).getDistance()
@@ -210,6 +225,7 @@ fun triangleCornersInsetBy(corners: List<Offset>, distance: Float): List<Offset>
     return corners.map { corner -> incenter + (corner - incenter) * scale }
 }
 
+/** Builds the outline path of this shape at the given size, such as a polygon, oval, pill or cylinder. */
 fun CanvasNodeShape.outlinePath(size: Size, cornerRadius: Float): Path {
     val shape = this
     val bounds = Rect(Offset.Zero, size)
@@ -226,6 +242,7 @@ fun CanvasNodeShape.outlinePath(size: Size, cornerRadius: Float): Path {
     }
 }
 
+/** Builds the extra inner line for double shapes and the database top rim, or null for other shapes. */
 fun CanvasNodeShape.detailLinePath(size: Size, doubleLineGap: Float, cornerRadius: Float): Path? {
     val innerBounds = Rect(Offset.Zero, size).deflate(doubleLineGap)
     return when (this) {
@@ -245,10 +262,12 @@ fun CanvasNodeShape.detailLinePath(size: Size, doubleLineGap: Float, cornerRadiu
 }
 
 class CanvasNodeOutlineShape(private val nodeShape: CanvasNodeShape, private val cornerRadius: Dp) : Shape {
+    /** Returns the node shape's outline at the given size so Compose can clip, fill or border with it. */
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
         Outline.Generic(nodeShape.outlinePath(size, with(density) { cornerRadius.toPx() }))
 }
 
+/** Adds a closed outline through the given corner points to this path. */
 private fun Path.addPolygon(corners: List<Offset>) {
     corners.forEachIndexed { index, corner ->
         if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
@@ -256,6 +275,7 @@ private fun Path.addPolygon(corners: List<Offset>) {
     close()
 }
 
+/** Adds a database cylinder outline to this path: a curved top, straight sides and a curved bottom. */
 private fun Path.addCylinder(size: Size) {
     val rimHeight = databaseRimHeight(size.width, size.height)
     moveTo(0f, rimHeight / 2f)
@@ -265,8 +285,11 @@ private fun Path.addCylinder(size: Size) {
     close()
 }
 
+/** Returns how far the hexagon's pointed left and right corners stick out past its flat top and bottom edges. */
 private fun hexagonCornerInset(width: Float, height: Float): Float = min(width / 4f, height * HEXAGON_HEIGHT_TO_CORNER_INSET)
 
+/** Returns how far the slanted sides of a parallelogram or trapezoid lean in from the box edge. */
 private fun slantedSideInset(width: Float, height: Float): Float = min(width / 4f, height / 2f)
 
+/** Returns the height of the oval rim at the top and bottom of a database cylinder shape. */
 private fun databaseRimHeight(width: Float, height: Float): Float = min(height * 0.3f, width * 0.25f)

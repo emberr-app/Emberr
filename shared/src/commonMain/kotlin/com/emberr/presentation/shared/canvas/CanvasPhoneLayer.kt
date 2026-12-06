@@ -36,6 +36,7 @@ private val MOBILE_TOOL_PANEL_TOP_CLEARANCE = 66.dp
 private val MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
 private val MOBILE_TITLE_PILL_END_SPACE = 116.dp
 
+/** Places the phone canvas controls on screen: top bar, back button, dim scrim, tool list, tool pill and selection bar. */
 @Composable
 internal fun BoxScope.CanvasPhoneLayer(
     noteId: String,

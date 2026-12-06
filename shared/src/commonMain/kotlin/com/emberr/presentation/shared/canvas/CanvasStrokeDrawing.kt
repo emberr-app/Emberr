@@ -56,10 +56,12 @@ enum class CanvasInkColor(val storageName: String, val color: Color) {
     ORANGE("orange", Color(0xFFF08C00));
 
     companion object {
+        /** Returns the ink color whose saved name matches, or null if there is no match. */
         fun named(storageName: String?): CanvasInkColor? = entries.firstOrNull { it.storageName == storageName }
     }
 }
 
+/** Turns the drawn points into the outline points of a smooth freehand stroke of the given width. */
 fun canvasStrokeOutline(
     points: List<CanvasStrokePoint>,
     width: Float,
@@ -82,6 +84,7 @@ fun canvasStrokeOutline(
     return freehandStroke(inputPoints, options)
 }
 
+/** Checks whether this point is at least the minimum spacing away from the previous point. */
 fun CanvasStrokePoint.isFarEnoughFrom(previous: CanvasStrokePoint?, minimumSpacing: Float): Boolean {
     if (previous == null) return true
     val deltaX = x - previous.x
@@ -89,11 +92,13 @@ fun CanvasStrokePoint.isFarEnoughFrom(previous: CanvasStrokePoint?, minimumSpaci
     return deltaX * deltaX + deltaY * deltaY >= minimumSpacing * minimumSpacing
 }
 
+/** Returns evenly spaced eraser positions from just after one point up to the other, so fast moves skip nothing. */
 fun eraserPositionsBetween(from: Offset, to: Offset, spacing: Float): List<Offset> {
     val steps = ceil((to - from).getDistance() / spacing).toInt().coerceAtLeast(1)
     return (1..steps).map { step -> from + (to - from) * (step.toFloat() / steps) }
 }
 
+/** Checks whether the eraser circle, in board units, touches any part of this stroke's line. */
 fun CanvasStrokeEntity.isTouchedBy(
     eraserCenter: Offset,
     eraserRadius: Float,
@@ -108,11 +113,13 @@ fun CanvasStrokeEntity.isTouchedBy(
     return offsets.zipWithNext().any { (start, end) -> distanceFromPointToSegment(eraserOnStroke, start, end) <= reach }
 }
 
+/** Returns the smallest rectangle that contains all these stroke points, or an empty rectangle if there are none. */
 fun List<CanvasStrokePoint>.bounds(): Rect {
     if (isEmpty()) return Rect.Zero
     return Rect(minOf { it.x }, minOf { it.y }, maxOf { it.x }, maxOf { it.y })
 }
 
+/** Builds a closed, smooth path through the outline points using curves that pass through their midpoints. */
 fun List<FreehandPoint>.toSmoothPath(): Path {
     val path = Path()
     if (isEmpty()) return path
@@ -138,32 +145,39 @@ class CanvasStrokeCache {
         val bounds: Rect by lazy { decodedPoints.bounds() }
         val path: Path by lazy { canvasStrokeOutline(decodedPoints, width, usesPressure, isComplete = true).toSmoothPath() }
 
+        /** Checks whether this cached stroke was built from the same points, width and pressure setting. */
         fun isBuiltFrom(stroke: CanvasStrokeEntity): Boolean =
             points == stroke.points && width == stroke.width && usesPressure == stroke.usesPressure
     }
 
     private val strokesById = HashMap<String, CachedStroke>()
 
+    /** Returns the cached data for a stroke, rebuilding it if the stroke changed since it was cached. */
     private fun cachedFor(stroke: CanvasStrokeEntity): CachedStroke {
         val cached = strokesById[stroke.strokeId]
         if (cached != null && cached.isBuiltFrom(stroke)) return cached
         return CachedStroke(stroke.points, stroke.width, stroke.usesPressure).also { strokesById[stroke.strokeId] = it }
     }
 
+    /** Returns the cached smooth outline path used to draw the stroke. */
     fun pathFor(stroke: CanvasStrokeEntity): Path = cachedFor(stroke).path
 
+    /** Returns the stroke's decoded points, measured from the stroke's own position. */
     fun pointsFor(stroke: CanvasStrokeEntity): List<CanvasStrokePoint> = cachedFor(stroke).decodedPoints
 
+    /** Returns the stroke's bounds in board (world) units, padded so the ink width and arrow heads fit inside. */
     fun boundsOnBoard(stroke: CanvasStrokeEntity): Rect {
         val inkReach = stroke.width + (stroke.width * LINE_ARROW_SIZE_PER_WIDTH).coerceAtLeast(LINE_MINIMUM_ARROW_SIZE)
         return cachedFor(stroke).bounds.translate(stroke.x, stroke.y).inflate(inkReach)
     }
 
+    /** Checks whether the eraser circle, in board units, touches the stroke, using the cached points and bounds. */
     fun isTouchedByEraser(stroke: CanvasStrokeEntity, eraserCenter: Offset, eraserRadius: Float): Boolean {
         val cached = cachedFor(stroke)
         return stroke.isTouchedBy(eraserCenter, eraserRadius, cached.decodedPoints, cached.bounds)
     }
 
+    /** Removes cached data for strokes that are no longer on the board. */
     fun forgetStrokesNotIn(strokes: List<CanvasStrokeEntity>) {
         if (strokesById.size <= strokes.size) return
         val liveStrokeIds = strokes.mapTo(HashSet()) { it.strokeId }
@@ -171,6 +185,7 @@ class CanvasStrokeCache {
     }
 }
 
+/** Draws a straight line that is solid, dashed, dotted or dash-dot, with an optional arrow head at the end. */
 fun DrawScope.drawCanvasLine(
     start: Offset,
     end: Offset,
@@ -198,6 +213,7 @@ fun DrawScope.drawCanvasLine(
     drawOpenArrowHead(tip = end, directionIntoTip = direction / length, wingLength = wingLength, color = color, strokeWidth = width)
 }
 
+/** Returns the dash effect for a line pattern, scaled to the line width, or null for a solid line. */
 fun canvasEdgePathEffect(linePattern: String?, width: Float): PathEffect? = when (linePattern) {
     LINE_PATTERN_DASHED -> PathEffect.dashPathEffect(
         floatArrayOf(width * LINE_DASH_LENGTH_PER_WIDTH, width * LINE_DASH_GAP_PER_WIDTH)
@@ -209,6 +225,7 @@ fun canvasEdgePathEffect(linePattern: String?, width: Float): PathEffect? = when
     else -> null
 }
 
+/** Draws an open arrow head, two short wings meeting at the tip, pointing in the given direction. */
 fun DrawScope.drawOpenArrowHead(tip: Offset, directionIntoTip: Offset, wingLength: Float, color: Color, strokeWidth: Float) {
     val backwards = -directionIntoTip
     val firstWing = Offset(
@@ -229,11 +246,13 @@ fun DrawScope.drawOpenArrowHead(tip: Offset, directionIntoTip: Offset, wingLengt
     drawPath(arrowPath, color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
+/** Returns points spread evenly from start to end, about the given spacing apart, including both ends. */
 fun evenlySpacedPointsAlong(start: Offset, end: Offset, spacing: Float): List<Offset> {
     val steps = (((end - start).getDistance() / spacing).roundToInt()).coerceAtLeast(1)
     return (0..steps).map { step -> start + (end - start) * (step.toFloat() / steps) }
 }
 
+/** Returns the start and end of a straight line stroke in board (world) units, or null if it has under two points. */
 fun CanvasStrokeCache.lineEndsOf(stroke: CanvasStrokeEntity): Pair<Offset, Offset>? {
     val points = pointsFor(stroke)
     if (points.size < 2) return null

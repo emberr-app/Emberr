@@ -54,6 +54,7 @@ internal sealed interface CanvasSelection {
     data class Edge(val edgeId: String) : CanvasSelection
 }
 
+/** Returns a selection of the given boxes and strokes, or no selection when both sets are empty. */
 internal fun selectionOfItems(nodeIds: Set<String>, strokeIds: Set<String>): CanvasSelection =
     if (nodeIds.isEmpty() && strokeIds.isEmpty()) CanvasSelection.None else CanvasSelection.Items(nodeIds, strokeIds)
 
@@ -72,6 +73,7 @@ internal val CanvasSelection.showsSelectionBox: Boolean
 internal val CanvasSelection.singleSelectedNodeId: String?
     get() = selectedNodeIds.singleOrNull()?.takeIf { selectedStrokeIds.isEmpty() }
 
+/** Returns this selection with the given box added if it was not selected, or removed if it was. */
 internal fun CanvasSelection.withNodeToggled(nodeId: String): CanvasSelection {
     val toggledNodeIds = if (nodeId in selectedNodeIds) selectedNodeIds - nodeId else selectedNodeIds + nodeId
     return selectionOfItems(toggledNodeIds, selectedStrokeIds)
@@ -140,14 +142,17 @@ internal class CanvasBoardState(
     val canvasFocusRequester = FocusRequester()
     val nodeScrollStates = mutableMapOf<String, ScrollState>()
 
+    /** Returns the current pen, highlighter or line style for the given stroke tool. */
     fun styleFor(tool: CanvasStrokeTool): CanvasStrokeStyle = when (tool) {
         CanvasStrokeTool.PEN -> penStyle
         CanvasStrokeTool.HIGHLIGHTER -> highlighterStyle
         CanvasStrokeTool.LINE -> lineStrokeStyle
     }
 
+    /** Returns the eraser size converted from dp to screen pixels. */
     fun eraserRadiusInPixels(): Float = eraserRadius * pixelDensity
 
+    /** Adds a point to the stroke being drawn, skipping it when it is too close to the previous point. */
     fun addLiveStrokePoint(screenPosition: Offset, pressure: Float?) {
         val worldPosition = viewport.screenToWorld(screenPosition, pixelDensity)
         val point = CanvasStrokePoint(worldPosition.x, worldPosition.y, pressure)
@@ -155,6 +160,7 @@ internal class CanvasBoardState(
         if (point.isFarEnoughFrom(liveStrokePoints.lastOrNull(), minimumSpacing)) liveStrokePoints.add(point)
     }
 
+    /** Starts a new pen or highlighter stroke at the given screen position with the chosen tool. */
     fun startLiveStroke(screenPosition: Offset, pressure: Float?, tool: CanvasStrokeTool) {
         liveStrokePoints.clear()
         liveStrokeTool = tool
@@ -162,6 +168,7 @@ internal class CanvasBoardState(
         addLiveStrokePoint(screenPosition, pressure)
     }
 
+    /** Saves the stroke being drawn to the canvas with the current tool style. */
     fun finishLiveStroke() {
         val style = styleFor(liveStrokeTool)
         viewModel.addStroke(
@@ -175,6 +182,7 @@ internal class CanvasBoardState(
         isFinishedStrokeWaitingToAppear = true
     }
 
+    /** Puts the current tool away, closes its panel and goes back to the hand pointer. */
     fun dropActiveTool() {
         activeTool = null
         isToolPanelOpen = false
@@ -183,6 +191,7 @@ internal class CanvasBoardState(
         lassoLoopPoints.clear()
     }
 
+    /** Starts editing the free text under the pointer, or creates a new free text there and edits it. */
     fun startTextAt(screenPosition: Offset) {
         val pressedFreeText = CanvasHitTester(canvas, viewport, pixelDensity).textNodeAt(screenPosition)?.takeIf { it.isFreeText }
         val textNodeId = pressedFreeText?.nodeId ?: run {
@@ -194,6 +203,7 @@ internal class CanvasBoardState(
         editingNodeId = textNodeId
     }
 
+    /** Starts drawing a straight line, with both ends at the given screen position. */
     fun startLiveLine(screenPosition: Offset) {
         liveStrokePoints.clear()
         isFinishedStrokeWaitingToAppear = false
@@ -201,11 +211,13 @@ internal class CanvasBoardState(
         liveLine = worldPosition to worldPosition
     }
 
+    /** Moves the loose end of the line being drawn to the given screen position. */
     fun moveLiveLineEnd(screenPosition: Offset) {
         val lineStart = liveLine?.first ?: return
         liveLine = lineStart to viewport.screenToWorld(screenPosition, pixelDensity)
     }
 
+    /** Saves the line being drawn, or throws it away if it is shorter than the minimum length on screen. */
     fun finishLiveLine(minimumScreenLength: Float) {
         val (lineStart, lineEnd) = liveLine ?: return
         val screenLength = (lineEnd - lineStart).getDistance() * viewport.pixelsPerUnit(pixelDensity)
@@ -217,6 +229,7 @@ internal class CanvasBoardState(
         isFinishedStrokeWaitingToAppear = true
     }
 
+    /** Erases every stroke the eraser touches as it moves between two screen positions. */
     fun eraseStrokesAlong(fromScreen: Offset, toScreen: Offset) {
         eraserScreenPosition = toScreen
         val eraserWorldRadius = eraserRadiusInPixels() / viewport.pixelsPerUnit(pixelDensity)
@@ -231,6 +244,7 @@ internal class CanvasBoardState(
         if (touchedStrokeIds.isNotEmpty()) viewModel.eraseStrokes(touchedStrokeIds)
     }
 
+    /** Adds a point to the lasso loop, skipping it when it is too close to the previous point. */
     fun addLassoLoopPoint(screenPosition: Offset) {
         val worldPosition = viewport.screenToWorld(screenPosition, pixelDensity)
         val minimumSpacing = LASSO_POINT_SPACING_PIXELS / viewport.pixelsPerUnit(pixelDensity)
@@ -238,11 +252,13 @@ internal class CanvasBoardState(
         if (previousPoint == null || (worldPosition - previousPoint).getDistance() >= minimumSpacing) lassoLoopPoints.add(worldPosition)
     }
 
+    /** Starts a new lasso loop at the given screen position. */
     fun startLassoLoop(screenPosition: Offset) {
         lassoLoopPoints.clear()
         addLassoLoopPoint(screenPosition)
     }
 
+    /** Selects the boxes and strokes that are mostly inside the lasso loop, then clears the loop. */
     fun finishLassoLoop() {
         val pickedItems = itemsMostlyInsideLoop(canvas, lassoLoopPoints.toList(), strokeCache)
         lassoLoopPoints.clear()
@@ -251,17 +267,22 @@ internal class CanvasBoardState(
         isSelectingMultiple = !isDesktopPlatform && !pickedItems.isEmpty
     }
 
+    /** Returns the padded screen rectangle around all selected items, or null when nothing is selected. */
     fun selectedItemsBoundsOnScreen(): Rect? {
         val worldBounds = boundsOfItems(canvas, selection.selectedNodeIds, selection.selectedStrokeIds, strokeCache) ?: return null
         return viewport.worldRectToScreen(worldBounds, pixelDensity).inflate(SELECTION_BOX_PADDING.value * pixelDensity)
     }
 
+    /** Returns the selection box rectangle on screen, but only when the selection box is shown. */
     fun visibleSelectionBoxOnScreen(): Rect? = if (selection.showsSelectionBox) selectedItemsBoundsOnScreen() else null
 
+    /** Returns true when the screen point is inside the area around the selected items. */
     fun isOverSelectedItems(point: Offset): Boolean = selectedItemsBoundsOnScreen()?.contains(point) == true
 
+    /** Returns true when the screen point is inside the visible selection box. */
     fun isOverSelectionBox(point: Offset): Boolean = visibleSelectionBoxOnScreen()?.contains(point) == true
 
+    /** Scrolls the board when the pointer is near its edge and returns true if it scrolled. */
     fun scrollBoardNear(pointer: Offset, elapsedMillis: Long): Boolean {
         val push = autoscrollPushNear(pointer, boardSize.toSize(), AUTOSCROLL_EDGE_ZONE.value * pixelDensity)
         if (push == Offset.Zero || elapsedMillis <= 0L) return false
@@ -270,6 +291,7 @@ internal class CanvasBoardState(
         return true
     }
 
+    /** Smoothly zooms the board by the given factor, keeping the anchor point still on screen. */
     fun animateZoom(zoomFactor: Float, anchorOnScreen: Offset) {
         val startingZoom = if (zoomAnimation.isRunning) zoomAnimation.targetValue else viewport.zoom
         val targetZoom = (startingZoom * zoomFactor).coerceIn(CANVAS_MIN_ZOOM, CANVAS_MAX_ZOOM)
@@ -282,9 +304,11 @@ internal class CanvasBoardState(
         }
     }
 
+    /** Smoothly zooms the board by the given factor around the middle of the board. */
     fun zoomAroundBoardCenter(zoomFactor: Float) =
         animateZoom(zoomFactor, Offset(boardSize.width / 2f, boardSize.height / 2f))
 
+    /** Smoothly slides the board to the given pan offset. */
     fun animatePanTo(targetPanOffset: Offset) {
         scope.launch {
             panAnimation.snapTo(viewport.panOffset)
@@ -294,6 +318,7 @@ internal class CanvasBoardState(
         }
     }
 
+    /** Lets the board keep sliding and slowly stop after a fling, starting at the given speed. */
     fun glideBoard(velocity: Velocity) {
         scope.launch {
             boardGlideAnimation.snapTo(viewport.panOffset)
@@ -303,6 +328,7 @@ internal class CanvasBoardState(
         }
     }
 
+    /** Smoothly moves and zooms the board from the current view to the target view. */
     fun animateViewportTo(target: CanvasViewport) {
         val boardCenter = Offset(boardSize.width / 2f, boardSize.height / 2f)
         val startingCenter = viewport.screenToWorld(boardCenter, pixelDensity)
@@ -322,6 +348,7 @@ internal class CanvasBoardState(
         }
     }
 
+    /** Moves the view to fit the largest cluster of boxes, preferring boxes that are not groups. */
     fun showBusiestArea() {
         val textBoxes = canvas.nodes.filter { !it.isGroup }
         val boxesToConsider = textBoxes.ifEmpty { canvas.nodes }
@@ -333,17 +360,20 @@ internal class CanvasBoardState(
         animateViewportTo(fittedViewport)
     }
 
+    /** Creates a new box in the given world rectangle, selects it and starts editing its text. */
     fun createAndEditNode(worldRect: Rect, shape: CanvasNodeShape, groupToGrowId: String? = null) {
         val newNodeId = viewModel.createNode(worldRect = worldRect, groupToGrowId = groupToGrowId, shape = shape)
         selection = CanvasSelection.Items(setOf(newNodeId))
         editingNodeId = newNodeId
     }
 
+    /** Creates a default-sized box of the given shape centered on a world point and starts editing it. */
     fun createBoxAt(worldCenter: Offset, groupToGrowId: String?, shape: CanvasNodeShape = CanvasNodeShape.RECTANGLE) {
         val shapeSize = shape.defaultWorldSize
         createAndEditNode(rectCenteredOn(worldCenter, shapeSize.width, shapeSize.height), shape, groupToGrowId)
     }
 
+    /** Shows a paste menu (desktop) or paste pill (phone) when the clipboard holds an image. */
     fun showPasteOptionIfClipboardHasImage(anchorOnScreen: Offset) {
         scope.launch {
             if (!ImageClipboard.hasImage()) return@launch
@@ -357,6 +387,7 @@ internal class CanvasBoardState(
     }
 }
 
+/** Creates the board state for a note once and keeps it across recompositions. */
 @Composable
 internal fun rememberCanvasBoardState(noteId: String, viewModel: CanvasViewModel): CanvasBoardState {
     val canvasState = viewModel.canvas.collectAsState()
