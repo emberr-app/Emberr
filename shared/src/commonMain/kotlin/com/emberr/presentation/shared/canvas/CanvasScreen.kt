@@ -675,13 +675,14 @@ fun CanvasScreen(
 
     val keyboardHeightPx = WindowInsets.ime.getBottom(LocalDensity.current)
     val isKeyboardOpen = keyboardHeightPx > 0
-    var nodeEditedWithKeyboard by remember(noteId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(isKeyboardOpen, editingNodeId) {
+    val textBeingEdited = editingNodeId?.let { nodeId -> "box:$nodeId" } ?: editingEdgeId?.let { edgeId -> "label:$edgeId" }
+    var textEditedWithKeyboard by remember(noteId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(isKeyboardOpen, textBeingEdited) {
         when {
             isDesktopPlatform -> Unit
-            editingNodeId == null -> nodeEditedWithKeyboard = null
-            isKeyboardOpen -> nodeEditedWithKeyboard = editingNodeId
-            editingNodeId == nodeEditedWithKeyboard -> leaveEditingAndSelection()
+            textBeingEdited == null -> textEditedWithKeyboard = null
+            isKeyboardOpen -> textEditedWithKeyboard = textBeingEdited
+            textBeingEdited == textEditedWithKeyboard -> leaveEditingAndSelection()
         }
     }
     val keyboardClearancePx = with(LocalDensity.current) { KEYBOARD_CLEARANCE.toPx() }
@@ -1227,9 +1228,6 @@ fun CanvasScreen(
                                 } else if (activeTool == CanvasTool.TEXT) {
                                     hoveredNodeId = null
                                     pointerIcon = PointerIcon.Text
-                                } else if (activeTool == CanvasTool.SHAPES) {
-                                    hoveredNodeId = null
-                                    pointerIcon = PointerIcon.Default
                                 } else if (activeTool == CanvasTool.LASSO) {
                                     hoveredNodeId = null
                                     val isHoveringSelectedItems = screenPoint != null && isOverSelectedItems(screenPoint)
@@ -1239,7 +1237,8 @@ fun CanvasScreen(
                                     val resizeEdges = screenPoint
                                         ?.takeIf { handleAt(it) == null }
                                         ?.let { resizeZoneAt(it)?.second }
-                                    pointerIcon = resizeEdges?.let { canvasResizePointerIcon(it) } ?: PointerIcon.Hand
+                                    val emptySpacePointerIcon = if (activeTool == CanvasTool.SHAPES) PointerIcon.Default else PointerIcon.Hand
+                                    pointerIcon = resizeEdges?.let { canvasResizePointerIcon(it) } ?: emptySpacePointerIcon
                                 }
                             },
                             onWheel = { event ->
@@ -1367,31 +1366,6 @@ fun CanvasScreen(
                             return@awaitEachGesture
                         }
 
-                        if (activeTool == CanvasTool.SHAPES) {
-                            pressChange.consume()
-                            editingNodeId = null
-                            canvasFocusRequester.requestFocus()
-                            val shapeStartWorld = viewport.screenToWorld(pressPosition, density)
-                            trackMouseDrag { position ->
-                                if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
-                                    dragPreview = CanvasDragPreview.DrawingShape(shapeStartWorld, viewport.screenToWorld(position, density))
-                                }
-                            }
-                            val drawnShape = dragPreview as? CanvasDragPreview.DrawingShape
-                            dragPreview = null
-                            if (drawnShape != null) {
-                                val newNodeId = viewModel.createNode(
-                                    worldRect = shapeToDraw.rectDrawnBetween(drawnShape.startWorld, drawnShape.currentWorld),
-                                    shape = shapeToDraw
-                                )
-                                selection = CanvasSelection.Items(setOf(newNodeId))
-                                editingNodeId = newNodeId
-                            } else {
-                                createBoxAt(shapeStartWorld, groupToGrowId = null, shape = shapeToDraw)
-                            }
-                            return@awaitEachGesture
-                        }
-
                         pressChange.consume()
                         editingNodeId = null
                         canvasFocusRequester.requestFocus()
@@ -1434,7 +1408,10 @@ fun CanvasScreen(
 
                         val pressedTextNode = textNodeAt(pressPosition)
                         val pressedEdge = if (pressedTextNode == null) edgeAt(pressPosition) else null
-                        val pressedGroup = if (pressedTextNode == null && pressedEdge == null) groupAt(pressPosition) else null
+                        val groupUnderPress = if (pressedTextNode == null && pressedEdge == null) groupAt(pressPosition) else null
+                        val isDrawingShapeInsideGroup = activeTool == CanvasTool.SHAPES && groupUnderPress != null &&
+                            !groupTitleScreenRectOf(groupUnderPress).contains(pressPosition)
+                        val pressedGroup = groupUnderPress.takeUnless { isDrawingShapeInsideGroup }
                         val pressedNode = pressedTextNode ?: pressedGroup
                         val pressedSelectionBox = isOverSelectionBox(pressPosition)
 
@@ -1502,6 +1479,30 @@ fun CanvasScreen(
                         }
 
                         if (!isShiftPressed) selection = CanvasSelection.None
+
+                        if (activeTool == CanvasTool.SHAPES) {
+                            trackMouseDrag { position ->
+                                if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
+                                    dragPreview = CanvasDragPreview.DrawingShape(pressWorld, viewport.screenToWorld(position, density))
+                                }
+                            }
+                            val drawnShape = dragPreview as? CanvasDragPreview.DrawingShape
+                            dragPreview = null
+                            val groupToGrowId = groupUnderPress?.nodeId
+                            if (drawnShape != null) {
+                                val newNodeId = viewModel.createNode(
+                                    worldRect = shapeToDraw.rectDrawnBetween(drawnShape.startWorld, drawnShape.currentWorld),
+                                    groupToGrowId = groupToGrowId,
+                                    shape = shapeToDraw
+                                )
+                                selection = CanvasSelection.Items(setOf(newNodeId))
+                                editingNodeId = newNodeId
+                            } else {
+                                createBoxAt(pressWorld, groupToGrowId = groupToGrowId, shape = shapeToDraw)
+                            }
+                            return@awaitEachGesture
+                        }
+
                         var previousPosition = pressPosition
                         var hasPannedBoard = false
                         trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) { position ->
