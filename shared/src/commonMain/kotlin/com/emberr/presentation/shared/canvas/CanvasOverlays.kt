@@ -83,6 +83,7 @@ import com.emberr.domain.canvas.LINE_PATTERN_DOTTED
 import com.emberr.domain.canvas.CanvasStrokeStyle
 import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
+import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.home.note.DesktopMenuItem
 import com.emberr.presentation.home.note.SquareFrameMenuIconSize
@@ -257,6 +258,7 @@ private val ShapeOptionSize = 40.dp
 private val ShapeOptionShape = RoundedCornerShape(10.dp)
 private val ShapeIconSize = 22.dp
 private const val MAX_SHAPE_ICON_RATIO = 1.6f
+private const val TOOL_PANEL_SELECTED_TINT_ALPHA = 0.15f
 private val ToolPanelShape = RoundedCornerShape(16.dp)
 private val ToolPanelWidth = if (isDesktopPlatform) 212.dp else 320.dp
 private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 24.dp
@@ -289,7 +291,8 @@ private val MobilePillItemWidth = 44.dp
 private val MobilePillSelectedBackgroundHeight = 38.dp
 private val MobilePillSelectedBackgroundExtraWidth = 8.dp
 private const val MOBILE_PILL_PRESS_FADE_MILLIS = 200
-private val MobilePillHorizontalPadding = (MobilePillHeight - MobilePillSelectedBackgroundHeight) / 2 + MobilePillSelectedBackgroundExtraWidth / 2
+private val MobilePillHighlightGap = (MobilePillHeight - MobilePillSelectedBackgroundHeight) / 2
+private val MobilePillHorizontalPadding = MobilePillHighlightGap + MobilePillSelectedBackgroundExtraWidth / 2
 private val TextBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
 
 @Composable
@@ -480,7 +483,7 @@ private fun CanvasShapeOption(shape: CanvasNodeShape, tint: Color, isSelected: B
             modifier = Modifier
                 .size(ShapeOptionSize)
                 .clip(ShapeOptionShape)
-                .background(if (isSelected) tint.copy(alpha = 0.15f) else Color.Transparent)
+                .background(if (isSelected) tint.copy(alpha = TOOL_PANEL_SELECTED_TINT_ALPHA) else Color.Transparent)
                 .focusProperties { canFocus = false }
                 .clickable(onClick = onClick)
                 .semantics { contentDescription = label },
@@ -807,8 +810,8 @@ fun CanvasStrokeStylePanel(
             )
             if (isDesktopPlatform) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("0", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
-                    Text("100", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(decimalText(0.0, minimumFractionDigits = 0, maximumFractionDigits = 0), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(decimalText(100.0, minimumFractionDigits = 0, maximumFractionDigits = 0), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -1067,7 +1070,7 @@ private fun ToolPanelOptionButton(
                     .then(if (isDesktopPlatform) Modifier.width(width) else Modifier.fillMaxWidth())
                     .height(ToolPanelOptionHeight)
                     .clip(ToolPanelOptionShape)
-                    .background(if (isSelected) tint.copy(alpha = 0.15f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                    .background(if (isSelected) tint.copy(alpha = TOOL_PANEL_SELECTED_TINT_ALPHA) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                     .focusProperties { canFocus = false }
                     .clickable(onClick = onClick)
                     .semantics { contentDescription = label },
@@ -1120,11 +1123,11 @@ private fun DrawScope.drawEmptySwatchSlash(color: Color) {
 }
 
 @Composable
-internal fun CanvasMobilePill(hazeState: HazeState, content: @Composable RowScope.() -> Unit) {
+internal fun CanvasMobilePill(hazeState: HazeState, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Surface(
         shape = CircleShape,
         color = Color.Transparent,
-        modifier = Modifier
+        modifier = modifier
             .height(MobilePillHeight)
             .emberrBorder(CircleShape)
             .customEmberrShadow(CircleShape)

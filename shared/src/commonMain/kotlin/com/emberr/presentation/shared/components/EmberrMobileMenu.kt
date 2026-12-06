@@ -91,8 +91,8 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.ui.theme.PaperTextureBox
-import dev.chrisbanes.haze.HazeState
 import com.emberr.domain.util.system.triggerTickHapticFeedback
+import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -108,8 +108,8 @@ private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
-internal const val MobileMenuScrimAlpha = 0.3f
-internal const val MobileMenuDarkScrimAlpha = 0.6f
+private const val MobileMenuScrimAlpha = 0.3f
+private const val MobileMenuDarkScrimAlpha = 0.6f
 internal const val MobileMenuScrimFadeMillis = 150
 private const val MobileMenuHoldToOpenMillis = 250L
 private const val MobileMenuHighlightFadeMillis = 90
@@ -168,7 +168,7 @@ val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { nul
 
 @Composable
 fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) {
-    val shownScrimAlpha = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
+    val shownScrimAlpha = mobileMenuScrimAlpha()
     val scrimAlpha by animateFloatAsState(
         targetValue = if (state.isShown || state.isHeldByNextLayer) shownScrimAlpha else 0f,
         animationSpec = tween(MobileMenuScrimFadeMillis)
@@ -427,7 +427,7 @@ private fun MobileMenuSurface(
                         if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
                         else Modifier.background(MaterialTheme.colorScheme.background)
                     )
-                    .drawsMobileMenuHighlight(highlight)
+                    .drawsMobileMenuHighlight(highlight, mobileMenuHighlightColor())
             ) {
                 Column(
                     modifier = Modifier
@@ -465,7 +465,7 @@ fun EmberrMobileMenuCard(
             .emberrBorder(MobileMenuShape)
             .clip(MobileMenuShape)
             .emberrBlur(hazeState, EmberrBlur.Regular)
-            .drawsMobileMenuHighlight(highlight)
+            .drawsMobileMenuHighlight(highlight, mobileMenuHighlightColor())
     ) {
         Column(
             modifier = Modifier
@@ -488,7 +488,7 @@ private class MobileMenuHighlight {
     val top = Animatable(0f)
     val bottom = Animatable(0f)
     val opacity = Animatable(0f)
-    var edges by mutableStateOf(Rect.Zero)
+    var bounds by mutableStateOf(Rect.Zero)
 }
 
 @Composable
@@ -500,7 +500,7 @@ private fun rememberMobileMenuHighlight(dragSelection: MobileMenuDragSelection):
                 highlight.opacity.animateTo(0f, tween(MobileMenuHighlightFadeMillis))
                 return@collectLatest
             }
-            highlight.edges = bounds
+            highlight.bounds = bounds
             if (highlight.opacity.value == 0f) {
                 highlight.top.snapTo(bounds.top)
                 highlight.bottom.snapTo(bounds.bottom)
@@ -516,19 +516,21 @@ private fun rememberMobileMenuHighlight(dragSelection: MobileMenuDragSelection):
 }
 
 @Composable
-private fun Modifier.drawsMobileMenuHighlight(highlight: MobileMenuHighlight): Modifier {
-    val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = MobileMenuHighlightAlpha)
-    return drawBehind {
-        val opacity = highlight.opacity.value
-        if (opacity > 0f) {
-            val inset = MobileMenuHighlightInset.toPx()
-            drawRoundRect(
-                color = highlightColor.copy(alpha = highlightColor.alpha * opacity),
-                topLeft = Offset(highlight.edges.left + inset, highlight.top.value + inset),
-                size = Size(highlight.edges.width - inset * 2, highlight.bottom.value - highlight.top.value - inset * 2),
-                cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
-            )
-        }
+private fun mobileMenuHighlightColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = MobileMenuHighlightAlpha)
+
+@Composable
+internal fun mobileMenuScrimAlpha(): Float = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
+
+private fun Modifier.drawsMobileMenuHighlight(highlight: MobileMenuHighlight, color: Color): Modifier = drawBehind {
+    val opacity = highlight.opacity.value
+    if (opacity > 0f) {
+        val inset = MobileMenuHighlightInset.toPx()
+        drawRoundRect(
+            color = color.copy(alpha = color.alpha * opacity),
+            topLeft = Offset(highlight.bounds.left + inset, highlight.top.value + inset),
+            size = Size(highlight.bounds.width - inset * 2, highlight.bottom.value - highlight.top.value - inset * 2),
+            cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
+        )
     }
 }
 
