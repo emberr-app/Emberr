@@ -54,10 +54,11 @@ fun EmberrDesktopMenuOption(
     outerHorizontalPadding: Dp = DESKTOP_OPTION_OUTER_HORIZONTAL_PADDING,
     labelColor: Color? = null,
     labelFontFamily: FontFamily? = null,
-    isHighlighted: Boolean = false
+    isHighlighted: Boolean = false,
+    selectedBackgroundColor: Color? = null
 ) {
     val rowBackground = when {
-        isSelected -> SelectedOptionBackground
+        isSelected -> selectedBackgroundColor ?: SelectedOptionBackground
         isHighlighted -> MaterialTheme.colorScheme.onSurface.copy(alpha = DESKTOP_HIGHLIGHTED_OPTION_ALPHA)
         else -> Color.Transparent
     }
