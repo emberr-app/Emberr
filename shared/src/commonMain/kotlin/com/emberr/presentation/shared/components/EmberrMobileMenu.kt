@@ -91,6 +91,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.ui.theme.PaperTextureBox
+import dev.chrisbanes.haze.HazeState
 import com.emberr.domain.util.system.triggerTickHapticFeedback
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
@@ -107,9 +108,9 @@ private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 private val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
-private const val MobileMenuScrimAlpha = 0.3f
-private const val MobileMenuDarkScrimAlpha = 0.6f
-private const val MobileMenuScrimFadeMillis = 150
+internal const val MobileMenuScrimAlpha = 0.3f
+internal const val MobileMenuDarkScrimAlpha = 0.6f
+internal const val MobileMenuScrimFadeMillis = 150
 private const val MobileMenuHoldToOpenMillis = 250L
 private const val MobileMenuHighlightFadeMillis = 90
 private const val MobileMenuHighlightAlpha = 0.08f
@@ -392,34 +393,11 @@ private fun MobileMenuSurface(
 ) {
     val blurSource = LocalEmberrBlurSource.current
     val dragSelection = remember { MobileMenuDragSelection() }
-    val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = MobileMenuHighlightAlpha)
-    val highlightTop = remember { Animatable(0f) }
-    val highlightBottom = remember { Animatable(0f) }
-    val highlightOpacity = remember { Animatable(0f) }
-    var highlightEdges by remember { mutableStateOf(Rect.Zero) }
+    val highlight = rememberMobileMenuHighlight(dragSelection)
 
     DisposableEffect(anchor, dragSelection) {
         anchor.openMenuDragSelection = dragSelection
         onDispose { if (anchor.openMenuDragSelection === dragSelection) anchor.openMenuDragSelection = null }
-    }
-
-    LaunchedEffect(dragSelection) {
-        snapshotFlow { dragSelection.highlightedBounds }.collectLatest { bounds ->
-            if (bounds == null) {
-                highlightOpacity.animateTo(0f, tween(MobileMenuHighlightFadeMillis))
-                return@collectLatest
-            }
-            highlightEdges = bounds
-            if (highlightOpacity.value == 0f) {
-                highlightTop.snapTo(bounds.top)
-                highlightBottom.snapTo(bounds.bottom)
-            }
-            coroutineScope {
-                launch { highlightOpacity.animateTo(1f, tween(MobileMenuHighlightFadeMillis)) }
-                launch { highlightTop.animateTo(bounds.top, MobileMenuHighlightSpring) }
-                launch { highlightBottom.animateTo(bounds.bottom, MobileMenuHighlightSpring) }
-            }
-        }
     }
 
     BoxWithConstraints {
@@ -449,18 +427,7 @@ private fun MobileMenuSurface(
                         if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
                         else Modifier.background(MaterialTheme.colorScheme.background)
                     )
-                    .drawBehind {
-                        val opacity = highlightOpacity.value
-                        if (opacity > 0f) {
-                            val inset = MobileMenuHighlightInset.toPx()
-                            drawRoundRect(
-                                color = highlightColor.copy(alpha = highlightColor.alpha * opacity),
-                                topLeft = Offset(highlightEdges.left + inset, highlightTop.value + inset),
-                                size = Size(highlightEdges.width - inset * 2, highlightBottom.value - highlightTop.value - inset * 2),
-                                cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
-                            )
-                        }
-                    }
+                    .drawsMobileMenuHighlight(highlight)
             ) {
                 Column(
                     modifier = Modifier
@@ -476,6 +443,91 @@ private fun MobileMenuSurface(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun EmberrMobileMenuCard(
+    hazeState: HazeState,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val dragSelection = remember { MobileMenuDragSelection() }
+    val highlight = rememberMobileMenuHighlight(dragSelection)
+    val cardScrollState = rememberScrollState()
+    Box(
+        modifier = modifier
+            .width(IntrinsicSize.Max)
+            .widthIn(min = MobileMenuMinWidth, max = MobileMenuMaxWidth)
+            .onGloballyPositioned { dragSelection.menuCoordinates = it }
+            .selectsOptionsByDragging(dragSelection)
+            .emberrBorder(MobileMenuShape)
+            .clip(MobileMenuShape)
+            .emberrBlur(hazeState, EmberrBlur.Regular)
+            .drawsMobileMenuHighlight(highlight)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(cardScrollState, enabled = cardScrollState.maxValue > 0)
+                .padding(MobileMenuInnerPadding)
+        ) {
+            CompositionLocalProvider(
+                LocalMobileMenuDragSelection provides dragSelection,
+                LocalIndication provides NoRippleIndicationNodeFactory
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+@Stable
+private class MobileMenuHighlight {
+    val top = Animatable(0f)
+    val bottom = Animatable(0f)
+    val opacity = Animatable(0f)
+    var edges by mutableStateOf(Rect.Zero)
+}
+
+@Composable
+private fun rememberMobileMenuHighlight(dragSelection: MobileMenuDragSelection): MobileMenuHighlight {
+    val highlight = remember { MobileMenuHighlight() }
+    LaunchedEffect(dragSelection) {
+        snapshotFlow { dragSelection.highlightedBounds }.collectLatest { bounds ->
+            if (bounds == null) {
+                highlight.opacity.animateTo(0f, tween(MobileMenuHighlightFadeMillis))
+                return@collectLatest
+            }
+            highlight.edges = bounds
+            if (highlight.opacity.value == 0f) {
+                highlight.top.snapTo(bounds.top)
+                highlight.bottom.snapTo(bounds.bottom)
+            }
+            coroutineScope {
+                launch { highlight.opacity.animateTo(1f, tween(MobileMenuHighlightFadeMillis)) }
+                launch { highlight.top.animateTo(bounds.top, MobileMenuHighlightSpring) }
+                launch { highlight.bottom.animateTo(bounds.bottom, MobileMenuHighlightSpring) }
+            }
+        }
+    }
+    return highlight
+}
+
+@Composable
+private fun Modifier.drawsMobileMenuHighlight(highlight: MobileMenuHighlight): Modifier {
+    val highlightColor = MaterialTheme.colorScheme.onSurface.copy(alpha = MobileMenuHighlightAlpha)
+    return drawBehind {
+        val opacity = highlight.opacity.value
+        if (opacity > 0f) {
+            val inset = MobileMenuHighlightInset.toPx()
+            drawRoundRect(
+                color = highlightColor.copy(alpha = highlightColor.alpha * opacity),
+                topLeft = Offset(highlight.edges.left + inset, highlight.top.value + inset),
+                size = Size(highlight.edges.width - inset * 2, highlight.bottom.value - highlight.top.value - inset * 2),
+                cornerRadius = CornerRadius(MobileMenuHighlightCornerRadius.toPx())
+            )
         }
     }
 }
@@ -643,7 +695,8 @@ fun EmberrMobileMenuOption(
     labelColor: Color? = null,
     subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null,
-    icon: (@Composable () -> Unit)? = null
+    icon: (@Composable () -> Unit)? = null,
+    selectedBackgroundColor: Color? = null
 ) {
     EmberrDesktopMenuOption(
         label = label,
@@ -657,7 +710,8 @@ fun EmberrMobileMenuOption(
         labelColor = if (enabled) labelColor else (labelColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = MobileMenuDisabledAlpha),
         isHighlighted = isHighlighted,
         subtitle = subtitle,
-        trailing = trailing
+        trailing = trailing,
+        selectedBackgroundColor = selectedBackgroundColor
     )
 }
 
