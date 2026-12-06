@@ -2,23 +2,14 @@ package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateCentroid
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -48,10 +39,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -65,7 +54,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -85,23 +73,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerEvent
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.isBackPressed
-import androidx.compose.ui.input.pointer.isCtrlPressed
-import androidx.compose.ui.input.pointer.isForwardPressed
-import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.isShiftPressed
-import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -116,26 +90,19 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toSize
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
 import com.emberr.data.local.room.entity.CanvasNodeShape
 import com.emberr.data.local.room.entity.CanvasSide
 import com.emberr.data.local.room.entity.CanvasStrokeTool
-import com.emberr.domain.canvas.CanvasStrokePoint
-import com.emberr.domain.canvas.CanvasStrokeStyle
 import com.emberr.domain.canvas.CanvasViewPosition
 import com.emberr.domain.canvas.isFreeText
 import com.emberr.domain.canvas.textStyle
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
-import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.domain.util.system.triggerHapticFeedback
-import com.emberr.domain.canvas.withGroupMembers
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.shownCanvasGroupTitle
 import com.emberr.ui.theme.LocalAppIsDark
@@ -162,28 +129,16 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.abs
-import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.time.TimeSource
 
 private const val GRID_SPACING_UNITS = 20f
-private const val WHEEL_PAN_PIXELS_PER_NOTCH = 48f
-private const val WHEEL_ZOOM_STEP = 1.1f
 private const val EDGE_MIN_CONTROL_UNITS = 30f
 private const val EDGE_MAX_CONTROL_UNITS = 150f
 private val HANDLE_RADIUS = 5.dp
-private val HANDLE_HIT_RADIUS = 10.dp
-private val EDGE_SNAP_RADIUS = 24.dp
 private const val SNAPPED_HANDLE_SCALE = 1.5f
-private val RESIZE_GRAB_DISTANCE = 6.dp
 private val TOUCH_HANDLE_RADIUS = 7.dp
-private val TOUCH_HANDLE_HIT_RADIUS = 22.dp
-private val TOUCH_RESIZE_GRAB_DISTANCE = 14.dp
-private val TOUCH_EDGE_HIT_DISTANCE = 14.dp
-private val TOUCH_EDGE_SNAP_RADIUS = 32.dp
 private val FREE_TEXT_MIN_TEXT_WIDTH = 8.dp
 private const val FREE_TEXT_SIZE_CHANGE_TO_SAVE = 0.5f
 private val KEYBOARD_CLEARANCE = 24.dp
@@ -193,7 +148,6 @@ private const val TOOL_SETTINGS_SAVE_DELAY_MILLIS = 300L
 private const val CONTROLS_RETURN_DELAY_MILLIS = 600L
 private const val CONTROLS_FADE_OUT_MILLIS = 150
 private const val CONTROLS_FADE_IN_MILLIS = 250
-private val EDGE_HIT_DISTANCE = 6.dp
 private val EDGE_LABEL_CORNER_RADIUS = 4.dp
 private val EDGE_LABEL_HORIZONTAL_PADDING = 6.dp
 private val EDGE_LABEL_VERTICAL_PADDING = 2.dp
@@ -209,63 +163,11 @@ private const val COLORED_GROUP_FILL_ALPHA = 0.35f
 private const val GROUP_TITLE_ALPHA = 0.75f
 private const val GROUP_BORDER_ALPHA = 0.35f
 private const val SHAPE_LINE_ALPHA = 0.45f
-private const val LASSO_POINT_SPACING_PIXELS = 4f
 private val SELECTION_LINE_WIDTH = 1.5.dp
 private val SELECTION_DASH_LENGTH = 6.dp
 private val SELECTION_DASH_GAP = 4.dp
 internal val SELECTION_BOX_PADDING = 6.dp
 private val SELECTION_BOX_CORNER_RADIUS = 6.dp
-private val AUTOSCROLL_EDGE_ZONE = 48.dp
-private const val AUTOSCROLL_TOP_SPEED_DP_PER_SECOND = 900f
-private const val AUTOSCROLL_TICK_MILLIS = 16L
-private const val UNDO_TAP_FINGER_COUNT = 2
-private const val REDO_TAP_FINGER_COUNT = 3
-
-private sealed interface CanvasSelection {
-    data object None : CanvasSelection
-    data class Items(val nodeIds: Set<String>, val strokeIds: Set<String> = emptySet()) : CanvasSelection
-    data class Edge(val edgeId: String) : CanvasSelection
-}
-
-private fun selectionOfItems(nodeIds: Set<String>, strokeIds: Set<String>): CanvasSelection =
-    if (nodeIds.isEmpty() && strokeIds.isEmpty()) CanvasSelection.None else CanvasSelection.Items(nodeIds, strokeIds)
-
-private val CanvasSelection.selectedNodeIds: Set<String>
-    get() = (this as? CanvasSelection.Items)?.nodeIds.orEmpty()
-
-private val CanvasSelection.selectedStrokeIds: Set<String>
-    get() = (this as? CanvasSelection.Items)?.strokeIds.orEmpty()
-
-private val CanvasSelection.selectedItemCount: Int
-    get() = selectedNodeIds.size + selectedStrokeIds.size
-
-private val CanvasSelection.showsSelectionBox: Boolean
-    get() = selectedItemCount >= 2 || selectedStrokeIds.isNotEmpty()
-
-private val CanvasSelection.singleSelectedNodeId: String?
-    get() = selectedNodeIds.singleOrNull()?.takeIf { selectedStrokeIds.isEmpty() }
-
-private fun CanvasSelection.withNodeToggled(nodeId: String): CanvasSelection {
-    val toggledNodeIds = if (nodeId in selectedNodeIds) selectedNodeIds - nodeId else selectedNodeIds + nodeId
-    return selectionOfItems(toggledNodeIds, selectedStrokeIds)
-}
-
-private data class CanvasContextMenuRequest(val target: CanvasSelection, val anchorOnScreen: Offset)
-
-private data class CanvasClick(val targetKey: String, val uptimeMillis: Long, val position: Offset)
-
-private sealed interface CanvasDragPreview {
-    data class DraggingEdgeEnd(
-        val anchoredNodeId: String,
-        val anchoredSide: CanvasSide,
-        val isDraggingArrowHead: Boolean,
-        val looseEndWorld: Offset,
-        val snapTarget: CanvasHandle? = null,
-        val detachedEdgeId: String? = null
-    ) : CanvasDragPreview
-
-    data class DrawingShape(val startWorld: Offset, val currentWorld: Offset) : CanvasDragPreview
-}
 
 @Composable
 fun CanvasScreen(
@@ -282,105 +184,67 @@ fun CanvasScreen(
 ) {
     LaunchedEffect(noteId) { viewModel.loadCanvas(noteId) }
 
-    val canvas by viewModel.canvas.collectAsState()
     val isAddingImage by viewModel.isAddingImage.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
-    var viewport by remember(noteId) { mutableStateOf(CanvasViewport()) }
-    val edgeLabelSizes = remember(noteId) { HashMap<String, Size>() }
-    var selection by remember(noteId) { mutableStateOf<CanvasSelection>(CanvasSelection.None) }
-    var editingNodeId by remember(noteId) { mutableStateOf<String?>(null) }
-    var editingEdgeId by remember(noteId) { mutableStateOf<String?>(null) }
-    var hoveredNodeId by remember(noteId) { mutableStateOf<String?>(null) }
-    var dragPreview by remember(noteId) { mutableStateOf<CanvasDragPreview?>(null) }
-    var contextMenuRequest by remember(noteId) { mutableStateOf<CanvasContextMenuRequest?>(null) }
-    var pastePillAnchor by remember(noteId) { mutableStateOf<Offset?>(null) }
-    var isSelectingMultiple by remember(noteId) { mutableStateOf(false) }
+    val board = rememberCanvasBoardState(noteId, viewModel)
     var isDotGridVisible by remember(noteId) { mutableStateOf(viewModel.isDotGridVisible(noteId)) }
-    var activeTool by remember(noteId) { mutableStateOf<CanvasTool?>(null) }
-    val liveStrokePoints = remember(noteId) { mutableStateListOf<CanvasStrokePoint>() }
-    var liveStrokeTool by remember(noteId) { mutableStateOf(CanvasStrokeTool.PEN) }
-    var penStyle by remember { mutableStateOf(viewModel.savedStrokeStyle(CanvasStrokeTool.PEN)) }
-    var highlighterStyle by remember { mutableStateOf(viewModel.savedStrokeStyle(CanvasStrokeTool.HIGHLIGHTER)) }
-    var eraserRadius by remember { mutableStateOf(viewModel.savedEraserRadius()) }
-    var textToolStyle by remember { mutableStateOf(viewModel.savedTextStyle()) }
-    var lineStyle by remember { mutableStateOf(viewModel.savedLineStyle()) }
-    var lineStrokeStyle by remember { mutableStateOf(viewModel.savedStrokeStyle(CanvasStrokeTool.LINE)) }
-    var hasSeenStylus by remember { mutableStateOf(false) }
-    var liveLine by remember(noteId) { mutableStateOf<Pair<Offset, Offset>?>(null) }
-    val lassoLoopPoints = remember(noteId) { mutableStateListOf<Offset>() }
-    var isToolPanelOpen by remember(noteId) { mutableStateOf(false) }
     var isToolListOpen by remember(noteId) { mutableStateOf(false) }
-    var shapeToDraw by remember(noteId) { mutableStateOf(CanvasNodeShape.RECTANGLE) }
     var areControlsHidden by remember(noteId) { mutableStateOf(false) }
-    var isFinishedStrokeWaitingToAppear by remember(noteId) { mutableStateOf(false) }
-    var eraserScreenPosition by remember(noteId) { mutableStateOf<Offset?>(null) }
-    val strokeCache = remember(noteId) { CanvasStrokeCache() }
-    var pointerIcon by remember(noteId) { mutableStateOf(PointerIcon.Default) }
-    var boardSize by remember(noteId) { mutableStateOf(IntSize.Zero) }
     var hasRestoredViewPosition by remember(noteId) { mutableStateOf(false) }
-    val zoomAnimation = remember(noteId) { Animatable(1f) }
-    val panAnimation = remember(noteId) { Animatable(Offset.Zero, Offset.VectorConverter) }
-    val viewportAnimationProgress = remember(noteId) { Animatable(0f) }
-    val boardGlideAnimation = remember(noteId) { Animatable(Offset.Zero, Offset.VectorConverter) }
-    val boardGlideDecay = rememberSplineBasedDecay<Offset>()
-    val zoomScope = rememberCoroutineScope()
-    val pasteScope = rememberCoroutineScope()
-    val canvasFocusRequester = remember { FocusRequester() }
     val hazeState = remember { HazeState() }
-    val nodeScrollStates = remember(noteId) { mutableMapOf<String, ScrollState>() }
     var previousEditingNodeId by remember(noteId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(editingNodeId) {
+    LaunchedEffect(board.editingNodeId) {
         val finishedNodeId = previousEditingNodeId
-        previousEditingNodeId = editingNodeId
-        if (finishedNodeId != null && finishedNodeId != editingNodeId) viewModel.finishTextEditing(finishedNodeId)
+        previousEditingNodeId = board.editingNodeId
+        if (finishedNodeId != null && finishedNodeId != board.editingNodeId) viewModel.finishTextEditing(finishedNodeId)
     }
     var previousEditingEdgeId by remember(noteId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(editingEdgeId) {
+    LaunchedEffect(board.editingEdgeId) {
         val finishedEdgeId = previousEditingEdgeId
-        previousEditingEdgeId = editingEdgeId
-        if (finishedEdgeId != null && finishedEdgeId != editingEdgeId) viewModel.finishEdgeLabelEditing(finishedEdgeId)
+        previousEditingEdgeId = board.editingEdgeId
+        if (finishedEdgeId != null && finishedEdgeId != board.editingEdgeId) viewModel.finishEdgeLabelEditing(finishedEdgeId)
     }
-    LaunchedEffect(selection) {
-        val labelEdgeId = editingEdgeId ?: return@LaunchedEffect
-        if (selection != CanvasSelection.Edge(labelEdgeId)) editingEdgeId = null
+    LaunchedEffect(board.selection) {
+        val labelEdgeId = board.editingEdgeId ?: return@LaunchedEffect
+        if (board.selection != CanvasSelection.Edge(labelEdgeId)) board.editingEdgeId = null
     }
-    LaunchedEffect(canvas.edges) {
-        val edgeIds = canvas.edges.mapTo(HashSet()) { it.edgeId }
-        edgeLabelSizes.keys.retainAll(edgeIds)
+    LaunchedEffect(board.canvas.edges) {
+        val edgeIds = board.canvas.edges.mapTo(HashSet()) { it.edgeId }
+        board.edgeLabelSizes.keys.retainAll(edgeIds)
     }
     LaunchedEffect(isActive, isFullScreen) {
         if (!isEmbedded) return@LaunchedEffect
         if (isActive) {
-            canvasFocusRequester.requestFocus()
+            board.canvasFocusRequester.requestFocus()
         } else {
-            editingNodeId = null
-            selection = CanvasSelection.None
-            isSelectingMultiple = false
-            hoveredNodeId = null
-            pointerIcon = PointerIcon.Hand
-            activeTool = null
-            eraserScreenPosition = null
-            isToolPanelOpen = false
+            board.editingNodeId = null
+            board.selection = CanvasSelection.None
+            board.isSelectingMultiple = false
+            board.hoveredNodeId = null
+            board.pointerIcon = PointerIcon.Hand
+            board.activeTool = null
+            board.eraserScreenPosition = null
+            board.isToolPanelOpen = false
             isToolListOpen = false
             areControlsHidden = false
-            pastePillAnchor = null
+            board.pastePillAnchor = null
         }
     }
 
     val pixelDensity = LocalDensity.current.density
 
     fun currentViewPosition(): CanvasViewPosition {
-        val worldCenter = viewport.screenToWorld(Offset(boardSize.width / 2f, boardSize.height / 2f), pixelDensity)
-        return CanvasViewPosition(centerX = worldCenter.x, centerY = worldCenter.y, zoom = viewport.zoom)
+        val worldCenter = board.viewport.screenToWorld(Offset(board.boardSize.width / 2f, board.boardSize.height / 2f), pixelDensity)
+        return CanvasViewPosition(centerX = worldCenter.x, centerY = worldCenter.y, zoom = board.viewport.zoom)
     }
 
-    LaunchedEffect(noteId, boardSize) {
-        if (hasRestoredViewPosition || boardSize == IntSize.Zero) return@LaunchedEffect
+    LaunchedEffect(noteId, board.boardSize) {
+        if (hasRestoredViewPosition || board.boardSize == IntSize.Zero) return@LaunchedEffect
         viewModel.savedViewPosition(noteId)?.let { saved ->
-            viewport = canvasViewportCenteredOn(
+            board.viewport = canvasViewportCenteredOn(
                 worldCenter = Offset(saved.centerX, saved.centerY),
                 zoom = saved.zoom,
-                screenCenter = Offset(boardSize.width / 2f, boardSize.height / 2f),
+                screenCenter = Offset(board.boardSize.width / 2f, board.boardSize.height / 2f),
                 density = pixelDensity
             )
         }
@@ -409,249 +273,37 @@ fun CanvasScreen(
     val strokeInkColor = MaterialTheme.colorScheme.onSurface
     val isDarkTheme = LocalAppIsDark.current
 
-    LaunchedEffect(penStyle, highlighterStyle, eraserRadius, textToolStyle, lineStyle, lineStrokeStyle) {
+    LaunchedEffect(board.penStyle, board.highlighterStyle, board.eraserRadius, board.textToolStyle, board.lineStyle, board.lineStrokeStyle) {
         delay(TOOL_SETTINGS_SAVE_DELAY_MILLIS)
-        viewModel.saveStrokeStyle(CanvasStrokeTool.PEN, penStyle)
-        viewModel.saveStrokeStyle(CanvasStrokeTool.HIGHLIGHTER, highlighterStyle)
-        viewModel.saveEraserRadius(eraserRadius)
-        viewModel.saveTextStyle(textToolStyle)
-        viewModel.saveLineStyle(lineStyle)
-        viewModel.saveStrokeStyle(CanvasStrokeTool.LINE, lineStrokeStyle)
+        viewModel.saveStrokeStyle(CanvasStrokeTool.PEN, board.penStyle)
+        viewModel.saveStrokeStyle(CanvasStrokeTool.HIGHLIGHTER, board.highlighterStyle)
+        viewModel.saveEraserRadius(board.eraserRadius)
+        viewModel.saveTextStyle(board.textToolStyle)
+        viewModel.saveLineStyle(board.lineStyle)
+        viewModel.saveStrokeStyle(CanvasStrokeTool.LINE, board.lineStrokeStyle)
     }
-
-    fun styleFor(tool: CanvasStrokeTool): CanvasStrokeStyle = when (tool) {
-        CanvasStrokeTool.PEN -> penStyle
-        CanvasStrokeTool.HIGHLIGHTER -> highlighterStyle
-        CanvasStrokeTool.LINE -> lineStrokeStyle
-    }
-
-    fun eraserRadiusInPixels(): Float = eraserRadius * pixelDensity
 
     fun penInkColorFor(colorName: String?, opacity: Float): Color =
         (CanvasInkColor.named(colorName)?.color ?: strokeInkColor).copy(alpha = opacity)
 
-    LaunchedEffect(canvas.strokes) {
-        if (isFinishedStrokeWaitingToAppear) {
-            liveStrokePoints.clear()
-            liveLine = null
-            isFinishedStrokeWaitingToAppear = false
+    LaunchedEffect(board.canvas.strokes) {
+        if (board.isFinishedStrokeWaitingToAppear) {
+            board.liveStrokePoints.clear()
+            board.liveLine = null
+            board.isFinishedStrokeWaitingToAppear = false
         }
-    }
-
-    fun addLiveStrokePoint(screenPosition: Offset, pressure: Float?) {
-        val worldPosition = viewport.screenToWorld(screenPosition, pixelDensity)
-        val point = CanvasStrokePoint(worldPosition.x, worldPosition.y, pressure)
-        val minimumSpacing = MINIMUM_STROKE_POINT_SPACING_PIXELS / viewport.pixelsPerUnit(pixelDensity)
-        if (point.isFarEnoughFrom(liveStrokePoints.lastOrNull(), minimumSpacing)) liveStrokePoints.add(point)
-    }
-
-    fun startLiveStroke(screenPosition: Offset, pressure: Float?, tool: CanvasStrokeTool) {
-        liveStrokePoints.clear()
-        liveStrokeTool = tool
-        isFinishedStrokeWaitingToAppear = false
-        addLiveStrokePoint(screenPosition, pressure)
-    }
-
-    fun finishLiveStroke() {
-        val style = styleFor(liveStrokeTool)
-        viewModel.addStroke(
-            tool = liveStrokeTool,
-            worldPoints = liveStrokePoints.toList(),
-            width = style.width,
-            color = style.colorName,
-            opacity = style.opacity,
-            usesPressure = style.usesPressure
-        )
-        isFinishedStrokeWaitingToAppear = true
-    }
-
-    fun dropActiveTool() {
-        activeTool = null
-        isToolPanelOpen = false
-        eraserScreenPosition = null
-        pointerIcon = PointerIcon.Hand
-        lassoLoopPoints.clear()
-    }
-
-    fun startTextAt(screenPosition: Offset) {
-        val pressedFreeText = CanvasHitTester(canvas, viewport, pixelDensity).textNodeAt(screenPosition)?.takeIf { it.isFreeText }
-        val textNodeId = pressedFreeText?.nodeId ?: run {
-            val pressedWorld = viewport.screenToWorld(screenPosition, pixelDensity)
-            val startingHeight = freeTextStartingHeight(textToolStyle.fontSize)
-            viewModel.createFreeText(pressedWorld - Offset(CANVAS_FREE_TEXT_PADDING, startingHeight / 2), startingHeight, textToolStyle)
-        }
-        selection = CanvasSelection.Items(setOf(textNodeId))
-        editingNodeId = textNodeId
-    }
-
-    fun startLiveLine(screenPosition: Offset) {
-        liveStrokePoints.clear()
-        isFinishedStrokeWaitingToAppear = false
-        val worldPosition = viewport.screenToWorld(screenPosition, pixelDensity)
-        liveLine = worldPosition to worldPosition
-    }
-
-    fun moveLiveLineEnd(screenPosition: Offset) {
-        val lineStart = liveLine?.first ?: return
-        liveLine = lineStart to viewport.screenToWorld(screenPosition, pixelDensity)
-    }
-
-    fun finishLiveLine(minimumScreenLength: Float) {
-        val (lineStart, lineEnd) = liveLine ?: return
-        val screenLength = (lineEnd - lineStart).getDistance() * viewport.pixelsPerUnit(pixelDensity)
-        if (screenLength < minimumScreenLength) {
-            liveLine = null
-            return
-        }
-        viewModel.addLine(lineStart, lineEnd, lineStyle, lineStrokeStyle)
-        isFinishedStrokeWaitingToAppear = true
-    }
-
-    fun eraseStrokesAlong(fromScreen: Offset, toScreen: Offset) {
-        eraserScreenPosition = toScreen
-        val eraserWorldRadius = eraserRadiusInPixels() / viewport.pixelsPerUnit(pixelDensity)
-        val eraserPositions = eraserPositionsBetween(
-            from = viewport.screenToWorld(fromScreen, pixelDensity),
-            to = viewport.screenToWorld(toScreen, pixelDensity),
-            spacing = eraserWorldRadius / 2
-        )
-        val touchedStrokeIds = canvas.strokes
-            .filter { stroke -> eraserPositions.any { strokeCache.isTouchedByEraser(stroke, it, eraserWorldRadius) } }
-            .mapTo(HashSet()) { it.strokeId }
-        if (touchedStrokeIds.isNotEmpty()) viewModel.eraseStrokes(touchedStrokeIds)
-    }
-
-    fun addLassoLoopPoint(screenPosition: Offset) {
-        val worldPosition = viewport.screenToWorld(screenPosition, pixelDensity)
-        val minimumSpacing = LASSO_POINT_SPACING_PIXELS / viewport.pixelsPerUnit(pixelDensity)
-        val previousPoint = lassoLoopPoints.lastOrNull()
-        if (previousPoint == null || (worldPosition - previousPoint).getDistance() >= minimumSpacing) lassoLoopPoints.add(worldPosition)
-    }
-
-    fun startLassoLoop(screenPosition: Offset) {
-        lassoLoopPoints.clear()
-        addLassoLoopPoint(screenPosition)
-    }
-
-    fun finishLassoLoop() {
-        val pickedItems = itemsMostlyInsideLoop(canvas, lassoLoopPoints.toList(), strokeCache)
-        lassoLoopPoints.clear()
-        editingNodeId = null
-        selection = selectionOfItems(pickedItems.nodeIds, pickedItems.strokeIds)
-        isSelectingMultiple = !isDesktopPlatform && !pickedItems.isEmpty
-    }
-
-    fun selectedItemsBoundsOnScreen(): Rect? {
-        val worldBounds = boundsOfItems(canvas, selection.selectedNodeIds, selection.selectedStrokeIds, strokeCache) ?: return null
-        return viewport.worldRectToScreen(worldBounds, pixelDensity).inflate(SELECTION_BOX_PADDING.value * pixelDensity)
-    }
-
-    fun visibleSelectionBoxOnScreen(): Rect? = if (selection.showsSelectionBox) selectedItemsBoundsOnScreen() else null
-
-    fun isOverSelectedItems(point: Offset): Boolean = selectedItemsBoundsOnScreen()?.contains(point) == true
-
-    fun isOverSelectionBox(point: Offset): Boolean = visibleSelectionBoxOnScreen()?.contains(point) == true
-
-    fun scrollBoardNear(pointer: Offset, elapsedMillis: Long): Boolean {
-        val push = autoscrollPushNear(pointer, boardSize.toSize(), AUTOSCROLL_EDGE_ZONE.value * pixelDensity)
-        if (push == Offset.Zero || elapsedMillis <= 0L) return false
-        val scrollDistance = AUTOSCROLL_TOP_SPEED_DP_PER_SECOND * pixelDensity * elapsedMillis / 1000f
-        viewport = viewport.pannedBy(-push * scrollDistance)
-        return true
-    }
-
-    suspend fun AwaitPointerEventScope.dragSelectedItems(downPosition: Offset): Boolean {
-        val selectedStrokeIds = selection.selectedStrokeIds
-        val movingNodeIds = canvas.withGroupMembers(selection.selectedNodeIds)
-        val nodeStartPositions = canvas.nodes.filter { it.nodeId in movingNodeIds }.associate { it.nodeId to Offset(it.x, it.y) }
-        val strokeStartPositions = canvas.strokes.filter { it.strokeId in selectedStrokeIds }.associate { it.strokeId to Offset(it.x, it.y) }
-        val downWorld = viewport.screenToWorld(downPosition, pixelDensity)
-        var hasMoved = false
-        viewModel.beginUndoStep()
-        trackDragUntilRelease(isStillHeld = { event -> event.changes.any { it.pressed } }, scrollBoardNear = ::scrollBoardNear) { position ->
-            if ((position - downPosition).getDistance() > viewConfiguration.touchSlop) hasMoved = true
-            if (hasMoved) {
-                val travel = viewport.screenToWorld(position, pixelDensity) - downWorld
-                viewModel.moveNodes(nodeStartPositions, travel)
-                viewModel.moveStrokes(strokeStartPositions, travel)
-            }
-        }
-        return hasMoved
-    }
-
-    fun animateZoom(zoomFactor: Float, anchorOnScreen: Offset) {
-        val startingZoom = if (zoomAnimation.isRunning) zoomAnimation.targetValue else viewport.zoom
-        val targetZoom = (startingZoom * zoomFactor).coerceIn(CANVAS_MIN_ZOOM, CANVAS_MAX_ZOOM)
-        zoomScope.launch {
-            boardGlideAnimation.stop()
-            if (!zoomAnimation.isRunning) zoomAnimation.snapTo(viewport.zoom)
-            zoomAnimation.animateTo(targetZoom, spring(stiffness = Spring.StiffnessMediumLow)) {
-                viewport = viewport.zoomedAround(anchorOnScreen, value / viewport.zoom, pixelDensity)
-            }
-        }
-    }
-
-    fun zoomAroundBoardCenter(zoomFactor: Float) =
-        animateZoom(zoomFactor, Offset(boardSize.width / 2f, boardSize.height / 2f))
-
-    fun animatePanTo(targetPanOffset: Offset) {
-        zoomScope.launch {
-            panAnimation.snapTo(viewport.panOffset)
-            panAnimation.animateTo(targetPanOffset, spring(stiffness = Spring.StiffnessMediumLow)) {
-                viewport = viewport.copy(panOffset = value)
-            }
-        }
-    }
-
-    fun glideBoard(velocity: Velocity) {
-        zoomScope.launch {
-            boardGlideAnimation.snapTo(viewport.panOffset)
-            boardGlideAnimation.animateDecay(Offset(velocity.x, velocity.y), boardGlideDecay) {
-                viewport = viewport.copy(panOffset = value)
-            }
-        }
-    }
-
-    fun animateViewportTo(target: CanvasViewport) {
-        val boardCenter = Offset(boardSize.width / 2f, boardSize.height / 2f)
-        val startingCenter = viewport.screenToWorld(boardCenter, pixelDensity)
-        val targetCenter = target.screenToWorld(boardCenter, pixelDensity)
-        val startingZoom = viewport.zoom
-        zoomScope.launch {
-            boardGlideAnimation.stop()
-            viewportAnimationProgress.snapTo(0f)
-            viewportAnimationProgress.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) {
-                viewport = canvasViewportCenteredOn(
-                    worldCenter = lerp(startingCenter, targetCenter, value),
-                    zoom = startingZoom * (target.zoom / startingZoom).pow(value),
-                    screenCenter = boardCenter,
-                    density = pixelDensity
-                )
-            }
-        }
-    }
-
-    fun showBusiestArea() {
-        val textBoxes = canvas.nodes.filter { !it.isGroup }
-        val boxesToConsider = textBoxes.ifEmpty { canvas.nodes }
-        val fittedViewport = canvasViewportFittingLargestChain(
-            contentRects = boxesToConsider.map { it.worldRect },
-            boardSize = boardSize.toSize(),
-            density = pixelDensity
-        ) ?: return
-        animateViewportTo(fittedViewport)
     }
 
     fun leaveEditingAndSelection() {
-        editingNodeId = null
-        selection = CanvasSelection.None
-        isSelectingMultiple = false
-        canvasFocusRequester.requestFocus()
+        board.editingNodeId = null
+        board.selection = CanvasSelection.None
+        board.isSelectingMultiple = false
+        board.canvasFocusRequester.requestFocus()
     }
 
     val keyboardHeightPx = WindowInsets.ime.getBottom(LocalDensity.current)
     val isKeyboardOpen = keyboardHeightPx > 0
-    val textBeingEdited = editingNodeId?.let { nodeId -> "box:$nodeId" } ?: editingEdgeId?.let { edgeId -> "label:$edgeId" }
+    val textBeingEdited = board.editingNodeId?.let { nodeId -> "box:$nodeId" } ?: board.editingEdgeId?.let { edgeId -> "label:$edgeId" }
     var textEditedWithKeyboard by remember(noteId) { mutableStateOf<String?>(null) }
     LaunchedEffect(isKeyboardOpen, textBeingEdited) {
         when {
@@ -663,46 +315,46 @@ fun CanvasScreen(
     }
     val keyboardClearancePx = with(LocalDensity.current) { KEYBOARD_CLEARANCE.toPx() }
     fun editingEdgeLabelWorldRect(): Rect? {
-        val edge = canvas.edges.firstOrNull { it.edgeId == editingEdgeId } ?: return null
-        val worldCurve = worldCurveFor(edge, canvas.nodes.associateBy { it.nodeId }) ?: return null
-        return edgeLabelWorldRect(worldCurve, edgeLabelSizes[edge.edgeId] ?: Size.Zero)
+        val edge = board.canvas.edges.firstOrNull { it.edgeId == board.editingEdgeId } ?: return null
+        val worldCurve = worldCurveFor(edge, board.canvas.nodes.associateBy { it.nodeId }) ?: return null
+        return edgeLabelWorldRect(worldCurve, board.edgeLabelSizes[edge.edgeId] ?: Size.Zero)
     }
 
-    LaunchedEffect(editingNodeId, editingEdgeId, keyboardHeightPx, boardSize) {
+    LaunchedEffect(board.editingNodeId, board.editingEdgeId, keyboardHeightPx, board.boardSize) {
         if (isDesktopPlatform || (isEmbedded && !isFullScreen) || keyboardHeightPx == 0) return@LaunchedEffect
-        val editingWorldRect = canvas.nodes.firstOrNull { it.nodeId == editingNodeId }?.worldRect
+        val editingWorldRect = board.canvas.nodes.firstOrNull { it.nodeId == board.editingNodeId }?.worldRect
             ?: editingEdgeLabelWorldRect()
             ?: return@LaunchedEffect
-        val editingRect = viewport.worldRectToScreen(editingWorldRect, pixelDensity)
-        val visibleBottom = boardSize.height - keyboardHeightPx - keyboardClearancePx
+        val editingRect = board.viewport.worldRectToScreen(editingWorldRect, pixelDensity)
+        val visibleBottom = board.boardSize.height - keyboardHeightPx - keyboardClearancePx
         val hiddenBelowKeyboard = editingRect.bottom - visibleBottom
         if (hiddenBelowKeyboard <= 0f) return@LaunchedEffect
         val roomAboveBox = (editingRect.top - keyboardClearancePx).coerceAtLeast(0f)
-        animatePanTo(viewport.panOffset - Offset(0f, minOf(hiddenBelowKeyboard, roomAboveBox)))
+        board.animatePanTo(board.viewport.panOffset - Offset(0f, minOf(hiddenBelowKeyboard, roomAboveBox)))
     }
 
     fun closeToolCards() {
         isToolListOpen = false
-        isToolPanelOpen = false
+        board.isToolPanelOpen = false
     }
 
-    KmpBackHandler(enabled = !isDesktopPlatform && activeTool != null) {
-        dropActiveTool()
+    KmpBackHandler(enabled = !isDesktopPlatform && board.activeTool != null) {
+        board.dropActiveTool()
     }
 
-    KmpBackHandler(enabled = !isDesktopPlatform && (editingNodeId != null || selection != CanvasSelection.None)) {
+    KmpBackHandler(enabled = !isDesktopPlatform && (board.editingNodeId != null || board.selection != CanvasSelection.None)) {
         leaveEditingAndSelection()
     }
 
-    KmpBackHandler(enabled = !isDesktopPlatform && (isToolListOpen || isToolPanelOpen)) {
+    KmpBackHandler(enabled = !isDesktopPlatform && (isToolListOpen || board.isToolPanelOpen)) {
         closeToolCards()
     }
 
     val drawingControlsAlpha = remember(noteId) { Animatable(1f) }
     LaunchedEffect(noteId) {
         snapshotFlow {
-            val isDrawingStrokeOrLine = !isFinishedStrokeWaitingToAppear && (liveStrokePoints.isNotEmpty() || liveLine != null)
-            !isDesktopPlatform && (isDrawingStrokeOrLine || lassoLoopPoints.isNotEmpty() || eraserScreenPosition != null)
+            val isDrawingStrokeOrLine = !board.isFinishedStrokeWaitingToAppear && (board.liveStrokePoints.isNotEmpty() || board.liveLine != null)
+            !isDesktopPlatform && (isDrawingStrokeOrLine || board.lassoLoopPoints.isNotEmpty() || board.eraserScreenPosition != null)
         }.collectLatest { isPenOnBoard ->
             if (isPenOnBoard) {
                 drawingControlsAlpha.animateTo(0f, tween(CONTROLS_FADE_OUT_MILLIS))
@@ -719,72 +371,49 @@ fun CanvasScreen(
             is CanvasSelection.Edge -> viewModel.deleteEdge(target.edgeId)
             CanvasSelection.None -> Unit
         }
-        editingNodeId = null
-        selection = CanvasSelection.None
-    }
-
-    fun createAndEditNode(worldRect: Rect, shape: CanvasNodeShape, groupToGrowId: String? = null) {
-        val newNodeId = viewModel.createNode(worldRect = worldRect, groupToGrowId = groupToGrowId, shape = shape)
-        selection = CanvasSelection.Items(setOf(newNodeId))
-        editingNodeId = newNodeId
-    }
-
-    fun createBoxAt(worldCenter: Offset, groupToGrowId: String?, shape: CanvasNodeShape = CanvasNodeShape.RECTANGLE) {
-        val shapeSize = shape.defaultWorldSize
-        createAndEditNode(rectCenteredOn(worldCenter, shapeSize.width, shapeSize.height), shape, groupToGrowId)
+        board.editingNodeId = null
+        board.selection = CanvasSelection.None
     }
 
     fun placeShapeAtBoardCenter(shape: CanvasNodeShape) {
-        dropActiveTool()
-        val boardCenter = Offset(boardSize.width / 2f, boardSize.height / 2f)
-        createBoxAt(viewport.screenToWorld(boardCenter, pixelDensity), groupToGrowId = null, shape = shape)
+        board.dropActiveTool()
+        val boardCenter = Offset(board.boardSize.width / 2f, board.boardSize.height / 2f)
+        board.createBoxAt(board.viewport.screenToWorld(boardCenter, pixelDensity), groupToGrowId = null, shape = shape)
     }
 
-    fun boardCenterInWorld(): Offset = viewport.screenToWorld(Offset(boardSize.width / 2f, boardSize.height / 2f), pixelDensity)
+    fun boardCenterInWorld(): Offset = board.viewport.screenToWorld(Offset(board.boardSize.width / 2f, board.boardSize.height / 2f), pixelDensity)
 
     val pickImages = rememberCanvasImagesPicker { pickedFiles -> viewModel.addImagesFromFiles(pickedFiles, boardCenterInWorld()) }
-
-    fun showPasteOptionIfClipboardHasImage(anchorOnScreen: Offset) {
-        pasteScope.launch {
-            if (!ImageClipboard.hasImage()) return@launch
-            if (isDesktopPlatform) {
-                contextMenuRequest = CanvasContextMenuRequest(CanvasSelection.None, anchorOnScreen)
-            } else {
-                triggerHapticFeedback()
-                pastePillAnchor = anchorOnScreen
-            }
-        }
-    }
 
     fun contextMenuOptionsFor(target: CanvasSelection): List<CanvasMenuOption> {
         val deleteOption = CanvasMenuOption(Res.string.common_delete, Res.drawable.trash, isDestructive = true) { deleteItems(target) }
         if (target is CanvasSelection.Edge) {
-            val hasLabel = canvas.edges.any { it.edgeId == target.edgeId && !it.label.isNullOrBlank() }
+            val hasLabel = board.canvas.edges.any { it.edgeId == target.edgeId && !it.label.isNullOrBlank() }
             val labelOption = CanvasMenuOption(if (hasLabel) Res.string.canvas_edit_label else Res.string.canvas_add_label, Res.drawable.text_type) {
-                selection = target
-                editingEdgeId = target.edgeId
+                board.selection = target
+                board.editingEdgeId = target.edgeId
             }
             return listOf(labelOption, deleteOption)
         }
         if (target !is CanvasSelection.Items) return listOf(deleteOption)
         val clickedGroup = target.singleSelectedNodeId?.let { nodeId ->
-            canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isGroup }
+            board.canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isGroup }
         }
         val groupingOption = when {
             clickedGroup != null -> CanvasMenuOption(Res.string.canvas_ungroup, Res.drawable.square) {
                 viewModel.ungroup(clickedGroup.nodeId)
-                selection = CanvasSelection.None
+                board.selection = CanvasSelection.None
             }
             target.nodeIds.isNotEmpty() -> CanvasMenuOption(Res.string.canvas_create_group, Res.drawable.group) {
                 val newGroupId = viewModel.createGroup(target.nodeIds)
-                selection = newGroupId?.let { CanvasSelection.Items(setOf(it)) } ?: CanvasSelection.None
+                board.selection = newGroupId?.let { CanvasSelection.Items(setOf(it)) } ?: CanvasSelection.None
             }
             else -> null
         }
         val duplicateOption = CanvasMenuOption(Res.string.canvas_duplicate, Res.drawable.copy) {
             val copies = viewModel.duplicateItems(target.nodeIds, target.strokeIds)
-            editingNodeId = null
-            selection = copies?.let { selectionOfItems(it.nodeIds, it.strokeIds) } ?: CanvasSelection.None
+            board.editingNodeId = null
+            board.selection = copies?.let { selectionOfItems(it.nodeIds, it.strokeIds) } ?: CanvasSelection.None
         }
         return listOfNotNull(groupingOption, duplicateOption, deleteOption)
     }
@@ -797,8 +426,8 @@ fun CanvasScreen(
     ) {
         val paperGrainMover = LocalPaperGrainMover.current
         LaunchedEffect(noteId, paperGrainMover) {
-            var previousPanOffset = viewport.panOffset
-            snapshotFlow { viewport.panOffset }.collect { panOffset ->
+            var previousPanOffset = board.viewport.panOffset
+            snapshotFlow { board.viewport.panOffset }.collect { panOffset ->
                 paperGrainMover.moveGrainBy(panOffset - previousPanOffset)
                 previousPanOffset = panOffset
             }
@@ -809,18 +438,18 @@ fun CanvasScreen(
                 .fillMaxSize()
                 .hazeSource(state = hazeState)
                 .background(backgroundColor)
-                .onSizeChanged { boardSize = it }
-                .pointerHoverIcon(pointerIcon)
-                .focusRequester(canvasFocusRequester)
+                .onSizeChanged { board.boardSize = it }
+                .pointerHoverIcon(board.pointerIcon)
+                .focusRequester(board.canvasFocusRequester)
                 .focusable()
                 .onPreviewKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    val isEditingGroupTitle = canvas.nodes.any { it.nodeId == editingNodeId && it.isGroup }
-                    val isEditingText = editingNodeId != null || editingEdgeId != null
+                    val isEditingGroupTitle = board.canvas.nodes.any { it.nodeId == board.editingNodeId && it.isGroup }
+                    val isEditingText = board.editingNodeId != null || board.editingEdgeId != null
                     val isCommandPressed = event.isCtrlPressed || event.isMetaPressed
                     when {
-                        event.key == Key.Escape && activeTool != null -> {
-                            dropActiveTool()
+                        event.key == Key.Escape && board.activeTool != null -> {
+                            board.dropActiveTool()
                             true
                         }
                         !isEditingText && isCommandPressed && event.key == Key.Z && !event.isShiftPressed -> {
@@ -832,19 +461,19 @@ fun CanvasScreen(
                             viewModel.redo()
                             true
                         }
-                        (event.key == Key.Escape || event.key == Key.Enter) && editingEdgeId != null -> {
-                            editingEdgeId = null
-                            canvasFocusRequester.requestFocus()
+                        (event.key == Key.Escape || event.key == Key.Enter) && board.editingEdgeId != null -> {
+                            board.editingEdgeId = null
+                            board.canvasFocusRequester.requestFocus()
                             true
                         }
-                        event.key == Key.Escape && editingNodeId != null -> {
-                            editingNodeId = null
-                            canvasFocusRequester.requestFocus()
+                        event.key == Key.Escape && board.editingNodeId != null -> {
+                            board.editingNodeId = null
+                            board.canvasFocusRequester.requestFocus()
                             true
                         }
                         event.key == Key.Enter && isEditingGroupTitle -> {
-                            editingNodeId = null
-                            canvasFocusRequester.requestFocus()
+                            board.editingNodeId = null
+                            board.canvasFocusRequester.requestFocus()
                             true
                         }
                         !isEditingText && isCommandPressed && event.key == Key.V -> {
@@ -852,664 +481,27 @@ fun CanvasScreen(
                             true
                         }
                         !isEditingText && (event.key == Key.Delete || event.key == Key.Backspace) -> {
-                            deleteItems(selection)
+                            deleteItems(board.selection)
                             true
                         }
                         else -> false
                     }
                 }
-                .pointerInput(noteId) {
-                    if (isDesktopPlatform) return@pointerInput
-                    var lastTap: CanvasClick? = null
-
-                    fun registerTap(targetKey: String, uptimeMillis: Long, position: Offset): Boolean {
-                        val previousTap = lastTap
-                        val isDoubleTap = previousTap != null &&
-                            previousTap.targetKey == targetKey &&
-                            uptimeMillis - previousTap.uptimeMillis <= viewConfiguration.doubleTapTimeoutMillis &&
-                            (position - previousTap.position).getDistance() <= viewConfiguration.touchSlop * 2
-                        lastTap = if (isDoubleTap) null else CanvasClick(targetKey, uptimeMillis, position)
-                        return isDoubleTap
-                    }
-
-                    fun hitTester() = CanvasHitTester(canvas, viewport, density, edgeLabelSizes)
-
-                    fun movedLooseEnd(dragging: CanvasDragPreview.DraggingEdgeEnd, screenPoint: Offset) = dragging.copy(
-                        looseEndWorld = viewport.screenToWorld(screenPoint, density),
-                        snapTarget = hitTester().snapTargetNear(screenPoint, dragging.anchoredNodeId, TOUCH_EDGE_SNAP_RADIUS.toPx())
-                    )
-
-                    suspend fun AwaitPointerEventScope.trackTouchDrag(onMove: (Offset) -> Unit) = trackDragUntilRelease(
-                        isStillHeld = { event -> event.changes.any { it.pressed } },
-                        scrollBoardNear = ::scrollBoardNear,
-                        onMove = onMove
-                    )
-
-                    suspend fun AwaitPointerEventScope.panAndPinchBoardThenGlide(firstFingerDown: PointerInputChange? = null) {
-                        val pinchEnd = trackPinchAndPan(firstFingerDown) { centroid, pan, zoom ->
-                            viewport = viewport.pannedBy(pan).zoomedAround(centroid, zoom, density)
-                        }
-                        val isEditingText = editingNodeId != null || editingEdgeId != null
-                        when {
-                            !isEditingText && pinchEnd.tapFingerCount == UNDO_TAP_FINGER_COUNT -> viewModel.undo()
-                            !isEditingText && pinchEnd.tapFingerCount == REDO_TAP_FINGER_COUNT -> viewModel.redo()
-                            else -> glideBoard(pinchEnd.releaseVelocity)
-                        }
-                    }
-
-                    suspend fun AwaitPointerEventScope.drawLassoLoopOrPan(down: PointerInputChange) {
-                        startLassoLoop(down.position)
-                        val loopEnd = if (currentEvent.changes.count { it.pressed } >= 2) {
-                            OnePointerGestureEnd.SecondFingerDown
-                        } else {
-                            trackOnePointerUntilLift(down.id, scrollBoardNear = ::scrollBoardNear) { position, _ -> addLassoLoopPoint(position) }
-                        }
-                        if (loopEnd == OnePointerGestureEnd.Lifted) {
-                            finishLassoLoop()
-                        } else {
-                            lassoLoopPoints.clear()
-                            panAndPinchBoardThenGlide(firstFingerDown = down)
-                        }
-                    }
-
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        val touchStoppedAGlide = boardGlideAnimation.isRunning
-                        if (touchStoppedAGlide) zoomScope.launch { boardGlideAnimation.stop() }
-                        pastePillAnchor = null
-                        isToolPanelOpen = false
-                        if (activeTool == CanvasTool.SHAPES) dropActiveTool()
-                        if (down.isFromStylus) hasSeenStylus = true
-                        if (activeTool == CanvasTool.LASSO) {
-                            down.consume()
-                            val pressedInsideSelectedItems = isOverSelectedItems(down.position)
-                            when {
-                                pressedInsideSelectedItems -> dragSelectedItems(down.position)
-                                hasSeenStylus && !down.isFromStylus -> panAndPinchBoardThenGlide(firstFingerDown = down)
-                                else -> drawLassoLoopOrPan(down)
-                            }
-                            return@awaitEachGesture
-                        }
-                        if (activeTool.drawsOnBoard && hasSeenStylus && !down.isFromStylus) {
-                            down.consume()
-                            panAndPinchBoardThenGlide(firstFingerDown = down)
-                            return@awaitEachGesture
-                        }
-                        if (activeTool == CanvasTool.LINE) {
-                            down.consume()
-                            startLiveLine(down.position)
-                            val gestureEnd = if (currentEvent.changes.count { it.pressed } >= 2) {
-                                OnePointerGestureEnd.SecondFingerDown
-                            } else {
-                                trackOnePointerUntilLift(down.id) { position, _ -> moveLiveLineEnd(position) }
-                            }
-                            if (gestureEnd == OnePointerGestureEnd.Lifted) {
-                                finishLiveLine(viewConfiguration.touchSlop)
-                            } else {
-                                liveLine = null
-                                panAndPinchBoardThenGlide(firstFingerDown = down)
-                            }
-                            return@awaitEachGesture
-                        }
-                        if (activeTool.drawsOrErases) {
-                            down.consume()
-                            val strokeTool = activeTool.strokeTool
-                            var previousPosition = down.position
-                            if (strokeTool != null) {
-                                startLiveStroke(down.position, down.penPressure, strokeTool)
-                            } else {
-                                viewModel.beginUndoStep()
-                                eraseStrokesAlong(down.position, down.position)
-                            }
-                            val gestureEnd = if (currentEvent.changes.count { it.pressed } >= 2) {
-                                OnePointerGestureEnd.SecondFingerDown
-                            } else {
-                                trackOnePointerUntilLift(down.id) { position, pressure ->
-                                    if (strokeTool != null) {
-                                        addLiveStrokePoint(position, pressure)
-                                    } else {
-                                        eraseStrokesAlong(previousPosition, position)
-                                        previousPosition = position
-                                    }
-                                }
-                            }
-                            eraserScreenPosition = null
-                            if (strokeTool != null && gestureEnd == OnePointerGestureEnd.Lifted) finishLiveStroke() else liveStrokePoints.clear()
-                            if (gestureEnd == OnePointerGestureEnd.SecondFingerDown) panAndPinchBoardThenGlide(firstFingerDown = down)
-                            return@awaitEachGesture
-                        }
-                        val downPosition = down.position
-                        val tester = hitTester()
-                        val editingArea = tester.editingAreaOf(editingNodeId, TOUCH_RESIZE_GRAB_DISTANCE.toPx())
-                            ?: tester.labelAreaOfEdge(editingEdgeId)
-                        if (editingArea != null && editingArea.contains(downPosition)) return@awaitEachGesture
-
-                        down.consume()
-                        val downWorld = viewport.screenToWorld(downPosition, density)
-                        val singleSelectedIds = if (isSelectingMultiple) emptyList() else listOfNotNull(selection.singleSelectedNodeId)
-                        val handle = tester.handleAt(downPosition, singleSelectedIds, TOUCH_HANDLE_HIT_RADIUS.toPx())
-                        val resizeZone = if (handle == null && singleSelectedIds.isNotEmpty()) {
-                            tester.resizeZoneAt(downPosition, TOUCH_RESIZE_GRAB_DISTANCE.toPx(), onlyNodeIds = singleSelectedIds.toSet())
-                        } else {
-                            null
-                        }
-                        val pressedTextNode = tester.textNodeAt(downPosition)
-                        val pressedEdge = if (pressedTextNode == null) tester.edgeAt(downPosition, TOUCH_EDGE_HIT_DISTANCE.toPx()) else null
-                        val pressedGroup = if (pressedTextNode == null && pressedEdge == null) tester.groupAt(downPosition) else null
-                        val pressedNode = pressedTextNode ?: pressedGroup
-                        val pressedSelectionBox = isOverSelectionBox(downPosition)
-
-                        val touchStart = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                            awaitTouchStart(down.id, downPosition)
-                        } ?: CanvasTouchStart.LongPress
-
-                        when (touchStart) {
-                            CanvasTouchStart.Pinch -> panAndPinchBoardThenGlide(firstFingerDown = down.takeUnless { touchStoppedAGlide })
-
-                            CanvasTouchStart.Tap -> {
-                                if (touchStoppedAGlide) return@awaitEachGesture
-                                if (activeTool == CanvasTool.TEXT) {
-                                    startTextAt(downPosition)
-                                    return@awaitEachGesture
-                                }
-                                if (isSelectingMultiple) {
-                                    if (pressedNode != null) {
-                                        selection = selection.withNodeToggled(pressedNode.nodeId)
-                                        if (selection == CanvasSelection.None) isSelectingMultiple = false
-                                    } else if (!pressedSelectionBox) {
-                                        selection = CanvasSelection.None
-                                        isSelectingMultiple = false
-                                    }
-                                    return@awaitEachGesture
-                                }
-                                editingNodeId = null
-                                canvasFocusRequester.requestFocus()
-                                when {
-                                    pressedNode != null -> {
-                                        selection = CanvasSelection.Items(setOf(pressedNode.nodeId))
-                                        val pressedGroupTitle = pressedNode.isGroup && tester.groupTitleScreenRectOf(pressedNode).contains(downPosition)
-                                        val tapTargetKey = when {
-                                            !pressedNode.isGroup -> "box:${pressedNode.nodeId}"
-                                            pressedGroupTitle -> "group-title:${pressedNode.nodeId}"
-                                            else -> "group-body:${pressedNode.nodeId}"
-                                        }
-                                        if (registerTap(tapTargetKey, down.uptimeMillis, downPosition)) {
-                                            if (pressedNode.isGroup && !pressedGroupTitle) {
-                                                createBoxAt(downWorld, groupToGrowId = pressedNode.nodeId)
-                                            } else if (!pressedNode.isImage) {
-                                                editingNodeId = pressedNode.nodeId
-                                            }
-                                        }
-                                    }
-                                    pressedEdge != null -> {
-                                        if (selection == CanvasSelection.Edge(pressedEdge.edgeId)) {
-                                            editingEdgeId = pressedEdge.edgeId
-                                        } else {
-                                            selection = CanvasSelection.Edge(pressedEdge.edgeId)
-                                        }
-                                    }
-                                    else -> {
-                                        selection = CanvasSelection.None
-                                        if (registerTap("empty", down.uptimeMillis, downPosition)) {
-                                            createBoxAt(downWorld, groupToGrowId = null)
-                                        }
-                                    }
-                                }
-                            }
-
-                            CanvasTouchStart.LongPress -> {
-                                when {
-                                    pressedNode != null -> {
-                                        triggerHapticFeedback()
-                                        editingNodeId = null
-                                        val alreadySelectedNodeIds = if (isSelectingMultiple) selection.selectedNodeIds else emptySet()
-                                        val alreadySelectedStrokeIds = if (isSelectingMultiple) selection.selectedStrokeIds else emptySet()
-                                        selection = CanvasSelection.Items(alreadySelectedNodeIds + pressedNode.nodeId, alreadySelectedStrokeIds)
-                                        isSelectingMultiple = true
-                                        dragSelectedItems(downPosition)
-                                    }
-                                    pressedEdge != null -> {
-                                        triggerHapticFeedback()
-                                        editingNodeId = null
-                                        selection = CanvasSelection.Edge(pressedEdge.edgeId)
-                                        isSelectingMultiple = true
-                                    }
-                                    else -> showPasteOptionIfClipboardHasImage(downPosition)
-                                }
-                            }
-
-                            CanvasTouchStart.Drag -> {
-                                editingNodeId = null
-                                canvasFocusRequester.requestFocus()
-                                when {
-                                    handle != null -> {
-                                        val newEdgeEnd = CanvasDragPreview.DraggingEdgeEnd(
-                                            anchoredNodeId = handle.nodeId,
-                                            anchoredSide = handle.side,
-                                            isDraggingArrowHead = true,
-                                            looseEndWorld = downWorld
-                                        )
-                                        dragPreview = newEdgeEnd
-                                        trackTouchDrag { position ->
-                                            dragPreview = movedLooseEnd(newEdgeEnd, position)
-                                        }
-                                        val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
-                                        dragPreview = null
-                                        if (snapTarget != null) {
-                                            viewModel.createEdge(handle.nodeId, handle.side, snapTarget.nodeId, snapTarget.side)
-                                        }
-                                    }
-                                    resizeZone != null -> {
-                                        val (nodeToResize, grabbedEdges) = resizeZone
-                                        viewModel.beginUndoStep()
-                                        val startBounds = nodeToResize.worldRect
-                                        trackTouchDrag { position ->
-                                            val pointerTravel = viewport.screenToWorld(position, density) - downWorld
-                                            val newBounds = startBounds.resizedFor(nodeToResize, grabbedEdges, pointerTravel)
-                                            viewModel.setNodeBounds(nodeToResize.nodeId, newBounds)
-                                        }
-                                    }
-                                    pressedSelectionBox -> dragSelectedItems(downPosition)
-                                    pressedNode != null -> {
-                                        if (pressedNode.nodeId !in selection.selectedNodeIds) {
-                                            selection = CanvasSelection.Items(setOf(pressedNode.nodeId))
-                                            isSelectingMultiple = false
-                                        }
-                                        dragSelectedItems(downPosition)
-                                    }
-                                    pressedEdge != null -> {
-                                        selection = CanvasSelection.Edge(pressedEdge.edgeId)
-                                        isSelectingMultiple = false
-                                        val pressedCurve = screenCurveFor(pressedEdge, canvas.nodes.associateBy { it.nodeId }, viewport, density)
-                                        val grabbedArrowHead = (pressedCurve?.closestProgressTo(downPosition) ?: 1f) >= 0.5f
-                                        val detachedEnd = CanvasDragPreview.DraggingEdgeEnd(
-                                            anchoredNodeId = if (grabbedArrowHead) pressedEdge.fromNodeId else pressedEdge.toNodeId,
-                                            anchoredSide = if (grabbedArrowHead) pressedEdge.fromSide else pressedEdge.toSide,
-                                            isDraggingArrowHead = grabbedArrowHead,
-                                            looseEndWorld = downWorld,
-                                            detachedEdgeId = pressedEdge.edgeId
-                                        )
-                                        dragPreview = detachedEnd
-                                        trackTouchDrag { position ->
-                                            dragPreview = movedLooseEnd(detachedEnd, position)
-                                        }
-                                        val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
-                                        dragPreview = null
-                                        if (snapTarget != null) {
-                                            viewModel.reconnectEdge(pressedEdge.edgeId, grabbedArrowHead, snapTarget.nodeId, snapTarget.side)
-                                        }
-                                    }
-                                    else -> panAndPinchBoardThenGlide()
-                                }
-                            }
-                        }
-                    }
-                }
-                .pointerInput(noteId) {
-                    if (!isDesktopPlatform) return@pointerInput
-                    var lastClick: CanvasClick? = null
-
-                    fun registerClick(targetKey: String, uptimeMillis: Long, position: Offset): Boolean {
-                        val previousClick = lastClick
-                        val isDoubleClick = previousClick != null &&
-                            previousClick.targetKey == targetKey &&
-                            uptimeMillis - previousClick.uptimeMillis <= viewConfiguration.doubleTapTimeoutMillis &&
-                            (position - previousClick.position).getDistance() <= viewConfiguration.touchSlop * 2
-                        lastClick = if (isDoubleClick) null else CanvasClick(targetKey, uptimeMillis, position)
-                        return isDoubleClick
-                    }
-
-                    fun hitTester() = CanvasHitTester(canvas, viewport, density, edgeLabelSizes)
-
-                    fun groupTitleScreenRectOf(group: CanvasNodeEntity): Rect = hitTester().groupTitleScreenRectOf(group)
-
-                    fun textNodeAt(screenPoint: Offset, margin: Float = 0f): CanvasNodeEntity? =
-                        hitTester().textNodeAt(screenPoint, margin)
-
-                    fun groupAt(screenPoint: Offset, margin: Float = 0f): CanvasNodeEntity? =
-                        hitTester().groupAt(screenPoint, margin)
-
-                    fun nodeAt(screenPoint: Offset, margin: Float = 0f): CanvasNodeEntity? =
-                        hitTester().nodeAt(screenPoint, margin)
-
-                    fun handleAt(screenPoint: Offset): CanvasHandle? = hitTester().handleAt(
-                        screenPoint,
-                        candidateNodeIds = listOfNotNull(hoveredNodeId, selection.singleSelectedNodeId),
-                        hitRadius = HANDLE_HIT_RADIUS.toPx()
-                    )
-
-                    fun resizeZoneAt(screenPoint: Offset): Pair<CanvasNodeEntity, CanvasResizeEdges>? =
-                        hitTester().resizeZoneAt(screenPoint, RESIZE_GRAB_DISTANCE.toPx())
-
-                    fun edgeAt(screenPoint: Offset): CanvasEdgeEntity? =
-                        hitTester().edgeAt(screenPoint, EDGE_HIT_DISTANCE.toPx())
-
-                    fun snapTargetNear(screenPoint: Offset, anchoredNodeId: String): CanvasHandle? =
-                        hitTester().snapTargetNear(screenPoint, anchoredNodeId, EDGE_SNAP_RADIUS.toPx())
-
-                    fun movedLooseEnd(dragging: CanvasDragPreview.DraggingEdgeEnd, screenPoint: Offset) = dragging.copy(
-                        looseEndWorld = viewport.screenToWorld(screenPoint, density),
-                        snapTarget = snapTargetNear(screenPoint, dragging.anchoredNodeId)
-                    )
-
-                    suspend fun AwaitPointerEventScope.trackMouseDrag(onMove: (Offset) -> Unit) = trackDragUntilRelease(
-                        isStillHeld = { event -> event.changes.first().pressed },
-                        scrollBoardNear = ::scrollBoardNear,
-                        onMove = onMove
-                    )
-
-                    suspend fun AwaitPointerEventScope.drawShapeWithMouse(pressPosition: Offset, groupToGrowId: String?) {
-                        val pressWorld = viewport.screenToWorld(pressPosition, density)
-                        trackMouseDrag { position ->
-                            if (dragPreview != null || (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
-                                dragPreview = CanvasDragPreview.DrawingShape(pressWorld, viewport.screenToWorld(position, density))
-                            }
-                        }
-                        val drawnShape = dragPreview as? CanvasDragPreview.DrawingShape
-                        dragPreview = null
-                        if (drawnShape != null) {
-                            createAndEditNode(shapeToDraw.rectDrawnBetween(drawnShape.startWorld, drawnShape.currentWorld), shapeToDraw, groupToGrowId)
-                        } else {
-                            createBoxAt(pressWorld, groupToGrowId = groupToGrowId, shape = shapeToDraw)
-                        }
-                    }
-
-                    suspend fun AwaitPointerEventScope.panBoardWithMouse(pressPosition: Offset): Boolean {
-                        var previousPosition = pressPosition
-                        var movedPastClickDistance = false
-                        trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) { position ->
-                            if ((position - pressPosition).getDistance() > viewConfiguration.touchSlop) movedPastClickDistance = true
-                            viewport = viewport.pannedBy(position - previousPosition)
-                            previousPosition = position
-                        }
-                        return movedPastClickDistance
-                    }
-
-                    awaitEachGesture {
-                        val pressEvent = awaitPressWhileTrackingHoverAndWheel(
-                            onHover = { screenPoint ->
-                                if (activeTool.drawsOnBoard) {
-                                    hoveredNodeId = null
-                                    pointerIcon = PointerIcon.Crosshair
-                                    eraserScreenPosition = if (activeTool == CanvasTool.ERASER) screenPoint else null
-                                } else if (activeTool == CanvasTool.TEXT) {
-                                    hoveredNodeId = null
-                                    pointerIcon = PointerIcon.Text
-                                } else if (activeTool == CanvasTool.LASSO) {
-                                    hoveredNodeId = null
-                                    val isHoveringSelectedItems = screenPoint != null && isOverSelectedItems(screenPoint)
-                                    pointerIcon = if (isHoveringSelectedItems) PointerIcon.Hand else PointerIcon.Crosshair
-                                } else {
-                                    hoveredNodeId = screenPoint?.let { nodeAt(it, margin = HANDLE_HIT_RADIUS.toPx())?.nodeId }
-                                    val resizeEdges = screenPoint
-                                        ?.takeIf { handleAt(it) == null }
-                                        ?.let { resizeZoneAt(it)?.second }
-                                    val emptySpacePointerIcon = if (activeTool == CanvasTool.SHAPES) PointerIcon.Default else PointerIcon.Hand
-                                    pointerIcon = resizeEdges?.let { canvasResizePointerIcon(it) } ?: emptySpacePointerIcon
-                                }
-                            },
-                            onWheel = { event ->
-                                val wheelChange = event.changes.first()
-                                val wheelPixels = wheelChange.scrollDelta * WHEEL_PAN_PIXELS_PER_NOTCH * density
-                                val boxUnderPointer = textNodeAt(wheelChange.position)
-                                val boxScrollState = boxUnderPointer
-                                    ?.let { nodeScrollStates[it.nodeId] }
-                                    ?.takeIf { it.maxValue > 0 }
-                                when {
-                                    event.keyboardModifiers.isCtrlPressed -> {
-                                        animateZoom(WHEEL_ZOOM_STEP.pow(-wheelChange.scrollDelta.y), wheelChange.position)
-                                        true
-                                    }
-                                    boxUnderPointer != null && boxUnderPointer.nodeId == editingNodeId -> false
-                                    boxScrollState != null && wheelPixels.y != 0f -> {
-                                        boxScrollState.dispatchRawDelta(wheelPixels.y)
-                                        viewport = viewport.pannedBy(Offset(-wheelPixels.x, 0f))
-                                        true
-                                    }
-                                    else -> {
-                                        viewport = viewport.pannedBy(-wheelPixels)
-                                        true
-                                    }
-                                }
-                            }
-                        )
-                        val pressChange = pressEvent.changes.first()
-                        val pressPosition = pressChange.position
-
-                        if (pressEvent.buttons.isBackPressed || pressEvent.buttons.isForwardPressed) {
-                            if (horizontalScrollArrivesAsBackAndForwardButtons) {
-                                pressChange.consume()
-                                val scrollDirection = if (pressEvent.buttons.isBackPressed) -1f else 1f
-                                viewport = viewport.pannedBy(Offset(-scrollDirection * WHEEL_PAN_PIXELS_PER_NOTCH * density, 0f))
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        if (pressEvent.buttons.isTertiaryPressed) {
-                            var previousPosition = pressPosition
-                            pressChange.consume()
-                            trackDragUntilRelease(isStillHeld = { it.buttons.isTertiaryPressed }) { position ->
-                                viewport = viewport.pannedBy(position - previousPosition)
-                                previousPosition = position
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        if (activeTool.drawsOrErases && !pressEvent.buttons.isSecondaryPressed) {
-                            pressChange.consume()
-                            canvasFocusRequester.requestFocus()
-                            val strokeTool = activeTool.strokeTool
-                            if (strokeTool != null) {
-                                startLiveStroke(pressPosition, pressChange.penPressure, strokeTool)
-                                trackOnePointerUntilLift(pressChange.id) { position, pressure -> addLiveStrokePoint(position, pressure) }
-                                finishLiveStroke()
-                            } else {
-                                viewModel.beginUndoStep()
-                                var previousPosition = pressPosition
-                                eraseStrokesAlong(pressPosition, pressPosition)
-                                trackOnePointerUntilLift(pressChange.id) { position, _ ->
-                                    eraseStrokesAlong(previousPosition, position)
-                                    previousPosition = position
-                                }
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        if (activeTool == CanvasTool.LINE && !pressEvent.buttons.isSecondaryPressed) {
-                            pressChange.consume()
-                            canvasFocusRequester.requestFocus()
-                            startLiveLine(pressPosition)
-                            trackOnePointerUntilLift(pressChange.id) { position, _ -> moveLiveLineEnd(position) }
-                            finishLiveLine(viewConfiguration.touchSlop)
-                            return@awaitEachGesture
-                        }
-
-                        if (activeTool == CanvasTool.LASSO && !pressEvent.buttons.isSecondaryPressed) {
-                            pressChange.consume()
-                            canvasFocusRequester.requestFocus()
-                            if (isOverSelectedItems(pressPosition)) {
-                                dragSelectedItems(pressPosition)
-                            } else {
-                                startLassoLoop(pressPosition)
-                                trackOnePointerUntilLift(pressChange.id, scrollBoardNear = ::scrollBoardNear) { position, _ -> addLassoLoopPoint(position) }
-                                finishLassoLoop()
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        if (activeTool == CanvasTool.TEXT && !pressEvent.buttons.isSecondaryPressed) {
-                            pressChange.consume()
-                            trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) {}
-                            startTextAt(pressPosition)
-                            return@awaitEachGesture
-                        }
-
-                        val editingArea = hitTester().editingAreaOf(editingNodeId, RESIZE_GRAB_DISTANCE.toPx())
-                            ?: hitTester().labelAreaOfEdge(editingEdgeId)
-                        if (editingArea != null && editingArea.contains(pressPosition)) {
-                            return@awaitEachGesture
-                        }
-
-                        if (pressEvent.buttons.isSecondaryPressed) {
-                            val clickedTextNode = textNodeAt(pressPosition)
-                            val clickedEdge = if (clickedTextNode == null) edgeAt(pressPosition) else null
-                            val clickedGroup = if (clickedTextNode == null && clickedEdge == null) groupAt(pressPosition) else null
-                            val clickedNodeId = (clickedTextNode ?: clickedGroup)?.nodeId
-                            val clickedInsideSelectionBox = isOverSelectionBox(pressPosition)
-                            val clickedTarget = when {
-                                clickedNodeId != null && clickedNodeId in selection.selectedNodeIds -> selection
-                                clickedNodeId == null && clickedInsideSelectionBox -> selection
-                                clickedNodeId != null -> CanvasSelection.Items(setOf(clickedNodeId))
-                                clickedEdge != null -> CanvasSelection.Edge(clickedEdge.edgeId)
-                                else -> {
-                                    showPasteOptionIfClipboardHasImage(pressPosition)
-                                    return@awaitEachGesture
-                                }
-                            }
-                            pressChange.consume()
-                            editingNodeId = null
-                            selection = clickedTarget
-                            contextMenuRequest = CanvasContextMenuRequest(clickedTarget, pressPosition)
-                            return@awaitEachGesture
-                        }
-
-                        pressChange.consume()
-                        editingNodeId = null
-                        canvasFocusRequester.requestFocus()
-                        val pressWorld = viewport.screenToWorld(pressPosition, density)
-                        val isShiftPressed = pressEvent.keyboardModifiers.isShiftPressed
-
-                        val handle = handleAt(pressPosition)
-                        if (handle != null) {
-                            val newEdgeEnd = CanvasDragPreview.DraggingEdgeEnd(
-                                anchoredNodeId = handle.nodeId,
-                                anchoredSide = handle.side,
-                                isDraggingArrowHead = true,
-                                looseEndWorld = pressWorld
-                            )
-                            dragPreview = newEdgeEnd
-                            trackMouseDrag { position ->
-                                dragPreview = movedLooseEnd(newEdgeEnd, position)
-                            }
-                            val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
-                            dragPreview = null
-                            if (snapTarget != null) {
-                                viewModel.createEdge(handle.nodeId, handle.side, snapTarget.nodeId, snapTarget.side)
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        val resizeZone = if (isShiftPressed) null else resizeZoneAt(pressPosition)
-                        if (resizeZone != null) {
-                            val (nodeToResize, grabbedEdges) = resizeZone
-                            selection = CanvasSelection.Items(setOf(nodeToResize.nodeId))
-                            viewModel.beginUndoStep()
-                            val startBounds = nodeToResize.worldRect
-                            trackMouseDrag { position ->
-                                val pointerTravel = viewport.screenToWorld(position, density) - pressWorld
-                                val newBounds = startBounds.resizedFor(nodeToResize, grabbedEdges, pointerTravel)
-                                viewModel.setNodeBounds(nodeToResize.nodeId, newBounds)
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        val pressedTextNode = textNodeAt(pressPosition)
-                        val pressedEdge = if (pressedTextNode == null) edgeAt(pressPosition) else null
-                        val groupUnderPress = if (pressedTextNode == null && pressedEdge == null) groupAt(pressPosition) else null
-                        val isDrawingShapeInsideGroup = activeTool == CanvasTool.SHAPES && groupUnderPress != null &&
-                            !groupTitleScreenRectOf(groupUnderPress).contains(pressPosition)
-                        val pressedGroup = groupUnderPress.takeUnless { isDrawingShapeInsideGroup }
-                        val pressedNode = pressedTextNode ?: pressedGroup
-                        val pressedSelectionBox = isOverSelectionBox(pressPosition)
-
-                        if (pressedNode != null && isShiftPressed) {
-                            selection = selection.withNodeToggled(pressedNode.nodeId)
-                            trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) {}
-                            return@awaitEachGesture
-                        }
-
-                        if (pressedNode != null) {
-                            if (pressedNode.nodeId !in selection.selectedNodeIds && !pressedSelectionBox) {
-                                selection = CanvasSelection.Items(setOf(pressedNode.nodeId))
-                            }
-                            val hasMoved = dragSelectedItems(pressPosition)
-                            if (!hasMoved) {
-                                selection = CanvasSelection.Items(setOf(pressedNode.nodeId))
-                                val pressedGroupTitle = pressedNode.isGroup && groupTitleScreenRectOf(pressedNode).contains(pressPosition)
-                                val clickTargetKey = when {
-                                    !pressedNode.isGroup -> "box:${pressedNode.nodeId}"
-                                    pressedGroupTitle -> "group-title:${pressedNode.nodeId}"
-                                    else -> "group-body:${pressedNode.nodeId}"
-                                }
-                                if (registerClick(clickTargetKey, pressChange.uptimeMillis, pressPosition)) {
-                                    if (pressedNode.isGroup && !pressedGroupTitle) {
-                                        createBoxAt(pressWorld, groupToGrowId = pressedNode.nodeId)
-                                    } else if (!pressedNode.isImage) {
-                                        editingNodeId = pressedNode.nodeId
-                                    }
-                                }
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        if (pressedSelectionBox && !isShiftPressed) {
-                            dragSelectedItems(pressPosition)
-                            return@awaitEachGesture
-                        }
-
-                        if (pressedEdge != null) {
-                            val wasAlreadySelected = selection == CanvasSelection.Edge(pressedEdge.edgeId)
-                            selection = CanvasSelection.Edge(pressedEdge.edgeId)
-                            val pressedCurve = screenCurveFor(pressedEdge, canvas.nodes.associateBy { it.nodeId }, viewport, density)
-                            val grabbedArrowHead = (pressedCurve?.closestProgressTo(pressPosition) ?: 1f) >= 0.5f
-                            var detachedEnd: CanvasDragPreview.DraggingEdgeEnd? = null
-                            trackMouseDrag { position ->
-                                if (detachedEnd == null && (position - pressPosition).getDistance() > viewConfiguration.touchSlop) {
-                                    detachedEnd = CanvasDragPreview.DraggingEdgeEnd(
-                                        anchoredNodeId = if (grabbedArrowHead) pressedEdge.fromNodeId else pressedEdge.toNodeId,
-                                        anchoredSide = if (grabbedArrowHead) pressedEdge.fromSide else pressedEdge.toSide,
-                                        isDraggingArrowHead = grabbedArrowHead,
-                                        looseEndWorld = pressWorld,
-                                        detachedEdgeId = pressedEdge.edgeId
-                                    )
-                                }
-                                detachedEnd?.let { dragging -> dragPreview = movedLooseEnd(dragging, position) }
-                            }
-                            val snapTarget = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.snapTarget
-                            dragPreview = null
-                            if (snapTarget != null) {
-                                viewModel.reconnectEdge(pressedEdge.edgeId, grabbedArrowHead, snapTarget.nodeId, snapTarget.side)
-                            } else if (detachedEnd == null && wasAlreadySelected) {
-                                editingEdgeId = pressedEdge.edgeId
-                            }
-                            return@awaitEachGesture
-                        }
-
-                        if (!isShiftPressed) selection = CanvasSelection.None
-
-                        if (activeTool == CanvasTool.SHAPES) {
-                            drawShapeWithMouse(pressPosition, groupToGrowId = groupUnderPress?.nodeId)
-                            return@awaitEachGesture
-                        }
-
-                        val movedPastClickDistance = panBoardWithMouse(pressPosition)
-                        if (!movedPastClickDistance && registerClick("empty", pressChange.uptimeMillis, pressPosition)) {
-                            createBoxAt(pressWorld, groupToGrowId = null)
-                        }
-                    }
+                .pointerInput(board) {
+                    if (isDesktopPlatform) handleCanvasMouseGestures(board) else handleCanvasTouchGestures(board)
                 }
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                if (isDotGridVisible) drawDotGrid(viewport, pixelDensity, dotColor)
+                if (isDotGridVisible) drawDotGrid(board.viewport, pixelDensity, dotColor)
             }
 
-            canvas.nodes.filter { it.isGroup }.sortedByDescending { it.width * it.height }.forEach { group ->
+            board.canvas.nodes.filter { it.isGroup }.sortedByDescending { it.width * it.height }.forEach { group ->
                 key(group.nodeId) {
                     CanvasGroupCard(
                         group = group,
-                        viewport = viewport,
-                        isSelected = group.nodeId in selection.selectedNodeIds,
-                        isEditingTitle = editingNodeId == group.nodeId,
+                        viewport = board.viewport,
+                        isSelected = group.nodeId in board.selection.selectedNodeIds,
+                        isEditingTitle = board.editingNodeId == group.nodeId,
                         cursorColor = accentColor,
                         onTitleChange = { title -> viewModel.updateNodeText(group.nodeId, title) }
                     )
@@ -1517,13 +509,13 @@ fun CanvasScreen(
             }
 
             Canvas(Modifier.fillMaxSize()) {
-                val nodesById = canvas.nodes.associateBy { it.nodeId }
-                val draggingEdgeEnd = dragPreview as? CanvasDragPreview.DraggingEdgeEnd
-                val arrowSize = ARROW_SIZE.toPx() * viewport.zoom.coerceAtMost(1f)
-                canvas.edges.forEach { edge ->
+                val nodesById = board.canvas.nodes.associateBy { it.nodeId }
+                val draggingEdgeEnd = board.dragPreview as? CanvasDragPreview.DraggingEdgeEnd
+                val arrowSize = ARROW_SIZE.toPx() * board.viewport.zoom.coerceAtMost(1f)
+                board.canvas.edges.forEach { edge ->
                     if (edge.edgeId == draggingEdgeEnd?.detachedEdgeId) return@forEach
-                    val curve = screenCurveFor(edge, nodesById, viewport, pixelDensity) ?: return@forEach
-                    val isSelected = selection == CanvasSelection.Edge(edge.edgeId)
+                    val curve = screenCurveFor(edge, nodesById, board.viewport, pixelDensity) ?: return@forEach
+                    val isSelected = board.selection == CanvasSelection.Edge(edge.edgeId)
                     drawCanvasEdge(
                         curve = curve,
                         color = CanvasInkColor.named(edge.color)?.color ?: if (isSelected) accentColor else edgeColor,
@@ -1545,14 +537,14 @@ fun CanvasScreen(
                     } else {
                         edgeCurve(loosePoint, looseSide, anchoredPoint, preview.anchoredSide, controlDistance)
                     }
-                    drawCanvasEdge(worldCurve.toScreen(viewport, pixelDensity), CanvasSelectionColor, SELECTED_EDGE_STROKE_WIDTH.toPx(), arrowSize)
+                    drawCanvasEdge(worldCurve.toScreen(board.viewport, pixelDensity), CanvasSelectionColor, SELECTED_EDGE_STROKE_WIDTH.toPx(), arrowSize)
                 }
             }
 
-            val nodesById = canvas.nodes.associateBy { it.nodeId }
-            val detachedEdgeId = (dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.detachedEdgeId
-            canvas.edges.forEach { edge ->
-                val isEditingLabel = edge.edgeId == editingEdgeId
+            val nodesById = board.canvas.nodes.associateBy { it.nodeId }
+            val detachedEdgeId = (board.dragPreview as? CanvasDragPreview.DraggingEdgeEnd)?.detachedEdgeId
+            board.canvas.edges.forEach { edge ->
+                val isEditingLabel = edge.edgeId == board.editingEdgeId
                 val label = edge.label.orEmpty()
                 if (label.isBlank() && !isEditingLabel) return@forEach
                 if (edge.edgeId == detachedEdgeId) return@forEach
@@ -1561,28 +553,28 @@ fun CanvasScreen(
                     CanvasEdgeLabel(
                         text = label,
                         worldCenter = worldCurve.pointAt(0.5f),
-                        viewport = viewport,
-                        isSelected = selection == CanvasSelection.Edge(edge.edgeId),
+                        viewport = board.viewport,
+                        isSelected = board.selection == CanvasSelection.Edge(edge.edgeId),
                         isEditing = isEditingLabel,
                         cursorColor = accentColor,
                         onTextChange = { text -> viewModel.updateEdgeLabel(edge.edgeId, text) },
                         onDone = {
-                            editingEdgeId = null
-                            canvasFocusRequester.requestFocus()
+                            board.editingEdgeId = null
+                            board.canvasFocusRequester.requestFocus()
                         },
-                        onSizeMeasured = { worldSize -> edgeLabelSizes[edge.edgeId] = worldSize }
+                        onSizeMeasured = { worldSize -> board.edgeLabelSizes[edge.edgeId] = worldSize }
                     )
                 }
             }
 
-            canvas.nodes.filter { !it.isGroup }.forEach { node ->
+            board.canvas.nodes.filter { !it.isGroup }.forEach { node ->
                 key(node.nodeId) {
                     if (node.isFreeText) {
                         CanvasFreeTextCard(
                             node = node,
-                            viewport = viewport,
-                            isSelected = node.nodeId in selection.selectedNodeIds,
-                            isEditing = editingNodeId == node.nodeId,
+                            viewport = board.viewport,
+                            isSelected = node.nodeId in board.selection.selectedNodeIds,
+                            isEditing = board.editingNodeId == node.nodeId,
                             cursorColor = accentColor,
                             onTextChange = { text -> viewModel.updateNodeText(node.nodeId, text) },
                             onSizeMeasured = { width, height -> viewModel.setFreeTextSize(node.nodeId, width, height) }
@@ -1590,16 +582,16 @@ fun CanvasScreen(
                     } else if (node.isImage) {
                         CanvasImageCard(
                             node = node,
-                            viewport = viewport,
-                            isSelected = node.nodeId in selection.selectedNodeIds
+                            viewport = board.viewport,
+                            isSelected = node.nodeId in board.selection.selectedNodeIds
                         )
                     } else {
                         CanvasNodeCard(
                             node = node,
-                            viewport = viewport,
-                            isSelected = node.nodeId in selection.selectedNodeIds,
-                            isEditing = editingNodeId == node.nodeId,
-                            scrollState = nodeScrollStates.getOrPut(node.nodeId) { ScrollState(initial = 0) },
+                            viewport = board.viewport,
+                            isSelected = node.nodeId in board.selection.selectedNodeIds,
+                            isEditing = board.editingNodeId == node.nodeId,
+                            scrollState = board.nodeScrollStates.getOrPut(node.nodeId) { ScrollState(initial = 0) },
                             cursorColor = accentColor,
                             onTextChange = { text -> viewModel.updateNodeText(node.nodeId, text) },
                             onTextHeightMeasured = { textHeight -> viewModel.growNodeToFitText(node.nodeId, textHeight) }
@@ -1609,14 +601,14 @@ fun CanvasScreen(
             }
 
             Canvas(Modifier.fillMaxSize()) {
-                strokeCache.forgetStrokesNotIn(canvas.strokes)
-                val pixelsPerUnit = viewport.pixelsPerUnit(pixelDensity)
+                board.strokeCache.forgetStrokesNotIn(board.canvas.strokes)
+                val pixelsPerUnit = board.viewport.pixelsPerUnit(pixelDensity)
                 val visibleBoardArea = Rect(
-                    topLeft = viewport.screenToWorld(Offset.Zero, pixelDensity),
-                    bottomRight = viewport.screenToWorld(Offset(size.width, size.height), pixelDensity)
+                    topLeft = board.viewport.screenToWorld(Offset.Zero, pixelDensity),
+                    bottomRight = board.viewport.screenToWorld(Offset(size.width, size.height), pixelDensity)
                 )
-                val (highlighterStrokes, penStrokes) = canvas.strokes
-                    .filter { stroke -> strokeCache.boundsOnBoard(stroke).overlaps(visibleBoardArea) }
+                val (highlighterStrokes, penStrokes) = board.canvas.strokes
+                    .filter { stroke -> board.strokeCache.boundsOnBoard(stroke).overlaps(visibleBoardArea) }
                     .partition { it.tool == CanvasStrokeTool.HIGHLIGHTER }
 
                 val highlighterAlpha = if (isDarkTheme) HIGHLIGHTER_ALPHA_IN_DARK_THEME else HIGHLIGHTER_ALPHA_IN_LIGHT_THEME
@@ -1625,50 +617,50 @@ fun CanvasScreen(
                     highlightBackgroundFor(colorName, isDarkTheme).copy(alpha = highlighterAlpha * opacity)
 
                 fun DrawScope.drawLiveStrokeIfUsing(tool: CanvasStrokeTool, color: Color) {
-                    if (liveStrokeTool != tool || liveStrokePoints.isEmpty()) return
-                    val style = styleFor(tool)
-                    val outline = canvasStrokeOutline(liveStrokePoints, style.width, style.usesPressure, isComplete = false)
+                    if (board.liveStrokeTool != tool || board.liveStrokePoints.isEmpty()) return
+                    val style = board.styleFor(tool)
+                    val outline = canvasStrokeOutline(board.liveStrokePoints, style.width, style.usesPressure, isComplete = false)
                     drawPath(outline.toSmoothPath(), color)
                 }
 
                 withTransform({
-                    translate(viewport.panOffset.x, viewport.panOffset.y)
+                    translate(board.viewport.panOffset.x, board.viewport.panOffset.y)
                     scale(pixelsPerUnit, pixelsPerUnit, pivot = Offset.Zero)
                 }) {
                     highlighterStrokes.forEach { stroke ->
-                        translate(stroke.x, stroke.y) { drawPath(strokeCache.pathFor(stroke), highlighterColorFor(stroke.color, stroke.opacity)) }
+                        translate(stroke.x, stroke.y) { drawPath(board.strokeCache.pathFor(stroke), highlighterColorFor(stroke.color, stroke.opacity)) }
                     }
-                    drawLiveStrokeIfUsing(CanvasStrokeTool.HIGHLIGHTER, highlighterColorFor(highlighterStyle.colorName, highlighterStyle.opacity))
+                    drawLiveStrokeIfUsing(CanvasStrokeTool.HIGHLIGHTER, highlighterColorFor(board.highlighterStyle.colorName, board.highlighterStyle.opacity))
                     penStrokes.forEach { stroke ->
                         val inkColor = penInkColorFor(stroke.color, stroke.opacity)
                         if (stroke.tool == CanvasStrokeTool.LINE) {
-                            strokeCache.lineEndsOf(stroke)?.let { (lineStart, lineEnd) ->
+                            board.strokeCache.lineEndsOf(stroke)?.let { (lineStart, lineEnd) ->
                                 drawCanvasLine(lineStart, lineEnd, stroke.width, inkColor, stroke.linePattern, stroke.hasArrowHead)
                             }
                         } else {
-                            translate(stroke.x, stroke.y) { drawPath(strokeCache.pathFor(stroke), inkColor) }
+                            translate(stroke.x, stroke.y) { drawPath(board.strokeCache.pathFor(stroke), inkColor) }
                         }
                     }
-                    liveLine?.let { (lineStart, lineEnd) ->
+                    board.liveLine?.let { (lineStart, lineEnd) ->
                         drawCanvasLine(
                             start = lineStart,
                             end = lineEnd,
-                            width = lineStrokeStyle.width,
-                            color = penInkColorFor(lineStrokeStyle.colorName, lineStrokeStyle.opacity),
-                            pattern = lineStyle.pattern,
-                            hasArrowHead = lineStyle.hasArrowHead
+                            width = board.lineStrokeStyle.width,
+                            color = penInkColorFor(board.lineStrokeStyle.colorName, board.lineStrokeStyle.opacity),
+                            pattern = board.lineStyle.pattern,
+                            hasArrowHead = board.lineStyle.hasArrowHead
                         )
                     }
-                    drawLiveStrokeIfUsing(CanvasStrokeTool.PEN, penInkColorFor(penStyle.colorName, penStyle.opacity))
+                    drawLiveStrokeIfUsing(CanvasStrokeTool.PEN, penInkColorFor(board.penStyle.colorName, board.penStyle.opacity))
                 }
-                eraserScreenPosition?.let { center ->
-                    drawCircle(color = handleBorderColor, radius = eraserRadiusInPixels(), center = center, style = Stroke(width = 1.dp.toPx()))
+                board.eraserScreenPosition?.let { center ->
+                    drawCircle(color = handleBorderColor, radius = board.eraserRadiusInPixels(), center = center, style = Stroke(width = 1.dp.toPx()))
                 }
             }
 
             Canvas(Modifier.fillMaxSize()) {
-                (dragPreview as? CanvasDragPreview.DrawingShape)?.let { preview ->
-                    val screenRect = viewport.worldRectToScreen(shapeToDraw.rectDrawnBetween(preview.startWorld, preview.currentWorld), pixelDensity)
+                (board.dragPreview as? CanvasDragPreview.DrawingShape)?.let { preview ->
+                    val screenRect = board.viewport.worldRectToScreen(board.shapeToDraw.rectDrawnBetween(preview.startWorld, preview.currentWorld), pixelDensity)
                     drawRect(
                         color = accentColor,
                         topLeft = screenRect.topLeft,
@@ -1676,43 +668,43 @@ fun CanvasScreen(
                         style = Stroke(width = EDGE_STROKE_WIDTH.toPx())
                     )
                 }
-                if (lassoLoopPoints.size >= 2) {
+                if (board.lassoLoopPoints.size >= 2) {
                     val loopPath = Path()
-                    lassoLoopPoints.forEachIndexed { index, worldPoint ->
-                        val screenPoint = viewport.worldToScreen(worldPoint, pixelDensity)
+                    board.lassoLoopPoints.forEachIndexed { index, worldPoint ->
+                        val screenPoint = board.viewport.worldToScreen(worldPoint, pixelDensity)
                         if (index == 0) loopPath.moveTo(screenPoint.x, screenPoint.y) else loopPath.lineTo(screenPoint.x, screenPoint.y)
                     }
                     drawPath(loopPath, CanvasSelectionColor, style = dashedSelectionLine())
                 }
-                visibleSelectionBoxOnScreen()?.let { selectionBox -> drawSelectionBox(selectionBox) }
-                val draggingEdgeEnd = dragPreview as? CanvasDragPreview.DraggingEdgeEnd
+                board.visibleSelectionBoxOnScreen()?.let { selectionBox -> drawSelectionBox(selectionBox) }
+                val draggingEdgeEnd = board.dragPreview as? CanvasDragPreview.DraggingEdgeEnd
                 val handleRadius = (if (isDesktopPlatform) HANDLE_RADIUS else TOUCH_HANDLE_RADIUS).toPx()
-                val handleNodeIds = listOfNotNull(hoveredNodeId, selection.singleSelectedNodeId.takeUnless { isSelectingMultiple })
+                val handleNodeIds = listOfNotNull(board.hoveredNodeId, board.selection.singleSelectedNodeId.takeUnless { board.isSelectingMultiple })
                 val nodesShowingHandles = if (draggingEdgeEnd != null) {
-                    canvas.nodes.filter { it.nodeId != draggingEdgeEnd.anchoredNodeId }
+                    board.canvas.nodes.filter { it.nodeId != draggingEdgeEnd.anchoredNodeId }
                 } else {
-                    canvas.nodes.filter { it.nodeId in handleNodeIds && it.nodeId != editingNodeId }
+                    board.canvas.nodes.filter { it.nodeId in handleNodeIds && it.nodeId != board.editingNodeId }
                 }
                 nodesShowingHandles.forEach { node ->
                     CanvasSide.entries.forEach { side ->
-                        val center = viewport.worldToScreen(node.anchorOn(side), pixelDensity)
+                        val center = board.viewport.worldToScreen(node.anchorOn(side), pixelDensity)
                         drawCircle(color = handleFillColor, radius = handleRadius, center = center)
                         drawCircle(color = handleBorderColor, radius = handleRadius, center = center, style = Stroke(width = 1.dp.toPx()))
                     }
                 }
                 draggingEdgeEnd?.snapTarget?.let { snapTarget ->
-                    val snappedNode = canvas.nodes.firstOrNull { it.nodeId == snapTarget.nodeId } ?: return@let
-                    val center = viewport.worldToScreen(snappedNode.anchorOn(snapTarget.side), pixelDensity)
+                    val snappedNode = board.canvas.nodes.firstOrNull { it.nodeId == snapTarget.nodeId } ?: return@let
+                    val center = board.viewport.worldToScreen(snappedNode.anchorOn(snapTarget.side), pixelDensity)
                     drawCircle(color = CanvasSelectionColor, radius = handleRadius * SNAPPED_HANDLE_SCALE, center = center)
                 }
             }
         }
 
-        val selectedNode = selection.singleSelectedNodeId?.let { nodeId -> canvas.nodes.firstOrNull { it.nodeId == nodeId } }
-        val isTypingInFreeText = selectedNode != null && selectedNode.isFreeText && editingNodeId == selectedNode.nodeId
-        if (selectedNode != null && dragPreview == null && !isSelectingMultiple && !isTypingInFreeText) {
+        val selectedNode = board.selection.singleSelectedNodeId?.let { nodeId -> board.canvas.nodes.firstOrNull { it.nodeId == nodeId } }
+        val isTypingInFreeText = selectedNode != null && selectedNode.isFreeText && board.editingNodeId == selectedNode.nodeId
+        if (selectedNode != null && board.dragPreview == null && !board.isSelectingMultiple && !isTypingInFreeText) {
             val pillAnchorWorldRect = if (selectedNode.isGroup) selectedNode.groupTitleWorldRect else selectedNode.worldRect
-            val pillAnchorRect = viewport.worldRectToScreen(pillAnchorWorldRect, pixelDensity)
+            val pillAnchorRect = board.viewport.worldRectToScreen(pillAnchorWorldRect, pixelDensity)
             CanvasSelectionPill(
                 boxTopCenterOnScreen = Offset(pillAnchorRect.center.x, pillAnchorRect.top),
                 currentColorName = selectedNode.color,
@@ -1722,18 +714,18 @@ fun CanvasScreen(
             )
         }
 
-        val selectedEdge = (selection as? CanvasSelection.Edge)?.let { edgeSelection -> canvas.edges.firstOrNull { it.edgeId == edgeSelection.edgeId } }
-        val selectedEdgeCurve = selectedEdge?.let { edge -> worldCurveFor(edge, canvas.nodes.associateBy { it.nodeId }) }
-        if (selectedEdge != null && selectedEdgeCurve != null && dragPreview == null && !isSelectingMultiple) {
-            val showsLabel = !selectedEdge.label.isNullOrBlank() || editingEdgeId == selectedEdge.edgeId
-            val labelSize = edgeLabelSizes[selectedEdge.edgeId]?.takeIf { showsLabel }
+        val selectedEdge = (board.selection as? CanvasSelection.Edge)?.let { edgeSelection -> board.canvas.edges.firstOrNull { it.edgeId == edgeSelection.edgeId } }
+        val selectedEdgeCurve = selectedEdge?.let { edge -> worldCurveFor(edge, board.canvas.nodes.associateBy { it.nodeId }) }
+        if (selectedEdge != null && selectedEdgeCurve != null && board.dragPreview == null && !board.isSelectingMultiple) {
+            val showsLabel = !selectedEdge.label.isNullOrBlank() || board.editingEdgeId == selectedEdge.edgeId
+            val labelSize = board.edgeLabelSizes[selectedEdge.edgeId]?.takeIf { showsLabel }
             val pillAnchorWorld = if (labelSize != null) {
                 edgeLabelWorldRect(selectedEdgeCurve, labelSize).topCenter
             } else {
                 selectedEdgeCurve.pointAt(0.5f)
             }
             CanvasEdgeSelectionPill(
-                anchorOnScreen = viewport.worldToScreen(pillAnchorWorld, pixelDensity),
+                anchorOnScreen = board.viewport.worldToScreen(pillAnchorWorld, pixelDensity),
                 currentColorName = selectedEdge.color,
                 currentLinePattern = selectedEdge.linePattern,
                 onDelete = { deleteItems(CanvasSelection.Edge(selectedEdge.edgeId)) },
@@ -1742,27 +734,27 @@ fun CanvasScreen(
             )
         }
 
-        contextMenuRequest?.let { request ->
+        board.contextMenuRequest?.let { request ->
             CanvasContextMenu(
                 anchorOnScreen = request.anchorOnScreen,
                 options = if (request.target == CanvasSelection.None) {
-                    val pasteWorldCenter = viewport.screenToWorld(request.anchorOnScreen, pixelDensity)
+                    val pasteWorldCenter = board.viewport.screenToWorld(request.anchorOnScreen, pixelDensity)
                     listOf(CanvasMenuOption(Res.string.canvas_paste_image, Res.drawable.image) { viewModel.pasteImageFromClipboard(pasteWorldCenter) })
                 } else {
                     contextMenuOptionsFor(request.target)
                 },
-                onDismiss = { contextMenuRequest = null }
+                onDismiss = { board.contextMenuRequest = null }
             )
         }
 
         if (isAddingImage) CanvasAddingImageOverlay()
 
-        pastePillAnchor?.let { anchor ->
+        board.pastePillAnchor?.let { anchor ->
             CanvasPastePill(
                 anchorOnScreen = anchor,
                 onPaste = {
-                    pastePillAnchor = null
-                    viewModel.pasteImageFromClipboard(viewport.screenToWorld(anchor, pixelDensity))
+                    board.pastePillAnchor = null
+                    viewModel.pasteImageFromClipboard(board.viewport.screenToWorld(anchor, pixelDensity))
                 }
             )
         }
@@ -1772,12 +764,12 @@ fun CanvasScreen(
             val drawingFadeModifier = Modifier.graphicsLayer { alpha = drawingControlsAlpha.value }
 
             fun undoCanvasStep() {
-                editingNodeId = null
+                board.editingNodeId = null
                 viewModel.undo()
             }
 
             fun redoCanvasStep() {
-                editingNodeId = null
+                board.editingNodeId = null
                 viewModel.redo()
             }
 
@@ -1787,115 +779,115 @@ fun CanvasScreen(
             }
 
             fun chooseTool(tool: CanvasTool) {
-                activeTool = if (activeTool == tool || tool == CanvasTool.IMAGE) null else tool
-                isToolPanelOpen = !isDesktopPlatform && activeTool == CanvasTool.SHAPES
-                editingNodeId = null
-                selection = CanvasSelection.None
-                isSelectingMultiple = false
-                hoveredNodeId = null
-                eraserScreenPosition = null
-                pointerIcon = when {
-                    activeTool.drawsOnBoard || activeTool == CanvasTool.LASSO -> PointerIcon.Crosshair
-                    activeTool == CanvasTool.TEXT -> PointerIcon.Text
+                board.activeTool = if (board.activeTool == tool || tool == CanvasTool.IMAGE) null else tool
+                board.isToolPanelOpen = !isDesktopPlatform && board.activeTool == CanvasTool.SHAPES
+                board.editingNodeId = null
+                board.selection = CanvasSelection.None
+                board.isSelectingMultiple = false
+                board.hoveredNodeId = null
+                board.eraserScreenPosition = null
+                board.pointerIcon = when {
+                    board.activeTool.drawsOnBoard || board.activeTool == CanvasTool.LASSO -> PointerIcon.Crosshair
+                    board.activeTool == CanvasTool.TEXT -> PointerIcon.Text
                     else -> PointerIcon.Default
                 }
-                canvasFocusRequester.requestFocus()
+                board.canvasFocusRequester.requestFocus()
                 if (tool == CanvasTool.IMAGE) {
                     pickImages()
                 }
             }
 
-            val selectedFreeText = selection.singleSelectedNodeId?.let { nodeId ->
-                canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isFreeText }
+            val selectedFreeText = board.selection.singleSelectedNodeId?.let { nodeId ->
+                board.canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isFreeText }
             }
-            val hasCardToOpen = activeTool.hasToolSettings() || selectedFreeText != null
+            val hasCardToOpen = board.activeTool.hasToolSettings() || selectedFreeText != null
             LaunchedEffect(hasCardToOpen) {
-                if (!hasCardToOpen) isToolPanelOpen = false
+                if (!hasCardToOpen) board.isToolPanelOpen = false
             }
 
             val toolCards: @Composable (Modifier, Boolean) -> Unit = { cardModifier, areCardsOpen ->
                 AnimatedVisibility(
-                    visible = activeTool == CanvasTool.PEN && areCardsOpen,
+                    visible = board.activeTool == CanvasTool.PEN && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasStrokeStylePanel(
                         tool = CanvasStrokeTool.PEN,
-                        style = penStyle,
+                        style = board.penStyle,
                         hazeState = hazeState,
-                        onStyleChange = { newStyle -> penStyle = newStyle },
-                        onInteractionFinished = { canvasFocusRequester.requestFocus() }
+                        onStyleChange = { newStyle -> board.penStyle = newStyle },
+                        onInteractionFinished = { board.canvasFocusRequester.requestFocus() }
                     )
                 }
                 AnimatedVisibility(
-                    visible = activeTool == CanvasTool.HIGHLIGHTER && areCardsOpen,
+                    visible = board.activeTool == CanvasTool.HIGHLIGHTER && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasStrokeStylePanel(
                         tool = CanvasStrokeTool.HIGHLIGHTER,
-                        style = highlighterStyle,
+                        style = board.highlighterStyle,
                         hazeState = hazeState,
-                        onStyleChange = { newStyle -> highlighterStyle = newStyle },
-                        onInteractionFinished = { canvasFocusRequester.requestFocus() }
+                        onStyleChange = { newStyle -> board.highlighterStyle = newStyle },
+                        onInteractionFinished = { board.canvasFocusRequester.requestFocus() }
                     )
                 }
                 AnimatedVisibility(
-                    visible = (activeTool == CanvasTool.TEXT || selectedFreeText != null) && areCardsOpen,
+                    visible = (board.activeTool == CanvasTool.TEXT || selectedFreeText != null) && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasTextStylePanel(
-                        style = selectedFreeText?.textStyle ?: textToolStyle,
+                        style = selectedFreeText?.textStyle ?: board.textToolStyle,
                         hazeState = hazeState,
                         onStyleChange = { newStyle ->
-                            textToolStyle = newStyle
+                            board.textToolStyle = newStyle
                             selectedFreeText?.let { viewModel.setFreeTextStyle(it.nodeId, newStyle) }
                         }
                     )
                 }
                 AnimatedVisibility(
-                    visible = activeTool == CanvasTool.LINE && areCardsOpen,
+                    visible = board.activeTool == CanvasTool.LINE && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasLinePanel(
-                        selectedStyle = lineStyle,
-                        strokeStyle = lineStrokeStyle,
+                        selectedStyle = board.lineStyle,
+                        strokeStyle = board.lineStrokeStyle,
                         hazeState = hazeState,
-                        onStyleChange = { newStyle -> lineStyle = newStyle },
-                        onStrokeStyleChange = { newStyle -> lineStrokeStyle = newStyle }
+                        onStyleChange = { newStyle -> board.lineStyle = newStyle },
+                        onStrokeStyleChange = { newStyle -> board.lineStrokeStyle = newStyle }
                     )
                 }
                 AnimatedVisibility(
-                    visible = activeTool == CanvasTool.SHAPES && areCardsOpen,
+                    visible = board.activeTool == CanvasTool.SHAPES && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasShapePanel(
                         hazeState = hazeState,
-                        selectedShape = if (isDesktopPlatform) shapeToDraw else null,
+                        selectedShape = if (isDesktopPlatform) board.shapeToDraw else null,
                         onShapeSelected = { shape ->
-                            if (isDesktopPlatform) shapeToDraw = shape else placeShapeAtBoardCenter(shape)
+                            if (isDesktopPlatform) board.shapeToDraw = shape else placeShapeAtBoardCenter(shape)
                         }
                     )
                 }
                 AnimatedVisibility(
-                    visible = activeTool == CanvasTool.ERASER && areCardsOpen,
+                    visible = board.activeTool == CanvasTool.ERASER && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasEraserSizePanel(
-                        radius = eraserRadius,
+                        radius = board.eraserRadius,
                         hazeState = hazeState,
-                        onRadiusChange = { newRadius -> eraserRadius = newRadius },
-                        onInteractionFinished = { canvasFocusRequester.requestFocus() }
+                        onRadiusChange = { newRadius -> board.eraserRadius = newRadius },
+                        onInteractionFinished = { board.canvasFocusRequester.requestFocus() }
                     )
                 }
             }
@@ -1915,18 +907,18 @@ fun CanvasScreen(
                     areControlsVisible = areControlsVisible,
                     areControlsHidden = areControlsHidden,
                     drawingFadeModifier = drawingFadeModifier,
-                    boardHeight = with(LocalDensity.current) { boardSize.height.toDp() },
-                    activeTool = activeTool,
+                    boardHeight = with(LocalDensity.current) { board.boardSize.height.toDp() },
+                    activeTool = board.activeTool,
                     isDotGridVisible = isDotGridVisible,
                     onToggleDotGrid = { toggleDotGrid() },
-                    onZoomIn = { zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
-                    onZoomOut = { zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
-                    onShowBusiestArea = { showBusiestArea() },
+                    onZoomIn = { board.zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
+                    onZoomOut = { board.zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
+                    onShowBusiestArea = { board.showBusiestArea() },
                     onUndo = { undoCanvasStep() },
                     onRedo = { redoCanvasStep() },
                     onMoveClick = {
-                        dropActiveTool()
-                        canvasFocusRequester.requestFocus()
+                        board.dropActiveTool()
+                        board.canvasFocusRequester.requestFocus()
                     },
                     onToolClick = { tool -> chooseTool(tool) },
                     toolCards = toolCards
@@ -1946,43 +938,43 @@ fun CanvasScreen(
                     onHideControls = { areControlsHidden = true },
                     onShowControls = { areControlsHidden = false },
                     drawingFadeModifier = drawingFadeModifier,
-                    boardWidthPx = boardSize.width,
-                    zoomPercent = { (viewport.zoom * 100).roundToInt() },
-                    onZoomIn = { zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
-                    onZoomOut = { zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
-                    onShowBusiestArea = { showBusiestArea() },
+                    boardWidthPx = board.boardSize.width,
+                    zoomPercent = { (board.viewport.zoom * 100).roundToInt() },
+                    onZoomIn = { board.zoomAroundBoardCenter(ZOOM_BUTTON_STEP) },
+                    onZoomOut = { board.zoomAroundBoardCenter(1f / ZOOM_BUTTON_STEP) },
+                    onShowBusiestArea = { board.showBusiestArea() },
                     isDotGridVisible = isDotGridVisible,
                     onToggleDotGrid = { toggleDotGrid() },
                     onUndo = { undoCanvasStep() },
                     onRedo = { redoCanvasStep() },
-                    activeTool = activeTool,
-                    isEditingText = editingNodeId != null,
+                    activeTool = board.activeTool,
+                    isEditingText = board.editingNodeId != null,
                     isToolListOpen = isToolListOpen,
-                    isToolPanelOpen = isToolPanelOpen,
+                    isToolPanelOpen = board.isToolPanelOpen,
                     hasCardToOpen = hasCardToOpen,
                     onToolButtonClick = {
                         isToolListOpen = !isToolListOpen
-                        isToolPanelOpen = false
+                        board.isToolPanelOpen = false
                     },
                     onToolSettingsClick = {
                         isToolListOpen = false
-                        isToolPanelOpen = !isToolPanelOpen
+                        board.isToolPanelOpen = !board.isToolPanelOpen
                     },
                     onCloseToolCards = { closeToolCards() },
                     onMovePicked = {
                         isToolListOpen = false
-                        dropActiveTool()
+                        board.dropActiveTool()
                     },
                     onToolPicked = { tool ->
                         isToolListOpen = false
                         chooseTool(tool)
                     },
-                    isSelectionBarVisible = isSelectingMultiple && selection != CanvasSelection.None,
-                    selectedCount = if (selection is CanvasSelection.Edge) 1 else selection.selectedItemCount,
-                    selectionOptions = contextMenuOptionsFor(selection).map { option ->
+                    isSelectionBarVisible = board.isSelectingMultiple && board.selection != CanvasSelection.None,
+                    selectedCount = if (board.selection is CanvasSelection.Edge) 1 else board.selection.selectedItemCount,
+                    selectionOptions = contextMenuOptionsFor(board.selection).map { option ->
                         option.copy(onClick = {
                             option.onClick()
-                            isSelectingMultiple = selection.showsSelectionBox
+                            board.isSelectingMultiple = board.selection.showsSelectionBox
                         })
                     },
                     onCloseSelection = { leaveEditingAndSelection() },
@@ -2301,165 +1293,18 @@ private fun CanvasNodeTextField(
     )
 }
 
-private suspend fun AwaitPointerEventScope.awaitPressWhileTrackingHoverAndWheel(
-    onHover: (Offset?) -> Unit,
-    onWheel: (PointerEvent) -> Boolean
-): PointerEvent {
-    while (true) {
-        val event = awaitPointerEvent(PointerEventPass.Initial)
-        when (event.type) {
-            PointerEventType.Press -> return event
-            PointerEventType.Scroll -> {
-                if (onWheel(event)) event.changes.forEach { it.consume() }
-            }
-            PointerEventType.Exit -> onHover(null)
-            else -> onHover(event.changes.first().position)
-        }
-    }
-}
-
-private enum class CanvasTouchStart { Tap, Drag, LongPress, Pinch }
-
-private enum class OnePointerGestureEnd { Lifted, SecondFingerDown }
-
-private val CanvasTool?.strokeTool: CanvasStrokeTool?
+internal val CanvasTool?.strokeTool: CanvasStrokeTool?
     get() = when (this) {
         CanvasTool.PEN -> CanvasStrokeTool.PEN
         CanvasTool.HIGHLIGHTER -> CanvasStrokeTool.HIGHLIGHTER
         else -> null
     }
 
-private val CanvasTool?.drawsOrErases: Boolean
+internal val CanvasTool?.drawsOrErases: Boolean
     get() = strokeTool != null || this == CanvasTool.ERASER
 
-private val CanvasTool?.drawsOnBoard: Boolean
+internal val CanvasTool?.drawsOnBoard: Boolean
     get() = drawsOrErases || this == CanvasTool.LINE
-
-private val PointerInputChange.isFromStylus: Boolean
-    get() = type == PointerType.Stylus || type == PointerType.Eraser
-
-private val PointerInputChange.penPressure: Float?
-    get() = if (type == PointerType.Stylus) pressure else null
-
-private suspend fun AwaitPointerEventScope.trackOnePointerUntilLift(
-    pointerId: PointerId,
-    scrollBoardNear: ((pointer: Offset, elapsedMillis: Long) -> Boolean)? = null,
-    onMove: (position: Offset, pressure: Float?) -> Unit
-): OnePointerGestureEnd {
-    val autoscroll = DragAutoscroll()
-    while (true) {
-        val event = awaitPointerEventWhileAutoscrolling(autoscroll, scrollBoardNear) { pointer -> onMove(pointer, null) } ?: continue
-        event.changes.forEach { it.consume() }
-        if (event.changes.count { it.pressed } >= 2) return OnePointerGestureEnd.SecondFingerDown
-        val change = event.changes.firstOrNull { it.id == pointerId } ?: return OnePointerGestureEnd.Lifted
-        change.historical.forEach { onMove(it.position, change.penPressure) }
-        onMove(change.position, change.penPressure)
-        if (!change.pressed) return OnePointerGestureEnd.Lifted
-        autoscroll.followPointer(change.position, viewConfiguration.touchSlop)
-    }
-}
-
-private suspend fun AwaitPointerEventScope.awaitTouchStart(downId: PointerId, downPosition: Offset): CanvasTouchStart {
-    while (true) {
-        val event = awaitPointerEvent(PointerEventPass.Initial)
-        event.changes.forEach { it.consume() }
-        if (event.changes.count { it.pressed } >= 2) return CanvasTouchStart.Pinch
-        val change = event.changes.firstOrNull { it.id == downId } ?: return CanvasTouchStart.Tap
-        if (!change.pressed) return CanvasTouchStart.Tap
-        if ((change.position - downPosition).getDistance() > viewConfiguration.touchSlop) return CanvasTouchStart.Drag
-    }
-}
-
-private class BoardPinchEnd(val releaseVelocity: Velocity, val tapFingerCount: Int?)
-
-private suspend fun AwaitPointerEventScope.trackPinchAndPan(
-    firstFingerDown: PointerInputChange?,
-    onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit
-): BoardPinchEnd {
-    val velocityTracker = VelocityTracker()
-    var totalPan = Offset.Zero
-    val fingerStartPositions = mutableMapOf<PointerId, Offset>()
-    firstFingerDown?.let { fingerStartPositions[it.id] = it.position }
-    var mostFingersDown = 0
-    var anyFingerMoved = false
-    while (true) {
-        val event = awaitPointerEvent(PointerEventPass.Initial)
-        mostFingersDown = maxOf(mostFingersDown, event.changes.count { it.pressed || it.previousPressed })
-        event.changes.forEach { change ->
-            val startPosition = fingerStartPositions.getOrPut(change.id) { change.previousPosition }
-            if ((change.position - startPosition).getDistance() > viewConfiguration.touchSlop) anyFingerMoved = true
-        }
-        if (event.changes.none { it.pressed }) {
-            velocityTracker.addPosition(event.changes.first().uptimeMillis, totalPan)
-            val fastestGlide = viewConfiguration.maximumFlingVelocity
-            val releaseVelocity = velocityTracker.calculateVelocity(Velocity(fastestGlide, fastestGlide))
-            val isFingerTap = firstFingerDown != null && !anyFingerMoved &&
-                event.changes.first().uptimeMillis - firstFingerDown.uptimeMillis <= viewConfiguration.longPressTimeoutMillis
-            return BoardPinchEnd(releaseVelocity, if (isFingerTap) mostFingersDown else null)
-        }
-        val centroid = event.calculateCentroid(useCurrent = true)
-        val pan = event.calculatePan()
-        if (centroid != Offset.Unspecified) onTransform(centroid, pan, event.calculateZoom())
-        totalPan += pan
-        velocityTracker.addPosition(event.changes.first().uptimeMillis, totalPan)
-        event.changes.forEach { it.consume() }
-    }
-}
-
-private suspend fun AwaitPointerEventScope.trackDragUntilRelease(
-    isStillHeld: (PointerEvent) -> Boolean,
-    scrollBoardNear: ((pointer: Offset, elapsedMillis: Long) -> Boolean)? = null,
-    onMove: (Offset) -> Unit
-): Offset {
-    val autoscroll = DragAutoscroll()
-    while (true) {
-        val event = awaitPointerEventWhileAutoscrolling(autoscroll, scrollBoardNear, onMove) ?: continue
-        val change = event.changes.first()
-        change.consume()
-        if (!isStillHeld(event)) return change.position
-        autoscroll.followPointer(change.position, viewConfiguration.touchSlop)
-        onMove(change.position)
-    }
-}
-
-private class DragAutoscroll {
-    private var dragStart: Offset? = null
-    private var previousTick = TimeSource.Monotonic.markNow()
-    var latestPosition: Offset? = null
-        private set
-    var hasTraveledPastSlop = false
-        private set
-
-    fun followPointer(position: Offset, touchSlop: Float) {
-        val start = dragStart ?: position.also { dragStart = it }
-        if ((position - start).getDistance() > touchSlop) hasTraveledPastSlop = true
-        latestPosition = position
-    }
-
-    fun millisSincePreviousTick(): Long {
-        val elapsedMillis = previousTick.elapsedNow().inWholeMilliseconds
-        previousTick = TimeSource.Monotonic.markNow()
-        return elapsedMillis
-    }
-}
-
-private suspend fun AwaitPointerEventScope.awaitPointerEventWhileAutoscrolling(
-    autoscroll: DragAutoscroll,
-    scrollBoardNear: ((pointer: Offset, elapsedMillis: Long) -> Boolean)?,
-    onBoardScrolled: (pointer: Offset) -> Unit
-): PointerEvent? {
-    val autoscrollPointer = autoscroll.latestPosition?.takeIf { scrollBoardNear != null && autoscroll.hasTraveledPastSlop }
-    val event = if (autoscrollPointer != null) {
-        withTimeoutOrNull(AUTOSCROLL_TICK_MILLIS) { awaitPointerEvent(PointerEventPass.Initial) }
-    } else {
-        awaitPointerEvent(PointerEventPass.Initial)
-    }
-    val elapsedMillis = autoscroll.millisSincePreviousTick()
-    if (autoscrollPointer != null && scrollBoardNear?.invoke(autoscrollPointer, elapsedMillis) == true) {
-        onBoardScrolled(autoscrollPointer)
-    }
-    return event
-}
 
 internal fun screenCurveFor(
     edge: CanvasEdgeEntity,
