@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,8 +52,6 @@ import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.canvas_choose_tool
-import emberr.shared.generated.resources.canvas_exit_full_screen
-import emberr.shared.generated.resources.canvas_full_screen
 import emberr.shared.generated.resources.canvas_go_to_boxes
 import emberr.shared.generated.resources.canvas_hide_controls
 import emberr.shared.generated.resources.canvas_hide_dots
@@ -76,8 +75,6 @@ import emberr.shared.generated.resources.dot_grid_off
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.eye_closed
 import emberr.shared.generated.resources.eye_open
-import emberr.shared.generated.resources.maximize_2
-import emberr.shared.generated.resources.minimize_2
 import emberr.shared.generated.resources.minus
 import emberr.shared.generated.resources.move
 import emberr.shared.generated.resources.pen
@@ -122,8 +119,6 @@ fun CanvasMobileTopBar(
     var currentTitle by remember { mutableStateOf("") }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
     val moreOptionsLabel = stringResource(Res.string.canvas_more_options)
-    val fullScreenLabel = stringResource(if (isFullScreen) Res.string.canvas_exit_full_screen else Res.string.canvas_full_screen)
-    val fullScreenIcon = painterResource(if (isFullScreen) Res.drawable.minimize_2 else Res.drawable.maximize_2)
     val moreOptionsIcon = painterResource(Res.drawable.ellipsis)
 
     LaunchedEffect(showRenameSheet) {
@@ -135,72 +130,76 @@ fun CanvasMobileTopBar(
         action()
     }
 
-    val buttons = listOfNotNull(
-        onToggleFullScreen?.let { toggle ->
-            TopBarIconButtonItem(icon = fullScreenIcon, contentDescription = fullScreenLabel, onClick = toggle, iconSize = 18.dp)
-        },
-        TopBarIconButtonItem(
-            icon = moreOptionsIcon,
-            contentDescription = moreOptionsLabel,
-            onClick = { showOptionsMenu = true },
-            modifier = Modifier.opensMobileMenuOnHold(optionsMenuAnchor) { showOptionsMenu = true }
-        )
+    val moreOptionsButton = TopBarIconButtonItem(
+        icon = moreOptionsIcon,
+        contentDescription = moreOptionsLabel,
+        onClick = { showOptionsMenu = true },
+        modifier = Modifier.opensMobileMenuOnHold(optionsMenuAnchor) { showOptionsMenu = true }
     )
 
-    Box(modifier.mobileMenuArea(optionsMenuAnchor).mobileMenuTrigger(optionsMenuAnchor)) {
-        TopBarIconButtonGroup(
-            items = buttons,
-            bgColor = Color.Transparent,
-            tint = MaterialTheme.colorScheme.primary,
-            hazeState = hazeState,
-            hazeStyle = EmberrBlur.Regular,
-            horizontalPadding = 0.dp
-        )
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Box(Modifier.mobileMenuArea(optionsMenuAnchor).mobileMenuTrigger(optionsMenuAnchor)) {
+            TopBarIconButtonGroup(
+                items = listOf(moreOptionsButton),
+                bgColor = Color.Transparent,
+                tint = MaterialTheme.colorScheme.primary,
+                hazeState = hazeState,
+                hazeStyle = EmberrBlur.Regular,
+                horizontalPadding = 0.dp
+            )
 
-        EmberrMobileMenu(anchor = optionsMenuAnchor, expanded = showOptionsMenu, onDismissRequest = { showOptionsMenu = false }) {
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.canvas_zoom),
-                icon = { EmberrMenuIcon(Res.drawable.search) },
-                trailing = { ZoomStepper(zoomPercent = zoomPercent, onZoomIn = onZoomIn, onZoomOut = onZoomOut) },
-                onClick = {}
-            )
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.canvas_go_to_boxes),
-                icon = { EmberrMenuIcon(Res.drawable.scan_line) },
-                onClick = { closeMenuThen(onShowBusiestArea) }
-            )
-            EmberrMobileMenuOption(
-                label = stringResource(if (isDotGridVisible) Res.string.canvas_hide_dots else Res.string.canvas_show_dots),
-                icon = { EmberrMenuIcon(if (isDotGridVisible) Res.drawable.dot_grid_off else Res.drawable.dot_grid) },
-                onClick = { closeMenuThen(onToggleDotGrid) }
-            )
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.canvas_hide_controls),
-                icon = { EmberrMenuIcon(Res.drawable.eye_closed) },
-                onClick = { closeMenuThen(onHideControls) }
-            )
-            EmberrMobileMenuDivider()
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.canvas_rename),
-                icon = { EmberrMenuIcon(Res.drawable.pen) },
-                onClick = { closeMenuThen { showRenameSheet = true } }
-            )
-            if (showFavoriteOption) {
+            EmberrMobileMenu(anchor = optionsMenuAnchor, expanded = showOptionsMenu, onDismissRequest = { showOptionsMenu = false }) {
                 EmberrMobileMenuOption(
-                    label = favoriteLabelFor(isFavorite),
-                    icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
-                    onClick = { closeMenuThen(onToggleFavorite) }
+                    label = stringResource(Res.string.canvas_zoom),
+                    icon = { EmberrMenuIcon(Res.drawable.search) },
+                    trailing = { ZoomStepper(zoomPercent = zoomPercent, onZoomIn = onZoomIn, onZoomOut = onZoomOut) },
+                    onClick = {}
                 )
-            }
-            if (showMoveToTrashOption) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.canvas_go_to_boxes),
+                    icon = { EmberrMenuIcon(Res.drawable.scan_line) },
+                    onClick = { closeMenuThen(onShowBusiestArea) }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(if (isDotGridVisible) Res.string.canvas_hide_dots else Res.string.canvas_show_dots),
+                    icon = { EmberrMenuIcon(if (isDotGridVisible) Res.drawable.dot_grid_off else Res.drawable.dot_grid) },
+                    onClick = { closeMenuThen(onToggleDotGrid) }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.canvas_hide_controls),
+                    icon = { EmberrMenuIcon(Res.drawable.eye_closed) },
+                    onClick = { closeMenuThen(onHideControls) }
+                )
                 EmberrMobileMenuDivider()
                 EmberrMobileMenuOption(
-                    label = stringResource(Res.string.canvas_move_to_trash),
-                    icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
-                    labelColor = MaterialTheme.colorScheme.error,
-                    onClick = { closeMenuThen(onMoveToTrash) }
+                    label = stringResource(Res.string.canvas_rename),
+                    icon = { EmberrMenuIcon(Res.drawable.pen) },
+                    onClick = { closeMenuThen { showRenameSheet = true } }
                 )
+                if (showFavoriteOption) {
+                    EmberrMobileMenuOption(
+                        label = favoriteLabelFor(isFavorite),
+                        icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
+                        onClick = { closeMenuThen(onToggleFavorite) }
+                    )
+                }
+                if (showMoveToTrashOption) {
+                    EmberrMobileMenuDivider()
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.canvas_move_to_trash),
+                        icon = { EmberrMenuIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                        labelColor = MaterialTheme.colorScheme.error,
+                        onClick = { closeMenuThen(onMoveToTrash) }
+                    )
+                }
             }
+        }
+        onToggleFullScreen?.let { toggle ->
+            CanvasFullScreenButton(hazeState = hazeState, isFullScreen = isFullScreen, onToggle = toggle)
         }
     }
 
