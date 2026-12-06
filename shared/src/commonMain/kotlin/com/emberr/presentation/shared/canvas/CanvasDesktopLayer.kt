@@ -25,6 +25,7 @@ import dev.chrisbanes.haze.HazeState
 private val TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
 private val TOOL_PANEL_MIN_HEIGHT = 120.dp
 
+/** Places the desktop canvas controls on screen: options and zoom buttons, back button, title, tool cards and toolbar. */
 @Composable
 internal fun BoxScope.CanvasDesktopLayer(
     noteId: String,

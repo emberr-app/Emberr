@@ -20,9 +20,11 @@ private val TOUCH_EDGE_SNAP_RADIUS = 32.dp
 private const val UNDO_TAP_FINGER_COUNT = 2
 private const val REDO_TAP_FINGER_COUNT = 3
 
+/** Handles every phone finger and stylus gesture on the board: drawing, selecting, dragging, pinching and tapping. */
 internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBoardState) {
     var lastTap: CanvasClick? = null
 
+    /** Records a phone tap and returns true when it completes a double tap on the same target. */
     fun registerTap(targetKey: String, uptimeMillis: Long, position: Offset): Boolean {
         val previousTap = lastTap
         val isDoubleTap = previousTap != null &&
@@ -33,19 +35,23 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
         return isDoubleTap
     }
 
+    /** Creates a hit tester for the current board content and view, used to find what a finger touched. */
     fun hitTester() = CanvasHitTester(board.canvas, board.viewport, density, board.edgeLabelSizes)
 
+    /** Returns the dragged arrow end moved to the finger, snapping to a nearby box side if there is one. */
     fun movedLooseEnd(dragging: CanvasDragPreview.DraggingEdgeEnd, screenPoint: Offset) = dragging.copy(
         looseEndWorld = board.viewport.screenToWorld(screenPoint, density),
         snapTarget = hitTester().snapTargetNear(screenPoint, dragging.anchoredNodeId, TOUCH_EDGE_SNAP_RADIUS.toPx())
     )
 
+    /** Follows a phone finger drag until every finger lifts, autoscrolling the board near its edges. */
     suspend fun AwaitPointerEventScope.trackTouchDrag(onMove: (Offset) -> Unit) = trackDragUntilRelease(
         isStillHeld = { event -> event.changes.any { it.pressed } },
         scrollBoardNear = board::scrollBoardNear,
         onMove = onMove
     )
 
+    /** Pans and zooms the board with fingers, then undoes on a two-finger tap, redoes on three, or glides. */
     suspend fun AwaitPointerEventScope.panAndPinchBoardThenGlide(firstFingerDown: PointerInputChange? = null) {
         val pinchEnd = trackPinchAndPan(firstFingerDown) { centroid, pan, zoom ->
             board.viewport = board.viewport.pannedBy(pan).zoomedAround(centroid, zoom, density)
@@ -58,6 +64,7 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
         }
     }
 
+    /** Draws a lasso loop with one finger and selects what it circles, or switches to panning if a second finger lands. */
     suspend fun AwaitPointerEventScope.drawLassoLoopOrPan(down: PointerInputChange) {
         board.startLassoLoop(down.position)
         val loopEnd = if (currentEvent.changes.count { it.pressed } >= 2) {

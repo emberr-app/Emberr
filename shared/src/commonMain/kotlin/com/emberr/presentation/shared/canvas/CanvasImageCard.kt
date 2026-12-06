@@ -43,6 +43,7 @@ import kotlin.math.roundToInt
 private val IMAGE_CORNER_RADIUS = 6.dp
 private const val IMAGE_MAX_DECODE_PIXELS = 1920
 
+/** Draws an image card on the canvas at its zoomed position, or a downloading or failed message if the file is missing. */
 @Composable
 internal fun CanvasImageCard(node: CanvasNodeEntity, viewport: CanvasViewport, isSelected: Boolean) {
     val mediaStorageHelper = koinInject<MediaStorageHelper>()

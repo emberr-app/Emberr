@@ -26,9 +26,11 @@ private val EDGE_SNAP_RADIUS = 24.dp
 private val RESIZE_GRAB_DISTANCE = 6.dp
 private val EDGE_HIT_DISTANCE = 6.dp
 
+/** Handles every desktop mouse gesture on the board: hover, wheel, clicks, drags, drawing and right-click menus. */
 internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBoardState) {
     var lastClick: CanvasClick? = null
 
+    /** Records a desktop click and returns true when it completes a double click on the same target. */
     fun registerClick(targetKey: String, uptimeMillis: Long, position: Offset): Boolean {
         val previousClick = lastClick
         val isDoubleClick = previousClick != null &&
@@ -39,45 +41,57 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
         return isDoubleClick
     }
 
+    /** Creates a hit tester for the current board content and view, used to find what the mouse is over. */
     fun hitTester() = CanvasHitTester(board.canvas, board.viewport, density, board.edgeLabelSizes)
 
+    /** Returns the screen rectangle of a group's title strip. */
     fun groupTitleScreenRectOf(group: CanvasNodeEntity): Rect = hitTester().groupTitleScreenRectOf(group)
 
+    /** Returns the box (not a group) under the given screen point, or null if there is none. */
     fun textNodeAt(screenPoint: Offset, margin: Float = 0f): CanvasNodeEntity? =
         hitTester().textNodeAt(screenPoint, margin)
 
+    /** Returns the group under the given screen point, or null if there is none. */
     fun groupAt(screenPoint: Offset, margin: Float = 0f): CanvasNodeEntity? =
         hitTester().groupAt(screenPoint, margin)
 
+    /** Returns the box or group under the given screen point, or null if there is none. */
     fun nodeAt(screenPoint: Offset, margin: Float = 0f): CanvasNodeEntity? =
         hitTester().nodeAt(screenPoint, margin)
 
+    /** Returns the arrow handle under the pointer on the hovered or selected box, or null if there is none. */
     fun handleAt(screenPoint: Offset): CanvasHandle? = hitTester().handleAt(
         screenPoint,
         candidateNodeIds = listOfNotNull(board.hoveredNodeId, board.selection.singleSelectedNodeId),
         hitRadius = HANDLE_HIT_RADIUS.toPx()
     )
 
+    /** Returns the box and the edges that would be resized if dragged from this screen point, or null. */
     fun resizeZoneAt(screenPoint: Offset): Pair<CanvasNodeEntity, CanvasResizeEdges>? =
         hitTester().resizeZoneAt(screenPoint, RESIZE_GRAB_DISTANCE.toPx())
 
+    /** Returns the arrow under the given screen point, or null if there is none. */
     fun edgeAt(screenPoint: Offset): CanvasEdgeEntity? =
         hitTester().edgeAt(screenPoint, EDGE_HIT_DISTANCE.toPx())
 
+    /** Returns the side of another box close enough for a dragged arrow end to snap to, or null. */
     fun snapTargetNear(screenPoint: Offset, anchoredNodeId: String): CanvasHandle? =
         hitTester().snapTargetNear(screenPoint, anchoredNodeId, EDGE_SNAP_RADIUS.toPx())
 
+    /** Returns the dragged arrow end moved to the mouse, snapping to a nearby box side if there is one. */
     fun movedLooseEnd(dragging: CanvasDragPreview.DraggingEdgeEnd, screenPoint: Offset) = dragging.copy(
         looseEndWorld = board.viewport.screenToWorld(screenPoint, density),
         snapTarget = snapTargetNear(screenPoint, dragging.anchoredNodeId)
     )
 
+    /** Follows a desktop mouse drag until the button is released, autoscrolling the board near its edges. */
     suspend fun AwaitPointerEventScope.trackMouseDrag(onMove: (Offset) -> Unit) = trackDragUntilRelease(
         isStillHeld = { event -> event.changes.first().pressed },
         scrollBoardNear = board::scrollBoardNear,
         onMove = onMove
     )
 
+    /** Draws a shape by dragging with the desktop mouse, or adds a default shape on a double click. */
     suspend fun AwaitPointerEventScope.drawShapeWithMouse(pressPosition: Offset, pressUptimeMillis: Long, groupToGrowId: String?) {
         val pressWorld = board.viewport.screenToWorld(pressPosition, density)
         trackMouseDrag { position ->
@@ -95,6 +109,7 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
         }
     }
 
+    /** Pans the board while the desktop mouse button is held and returns true if it moved more than a click. */
     suspend fun AwaitPointerEventScope.panBoardWithMouse(pressPosition: Offset): Boolean {
         var previousPosition = pressPosition
         var movedPastClickDistance = false

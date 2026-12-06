@@ -296,6 +296,7 @@ private val MobilePillHighlightGap = (MobilePillHeight - MobilePillSelectedBackg
 private val MobilePillHorizontalPadding = MobilePillHighlightGap + MobilePillSelectedBackgroundExtraWidth / 2
 private val TextBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
 
+/** Returns the box background color for a saved color name, or the theme surface color when none matches. */
 @Composable
 fun canvasNodeBackgroundFor(colorName: String?): Color {
     val isDarkTheme = LocalAppIsDark.current
@@ -303,6 +304,7 @@ fun canvasNodeBackgroundFor(colorName: String?): Color {
         ?: MaterialTheme.colorScheme.surface
 }
 
+/** Shows the desktop three-dot canvas button that opens the options menu and the rename popup. */
 @Composable
 fun CanvasOptionsButton(
     hazeState: HazeState,
@@ -354,6 +356,7 @@ fun CanvasOptionsButton(
     }
 }
 
+/** Shows the desktop canvas options menu (rename, favorite, sticky note, trash) and the rename popup menu. */
 @Composable
 private fun CanvasDesktopOptionsMenus(
     showOptionsMenu: Boolean,
@@ -427,14 +430,17 @@ private fun CanvasDesktopOptionsMenus(
     }
 }
 
+/** Returns a filled star icon when the canvas is a favorite, or an outlined star when it is not. */
 @Composable
 internal fun favoriteIconFor(isFavorite: Boolean): Painter =
     painterResource(if (isFavorite) Res.drawable.star else Res.drawable.star_outline)
 
+/** Returns the translated "Unfavorite" or "Favorite" menu label depending on the current favorite state. */
 @Composable
 internal fun favoriteLabelFor(isFavorite: Boolean): String =
     stringResource(if (isFavorite) Res.string.note_unfavorite else Res.string.note_favorite)
 
+/** Shows the canvas title in a blurred rounded pill, falling back to "Untitled canvas" when the title is blank. */
 @Composable
 fun CanvasTitlePill(title: String, hazeState: HazeState, modifier: Modifier = Modifier) {
     Surface(
@@ -460,6 +466,7 @@ fun CanvasTitlePill(title: String, hazeState: HazeState, modifier: Modifier = Mo
     }
 }
 
+/** Shows a blurred back-arrow button that leaves the canvas when clicked. */
 @Composable
 fun CanvasBackButton(hazeState: HazeState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier) {
@@ -476,6 +483,7 @@ fun CanvasBackButton(hazeState: HazeState, onClick: () -> Unit, modifier: Modifi
     }
 }
 
+/** Lays out every box shape as clickable options in rows, highlighting the selected shape. */
 @Composable
 private fun CanvasShapeGrid(tint: Color, selectedShape: CanvasNodeShape?, onShapeSelected: (CanvasNodeShape) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -489,6 +497,7 @@ private fun CanvasShapeGrid(tint: Color, selectedShape: CanvasNodeShape?, onShap
     }
 }
 
+/** Shows one clickable shape choice with a tooltip, tinted in the background when it is selected. */
 @Composable
 private fun CanvasShapeOption(shape: CanvasNodeShape, tint: Color, isSelected: Boolean, onClick: () -> Unit) {
     val label = shape.label()
@@ -508,6 +517,7 @@ private fun CanvasShapeOption(shape: CanvasNodeShape, tint: Color, isSelected: B
     }
 }
 
+/** Draws a small outline of a shape, sized to keep the shape's width-to-height ratio. */
 @Composable
 private fun ShapeIcon(shape: CanvasNodeShape, tint: Color) {
     val shapeRatio = shape.defaultWorldSize.width / shape.defaultWorldSize.height
@@ -523,6 +533,7 @@ private fun ShapeIcon(shape: CanvasNodeShape, tint: Color) {
     }
 }
 
+/** Shows the Shapes tool card with a grid of shapes to pick from. */
 @Composable
 fun CanvasShapePanel(hazeState: HazeState, selectedShape: CanvasNodeShape?, onShapeSelected: (CanvasNodeShape) -> Unit, modifier: Modifier = Modifier) {
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
@@ -532,6 +543,7 @@ fun CanvasShapePanel(hazeState: HazeState, selectedShape: CanvasNodeShape?, onSh
     }
 }
 
+/** Returns the translated name of this shape, such as "Circle" or "Hexagon". */
 @Composable
 private fun CanvasNodeShape.label(): String = stringResource(
     when (this) {
@@ -554,6 +566,7 @@ private fun CanvasNodeShape.label(): String = stringResource(
     }
 )
 
+/** Slides up a phone bottom bar showing how many items are selected, a clear button and the selection actions. */
 @Composable
 fun CanvasSelectionActionBar(
     isVisible: Boolean,
@@ -601,6 +614,7 @@ fun CanvasSelectionActionBar(
     }
 }
 
+/** Shows one clickable icon with a tooltip inside the phone selection action bar. */
 @Composable
 private fun SelectionBarIcon(icon: Painter, contentDescription: String, tint: Color, onClick: () -> Unit) {
     IconTooltip(text = contentDescription, position = IconTooltipPosition.Above) {
@@ -615,6 +629,7 @@ private fun SelectionBarIcon(icon: Painter, contentDescription: String, tint: Co
     }
 }
 
+/** Shows the desktop vertical group of zoom in, go to boxes and zoom out buttons. */
 @Composable
 fun CanvasZoomButtons(
     hazeState: HazeState,
@@ -640,6 +655,7 @@ fun CanvasZoomButtons(
     )
 }
 
+/** Shows the desktop vertical group of undo and redo buttons. */
 @Composable
 fun CanvasUndoRedoButtons(hazeState: HazeState, onUndo: () -> Unit, onRedo: () -> Unit) {
     val undoLabel = stringResource(Res.string.canvas_undo)
@@ -684,6 +700,7 @@ internal val CanvasTool.iconSize: Dp
         CanvasTool.IMAGE -> 22.dp
     }
 
+/** Returns the translated name of this canvas tool, such as "Pen" or "Eraser". */
 @Composable
 internal fun CanvasTool.label(): String = stringResource(
     when (this) {
@@ -698,6 +715,7 @@ internal fun CanvasTool.label(): String = stringResource(
     }
 )
 
+/** Shows the desktop bottom toolbar with the Move button and one button per canvas tool, highlighting the active one. */
 @Composable
 fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onMoveClick: () -> Unit, onToolClick: (CanvasTool) -> Unit) {
     val moveLabel = stringResource(Res.string.canvas_tool_move)
@@ -733,6 +751,7 @@ fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onMoveClick: ()
 
 private data class StrokeColorChoice(val colorName: String?, val color: Color, val label: String)
 
+/** Returns the colors offered for a drawing tool: ink colors for pen and line, highlight colors for the highlighter. */
 @Composable
 private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoice> {
     val isDarkTheme = LocalAppIsDark.current
@@ -751,6 +770,7 @@ private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoic
     }
 }
 
+/** Returns the translated name of this ink color, such as "Red" or "Blue". */
 @Composable
 private fun CanvasInkColor.label(): String = stringResource(
     when (this) {
@@ -761,6 +781,7 @@ private fun CanvasInkColor.label(): String = stringResource(
     }
 )
 
+/** Shows the pen or highlighter settings card for picking color, width, pressure and opacity. */
 @Composable
 fun CanvasStrokeStylePanel(
     tool: CanvasStrokeTool,
@@ -770,6 +791,7 @@ fun CanvasStrokeStylePanel(
     onInteractionFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    /** Applies the new stroke style and then reports that the change is finished. */
     fun change(newStyle: CanvasStrokeStyle) {
         onStyleChange(newStyle)
         onInteractionFinished()
@@ -832,6 +854,7 @@ fun CanvasStrokeStylePanel(
     }
 }
 
+/** Shows the eraser settings card with small, medium and large size choices. */
 @Composable
 fun CanvasEraserSizePanel(
     radius: Float,
@@ -871,6 +894,7 @@ enum class CanvasTextFont(val storageName: String?, val fontName: String?, val h
     MONOSPACE("monospace", "Monospace", hasMediumWeight = false);
 
     companion object {
+        /** Returns the font whose saved name matches, or the default font when none matches. */
         fun named(storageName: String?): CanvasTextFont = entries.firstOrNull { it.storageName == storageName } ?: DEFAULT
     }
 }
@@ -881,13 +905,16 @@ enum class CanvasTextAlignment(val storageName: String?, val label: StringResour
     RIGHT("right", Res.string.canvas_align_right, Res.drawable.textalign_right2, TextAlign.End);
 
     companion object {
+        /** Returns the text alignment whose saved name matches, or left alignment when none matches. */
         fun named(storageName: String?): CanvasTextAlignment = entries.firstOrNull { it.storageName == storageName } ?: LEFT
     }
 }
 
+/** Returns the font's display name, or the translated word for "Default" for the default font. */
 @Composable
 private fun CanvasTextFont.label(): String = fontName ?: stringResource(Res.string.canvas_font_default)
 
+/** Returns the Compose font family used to draw text in this canvas font. */
 @Composable
 fun CanvasTextFont.fontFamily(): FontFamily? = when (this) {
     CanvasTextFont.FUZZY_BUBBLES -> FontFamily(
@@ -900,16 +927,19 @@ fun CanvasTextFont.fontFamily(): FontFamily? = when (this) {
     CanvasTextFont.MONOSPACE -> FontFamily.Monospace
 }
 
+/** Returns a copy of this text style with a new font, switching Medium weight to Regular if the font lacks Medium. */
 private fun CanvasTextStyle.withFont(font: CanvasTextFont): CanvasTextStyle {
     val keepsWeight = font.hasMediumWeight || fontWeight != FontWeight.Medium.weight
     return copy(fontFamily = font.storageName, fontWeight = if (keepsWeight) fontWeight else FontWeight.Normal.weight)
 }
 
+/** Returns the font weight choices for the style's font, leaving out Medium when that font has no Medium weight. */
 private fun weightOptionsFor(style: CanvasTextStyle): List<Pair<Int, StringResource>> {
     val font = CanvasTextFont.named(style.fontFamily)
     return TextWeightOptions.filter { (weight, _) -> font.hasMediumWeight || weight != FontWeight.Medium.weight }
 }
 
+/** Shows the text tool settings card for picking font, weight, color, background, size and alignment. */
 @Composable
 fun CanvasTextStylePanel(
     style: CanvasTextStyle,
@@ -1008,6 +1038,7 @@ fun CanvasTextStylePanel(
     }
 }
 
+/** Draws the shared blurred, scrollable card that every tool settings panel sits inside. */
 @Composable
 private fun CanvasToolPanelSurface(
     hazeState: HazeState,
@@ -1034,6 +1065,7 @@ private fun CanvasToolPanelSurface(
     }
 }
 
+/** Shows a small faded section title with the section's controls underneath it in a tool panel. */
 @Composable
 private fun ToolPanelSection(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1046,6 +1078,7 @@ private fun ToolPanelSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
+/** Shows one clickable color circle with a ring when selected, or a slashed circle when the color is null. */
 @Composable
 private fun ToolPanelColorSwatch(color: Color?, label: String, isSelected: Boolean, onClick: () -> Unit) {
     val emptySwatchSlashColor = MaterialTheme.colorScheme.outline
@@ -1066,6 +1099,7 @@ private fun ToolPanelColorSwatch(color: Color?, label: String, isSelected: Boole
     )
 }
 
+/** Shows one rounded clickable option with a tooltip and a small preview, tinted when it is selected. */
 @Composable
 private fun ToolPanelOptionButton(
     label: String,
@@ -1096,6 +1130,7 @@ private fun ToolPanelOptionButton(
     }
 }
 
+/** Lays out tool panel options in an evenly spaced row that fills the full width on phone. */
 @Composable
 private fun ToolPanelRow(spacing: Dp, content: @Composable RowScope.() -> Unit) {
     Row(
@@ -1105,6 +1140,7 @@ private fun ToolPanelRow(spacing: Dp, content: @Composable RowScope.() -> Unit) 
     )
 }
 
+/** Lays out items in a row with fixed gaps on desktop, or spread across the full width on phone. */
 @Composable
 private fun ToolPanelSpreadRow(spacing: Dp, content: @Composable RowScope.() -> Unit) {
     Row(
@@ -1114,8 +1150,10 @@ private fun ToolPanelSpreadRow(spacing: Dp, content: @Composable RowScope.() -> 
     )
 }
 
+/** Returns a modifier that gives an item an equal share of the row width on phone, and nothing on desktop. */
 private fun RowScope.mobileShareOfRow(): Modifier = if (isDesktopPlatform) Modifier else Modifier.weight(1f)
 
+/** Draws a small wavy sample stroke showing either even thickness or thickness that follows pen pressure. */
 @Composable
 private fun PressurePreview(usesPressure: Boolean, color: Color) {
     Canvas(Modifier.size(width = 22.dp, height = 12.dp)) {
@@ -1132,10 +1170,12 @@ private fun PressurePreview(usesPressure: Boolean, color: Color) {
     }
 }
 
+/** Draws a diagonal line across a swatch to show that it means "no color". */
 private fun DrawScope.drawEmptySwatchSlash(color: Color) {
     drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.5.dp.toPx())
 }
 
+/** Draws the phone blurred round pill container that holds a row of tool buttons. */
 @Composable
 internal fun CanvasMobilePill(hazeState: HazeState, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Surface(
@@ -1157,6 +1197,7 @@ internal fun CanvasMobilePill(hazeState: HazeState, modifier: Modifier = Modifie
     }
 }
 
+/** Shows one phone pill button that shows a light highlight when selected and briefly flashes it when pressed. */
 @Composable
 internal fun MobilePillItem(
     label: String,
@@ -1197,6 +1238,7 @@ internal fun MobilePillItem(
     }
 }
 
+/** Draws a short horizontal line with the given thickness to preview a stroke width option. */
 @Composable
 private fun WidthPreview(thickness: Dp, color: Color) {
     Canvas(Modifier.size(width = 16.dp, height = 12.dp)) {
@@ -1210,6 +1252,7 @@ private fun WidthPreview(thickness: Dp, color: Color) {
     }
 }
 
+/** Returns the translated name of this line style, such as "Arrow" or "Dashed line". */
 @Composable
 private fun CanvasLineStyle.label(): String = stringResource(
     when (this) {
@@ -1222,6 +1265,7 @@ private fun CanvasLineStyle.label(): String = stringResource(
     }
 )
 
+/** Draws a small sample of a line style, with its dash pattern and arrow head if it has one. */
 @Composable
 private fun LinePreview(style: CanvasLineStyle, color: Color) {
     Canvas(Modifier.size(width = 24.dp, height = 14.dp)) {
@@ -1236,6 +1280,7 @@ private fun LinePreview(style: CanvasLineStyle, color: Color) {
     }
 }
 
+/** Shows the line tool settings card for picking the line style, color and width. */
 @Composable
 fun CanvasLinePanel(
     selectedStyle: CanvasLineStyle,
@@ -1292,6 +1337,7 @@ fun CanvasLinePanel(
     }
 }
 
+/** Shows the desktop button that shows or hides the dot grid behind the canvas. */
 @Composable
 fun CanvasDotGridButton(hazeState: HazeState, isDotGridVisible: Boolean, onToggle: () -> Unit) {
     val dotGridLabel = stringResource(if (isDotGridVisible) Res.string.canvas_hide_dots else Res.string.canvas_show_dots)
@@ -1308,6 +1354,7 @@ fun CanvasDotGridButton(hazeState: HazeState, isDotGridVisible: Boolean, onToggl
     )
 }
 
+/** Shows a button that enters or exits full screen, with the icon and label matching the current state. */
 @Composable
 fun CanvasFullScreenButton(hazeState: HazeState, isFullScreen: Boolean, onToggle: () -> Unit) {
     val fullScreenLabel = stringResource(if (isFullScreen) Res.string.canvas_exit_full_screen else Res.string.canvas_full_screen)
@@ -1325,6 +1372,7 @@ fun CanvasFullScreenButton(hazeState: HazeState, isFullScreen: Boolean, onToggle
     )
 }
 
+/** Shows the desktop rename form with a text field prefilled with the current title, plus Cancel and Save. */
 @Composable
 private fun CanvasRenamePopup(
     loadCurrentTitle: suspend () -> String,
@@ -1357,6 +1405,7 @@ private fun CanvasRenamePopup(
     }
 }
 
+/** Shows a small pill above a selected box with a delete button and, optionally, a box color picker. */
 @Composable
 fun CanvasSelectionPill(
     boxTopCenterOnScreen: Offset,
@@ -1393,6 +1442,7 @@ fun CanvasSelectionPill(
     }
 }
 
+/** Shows a small pill above a selected arrow with delete, arrow color and line style buttons. */
 @Composable
 fun CanvasEdgeSelectionPill(
     anchorOnScreen: Offset,
@@ -1446,6 +1496,7 @@ fun CanvasEdgeSelectionPill(
 
 private val ArrowLinePatterns = listOf(null, LINE_PATTERN_DASHED, LINE_PATTERN_DOTTED, LINE_PATTERN_DASH_DOT)
 
+/** Returns the translated name for an arrow line pattern: dashed, dotted, dash-dot, or solid by default. */
 @Composable
 private fun arrowLinePatternLabel(linePattern: String?): String = stringResource(
     when (linePattern) {
@@ -1456,6 +1507,7 @@ private fun arrowLinePatternLabel(linePattern: String?): String = stringResource
     }
 )
 
+/** Draws a short horizontal line using the given dash pattern to preview an arrow line style. */
 @Composable
 private fun ArrowLinePatternPreview(linePattern: String?, color: Color) {
     Canvas(Modifier.size(width = 28.dp, height = 14.dp)) {
@@ -1471,6 +1523,7 @@ private fun ArrowLinePatternPreview(linePattern: String?, color: Color) {
     }
 }
 
+/** Places a pill centered just above a screen point and gives it a shadow, rounded clip, background and padding. */
 private fun Modifier.selectionPillAbove(anchorOnScreen: Offset, background: Color): Modifier = this
     .layout { measurable, _ ->
         val placeable = measurable.measure(Constraints())
@@ -1489,6 +1542,7 @@ private fun Modifier.selectionPillAbove(anchorOnScreen: Offset, background: Colo
     .background(background)
     .padding(4.dp)
 
+/** Shows a clickable "Paste image" pill just above a screen point. */
 @Composable
 fun CanvasPastePill(anchorOnScreen: Offset, onPaste: () -> Unit) {
     Row(
@@ -1527,6 +1581,7 @@ private val AddingImageCardShape = RoundedCornerShape(16.dp)
 private const val ADDING_IMAGE_SCRIM_ALPHA = 0.32f
 
 private object WindowTopLeftPositionProvider : PopupPositionProvider {
+    /** Returns the top-left corner of the window so the popup always covers the whole window. */
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
@@ -1535,6 +1590,7 @@ private object WindowTopLeftPositionProvider : PopupPositionProvider {
     ): IntOffset = IntOffset.Zero
 }
 
+/** Covers the window with a dim popup and a spinner card saying the image is being added, blocking other taps. */
 @Composable
 fun CanvasAddingImageOverlay() {
     Popup(
@@ -1565,6 +1621,7 @@ fun CanvasAddingImageOverlay() {
     }
 }
 
+/** Shows one round clickable icon button with a tooltip inside a selection pill. */
 @Composable
 private fun SelectionPillButton(icon: Painter, contentDescription: String, onClick: () -> Unit) {
     IconTooltip(text = contentDescription, position = IconTooltipPosition.Above) {
@@ -1585,6 +1642,7 @@ private fun SelectionPillButton(icon: Painter, contentDescription: String, onCli
     }
 }
 
+/** Shows rows of clickable color circles, with a thicker ring around the current color. */
 @Composable
 private fun CanvasColorPalette(swatches: List<Pair<String?, Color>>, currentColorName: String?, onColorSelected: (String?) -> Unit) {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1617,6 +1675,7 @@ data class CanvasMenuOption(
     val onClick: () -> Unit
 )
 
+/** Shows a menu of actions at a screen point, running the picked option and then closing the menu. */
 @Composable
 fun CanvasContextMenu(
     anchorOnScreen: Offset,

@@ -20,6 +20,7 @@ private const val AUTOSCROLL_TICK_MILLIS = 16L
 
 internal data class CanvasClick(val targetKey: String, val uptimeMillis: Long, val position: Offset)
 
+/** Waits for the next press, reporting hover moves and mouse wheel scrolls until it happens. */
 internal suspend fun AwaitPointerEventScope.awaitPressWhileTrackingHoverAndWheel(
     onHover: (Offset?) -> Unit,
     onWheel: (PointerEvent) -> Boolean
@@ -47,6 +48,7 @@ internal val PointerInputChange.isFromStylus: Boolean
 internal val PointerInputChange.penPressure: Float?
     get() = if (type == PointerType.Stylus) pressure else null
 
+/** Follows one finger or pen until it lifts or a second finger lands, reporting each move and autoscrolling. */
 internal suspend fun AwaitPointerEventScope.trackOnePointerUntilLift(
     pointerId: PointerId,
     scrollBoardNear: ((pointer: Offset, elapsedMillis: Long) -> Boolean)? = null,
@@ -65,6 +67,7 @@ internal suspend fun AwaitPointerEventScope.trackOnePointerUntilLift(
     }
 }
 
+/** Watches a new touch and decides whether it is a tap, a drag or the start of a pinch. */
 internal suspend fun AwaitPointerEventScope.awaitTouchStart(downId: PointerId, downPosition: Offset): CanvasTouchStart {
     while (true) {
         val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -78,6 +81,7 @@ internal suspend fun AwaitPointerEventScope.awaitTouchStart(downId: PointerId, d
 
 internal class BoardPinchEnd(val releaseVelocity: Velocity, val tapFingerCount: Int?)
 
+/** Follows fingers pinching and panning the board until all lift, then returns the fling speed and tap count. */
 internal suspend fun AwaitPointerEventScope.trackPinchAndPan(
     firstFingerDown: PointerInputChange?,
     onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit
@@ -112,6 +116,7 @@ internal suspend fun AwaitPointerEventScope.trackPinchAndPan(
     }
 }
 
+/** Follows a drag until it is released, reporting each move and returning the final position. */
 internal suspend fun AwaitPointerEventScope.trackDragUntilRelease(
     isStillHeld: (PointerEvent) -> Boolean,
     scrollBoardNear: ((pointer: Offset, elapsedMillis: Long) -> Boolean)? = null,
@@ -136,12 +141,14 @@ private class DragAutoscroll {
     var hasTraveledPastSlop = false
         private set
 
+    /** Remembers the latest pointer position and notes once it has moved past the touch slop. */
     fun followPointer(position: Offset, touchSlop: Float) {
         val start = dragStart ?: position.also { dragStart = it }
         if ((position - start).getDistance() > touchSlop) hasTraveledPastSlop = true
         latestPosition = position
     }
 
+    /** Returns how many milliseconds passed since the last call and restarts the timer. */
     fun millisSincePreviousTick(): Long {
         val elapsedMillis = previousTick.elapsedNow().inWholeMilliseconds
         previousTick = TimeSource.Monotonic.markNow()
@@ -149,6 +156,7 @@ private class DragAutoscroll {
     }
 }
 
+/** Waits for the next pointer event, scrolling the board in small ticks when the pointer rests near its edge. */
 private suspend fun AwaitPointerEventScope.awaitPointerEventWhileAutoscrolling(
     autoscroll: DragAutoscroll,
     scrollBoardNear: ((pointer: Offset, elapsedMillis: Long) -> Boolean)?,
@@ -167,6 +175,7 @@ private suspend fun AwaitPointerEventScope.awaitPointerEventWhileAutoscrolling(
     return event
 }
 
+/** Moves the selected boxes and strokes with the pointer until release and returns true if they moved. */
 internal suspend fun AwaitPointerEventScope.dragSelectedItems(board: CanvasBoardState, downPosition: Offset): Boolean {
     val selectedStrokeIds = board.selection.selectedStrokeIds
     val movingNodeIds = board.canvas.withGroupMembers(board.selection.selectedNodeIds)

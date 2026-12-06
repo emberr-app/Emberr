@@ -30,6 +30,7 @@ import com.emberr.ui.theme.highlightBackgroundFor
 import kotlinx.coroutines.CancellationException
 import org.koin.compose.koinInject
 
+/** Loads a canvas from the database and draws a small read-only picture of it, zoomed to fit its content. */
 @Composable
 fun CanvasPreview(canvasNoteId: String, lastUpdatedAt: Long, modifier: Modifier = Modifier) {
     val canvasRepository = koinInject<CanvasRepository>()

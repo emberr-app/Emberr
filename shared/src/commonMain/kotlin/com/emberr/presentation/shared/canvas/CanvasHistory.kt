@@ -25,23 +25,28 @@ class CanvasHistory {
     private val openStepEdgeIds = LinkedHashSet<String>()
     private val openStepStrokeIds = LinkedHashSet<String>()
 
+    /** Closes any open undo step and starts a new one, remembering the canvas as it is right now. */
     fun beginStep(current: CanvasContent) {
         closeStep(current)
         openStepStart = current
     }
 
+    /** Notes that a node was changed during the open undo step, if one is open. */
     fun recordTouchedNode(nodeId: String) {
         if (openStepStart != null) openStepNodeIds.add(nodeId)
     }
 
+    /** Notes that an arrow was changed during the open undo step, if one is open. */
     fun recordTouchedEdge(edgeId: String) {
         if (openStepStart != null) openStepEdgeIds.add(edgeId)
     }
 
+    /** Notes that a drawn stroke was changed during the open undo step, if one is open. */
     fun recordTouchedStroke(strokeId: String) {
         if (openStepStart != null) openStepStrokeIds.add(strokeId)
     }
 
+    /** Closes the open step, moves the latest undo step to the redo list and returns it, or null if there is none. */
     fun takeStepToUndo(current: CanvasContent): CanvasHistoryStep? {
         closeStep(current)
         val step = undoSteps.removeLastOrNull() ?: return null
@@ -49,6 +54,7 @@ class CanvasHistory {
         return step
     }
 
+    /** Closes the open step, moves the latest redo step back to the undo list and returns it, or null if there is none. */
     fun takeStepToRedo(current: CanvasContent): CanvasHistoryStep? {
         closeStep(current)
         val step = redoSteps.removeLastOrNull() ?: return null
@@ -56,6 +62,7 @@ class CanvasHistory {
         return step
     }
 
+    /** Forgets all undo and redo steps and any step that is still open. */
     fun clear() {
         undoSteps.clear()
         redoSteps.clear()
@@ -65,6 +72,7 @@ class CanvasHistory {
         openStepStrokeIds.clear()
     }
 
+    /** Finishes the open step by saving before and after states of touched items, skipping steps that changed nothing. */
     private fun closeStep(current: CanvasContent) {
         val start = openStepStart ?: return
         openStepStart = null
@@ -97,14 +105,18 @@ class CanvasHistory {
         redoSteps.clear()
     }
 
+    /** Returns true when every item looks the same before and after the step, ignoring the updated time. */
     private fun CanvasHistoryStep.changesNothing(): Boolean =
         nodesBefore.all { (nodeId, before) -> before.withoutTimestamp() == nodesAfter[nodeId].withoutTimestamp() } &&
             edgesBefore.all { (edgeId, before) -> before.withoutTimestamp() == edgesAfter[edgeId].withoutTimestamp() } &&
             strokesBefore.all { (strokeId, before) -> before.withoutTimestamp() == strokesAfter[strokeId].withoutTimestamp() }
 
+    /** Returns a copy of the node with its updated time cleared, so two nodes can be compared by content. */
     private fun CanvasNodeEntity?.withoutTimestamp(): CanvasNodeEntity? = this?.copy(updatedAt = 0L)
 
+    /** Returns a copy of the arrow with its updated time cleared, so two arrows can be compared by content. */
     private fun CanvasEdgeEntity?.withoutTimestamp(): CanvasEdgeEntity? = this?.copy(updatedAt = 0L)
 
+    /** Returns a copy of the stroke with its updated time cleared, so two strokes can be compared by content. */
     private fun CanvasStrokeEntity?.withoutTimestamp(): CanvasStrokeEntity? = this?.copy(updatedAt = 0L)
 }

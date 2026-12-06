@@ -92,6 +92,7 @@ private val PillToolIconSize = 20.dp
 private val ZoomStepButtonSize = 36.dp
 private val ZoomPercentWidth = 48.dp
 
+/** Shows the phone canvas top-right controls: a more-options menu (zoom, dots, rename, trash) and a full-screen button. */
 @Composable
 fun CanvasMobileTopBar(
     hazeState: HazeState,
@@ -124,6 +125,7 @@ fun CanvasMobileTopBar(
         if (showRenameSheet) currentTitle = loadCurrentTitle()
     }
 
+    /** Closes the options menu and then runs the chosen menu action. */
     fun closeMenuThen(action: () -> Unit) {
         showOptionsMenu = false
         action()
@@ -212,6 +214,7 @@ fun CanvasMobileTopBar(
     )
 }
 
+/** Shows a minus button, the current zoom percent and a plus button in a row, used in the phone options menu. */
 @Composable
 private fun ZoomStepper(zoomPercent: () -> Int, onZoomIn: () -> Unit, onZoomOut: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -227,6 +230,7 @@ private fun ZoomStepper(zoomPercent: () -> Int, onZoomIn: () -> Unit, onZoomOut:
     }
 }
 
+/** Shows one small round clickable icon button used for zooming in or out in the phone zoom stepper. */
 @Composable
 private fun ZoomStepButton(icon: DrawableResource, label: String, onClick: () -> Unit) {
     Box(
@@ -241,6 +245,7 @@ private fun ZoomStepButton(icon: DrawableResource, label: String, onClick: () ->
     }
 }
 
+/** Shows the phone bottom pill with the tool picker button, an optional tool settings button, and undo and redo. */
 @Composable
 fun CanvasMobileToolPill(
     hazeState: HazeState,
@@ -287,6 +292,7 @@ fun CanvasMobileToolPill(
     }
 }
 
+/** Shows the phone menu card listing Move and every canvas tool, highlighting the one in use. */
 @Composable
 fun CanvasMobileToolList(
     hazeState: HazeState,
@@ -315,9 +321,11 @@ fun CanvasMobileToolList(
     }
 }
 
+/** Returns true when this tool has a settings card to open, which is every tool except Move, Lasso and Image. */
 fun CanvasTool?.hasToolSettings(): Boolean =
     this != null && this != CanvasTool.LASSO && this != CanvasTool.IMAGE
 
+/** Shows a simple never-selected icon button inside the phone tool pill, such as undo or redo. */
 @Composable
 private fun PillIconItem(icon: DrawableResource, label: String, iconSize: Dp = 22.dp, onClick: () -> Unit) {
     MobilePillItem(label = label, isSelected = false, onClick = onClick) { tint ->
@@ -325,6 +333,7 @@ private fun PillIconItem(icon: DrawableResource, label: String, iconSize: Dp = 2
     }
 }
 
+/** Draws a thin vertical line that separates groups of buttons in the phone tool pill. */
 @Composable
 private fun CanvasMobilePillDivider() {
     Box(
@@ -336,6 +345,7 @@ private fun CanvasMobilePillDivider() {
     )
 }
 
+/** Shows the phone eye button that brings the hidden canvas controls back. */
 @Composable
 fun CanvasShowControlsButton(hazeState: HazeState, onClick: () -> Unit) {
     val showControlsLabel = stringResource(Res.string.canvas_show_controls)

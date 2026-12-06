@@ -16,6 +16,7 @@ class CanvasItemIds(val nodeIds: Set<String>, val strokeIds: Set<String>) {
         get() = nodeIds.isEmpty() && strokeIds.isEmpty()
 }
 
+/** Returns the ids of nodes and strokes that are at least half inside the lasso loop, all in board units. */
 fun itemsMostlyInsideLoop(canvas: CanvasContent, loop: List<Offset>, strokeCache: CanvasStrokeCache): CanvasItemIds {
     if (loop.size < 3) return CanvasItemIds(emptySet(), emptySet())
     val loopBounds = Rect(loop.minOf { it.x }, loop.minOf { it.y }, loop.maxOf { it.x }, loop.maxOf { it.y })
@@ -28,12 +29,14 @@ fun itemsMostlyInsideLoop(canvas: CanvasContent, loop: List<Offset>, strokeCache
     return CanvasItemIds(nodeIds, strokeIds)
 }
 
+/** Returns the board (world) rectangle that contains all the given nodes and strokes, or null if there are none. */
 fun boundsOfItems(canvas: CanvasContent, nodeIds: Set<String>, strokeIds: Set<String>, strokeCache: CanvasStrokeCache): Rect? {
     val nodeRects = canvas.nodes.filter { it.nodeId in nodeIds }.map { it.worldRect }
     val strokeRects = canvas.strokes.filter { it.strokeId in strokeIds }.map { strokeCache.boundsOnBoard(it) }
     return (nodeRects + strokeRects).combinedBoundsOrNull()
 }
 
+/** Checks whether this point is inside the loop by counting how many loop sides a line to its right crosses. */
 private fun Offset.isInsideLoop(loop: List<Offset>): Boolean {
     var isInside = false
     var previous = loop.last()
@@ -47,9 +50,11 @@ private fun Offset.isInsideLoop(loop: List<Offset>): Boolean {
     return isInside
 }
 
+/** Checks whether the list is not empty and at least half of these points are inside the loop. */
 private fun List<Offset>.areMostlyInside(loop: List<Offset>): Boolean =
     isNotEmpty() && count { it.isInsideLoop(loop) } >= size * SHARE_INSIDE_LOOP_TO_BE_PICKED
 
+/** Returns a 5 by 5 grid of points spread evenly inside this rectangle. */
 private fun Rect.samplePoints(): List<Offset> = (0 until BOX_SAMPLES_PER_SIDE).flatMap { column ->
     (0 until BOX_SAMPLES_PER_SIDE).map { row ->
         Offset(
@@ -59,6 +64,7 @@ private fun Rect.samplePoints(): List<Offset> = (0 until BOX_SAMPLES_PER_SIDE).f
     }
 }
 
+/** Returns points along a stroke in board (world) units, sampling evenly along straight line strokes. */
 private fun CanvasStrokeCache.boardPointsOf(stroke: CanvasStrokeEntity): List<Offset> {
     if (stroke.tool == CanvasStrokeTool.LINE) {
         val (lineStart, lineEnd) = lineEndsOf(stroke) ?: return emptyList()

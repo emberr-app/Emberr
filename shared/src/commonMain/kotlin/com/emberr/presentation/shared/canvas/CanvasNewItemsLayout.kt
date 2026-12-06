@@ -27,6 +27,7 @@ class CanvasGridLayout(val topLeftCorners: List<Offset>, val size: Size)
 
 private class CardFromBlock(val blockId: String, val size: Size, val imageFileName: String?, val text: String)
 
+/** Returns the starting card size for an image, keeping its shape and scaling its longest side to a fixed size. */
 fun canvasImageCardSize(pixelSize: IntSize?): Size {
     val imageWidth = pixelSize?.width?.toFloat() ?: 4f
     val imageHeight = pixelSize?.height?.toFloat() ?: 3f
@@ -34,6 +35,7 @@ fun canvasImageCardSize(pixelSize: IntSize?): Size {
     return Size(imageWidth * scale, imageHeight * scale)
 }
 
+/** Creates a new image card node for a canvas at the given position and size, pointing at the image file. */
 fun canvasImageNode(
     canvasNoteId: String,
     fileName: String,
@@ -55,6 +57,7 @@ fun canvasImageNode(
     imagePath = fileName
 )
 
+/** Arranges items in a roughly square grid with gaps and returns each item's top-left corner and the grid's size. */
 fun gridLayoutOf(itemSizes: List<Size>): CanvasGridLayout {
     if (itemSizes.isEmpty()) return CanvasGridLayout(emptyList(), Size.Zero)
     val columnCount = ceil(sqrt(itemSizes.size.toDouble())).toInt()
@@ -73,9 +76,11 @@ fun gridLayoutOf(itemSizes: List<Size>): CanvasGridLayout {
     return CanvasGridLayout(topLeftCorners, Size(widestRowWidth, rowTop - NEW_ITEMS_GAP))
 }
 
+/** Returns the top-left corner that places a grid of the given size centered on a world point. */
 fun gridTopLeftCenteredOn(worldCenter: Offset, gridSize: Size): Offset =
     worldCenter - Offset(gridSize.width / 2f, gridSize.height / 2f)
 
+/** Picks where to put items added from outside the canvas: the saved view center, beside existing content, or a corner. */
 fun gridTopLeftForItemsAddedFromOutside(
     gridSize: Size,
     savedViewPosition: CanvasViewPosition?,
@@ -88,6 +93,7 @@ fun gridTopLeftForItemsAddedFromOutside(
     return Offset(contentBounds.right + NEW_ITEMS_GAP * 2f, contentBounds.center.y - gridSize.height / 2f)
 }
 
+/** Returns the rectangle around all non-deleted nodes and strokes, or null if the canvas is empty. */
 private fun liveContentBoundsOf(content: CanvasContent): Rect? {
     val live = content.liveOnly()
     val nodeAreas = live.nodes.map { it.worldRect }
@@ -95,6 +101,7 @@ private fun liveContentBoundsOf(content: CanvasContent): Rect? {
     return (nodeAreas + strokeAreas).reduceOrNull { bounds, area -> bounds.expandedToInclude(area) }
 }
 
+/** Turns image, text and bookmark blocks into canvas cards laid out in a grid, reusing each block id as the node id. */
 fun canvasNodesFromBlocks(
     blocks: List<NoteBlock>,
     canvasNoteId: String,

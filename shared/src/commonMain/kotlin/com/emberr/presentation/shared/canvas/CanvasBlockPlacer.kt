@@ -21,6 +21,7 @@ class CanvasBlockPlacer(
     private val mediaStorageHelper: MediaStorageHelper
 ) {
 
+    /** Turns shared note blocks into new canvas cards, saves them to the canvas and returns how many were added. */
     suspend fun placeSharedBlocks(canvasNoteId: String, blocks: List<NoteBlock>): Int = withContext(Dispatchers.IO) {
         val existingContent = canvasRepository.loadCanvasIncludingDeleted(canvasNoteId)
         val newNodes = nodesFor(canvasNoteId, blocks, existingContent)
@@ -28,6 +29,7 @@ class CanvasBlockPlacer(
         newNodes.size
     }
 
+    /** Moves any regular note blocks still stored in a canvas note onto the canvas as cards, then removes them from the note. */
     suspend fun moveLeftoverBlocksOntoCanvas(canvasNoteId: String) = withContext(Dispatchers.IO) {
         try {
             val leftoverBlocks = noteRepository.getNoteContent(canvasNoteId)?.blocks.orEmpty().filter { !it.isDeleted }
@@ -51,6 +53,7 @@ class CanvasBlockPlacer(
         }
     }
 
+    /** Builds canvas cards for the given blocks, placed near the saved view or beside the existing content. */
     private fun nodesFor(canvasNoteId: String, blocks: List<NoteBlock>, existingContent: CanvasContent) =
         canvasNodesFromBlocks(
             blocks = blocks,

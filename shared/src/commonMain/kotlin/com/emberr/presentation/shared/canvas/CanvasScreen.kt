@@ -169,6 +169,7 @@ private val SELECTION_DASH_GAP = 4.dp
 internal val SELECTION_BOX_PADDING = 6.dp
 private val SELECTION_BOX_CORNER_RADIUS = 6.dp
 
+/** Shows a canvas note: the infinite board with boxes, arrows and drawings, plus its toolbars, menus and controls. */
 @Composable
 fun CanvasScreen(
     noteId: String,
@@ -233,6 +234,7 @@ fun CanvasScreen(
 
     val pixelDensity = LocalDensity.current.density
 
+    /** Returns the world point at the middle of the board and the zoom, so the view can be saved and restored. */
     fun currentViewPosition(): CanvasViewPosition {
         val worldCenter = board.viewport.screenToWorld(Offset(board.boardSize.width / 2f, board.boardSize.height / 2f), pixelDensity)
         return CanvasViewPosition(centerX = worldCenter.x, centerY = worldCenter.y, zoom = board.viewport.zoom)
@@ -283,6 +285,7 @@ fun CanvasScreen(
         viewModel.saveStrokeStyle(CanvasStrokeTool.LINE, board.lineStrokeStyle)
     }
 
+    /** Returns the ink color for a saved color name with the given opacity, using the theme text color by default. */
     fun penInkColorFor(colorName: String?, opacity: Float): Color =
         (CanvasInkColor.named(colorName)?.color ?: strokeInkColor).copy(alpha = opacity)
 
@@ -294,6 +297,7 @@ fun CanvasScreen(
         }
     }
 
+    /** Stops text editing, clears the selection and gives keyboard focus back to the board. */
     fun leaveEditingAndSelection() {
         board.editingNodeId = null
         board.selection = CanvasSelection.None
@@ -314,6 +318,7 @@ fun CanvasScreen(
         }
     }
     val keyboardClearancePx = with(LocalDensity.current) { KEYBOARD_CLEARANCE.toPx() }
+    /** Returns the world rectangle of the arrow label being edited, or null when no label is being edited. */
     fun editingEdgeLabelWorldRect(): Rect? {
         val edge = board.canvas.edges.firstOrNull { it.edgeId == board.editingEdgeId } ?: return null
         val worldCurve = worldCurveFor(edge, board.canvas.nodes.associateBy { it.nodeId }) ?: return null
@@ -333,6 +338,7 @@ fun CanvasScreen(
         board.animatePanTo(board.viewport.panOffset - Offset(0f, minOf(hiddenBelowKeyboard, roomAboveBox)))
     }
 
+    /** Closes the tool list and the open tool settings panel. */
     fun closeToolCards() {
         isToolListOpen = false
         board.isToolPanelOpen = false
@@ -365,6 +371,7 @@ fun CanvasScreen(
         }
     }
 
+    /** Deletes the given boxes, strokes or arrow, then stops editing and clears the selection. */
     fun deleteItems(target: CanvasSelection) {
         when (target) {
             is CanvasSelection.Items -> viewModel.deleteNodesAndStrokes(target.nodeIds, target.strokeIds)
@@ -375,16 +382,19 @@ fun CanvasScreen(
         board.selection = CanvasSelection.None
     }
 
+    /** Closes the tool panel and adds a box of the given shape in the middle of the visible board. */
     fun placeShapeAtBoardCenter(shape: CanvasNodeShape) {
         board.isToolPanelOpen = false
         val boardCenter = Offset(board.boardSize.width / 2f, board.boardSize.height / 2f)
         board.createBoxAt(board.viewport.screenToWorld(boardCenter, pixelDensity), groupToGrowId = null, shape = shape)
     }
 
+    /** Returns the world point at the middle of the visible board. */
     fun boardCenterInWorld(): Offset = board.viewport.screenToWorld(Offset(board.boardSize.width / 2f, board.boardSize.height / 2f), pixelDensity)
 
     val pickImages = rememberCanvasImagesPicker { pickedFiles -> viewModel.addImagesFromFiles(pickedFiles, boardCenterInWorld()) }
 
+    /** Builds the menu options (label, group, ungroup, duplicate, delete) for the given selection. */
     fun contextMenuOptionsFor(target: CanvasSelection): List<CanvasMenuOption> {
         val deleteOption = CanvasMenuOption(Res.string.common_delete, Res.drawable.trash, isDestructive = true) { deleteItems(target) }
         if (target is CanvasSelection.Edge) {
@@ -613,9 +623,11 @@ fun CanvasScreen(
 
                 val highlighterAlpha = if (isDarkTheme) HIGHLIGHTER_ALPHA_IN_DARK_THEME else HIGHLIGHTER_ALPHA_IN_LIGHT_THEME
 
+                /** Returns the see-through highlighter color for a saved color name, adjusted for light or dark theme. */
                 fun highlighterColorFor(colorName: String?, opacity: Float) =
                     highlightBackgroundFor(colorName, isDarkTheme).copy(alpha = highlighterAlpha * opacity)
 
+                /** Draws the stroke still being drawn, but only if it uses the given tool. */
                 fun DrawScope.drawLiveStrokeIfUsing(tool: CanvasStrokeTool, color: Color) {
                     if (board.liveStrokeTool != tool || board.liveStrokePoints.isEmpty()) return
                     val style = board.styleFor(tool)
@@ -763,21 +775,25 @@ fun CanvasScreen(
             val areControlsVisible = !isEmbedded || isActive
             val drawingFadeModifier = Modifier.graphicsLayer { alpha = drawingControlsAlpha.value }
 
+            /** Stops text editing and undoes the last canvas change. */
             fun undoCanvasStep() {
                 board.editingNodeId = null
                 viewModel.undo()
             }
 
+            /** Stops text editing and redoes the last undone canvas change. */
             fun redoCanvasStep() {
                 board.editingNodeId = null
                 viewModel.redo()
             }
 
+            /** Shows or hides the dot grid background and saves the choice for this note. */
             fun toggleDotGrid() {
                 isDotGridVisible = !isDotGridVisible
                 viewModel.saveDotGridVisible(noteId, isDotGridVisible)
             }
 
+            /** Picks a tool (or puts it away if already picked), clears the selection and opens the image picker for Image. */
             fun chooseTool(tool: CanvasTool) {
                 board.activeTool = if (board.activeTool == tool || tool == CanvasTool.IMAGE) null else tool
                 board.isToolPanelOpen = !isDesktopPlatform && board.activeTool == CanvasTool.SHAPES
@@ -985,6 +1001,7 @@ fun CanvasScreen(
     }
 }
 
+/** Draws a group on the board: its title above (editable when editing) and its filled, outlined area below. */
 @Composable
 internal fun CanvasGroupCard(
     group: CanvasNodeEntity,
@@ -1051,6 +1068,7 @@ internal fun CanvasGroupCard(
     }
 }
 
+/** Draws a box on the board in its shape and color, showing its text or a text field while it is being edited. */
 @Composable
 internal fun CanvasNodeCard(
     node: CanvasNodeEntity,
@@ -1136,6 +1154,7 @@ internal fun CanvasNodeCard(
     }
 }
 
+/** Draws an arrow's label centered on a world point, as text or a one-line text field, and reports its size. */
 @Composable
 internal fun CanvasEdgeLabel(
     text: String,
@@ -1191,6 +1210,7 @@ internal fun CanvasEdgeLabel(
     }
 }
 
+/** Draws a free text item with its own font and colors, and reports its new size when it grows or shrinks. */
 @Composable
 internal fun CanvasFreeTextCard(
     node: CanvasNodeEntity,
@@ -1257,6 +1277,7 @@ internal fun CanvasFreeTextCard(
     }
 }
 
+/** Draws the outline of a non-card shape, plus its extra detail line when the shape has one. */
 private fun DrawScope.drawShapeLines(shape: CanvasNodeShape, color: Color, lineWidth: Float) {
     val cornerRadius = CARD_CORNER_RADIUS.toPx()
     drawPath(shape.outlinePath(size, cornerRadius), color, style = Stroke(width = lineWidth * 2f))
@@ -1265,6 +1286,7 @@ private fun DrawScope.drawShapeLines(shape: CanvasNodeShape, color: Color, lineW
     }
 }
 
+/** Shows a text field that takes focus right away with the cursor at the end, used to edit board text. */
 @Composable
 private fun CanvasNodeTextField(
     text: String,
@@ -1306,6 +1328,7 @@ internal val CanvasTool?.drawsOrErases: Boolean
 internal val CanvasTool?.drawsOnBoard: Boolean
     get() = drawsOrErases || this == CanvasTool.LINE
 
+/** Returns an arrow's curve in screen pixels, or null if one of its boxes is missing. */
 internal fun screenCurveFor(
     edge: CanvasEdgeEntity,
     nodesById: Map<String, CanvasNodeEntity>,
@@ -1313,6 +1336,7 @@ internal fun screenCurveFor(
     density: Float
 ): CanvasCurve? = worldCurveFor(edge, nodesById)?.toScreen(viewport, density)
 
+/** Returns an arrow's curve in world units between the sides of its two boxes, or null if a box is missing. */
 internal fun worldCurveFor(edge: CanvasEdgeEntity, nodesById: Map<String, CanvasNodeEntity>): CanvasCurve? {
     val fromNode = nodesById[edge.fromNodeId] ?: return null
     val toNode = nodesById[edge.toNodeId] ?: return null
@@ -1327,6 +1351,7 @@ internal fun worldCurveFor(edge: CanvasEdgeEntity, nodesById: Map<String, Canvas
     )
 }
 
+/** Returns this curve with all its points converted from world units to screen pixels. */
 private fun CanvasCurve.toScreen(viewport: CanvasViewport, density: Float): CanvasCurve = CanvasCurve(
     start = viewport.worldToScreen(start, density),
     startControl = viewport.worldToScreen(startControl, density),
@@ -1334,12 +1359,14 @@ private fun CanvasCurve.toScreen(viewport: CanvasViewport, density: Float): Canv
     end = viewport.worldToScreen(end, density)
 )
 
+/** Returns the thin dashed line style used for selection boxes and the lasso loop. */
 internal fun DrawScope.dashedSelectionLine(): Stroke = Stroke(
     width = SELECTION_LINE_WIDTH.toPx(),
     cap = StrokeCap.Round,
     pathEffect = PathEffect.dashPathEffect(floatArrayOf(SELECTION_DASH_LENGTH.toPx(), SELECTION_DASH_GAP.toPx()))
 )
 
+/** Draws a dashed rounded selection box around the given screen rectangle. */
 internal fun DrawScope.drawSelectionBox(screenRect: Rect, alpha: Float = 1f) {
     drawRoundRect(
         color = CanvasSelectionColor,
@@ -1351,6 +1378,7 @@ internal fun DrawScope.drawSelectionBox(screenRect: Rect, alpha: Float = 1f) {
     )
 }
 
+/** Draws the background dot grid, doubling the gap between dots when zoomed out so they never crowd together. */
 internal fun DrawScope.drawDotGrid(viewport: CanvasViewport, density: Float, color: Color) {
     var spacing = GRID_SPACING_UNITS * viewport.pixelsPerUnit(density)
     while (spacing < 14f * density) spacing *= 2f
@@ -1367,6 +1395,7 @@ internal fun DrawScope.drawDotGrid(viewport: CanvasViewport, density: Float, col
     drawPoints(dots, PointMode.Points, color, strokeWidth = 2f * density, cap = StrokeCap.Round)
 }
 
+/** Draws an arrow as a curved line in the chosen pattern with an open arrow head at its end. */
 internal fun DrawScope.drawCanvasEdge(curve: CanvasCurve, color: Color, strokeWidth: Float, arrowSize: Float, linePattern: String? = null) {
     val directionIntoTarget = (curve.end - curve.endControl).takeIf { it.getDistance() > 0.01f } ?: (curve.end - curve.start)
     val directionLength = directionIntoTarget.getDistance()
