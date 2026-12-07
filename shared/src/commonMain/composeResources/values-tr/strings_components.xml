@@ -54,4 +54,5 @@
     <string name="components_hex_code">Hex kodu</string>
     <string name="components_hex_code_invalid">#E4002B gibi 6 karakter girin</string>
     <string name="components_done">Bitti</string>
+    <string name="components_custom_color">Özel renk</string>
 </resources>

@@ -54,4 +54,5 @@
     <string name="components_hex_code">हेक्स कोड</string>
     <string name="components_hex_code_invalid">6 अक्षर लिखें, जैसे #E4002B</string>
     <string name="components_done">हो गया</string>
+    <string name="components_custom_color">अपनी पसंद का रंग</string>
 </resources>

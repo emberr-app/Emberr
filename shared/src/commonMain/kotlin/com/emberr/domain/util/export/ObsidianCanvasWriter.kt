@@ -79,7 +79,7 @@ object ObsidianCanvasWriter {
                     toNode = edge.toNodeId,
                     toSide = edge.toSide.name.lowercase(),
                     label = edge.label,
-                    color = edge.color?.let(obsidianColorsByEmberrColorName::get)
+                    color = edge.color?.let(::obsidianColorOf)
                 )
             }
         return json.encodeToString(ObsidianCanvasFile.serializer(), ObsidianCanvasFile(nodes, edges))
@@ -93,7 +93,7 @@ object ObsidianCanvasWriter {
             y = scaled(node.y),
             width = scaled(node.width),
             height = scaled(node.height),
-            color = node.color?.let(obsidianColorsByEmberrColorName::get)
+            color = node.color?.let(::obsidianColorOf)
         )
         return when (node.type) {
             CanvasNodeType.TEXT, CanvasNodeType.FREE_TEXT -> placedNode.copy(text = node.text)
@@ -104,6 +104,9 @@ object ObsidianCanvasWriter {
             }
         }
     }
+
+    private fun obsidianColorOf(emberrColor: String): String? =
+        obsidianColorsByEmberrColorName[emberrColor] ?: emberrColor.takeIf { color -> color.startsWith("#") }
 
     private fun scaled(value: Float): Int = (value * EMBERR_TO_OBSIDIAN_SCALE).roundToInt()
 }

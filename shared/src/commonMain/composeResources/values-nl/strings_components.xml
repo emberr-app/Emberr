@@ -50,4 +50,5 @@
     <string name="components_hex_code">Hexcode</string>
     <string name="components_hex_code_invalid">Gebruik 6 tekens, zoals #E4002B</string>
     <string name="components_done">Gereed</string>
+    <string name="components_custom_color">Aangepaste kleur</string>
 </resources>

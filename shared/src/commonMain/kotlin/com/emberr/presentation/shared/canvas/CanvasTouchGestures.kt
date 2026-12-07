@@ -8,6 +8,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.canvas.isFreeText
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
 import com.emberr.domain.util.system.triggerHapticFeedback
@@ -104,6 +105,13 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
         }
         if (board.activeTool == CanvasTool.LINE) {
             down.consume()
+            val pressedLine = board.lineAt(down.position, TOUCH_EDGE_HIT_DISTANCE.toPx())
+            if (pressedLine != null) {
+                board.selection = lineOnlySelection(pressedLine.strokeId)
+                board.isSelectingMultiple = false
+                dragSelectedItems(board, down.position)
+                return@awaitEachGesture
+            }
             board.startLiveLine(down.position)
             val gestureEnd = if (currentEvent.changes.count { it.pressed } >= 2) {
                 OnePointerGestureEnd.SecondFingerDown
@@ -160,9 +168,10 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
         } else {
             null
         }
-        val pressedTextNode = tester.textNodeAt(downPosition)
-        val pressedEdge = if (pressedTextNode == null) tester.edgeAt(downPosition, TOUCH_EDGE_HIT_DISTANCE.toPx()) else null
-        val pressedGroup = if (pressedTextNode == null && pressedEdge == null) tester.groupAt(downPosition) else null
+        val pressedLine = board.lineAt(downPosition, TOUCH_EDGE_HIT_DISTANCE.toPx())
+        val pressedTextNode = if (pressedLine == null) tester.textNodeAt(downPosition) else null
+        val pressedEdge = if (pressedLine == null && pressedTextNode == null) tester.edgeAt(downPosition, TOUCH_EDGE_HIT_DISTANCE.toPx()) else null
+        val pressedGroup = if (pressedLine == null && pressedTextNode == null && pressedEdge == null) tester.groupAt(downPosition) else null
         val pressedNode = pressedTextNode ?: pressedGroup
         val pressedSelectionBox = board.isOverSelectionBox(downPosition)
 
@@ -175,12 +184,15 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
 
             CanvasTouchStart.Tap -> {
                 if (touchStoppedAGlide) return@awaitEachGesture
-                if (board.activeTool == CanvasTool.TEXT) {
-                    board.startTextAt(downPosition)
+                if (board.activeTool == CanvasTool.TEXT && tester.textNodeAt(downPosition)?.isFreeText != true) {
+                    board.createTextAt(downPosition)
                     return@awaitEachGesture
                 }
                 if (board.isSelectingMultiple) {
-                    if (pressedNode != null) {
+                    if (pressedLine != null) {
+                        board.selection = board.selection.withStrokeToggled(pressedLine.strokeId)
+                        if (board.selection == CanvasSelection.None) board.isSelectingMultiple = false
+                    } else if (pressedNode != null) {
                         board.selection = board.selection.withNodeToggled(pressedNode.nodeId)
                         if (board.selection == CanvasSelection.None) board.isSelectingMultiple = false
                     } else if (!pressedSelectionBox) {
@@ -192,7 +204,9 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
                 board.editingNodeId = null
                 board.canvasFocusRequester.requestFocus()
                 when {
+                    pressedLine != null -> board.selection = lineOnlySelection(pressedLine.strokeId)
                     pressedNode != null -> {
+                        val wasTheOnlySelectedItem = board.selection == CanvasSelection.Items(setOf(pressedNode.nodeId))
                         board.selection = CanvasSelection.Items(setOf(pressedNode.nodeId))
                         val pressedGroupTitle = pressedNode.isGroup && tester.groupTitleScreenRectOf(pressedNode).contains(downPosition)
                         val tapTargetKey = when {
@@ -200,7 +214,9 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
                             pressedGroupTitle -> "group-title:${pressedNode.nodeId}"
                             else -> "group-body:${pressedNode.nodeId}"
                         }
-                        if (registerTap(tapTargetKey, down.uptimeMillis, downPosition)) {
+                        if (pressedNode.isFreeText && wasTheOnlySelectedItem) {
+                            board.editingNodeId = pressedNode.nodeId
+                        } else if (registerTap(tapTargetKey, down.uptimeMillis, downPosition)) {
                             if (pressedNode.isGroup && !pressedGroupTitle) {
                                 board.createBoxAt(downWorld, groupToGrowId = pressedNode.nodeId)
                             } else if (!pressedNode.isImage) {
@@ -226,12 +242,15 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
 
             CanvasTouchStart.LongPress -> {
                 when {
-                    pressedNode != null -> {
+                    pressedLine != null || pressedNode != null -> {
                         triggerHapticFeedback()
                         board.editingNodeId = null
                         val alreadySelectedNodeIds = if (board.isSelectingMultiple) board.selection.selectedNodeIds else emptySet()
                         val alreadySelectedStrokeIds = if (board.isSelectingMultiple) board.selection.selectedStrokeIds else emptySet()
-                        board.selection = CanvasSelection.Items(alreadySelectedNodeIds + pressedNode.nodeId, alreadySelectedStrokeIds)
+                        board.selection = CanvasSelection.Items(
+                            nodeIds = alreadySelectedNodeIds + listOfNotNull(pressedNode?.nodeId),
+                            strokeIds = alreadySelectedStrokeIds + listOfNotNull(pressedLine?.strokeId)
+                        )
                         board.isSelectingMultiple = true
                         dragSelectedItems(board, downPosition)
                     }
@@ -277,6 +296,13 @@ internal suspend fun PointerInputScope.handleCanvasTouchGestures(board: CanvasBo
                         }
                     }
                     pressedSelectionBox -> dragSelectedItems(board, downPosition)
+                    pressedLine != null -> {
+                        if (pressedLine.strokeId !in board.selection.selectedStrokeIds) {
+                            board.selection = lineOnlySelection(pressedLine.strokeId)
+                            board.isSelectingMultiple = false
+                        }
+                        dragSelectedItems(board, downPosition)
+                    }
                     pressedNode != null -> {
                         if (pressedNode.nodeId !in board.selection.selectedNodeIds) {
                             board.selection = CanvasSelection.Items(setOf(pressedNode.nodeId))

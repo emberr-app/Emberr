@@ -31,11 +31,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.emberr.data.local.room.entity.CanvasNodeShape
 import com.emberr.data.local.room.entity.CanvasSide
+import com.emberr.data.local.room.entity.CanvasStrokeEntity
 import com.emberr.data.local.room.entity.CanvasStrokeTool
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.canvas.CanvasStrokeStyle
-import com.emberr.domain.canvas.isFreeText
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -77,6 +77,15 @@ internal val CanvasSelection.singleSelectedNodeId: String?
 internal fun CanvasSelection.withNodeToggled(nodeId: String): CanvasSelection {
     val toggledNodeIds = if (nodeId in selectedNodeIds) selectedNodeIds - nodeId else selectedNodeIds + nodeId
     return selectionOfItems(toggledNodeIds, selectedStrokeIds)
+}
+
+/** Returns a selection that holds only the given drawn line. */
+internal fun lineOnlySelection(strokeId: String): CanvasSelection = CanvasSelection.Items(emptySet(), setOf(strokeId))
+
+/** Returns this selection with the given stroke added if it was not selected, or removed if it was. */
+internal fun CanvasSelection.withStrokeToggled(strokeId: String): CanvasSelection {
+    val toggledStrokeIds = if (strokeId in selectedStrokeIds) selectedStrokeIds - strokeId else selectedStrokeIds + strokeId
+    return selectionOfItems(selectedNodeIds, toggledStrokeIds)
 }
 
 internal data class CanvasContextMenuRequest(val target: CanvasSelection, val anchorOnScreen: Offset)
@@ -191,20 +200,18 @@ internal class CanvasBoardState(
         lassoLoopPoints.clear()
     }
 
-    /** Starts editing the free text under the pointer, or creates a new free text there and edits it. */
-    fun startTextAt(screenPosition: Offset) {
-        val pressedFreeText = CanvasHitTester(canvas, viewport, pixelDensity).textNodeAt(screenPosition)?.takeIf { it.isFreeText }
-        val textNodeId = pressedFreeText?.nodeId ?: run {
-            val pressedWorld = viewport.screenToWorld(screenPosition, pixelDensity)
-            val startingHeight = freeTextStartingHeight(textToolStyle.fontSize)
-            viewModel.createFreeText(pressedWorld - Offset(CANVAS_FREE_TEXT_PADDING, startingHeight / 2), startingHeight, textToolStyle)
-        }
+    /** Creates a new free text at the screen position with the text tool style and starts editing it. */
+    fun createTextAt(screenPosition: Offset) {
+        val pressedWorld = viewport.screenToWorld(screenPosition, pixelDensity)
+        val startingHeight = freeTextStartingHeight(textToolStyle.fontSize)
+        val textNodeId = viewModel.createFreeText(pressedWorld - Offset(CANVAS_FREE_TEXT_PADDING, startingHeight / 2), startingHeight, textToolStyle)
         selection = CanvasSelection.Items(setOf(textNodeId))
         editingNodeId = textNodeId
     }
 
-    /** Starts drawing a straight line, with both ends at the given screen position. */
+    /** Starts drawing a straight line, with both ends at the given screen position, and clears the selection. */
     fun startLiveLine(screenPosition: Offset) {
+        selection = CanvasSelection.None
         liveStrokePoints.clear()
         isFinishedStrokeWaitingToAppear = false
         val worldPosition = viewport.screenToWorld(screenPosition, pixelDensity)
@@ -229,6 +236,15 @@ internal class CanvasBoardState(
         isFinishedStrokeWaitingToAppear = true
     }
 
+    /** Returns the topmost straight line drawn within the hit distance of the screen point, or null if there is none. */
+    fun lineAt(screenPoint: Offset, hitDistance: Float): CanvasStrokeEntity? {
+        val worldPoint = viewport.screenToWorld(screenPoint, pixelDensity)
+        val worldHitDistance = hitDistance / viewport.pixelsPerUnit(pixelDensity)
+        return canvas.strokes.lastOrNull { stroke ->
+            stroke.tool == CanvasStrokeTool.LINE && strokeCache.isTouchedByCircle(stroke, worldPoint, worldHitDistance)
+        }
+    }
+
     /** Erases every stroke the eraser touches as it moves between two screen positions. */
     fun eraseStrokesAlong(fromScreen: Offset, toScreen: Offset) {
         eraserScreenPosition = toScreen
@@ -239,7 +255,7 @@ internal class CanvasBoardState(
             spacing = eraserWorldRadius / 2
         )
         val touchedStrokeIds = canvas.strokes
-            .filter { stroke -> eraserPositions.any { strokeCache.isTouchedByEraser(stroke, it, eraserWorldRadius) } }
+            .filter { stroke -> eraserPositions.any { strokeCache.isTouchedByCircle(stroke, it, eraserWorldRadius) } }
             .mapTo(HashSet()) { it.strokeId }
         if (touchedStrokeIds.isNotEmpty()) viewModel.eraseStrokes(touchedStrokeIds)
     }

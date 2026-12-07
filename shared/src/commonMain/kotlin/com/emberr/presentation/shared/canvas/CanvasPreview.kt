@@ -26,7 +26,6 @@ import com.emberr.domain.canvas.isFreeText
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
 import com.emberr.ui.theme.LocalAppIsDark
-import com.emberr.ui.theme.highlightBackgroundFor
 import kotlinx.coroutines.CancellationException
 import org.koin.compose.koinInject
 
@@ -88,7 +87,7 @@ fun CanvasPreview(canvasNoteId: String, lastUpdatedAt: Long, modifier: Modifier 
                 val curve = screenCurveFor(edge, nodesById, viewport, pixelDensity) ?: return@forEach
                 drawCanvasEdge(
                     curve = curve,
-                    color = CanvasInkColor.named(edge.color)?.color ?: edgeColor,
+                    color = canvasInkColorOrNull(edge.color) ?: edgeColor,
                     strokeWidth = EDGE_STROKE_WIDTH.toPx() * viewport.zoom,
                     arrowSize = ARROW_SIZE.toPx() * viewport.zoom,
                     linePattern = edge.linePattern
@@ -134,11 +133,11 @@ fun CanvasPreview(canvasNoteId: String, lastUpdatedAt: Long, modifier: Modifier 
                 scale(pixelsPerUnit, pixelsPerUnit, pivot = Offset.Zero)
             }) {
                 highlighterStrokes.forEach { stroke ->
-                    val highlighterColor = highlightBackgroundFor(stroke.color, isDarkTheme).copy(alpha = highlighterAlpha * stroke.opacity)
+                    val highlighterColor = canvasHighlighterColorFor(stroke.color, isDarkTheme).copy(alpha = highlighterAlpha * stroke.opacity)
                     translate(stroke.x, stroke.y) { drawPath(strokeCache.pathFor(stroke), highlighterColor) }
                 }
                 penStrokes.forEach { stroke ->
-                    val inkColor = (CanvasInkColor.named(stroke.color)?.color ?: strokeInkColor).copy(alpha = stroke.opacity)
+                    val inkColor = (canvasInkColorOrNull(stroke.color) ?: strokeInkColor).copy(alpha = stroke.opacity)
                     if (stroke.tool == CanvasStrokeTool.LINE) {
                         strokeCache.lineEndsOf(stroke)?.let { (lineStart, lineEnd) ->
                             drawCanvasLine(lineStart, lineEnd, stroke.width, inkColor, stroke.linePattern, stroke.hasArrowHead)

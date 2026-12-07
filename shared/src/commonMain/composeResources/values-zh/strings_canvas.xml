@@ -93,6 +93,7 @@
     <string name="canvas_box_color">方框颜色</string>
     <string name="canvas_delete_arrow">删除箭头</string>
     <string name="canvas_arrow_color">箭头颜色</string>
+    <string name="canvas_delete_line">删除线条</string>
     <string name="canvas_paste_image">粘贴图片</string>
     <string name="canvas_adding_image">正在添加图片...</string>
     <string name="canvas_add_label">添加文字</string>

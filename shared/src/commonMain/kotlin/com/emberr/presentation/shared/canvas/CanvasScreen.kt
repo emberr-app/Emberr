@@ -104,9 +104,9 @@ import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.shownCanvasGroupTitle
 import com.emberr.ui.theme.LocalAppIsDark
-import com.emberr.ui.theme.highlightBackgroundFor
 import com.emberr.ui.theme.LocalHoldsPaperGrainStill
 import com.emberr.ui.theme.LocalPaperGrainMover
 import com.emberr.ui.theme.NotePaperTextureBox
@@ -287,7 +287,7 @@ fun CanvasScreen(
 
     /** Returns the ink color for a saved color name with the given opacity, using the theme text color by default. */
     fun penInkColorFor(colorName: String?, opacity: Float): Color =
-        (CanvasInkColor.named(colorName)?.color ?: strokeInkColor).copy(alpha = opacity)
+        (canvasInkColorOrNull(colorName) ?: strokeInkColor).copy(alpha = opacity)
 
     LaunchedEffect(board.canvas.strokes) {
         if (board.isFinishedStrokeWaitingToAppear) {
@@ -528,7 +528,7 @@ fun CanvasScreen(
                     val isSelected = board.selection == CanvasSelection.Edge(edge.edgeId)
                     drawCanvasEdge(
                         curve = curve,
-                        color = CanvasInkColor.named(edge.color)?.color ?: if (isSelected) accentColor else edgeColor,
+                        color = canvasInkColorOrNull(edge.color) ?: if (isSelected) accentColor else edgeColor,
                         strokeWidth = (if (isSelected) SELECTED_EDGE_STROKE_WIDTH else EDGE_STROKE_WIDTH).toPx(),
                         arrowSize = arrowSize,
                         linePattern = edge.linePattern
@@ -625,7 +625,7 @@ fun CanvasScreen(
 
                 /** Returns the see-through highlighter color for a saved color name, adjusted for light or dark theme. */
                 fun highlighterColorFor(colorName: String?, opacity: Float) =
-                    highlightBackgroundFor(colorName, isDarkTheme).copy(alpha = highlighterAlpha * opacity)
+                    canvasHighlighterColorFor(colorName, isDarkTheme).copy(alpha = highlighterAlpha * opacity)
 
                 /** Draws the stroke still being drawn, but only if it uses the given tool. */
                 fun DrawScope.drawLiveStrokeIfUsing(tool: CanvasStrokeTool, color: Color) {
@@ -746,6 +746,17 @@ fun CanvasScreen(
             )
         }
 
+        val selectedLine = board.selection.selectedStrokeIds.singleOrNull()
+            ?.takeIf { board.selection.selectedNodeIds.isEmpty() }
+            ?.let { strokeId -> board.canvas.strokes.firstOrNull { it.strokeId == strokeId && it.tool == CanvasStrokeTool.LINE } }
+        val selectedLineBox = selectedLine?.let { board.selectedItemsBoundsOnScreen() }
+        if (selectedLine != null && selectedLineBox != null && !board.isSelectingMultiple) {
+            CanvasLineSelectionPill(
+                anchorOnScreen = Offset(selectedLineBox.center.x, selectedLineBox.top),
+                onDelete = { deleteItems(lineOnlySelection(selectedLine.strokeId)) }
+            )
+        }
+
         board.contextMenuRequest?.let { request ->
             CanvasContextMenu(
                 anchorOnScreen = request.anchorOnScreen,
@@ -816,7 +827,8 @@ fun CanvasScreen(
             val selectedFreeText = board.selection.singleSelectedNodeId?.let { nodeId ->
                 board.canvas.nodes.firstOrNull { it.nodeId == nodeId && it.isFreeText }
             }
-            val hasCardToOpen = board.activeTool.hasToolSettings() || selectedFreeText != null
+            val lineToStyle = selectedLine?.takeIf { board.activeTool == CanvasTool.LINE || !board.activeTool.hasToolSettings() }
+            val hasCardToOpen = board.activeTool.hasToolSettings() || selectedFreeText != null || lineToStyle != null
             LaunchedEffect(hasCardToOpen) {
                 if (!hasCardToOpen) board.isToolPanelOpen = false
             }
@@ -866,17 +878,23 @@ fun CanvasScreen(
                     )
                 }
                 AnimatedVisibility(
-                    visible = board.activeTool == CanvasTool.LINE && areCardsOpen,
+                    visible = (board.activeTool == CanvasTool.LINE || lineToStyle != null) && areCardsOpen,
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = cardModifier
                 ) {
                     CanvasLinePanel(
-                        selectedStyle = board.lineStyle,
-                        strokeStyle = board.lineStrokeStyle,
+                        selectedStyle = lineToStyle?.lineStyle ?: board.lineStyle,
+                        strokeStyle = lineToStyle?.let { line -> board.lineStrokeStyle.copy(colorName = line.color, width = line.width) } ?: board.lineStrokeStyle,
                         hazeState = hazeState,
-                        onStyleChange = { newStyle -> board.lineStyle = newStyle },
-                        onStrokeStyleChange = { newStyle -> board.lineStrokeStyle = newStyle }
+                        onStyleChange = { newStyle ->
+                            board.lineStyle = newStyle
+                            lineToStyle?.let { viewModel.setLineStyle(it.strokeId, newStyle) }
+                        },
+                        onStrokeStyleChange = { newStyle ->
+                            board.lineStrokeStyle = newStyle
+                            lineToStyle?.let { viewModel.setLineColorAndWidth(it.strokeId, newStyle.colorName, newStyle.width) }
+                        }
                     )
                 }
                 AnimatedVisibility(
@@ -1092,7 +1110,7 @@ internal fun CanvasNodeCard(
     val shapeLineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SHAPE_LINE_ALPHA)
     val backgroundColor = canvasNodeBackgroundFor(node.color)
     val textStyle = MaterialTheme.typography.bodyLarge.copy(
-        color = MaterialTheme.colorScheme.onSurface,
+        color = canvasCustomColorOrNull(node.color)?.let(::readableTextColorOn) ?: MaterialTheme.colorScheme.onSurface,
         textAlign = if (shape.hasRectangularTextArea) TextAlign.Start else TextAlign.Center
     )
     val textPadding = shape.textPadding(node.width, node.height)
@@ -1227,7 +1245,9 @@ internal fun CanvasFreeTextCard(
     val selectionBorderWidth = (1f / viewport.zoom).dp
     val style = node.textStyle
     val textStyle = MaterialTheme.typography.bodyLarge.copy(
-        color = CanvasInkColor.named(style.textColor)?.color ?: MaterialTheme.colorScheme.onSurface,
+        color = canvasInkColorOrNull(style.textColor)
+            ?: canvasCustomColorOrNull(style.backgroundColor)?.let(::readableTextColorOn)
+            ?: MaterialTheme.colorScheme.onSurface,
         fontFamily = CanvasTextFont.named(style.fontFamily).fontFamily(),
         fontWeight = FontWeight(style.fontWeight),
         fontSize = style.fontSize.sp,

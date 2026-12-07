@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.emberr.data.local.room.entity.CanvasStrokeEntity
 import com.emberr.data.local.room.entity.CanvasStrokeTool
+import com.emberr.domain.canvas.CanvasLineStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.canvas.CanvasStrokePoints
 import com.emberr.domain.canvas.LINE_PATTERN_DASHED
@@ -21,6 +22,9 @@ import com.emberr.domain.canvas.freehand.FreehandInputPoint
 import com.emberr.domain.canvas.freehand.FreehandPoint
 import com.emberr.domain.canvas.freehand.FreehandStrokeOptions
 import com.emberr.domain.canvas.freehand.freehandStroke
+import com.emberr.presentation.shared.components.colorOfHex
+import com.emberr.presentation.shared.components.normalizedHexColorOrNull
+import com.emberr.ui.theme.highlightBackgroundFor
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -60,6 +64,22 @@ enum class CanvasInkColor(val storageName: String, val color: Color) {
         fun named(storageName: String?): CanvasInkColor? = entries.firstOrNull { it.storageName == storageName }
     }
 }
+
+/** Returns the line style that matches this line's pattern and arrow head, or null when none matches. */
+val CanvasStrokeEntity.lineStyle: CanvasLineStyle?
+    get() = CanvasLineStyle.entries.firstOrNull { it.pattern == linePattern && it.hasArrowHead == hasArrowHead }
+
+/** Returns the color of a saved custom "#RRGGBB" code, or null when the saved value is a named color or nothing. */
+fun canvasCustomColorOrNull(colorName: String?): Color? =
+    colorName?.let(::normalizedHexColorOrNull)?.let(::colorOfHex)
+
+/** Returns the ink color for a saved named or custom color, or null when the default ink should be used. */
+fun canvasInkColorOrNull(colorName: String?): Color? =
+    CanvasInkColor.named(colorName)?.color ?: canvasCustomColorOrNull(colorName)
+
+/** Returns the highlighter color for a saved named or custom color, using yellow when nothing matches. */
+fun canvasHighlighterColorFor(colorName: String?, isDarkTheme: Boolean): Color =
+    canvasCustomColorOrNull(colorName) ?: highlightBackgroundFor(colorName, isDarkTheme)
 
 /** Turns the drawn points into the outline points of a smooth freehand stroke of the given width. */
 fun canvasStrokeOutline(
@@ -171,10 +191,10 @@ class CanvasStrokeCache {
         return cachedFor(stroke).bounds.translate(stroke.x, stroke.y).inflate(inkReach)
     }
 
-    /** Checks whether the eraser circle, in board units, touches the stroke, using the cached points and bounds. */
-    fun isTouchedByEraser(stroke: CanvasStrokeEntity, eraserCenter: Offset, eraserRadius: Float): Boolean {
+    /** Checks whether a circle, in board units, touches the stroke, using the cached points and bounds. */
+    fun isTouchedByCircle(stroke: CanvasStrokeEntity, circleCenter: Offset, circleRadius: Float): Boolean {
         val cached = cachedFor(stroke)
-        return stroke.isTouchedBy(eraserCenter, eraserRadius, cached.decodedPoints, cached.bounds)
+        return stroke.isTouchedBy(circleCenter, circleRadius, cached.decodedPoints, cached.bounds)
     }
 
     /** Removes cached data for strokes that are no longer on the board. */

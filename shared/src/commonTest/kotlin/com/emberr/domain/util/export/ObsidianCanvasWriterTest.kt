@@ -68,6 +68,34 @@ class ObsidianCanvasWriterTest {
     }
 
     @Test
+    fun customHexColorsOnCardsAndArrowsAreWrittenAsTheyAre() {
+        val canvas = CanvasContent(
+            nodes = listOf(
+                node("from", x = 0f, y = 0f, width = 100f, height = 80f).copy(color = "#E4002B"),
+                node("to", x = 200f, y = 0f, width = 100f, height = 80f)
+            ),
+            edges = listOf(
+                CanvasEdgeEntity(
+                    edgeId = "edge",
+                    noteId = "canvas",
+                    fromNodeId = "from",
+                    fromSide = CanvasSide.RIGHT,
+                    toNodeId = "to",
+                    toSide = CanvasSide.LEFT,
+                    createdAt = 1L,
+                    updatedAt = 1L,
+                    color = "#1E88E5"
+                )
+            )
+        )
+
+        val canvasJson = ObsidianCanvasWriter.write(canvas, emptyMap())
+
+        assertTrue("\"color\": \"#E4002B\"" in canvasJson)
+        assertTrue("\"color\": \"#1E88E5\"" in canvasJson)
+    }
+
+    @Test
     fun canvasFilesAreNamedAfterTheCanvasOrCanvasAndNeverClash() {
         val canvases = listOf("", "Debug canvas", "").mapIndexed { index, title ->
             ExportedCanvas(canvasNoteId = "canvas-$index", title = title, content = CanvasContent())
