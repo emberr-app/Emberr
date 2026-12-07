@@ -123,8 +123,8 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSec
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseStyleColorChoices
-import com.emberr.presentation.shared.editor.blockViews.database.databaseBackgroundColorNamed
-import com.emberr.presentation.shared.editor.blockViews.database.databaseTextColorNamed
+import com.emberr.presentation.shared.editor.blockViews.database.databaseBackgroundColorFor
+import com.emberr.presentation.shared.editor.blockViews.database.databaseTextColorFor
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
@@ -1096,7 +1096,7 @@ private fun TableStyleSheetContent(
     DatabaseMenuSectionLabel(text = textColorTitle)
     DatabaseStyleColorChoices(
         selectedColorName = colorChoiceNameFor(style.textColorHex),
-        colorOf = { databaseTextColorNamed(it.storageName) },
+        colorOf = { databaseTextColorFor(it.storageName) },
         onColorChosen = { onStyleChange(style.copy(textColorHex = cellHexFor(it))) },
         customColorSwatch = {
             EmberrCustomColorSwatchSavedOnClose(
@@ -1113,7 +1113,7 @@ private fun TableStyleSheetContent(
     DatabaseMenuSectionLabel(text = backgroundColorTitle)
     DatabaseStyleColorChoices(
         selectedColorName = colorChoiceNameFor(style.backgroundColorHex),
-        colorOf = { databaseBackgroundColorNamed(it.storageName) },
+        colorOf = { databaseBackgroundColorFor(it.storageName) },
         onColorChosen = { onStyleChange(style.copy(backgroundColorHex = cellHexFor(it))) },
         customColorSwatch = {
             EmberrCustomColorSwatchSavedOnClose(

@@ -175,7 +175,7 @@ internal fun DatabaseRowItem(
                                 showsIcon = showsIcon,
                                 icon = row.icon,
                                 width = columnWidth(column),
-                                textColor = databaseTextColorNamed(cellStyle.textColorName),
+                                textColor = databaseCellTextColor(cellStyle),
                                 alignment = cellStyle.alignment,
                                 wrapsText = wrapsText,
                                 inSelectionMode = blocksEdits,
@@ -403,7 +403,7 @@ private fun DatabasePropertyCell(
     val formulaResult = row.formulaResult(column)
     val lineColor = tableGridLineColor
     val valueModifier = Modifier.fillMaxWidth()
-    val textColor = databaseTextColorNamed(style.textColorName)
+    val textColor = databaseCellTextColor(style)
     var hadFocus by remember { mutableStateOf(false) }
 
     Box(

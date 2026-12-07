@@ -31,6 +31,12 @@ internal fun normalizedHexColorOrNull(text: String): String? {
     return if (isHex) "#" + digits.uppercase() else null
 }
 
+/** Returns a saved color value as "#RRGGBB" when it is a custom color code, or null when it is a named color or nothing. */
+internal fun savedCustomColorHexOrNull(savedColorValue: String?): String? = savedColorValue?.let(::normalizedHexColorOrNull)
+
+/** Returns the color of a saved custom color code, or null when the saved value is a named color or nothing. */
+internal fun savedCustomColorOrNull(savedColorValue: String?): Color? = savedCustomColorHexOrNull(savedColorValue)?.let(::colorOfHex)
+
 /** Turns a "#RRGGBB" code into a color, or grey if the code is not valid. */
 internal fun colorOfHex(colorHex: String): Color {
     val digits = normalizedHexColorOrNull(colorHex)?.removePrefix("#") ?: return Color.Gray

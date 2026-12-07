@@ -107,7 +107,7 @@ internal fun DatabaseCellWithActions(
     val menuAnchor = rememberMobileMenuAnchor()
     val actionSheet = rememberSheetSlot<DatabaseCellSheet>()
     val latestRunAfterKeyboardCloses by rememberUpdatedState(runAfterKeyboardCloses)
-    val backgroundColor = databaseBackgroundColorNamed(style.backgroundColorName)
+    val backgroundColor = databaseBackgroundColorFor(style.backgroundColorName)
 
     Box(
         modifier = modifier
