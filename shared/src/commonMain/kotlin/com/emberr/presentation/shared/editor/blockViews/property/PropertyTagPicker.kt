@@ -63,11 +63,14 @@ import com.emberr.presentation.shared.components.EmberrSearchSheetBody
 import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.SheetBringIntoViewSpec
+import com.emberr.presentation.shared.components.colorOfHex
+import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.reorderGestures
 import com.emberr.presentation.shared.components.reorderRowMotion
 import com.emberr.presentation.shared.components.rememberRowReorderState
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.pen
@@ -106,6 +109,8 @@ private const val MovingTagRowAlpha = 0.08f
 private val AndroidTagEditorSectionSpacing = 28.dp
 
 fun propertyTagColor(tagName: String, isDarkTheme: Boolean, colorName: String? = null): Color {
+    val customColorHex = customTagColorHexOrNull(colorName)
+    if (customColorHex != null) return colorOfHex(customColorHex)
     val colors = HighlightColor.entries
     val chosenColor = colorName?.let { name -> colors.firstOrNull { it.storageName == name } }
     return (chosenColor ?: colors[tagName.lowercase().hashCode().mod(colors.size)]).backgroundFor(isDarkTheme)
@@ -118,15 +123,18 @@ fun PropertyTagChip(
     tagPoolKey: String? = null,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium
 ) {
+    val colorName = rememberPropertyTagColorName(tagPoolKey, tagName)
+    val backgroundColor = propertyTagColor(tagName, LocalAppIsDark.current, colorName)
+    val hasCustomColor = customTagColorHexOrNull(colorName) != null
     Text(
         text = tagName,
         style = textStyle,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = if (hasCustomColor) readableTextColorOn(backgroundColor) else MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(rememberPropertyTagColor(tagPoolKey, tagName))
+            .background(backgroundColor)
             .padding(horizontal = 8.dp, vertical = 2.dp)
     )
 }

@@ -32,6 +32,11 @@ enum class HighlightColor(
         fun named(storageName: String?): HighlightColor = namedOrNull(storageName) ?: defaultColor
 
         fun namedOrNull(storageName: String?): HighlightColor? = entries.firstOrNull { color -> color.storageName == storageName }
+
+        fun suggestedColorsShownWith(savedColorName: String?): List<HighlightColor> {
+            val savedColorOutsideSuggestions = namedOrNull(savedColorName)?.takeIf { it !in suggestedColors }
+            return suggestedColors + listOfNotNull(savedColorOutsideSuggestions)
+        }
     }
 }
 
