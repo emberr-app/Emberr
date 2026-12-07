@@ -2,26 +2,15 @@
 
 package com.emberr.presentation.shared.editor.blockViews.database
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.DatabaseStyleTarget
 import com.emberr.domain.database.styleOf
@@ -29,18 +18,17 @@ import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCellStyle
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.TextAlignment
+import com.emberr.presentation.shared.components.EmberrColorSwatch
+import com.emberr.presentation.shared.components.colorSwatchRowMinWidth
 import com.emberr.presentation.shared.components.label
-import com.emberr.presentation.shared.editor.formatting.removeHighlightMark
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.textalign_center2
 import emberr.shared.generated.resources.textalign_left2
 import emberr.shared.generated.resources.textalign_right2
 import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.database_align_center
 import emberr.shared.generated.resources.database_align_left
 import emberr.shared.generated.resources.database_align_right
@@ -52,8 +40,6 @@ import emberr.shared.generated.resources.database_style_row
 import emberr.shared.generated.resources.editor_table_background_color
 import emberr.shared.generated.resources.editor_table_text_color
 import org.jetbrains.compose.resources.stringResource
-
-private val StyleSwatchSize = 28.dp
 
 @Composable
 internal fun databaseTextColorNamed(colorName: String?): Color? {
@@ -157,62 +143,40 @@ private fun DatabaseAlignmentOption(
 internal fun DatabaseStyleColorChoices(
     selectedColorName: String?,
     colorOf: @Composable (HighlightColor) -> Color?,
-    onColorChosen: (String?) -> Unit
+    onColorChosen: (String?) -> Unit,
+    customColorSwatch: (@Composable () -> Unit)? = null
 ) {
+    val shownSuggestedColors = suggestedColorsShownWith(selectedColorName)
+    val defaultColorCircleCount = 1
+    val customColorCircleCount = if (customColorSwatch != null) 1 else 0
+    val circleCount = defaultColorCircleCount + shownSuggestedColors.size + customColorCircleCount
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuTextInset, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = DatabaseMenuTextInset, vertical = 4.dp)
+            .widthIn(min = colorSwatchRowMinWidth(circleCount)),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        DatabaseStyleSwatch(
-            color = Color.Transparent,
+        EmberrColorSwatch(
+            color = null,
             label = stringResource(Res.string.database_default_color),
             isSelected = selectedColorName == null,
-            showsNoColorMark = true,
             onClick = { onColorChosen(null) }
         )
-        HighlightColor.entries.forEach { highlightColor ->
-            DatabaseStyleSwatch(
-                color = colorOf(highlightColor) ?: Color.Transparent,
+        shownSuggestedColors.forEach { highlightColor ->
+            EmberrColorSwatch(
+                color = colorOf(highlightColor),
                 label = highlightColor.label(),
                 isSelected = selectedColorName == highlightColor.storageName,
-                showsNoColorMark = false,
                 onClick = { onColorChosen(highlightColor.storageName) }
             )
         }
+        customColorSwatch?.invoke()
     }
 }
 
-@Composable
-private fun DatabaseStyleSwatch(
-    color: Color,
-    label: String,
-    isSelected: Boolean,
-    showsNoColorMark: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(StyleSwatchSize)
-            .clip(CircleShape)
-            .background(color)
-            .then(if (showsNoColorMark && !isSelected) Modifier.removeHighlightMark() else Modifier)
-            .border(
-                width = if (isSelected) 2.dp else 0.6.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                shape = CircleShape
-            )
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
-    ) {
-        if (isSelected) {
-            Icon(
-                painter = painterResource(Res.drawable.check),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-    }
+private fun suggestedColorsShownWith(selectedColorName: String?): List<HighlightColor> {
+    val savedColorOutsideSuggestions = HighlightColor.namedOrNull(selectedColorName)?.takeIf { it !in HighlightColor.suggestedColors }
+    return HighlightColor.suggestedColors + listOfNotNull(savedColorOutsideSuggestions)
 }

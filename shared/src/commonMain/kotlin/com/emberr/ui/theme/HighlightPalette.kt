@@ -27,6 +27,7 @@ enum class HighlightColor(
 
     companion object {
         val defaultColor = YELLOW
+        val suggestedColors = listOf(YELLOW, GREEN, BLUE, PINK)
 
         fun named(storageName: String?): HighlightColor = namedOrNull(storageName) ?: defaultColor
 

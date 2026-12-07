@@ -87,6 +87,7 @@ import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrColorPickerPopup
+import com.emberr.presentation.shared.components.ColorSwatchGap
 import com.emberr.presentation.shared.components.EmberrColorSwatch
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
@@ -269,11 +270,10 @@ private val ShapeIconSize = 22.dp
 private const val MAX_SHAPE_ICON_RATIO = 1.6f
 private const val TOOL_PANEL_SELECTED_TINT_ALPHA = 0.15f
 private val ToolPanelShape = RoundedCornerShape(16.dp)
-private val ToolPanelWidth = if (isDesktopPlatform) 212.dp else 320.dp
+private val ToolPanelWidth = if (isDesktopPlatform) 256.dp else 320.dp
 private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 24.dp
 private val ToolPanelExtraSectionSpacing = if (isDesktopPlatform) 0.dp else 4.dp
 private const val LINE_STYLE_COLUMNS = 3
-private val ColorSwatchSpacing = 2.dp
 private val ToolPanelOptionWidth = if (isDesktopPlatform) 44.dp else 52.dp
 private val ToolPanelOptionHeight = if (isDesktopPlatform) 36.dp else 40.dp
 private val ToolPanelFontOptionWidth = if (isDesktopPlatform) 32.dp else 40.dp
@@ -300,7 +300,6 @@ private val MobilePillSelectedBackgroundExtraWidth = 8.dp
 private const val MOBILE_PILL_PRESS_FADE_MILLIS = 200
 private val MobilePillHighlightGap = (MobilePillHeight - MobilePillSelectedBackgroundHeight) / 2
 private val MobilePillHorizontalPadding = MobilePillHighlightGap + MobilePillSelectedBackgroundExtraWidth / 2
-private val SuggestedBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
 
 /** Returns the box background color for a saved color name or custom "#RRGGBB" code, or the theme surface color when none matches. */
 @Composable
@@ -810,7 +809,7 @@ fun CanvasStrokeStylePanel(
 
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_stroke)) {
-            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
+            ToolPanelSpreadRow(spacing = ColorSwatchGap) {
                 val colorChoices = strokeColorChoicesFor(tool)
                 colorChoices.forEach { choice ->
                     ToolPanelColorSwatch(
@@ -994,7 +993,7 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_color)) {
-            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
+            ToolPanelSpreadRow(spacing = ColorSwatchGap) {
                 ToolPanelColorSwatch(
                     color = MaterialTheme.colorScheme.onSurface,
                     label = stringResource(Res.string.canvas_default_ink),
@@ -1018,14 +1017,14 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_background)) {
-            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
+            ToolPanelSpreadRow(spacing = ColorSwatchGap) {
                 ToolPanelColorSwatch(
                     color = null,
                     label = stringResource(Res.string.canvas_no_background),
                     isSelected = style.backgroundColor == null,
                     onClick = { onStyleChange(style.copy(backgroundColor = null)) }
                 )
-                SuggestedBackgroundColors.forEach { highlightColor ->
+                HighlightColor.suggestedColors.forEach { highlightColor ->
                     ToolPanelColorSwatch(
                         color = highlightColor.backgroundFor(isDarkTheme),
                         label = highlightColor.label(),
@@ -1381,7 +1380,7 @@ fun CanvasLinePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke)) {
-            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
+            ToolPanelSpreadRow(spacing = ColorSwatchGap) {
                 val colorChoices = strokeColorChoicesFor(CanvasStrokeTool.LINE)
                 colorChoices.forEach { choice ->
                     ToolPanelColorSwatch(
@@ -1505,7 +1504,7 @@ fun CanvasSelectionPill(
                 SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_box_color)) { showPalette = true }
                 EmberrDesktopMenu(expanded = showPalette, onDismissRequest = { showPalette = false }, offset = MenuBelowPillOffset) {
                     CanvasColorPalette(
-                        choices = SuggestedBackgroundColors.map { highlightColor ->
+                        choices = HighlightColor.suggestedColors.map { highlightColor ->
                             CanvasColorChoice(highlightColor.storageName, canvasNodeBackgroundFor(highlightColor.storageName), highlightColor.label())
                         },
                         noColorLabel = stringResource(Res.string.canvas_no_background),
@@ -1771,8 +1770,8 @@ private fun CanvasColorPalette(
     val customColor = canvasCustomColorOrNull(currentColorName)
     FlowRow(
         maxItemsInEachRow = PALETTE_SWATCHES_PER_ROW,
-        horizontalArrangement = Arrangement.spacedBy(ColorSwatchSpacing),
-        verticalArrangement = Arrangement.spacedBy(ColorSwatchSpacing),
+        horizontalArrangement = Arrangement.spacedBy(ColorSwatchGap),
+        verticalArrangement = Arrangement.spacedBy(ColorSwatchGap),
         modifier = Modifier.padding(ColorPaletteMenuPadding)
     ) {
         if (noColorLabel != null) {
