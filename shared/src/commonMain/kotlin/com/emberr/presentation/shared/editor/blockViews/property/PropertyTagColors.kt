@@ -10,7 +10,7 @@ import com.emberr.presentation.shared.components.EmberrColorSwatch
 import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
 import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
 import com.emberr.presentation.shared.components.label
-import com.emberr.presentation.shared.components.normalizedHexColorOrNull
+import com.emberr.presentation.shared.components.savedCustomColorHexOrNull
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
@@ -47,8 +47,6 @@ fun rememberPropertyTagColorName(tagPoolKey: String?, tagName: String): String? 
 fun rememberPropertyTagColor(tagPoolKey: String?, tagName: String): Color =
     propertyTagColor(tagName, LocalAppIsDark.current, rememberPropertyTagColorName(tagPoolKey, tagName))
 
-fun customTagColorHexOrNull(colorName: String?): String? = colorName?.let(::normalizedHexColorOrNull)
-
 @Composable
 fun PropertyTagColorChoices(
     tagName: String,
@@ -79,7 +77,7 @@ fun PropertyTagColorChoices(
         }
         EmberrCustomColorSwatchSavedOnClose(
             pickerTitle = stringResource(Res.string.property_color),
-            savedCustomColorHex = customTagColorHexOrNull(selectedColorName),
+            savedCustomColorHex = savedCustomColorHexOrNull(selectedColorName),
             pickerStartColor = propertyTagColor(tagName, isDarkTheme, selectedColorName),
             onColorPicked = onColorChosen
         )

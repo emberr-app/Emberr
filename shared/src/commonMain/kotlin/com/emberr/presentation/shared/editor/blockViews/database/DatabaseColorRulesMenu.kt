@@ -36,8 +36,6 @@ import emberr.shared.generated.resources.database_delete_rule
 import emberr.shared.generated.resources.database_quoted_value
 import emberr.shared.generated.resources.database_when
 import emberr.shared.generated.resources.database_when_this_property_matches
-import emberr.shared.generated.resources.editor_table_background_color
-import emberr.shared.generated.resources.editor_table_text_color
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -127,27 +125,17 @@ private fun DatabaseColorRuleOption(block: DatabaseBlock, rule: DatabaseColorRul
         }
 
         DatabaseMenuSectionDivider()
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_text_color))
-        DatabaseStyleColorChoices(
-            selectedColorName = rule.textColorName,
-            colorOf = { databaseTextColorNamed(it.storageName) },
-            onColorChosen = { colorName -> changeRule { it.copy(textColorName = colorName) } }
-        )
+        DatabaseTextColorSection(selectedColorName = rule.textColorName) { colorName -> changeRule { it.copy(textColorName = colorName) } }
 
         DatabaseMenuSectionDivider()
-        DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_background_color))
-        DatabaseStyleColorChoices(
-            selectedColorName = rule.backgroundColorName,
-            colorOf = { databaseBackgroundColorNamed(it.storageName) },
-            onColorChosen = { colorName -> changeRule { it.copy(backgroundColorName = colorName) } }
-        )
+        DatabaseBackgroundColorSection(selectedColorName = rule.backgroundColorName) { colorName -> changeRule { it.copy(backgroundColorName = colorName) } }
     }
 }
 
 @Composable
 private fun DatabaseColorRuleSwatch(rule: DatabaseColorRule) {
-    val color = databaseBackgroundColorNamed(rule.backgroundColorName)
-        ?: databaseTextColorNamed(rule.textColorName)
+    val color = databaseBackgroundColorFor(rule.backgroundColorName)
+        ?: databaseTextColorFor(rule.textColorName)
         ?: MaterialTheme.colorScheme.outline
     Box(
         modifier = Modifier

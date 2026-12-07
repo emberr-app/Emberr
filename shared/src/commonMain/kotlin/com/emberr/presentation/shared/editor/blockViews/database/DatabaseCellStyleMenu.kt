@@ -1,6 +1,7 @@
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,7 +14,11 @@ import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.components.EmberrColorSwatch
 import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
+import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
 import com.emberr.presentation.shared.components.label
+import com.emberr.presentation.shared.components.savedCustomColorHexOrNull
+import com.emberr.presentation.shared.components.savedCustomColorOrNull
+import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
@@ -35,16 +40,20 @@ import emberr.shared.generated.resources.editor_table_text_color
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun databaseTextColorNamed(colorName: String?): Color? {
+internal fun databaseTextColorFor(colorName: String?): Color? {
     val isDarkTheme = LocalAppIsDark.current
-    return HighlightColor.entries.firstOrNull { it.storageName == colorName }?.backgroundFor(!isDarkTheme)
+    return savedCustomColorOrNull(colorName) ?: HighlightColor.namedOrNull(colorName)?.backgroundFor(!isDarkTheme)
 }
 
 @Composable
-internal fun databaseBackgroundColorNamed(colorName: String?): Color? {
+internal fun databaseBackgroundColorFor(colorName: String?): Color? {
     val isDarkTheme = LocalAppIsDark.current
-    return HighlightColor.entries.firstOrNull { it.storageName == colorName }?.backgroundFor(isDarkTheme)
+    return savedCustomColorOrNull(colorName) ?: HighlightColor.namedOrNull(colorName)?.backgroundFor(isDarkTheme)
 }
+
+@Composable
+internal fun databaseCellTextColor(style: DatabaseCellStyle): Color? =
+    databaseTextColorFor(style.textColorName) ?: savedCustomColorOrNull(style.backgroundColorName)?.let(::readableTextColorOn)
 
 @Composable
 internal fun DatabaseStyleOptions(
@@ -88,20 +97,10 @@ internal fun DatabaseStyleChoices(
     val style = block.styleOf(target, rowNoteId, column)
     fun choose(newStyle: DatabaseCellStyle) = editor.setStyle(block.id, target, rowNoteId, column, newStyle)
 
-    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_text_color))
-    DatabaseStyleColorChoices(
-        selectedColorName = style.textColorName,
-        colorOf = { databaseTextColorNamed(it.storageName) },
-        onColorChosen = { choose(style.copy(textColorName = it)) }
-    )
+    DatabaseTextColorSection(selectedColorName = style.textColorName) { choose(style.copy(textColorName = it)) }
 
     DatabaseMenuSectionDivider()
-    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_background_color))
-    DatabaseStyleColorChoices(
-        selectedColorName = style.backgroundColorName,
-        colorOf = { databaseBackgroundColorNamed(it.storageName) },
-        onColorChosen = { choose(style.copy(backgroundColorName = it)) }
-    )
+    DatabaseBackgroundColorSection(selectedColorName = style.backgroundColorName) { choose(style.copy(backgroundColorName = it)) }
 
     DatabaseMenuSectionDivider()
     DatabaseMenuSectionLabel(text = stringResource(Res.string.database_alignment))
@@ -133,15 +132,61 @@ private fun DatabaseAlignmentOption(
 }
 
 @Composable
+internal fun DatabaseTextColorSection(selectedColorName: String?, onColorChosen: (String?) -> Unit) {
+    DatabaseColorSection(
+        title = stringResource(Res.string.editor_table_text_color),
+        selectedColorName = selectedColorName,
+        colorOf = { databaseTextColorFor(it.storageName) },
+        pickerStartColor = MaterialTheme.colorScheme.onSurface,
+        onColorChosen = onColorChosen
+    )
+}
+
+@Composable
+internal fun DatabaseBackgroundColorSection(selectedColorName: String?, onColorChosen: (String?) -> Unit) {
+    DatabaseColorSection(
+        title = stringResource(Res.string.editor_table_background_color),
+        selectedColorName = selectedColorName,
+        colorOf = { databaseBackgroundColorFor(it.storageName) },
+        pickerStartColor = MaterialTheme.colorScheme.surface,
+        onColorChosen = onColorChosen
+    )
+}
+
+@Composable
+private fun DatabaseColorSection(
+    title: String,
+    selectedColorName: String?,
+    colorOf: @Composable (HighlightColor) -> Color?,
+    pickerStartColor: Color,
+    onColorChosen: (String?) -> Unit
+) {
+    DatabaseMenuSectionLabel(text = title)
+    DatabaseStyleColorChoices(
+        selectedColorName = selectedColorName,
+        colorOf = colorOf,
+        onColorChosen = onColorChosen,
+        customColorSwatch = {
+            EmberrCustomColorSwatchSavedOnClose(
+                pickerTitle = title,
+                savedCustomColorHex = savedCustomColorHexOrNull(selectedColorName),
+                pickerStartColor = pickerStartColor,
+                onColorPicked = onColorChosen
+            )
+        }
+    )
+}
+
+@Composable
 internal fun DatabaseStyleColorChoices(
     selectedColorName: String?,
     colorOf: @Composable (HighlightColor) -> Color?,
     onColorChosen: (String?) -> Unit,
-    customColorSwatch: (@Composable () -> Unit)? = null
+    customColorSwatch: @Composable () -> Unit
 ) {
     val shownSuggestedColors = HighlightColor.suggestedColorsShownWith(selectedColorName)
     val defaultColorCircleCount = 1
-    val customColorCircleCount = if (customColorSwatch != null) 1 else 0
+    val customColorCircleCount = 1
     val circleCount = defaultColorCircleCount + shownSuggestedColors.size + customColorCircleCount
     EmberrColorSwatchFlowRow(
         circleCount = circleCount,
@@ -161,6 +206,6 @@ internal fun DatabaseStyleColorChoices(
                 onClick = { onColorChosen(highlightColor.storageName) }
             )
         }
-        customColorSwatch?.invoke()
+        customColorSwatch()
     }
 }
