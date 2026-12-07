@@ -60,6 +60,7 @@ import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.readableTextColorOn
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_all_day_on_date
 import emberr.shared.generated.resources.calendar_hidden_more
@@ -120,6 +121,7 @@ class AllDayDragState {
     var isDragging = false
 }
 
+/** Works out an all-day event's new first day and length while it is moved or one of its edges is dragged. */
 fun draggedAllDaySpan(event: CalendarEvent, kind: AllDayDragKind, draggedDays: Int): AllDaySpanPreview {
     val startDate = LocalDate.parse(event.dateString)
     val lengthInDays = (event.allDay?.lengthInDays ?: 1).coerceAtLeast(1)
@@ -135,6 +137,7 @@ fun draggedAllDaySpan(event: CalendarEvent, kind: AllDayDragKind, draggedDays: I
 
 private data class AllDayEventInWindow(val event: CalendarEvent, val startDate: LocalDate, val lastDate: LocalDate)
 
+/** Places all-day events in rows so overlapping ones don't cover each other, and counts the ones that don't fit per day. */
 fun layoutAllDayStrip(events: List<CalendarEvent>, windowDates: List<LocalDate>): AllDayStripLayout {
     val windowStart = windowDates.first()
     val windowEnd = windowDates.last()
@@ -179,6 +182,7 @@ fun layoutAllDayStrip(events: List<CalendarEvent>, windowDates: List<LocalDate>)
     )
 }
 
+/** The strip above the time grid that shows all-day events as bars you can tap, move and stretch. */
 @Composable
 fun AllDayStrip(
     windowDates: List<LocalDate>,
@@ -225,11 +229,13 @@ fun AllDayStrip(
             val columnStepPx = with(density) { columnStep.toPx() }
             val isNarrow = windowDates.size >= 7
 
+            /** Returns true when the finger has moved below the strip, into the time grid. */
             fun isBelowStrip(pointerInWindow: Offset): Boolean {
                 val strip = stripCoordinates?.takeIf { it.isAttached } ?: return false
                 return pointerInWindow.y > strip.positionInWindow().y + strip.size.height
             }
 
+            /** Updates the dragged bar's preview, and hands the event to the time grid when it is dragged below the strip. */
             fun showDragPreview(event: CalendarEvent, kind: AllDayDragKind, dragX: Float, pointerInWindow: Offset, pointerId: PointerId?) {
                 dragState.isDragging = true
                 if (kind == AllDayDragKind.MOVE && pointerId != null && isBelowStrip(pointerInWindow)) {
@@ -245,6 +251,7 @@ fun AllDayStrip(
                     .copy(dropsIntoTimeline = moveTracker.activeMove?.startedInAllDayStrip == true)
             }
 
+            /** Ends a drag: saves the new days, drops the event into the time grid, or puts it back if the drag was cancelled. */
             fun finishDrag(released: Boolean) {
                 dragState.isDragging = false
                 val preview = dragState.preview
@@ -376,6 +383,7 @@ fun AllDayStrip(
     }
 }
 
+/** One all-day event bar, with tap, long press, move and edge-drag gestures. */
 @Composable
 private fun AllDayBarChip(
     event: CalendarEvent,
@@ -448,6 +456,7 @@ private fun AllDayBarChip(
     }
 }
 
+/** The handle at the start or end of an all-day bar that the user drags to change its first or last day. */
 @Composable
 private fun AllDayEdgeHandle(
     kind: AllDayDragKind,
@@ -487,6 +496,7 @@ private fun AllDayEdgeHandle(
     }
 }
 
+/** Draws how an all-day bar looks: its category color, title, and square edges where it runs past the visible days. */
 @Composable
 private fun AllDayBarLook(
     event: CalendarEvent,
@@ -502,13 +512,14 @@ private fun AllDayBarLook(
     val startCorner = if (startsBeforeWindow) 0.dp else AllDayBarCorner
     val endCorner = if (endsAfterWindow) 0.dp else AllDayBarCorner
     val shape = RoundedCornerShape(topStart = startCorner, bottomStart = startCorner, topEnd = endCorner, bottomEnd = endCorner)
-    val textColor = if (category != null) EventChipTextColor else MaterialTheme.colorScheme.onSurface
+    val categoryColor = category?.colorHex?.toCategoryColor()
+    val textColor = if (categoryColor != null) readableTextColorOn(categoryColor) else MaterialTheme.colorScheme.onSurface
 
     Box(
         modifier = modifier
             .then(if (isLifted) Modifier.shadow(6.dp, shape) else Modifier)
             .clip(shape)
-            .background(category?.colorHex?.toCategoryColor() ?: MaterialTheme.colorScheme.surface)
+            .background(categoryColor ?: MaterialTheme.colorScheme.surface)
             .then(if (isSelected) Modifier.border(1.5.dp, textColor, shape) else Modifier)
             .then(gestureModifier),
         contentAlignment = Alignment.CenterStart
@@ -527,6 +538,7 @@ private fun AllDayBarLook(
     }
 }
 
+/** The sheet that lists every all-day event on one day, opened from the "+N more" label. */
 @Composable
 fun AllDayEventsSheet(
     date: LocalDate?,

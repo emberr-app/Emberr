@@ -48,4 +48,8 @@
     <string name="components_select_date">Pilih tanggal</string>
     <string name="components_month_and_year">Bulan &amp; tahun</string>
     <string name="components_select_time">Pilih waktu</string>
+    <string name="components_preview">Pratinjau</string>
+    <string name="components_hex_code">Kode hex</string>
+    <string name="components_hex_code_invalid">Gunakan 6 karakter, misalnya #E4002B</string>
+    <string name="components_done">Selesai</string>
 </resources>

@@ -43,6 +43,7 @@ import androidx.glance.text.TextStyle
 import com.emberr.MainActivity
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetTopFade
+import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.widget.calendarEventUriScheme
 import com.emberr.presentation.widget.widgetBirthdayPersonNoteIdExtra
 import com.emberr.presentation.widget.WidgetAddButton
@@ -70,8 +71,7 @@ import com.emberr.presentation.widget.widgetText
 private val dateColumnWidth = 30.dp
 private val eventCardCornerRadius = 10.dp
 private const val lightCardWhiteBlend = 0.5f
-private val eventCardTitleColor = ColorProvider(Color(0xFF1A1A1A))
-private val eventCardTimeColor = ColorProvider(Color(0xB31A1A1A))
+private const val eventCardTimeAlpha = 0.7f
 
 class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
 
@@ -79,6 +79,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
 
     override val sizeMode = SizeMode.Single
 
+    /** Loads the upcoming events and draws the widget on the home screen, falling back to the last saved list. */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val stateAtStart = readWidgetState(context, id)
         val content = loadAndCacheUpcomingEvents(context, id) ?: readCachedUpcomingEvents(context, id)
@@ -95,6 +96,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
         }
     }
 
+    /** Draws the sample widget shown in the phone's widget picker. */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         provideContent {
             WidgetColorTheme(followsSettingChanges = false) {
@@ -103,6 +105,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
         }
     }
 
+    /** Reads fresh upcoming events from the app and saves them for the widget, or returns null if they can't be read. */
     private suspend fun loadAndCacheUpcomingEvents(
         context: Context,
         id: GlanceId
@@ -117,6 +120,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
     }
 }
 
+/** The whole widget: the "Upcoming" title that opens the calendar, the add button, and the event list below. */
 @Composable
 internal fun UpcomingEventsWidgetBody(
     context: Context,
@@ -161,6 +165,7 @@ internal fun UpcomingEventsWidgetBody(
     }
 }
 
+/** The list of upcoming events grouped under headings, or a short message when there is nothing to show. */
 @Composable
 private fun EventList(context: Context, content: UpcomingEventsWidgetContent?) {
     val events = content?.events.orEmpty()
@@ -207,6 +212,7 @@ private fun EventList(context: Context, content: UpcomingEventsWidgetContent?) {
     }
 }
 
+/** A small faded heading above a group of events. */
 @Composable
 private fun SectionHeader(label: String) {
     Text(
@@ -221,6 +227,7 @@ private fun SectionHeader(label: String) {
     )
 }
 
+/** One event in the list: its date on the left and a colored card with its title and time. */
 @Composable
 private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean) {
     val categoryColor = categoryColorOf(event.accentColorHex)
@@ -267,7 +274,7 @@ private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean)
                 text = event.title,
                 maxLines = 1,
                 style = TextStyle(
-                    color = if (categoryColor != null) eventCardTitleColor else primaryTextColor,
+                    color = categoryColor?.let { eventCardTextColorFor(it) } ?: primaryTextColor,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -278,7 +285,7 @@ private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean)
                     text = event.timeLabel,
                     maxLines = 1,
                     style = TextStyle(
-                        color = if (categoryColor != null) eventCardTimeColor else secondaryTextColor,
+                        color = categoryColor?.let { eventCardTextColorFor(it, eventCardTimeAlpha) } ?: secondaryTextColor,
                         fontSize = 12.sp,
                         fontWeight = if (event.isOverdue) FontWeight.Medium else FontWeight.Normal
                     )
@@ -288,6 +295,7 @@ private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean)
     }
 }
 
+/** Turns a saved hex color into a color, or null if it is missing or not a valid color. */
 private fun categoryColorOf(colorHex: String?): Color? =
     colorHex?.let { hex ->
         try {
@@ -297,24 +305,39 @@ private fun categoryColorOf(colorHex: String?): Color? =
         }
     }
 
+/** Returns the event card's background: a lighter tint of the category color in light mode, the full color in dark mode. */
 private fun eventCardColorFor(categoryColor: Color): ColorProvider =
     ColorProvider(
-        day = lerp(categoryColor, Color.White, lightCardWhiteBlend),
+        day = lightEventCardColorOf(categoryColor),
         night = categoryColor
     )
 
+/** Returns dark or white text for an event card, whichever is easier to read on its color in light and dark mode. */
+private fun eventCardTextColorFor(categoryColor: Color, alpha: Float = 1f): ColorProvider =
+    ColorProvider(
+        day = readableTextColorOn(lightEventCardColorOf(categoryColor)).copy(alpha = alpha),
+        night = readableTextColorOn(categoryColor).copy(alpha = alpha)
+    )
+
+/** Mixes the category color halfway with white, for event cards in light mode. */
+private fun lightEventCardColorOf(categoryColor: Color): Color =
+    lerp(categoryColor, Color.White, lightCardWhiteBlend)
+
+/** Builds the tap action that opens one event in the app. */
 private fun openEventIntent(context: Context, blockId: String, birthdayPersonNoteId: String?): Intent =
     Intent(context, MainActivity::class.java)
         .setData("$calendarEventUriScheme://event/$blockId".toUri())
         .putExtra(widgetBirthdayPersonNoteIdExtra, birthdayPersonNoteId)
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+/** Builds the tap action that opens the app's calendar screen. */
 private fun openCalendarScreenIntent(context: Context): Intent =
     Intent(context, MainActivity::class.java)
         .setData("emberr://calendar".toUri())
         .putExtra(widgetCalendarScreenExtra, true)
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+/** Builds the tap action that opens the app with a new event ready to fill in. */
 private fun newEventIntent(context: Context): Intent =
     Intent(context, MainActivity::class.java)
         .setData("emberr://calendar/new".toUri())

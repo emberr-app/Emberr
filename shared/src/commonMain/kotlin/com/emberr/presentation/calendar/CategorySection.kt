@@ -1,13 +1,9 @@
 package com.emberr.presentation.calendar
 
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,9 +27,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
@@ -48,6 +42,7 @@ import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonDanger
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.EmberrColorPickerField
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.MenuAtTap
@@ -100,9 +95,6 @@ private val CategoryMenuContentInset = 6.dp
 private val CategoryEditorSectionSpacing = 16.dp
 private val CategoryEditorLabelSpacing = 8.dp
 private val CategoryEditorButtonsSpacing = 24.dp
-private val CategorySwatchSize = 26.dp
-private val CategorySwatchRingRoom = 5.dp
-private val SwatchBounceEasing = CubicBezierEasing(0.3f, 1.5f, 0.6f, 1f)
 
 private data class CategoryEditorState(
     val categoryId: String?,
@@ -110,6 +102,7 @@ private data class CategoryEditorState(
     val colorHex: String
 )
 
+/** The calendar settings section that lists categories and spaces, lets you show or hide them, and add, edit or delete categories. */
 @Composable
 fun CategorySection(
     categories: List<CalendarCategory>,
@@ -132,6 +125,7 @@ fun CategorySection(
     val noEventsToClear = stringResource(Res.string.calendar_no_events_to_clear)
     val coroutineScope = rememberCoroutineScope()
 
+    /** Counts the events in a category, then asks before clearing them, or shows a message if there are none. */
     fun askToClearEvents(categoryId: String?) {
         coroutineScope.launch {
             val eventCount = countEventsInCategory(categoryId) ?: return@launch
@@ -143,6 +137,7 @@ fun CategorySection(
         }
     }
 
+    /** Counts the events in a category, then deletes it right away if it is empty, or asks first if it has events. */
     fun askToDelete(categoryId: String) {
         coroutineScope.launch {
             val eventCount = countEventsInCategory(categoryId) ?: return@launch
@@ -154,11 +149,13 @@ fun CategorySection(
         }
     }
 
+    /** Returns true when another category already has the typed name, ignoring capitals and spaces at the ends. */
     fun isNameTakenByAnotherCategory(state: CategoryEditorState?): Boolean =
         state != null && categories.any { category ->
             category.id != state.categoryId && category.name.trim().lowercase() == state.name.trim().lowercase()
         }
 
+    /** Saves the category being edited: adds it if new, or updates its name and color. */
     fun performSave() {
         val state = editorState
         val trimmedName = state?.name?.trim() ?: return
@@ -313,6 +310,7 @@ fun CategorySection(
     }
 }
 
+/** Keeps returning the last open editor state while the menu closes, so its content doesn't vanish during the close animation. */
 @Composable
 private fun keepShowingWhileClosing(editorState: CategoryEditorState?): CategoryEditorState? {
     val lastOpenEditorState = remember { arrayOfNulls<CategoryEditorState>(1) }
@@ -320,6 +318,7 @@ private fun keepShowingWhileClosing(editorState: CategoryEditorState?): Category
     return editorState ?: lastOpenEditorState[0]
 }
 
+/** One category in the list: its show or hide dot, its name, and its edit menu on desktop. */
 @Composable
 private fun CategoryRow(
     category: CalendarCategory,
@@ -402,6 +401,7 @@ private fun CategoryRow(
     }
 }
 
+/** A list row with a show or hide dot and a label, used for "No category" and for each space. */
 @Composable
 private fun VisibilityToggleRow(
     label: String,
@@ -449,6 +449,7 @@ private fun VisibilityToggleRow(
     }
 }
 
+/** The area around a category's show or hide mark, which shows or hides the category when tapped. */
 @Composable
 private fun CategoryVisibilityDot(
     color: Color,
@@ -475,6 +476,7 @@ private fun CategoryVisibilityDot(
     }
 }
 
+/** A small circle: filled with the color when shown, only an outline when hidden. */
 @Composable
 internal fun CategoryVisibilityMark(color: Color, isShown: Boolean) {
     Box(
@@ -487,6 +489,7 @@ internal fun CategoryVisibilityMark(color: Color, isShown: Boolean) {
     )
 }
 
+/** The "Add category" row, with its menu for creating a category on desktop. */
 @Composable
 private fun AddCategoryRow(
     isEditorOpen: Boolean,
@@ -539,6 +542,7 @@ private fun AddCategoryRow(
     }
 }
 
+/** The top of the category menu: its title and, when editing, the delete button. */
 @Composable
 private fun CategoryMenuHeader(
     title: String,
@@ -583,6 +587,7 @@ private fun CategoryMenuHeader(
     Spacer(modifier = Modifier.height(CategoryEditorSectionSpacing))
 }
 
+/** The fields for a category: its name, its color, and the Cancel and Save buttons. */
 @Composable
 private fun CategoryEditor(
     state: CategoryEditorState,
@@ -612,31 +617,12 @@ private fun CategoryEditor(
             )
         }
 
-        Text(
-            text = stringResource(Res.string.calendar_color),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-            modifier = Modifier.padding(
-                start = CategoryMenuContentInset,
-                top = CategoryEditorSectionSpacing,
-                bottom = CategoryEditorLabelSpacing
-            )
+        Spacer(modifier = Modifier.height(CategoryEditorSectionSpacing))
+        EmberrColorPickerField(
+            label = stringResource(Res.string.calendar_color),
+            colorHex = state.colorHex,
+            onColorChange = onColorChange
         )
-
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = CategoryMenuContentInset, vertical = CategorySwatchRingRoom)
-        ) {
-            CategoryPastelPalette.forEach { colorHex ->
-                CategoryColorSwatch(
-                    color = colorHex.toCategoryColor(),
-                    isSelected = colorHex == state.colorHex,
-                    onClick = { onColorChange(colorHex) }
-                )
-            }
-        }
 
         if (onClearEvents != null) {
             EmberrButtonSecondary(
@@ -667,45 +653,9 @@ private fun CategoryEditor(
     }
 }
 
-@Composable
-private fun CategoryColorSwatch(
-    color: Color,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-    val circleScale by animateFloatAsState(
-        targetValue = when {
-            isSelected -> 0.95f
-            isHovered -> 1.1f
-            else -> 1f
-        },
-        animationSpec = tween(durationMillis = 180, easing = SwatchBounceEasing)
-    )
-    val selectedRingAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
-        animationSpec = tween(durationMillis = 180)
-    )
-
-    Box(
-        modifier = Modifier
-            .size(CategorySwatchSize)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .drawBehind {
-                val circleRadius = size.minDimension / 2f * circleScale
-                drawCircle(color = color, radius = circleRadius)
-                drawCircle(
-                    color = color.copy(alpha = selectedRingAlpha),
-                    radius = circleRadius + 4.dp.toPx(),
-                    style = Stroke(width = 2.dp.toPx())
-                )
-            }
-    )
-}
-
 private class CategoryDeletion(val categoryId: String, val shownName: String, val eventCount: Int)
 
+/** Asks whether to delete only the category or the category and all its events. */
 @Composable
 private fun ConfirmCategoryDeletionDialog(
     deletion: CategoryDeletion,
@@ -751,6 +701,7 @@ private fun ConfirmCategoryDeletionDialog(
 
 private class CategoryClearing(val categoryId: String?, val shownName: String?, val eventCount: Int)
 
+/** Asks before clearing all events in a category, or all events without one. */
 @Composable
 private fun ConfirmEventClearingDialog(
     clearing: CategoryClearing,

@@ -48,4 +48,8 @@
     <string name="components_select_date">날짜 선택</string>
     <string name="components_month_and_year">월 및 연도</string>
     <string name="components_select_time">시간 선택</string>
+    <string name="components_preview">미리보기</string>
+    <string name="components_hex_code">16진수 코드</string>
+    <string name="components_hex_code_invalid">#E4002B처럼 6자로 입력하세요</string>
+    <string name="components_done">완료</string>
 </resources>
