@@ -104,9 +104,8 @@ import com.emberr.presentation.shared.components.wholePixelWidth
 import com.emberr.presentation.shared.components.drawEdgesInside
 import com.emberr.presentation.shared.components.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.wholePixelLineWidth
-import com.emberr.presentation.shared.components.EmberrCustomColorSwatch
+import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.hexOfColor
 import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
@@ -1100,9 +1099,9 @@ private fun TableStyleSheetContent(
         colorOf = { databaseTextColorNamed(it.storageName) },
         onColorChosen = { onStyleChange(style.copy(textColorHex = cellHexFor(it))) },
         customColorSwatch = {
-            TableCustomColorSwatch(
+            EmberrCustomColorSwatchSavedOnClose(
                 pickerTitle = textColorTitle,
-                savedColorHex = style.textColorHex,
+                savedCustomColorHex = customCellColorHexOrNull(style.textColorHex),
                 pickerStartColor = MaterialTheme.colorScheme.onSurface,
                 onColorPicked = { colorHex -> onStyleChange(style.copy(textColorHex = colorHex)) }
             )
@@ -1117,9 +1116,9 @@ private fun TableStyleSheetContent(
         colorOf = { databaseBackgroundColorNamed(it.storageName) },
         onColorChosen = { onStyleChange(style.copy(backgroundColorHex = cellHexFor(it))) },
         customColorSwatch = {
-            TableCustomColorSwatch(
+            EmberrCustomColorSwatchSavedOnClose(
                 pickerTitle = backgroundColorTitle,
-                savedColorHex = style.backgroundColorHex,
+                savedCustomColorHex = customCellColorHexOrNull(style.backgroundColorHex),
                 pickerStartColor = MaterialTheme.colorScheme.surface,
                 onColorPicked = { colorHex -> onStyleChange(style.copy(backgroundColorHex = colorHex)) }
             )
@@ -1150,27 +1149,6 @@ private fun TableStyleSheetContent(
         icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
         labelColor = MaterialTheme.colorScheme.error,
         onClick = onReset
-    )
-}
-
-@Composable
-private fun TableCustomColorSwatch(
-    pickerTitle: String,
-    savedColorHex: String?,
-    pickerStartColor: Color,
-    onColorPicked: (String) -> Unit
-) {
-    var pickedColorHex by remember { mutableStateOf<String?>(null) }
-    val shownCustomColorHex = pickedColorHex ?: customCellColorHexOrNull(savedColorHex)
-    EmberrCustomColorSwatch(
-        pickerTitle = pickerTitle,
-        colorHex = shownCustomColorHex ?: hexOfColor(pickerStartColor),
-        isCustomColor = shownCustomColorHex != null,
-        onColorChange = { colorHex -> pickedColorHex = colorHex },
-        onPickerClose = {
-            pickedColorHex?.let(onColorPicked)
-            pickedColorHex = null
-        }
     )
 }
 

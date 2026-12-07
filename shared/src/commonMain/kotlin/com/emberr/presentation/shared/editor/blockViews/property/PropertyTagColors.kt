@@ -1,33 +1,20 @@
 package com.emberr.presentation.shared.editor.blockViews.property
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.presentation.shared.components.EmberrColorSwatch
+import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
 import com.emberr.presentation.shared.components.label
+import com.emberr.presentation.shared.components.normalizedHexColorOrNull
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.check
+import emberr.shared.generated.resources.property_color
 import emberr.shared.generated.resources.property_tag_color_automatic
 import emberr.shared.generated.resources.property_tag_color_automatic_letter
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +22,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -61,7 +47,8 @@ fun rememberPropertyTagColorName(tagPoolKey: String?, tagName: String): String? 
 fun rememberPropertyTagColor(tagPoolKey: String?, tagName: String): Color =
     propertyTagColor(tagName, LocalAppIsDark.current, rememberPropertyTagColorName(tagPoolKey, tagName))
 
-@OptIn(ExperimentalLayoutApi::class)
+fun customTagColorHexOrNull(colorName: String?): String? = colorName?.let(::normalizedHexColorOrNull)
+
 @Composable
 fun PropertyTagColorChoices(
     tagName: String,
@@ -70,54 +57,31 @@ fun PropertyTagColorChoices(
     modifier: Modifier = Modifier
 ) {
     val isDarkTheme = LocalAppIsDark.current
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        PropertyTagColorSwatch(
+    val shownSuggestedColors = HighlightColor.suggestedColorsShownWith(selectedColorName)
+    val automaticColorCircleCount = 1
+    val customColorCircleCount = 1
+    val circleCount = automaticColorCircleCount + shownSuggestedColors.size + customColorCircleCount
+    EmberrColorSwatchFlowRow(circleCount = circleCount, modifier = modifier) {
+        EmberrColorSwatch(
             color = propertyTagColor(tagName, isDarkTheme),
             label = stringResource(Res.string.property_tag_color_automatic),
             isSelected = selectedColorName == null,
-            isAutomatic = true,
-            onClick = { onColorChosen(null) }
+            onClick = { onColorChosen(null) },
+            centerLetter = stringResource(Res.string.property_tag_color_automatic_letter)
         )
-        HighlightColor.entries.forEach { highlightColor ->
-            PropertyTagColorSwatch(
+        shownSuggestedColors.forEach { highlightColor ->
+            EmberrColorSwatch(
                 color = highlightColor.backgroundFor(isDarkTheme),
                 label = highlightColor.label(),
                 isSelected = selectedColorName == highlightColor.storageName,
-                isAutomatic = false,
                 onClick = { onColorChosen(highlightColor.storageName) }
             )
         }
-    }
-}
-
-@Composable
-private fun PropertyTagColorSwatch(color: Color, label: String, isSelected: Boolean, isAutomatic: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .background(color)
-            .border(
-                width = if (isSelected) 2.dp else 0.6.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                shape = CircleShape
-            )
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
-    ) {
-        when {
-            isSelected -> Icon(
-                painter = painterResource(Res.drawable.check),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(14.dp)
-            )
-            isAutomatic -> Text(text = stringResource(Res.string.property_tag_color_automatic_letter), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
-        }
+        EmberrCustomColorSwatchSavedOnClose(
+            pickerTitle = stringResource(Res.string.property_color),
+            savedCustomColorHex = customTagColorHexOrNull(selectedColorName),
+            pickerStartColor = propertyTagColor(tagName, isDarkTheme, selectedColorName),
+            onColorPicked = onColorChosen
+        )
     }
 }

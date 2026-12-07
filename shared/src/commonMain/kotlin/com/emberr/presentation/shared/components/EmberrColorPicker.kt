@@ -8,6 +8,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -51,6 +55,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -89,6 +94,7 @@ private val SwatchRingGap = 2.dp
 private val NoColorOutlineWidth = 1.dp
 private val NoColorSlashWidth = 1.5.dp
 private val CustomColorPlusIconSize = 17.dp
+private val LineHeightTrimmedToLetter = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.Both)
 private val CustomColorRainbow = Brush.sweepGradient(
     listOf(Color(0xFFFF5252), Color(0xFFFFD54F), Color(0xFF66BB6A), Color(0xFF4FC3F7), Color(0xFF7E57C2), Color(0xFFF06292), Color(0xFFFF5252))
 )
@@ -124,8 +130,22 @@ fun EmberrColorSwatchRow(
     }
 }
 
+/** Spreads color circles across the full width, and makes the row at least wide enough for circleCount circles with a ColorSwatchGap between each, so menus that size to their content grow to fit; circles that still don't fit move to a new line. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun EmberrColorSwatchFlowRow(circleCount: Int, modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .widthIn(min = colorSwatchRowMinWidth(circleCount)),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(ColorSwatchGap),
+        content = content
+    )
+}
+
 /** The narrowest width that fits this many color circles on one line with a ColorSwatchGap between each pair. */
-fun colorSwatchRowMinWidth(circleCount: Int): Dp = ColorSwatchSize * circleCount + ColorSwatchGap * (circleCount - 1)
+private fun colorSwatchRowMinWidth(circleCount: Int): Dp = ColorSwatchSize * circleCount + ColorSwatchGap * (circleCount - 1)
 
 /** The custom color circle that ends a color row and opens the color grid: a submenu on desktop, a bottom sheet on phone. onPickerClose runs when the picker closes or the circle leaves the screen. */
 @Composable
@@ -190,7 +210,34 @@ fun EmberrCustomColorSwatch(
     )
 }
 
-/** One color circle with a ring in its own color when selected and a thin slashed circle when the color is null; the custom color swatch adds a plus, on a rainbow until a color is picked. */
+/** The custom color circle for colors that should be saved once: it shows the picked color while the picker is open and calls onColorPicked only when the picker closes. The picker starts from pickerStartColor when no custom color is saved. */
+@Composable
+fun EmberrCustomColorSwatchSavedOnClose(
+    pickerTitle: String,
+    savedCustomColorHex: String?,
+    pickerStartColor: Color,
+    onColorPicked: (String) -> Unit
+) {
+    var pickedColorHex by remember(savedCustomColorHex) { mutableStateOf<String?>(null) }
+    var hasUnsavedPick by remember { mutableStateOf(false) }
+    val shownCustomColorHex = pickedColorHex ?: savedCustomColorHex
+    EmberrCustomColorSwatch(
+        pickerTitle = pickerTitle,
+        colorHex = shownCustomColorHex ?: hexOfColor(pickerStartColor),
+        isCustomColor = shownCustomColorHex != null,
+        onColorChange = { colorHex ->
+            pickedColorHex = colorHex
+            hasUnsavedPick = true
+        },
+        onPickerClose = {
+            val colorHexToSave = pickedColorHex
+            if (hasUnsavedPick && colorHexToSave != null) onColorPicked(colorHexToSave)
+            hasUnsavedPick = false
+        }
+    )
+}
+
+/** One color circle with a ring in its own color when selected and a thin slashed circle when the color is null; the custom color swatch adds a plus, on a rainbow until a color is picked, and centerLetter shows a letter in the middle. */
 @Composable
 fun EmberrColorSwatch(
     color: Color?,
@@ -198,7 +245,8 @@ fun EmberrColorSwatch(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isCustomColorSwatch: Boolean = false
+    isCustomColorSwatch: Boolean = false,
+    centerLetter: String? = null
 ) {
     val showsRainbow = isCustomColorSwatch && color == null
     val noColorMarkColor = MaterialTheme.colorScheme.outline
@@ -223,6 +271,13 @@ fun EmberrColorSwatch(
             }
     ) {
         if (isCustomColorSwatch) CustomColorPlusIcon(drawnOn = color)
+        if (centerLetter != null) {
+            Text(
+                text = centerLetter,
+                style = MaterialTheme.typography.labelSmall.copy(lineHeightStyle = LineHeightTrimmedToLetter),
+                color = color?.let(::readableTextColorOn) ?: MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 

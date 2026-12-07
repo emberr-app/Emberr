@@ -1,13 +1,6 @@
-@file:OptIn(ExperimentalLayoutApi::class)
-
 package com.emberr.presentation.shared.editor.blockViews.database
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,7 +12,7 @@ import com.emberr.domain.model.DatabaseCellStyle
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.components.EmberrColorSwatch
-import com.emberr.presentation.shared.components.colorSwatchRowMinWidth
+import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
 import com.emberr.presentation.shared.components.label
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -146,17 +139,13 @@ internal fun DatabaseStyleColorChoices(
     onColorChosen: (String?) -> Unit,
     customColorSwatch: (@Composable () -> Unit)? = null
 ) {
-    val shownSuggestedColors = suggestedColorsShownWith(selectedColorName)
+    val shownSuggestedColors = HighlightColor.suggestedColorsShownWith(selectedColorName)
     val defaultColorCircleCount = 1
     val customColorCircleCount = if (customColorSwatch != null) 1 else 0
     val circleCount = defaultColorCircleCount + shownSuggestedColors.size + customColorCircleCount
-    FlowRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = DatabaseMenuTextInset, vertical = 4.dp)
-            .widthIn(min = colorSwatchRowMinWidth(circleCount)),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    EmberrColorSwatchFlowRow(
+        circleCount = circleCount,
+        modifier = Modifier.padding(horizontal = DatabaseMenuTextInset, vertical = 4.dp)
     ) {
         EmberrColorSwatch(
             color = null,
@@ -174,9 +163,4 @@ internal fun DatabaseStyleColorChoices(
         }
         customColorSwatch?.invoke()
     }
-}
-
-private fun suggestedColorsShownWith(selectedColorName: String?): List<HighlightColor> {
-    val savedColorOutsideSuggestions = HighlightColor.namedOrNull(selectedColorName)?.takeIf { it !in HighlightColor.suggestedColors }
-    return HighlightColor.suggestedColors + listOfNotNull(savedColorOutsideSuggestions)
 }
