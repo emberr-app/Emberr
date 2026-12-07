@@ -54,4 +54,8 @@
     <string name="components_select_date">Вибрати дату</string>
     <string name="components_month_and_year">Місяць і рік</string>
     <string name="components_select_time">Вибрати час</string>
+    <string name="components_preview">Попередній перегляд</string>
+    <string name="components_hex_code">HEX-код</string>
+    <string name="components_hex_code_invalid">Введіть 6 символів, наприклад #E4002B</string>
+    <string name="components_done">Готово</string>
 </resources>

@@ -109,6 +109,7 @@ import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.PeoplePicker
 import com.emberr.presentation.shared.components.PersonOption
 import com.emberr.presentation.shared.components.displayName
@@ -243,7 +244,6 @@ import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.domain.util.time.weekdayLetter
 
-internal val EventChipTextColor = Color(0xFF1A1A1A)
 private val InteractiveShape = RoundedCornerShape(12.dp)
 private val EventChipShape = RoundedCornerShape(8.dp)
 private val EventChipHeightForTwoLines = 52.dp
@@ -270,6 +270,7 @@ private val PillMenuMinWidth = 160.dp
 private val PillMenuMaxWidth = 280.dp
 private val DurationPresetsInMinutes = listOf(15, 30, 45, 60, 90, 120)
 
+/** Draws one event box in the day or week grid, with tap, long press, move and resize gestures. */
 @Composable
 fun EventChip(
     text: String,
@@ -292,7 +293,7 @@ fun EventChip(
     onCommandClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    val textColor = if (hasCategory) EventChipTextColor else MaterialTheme.colorScheme.onSurface
+    val textColor = if (hasCategory) readableTextColorOn(color) else MaterialTheme.colorScheme.onSurface
     val resizeDashColor = if (LocalAppIsDark.current && !hasCategory) ResizeDashDarkModeColor else textColor
     val currentOnMoveStart by rememberUpdatedState(onMoveStart)
     val currentOnLongClick by rememberUpdatedState(onLongClick)
@@ -376,6 +377,7 @@ fun EventChip(
     }
 }
 
+/** Waits until the finger has moved far enough to start moving an event, or returns null if the touch ends first. */
 internal suspend fun AwaitPointerEventScope.awaitEventMoveStart(
     down: PointerInputChange,
     moveStartDistance: Float
@@ -390,6 +392,7 @@ internal suspend fun AwaitPointerEventScope.awaitEventMoveStart(
     }
 }
 
+/** Waits for a long press, then for the finger to move, and returns that move so the event can be dragged. */
 internal suspend fun AwaitPointerEventScope.awaitEventMoveStartAfterLongPress(
     down: PointerInputChange,
     onLongPress: () -> Unit
@@ -406,6 +409,7 @@ internal suspend fun AwaitPointerEventScope.awaitEventMoveStartAfterLongPress(
     }
 }
 
+/** Draws the floating copy of an event that follows the finger while it is being moved. */
 @Composable
 fun EventMovePreviewChip(
     text: String,
@@ -417,7 +421,7 @@ fun EventMovePreviewChip(
     people: List<PersonOption>,
     modifier: Modifier = Modifier
 ) {
-    val textColor = if (hasCategory) EventChipTextColor else MaterialTheme.colorScheme.onSurface
+    val textColor = if (hasCategory) readableTextColorOn(color) else MaterialTheme.colorScheme.onSurface
     Surface(
         shape = EventChipShape,
         color = color,
@@ -436,6 +440,7 @@ fun EventMovePreviewChip(
     }
 }
 
+/** Shows the event's title, time and people inside an event box, fitting as much as its height allows. */
 @Composable
 private fun EventChipLabels(
     text: String,
@@ -478,6 +483,7 @@ private fun EventChipLabels(
     }
 }
 
+/** Draws the top or bottom handle of an event box that the user drags to change its start or end time. */
 @Composable
 private fun EventResizeHandle(
     edge: EventResizeEdge,
@@ -546,6 +552,7 @@ data class EventEditorState(
     val isEditing: Boolean = original == null
 )
 
+/** Turns a saved event into the editor state that the event sheet shows and edits. */
 fun CalendarEvent.toEditorState(): EventEditorState {
     val startedAt = Instant.fromEpochMilliseconds(reminderTimestamp)
         .toLocalDateTime(TimeZone.currentSystemDefault())
@@ -569,21 +576,27 @@ fun CalendarEvent.toEditorState(): EventEditorState {
 }
 
 
+/** Returns the event's start date and time as milliseconds since 1970, in the device's time zone. */
 fun EventEditorState.toEpochMillis(): Long {
     val localDateTime = LocalDateTime(date.year, date.month.number, date.day, hour, minute)
     return localDateTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 }
+/** Returns the event's end time as milliseconds since 1970, by adding the duration to the start. */
 fun EventEditorState.toEndEpochMillis(): Long = toEpochMillis() + durationMinutes * 60_000L
 
+/** Returns the hour (0 to 23) when the event ends. */
 fun EventEditorState.endHour(): Int {
     val startTotal = hour * 60 + minute
     return ((startTotal + durationMinutes) / 60) % 24
 }
 
+/** Returns the minute (0 to 59) when the event ends. */
 fun EventEditorState.endMinute(): Int = (minute + durationMinutes) % 60
 
+/** Returns the last day of an all-day event, or the start day if it is not all-day. */
 fun EventEditorState.allDayLastDate(): LocalDate = allDay?.lastDate(date) ?: date
 
+/** Returns true when the sheet should stay open after saving, which is false for new events and for edits that split a repeating series. */
 fun EventEditorState.keepsSheetOpenAfterSave(): Boolean {
     val original = original ?: return false
     val splitsSeries = original.recurrenceRule != null &&
@@ -591,6 +604,7 @@ fun EventEditorState.keepsSheetOpenAfterSave(): Boolean {
     return !splitsSeries
 }
 
+/** Builds the view-mode state the sheet shows right after saving, or null when the sheet should close. */
 fun EventEditorState.viewAfterSaving(): EventEditorState? {
     val original = original
     if (original == null || !keepsSheetOpenAfterSave()) return null
@@ -612,9 +626,11 @@ fun EventEditorState.viewAfterSaving(): EventEditorState? {
     return savedEvent.toEditorState()
 }
 
+/** Returns this day at the given hour and minute as milliseconds since 1970, in the device's time zone. */
 private fun LocalDate.atTimeInEpochMillis(hour: Int, minute: Int): Long =
     LocalDateTime(year, month.number, day, hour, minute).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
+/** Builds the sentence that describes how an event repeats, like "Weekly on Mon, Wed". */
 @Composable
 fun formatRecurrenceSummary(rule: RecurrenceRule, anchorDate: LocalDate): String {
     val interval = rule.interval
@@ -637,6 +653,7 @@ fun formatRecurrenceSummary(rule: RecurrenceRule, anchorDate: LocalDate): String
     return stringResource(Res.string.calendar_repeat_until, base, formatFullDate(LocalDate.parse(untilDateString)))
 }
 
+/** Turns a number of minutes into text like "45 min", "2 hr" or "1 hr 30 min". */
 @Composable
 fun formatDuration(minutes: Int): String {
     val hours = minutes / 60
@@ -648,6 +665,7 @@ fun formatDuration(minutes: Int): String {
     }
 }
 
+/** Builds the time part shown after the date in the editor: the start and end times, the last day, or "All day". */
 @Composable
 private fun formatEventTimeSuffix(state: EventEditorState, usesTwentyFourHourClock: Boolean): String {
     val allDay = state.allDay
@@ -659,12 +677,14 @@ private fun formatEventTimeSuffix(state: EventEditorState, usesTwentyFourHourClo
     }
 }
 
+/** Formats a date for the editor, adding the year only when it is not this year. */
 private fun formatEditorDate(date: LocalDate): String {
     val isThisYear = date.year == Clock.System.todayIn(TimeZone.currentSystemDefault()).year
     val style = if (isThisYear) DateTextStyle.FULL_WEEKDAY_SHORT_MONTH_DAY else DateTextStyle.FULL_WEEKDAY_SHORT_MONTH_DAY_YEAR
     return formatDate(date, style)
 }
 
+/** The event sheet: shows an event's details, or the fields for creating and editing one. */
 @Composable
 fun EventEditorSheet(
     state: EventEditorState?,
@@ -740,6 +760,7 @@ fun EventEditorSheet(
     }
 }
 
+/** The fields for creating or editing an event: title, date, time, length, category, people, repeat and details. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EventEditorFields(
@@ -924,6 +945,7 @@ private fun EventEditorFields(
     }
 }
 
+/** The date and start time line at the top of the editor, with the pickers they open. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EventEditorHeader(
@@ -989,6 +1011,7 @@ private fun EventEditorHeader(
     }
 }
 
+/** The red trash button for deleting an event, lined up with the title's first line. */
 @Composable
 private fun DeleteEventButton(alignedTo: TextStyle, onDelete: () -> Unit) {
     val lineHeight = with(LocalDensity.current) { alignedTo.lineHeight.toDp() }
@@ -1007,6 +1030,7 @@ private fun DeleteEventButton(alignedTo: TextStyle, onDelete: () -> Unit) {
     }
 }
 
+/** The chip that shows how long the event lasts and opens a menu to change it. */
 @Composable
 private fun DurationChip(state: EventEditorState, onDurationChange: (minutes: Int) -> Unit) {
     var showMenu by remember { mutableStateOf(false) }
@@ -1045,6 +1069,7 @@ private fun DurationChip(state: EventEditorState, onDurationChange: (minutes: In
     }
 }
 
+/** The chip that shows how many days an all-day event lasts and opens a picker for its last day. */
 @Composable
 private fun AllDayLengthChip(state: EventEditorState, allDay: AllDaySpan, onAllDayChange: (AllDaySpan?) -> Unit) {
     var showEndDatePicker by remember { mutableStateOf(false) }
@@ -1067,6 +1092,7 @@ private fun AllDayLengthChip(state: EventEditorState, allDay: AllDaySpan, onAllD
     }
 }
 
+/** The chip that shows when an all-day event reminds you and opens a menu to change it. */
 @Composable
 private fun AllDayReminderChip(
     state: EventEditorState,
@@ -1116,6 +1142,7 @@ private fun AllDayReminderChip(
     }
 }
 
+/** The chip that shows the event's category and opens a menu to pick another one. */
 @Composable
 private fun CategoryChoiceChip(
     categoryId: String?,
@@ -1159,6 +1186,7 @@ private fun CategoryChoiceChip(
     }
 }
 
+/** The chip that shows the people linked to the event and opens a picker to change them. */
 @Composable
 private fun PeopleChoiceChip(
     personNoteIds: List<String>,
@@ -1190,6 +1218,7 @@ private fun PeopleChoiceChip(
     }
 }
 
+/** The chip that shows how the event repeats and opens the repeat options. */
 @Composable
 private fun RepeatChip(state: EventEditorState, isEnabled: Boolean, onRecurrenceChange: (RecurrenceRule?) -> Unit) {
     var showRepeatMenu by remember { mutableStateOf(false) }
@@ -1218,6 +1247,7 @@ private fun RepeatChip(state: EventEditorState, isEnabled: Boolean, onRecurrence
     }
 }
 
+/** A small rounded button used for each setting in the event editor, with an optional icon or color dot. */
 @Composable
 internal fun EventEditorChip(
     label: String,
@@ -1272,12 +1302,14 @@ internal fun EventEditorChip(
     }
 }
 
+/** Returns the background color for editor chips, which differs between desktop and phone. */
 @Composable
 private fun chipContainerColor(): Color = when {
     isDesktopPlatform -> MaterialTheme.colorScheme.surfaceContainerHigh
     else -> MaterialTheme.colorScheme.surfaceVariant
 }
 
+/** The small plus or minus pill that shows or hides the extra event settings below it. */
 @Composable
 private fun DetailsTogglePill(showsDetails: Boolean, onClick: () -> Unit) {
     val labelLineHeight = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
@@ -1299,6 +1331,7 @@ private fun DetailsTogglePill(showsDetails: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** Places a menu just below the pill or chip it belongs to. */
 @Composable
 private fun BoxScope.BelowPill(menu: @Composable () -> Unit) {
     Box(
@@ -1311,11 +1344,13 @@ private fun BoxScope.BelowPill(menu: @Composable () -> Unit) {
     }
 }
 
+/** Draws a small colored circle, used for category colors in menus. */
 @Composable
 private fun ChoiceDot(color: Color) {
     Box(modifier = Modifier.size(8.dp).background(color, CircleShape))
 }
 
+/** A text field with an icon in front, used for the event's link and notes. */
 @Composable
 private fun EventDetailField(
     icon: Painter,
@@ -1338,6 +1373,7 @@ private fun EventDetailField(
     }
 }
 
+/** A row with an icon on the left that lines up with the first line of the content next to it. */
 @Composable
 internal fun EventDetailRow(icon: Painter, content: @Composable RowScope.() -> Unit) {
     val firstLineHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
@@ -1360,6 +1396,7 @@ internal fun EventDetailRow(icon: Painter, content: @Composable RowScope.() -> U
     }
 }
 
+/** Tries each map address in order and opens the first one the device can open. */
 private fun openFirstMapAddress(uriHandler: UriHandler, addresses: List<String>) {
     for (address in addresses) {
         try {
@@ -1384,6 +1421,7 @@ private class EventCustomTimeChoice(
     val onTimeChosen: (hour: Int, minute: Int) -> Unit
 )
 
+/** A list of choices under a chip, shown as a desktop menu or a phone menu. */
 @Composable
 private fun BoxScope.EventChoiceMenu(
     anchor: MobileMenuAnchor,
@@ -1470,6 +1508,7 @@ private fun BoxScope.EventChoiceMenu(
     }
 }
 
+/** The read-only view of an event: title, date, time, category, people, repeat, link, location and notes. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EventViewFields(
@@ -1640,6 +1679,7 @@ private fun EventViewFields(
     }
 }
 
+/** A tappable row with an icon and a label, used to pick the end date of a repeat. */
 @Composable
 private fun EventFieldRow(
     icon: Painter,
@@ -1675,13 +1715,15 @@ private fun EventFieldRow(
     }
 }
 
+/** Shows a picker at the tap point on desktop, or as-is on phone, where the picker opens its own sheet. */
 @Composable
 private fun PickerAtTap(tapAnchor: MenuTapAnchor, desktopMenuWidth: Dp, picker: @Composable () -> Unit) {
     if (isDesktopPlatform) MenuAtTap(tapAnchor, menuWidth = desktopMenuWidth, menu = picker) else picker()
 }
 
+/** A small pill for one choice in the custom repeat form, filled with the main color when selected. */
 @Composable
-private fun CategoryChip(
+private fun RepeatChoiceChip(
     label: String,
     color: Color,
     hasCategory: Boolean,
@@ -1690,7 +1732,7 @@ private fun CategoryChip(
 ) {
     val textColor = when {
         isSelected -> MaterialTheme.colorScheme.onPrimary
-        hasCategory -> EventChipTextColor
+        hasCategory -> readableTextColorOn(color)
         else -> MaterialTheme.colorScheme.onSurface
     }
 
@@ -1711,6 +1753,7 @@ private fun CategoryChip(
     }
 }
 
+/** A full-width tappable row with one line of text, used for the options in a sheet. */
 @Composable
 private fun SheetOptionRow(label: String, onClick: () -> Unit) {
     Row(
@@ -1728,6 +1771,7 @@ private fun SheetOptionRow(label: String, onClick: () -> Unit) {
 
 private val CustomRepeatMenuWidth = 340.dp
 
+/** The desktop menu for choosing how an event repeats, including the custom repeat form. */
 @Composable
 private fun RepeatDesktopMenu(
     initialRule: RecurrenceRule?,
@@ -1771,6 +1815,7 @@ private fun RepeatDesktopMenu(
     }
 }
 
+/** The repeat options under the repeat chip, shown as a desktop menu or a phone menu. */
 @Composable
 private fun BoxScope.RepeatOptionsMenu(
     anchor: MobileMenuAnchor,
@@ -1825,6 +1870,7 @@ private fun BoxScope.RepeatOptionsMenu(
 
 private val EmberrCorner = RoundedCornerShape(12.dp)
 
+/** A small faded heading above a group of settings. */
 @Composable
 private fun SectionLabel(text: String) {
     Text(
@@ -1834,6 +1880,7 @@ private fun SectionLabel(text: String) {
     )
 }
 
+/** A small round plus or minus button that changes a number by one. */
 @Composable
 private fun StepperButton(
     icon: ImageVector,
@@ -1860,6 +1907,7 @@ private fun StepperButton(
     }
 }
 
+/** Builds the sentence that sums up the custom repeat the user is setting, like "Every 2 weeks on Mon until Jan 5". */
 @Composable
 private fun buildRepeatSummary(
     frequency: RecurrenceFrequency,
@@ -1890,6 +1938,7 @@ private fun buildRepeatSummary(
     return stringResource(Res.string.calendar_repeat_summary_until, withDetail, formatFullDate(LocalDate.parse(untilDateString)))
 }
 
+/** The phone sheet that holds the custom repeat form. */
 @Composable
 private fun CustomRepeatDialog(
     initialRule: RecurrenceRule?,
@@ -1907,6 +1956,7 @@ private fun CustomRepeatDialog(
     }
 }
 
+/** The custom repeat form: how often, every how many, which days, and when the repeat ends. */
 @Composable
 private fun CustomRepeatForm(
     initialRule: RecurrenceRule?,
@@ -2000,7 +2050,7 @@ private fun CustomRepeatForm(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 RecurrenceFrequency.entries.forEach { option ->
-                    CategoryChip(
+                    RepeatChoiceChip(
                         label = when (option) {
                             RecurrenceFrequency.DAILY -> stringResource(Res.string.calendar_unit_days)
                             RecurrenceFrequency.WEEKLY -> stringResource(Res.string.calendar_unit_weeks)
@@ -2065,7 +2115,7 @@ private fun CustomRepeatForm(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     monthlyKinds.forEach { kind ->
-                        CategoryChip(
+                        RepeatChoiceChip(
                             label = monthlyRepeatChoiceLabel(kind, anchorDate),
                             color = MaterialTheme.colorScheme.surfaceVariant,
                             hasCategory = false,
@@ -2090,14 +2140,14 @@ private fun CustomRepeatForm(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CategoryChip(
+                    RepeatChoiceChip(
                         label = stringResource(Res.string.calendar_repeat_never),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         hasCategory = false,
                         isSelected = !hasEndDate,
                         onClick = { hasEndDate = false }
                     )
-                    CategoryChip(
+                    RepeatChoiceChip(
                         label = stringResource(Res.string.calendar_on_date),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         hasCategory = false,
@@ -2157,6 +2207,7 @@ private fun CustomRepeatForm(
     }
 }
 
+/** The sheet that asks whether a change applies to this event, future events, past events or all of them. */
 @Composable
 fun RecurrenceScopeChooser(
     onDismiss: () -> Unit,
@@ -2190,7 +2241,9 @@ data class PositionedEvent(
     val columnCount: Int
 )
 
+/** Returns when the event ends, as milliseconds since 1970. */
 private fun CalendarEvent.endTimestamp(): Long = reminderTimestamp + durationMinutes * 60_000L
+/** Places events side by side when their times overlap, giving each one a column and the number of columns in its group. */
 fun layoutEventsForColumn(events: List<CalendarEvent>): List<PositionedEvent> {
     if (events.isEmpty()) return emptyList()
     val sorted = events.sortedBy { it.reminderTimestamp }
@@ -2199,6 +2252,7 @@ fun layoutEventsForColumn(events: List<CalendarEvent>): List<PositionedEvent> {
     var clusterColumns = mutableListOf<MutableList<CalendarEvent>>()
     var clusterEnd = Long.MIN_VALUE
 
+    /** Saves the events of the current overlapping group with their columns, then starts a new empty group. */
     fun flushCluster() {
         val columnCount = clusterColumns.size
         if (columnCount == 0) return

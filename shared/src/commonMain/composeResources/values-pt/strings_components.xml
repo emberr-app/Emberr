@@ -50,4 +50,8 @@
     <string name="components_select_date">Selecionar data</string>
     <string name="components_month_and_year">Mês e ano</string>
     <string name="components_select_time">Selecionar horário</string>
+    <string name="components_preview">Pré-visualização</string>
+    <string name="components_hex_code">Código hex</string>
+    <string name="components_hex_code_invalid">Use 6 caracteres, como #E4002B</string>
+    <string name="components_done">Concluído</string>
 </resources>

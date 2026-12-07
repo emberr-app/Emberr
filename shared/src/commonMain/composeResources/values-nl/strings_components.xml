@@ -46,4 +46,8 @@
     <string name="components_select_date">Datum kiezen</string>
     <string name="components_month_and_year">Maand &amp; jaar</string>
     <string name="components_select_time">Tijd kiezen</string>
+    <string name="components_preview">Voorbeeld</string>
+    <string name="components_hex_code">Hexcode</string>
+    <string name="components_hex_code_invalid">Gebruik 6 tekens, zoals #E4002B</string>
+    <string name="components_done">Gereed</string>
 </resources>

@@ -46,4 +46,8 @@
     <string name="components_select_date">Seleccionar fecha</string>
     <string name="components_month_and_year">Mes y año</string>
     <string name="components_select_time">Seleccionar hora</string>
+    <string name="components_preview">Vista previa</string>
+    <string name="components_hex_code">Código hex</string>
+    <string name="components_hex_code_invalid">Usa 6 caracteres, como #E4002B</string>
+    <string name="components_done">Listo</string>
 </resources>

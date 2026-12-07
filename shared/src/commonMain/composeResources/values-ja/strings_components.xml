@@ -48,4 +48,8 @@
     <string name="components_select_date">日付を選択</string>
     <string name="components_month_and_year">月と年</string>
     <string name="components_select_time">時刻を選択</string>
+    <string name="components_preview">プレビュー</string>
+    <string name="components_hex_code">16進コード</string>
+    <string name="components_hex_code_invalid">#E4002B のように6文字で入力してください</string>
+    <string name="components_done">完了</string>
 </resources>

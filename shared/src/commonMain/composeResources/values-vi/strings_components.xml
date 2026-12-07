@@ -48,4 +48,8 @@
     <string name="components_select_date">Chọn ngày</string>
     <string name="components_month_and_year">Tháng &amp; năm</string>
     <string name="components_select_time">Chọn giờ</string>
+    <string name="components_preview">Xem trước</string>
+    <string name="components_hex_code">Mã hex</string>
+    <string name="components_hex_code_invalid">Nhập 6 ký tự, ví dụ #E4002B</string>
+    <string name="components_done">Xong</string>
 </resources>
