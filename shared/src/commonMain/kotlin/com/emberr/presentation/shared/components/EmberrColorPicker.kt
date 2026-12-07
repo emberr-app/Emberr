@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +52,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -65,6 +68,7 @@ import emberr.shared.generated.resources.plus
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 private val ColorPickerMenuWidth = 300.dp
 private val ColorPickerMenuPadding = 16.dp
@@ -78,9 +82,12 @@ private val ColorGridShape = RoundedCornerShape(ColorGridCornerRadius)
 private val ColorGridRowCount = ColorGridHexRows.size
 private val ColorGridColumnCount = ColorGridHexRows.first().size
 private val SelectedCellRingWidth = 2.dp
-private val ColorSwatchSize = if (isDesktopPlatform) 28.dp else 36.dp
+private val ColorSwatchSize = if (isDesktopPlatform) 32.dp else 36.dp
+val ColorSwatchGap = 6.dp
 private val SwatchRingWidth = 2.dp
 private val SwatchRingGap = 2.dp
+private val NoColorOutlineWidth = 1.dp
+private val NoColorSlashWidth = 1.5.dp
 private val CustomColorPlusIconSize = 17.dp
 private val CustomColorRainbow = Brush.sweepGradient(
     listOf(Color(0xFFFF5252), Color(0xFFFFD54F), Color(0xFF66BB6A), Color(0xFF4FC3F7), Color(0xFF7E57C2), Color(0xFFF06292), Color(0xFFFF5252))
@@ -108,7 +115,7 @@ fun EmberrColorSwatchRow(
                 onClick = { onColorChange(suggestedColorHex) }
             )
         }
-        CustomColorSwatchWithPicker(
+        EmberrCustomColorSwatch(
             pickerTitle = pickerTitle,
             colorHex = colorHex,
             isCustomColor = colorHex !in suggestedColorHexes,
@@ -117,16 +124,24 @@ fun EmberrColorSwatchRow(
     }
 }
 
-/** The custom color circle at the end of a swatch row, with the color picker it opens. */
+/** The narrowest width that fits this many color circles on one line with a ColorSwatchGap between each pair. */
+fun colorSwatchRowMinWidth(circleCount: Int): Dp = ColorSwatchSize * circleCount + ColorSwatchGap * (circleCount - 1)
+
+/** The custom color circle that ends a color row and opens the color grid: a submenu on desktop, a bottom sheet on phone. onPickerClose runs when the picker closes or the circle leaves the screen. */
 @Composable
-private fun CustomColorSwatchWithPicker(
+fun EmberrCustomColorSwatch(
     pickerTitle: String,
     colorHex: String,
     isCustomColor: Boolean,
-    onColorChange: (String) -> Unit
+    onColorChange: (String) -> Unit,
+    onPickerClose: () -> Unit = {}
 ) {
     val customColor = if (isCustomColor) colorOfHex(colorHex) else null
     val label = stringResource(Res.string.components_custom_color)
+    val latestOnPickerClose by rememberUpdatedState(onPickerClose)
+    DisposableEffect(Unit) {
+        onDispose { latestOnPickerClose() }
+    }
 
     if (isDesktopPlatform) {
         EmberrDesktopSubmenu(
@@ -142,7 +157,15 @@ private fun CustomColorSwatchWithPicker(
                 )
             }
         ) { isOpen, closePicker ->
-            ColorPickerMenu(expanded = isOpen, colorHex = colorHex, onColorChange = onColorChange, onDismiss = closePicker)
+            ColorPickerMenu(
+                expanded = isOpen,
+                colorHex = colorHex,
+                onColorChange = onColorChange,
+                onDismiss = {
+                    closePicker()
+                    onPickerClose()
+                }
+            )
         }
         return
     }
@@ -160,11 +183,14 @@ private fun CustomColorSwatchWithPicker(
         title = pickerTitle,
         colorHex = colorHex,
         onColorChange = onColorChange,
-        onDismiss = { isSheetOpen = false }
+        onDismiss = {
+            isSheetOpen = false
+            onPickerClose()
+        }
     )
 }
 
-/** One color circle with a ring in its own color when selected and a slash when the color is null; the custom color swatch adds a plus, on a rainbow until a color is picked. */
+/** One color circle with a ring in its own color when selected and a thin slashed circle when the color is null; the custom color swatch adds a plus, on a rainbow until a color is picked. */
 @Composable
 fun EmberrColorSwatch(
     color: Color?,
@@ -175,24 +201,26 @@ fun EmberrColorSwatch(
     isCustomColorSwatch: Boolean = false
 ) {
     val showsRainbow = isCustomColorSwatch && color == null
-    val noColorSlashColor = MaterialTheme.colorScheme.outline
+    val noColorMarkColor = MaterialTheme.colorScheme.outline
     val selectedRingColor = color ?: MaterialTheme.colorScheme.outline
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(ColorSwatchSize)
+            .drawBehind {
+                if (isSelected) drawSelectedRing(selectedRingColor)
+                when {
+                    showsRainbow -> drawCircle(CustomColorRainbow, radius = swatchFillRadius())
+                    color != null -> drawCircle(color, radius = swatchFillRadius())
+                    else -> drawNoColorMark(noColorMarkColor)
+                }
+            }
             .clip(CircleShape)
             .clickable(onClick = onClick)
             .semantics {
                 contentDescription = label
                 selected = isSelected
             }
-            .border(width = SwatchRingWidth, color = if (isSelected) selectedRingColor else Color.Transparent, shape = CircleShape)
-            .padding(SwatchRingWidth + SwatchRingGap)
-            .clip(CircleShape)
-            .then(if (showsRainbow) Modifier.background(CustomColorRainbow) else Modifier.background(color ?: Color.Transparent))
-            .then(if (color == null && !showsRainbow) Modifier.drawBehind { drawNoColorSlash(noColorSlashColor) } else Modifier)
-            .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), shape = CircleShape)
     ) {
         if (isCustomColorSwatch) CustomColorPlusIcon(drawnOn = color)
     }
@@ -209,9 +237,27 @@ private fun CustomColorPlusIcon(drawnOn: Color?) {
     )
 }
 
-/** Draws a diagonal line across a swatch to show that it means "no color". */
-private fun DrawScope.drawNoColorSlash(color: Color) {
-    drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.5.dp.toPx())
+/** Draws the ring that marks a selected swatch, along the swatch's outer edge. */
+private fun DrawScope.drawSelectedRing(color: Color) {
+    val ringWidth = SwatchRingWidth.toPx()
+    drawCircle(color, radius = (size.minDimension - ringWidth) / 2, style = Stroke(width = ringWidth))
+}
+
+/** The radius of a swatch's filled circle, leaving room for the selected ring and the gap inside it. */
+private fun DrawScope.swatchFillRadius(): Float = size.minDimension / 2 - (SwatchRingWidth + SwatchRingGap).toPx()
+
+/** Draws the "no color" swatch: a thin circle with a diagonal line across it. */
+private fun DrawScope.drawNoColorMark(color: Color) {
+    val radius = swatchFillRadius()
+    val outlineWidth = NoColorOutlineWidth.toPx()
+    drawCircle(color, radius = radius - outlineWidth / 2, style = Stroke(width = outlineWidth))
+    val diagonalReach = radius / sqrt(2f)
+    drawLine(
+        color,
+        start = center + Offset(diagonalReach, -diagonalReach),
+        end = center + Offset(-diagonalReach, diagonalReach),
+        strokeWidth = NoColorSlashWidth.toPx()
+    )
 }
 
 /** Opens the color picker from any button: a menu below that button on desktop, a bottom sheet on phone. Place it in the same Box as the button. */

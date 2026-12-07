@@ -104,7 +104,10 @@ import com.emberr.presentation.shared.components.wholePixelWidth
 import com.emberr.presentation.shared.components.drawEdgesInside
 import com.emberr.presentation.shared.components.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.wholePixelLineWidth
+import com.emberr.presentation.shared.components.EmberrCustomColorSwatch
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.hexOfColor
+import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
 import com.emberr.presentation.shared.components.MenuAtTap
@@ -915,11 +918,13 @@ private fun TableGridCell(
         }
     }
 
+    val customBackgroundColor = customCellColorHexOrNull(style.backgroundColorHex)?.toColorOrNull()
     val backgroundColor = highlightColorForHex(style.backgroundColorHex)?.backgroundFor(isDarkTheme)
-        ?: style.backgroundColorHex?.toColorOrNull()
+        ?: customBackgroundColor
         ?: Color.Transparent
     val textColor = highlightColorForHex(style.textColorHex)?.backgroundFor(!isDarkTheme)
         ?: style.textColorHex?.toColorOrNull()
+        ?: customBackgroundColor?.let(::readableTextColorOn)
         ?: MaterialTheme.colorScheme.onBackground
     val textDecoration = when {
         style.isStrikeThrough && style.isUnderlined -> TextDecoration.LineThrough + TextDecoration.Underline
@@ -1088,19 +1093,37 @@ private fun TableStyleSheetContent(
     onStyleChange: (TableCellStyle) -> Unit,
     onReset: () -> Unit
 ) {
-    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_text_color))
+    val textColorTitle = stringResource(Res.string.editor_table_text_color)
+    DatabaseMenuSectionLabel(text = textColorTitle)
     DatabaseStyleColorChoices(
         selectedColorName = colorChoiceNameFor(style.textColorHex),
         colorOf = { databaseTextColorNamed(it.storageName) },
-        onColorChosen = { onStyleChange(style.copy(textColorHex = cellHexFor(it))) }
+        onColorChosen = { onStyleChange(style.copy(textColorHex = cellHexFor(it))) },
+        customColorSwatch = {
+            TableCustomColorSwatch(
+                pickerTitle = textColorTitle,
+                savedColorHex = style.textColorHex,
+                pickerStartColor = MaterialTheme.colorScheme.onSurface,
+                onColorPicked = { colorHex -> onStyleChange(style.copy(textColorHex = colorHex)) }
+            )
+        }
     )
 
     DatabaseMenuSectionDivider()
-    DatabaseMenuSectionLabel(text = stringResource(Res.string.editor_table_background_color))
+    val backgroundColorTitle = stringResource(Res.string.editor_table_background_color)
+    DatabaseMenuSectionLabel(text = backgroundColorTitle)
     DatabaseStyleColorChoices(
         selectedColorName = colorChoiceNameFor(style.backgroundColorHex),
         colorOf = { databaseBackgroundColorNamed(it.storageName) },
-        onColorChosen = { onStyleChange(style.copy(backgroundColorHex = cellHexFor(it))) }
+        onColorChosen = { onStyleChange(style.copy(backgroundColorHex = cellHexFor(it))) },
+        customColorSwatch = {
+            TableCustomColorSwatch(
+                pickerTitle = backgroundColorTitle,
+                savedColorHex = style.backgroundColorHex,
+                pickerStartColor = MaterialTheme.colorScheme.surface,
+                onColorPicked = { colorHex -> onStyleChange(style.copy(backgroundColorHex = colorHex)) }
+            )
+        }
     )
 
     DatabaseMenuSectionDivider()
@@ -1131,6 +1154,27 @@ private fun TableStyleSheetContent(
 }
 
 @Composable
+private fun TableCustomColorSwatch(
+    pickerTitle: String,
+    savedColorHex: String?,
+    pickerStartColor: Color,
+    onColorPicked: (String) -> Unit
+) {
+    var pickedColorHex by remember { mutableStateOf<String?>(null) }
+    val shownCustomColorHex = pickedColorHex ?: customCellColorHexOrNull(savedColorHex)
+    EmberrCustomColorSwatch(
+        pickerTitle = pickerTitle,
+        colorHex = shownCustomColorHex ?: hexOfColor(pickerStartColor),
+        isCustomColor = shownCustomColorHex != null,
+        onColorChange = { colorHex -> pickedColorHex = colorHex },
+        onPickerClose = {
+            pickedColorHex?.let(onColorPicked)
+            pickedColorHex = null
+        }
+    )
+}
+
+@Composable
 private fun TableStyleToggleOption(label: String, icon: DrawableResource, isOn: Boolean, onClick: () -> Unit) {
     DatabaseMenuOption(label = label, isSelected = isOn, icon = { DatabaseOptionIcon(icon) }, onClick = onClick)
 }
@@ -1151,6 +1195,8 @@ private fun TableContentTypeOption(
 
 private fun highlightColorForHex(hex: String?): HighlightColor? =
     HighlightColor.entries.firstOrNull { it.cellBackgroundHex == hex }
+
+private fun customCellColorHexOrNull(hex: String?): String? = hex?.takeIf { highlightColorForHex(it) == null }
 
 private fun colorChoiceNameFor(hex: String?): String? = hex?.let { highlightColorForHex(it)?.storageName ?: it }
 
