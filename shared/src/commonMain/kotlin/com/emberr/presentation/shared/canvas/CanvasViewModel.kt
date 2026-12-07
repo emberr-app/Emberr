@@ -687,6 +687,18 @@ class CanvasViewModel(
         rememberUnsavedStroke(line)
     }
 
+    /** Changes a drawn line's color and width as one undoable step. */
+    fun setLineColorAndWidth(strokeId: String, colorName: String?, width: Float) {
+        beginUndoStep()
+        updateStroke(strokeId) { it.copy(color = colorName, width = width) }
+    }
+
+    /** Changes a drawn line's pattern and arrow head, such as a dashed arrow, as one undoable step. */
+    fun setLineStyle(strokeId: String, lineStyle: CanvasLineStyle) {
+        beginUndoStep()
+        updateStroke(strokeId) { it.copy(linePattern = lineStyle.pattern, hasArrowHead = lineStyle.hasArrowHead) }
+    }
+
     /** Removes the given drawn strokes from the canvas and marks them deleted so sync sees it. */
     fun eraseStrokes(strokeIds: Set<String>) {
         val current = _canvas.value
@@ -707,6 +719,18 @@ class CanvasViewModel(
             }
         )
         updatedEdge?.let { rememberUnsavedEdge(it) }
+    }
+
+    /** Applies a change to one drawn stroke, stamps the updated time and queues it for saving. */
+    private fun updateStroke(strokeId: String, change: (CanvasStrokeEntity) -> CanvasStrokeEntity) {
+        var updatedStroke: CanvasStrokeEntity? = null
+        _canvas.value = _canvas.value.copy(
+            strokes = _canvas.value.strokes.map { stroke ->
+                if (stroke.strokeId != strokeId) return@map stroke
+                change(stroke).copy(updatedAt = System.currentTimeMillis()).also { updatedStroke = it }
+            }
+        )
+        updatedStroke?.let { rememberUnsavedStroke(it) }
     }
 
     /** Applies a change to one card, stamps the updated time and queues it for saving. */

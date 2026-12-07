@@ -5,10 +5,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -48,25 +50,24 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerTickHapticFeedback
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.chevron_right
+import emberr.shared.generated.resources.components_custom_color
 import emberr.shared.generated.resources.components_done
 import emberr.shared.generated.resources.components_hex_code
 import emberr.shared.generated.resources.components_hex_code_invalid
 import emberr.shared.generated.resources.components_preview
+import emberr.shared.generated.resources.plus
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private val ColorPickerMenuWidth = 300.dp
 private val ColorPickerMenuPadding = 16.dp
-private val ColorFieldHeight = 56.dp
-private val ColorFieldShape = RoundedCornerShape(12.dp)
-private val ColorFieldSwatchSize = 22.dp
 private val PreviewCardHeight = 56.dp
 private val PreviewCardShape = RoundedCornerShape(12.dp)
 private val PickerLabelInset = 4.dp
@@ -77,46 +78,180 @@ private val ColorGridShape = RoundedCornerShape(ColorGridCornerRadius)
 private val ColorGridRowCount = ColorGridHexRows.size
 private val ColorGridColumnCount = ColorGridHexRows.first().size
 private val SelectedCellRingWidth = 2.dp
+private val ColorSwatchSize = if (isDesktopPlatform) 28.dp else 36.dp
+private val SwatchRingWidth = 2.dp
+private val SwatchRingGap = 2.dp
+private val CustomColorPlusIconSize = 17.dp
+private val CustomColorRainbow = Brush.sweepGradient(
+    listOf(Color(0xFFFF5252), Color(0xFFFFD54F), Color(0xFF66BB6A), Color(0xFF4FC3F7), Color(0xFF7E57C2), Color(0xFFF06292), Color(0xFFFF5252))
+)
 
-/** A row that shows a color and opens the color picker: a submenu on desktop, a bottom sheet on phone. */
+/** A row of suggested color circles, ending with a custom color circle that opens the color grid: a submenu on desktop, a bottom sheet on phone. */
 @Composable
-fun EmberrColorPickerField(
-    label: String,
+fun EmberrColorSwatchRow(
+    suggestedColorHexes: List<String>,
     colorHex: String,
+    pickerTitle: String,
     onColorChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        suggestedColorHexes.forEach { suggestedColorHex ->
+            EmberrColorSwatch(
+                color = colorOfHex(suggestedColorHex),
+                label = suggestedColorHex,
+                isSelected = suggestedColorHex == colorHex,
+                onClick = { onColorChange(suggestedColorHex) }
+            )
+        }
+        CustomColorSwatchWithPicker(
+            pickerTitle = pickerTitle,
+            colorHex = colorHex,
+            isCustomColor = colorHex !in suggestedColorHexes,
+            onColorChange = onColorChange
+        )
+    }
+}
+
+/** The custom color circle at the end of a swatch row, with the color picker it opens. */
+@Composable
+private fun CustomColorSwatchWithPicker(
+    pickerTitle: String,
+    colorHex: String,
+    isCustomColor: Boolean,
+    onColorChange: (String) -> Unit
+) {
+    val customColor = if (isCustomColor) colorOfHex(colorHex) else null
+    val label = stringResource(Res.string.components_custom_color)
+
     if (isDesktopPlatform) {
         EmberrDesktopSubmenu(
-            modifier = modifier,
             opensOnHover = false,
             menuWidthEstimate = ColorPickerMenuWidth,
-            anchor = { openPicker, _ -> ColorField(label = label, colorHex = colorHex, onClick = openPicker) }
-        ) { isOpen, closePicker ->
-            EmberrDesktopMenu(
-                expanded = isOpen,
-                onDismissRequest = closePicker,
-                modifier = Modifier.width(ColorPickerMenuWidth)
-            ) {
-                EmberrColorPicker(
-                    colorHex = colorHex,
-                    onColorChange = onColorChange,
-                    modifier = Modifier.padding(ColorPickerMenuPadding)
+            anchor = { openPicker, _ ->
+                EmberrColorSwatch(
+                    color = customColor,
+                    label = label,
+                    isSelected = isCustomColor,
+                    onClick = openPicker,
+                    isCustomColorSwatch = true
                 )
             }
+        ) { isOpen, closePicker ->
+            ColorPickerMenu(expanded = isOpen, colorHex = colorHex, onColorChange = onColorChange, onDismiss = closePicker)
         }
         return
     }
 
     var isSheetOpen by remember { mutableStateOf(false) }
-    ColorField(label = label, colorHex = colorHex, onClick = { isSheetOpen = true }, modifier = modifier)
+    EmberrColorSwatch(
+        color = customColor,
+        label = label,
+        isSelected = isCustomColor,
+        onClick = { isSheetOpen = true },
+        isCustomColorSwatch = true
+    )
     EmberrColorPickerSheet(
         expanded = isSheetOpen,
-        title = label,
+        title = pickerTitle,
         colorHex = colorHex,
         onColorChange = onColorChange,
         onDismiss = { isSheetOpen = false }
     )
+}
+
+/** One color circle with a ring in its own color when selected and a slash when the color is null; the custom color swatch adds a plus, on a rainbow until a color is picked. */
+@Composable
+fun EmberrColorSwatch(
+    color: Color?,
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isCustomColorSwatch: Boolean = false
+) {
+    val showsRainbow = isCustomColorSwatch && color == null
+    val noColorSlashColor = MaterialTheme.colorScheme.outline
+    val selectedRingColor = color ?: MaterialTheme.colorScheme.outline
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(ColorSwatchSize)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = label
+                selected = isSelected
+            }
+            .border(width = SwatchRingWidth, color = if (isSelected) selectedRingColor else Color.Transparent, shape = CircleShape)
+            .padding(SwatchRingWidth + SwatchRingGap)
+            .clip(CircleShape)
+            .then(if (showsRainbow) Modifier.background(CustomColorRainbow) else Modifier.background(color ?: Color.Transparent))
+            .then(if (color == null && !showsRainbow) Modifier.drawBehind { drawNoColorSlash(noColorSlashColor) } else Modifier)
+            .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), shape = CircleShape)
+    ) {
+        if (isCustomColorSwatch) CustomColorPlusIcon(drawnOn = color)
+    }
+}
+
+/** Draws the plus sign on a custom color swatch: white on the rainbow, dark or white on a picked color so it stays readable. */
+@Composable
+private fun CustomColorPlusIcon(drawnOn: Color?) {
+    Icon(
+        painter = painterResource(Res.drawable.plus),
+        contentDescription = null,
+        tint = drawnOn?.let(::readableTextColorOn) ?: Color.White,
+        modifier = Modifier.size(CustomColorPlusIconSize)
+    )
+}
+
+/** Draws a diagonal line across a swatch to show that it means "no color". */
+private fun DrawScope.drawNoColorSlash(color: Color) {
+    drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.5.dp.toPx())
+}
+
+/** Opens the color picker from any button: a menu below that button on desktop, a bottom sheet on phone. Place it in the same Box as the button. */
+@Composable
+fun EmberrColorPickerPopup(
+    expanded: Boolean,
+    title: String,
+    colorHex: String,
+    onColorChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    desktopMenuOffset: DpOffset = DpOffset.Zero
+) {
+    if (isDesktopPlatform) {
+        ColorPickerMenu(expanded = expanded, colorHex = colorHex, onColorChange = onColorChange, onDismiss = onDismiss, offset = desktopMenuOffset)
+    } else {
+        EmberrColorPickerSheet(expanded = expanded, title = title, colorHex = colorHex, onColorChange = onColorChange, onDismiss = onDismiss)
+    }
+}
+
+/** The desktop menu that holds the color picker. */
+@Composable
+private fun ColorPickerMenu(
+    expanded: Boolean,
+    colorHex: String,
+    onColorChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    offset: DpOffset = DpOffset.Zero
+) {
+    EmberrDesktopMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.width(ColorPickerMenuWidth),
+        offset = offset
+    ) {
+        EmberrColorPicker(
+            colorHex = colorHex,
+            onColorChange = onColorChange,
+            modifier = Modifier.padding(ColorPickerMenuPadding)
+        )
+    }
 }
 
 /** A bottom sheet with the color picker and a Done button, for opening the picker from any button on phone. */
@@ -339,49 +474,6 @@ private object HashPrefixTransformation : VisualTransformation {
                 override fun transformedToOriginal(offset: Int): Int = (offset - 1).coerceIn(0, text.length)
             }
         )
-}
-
-/** The field-styled row with a label, a color dot and an arrow that opens the picker. */
-@Composable
-private fun ColorField(
-    label: String,
-    colorHex: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(ColorFieldHeight)
-            .clip(ColorFieldShape)
-            .highContrastBorder(ColorFieldShape)
-            .background(emberrControlContainerColor())
-            .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 12.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Box(
-            modifier = Modifier
-                .size(ColorFieldSwatchSize)
-                .background(colorOfHex(colorHex), CircleShape)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Icon(
-            painter = painterResource(Res.drawable.chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-            modifier = Modifier.size(18.dp)
-        )
-    }
 }
 
 /** A small label above or below a picker section, shown in red for errors. */

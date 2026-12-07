@@ -15,6 +15,7 @@ import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
+import com.emberr.domain.canvas.isFreeText
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
 import kotlin.math.pow
@@ -130,7 +131,8 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
                     board.eraserScreenPosition = if (board.activeTool == CanvasTool.ERASER) screenPoint else null
                 } else if (board.activeTool == CanvasTool.TEXT) {
                     board.hoveredNodeId = null
-                    board.pointerIcon = PointerIcon.Text
+                    val isHoveringFreeText = screenPoint != null && textNodeAt(screenPoint)?.isFreeText == true
+                    board.pointerIcon = if (isHoveringFreeText) PointerIcon.Default else PointerIcon.Text
                 } else if (board.activeTool == CanvasTool.LASSO) {
                     board.hoveredNodeId = null
                     val isHoveringSelectedItems = screenPoint != null && board.isOverSelectedItems(screenPoint)
@@ -214,6 +216,12 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
         if (board.activeTool == CanvasTool.LINE && !pressEvent.buttons.isSecondaryPressed) {
             pressChange.consume()
             board.canvasFocusRequester.requestFocus()
+            val pressedLine = board.lineAt(pressPosition, EDGE_HIT_DISTANCE.toPx())
+            if (pressedLine != null) {
+                board.selection = lineOnlySelection(pressedLine.strokeId)
+                dragSelectedItems(board, pressPosition)
+                return@awaitEachGesture
+            }
             board.startLiveLine(pressPosition)
             trackOnePointerUntilLift(pressChange.id) { position, _ -> board.moveLiveLineEnd(position) }
             board.finishLiveLine(viewConfiguration.touchSlop)
@@ -233,10 +241,10 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
             return@awaitEachGesture
         }
 
-        if (board.activeTool == CanvasTool.TEXT && !pressEvent.buttons.isSecondaryPressed) {
+        if (board.activeTool == CanvasTool.TEXT && !pressEvent.buttons.isSecondaryPressed && textNodeAt(pressPosition)?.isFreeText != true) {
             pressChange.consume()
             trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) {}
-            board.startTextAt(pressPosition)
+            board.createTextAt(pressPosition)
             return@awaitEachGesture
         }
 
@@ -247,12 +255,15 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
         }
 
         if (pressEvent.buttons.isSecondaryPressed) {
-            val clickedTextNode = textNodeAt(pressPosition)
-            val clickedEdge = if (clickedTextNode == null) edgeAt(pressPosition) else null
-            val clickedGroup = if (clickedTextNode == null && clickedEdge == null) groupAt(pressPosition) else null
+            val clickedLine = board.lineAt(pressPosition, EDGE_HIT_DISTANCE.toPx())
+            val clickedTextNode = if (clickedLine == null) textNodeAt(pressPosition) else null
+            val clickedEdge = if (clickedLine == null && clickedTextNode == null) edgeAt(pressPosition) else null
+            val clickedGroup = if (clickedLine == null && clickedTextNode == null && clickedEdge == null) groupAt(pressPosition) else null
             val clickedNodeId = (clickedTextNode ?: clickedGroup)?.nodeId
             val clickedInsideSelectionBox = board.isOverSelectionBox(pressPosition)
             val clickedTarget = when {
+                clickedLine != null && clickedLine.strokeId in board.selection.selectedStrokeIds -> board.selection
+                clickedLine != null -> lineOnlySelection(clickedLine.strokeId)
                 clickedNodeId != null && clickedNodeId in board.selection.selectedNodeIds -> board.selection
                 clickedNodeId == null && clickedInsideSelectionBox -> board.selection
                 clickedNodeId != null -> CanvasSelection.Items(setOf(clickedNodeId))
@@ -309,6 +320,23 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
             return@awaitEachGesture
         }
 
+        val pressedSelectionBox = board.isOverSelectionBox(pressPosition)
+        val pressedLine = board.lineAt(pressPosition, EDGE_HIT_DISTANCE.toPx())
+        if (pressedLine != null && isShiftPressed) {
+            board.selection = board.selection.withStrokeToggled(pressedLine.strokeId)
+            trackDragUntilRelease(isStillHeld = { it.changes.first().pressed }) {}
+            return@awaitEachGesture
+        }
+
+        if (pressedLine != null) {
+            val pressedLineOnly = lineOnlySelection(pressedLine.strokeId)
+            if (pressedLine.strokeId !in board.selection.selectedStrokeIds && !pressedSelectionBox) {
+                board.selection = pressedLineOnly
+            }
+            if (!dragSelectedItems(board, pressPosition)) board.selection = pressedLineOnly
+            return@awaitEachGesture
+        }
+
         val pressedTextNode = textNodeAt(pressPosition)
         val pressedEdge = if (pressedTextNode == null) edgeAt(pressPosition) else null
         val groupUnderPress = if (pressedTextNode == null && pressedEdge == null) groupAt(pressPosition) else null
@@ -316,7 +344,6 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
             !groupTitleScreenRectOf(groupUnderPress).contains(pressPosition)
         val pressedGroup = groupUnderPress.takeUnless { isDrawingShapeInsideGroup }
         val pressedNode = pressedTextNode ?: pressedGroup
-        val pressedSelectionBox = board.isOverSelectionBox(pressPosition)
 
         if (pressedNode != null && isShiftPressed) {
             board.selection = board.selection.withNodeToggled(pressedNode.nodeId)
@@ -325,6 +352,7 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
         }
 
         if (pressedNode != null) {
+            val wasTheOnlySelectedItem = board.selection == CanvasSelection.Items(setOf(pressedNode.nodeId))
             if (pressedNode.nodeId !in board.selection.selectedNodeIds && !pressedSelectionBox) {
                 board.selection = CanvasSelection.Items(setOf(pressedNode.nodeId))
             }
@@ -337,7 +365,9 @@ internal suspend fun PointerInputScope.handleCanvasMouseGestures(board: CanvasBo
                     pressedGroupTitle -> "group-title:${pressedNode.nodeId}"
                     else -> "group-body:${pressedNode.nodeId}"
                 }
-                if (registerClick(clickTargetKey, pressChange.uptimeMillis, pressPosition)) {
+                if (pressedNode.isFreeText && wasTheOnlySelectedItem) {
+                    board.editingNodeId = pressedNode.nodeId
+                } else if (registerClick(clickTargetKey, pressChange.uptimeMillis, pressPosition)) {
                     if (pressedNode.isGroup && !pressedGroupTitle) {
                         board.createBoxAt(pressWorld, groupToGrowId = pressedNode.nodeId)
                     } else if (!pressedNode.isImage) {

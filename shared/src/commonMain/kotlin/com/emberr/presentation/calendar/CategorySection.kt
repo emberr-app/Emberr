@@ -42,7 +42,7 @@ import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonDanger
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrColorPickerField
+import com.emberr.presentation.shared.components.EmberrColorSwatchRow
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.MenuAtTap
@@ -95,6 +95,7 @@ private val CategoryMenuContentInset = 6.dp
 private val CategoryEditorSectionSpacing = 16.dp
 private val CategoryEditorLabelSpacing = 8.dp
 private val CategoryEditorButtonsSpacing = 24.dp
+private val SuggestedCategoryColorHexes = listOf("#FFADAD", "#FDFFB6", "#CAFFBF", "#A0C4FF", "#BDB2FF")
 
 private data class CategoryEditorState(
     val categoryId: String?,
@@ -617,11 +618,22 @@ private fun CategoryEditor(
             )
         }
 
-        Spacer(modifier = Modifier.height(CategoryEditorSectionSpacing))
-        EmberrColorPickerField(
-            label = stringResource(Res.string.calendar_color),
+        Text(
+            text = stringResource(Res.string.calendar_color),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.padding(
+                start = CategoryMenuContentInset,
+                top = CategoryEditorSectionSpacing,
+                bottom = CategoryEditorLabelSpacing
+            )
+        )
+        EmberrColorSwatchRow(
+            suggestedColorHexes = SuggestedCategoryColorHexes,
             colorHex = state.colorHex,
-            onColorChange = onColorChange
+            pickerTitle = stringResource(Res.string.calendar_color),
+            onColorChange = onColorChange,
+            modifier = Modifier.padding(horizontal = CategoryMenuContentInset)
         )
 
         if (onClearEvents != null) {

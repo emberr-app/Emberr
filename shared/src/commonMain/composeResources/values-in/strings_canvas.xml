@@ -93,6 +93,7 @@
     <string name="canvas_box_color">Warna kotak</string>
     <string name="canvas_delete_arrow">Hapus panah</string>
     <string name="canvas_arrow_color">Warna panah</string>
+    <string name="canvas_delete_line">Hapus garis</string>
     <string name="canvas_paste_image">Tempel gambar</string>
     <string name="canvas_adding_image">Menambahkan gambar...</string>
     <string name="canvas_add_label">Tambah label</string>

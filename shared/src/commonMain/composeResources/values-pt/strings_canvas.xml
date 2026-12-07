@@ -93,6 +93,7 @@
     <string name="canvas_box_color">Cor da caixa</string>
     <string name="canvas_delete_arrow">Excluir seta</string>
     <string name="canvas_arrow_color">Cor da seta</string>
+    <string name="canvas_delete_line">Excluir linha</string>
     <string name="canvas_paste_image">Colar imagem</string>
     <string name="canvas_adding_image">Adicionando imagem...</string>
     <string name="canvas_add_label">Adicionar rótulo</string>

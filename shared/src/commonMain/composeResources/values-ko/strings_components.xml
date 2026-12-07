@@ -52,4 +52,5 @@
     <string name="components_hex_code">16진수 코드</string>
     <string name="components_hex_code_invalid">#E4002B처럼 6자로 입력하세요</string>
     <string name="components_done">완료</string>
+    <string name="components_custom_color">사용자 지정 색상</string>
 </resources>

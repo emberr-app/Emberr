@@ -50,4 +50,5 @@
     <string name="components_hex_code">Código hex</string>
     <string name="components_hex_code_invalid">Usa 6 caracteres, como #E4002B</string>
     <string name="components_done">Listo</string>
+    <string name="components_custom_color">Color personalizado</string>
 </resources>

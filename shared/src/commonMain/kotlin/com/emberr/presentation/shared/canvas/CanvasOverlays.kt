@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +18,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,11 +48,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
@@ -69,6 +68,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
@@ -86,6 +86,8 @@ import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBlur
+import com.emberr.presentation.shared.components.EmberrColorPickerPopup
+import com.emberr.presentation.shared.components.EmberrColorSwatch
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
@@ -104,6 +106,7 @@ import com.emberr.presentation.shared.components.TopBarIconButtonItem
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.hexOfColor
 import com.emberr.presentation.shared.components.label
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -120,9 +123,11 @@ import emberr.shared.generated.resources.canvas_arrow_color
 import emberr.shared.generated.resources.canvas_box_color
 import emberr.shared.generated.resources.canvas_clear
 import emberr.shared.generated.resources.canvas_color
+import emberr.shared.generated.resources.components_custom_color
 import emberr.shared.generated.resources.canvas_default_ink
 import emberr.shared.generated.resources.canvas_delete_arrow
 import emberr.shared.generated.resources.canvas_delete_box
+import emberr.shared.generated.resources.canvas_delete_line
 import emberr.shared.generated.resources.canvas_exit_full_screen
 import emberr.shared.generated.resources.canvas_follow_pressure
 import emberr.shared.generated.resources.canvas_font
@@ -251,7 +256,10 @@ val CanvasSelectionColor = Color(0xFF4F5B8A)
 
 private val SelectionPillShape = RoundedCornerShape(50)
 private val SelectionPillGap = 8.dp
-private const val PALETTE_SWATCHES_PER_ROW = 5
+private val SelectionPillPadding = 4.dp
+private val MenuBelowPillOffset = DpOffset(x = 0.dp, y = SelectionPillPadding + SelectionPillGap)
+private const val PALETTE_SWATCHES_PER_ROW = 6
+private val ColorPaletteMenuPadding = 8.dp
 private val SelectionBarShape = RoundedCornerShape(12.dp)
 private val TitlePillShape = RoundedCornerShape(50)
 private const val SHAPE_PICKER_COLUMNS = 4
@@ -265,12 +273,10 @@ private val ToolPanelWidth = if (isDesktopPlatform) 212.dp else 320.dp
 private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 24.dp
 private val ToolPanelExtraSectionSpacing = if (isDesktopPlatform) 0.dp else 4.dp
 private const val LINE_STYLE_COLUMNS = 3
-private val ToolPanelSwatchSize = if (isDesktopPlatform) 28.dp else 36.dp
+private val ColorSwatchSpacing = 2.dp
 private val ToolPanelOptionWidth = if (isDesktopPlatform) 44.dp else 52.dp
 private val ToolPanelOptionHeight = if (isDesktopPlatform) 36.dp else 40.dp
 private val ToolPanelFontOptionWidth = if (isDesktopPlatform) 32.dp else 40.dp
-private val ToolPanelSwatchShape = RoundedCornerShape(6.dp)
-private val ToolPanelSwatchRingShape = RoundedCornerShape(8.dp)
 private val ToolPanelOptionShape = RoundedCornerShape(10.dp)
 private val WidthOptionLabels = listOf(Res.string.canvas_width_thin, Res.string.canvas_width_medium, Res.string.canvas_width_thick)
 private val WidthPreviewThicknesses = listOf(1.5.dp, 3.dp, 5.dp)
@@ -294,13 +300,14 @@ private val MobilePillSelectedBackgroundExtraWidth = 8.dp
 private const val MOBILE_PILL_PRESS_FADE_MILLIS = 200
 private val MobilePillHighlightGap = (MobilePillHeight - MobilePillSelectedBackgroundHeight) / 2
 private val MobilePillHorizontalPadding = MobilePillHighlightGap + MobilePillSelectedBackgroundExtraWidth / 2
-private val TextBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
+private val SuggestedBackgroundColors = listOf(HighlightColor.YELLOW, HighlightColor.GREEN, HighlightColor.BLUE, HighlightColor.PINK)
 
-/** Returns the box background color for a saved color name, or the theme surface color when none matches. */
+/** Returns the box background color for a saved color name or custom "#RRGGBB" code, or the theme surface color when none matches. */
 @Composable
 fun canvasNodeBackgroundFor(colorName: String?): Color {
     val isDarkTheme = LocalAppIsDark.current
     return HighlightColor.entries.firstOrNull { it.storageName == colorName }?.backgroundFor(isDarkTheme)
+        ?: canvasCustomColorOrNull(colorName)
         ?: MaterialTheme.colorScheme.surface
 }
 
@@ -749,26 +756,30 @@ fun CanvasToolbar(hazeState: HazeState, activeTool: CanvasTool?, onMoveClick: ()
     )
 }
 
-private data class StrokeColorChoice(val colorName: String?, val color: Color, val label: String)
+private data class CanvasColorChoice(val colorName: String?, val color: Color, val label: String)
 
 /** Returns the colors offered for a drawing tool: ink colors for pen and line, highlight colors for the highlighter. */
 @Composable
-private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<StrokeColorChoice> {
+private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<CanvasColorChoice> {
     val isDarkTheme = LocalAppIsDark.current
     return when (tool) {
-        CanvasStrokeTool.PEN, CanvasStrokeTool.LINE -> listOf(StrokeColorChoice(null, MaterialTheme.colorScheme.onSurface, stringResource(Res.string.canvas_default_ink))) +
+        CanvasStrokeTool.PEN, CanvasStrokeTool.LINE -> listOf(CanvasColorChoice(null, MaterialTheme.colorScheme.onSurface, stringResource(Res.string.canvas_default_ink))) +
             CanvasInkColor.entries.map { inkColor ->
-                StrokeColorChoice(inkColor.storageName, inkColor.color, inkColor.label())
+                CanvasColorChoice(inkColor.storageName, inkColor.color, inkColor.label())
             }
         CanvasStrokeTool.HIGHLIGHTER -> {
             val yellow = HighlightColor.defaultColor
-            listOf(StrokeColorChoice(null, yellow.backgroundFor(isDarkTheme), yellow.label())) +
+            listOf(CanvasColorChoice(null, yellow.backgroundFor(isDarkTheme), yellow.label())) +
                 HighlighterColorsAfterYellow.map { highlightColor ->
-                    StrokeColorChoice(highlightColor.storageName, highlightColor.backgroundFor(isDarkTheme), highlightColor.label())
+                    CanvasColorChoice(highlightColor.storageName, highlightColor.backgroundFor(isDarkTheme), highlightColor.label())
                 }
         }
     }
 }
+
+/** Returns the custom color for a saved "#RRGGBB" code, else the color of the choice with the given saved name, or the first choice's color when none matches. */
+private fun List<CanvasColorChoice>.colorFor(colorName: String?): Color =
+    canvasCustomColorOrNull(colorName) ?: firstOrNull { choice -> choice.colorName == colorName }?.color ?: first().color
 
 /** Returns the translated name of this ink color, such as "Red" or "Blue". */
 @Composable
@@ -799,8 +810,9 @@ fun CanvasStrokeStylePanel(
 
     CanvasToolPanelSurface(hazeState = hazeState, modifier = modifier) {
         ToolPanelSection(stringResource(Res.string.canvas_stroke)) {
-            ToolPanelSpreadRow(spacing = 6.dp) {
-                strokeColorChoicesFor(tool).forEach { choice ->
+            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
+                val colorChoices = strokeColorChoicesFor(tool)
+                colorChoices.forEach { choice ->
                     ToolPanelColorSwatch(
                         color = choice.color,
                         label = choice.label,
@@ -808,6 +820,12 @@ fun CanvasStrokeStylePanel(
                         onClick = { change(style.copy(colorName = choice.colorName)) }
                     )
                 }
+                ToolPanelCustomColorSwatch(
+                    title = stringResource(Res.string.canvas_stroke),
+                    currentColorName = style.colorName,
+                    currentColor = colorChoices.colorFor(style.colorName),
+                    onColorPicked = { colorHex -> change(style.copy(colorName = colorHex)) }
+                )
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke_width)) {
@@ -976,7 +994,7 @@ fun CanvasTextStylePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_color)) {
-            ToolPanelSpreadRow(spacing = 6.dp) {
+            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
                 ToolPanelColorSwatch(
                     color = MaterialTheme.colorScheme.onSurface,
                     label = stringResource(Res.string.canvas_default_ink),
@@ -991,17 +1009,23 @@ fun CanvasTextStylePanel(
                         onClick = { onStyleChange(style.copy(textColor = inkColor.storageName)) }
                     )
                 }
+                ToolPanelCustomColorSwatch(
+                    title = stringResource(Res.string.canvas_color),
+                    currentColorName = style.textColor,
+                    currentColor = canvasInkColorOrNull(style.textColor) ?: MaterialTheme.colorScheme.onSurface,
+                    onColorPicked = { colorHex -> onStyleChange(style.copy(textColor = colorHex)) }
+                )
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_background)) {
-            ToolPanelSpreadRow(spacing = 6.dp) {
+            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
                 ToolPanelColorSwatch(
                     color = null,
                     label = stringResource(Res.string.canvas_no_background),
                     isSelected = style.backgroundColor == null,
                     onClick = { onStyleChange(style.copy(backgroundColor = null)) }
                 )
-                TextBackgroundColors.forEach { highlightColor ->
+                SuggestedBackgroundColors.forEach { highlightColor ->
                     ToolPanelColorSwatch(
                         color = highlightColor.backgroundFor(isDarkTheme),
                         label = highlightColor.label(),
@@ -1009,6 +1033,12 @@ fun CanvasTextStylePanel(
                         onClick = { onStyleChange(style.copy(backgroundColor = highlightColor.storageName)) }
                     )
                 }
+                ToolPanelCustomColorSwatch(
+                    title = stringResource(Res.string.canvas_background),
+                    currentColorName = style.backgroundColor,
+                    currentColor = canvasNodeBackgroundFor(style.backgroundColor),
+                    onColorPicked = { colorHex -> onStyleChange(style.copy(backgroundColor = colorHex)) }
+                )
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_size)) {
@@ -1078,24 +1108,69 @@ private fun ToolPanelSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** Shows one clickable color circle with a ring when selected, or a slashed circle when the color is null. */
+/** Shows one shared color circle, kept out of keyboard focus so canvas shortcuts keep working. */
 @Composable
-private fun ToolPanelColorSwatch(color: Color?, label: String, isSelected: Boolean, onClick: () -> Unit) {
-    val emptySwatchSlashColor = MaterialTheme.colorScheme.outline
-    Box(
-        modifier = Modifier
-            .size(ToolPanelSwatchSize)
-            .border(width = 2.dp, color = if (isSelected) CanvasSelectionColor else Color.Transparent, shape = ToolPanelSwatchRingShape)
-            .padding(3.dp)
-            .clip(ToolPanelSwatchShape)
-            .background(color ?: Color.Transparent)
-            .then(
-                if (color == null) Modifier.drawBehind { drawEmptySwatchSlash(emptySwatchSlashColor) } else Modifier
-            )
-            .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), shape = ToolPanelSwatchShape)
-            .focusProperties { canFocus = false }
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label }
+private fun ToolPanelColorSwatch(color: Color?, label: String, isSelected: Boolean, onClick: () -> Unit, isCustomColorSwatch: Boolean = false) {
+    EmberrColorSwatch(
+        color = color,
+        label = label,
+        isSelected = isSelected,
+        onClick = onClick,
+        modifier = Modifier.focusProperties { canFocus = false },
+        isCustomColorSwatch = isCustomColorSwatch
+    )
+}
+
+/** The last swatch in a color row: a rainbow that opens the color grid, or the picked custom color once one is chosen. */
+@Composable
+private fun ToolPanelCustomColorSwatch(
+    title: String,
+    currentColorName: String?,
+    currentColor: Color,
+    onColorPicked: (String) -> Unit
+) {
+    var isPickerOpen by remember { mutableStateOf(false) }
+    val customColor = canvasCustomColorOrNull(currentColorName)
+    Box {
+        ToolPanelColorSwatch(
+            color = customColor,
+            label = stringResource(Res.string.components_custom_color),
+            isSelected = customColor != null,
+            onClick = { isPickerOpen = true },
+            isCustomColorSwatch = true
+        )
+        CanvasCustomColorPicker(
+            expanded = isPickerOpen,
+            title = title,
+            currentColor = currentColor,
+            onColorPicked = onColorPicked,
+            onDismiss = { isPickerOpen = false }
+        )
+    }
+}
+
+/** Opens the color grid for a canvas color and saves the picked color once, when the picker closes, so it makes one undo step. */
+@Composable
+private fun CanvasCustomColorPicker(
+    expanded: Boolean,
+    title: String,
+    currentColor: Color,
+    onColorPicked: (String) -> Unit,
+    onDismiss: () -> Unit,
+    desktopMenuOffset: DpOffset = DpOffset.Zero
+) {
+    var pickedColorHex by remember { mutableStateOf<String?>(null) }
+    EmberrColorPickerPopup(
+        expanded = expanded,
+        title = title,
+        colorHex = pickedColorHex ?: hexOfColor(currentColor),
+        onColorChange = { colorHex -> pickedColorHex = colorHex },
+        desktopMenuOffset = desktopMenuOffset,
+        onDismiss = {
+            pickedColorHex?.let(onColorPicked)
+            pickedColorHex = null
+            onDismiss()
+        }
     )
 }
 
@@ -1168,11 +1243,6 @@ private fun PressurePreview(usesPressure: Boolean, color: Color) {
         val outline = canvasStrokeOutline(points, width = 2.5.dp.toPx(), usesPressure = usesPressure, isComplete = true)
         drawPath(outline.toSmoothPath(), color)
     }
-}
-
-/** Draws a diagonal line across a swatch to show that it means "no color". */
-private fun DrawScope.drawEmptySwatchSlash(color: Color) {
-    drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.5.dp.toPx())
 }
 
 /** Draws the phone blurred round pill container that holds a row of tool buttons. */
@@ -1311,8 +1381,9 @@ fun CanvasLinePanel(
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke)) {
-            ToolPanelSpreadRow(spacing = 6.dp) {
-                strokeColorChoicesFor(CanvasStrokeTool.LINE).forEach { choice ->
+            ToolPanelSpreadRow(spacing = ColorSwatchSpacing) {
+                val colorChoices = strokeColorChoicesFor(CanvasStrokeTool.LINE)
+                colorChoices.forEach { choice ->
                     ToolPanelColorSwatch(
                         color = choice.color,
                         label = choice.label,
@@ -1320,6 +1391,12 @@ fun CanvasLinePanel(
                         onClick = { onStrokeStyleChange(strokeStyle.copy(colorName = choice.colorName)) }
                     )
                 }
+                ToolPanelCustomColorSwatch(
+                    title = stringResource(Res.string.canvas_stroke),
+                    currentColorName = strokeStyle.colorName,
+                    currentColor = colorChoices.colorFor(strokeStyle.colorName),
+                    onColorPicked = { colorHex -> onStrokeStyleChange(strokeStyle.copy(colorName = colorHex)) }
+                )
             }
         }
         ToolPanelSection(stringResource(Res.string.canvas_stroke_width)) {
@@ -1415,6 +1492,7 @@ fun CanvasSelectionPill(
     showsColorOption: Boolean = true
 ) {
     var showPalette by remember { mutableStateOf(false) }
+    var showsCustomColorPicker by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier.selectionPillAbove(boxTopCenterOnScreen, MaterialTheme.colorScheme.surface),
@@ -1425,18 +1503,31 @@ fun CanvasSelectionPill(
         if (showsColorOption) {
             Box {
                 SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_box_color)) { showPalette = true }
-                EmberrDesktopMenu(expanded = showPalette, onDismissRequest = { showPalette = false }) {
+                EmberrDesktopMenu(expanded = showPalette, onDismissRequest = { showPalette = false }, offset = MenuBelowPillOffset) {
                     CanvasColorPalette(
-                        swatches = (listOf<String?>(null) + HighlightColor.entries.map { it.storageName }).map { colorName ->
-                            colorName to canvasNodeBackgroundFor(colorName)
+                        choices = SuggestedBackgroundColors.map { highlightColor ->
+                            CanvasColorChoice(highlightColor.storageName, canvasNodeBackgroundFor(highlightColor.storageName), highlightColor.label())
                         },
+                        noColorLabel = stringResource(Res.string.canvas_no_background),
                         currentColorName = currentColorName,
                         onColorSelected = { colorName ->
                             onColorSelected(colorName)
                             showPalette = false
+                        },
+                        onCustomColorClick = {
+                            showPalette = false
+                            showsCustomColorPicker = true
                         }
                     )
                 }
+                CanvasCustomColorPicker(
+                    expanded = showsCustomColorPicker,
+                    title = stringResource(Res.string.canvas_box_color),
+                    currentColor = canvasNodeBackgroundFor(currentColorName),
+                    onColorPicked = onColorSelected,
+                    onDismiss = { showsCustomColorPicker = false },
+                    desktopMenuOffset = MenuBelowPillOffset
+                )
             }
         }
     }
@@ -1453,7 +1544,9 @@ fun CanvasEdgeSelectionPill(
     onLinePatternSelected: (String?) -> Unit
 ) {
     var showsColors by remember { mutableStateOf(false) }
+    var showsCustomColorPicker by remember { mutableStateOf(false) }
     var showsLinePatterns by remember { mutableStateOf(false) }
+    val arrowColorChoices = strokeColorChoicesFor(CanvasStrokeTool.LINE)
 
     Row(
         modifier = Modifier.selectionPillAbove(anchorOnScreen, MaterialTheme.colorScheme.surface),
@@ -1463,20 +1556,32 @@ fun CanvasEdgeSelectionPill(
         SelectionPillButton(painterResource(Res.drawable.trash), stringResource(Res.string.canvas_delete_arrow), onDelete)
         Box {
             SelectionPillButton(painterResource(Res.drawable.palette), stringResource(Res.string.canvas_arrow_color)) { showsColors = true }
-            EmberrDesktopMenu(expanded = showsColors, onDismissRequest = { showsColors = false }) {
+            EmberrDesktopMenu(expanded = showsColors, onDismissRequest = { showsColors = false }, offset = MenuBelowPillOffset) {
                 CanvasColorPalette(
-                    swatches = strokeColorChoicesFor(CanvasStrokeTool.LINE).map { choice -> choice.colorName to choice.color },
+                    choices = arrowColorChoices,
                     currentColorName = currentColorName,
                     onColorSelected = { colorName ->
                         onColorSelected(colorName)
                         showsColors = false
+                    },
+                    onCustomColorClick = {
+                        showsColors = false
+                        showsCustomColorPicker = true
                     }
                 )
             }
+            CanvasCustomColorPicker(
+                expanded = showsCustomColorPicker,
+                title = stringResource(Res.string.canvas_arrow_color),
+                currentColor = arrowColorChoices.colorFor(currentColorName),
+                onColorPicked = onColorSelected,
+                onDismiss = { showsCustomColorPicker = false },
+                desktopMenuOffset = MenuBelowPillOffset
+            )
         }
         Box {
             SelectionPillButton(painterResource(Res.drawable.line_tool), stringResource(Res.string.canvas_line_style)) { showsLinePatterns = true }
-            EmberrDesktopMenu(expanded = showsLinePatterns, onDismissRequest = { showsLinePatterns = false }) {
+            EmberrDesktopMenu(expanded = showsLinePatterns, onDismissRequest = { showsLinePatterns = false }, offset = MenuBelowPillOffset) {
                 Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ArrowLinePatterns.forEach { linePattern ->
                         ToolPanelOptionButton(
@@ -1491,6 +1596,17 @@ fun CanvasEdgeSelectionPill(
                 }
             }
         }
+    }
+}
+
+/** Shows a small pill above a selected line with a delete button. */
+@Composable
+fun CanvasLineSelectionPill(anchorOnScreen: Offset, onDelete: () -> Unit) {
+    Row(
+        modifier = Modifier.selectionPillAbove(anchorOnScreen, MaterialTheme.colorScheme.surface),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SelectionPillButton(painterResource(Res.drawable.trash), stringResource(Res.string.canvas_delete_line), onDelete)
     }
 }
 
@@ -1540,7 +1656,7 @@ private fun Modifier.selectionPillAbove(anchorOnScreen: Offset, background: Colo
     .customEmberrShadow(SelectionPillShape, EmberrShadowElevation.Standard)
     .clip(SelectionPillShape)
     .background(background)
-    .padding(4.dp)
+    .padding(SelectionPillPadding)
 
 /** Shows a clickable "Paste image" pill just above a screen point. */
 @Composable
@@ -1642,29 +1758,41 @@ private fun SelectionPillButton(icon: Painter, contentDescription: String, onCli
     }
 }
 
-/** Shows rows of clickable color circles, with a thicker ring around the current color. */
+/** Shows the shared color circles in rows, starting with an optional slashed "no color" circle and ending with the custom color circle. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CanvasColorPalette(swatches: List<Pair<String?, Color>>, currentColorName: String?, onColorSelected: (String?) -> Unit) {
-    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        swatches.chunked(PALETTE_SWATCHES_PER_ROW).forEach { rowOfSwatches ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowOfSwatches.forEach { (colorName, swatchColor) ->
-                    val isCurrent = colorName == currentColorName
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(swatchColor)
-                            .border(
-                                width = if (isCurrent) 2.dp else 0.5.dp,
-                                color = if (isCurrent) CanvasSelectionColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                shape = CircleShape
-                            )
-                            .clickable { onColorSelected(colorName) }
-                    )
-                }
-            }
+private fun CanvasColorPalette(
+    choices: List<CanvasColorChoice>,
+    currentColorName: String?,
+    onColorSelected: (String?) -> Unit,
+    onCustomColorClick: () -> Unit,
+    noColorLabel: String? = null
+) {
+    val customColor = canvasCustomColorOrNull(currentColorName)
+    FlowRow(
+        maxItemsInEachRow = PALETTE_SWATCHES_PER_ROW,
+        horizontalArrangement = Arrangement.spacedBy(ColorSwatchSpacing),
+        verticalArrangement = Arrangement.spacedBy(ColorSwatchSpacing),
+        modifier = Modifier.padding(ColorPaletteMenuPadding)
+    ) {
+        if (noColorLabel != null) {
+            ToolPanelColorSwatch(color = null, label = noColorLabel, isSelected = currentColorName == null, onClick = { onColorSelected(null) })
         }
+        choices.forEach { choice ->
+            ToolPanelColorSwatch(
+                color = choice.color,
+                label = choice.label,
+                isSelected = choice.colorName == currentColorName,
+                onClick = { onColorSelected(choice.colorName) }
+            )
+        }
+        ToolPanelColorSwatch(
+            color = customColor,
+            label = stringResource(Res.string.components_custom_color),
+            isSelected = customColor != null,
+            onClick = onCustomColorClick,
+            isCustomColorSwatch = true
+        )
     }
 }
 

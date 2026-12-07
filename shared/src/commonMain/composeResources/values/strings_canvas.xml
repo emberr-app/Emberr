@@ -93,6 +93,7 @@
     <string name="canvas_box_color">Box color</string>
     <string name="canvas_delete_arrow">Delete arrow</string>
     <string name="canvas_arrow_color">Arrow color</string>
+    <string name="canvas_delete_line">Delete line</string>
     <string name="canvas_paste_image">Paste image</string>
     <string name="canvas_adding_image">Adding image...</string>
     <string name="canvas_add_label">Add label</string>

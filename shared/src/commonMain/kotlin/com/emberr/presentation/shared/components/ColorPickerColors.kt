@@ -2,6 +2,7 @@ package com.emberr.presentation.shared.components
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import kotlin.math.max
 import kotlin.math.min
 
@@ -35,6 +36,10 @@ internal fun colorOfHex(colorHex: String): Color {
     val digits = normalizedHexColorOrNull(colorHex)?.removePrefix("#") ?: return Color.Gray
     return Color(digits.toLong(16) or 0xFF000000)
 }
+
+/** Turns a color into a "#RRGGBB" code, leaving out its transparency. */
+internal fun hexOfColor(color: Color): String =
+    "#" + (color.toArgb() and 0xFFFFFF).toString(16).padStart(HEX_DIGIT_COUNT, '0').uppercase()
 
 /** Returns dark or white, whichever text color is easier to read on the given background. */
 internal fun readableTextColorOn(background: Color): Color =
