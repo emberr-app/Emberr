@@ -22,8 +22,7 @@ import com.emberr.domain.canvas.freehand.FreehandInputPoint
 import com.emberr.domain.canvas.freehand.FreehandPoint
 import com.emberr.domain.canvas.freehand.FreehandStrokeOptions
 import com.emberr.domain.canvas.freehand.freehandStroke
-import com.emberr.presentation.shared.components.colorOfHex
-import com.emberr.presentation.shared.components.normalizedHexColorOrNull
+import com.emberr.presentation.shared.components.savedCustomColorOrNull
 import com.emberr.ui.theme.highlightBackgroundFor
 import kotlin.math.PI
 import kotlin.math.ceil
@@ -69,17 +68,13 @@ enum class CanvasInkColor(val storageName: String, val color: Color) {
 val CanvasStrokeEntity.lineStyle: CanvasLineStyle?
     get() = CanvasLineStyle.entries.firstOrNull { it.pattern == linePattern && it.hasArrowHead == hasArrowHead }
 
-/** Returns the color of a saved custom "#RRGGBB" code, or null when the saved value is a named color or nothing. */
-fun canvasCustomColorOrNull(colorName: String?): Color? =
-    colorName?.let(::normalizedHexColorOrNull)?.let(::colorOfHex)
-
 /** Returns the ink color for a saved named or custom color, or null when the default ink should be used. */
 fun canvasInkColorOrNull(colorName: String?): Color? =
-    CanvasInkColor.named(colorName)?.color ?: canvasCustomColorOrNull(colorName)
+    CanvasInkColor.named(colorName)?.color ?: savedCustomColorOrNull(colorName)
 
 /** Returns the highlighter color for a saved named or custom color, using yellow when nothing matches. */
 fun canvasHighlighterColorFor(colorName: String?, isDarkTheme: Boolean): Color =
-    canvasCustomColorOrNull(colorName) ?: highlightBackgroundFor(colorName, isDarkTheme)
+    savedCustomColorOrNull(colorName) ?: highlightBackgroundFor(colorName, isDarkTheme)
 
 /** Turns the drawn points into the outline points of a smooth freehand stroke of the given width. */
 fun canvasStrokeOutline(

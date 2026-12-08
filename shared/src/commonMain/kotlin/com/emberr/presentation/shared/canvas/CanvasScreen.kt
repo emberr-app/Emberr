@@ -103,6 +103,7 @@ import com.emberr.domain.canvas.textStyle
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.savedCustomColorOrNull
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.shownCanvasGroupTitle
@@ -1110,7 +1111,7 @@ internal fun CanvasNodeCard(
     val shapeLineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SHAPE_LINE_ALPHA)
     val backgroundColor = canvasNodeBackgroundFor(node.color)
     val textStyle = MaterialTheme.typography.bodyLarge.copy(
-        color = canvasCustomColorOrNull(node.color)?.let(::readableTextColorOn) ?: MaterialTheme.colorScheme.onSurface,
+        color = savedCustomColorOrNull(node.color)?.let(::readableTextColorOn) ?: MaterialTheme.colorScheme.onSurface,
         textAlign = if (shape.hasRectangularTextArea) TextAlign.Start else TextAlign.Center
     )
     val textPadding = shape.textPadding(node.width, node.height)
@@ -1246,7 +1247,7 @@ internal fun CanvasFreeTextCard(
     val style = node.textStyle
     val textStyle = MaterialTheme.typography.bodyLarge.copy(
         color = canvasInkColorOrNull(style.textColor)
-            ?: canvasCustomColorOrNull(style.backgroundColor)?.let(::readableTextColorOn)
+            ?: savedCustomColorOrNull(style.backgroundColor)?.let(::readableTextColorOn)
             ?: MaterialTheme.colorScheme.onSurface,
         fontFamily = CanvasTextFont.named(style.fontFamily).fontFamily(),
         fontWeight = FontWeight(style.fontWeight),
