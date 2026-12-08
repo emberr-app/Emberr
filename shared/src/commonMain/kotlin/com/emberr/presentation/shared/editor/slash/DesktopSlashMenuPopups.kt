@@ -69,6 +69,18 @@ internal fun rememberSlashMenuSections(
 }
 
 @Composable
+internal fun DesktopMenuAnchor(anchorRect: Rect, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(anchorRect.left.roundToInt(), anchorRect.top.roundToInt()) }
+            .size(width = 1.dp, height = with(density) { anchorRect.height.toDp() })
+    ) {
+        content()
+    }
+}
+
+@Composable
 internal fun DesktopSlashMenuPopups(
     anchorRect: Rect,
     isSlashMenuActiveHere: Boolean,
@@ -85,12 +97,7 @@ internal fun DesktopSlashMenuPopups(
     allLinkableNotes: List<NoteMetadataEntity>,
     actions: EditorActions
 ) {
-    val density = LocalDensity.current
-    Box(
-        modifier = Modifier
-            .offset { IntOffset(anchorRect.left.roundToInt(), anchorRect.top.roundToInt()) }
-            .size(width = 1.dp, height = with(density) { anchorRect.height.toDp() })
-    ) {
+    DesktopMenuAnchor(anchorRect = anchorRect) {
         if (isSlashMenuActiveHere) {
             EmberrDesktopMenu(
                 expanded = true,

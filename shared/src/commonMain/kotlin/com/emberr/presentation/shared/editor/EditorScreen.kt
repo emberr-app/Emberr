@@ -122,6 +122,7 @@ import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPa
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutFramesByRow
 import com.emberr.presentation.shared.editor.blockViews.callout.displayedIndentationLevelOf
 import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrames
+import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHost
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
@@ -717,6 +718,12 @@ fun EditorScreen(
         latestWrappedActions.onFocusBlock(blockId)
         localFocusRequest = FocusRequest(id = blockId)
         localSelectionRequest = SelectionRequest(blockId = blockId, selection = selection)
+    }
+
+    if (!isDesktopPlatform && isCurrentActivePage) {
+        NoteCustomColorPickerHost(
+            onReturnToBlock = { blockId, selection -> if (!isSelectionMode) placeCaretInBlock(blockId, selection) }
+        )
     }
 
     LaunchedEffect(blocks, pendingCaretAfterEdit) {

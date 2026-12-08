@@ -67,6 +67,22 @@ class MarkdownRoundTripTest {
     }
 
     @Test
+    fun customTextAndHighlightColorsSurviveExportAndImport() {
+        val blocks = listOf(
+            TextBlock(id = "inked", text = "teal words", inlineSpans = listOf(InlineSpan(start = 0, end = 4, textColorName = "#1A7F7A"))),
+            TextBlock(id = "marked", text = "warm", inlineSpans = listOf(InlineSpan(start = 0, end = 4, highlight = true, highlightColorName = "#FFD1A9")))
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val importedSpans = ImportedNoteConverter.convert("Custom colors.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
+            .filterIsInstance<TextBlock>()
+            .map { block -> block.inlineSpans.single() }
+
+        assertEquals("#1A7F7A", importedSpans[0].textColorName)
+        assertEquals("#FFD1A9", importedSpans[1].highlightColorName)
+    }
+
+    @Test
     fun emptyLinesBetweenBlocksSurviveExportCopyAndImport() {
         val blocks = listOf(
             TextBlock(id = "top", text = "Top"),

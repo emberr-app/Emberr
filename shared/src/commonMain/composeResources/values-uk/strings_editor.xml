@@ -91,6 +91,7 @@
     <string name="editor_turn_into">Перетворити на</string>
     <string name="editor_block_background">Фон</string>
     <string name="editor_no_background">Без фону</string>
+    <string name="editor_no_highlight">Без виділення</string>
     <string name="editor_color">Колір</string>
     <string name="editor_text_color">Колір тексту</string>
     <string name="editor_default_text_color">За замовчуванням</string>

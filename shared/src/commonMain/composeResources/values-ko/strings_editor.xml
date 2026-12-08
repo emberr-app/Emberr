@@ -88,6 +88,7 @@
     <string name="editor_turn_into">변환</string>
     <string name="editor_block_background">배경</string>
     <string name="editor_no_background">배경 없음</string>
+    <string name="editor_no_highlight">강조 표시 없음</string>
     <string name="editor_color">색상</string>
     <string name="editor_text_color">글자 색</string>
     <string name="editor_default_text_color">기본</string>

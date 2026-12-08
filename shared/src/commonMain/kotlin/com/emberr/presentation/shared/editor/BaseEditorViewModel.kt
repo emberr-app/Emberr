@@ -106,6 +106,7 @@ import com.emberr.domain.util.media.WebImageFetcher
 import com.emberr.domain.util.network.HtmlMetadataFetcher
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.voice.AudioRecorder
+import com.emberr.presentation.shared.components.savedCustomColorHexOrNull
 import com.emberr.presentation.shared.components.OTHERS_FOLDER_NAME
 import com.emberr.presentation.shared.editor.blockViews.credentials.defaultLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
@@ -1486,7 +1487,7 @@ abstract class BaseEditorViewModel(
             return if (cellIsAlreadyHighlighted) null else HighlightColor.defaultColor.cellBackgroundHex
         }
 
-        val requestedHex = HighlightColor.named(requestedColorName).cellBackgroundHex
+        val requestedHex = savedCustomColorHexOrNull(requestedColorName) ?: HighlightColor.named(requestedColorName).cellBackgroundHex
         return if (currentHex == requestedHex) null else requestedHex
     }
 

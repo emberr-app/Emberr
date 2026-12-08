@@ -88,6 +88,7 @@
     <string name="editor_turn_into">转换为</string>
     <string name="editor_block_background">背景</string>
     <string name="editor_no_background">无背景</string>
+    <string name="editor_no_highlight">无高亮</string>
     <string name="editor_color">颜色</string>
     <string name="editor_text_color">文字颜色</string>
     <string name="editor_default_text_color">默认</string>

@@ -89,6 +89,7 @@
     <string name="editor_turn_into">Transformer en</string>
     <string name="editor_block_background">Arrière-plan</string>
     <string name="editor_no_background">Sans arrière-plan</string>
+    <string name="editor_no_highlight">Sans surlignage</string>
     <string name="editor_color">Couleur</string>
     <string name="editor_text_color">Couleur du texte</string>
     <string name="editor_default_text_color">Par défaut</string>

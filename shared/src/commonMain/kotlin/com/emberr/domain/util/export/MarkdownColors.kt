@@ -1,6 +1,7 @@
 package com.emberr.domain.util.export
 
 private const val ExportedHighlightAlpha = "0.2"
+private val CustomColorHexPattern = Regex("#[0-9A-Fa-f]{6}")
 
 private val highlightRedGreenBlueByColorName = mapOf(
     "yellow" to "255, 241, 118",
@@ -26,10 +27,14 @@ private val textColorHexByColorName = mapOf(
     "purple" to "#8E24AA"
 )
 
+internal fun customColorHexOrNull(text: String): String? = text.takeIf(CustomColorHexPattern::matches)?.uppercase()
+
 internal fun markdownHighlightBackgroundFor(colorName: String): String? =
     highlightRedGreenBlueByColorName[colorName]?.let { redGreenBlue -> "rgba($redGreenBlue, $ExportedHighlightAlpha)" }
+        ?: customColorHexOrNull(colorName)
 
-internal fun markdownTextColorHexFor(colorName: String): String? = textColorHexByColorName[colorName]
+internal fun markdownTextColorHexFor(colorName: String): String? = textColorHexByColorName[colorName] ?: customColorHexOrNull(colorName)
 
 internal fun textColorNameForMarkdownHex(hex: String): String? =
     textColorHexByColorName.entries.firstOrNull { (_, colorHex) -> colorHex.equals(hex, ignoreCase = true) }?.key
+        ?: customColorHexOrNull(hex)

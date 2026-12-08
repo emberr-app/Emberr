@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.TextAlignment
+import com.emberr.presentation.shared.components.EmberrDesktopColorPickerSubmenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
@@ -168,7 +169,15 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
                             itemBoundsByFlatIndex[row.flatIndex] = top..bottom
                         }
                         val submenuSections = row.item.submenuSections
-                        if (submenuSections == null) {
+                        val customColorPick = row.item.customColorPick
+                        if (customColorPick != null) {
+                            SlashMenuCustomColorItem(
+                                item = row.item,
+                                customColorPick = customColorPick,
+                                isSelected = row.flatIndex == selectedIndex,
+                                modifier = boundsModifier
+                            )
+                        } else if (submenuSections == null) {
                             SlashMenuItem(
                                 text = row.item.label,
                                 icon = row.item.icon,
@@ -236,6 +245,29 @@ private fun SlashMenuItemWithSubmenu(
             SlashMenuList(sections = submenuSections, maxHeight = submenuMaxHeight)
         }
     }
+}
+
+@Composable
+private fun SlashMenuCustomColorItem(
+    item: SlashMenuItemData,
+    customColorPick: SlashMenuCustomColorPick,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    EmberrDesktopColorPickerSubmenu(
+        startColorHex = customColorPick.startColorHex,
+        onColorPicked = customColorPick.onColorPicked,
+        modifier = modifier,
+        anchor = { openPicker, isPickerOpen ->
+            SlashMenuItem(
+                text = item.label,
+                icon = item.icon,
+                isSelected = isSelected || isPickerOpen,
+                onClick = openPicker,
+                showsSubmenuChevron = true
+            )
+        }
+    )
 }
 
 @Composable

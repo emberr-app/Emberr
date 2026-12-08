@@ -23,7 +23,6 @@ import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
 import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
 import com.emberr.presentation.shared.editor.formatting.formatWithColor
-import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.clipboard_text3
 import emberr.shared.generated.resources.copy
@@ -85,7 +84,7 @@ fun TextSelectionMenu(
             expanded = true,
             onDismissRequest = onClose,
             properties = PopupProperties(focusable = takesKeyboardFocus),
-            modifier = Modifier.width(if (isChoosingHighlightColor) HighlightColorMenuWidth else TextSelectionMenuWidth)
+            modifier = if (isChoosingHighlightColor) Modifier else Modifier.width(TextSelectionMenuWidth)
         ) {
             val toggleFormat = actions.toggleFormat
             if (isChoosingHighlightColor && toggleFormat != null) {

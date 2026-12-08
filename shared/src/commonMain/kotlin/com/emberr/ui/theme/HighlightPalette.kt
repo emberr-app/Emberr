@@ -6,6 +6,7 @@ import com.emberr.domain.model.GREY_HIGHLIGHT_HEX
 import com.emberr.domain.model.LIME_HIGHLIGHT_HEX
 import com.emberr.domain.model.PINK_HIGHLIGHT_HEX
 import com.emberr.domain.model.defaultHighlightColorName
+import com.emberr.presentation.shared.components.savedCustomColorOrNull
 
 enum class HighlightColor(
     val storageName: String,
@@ -46,7 +47,7 @@ fun highlightBackgroundFor(storageName: String?, isDarkTheme: Boolean): Color =
 private const val NoteHighlightAlpha = 0.6f
 
 fun noteHighlightColorFor(storageName: String?, isDarkTheme: Boolean): Color =
-    highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)
+    savedCustomColorOrNull(storageName) ?: highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)
 
 fun HighlightColor.swatchColorOver(noteBackground: Color, isDarkTheme: Boolean): Color =
     backgroundFor(isDarkTheme).copy(alpha = NoteHighlightAlpha).compositeOver(noteBackground)
@@ -71,4 +72,4 @@ fun HighlightColor.textColorFor(isDarkTheme: Boolean): Color {
 }
 
 fun noteTextColorFor(storageName: String?, isDarkTheme: Boolean): Color? =
-    HighlightColor.namedOrNull(storageName)?.textColorFor(isDarkTheme)
+    savedCustomColorOrNull(storageName) ?: HighlightColor.namedOrNull(storageName)?.textColorFor(isDarkTheme)
