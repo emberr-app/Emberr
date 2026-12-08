@@ -88,6 +88,7 @@
     <string name="editor_turn_into">Chuyển thành</string>
     <string name="editor_block_background">Nền</string>
     <string name="editor_no_background">Không có nền</string>
+    <string name="editor_no_highlight">Không tô sáng</string>
     <string name="editor_color">Màu</string>
     <string name="editor_text_color">Màu chữ</string>
     <string name="editor_default_text_color">Mặc định</string>

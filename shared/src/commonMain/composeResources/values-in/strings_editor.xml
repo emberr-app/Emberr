@@ -88,6 +88,7 @@
     <string name="editor_turn_into">Ubah menjadi</string>
     <string name="editor_block_background">Latar belakang</string>
     <string name="editor_no_background">Tanpa latar belakang</string>
+    <string name="editor_no_highlight">Tanpa sorotan</string>
     <string name="editor_color">Warna</string>
     <string name="editor_text_color">Warna teks</string>
     <string name="editor_default_text_color">Bawaan</string>

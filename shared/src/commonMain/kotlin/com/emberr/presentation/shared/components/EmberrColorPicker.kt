@@ -87,7 +87,7 @@ private val ColorGridShape = RoundedCornerShape(ColorGridCornerRadius)
 private val ColorGridRowCount = ColorGridHexRows.size
 private val ColorGridColumnCount = ColorGridHexRows.first().size
 private val SelectedCellRingWidth = 2.dp
-private val ColorSwatchSize = if (isDesktopPlatform) 32.dp else 36.dp
+internal val ColorSwatchSize = if (isDesktopPlatform) 32.dp else 36.dp
 val ColorSwatchGap = 6.dp
 private val SwatchRingWidth = 2.dp
 private val SwatchRingGap = 2.dp
@@ -329,6 +329,38 @@ fun EmberrColorPickerPopup(
         ColorPickerMenu(expanded = expanded, colorHex = colorHex, onColorChange = onColorChange, onDismiss = onDismiss, offset = desktopMenuOffset)
     } else {
         EmberrColorPickerSheet(expanded = expanded, title = title, colorHex = colorHex, onColorChange = onColorChange, onDismiss = onDismiss)
+    }
+}
+
+/** A desktop menu row that opens the color grid beside it and calls onColorPicked once, when the grid closes after a color was picked or the row leaves the screen. */
+@Composable
+fun EmberrDesktopColorPickerSubmenu(
+    startColorHex: String,
+    onColorPicked: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    anchor: @Composable (openPicker: () -> Unit, isPickerOpen: Boolean) -> Unit
+) {
+    var pickedColorHex by remember { mutableStateOf<String?>(null) }
+    val latestOnColorPicked by rememberUpdatedState(onColorPicked)
+    DisposableEffect(Unit) {
+        onDispose { pickedColorHex?.let(latestOnColorPicked) }
+    }
+    EmberrDesktopSubmenu(
+        modifier = modifier,
+        opensOnHover = false,
+        menuWidthEstimate = ColorPickerMenuWidth,
+        anchor = anchor
+    ) { isOpen, closePicker ->
+        ColorPickerMenu(
+            expanded = isOpen,
+            colorHex = pickedColorHex ?: startColorHex,
+            onColorChange = { colorHex -> pickedColorHex = colorHex },
+            onDismiss = {
+                closePicker()
+                pickedColorHex?.let(onColorPicked)
+                pickedColorHex = null
+            }
+        )
     }
 }
 

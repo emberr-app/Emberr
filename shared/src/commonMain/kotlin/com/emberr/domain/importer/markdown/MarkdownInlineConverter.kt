@@ -1,6 +1,7 @@
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
+import com.emberr.domain.util.export.customColorHexOrNull
 import com.emberr.domain.util.export.textColorNameForMarkdownHex
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
@@ -201,7 +202,9 @@ internal class MarkdownInlineConverter(
     }
 
     private fun highlightColorNameIn(tagAttributes: String): String? =
-        classAttributePattern.find(tagAttributes)?.groupValues?.get(1)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        classAttributePattern.find(tagAttributes)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }?.let { className ->
+            customColorHexOrNull(className) ?: className.lowercase()
+        }
 
     private fun textColorNameIn(tagAttributes: String): String? =
         textColorStylePattern.find(tagAttributes)?.groupValues?.get(1)?.let(::textColorNameForMarkdownHex)

@@ -248,6 +248,7 @@ fun EditorToolbar(
     Column(modifier = modifier.fillMaxWidth()) {
         if (openColorPicker == HighlightFormatName) {
             FloatingHighlightColors(
+                hazeState = hazeState,
                 onColorChosen = onToggleFormat,
                 onClose = { openColorPicker = null }
             )

@@ -91,6 +91,7 @@
     <string name="editor_turn_into">Zamień na</string>
     <string name="editor_block_background">Tło</string>
     <string name="editor_no_background">Bez tła</string>
+    <string name="editor_no_highlight">Bez wyróżnienia</string>
     <string name="editor_color">Kolor</string>
     <string name="editor_text_color">Kolor tekstu</string>
     <string name="editor_default_text_color">Domyślny</string>

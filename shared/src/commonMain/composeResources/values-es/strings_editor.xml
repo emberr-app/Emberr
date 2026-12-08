@@ -87,6 +87,7 @@
     <string name="editor_turn_into">Convertir en</string>
     <string name="editor_block_background">Fondo</string>
     <string name="editor_no_background">Sin fondo</string>
+    <string name="editor_no_highlight">Sin resaltado</string>
     <string name="editor_color">Color</string>
     <string name="editor_text_color">Color del texto</string>
     <string name="editor_default_text_color">Predeterminado</string>

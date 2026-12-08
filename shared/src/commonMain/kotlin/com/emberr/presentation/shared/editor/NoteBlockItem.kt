@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -28,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -114,7 +114,6 @@ import com.emberr.presentation.shared.editor.blockViews.code.rememberCodeHighlig
 import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
 import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
-import com.emberr.presentation.shared.editor.formatting.HighlightColorMenuWidth
 import com.emberr.presentation.shared.editor.formatting.TextFormatContextMenu
 import com.emberr.presentation.shared.editor.links.HoveredLink
 import com.emberr.presentation.shared.editor.links.LinkContextMenu
@@ -141,6 +140,7 @@ import com.emberr.presentation.shared.editor.selection.BlockSelectionOverlay
 import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminderPickerDialogs
 import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminderRow
 import com.emberr.presentation.shared.editor.blockViews.checkbox.ReminderPickerState
+import com.emberr.presentation.shared.editor.slash.DesktopMenuAnchor
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuPopups
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuSections
 import com.emberr.presentation.shared.editor.text.AcceptImagesFromKeyboard
@@ -305,6 +305,7 @@ fun NoteBlockItem(
     val isDatabaseLinkMenuActiveHere = isDesktopPlatform && isActiveBlock && showDatabaseLinkMenu
 
     var colorCirclesFormat by remember { mutableStateOf<String?>(null) }
+    var colorCirclesAnchorRect by remember { mutableStateOf(Rect.Zero) }
 
     val slashMenuSections = rememberSlashMenuSections(
         isSlashMenuActiveHere = isSlashMenuActiveHere,
@@ -390,23 +391,6 @@ fun NoteBlockItem(
                 }
             )
     ) {
-        val openColorCirclesFormat = colorCirclesFormat
-        if (openColorCirclesFormat != null) {
-            EmberrDesktopMenu(
-                expanded = true,
-                onDismissRequest = { colorCirclesFormat = null },
-                modifier = if (openColorCirclesFormat == ColorPickerFormatName) Modifier else Modifier.width(HighlightColorMenuWidth)
-            ) {
-                val chooseColor: (String) -> Unit = { formatWithColor -> actions.onToggleFormat(formatWithColor) }
-                val closeColorCircles = { colorCirclesFormat = null }
-                if (openColorCirclesFormat == ColorPickerFormatName) {
-                    TextAndBackgroundColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
-                } else {
-                    HighlightColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
-                }
-            }
-        }
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -550,6 +534,7 @@ fun NoteBlockItem(
                             val slashRect = remember(text, richTextTransformation, textLayoutResult) {
                                 displayedCharacterRect(text, text.lastIndexOf('/'), richTextTransformation, textLayoutResult) ?: Rect.Zero
                             }
+                            SideEffect { colorCirclesAnchorRect = slashRect }
                             DesktopSlashMenuPopups(
                                 anchorRect = slashRect,
                                 isSlashMenuActiveHere = isSlashMenuActiveHere,
@@ -566,6 +551,24 @@ fun NoteBlockItem(
                                 allLinkableNotes = allLinkableNotes,
                                 actions = actions
                             )
+                        }
+
+                        val openColorCirclesFormat = colorCirclesFormat
+                        if (openColorCirclesFormat != null) {
+                            DesktopMenuAnchor(anchorRect = colorCirclesAnchorRect) {
+                                EmberrDesktopMenu(
+                                    expanded = true,
+                                    onDismissRequest = { colorCirclesFormat = null }
+                                ) {
+                                    val chooseColor: (String) -> Unit = { formatWithColor -> actions.onToggleFormat(formatWithColor) }
+                                    val closeColorCircles = { colorCirclesFormat = null }
+                                    if (openColorCirclesFormat == ColorPickerFormatName) {
+                                        TextAndBackgroundColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
+                                    } else {
+                                        HighlightColorCircles(onColorChosen = chooseColor, onClose = closeColorCircles)
+                                    }
+                                }
+                            }
                         }
 
                         if (!isFocused && !inSelectionMode) {

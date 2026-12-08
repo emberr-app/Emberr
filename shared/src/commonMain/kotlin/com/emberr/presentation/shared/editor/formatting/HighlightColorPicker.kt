@@ -1,9 +1,6 @@
 package com.emberr.presentation.shared.editor.formatting
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,49 +18,48 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.ColorSwatchSize
+import com.emberr.presentation.shared.components.EmberrColorSwatch
+import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
+import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.hexOfColor
+import com.emberr.presentation.shared.components.label
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.swatchColorOver
 import com.emberr.ui.theme.textColorFor
 import com.emberr.ui.theme.LocalAppIsDark
+import emberr.shared.generated.resources.components_custom_color
 import emberr.shared.generated.resources.editor_close_colours
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.editor_block_background
+import emberr.shared.generated.resources.editor_default_text_color
+import emberr.shared.generated.resources.editor_format_highlight
+import emberr.shared.generated.resources.editor_no_background
+import emberr.shared.generated.resources.editor_no_highlight
 import emberr.shared.generated.resources.editor_text_color
 import org.jetbrains.compose.resources.stringResource
 
-val HighlightColorMenuWidth = 380.dp
-private val HighlightCircleSize = 24.dp
-private val RemoveHighlightMarkColor = Color(0xFFE53935)
 private val ColorCirclesHeadingPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp)
 private val ColorCirclesCloseIconSize = 14.dp
+private val ColorCircleRowPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
 
-fun Modifier.removeHighlightMark(): Modifier = this.drawBehind {
-    val inset = size.minDimension * 0.24f
-    drawLine(
-        color = RemoveHighlightMarkColor,
-        start = Offset(inset, size.height - inset),
-        end = Offset(size.width - inset, inset),
-        strokeWidth = 1.5.dp.toPx(),
-        cap = StrokeCap.Round
-    )
-}
+internal enum class NoteColorKind { HIGHLIGHT, TEXT, BACKGROUND }
 
 @Composable
 fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
-    val noteBackgroundColor = MaterialTheme.colorScheme.background
-    ColorCircles(
-        fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+    NoteColorCircleRow(
+        kind = NoteColorKind.HIGHLIGHT,
         onColorNameChosen = { colorName -> onColorChosen(formatWithColor(HighlightFormatName, colorName)) },
         onClose = onClose
     )
@@ -71,17 +67,16 @@ fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) 
 
 @Composable
 fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit, showsBlockBackground: Boolean = true) {
-    val noteBackgroundColor = MaterialTheme.colorScheme.background
     Column(modifier = Modifier.width(IntrinsicSize.Max)) {
         ColorSectionHeading(stringResource(Res.string.editor_text_color), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize, onClose = onClose)
-        ColorCircles(
-            fillColorOf = { color, isDarkTheme -> color.textColorFor(isDarkTheme) },
+        NoteColorCircleRow(
+            kind = NoteColorKind.TEXT,
             onColorNameChosen = { colorName -> onColorChosen(formatWithColor(TextColorFormatName, colorName)) }
         )
         if (showsBlockBackground) {
             ColorSectionHeading(stringResource(Res.string.editor_block_background), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize)
-            ColorCircles(
-                fillColorOf = { color, isDarkTheme -> color.swatchColorOver(noteBackgroundColor, isDarkTheme) },
+            NoteColorCircleRow(
+                kind = NoteColorKind.BACKGROUND,
                 onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) }
             )
         }
@@ -115,64 +110,105 @@ internal fun ColorSectionHeading(title: String, padding: PaddingValues, closeIco
 }
 
 @Composable
-private fun ColorCircles(
-    fillColorOf: (color: HighlightColor, isDarkTheme: Boolean) -> Color,
+internal fun NoteColorCircleRow(
+    kind: NoteColorKind,
     onColorNameChosen: (String?) -> Unit,
     onClose: (() -> Unit)? = null
 ) {
     val isDarkTheme = LocalAppIsDark.current
+    val noteBackgroundColor = MaterialTheme.colorScheme.background
+    fun circleColorOf(color: HighlightColor): Color = when (kind) {
+        NoteColorKind.TEXT -> color.textColorFor(isDarkTheme)
+        NoteColorKind.HIGHLIGHT, NoteColorKind.BACKGROUND -> color.swatchColorOver(noteBackgroundColor, isDarkTheme)
+    }
 
-    Row(
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (onClose != null) {
-            HighlightCircle(
-                fillColor = MaterialTheme.colorScheme.background,
-                onClick = onClose
-            ) {
-                Icon(
-                    Icons.Default.Close,
-                    stringResource(Res.string.editor_close_colours),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(HighlightCircleSize / 2)
-                )
-            }
-        }
-
-        HighlightCircle(
-            fillColor = Color.Transparent,
-            showsRemoveMark = true,
-            onClick = { onColorNameChosen(null) }
-        )
-
-        HighlightColor.entries.forEach { highlightColor ->
-            HighlightCircle(
-                fillColor = fillColorOf(highlightColor, isDarkTheme),
+    val closeButtonCount = if (onClose != null) 1 else 0
+    val noColorCircleCount = 1
+    val customColorCircleCount = 1
+    val circleCount = closeButtonCount + noColorCircleCount + HighlightColor.suggestedColors.size + customColorCircleCount
+    EmberrColorSwatchFlowRow(circleCount = circleCount, modifier = Modifier.padding(ColorCircleRowPadding)) {
+        if (onClose != null) CloseColorsButton(onClose)
+        EmberrColorSwatch(color = null, label = noColorLabelOf(kind), isSelected = false, onClick = { onColorNameChosen(null) })
+        HighlightColor.suggestedColors.forEach { highlightColor ->
+            EmberrColorSwatch(
+                color = circleColorOf(highlightColor),
+                label = highlightColor.label(),
+                isSelected = false,
                 onClick = { onColorNameChosen(highlightColor.storageName) }
             )
         }
+        NoteCustomColorCircle(
+            pickerTitle = pickerTitleOf(kind),
+            pickerStartColor = circleColorOf(HighlightColor.defaultColor),
+            onColorPicked = onColorNameChosen
+        )
     }
 }
 
 @Composable
-private fun HighlightCircle(
-    fillColor: Color,
-    onClick: () -> Unit,
-    showsRemoveMark: Boolean = false,
-    content: @Composable () -> Unit = {}
-) {
+private fun NoteCustomColorCircle(pickerTitle: String, pickerStartColor: Color, onColorPicked: (String) -> Unit) {
+    val selectionWhenOpened = remember { EditorSelectionWhenColorsOpened.capture() }
+    val latestOnColorPicked by rememberUpdatedState(onColorPicked)
+    val applyColorHex: (String) -> Unit = { colorHex ->
+        selectionWhenOpened.runWithSelectionRestored { latestOnColorPicked(colorHex) }
+    }
+    if (isDesktopPlatform) {
+        EmberrCustomColorSwatchSavedOnClose(
+            pickerTitle = pickerTitle,
+            savedCustomColorHex = null,
+            pickerStartColor = pickerStartColor,
+            onColorPicked = applyColorHex
+        )
+        return
+    }
+    EmberrColorSwatch(
+        color = null,
+        label = stringResource(Res.string.components_custom_color),
+        isSelected = false,
+        onClick = {
+            NoteCustomColorPicker.openRequest = NoteCustomColorRequest(
+                pickerTitle = pickerTitle,
+                startColorHex = hexOfColor(pickerStartColor),
+                selectionWhenOpened = selectionWhenOpened,
+                applyColorHex = applyColorHex
+            )
+        },
+        isCustomColorSwatch = true
+    )
+}
+
+@Composable
+private fun CloseColorsButton(onClose: () -> Unit) {
     Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(HighlightCircleSize)
+            .size(ColorSwatchSize)
             .clip(CircleShape)
-            .background(fillColor)
-            .then(if (showsRemoveMark) Modifier.removeHighlightMark() else Modifier)
-            .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), CircleShape)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
+            .clickable(onClick = onClose)
     ) {
-        content()
+        Icon(
+            Icons.Default.Close,
+            stringResource(Res.string.editor_close_colours),
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(ColorSwatchSize / 2)
+        )
     }
 }
+
+@Composable
+private fun noColorLabelOf(kind: NoteColorKind): String = stringResource(
+    when (kind) {
+        NoteColorKind.HIGHLIGHT -> Res.string.editor_no_highlight
+        NoteColorKind.TEXT -> Res.string.editor_default_text_color
+        NoteColorKind.BACKGROUND -> Res.string.editor_no_background
+    }
+)
+
+@Composable
+private fun pickerTitleOf(kind: NoteColorKind): String = stringResource(
+    when (kind) {
+        NoteColorKind.HIGHLIGHT -> Res.string.editor_format_highlight
+        NoteColorKind.TEXT -> Res.string.editor_text_color
+        NoteColorKind.BACKGROUND -> Res.string.editor_block_background
+    }
+)

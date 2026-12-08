@@ -99,6 +99,7 @@ fun BlockStyleBar(
         Column {
             if (isChoosingHighlightColor) {
                 FloatingHighlightColors(
+                    hazeState = hazeState,
                     onColorChosen = onToggleFormat,
                     onClose = { isChoosingHighlightColor = false }
                 )

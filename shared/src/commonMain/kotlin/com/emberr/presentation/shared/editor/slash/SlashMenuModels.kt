@@ -18,6 +18,8 @@ sealed interface SlashMenuIcon {
     data class NoteColorDot(val colorName: String, val isTextColor: Boolean) : SlashMenuIcon
 }
 
+class SlashMenuCustomColorPick(val startColorHex: String, val onColorPicked: (String) -> Unit)
+
 data class SlashMenuItemData(
     val label: String,
     val icon: SlashMenuIcon,
@@ -25,7 +27,8 @@ data class SlashMenuItemData(
     val submenuSections: List<SlashMenuSectionData>?,
     val searchWords: List<String> = emptyList(),
     val shortcutHint: String? = null,
-    val showsOnlyWhenSearching: Boolean = false
+    val showsOnlyWhenSearching: Boolean = false,
+    val customColorPick: SlashMenuCustomColorPick? = null
 ) {
     constructor(label: String, icon: SlashMenuIcon, action: () -> Unit) : this(label, icon, action, null)
 }

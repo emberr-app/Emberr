@@ -89,6 +89,7 @@
     <string name="editor_turn_into">Dönüştür</string>
     <string name="editor_block_background">Arka plan</string>
     <string name="editor_no_background">Arka plan yok</string>
+    <string name="editor_no_highlight">Vurgu yok</string>
     <string name="editor_color">Renk</string>
     <string name="editor_text_color">Metin rengi</string>
     <string name="editor_default_text_color">Varsayılan</string>
