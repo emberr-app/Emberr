@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
+import com.emberr.presentation.shared.components.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBlur
@@ -151,7 +151,7 @@ internal fun ToolbarButton(
         Box(
             modifier = Modifier
                 .size(ToolbarButtonSize)
-                .clip(CircleShape)
+                .clip(SmallRoundedCornerShape)
                 .clickable(enabled = enabled) { onClick() },
             contentAlignment = Alignment.Center
         ) {
@@ -166,7 +166,7 @@ internal fun ToolbarLabel(label: String, tint: Color, enabled: Boolean = true, o
         modifier = Modifier
             .height(ToolbarButtonSize)
             .defaultMinSize(minWidth = ToolbarButtonSize)
-            .clip(CircleShape)
+            .clip(SmallRoundedCornerShape)
             .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center

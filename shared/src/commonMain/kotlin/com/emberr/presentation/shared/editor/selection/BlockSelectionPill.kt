@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +44,7 @@ import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
+import com.emberr.presentation.shared.components.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.emberrBorder
@@ -168,30 +168,30 @@ fun BlockSelectionPill(
             ) {
                 val scrollState = rememberScrollState()
                 val divider = @Composable {
-                    Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
+                    Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
                 }
 
                 Row(
                     modifier = Modifier
                         .horizontalScroll(scrollState)
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     val iconSize = 18.dp
                     IconTooltip(text = stringResource(Res.string.editor_clear_selection_sentence_case), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.x), null, modifier = Modifier.size(iconSize).clickable { onClearSelection() }, tint = tint)
+                        Icon(painterResource(Res.drawable.x), null, modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onClearSelection() }.padding(8.dp).size(iconSize), tint = tint)
                     }
-                    Text("$selectedCount", style = MaterialTheme.typography.bodyLarge, color = tint)
+                    Text("$selectedCount", modifier = Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodyLarge, color = tint)
                     divider()
 
                     IconTooltip(text = if (isSelectionPinned) stringResource(Res.string.editor_unpin) else stringResource(Res.string.editor_pin), position = IconTooltipPosition.Above) {
                         Box(
                             modifier = Modifier
-                                .clip(CircleShape)
+                                .clip(SmallRoundedCornerShape)
                                 .background(if (isSelectionPinned) tint.copy(alpha = 0.15f) else Color.Transparent)
                                 .clickable { onTogglePin() }
-                                .padding(4.dp),
+                                .size(34.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -203,7 +203,7 @@ fun BlockSelectionPill(
                         }
                     }
                     IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.trash), stringResource(Res.string.common_delete), modifier = Modifier.size(iconSize).clickable { onDelete() }, tint = tint)
+                        Icon(painterResource(Res.drawable.trash), stringResource(Res.string.common_delete), modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onDelete() }.padding(8.dp).size(iconSize), tint = tint)
                     }
                     divider()
 
@@ -212,12 +212,12 @@ fun BlockSelectionPill(
                             IconTooltip(text = stringResource(Res.string.editor_preview), position = IconTooltipPosition.Above) {
                                 Box(
                                     modifier = Modifier
-                                        .clip(CircleShape)
+                                        .clip(SmallRoundedCornerShape)
                                         .background(
                                             if (showLinkedNoteOptions && !isDesktopPlatform) tint.copy(alpha = 0.15f) else Color.Transparent
                                         )
                                         .clickable { showLinkedNoteOptions = !showLinkedNoteOptions }
-                                        .padding(4.dp),
+                                        .size(34.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -244,10 +244,10 @@ fun BlockSelectionPill(
                         IconTooltip(text = stringResource(Res.string.editor_color), position = IconTooltipPosition.Above) {
                             Box(
                                 modifier = Modifier
-                                    .clip(CircleShape)
+                                    .clip(SmallRoundedCornerShape)
                                     .background(if (isChoosingColor) tint.copy(alpha = 0.15f) else Color.Transparent)
                                     .clickable { isChoosingColor = !isChoosingColor }
-                                    .padding(4.dp),
+                                    .size(34.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(painterResource(Res.drawable.background_color), stringResource(Res.string.editor_color), modifier = Modifier.size(iconSize + 1.dp), tint = tint)
@@ -258,10 +258,10 @@ fun BlockSelectionPill(
                         IconTooltip(text = stringResource(Res.string.editor_style_blocks), position = IconTooltipPosition.Above) {
                             Box(
                                 modifier = Modifier
-                                    .clip(CircleShape)
+                                    .clip(SmallRoundedCornerShape)
                                     .background(if (isStyleBarOpen) tint.copy(alpha = 0.15f) else Color.Transparent)
                                     .clickable { onToggleStyleBar() }
-                                    .padding(4.dp),
+                                    .size(34.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(painterResource(Res.drawable.text_tool_2), stringResource(Res.string.editor_style_selected_blocks), modifier = Modifier.size(iconSize + 3.dp), tint = tint)
@@ -273,20 +273,20 @@ fun BlockSelectionPill(
                     }
 
                     IconTooltip(text = stringResource(Res.string.editor_select_all), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.select_all), stringResource(Res.string.editor_select_all_title_case), modifier = Modifier.size(iconSize).clickable { onSelectAll() }, tint = tint)
+                        Icon(painterResource(Res.drawable.select_all), stringResource(Res.string.editor_select_all_title_case), modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onSelectAll() }.padding(8.dp).size(iconSize), tint = tint)
                     }
                     IconTooltip(text = stringResource(Res.string.editor_copy), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.copy), stringResource(Res.string.editor_copy), modifier = Modifier.size(iconSize).clickable { onCopy() }, tint = tint)
+                        Icon(painterResource(Res.drawable.copy), stringResource(Res.string.editor_copy), modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onCopy() }.padding(8.dp).size(iconSize), tint = tint)
                     }
                     IconTooltip(text = stringResource(Res.string.editor_cut), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.scissor2), stringResource(Res.string.editor_cut), modifier = Modifier.size(iconSize).clickable { onCut() }, tint = tint)
+                        Icon(painterResource(Res.drawable.scissor2), stringResource(Res.string.editor_cut), modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onCut() }.padding(8.dp).size(iconSize), tint = tint)
                     }
                     divider()
                     IconTooltip(text = stringResource(Res.string.editor_add_block_above_sentence_case), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.arrow_up), stringResource(Res.string.editor_add_above), modifier = Modifier.size(iconSize).clickable { onAddBlockAbove() }, tint = tint)
+                        Icon(painterResource(Res.drawable.arrow_up), stringResource(Res.string.editor_add_above), modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onAddBlockAbove() }.padding(8.dp).size(iconSize), tint = tint)
                     }
                     IconTooltip(text = stringResource(Res.string.editor_add_block_below_sentence_case), position = IconTooltipPosition.Above) {
-                        Icon(painterResource(Res.drawable.arrow_down), stringResource(Res.string.editor_add_below), modifier = Modifier.size(iconSize).clickable { onAddBlockBelow() }, tint = tint)
+                        Icon(painterResource(Res.drawable.arrow_down), stringResource(Res.string.editor_add_below), modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onAddBlockBelow() }.padding(8.dp).size(iconSize), tint = tint)
                     }
                 }
             }

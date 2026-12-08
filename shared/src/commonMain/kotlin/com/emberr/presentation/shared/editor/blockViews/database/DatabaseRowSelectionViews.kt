@@ -168,7 +168,7 @@ internal fun DatabaseSelectionBar(
                 contentDescription = stringResource(Res.string.editor_clear_selection_sentence_case),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onClearSelection)
                     .padding(6.dp)
                     .size(14.dp)
