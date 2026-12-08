@@ -348,7 +348,7 @@ private fun DatabaseTitleCell(
                     }
                 )
 
-                if (!isFocused && !inSelectionMode) {
+                if (!isFocused && !inSelectionMode && !isDesktopPlatform) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()

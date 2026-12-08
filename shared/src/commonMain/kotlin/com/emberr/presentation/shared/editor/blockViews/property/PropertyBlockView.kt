@@ -364,7 +364,7 @@ internal fun PropertyTextValue(
             }
         )
 
-        if (catchesTapsUntilFocused && !isFocused && !inSelectionMode) {
+        if (catchesTapsUntilFocused && !isFocused && !inSelectionMode && !isDesktopPlatform) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
