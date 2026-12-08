@@ -107,6 +107,7 @@ import com.emberr.presentation.shared.components.wholePixelLineWidth
 import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.readableTextColorOn
+import com.emberr.presentation.shared.components.savedCustomColorOrNull
 import com.emberr.presentation.shared.components.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
 import com.emberr.presentation.shared.components.MenuAtTap
@@ -228,12 +229,6 @@ private val MenuRowInnerPadding: Dp
 
 private val MenuTextInset: Dp
     get() = if (isDesktopPlatform) 20.dp else 0.dp
-
-private fun String.toColorOrNull(): Color? = try {
-    Color(this.removePrefix("#").toLong(16) or 0xFF000000)
-} catch (_: Exception) {
-    null
-}
 
 
 private fun Modifier.tableOutline(color: Color): Modifier = drawBehind {
@@ -917,12 +912,12 @@ private fun TableGridCell(
         }
     }
 
-    val customBackgroundColor = customCellColorHexOrNull(style.backgroundColorHex)?.toColorOrNull()
+    val customBackgroundColor = savedCustomColorOrNull(customCellColorHexOrNull(style.backgroundColorHex))
     val backgroundColor = highlightColorForHex(style.backgroundColorHex)?.backgroundFor(isDarkTheme)
         ?: customBackgroundColor
         ?: Color.Transparent
     val textColor = highlightColorForHex(style.textColorHex)?.backgroundFor(!isDarkTheme)
-        ?: style.textColorHex?.toColorOrNull()
+        ?: savedCustomColorOrNull(style.textColorHex)
         ?: customBackgroundColor?.let(::readableTextColorOn)
         ?: MaterialTheme.colorScheme.onBackground
     val textDecoration = when {

@@ -85,6 +85,7 @@ import com.emberr.domain.canvas.CanvasTextStyle
 import com.emberr.domain.canvas.CanvasStrokePoint
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.savedCustomColorOrNull
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrColorPickerPopup
 import com.emberr.presentation.shared.components.ColorSwatchGap
@@ -306,7 +307,7 @@ private val MobilePillHorizontalPadding = MobilePillHighlightGap + MobilePillSel
 fun canvasNodeBackgroundFor(colorName: String?): Color {
     val isDarkTheme = LocalAppIsDark.current
     return HighlightColor.entries.firstOrNull { it.storageName == colorName }?.backgroundFor(isDarkTheme)
-        ?: canvasCustomColorOrNull(colorName)
+        ?: savedCustomColorOrNull(colorName)
         ?: MaterialTheme.colorScheme.surface
 }
 
@@ -778,7 +779,7 @@ private fun strokeColorChoicesFor(tool: CanvasStrokeTool): List<CanvasColorChoic
 
 /** Returns the custom color for a saved "#RRGGBB" code, else the color of the choice with the given saved name, or the first choice's color when none matches. */
 private fun List<CanvasColorChoice>.colorFor(colorName: String?): Color =
-    canvasCustomColorOrNull(colorName) ?: firstOrNull { choice -> choice.colorName == colorName }?.color ?: first().color
+    savedCustomColorOrNull(colorName) ?: firstOrNull { choice -> choice.colorName == colorName }?.color ?: first().color
 
 /** Returns the translated name of this ink color, such as "Red" or "Blue". */
 @Composable
@@ -1129,7 +1130,7 @@ private fun ToolPanelCustomColorSwatch(
     onColorPicked: (String) -> Unit
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
-    val customColor = canvasCustomColorOrNull(currentColorName)
+    val customColor = savedCustomColorOrNull(currentColorName)
     Box {
         ToolPanelColorSwatch(
             color = customColor,
@@ -1767,7 +1768,7 @@ private fun CanvasColorPalette(
     onCustomColorClick: () -> Unit,
     noColorLabel: String? = null
 ) {
-    val customColor = canvasCustomColorOrNull(currentColorName)
+    val customColor = savedCustomColorOrNull(currentColorName)
     FlowRow(
         maxItemsInEachRow = PALETTE_SWATCHES_PER_ROW,
         horizontalArrangement = Arrangement.spacedBy(ColorSwatchGap),
