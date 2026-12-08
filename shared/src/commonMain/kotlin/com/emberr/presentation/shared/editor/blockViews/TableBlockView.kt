@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,7 +54,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerType
@@ -106,10 +104,10 @@ import com.emberr.presentation.shared.components.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.wholePixelLineWidth
 import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.savedCustomColorOrNull
 import com.emberr.presentation.shared.components.EmberrHorizontalScrollbar
-import com.emberr.presentation.shared.components.LocalShowsSubmenuChevron
 import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.horizontalScrollFromBackAndForwardButtons
 import com.emberr.presentation.shared.components.menuTapAnchor
@@ -151,7 +149,6 @@ import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_left
 import emberr.shared.generated.resources.arrow_right
 import emberr.shared.generated.resources.arrow_up
-import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.code
 import emberr.shared.generated.resources.format_bold
 import emberr.shared.generated.resources.italic
@@ -222,14 +219,7 @@ private val MenuMinWidth = 240.dp
 private val MenuMaxWidth = 300.dp
 private val TableLineWidth = 0.8.dp
 
-private val MenuRowInset: Dp
-    get() = if (isDesktopPlatform) 8.dp else 0.dp
-
-private val MenuRowInnerPadding: Dp
-    get() = if (isDesktopPlatform) 12.dp else 0.dp
-
-private val MenuTextInset: Dp
-    get() = if (isDesktopPlatform) 20.dp else 0.dp
+private val MenuTextInset = 20.dp
 
 
 private fun Modifier.tableOutline(color: Color): Modifier = drawBehind {
@@ -420,40 +410,56 @@ fun TableBlockView(
         val rowIndex = activeRowIndex
         val colIndex = activeColIndex
         if (rowIndex in rows.indices && colIndex in 0 until columnCount) {
-            SheetMenuRow(painterResource(Res.drawable.arrow_up), stringResource(Res.string.editor_table_insert_row_above)) {
-                insertRowAt(rowIndex); closeMenu()
-            }
-            SheetMenuRow(painterResource(Res.drawable.arrow_down), stringResource(Res.string.editor_table_insert_row_below)) {
-                insertRowAt(rowIndex + 1); closeMenu()
-            }
-            SheetMenuRow(painterResource(Res.drawable.arrow_left), stringResource(Res.string.editor_table_insert_column_left)) {
-                insertColumnAt(colIndex); closeMenu()
-            }
-            SheetMenuRow(painterResource(Res.drawable.arrow_right), stringResource(Res.string.editor_table_insert_column_right)) {
-                insertColumnAt(colIndex + 1); closeMenu()
-            }
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.editor_table_insert_row_above),
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_up)) },
+                onClick = { insertRowAt(rowIndex); closeMenu() }
+            )
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.editor_table_insert_row_below),
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_down)) },
+                onClick = { insertRowAt(rowIndex + 1); closeMenu() }
+            )
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.editor_table_insert_column_left),
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_left)) },
+                onClick = { insertColumnAt(colIndex); closeMenu() }
+            )
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.editor_table_insert_column_right),
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_right)) },
+                onClick = { insertColumnAt(colIndex + 1); closeMenu() }
+            )
 
             TableMenuDivider()
 
             if (rowIndex > 0) {
-                SheetMenuRow(painterResource(Res.drawable.move_up), stringResource(Res.string.editor_table_move_row_up)) {
-                    moveRow(rowIndex, rowIndex - 1); closeMenu()
-                }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.editor_table_move_row_up),
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.move_up)) },
+                    onClick = { moveRow(rowIndex, rowIndex - 1); closeMenu() }
+                )
             }
             if (rowIndex < rows.lastIndex) {
-                SheetMenuRow(painterResource(Res.drawable.move_down), stringResource(Res.string.editor_table_move_row_down)) {
-                    moveRow(rowIndex, rowIndex + 1); closeMenu()
-                }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.editor_table_move_row_down),
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.move_down)) },
+                    onClick = { moveRow(rowIndex, rowIndex + 1); closeMenu() }
+                )
             }
             if (colIndex > 0) {
-                SheetMenuRow(painterResource(Res.drawable.move_left), stringResource(Res.string.editor_table_move_column_left)) {
-                    moveColumn(colIndex, colIndex - 1); closeMenu()
-                }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.editor_table_move_column_left),
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.move_left)) },
+                    onClick = { moveColumn(colIndex, colIndex - 1); closeMenu() }
+                )
             }
             if (colIndex < columnCount - 1) {
-                SheetMenuRow(painterResource(Res.drawable.move_right), stringResource(Res.string.editor_table_move_column_right)) {
-                    moveColumn(colIndex, colIndex + 1); closeMenu()
-                }
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.editor_table_move_column_right),
+                    icon = { EmberrMenuIcon(painterResource(Res.drawable.move_right)) },
+                    onClick = { moveColumn(colIndex, colIndex + 1); closeMenu() }
+                )
             }
 
             TableMenuDivider()
@@ -473,12 +479,18 @@ fun TableBlockView(
 
             TableMenuDivider()
 
-            SheetMenuRow(painterResource(Res.drawable.trash), stringResource(Res.string.editor_table_delete_row), MaterialTheme.colorScheme.error) {
-                deleteRowAt(rowIndex); closeMenu()
-            }
-            SheetMenuRow(painterResource(Res.drawable.trash), stringResource(Res.string.editor_table_delete_column), MaterialTheme.colorScheme.error) {
-                deleteColumnAt(colIndex); closeMenu()
-            }
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.editor_table_delete_row),
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { deleteRowAt(rowIndex); closeMenu() }
+            )
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.editor_table_delete_column),
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.trash), tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { deleteColumnAt(colIndex); closeMenu() }
+            )
         }
     }
 
@@ -1077,7 +1089,13 @@ private fun TableStyleMenuLayer(
 ) {
     DatabaseMenuLayer(
         title = label,
-        anchor = { openLayer -> SheetMenuRow(painterResource(Res.drawable.palette), label, onClick = openLayer) }
+        anchor = { openLayer ->
+            EmberrDesktopMenuOption(
+                label = label,
+                icon = { EmberrMenuIcon(painterResource(Res.drawable.palette)) },
+                onClick = openLayer
+            )
+        }
     ) { _ ->
         TableStyleSheetContent(style = style, onStyleChange = onStyleChange, onReset = onReset)
     }
@@ -1180,38 +1198,7 @@ private fun cellHexFor(colorName: String?): String? = colorName?.let { Highlight
 @Composable
 private fun TableMenuDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(horizontal = MenuTextInset, vertical = if (isDesktopPlatform) 8.dp else 12.dp),
+        modifier = Modifier.padding(horizontal = MenuTextInset, vertical = 8.dp),
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
     )
-}
-
-@Composable
-private fun SheetMenuRow(
-    icon: Painter,
-    text: String,
-    color: Color = MaterialTheme.colorScheme.onSurface,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MenuRowInset, vertical = 2.dp)
-            .then(if (!isDesktopPlatform) Modifier.heightIn(min = 48.dp) else Modifier)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(horizontal = MenuRowInnerPadding, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, null, tint = color, modifier = Modifier.size(if (isDesktopPlatform) 18.dp else 20.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f))
-        if (LocalShowsSubmenuChevron.current) {
-            Icon(
-                painter = painterResource(Res.drawable.chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-    }
 }

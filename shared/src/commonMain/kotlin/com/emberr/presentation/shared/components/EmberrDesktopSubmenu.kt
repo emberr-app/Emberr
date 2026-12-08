@@ -108,6 +108,8 @@ internal val LocalDesktopSubmenuPlacement = compositionLocalOf<DesktopSubmenuPla
 
 internal val LocalShowsSubmenuChevron = compositionLocalOf { false }
 
+internal val LocalRowSubmenuIsOpen = compositionLocalOf { false }
+
 private class AnchorCoordinatesHolder {
     var coordinates: LayoutCoordinates? = null
 }
@@ -145,7 +147,10 @@ fun EmberrDesktopSubmenu(
         menuWidthEstimate = menuWidthEstimate,
         modifier = modifier,
         anchor = {
-            CompositionLocalProvider(LocalShowsSubmenuChevron provides showsChevron) {
+            CompositionLocalProvider(
+                LocalShowsSubmenuChevron provides showsChevron,
+                LocalRowSubmenuIsOpen provides isOpen
+            ) {
                 anchor(
                     {
                         isEngaged = true
