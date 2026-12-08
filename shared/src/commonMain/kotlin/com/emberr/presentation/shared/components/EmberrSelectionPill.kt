@@ -80,12 +80,15 @@ fun EmberrSelectionPill(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(
-                    painterResource(Res.drawable.x),
-                    stringResource(Res.string.components_clear),
-                    modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onClearSelection() }.padding(8.dp).size(18.dp),
-                    tint = tint
-                )
+                val clearLabel = stringResource(Res.string.components_clear)
+                IconTooltip(text = clearLabel, position = IconTooltipPosition.Above) {
+                    Icon(
+                        painterResource(Res.drawable.x),
+                        clearLabel,
+                        modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onClearSelection() }.padding(8.dp).size(18.dp),
+                        tint = tint
+                    )
+                }
                 Text(
                     "$selectedCount",
                     modifier = Modifier.padding(horizontal = 8.dp),
@@ -94,12 +97,14 @@ fun EmberrSelectionPill(
                 )
                 Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
                 actions.forEach { action ->
-                    Icon(
-                        painterResource(action.icon),
-                        action.label,
-                        modifier = Modifier.clip(SmallRoundedCornerShape).clickable { action.onClick() }.padding(8.dp).size(18.dp),
-                        tint = tint
-                    )
+                    IconTooltip(text = action.label, position = IconTooltipPosition.Above) {
+                        Icon(
+                            painterResource(action.icon),
+                            action.label,
+                            modifier = Modifier.clip(SmallRoundedCornerShape).clickable { action.onClick() }.padding(8.dp).size(18.dp),
+                            tint = tint
+                        )
+                    }
                 }
             }
         }
