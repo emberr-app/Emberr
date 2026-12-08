@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -16,10 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,7 @@ import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
+import com.emberr.presentation.shared.components.waitForReleaseOrMove
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_left
@@ -103,6 +105,7 @@ internal fun DatabaseCellWithActions(
     cell: @Composable () -> Unit
 ) {
     var showsActions by remember { mutableStateOf(false) }
+    var isTypingInCell by remember { mutableStateOf(false) }
     val tapAnchor = rememberMenuTapAnchor()
     val menuAnchor = rememberMobileMenuAnchor()
     val actionSheet = rememberSheetSlot<DatabaseCellSheet>()
@@ -113,6 +116,7 @@ internal fun DatabaseCellWithActions(
         modifier = modifier
             .fillMaxHeight()
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
+            .onFocusChanged { isTypingInCell = it.hasFocus }
             .menuTapAnchor(tapAnchor)
             .then(
                 if (isDesktopPlatform) {
@@ -128,7 +132,7 @@ internal fun DatabaseCellWithActions(
                     Modifier
                 } else {
                     Modifier.pointerInput(Unit) {
-                        detectCellLongPress {
+                        detectCellLongPress(isTypingInCell = { isTypingInCell }) {
                             if (isDesktopPlatform) latestRunAfterKeyboardCloses { showsActions = true } else showsActions = true
                         }
                     }
@@ -408,15 +412,16 @@ private fun DatabaseStyleTarget.label(): StringResource = when (this) {
     DatabaseStyleTarget.COLUMN -> Res.string.database_style_column
 }
 
-private suspend fun PointerInputScope.detectCellLongPress(onLongPress: () -> Unit) {
+private suspend fun PointerInputScope.detectCellLongPress(isTypingInCell: () -> Boolean, onLongPress: () -> Unit) {
     awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         if (currentEvent.buttons.isSecondaryPressed) return@awaitEachGesture
         awaitPointerEvent(PointerEventPass.Main).changes.forEach { it.consume() }
+        if (down.type != PointerType.Mouse && isTypingInCell()) return@awaitEachGesture
 
         try {
             withTimeout(viewConfiguration.longPressTimeoutMillis) {
-                waitForUpOrCancellation(PointerEventPass.Initial)
+                waitForReleaseOrMove(down, PointerEventPass.Initial)
             }
         } catch (_: PointerEventTimeoutCancellationException) {
             onLongPress()

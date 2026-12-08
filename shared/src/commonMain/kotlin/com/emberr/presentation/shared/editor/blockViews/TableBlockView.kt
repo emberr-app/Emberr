@@ -11,7 +11,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +58,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -115,6 +115,7 @@ import com.emberr.presentation.shared.components.horizontalScrollFromBackAndForw
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberKeyboardHandoff
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
+import com.emberr.presentation.shared.components.waitForReleaseOrMove
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAlignmentOptions
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
@@ -958,10 +959,11 @@ private fun TableGridCell(
                 val textAreaStart = Offset(CellHorizontalPadding.toPx(), CellVerticalPadding.toPx())
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    if (down.type != PointerType.Mouse && isFocused) return@awaitEachGesture
                     var isLongPress = false
                     try {
                         withTimeout(viewConfiguration.longPressTimeoutMillis) {
-                            waitForUpOrCancellation()
+                            waitForReleaseOrMove(down)
                         }
                     } catch (_: PointerEventTimeoutCancellationException) {
                         isLongPress = true
@@ -1038,7 +1040,7 @@ private fun TableGridCell(
         // this overlay claims the tap so the field's own long-press-to-select gesture (which would
         // otherwise fire alongside the gesture above and pop the system copy/paste/autofill toolbar)
         // never gets a chance to start.
-        if (!isFocused && !inSelectionMode) {
+        if (!isFocused && !inSelectionMode && !isDesktopPlatform) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
