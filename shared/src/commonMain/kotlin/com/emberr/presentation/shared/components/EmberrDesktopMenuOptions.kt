@@ -57,9 +57,10 @@ fun EmberrDesktopMenuOption(
     isHighlighted: Boolean = false,
     selectedBackgroundColor: Color? = null
 ) {
+    val showsHighlight = isHighlighted || LocalRowSubmenuIsOpen.current
     val rowBackground = when {
         isSelected -> selectedBackgroundColor ?: SelectedOptionBackground
-        isHighlighted -> MaterialTheme.colorScheme.onSurface.copy(alpha = DESKTOP_HIGHLIGHTED_OPTION_ALPHA)
+        showsHighlight -> MaterialTheme.colorScheme.onSurface.copy(alpha = DESKTOP_HIGHLIGHTED_OPTION_ALPHA)
         else -> Color.Transparent
     }
     Row(
