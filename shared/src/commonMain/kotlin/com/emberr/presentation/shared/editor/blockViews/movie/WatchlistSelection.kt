@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -205,7 +204,7 @@ internal fun WatchlistCloseButton(label: String, touchPadding: Dp, onClick: () -
             contentDescription = label,
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             modifier = Modifier
-                .clip(CircleShape)
+                .clip(SmallRoundedCornerShape)
                 .clickable(onClick = onClick)
                 .padding(touchPadding)
                 .size(14.dp)

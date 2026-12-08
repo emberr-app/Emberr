@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,27 +76,28 @@ fun EmberrSelectionPill(
             val pillScroll = rememberScrollState()
             Row(
                 modifier = Modifier.horizontalScroll(pillScroll)
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Icon(
                     painterResource(Res.drawable.x),
                     stringResource(Res.string.components_clear),
-                    modifier = Modifier.size(18.dp).noRippleClickable { onClearSelection() },
+                    modifier = Modifier.clip(SmallRoundedCornerShape).clickable { onClearSelection() }.padding(8.dp).size(18.dp),
                     tint = tint
                 )
                 Text(
                     "$selectedCount",
+                    modifier = Modifier.padding(horizontal = 8.dp),
                     style = MaterialTheme.typography.bodyLarge,
                     color = tint
                 )
-                Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
+                Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
                 actions.forEach { action ->
                     Icon(
                         painterResource(action.icon),
                         action.label,
-                        modifier = Modifier.size(18.dp).noRippleClickable { action.onClick() },
+                        modifier = Modifier.clip(SmallRoundedCornerShape).clickable { action.onClick() }.padding(8.dp).size(18.dp),
                         tint = tint
                     )
                 }
