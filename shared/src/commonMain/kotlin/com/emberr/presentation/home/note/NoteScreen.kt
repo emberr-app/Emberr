@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.emberr.data.local.room.entity.NoteKind
-import com.emberr.domain.model.CredentialsEdit
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.editor.centeredWithMaxWidth
 import androidx.compose.material3.*
@@ -91,14 +90,7 @@ import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
 import com.emberr.presentation.shared.editor.EditorScreen
 import com.emberr.presentation.shared.editor.ImageLinkFetch
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
-import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
-import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEditor
-import com.emberr.presentation.shared.editor.EditorActions
-import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
-import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
-import com.emberr.presentation.shared.editor.move.BlockDropTarget
-import com.emberr.presentation.shared.editor.move.BlockMoveDirection
+import com.emberr.presentation.shared.editor.ViewModelEditorActions
 import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
 import com.emberr.presentation.calendar.EventEditorSheetHost
@@ -148,11 +140,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.platform.LocalDensity
-import com.emberr.domain.model.AllDaySpan
-import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
-import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.repository.EmojiRepository
 import com.emberr.domain.util.search.searchFormOf
@@ -516,70 +505,12 @@ fun NoteScreen(
     }
 
     val editorActions = remember(viewModel, onOpenFile) {
-        object : EditorActions {
-            override fun onClearSlashQuery() = viewModel.clearActiveSlashQuery()
-            override fun onReplaceSlashQuery(replacement: String) = viewModel.replaceActiveSlashQuery(replacement)
-            override fun onClearFocusRequest() = viewModel.clearFocusRequest()
-            override fun onUpdateText(id: String, text: String) = viewModel.updateBlockText(id, text)
-            override fun onToggleCheckbox(id: String, checked: Boolean) = viewModel.toggleCheckbox(id, checked)
-            override fun onToggleExpand(id: String) = viewModel.toggleFoldedState(id)
-            override fun onFocusBlock(id: String) = viewModel.setFocusedBlock(id)
-            override fun onChangeBlockType(type: String) = viewModel.changeFocusedBlockType(type)
-            override fun onToggleFormat(format: String) = viewModel.toggleFormat(format)
-            override fun onFormattingShortcut(format: String) = viewModel.toggleFormatFromShortcut(format)
-            override fun onAdjustIndentation(increase: Boolean) = viewModel.adjustIndentation(increase)
-            override fun onSetBlockAlignment(alignment: TextAlignment) = viewModel.setFocusedBlockAlignment(alignment)
-            override fun onEnterPressed(id: String, before: String, after: String) = viewModel.handleEnter(id, before, after)
-            override fun onShiftEnterPressed(id: String, before: String, after: String) = viewModel.handleShiftEnter(id, before, after)
-            override fun onBackspaceOnEmpty(id: String) = viewModel.handleBackspaceOnEmpty(id)
-            override fun onBackspaceAtStartOfText(id: String) = viewModel.handleBackspaceAtStartOfText(id)
-            override fun onDeleteAtEndOfText(id: String) = viewModel.handleDeleteAtEndOfText(id)
+        object : ViewModelEditorActions(viewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
             override fun backspaceLeavesTopOfNote(id: String) = viewModel.backspaceLeavesTopOfNote(id)
-            override val canEditTextAcrossBlocks = true
-            override fun onBlocksToCopy(range: CrossBlockTextRange, visibleBlocksInRange: List<NoteBlock>) =
-                viewModel.blocksToCopy(range, visibleBlocksInRange)
-            override fun onReplaceTextAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, replacement: String) =
-                viewModel.replaceTextAcrossBlocks(range, blockIdsInRange, replacement)
-            override fun onPasteMarkdown(blockId: String, replacedStart: Int, replacedEnd: Int, markdown: String) =
-                viewModel.pasteMarkdown(blockId, replacedStart, replacedEnd, markdown)
-            override fun onMarkdownShortcut(blockId: String, literalText: String, shortcut: MarkdownShortcut) =
-                viewModel.applyMarkdownShortcut(blockId, literalText, shortcut)
-            override fun onPasteOverTextAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, pastedText: String) =
-                viewModel.pasteOverTextAcrossBlocks(range, blockIdsInRange, pastedText)
-            override fun onToggleFormatAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, format: String) =
-                viewModel.toggleFormatAcrossBlocks(range, blockIdsInRange, format)
-            override fun onSplitAtTextAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>) =
-                viewModel.splitAtTextAcrossBlocks(range, blockIdsInRange)
-            override fun onAdjustIndentationOfBlocks(blockIds: Set<String>, increase: Boolean) =
-                viewModel.adjustIndentationOfBlocks(blockIds, increase)
-            override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
-            override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
-                viewModel.moveBlocks(blockIds, target)
-            override fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget) =
-                viewModel.indentationLevelAfterDrop(blockIds, target)
-            override fun onSetColumnWidthShares(widthSharesByColumnId: Map<String, Float>) =
-                viewModel.setColumnWidthShares(widthSharesByColumnId)
-            override fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) =
-                viewModel.moveBlocksOneStep(blockIds, direction)
-            override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
-            override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = viewModel.updateReminder(id, timestamp, allDay)
             override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
                 eventOptionsTargetBlockId = blockId
                 eventOptionsOccurrenceDate = occurrenceDate
             }
-            override fun onUrlSubmit(id: String, url: String) = viewModel.handleUrlSubmit(id, url)
-            override fun onImagePicked(id: String, uri: String) = viewModel.handleImagePicked(id, uri)
-            override fun onPasteImage(blockId: String): Boolean {
-                viewModel.pasteImageFromClipboard(blockId)
-                return true
-            }
-            override fun onFillImageFromClipboard(blockId: String) = viewModel.fillImageBlockFromClipboard(blockId)
-            override fun onImageFromKeyboard(blockId: String, uriString: String, onImageSaved: () -> Unit): Boolean {
-                viewModel.pasteImageFromKeyboard(blockId, uriString, onImageSaved)
-                return true
-            }
-            override fun onDocumentPicked(id: String, uri: String) = viewModel.handleDocumentPicked(id, uri)
-            override fun onAddBlankBlock() = viewModel.addBlankBlockBelowFocused()
             override fun onInsertMediaBlock(type: String) {
                 when (type) {
                     "linked_note" -> showNoteLinkMenu = true
@@ -588,53 +519,6 @@ fun NoteScreen(
                     else -> viewModel.insertNewMediaBlock(type)
                 }
             }
-            override fun canInsertColumnsAt(blockId: String) = viewModel.canInsertColumnsAt(blockId)
-            override fun onInsertColumns(columnCount: Int) = viewModel.insertColumns(columnCount)
-            override fun onInsertLinkedNoteBlock(noteId: String) =
-                viewModel.insertNewMediaBlock("linked_note", linkedNoteId = noteId)
-            override fun onInsertCanvasBlock(canvasNoteId: String) =
-                viewModel.insertNewMediaBlock("canvas", canvasNoteId = canvasNoteId)
-            override suspend fun getLinkableCanvases() = viewModel.getLinkableCanvases()
-            override fun onInsertLinkedDatabaseBlock(databaseId: String) =
-                viewModel.insertNewMediaBlock("linked_database", databaseId = databaseId)
-            override suspend fun getLinkableDatabases() = viewModel.getLinkableDatabases()
-            override fun onOutsideTap() {}
-            override fun onVoiceRecorded(id: String, filePath: String, duration: Int) = viewModel.handleVoiceRecorded(id, filePath, duration)
-            override fun onRemoveVoice(id: String) = viewModel.handleRemoveVoice(id)
-            override fun onDeleteBlock(id: String) = viewModel.deleteBlock(id)
-            override fun onImageLinkSubmitted(blockId: String, address: String) = viewModel.handleImageLinkSubmitted(blockId, address)
-            override val imageLinkFetches get() = viewModel.imageLinkFetches
-            override fun onRequestImagePicker(blockId: String) {
-                onPickImage { path -> viewModel.handleImagePicked(blockId, path) }
-            }
-            override fun onRequestCamera(blockId: String) {
-                onTakePhoto { path -> viewModel.handleImagePicked(blockId, path) }
-            }
-            override fun onRequestDocumentPicker(blockId: String) {
-                onPickDocument { path -> viewModel.handleDocumentPicked(blockId, path) }
-            }
-            override fun onOpenFile(filePath: String, mimeType: String) {
-                onOpenFile(filePath, mimeType)
-            }
-            override fun onStartRecording() = viewModel.startHardwareRecording()
-            override fun onStopRecording(blockId: String, cancel: Boolean) = viewModel.stopHardwareRecording(blockId, cancel)
-            override fun onPlayAudio(filePath: String, onComplete: () -> Unit) = viewModel.playAudio(filePath, onComplete)
-            override fun onStopAudio() = viewModel.stopAudio()
-            override fun onTogglePin() = viewModel.togglePinSelectedBlocks()
-            override fun onUpdateTable(id: String, rows: List<List<String>>) =
-                viewModel.updateTable(id, rows)
-            override fun onChangeTableShape(id: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) =
-                viewModel.changeTableShape(id, rows, rowIds, columnIds)
-            override fun onUpdateCredentials(id: String, edit: CredentialsEdit) =
-                viewModel.updateCredentials(id, edit)
-            override fun onUpdateTableStyle(
-                id: String,
-                cellStyles: Map<String, com.emberr.domain.model.TableCellStyle>,
-                rowStyles: Map<String, com.emberr.domain.model.TableCellStyle>,
-                columnStyles: Map<String, com.emberr.domain.model.TableCellStyle>
-            ) = viewModel.updateTableStyle(id, cellStyles, rowStyles, columnStyles)
-            override fun onAddBlockAbove(id: String) = viewModel.addBlockAbove(id)
-            override fun onAddBlockBelow(id: String) = viewModel.addBlockBelow(id)
             override fun onNoteLinkClick(noteId: String) {
                 if (isDesktopPlatform) {
                     val isPersonNote = allLinkableNotes.any { note -> note.noteId == noteId && note.kind == NoteKind.PERSON }
@@ -643,24 +527,6 @@ fun NoteScreen(
                     onNavigateToEditor(noteId)
                 }
             }
-            override fun onCreateLinkedNote(title: String): String {
-                return viewModel.createLinkedNote(title)
-            }
-            override suspend fun getNoteMetadata(noteId: String) = viewModel.getNoteMetadata(noteId)
-            override fun onUpdateLinkedNoteOptions(id: String, showIcon: Boolean, showCoverImage: Boolean) =
-                viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
-            override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) =
-                viewModel.updateCalloutStyle(id, calloutType, isFoldable)
-            override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) =
-                viewModel.updateCodeBlockOptions(id, language, wrapsLines, showsLineNumbers)
-            override fun onUpdatePropertyText(id: String, text: String) = viewModel.updatePropertyText(id, text)
-            override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) = viewModel.updatePropertyDate(id, range)
-            override fun onUpdatePropertyTags(id: String, tags: List<String>) = viewModel.updatePropertyTags(id, tags)
-            override fun onUpdatePropertyChecked(id: String, isChecked: Boolean) = viewModel.updatePropertyChecked(id, isChecked)
-            override fun onUpdatePropertyPeople(id: String, personNoteIds: List<String>) = viewModel.updatePropertyPeople(id, personNoteIds)
-            override val databaseBlockEditor: DatabaseBlockEditor get() = viewModel.databaseBlockEditor
-            override val movieBlockEditor: MovieBlockEditor get() = viewModel.movieBlockEditor
-            override val watchlistBlockEditor: WatchlistBlockEditor get() = viewModel.watchlistBlockEditor
         }
     }
 

@@ -52,13 +52,9 @@ import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.domain.backup.manual.BackupContentChoice
-import com.emberr.domain.model.AllDaySpan
-import com.emberr.domain.model.CalloutType
-import com.emberr.domain.model.CredentialsEdit
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.domain.model.NoteContent
-import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.LocalCanvasFullScreenOverlay
 import com.emberr.presentation.shared.components.OTHERS_FOLDER_NAME
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
@@ -66,11 +62,7 @@ import com.emberr.presentation.shared.components.rememberNoteTitleNames
 import com.emberr.presentation.shared.components.shownFolderName
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.components.shownSpaceName
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
-import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
-import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEditor
-import com.emberr.presentation.shared.editor.EditorActions
-import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
+import com.emberr.presentation.shared.editor.ViewModelEditorActions
 import com.emberr.presentation.settings.SettingsScreen
 import com.emberr.presentation.settings.SettingsSubPage
 import com.emberr.presentation.shared.UserSettings
@@ -127,7 +119,6 @@ import com.emberr.presentation.home.overview.images.ImagesScreen
 import com.emberr.presentation.home.overview.images.ImagesViewModel
 import com.emberr.presentation.home.overview.tasks.TasksScreen
 import com.emberr.domain.model.NoteSearchResult
-import com.emberr.domain.model.PropertyDateRange
 import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.search.canBeFavoritedOrTrashed
 import com.emberr.presentation.search.canBeRenamed
@@ -2371,73 +2362,10 @@ fun DesktopMainScreen(
 
                 // Sheets
                 if (showTimelineDialog) {
-                    // Mirrors DailyEditorPane's own EditorActions (same viewModel, same picker
-                    // callbacks) so the timeline dialog's real block views - table edits,
-                    // audio playback, file opening, linked-note lookups - work against the same
-                    // daily editor state. Note-link navigation closes the dialog first since it's
-                    // opening a different note, not just jumping within this same day's timeline.
                     val timelineEditorActions = remember(dailyViewModel, onOpenFile) {
-                        object : EditorActions {
-                            override fun onClearSlashQuery() = dailyViewModel.clearActiveSlashQuery()
-                            override fun onReplaceSlashQuery(replacement: String) = dailyViewModel.replaceActiveSlashQuery(replacement)
-                            override fun onClearFocusRequest() = dailyViewModel.clearFocusRequest()
-                            override fun onUpdateText(id: String, text: String) = dailyViewModel.updateBlockText(id, text)
-                            override fun onToggleCheckbox(id: String, checked: Boolean) = dailyViewModel.toggleCheckbox(id, checked)
-                            override fun onToggleExpand(id: String) = dailyViewModel.toggleFoldedState(id)
-                            override fun onFocusBlock(id: String) = dailyViewModel.setFocusedBlock(id)
-                            override fun onChangeBlockType(type: String) = dailyViewModel.changeFocusedBlockType(type)
-                            override fun onToggleFormat(format: String) = dailyViewModel.toggleFormat(format)
-                            override fun onAdjustIndentation(increase: Boolean) = dailyViewModel.adjustIndentation(increase)
-                            override fun onSetBlockAlignment(alignment: TextAlignment) = dailyViewModel.setFocusedBlockAlignment(alignment)
-                            override fun onEnterPressed(id: String, before: String, after: String) = dailyViewModel.handleEnter(id, before, after)
-                            override fun onShiftEnterPressed(id: String, before: String, after: String) = dailyViewModel.handleShiftEnter(id, before, after)
-                            override fun onBackspaceOnEmpty(id: String) = dailyViewModel.handleBackspaceOnEmpty(id)
-                            override fun onBackspaceAtStartOfText(id: String) = dailyViewModel.handleBackspaceAtStartOfText(id)
-                            override fun onDeleteAtEndOfText(id: String) = dailyViewModel.handleDeleteAtEndOfText(id)
-                            override fun onMarkdownShortcut(blockId: String, literalText: String, shortcut: MarkdownShortcut) =
-                                dailyViewModel.applyMarkdownShortcut(blockId, literalText, shortcut)
-                            override fun onToggleSelection(id: String) = dailyViewModel.toggleSelection(id)
-                            override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = dailyViewModel.updateReminder(id, timestamp, allDay)
-                            override fun onUrlSubmit(id: String, url: String) = dailyViewModel.handleUrlSubmit(id, url)
-                            override fun onImagePicked(id: String, uri: String) = dailyViewModel.handleImagePicked(id, uri)
-                            override fun onDocumentPicked(id: String, uri: String) = dailyViewModel.handleDocumentPicked(id, uri)
-                            override fun onAddBlankBlock() = dailyViewModel.addBlankBlockBelowFocused()
+                        object : ViewModelEditorActions(dailyViewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
+                            override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {}
                             override fun onInsertMediaBlock(type: String) = dailyViewModel.insertNewMediaBlock(type)
-                            override fun onOutsideTap() {}
-                            override fun onVoiceRecorded(id: String, filePath: String, duration: Int) = dailyViewModel.handleVoiceRecorded(id, filePath, duration)
-                            override fun onRemoveVoice(id: String) = dailyViewModel.handleRemoveVoice(id)
-                            override fun onDeleteBlock(id: String) = dailyViewModel.deleteBlock(id)
-                            override fun onImageLinkSubmitted(blockId: String, address: String) = dailyViewModel.handleImageLinkSubmitted(blockId, address)
-                            override val imageLinkFetches get() = dailyViewModel.imageLinkFetches
-                            override fun onRequestImagePicker(blockId: String) {
-                                onPickImage { path -> dailyViewModel.handleImagePicked(blockId, path) }
-                            }
-                            override fun onRequestCamera(blockId: String) {
-                                onTakePhoto { path -> dailyViewModel.handleImagePicked(blockId, path) }
-                            }
-                            override fun onRequestDocumentPicker(blockId: String) {
-                                onPickDocument { path -> dailyViewModel.handleDocumentPicked(blockId, path) }
-                            }
-                            override fun onOpenFile(filePath: String, mimeType: String) {
-                                onOpenFile(filePath, mimeType)
-                            }
-                            override fun onStartRecording() = dailyViewModel.startHardwareRecording()
-                            override fun onStopRecording(blockId: String, cancel: Boolean) = dailyViewModel.stopHardwareRecording(blockId, cancel)
-                            override fun onPlayAudio(filePath: String, onComplete: () -> Unit) = dailyViewModel.playAudio(filePath, onComplete)
-                            override fun onStopAudio() = dailyViewModel.stopAudio()
-                            override fun onTogglePin() = dailyViewModel.togglePinSelectedBlocks()
-                            override fun onUpdateTable(id: String, rows: List<List<String>>) = dailyViewModel.updateTable(id, rows)
-                            override fun onChangeTableShape(id: String, rows: List<List<String>>, rowIds: List<String>, columnIds: List<String>) =
-                                dailyViewModel.changeTableShape(id, rows, rowIds, columnIds)
-                            override fun onUpdateCredentials(id: String, edit: CredentialsEdit) = dailyViewModel.updateCredentials(id, edit)
-                            override fun onUpdateTableStyle(
-                                id: String,
-                                cellStyles: Map<String, com.emberr.domain.model.TableCellStyle>,
-                                rowStyles: Map<String, com.emberr.domain.model.TableCellStyle>,
-                                columnStyles: Map<String, com.emberr.domain.model.TableCellStyle>
-                            ) = dailyViewModel.updateTableStyle(id, cellStyles, rowStyles, columnStyles)
-                            override fun onAddBlockAbove(id: String) = dailyViewModel.addBlockAbove(id)
-                            override fun onAddBlockBelow(id: String) = dailyViewModel.addBlockBelow(id)
                             override fun onNoteLinkClick(noteId: String) {
                                 showTimelineDialog = false
                                 dailyViewModel.clearTimeline()
@@ -2448,21 +2376,6 @@ fun DesktopMainScreen(
                                     if (isPersonNote) openedPersonNoteId = noteId else openNote(noteId)
                                 }
                             }
-                            override fun onCreateLinkedNote(title: String): String = dailyViewModel.createLinkedNote(title)
-                            override suspend fun getNoteMetadata(noteId: String) = dailyViewModel.getNoteMetadata(noteId)
-                            override fun onUpdateLinkedNoteOptions(id: String, showIcon: Boolean, showCoverImage: Boolean) =
-                                dailyViewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
-                            override fun onUpdateCalloutStyle(id: String, calloutType: CalloutType, isFoldable: Boolean) =
-                                dailyViewModel.updateCalloutStyle(id, calloutType, isFoldable)
-                            override fun onUpdateCodeBlockOptions(id: String, language: String, wrapsLines: Boolean, showsLineNumbers: Boolean) =
-                                dailyViewModel.updateCodeBlockOptions(id, language, wrapsLines, showsLineNumbers)
-                            override fun onUpdatePropertyText(id: String, text: String) = dailyViewModel.updatePropertyText(id, text)
-                            override fun onUpdatePropertyDate(id: String, range: PropertyDateRange) = dailyViewModel.updatePropertyDate(id, range)
-                            override fun onUpdatePropertyTags(id: String, tags: List<String>) = dailyViewModel.updatePropertyTags(id, tags)
-                            override fun onUpdatePropertyChecked(id: String, isChecked: Boolean) = dailyViewModel.updatePropertyChecked(id, isChecked)
-                            override val databaseBlockEditor: DatabaseBlockEditor get() = dailyViewModel.databaseBlockEditor
-                            override val movieBlockEditor: MovieBlockEditor get() = dailyViewModel.movieBlockEditor
-                            override val watchlistBlockEditor: WatchlistBlockEditor get() = dailyViewModel.watchlistBlockEditor
                         }
                     }
 
