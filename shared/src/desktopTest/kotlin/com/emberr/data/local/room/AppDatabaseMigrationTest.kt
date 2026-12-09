@@ -4,7 +4,11 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.domain.blockposition.isUsablePosition
+import com.emberr.domain.selfhost.merge.NoteMergeHelper
+import com.emberr.domain.selfhost.sync.serverAlreadyHasMergedNote
+import com.emberr.domain.selfhost.translation.NoteJsonParser
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
@@ -142,7 +146,7 @@ class AppDatabaseMigrationTest {
 
         val upgraded = migrationTestHelper.runMigrationsAndValidate(10, listOf(GiveBlocksPositionsMigration))
 
-        val blocks = upgraded.textRows("SELECT noteId, blockId, position, movedAt FROM note_blocks ORDER BY noteId, position, blockId")
+        val blocks = upgraded.textRows("SELECT noteId, blockId, position, movedAt FROM note_blocks ORDER BY noteId, isDeleted, position, blockId")
         assertEquals(
             listOf("chores" to "dishes", "chores" to "sweep", "groceries" to "bread", "groceries" to "milk", "groceries" to "eggs"),
             blocks.map { (noteId, blockId) -> noteId to blockId }
@@ -152,34 +156,56 @@ class AppDatabaseMigrationTest {
         upgraded.close()
     }
 
+    @Test
+    fun aNoteUpgradedHereAndTheSameNoteReadFromAnOlderServerCopyGetTheSamePositionsSoNothingIsUploaded() {
+        val migrationTestHelper = migrationTestHelperFor("first-sync-after-positions.db")
+        val breadJson = """{"type":"text","id":"bread","text":"Bread"}"""
+        val eggsJson = """{"type":"text","id":"eggs","text":"Eggs"}"""
+        val milkJson = """{"type":"text","id":"milk","text":"Milk"}"""
+        migrationTestHelper.createDatabase(9).apply {
+            insertNote(noteId = "groceries", spaceId = "default", updatedAt = 1, selfHostSyncedAt = 1)
+            insertBlock(blockId = "bread", noteId = "groceries", blockDataJson = breadJson, isDeleted = false, displayOrder = 0)
+            insertBlock(blockId = "eggs", noteId = "groceries", blockDataJson = eggsJson, isDeleted = true, displayOrder = 1)
+            insertBlock(blockId = "milk", noteId = "groceries", blockDataJson = milkJson, isDeleted = false, displayOrder = 2)
+            close()
+        }
+        val serverCopy = """
+            {"schemaVersion":2,"noteId":"groceries","title":"Maya","createdAt":1,"updatedAt":1,"filePath":"",
+            "blocks":[{"blockId":"milk","displayOrder":2,"updatedAt":1,"content":$milkJson},
+            {"blockId":"bread","displayOrder":0,"updatedAt":1,"content":$breadJson}],
+            "tombstones":[{"blockId":"eggs","deletedAt":1}]}
+        """.trimIndent()
+
+        val upgraded = migrationTestHelper.runMigrationsAndValidate(10, listOf(GiveBlocksPositionsMigration))
+        val localBlocks = upgraded.blocksOfNote("groceries")
+        upgraded.close()
+        val server = NoteJsonParser.parseJsonToDatabaseOperations(serverCopy)
+        val merged = NoteMergeHelper.mergeBlocks(
+            noteId = "groceries",
+            localBlocks = localBlocks,
+            remoteUpserts = server.blockUpserts,
+            remoteDeletions = server.blockDeletions,
+            remoteIsNewer = false
+        )
+
+        val alreadyOnServer = serverAlreadyHasMergedNote(
+            localMetadata = server.metadataUpsert.copy(selfHostSyncedAt = 1),
+            remoteMetadata = server.metadataUpsert,
+            mergedMetadata = server.metadataUpsert,
+            mergedBlocks = merged.blocks,
+            remoteUpserts = server.blockUpserts,
+            remoteDeletions = server.blockDeletions
+        )
+
+        assertTrue(alreadyOnServer)
+    }
+
     private fun migrationTestHelperFor(databaseFileName: String) = MigrationTestHelper(
         schemaDirectoryPath = schemaDirectory,
         databasePath = workingDirectory.resolve(databaseFileName),
         driver = BundledSQLiteDriver(),
         databaseClass = AppDatabase::class
     )
-
-    private fun SQLiteConnection.insertNote(noteId: String, spaceId: String, updatedAt: Long = 1, selfHostSyncedAt: Long = 0) {
-        execSQL(
-            "INSERT INTO notes_metadata (noteId, title, isDaily, createdAt, updatedAt, filePath, snippet, isFavorite, " +
-                "isSubNote, showWordCount, sortOrder, isTemplate, selfHostSyncedAt, spaceId, kind, titleUpdatedAt, " +
-                "folderUpdatedAt, iconUpdatedAt, favoriteUpdatedAt, coverImageUpdatedAt, wordCountUpdatedAt) " +
-                "VALUES ('$noteId', 'Maya', 0, 1, $updatedAt, '', '', 0, 0, 0, 0, 0, $selfHostSyncedAt, '$spaceId', 'NOTE', 0, 0, 0, 0, 0, 0)"
-        )
-    }
-
-    private fun SQLiteConnection.insertBlock(
-        blockId: String,
-        noteId: String,
-        blockDataJson: String,
-        isDeleted: Boolean,
-        displayOrder: Int = 0
-    ) {
-        execSQL(
-            "INSERT INTO note_blocks (blockId, noteId, displayOrder, blockDataJson, updatedAt, isDeleted) " +
-                "VALUES ('$blockId', '$noteId', $displayOrder, '$blockDataJson', 1, ${if (isDeleted) 1 else 0})"
-        )
-    }
 
     private fun SQLiteConnection.textInFirstRow(sql: String): String =
         prepare(sql).use { statement ->
@@ -193,6 +219,20 @@ class AppDatabaseMigrationTest {
                 while (statement.step()) add(List(statement.getColumnCount()) { column -> statement.getText(column) })
             }
         }
+
+    private fun SQLiteConnection.blocksOfNote(noteId: String): List<NoteBlockEntity> =
+        textRows("SELECT blockId, position, movedAt, blockDataJson, updatedAt, isDeleted FROM note_blocks WHERE noteId = '$noteId'")
+            .map { row ->
+                NoteBlockEntity(
+                    blockId = row[0],
+                    noteId = noteId,
+                    position = row[1],
+                    movedAt = row[2].toLong(),
+                    blockDataJson = row[3],
+                    updatedAt = row[4].toLong(),
+                    isDeleted = row[5] == "1"
+                )
+            }
 
     private fun exportedSchemaVersions(): List<Int> =
         schemaDirectory

@@ -9,7 +9,9 @@ import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.blockposition.evenlySpreadPositions
+import com.emberr.domain.blockposition.isUsablePosition
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TestNoteBlocks
@@ -86,6 +88,24 @@ class NotePayloadRoundTripTest {
             assertEquals(entities[index].updatedAt, restored.updatedAt)
             assertTrue(!restored.isDeleted)
         }
+    }
+
+    @Test
+    fun aNoteSavedOnTheServerByAnOlderAppKeepsItsBlockOrderContentAndEditTimesAndCountsAsNeverMoved() {
+        val versionTwoPayload = """
+            {"schemaVersion":2,"noteId":"note-1","title":"Shopping list","createdAt":1000,"updatedAt":2000,"filePath":"",
+            "blocks":[{"blockId":"bread","displayOrder":2,"updatedAt":300,"content":{"type":"text","id":"bread","text":"Bread"}},
+            {"blockId":"milk","displayOrder":0,"updatedAt":100,"content":{"type":"text","id":"milk","text":"Milk"}},
+            {"blockId":"apples","displayOrder":1,"updatedAt":200,"content":{"type":"text","id":"apples","text":"Apples"}}]}
+        """.trimIndent()
+
+        val blocks = NoteJsonParser.parseJsonToDatabaseOperations(versionTwoPayload).blockUpserts
+
+        assertEquals(listOf("milk", "apples", "bread"), blocks.sortedWith(byPositionThenBlockId).map { it.blockId })
+        assertTrue(blocks.all { isUsablePosition(it.position) })
+        assertEquals(setOf(0L), blocks.mapTo(HashSet()) { it.movedAt })
+        assertEquals(mapOf("milk" to 100L, "apples" to 200L, "bread" to 300L), blocks.associate { it.blockId to it.updatedAt })
+        assertEquals("""{"type":"text","id":"milk","text":"Milk"}""", blocks.single { it.blockId == "milk" }.blockDataJson)
     }
 
     @Test

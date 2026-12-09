@@ -2,11 +2,22 @@ package com.emberr.domain.selfhost.translation
 
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.blockposition.positionsForBlocksInOrder
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.people.kindRecognizingPersonNote
 import com.emberr.domain.selfhost.sync.PreparedSyncOperations
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+
+private const val FIRST_NOTE_FORMAT_WITH_BLOCK_POSITIONS = 3
+
+@Serializable
+private data class NotePayloadFormat(val schemaVersion: Int = 1)
 
 object NoteJsonParser {
 
@@ -15,9 +26,12 @@ object NoteJsonParser {
         coerceInputValues = true
     }
 
+    private val byDisplayOrderThenBlockId =
+        compareBy<VersionTwoNoteBlockPayload> { it.displayOrder }.thenBy { it.blockId }
+
     fun parseJsonToDatabaseOperations(jsonString: String): PreparedSyncOperations {
         val payload = try {
-            json.decodeFromString(NotePayload.serializer(), jsonString)
+            decodePayload(jsonString)
         } catch (cause: Exception) {
             throw NotePayloadSyncException("Failed to decode note payload JSON", cause)
         }
@@ -85,6 +99,33 @@ object NoteJsonParser {
                 strokes = payload.canvasStrokes
             ).withNoteId(payload.noteId)
         )
+    }
+
+    private fun decodePayload(jsonString: String): NotePayload {
+        val payloadJson = json.parseToJsonElement(jsonString).jsonObject
+        val schemaVersion = json.decodeFromJsonElement(NotePayloadFormat.serializer(), payloadJson).schemaVersion
+        if (schemaVersion >= FIRST_NOTE_FORMAT_WITH_BLOCK_POSITIONS) {
+            return json.decodeFromJsonElement(NotePayload.serializer(), payloadJson)
+        }
+        val blocksJson = payloadJson["blocks"] ?: JsonArray(emptyList())
+        val versionTwoBlocks = json.decodeFromJsonElement(ListSerializer(VersionTwoNoteBlockPayload.serializer()), blocksJson)
+        val payloadWithoutBlocks = JsonObject(payloadJson - "blocks")
+        return json.decodeFromJsonElement(NotePayload.serializer(), payloadWithoutBlocks)
+            .copy(blocks = blocksWithPositions(versionTwoBlocks))
+    }
+
+    private fun blocksWithPositions(versionTwoBlocks: List<VersionTwoNoteBlockPayload>): List<NoteBlockPayload> {
+        val blocksInOrder = versionTwoBlocks.sortedWith(byDisplayOrderThenBlockId)
+        val positionsByBlockId = positionsForBlocksInOrder(blocksInOrder.map { it.blockId })
+        return blocksInOrder.map { block ->
+            NoteBlockPayload(
+                blockId = block.blockId,
+                position = positionsByBlockId.getValue(block.blockId),
+                movedAt = 0,
+                updatedAt = block.updatedAt,
+                content = block.content
+            )
+        }
     }
 
     private fun JsonElement.toDataJson(): String =
