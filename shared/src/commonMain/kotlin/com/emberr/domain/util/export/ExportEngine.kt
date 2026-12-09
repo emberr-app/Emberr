@@ -35,7 +35,7 @@ object ExportEngine {
     )
 
     private fun buildPlainText(blocks: List<NoteBlock>, builder: StringBuilder, personNamesById: Map<String, String>) {
-        blocks.filter { !it.isDeleted }.forEach { block ->
+        blocks.filter { !it.isDeleted }.withColumnRowsStacked().forEach { block ->
             val indent = "\t".repeat(block.indentationLevel)
 
             when (block) {

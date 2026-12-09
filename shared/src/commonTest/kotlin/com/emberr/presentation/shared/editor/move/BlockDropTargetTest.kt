@@ -233,4 +233,53 @@ class BlockDropTargetTest {
         val withEmptyLastLine = listOf(TextBlock(id = "moved", text = "moved", updatedAt = EditTime), text("empty last line"))
         assertNull(dropTargetForMovingOneStep(withEmptyLastLine, setOf("moved"), BlockMoveDirection.Down))
     }
+
+    @Test
+    fun aBlockMovedOneStepAcrossAColumnEdgeLandsAtThatEdgeAndTheRowStaysInPlace() {
+        val blocks = listOf(
+            ColumnsBlock(id = "row"),
+            ColumnBlock(id = "left column", indentationLevel = 1),
+            text("left 1", indentationLevel = 2),
+            text("left 2", indentationLevel = 2),
+            ColumnBlock(id = "right column", indentationLevel = 1),
+            text("right 1", indentationLevel = 2),
+            text("right 2", indentationLevel = 2)
+        )
+
+        assertEquals(
+            listOf("row:0", "left column:1", "left 1:2", "right column:1", "left 2:2", "right 1:2", "right 2:2"),
+            movedOneStep(blocks, "left 2", BlockMoveDirection.Down)?.idsWithIndent()
+        )
+        assertEquals(
+            listOf("row:0", "left column:1", "left 2:2", "left 1:2", "right column:1", "right 1:2", "right 2:2"),
+            movedOneStep(blocks, "left 2", BlockMoveDirection.Up)?.idsWithIndent()
+        )
+    }
+
+    @Test
+    fun aRowMovedUpOneStepGoesAboveTheWholeRowAboveAndBothStayRows() {
+        val blocks = listOf(
+            ColumnsBlock(id = "upper row"),
+            ColumnBlock(id = "upper left column", indentationLevel = 1),
+            text("upper left", indentationLevel = 2),
+            ColumnBlock(id = "upper right column", indentationLevel = 1),
+            text("upper right", indentationLevel = 2),
+            ColumnsBlock(id = "lower row"),
+            ColumnBlock(id = "lower left column", indentationLevel = 1),
+            text("lower left", indentationLevel = 2),
+            ColumnBlock(id = "lower right column", indentationLevel = 1),
+            text("lower right", indentationLevel = 2)
+        )
+
+        val moved = movedOneStep(blocks, "lower row", BlockMoveDirection.Up)
+
+        assertEquals(
+            listOf(
+                "lower row:0", "lower left column:1", "lower left:2", "lower right column:1", "lower right:2",
+                "upper row:0", "upper left column:1", "upper left:2", "upper right column:1", "upper right:2"
+            ),
+            moved?.idsWithIndent()
+        )
+        assertEquals(moved, moved?.let { withValidColumnShape(it, now = DropTime) })
+    }
 }

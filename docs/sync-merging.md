@@ -18,6 +18,7 @@ A note is a list of blocks. Each block is compared with the block that has the s
 - Table block that both devices changed: merge it row by row and column by column (see "Tables").
 - Any other block: the newer block wins.
 - Order: each block keeps its own place (its spot in the note and its indent) and the time it was last moved. For each block, the newer move wins, so two devices moving different blocks keep both moves. If both moved it at the same moment, the newer note wins.
+- Columns: a row of columns is saved as ordinary blocks, a row marker and one column marker per column, each with its own place, moved time and indent, so they merge like any other block. If a merge leaves the shape broken (for example a block between two markers), the note is shown repaired when it opens and saved repaired on the next edit (`withValidColumnShape`).
 
 A canvas is not a block inside the note. It is a note of its own, and each box, arrow and drawn stroke is merged on its own: the newer version of each item wins, so two people moving different boxes both keep their moves.
 

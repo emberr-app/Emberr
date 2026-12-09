@@ -14,6 +14,7 @@ import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.valueAsText
+import com.emberr.domain.model.withColumnRowsStacked
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
@@ -100,7 +101,7 @@ fun generateDesktopPdf(file: File, title: String, blocks: List<NoteBlock>) {
         }
         currentY -= 12f
 
-        for (block in blocks) {
+        for (block in blocks.withColumnRowsStacked()) {
             if (block.isDeleted) continue
             val indent = block.indentationLevel * 20f
             val startX = margin + indent

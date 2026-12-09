@@ -19,9 +19,12 @@ private fun columnHoldingBlock(blocks: List<NoteBlock>, blockId: String): Column
     return indexOfColumnHolding(blockIndex, blocks)?.let { blocks[it] as? ColumnBlock }
 }
 
-internal fun indexOfColumnHolding(blockIndex: Int, blocks: List<NoteBlock>): Int? {
-    var levelOfCurrentBlock = blocks[blockIndex].indentationLevel
-    for (index in blockIndex - 1 downTo 0) {
+internal fun indexOfColumnHolding(blockIndex: Int, blocks: List<NoteBlock>): Int? =
+    indexOfColumnHoldingPlace(blockIndex, blocks[blockIndex].indentationLevel, blocks)
+
+internal fun indexOfColumnHoldingPlace(placeIndex: Int, indentationLevel: Int, blocks: List<NoteBlock>): Int? {
+    var levelOfCurrentBlock = indentationLevel
+    for (index in placeIndex - 1 downTo 0) {
         if (levelOfCurrentBlock == 0) return null
         val blockAbove = blocks[index]
         if (blockAbove.isDeleted || blockAbove.indentationLevel >= levelOfCurrentBlock) continue

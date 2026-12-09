@@ -30,6 +30,7 @@ import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.UnknownBlock
 import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
+import com.emberr.domain.model.withColumnRowsStacked
 import com.emberr.domain.model.highlightColorNameOrNull
 import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
@@ -83,7 +84,7 @@ object NoteMarkdownWriter {
         vaultLinks: VaultLinks? = null,
         marksEmptyLines: Boolean = true
     ): String {
-        val visibleBlocks = blocks.filter { !it.isDeleted }
+        val visibleBlocks = blocks.filter { !it.isDeleted }.withColumnRowsStacked()
         val options = RenderOptions(
             noteTitlesById = noteTitlesById,
             categoryNamesById = categoryNamesById,

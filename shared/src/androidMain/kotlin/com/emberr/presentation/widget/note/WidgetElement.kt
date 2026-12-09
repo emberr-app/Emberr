@@ -33,6 +33,7 @@ import com.emberr.domain.model.highlightColorNameOrNull
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.summaryLine
 import com.emberr.domain.model.valueAsText
+import com.emberr.domain.model.withColumnRowsStacked
 import com.emberr.presentation.shared.components.loadShownBookmarkTitle
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -119,7 +120,7 @@ suspend fun buildElementsFromBlocks(
     val collected = mutableListOf<WidgetElement>()
     var spentRenderCost = 0
 
-    for (block in blocks) {
+    for (block in blocks.withColumnRowsStacked()) {
         if (block.isDeleted) continue
 
         for (element in convertBlockToElements(block, linkedNoteTitles)) {

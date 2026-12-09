@@ -276,7 +276,7 @@ class CrossBlockSelectionState {
             val movesBack = step == SelectionStep.LineUp || step == SelectionStep.CharacterBack
             return movesBack && moveCaretAboveBlocks()
         }
-        rememberGoal(target, step, goalX)
+        rememberGoal(target, step, goalXCarriedInto(target.blockId, from.blockId, goalX))
         goTo(target, host)
         return true
     }
@@ -453,7 +453,7 @@ class CrossBlockSelectionState {
         val movedFocus = offsetInsideBlock?.let { BlockTextPosition(focus.blockId, it) }
             ?: positionInNeighbourBlock(focus, step, goalX, skipsBlocksWithoutText = false)
             ?: return null
-        rememberGoal(movedFocus, step, goalX)
+        rememberGoal(movedFocus, step, goalXCarriedInto(movedFocus.blockId, focus.blockId, goalX))
         return movedFocus
     }
 
@@ -470,13 +470,24 @@ class CrossBlockSelectionState {
         val neighbourId = blockIdsInDirection.firstOrNull { !skipsBlocksWithoutText || host?.textLengthOf(it) != null } ?: return null
         val neighbourField = selectableTextFields[neighbourId]
         val neighbourLength = host?.textLengthOf(neighbourId) ?: 0
+        val cursorXInNeighbour = goalXCarriedInto(neighbourId, from.blockId, cursorX)
         val offsetInNeighbour = when (step) {
             SelectionStep.CharacterForward -> 0
             SelectionStep.CharacterBack -> neighbourLength
-            SelectionStep.LineDown -> neighbourField?.storedOffsetOnOuterLine(onFirstLine = true, windowX = cursorX) ?: 0
-            SelectionStep.LineUp -> neighbourField?.storedOffsetOnOuterLine(onFirstLine = false, windowX = cursorX) ?: neighbourLength
+            SelectionStep.LineDown -> neighbourField?.storedOffsetOnOuterLine(onFirstLine = true, windowX = cursorXInNeighbour) ?: 0
+            SelectionStep.LineUp -> neighbourField?.storedOffsetOnOuterLine(onFirstLine = false, windowX = cursorXInNeighbour) ?: neighbourLength
         }
         return BlockTextPosition(neighbourId, offsetInNeighbour)
+    }
+
+    private fun goalXCarriedInto(blockId: String, fromBlockId: String, goalX: Float?): Float? {
+        if (goalX == null) return null
+        val fromBlock = blockCoordinates[fromBlockId]?.takeIf { it.isAttached } ?: return goalX
+        val toBlock = blockCoordinates[blockId]?.takeIf { it.isAttached } ?: return goalX
+        val fromLeft = fromBlock.positionInWindow().x
+        val toLeft = toBlock.positionInWindow().x
+        val areSideBySide = toLeft >= fromLeft + fromBlock.size.width || fromLeft >= toLeft + toBlock.size.width
+        return if (areSideBySide) goalX - fromLeft + toLeft else goalX
     }
 
     private fun BlockTextPosition.comesBefore(other: BlockTextPosition): Boolean {
