@@ -299,4 +299,6 @@
     <string name="editor_code_search_languages">Cerca linguaggi</string>
     <string name="editor_code_search_languages_with_dots">Cerca linguaggi...</string>
     <string name="editor_code_no_languages_match">Nessun linguaggio corrisponde a "%1$s"</string>
+    <string name="editor_drag_to_move">Trascina per spostare</string>
+    <string name="editor_move_block">Sposta blocco</string>
 </resources>

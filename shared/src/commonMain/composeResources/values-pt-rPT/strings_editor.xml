@@ -50,4 +50,5 @@
     </plurals>
     <string name="editor_document_format_file">FICHEIRO</string>
     <string name="editor_code_placeholder">Escreve ou cola o código...</string>
+    <string name="editor_drag_to_move">Arrasta para mover</string>
 </resources>

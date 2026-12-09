@@ -54,6 +54,7 @@ import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEdit
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
+import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.EditorScreen
 import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
@@ -218,7 +219,10 @@ fun DailyScreen(
     var eventOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
     var eventOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
 
-    SelectionModeObserver(isSelectionMode || GlobalEditorState.clearTextSelectionAcrossBlocks != null, onSelectionModeChange)
+    SelectionModeObserver(
+        isSelectionMode || GlobalEditorState.clearTextSelectionAcrossBlocks != null || GlobalEditorState.isDraggingBlocks,
+        onSelectionModeChange
+    )
 
     KmpBackHandler(enabled = showSettingsMenu) {
         showSettingsMenu = false
@@ -290,6 +294,9 @@ fun DailyScreen(
                 viewModel.splitAtTextAcrossBlocks(range, blockIdsInRange)
             override fun onAdjustIndentationOfBlocks(blockIds: Set<String>, increase: Boolean) =
                 viewModel.adjustIndentationOfBlocks(blockIds, increase)
+            override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
+            override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
+                viewModel.moveBlocks(blockIds, target)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
             override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = viewModel.updateReminder(id, timestamp, allDay)
             override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
@@ -549,6 +556,7 @@ fun DailyScreen(
                             topBarClearancePx = with(density) { editorTopContentPadding.toPx() },
                             listState = pageListState,
                             selectedBlockIds = selectedBlockIds,
+                            onClearSelection = { viewModel.clearSelection() },
                             onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
                             onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
                             mobileMenuState = mobileMenuState,

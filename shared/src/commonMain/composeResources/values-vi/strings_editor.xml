@@ -306,4 +306,6 @@
     <string name="editor_code_search_languages">Tìm ngôn ngữ</string>
     <string name="editor_code_search_languages_with_dots">Tìm ngôn ngữ...</string>
     <string name="editor_code_no_languages_match">Không có ngôn ngữ nào khớp với "%1$s"</string>
+    <string name="editor_drag_to_move">Kéo để di chuyển</string>
+    <string name="editor_move_block">Di chuyển khối</string>
 </resources>

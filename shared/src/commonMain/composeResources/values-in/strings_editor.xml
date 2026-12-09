@@ -306,4 +306,6 @@
     <string name="editor_code_search_languages">Cari bahasa</string>
     <string name="editor_code_search_languages_with_dots">Cari bahasa...</string>
     <string name="editor_code_no_languages_match">Tidak ada bahasa yang cocok dengan "%1$s"</string>
+    <string name="editor_drag_to_move">Seret untuk memindahkan</string>
+    <string name="editor_move_block">Pindahkan blok</string>
 </resources>

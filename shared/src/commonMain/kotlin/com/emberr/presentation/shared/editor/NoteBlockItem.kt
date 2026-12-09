@@ -126,6 +126,7 @@ import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
 import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 import com.emberr.presentation.shared.editor.markdown.copyEmberrMarkdown
 import com.emberr.presentation.shared.editor.markdown.inlineMarkdownOf
+import com.emberr.presentation.shared.editor.move.inBlockGutter
 import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
 import com.emberr.ui.theme.LocalAppIsDark
@@ -205,6 +206,7 @@ fun NoteBlockItem(
     onRightClick: ((Offset) -> Unit)? = null,
     onShiftClick: ((String) -> Unit)? = null,
     trailingLabel: String? = null,
+    dragHandle: (@Composable (placement: Modifier) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val focusRequester = remember { FocusRequester() }
@@ -698,6 +700,19 @@ fun NoteBlockItem(
             horizontalPadding = 8.dp + desktopExtraPadding,
             onToggleSelection = { actions.onToggleSelection(block.id) }
         )
+
+        if (dragHandle != null) {
+            val firstTextLineHeight = textLayoutResult
+                ?.takeIf { isTextBased && block !is CodeBlock && it.lineCount > 0 }
+                ?.let { with(density) { it.getLineBottom(0).toDp() } }
+            dragHandle(
+                Modifier.inBlockGutter(
+                    contentStart = startPadding + blockBackgroundSideRoom(background),
+                    firstLineTop = internalVerticalPadding + blockBackgroundTopRoom(background),
+                    firstLineHeight = firstTextLineHeight
+                )
+            )
+        }
     }
 }
 

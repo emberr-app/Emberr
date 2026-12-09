@@ -310,4 +310,6 @@
     <string name="editor_code_search_languages">भाषाएँ खोजें</string>
     <string name="editor_code_search_languages_with_dots">भाषाएँ खोजें...</string>
     <string name="editor_code_no_languages_match">"%1$s" से कोई भाषा मेल नहीं खाती</string>
+    <string name="editor_drag_to_move">ले जाने के लिए खींचें</string>
+    <string name="editor_move_block">ब्लॉक ले जाएँ</string>
 </resources>
