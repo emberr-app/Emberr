@@ -306,4 +306,6 @@
     <string name="editor_code_search_languages">言語を検索</string>
     <string name="editor_code_search_languages_with_dots">言語を検索...</string>
     <string name="editor_code_no_languages_match">「%1$s」に一致する言語はありません</string>
+    <string name="editor_drag_to_move">ドラッグして移動</string>
+    <string name="editor_move_block">ブロックを移動</string>
 </resources>

@@ -310,4 +310,6 @@
     <string name="editor_code_search_languages">Dillerde ara</string>
     <string name="editor_code_search_languages_with_dots">Dillerde ara...</string>
     <string name="editor_code_no_languages_match">"%1$s" ile eşleşen dil yok</string>
+    <string name="editor_drag_to_move">Taşımak için sürükleyin</string>
+    <string name="editor_move_block">Bloğu taşı</string>
 </resources>

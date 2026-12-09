@@ -97,6 +97,7 @@ import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEdit
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
+import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
 import com.emberr.presentation.calendar.EventEditorSheetHost
 import com.emberr.presentation.people.PersonView
@@ -248,6 +249,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val WordCountPillShape = RoundedCornerShape(20.dp)
+private val DesktopNoteSideRoomForDragHandle = 20.dp
 
 private object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}
@@ -361,6 +363,8 @@ fun NoteScreen(
     val shownNoteWidth = noteWidthBeingDragged ?: desktopNoteWidth
     val noteContentMaxWidth =
         if (customHeader == null && isDesktopPlatform && shownNoteWidth < SyncConstants.FULL_DESKTOP_NOTE_WIDTH) shownNoteWidth.dp else Dp.Unspecified
+    val noteSidePadding =
+        if (customHeader == null && isDesktopPlatform) maxOf(extraBlockSidePadding, DesktopNoteSideRoomForDragHandle) else extraBlockSidePadding
     var showNoteLinkMenu by remember { mutableStateOf(false) }
     var showCanvasLinkMenu by remember { mutableStateOf(false) }
     var showDatabaseLinkMenu by remember { mutableStateOf(false) }
@@ -398,7 +402,7 @@ fun NoteScreen(
     val showToolbar = !isSelectionMode && !isSearchActive && GlobalEditorState.focusedFieldsHidingToolbar == 0 &&
         (isKeyboardOpen || isDesktopPlatform || mobileMenuState != MobileMenuState.MAIN)
 
-    SelectionModeObserver(isSelectionMode, onSelectionModeChange)
+    SelectionModeObserver(isSelectionMode || GlobalEditorState.isDraggingBlocks, onSelectionModeChange)
 
     KmpBackHandler(enabled = isSelectionMode) {
         viewModel.clearSelection()
@@ -547,6 +551,9 @@ fun NoteScreen(
                 viewModel.splitAtTextAcrossBlocks(range, blockIdsInRange)
             override fun onAdjustIndentationOfBlocks(blockIds: Set<String>, increase: Boolean) =
                 viewModel.adjustIndentationOfBlocks(blockIds, increase)
+            override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
+            override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
+                viewModel.moveBlocks(blockIds, target)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
             override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = viewModel.updateReminder(id, timestamp, allDay)
             override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
@@ -747,7 +754,8 @@ fun NoteScreen(
                             onTitleChange = { viewModel.updateTitle(it) },
                             onIconClick = { showIconOptions = true },
                             onTitlePositioned = { titleTopPx = it.positionInRoot().y },
-                            contentMaxWidth = noteContentMaxWidth
+                            contentMaxWidth = noteContentMaxWidth,
+                            sidePadding = noteSidePadding
                         )
                     },
                     modifier = Modifier
@@ -760,7 +768,7 @@ fun NoteScreen(
                     emptyNotePlaceholder = emptyNotePlaceholder,
                     singleTapStartsTyping = true,
                     contentMaxWidth = noteContentMaxWidth,
-                    extraBlockSidePadding = extraBlockSidePadding
+                    extraBlockSidePadding = noteSidePadding
                 )
 
 
@@ -1113,7 +1121,8 @@ private fun NoteHeader(
     onTitleChange: (String) -> Unit,
     onIconClick: () -> Unit,
     onTitlePositioned: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit = {},
-    contentMaxWidth: Dp = Dp.Unspecified
+    contentMaxWidth: Dp = Dp.Unspecified,
+    sidePadding: Dp = 0.dp
 ) {
     val topPadding by animateDpAsState(
         targetValue = if (noteIcon != null) 48.dp else 16.dp,
@@ -1149,6 +1158,7 @@ private fun NoteHeader(
                                 .align(Alignment.BottomCenter)
                                 .centeredWithMaxWidth(contentMaxWidth)
                                 .fillMaxWidth()
+                                .padding(horizontal = sidePadding)
                         ) {
                             Box(
                                 modifier = Modifier
@@ -1194,6 +1204,7 @@ private fun NoteHeader(
                         .align(Alignment.BottomCenter)
                         .centeredWithMaxWidth(contentMaxWidth)
                         .fillMaxWidth()
+                        .padding(horizontal = sidePadding)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1224,6 +1235,7 @@ private fun NoteHeader(
             modifier = Modifier
                 .centeredWithMaxWidth(contentMaxWidth)
                 .fillMaxWidth()
+                .padding(horizontal = sidePadding)
                 .padding(horizontal = if (isDesktopPlatform) 35.dp else 19.dp)
         ) {
             Spacer(modifier = Modifier.height(topPadding))

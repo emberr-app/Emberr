@@ -43,6 +43,7 @@ import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEdit
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
+import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.EditorScreen
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import com.emberr.presentation.shared.editor.GlobalEditorState
@@ -59,6 +60,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+private val DesktopDailySideRoomForDragHandle = 20.dp
 
 /**
  * Single-day daily editor pane. The caller selects the day via viewModel.selectDate(date);
@@ -210,6 +213,9 @@ fun DailyEditorPane(
                 viewModel.splitAtTextAcrossBlocks(range, blockIdsInRange)
             override fun onAdjustIndentationOfBlocks(blockIds: Set<String>, increase: Boolean) =
                 viewModel.adjustIndentationOfBlocks(blockIds, increase)
+            override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
+            override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
+                viewModel.moveBlocks(blockIds, target)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
             override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = viewModel.updateReminder(id, timestamp, allDay)
             override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
@@ -387,6 +393,7 @@ fun DailyEditorPane(
             },
             bottomContentPadding = bottomContentPadding,
             topContentPadding = editorTopPadding,
+            extraBlockSidePadding = if (isDesktopPlatform) DesktopDailySideRoomForDragHandle else 0.dp,
             modifier = Modifier.fillMaxSize().hazeSource(state = hazeState),
             onUndo = { viewModel.undo() },
             onRedo = { viewModel.redo() },

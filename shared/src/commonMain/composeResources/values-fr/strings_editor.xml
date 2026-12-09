@@ -310,4 +310,6 @@
     <string name="editor_code_search_languages">Rechercher des langages</string>
     <string name="editor_code_search_languages_with_dots">Rechercher des langages...</string>
     <string name="editor_code_no_languages_match">Aucun langage ne correspond à « %1$s »</string>
+    <string name="editor_drag_to_move">Faites glisser pour déplacer</string>
+    <string name="editor_move_block">Déplacer le bloc</string>
 </resources>

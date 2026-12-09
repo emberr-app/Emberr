@@ -124,6 +124,8 @@ import com.emberr.presentation.shared.editor.markdown.endsOnNewLine
 import com.emberr.presentation.shared.editor.markdown.pasteBlocksIntoBlock
 import com.emberr.presentation.shared.editor.markdown.readsAsMarkdown
 import com.emberr.presentation.shared.editor.markdown.startsOnNewLine
+import com.emberr.presentation.shared.editor.move.BlockDropTarget
+import com.emberr.presentation.shared.editor.move.blocksAfterDrop
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.selection.TextCaret
@@ -1712,6 +1714,17 @@ abstract class BaseEditorViewModel(
             }
         }
         scheduleAutosave()
+    }
+
+    fun canMoveBlock(blockId: String): Boolean = !isVirtualOccurrence(blockId)
+
+    fun moveBlocks(blockIds: Set<String>, target: BlockDropTarget): Boolean {
+        val blocksBeforeMove = _blocks.value
+        val now = System.currentTimeMillis()
+        modifyBlocks { list -> blocksAfterDrop(list, blockIds, target, now) }
+        val hasMoved = _blocks.value != blocksBeforeMove
+        if (hasMoved) scheduleAutosave()
+        return hasMoved
     }
 
     fun adjustIndentationForSelectedBlocks(increment: Boolean) = adjustIndentationOfBlocks(_selectedBlockIds.value, increment)

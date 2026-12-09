@@ -306,4 +306,6 @@
     <string name="editor_code_search_languages">언어 검색</string>
     <string name="editor_code_search_languages_with_dots">언어 검색...</string>
     <string name="editor_code_no_languages_match">"%1$s"와(과) 일치하는 언어 없음</string>
+    <string name="editor_drag_to_move">드래그해서 이동</string>
+    <string name="editor_move_block">블록 이동</string>
 </resources>

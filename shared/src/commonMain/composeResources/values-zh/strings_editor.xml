@@ -306,4 +306,6 @@
     <string name="editor_code_search_languages">搜索语言</string>
     <string name="editor_code_search_languages_with_dots">搜索语言...</string>
     <string name="editor_code_no_languages_match">没有与“%1$s”匹配的语言</string>
+    <string name="editor_drag_to_move">拖动以移动</string>
+    <string name="editor_move_block">移动块</string>
 </resources>

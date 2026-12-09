@@ -13,6 +13,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEd
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockEditor
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
+import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.selection.TextCaret
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +55,8 @@ interface EditorActions {
     fun onPasteOverTextAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, pastedText: String): TextCaret? = null
     fun onSplitAtTextAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>): TextCaret? = null
     fun onAdjustIndentationOfBlocks(blockIds: Set<String>, increase: Boolean) {}
+    fun canMoveBlock(blockId: String): Boolean = false
+    fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget): Boolean = false
     fun onToggleFormatAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, format: String) {}
     fun onToggleSelection(id: String)
     fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?)

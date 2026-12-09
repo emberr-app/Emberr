@@ -13,6 +13,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -125,6 +128,12 @@ import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrame
 import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHost
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
+import com.emberr.presentation.shared.editor.move.BlockDragHandle
+import com.emberr.presentation.shared.editor.move.BlockDraggedCopy
+import com.emberr.presentation.shared.editor.move.BlockDropLine
+import com.emberr.presentation.shared.editor.move.blockDragAppearance
+import com.emberr.presentation.shared.editor.move.movesDraggedBlocks
+import com.emberr.presentation.shared.editor.move.rememberBlockDragState
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionBar
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
@@ -386,7 +395,8 @@ fun EditorScreen(
     var pendingCaretAfterEdit by remember { mutableStateOf<TextCaret?>(null) }
     var crossBlockMenuPositionInEditor by remember { mutableStateOf<Offset?>(null) }
 
-    val wrappedActions = remember(actions) {
+    val blockDragState = rememberBlockDragState(listState)
+    val wrappedActions = remember(actions, blockDragState) {
         object : EditorActions by actions {
             override fun onPasteMarkdown(blockId: String, replacedStart: Int, replacedEnd: Int, markdown: String): TextCaret? =
                 actions.onPasteMarkdown(blockId, replacedStart, replacedEnd, markdown)?.also { pendingCaretAfterEdit = it }
@@ -409,6 +419,7 @@ fun EditorScreen(
             override fun onDeleteAtEndOfText(id: String): TextCaret? =
                 actions.onDeleteAtEndOfText(id)?.also { pendingCaretAfterEdit = it }
             override fun onToggleSelection(id: String) {
+                if (id == blockDragState.idOfSelectedBlockBeingHeld) return
                 selectionAnchorBlockId = id
                 actions.onToggleSelection(id)
             }
@@ -705,6 +716,10 @@ fun EditorScreen(
     val crossBlockSelection = remember { CrossBlockSelectionState() }
     val blockIdsInOrder = remember(blocks) { blocks.map { it.id } }
     SideEffect { crossBlockSelection.blockIdsInOrder = blockIdsInOrder }
+    SideEffect {
+        blockDragState.shownBlocks = blocks
+        blockDragState.topInsetPx = topBarClearancePx
+    }
     var localSelectionRequest by remember { mutableStateOf<SelectionRequest?>(null) }
     LaunchedEffect(selectionRequest?.nonce) { localSelectionRequest = null }
     val clipboardManager = LocalClipboardManager.current
@@ -901,7 +916,8 @@ fun EditorScreen(
                     GlobalEditorState.currentlyFocusedBlockId = null
                     localFocusRequest = null
                     showSlashMenu = false
-                }
+                },
+                isOnBlockDragHandle = blockDragState::isOnDragHandle
             )
             .drawBlockSelectionBox(crossBlockSelection, selectionBoxColor)
     } else {
@@ -911,6 +927,14 @@ fun EditorScreen(
             topInsetPx = topBarClearancePx,
             isBlockSelectionActive = { latestSelectedBlockIds.isNotEmpty() }
         )
+    }
+
+    if (!isDesktopPlatform && blockDragState.isDragging) {
+        DisposableEffect(Unit) {
+            GlobalEditorState.isDraggingBlocks = true
+            latestOnClearSelection()
+            onDispose { GlobalEditorState.isDraggingBlocks = false }
+        }
     }
 
     if (!isDesktopPlatform) {
@@ -1076,6 +1100,13 @@ fun EditorScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
+                    .movesDraggedBlocks(
+                        state = blockDragState,
+                        selectedBlockIds = { latestSelectedBlockIds },
+                        canMoveBlock = { blockId -> latestWrappedActions.canMoveBlock(blockId) }
+                    ) { blockIds, target ->
+                        latestWrappedActions.onMoveBlocks(blockIds, target)
+                    }
                     .then(crossBlockDragModifier)
                     .pointerInput(singleTapStartsTyping) {
                         detectTapGestures(
@@ -1161,11 +1192,18 @@ fun EditorScreen(
                                 drawRoundRect(wholeBlockSelectionTint, cornerRadius = CornerRadius(8.dp.toPx()))
                             }
                         }
+                    val blockHoverSource = remember { MutableInteractionSource() }
+                    val isBlockHovered by blockHoverSource.collectIsHoveredAsState()
+                    val showsDragHandle = isDesktopPlatform && isBlockHovered && !blockDragState.isDragging &&
+                        wrappedActions.canMoveBlock(block.id)
+                    val blockIdsToMove = { if (block.id in latestSelectedBlockIds) latestSelectedBlockIds else setOf(block.id) }
                     Box(
                         modifier = Modifier
                             .centeredWithMaxWidth(contentMaxWidth)
                             .fillMaxWidth()
                             .padding(horizontal = extraBlockSidePadding)
+                            .then(if (isDesktopPlatform) Modifier.hoverable(blockHoverSource) else Modifier)
+                            .blockDragAppearance(blockDragState, block.id)
                             .drawCalloutFrames(calloutFrames[index], MaterialTheme.colorScheme.surface)
                             .then(crossBlockSelectionModifier)
                     ) {
@@ -1199,7 +1237,12 @@ fun EditorScreen(
                             validNoteIds = validNoteIds,
                             onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
                             onShiftClick = selectBlockRangeTo,
-                            trailingLabel = trailingLabelFor?.invoke(block)
+                            trailingLabel = trailingLabelFor?.invoke(block),
+                            dragHandle = if (showsDragHandle) {
+                                { placement -> BlockDragHandle(block.id, blockDragState, blockIdsToMove, placement) }
+                            } else {
+                                null
+                            }
                         )
                     }
                 }
@@ -1220,6 +1263,9 @@ fun EditorScreen(
                 }
             }
         }
+
+        BlockDropLine(blockDragState, contentMaxWidth, extraBlockSidePadding)
+        BlockDraggedCopy(blockDragState)
 
         if (emptyContent != null) {
             val hasNothingButOneBlankLine = blocks.size == 1 &&
