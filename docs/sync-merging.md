@@ -17,7 +17,7 @@ A note is a list of blocks. Each block is compared with the block that has the s
 - Text block, or a Text property, that both devices changed: merge the text (see below).
 - Table block that both devices changed: merge it row by row and column by column (see "Tables").
 - Any other block: the newer block wins.
-- Order: the newer note decides it.
+- Order: each block keeps its own place (its spot in the note and its indent) and the time it was last moved. For each block, the newer move wins, so two devices moving different blocks keep both moves. If both moved it at the same moment, the newer note wins.
 
 A canvas is not a block inside the note. It is a note of its own, and each box, arrow and drawn stroke is merged on its own: the newer version of each item wins, so two people moving different boxes both keep their moves.
 
@@ -43,7 +43,7 @@ How it works:
 - One device deleted text and the other typed inside it: keep the delete and the new typing.
 - Both changed the same word differently: the newer one wins that word only.
 - Too many words in conflict: skip the merge and let the newer block win.
-- Bold and links follow the text. The other fields (block type, checked, indent) come from the newer block.
+- Bold and links follow the text. The other fields (block type, checked) come from the newer block. The indent is part of the block's place, so it follows the Order rule.
 - The merged block gets `updatedAt` of the newest side plus 1, so it beats both originals on every device.
 
 The code is in `BlockTextMerge.kt`.
@@ -110,15 +110,16 @@ A base is deleted when its block is deleted. Notes that already existed when the
 
 **LAN** uses `sync/NoteMergeHelper.kt`. The desktop is the server and the phone is the client. The phone sends its changes and the desktop merges them, then the phone fetches the desktop's changes and merges them. A note gets its first base on its first LAN sync after the update.
 
-## Known problems
+## Known limitations
 
 - If you keep typing in a paragraph while a merge changes it, your typing can overwrite the merge. The editor waits for a typing pause before it reloads from sync, but this case is not fixed.
 - Properties other than Text (phone, email, link, number, formula, dates, tags, people) are not merged. The newer one wins.
 - Text inside one canvas box is not merged by word. The newer version of that box wins.
-- Block order in a note is decided by the newer note.
+- Two devices moving the same block before syncing keep only the newer move.
 - Two devices changing the same part of a database view (for example both reordering rows) keep only the newer change.
 - When two devices both reorder the same table before syncing, only the newer device's order is kept. Nothing is deleted.
 - Older app versions cannot sync tables with ids. The sync versions were raised (LAN 4, self-host manifest 3, note payload 2), so they ask for an update.
+- Older app versions can't sync block places. The sync versions were raised again (LAN 5, self-host manifest 4, note payload 3), so they ask for an update.
 
 ## Tests
 
