@@ -89,7 +89,7 @@ class StarterContentSyncTest {
             remoteUpserts = listOf(blockEntity(welcomeLine("My own notes", laptopEditedAt))),
             remoteDeletions = emptyList(),
             remoteIsNewer = true
-        ).blocks
+        )
 
         assertEquals(laptopEditedAt, merged.single().updatedAt)
     }

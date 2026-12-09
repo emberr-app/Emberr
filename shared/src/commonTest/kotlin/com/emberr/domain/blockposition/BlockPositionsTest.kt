@@ -30,6 +30,7 @@ class BlockPositionsTest {
             first = newFirst
             last = newLast
         }
+        assertTrue(last.length <= 12, "$last grew too long after 300 appends")
     }
 
     @Test

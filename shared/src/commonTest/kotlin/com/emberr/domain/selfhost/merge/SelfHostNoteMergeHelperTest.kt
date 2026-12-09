@@ -72,7 +72,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(tableEntity(remoteTable)),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         val mergedTable = decoded(merged.single()) as DatabaseBlock
         assertEquals(listOf(tagsColumn, nameColumn), mergedTable.columns)
@@ -87,7 +87,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = emptyList(),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals("mine only", decodedText(merged.single()))
     }
@@ -100,7 +100,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(blockEntity("block-1", "theirs", 200L)),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals("theirs", decodedText(merged.single()))
     }
@@ -113,7 +113,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(blockEntity("block-1", "theirs", 100L)),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals("mine", decodedText(merged.single()))
     }
@@ -126,7 +126,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(blockEntity("block-1", "theirs", 100L)),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals("mine", decodedText(merged.single()))
     }
@@ -139,7 +139,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = emptyList(),
             remoteDeletions = listOf(BlockTombstone("block-1", deletedAt = 100L)),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertTrue(merged.single().isDeleted)
     }
@@ -152,7 +152,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = emptyList(),
             remoteDeletions = listOf(BlockTombstone("block-1", deletedAt = 100L)),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertTrue(!merged.single().isDeleted)
         assertEquals("edited after the delete", decodedText(merged.single()))
@@ -166,7 +166,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = emptyList(),
             remoteDeletions = listOf(BlockTombstone("block-1", deletedAt = 200L)),
             remoteIsNewer = false
-        ).blocks
+        )
 
         val tombstoned = decoded(merged.single())
 
@@ -182,7 +182,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = emptyList(),
             remoteDeletions = listOf(BlockTombstone("block-unknown", deletedAt = 200L)),
             remoteIsNewer = false
-        ).blocks
+        )
 
         val tombstoned = decoded(merged.single())
 
@@ -209,7 +209,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = emptyList(),
             remoteDeletions = listOf(BlockTombstone("block-1", deletedAt = 200L)),
             remoteIsNewer = false
-        ).blocks
+        )
 
         val tombstoned = decoded(merged.single())
 
@@ -231,7 +231,7 @@ class SelfHostNoteMergeHelperTest {
             ),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals(listOf("block-mine"), merged.map { it.blockId })
     }
@@ -244,7 +244,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(blockEntity("block-1", "theirs", 200L)),
             remoteDeletions = listOf(BlockTombstone("block-1", deletedAt = 300L)),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertTrue(merged.single().isDeleted)
         assertEquals(300L, merged.single().updatedAt)
@@ -268,7 +268,7 @@ class SelfHostNoteMergeHelperTest {
             ),
             remoteDeletions = emptyList(),
             remoteIsNewer = true
-        ).blocks
+        )
 
         assertEquals(listOf("block-a", "block-x", "block-y", "block-b", "block-c"), merged.map { it.blockId })
         assertEquals(listOf("F", "M", "Q", "V", "k"), merged.map { it.position })
@@ -280,7 +280,7 @@ class SelfHostNoteMergeHelperTest {
         val local = blockEntity("block-a", "Buy oat milk and bread", updatedAt = 200L)
         val remote = blockEntity("block-a", "Buy milk and bread, and eggs", updatedAt = 300L)
 
-        val mergeResult = NoteMergeHelper.mergeBlocks(
+        val merged = NoteMergeHelper.mergeBlocks(
             noteId = noteId,
             localBlocks = listOf(local),
             remoteUpserts = listOf(remote),
@@ -289,8 +289,8 @@ class SelfHostNoteMergeHelperTest {
             bases = mapOf("block-a" to BlockMergeBaseEntity(noteId, "block-a", base.blockDataJson, base.updatedAt))
         )
 
-        assertEquals("Buy oat milk and bread, and eggs", decodedText(mergeResult.blocks.single()))
-        assertEquals(301L, mergeResult.blocks.single().updatedAt)
+        assertEquals("Buy oat milk and bread, and eggs", decodedText(merged.single()))
+        assertEquals(301L, merged.single().updatedAt)
     }
 
     private fun blocksABCD(movedBlock: NoteBlockEntity) = listOf(
@@ -308,7 +308,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = blocksABCD(movedBlock = blockEntity("block-d", "d", 100L, position = "8", movedAt = 200L)),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals(listOf("block-d", "block-b", "block-c", "block-a"), merged.map { it.blockId })
         assertEquals(200L, merged.first().movedAt)
@@ -322,7 +322,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = blocksABCD(movedBlock = blockEntity("block-a", "a", 100L, position = "x", movedAt = 300L)),
             remoteDeletions = emptyList(),
             remoteIsNewer = false
-        ).blocks
+        )
 
         assertEquals(listOf("block-b", "block-c", "block-d", "block-a"), merged.map { it.blockId })
         assertEquals(300L, merged.last().movedAt)
@@ -336,7 +336,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(blockEntity("block-1", "passport", 400L)),
             remoteDeletions = emptyList(),
             remoteIsNewer = true
-        ).blocks
+        )
 
         val mergedBlock = decoded(merged.single()) as TextBlock
         assertEquals("passport", mergedBlock.text)
@@ -352,7 +352,7 @@ class SelfHostNoteMergeHelperTest {
             remoteUpserts = listOf(blockEntity("block-1", "milk", 100L, position = "x")),
             remoteDeletions = emptyList(),
             remoteIsNewer = true
-        ).blocks
+        )
 
         assertEquals("x", merged.single().position)
     }
@@ -372,7 +372,7 @@ class SelfHostNoteMergeHelperTest {
             ),
             remoteDeletions = emptyList(),
             remoteIsNewer = true
-        ).blocks
+        )
 
         assertEquals(listOf("block-a", "block-b", "block-new"), merged.map { it.blockId })
         assertEquals("F", merged.first().position)

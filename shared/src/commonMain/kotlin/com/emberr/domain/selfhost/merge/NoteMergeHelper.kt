@@ -21,10 +21,6 @@ import com.emberr.domain.sync.merge.positionsForBlocksWithoutPosition
 import kotlinx.serialization.json.Json
 import kotlin.collections.forEach
 
-data class MergedNoteBlocks(
-    val blocks: List<NoteBlockEntity>
-)
-
 object NoteMergeHelper {
 
     private val blockJson = Json { ignoreUnknownKeys = true }
@@ -40,7 +36,7 @@ object NoteMergeHelper {
         remoteDeletions: List<BlockTombstone>,
         remoteIsNewer: Boolean,
         bases: Map<String, BlockMergeBaseEntity> = emptyMap()
-    ): MergedNoteBlocks {
+    ): List<NoteBlockEntity> {
         val safeLocalBlocks = localBlocks.filterOwnedBy(noteId, "local")
         val safeRemoteUpserts = remoteUpserts.filterOwnedBy(noteId, "remote")
 
@@ -49,9 +45,13 @@ object NoteMergeHelper {
 
         safeRemoteUpserts.forEach { remoteBlock ->
             val localBlock = merged[remoteBlock.blockId]
+            val decodedLocalBlock = localBlock?.let { decodeAnyBlockOrNull(it.blockDataJson) }
+            val decodedRemoteBlock = localBlock?.let { decodeAnyBlockOrNull(remoteBlock.blockDataJson) }
             val mergedDatabaseBlock = localBlock?.let { mergedDatabaseBlockOrNull(it, remoteBlock) }
             val mergedTextBlock = if (mergedDatabaseBlock == null) {
-                localBlock?.let { mergedTextBlockOrNull(bases[remoteBlock.blockId], it, remoteBlock) }
+                localBlock?.let {
+                    mergedTextBlockOrNull(bases[remoteBlock.blockId], it, remoteBlock, decodedLocalBlock, decodedRemoteBlock)
+                }
             } else {
                 null
             }
@@ -70,7 +70,9 @@ object NoteMergeHelper {
                 merged[remoteBlock.blockId] = withNewerPlace(
                     contentBlock = merged.getValue(remoteBlock.blockId),
                     localBlock = localBlock,
+                    decodedLocalBlock = decodedLocalBlock,
                     remoteBlock = remoteBlock,
+                    decodedRemoteBlock = decodedRemoteBlock,
                     localNoteIsNewer = !remoteIsNewer
                 )
             }
@@ -96,33 +98,37 @@ object NoteMergeHelper {
         }
 
         val (deletedBlocks, liveBlocks) = merged.values.partition { it.isDeleted }
-        return MergedNoteBlocks(blocks = liveBlocks.sortedWith(byPositionThenBlockId) + deletedBlocks)
+        return liveBlocks.sortedWith(byPositionThenBlockId) + deletedBlocks
     }
 
     private fun withNewerPlace(
         contentBlock: NoteBlockEntity,
         localBlock: NoteBlockEntity,
+        decodedLocalBlock: NoteBlock?,
         remoteBlock: NoteBlockEntity,
+        decodedRemoteBlock: NoteBlock?,
         localNoteIsNewer: Boolean
     ): NoteBlockEntity {
-        val localPlace = placeOf(localBlock) ?: return contentBlock
-        val remotePlace = placeOf(remoteBlock) ?: return contentBlock
+        val localPlace = placeOf(localBlock, decodedLocalBlock ?: return contentBlock)
+        val remotePlace = placeOf(remoteBlock, decodedRemoteBlock ?: return contentBlock)
         val newerPlace = newerUsablePlaceOf(localPlace, remotePlace, localNoteIsNewer) ?: localPlace
+        val decodedContentBlock = when {
+            contentBlock === localBlock -> decodedLocalBlock
+            contentBlock === remoteBlock -> decodedRemoteBlock
+            else -> decodeAnyBlockOrNull(contentBlock.blockDataJson)
+        }
         return contentBlock.copy(
             position = newerPlace.position,
             movedAt = newerPlace.movedAt,
-            blockDataJson = jsonWithIndentationLevel(contentBlock.blockDataJson, newerPlace.indentationLevel)
+            blockDataJson = jsonWithIndentationLevel(contentBlock.blockDataJson, decodedContentBlock, newerPlace.indentationLevel)
         )
     }
 
-    private fun placeOf(block: NoteBlockEntity): BlockPlace? {
-        val decodedBlock = decodeAnyBlockOrNull(block.blockDataJson) ?: return null
-        return BlockPlace(block.position, block.movedAt, decodedBlock.indentationLevel)
-    }
+    private fun placeOf(block: NoteBlockEntity, decodedBlock: NoteBlock): BlockPlace =
+        BlockPlace(block.position, block.movedAt, decodedBlock.indentationLevel)
 
-    private fun jsonWithIndentationLevel(blockDataJson: String, indentationLevel: Int): String {
-        val block = decodeAnyBlockOrNull(blockDataJson) ?: return blockDataJson
-        if (block.indentationLevel == indentationLevel) return blockDataJson
+    private fun jsonWithIndentationLevel(blockDataJson: String, block: NoteBlock?, indentationLevel: Int): String {
+        if (block == null || block.indentationLevel == indentationLevel) return blockDataJson
         val placedBlock = block.withIndentationLevel(indentationLevel)
         val json = if (placedBlock is DatabaseBlock) databaseBlockJson else blockJson
         return json.encodeToString(NoteBlockSerializer, placedBlock)
@@ -131,14 +137,16 @@ object NoteMergeHelper {
     private fun mergedTextBlockOrNull(
         base: BlockMergeBaseEntity?,
         localBlock: NoteBlockEntity,
-        remoteBlock: NoteBlockEntity
+        remoteBlock: NoteBlockEntity,
+        decodedLocalBlock: NoteBlock?,
+        decodedRemoteBlock: NoteBlock?
     ): NoteBlockEntity? {
         if (base == null || localBlock.isDeleted || remoteBlock.isDeleted) return null
         if (localBlock.blockDataJson == remoteBlock.blockDataJson) return null
         val mergedBlock = BlockMerge.mergeBlock(
             base = decodeAnyBlockOrNull(base.blockDataJson) ?: return null,
-            local = decodeAnyBlockOrNull(localBlock.blockDataJson) ?: return null,
-            remote = decodeAnyBlockOrNull(remoteBlock.blockDataJson) ?: return null
+            local = decodedLocalBlock ?: return null,
+            remote = decodedRemoteBlock ?: return null
         ) ?: return null
         val newerBlock = if (remoteBlock.updatedAt > localBlock.updatedAt) remoteBlock else localBlock
         return newerBlock.copy(

@@ -58,7 +58,7 @@ data class NoteBlockPayload(
 )
 
 @Serializable
-data class VersionTwoNoteBlockPayload(
+data class NoteBlockPayloadBeforePositions(
     val blockId: String,
     val displayOrder: Int,
     val updatedAt: Long,

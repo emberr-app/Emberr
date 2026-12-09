@@ -192,7 +192,7 @@ class AppDatabaseMigrationTest {
             localMetadata = server.metadataUpsert.copy(selfHostSyncedAt = 1),
             remoteMetadata = server.metadataUpsert,
             mergedMetadata = server.metadataUpsert,
-            mergedBlocks = merged.blocks,
+            mergedBlocks = merged,
             remoteUpserts = server.blockUpserts,
             remoteDeletions = server.blockDeletions
         )

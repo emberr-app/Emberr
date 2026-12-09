@@ -3,11 +3,13 @@ package com.emberr.domain.blockposition
 private const val POSITION_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 private const val CHARACTER_COUNT = POSITION_CHARACTERS.length
 private const val LOWEST_CHARACTER = '0'
+private const val HIGHEST_CHARACTER = 'z'
 
 fun positionBetween(before: String?, after: String?): String {
     if (before != null && after != null) {
         require(before < after) { "Position \"$before\" must sort before \"$after\"" }
     }
+    if (before != null && after == null) return positionAfter(before)
     return middlePosition(before.orEmpty(), after)
 }
 
@@ -46,6 +48,13 @@ private fun middlePosition(lower: String, upper: String?): String {
         return upper.take(1)
     }
     return POSITION_CHARACTERS[lowerIndex] + middlePosition(lower.drop(1), null)
+}
+
+private fun positionAfter(before: String): String {
+    val firstIndexBelowHighest = before.indexOfFirst { it != HIGHEST_CHARACTER }
+    if (firstIndexBelowHighest == -1) return before + POSITION_CHARACTERS[CHARACTER_COUNT / 2]
+    val nextCharacter = POSITION_CHARACTERS[POSITION_CHARACTERS.indexOf(before[firstIndexBelowHighest]) + 1]
+    return before.take(firstIndexBelowHighest) + nextCharacter
 }
 
 private fun sharedStartLength(lower: String, upper: String): Int {

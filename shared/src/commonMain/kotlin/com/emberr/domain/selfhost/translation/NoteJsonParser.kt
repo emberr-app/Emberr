@@ -27,7 +27,7 @@ object NoteJsonParser {
     }
 
     private val byDisplayOrderThenBlockId =
-        compareBy<VersionTwoNoteBlockPayload> { it.displayOrder }.thenBy { it.blockId }
+        compareBy<NoteBlockPayloadBeforePositions> { it.displayOrder }.thenBy { it.blockId }
 
     fun parseJsonToDatabaseOperations(jsonString: String): PreparedSyncOperations {
         val payload = try {
@@ -108,14 +108,14 @@ object NoteJsonParser {
             return json.decodeFromJsonElement(NotePayload.serializer(), payloadJson)
         }
         val blocksJson = payloadJson["blocks"] ?: JsonArray(emptyList())
-        val versionTwoBlocks = json.decodeFromJsonElement(ListSerializer(VersionTwoNoteBlockPayload.serializer()), blocksJson)
+        val blocksBeforePositions = json.decodeFromJsonElement(ListSerializer(NoteBlockPayloadBeforePositions.serializer()), blocksJson)
         val payloadWithoutBlocks = JsonObject(payloadJson - "blocks")
         return json.decodeFromJsonElement(NotePayload.serializer(), payloadWithoutBlocks)
-            .copy(blocks = blocksWithPositions(versionTwoBlocks))
+            .copy(blocks = blocksWithPositions(blocksBeforePositions))
     }
 
-    private fun blocksWithPositions(versionTwoBlocks: List<VersionTwoNoteBlockPayload>): List<NoteBlockPayload> {
-        val blocksInOrder = versionTwoBlocks.sortedWith(byDisplayOrderThenBlockId)
+    private fun blocksWithPositions(blocksBeforePositions: List<NoteBlockPayloadBeforePositions>): List<NoteBlockPayload> {
+        val blocksInOrder = blocksBeforePositions.sortedWith(byDisplayOrderThenBlockId)
         val positionsByBlockId = positionsForBlocksInOrder(blocksInOrder.map { it.blockId })
         return blocksInOrder.map { block ->
             NoteBlockPayload(

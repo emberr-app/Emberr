@@ -8,7 +8,7 @@ data class BlockPlace(
     val indentationLevel: Int,
 )
 
-fun findMovedBlockIds(savedOrder: Map<String, String>, newOrder: List<String>): Set<String> {
+private fun findMovedBlockIds(savedOrder: Map<String, String>, newOrder: List<String>): Set<String> {
     val blockIdsThatCanStay = blockIdsWithUsableSavedPosition(savedOrder, newOrder)
     val unmovedBlockIds = largestGroupStillInSavedOrder(blockIdsThatCanStay, savedOrder)
     return newOrder.toSet() - unmovedBlockIds
@@ -29,7 +29,7 @@ fun withUpdatedPositions(
         val unchangedSavedPlace = savedBlocks[block.id]?.takeIf { savedPlace ->
             block.id !in movedBlockIds && savedPlace.indentationLevel == block.indentationLevel
         }
-        val movedAt = unchangedSavedPlace?.movedAt ?: now
+        val movedAt = unchangedSavedPlace?.movedAt ?: maxOf(now, (savedBlocks[block.id]?.movedAt ?: 0L) + 1)
         block.id to BlockPlace(position, movedAt, block.indentationLevel)
     }
 }
