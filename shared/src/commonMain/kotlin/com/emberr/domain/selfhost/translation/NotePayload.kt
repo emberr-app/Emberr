@@ -8,7 +8,7 @@ import com.emberr.data.local.room.entity.NoteKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
-const val NOTE_PAYLOAD_SCHEMA_VERSION = 2
+const val NOTE_PAYLOAD_SCHEMA_VERSION = 3
 
 @Serializable
 data class NotePayload(
@@ -53,6 +53,14 @@ data class NoteBlockPayload(
     val blockId: String,
     val position: String,
     val movedAt: Long,
+    val updatedAt: Long,
+    val content: JsonElement
+)
+
+@Serializable
+data class VersionTwoNoteBlockPayload(
+    val blockId: String,
+    val displayOrder: Int,
     val updatedAt: Long,
     val content: JsonElement
 )

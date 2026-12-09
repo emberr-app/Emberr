@@ -26,6 +26,9 @@ fun evenlySpreadPositions(count: Int): List<String> {
     return List(count) { index -> positionFromNumber(step * (index + 1), positionLength) }
 }
 
+fun positionsForBlocksInOrder(blockIdsInOrder: List<String>): Map<String, String> =
+    blockIdsInOrder.zip(evenlySpreadPositions(blockIdsInOrder.size)).toMap()
+
 private fun middlePosition(lower: String, upper: String?): String {
     if (upper != null) {
         val sharedLength = sharedStartLength(lower, upper)

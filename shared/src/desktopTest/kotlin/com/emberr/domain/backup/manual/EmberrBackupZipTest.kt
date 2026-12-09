@@ -1,12 +1,17 @@
 package com.emberr.domain.backup.manual
 
 import androidx.room.RoomDatabase
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.getDatabaseBuilder
 import com.emberr.data.local.room.getRoomDatabase
+import com.emberr.data.local.room.insertBlock
+import com.emberr.data.local.room.insertNote
+import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
@@ -14,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.AfterTest
@@ -118,6 +124,31 @@ class EmberrBackupZipTest {
             assertEquals(BackupMediaCopyOutcome.NOT_IN_BACKUP, backupFile.copyMediaFileIfMissing("b.jpg"))
         }
         assertEquals(listOf("a.jpg"), deviceMediaFolder.list()?.toList())
+    }
+
+    @Test
+    fun aBackupFromBeforeBlockPositionsOpensWithItsBlocksInTheSameOrderAndNeverMoved() = runTest {
+        val oldDatabaseFile = File(workFolder, "old-export.db")
+        MigrationTestHelper(
+            schemaDirectoryPath = Path.of("schemas"),
+            databasePath = oldDatabaseFile.toPath(),
+            driver = BundledSQLiteDriver(),
+            databaseClass = AppDatabase::class
+        ).createDatabase(9).apply {
+            insertNote(noteId = "groceries", spaceId = "default")
+            insertBlock(blockId = "bread", noteId = "groceries", blockDataJson = "{}", isDeleted = false, displayOrder = 1)
+            insertBlock(blockId = "milk", noteId = "groceries", blockDataJson = "{}", isDeleted = false, displayOrder = 0)
+            close()
+        }
+        zipFile.outputStream().use { output ->
+            writeBackupZip(output, oldDatabaseFile, sourceMediaFolder, mediaFileNames = emptySet(), credentialKeys = emptyList())
+        }
+
+        openBackup().use { backupFile ->
+            val blocks = backupFile.backupData.blocks.sortedWith(byPositionThenBlockId)
+            assertEquals(listOf("milk", "bread"), blocks.map { it.blockId })
+            assertEquals(setOf(0L), blocks.mapTo(HashSet()) { it.movedAt })
+        }
     }
 
     @Test

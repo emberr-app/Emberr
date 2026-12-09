@@ -4,7 +4,7 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
-import com.emberr.domain.blockposition.evenlySpreadPositions
+import com.emberr.domain.blockposition.positionsForBlocksInOrder
 
 /**
  * =====================================================================
@@ -102,10 +102,11 @@ object GiveBlocksPositionsMigration : Migration(9, 10) {
             FOREIGN KEY(`noteId`) REFERENCES `notes_metadata`(`noteId`) ON UPDATE NO ACTION ON DELETE CASCADE)
             """.trimIndent()
         )
-        val blockIdsByNoteId = LinkedHashMap<String, MutableList<String>>()
-        connection.prepare("SELECT noteId, blockId FROM note_blocks ORDER BY noteId, displayOrder, blockId").use { statement ->
+        val blockIdsByGroup = LinkedHashMap<LiveOrDeletedBlocksOfNote, MutableList<String>>()
+        connection.prepare("SELECT noteId, isDeleted, blockId FROM note_blocks ORDER BY noteId, displayOrder, blockId").use { statement ->
             while (statement.step()) {
-                blockIdsByNoteId.getOrPut(statement.getText(0)) { mutableListOf() }.add(statement.getText(1))
+                val group = LiveOrDeletedBlocksOfNote(noteId = statement.getText(0), areDeleted = statement.getLong(1) != 0L)
+                blockIdsByGroup.getOrPut(group) { mutableListOf() }.add(statement.getText(2))
             }
         }
         connection.prepare(
@@ -114,10 +115,10 @@ object GiveBlocksPositionsMigration : Migration(9, 10) {
             SELECT blockId, noteId, ?, 0, blockDataJson, updatedAt, isDeleted FROM note_blocks WHERE noteId = ? AND blockId = ?
             """.trimIndent()
         ).use { statement ->
-            for ((noteId, blockIds) in blockIdsByNoteId) {
-                blockIds.zip(evenlySpreadPositions(blockIds.size)).forEach { (blockId, position) ->
+            for ((group, blockIds) in blockIdsByGroup) {
+                positionsForBlocksInOrder(blockIds).forEach { (blockId, position) ->
                     statement.bindText(1, position)
-                    statement.bindText(2, noteId)
+                    statement.bindText(2, group.noteId)
                     statement.bindText(3, blockId)
                     statement.step()
                     statement.reset()
@@ -127,4 +128,6 @@ object GiveBlocksPositionsMigration : Migration(9, 10) {
         connection.execSQL("DROP TABLE note_blocks")
         connection.execSQL("ALTER TABLE note_blocks_with_positions RENAME TO note_blocks")
     }
+
+    private data class LiveOrDeletedBlocksOfNote(val noteId: String, val areDeleted: Boolean)
 }
