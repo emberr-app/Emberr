@@ -20,6 +20,7 @@ import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
 import com.emberr.domain.util.voice.AudioRecorder
+import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -178,6 +179,28 @@ class NoteEditorViewModelTest {
             saved.kindsWithIndent()
         )
         assertEquals(listOf("line", "after"), saved.filter { it is TextBlock && it.text.isNotEmpty() }.map { it.id })
+    }
+
+    @Test
+    fun backspaceAtTheStartOfTheSecondColumnsOnlyLineMergesItIntoTheFirstColumnAndUndoesTheRow() = runBlocking {
+        val viewModel = noteOpenedWith(
+            ColumnsBlock(id = "row"),
+            ColumnBlock(id = "left column", indentationLevel = 1),
+            TextBlock(id = "left", text = "Left", indentationLevel = 2),
+            ColumnBlock(id = "right column", indentationLevel = 1),
+            TextBlock(id = "right", text = "Right", indentationLevel = 2)
+        )
+        withTimeout(5_000) { viewModel.visibleBlocks.first { shown -> shown.any { it.id == "right" } } }
+
+        val caret = viewModel.handleBackspaceAtStartOfText("right")
+
+        val saved = savedBlocksOf(viewModel)
+        assertEquals(listOf("row", "left column", "right column"), saved.filter { it.isDeleted && it !is TextBlock }.map { it.id })
+        val liveBlocks = saved.filter { !it.isDeleted }
+        assertEquals(listOf("text:0", "text:0"), liveBlocks.kindsWithIndent())
+        assertEquals("right", liveBlocks.first().id)
+        assertEquals("LeftRight", (liveBlocks.first() as TextBlock).text)
+        assertEquals(BlockTextPosition("right", 4), caret?.position)
     }
 
     private fun List<NoteBlock>.kindsWithIndent(): List<String> = map { block ->
