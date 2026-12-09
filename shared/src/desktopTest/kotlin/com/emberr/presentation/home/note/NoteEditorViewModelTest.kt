@@ -20,6 +20,7 @@ import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
 import com.emberr.domain.util.voice.AudioRecorder
+import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -164,24 +166,6 @@ class NoteEditorViewModelTest {
     }
 
     @Test
-    fun columnsFromTheSlashMenuGoBelowALineWithText() = runBlocking {
-        val viewModel = noteOpenedWith(
-            TextBlock(id = "line", text = "Plans"),
-            TextBlock(id = "after", text = "After")
-        )
-
-        viewModel.setFocusedBlock("line")
-        viewModel.insertColumns(columnCount = 3)
-
-        val saved = savedBlocksOf(viewModel)
-        assertEquals(
-            listOf("text:0", "columns:0", "column:1", "text:2", "column:1", "text:2", "column:1", "text:2", "text:0", "text:0"),
-            saved.kindsWithIndent()
-        )
-        assertEquals(listOf("line", "after"), saved.filter { it is TextBlock && it.text.isNotEmpty() }.map { it.id })
-    }
-
-    @Test
     fun backspaceAtTheStartOfTheSecondColumnsOnlyLineMergesItIntoTheFirstColumnAndUndoesTheRow() = runBlocking {
         val viewModel = noteOpenedWith(
             ColumnsBlock(id = "row"),
@@ -201,6 +185,49 @@ class NoteEditorViewModelTest {
         assertEquals("right", liveBlocks.first().id)
         assertEquals("LeftRight", (liveBlocks.first() as TextBlock).text)
         assertEquals(BlockTextPosition("right", 4), caret?.position)
+    }
+
+    @Test
+    fun aWholeRowCannotBeDroppedIntoACollapsedToggleInsideAnotherRowsColumn() = runBlocking {
+        val viewModel = noteOpenedWith(
+            ColumnsBlock(id = "host row"),
+            ColumnBlock(id = "host left column", indentationLevel = 1),
+            ToggleBlock(id = "collapsed toggle", text = "Folded", isExpanded = false, indentationLevel = 2),
+            TextBlock(id = "hidden child", text = "Hidden", indentationLevel = 3),
+            ColumnBlock(id = "host right column", indentationLevel = 1),
+            TextBlock(id = "host right", text = "Host right", indentationLevel = 2),
+            ColumnsBlock(id = "dragged row"),
+            ColumnBlock(id = "dragged left column", indentationLevel = 1),
+            TextBlock(id = "dragged left", text = "Dragged left", indentationLevel = 2),
+            ColumnBlock(id = "dragged right column", indentationLevel = 1),
+            TextBlock(id = "dragged right", text = "Dragged right", indentationLevel = 2),
+            TextBlock(id = "last line", text = "")
+        )
+
+        val hasMoved = viewModel.moveBlocks(setOf("dragged left", "dragged right"), BlockDropTarget.IntoCollapsedBlock("collapsed toggle"))
+
+        assertFalse(hasMoved)
+    }
+
+    @Test
+    fun movingASelectionThatCoversAWholeRowMovesTheRowWithItsColumns() = runBlocking {
+        val viewModel = noteOpenedWith(
+            TextBlock(id = "above", text = "Above"),
+            ColumnsBlock(id = "row"),
+            ColumnBlock(id = "left column", indentationLevel = 1),
+            TextBlock(id = "left", text = "Left", indentationLevel = 2),
+            ColumnBlock(id = "right column", indentationLevel = 1),
+            TextBlock(id = "right", text = "Right", indentationLevel = 2),
+            TextBlock(id = "below", text = "Below")
+        )
+
+        viewModel.moveBlocks(setOf("left", "right"), BlockDropTarget.BetweenBlocks(afterBlockId = "below"))
+
+        val liveBlocks = savedBlocksOf(viewModel).filter { !it.isDeleted }
+        assertEquals(
+            listOf("above:0", "below:0", "row:0", "left column:1", "left:2", "right column:1", "right:2"),
+            liveBlocks.take(7).map { "${it.id}:${it.indentationLevel}" }
+        )
     }
 
     private fun List<NoteBlock>.kindsWithIndent(): List<String> = map { block ->

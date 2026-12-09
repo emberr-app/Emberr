@@ -4,9 +4,14 @@ private const val SMALLEST_COLUMN_WEIGHT = 0.1f
 
 fun weightsOfWidthShares(widthShares: List<Float?>): List<Float> {
     val shares = sharesCountingNullAsEqual(widthShares)
+    if (!sharesAreUsable(shares)) return List(widthShares.size) { 1f / widthShares.size }
     val totalShare = shares.sum()
-    val sharesAreUsable = totalShare.isFinite() && totalShare > 0f && shares.all { it > 0f }
-    return if (sharesAreUsable) shares.map { it / totalShare } else List(widthShares.size) { 1f / widthShares.size }
+    return shares.map { it / totalShare }
+}
+
+private fun sharesAreUsable(shares: List<Float>): Boolean {
+    val totalShare = shares.sum()
+    return totalShare.isFinite() && totalShare > 0f && shares.all { it > 0f }
 }
 
 private fun sharesCountingNullAsEqual(widthShares: List<Float?>): List<Float> =
@@ -29,7 +34,8 @@ fun widthSharesAfterResize(widthShares: List<Float?>, leftColumnIndex: Int, left
     val pairWeight = weights[leftColumnIndex] + weights[rightColumnIndex]
     val smallestWeight = minOf(SMALLEST_COLUMN_WEIGHT, pairWeight / 2)
     val leftWeight = leftWeightWanted.coerceIn(smallestWeight, pairWeight - smallestWeight)
-    val shares = sharesCountingNullAsEqual(widthShares)
+    val savedShares = sharesCountingNullAsEqual(widthShares)
+    val shares = if (sharesAreUsable(savedShares)) savedShares else weights
     val pairShare = shares[leftColumnIndex] + shares[rightColumnIndex]
     return ResizedColumnPair(
         leftShare = pairShare * leftWeight / pairWeight,

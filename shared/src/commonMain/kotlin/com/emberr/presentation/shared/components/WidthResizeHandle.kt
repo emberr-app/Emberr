@@ -22,16 +22,16 @@ val WidthResizeHandleWidth = 8.dp
 
 @Composable
 fun WidthResizeHandle(
-    width: Int,
-    widthRange: IntRange,
+    widthInDp: Int,
+    widthRangeInDp: IntRange,
     onWidthDragged: (Int) -> Unit,
     onWidthChosen: (Int) -> Unit,
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource? = null
 ) {
     val density = LocalDensity.current
-    val latestWidth by rememberUpdatedState(width)
-    val latestWidthRange by rememberUpdatedState(widthRange)
+    val latestWidthInDp by rememberUpdatedState(widthInDp)
+    val latestWidthRangeInDp by rememberUpdatedState(widthRangeInDp)
     val drag = remember { WidthBeingDragged() }
 
     Box(
@@ -43,15 +43,15 @@ fun WidthResizeHandle(
                 orientation = Orientation.Horizontal,
                 interactionSource = interactionSource,
                 state = rememberDraggableState { delta ->
-                    val widthBefore = drag.widthInDp ?: latestWidth.toFloat()
-                    val smallestWidth = latestWidthRange.first.toFloat()
-                    val largestWidth = latestWidthRange.last.toFloat()
+                    val widthBefore = drag.widthInDp ?: latestWidthInDp.toFloat()
+                    val smallestWidth = latestWidthRangeInDp.first.toFloat()
+                    val largestWidth = latestWidthRangeInDp.last.toFloat()
                     val newWidth = (widthBefore + with(density) { delta.toDp().value }).coerceIn(smallestWidth, largestWidth)
                     drag.widthInDp = newWidth
                     if (newWidth.roundToInt() != widthBefore.roundToInt()) onWidthDragged(newWidth.roundToInt())
                 },
                 onDragStopped = {
-                    val chosenWidth = drag.widthInDp?.roundToInt() ?: latestWidth
+                    val chosenWidth = drag.widthInDp?.roundToInt() ?: latestWidthInDp
                     drag.widthInDp = null
                     onWidthChosen(chosenWidth)
                 }

@@ -3,11 +3,14 @@ package com.emberr.presentation.shared.editor.columns
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.columnMarkersAboveEachBlock
+import com.emberr.domain.model.hasColumnRows
 import com.emberr.domain.model.isColumnMarker
+import com.emberr.domain.model.liveDescendantIndicesOf
+import com.emberr.domain.model.outermostColumnRowAboveEachBlock
 import com.emberr.domain.model.withIndentationLevel
 
 fun List<NoteBlock>.copiedWithWholeColumnRowsKept(copiedBlocks: List<NoteBlock>): List<NoteBlock> {
-    if (none { it is ColumnsBlock && !it.isDeleted }) return copiedBlocks
+    if (!hasColumnRows()) return copiedBlocks
     val markersAboveEachBlock = columnMarkersAboveEachBlock()
     val indexOfLiveBlockById = HashMap<String, Int>()
     forEachIndexed { index, block -> if (!block.isDeleted) indexOfLiveBlockById[block.id] = index }
@@ -21,8 +24,16 @@ fun List<NoteBlock>.copiedWithWholeColumnRowsKept(copiedBlocks: List<NoteBlock>)
     }
 }
 
-fun List<NoteBlock>.idsWithWholeColumnRowsSwappedForTheirRow(movedBlockIds: Set<String>): Set<String> {
-    if (none { it is ColumnsBlock && !it.isDeleted }) return movedBlockIds
+fun List<NoteBlock>.idsWithEachRowBlockReplacedByItsRow(blockIds: Set<String>): Set<String> {
+    val rows = outermostColumnRowAboveEachBlock()
+    return blockIds.mapTo(HashSet()) { blockId ->
+        val index = indexOfFirst { it.id == blockId }
+        rows.getOrNull(index)?.id ?: blockId
+    }
+}
+
+fun List<NoteBlock>.idsWithFullyChosenRowsReplacedByTheirRow(movedBlockIds: Set<String>): Set<String> {
+    if (!hasColumnRows()) return movedBlockIds
     val markersAboveEachBlock = columnMarkersAboveEachBlock()
     val wholeRowIds = rowIdsCoveredWhole(idsMovedWithTheirChildren(movedBlockIds), markersAboveEachBlock)
     if (wholeRowIds.isEmpty()) return movedBlockIds
@@ -46,12 +57,17 @@ private fun List<NoteBlock>.blocksInsideRows(rowIds: Set<String>, markersAboveEa
 
 private fun List<NoteBlock>.idsMovedWithTheirChildren(movedBlockIds: Set<String>): Set<String> {
     val idsMoved = HashSet<String>()
-    var levelOfMovedParent: Int? = null
-    for (block in this) {
-        if (block.isDeleted) continue
-        if (levelOfMovedParent != null && block.indentationLevel <= levelOfMovedParent) levelOfMovedParent = null
-        if (levelOfMovedParent == null && block.id in movedBlockIds) levelOfMovedParent = block.indentationLevel
-        if (levelOfMovedParent != null) idsMoved += block.id
+    var index = 0
+    while (index < size) {
+        val block = this[index]
+        if (block.isDeleted || block.id !in movedBlockIds) {
+            index++
+            continue
+        }
+        val liveChildIndices = liveDescendantIndicesOf(index)
+        idsMoved += block.id
+        liveChildIndices.mapTo(idsMoved) { this[it].id }
+        index = (liveChildIndices.lastOrNull() ?: index) + 1
     }
     return idsMoved
 }

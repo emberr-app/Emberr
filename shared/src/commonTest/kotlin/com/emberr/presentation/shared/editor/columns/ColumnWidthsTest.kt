@@ -21,4 +21,14 @@ class ColumnWidthsTest {
         assertEquals(0.4f, pushedPastTheRightEdge.leftShare, absoluteTolerance = 0.0001f)
         assertEquals(0.1f, pushedPastTheRightEdge.rightShare, absoluteTolerance = 0.0001f)
     }
+
+    @Test
+    fun aResizeOfColumnsWithBrokenSavedSharesStartsFromEqualWidths() {
+        val brokenShares = listOf(0f, -1f)
+
+        val resized = widthSharesAfterResize(brokenShares, leftColumnIndex = 0, leftWeightWanted = 0.3f)
+
+        assertEquals(0.3f, resized.leftShare, absoluteTolerance = 0.0001f)
+        assertEquals(0.7f, resized.rightShare, absoluteTolerance = 0.0001f)
+    }
 }

@@ -12,7 +12,6 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.repository.NoteRepository
-import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.property.labelResource
 import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
@@ -362,8 +361,13 @@ fun dateAndTimeSlashMenuSection(
         }
     ))
 
-fun buildSlashMenuSearchTexts(labels: SlashMenuLabels, customProperties: List<CustomPropertyEntity> = emptyList()): List<String> =
-    buildSlashMenuSections(
+fun buildSlashMenuSearchTexts(
+    labels: SlashMenuLabels,
+    customProperties: List<CustomPropertyEntity> = emptyList(),
+    showsColumnItems: Boolean
+): List<String> {
+    val doNothingOnInsertColumns: (Int) -> Unit = {}
+    return buildSlashMenuSections(
         labels = labels,
         onChangeBlockType = {},
         onToggleFormat = {},
@@ -373,8 +377,9 @@ fun buildSlashMenuSearchTexts(labels: SlashMenuLabels, customProperties: List<Cu
         onInsertText = {},
         usesTwentyFourHourClock = false,
         customProperties = customProperties,
-        onInsertColumns = { _: Int -> }.takeIf { isDesktopPlatform }
+        onInsertColumns = if (showsColumnItems) doNothingOnInsertColumns else null
     ).flatMap { section -> section.items.flatMap { item -> listOf(item.label) + item.searchWords } }
+}
 
 fun slashQueryCanStillMatch(query: String, slashMenuSearchTexts: List<String>): Boolean =
     !query.contains(" ") && (query.length <= 2 || slashMenuSearchTexts.any { it.contains(query, ignoreCase = true) })

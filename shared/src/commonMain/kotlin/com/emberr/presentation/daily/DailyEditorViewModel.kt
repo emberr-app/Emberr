@@ -21,15 +21,15 @@ import com.emberr.domain.util.sync.DailyDaysOpenInEditor
 import com.emberr.domain.util.sync.NoteSyncEvent
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.eventbus.VoiceTaskEventBus
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.reminders.scheduleEventReminder
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.editor.BaseEditorViewModel
 import com.emberr.presentation.shared.editor.FocusRequest
-import com.emberr.presentation.shared.editor.columns.ColumnRowsOnScreen
-import com.emberr.presentation.shared.editor.columns.columnRowsOnScreenOf
-import com.emberr.presentation.shared.editor.columns.withValidColumnShape
+import com.emberr.presentation.shared.editor.blocksShownInEditor
+import com.emberr.presentation.shared.editor.columns.noteColumnLayoutOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,19 +84,20 @@ class DailyEditorViewModel(
     val loadedDateString: StateFlow<String?> = _loadedDateString.asStateFlow()
 
     // Preview cache
-    private val _previewCache = MutableStateFlow<Map<String, List<NoteBlock>>>(emptyMap())
-    val previewCache: StateFlow<Map<String, List<NoteBlock>>> = _previewCache.asStateFlow()
-    private val _previewColumnRows = MutableStateFlow<Map<String, ColumnRowsOnScreen>>(emptyMap())
-    val previewColumnRows: StateFlow<Map<String, ColumnRowsOnScreen>> = _previewColumnRows.asStateFlow()
+    private val _dayPreviews = MutableStateFlow<Map<String, DayPreview>>(emptyMap())
+    val dayPreviews: StateFlow<Map<String, DayPreview>> = _dayPreviews.asStateFlow()
 
     private fun cachePreviewBlocks(dateString: String, blocks: List<NoteBlock>) {
-        _previewColumnRows.update { it + (dateString to columnRowsOnScreenOf(blocks)) }
-        _previewCache.update { it + (dateString to visibleBlocksOf(blocks)) }
+        val preview = DayPreview(
+            blocks = blocksShownInEditor(blocks),
+            columnLayout = noteColumnLayoutOf(blocks, drawsRowsSideBySide = isDesktopPlatform)
+        )
+        _dayPreviews.update { it + (dateString to preview) }
     }
 
     private fun ensureTrailingEmptyBlock(blocks: List<NoteBlock>, dateString: String): List<NoteBlock> {
         if (blocks.isEmpty() || blocks.lastOrNull() !is TextBlock || (blocks.lastOrNull() as? TextBlock)?.text?.isNotEmpty() == true) {
-            val cached = _previewCache.value[dateString]
+            val cached = _dayPreviews.value[dateString]?.blocks
             val cachedTail = cached?.lastOrNull() as? TextBlock
             val tailId = if (cachedTail != null && cachedTail.text.isEmpty()) {
                 cachedTail.id // Reuse the ID
@@ -109,7 +110,7 @@ class DailyEditorViewModel(
     }
 
     fun prefetchDateIfNeeded(dateString: String) {
-        if (_previewCache.value.containsKey(dateString)) return
+        if (_dayPreviews.value.containsKey(dateString)) return
         viewModelScope.launch(Dispatchers.IO) { refreshPreviewCacheEntry(dateString) }
     }
 
@@ -125,7 +126,7 @@ class DailyEditorViewModel(
         var merged = pinnedBlocks + (if (isNoteActuallyEmpty(blocks)) emptyList() else blocks)
         merged = ensureTrailingEmptyBlock(merged, dateString)
 
-        val resolved = recalculateNumberedLists(merged)
+        val resolved = blocksReadyToShow(merged)
         cachePreviewBlocks(dateString, resolved)
     }
 
@@ -135,10 +136,10 @@ class DailyEditorViewModel(
         if (dateString == currentDateString) {
             _blocks.update { blocks -> blocks.filterNot { it.id == blockId } }
         }
-        if (dateString in _previewCache.value.keys) {
-            _previewCache.update { cache ->
+        if (dateString in _dayPreviews.value.keys) {
+            _dayPreviews.update { cache ->
                 val existing = cache[dateString] ?: return@update cache
-                cache + (dateString to existing.filterNot { it.id == blockId })
+                cache + (dateString to existing.copy(blocks = existing.blocks.filterNot { it.id == blockId }))
             }
         }
     }
@@ -159,15 +160,15 @@ class DailyEditorViewModel(
                 }
             }
         }
-        if (dateString in _previewCache.value.keys) {
-            _previewCache.update { cache ->
+        if (dateString in _dayPreviews.value.keys) {
+            _dayPreviews.update { cache ->
                 val existing = cache[dateString] ?: return@update cache
-                val updated = if (existing.any { it.id == blockId }) {
-                    existing.map { if (it.id == blockId) diskBlock else it }
+                val updated = if (existing.blocks.any { it.id == blockId }) {
+                    existing.blocks.map { if (it.id == blockId) diskBlock else it }
                 } else {
-                    existing + diskBlock
+                    existing.blocks + diskBlock
                 }
-                cache + (dateString to updated)
+                cache + (dateString to existing.copy(blocks = updated))
             }
         }
     }
@@ -230,17 +231,17 @@ class DailyEditorViewModel(
                 if (homeDateString == currentDateString && _blocks.value.none { it.id == blockId }) {
                     _blocks.update { it + block }
                 }
-                _previewCache.update { cache ->
+                _dayPreviews.update { cache ->
                     val existing = cache[homeDateString] ?: return@update cache
-                    if (existing.any { it.id == blockId }) cache else cache + (homeDateString to existing + block)
+                    if (existing.blocks.any { it.id == blockId }) cache
+                    else cache + (homeDateString to existing.copy(blocks = existing.blocks + block))
                 }
             }
         }
     }
 
     fun evictPreviewCache(keepDates: Set<String>) {
-        _previewCache.update { current -> current.filterKeys { it in keepDates } }
-        _previewColumnRows.update { current -> current.filterKeys { it in keepDates } }
+        _dayPreviews.update { current -> current.filterKeys { it in keepDates } }
     }
 
     // Timeline (read-only recap of every day that actually has content)
@@ -369,7 +370,7 @@ class DailyEditorViewModel(
                         event.fromDateString?.let { removeBlockLocally(event.blockId, it) }
                         if (event.toDateString == currentDateString) {
                             withContext(Dispatchers.IO) { upsertBlockLocally(event.blockId, event.toDateString) }
-                        } else if (event.toDateString in _previewCache.value.keys) {
+                        } else if (event.toDateString in _dayPreviews.value.keys) {
                             withContext(Dispatchers.IO) { refreshPreviewCacheEntry(event.toDateString) }
                         }
                     }
@@ -379,7 +380,7 @@ class DailyEditorViewModel(
 
                         // If the remote edit affects a cached date other than the currently active one,
                         // refresh its entry in the preview cache directly.
-                        if (syncedEntityId != currentDateString && syncedEntityId in _previewCache.value.keys) {
+                        if (syncedEntityId != currentDateString && syncedEntityId in _dayPreviews.value.keys) {
                             withContext(Dispatchers.IO) { refreshPreviewCacheEntry(syncedEntityId) }
                             return@collect
                         }
@@ -426,7 +427,7 @@ class DailyEditorViewModel(
                         pinnedBlocks + (if (isNoteActuallyEmpty(freshBlocks)) emptyList() else freshBlocks) + tombstones
                     ).filter { !it.isDeleted }
                     merged = ensureTrailingEmptyBlock(merged, date)
-                    val final = recalculateNumberedLists(withValidColumnShape(merged, now = System.currentTimeMillis()))
+                    val final = blocksReadyToShow(merged)
 
                     if (final != _blocks.value) {
                         _blocks.value = final
@@ -485,7 +486,7 @@ class DailyEditorViewModel(
             pinnedBlocks + (if (isNoteActuallyEmpty(newBlocks)) emptyList() else newBlocks) + tombstones
         ).filter { !it.isDeleted }
         merged = ensureTrailingEmptyBlock(merged, dateString)
-        val finalBlocks = recalculateNumberedLists(withValidColumnShape(merged, now = System.currentTimeMillis()))
+        val finalBlocks = blocksReadyToShow(merged)
         if (finalBlocks != _blocks.value) {
             _blocks.value = finalBlocks
             cachePreviewBlocks(dateString, finalBlocks)
@@ -544,7 +545,7 @@ class DailyEditorViewModel(
         val cleanExistingBlocks = if (isNoteActuallyEmpty(existingBlocks)) emptyList() else existingBlocks
         var mergedBlocks = pinnedBlocks + cleanExistingBlocks
         mergedBlocks = ensureTrailingEmptyBlock(mergedBlocks, dateString)
-        val finalBlocks = recalculateNumberedLists(withValidColumnShape(mergedBlocks, now = System.currentTimeMillis()))
+        val finalBlocks = blocksReadyToShow(mergedBlocks)
         if (currentDateString != dateString) return
         if (finalBlocks != _blocks.value) {
             _blocks.value = finalBlocks
@@ -579,7 +580,7 @@ class DailyEditorViewModel(
 
                 mergedBlocks = ensureTrailingEmptyBlock(mergedBlocks, dateString)
 
-                val finalBlocks = recalculateNumberedLists(withValidColumnShape(mergedBlocks, now = System.currentTimeMillis()))
+                val finalBlocks = blocksReadyToShow(mergedBlocks)
                 if (currentDateString != dateString) return@launch
                 _blocks.value = finalBlocks
                 cachePreviewBlocks(dateString, finalBlocks)
@@ -593,7 +594,7 @@ class DailyEditorViewModel(
 
                 mergedBlocks = ensureTrailingEmptyBlock(mergedBlocks, dateString)
 
-                val finalBlocks = recalculateNumberedLists(withValidColumnShape(mergedBlocks, now = System.currentTimeMillis()))
+                val finalBlocks = blocksReadyToShow(mergedBlocks)
                 if (currentDateString != dateString) return@launch
                 _blocks.value = finalBlocks
                 cachePreviewBlocks(dateString, finalBlocks)

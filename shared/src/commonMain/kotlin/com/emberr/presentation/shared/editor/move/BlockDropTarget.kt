@@ -7,14 +7,22 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.model.MAXIMUM_COLUMNS_IN_A_ROW
+import com.emberr.domain.model.columnIndicesOfRowAt
 import com.emberr.domain.model.columnMarkersAboveEachBlock
+import com.emberr.domain.model.descendantIndexRangeOf
+import com.emberr.domain.model.hasColumnRows
+import com.emberr.domain.model.isColumnMarker
+import com.emberr.domain.model.parentIndexOf
 import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withUpdatedAt
-import com.emberr.presentation.shared.editor.columns.MAXIMUM_COLUMNS_IN_A_ROW
+import com.emberr.presentation.shared.editor.blocksShownInEditor
 import com.emberr.presentation.shared.editor.columns.indexOfColumnHolding
 import com.emberr.presentation.shared.editor.columns.indexOfColumnHoldingPlace
 import com.emberr.presentation.shared.editor.columns.widthSharesWithNewColumn
-import java.util.UUID
+import com.emberr.presentation.shared.editor.hidesItsChildren
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 sealed interface BlockDropTarget {
     data class BetweenBlocks(val afterBlockId: String?) : BlockDropTarget
@@ -34,16 +42,14 @@ fun indentationLevelForDrop(
     target: BlockDropTarget
 ): Int? = plannedDropFor(blocks, draggedBlockIds, target)?.droppedIndentationLevel
 
+@OptIn(ExperimentalUuidApi::class)
 fun blocksAfterDrop(
     blocks: List<NoteBlock>,
     draggedBlockIds: Set<String>,
     target: BlockDropTarget,
     now: Long,
-    newBlockId: () -> String = { UUID.randomUUID().toString() }
-): List<NoteBlock> {
-    val newBlocks = plannedDropFor(blocks, draggedBlockIds, target)?.blocksAfterDrop(now, newBlockId) ?: return blocks
-    return if (newBlocks == blocks) blocks else newBlocks
-}
+    newBlockId: () -> String = { Uuid.random().toString() }
+): List<NoteBlock> = plannedDropFor(blocks, draggedBlockIds, target)?.blocksAfterDrop(now, newBlockId) ?: blocks
 
 fun dropTargetForMovingOneStep(
     blocks: List<NoteBlock>,
@@ -125,24 +131,6 @@ private fun indicesOfWholeRowAround(index: Int, shownBlocks: List<NoteBlock>, pl
     return shownBlocks.indexOfFirst { places.rowIdOf(it) == rowId }..shownBlocks.indexOfLast { places.rowIdOf(it) == rowId }
 }
 
-private fun blocksShownInEditor(blocks: List<NoteBlock>): List<NoteBlock> {
-    val shownBlocks = mutableListOf<NoteBlock>()
-    var index = 0
-    while (index < blocks.size) {
-        val block = blocks[index]
-        if (block.isShownInEditor()) {
-            shownBlocks += block
-            index += 1 + hiddenChildrenCountOf(index, blocks)
-        } else {
-            index++
-        }
-    }
-    return shownBlocks
-}
-
-internal fun NoteBlock.hidesItsChildren(): Boolean =
-    (this is ToggleBlock && !isExpanded) || (this is CalloutBlock && !showsBody)
-
 private sealed interface PlannedDrop {
     val droppedIndentationLevel: Int
     fun blocksAfterDrop(now: Long, newBlockId: () -> String): List<NoteBlock>
@@ -175,7 +163,7 @@ private class NewRowBesideBlock(
     override val droppedIndentationLevel: Int get() = rowLevel + 2
 
     override fun blocksAfterDrop(now: Long, newBlockId: () -> String): List<NoteBlock> {
-        val targetGroupEnd = targetIndex + 1 + childrenOfBlockAt(targetIndex, blocksLeftBehind).size
+        val targetGroupEnd = blocksLeftBehind.indexAfterChildrenOf(targetIndex)
         val targetGroup = blocksLeftBehind.subList(targetIndex, targetGroupEnd).withFirstBlockAt(rowLevel + 2, now)
         val droppedBlocks = movedGroups.droppedAt(rowLevel + 2, now)
         val firstColumnBlocks = if (side == BlockSide.Left) droppedBlocks else targetGroup
@@ -212,7 +200,7 @@ private class NewColumnInRow(
         )
         val insertIndex = when (side) {
             BlockSide.Left -> holdingColumnIndex
-            BlockSide.Right -> holdingColumnIndex + 1 + childrenOfBlockAt(holdingColumnIndex, blocksLeftBehind).size
+            BlockSide.Right -> blocksLeftBehind.indexAfterChildrenOf(holdingColumnIndex)
         }
         return blocksWithNewShares.subList(0, insertIndex) +
             newColumn + movedGroups.droppedAt(droppedIndentationLevel, now) +
@@ -237,42 +225,28 @@ private fun plannedDropFor(
     val movedBlocks = movedGroups.flatten()
     val movedBlockIds = movedBlocks.mapTo(HashSet()) { it.id }
     val blocksLeftBehind = blocks.filter { it.id !in movedBlockIds }
-    val place = when (target) {
-        is BlockDropTarget.BesideBlock -> return dropBesideBlock(target, movedGroups, movedBlocks, blocksLeftBehind)
-        is BlockDropTarget.BetweenBlocks -> {
-            val place = placeBetweenBlocks(target.afterBlockId, movedBlockIds, blocks, blocksLeftBehind)
-            if (place != null && movedBlocks.containsARow() && place.isInsideAColumn(blocksLeftBehind)) return null
-            place
-        }
-        is BlockDropTarget.IntoCollapsedBlock -> placeInsideCollapsedBlock(target.blockId, movedBlockIds, blocksLeftBehind)
-        is BlockDropTarget.IntoColumn -> {
-            if (movedBlocks.containsARow()) return null
-            placeInColumn(target, movedBlockIds, blocks, blocksLeftBehind)
-        }
-    } ?: return null
-    return DropAtPlace(blocksLeftBehind, movedGroups, place)
+    val movesARow = movedBlocks.hasColumnRows()
+    fun dropAt(place: DropPlace?): PlannedDrop? {
+        if (place == null || (movesARow && place.isInsideAColumn(blocksLeftBehind))) return null
+        return DropAtPlace(blocksLeftBehind, movedGroups, place)
+    }
+    return when (target) {
+        is BlockDropTarget.BesideBlock -> dropBesideBlock(target, movedGroups, movedBlocks, blocksLeftBehind)
+        is BlockDropTarget.BetweenBlocks -> dropAt(placeBetweenBlocks(target.afterBlockId, movedBlockIds, blocks, blocksLeftBehind))
+        is BlockDropTarget.IntoCollapsedBlock -> dropAt(placeInsideCollapsedBlock(target.blockId, movedBlockIds, blocksLeftBehind))
+        is BlockDropTarget.IntoColumn -> dropAt(placeInColumn(target, movedBlockIds, blocks, blocksLeftBehind))
+    }
 }
+
+private class GapInArea(val insertIndex: Int, val areaEndIndex: Int, val levelWhenNothingBelow: Int)
 
 private fun placeBetweenBlocks(
     afterBlockId: String?,
     movedBlockIds: Set<String>,
     blocks: List<NoteBlock>,
     blocksLeftBehind: List<NoteBlock>
-): DropPlace? {
-    if (afterBlockId in movedBlockIds) return null
-    val indexBelowBeforeMove = indexRightBelow(afterBlockId, blocks) ?: return null
-    val isRightAboveMovedBlocks = firstShownBlockFrom(indexBelowBeforeMove, blocks)?.id in movedBlockIds
-
-    val insertIndex = indexRightBelow(afterBlockId, blocksLeftBehind) ?: return null
-    val blockAbove = blocksLeftBehind.firstOrNull { it.id == afterBlockId }
-    if (blockAbove != null && blockAbove.isOpenToggleOrCallout()) {
-        return DropPlace(insertIndex, indentationLevel = blockAbove.indentationLevel + 1)
-    }
-    if (isRightAboveMovedBlocks) return null
-    val rowBelow = blocksLeftBehind.drop(insertIndex).firstOrNull { !it.isDeleted } as? ColumnsBlock
-    if (rowBelow != null) return DropPlace(insertIndex, indentationLevel = rowBelow.indentationLevel)
-    val blockBelow = firstShownBlockFrom(insertIndex, blocksLeftBehind)
-    return DropPlace(insertIndex, indentationLevel = blockBelow?.indentationLevel ?: 0)
+): DropPlace? = placeInGap(afterBlockId, movedBlockIds, blocks, blocksLeftBehind) { list ->
+    indexRightBelow(afterBlockId, list)?.let { GapInArea(it, areaEndIndex = list.size, levelWhenNothingBelow = 0) }
 }
 
 private fun placeInsideCollapsedBlock(blockId: String, movedBlockIds: Set<String>, blocksLeftBehind: List<NoteBlock>): DropPlace? {
@@ -280,7 +254,7 @@ private fun placeInsideCollapsedBlock(blockId: String, movedBlockIds: Set<String
     val indexOfCollapsedBlock = blocksLeftBehind.indexOfFirst { it.id == blockId }.takeIf { it != -1 } ?: return null
     val collapsedBlock = blocksLeftBehind[indexOfCollapsedBlock]
     if (!collapsedBlock.hidesItsChildren()) return null
-    val insertIndex = indexOfCollapsedBlock + 1 + childrenOfBlockAt(indexOfCollapsedBlock, blocksLeftBehind).size
+    val insertIndex = blocksLeftBehind.indexAfterChildrenOf(indexOfCollapsedBlock)
     return DropPlace(insertIndex, indentationLevel = collapsedBlock.indentationLevel + 1)
 }
 
@@ -289,23 +263,31 @@ private fun placeInColumn(
     movedBlockIds: Set<String>,
     blocks: List<NoteBlock>,
     blocksLeftBehind: List<NoteBlock>
-): DropPlace? {
-    if (target.afterBlockId in movedBlockIds) return null
-    val columnBeforeMove = columnSpanOf(target.columnId, blocks) ?: return null
-    val indexBelowBeforeMove = indexRightBelowInColumn(target.afterBlockId, columnBeforeMove, blocks) ?: return null
-    val blocksUpToColumnEndBeforeMove = blocks.subList(0, columnBeforeMove.endIndex)
-    val isRightAboveMovedBlocks = firstShownBlockFrom(indexBelowBeforeMove, blocksUpToColumnEndBeforeMove)?.id in movedBlockIds
+): DropPlace? = placeInGap(target.afterBlockId, movedBlockIds, blocks, blocksLeftBehind) { list ->
+    val column = columnSpanOf(target.columnId, list) ?: return@placeInGap null
+    val insertIndex = indexRightBelowInColumn(target.afterBlockId, column, list) ?: return@placeInGap null
+    GapInArea(insertIndex, areaEndIndex = column.endIndex, levelWhenNothingBelow = list[column.markerIndex].indentationLevel + 1)
+}
 
-    val column = columnSpanOf(target.columnId, blocksLeftBehind) ?: return null
-    val insertIndex = indexRightBelowInColumn(target.afterBlockId, column, blocksLeftBehind) ?: return null
-    val blockAbove = blocksLeftBehind.firstOrNull { it.id == target.afterBlockId }
+private fun placeInGap(
+    afterBlockId: String?,
+    movedBlockIds: Set<String>,
+    blocks: List<NoteBlock>,
+    blocksLeftBehind: List<NoteBlock>,
+    gapIn: (List<NoteBlock>) -> GapInArea?
+): DropPlace? {
+    if (afterBlockId in movedBlockIds) return null
+    val gapBeforeMove = gapIn(blocks) ?: return null
+    val isRightAboveMovedBlocks = blocks.firstShownBlockBelow(gapBeforeMove)?.id in movedBlockIds
+    val gap = gapIn(blocksLeftBehind) ?: return null
+    val blockAbove = blocksLeftBehind.firstOrNull { it.id == afterBlockId }
     if (blockAbove != null && blockAbove.isOpenToggleOrCallout()) {
-        return DropPlace(insertIndex, indentationLevel = blockAbove.indentationLevel + 1)
+        return DropPlace(gap.insertIndex, indentationLevel = blockAbove.indentationLevel + 1)
     }
     if (isRightAboveMovedBlocks) return null
-    val blockBelowInColumn = firstShownBlockFrom(insertIndex, blocksLeftBehind.subList(0, column.endIndex))
-    val columnBaseLevel = blocksLeftBehind[column.markerIndex].indentationLevel + 1
-    return DropPlace(insertIndex, indentationLevel = blockBelowInColumn?.indentationLevel ?: columnBaseLevel)
+    val rowBelow = blocksLeftBehind.subList(gap.insertIndex, gap.areaEndIndex).firstOrNull { !it.isDeleted } as? ColumnsBlock
+    val levelBelow = rowBelow?.indentationLevel ?: blocksLeftBehind.firstShownBlockBelow(gap)?.indentationLevel
+    return DropPlace(gap.insertIndex, indentationLevel = levelBelow ?: gap.levelWhenNothingBelow)
 }
 
 private class ColumnSpan(val markerIndex: Int, val endIndex: Int)
@@ -313,7 +295,7 @@ private class ColumnSpan(val markerIndex: Int, val endIndex: Int)
 private fun columnSpanOf(columnId: String, blocks: List<NoteBlock>): ColumnSpan? {
     val markerIndex = blocks.indexOfFirst { it.id == columnId && !it.isDeleted }.takeIf { it != -1 } ?: return null
     if (blocks[markerIndex] !is ColumnBlock) return null
-    return ColumnSpan(markerIndex, endIndex = markerIndex + 1 + childrenOfBlockAt(markerIndex, blocks).size)
+    return ColumnSpan(markerIndex, endIndex = blocks.indexAfterChildrenOf(markerIndex))
 }
 
 private fun indexRightBelowInColumn(afterBlockId: String?, column: ColumnSpan, blocks: List<NoteBlock>): Int? {
@@ -327,47 +309,31 @@ private fun dropBesideBlock(
     movedBlocks: List<NoteBlock>,
     blocksLeftBehind: List<NoteBlock>
 ): PlannedDrop? {
-    if (movedBlocks.any { it.id == target.blockId } || movedBlocks.containsARow()) return null
+    if (movedBlocks.any { it.id == target.blockId } || movedBlocks.hasColumnRows()) return null
     val targetIndex = blocksLeftBehind.indexOfFirst { it.id == target.blockId && !it.isDeleted }.takeIf { it != -1 } ?: return null
-    val holdingColumnIndex = indexOfColumnHolding(targetIndex, blocksLeftBehind)
+    val holdingColumnIndex = blocksLeftBehind.indexOfColumnHolding(targetIndex)
     if (holdingColumnIndex == null) {
-        val targetGroup = listOf(blocksLeftBehind[targetIndex]) + childrenOfBlockAt(targetIndex, blocksLeftBehind)
-        if (targetGroup.containsARow()) return null
+        val targetGroup = blocksLeftBehind.subList(targetIndex, blocksLeftBehind.indexAfterChildrenOf(targetIndex))
+        if (targetGroup.hasColumnRows()) return null
         return NewRowBesideBlock(blocksLeftBehind, movedGroups, targetIndex, target.side)
     }
-    val rowIndex = parentIndexOf(holdingColumnIndex, blocksLeftBehind)?.takeIf { blocksLeftBehind[it] is ColumnsBlock } ?: return null
-    val columnIndicesOfRow = columnIndicesOfRowAt(rowIndex, blocksLeftBehind)
+    val rowIndex = blocksLeftBehind.parentIndexOf(holdingColumnIndex)?.takeIf { blocksLeftBehind[it] is ColumnsBlock } ?: return null
+    val columnIndicesOfRow = blocksLeftBehind.columnIndicesOfRowAt(rowIndex)
     if (columnIndicesOfRow.size >= MAXIMUM_COLUMNS_IN_A_ROW) return null
     return NewColumnInRow(blocksLeftBehind, movedGroups, columnIndicesOfRow, holdingColumnIndex, target.side)
 }
 
-private fun List<NoteBlock>.containsARow(): Boolean = any { it is ColumnsBlock && !it.isDeleted }
-
 private fun DropPlace.isInsideAColumn(blocksLeftBehind: List<NoteBlock>): Boolean =
-    indexOfColumnHoldingPlace(insertIndex, indentationLevel, blocksLeftBehind) != null
-
-private fun parentIndexOf(index: Int, blocks: List<NoteBlock>): Int? {
-    val level = blocks[index].indentationLevel
-    return (index - 1 downTo 0).firstOrNull { !blocks[it].isDeleted && blocks[it].indentationLevel < level }
-}
-
-private fun columnIndicesOfRowAt(rowIndex: Int, blocks: List<NoteBlock>): List<Int> {
-    val columnLevel = blocks[rowIndex].indentationLevel + 1
-    val rowEnd = rowIndex + 1 + childrenOfBlockAt(rowIndex, blocks).size
-    return (rowIndex + 1 until rowEnd).filter { index ->
-        val block = blocks[index]
-        block is ColumnBlock && !block.isDeleted && block.indentationLevel == columnLevel
-    }
-}
+    blocksLeftBehind.indexOfColumnHoldingPlace(insertIndex, indentationLevel) != null
 
 private fun groupsOfMovedBlocks(blocks: List<NoteBlock>, draggedBlockIds: Set<String>): List<List<NoteBlock>> {
     val groups = mutableListOf<List<NoteBlock>>()
     var index = 0
     while (index < blocks.size) {
         if (blocks[index].id in draggedBlockIds) {
-            val group = listOf(blocks[index]) + childrenOfBlockAt(index, blocks)
-            groups += group
-            index += group.size
+            val groupEnd = blocks.indexAfterChildrenOf(index)
+            groups += blocks.subList(index, groupEnd)
+            index = groupEnd
         } else {
             index++
         }
@@ -375,30 +341,22 @@ private fun groupsOfMovedBlocks(blocks: List<NoteBlock>, draggedBlockIds: Set<St
     return groups
 }
 
-private fun childrenOfBlockAt(parentIndex: Int, blocks: List<NoteBlock>): List<NoteBlock> {
-    val parentLevel = blocks[parentIndex].indentationLevel
-    return blocks.drop(parentIndex + 1)
-        .takeWhile { it.isDeleted || it.indentationLevel > parentLevel }
-        .dropLastWhile { it.isDeleted }
-}
+private fun List<NoteBlock>.indexAfterChildrenOf(parentIndex: Int): Int = descendantIndexRangeOf(parentIndex).last + 1
 
 private fun indexRightBelow(afterBlockId: String?, blocks: List<NoteBlock>): Int? {
     if (afterBlockId == null) return 0
     val indexOfBlockAbove = blocks.indexOfFirst { it.id == afterBlockId }.takeIf { it != -1 } ?: return null
-    return indexOfBlockAbove + 1 + hiddenChildrenCountOf(indexOfBlockAbove, blocks)
+    return if (blocks[indexOfBlockAbove].hidesItsChildren()) blocks.indexAfterChildrenOf(indexOfBlockAbove) else indexOfBlockAbove + 1
 }
 
-private fun firstShownBlockFrom(index: Int, blocks: List<NoteBlock>): NoteBlock? =
-    blocks.drop(index).firstOrNull { it.isShownInEditor() }
-
-private fun hiddenChildrenCountOf(parentIndex: Int, blocks: List<NoteBlock>): Int =
-    if (blocks[parentIndex].hidesItsChildren()) childrenOfBlockAt(parentIndex, blocks).size else 0
+private fun List<NoteBlock>.firstShownBlockBelow(gap: GapInArea): NoteBlock? =
+    subList(gap.insertIndex, gap.areaEndIndex).firstOrNull { it.isShownInEditor() }
 
 private fun NoteBlock.isOpenToggleOrCallout(): Boolean =
     (this is ToggleBlock && isExpanded) || (this is CalloutBlock && showsBody)
 
 private fun NoteBlock.isShownInEditor(): Boolean =
-    !isDeleted && this !is PersonDetailBlock && this !is ColumnsBlock && this !is ColumnBlock
+    !isDeleted && this !is PersonDetailBlock && !isColumnMarker()
 
 private fun List<List<NoteBlock>>.droppedAt(indentationLevel: Int, now: Long): List<NoteBlock> =
     flatMap { group -> group.withFirstBlockAt(indentationLevel, now) }

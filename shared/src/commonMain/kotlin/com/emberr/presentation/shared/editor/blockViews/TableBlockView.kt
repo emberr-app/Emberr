@@ -583,8 +583,8 @@ fun TableBlockView(
 
                                                 if (rowIndex == 0) {
                                                     WidthResizeHandle(
-                                                        width = columnWidthFor(columnIndex),
-                                                        widthRange = 40..600,
+                                                        widthInDp = columnWidthFor(columnIndex),
+                                                        widthRangeInDp = 40..600,
                                                         onWidthDragged = { newWidth -> liveColumnWidths[columnIndex] = newWidth },
                                                         onWidthChosen = { liveColumnWidths[columnIndex]?.let { saveColumnWidth(columnIndex, it) } },
                                                         modifier = Modifier.align(Alignment.CenterEnd)

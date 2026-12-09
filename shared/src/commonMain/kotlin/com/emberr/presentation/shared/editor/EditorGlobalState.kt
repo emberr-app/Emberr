@@ -43,7 +43,7 @@ object GlobalEditorState {
 
     var clearTextSelectionAcrossBlocks by mutableStateOf<(() -> Unit)?>(null)
 
-    var isDraggingBlocks by mutableStateOf(false)
+    var isDraggingBlocksOnPhone by mutableStateOf(false)
 
     var currentlyFocusedTableCellKey: String? = null
 

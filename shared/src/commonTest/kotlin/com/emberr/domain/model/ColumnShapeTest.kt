@@ -1,9 +1,5 @@
-package com.emberr.presentation.shared.editor.columns
+package com.emberr.domain.model
 
-import com.emberr.domain.model.ColumnBlock
-import com.emberr.domain.model.ColumnsBlock
-import com.emberr.domain.model.NoteBlock
-import com.emberr.domain.model.TextBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -134,5 +130,31 @@ class ColumnShapeTest {
             cleaned.liveIdsWithIndent().takeLast(3)
         )
         assertSame(blocks.blockWithId("line 9"), cleaned.blockWithId("line 9"))
+    }
+
+    @Test
+    fun aRowInsideAColumnTurnsIntoPlainBlocksAtThatColumnsIndent() {
+        val blocks = listOf(
+            row("outer row"),
+            column("outer left"),
+            row("nested row", indentationLevel = 2),
+            column("nested first", indentationLevel = 3),
+            text("fruits", indentationLevel = 4),
+            column("nested second", indentationLevel = 3),
+            text("vegetables", indentationLevel = 4),
+            column("outer right"),
+            text("drinks", indentationLevel = 2)
+        )
+
+        val cleaned = withValidColumnShape(blocks, now = CleanupTime)
+
+        assertEquals(
+            listOf("outer row:0", "outer left:1", "fruits:2", "vegetables:2", "outer right:1", "drinks:2"),
+            cleaned.liveIdsWithIndent()
+        )
+        listOf("nested row", "nested first", "nested second").forEach { id ->
+            assertTrue(cleaned.blockWithId(id).isDeleted, "$id is still live")
+        }
+        assertEquals(blocks.size, cleaned.size)
     }
 }
