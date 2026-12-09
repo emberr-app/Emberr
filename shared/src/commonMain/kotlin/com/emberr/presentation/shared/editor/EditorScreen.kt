@@ -671,7 +671,10 @@ fun EditorScreen(
         }
     }
 
-    val immutableSelectedIds = remember(selectedBlockIds) { selectedBlockIds.toImmutableSet() }
+    val blockIdsDraggedOnPhone = if (isDesktopPlatform) emptySet<String>() else blockDragState.draggedBlockIds
+    val immutableSelectedIds = remember(selectedBlockIds, blockIdsDraggedOnPhone) {
+        (selectedBlockIds + blockIdsDraggedOnPhone).toImmutableSet()
+    }
     val validNoteIds = remember(allLinkableNotes) { allLinkableNotes.mapTo(HashSet()) { it.noteId } }
 
     val onFocusBlock: (String) -> Unit = remember(wrappedActions) {
