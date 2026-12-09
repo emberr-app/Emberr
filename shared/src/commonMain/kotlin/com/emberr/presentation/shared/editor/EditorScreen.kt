@@ -132,6 +132,7 @@ import com.emberr.presentation.shared.editor.move.BlockDragHandle
 import com.emberr.presentation.shared.editor.move.BlockDraggedCopy
 import com.emberr.presentation.shared.editor.move.BlockDropLine
 import com.emberr.presentation.shared.editor.move.blockDragAppearance
+import com.emberr.presentation.shared.editor.move.hidesDragHandleWhileTyping
 import com.emberr.presentation.shared.editor.move.movesDraggedBlocks
 import com.emberr.presentation.shared.editor.move.rememberBlockDragState
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
@@ -959,6 +960,7 @@ fun EditorScreen(
             .fillMaxSize()
             .imePadding()
             .onGloballyPositioned { editorTopLeftInWindow = it.positionInWindow() }
+            .then(if (isDesktopPlatform) Modifier.hidesDragHandleWhileTyping(blockDragState) else Modifier)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -1198,7 +1200,7 @@ fun EditorScreen(
                     val blockHoverSource = remember { MutableInteractionSource() }
                     val isBlockHovered by blockHoverSource.collectIsHoveredAsState()
                     val showsDragHandle = isDesktopPlatform && isBlockHovered && !blockDragState.isDragging &&
-                        wrappedActions.canMoveBlock(block.id)
+                        !blockDragState.isHandleHiddenWhileTyping && wrappedActions.canMoveBlock(block.id)
                     val blockIdsToMove = { if (block.id in latestSelectedBlockIds) latestSelectedBlockIds else setOf(block.id) }
                     Box(
                         modifier = Modifier

@@ -89,6 +89,8 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     var pointerInList by mutableStateOf(Offset.Zero)
         private set
     val isDragging: Boolean get() = grabbedBlockId != null
+    var isHandleHiddenWhileTyping by mutableStateOf(false)
+        internal set
     var idOfSelectedBlockBeingHeld: String? = null
         internal set
 
