@@ -89,7 +89,7 @@ interface BackupDao {
     @Delete
     suspend fun deleteBlocks(blocks: List<NoteBlockEntity>)
 
-    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId ORDER BY displayOrder")
+    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId ORDER BY position, blockId")
     suspend fun getBlocksOfNote(noteId: String): List<NoteBlockEntity>
 
     @Query("UPDATE notes_metadata SET snippet = :snippet WHERE noteId = :noteId")

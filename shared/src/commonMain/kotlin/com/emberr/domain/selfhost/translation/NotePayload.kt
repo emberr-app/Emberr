@@ -51,7 +51,8 @@ data class NotePayload(
 @Serializable
 data class NoteBlockPayload(
     val blockId: String,
-    val displayOrder: Int,
+    val position: String,
+    val movedAt: Long,
     val updatedAt: Long,
     val content: JsonElement
 )

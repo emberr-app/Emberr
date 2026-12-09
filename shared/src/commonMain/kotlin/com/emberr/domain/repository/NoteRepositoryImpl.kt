@@ -40,6 +40,11 @@ import com.emberr.data.local.room.entity.shownOnDateString
 import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.domain.ai.NoteIndexer
+import com.emberr.domain.blockposition.BlockPlace
+import com.emberr.domain.blockposition.byPositionThenBlockId
+import com.emberr.domain.blockposition.isUsablePosition
+import com.emberr.domain.blockposition.positionBetween
+import com.emberr.domain.blockposition.withUpdatedPositions
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.canvas.EmbeddedCanvasCleanup
 import com.emberr.domain.canvas.isEmbeddedCanvas
@@ -714,13 +719,18 @@ class NoteRepositoryImpl(
         incomingBlocks: List<NoteBlockEntity>
     ): List<NoteBlockEntity> {
         val keptBlockById = survivorBlocks.associateByTo(HashMap()) { it.blockId }
-        var nextDisplayOrder = (survivorBlocks.maxOfOrNull { it.displayOrder } ?: -1) + 1
+        var lastPosition = survivorBlocks.map { it.position }.filter(::isUsablePosition).maxOrNull()
         val changedBlockById = LinkedHashMap<String, NoteBlockEntity>()
         for (block in incomingBlocks) {
             val keptBlock = keptBlockById[block.blockId]
             val blockToKeep = when {
-                keptBlock == null -> block.copy(noteId = survivorNoteId, displayOrder = nextDisplayOrder++)
-                block.updatedAt > keptBlock.updatedAt -> block.copy(noteId = survivorNoteId, displayOrder = keptBlock.displayOrder)
+                keptBlock == null -> {
+                    val position = positionBetween(lastPosition, null)
+                    lastPosition = position
+                    block.copy(noteId = survivorNoteId, position = position)
+                }
+                block.updatedAt > keptBlock.updatedAt ->
+                    block.copy(noteId = survivorNoteId, position = keptBlock.position, movedAt = keptBlock.movedAt)
                 else -> continue
             }
             keptBlockById[block.blockId] = blockToKeep
@@ -737,7 +747,7 @@ class NoteRepositoryImpl(
             val blocksByNoteId = blocks.groupBy { it.noteId }
             val changedNotes = LinkedHashMap<String, NoteMetadataEntity>()
             for (backupNote in notes) {
-                val backupBlocks = blocksByNoteId[backupNote.noteId].orEmpty().sortedBy { it.displayOrder }
+                val backupBlocks = blocksByNoteId[backupNote.noteId].orEmpty().sortedWith(byPositionThenBlockId)
                 val localNote = if (backupNote.isDaily) {
                     backupNote.dateString?.let { dateString -> noteDao.getDailyNoteMetadata(ACCOUNT_SPACE_ID, dateString) }
                 } else {
@@ -898,16 +908,25 @@ class NoteRepositoryImpl(
         val currentEntities = blockDao.getAllBlocksForNoteIncludingDeleted(noteId).associateBy { it.blockId }
         val presentIds = content.blocks.mapTo(HashSet()) { it.id }
         val now = System.currentTimeMillis()
+        val newPlaces = withUpdatedPositions(savedPlacesOf(content.blocks, currentEntities), content.blocks, now)
         val entitiesToUpsert = mutableListOf<NoteBlockEntity>()
 
-        content.blocks.forEachIndexed { index, block ->
+        content.blocks.forEach { block ->
             val existingBlock = currentEntities[block.id]
-            if (existingBlock == null || existingBlock.updatedAt != block.updatedAt || existingBlock.displayOrder != index || existingBlock.isDeleted != block.isDeleted) {
+            val place = newPlaces.getValue(block.id)
+            if (
+                existingBlock == null ||
+                existingBlock.updatedAt != block.updatedAt ||
+                existingBlock.position != place.position ||
+                existingBlock.movedAt != place.movedAt ||
+                existingBlock.isDeleted != block.isDeleted
+            ) {
                 entitiesToUpsert.add(
                     NoteBlockEntity(
                         blockId = block.id,
                         noteId = noteId,
-                        displayOrder = index,
+                        position = place.position,
+                        movedAt = place.movedAt,
                         blockDataJson = jsonFormat.encodeToString(NoteBlockSerializer, block),
                         updatedAt = block.updatedAt,
                         isDeleted = block.isDeleted
@@ -937,6 +956,17 @@ class NoteRepositoryImpl(
             removedAt = now
         )
     }
+
+    private fun savedPlacesOf(blocks: List<NoteBlock>, savedEntities: Map<String, NoteBlockEntity>): Map<String, BlockPlace> =
+        blocks.mapNotNull { block ->
+            val savedEntity = savedEntities[block.id] ?: return@mapNotNull null
+            val savedIndentationLevel = if (savedEntity.updatedAt == block.updatedAt) {
+                block.indentationLevel
+            } else {
+                decodeBlockOrNull(savedEntity.blockDataJson)?.indentationLevel ?: block.indentationLevel
+            }
+            block.id to BlockPlace(savedEntity.position, savedEntity.movedAt, savedIndentationLevel)
+        }.toMap()
 
     private fun decodeBlockOrNull(blockDataJson: String): NoteBlock? =
         try {

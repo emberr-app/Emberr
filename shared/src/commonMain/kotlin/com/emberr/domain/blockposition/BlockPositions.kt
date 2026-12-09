@@ -11,6 +11,9 @@ fun positionBetween(before: String?, after: String?): String {
     return middlePosition(before.orEmpty(), after)
 }
 
+fun isUsablePosition(position: String): Boolean =
+    position.isNotEmpty() && position.last() != LOWEST_CHARACTER && position.all { it in POSITION_CHARACTERS }
+
 fun evenlySpreadPositions(count: Int): List<String> {
     val wantedSpaceSize = (count + 1L) * CHARACTER_COUNT
     var positionLength = 1

@@ -75,7 +75,7 @@ class CloudSyncRulesTest {
     fun aPulledNoteIsMarkedSentOnlyWhenThisDeviceHasNoUnsentCloudEdit() {
         val serverCopy = note("groceries", updatedAt = 2000)
         val serverBlocks = listOf(
-            NoteBlockEntity(blockId = "milk", noteId = "groceries", displayOrder = 0, blockDataJson = "{}", updatedAt = 2000, isDeleted = false)
+            NoteBlockEntity(blockId = "milk", noteId = "groceries", position = "V", movedAt = 0, blockDataJson = "{}", updatedAt = 2000, isDeleted = false)
         )
         fun cloudSyncedAtAfterPullingOnto(localCopy: NoteMetadataEntity) = cloudSyncedAtAfterPull(
             localMetadata = localCopy,

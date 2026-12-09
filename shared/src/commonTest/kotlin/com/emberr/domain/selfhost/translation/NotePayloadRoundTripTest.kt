@@ -9,6 +9,7 @@ import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.blockposition.evenlySpreadPositions
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TestNoteBlocks
@@ -54,11 +55,12 @@ class NotePayloadRoundTripTest {
         wordCountUpdatedAt = 1_975L
     )
 
-    private fun entityFor(block: NoteBlock, displayOrder: Int, isDeleted: Boolean = false) =
+    private fun entityFor(block: NoteBlock, position: String, movedAt: Long = 0L, isDeleted: Boolean = false) =
         NoteBlockEntity(
             blockId = block.id,
             noteId = metadata.noteId,
-            displayOrder = displayOrder,
+            position = position,
+            movedAt = movedAt,
             blockDataJson = blockJson.encodeToString(NoteBlock.serializer(), block),
             updatedAt = block.updatedAt,
             isDeleted = isDeleted
@@ -67,7 +69,8 @@ class NotePayloadRoundTripTest {
     @Test
     fun everyBlockTypeSurvivesTheTripToAnotherDeviceAndBack() {
         val blocks = TestNoteBlocks.oneOfEveryBlockType()
-        val entities = blocks.mapIndexed { index, block -> entityFor(block, index) }
+        val positions = evenlySpreadPositions(blocks.size)
+        val entities = blocks.mapIndexed { index, block -> entityFor(block, positions[index], movedAt = 3_000L + index) }
 
         val payloadJson = NoteJsonCompiler.compileNoteToJson(metadata, entities)
         val operations = NoteJsonParser.parseJsonToDatabaseOperations(payloadJson)
@@ -78,7 +81,8 @@ class NotePayloadRoundTripTest {
 
             assertEquals(blocks[index], decoded, "block ${blocks[index]::class.simpleName} changed in transit")
             assertEquals(entities[index].blockId, restored.blockId)
-            assertEquals(entities[index].displayOrder, restored.displayOrder)
+            assertEquals(entities[index].position, restored.position)
+            assertEquals(entities[index].movedAt, restored.movedAt)
             assertEquals(entities[index].updatedAt, restored.updatedAt)
             assertTrue(!restored.isDeleted)
         }
@@ -150,8 +154,8 @@ class NotePayloadRoundTripTest {
         val liveBlock = TestNoteBlocks.oneOfEveryBlockType().first()
         val deletedBlock = TestNoteBlocks.oneOfEveryBlockType()[1]
         val entities = listOf(
-            entityFor(liveBlock, 0),
-            entityFor(deletedBlock, 1, isDeleted = true)
+            entityFor(liveBlock, "F"),
+            entityFor(deletedBlock, "V", isDeleted = true)
         )
 
         val operations = NoteJsonParser.parseJsonToDatabaseOperations(
@@ -168,7 +172,8 @@ class NotePayloadRoundTripTest {
         val corruptEntity = NoteBlockEntity(
             blockId = "block-1",
             noteId = metadata.noteId,
-            displayOrder = 0,
+            position = "V",
+            movedAt = 0L,
             blockDataJson = "this is not json at all",
             updatedAt = 100L,
             isDeleted = false
@@ -225,7 +230,8 @@ class NotePayloadRoundTripTest {
             blocks = listOf(
                 NoteBlockPayload(
                     blockId = "block-1",
-                    displayOrder = 0,
+                    position = "V",
+                    movedAt = 0L,
                     updatedAt = 100L,
                     content = blockJson.parseToJsonElement("{\"type\":\"text\",\"id\":\"block-1\"}")
                 )

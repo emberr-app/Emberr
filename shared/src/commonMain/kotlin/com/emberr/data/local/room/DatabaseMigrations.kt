@@ -1,8 +1,10 @@
 package com.emberr.data.local.room
 
 import androidx.room.migration.AutoMigrationSpec
+import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.emberr.domain.blockposition.evenlySpreadPositions
 
 /**
  * =====================================================================
@@ -87,5 +89,42 @@ class SeedBlockMergeBasesSpec : AutoMigrationSpec {
             AND ($holdsText)
             """.trimIndent()
         )
+    }
+}
+
+object GiveBlocksPositionsMigration : Migration(9, 10) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE `note_blocks_with_positions` (`blockId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `position` TEXT NOT NULL,
+            `movedAt` INTEGER NOT NULL, `blockDataJson` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL,
+            PRIMARY KEY(`noteId`, `blockId`),
+            FOREIGN KEY(`noteId`) REFERENCES `notes_metadata`(`noteId`) ON UPDATE NO ACTION ON DELETE CASCADE)
+            """.trimIndent()
+        )
+        val blockIdsByNoteId = LinkedHashMap<String, MutableList<String>>()
+        connection.prepare("SELECT noteId, blockId FROM note_blocks ORDER BY noteId, displayOrder, blockId").use { statement ->
+            while (statement.step()) {
+                blockIdsByNoteId.getOrPut(statement.getText(0)) { mutableListOf() }.add(statement.getText(1))
+            }
+        }
+        connection.prepare(
+            """
+            INSERT INTO note_blocks_with_positions (blockId, noteId, position, movedAt, blockDataJson, updatedAt, isDeleted)
+            SELECT blockId, noteId, ?, 0, blockDataJson, updatedAt, isDeleted FROM note_blocks WHERE noteId = ? AND blockId = ?
+            """.trimIndent()
+        ).use { statement ->
+            for ((noteId, blockIds) in blockIdsByNoteId) {
+                blockIds.zip(evenlySpreadPositions(blockIds.size)).forEach { (blockId, position) ->
+                    statement.bindText(1, position)
+                    statement.bindText(2, noteId)
+                    statement.bindText(3, blockId)
+                    statement.step()
+                    statement.reset()
+                }
+            }
+        }
+        connection.execSQL("DROP TABLE note_blocks")
+        connection.execSQL("ALTER TABLE note_blocks_with_positions RENAME TO note_blocks")
     }
 }

@@ -40,7 +40,8 @@ class StarterContentSyncTest {
     private fun blockEntity(block: TextBlock) = NoteBlockEntity(
         blockId = block.id,
         noteId = "sample_note_welcome",
-        displayOrder = 0,
+        position = "V",
+        movedAt = 0,
         blockDataJson = blockJson.encodeToString(NoteBlock.serializer(), block),
         updatedAt = block.updatedAt,
         isDeleted = block.isDeleted

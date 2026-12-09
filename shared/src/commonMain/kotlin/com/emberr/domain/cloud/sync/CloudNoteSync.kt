@@ -12,6 +12,7 @@ import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
+import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.cloud.api.CloudApiClient
 import com.emberr.domain.cloud.api.CloudApiErrorCode
@@ -218,7 +219,7 @@ class CloudNoteSync(
         val canvasChanged = canvasRepository.applyRemoteCanvasWhileSyncLockHeld(noteId, remoteOperations.canvas)
 
         val refreshedContent = NoteContent(
-            blocks = mergedBlocks.sortedBy { it.displayOrder }.mapNotNull { decodeBlockOrNull(it) }
+            blocks = mergedBlocks.sortedWith(byPositionThenBlockId).mapNotNull { decodeBlockOrNull(it) }
         )
         val mergedDateString = mergedMetadata.dateString
         if (mergedMetadata.isDaily && mergedDateString != null) {

@@ -2,6 +2,8 @@ package com.emberr.domain.selfhost.merge
 
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
+import com.emberr.domain.blockposition.byPositionThenBlockId
+import com.emberr.domain.blockposition.positionBetween
 import com.emberr.domain.database.DatabaseRowCleanup
 import com.emberr.domain.database.mergeDatabaseBlocks
 import com.emberr.domain.model.DatabaseBlock
@@ -71,7 +73,8 @@ object NoteMergeHelper {
                 merged[tombstone.blockId] = NoteBlockEntity(
                     blockId = tombstone.blockId,
                     noteId = noteId,
-                    displayOrder = localBlock?.displayOrder ?: 0,
+                    position = localBlock?.position ?: positionBetween(null, null),
+                    movedAt = localBlock?.movedAt ?: 0,
                     blockDataJson = tombstonedBlockJson(tombstone.blockId, localBlock),
                     updatedAt = tombstone.deletedAt,
                     isDeleted = true
@@ -79,14 +82,9 @@ object NoteMergeHelper {
             }
         }
 
-        val newerSide = if (remoteIsNewer) safeRemoteUpserts else safeLocalBlocks
-        val olderSide = if (remoteIsNewer) safeLocalBlocks else safeRemoteUpserts
-        val renumberedLiveBlocks = blockIdsInMergedOrder(newerSide, olderSide)
-            .mapNotNull { blockId -> merged[blockId]?.takeUnless { it.isDeleted } }
-            .mapIndexed { index, block -> block.copy(displayOrder = index) }
-        val deletedBlocks = merged.values.filter { it.isDeleted }
+        val (deletedBlocks, liveBlocks) = merged.values.partition { it.isDeleted }
         return MergedNoteBlocks(
-            blocks = renumberedLiveBlocks + deletedBlocks,
+            blocks = liveBlocks.sortedWith(byPositionThenBlockId) + deletedBlocks,
             textMergedBlockIds = textMergedBlockIds.filterTo(HashSet()) { merged[it]?.isDeleted == false }
         )
     }
@@ -117,23 +115,6 @@ object NoteMergeHelper {
             SelfHostSyncLog.e("NoteMergeHelper: could not decode a block for text merge, keeping the newer copy whole", cause)
             null
         }
-
-    private fun blockIdsInMergedOrder(newerSide: List<NoteBlockEntity>, olderSide: List<NoteBlockEntity>): List<String> {
-        val olderIds = olderSide.liveBlockIdsInOrder()
-        val result = newerSide.liveBlockIdsInOrder().toMutableList()
-        val placedIds = result.toHashSet()
-        olderIds.forEachIndexed { index, blockId ->
-            if (blockId in placedIds) return@forEachIndexed
-            val precedingId = olderIds.subList(0, index).lastOrNull { it in placedIds }
-            val insertAt = if (precedingId == null) 0 else result.indexOf(precedingId) + 1
-            result.add(insertAt, blockId)
-            placedIds += blockId
-        }
-        return result
-    }
-
-    private fun List<NoteBlockEntity>.liveBlockIdsInOrder(): List<String> =
-        filter { !it.isDeleted }.sortedBy { it.displayOrder }.map { it.blockId }
 
     private fun mergedDatabaseBlockOrNull(localBlock: NoteBlockEntity, remoteBlock: NoteBlockEntity): NoteBlockEntity? {
         val localDatabase = decodeDatabaseBlockOrNull(localBlock.blockDataJson) ?: return null

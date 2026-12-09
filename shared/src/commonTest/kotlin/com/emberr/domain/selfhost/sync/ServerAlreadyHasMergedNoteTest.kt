@@ -20,10 +20,11 @@ class ServerAlreadyHasMergedNoteTest {
         selfHostSyncedAt = selfHostSyncedAt
     )
 
-    private fun block(blockId: String, updatedAt: Long, displayOrder: Int = 0) = NoteBlockEntity(
+    private fun block(blockId: String, updatedAt: Long, position: String = "F") = NoteBlockEntity(
         blockId = blockId,
         noteId = "groceries",
-        displayOrder = displayOrder,
+        position = position,
+        movedAt = 0,
         blockDataJson = "{}",
         updatedAt = updatedAt,
         isDeleted = false
@@ -32,7 +33,7 @@ class ServerAlreadyHasMergedNoteTest {
     @Test
     fun aNoteOnlyChangedOnTheServerIsNotUploadedBack() {
         val serverCopy = groceries(updatedAt = 2000)
-        val serverBlocks = listOf(block("milk", updatedAt = 2000), block("eggs", updatedAt = 1500, displayOrder = 1))
+        val serverBlocks = listOf(block("milk", updatedAt = 2000), block("eggs", updatedAt = 1500, position = "V"))
 
         val alreadyOnServer = serverAlreadyHasMergedNote(
             localMetadata = groceries(updatedAt = 1500, selfHostSyncedAt = 1500),
@@ -50,7 +51,7 @@ class ServerAlreadyHasMergedNoteTest {
     fun aNoteWithAnUnsentEditOnThisDeviceIsStillUploaded() {
         val serverCopy = groceries(updatedAt = 2000)
         val serverBlocks = listOf(block("milk", updatedAt = 2000))
-        val mergedBlocks = serverBlocks + block("bread", updatedAt = 1800, displayOrder = 1)
+        val mergedBlocks = serverBlocks + block("bread", updatedAt = 1800, position = "V")
 
         val alreadyOnServer = serverAlreadyHasMergedNote(
             localMetadata = groceries(updatedAt = 1800, selfHostSyncedAt = 1500),

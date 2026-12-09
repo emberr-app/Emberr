@@ -19,7 +19,9 @@ fun withUpdatedPositions(
     newBlocks: List<NoteBlock>,
     now: Long,
 ): Map<String, BlockPlace> {
-    val savedPositions = savedBlocks.mapValues { (_, place) -> place.position }
+    val savedPositions = savedBlocks
+        .filterValues { place -> isUsablePosition(place.position) }
+        .mapValues { (_, place) -> place.position }
     val newOrder = newBlocks.map { it.id }
     val movedBlockIds = findMovedBlockIds(savedPositions, newOrder)
     val newPositions = positionsInNewOrder(newOrder, movedBlockIds, savedPositions)

@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BlockDao {
-    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId AND isDeleted = 0 ORDER BY displayOrder ASC")
+    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId AND isDeleted = 0 ORDER BY position ASC, blockId ASC")
     suspend fun getBlocksForNote(noteId: String): List<NoteBlockEntity>
 
-    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId AND isDeleted = 0 ORDER BY displayOrder ASC")
+    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId AND isDeleted = 0 ORDER BY position ASC, blockId ASC")
     fun observeBlocksForNote(noteId: String): Flow<List<NoteBlockEntity>>
 
-    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId ORDER BY displayOrder ASC")
+    @Query("SELECT * FROM note_blocks WHERE noteId = :noteId ORDER BY position ASC, blockId ASC")
     suspend fun getAllBlocksForNoteIncludingDeleted(noteId: String): List<NoteBlockEntity>
 
     @Query("SELECT DISTINCT blockId FROM note_blocks WHERE blockId IN (:blockIds)")
@@ -39,7 +39,7 @@ interface BlockDao {
     // only ever JSON-decodes blocks that already contain the query text.
     @Query(
         "SELECT * FROM note_blocks WHERE noteId = :noteId AND isDeleted = 0 " +
-            "AND blockDataJson GLOB :pattern ORDER BY displayOrder ASC"
+            "AND blockDataJson GLOB :pattern ORDER BY position ASC, blockId ASC"
     )
     suspend fun findMatchingBlocksForNote(noteId: String, pattern: String): List<NoteBlockEntity>
 
@@ -72,7 +72,7 @@ interface BlockDao {
             "INNER JOIN notes_metadata ON notes_metadata.noteId = note_blocks.noteId " +
             "WHERE notes_metadata.spaceId = :spaceId AND notes_metadata.kind = 'PERSON' AND notes_metadata.trashedAt IS NULL " +
             "AND note_blocks.isDeleted = 0 AND note_blocks.blockDataJson LIKE '%\"type\":\"person_detail\"%' " +
-            "ORDER BY note_blocks.displayOrder ASC"
+            "ORDER BY note_blocks.position ASC, note_blocks.blockId ASC"
     )
     fun observeLiveDetailBlocksOfPeople(spaceId: String): Flow<List<NoteBlockEntity>>
 
