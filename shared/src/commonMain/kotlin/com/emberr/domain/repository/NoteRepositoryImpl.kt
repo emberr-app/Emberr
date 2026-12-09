@@ -41,6 +41,7 @@ import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.blockposition.BlockPlace
+import com.emberr.domain.blockposition.SavedBlockPosition
 import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.blockposition.isUsablePosition
 import com.emberr.domain.blockposition.positionBetween
@@ -904,22 +905,29 @@ class NoteRepositoryImpl(
     // Upserts only the blocks that actually changed since the last save. note_blocks is keyed by
     // (noteId, blockId), so a block that moved here from another note simply gets its own row -
     // it can't collide with or reclaim the row that block still has under its previous note.
-    private suspend fun upsertChangedBlocks(noteId: String, content: NoteContent): List<NoteBlock> {
+    private suspend fun upsertChangedBlocks(
+        noteId: String,
+        content: NoteContent,
+        placesFromSync: Map<String, BlockPlace>?
+    ): List<NoteBlock> {
         val currentEntities = blockDao.getAllBlocksForNoteIncludingDeleted(noteId).associateBy { it.blockId }
         val presentIds = content.blocks.mapTo(HashSet()) { it.id }
         val now = System.currentTimeMillis()
-        val newPlaces = withUpdatedPositions(savedPlacesOf(content.blocks, currentEntities), content.blocks, now)
+        val newPlaces = placesFromSync
+            ?: withUpdatedPositions(savedPlacesOf(content.blocks, currentEntities), content.blocks, now)
         val entitiesToUpsert = mutableListOf<NoteBlockEntity>()
 
         content.blocks.forEach { block ->
             val existingBlock = currentEntities[block.id]
             val place = newPlaces.getValue(block.id)
+            val blockDataJson by lazy { jsonFormat.encodeToString(NoteBlockSerializer, block) }
             if (
                 existingBlock == null ||
                 existingBlock.updatedAt != block.updatedAt ||
                 existingBlock.position != place.position ||
                 existingBlock.movedAt != place.movedAt ||
-                existingBlock.isDeleted != block.isDeleted
+                existingBlock.isDeleted != block.isDeleted ||
+                (placesFromSync != null && existingBlock.blockDataJson != blockDataJson)
             ) {
                 entitiesToUpsert.add(
                     NoteBlockEntity(
@@ -927,7 +935,7 @@ class NoteRepositoryImpl(
                         noteId = noteId,
                         position = place.position,
                         movedAt = place.movedAt,
-                        blockDataJson = jsonFormat.encodeToString(NoteBlockSerializer, block),
+                        blockDataJson = blockDataJson,
                         updatedAt = block.updatedAt,
                         isDeleted = block.isDeleted
                     )
@@ -988,7 +996,13 @@ class NoteRepositoryImpl(
             }.toString()
         } catch (_: Exception) { null }
 
-    override suspend fun saveDailyNote(dateString: String, content: NoteContent, updatedAt: Long?, remoteMeta: NoteMetadataEntity?) =
+    override suspend fun saveDailyNote(
+        dateString: String,
+        content: NoteContent,
+        updatedAt: Long?,
+        remoteMeta: NoteMetadataEntity?,
+        placesFromSync: Map<String, BlockPlace>?
+    ) =
         withContext(Dispatchers.IO) {
 
             val spaceId = remoteMeta?.spaceId ?: ACCOUNT_SPACE_ID
@@ -1022,7 +1036,7 @@ class NoteRepositoryImpl(
             )
             noteDao.insertOrUpdateMetadata(metadata)
 
-            cacheSavedContent(spaceId, noteId, dateString, NoteContent(blocks = upsertChangedBlocks(noteId, content)))
+            cacheSavedContent(spaceId, noteId, dateString, NoteContent(blocks = upsertChangedBlocks(noteId, content, placesFromSync)))
 
             AutoSyncTrigger.requestSync()
 
@@ -1272,6 +1286,13 @@ class NoteRepositoryImpl(
             content
         }
 
+    override suspend fun getSavedBlockPositions(noteId: String): List<SavedBlockPosition> =
+        withContext(Dispatchers.IO) {
+            blockDao.getAllBlocksForNoteIncludingDeleted(noteId).map { entity ->
+                SavedBlockPosition(entity.blockId, entity.position, entity.movedAt)
+            }
+        }
+
     override fun refreshNoteContentCache(noteId: String, content: NoteContent) {
         noteContentCache.update { it + (noteId to content) }
     }
@@ -1371,21 +1392,27 @@ class NoteRepositoryImpl(
         }
     }
 
-    override suspend fun saveNote(metadata: NoteMetadataEntity, content: NoteContent, stampUpdatedAt: Boolean) =
-        saveNoteResolvingSpace(metadata, content, stampUpdatedAt, null)
+    override suspend fun saveNote(
+        metadata: NoteMetadataEntity,
+        content: NoteContent,
+        stampUpdatedAt: Boolean,
+        placesFromSync: Map<String, BlockPlace>?
+    ) = saveNoteResolvingSpace(metadata, content, stampUpdatedAt, null, placesFromSync)
 
     override suspend fun saveNoteInSpace(
         spaceId: String,
         metadata: NoteMetadataEntity,
         content: NoteContent,
-        stampUpdatedAt: Boolean
-    ) = saveNoteResolvingSpace(metadata, content, stampUpdatedAt, requestedSpaceId = spaceId)
+        stampUpdatedAt: Boolean,
+        placesFromSync: Map<String, BlockPlace>?
+    ) = saveNoteResolvingSpace(metadata, content, stampUpdatedAt, requestedSpaceId = spaceId, placesFromSync = placesFromSync)
 
     private suspend fun saveNoteResolvingSpace(
         metadata: NoteMetadataEntity,
         content: NoteContent,
         stampUpdatedAt: Boolean,
-        requestedSpaceId: String?
+        requestedSpaceId: String?,
+        placesFromSync: Map<String, BlockPlace>? = null
     ) =
         withContext(Dispatchers.IO) {
 
@@ -1397,7 +1424,7 @@ class NoteRepositoryImpl(
                 if (stampUpdatedAt) spacedMetadata.copy(updatedAt = System.currentTimeMillis()) else spacedMetadata
             noteDao.insertOrUpdateMetadata(stampedMetadata.copy(filePath = ""))
 
-            val persistedBlocks = upsertChangedBlocks(metadata.noteId, content)
+            val persistedBlocks = upsertChangedBlocks(metadata.noteId, content, placesFromSync)
 
             cacheSavedContent(
                 resolvedSpaceId,

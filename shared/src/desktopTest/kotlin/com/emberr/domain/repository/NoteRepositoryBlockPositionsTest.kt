@@ -12,6 +12,7 @@ import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
+import com.emberr.domain.blockposition.BlockPlace
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TextBlock
@@ -126,5 +127,36 @@ class NoteRepositoryBlockPositionsTest {
         val draggedRow = rowsAfterById.getValue("coffee")
         assertTrue(draggedRow.position < "F")
         assertNotEquals(0L, draggedRow.movedAt)
+    }
+
+    @Test
+    fun savingANoteMergedBySyncKeepsTheMergedMoveTimes() = runTest {
+        val milk = TextBlock(id = "milk", text = "Milk", updatedAt = 1L)
+        val eggs = TextBlock(id = "eggs", text = "Eggs", updatedAt = 1L)
+        appDatabase.noteDao().insertOrUpdateMetadata(groceries)
+        appDatabase.blockDao().insertOrUpdateBlocks(listOf(savedRow(milk, "F"), savedRow(eggs, "V")))
+        val mergedPlaces = mapOf("eggs" to BlockPlace("8", 500L, 0), "milk" to BlockPlace("F", 0L, 0))
+
+        repository.saveNote(groceries, NoteContent(blocks = listOf(eggs, milk)), stampUpdatedAt = false, placesFromSync = mergedPlaces)
+
+        val rowsAfter = appDatabase.blockDao().getAllBlocksForNoteIncludingDeleted(groceries.noteId)
+        assertEquals(mergedPlaces, rowsAfter.associate { it.blockId to BlockPlace(it.position, it.movedAt, 0) })
+    }
+
+    @Test
+    fun savingANoteMergedBySyncKeepsAnIndentThatChangedWithoutATextEdit() = runTest {
+        val milk = TextBlock(id = "milk", text = "Milk", updatedAt = 1L)
+        appDatabase.noteDao().insertOrUpdateMetadata(groceries)
+        appDatabase.blockDao().insertOrUpdateBlocks(listOf(savedRow(milk, "F")))
+
+        repository.saveNote(
+            groceries,
+            NoteContent(blocks = listOf(milk.copy(indentationLevel = 1))),
+            stampUpdatedAt = false,
+            placesFromSync = mapOf("milk" to BlockPlace("F", 0L, 1))
+        )
+
+        val rowAfter = appDatabase.blockDao().getAllBlocksForNoteIncludingDeleted(groceries.noteId).single()
+        assertEquals(1, blockJson.decodeFromString(NoteBlockSerializer, rowAfter.blockDataJson).indentationLevel)
     }
 }

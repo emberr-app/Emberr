@@ -21,6 +21,8 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.domain.ai.chat.ChatSessionMerge
 import com.emberr.domain.ai.external.AiSettingsRepository
+import com.emberr.domain.blockposition.BlockPlace
+import com.emberr.domain.blockposition.SavedBlockPosition
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.cloud.account.CloudSignInSignal
@@ -305,6 +307,7 @@ class SyncRepositoryImpl(
                                 val remoteContent = if (!decryptedContentJson.isNullOrEmpty()) {
                                     json.decodeFromString<NoteContent>(decryptedContentJson)
                                 } else NoteContent(blocks = emptyList())
+                                val remotePlaces = placesSentWith(envelope, remoteContent, syncKey)
 
                                 spaceRepository.ensureSpaceExists(remoteMeta.spaceId)
                                 val localMeta = repository.getNoteById(envelope.entityId)
@@ -317,11 +320,13 @@ class SyncRepositoryImpl(
                                     )
                                     if (!envelope.isDeleted && (tombstone == null || tombstone.deletedAt < envelope.updatedAt)) {
                                         val newMeta = remoteMeta.copy(selfHostSyncedAt = 0L, cloudSyncedAt = 0L)
+                                        val newNote = NoteMergeHelper.newNoteFromOtherDevice(remoteContent, remotePlaces)
                                         repository.saveNoteInSpace(
                                             spaceId = remoteMeta.spaceId,
                                             metadata = newMeta,
-                                            content = remoteContent,
-                                            stampUpdatedAt = false
+                                            content = newNote.content,
+                                            stampUpdatedAt = false,
+                                            placesFromSync = newNote.places
                                         )
                                         blockMergeBaseDao.rememberDecodedBlocksBothSidesHave(newMeta.noteId, remoteContent.blocks)
 
@@ -342,8 +347,10 @@ class SyncRepositoryImpl(
                                     val mergedNote = IncomingNoteMerge.merge(
                                         localMeta = localMeta,
                                         localContent = localContent,
+                                        localPlaces = savedPlacesOf(localMeta.noteId, localContent),
                                         remoteMeta = remoteMeta,
                                         remoteContent = remoteContent,
+                                        remotePlaces = remotePlaces,
                                         remoteUpdatedAt = envelope.updatedAt,
                                         bases = blockMergeBaseDao.decodedBasesByBlockId(localMeta.noteId)
                                     )
@@ -357,7 +364,8 @@ class SyncRepositoryImpl(
                                         repository.saveNote(
                                             mergedNote.metadata,
                                             mergedNote.content,
-                                            stampUpdatedAt = false
+                                            stampUpdatedAt = false,
+                                            placesFromSync = mergedNote.places
                                         )
 
                                         val savedMeta = mergedNote.metadata.copy(
@@ -386,6 +394,7 @@ class SyncRepositoryImpl(
                                 val remoteContent = if (!decryptedContentJson.isNullOrEmpty()) {
                                     json.decodeFromString<NoteContent>(decryptedContentJson)
                                 } else NoteContent(blocks = emptyList())
+                                val remotePlaces = placesSentWith(envelope, remoteContent, syncKey)
 
                                 val dateString = envelope.entityId
                                 spaceRepository.ensureSpaceExists(remoteMeta.spaceId)
@@ -400,11 +409,13 @@ class SyncRepositoryImpl(
                                         dateString
                                     )
                                     if (tombstone == null || tombstone.deletedAt < envelope.updatedAt) {
+                                        val newDailyNote = NoteMergeHelper.newNoteFromOtherDevice(remoteContent, remotePlaces)
                                         repository.saveDailyNote(
                                             dateString,
-                                            remoteContent,
+                                            newDailyNote.content,
                                             envelope.updatedAt,
-                                            remoteMeta
+                                            remoteMeta,
+                                            newDailyNote.places
                                         )
 
                                         // EXPLICIT AI INDEXING CALL
@@ -431,16 +442,20 @@ class SyncRepositoryImpl(
                                         remoteMeta.spaceId,
                                         dateString
                                     )
-                                    val mergedContent = NoteMergeHelper.mergeNoteContent(
+                                    val localPlaces = savedPlacesOf(localMeta.noteId, localContent)
+                                    val mergedNoteContent = NoteMergeHelper.mergeNoteContent(
                                         localContent = localContent,
+                                        localPlaces = localPlaces,
                                         localUpdatedAt = localMeta.updatedAt,
                                         remoteContent = remoteContent,
+                                        remotePlaces = remotePlaces,
                                         remoteUpdatedAt = envelope.updatedAt,
                                         bases = blockMergeBaseDao.decodedBasesByBlockId(localMeta.noteId)
                                     )
+                                    val mergedContent = mergedNoteContent.content
                                     pendingMediaContent = mergedContent
 
-                                    val contentChanged = mergedContent != localContent
+                                    val contentChanged = mergedNoteContent.differsFrom(localContent, localPlaces)
                                     val metadataChanged =
                                         localMeta.isFavorite != remoteMeta.isFavorite ||
                                                 localMeta.coverImagePath != remoteMeta.coverImagePath
@@ -456,7 +471,8 @@ class SyncRepositoryImpl(
                                             dateString,
                                             mergedContent,
                                             resolvedUpdatedAt,
-                                            mergedMeta
+                                            mergedMeta,
+                                            mergedNoteContent.places
                                         )
 
                                         // EXPLICIT AI INDEXING CALL
@@ -682,6 +698,17 @@ class SyncRepositoryImpl(
             allSucceeded
         }
 
+    private fun placesSentWith(envelope: SyncEnvelope, content: NoteContent, syncKey: String): Map<String, BlockPlace> {
+        if (envelope.blockPositionsJson.isEmpty()) return placesInListedOrder(content.blocks)
+        val sentPositions = json.decodeFromString<List<SavedBlockPosition>>(
+            encryptionManager.decryptPayload(envelope.blockPositionsJson, syncKey)
+        )
+        return placesOf(content.blocks, sentPositions)
+    }
+
+    private suspend fun savedPlacesOf(noteId: String, content: NoteContent?): Map<String, BlockPlace> =
+        placesOf(content?.blocks.orEmpty(), repository.getSavedBlockPositions(noteId))
+
     private suspend fun rememberBlocksMatchingRemote(noteId: String, mergedContent: NoteContent, remoteContent: NoteContent) {
         val remoteBlocksById = remoteContent.blocks.associateBy { it.id }
         blockMergeBaseDao.rememberDecodedBlocksBothSidesHave(
@@ -895,6 +922,11 @@ class SyncRepositoryImpl(
                     ""
                 }
 
+                val encryptedBlockPositions = encryptionManager.encryptPayload(
+                    json.encodeToString(repository.getSavedBlockPositions(meta.noteId)),
+                    syncKey
+                )
+
                 changes.add(
                     SyncEnvelope(
                         entityId = eId,
@@ -904,7 +936,8 @@ class SyncRepositoryImpl(
                         updatedAt = meta.updatedAt,
                         isDeleted = meta.trashedAt != null,
                         embeddedBlocksJson = encryptedEmbeddedBlocks,
-                        canvasJson = encryptedCanvas
+                        canvasJson = encryptedCanvas,
+                        blockPositionsJson = encryptedBlockPositions
                     )
                 )
             }

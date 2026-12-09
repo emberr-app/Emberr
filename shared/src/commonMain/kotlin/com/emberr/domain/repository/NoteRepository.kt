@@ -11,6 +11,8 @@ import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
+import com.emberr.domain.blockposition.BlockPlace
+import com.emberr.domain.blockposition.SavedBlockPosition
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.database.DatabaseCellPreset
 import com.emberr.domain.database.DatabaseRow
@@ -100,7 +102,13 @@ interface NoteRepository {
     suspend fun getDailyNote(dateString: String): NoteContent?
     suspend fun getDailyNoteInSpace(spaceId: String, dateString: String): NoteContent?
     suspend fun getSavedDailyNoteDates(): List<String>
-    suspend fun saveDailyNote(dateString: String, content: NoteContent, updatedAt: Long? = null, remoteMeta: NoteMetadataEntity? = null)
+    suspend fun saveDailyNote(
+        dateString: String,
+        content: NoteContent,
+        updatedAt: Long? = null,
+        remoteMeta: NoteMetadataEntity? = null,
+        placesFromSync: Map<String, BlockPlace>? = null
+    )
     fun refreshDailyNoteCache(spaceId: String, dateString: String, content: NoteContent)
     suspend fun dedupeDuplicateDailyNotes(): Int
     suspend fun deleteDailyNoteIfLeftEmptyWhileSyncLockHeld(dateString: String)
@@ -120,13 +128,20 @@ interface NoteRepository {
     suspend fun getAllNotesAcrossSpaces(): List<NoteMetadataEntity>
     fun getNotesInFolder(folderId: String): Flow<List<NoteMetadataEntity>>
     suspend fun getNoteContent(noteId: String): NoteContent?
-    suspend fun saveNote(metadata: NoteMetadataEntity, content: NoteContent, stampUpdatedAt: Boolean = true)
+    suspend fun getSavedBlockPositions(noteId: String): List<SavedBlockPosition>
+    suspend fun saveNote(
+        metadata: NoteMetadataEntity,
+        content: NoteContent,
+        stampUpdatedAt: Boolean = true,
+        placesFromSync: Map<String, BlockPlace>? = null
+    )
 
     suspend fun saveNoteInSpace(
         spaceId: String,
         metadata: NoteMetadataEntity,
         content: NoteContent,
-        stampUpdatedAt: Boolean = true
+        stampUpdatedAt: Boolean = true,
+        placesFromSync: Map<String, BlockPlace>? = null
     )
     fun refreshNoteContentCache(noteId: String, content: NoteContent)
     suspend fun refreshProjectionsForNote(metadata: NoteMetadataEntity, blocks: List<NoteBlock>)

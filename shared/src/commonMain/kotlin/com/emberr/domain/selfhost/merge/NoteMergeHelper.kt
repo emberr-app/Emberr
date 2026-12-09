@@ -2,6 +2,7 @@ package com.emberr.domain.selfhost.merge
 
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
+import com.emberr.domain.blockposition.BlockPlace
 import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.blockposition.positionBetween
 import com.emberr.domain.database.DatabaseRowCleanup
@@ -11,9 +12,12 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.markDeleted
+import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.selfhost.sync.SelfHostSyncLog
 import com.emberr.domain.selfhost.translation.BlockTombstone
 import com.emberr.domain.sync.merge.BlockMerge
+import com.emberr.domain.sync.merge.newerUsablePlaceOf
+import com.emberr.domain.sync.merge.positionsForBlocksWithoutPosition
 import kotlinx.serialization.json.Json
 import kotlin.collections.forEach
 
@@ -65,7 +69,19 @@ object NoteMergeHelper {
             } else if (localBlock == null || remoteBlock.updatedAt > localBlock.updatedAt) {
                 merged[remoteBlock.blockId] = remoteBlock
             }
+            if (localBlock != null) {
+                merged[remoteBlock.blockId] = withNewerPlace(
+                    contentBlock = merged.getValue(remoteBlock.blockId),
+                    localBlock = localBlock,
+                    remoteBlock = remoteBlock,
+                    localNoteIsNewer = !remoteIsNewer
+                )
+            }
         }
+
+        val remoteOrder = safeRemoteUpserts.map { it.blockId }
+        positionsForBlocksWithoutPosition(remoteOrder, merged.mapValues { (_, block) -> block.position })
+            .forEach { (blockId, position) -> merged[blockId] = merged.getValue(blockId).copy(position = position) }
 
         remoteDeletions.forEach { tombstone ->
             val localBlock = merged[tombstone.blockId]
@@ -87,6 +103,35 @@ object NoteMergeHelper {
             blocks = liveBlocks.sortedWith(byPositionThenBlockId) + deletedBlocks,
             textMergedBlockIds = textMergedBlockIds.filterTo(HashSet()) { merged[it]?.isDeleted == false }
         )
+    }
+
+    private fun withNewerPlace(
+        contentBlock: NoteBlockEntity,
+        localBlock: NoteBlockEntity,
+        remoteBlock: NoteBlockEntity,
+        localNoteIsNewer: Boolean
+    ): NoteBlockEntity {
+        val localPlace = placeOf(localBlock) ?: return contentBlock
+        val remotePlace = placeOf(remoteBlock) ?: return contentBlock
+        val newerPlace = newerUsablePlaceOf(localPlace, remotePlace, localNoteIsNewer) ?: localPlace
+        return contentBlock.copy(
+            position = newerPlace.position,
+            movedAt = newerPlace.movedAt,
+            blockDataJson = jsonWithIndentationLevel(contentBlock.blockDataJson, newerPlace.indentationLevel)
+        )
+    }
+
+    private fun placeOf(block: NoteBlockEntity): BlockPlace? {
+        val decodedBlock = decodeAnyBlockOrNull(block.blockDataJson) ?: return null
+        return BlockPlace(block.position, block.movedAt, decodedBlock.indentationLevel)
+    }
+
+    private fun jsonWithIndentationLevel(blockDataJson: String, indentationLevel: Int): String {
+        val block = decodeAnyBlockOrNull(blockDataJson) ?: return blockDataJson
+        if (block.indentationLevel == indentationLevel) return blockDataJson
+        val placedBlock = block.withIndentationLevel(indentationLevel)
+        val json = if (placedBlock is DatabaseBlock) databaseBlockJson else blockJson
+        return json.encodeToString(NoteBlockSerializer, placedBlock)
     }
 
     private fun mergedTextBlockOrNull(
@@ -112,7 +157,7 @@ object NoteMergeHelper {
         try {
             blockJson.decodeFromString(NoteBlockSerializer, blockDataJson)
         } catch (cause: Exception) {
-            SelfHostSyncLog.e("NoteMergeHelper: could not decode a block for text merge, keeping the newer copy whole", cause)
+            SelfHostSyncLog.e("NoteMergeHelper: could not decode a block, keeping it as it is", cause)
             null
         }
 

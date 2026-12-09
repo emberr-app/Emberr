@@ -1,6 +1,7 @@
 package com.emberr.domain.sync
 
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.blockposition.BlockPlace
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TextBlock
 import kotlin.test.Test
@@ -57,9 +58,25 @@ class IncomingNoteMergeTest {
     private fun textOf(content: NoteContent, blockId: String) =
         (content.blocks.single { it.id == blockId } as TextBlock).text
 
+    private fun mergeInListedOrder(
+        localMeta: NoteMetadataEntity,
+        localContent: NoteContent,
+        remoteMeta: NoteMetadataEntity,
+        remoteContent: NoteContent,
+        remoteUpdatedAt: Long
+    ) = IncomingNoteMerge.merge(
+        localMeta = localMeta,
+        localContent = localContent,
+        localPlaces = placesInListedOrder(localContent.blocks),
+        remoteMeta = remoteMeta,
+        remoteContent = remoteContent,
+        remotePlaces = placesInListedOrder(remoteContent.blocks),
+        remoteUpdatedAt = remoteUpdatedAt
+    )
+
     @Test
     fun aNoteTrashedOnTheOtherDeviceKeepsTheNewerBlockEditedHere() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 150L),
             localContent = contentOf(text("block-1", "edited here", 150L)),
             remoteMeta = note(updatedAt = 200L, trashedAt = 200L),
@@ -73,7 +90,7 @@ class IncomingNoteMergeTest {
 
     @Test
     fun aNoteTrashedOnTheOtherDeviceKeepsItsOriginalTrashTime() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 150L),
             localContent = contentOf(text("block-1", "body", 100L)),
             remoteMeta = note(updatedAt = 200L, trashedAt = 200L),
@@ -86,7 +103,7 @@ class IncomingNoteMergeTest {
 
     @Test
     fun anOlderTrashFromTheOtherDeviceDoesNotTrashANoteEditedHereLater() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 300L),
             localContent = contentOf(text("block-1", "edited here", 300L)),
             remoteMeta = note(updatedAt = 200L, trashedAt = 200L),
@@ -100,7 +117,7 @@ class IncomingNoteMergeTest {
 
     @Test
     fun aNoteRestoredFromTrashOnTheOtherDeviceComesBackHereWithAllItsBlocks() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 200L, trashedAt = 200L),
             localContent = contentOf(text("block-1", "shared", 100L), text("block-2", "only here", 150L)),
             remoteMeta = note(updatedAt = 300L),
@@ -114,7 +131,7 @@ class IncomingNoteMergeTest {
 
     @Test
     fun aRenameHereSurvivesAMoveAndTypingOnTheOtherDevice() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 100L, title = "Grocery list", titleUpdatedAt = 100L),
             localContent = contentOf(text("block-1", "milk", 1L)),
             remoteMeta = note(updatedAt = 107L, folderId = "errands", folderUpdatedAt = 105L),
@@ -129,7 +146,7 @@ class IncomingNoteMergeTest {
 
     @Test
     fun aRenameOnTheOtherDeviceSurvivesTypingHere() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 200L),
             localContent = contentOf(text("block-1", "typed here", 200L)),
             remoteMeta = note(updatedAt = 100L, title = "Grocery list", titleUpdatedAt = 100L),
@@ -144,7 +161,7 @@ class IncomingNoteMergeTest {
 
     @Test
     fun aNewerNoteFromTheOtherDeviceKeepsThisDevicesCloudSyncTime() {
-        val merged = IncomingNoteMerge.merge(
+        val merged = mergeInListedOrder(
             localMeta = note(updatedAt = 100L, cloudSyncedAt = 100L),
             localContent = contentOf(text("block-1", "milk", 1L)),
             remoteMeta = note(updatedAt = 200L, cloudSyncedAt = 999L),
@@ -153,5 +170,23 @@ class IncomingNoteMergeTest {
         )
 
         assertEquals(100L, merged.metadata.cloudSyncedAt)
+    }
+
+    @Test
+    fun aBlockMovedOnTheOtherDeviceCountsAsAChangeEvenWithTheSameText() {
+        val content = contentOf(text("block-1", "milk", 1L), text("block-2", "eggs", 1L))
+
+        val merged = IncomingNoteMerge.merge(
+            localMeta = note(updatedAt = 100L),
+            localContent = content,
+            localPlaces = mapOf("block-1" to BlockPlace("F", 0L, 0), "block-2" to BlockPlace("V", 0L, 0)),
+            remoteMeta = note(updatedAt = 200L),
+            remoteContent = content,
+            remotePlaces = mapOf("block-1" to BlockPlace("x", 200L, 0), "block-2" to BlockPlace("V", 0L, 0)),
+            remoteUpdatedAt = 200L
+        )
+
+        assertTrue(merged.hasChanges)
+        assertEquals(listOf("block-2", "block-1"), merged.content.blocks.map { it.id })
     }
 }
