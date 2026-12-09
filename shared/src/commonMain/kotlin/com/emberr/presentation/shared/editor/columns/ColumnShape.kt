@@ -7,7 +7,7 @@ import com.emberr.domain.model.withDeleted
 import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withUpdatedAt
 
-private const val MAXIMUM_COLUMNS_IN_A_ROW = 8
+internal const val MAXIMUM_COLUMNS_IN_A_ROW = 8
 
 fun withValidColumnShape(blocks: List<NoteBlock>, now: Long): List<NoteBlock> {
     if (blocks.none { !it.isDeleted && it.isColumnMarker() }) return blocks

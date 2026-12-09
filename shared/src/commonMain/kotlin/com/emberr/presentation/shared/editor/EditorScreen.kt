@@ -741,6 +741,7 @@ fun EditorScreen(
     SideEffect {
         blockDragState.showBlocks(blocksAtTheirIndentOnScreen, listItems)
         blockDragState.topInsetPx = topBarClearancePx
+        blockDragState.savedIndentationLevelForDrop = wrappedActions::indentationLevelAfterDrop
     }
     var localSelectionRequest by remember { mutableStateOf<SelectionRequest?>(null) }
     LaunchedEffect(selectionRequest?.nonce) { localSelectionRequest = null }
@@ -950,7 +951,7 @@ fun EditorScreen(
                     localFocusRequest = null
                     showSlashMenu = false
                 },
-                isOnBlockDragHandle = blockDragState::isOnDragHandle
+                isOnDragHandle = blockDragState::isOnDragHandle
             )
             .drawBlockSelectionBox(crossBlockSelection, selectionBoxColor)
     } else {
@@ -1096,7 +1097,7 @@ fun EditorScreen(
                         drawRoundRect(wholeBlockSelectionTint, cornerRadius = CornerRadius(8.dp.toPx()))
                     }
                 }
-            val canShowDragHandle = isDesktopPlatform && !isInsideColumnRow
+            val canShowDragHandle = isDesktopPlatform
             val blockHoverSource = remember { MutableInteractionSource() }
             val isBlockHovered by blockHoverSource.collectIsHoveredAsState()
             val showsDragHandle = canShowDragHandle && isBlockHovered && !blockDragState.isDragging &&
@@ -1310,6 +1311,8 @@ fun EditorScreen(
                         ) {
                             ColumnRowView(
                                 item = item,
+                                dragState = blockDragState,
+                                onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
                                 modifier = Modifier
                                     .calloutContentPadding(item.look.calloutFrames)
                                     .padding(start = BlockIndentStep * item.look.displayedIndentationLevel)

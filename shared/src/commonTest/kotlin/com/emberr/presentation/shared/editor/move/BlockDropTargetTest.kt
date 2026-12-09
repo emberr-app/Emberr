@@ -5,9 +5,11 @@ import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.model.withIndentationLevel
 import com.emberr.presentation.shared.editor.columns.withValidColumnShape
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 private const val EditTime = 100L
@@ -123,6 +125,84 @@ class BlockDropTargetTest {
             moved.idsWithIndent()
         )
         assertEquals(moved, withValidColumnShape(moved, now = DropTime))
+    }
+
+    private fun newIds(): () -> String {
+        var count = 0
+        return { "new ${++count}" }
+    }
+
+    private fun List<NoteBlock>.widthShares(): List<Float?> = filterIsInstance<ColumnBlock>().map { it.widthShare }
+
+    @Test
+    fun droppingBesideABlockOutsideARowMakesATwoColumnRowAndTheTargetKeepsItsChildren() {
+        val blocks = listOf(text("above"), ToggleBlock(id = "target"), text("child", indentationLevel = 1), text("moved"))
+
+        val onTheLeft = blocksAfterDrop(blocks, setOf("moved"), BlockDropTarget.BesideBlock("target", BlockSide.Left), DropTime, newIds())
+        assertEquals(
+            listOf("above:0", "new 1:0", "new 2:1", "moved:2", "new 3:1", "target:2", "child:3"),
+            onTheLeft.idsWithIndent()
+        )
+        assertIs<ColumnsBlock>(onTheLeft[1])
+        assertIs<ColumnBlock>(onTheLeft[2])
+        assertIs<ColumnBlock>(onTheLeft[4])
+        assertEquals(onTheLeft, withValidColumnShape(onTheLeft, now = DropTime))
+
+        val onTheRight = blocksAfterDrop(blocks, setOf("moved"), BlockDropTarget.BesideBlock("target", BlockSide.Right), DropTime, newIds())
+        assertEquals(
+            listOf("above:0", "new 1:0", "new 2:1", "target:2", "child:3", "new 3:1", "moved:2"),
+            onTheRight.idsWithIndent()
+        )
+    }
+
+    private fun noteWithThreeColumns(widthShares: List<Float?>) = listOf(
+        ColumnsBlock(id = "row"),
+        ColumnBlock(id = "first column", widthShare = widthShares[0], indentationLevel = 1, updatedAt = EditTime),
+        text("first", indentationLevel = 2),
+        ColumnBlock(id = "second column", widthShare = widthShares[1], indentationLevel = 1, updatedAt = EditTime),
+        text("second", indentationLevel = 2),
+        ColumnBlock(id = "third column", widthShare = widthShares[2], indentationLevel = 1, updatedAt = EditTime),
+        text("third", indentationLevel = 2),
+        text("moved")
+    )
+
+    @Test
+    fun droppingBesideABlockInARowAddsAColumnThereAndShrinksCustomWidthsEvenly() {
+        val besideSecond = BlockDropTarget.BesideBlock("second", BlockSide.Right)
+
+        val equalRow = blocksAfterDrop(noteWithThreeColumns(listOf(null, null, null)), setOf("moved"), besideSecond, DropTime, newIds())
+        assertEquals(
+            listOf("row:0", "first column:1", "first:2", "second column:1", "second:2", "new 1:1", "moved:2", "third column:1", "third:2"),
+            equalRow.idsWithIndent()
+        )
+        assertEquals(listOf(null, null, null, null), equalRow.widthShares())
+
+        val resizedRow = blocksAfterDrop(noteWithThreeColumns(listOf(0.5f, 0.25f, 0.25f)), setOf("moved"), besideSecond, DropTime, newIds())
+        assertEquals(listOf(0.375f, 0.1875f, 0.25f, 0.1875f), resizedRow.widthShares())
+        assertEquals(listOf(DropTime, DropTime, DropTime, DropTime), resizedRow.filterIsInstance<ColumnBlock>().map { it.updatedAt })
+    }
+
+    @Test
+    fun besideIsNotOfferedInAFullRowOrWhenTheDraggedBlocksHoldARow() {
+        val fullRow = listOf(ColumnsBlock(id = "row")) +
+            (1..8).flatMap { listOf(ColumnBlock(id = "column $it", indentationLevel = 1), text("in column $it", indentationLevel = 2)) } +
+            text("moved")
+        assertNull(indentationLevelForDrop(fullRow, setOf("moved"), BlockDropTarget.BesideBlock("in column 1", BlockSide.Left)))
+
+        val toggleHoldingARow = listOf(ToggleBlock(id = "dragged toggle")) +
+            noteWithThreeColumns(listOf(null, null, null)).dropLast(1).map { it.withIndentationLevel(it.indentationLevel + 1) } +
+            text("target")
+        assertNull(indentationLevelForDrop(toggleHoldingARow, setOf("dragged toggle"), BlockDropTarget.BesideBlock("target", BlockSide.Right)))
+    }
+
+    @Test
+    fun aDropAtTheTopOfTheSecondColumnLandsThereAtItsBaseIndent() {
+        val moved = blocksAfterDrop(noteWithARowOfColumns(), setOf("moved"), BlockDropTarget.IntoColumn("right column", afterBlockId = null), now = DropTime)
+
+        assertEquals(
+            listOf("above:0", "row:0", "left column:1", "left:2", "right column:1", "moved:2", "right:2"),
+            moved.idsWithIndent()
+        )
     }
 
     private fun movedOneStep(blocks: List<NoteBlock>, blockId: String, direction: BlockMoveDirection): List<NoteBlock>? =

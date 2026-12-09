@@ -250,7 +250,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val WordCountPillShape = RoundedCornerShape(20.dp)
-private val DesktopNoteSideRoomForDragHandle = 20.dp
+private val DesktopNoteSidePadding = 44.dp
 
 private object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}
@@ -363,10 +363,9 @@ fun NoteScreen(
     var noteWidthBeingDragged by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(desktopNoteWidth) { noteWidthBeingDragged = null }
     val shownNoteWidth = noteWidthBeingDragged ?: desktopNoteWidth
-    val noteContentMaxWidth =
-        if (customHeader == null && isDesktopPlatform && shownNoteWidth < SyncConstants.FULL_DESKTOP_NOTE_WIDTH) shownNoteWidth.dp else Dp.Unspecified
+    val usesNoteWidthSetting = customHeader == null && isDesktopPlatform
     val noteSidePadding =
-        if (customHeader == null && isDesktopPlatform) maxOf(extraBlockSidePadding, DesktopNoteSideRoomForDragHandle) else extraBlockSidePadding
+        if (usesNoteWidthSetting) maxOf(extraBlockSidePadding, DesktopNoteSidePadding) else extraBlockSidePadding
     var showNoteLinkMenu by remember { mutableStateOf(false) }
     var showCanvasLinkMenu by remember { mutableStateOf(false) }
     var showDatabaseLinkMenu by remember { mutableStateOf(false) }
@@ -556,6 +555,10 @@ fun NoteScreen(
             override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
             override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
                 viewModel.moveBlocks(blockIds, target)
+            override fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget) =
+                viewModel.indentationLevelAfterDrop(blockIds, target)
+            override fun onSetColumnWidthShares(widthSharesByColumnId: Map<String, Float>) =
+                viewModel.setColumnWidthShares(widthSharesByColumnId)
             override fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) =
                 viewModel.moveBlocksOneStep(blockIds, direction)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
@@ -683,100 +686,104 @@ fun NoteScreen(
                     if (isLoadingSlowly) CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             } else {
-                EditorScreen(
-                    blocks = blocks,
-                    columnRowsOnScreen = columnRowsOnScreen,
-                    allLinkableNotes = allLinkableNotes,
-                    actions = editorActions,
-                    focusRequest = focusRequest,
-                    selectionRequest = selectionRequest,
-                    topBarClearancePx = topBarBottomPx,
-                    selectedBlockIds = selectedBlockIds,
-                    onClearSelection = { viewModel.clearSelection() },
-                    onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
-                    onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
-                    onSelectBlocks = { viewModel.selectBlocks(it) },
-                    selectionMenuContent = { closeMenu ->
-                        BlockSelectionMenuContent(
-                            selectedCount = selectedBlockIds.size,
-                            onCloseMenu = closeMenu,
-                            onCopy = {
-                                clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksWithHiddenChildren(), allLinkableNotes)
-                                viewModel.clearSelection()
-                            },
-                            onCut = {
-                                clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksWithHiddenChildren(), allLinkableNotes)
-                                viewModel.deleteSelectedBlocksWithHiddenChildren()
-                            },
-                            onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
-                            onSelectAll = { viewModel.selectAllBlocks() },
-                            onClearSelection = { viewModel.clearSelection() },
-                            selectedBlocks = selectedBlocksList,
-                            isSelectionPinned = isSelectionPinned,
-                            onTogglePin = { viewModel.togglePinSelectedBlocks() },
-                            onAddBlockAbove = { viewModel.addBlockAboveSelection() },
-                            onAddBlockBelow = { viewModel.addBlockBelowSelection() },
-                            onChangeBlockType = { viewModel.changeBlockTypeForSelectedBlocks(it) },
-                            onToggleFormat = { viewModel.toggleFormatForSelectedBlocks(it) },
-                            onSetAlignment = { viewModel.setSelectedBlocksAlignment(it) },
-                            onAdjustIndentation = { viewModel.adjustIndentationForSelectedBlocks(it) },
-                            onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
-                            onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
-                            onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
-                                viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val noteContentMaxWidth =
+                        if (usesNoteWidthSetting) noteContentMaxWidthFor(shownNoteWidth, maxWidth) else Dp.Unspecified
+                    EditorScreen(
+                        blocks = blocks,
+                        columnRowsOnScreen = columnRowsOnScreen,
+                        allLinkableNotes = allLinkableNotes,
+                        actions = editorActions,
+                        focusRequest = focusRequest,
+                        selectionRequest = selectionRequest,
+                        topBarClearancePx = topBarBottomPx,
+                        selectedBlockIds = selectedBlockIds,
+                        onClearSelection = { viewModel.clearSelection() },
+                        onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                        onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
+                        onSelectBlocks = { viewModel.selectBlocks(it) },
+                        selectionMenuContent = { closeMenu ->
+                            BlockSelectionMenuContent(
+                                selectedCount = selectedBlockIds.size,
+                                onCloseMenu = closeMenu,
+                                onCopy = {
+                                    clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksWithHiddenChildren(), allLinkableNotes)
+                                    viewModel.clearSelection()
+                                },
+                                onCut = {
+                                    clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksWithHiddenChildren(), allLinkableNotes)
+                                    viewModel.deleteSelectedBlocksWithHiddenChildren()
+                                },
+                                onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                                onSelectAll = { viewModel.selectAllBlocks() },
+                                onClearSelection = { viewModel.clearSelection() },
+                                selectedBlocks = selectedBlocksList,
+                                isSelectionPinned = isSelectionPinned,
+                                onTogglePin = { viewModel.togglePinSelectedBlocks() },
+                                onAddBlockAbove = { viewModel.addBlockAboveSelection() },
+                                onAddBlockBelow = { viewModel.addBlockBelowSelection() },
+                                onChangeBlockType = { viewModel.changeBlockTypeForSelectedBlocks(it) },
+                                onToggleFormat = { viewModel.toggleFormatForSelectedBlocks(it) },
+                                onSetAlignment = { viewModel.setSelectedBlocksAlignment(it) },
+                                onAdjustIndentation = { viewModel.adjustIndentationForSelectedBlocks(it) },
+                                onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
+                                onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
+                                onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
+                                    viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
+                                }
+                            )
+                        },
+                        mobileMenuState = mobileMenuState,
+                        onMobileMenuStateChange = onMobileMenuStateChange,
+                        slashQuery = slashQuery,
+                        onSlashQueryChange = { slashQuery = it },
+                        showNoteLinkMenu = showNoteLinkMenu,
+                        onDismissNoteLinkMenu = { showNoteLinkMenu = false },
+                        showCanvasLinkMenu = showCanvasLinkMenu,
+                        onDismissCanvasLinkMenu = { showCanvasLinkMenu = false },
+                        showDatabaseLinkMenu = showDatabaseLinkMenu,
+                        onDismissDatabaseLinkMenu = { showDatabaseLinkMenu = false },
+                        onMentionQueryChange = { newQuery ->
+                            mentionQuery = newQuery
+                            if (!isDesktopPlatform) {
+                                mobileMenuState = when {
+                                    newQuery != null -> MobileMenuState.MENTION
+                                    mobileMenuState == MobileMenuState.MENTION -> MobileMenuState.MAIN
+                                    else -> mobileMenuState
+                                }
                             }
-                        )
-                    },
-                    mobileMenuState = mobileMenuState,
-                    onMobileMenuStateChange = onMobileMenuStateChange,
-                    slashQuery = slashQuery,
-                    onSlashQueryChange = { slashQuery = it },
-                    showNoteLinkMenu = showNoteLinkMenu,
-                    onDismissNoteLinkMenu = { showNoteLinkMenu = false },
-                    showCanvasLinkMenu = showCanvasLinkMenu,
-                    onDismissCanvasLinkMenu = { showCanvasLinkMenu = false },
-                    showDatabaseLinkMenu = showDatabaseLinkMenu,
-                    onDismissDatabaseLinkMenu = { showDatabaseLinkMenu = false },
-                    onMentionQueryChange = { newQuery ->
-                        mentionQuery = newQuery
-                        if (!isDesktopPlatform) {
-                            mobileMenuState = when {
-                                newQuery != null -> MobileMenuState.MENTION
-                                mobileMenuState == MobileMenuState.MENTION -> MobileMenuState.MAIN
-                                else -> mobileMenuState
-                            }
-                        }
-                    },
-                    headerContent = customHeader ?: {
-                        NoteHeader(
-                            noteId = noteId,
-                            isEditorFocused = isEditorFocused,
-                            noteIcon = noteIcon,
-                            noteTitle = noteTitle,
-                            coverImagePath = coverImagePath,
-                            showIconOptions = showIconOptions,
-                            onDismissIconOptions = { showIconOptions = false },
-                            onUploadIcon = handleUploadIcon,
-                            onIconChange = { viewModel.updateIcon(it) },
-                            onTitleChange = { viewModel.updateTitle(it) },
-                            onIconClick = { showIconOptions = true },
-                            onTitlePositioned = { titleTopPx = it.positionInRoot().y },
-                            contentMaxWidth = noteContentMaxWidth,
-                            sidePadding = noteSidePadding
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .onFocusChanged { isEditorFocused = it.hasFocus }
-                        .hazeSource(state = hazeState),
-                    listState = editorListState,
-                    onUndo = { viewModel.undo() },
-                    onRedo = { viewModel.redo() },
-                    emptyNotePlaceholder = emptyNotePlaceholder,
-                    singleTapStartsTyping = true,
-                    contentMaxWidth = noteContentMaxWidth,
-                    extraBlockSidePadding = noteSidePadding
-                )
+                        },
+                        headerContent = customHeader ?: {
+                            NoteHeader(
+                                noteId = noteId,
+                                isEditorFocused = isEditorFocused,
+                                noteIcon = noteIcon,
+                                noteTitle = noteTitle,
+                                coverImagePath = coverImagePath,
+                                showIconOptions = showIconOptions,
+                                onDismissIconOptions = { showIconOptions = false },
+                                onUploadIcon = handleUploadIcon,
+                                onIconChange = { viewModel.updateIcon(it) },
+                                onTitleChange = { viewModel.updateTitle(it) },
+                                onIconClick = { showIconOptions = true },
+                                onTitlePositioned = { titleTopPx = it.positionInRoot().y },
+                                contentMaxWidth = noteContentMaxWidth,
+                                sidePadding = noteSidePadding
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onFocusChanged { isEditorFocused = it.hasFocus }
+                            .hazeSource(state = hazeState),
+                        listState = editorListState,
+                        onUndo = { viewModel.undo() },
+                        onRedo = { viewModel.redo() },
+                        emptyNotePlaceholder = emptyNotePlaceholder,
+                        singleTapStartsTyping = true,
+                        contentMaxWidth = noteContentMaxWidth,
+                        extraBlockSidePadding = noteSidePadding
+                    )
+                }
 
 
                 AnimatedVisibility(
@@ -1937,6 +1944,14 @@ private fun DesktopSubmenuItem(
 }
 
 private const val NARROWEST_NOTE_WIDTH = 600f
+
+private fun noteContentMaxWidthFor(noteWidthSetting: Float, noteAreaWidth: Dp): Dp {
+    if (noteWidthSetting >= SyncConstants.FULL_DESKTOP_NOTE_WIDTH) return Dp.Unspecified
+    val narrowestWidth = NARROWEST_NOTE_WIDTH.dp
+    val shareOfExtraRoom = ((noteWidthSetting - NARROWEST_NOTE_WIDTH) /
+        (SyncConstants.FULL_DESKTOP_NOTE_WIDTH - NARROWEST_NOTE_WIDTH)).coerceIn(0f, 1f)
+    return narrowestWidth + maxOf(noteAreaWidth - narrowestWidth, 0.dp) * shareOfExtraRoom
+}
 
 @Composable
 private fun NoteWidthSlider(
