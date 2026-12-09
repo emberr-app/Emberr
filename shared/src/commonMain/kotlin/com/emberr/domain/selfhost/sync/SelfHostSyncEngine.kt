@@ -1632,19 +1632,32 @@ class SelfHostSyncEngine(
                 bases = blockMergeBaseDao.basesByBlockId(noteId)
             )
             val mergedBlocks = mergeResult.blocks
-            val textWasMerged = mergeResult.textMergedBlockIds.isNotEmpty()
             val oldSpaceDailyFileChangedThisNote = isOldSpaceDailyEntry &&
                 mergedBlocks.associate { it.blockId to it.updatedAt } != localBlocks.associate { it.blockId to it.updatedAt }
 
-            val mergedMetadata = newerMetadata.copy(
+            val mergedMetadataAtNewerTime = newerMetadata.copy(
                 noteId = noteId,
                 spaceId = targetSpaceId,
                 kind = localMetadata?.kind ?: newerMetadata.kind,
-                cloudSyncedAt = localMetadata?.cloudSyncedAt ?: 0L,
+                cloudSyncedAt = localMetadata?.cloudSyncedAt ?: 0L
+            )
+            val serverAlreadyHasThisNote = serverAlreadyHasMergedNote(
+                localMetadata = localMetadata,
+                remoteMetadata = remoteOps?.metadataUpsert,
+                mergedMetadata = mergedMetadataAtNewerTime,
+                mergedBlocks = mergedBlocks,
+                remoteUpserts = remoteUpserts,
+                remoteDeletions = remoteDeletions
+            )
+            val mergedMetadata = mergedMetadataAtNewerTime.copy(
                 updatedAt = when {
                     oldSpaceDailyFileChangedThisNote -> System.currentTimeMillis()
-                    textWasMerged -> newerMetadata.updatedAt + 1
-                    else -> newerMetadata.updatedAt
+                    isOldSpaceDailyEntry -> newerMetadata.updatedAt
+                    else -> mergedNoteUpdatedAt(
+                        newerUpdatedAt = newerMetadata.updatedAt,
+                        serverUpdatedAt = remoteOps?.metadataUpsert?.updatedAt,
+                        serverAlreadyHasMergedNote = serverAlreadyHasThisNote
+                    )
                 }
             )
 
@@ -1709,14 +1722,6 @@ class SelfHostSyncEngine(
                 return ReconcileOutcome.SYNCED
             }
 
-            val serverAlreadyHasThisNote = serverAlreadyHasMergedNote(
-                localMetadata = localMetadata,
-                remoteMetadata = remoteOps?.metadataUpsert,
-                mergedMetadata = mergedMetadata,
-                mergedBlocks = mergedBlocks,
-                remoteUpserts = remoteUpserts,
-                remoteDeletions = remoteDeletions
-            )
             if (serverAlreadyHasThisNote) {
                 SelfHostSyncLog.d("TextSync: note=$noteId came from the server unchanged, not uploading it back")
             } else {

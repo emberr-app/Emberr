@@ -32,6 +32,15 @@ internal fun serverAlreadyHasMergedNote(
     }
 }
 
+internal fun mergedNoteUpdatedAt(
+    newerUpdatedAt: Long,
+    serverUpdatedAt: Long?,
+    serverAlreadyHasMergedNote: Boolean
+): Long {
+    val serverNoteIsNewer = serverUpdatedAt != null && serverUpdatedAt >= newerUpdatedAt
+    return if (serverNoteIsNewer && !serverAlreadyHasMergedNote) newerUpdatedAt + 1 else newerUpdatedAt
+}
+
 private fun NoteMetadataEntity.isSameVersionAs(other: NoteMetadataEntity): Boolean =
     updatedAt == other.updatedAt &&
         spaceId == other.spaceId &&
