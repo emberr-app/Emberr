@@ -2,6 +2,8 @@ package com.emberr.domain.model
 
 fun NoteBlock.isColumnMarker(): Boolean = this is ColumnsBlock || this is ColumnBlock
 
+fun List<NoteBlock>.hasColumnRows(): Boolean = any { it is ColumnsBlock && !it.isDeleted }
+
 fun List<NoteBlock>.columnMarkersAboveEachBlock(): List<List<NoteBlock>> {
     val openMarkers = mutableListOf<NoteBlock>()
     return map { block ->
@@ -12,6 +14,9 @@ fun List<NoteBlock>.columnMarkersAboveEachBlock(): List<List<NoteBlock>> {
         markersAbove
     }
 }
+
+fun List<NoteBlock>.outermostColumnRowAboveEachBlock(): List<NoteBlock?> =
+    columnMarkersAboveEachBlock().map { markers -> markers.firstOrNull { it is ColumnsBlock } }
 
 fun List<NoteBlock>.withColumnRowsStacked(): List<NoteBlock> {
     if (none { it.isColumnMarker() }) return this

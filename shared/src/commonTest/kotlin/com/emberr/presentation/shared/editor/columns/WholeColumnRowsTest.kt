@@ -55,8 +55,8 @@ class WholeColumnRowsTest {
 
         assertEquals(
             setOf("row", "after"),
-            blocksWithCollapsedToggle.idsWithWholeColumnRowsSwappedForTheirRow(setOf("toggle", "carrots", "after"))
+            blocksWithCollapsedToggle.idsWithFullyChosenRowsReplacedByTheirRow(setOf("toggle", "carrots", "after"))
         )
-        assertEquals(setOf("toggle"), blocksWithCollapsedToggle.idsWithWholeColumnRowsSwappedForTheirRow(setOf("toggle")))
+        assertEquals(setOf("toggle"), blocksWithCollapsedToggle.idsWithFullyChosenRowsReplacedByTheirRow(setOf("toggle")))
     }
 }

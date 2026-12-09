@@ -45,6 +45,7 @@ import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.move.BlockMoveDirection
+import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.editor.EditorScreen
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import com.emberr.presentation.shared.editor.GlobalEditorState
@@ -55,15 +56,12 @@ import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
-import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
 import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-
-private val DesktopDailySidePadding = 44.dp
 
 /**
  * Single-day daily editor pane. The caller selects the day via viewModel.selectDate(date);
@@ -93,15 +91,19 @@ fun DailyEditorPane(
     val clipboardManager = LocalClipboardManager.current
 
     val loadedBlocks by viewModel.visibleBlocks.collectAsState()
-    val columnRowsOnScreen by viewModel.columnRowsOnScreen.collectAsState()
+    val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val loadedDateString by viewModel.loadedDateString.collectAsState()
-    val previewCache by viewModel.previewCache.collectAsState()
-    val previewColumnRows by viewModel.previewColumnRows.collectAsState()
+    val dayPreviews by viewModel.dayPreviews.collectAsState()
 
     val selectedDateString = selectedDate.toString()
     val isSelectedDayLive = loadedDateString == selectedDateString
-    val blocks = if (isSelectedDayLive) loadedBlocks else previewCache[selectedDateString] ?: emptyList()
+    val shownDay = dayPreviews.shownDayFor(
+        dateString = selectedDateString,
+        isLive = isSelectedDayLive,
+        liveDay = DayPreview(loadedBlocks, noteColumnLayout)
+    )
+    val blocks = shownDay.blocks
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
     val selectionRequest by viewModel.selectionRequest.collectAsState()
@@ -343,7 +345,7 @@ fun DailyEditorPane(
 
         EditorScreen(
             blocks = blocks,
-            columnRowsOnScreen = if (isSelectedDayLive) columnRowsOnScreen else previewColumnRows[selectedDateString] ?: NoColumnRowsOnScreen,
+            noteColumnLayout = shownDay.columnLayout,
             allLinkableNotes = allLinkableNotes,
             actions = actions,
             focusRequest = if (isSelectedDayLive) focusRequest else null,
@@ -406,7 +408,7 @@ fun DailyEditorPane(
             },
             bottomContentPadding = bottomContentPadding,
             topContentPadding = editorTopPadding,
-            extraBlockSidePadding = if (isDesktopPlatform) DesktopDailySidePadding else 0.dp,
+            extraBlockSidePadding = DesktopDragHandleGutter,
             modifier = Modifier.fillMaxSize().hazeSource(state = hazeState),
             onUndo = { viewModel.undo() },
             onRedo = { viewModel.redo() },

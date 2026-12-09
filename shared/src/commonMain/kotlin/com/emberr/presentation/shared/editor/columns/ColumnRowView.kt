@@ -29,12 +29,13 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.WidthResizeHandle
-import com.emberr.presentation.shared.components.WidthResizeHandleWidth
+import com.emberr.presentation.shared.editor.ColumnRowItem
+import com.emberr.presentation.shared.editor.ShownBlock
 import com.emberr.presentation.shared.editor.move.BlockDragState
 import com.emberr.presentation.shared.editor.move.dragHandleIconColor
 import kotlin.math.roundToInt
 
-private val GapBetweenColumns = WidthResizeHandleWidth
+private val GapBetweenColumns = 8.dp
 private val DividerLineThickness = 2.dp
 private val DividerHoverWidth = 16.dp
 private const val DividerLineFadeMillis = 150
@@ -83,8 +84,8 @@ fun ColumnRowView(
                         ColumnResizeDivider(
                             leftColumnId = leftColumnId,
                             dragState = dragState,
-                            width = (weights[columnIndex] * widthOfAllColumnsInDp).roundToInt(),
-                            widthRange = 0..widthOfAllColumnsInDp.roundToInt(),
+                            leftColumnWidthInDp = (weights[columnIndex] * widthOfAllColumnsInDp).roundToInt(),
+                            leftColumnWidthRangeInDp = 0..widthOfAllColumnsInDp.roundToInt(),
                             onWidthDragged = { leftColumnWidth ->
                                 val leftWeightWanted = leftColumnWidth / widthOfAllColumnsInDp
                                 val resized = widthSharesAfterResize(savedColumns.map { it.widthShare }, columnIndex, leftWeightWanted)
@@ -108,8 +109,8 @@ fun ColumnRowView(
 private fun ColumnResizeDivider(
     leftColumnId: String,
     dragState: BlockDragState,
-    width: Int,
-    widthRange: IntRange,
+    leftColumnWidthInDp: Int,
+    leftColumnWidthRangeInDp: IntRange,
     onWidthDragged: (Int) -> Unit,
     onWidthChosen: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -123,18 +124,18 @@ private fun ColumnResizeDivider(
     )
     val lineColor = dragHandleIconColor()
     DisposableEffect(dragState, leftColumnId) {
-        onDispose { dragState.forgetHandle(leftColumnId) }
+        onDispose { dragState.layoutRegistry.forgetHandle(leftColumnId) }
     }
     WidthResizeHandle(
-        width = width,
-        widthRange = widthRange,
+        widthInDp = leftColumnWidthInDp,
+        widthRangeInDp = leftColumnWidthRangeInDp,
         onWidthDragged = onWidthDragged,
         onWidthChosen = onWidthChosen,
         interactionSource = interactionSource,
         modifier = modifier
             .width(DividerHoverWidth)
             .hoverable(interactionSource)
-            .onGloballyPositioned { dragState.rememberHandle(leftColumnId, it) }
+            .onGloballyPositioned { dragState.layoutRegistry.rememberHandle(leftColumnId, it) }
             .drawBehind {
                 if (lineAlpha == 0f) return@drawBehind
                 val lineX = size.width / 2

@@ -23,7 +23,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -37,6 +36,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.stringResource
 
+val DesktopDragHandleGutter = 44.dp
 private val BlockDragHandleWidth = 24.dp
 private val BlockDragHandleHeight = 24.dp
 private val BlockDragHandleGapBeforeContent = 4.dp
@@ -78,26 +78,23 @@ fun BlockDragHandle(
     modifier: Modifier = Modifier
 ) {
     val latestBlockIdsToMove by rememberUpdatedState(blockIdsToMove)
-    val handleCoordinates = remember { HandleCoordinates() }
     DisposableEffect(state, blockId) {
-        onDispose { state.forgetHandle(blockId) }
+        onDispose { state.layoutRegistry.forgetHandle(blockId) }
     }
     Box(modifier = modifier) {
         IconTooltip(text = stringResource(Res.string.editor_drag_to_move)) {
             Box(
                 modifier = Modifier
                     .size(BlockDragHandleWidth, BlockDragHandleHeight)
-                    .onGloballyPositioned { coordinates ->
-                        handleCoordinates.current = coordinates
-                        state.rememberHandle(blockId, coordinates)
-                    }
+                    .onGloballyPositioned { coordinates -> state.layoutRegistry.rememberHandle(blockId, coordinates) }
                     .pointerInput(blockId, state) {
                         awaitEachGesture {
                             val down = awaitFirstDown()
                             down.consume()
                             val dragStart = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
                                 ?: return@awaitEachGesture
-                            val coordinates = handleCoordinates.current?.takeIf { it.isAttached } ?: return@awaitEachGesture
+                            val coordinates = state.layoutRegistry.coordinatesOfHandle(blockId)?.takeIf { it.isAttached }
+                                ?: return@awaitEachGesture
                             dragStart.consume()
                             state.startDragging(
                                 grabbedBlockId = blockId,
@@ -117,8 +114,4 @@ fun BlockDragHandle(
             }
         }
     }
-}
-
-private class HandleCoordinates {
-    var current: LayoutCoordinates? = null
 }

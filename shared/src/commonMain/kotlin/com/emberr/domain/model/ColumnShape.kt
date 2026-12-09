@@ -1,12 +1,4 @@
-package com.emberr.presentation.shared.editor.columns
-
-import com.emberr.domain.model.ColumnBlock
-import com.emberr.domain.model.ColumnsBlock
-import com.emberr.domain.model.NoteBlock
-import com.emberr.domain.model.isColumnMarker
-import com.emberr.domain.model.withDeleted
-import com.emberr.domain.model.withIndentationLevel
-import com.emberr.domain.model.withUpdatedAt
+package com.emberr.domain.model
 
 internal const val MAXIMUM_COLUMNS_IN_A_ROW = 8
 
@@ -16,6 +8,12 @@ fun withValidColumnShape(blocks: List<NoteBlock>, now: Long): List<NoteBlock> {
     repair.repairUntilValid()
     return if (repair.hasChanged) repair.blocks else blocks
 }
+
+internal fun List<NoteBlock>.columnIndicesOfRowAt(rowIndex: Int): List<Int> =
+    directChildIndicesOf(rowIndex).filter { this[it] is ColumnBlock }
+
+private fun List<NoteBlock>.directChildIndicesOf(parentIndex: Int): List<Int> =
+    liveDescendantIndicesOf(parentIndex).filter { parentIndexOf(it) == parentIndex }
 
 private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now: Long) {
 
@@ -40,7 +38,7 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
 
     private fun dissolveRowsInsideColumns() {
         for (index in blocks.indices) {
-            if (isLiveRowAt(index) && isInsideAColumn(index)) dissolveRowAt(index)
+            if (isLiveRowAt(index) && isInAColumnOfARowAt(index)) dissolveRowAt(index)
         }
     }
 
@@ -62,32 +60,32 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
     private fun removeColumnsPastTheLimit() {
         for (index in blocks.indices) {
             if (!isLiveRowAt(index)) continue
-            columnIndicesOfRowAt(index).drop(MAXIMUM_COLUMNS_IN_A_ROW).forEach { columnIndex -> deleteBlockAt(columnIndex) }
+            blocks.columnIndicesOfRowAt(index).drop(MAXIMUM_COLUMNS_IN_A_ROW).forEach { columnIndex -> deleteBlockAt(columnIndex) }
         }
     }
 
     private fun removeEmptyColumns() {
         for (index in blocks.indices) {
-            if (isColumnInARowAt(index) && liveDescendantIndicesOf(index).isEmpty()) deleteBlockAt(index)
+            if (isColumnInARowAt(index) && blocks.liveDescendantIndicesOf(index).isEmpty()) deleteBlockAt(index)
         }
     }
 
     private fun dissolveRowsWithOneColumn() {
         for (index in blocks.indices) {
-            if (isLiveRowAt(index) && columnIndicesOfRowAt(index).size == 1) dissolveRowAt(index)
+            if (isLiveRowAt(index) && blocks.columnIndicesOfRowAt(index).size == 1) dissolveRowAt(index)
         }
     }
 
     private fun removeRowsWithNoColumns() {
         for (index in blocks.indices) {
-            if (isLiveRowAt(index) && columnIndicesOfRowAt(index).isEmpty()) removeMarkerMovingItsContentsLeft(index)
+            if (isLiveRowAt(index) && blocks.columnIndicesOfRowAt(index).isEmpty()) removeMarkerMovingItsContentsLeft(index)
         }
     }
 
     private fun moveLooseBlocksOfRowAt(rowIndex: Int): Int {
         var currentRowIndex = rowIndex
         while (true) {
-            val directChildIndices = directChildIndicesOf(currentRowIndex)
+            val directChildIndices = blocks.directChildIndicesOf(currentRowIndex)
             val looseBlockIndex = directChildIndices.firstOrNull { blocks[it] !is ColumnBlock } ?: return currentRowIndex
             val columnAboveIndex = directChildIndices.lastOrNull { it < looseBlockIndex && blocks[it] is ColumnBlock }
             if (columnAboveIndex != null) {
@@ -101,7 +99,7 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
 
     private fun moveOutToJustBeforeRow(blockIndex: Int, rowIndex: Int): Int {
         val stepsLeft = blocks[blockIndex].indentationLevel - blocks[rowIndex].indentationLevel
-        val movedIndices = listOf(blockIndex) + liveDescendantIndicesOf(blockIndex)
+        val movedIndices = listOf(blockIndex) + blocks.liveDescendantIndicesOf(blockIndex)
         movedIndices.forEach { index -> shiftBlockAt(index, -stepsLeft) }
         val movedBlocks = movedIndices.map { blocks[it] }
         movedIndices.asReversed().forEach { blocks.removeAt(it) }
@@ -110,18 +108,18 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
     }
 
     private fun dissolveRowAt(rowIndex: Int) {
-        columnIndicesOfRowAt(rowIndex).forEach { columnIndex -> removeMarkerMovingItsContentsLeft(columnIndex) }
+        blocks.columnIndicesOfRowAt(rowIndex).forEach { columnIndex -> removeMarkerMovingItsContentsLeft(columnIndex) }
         removeMarkerMovingItsContentsLeft(rowIndex)
     }
 
     private fun removeMarkerMovingItsContentsLeft(markerIndex: Int) {
-        val contentIndices = liveDescendantIndicesOf(markerIndex)
+        val contentIndices = blocks.liveDescendantIndicesOf(markerIndex)
         deleteBlockAt(markerIndex)
         contentIndices.forEach { index -> shiftBlockAt(index, -1) }
     }
 
     private fun shiftWithItsContents(blockIndex: Int, steps: Int) {
-        (listOf(blockIndex) + liveDescendantIndicesOf(blockIndex)).forEach { index -> shiftBlockAt(index, steps) }
+        (listOf(blockIndex) + blocks.liveDescendantIndicesOf(blockIndex)).forEach { index -> shiftBlockAt(index, steps) }
     }
 
     private fun deleteBlockAt(index: Int) {
@@ -139,33 +137,10 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
 
     private fun isColumnInARowAt(index: Int): Boolean {
         if (blocks[index].isDeleted || blocks[index] !is ColumnBlock) return false
-        val parentIndex = parentIndexOf(index) ?: return false
+        val parentIndex = blocks.parentIndexOf(index) ?: return false
         return blocks[parentIndex] is ColumnsBlock
     }
 
-    private fun isInsideAColumn(index: Int): Boolean =
-        generateSequence(parentIndexOf(index)) { parentIndexOf(it) }.any { isColumnInARowAt(it) }
-
-    private fun columnIndicesOfRowAt(rowIndex: Int): List<Int> =
-        directChildIndicesOf(rowIndex).filter { blocks[it] is ColumnBlock }
-
-    private fun directChildIndicesOf(parentIndex: Int): List<Int> =
-        liveDescendantIndicesOf(parentIndex).filter { parentIndexOf(it) == parentIndex }
-
-    private fun liveDescendantIndicesOf(parentIndex: Int): List<Int> {
-        val parentLevel = blocks[parentIndex].indentationLevel
-        val descendantIndices = mutableListOf<Int>()
-        for (index in parentIndex + 1 until blocks.size) {
-            val block = blocks[index]
-            if (block.isDeleted) continue
-            if (block.indentationLevel <= parentLevel) break
-            descendantIndices += index
-        }
-        return descendantIndices
-    }
-
-    private fun parentIndexOf(index: Int): Int? {
-        val level = blocks[index].indentationLevel
-        return (index - 1 downTo 0).firstOrNull { !blocks[it].isDeleted && blocks[it].indentationLevel < level }
-    }
+    private fun isInAColumnOfARowAt(index: Int): Boolean =
+        generateSequence(blocks.parentIndexOf(index)) { blocks.parentIndexOf(it) }.any { isColumnInARowAt(it) }
 }

@@ -1,13 +1,15 @@
-package com.emberr.presentation.shared.editor.columns
+package com.emberr.presentation.shared.editor
 
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.presentation.shared.editor.columns.noteColumnLayoutOf
+import com.emberr.presentation.shared.editor.columns.withColumnIndentsHidden
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class ColumnRowsTest {
+class EditorListItemsTest {
 
     @Test
     fun aRowInsideAToggleWithAToggleInOneColumnIsGroupedIntoItsColumns() {
@@ -22,9 +24,9 @@ class ColumnRowsTest {
             TextBlock(id = "after", text = "After")
         )
         val shownBlocks = blocks.filter { it !is ColumnsBlock && it !is ColumnBlock }
-        val columnRows = columnRowsOnScreenOf(blocks)
+        val layout = noteColumnLayoutOf(blocks, drawsRowsSideBySide = true)
 
-        val listItems = editorListItemsOf(shownBlocks, shownBlocks.atTheirIndentOnScreen(columnRows), columnRows.rows)
+        val listItems = editorListItemsOf(shownBlocks, shownBlocks.withColumnIndentsHidden(layout), layout.rows)
 
         assertEquals(listOf("trip", "row", "after"), listItems.items.map { it.key })
         val row = listItems.items[1] as ColumnRowItem

@@ -42,8 +42,8 @@ internal class DragAutoScroll(
                 val frameNanos = withFrameNanos { it }
                 val secondsSincePreviousFrame = (frameNanos - previousFrameNanos) / NanosecondsPerSecond
                 previousFrameNanos = frameNanos
-                scrollableState.scrollBy(speedPerSecond * secondsSincePreviousFrame)
-                afterEachScroll()
+                val scrolledBy = scrollableState.scrollBy(speedPerSecond * secondsSincePreviousFrame)
+                if (scrolledBy != 0f) afterEachScroll()
             }
         }
     }

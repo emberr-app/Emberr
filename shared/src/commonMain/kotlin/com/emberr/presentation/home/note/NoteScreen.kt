@@ -99,6 +99,7 @@ import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.move.BlockMoveDirection
+import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
 import com.emberr.presentation.calendar.EventEditorSheetHost
 import com.emberr.presentation.people.PersonView
@@ -250,7 +251,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val WordCountPillShape = RoundedCornerShape(20.dp)
-private val DesktopNoteSidePadding = 44.dp
 
 private object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}
@@ -289,7 +289,7 @@ fun NoteScreen(
     val hazeState = externalHazeState ?: remember { HazeState() }
     val clipboardManager = LocalClipboardManager.current
     val blocks by viewModel.visibleBlocks.collectAsState()
-    val columnRowsOnScreen by viewModel.columnRowsOnScreen.collectAsState()
+    val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
     val noteTitle by viewModel.noteTitle.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
@@ -365,7 +365,7 @@ fun NoteScreen(
     val shownNoteWidth = noteWidthBeingDragged ?: desktopNoteWidth
     val usesNoteWidthSetting = customHeader == null && isDesktopPlatform
     val noteSidePadding =
-        if (usesNoteWidthSetting) maxOf(extraBlockSidePadding, DesktopNoteSidePadding) else extraBlockSidePadding
+        if (usesNoteWidthSetting) maxOf(extraBlockSidePadding, DesktopDragHandleGutter) else extraBlockSidePadding
     var showNoteLinkMenu by remember { mutableStateOf(false) }
     var showCanvasLinkMenu by remember { mutableStateOf(false) }
     var showDatabaseLinkMenu by remember { mutableStateOf(false) }
@@ -403,7 +403,7 @@ fun NoteScreen(
     val showToolbar = !isSelectionMode && !isSearchActive && GlobalEditorState.focusedFieldsHidingToolbar == 0 &&
         (isKeyboardOpen || isDesktopPlatform || mobileMenuState != MobileMenuState.MAIN)
 
-    SelectionModeObserver(isSelectionMode || GlobalEditorState.isDraggingBlocks, onSelectionModeChange)
+    SelectionModeObserver(isSelectionMode || GlobalEditorState.isDraggingBlocksOnPhone, onSelectionModeChange)
 
     KmpBackHandler(enabled = isSelectionMode) {
         viewModel.clearSelection()
@@ -691,7 +691,7 @@ fun NoteScreen(
                         if (usesNoteWidthSetting) noteContentMaxWidthFor(shownNoteWidth, maxWidth) else Dp.Unspecified
                     EditorScreen(
                         blocks = blocks,
-                        columnRowsOnScreen = columnRowsOnScreen,
+                        noteColumnLayout = noteColumnLayout,
                         allLinkableNotes = allLinkableNotes,
                         actions = editorActions,
                         focusRequest = focusRequest,
@@ -1136,7 +1136,7 @@ private fun NoteHeader(
     onIconClick: () -> Unit,
     onTitlePositioned: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit = {},
     contentMaxWidth: Dp = Dp.Unspecified,
-    sidePadding: Dp = 0.dp
+    sidePadding: Dp
 ) {
     val topPadding by animateDpAsState(
         targetValue = if (noteIcon != null) 48.dp else 16.dp,

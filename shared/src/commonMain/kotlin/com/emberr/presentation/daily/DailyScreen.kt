@@ -102,7 +102,6 @@ import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
-import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
 import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.hazeSource
@@ -142,14 +141,13 @@ fun DailyScreen(
 
     val clipboardManager = LocalClipboardManager.current
     val blocks by viewModel.visibleBlocks.collectAsState()
-    val columnRowsOnScreen by viewModel.columnRowsOnScreen.collectAsState()
+    val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
     val selectionRequest by viewModel.selectionRequest.collectAsState()
     val loadedDateString by viewModel.loadedDateString.collectAsState()
-    val previewCache by viewModel.previewCache.collectAsState()
-    val previewColumnRows by viewModel.previewColumnRows.collectAsState()
+    val dayPreviews by viewModel.dayPreviews.collectAsState()
     val canUndo by viewModel.canUndo.collectAsState()
     val canRedo by viewModel.canRedo.collectAsState()
     val pendingRecurringDeletion by viewModel.pendingRecurringDeletion.collectAsState()
@@ -224,7 +222,7 @@ fun DailyScreen(
     var eventOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
 
     SelectionModeObserver(
-        isSelectionMode || GlobalEditorState.clearTextSelectionAcrossBlocks != null || GlobalEditorState.isDraggingBlocks,
+        isSelectionMode || GlobalEditorState.clearTextSelectionAcrossBlocks != null || GlobalEditorState.isDraggingBlocksOnPhone,
         onSelectionModeChange
     )
 
@@ -546,11 +544,11 @@ fun DailyScreen(
                     val isCurrentActivePage =
                         pageDate == selectedDate && loadedDateString == pageDateString
 
-                    val displayBlocks: List<NoteBlock> = if (isCurrentActivePage) {
-                        blocks
-                    } else {
-                        previewCache[pageDateString] ?: emptyList()
-                    }
+                    val shownDay = dayPreviews.shownDayFor(
+                        dateString = pageDateString,
+                        isLive = isCurrentActivePage,
+                        liveDay = DayPreview(blocks, noteColumnLayout)
+                    )
 
                     val pageListState = remember(pageDateString) { LazyListState() }
 
@@ -560,8 +558,8 @@ fun DailyScreen(
 
                     Box(modifier = Modifier.fillMaxSize()) {
                         EditorScreen(
-                            blocks = displayBlocks,
-                            columnRowsOnScreen = if (isCurrentActivePage) columnRowsOnScreen else previewColumnRows[pageDateString] ?: NoColumnRowsOnScreen,
+                            blocks = shownDay.blocks,
+                            noteColumnLayout = shownDay.columnLayout,
                             allLinkableNotes = allLinkableNotes,
                             actions = sharedEditorActions,
                             focusRequest = if (isCurrentActivePage) focusRequest else null,

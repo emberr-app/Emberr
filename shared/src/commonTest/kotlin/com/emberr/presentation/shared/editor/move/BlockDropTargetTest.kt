@@ -6,7 +6,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.withIndentationLevel
-import com.emberr.presentation.shared.editor.columns.withValidColumnShape
+import com.emberr.domain.model.withValidColumnShape
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

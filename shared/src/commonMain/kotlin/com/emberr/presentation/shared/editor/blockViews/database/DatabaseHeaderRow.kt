@@ -280,8 +280,8 @@ private fun DatabaseColumnHeader(
 
         if (isDesktopPlatform && !inSelectionMode) {
             WidthResizeHandle(
-                width = width,
-                widthRange = MinimumColumnWidth..MaximumColumnWidth,
+                widthInDp = width,
+                widthRangeInDp = MinimumColumnWidth..MaximumColumnWidth,
                 onWidthDragged = onWidthDragged,
                 onWidthChosen = onWidthChosen,
                 modifier = Modifier.align(Alignment.CenterEnd)

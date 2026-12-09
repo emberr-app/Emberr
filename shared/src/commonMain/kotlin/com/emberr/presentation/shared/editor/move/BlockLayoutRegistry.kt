@@ -1,0 +1,54 @@
+package com.emberr.presentation.shared.editor.move
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+
+internal class BlockLayoutRegistry {
+    var listCoordinates: LayoutCoordinates? = null
+    private val layersOfBlocks = mutableMapOf<String, GraphicsLayer>()
+    private val coordinatesOfBlocks = mutableMapOf<String, LayoutCoordinates>()
+    private val coordinatesOfHandles = mutableMapOf<String, LayoutCoordinates>()
+
+    fun isOnDragHandle(pointInWindow: Offset): Boolean =
+        coordinatesOfHandles.values.any { it.isAttached && it.boundsInWindow().contains(pointInWindow) }
+
+    fun rememberHandle(handleId: String, coordinates: LayoutCoordinates) {
+        coordinatesOfHandles[handleId] = coordinates
+    }
+
+    fun forgetHandle(handleId: String) {
+        coordinatesOfHandles.remove(handleId)
+    }
+
+    fun coordinatesOfHandle(handleId: String): LayoutCoordinates? = coordinatesOfHandles[handleId]
+
+    fun layerOfBlock(blockId: String): GraphicsLayer? = layersOfBlocks[blockId]
+
+    fun rememberBlockLayer(blockId: String, layer: GraphicsLayer) {
+        layersOfBlocks[blockId] = layer
+    }
+
+    fun rememberBlockCoordinates(blockId: String, coordinates: LayoutCoordinates) {
+        coordinatesOfBlocks[blockId] = coordinates
+    }
+
+    fun forgetBlock(blockId: String, layer: GraphicsLayer) {
+        if (layersOfBlocks[blockId] !== layer) return
+        layersOfBlocks.remove(blockId)
+        coordinatesOfBlocks.remove(blockId)
+    }
+
+    fun boundsOfBlockInList(blockId: String): Rect? {
+        val list = listCoordinates?.takeIf { it.isAttached } ?: return null
+        val blockCoordinates = coordinatesOfBlocks[blockId]?.takeIf { it.isAttached } ?: return null
+        return list.localBoundingBoxOf(blockCoordinates, clipBounds = false)
+    }
+
+    fun topLeftOfBlockInList(blockId: String, list: LayoutCoordinates, fallback: Offset): Offset {
+        val blockCoordinates = coordinatesOfBlocks[blockId]?.takeIf { it.isAttached } ?: return fallback
+        return list.localPositionOf(blockCoordinates, Offset.Zero)
+    }
+}

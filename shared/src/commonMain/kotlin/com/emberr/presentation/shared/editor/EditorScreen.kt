@@ -129,6 +129,7 @@ import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHos
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.move.BlockDragHandle
+import com.emberr.presentation.shared.editor.move.BlockDragState
 import com.emberr.presentation.shared.editor.move.BlockDraggedCopy
 import com.emberr.presentation.shared.editor.move.BlockIndentStep
 import com.emberr.presentation.shared.editor.move.BlockDropLine
@@ -137,14 +138,10 @@ import com.emberr.presentation.shared.editor.move.blockMoveDirectionForShortcut
 import com.emberr.presentation.shared.editor.move.hidesDragHandleWhileTyping
 import com.emberr.presentation.shared.editor.move.movesDraggedBlocks
 import com.emberr.presentation.shared.editor.move.rememberBlockDragState
-import com.emberr.presentation.shared.editor.columns.ColumnRowItem
 import com.emberr.presentation.shared.editor.columns.ColumnRowView
-import com.emberr.presentation.shared.editor.columns.ColumnRowsOnScreen
-import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
-import com.emberr.presentation.shared.editor.columns.ShownBlock
-import com.emberr.presentation.shared.editor.columns.SingleBlockItem
-import com.emberr.presentation.shared.editor.columns.atTheirIndentOnScreen
-import com.emberr.presentation.shared.editor.columns.editorListItemsOf
+import com.emberr.presentation.shared.editor.columns.EmptyNoteColumnLayout
+import com.emberr.presentation.shared.editor.columns.NoteColumnLayout
+import com.emberr.presentation.shared.editor.columns.withColumnIndentsHidden
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionBar
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
@@ -189,7 +186,7 @@ private val LinkMenuBlockTypes = setOf("linked_note", "linked_canvas", "linked_d
 fun EditorScreen(
     modifier: Modifier = Modifier,
     blocks: List<NoteBlock>,
-    columnRowsOnScreen: ColumnRowsOnScreen = NoColumnRowsOnScreen,
+    noteColumnLayout: NoteColumnLayout = EmptyNoteColumnLayout,
     actions: EditorActions,
     focusRequest: FocusRequest?,
     selectionRequest: SelectionRequest? = null,
@@ -248,18 +245,17 @@ fun EditorScreen(
     }
     val keyboardController = LocalSoftwareKeyboardController.current
     var activeBlockId by remember { mutableStateOf<String?>(null) }
-    val currentBlocks by rememberUpdatedState(blocks)
-    val blocksAtTheirIndentOnScreen = remember(blocks, columnRowsOnScreen) { blocks.atTheirIndentOnScreen(columnRowsOnScreen) }
-    val listItems = remember(blocks, blocksAtTheirIndentOnScreen, columnRowsOnScreen) {
-        val rowsDrawnSideBySide = if (isDesktopPlatform) columnRowsOnScreen.rows else emptyList()
-        editorListItemsOf(blocks, blocksAtTheirIndentOnScreen, rowsDrawnSideBySide)
+    val latestBlocks by rememberUpdatedState(blocks)
+    val blocksAtTheirIndentOnScreen = remember(blocks, noteColumnLayout) { blocks.withColumnIndentsHidden(noteColumnLayout) }
+    val listItems = remember(blocks, blocksAtTheirIndentOnScreen, noteColumnLayout) {
+        editorListItemsOf(blocks, blocksAtTheirIndentOnScreen, noteColumnLayout.rows)
     }
     val currentListItems by rememberUpdatedState(listItems)
 
     fun lazyIndexOfItemHoldingBlock(blockId: String): Int? {
         val itemIndex = currentListItems.itemIndexByBlockId[blockId] ?: return null
         val hasHeader = if (headerContent != null) 1 else 0
-        val hasStats = if (currentBlocks.any { it is CheckboxBlock }) 1 else 0
+        val hasStats = if (latestBlocks.any { it is CheckboxBlock }) 1 else 0
         return itemIndex + hasHeader + hasStats
     }
 
@@ -300,7 +296,12 @@ fun EditorScreen(
     val previousTextMap = remember { mutableMapOf<String, String>() }
     val customProperties = rememberCustomProperties()
     val slashMenuLabels = rememberSlashMenuLabels()
-    val slashMenuSearchTexts = remember(customProperties, slashMenuLabels) { buildSlashMenuSearchTexts(slashMenuLabels, customProperties) }
+    val slashMenuSearchTexts = remember(customProperties, slashMenuLabels) {
+        buildSlashMenuSearchTexts(slashMenuLabels, customProperties, showsColumnItems = false)
+    }
+    val slashMenuSearchTextsWithColumns = remember(customProperties, slashMenuLabels) {
+        buildSlashMenuSearchTexts(slashMenuLabels, customProperties, showsColumnItems = true)
+    }
 
     val isScrolled by remember {
         derivedStateOf {
@@ -311,7 +312,6 @@ fun EditorScreen(
         onScrollStateChange(isScrolled)
     }
 
-    val latestBlocks by rememberUpdatedState(blocks)
     val latestActiveBlockId by rememberUpdatedState(activeBlockId)
     val latestSlashQuery by rememberUpdatedState(slashQuery)
     val latestMobileMenuState by rememberUpdatedState(mobileMenuState)
@@ -496,7 +496,9 @@ fun EditorScreen(
                 val textAfterSlash = if (opensASlashCommand) text.substring(lastSlashIndex + 1) else ""
 
                 if (opensASlashCommand) {
-                    if (!slashQueryCanStillMatch(textAfterSlash, slashMenuSearchTexts)) {
+                    val menuShowsColumnItems = isDesktopPlatform && actions.canInsertColumnsAt(id)
+                    val searchTexts = if (menuShowsColumnItems) slashMenuSearchTextsWithColumns else slashMenuSearchTexts
+                    if (!slashQueryCanStillMatch(textAfterSlash, searchTexts)) {
                         isSlashKilled = true
                     } else if (textWasDeleted) {
                         isSlashKilled = false
@@ -739,9 +741,9 @@ fun EditorScreen(
     val blockIdsInOrder = remember(blocks) { blocks.map { it.id } }
     SideEffect { crossBlockSelection.blockIdsInOrder = blockIdsInOrder }
     SideEffect {
-        blockDragState.showBlocks(blocksAtTheirIndentOnScreen, listItems)
+        blockDragState.updateShownBlocks(blocksAtTheirIndentOnScreen, listItems)
         blockDragState.topInsetPx = topBarClearancePx
-        blockDragState.savedIndentationLevelForDrop = wrappedActions::indentationLevelAfterDrop
+        blockDragState.indentationLevelInNoteForDrop = wrappedActions::indentationLevelAfterDrop
     }
     var localSelectionRequest by remember { mutableStateOf<SelectionRequest?>(null) }
     LaunchedEffect(selectionRequest?.nonce) { localSelectionRequest = null }
@@ -951,7 +953,7 @@ fun EditorScreen(
                     localFocusRequest = null
                     showSlashMenu = false
                 },
-                isOnDragHandle = blockDragState::isOnDragHandle
+                isOnDragHandle = blockDragState.layoutRegistry::isOnDragHandle
             )
             .drawBlockSelectionBox(crossBlockSelection, selectionBoxColor)
     } else {
@@ -965,9 +967,9 @@ fun EditorScreen(
 
     if (!isDesktopPlatform && blockDragState.isDragging) {
         DisposableEffect(Unit) {
-            GlobalEditorState.isDraggingBlocks = true
+            GlobalEditorState.isDraggingBlocksOnPhone = true
             latestOnClearSelection()
-            onDispose { GlobalEditorState.isDraggingBlocks = false }
+            onDispose { GlobalEditorState.isDraggingBlocksOnPhone = false }
         }
     }
 
@@ -1071,8 +1073,8 @@ fun EditorScreen(
                 }
             )
     ) {
-        val idsOfChildBlocks = remember(blocksAtTheirIndentOnScreen, columnRowsOnScreen) {
-            blocksAtTheirIndentOnScreen.idsOfBlocksInsideAToggleOrCallout() + columnRowsOnScreen.idsOfBlocksAfterTheFirstInTheirRow
+        val idsOfChildBlocks = remember(blocksAtTheirIndentOnScreen, noteColumnLayout) {
+            blocksAtTheirIndentOnScreen.idsOfBlocksInsideAToggleOrCallout() + noteColumnLayout.idsOfBlocksWithoutPinIcon
         }
 
         @Composable
@@ -1097,20 +1099,17 @@ fun EditorScreen(
                         drawRoundRect(wholeBlockSelectionTint, cornerRadius = CornerRadius(8.dp.toPx()))
                     }
                 }
-            val canShowDragHandle = isDesktopPlatform
-            val blockHoverSource = remember { MutableInteractionSource() }
-            val isBlockHovered by blockHoverSource.collectIsHoveredAsState()
-            val showsDragHandle = canShowDragHandle && isBlockHovered && !blockDragState.isDragging &&
-                !blockDragState.isHandleHiddenWhileTyping && wrappedActions.canMoveBlock(block.id)
-            val blockIdsToMove = { if (block.id in latestSelectedBlockIds) latestSelectedBlockIds else setOf(block.id) }
-            Box(
+            MovableBlockFrame(
+                blockId = block.id,
+                dragState = blockDragState,
+                canMove = { wrappedActions.canMoveBlock(block.id) },
+                selectedOrThisBlockIds = { if (block.id in latestSelectedBlockIds) latestSelectedBlockIds else setOf(block.id) },
                 modifier = modifier
-                    .then(if (canShowDragHandle) Modifier.hoverable(blockHoverSource) else Modifier)
                     .then(if (isInsideColumnRow) Modifier.scrollsIntoViewOnFocusRequest(targetedFocusRequest) else Modifier)
                     .blockDragAppearance(blockDragState, block.id)
                     .drawCalloutFrames(look.calloutFrames, MaterialTheme.colorScheme.surface)
                     .then(crossBlockSelectionModifier)
-            ) {
+            ) { dragHandle ->
                 NoteBlockItem(
                     block = block,
                     displayedIndentationLevel = look.displayedIndentationLevel,
@@ -1142,11 +1141,7 @@ fun EditorScreen(
                     onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
                     onShiftClick = selectBlockRangeTo,
                     trailingLabel = trailingLabelFor?.invoke(block),
-                    dragHandle = if (showsDragHandle) {
-                        { placement -> BlockDragHandle(block.id, blockDragState, blockIdsToMove, placement) }
-                    } else {
-                        null
-                    }
+                    dragHandle = dragHandle
                 )
             }
         }
@@ -1162,7 +1157,7 @@ fun EditorScreen(
             wrappedActions.onOutsideTap()
         }
         val startTypingAtEndOfNote: () -> Unit = {
-            val lastBlock = currentBlocks.lastOrNull()
+            val lastBlock = latestBlocks.lastOrNull()
             if (lastBlock == null) {
                 wrappedActions.onAddBlankBlock()
             } else {
@@ -1453,12 +1448,36 @@ fun EditorScreen(
 }
 
 @Composable
+private fun MovableBlockFrame(
+    blockId: String,
+    dragState: BlockDragState,
+    canMove: () -> Boolean,
+    selectedOrThisBlockIds: () -> Set<String>,
+    modifier: Modifier,
+    content: @Composable (dragHandle: (@Composable (placement: Modifier) -> Unit)?) -> Unit
+) {
+    val hoverSource = remember { MutableInteractionSource() }
+    val isHovered by hoverSource.collectIsHoveredAsState()
+    val showsDragHandle = isDesktopPlatform && isHovered && !dragState.isDragging &&
+        !dragState.isHandleHiddenWhileTyping && canMove()
+    Box(modifier = modifier.then(if (isDesktopPlatform) Modifier.hoverable(hoverSource) else Modifier)) {
+        content(
+            if (showsDragHandle) {
+                { placement -> BlockDragHandle(blockId, dragState, selectedOrThisBlockIds, placement) }
+            } else {
+                null
+            }
+        )
+    }
+}
+
+@Composable
 private fun Modifier.scrollsIntoViewOnFocusRequest(focusRequest: FocusRequest?): Modifier {
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(focusRequest?.nonce) {
         if (focusRequest == null) return@LaunchedEffect
         withFrameNanos {}
-        runCatching { bringIntoViewRequester.bringIntoView() }
+        bringIntoViewRequester.bringIntoView()
     }
     return bringIntoViewRequester(bringIntoViewRequester)
 }
