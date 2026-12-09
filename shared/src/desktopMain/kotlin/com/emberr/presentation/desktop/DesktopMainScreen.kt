@@ -2403,6 +2403,8 @@ fun DesktopMainScreen(
                             override fun onDocumentPicked(id: String, uri: String) = dailyViewModel.handleDocumentPicked(id, uri)
                             override fun onAddBlankBlock() = dailyViewModel.addBlankBlockBelowFocused()
                             override fun onInsertMediaBlock(type: String) = dailyViewModel.insertNewMediaBlock(type)
+                            override fun canInsertColumnsAt(blockId: String) = dailyViewModel.canInsertColumnsAt(blockId)
+                            override fun onInsertColumns(columnCount: Int) = dailyViewModel.insertColumns(columnCount)
                             override fun onOutsideTap() {}
                             override fun onVoiceRecorded(id: String, filePath: String, duration: Int) = dailyViewModel.handleVoiceRecorded(id, filePath, duration)
                             override fun onRemoveVoice(id: String) = dailyViewModel.handleRemoveVoice(id)

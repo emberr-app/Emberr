@@ -1,6 +1,8 @@
 package com.emberr.presentation.shared.editor.move
 
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.TextBlock
@@ -118,6 +120,8 @@ private fun placeBetweenBlocks(
         return DropPlace(insertIndex, indentationLevel = blockAbove.indentationLevel + 1)
     }
     if (isRightAboveMovedBlocks) return null
+    val rowBelow = blocksLeftBehind.drop(insertIndex).firstOrNull { !it.isDeleted } as? ColumnsBlock
+    if (rowBelow != null) return DropPlace(insertIndex, indentationLevel = rowBelow.indentationLevel)
     val blockBelow = firstShownBlockFrom(insertIndex, blocksLeftBehind)
     return DropPlace(insertIndex, indentationLevel = blockBelow?.indentationLevel ?: 0)
 }
@@ -168,7 +172,8 @@ private fun hiddenChildrenCountOf(parentIndex: Int, blocks: List<NoteBlock>): In
 private fun NoteBlock.isOpenToggleOrCallout(): Boolean =
     (this is ToggleBlock && isExpanded) || (this is CalloutBlock && showsBody)
 
-private fun NoteBlock.isShownInEditor(): Boolean = !isDeleted && this !is PersonDetailBlock
+private fun NoteBlock.isShownInEditor(): Boolean =
+    !isDeleted && this !is PersonDetailBlock && this !is ColumnsBlock && this !is ColumnBlock
 
 private fun List<NoteBlock>.withFirstBlockAt(indentationLevel: Int, now: Long): List<NoteBlock> {
     val shift = indentationLevel - first().indentationLevel

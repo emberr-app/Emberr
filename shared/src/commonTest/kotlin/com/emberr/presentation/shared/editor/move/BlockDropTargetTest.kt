@@ -1,8 +1,11 @@
 package com.emberr.presentation.shared.editor.move
 
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.presentation.shared.editor.columns.withValidColumnShape
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -88,6 +91,38 @@ class BlockDropTargetTest {
 
         assertEquals(listOf("toggle:0", "moved:1", "child of moved:2", "after:0"), moved.idsWithIndent())
         assertEquals(listOf(EditTime, DropTime, DropTime, EditTime), moved.map { it.updatedAt })
+    }
+
+    private fun noteWithARowOfColumns() = listOf(
+        text("above"),
+        ColumnsBlock(id = "row"),
+        ColumnBlock(id = "left column", indentationLevel = 1),
+        text("left", indentationLevel = 2),
+        ColumnBlock(id = "right column", indentationLevel = 1),
+        text("right", indentationLevel = 2),
+        text("moved")
+    )
+
+    @Test
+    fun aDropRightAboveARowOfColumnsLandsAboveTheRowAtTheRowsIndent() {
+        val moved = blocksAfterDrop(noteWithARowOfColumns(), setOf("moved"), BlockDropTarget.BetweenBlocks(afterBlockId = "above"), now = DropTime)
+
+        assertEquals(
+            listOf("above:0", "moved:0", "row:0", "left column:1", "left:2", "right column:1", "right:2"),
+            moved.idsWithIndent()
+        )
+        assertEquals(moved, withValidColumnShape(moved, now = DropTime))
+    }
+
+    @Test
+    fun aDropAfterAColumnsLastBlockStaysInThatColumn() {
+        val moved = blocksAfterDrop(noteWithARowOfColumns(), setOf("moved"), BlockDropTarget.BetweenBlocks(afterBlockId = "left"), now = DropTime)
+
+        assertEquals(
+            listOf("above:0", "row:0", "left column:1", "left:2", "moved:2", "right column:1", "right:2"),
+            moved.idsWithIndent()
+        )
+        assertEquals(moved, withValidColumnShape(moved, now = DropTime))
     }
 
     private fun movedOneStep(blocks: List<NoteBlock>, blockId: String, direction: BlockMoveDirection): List<NoteBlock>? =

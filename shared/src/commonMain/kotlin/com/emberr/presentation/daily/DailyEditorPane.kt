@@ -55,6 +55,7 @@ import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
+import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
 import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.HazeState
@@ -92,9 +93,11 @@ fun DailyEditorPane(
     val clipboardManager = LocalClipboardManager.current
 
     val loadedBlocks by viewModel.visibleBlocks.collectAsState()
+    val columnRowsOnScreen by viewModel.columnRowsOnScreen.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val loadedDateString by viewModel.loadedDateString.collectAsState()
     val previewCache by viewModel.previewCache.collectAsState()
+    val previewColumnRows by viewModel.previewColumnRows.collectAsState()
 
     val selectedDateString = selectedDate.toString()
     val isSelectedDayLive = loadedDateString == selectedDateString
@@ -246,6 +249,8 @@ fun DailyEditorPane(
                     else -> viewModel.insertNewMediaBlock(type)
                 }
             }
+            override fun canInsertColumnsAt(blockId: String) = viewModel.canInsertColumnsAt(blockId)
+            override fun onInsertColumns(columnCount: Int) = viewModel.insertColumns(columnCount)
             override fun onInsertLinkedNoteBlock(noteId: String) =
                 viewModel.insertNewMediaBlock("linked_note", linkedNoteId = noteId)
             override fun onInsertCanvasBlock(canvasNoteId: String) =
@@ -334,6 +339,7 @@ fun DailyEditorPane(
 
         EditorScreen(
             blocks = blocks,
+            columnRowsOnScreen = if (isSelectedDayLive) columnRowsOnScreen else previewColumnRows[selectedDateString] ?: NoColumnRowsOnScreen,
             allLinkableNotes = allLinkableNotes,
             actions = actions,
             focusRequest = if (isSelectedDayLive) focusRequest else null,

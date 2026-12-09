@@ -25,6 +25,9 @@
     <string name="editor_block_database">Datenbank</string>
     <string name="editor_block_canvas">Leinwand</string>
     <string name="editor_block_credentials">Zugangsdaten</string>
+    <string name="editor_two_columns">2 Spalten</string>
+    <string name="editor_three_columns">3 Spalten</string>
+    <string name="editor_four_columns">4 Spalten</string>
     <string name="editor_format_bold_text">Fetter Text</string>
     <string name="editor_format_italic_text">Kursiver Text</string>
     <string name="editor_format_underline_text">Unterstrichener Text</string>

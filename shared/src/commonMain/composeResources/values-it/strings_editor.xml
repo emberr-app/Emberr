@@ -25,6 +25,9 @@
     <string name="editor_block_database">Database</string>
     <string name="editor_block_canvas">Lavagna</string>
     <string name="editor_block_credentials">Credenziali</string>
+    <string name="editor_two_columns">2 colonne</string>
+    <string name="editor_three_columns">3 colonne</string>
+    <string name="editor_four_columns">4 colonne</string>
     <string name="editor_format_bold_text">Testo grassetto</string>
     <string name="editor_format_italic_text">Testo corsivo</string>
     <string name="editor_format_underline_text">Testo sottolineato</string>

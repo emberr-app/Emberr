@@ -25,6 +25,9 @@
     <string name="editor_block_database">数据库</string>
     <string name="editor_block_canvas">画布</string>
     <string name="editor_block_credentials">登录信息</string>
+    <string name="editor_two_columns">2 列</string>
+    <string name="editor_three_columns">3 列</string>
+    <string name="editor_four_columns">4 列</string>
     <string name="editor_format_bold_text">粗体文本</string>
     <string name="editor_format_italic_text">斜体文本</string>
     <string name="editor_format_underline_text">下划线文本</string>

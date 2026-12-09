@@ -25,6 +25,9 @@
     <string name="editor_block_database">Banco de dados</string>
     <string name="editor_block_canvas">Canvas</string>
     <string name="editor_block_credentials">Credenciais</string>
+    <string name="editor_two_columns">2 colunas</string>
+    <string name="editor_three_columns">3 colunas</string>
+    <string name="editor_four_columns">4 colunas</string>
     <string name="editor_format_bold_text">Texto em negrito</string>
     <string name="editor_format_italic_text">Texto em itálico</string>
     <string name="editor_format_underline_text">Texto sublinhado</string>

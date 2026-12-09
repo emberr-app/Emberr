@@ -25,6 +25,9 @@
     <string name="editor_block_database">データベース</string>
     <string name="editor_block_canvas">キャンバス</string>
     <string name="editor_block_credentials">ログイン情報</string>
+    <string name="editor_two_columns">2列</string>
+    <string name="editor_three_columns">3列</string>
+    <string name="editor_four_columns">4列</string>
     <string name="editor_format_bold_text">太字</string>
     <string name="editor_format_italic_text">斜体</string>
     <string name="editor_format_underline_text">下線</string>

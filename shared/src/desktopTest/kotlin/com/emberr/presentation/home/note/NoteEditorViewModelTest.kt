@@ -5,7 +5,13 @@ import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.canvas.CanvasRepository
+import com.emberr.domain.model.BulletedListBlock
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
+import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.TextBlock
+import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.reminders.ReminderScheduler
@@ -33,6 +39,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,6 +59,8 @@ class NoteEditorViewModelTest {
     )
     private val metadataSavedByEditor = MutableStateFlow<NoteMetadataEntity?>(null)
     private var noteWasDeleted = false
+    private var storedBlocks: List<NoteBlock> = emptyList()
+    private var blocksSavedByEditor: List<NoteBlock>? = null
 
     @BeforeTest
     fun useTestMainDispatcher() {
@@ -95,19 +104,119 @@ class NoteEditorViewModelTest {
         assertEquals("Renamed from home", savedMetadata?.title)
     }
 
-    private suspend fun openedNote(): NoteEditorViewModel {
-        val viewModel = NoteEditorViewModel(
-            repository = noteRepositoryBackedByStoredMetadata(),
-            mediaStorageHelper = neverCalledStub<MediaStorageHelper>(),
-            webImageFetcher = neverCalledStub<WebImageFetcher>(),
-            reminderScheduler = neverCalledStub<ReminderScheduler>(),
-            audioRecorder = neverCalledStub<AudioRecorder>(),
-            appScope = CoroutineScope(Job()),
-            deviceTableLayoutStore = DeviceTableLayoutStore(neverCalledStub<SettingsManager>()),
-            movieTitleSource = neverCalledStub<MovieTitleSource>(),
-            peopleRepository = peopleRepositoryWithNobody(),
-            canvasRepository = CanvasRepository(neverCalledStub<CanvasDao>(), neverCalledStub<NoteDao>())
+    @Test
+    fun shiftTabCannotMoveABlockOutOfItsColumnButBringsADeeperBlockBackToTheColumn() = runBlocking {
+        val viewModel = noteOpenedWith(
+            ColumnsBlock(id = "row"),
+            ColumnBlock(id = "left column", indentationLevel = 1),
+            TextBlock(id = "base", text = "Base", indentationLevel = 2),
+            TextBlock(id = "deeper", text = "Deeper", indentationLevel = 3),
+            ColumnBlock(id = "right column", indentationLevel = 1),
+            TextBlock(id = "right", text = "Right", indentationLevel = 2)
         )
+
+        viewModel.setFocusedBlock("base")
+        viewModel.adjustIndentation(increment = false)
+        viewModel.setFocusedBlock("deeper")
+        viewModel.adjustIndentation(increment = false)
+
+        val saved = savedBlocksOf(viewModel)
+        assertEquals(2, saved.single { it.id == "base" }.indentationLevel)
+        assertEquals(2, saved.single { it.id == "deeper" }.indentationLevel)
+    }
+
+    @Test
+    fun enterOnAnEmptyBulletAtAColumnsBaseIndentTurnsItIntoTextInsteadOfLeavingTheColumn() = runBlocking {
+        val viewModel = noteOpenedWith(
+            ColumnsBlock(id = "row"),
+            ColumnBlock(id = "left column", indentationLevel = 1),
+            TextBlock(id = "left", text = "Left", indentationLevel = 2),
+            ColumnBlock(id = "right column", indentationLevel = 1),
+            BulletedListBlock(id = "empty bullet", text = "", indentationLevel = 2)
+        )
+
+        viewModel.handleEnter("empty bullet", textBefore = "", textAfter = "")
+
+        val emptyLine = savedBlocksOf(viewModel).single { it.id == "empty bullet" }
+        assertEquals(TextBlock::class, emptyLine::class)
+        assertEquals(2, emptyLine.indentationLevel)
+    }
+
+    @Test
+    fun columnsFromTheSlashMenuReplaceAnEmptyLineInsideAToggle() = runBlocking {
+        val viewModel = noteOpenedWith(
+            ToggleBlock(id = "toggle", text = "Trip"),
+            TextBlock(id = "empty line", text = "", indentationLevel = 1)
+        )
+
+        viewModel.setFocusedBlock("empty line")
+        viewModel.insertColumns(columnCount = 2)
+
+        val saved = savedBlocksOf(viewModel)
+        assertEquals(true, saved.single { it.id == "empty line" }.isDeleted)
+        assertEquals(
+            listOf("toggle:0", "columns:1", "column:2", "text:3", "column:2", "text:3", "text:0"),
+            saved.filter { !it.isDeleted }.kindsWithIndent()
+        )
+        val firstColumnLine = saved.filter { !it.isDeleted }[3]
+        assertEquals(firstColumnLine.id, viewModel.focusRequest.value?.id)
+    }
+
+    @Test
+    fun columnsFromTheSlashMenuGoBelowALineWithText() = runBlocking {
+        val viewModel = noteOpenedWith(
+            TextBlock(id = "line", text = "Plans"),
+            TextBlock(id = "after", text = "After")
+        )
+
+        viewModel.setFocusedBlock("line")
+        viewModel.insertColumns(columnCount = 3)
+
+        val saved = savedBlocksOf(viewModel)
+        assertEquals(
+            listOf("text:0", "columns:0", "column:1", "text:2", "column:1", "text:2", "column:1", "text:2", "text:0", "text:0"),
+            saved.kindsWithIndent()
+        )
+        assertEquals(listOf("line", "after"), saved.filter { it is TextBlock && it.text.isNotEmpty() }.map { it.id })
+    }
+
+    private fun List<NoteBlock>.kindsWithIndent(): List<String> = map { block ->
+        val kind = when (block) {
+            is ColumnsBlock -> "columns"
+            is ColumnBlock -> "column"
+            is ToggleBlock -> "toggle"
+            is TextBlock -> "text"
+            else -> block::class.simpleName
+        }
+        "$kind:${block.indentationLevel}"
+    }
+
+    private fun noteOpenedWith(vararg blocks: NoteBlock): NoteEditorViewModel {
+        storedBlocks = blocks.toList()
+        return newViewModel(preloadedNote = PreloadedNote(storedMetadata.value, NoteContent(blocks = storedBlocks)))
+    }
+
+    private suspend fun savedBlocksOf(viewModel: NoteEditorViewModel): List<NoteBlock> {
+        viewModel.flushPendingSave()
+        return assertNotNull(blocksSavedByEditor)
+    }
+
+    private fun newViewModel(preloadedNote: PreloadedNote? = null) = NoteEditorViewModel(
+        repository = noteRepositoryBackedByStoredMetadata(),
+        mediaStorageHelper = neverCalledStub<MediaStorageHelper>(),
+        webImageFetcher = neverCalledStub<WebImageFetcher>(),
+        reminderScheduler = neverCalledStub<ReminderScheduler>(),
+        audioRecorder = neverCalledStub<AudioRecorder>(),
+        appScope = CoroutineScope(Job()),
+        deviceTableLayoutStore = DeviceTableLayoutStore(neverCalledStub<SettingsManager>()),
+        movieTitleSource = neverCalledStub<MovieTitleSource>(),
+        peopleRepository = peopleRepositoryWithNobody(),
+        canvasRepository = CanvasRepository(neverCalledStub<CanvasDao>(), neverCalledStub<NoteDao>()),
+        preloadedNote = preloadedNote
+    )
+
+    private suspend fun openedNote(): NoteEditorViewModel {
+        val viewModel = newViewModel()
         viewModel.loadNote("note-1")
         withTimeout(5_000) { viewModel.isLoading.first { isLoading -> !isLoading } }
         return viewModel
@@ -125,12 +234,13 @@ class NoteEditorViewModelTest {
                 "hashCode" -> System.identityHashCode(stub)
                 "equals" -> stub === arguments?.firstOrNull()
                 "getNoteById" -> if (noteWasDeleted) null else storedMetadata.value
-                "getNoteContent" -> NoteContent(blocks = emptyList())
+                "getNoteContent" -> NoteContent(blocks = storedBlocks)
                 "observeNoteMetadata" -> storedMetadata
                 "saveNote" -> {
                     val savedMetadata = arguments!![0] as NoteMetadataEntity
                     storedMetadata.value = savedMetadata
                     metadataSavedByEditor.value = savedMetadata
+                    blocksSavedByEditor = (arguments[1] as NoteContent).blocks
                     Unit
                 }
                 else ->

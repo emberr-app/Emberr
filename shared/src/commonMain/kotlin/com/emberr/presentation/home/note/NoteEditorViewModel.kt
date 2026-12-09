@@ -28,6 +28,7 @@ import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.shared.editor.BaseEditorViewModel
 import com.emberr.presentation.shared.editor.ImageLinkFetch
+import com.emberr.presentation.shared.editor.columns.withValidColumnShape
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -124,7 +125,7 @@ class NoteEditorViewModel(
                     }
 
                     val final = recalculateNumberedLists(
-                        preserveNewerLocalBlocks(freshContent.blocks).withSomewhereToType()
+                        withValidColumnShape(preserveNewerLocalBlocks(freshContent.blocks), now = System.currentTimeMillis()).withSomewhereToType()
                     )
                     if (final != _blocks.value) {
                         _blocks.value = final
@@ -160,7 +161,9 @@ class NoteEditorViewModel(
         _showWordCount.value = metadata.showWordCount
         _noteUpdatedAt.value = metadata.updatedAt
         _isTemplate.value = metadata.isTemplate
-        _blocks.value = recalculateNumberedLists(content?.blocks.orEmpty().withSomewhereToType())
+        _blocks.value = recalculateNumberedLists(
+            withValidColumnShape(content?.blocks.orEmpty(), now = System.currentTimeMillis()).withSomewhereToType()
+        )
     }
 
     private fun List<NoteBlock>.withSomewhereToType(): List<NoteBlock> =
@@ -202,7 +205,7 @@ class NoteEditorViewModel(
         val content = withContext(Dispatchers.IO) { repository.getNoteContent(noteId) }
         val newBlocks = preserveNewerLocalBlocks(content?.blocks ?: emptyList())
         val resolved = recalculateNumberedLists(
-            newBlocks.withSomewhereToType()
+            withValidColumnShape(newBlocks, now = System.currentTimeMillis()).withSomewhereToType()
         )
         if (resolved != _blocks.value) {
             _blocks.value = resolved
@@ -353,7 +356,7 @@ class NoteEditorViewModel(
             val latestContent = repository.getNoteContent(noteId)
             if (latestContent != null) {
                 val resolved = recalculateNumberedLists(
-                    latestContent.blocks.withSomewhereToType()
+                    withValidColumnShape(latestContent.blocks, now = System.currentTimeMillis()).withSomewhereToType()
                 )
                 if (resolved != _blocks.value) {
                     _blocks.value = resolved

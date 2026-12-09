@@ -25,6 +25,9 @@
     <string name="editor_block_database">Baza danych</string>
     <string name="editor_block_canvas">Płótno</string>
     <string name="editor_block_credentials">Dane logowania</string>
+    <string name="editor_two_columns">2 kolumny</string>
+    <string name="editor_three_columns">3 kolumny</string>
+    <string name="editor_four_columns">4 kolumny</string>
     <string name="editor_format_bold_text">Pogrubienie</string>
     <string name="editor_format_italic_text">Kursywa</string>
     <string name="editor_format_underline_text">Podkreślenie</string>

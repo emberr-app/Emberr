@@ -25,6 +25,9 @@
     <string name="editor_block_database">База данных</string>
     <string name="editor_block_canvas">Холст</string>
     <string name="editor_block_credentials">Учётные данные</string>
+    <string name="editor_two_columns">2 столбца</string>
+    <string name="editor_three_columns">3 столбца</string>
+    <string name="editor_four_columns">4 столбца</string>
     <string name="editor_format_bold_text">Жирный текст</string>
     <string name="editor_format_italic_text">Курсив</string>
     <string name="editor_format_underline_text">Подчёркнутый текст</string>
