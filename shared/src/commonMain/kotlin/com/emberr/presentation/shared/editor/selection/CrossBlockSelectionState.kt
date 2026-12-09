@@ -375,7 +375,7 @@ class CrossBlockSelectionState {
     }
 
     fun isEmptySpaceAt(pointInWindow: Offset): Boolean {
-        val blockId = blockIdAtHeight(pointInWindow.y) ?: return isBelowLastBlock(pointInWindow.y)
+        val blockId = blockIdAt(pointInWindow) ?: return isBelowLastBlock(pointInWindow.y)
         val content = blockContentCoordinates[blockId]?.takeIf { it.isAttached } ?: return false
         val contentLeft = content.positionInWindow().x
         return pointInWindow.x < contentLeft || pointInWindow.x > contentLeft + content.size.width
@@ -415,11 +415,9 @@ class CrossBlockSelectionState {
         return blockIdsInOrder.subList(firstIndex, lastIndex + 1)
     }
 
-    private fun blockIdAtHeight(y: Float): String? {
-        val blockIdsInNote = blockIdsInOrder.toSet()
-        return blockCoordinates.entries.firstOrNull { (blockId, coordinates) ->
-            coordinates.isAttached && blockId in blockIdsInNote && verticalDistance(coordinates, y) == 0f
-        }?.key
+    private fun blockIdAt(pointInWindow: Offset): String? {
+        val (blockId, distance) = closestBlockTo(pointInWindow) ?: return null
+        return blockId.takeIf { distance == 0f }
     }
 
     private fun isBelowLastBlock(y: Float): Boolean {
@@ -436,13 +434,7 @@ class CrossBlockSelectionState {
     }
 
     fun positionAt(pointInWindow: Offset, mustBeInsideBlock: Boolean): BlockTextPosition? {
-        val blockIdsInNote = blockIdsInOrder.toSet()
-        val closestBlock = blockCoordinates.entries
-            .filter { it.value.isAttached && it.key in blockIdsInNote }
-            .map { (blockId, coordinates) -> blockId to verticalDistance(coordinates, pointInWindow.y) }
-            .minByOrNull { it.second }
-            ?: return null
-        val (blockId, distance) = closestBlock
+        val (blockId, distance) = closestBlockTo(pointInWindow) ?: return null
         if (mustBeInsideBlock && distance > 0f) return null
         val offset = selectableTextFields[blockId]?.storedOffsetAt(pointInWindow) ?: 0
         return BlockTextPosition(blockId, offset)
@@ -491,6 +483,30 @@ class CrossBlockSelectionState {
         val index = blockIdsInOrder.indexOf(blockId)
         val otherIndex = blockIdsInOrder.indexOf(other.blockId)
         return index < otherIndex || (index == otherIndex && offset < other.offset)
+    }
+
+    private fun closestBlockTo(pointInWindow: Offset): Pair<String, Float>? {
+        val blockIdsInNote = blockIdsInOrder.toSet()
+        val closestBlock = blockCoordinates.entries
+            .filter { it.value.isAttached && it.key in blockIdsInNote }
+            .minWithOrNull(
+                compareBy(
+                    { verticalDistance(it.value, pointInWindow.y) },
+                    { horizontalDistance(it.value, pointInWindow.x) }
+                )
+            )
+            ?: return null
+        return closestBlock.key to verticalDistance(closestBlock.value, pointInWindow.y)
+    }
+
+    private fun horizontalDistance(coordinates: LayoutCoordinates, x: Float): Float {
+        val left = coordinates.positionInWindow().x
+        val right = left + coordinates.size.width
+        return when {
+            x < left -> left - x
+            x > right -> x - right
+            else -> 0f
+        }
     }
 
     private fun verticalDistance(coordinates: LayoutCoordinates, y: Float): Float {

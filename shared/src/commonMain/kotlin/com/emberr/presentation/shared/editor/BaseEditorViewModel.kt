@@ -2256,7 +2256,7 @@ abstract class BaseEditorViewModel(
             modifyBlocks { list -> deleteBlockEverywhereById(list, blockAbove.id) }
             announceDeletedBlocks(listOf(blockAbove.id))
             scheduleAutosave()
-            return null
+            return caretAtStart
         }
 
         return pullBlockAboveIntoThisOne(block, blockAbove)

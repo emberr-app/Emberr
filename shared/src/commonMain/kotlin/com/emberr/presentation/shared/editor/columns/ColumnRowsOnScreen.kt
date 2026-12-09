@@ -11,7 +11,8 @@ private const val HIDDEN_INDENT_STEPS_PER_ROW = 2
 @Immutable
 data class ColumnRowsOnScreen(
     val hiddenIndentStepsByBlockId: Map<String, Int> = emptyMap(),
-    val idsOfBlocksAfterTheFirstInTheirRow: Set<String> = emptySet()
+    val idsOfBlocksAfterTheFirstInTheirRow: Set<String> = emptySet(),
+    val rows: List<ColumnRow> = emptyList()
 )
 
 val NoColumnRowsOnScreen = ColumnRowsOnScreen()
@@ -34,7 +35,7 @@ fun columnRowsOnScreenOf(blocks: List<NoteBlock>): ColumnRowsOnScreen {
         val isFirstBlockOfRow = idsOfRowsWithTheirFirstBlockFound.add(outermostRow.id)
         if (!isFirstBlockOfRow) idsOfBlocksAfterTheFirstInTheirRow += block.id
     }
-    return ColumnRowsOnScreen(hiddenIndentStepsByBlockId, idsOfBlocksAfterTheFirstInTheirRow)
+    return ColumnRowsOnScreen(hiddenIndentStepsByBlockId, idsOfBlocksAfterTheFirstInTheirRow, outermostColumnRowsOf(blocks))
 }
 
 fun List<NoteBlock>.atTheirIndentOnScreen(columnRows: ColumnRowsOnScreen): List<NoteBlock> {

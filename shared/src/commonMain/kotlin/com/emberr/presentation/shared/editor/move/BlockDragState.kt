@@ -44,6 +44,9 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
+import com.emberr.presentation.shared.editor.columns.EditorListItem
+import com.emberr.presentation.shared.editor.columns.EditorListItems
+import com.emberr.presentation.shared.editor.columns.SingleBlockItem
 import com.emberr.ui.theme.LocalAppIsDark
 import kotlinx.coroutines.coroutineScope
 import kotlin.math.roundToInt
@@ -60,7 +63,7 @@ private val CountBadgeMostRoomAbove = 8.dp
 private class ListPlaceToKeepAfterDrop(
     val blockIdKeptInPlace: String?,
     val offsetOfKeptBlock: Int,
-    val listIndexOfFirstBlock: Int
+    val listIndexOfFirstItem: Int
 )
 
 data class BlockDropSpot(
@@ -72,12 +75,8 @@ data class BlockDropSpot(
 @Stable
 class BlockDragState internal constructor(internal val listState: LazyListState) {
     var shownBlocks: List<NoteBlock> = emptyList()
-        set(value) {
-            if (value === field) return
-            field = value
-            indexOfShownBlockById = value.withIndex().associate { (index, block) -> block.id to index }
-            keepListPlaceAfterDrop()
-        }
+        private set
+    private var listItems = EditorListItems(emptyList())
     var topInsetPx = 0f
 
     var grabbedBlockId by mutableStateOf<String?>(null)
@@ -98,7 +97,6 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     internal var grabOffsetInBlock = Offset.Zero
         private set
 
-    private var indexOfShownBlockById: Map<String, Int> = emptyMap()
     var draggedBlockIds by mutableStateOf<Set<String>>(emptySet())
         private set
     private var listPlaceToKeepAfterDrop: ListPlaceToKeepAfterDrop? = null
@@ -106,9 +104,16 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     private val coordinatesOfBlocks = mutableMapOf<String, LayoutCoordinates>()
     private val coordinatesOfHandles = mutableMapOf<String, LayoutCoordinates>()
 
+    fun showBlocks(blocks: List<NoteBlock>, items: EditorListItems) {
+        if (blocks === shownBlocks && items === listItems) return
+        shownBlocks = blocks
+        listItems = items
+        keepListPlaceAfterDrop()
+    }
+
     fun startDragging(grabbedBlockId: String, blockIdsToMove: Set<String>, pointerInWindow: Offset) {
         val list = listCoordinates?.takeIf { it.isAttached } ?: return
-        if (grabbedBlockId !in indexOfShownBlockById) return
+        if (grabbedBlockId !in listItems.itemIndexByBlockId) return
         val pointer = list.windowToLocal(pointerInWindow)
         grabOffsetInBlock = pointer - topLeftOfBlockInList(grabbedBlockId, list, fallback = pointer)
         draggedBlockIds = blockIdsToMove
@@ -139,26 +144,23 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     }
 
     private fun listPlaceToKeepAfterDropping(target: BlockDropTarget): ListPlaceToKeepAfterDrop? {
-        val blockItems = listState.layoutInfo.visibleItemsInfo.filter { indexOfShownBlock(it) != null }
+        val blockItems = listState.layoutInfo.visibleItemsInfo.filter { indexInListItems(it) != null }
         val firstBlockItem = blockItems.firstOrNull() ?: return null
-        val listIndexOfFirstBlock = firstBlockItem.index - (indexOfShownBlock(firstBlockItem) ?: return null)
+        val listIndexOfFirstItem = firstBlockItem.index - (indexInListItems(firstBlockItem) ?: return null)
         val blockIdKeptInPlace = when (target) {
             is BlockDropTarget.BetweenBlocks -> target.afterBlockId
             is BlockDropTarget.IntoCollapsedBlock -> target.blockId
         }
-        val keptItem = if (blockIdKeptInPlace == null) {
-            blockItems.firstOrNull { indexOfShownBlock(it) == 0 }
-        } else {
-            blockItems.firstOrNull { it.key == blockIdKeptInPlace }
-        }
-        return keptItem?.let { ListPlaceToKeepAfterDrop(blockIdKeptInPlace, it.offset, listIndexOfFirstBlock) }
+        val indexOfKeptItem = if (blockIdKeptInPlace == null) 0 else listItems.itemIndexByBlockId[blockIdKeptInPlace]
+        val keptItem = blockItems.firstOrNull { indexInListItems(it) == indexOfKeptItem }
+        return keptItem?.let { ListPlaceToKeepAfterDrop(blockIdKeptInPlace, it.offset, listIndexOfFirstItem) }
     }
 
     private fun keepListPlaceAfterDrop() {
         val place = listPlaceToKeepAfterDrop ?: return
         listPlaceToKeepAfterDrop = null
-        val indexInShownBlocks = if (place.blockIdKeptInPlace == null) 0 else indexOfShownBlockById[place.blockIdKeptInPlace] ?: return
-        listState.requestScrollToItem(place.listIndexOfFirstBlock + indexInShownBlocks, -place.offsetOfKeptBlock)
+        val indexOfKeptItem = if (place.blockIdKeptInPlace == null) 0 else listItems.itemIndexByBlockId[place.blockIdKeptInPlace] ?: return
+        listState.requestScrollToItem(place.listIndexOfFirstItem + indexOfKeptItem, -place.offsetOfKeptBlock)
     }
 
     internal fun isDropTargetInside(blockId: String): Boolean =
@@ -215,15 +217,20 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         val itemUnderPointer = layoutInfo.visibleItemsInfo
             .firstOrNull { pointerYInItems >= it.offset && pointerYInItems < it.offset + it.size }
             ?: return null
-        return indexOfShownBlock(itemUnderPointer)?.let { shownBlocks[it].id }
+        return singleBlockOf(itemUnderPointer)?.id
     }
 
-    private fun indexOfShownBlock(item: LazyListItemInfo): Int? =
-        (item.key as? String)?.let { indexOfShownBlockById[it] }
+    private fun indexInListItems(item: LazyListItemInfo): Int? =
+        (item.key as? String)?.let { listItems.itemIndexByKey[it] }
+
+    private fun listItemOf(item: LazyListItemInfo): EditorListItem? = indexInListItems(item)?.let { listItems.items[it] }
+
+    private fun singleBlockOf(item: LazyListItemInfo): NoteBlock? =
+        (listItemOf(item) as? SingleBlockItem)?.shownBlock?.let { shownBlocks.getOrNull(it.index) }
 
     private fun dropSpotAt(pointer: Offset): BlockDropSpot? {
         val layoutInfo = listState.layoutInfo
-        val blockItems = layoutInfo.visibleItemsInfo.filter { indexOfShownBlock(it) != null }
+        val blockItems = layoutInfo.visibleItemsInfo.filter { indexInListItems(it) != null }
         if (blockItems.isEmpty()) return null
         val pointerYInItems = pointer.y + layoutInfo.viewportStartOffset
         val dropIntoCollapsedBlock = collapsedBlockAt(pointerYInItems, blockItems)
@@ -234,7 +241,7 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     private fun collapsedBlockAt(pointerYInItems: Float, blockItems: List<LazyListItemInfo>): String? {
         val itemUnderPointer = blockItems.firstOrNull { pointerYInItems >= it.offset && pointerYInItems < it.offset + it.size }
             ?: return null
-        val block = indexOfShownBlock(itemUnderPointer)?.let { shownBlocks[it] } ?: return null
+        val block = singleBlockOf(itemUnderPointer) ?: return null
         if (!block.hidesItsChildren()) return null
         val edgeZone = itemUnderPointer.size * CollapsedBlockEdgeZoneFraction
         val isInMiddleOfRow = pointerYInItems > itemUnderPointer.offset + edgeZone &&
@@ -247,12 +254,12 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         val afterBlockId: String?
         val lineYInItems: Int
         if (itemBelowPointer != null) {
-            val indexOfBlockBelow = indexOfShownBlock(itemBelowPointer) ?: return null
-            afterBlockId = shownBlocks.getOrNull(indexOfBlockBelow - 1)?.id
+            val indexOfFirstBlockBelow = listItemOf(itemBelowPointer)?.shownBlocks?.first()?.index ?: return null
+            afterBlockId = shownBlocks.getOrNull(indexOfFirstBlockBelow - 1)?.id
             lineYInItems = itemBelowPointer.offset
         } else {
             val lastBlockItem = blockItems.last()
-            afterBlockId = lastBlockItem.key as? String
+            afterBlockId = listItemOf(lastBlockItem)?.shownBlocks?.last()?.block?.id
             lineYInItems = lastBlockItem.offset + lastBlockItem.size
         }
         return dropSpotFor(BlockDropTarget.BetweenBlocks(afterBlockId), lineYInList = (lineYInItems - viewportStartOffset).toFloat())
