@@ -65,6 +65,19 @@ class MovedBlocksTest {
         assertEquals(now, newPlaces.getValue("B").movedAt)
     }
 
+    @Test
+    fun aMoveStillCountsAsLaterWhenTheSavedMoveTimeIsAheadOfThisDevicesClock() {
+        val movedAtOnDeviceWithFastClock = now + 1_000L
+        val savedBlocks = savedPlaces("A" to "F", "B" to "V", "C" to "k").mapValues { (_, place) ->
+            place.copy(movedAt = movedAtOnDeviceWithFastClock)
+        }
+        val newBlocks = listOf(TextBlock("C"), TextBlock("A"), TextBlock("B"))
+
+        val newPlaces = withUpdatedPositions(savedBlocks, newBlocks, now)
+
+        assertTrue(newPlaces.getValue("C").movedAt > movedAtOnDeviceWithFastClock)
+    }
+
     private fun savedPlaces(vararg positionsByBlockId: Pair<String, String>): Map<String, BlockPlace> =
         positionsByBlockId.associate { (blockId, position) ->
             blockId to BlockPlace(position = position, movedAt = savedTime, indentationLevel = 0)

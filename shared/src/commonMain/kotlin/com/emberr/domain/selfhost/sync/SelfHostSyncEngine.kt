@@ -1621,7 +1621,7 @@ class SelfHostSyncEngine(
             }
             val remoteUpserts = remoteOps?.blockUpserts.orEmpty().map { it.copy(noteId = noteId) }
             val remoteDeletions = remoteOps?.blockDeletions.orEmpty()
-            val mergeResult = NoteMergeHelper.mergeBlocks(
+            val mergedBlocks = NoteMergeHelper.mergeBlocks(
                 noteId = noteId,
                 localBlocks = localBlocks,
                 remoteUpserts = remoteUpserts,
@@ -1631,7 +1631,6 @@ class SelfHostSyncEngine(
                 } ?: false,
                 bases = blockMergeBaseDao.basesByBlockId(noteId)
             )
-            val mergedBlocks = mergeResult.blocks
             val oldSpaceDailyFileChangedThisNote = isOldSpaceDailyEntry &&
                 mergedBlocks.associate { it.blockId to it.updatedAt } != localBlocks.associate { it.blockId to it.updatedAt }
 

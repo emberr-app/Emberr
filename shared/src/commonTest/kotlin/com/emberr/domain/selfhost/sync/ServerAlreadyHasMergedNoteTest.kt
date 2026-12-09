@@ -92,7 +92,7 @@ class ServerAlreadyHasMergedNoteTest {
             remoteUpserts = serverBlocks,
             remoteDeletions = emptyList(),
             remoteIsNewer = true
-        ).blocks
+        )
         val alreadyOnServer = serverAlreadyHasMergedNote(
             localMetadata = laptopNote,
             remoteMetadata = serverNote,

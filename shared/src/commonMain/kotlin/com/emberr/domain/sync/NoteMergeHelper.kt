@@ -62,7 +62,7 @@ object NoteMergeHelper {
             localUpdatedAt = 0L,
             remoteContent = remoteContent,
             remotePlaces = remotePlaces,
-            remoteUpdatedAt = 0L
+            remoteUpdatedAt = 1L
         )
 
     private fun mergedPlaces(
