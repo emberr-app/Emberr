@@ -49,7 +49,8 @@ suspend fun BlockMergeBaseDao.rememberDecodedBlocksBothSidesHave(noteId: String,
             NoteBlockEntity(
                 blockId = block.id,
                 noteId = noteId,
-                displayOrder = 0,
+                position = "",
+                movedAt = 0,
                 blockDataJson = baseBlockJson.encodeToString(NoteBlockSerializer, block),
                 updatedAt = block.updatedAt,
                 isDeleted = block.isDeleted

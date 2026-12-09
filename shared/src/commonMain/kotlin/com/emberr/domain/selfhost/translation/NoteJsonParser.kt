@@ -66,7 +66,8 @@ object NoteJsonParser {
             NoteBlockEntity(
                 blockId = block.blockId,
                 noteId = payload.noteId,
-                displayOrder = block.displayOrder,
+                position = block.position,
+                movedAt = block.movedAt,
                 blockDataJson = block.content.toDataJson(),
                 updatedAt = block.updatedAt,
                 isDeleted = false

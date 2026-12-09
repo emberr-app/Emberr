@@ -51,6 +51,20 @@ class MovedBlocksTest {
         assertEquals(now, newPlaces.getValue("B").movedAt)
     }
 
+    @Test
+    fun aBlockWhoseSavedPositionIsNotUsableCountsAsMoved() {
+        val savedBlocks = savedPlaces("A" to "F", "B" to "", "C" to "k")
+        val newBlocks = listOf(TextBlock("A"), TextBlock("B"), TextBlock("C"))
+
+        val newPlaces = withUpdatedPositions(savedBlocks, newBlocks, now)
+
+        assertEquals(savedBlocks.getValue("A"), newPlaces.getValue("A"))
+        assertEquals(savedBlocks.getValue("C"), newPlaces.getValue("C"))
+        val freshPosition = newPlaces.getValue("B").position
+        assertTrue("F" < freshPosition && freshPosition < "k")
+        assertEquals(now, newPlaces.getValue("B").movedAt)
+    }
+
     private fun savedPlaces(vararg positionsByBlockId: Pair<String, String>): Map<String, BlockPlace> =
         positionsByBlockId.associate { (blockId, position) ->
             blockId to BlockPlace(position = position, movedAt = savedTime, indentationLevel = 0)

@@ -24,7 +24,10 @@ internal fun serverAlreadyHasMergedNote(
             remoteDeletedAtById[block.blockId] == block.updatedAt
         } else {
             val remoteBlock = remoteBlocksById[block.blockId]
-            remoteBlock != null && remoteBlock.updatedAt == block.updatedAt && remoteBlock.displayOrder == block.displayOrder
+            remoteBlock != null &&
+                remoteBlock.updatedAt == block.updatedAt &&
+                remoteBlock.position == block.position &&
+                remoteBlock.movedAt == block.movedAt
         }
     }
 }

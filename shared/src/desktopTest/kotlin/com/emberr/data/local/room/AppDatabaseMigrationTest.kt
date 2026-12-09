@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import com.emberr.domain.blockposition.isUsablePosition
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
@@ -36,7 +37,7 @@ class AppDatabaseMigrationTest {
                 databaseClass = AppDatabase::class
             )
             migrationTestHelper.createDatabase(oldVersion).close()
-            migrationTestHelper.runMigrationsAndValidate(newestVersion, emptyList()).close()
+            migrationTestHelper.runMigrationsAndValidate(newestVersion, listOf(GiveBlocksPositionsMigration)).close()
         }
     }
 
@@ -125,6 +126,32 @@ class AppDatabaseMigrationTest {
         upgraded.close()
     }
 
+    @Test
+    fun upgradingToVersion10GivesEveryBlockAPositionThatKeepsItsNotesOrder() {
+        val migrationTestHelper = migrationTestHelperFor("block-positions.db")
+        migrationTestHelper.createDatabase(9).apply {
+            insertNote(noteId = "groceries", spaceId = "default")
+            insertBlock(blockId = "milk", noteId = "groceries", blockDataJson = "{}", isDeleted = false, displayOrder = 1)
+            insertBlock(blockId = "bread", noteId = "groceries", blockDataJson = "{}", isDeleted = false, displayOrder = 0)
+            insertBlock(blockId = "eggs", noteId = "groceries", blockDataJson = "{}", isDeleted = true, displayOrder = 2)
+            insertNote(noteId = "chores", spaceId = "default")
+            insertBlock(blockId = "sweep", noteId = "chores", blockDataJson = "{}", isDeleted = false, displayOrder = 0)
+            insertBlock(blockId = "dishes", noteId = "chores", blockDataJson = "{}", isDeleted = false, displayOrder = 0)
+            close()
+        }
+
+        val upgraded = migrationTestHelper.runMigrationsAndValidate(10, listOf(GiveBlocksPositionsMigration))
+
+        val blocks = upgraded.textRows("SELECT noteId, blockId, position, movedAt FROM note_blocks ORDER BY noteId, position, blockId")
+        assertEquals(
+            listOf("chores" to "dishes", "chores" to "sweep", "groceries" to "bread", "groceries" to "milk", "groceries" to "eggs"),
+            blocks.map { (noteId, blockId) -> noteId to blockId }
+        )
+        assertTrue(blocks.all { (_, _, position) -> isUsablePosition(position) })
+        assertEquals(setOf("0"), blocks.mapTo(HashSet()) { (_, _, _, movedAt) -> movedAt })
+        upgraded.close()
+    }
+
     private fun migrationTestHelperFor(databaseFileName: String) = MigrationTestHelper(
         schemaDirectoryPath = schemaDirectory,
         databasePath = workingDirectory.resolve(databaseFileName),
@@ -141,10 +168,16 @@ class AppDatabaseMigrationTest {
         )
     }
 
-    private fun SQLiteConnection.insertBlock(blockId: String, noteId: String, blockDataJson: String, isDeleted: Boolean) {
+    private fun SQLiteConnection.insertBlock(
+        blockId: String,
+        noteId: String,
+        blockDataJson: String,
+        isDeleted: Boolean,
+        displayOrder: Int = 0
+    ) {
         execSQL(
             "INSERT INTO note_blocks (blockId, noteId, displayOrder, blockDataJson, updatedAt, isDeleted) " +
-                "VALUES ('$blockId', '$noteId', 0, '$blockDataJson', 1, ${if (isDeleted) 1 else 0})"
+                "VALUES ('$blockId', '$noteId', $displayOrder, '$blockDataJson', 1, ${if (isDeleted) 1 else 0})"
         )
     }
 
@@ -152,6 +185,13 @@ class AppDatabaseMigrationTest {
         prepare(sql).use { statement ->
             check(statement.step()) { "No row for: $sql" }
             statement.getText(0)
+        }
+
+    private fun SQLiteConnection.textRows(sql: String): List<List<String>> =
+        prepare(sql).use { statement ->
+            buildList {
+                while (statement.step()) add(List(statement.getColumnCount()) { column -> statement.getText(column) })
+            }
         }
 
     private fun exportedSchemaVersions(): List<Int> =

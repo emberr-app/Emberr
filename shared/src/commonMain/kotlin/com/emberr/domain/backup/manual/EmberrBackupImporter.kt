@@ -5,6 +5,7 @@ import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.inOneTransaction
+import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.model.CredentialKey
@@ -249,7 +250,7 @@ class EmberrBackupImporter(
         val blocksByNoteId = prepared.blocks.groupBy { it.noteId }
         prepared.notes.forEach { note ->
             val blocks = blocksByNoteId[note.noteId].orEmpty()
-                .sortedBy { it.displayOrder }
+                .sortedWith(byPositionThenBlockId)
                 .mapNotNull { decodeBlockOrNull(it.blockDataJson) }
             repository.refreshProjectionsForNote(note, blocks)
         }
@@ -284,7 +285,7 @@ class EmberrBackupImporter(
                 )
             } else {
                 val blocks = blocksByNoteId[note.noteId].orEmpty()
-                    .sortedBy { it.displayOrder }
+                    .sortedWith(byPositionThenBlockId)
                     .mapNotNull { decodeBlockOrNull(it.blockDataJson) }
                 repository.indexNote(note, NoteContent(blocks = blocks))
             }

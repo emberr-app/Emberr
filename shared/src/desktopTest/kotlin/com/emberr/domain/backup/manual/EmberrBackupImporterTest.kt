@@ -16,6 +16,7 @@ import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
+import com.emberr.domain.blockposition.evenlySpreadPositions
 import com.emberr.domain.credentials.CredentialKeyStore
 import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.model.CheckboxBlock
@@ -175,10 +176,11 @@ class EmberrBackupImporterTest {
         filePath = ""
     )
 
-    private fun stored(noteId: String, block: NoteBlock, displayOrder: Int = 0) = NoteBlockEntity(
+    private fun stored(noteId: String, block: NoteBlock, position: String = "V") = NoteBlockEntity(
         blockId = block.id,
         noteId = noteId,
-        displayOrder = displayOrder,
+        position = position,
+        movedAt = 0,
         blockDataJson = blockJson.encodeToString(NoteBlockSerializer, block),
         updatedAt = 1L,
         isDeleted = false
@@ -188,8 +190,8 @@ class EmberrBackupImporterTest {
         exportTimestamp = 1L,
         spaces = listOf(personalSpace()),
         notes = listOf(note(sharedNoteId, "Trip")),
-        blocks = imageFileNames.mapIndexed { index, fileName ->
-            stored(sharedNoteId, ImageBlock(id = "image-$index", localFilePath = "/media/$fileName"), displayOrder = index)
+        blocks = imageFileNames.zip(evenlySpreadPositions(imageFileNames.size)).mapIndexed { index, (fileName, position) ->
+            stored(sharedNoteId, ImageBlock(id = "image-$index", localFilePath = "/media/$fileName"), position = position)
         }
     )
 
@@ -284,8 +286,8 @@ class EmberrBackupImporterTest {
         dao.insertNotes(listOf(dailyNote("local-day", dateString)))
         dao.insertBlocks(
             listOf(
-                stored("local-day", TextBlock(id = "journal", text = "edited here", updatedAt = 5L), displayOrder = 0).copy(updatedAt = 5L),
-                stored("local-day", CheckboxBlock(id = "dentist", text = "Dentist", isDeleted = true, updatedAt = 9L), displayOrder = 1)
+                stored("local-day", TextBlock(id = "journal", text = "edited here", updatedAt = 5L), position = "F").copy(updatedAt = 5L),
+                stored("local-day", CheckboxBlock(id = "dentist", text = "Dentist", isDeleted = true, updatedAt = 9L), position = "V")
                     .copy(updatedAt = 9L, isDeleted = true)
             )
         )
@@ -296,8 +298,8 @@ class EmberrBackupImporterTest {
                 CategoryEntity(categoryId = "backup-work", name = " work ", colorHex = "#222222", createdAt = 1L, spaceId = ACCOUNT_SPACE_ID)
             ),
             blocks = listOf(
-                stored("backup-day", TextBlock(id = "journal", text = "older text", updatedAt = 2L), displayOrder = 0).copy(updatedAt = 2L),
-                stored("backup-day", CheckboxBlock(id = "dentist", text = "Dentist", categoryId = "backup-work", updatedAt = 2L), displayOrder = 1)
+                stored("backup-day", TextBlock(id = "journal", text = "older text", updatedAt = 2L), position = "F").copy(updatedAt = 2L),
+                stored("backup-day", CheckboxBlock(id = "dentist", text = "Dentist", categoryId = "backup-work", updatedAt = 2L), position = "V")
                     .copy(updatedAt = 2L)
             )
         )

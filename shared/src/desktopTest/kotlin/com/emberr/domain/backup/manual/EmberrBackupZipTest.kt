@@ -56,7 +56,8 @@ class EmberrBackupZipTest {
     private fun stored(noteId: String, block: NoteBlock) = NoteBlockEntity(
         blockId = block.id,
         noteId = noteId,
-        displayOrder = 0,
+        position = "V",
+        movedAt = 0,
         blockDataJson = blockJson.encodeToString(NoteBlockSerializer, block),
         updatedAt = 1L,
         isDeleted = false

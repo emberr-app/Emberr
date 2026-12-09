@@ -10,6 +10,7 @@ import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.database.databaseNoteId
 import com.emberr.domain.database.holdsSharedSettings
 import com.emberr.domain.model.CanvasBlock
@@ -59,7 +60,7 @@ fun prepareBackupForImport(
     val accountBlocksByNoteId = backup.blocks
         .filter { !it.isDeleted && it.noteId in accountNotes.noteIds }
         .mapNotNull { block -> blockJsonOrNull(block.blockDataJson)?.let { blockJson -> block to blockJson } }
-        .sortedBy { (block, _) -> block.displayOrder }
+        .sortedWith(compareBy(byPositionThenBlockId) { (block, _) -> block })
         .groupBy { (block, _) -> block.noteId }
     fun accountBlocksOf(noteId: String, keepsBlock: (isCheckbox: Boolean) -> Boolean) =
         accountBlocksByNoteId[noteId].orEmpty().filter { (_, blockJson) -> keepsBlock(blockJson.isCheckbox()) }
@@ -112,7 +113,8 @@ fun prepareBackupForImport(
         return NoteBlockEntity(
             blockId = newBlockId,
             noteId = rewriter.rewrite(block.noteId),
-            displayOrder = block.displayOrder,
+            position = block.position,
+            movedAt = block.movedAt,
             blockDataJson = rewrittenBlockJson
                 .withCategoryIdPointedAtLocal(blockJson.categoryIdOrNull(), localCategoryIdByBackupId)
                 .withPersonLinksKeptOnlyFor(personNoteIdsAfterImport)

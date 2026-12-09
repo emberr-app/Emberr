@@ -84,7 +84,8 @@ object NoteJsonCompiler {
         }
         return NoteBlockPayload(
             blockId = blockId,
-            displayOrder = displayOrder,
+            position = position,
+            movedAt = movedAt,
             updatedAt = updatedAt,
             content = content
         )

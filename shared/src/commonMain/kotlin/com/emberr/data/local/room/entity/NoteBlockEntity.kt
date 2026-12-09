@@ -20,7 +20,8 @@ import kotlinx.serialization.Serializable
 data class NoteBlockEntity(
     val blockId: String,
     val noteId: String,
-    val displayOrder: Int,
+    val position: String,
+    val movedAt: Long,
     val blockDataJson: String,
     val updatedAt: Long,
     val isDeleted: Boolean

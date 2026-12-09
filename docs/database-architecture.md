@@ -70,7 +70,8 @@ The `filePath` column is left over from an older design and is unused. Every wri
 data class NoteBlockEntity(
     val blockId: String,
     val noteId: String,
-    val displayOrder: Int,
+    val position: String,
+    val movedAt: Long,
     val blockDataJson: String,
     val updatedAt: Long,
     val isDeleted: Boolean
@@ -78,6 +79,7 @@ data class NoteBlockEntity(
 ```
 
 - `blockDataJson` is the whole block as JSON, so a new block type needs no schema change. SQL cannot look inside it, so content search is a `LIKE` on the text.
+- `position` is the block's place, as short text that sorts like dictionary words. Blocks are sorted by `position`, then `blockId`. `movedAt` is when the place last changed, 0 if never.
 - `isDeleted` keeps the row instead of removing it. That makes undo work and stops sync from adding the block back.
 - `noteId` has `ON DELETE CASCADE`, so deleting a note deletes its blocks.
 - There is no `spaceId`. A block belongs to its note's space. Queries starting from blocks must join back to `notes_metadata` to filter by space, or Personal search finds Work notes.

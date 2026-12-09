@@ -2,6 +2,7 @@ package com.emberr.domain.selfhost.merge
 
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
+import com.emberr.domain.blockposition.isUsablePosition
 import com.emberr.domain.database.withSettingTimesStamped
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
@@ -23,13 +24,14 @@ class SelfHostNoteMergeHelperTest {
         blockId: String,
         text: String,
         updatedAt: Long,
-        displayOrder: Int = 0,
+        position: String = "V",
         noteId: String = this.noteId,
         isDeleted: Boolean = false
     ) = NoteBlockEntity(
         blockId = blockId,
         noteId = noteId,
-        displayOrder = displayOrder,
+        position = position,
+        movedAt = 0,
         blockDataJson = blockJson.encodeToString(
             NoteBlock.serializer(),
             TextBlock(id = blockId, text = text, updatedAt = updatedAt)
@@ -47,7 +49,8 @@ class SelfHostNoteMergeHelperTest {
     private fun tableEntity(table: DatabaseBlock) = NoteBlockEntity(
         blockId = table.id,
         noteId = noteId,
-        displayOrder = 0,
+        position = "V",
+        movedAt = 0,
         blockDataJson = blockJson.encodeToString(NoteBlock.serializer(), table),
         updatedAt = table.updatedAt,
         isDeleted = false
@@ -183,7 +186,7 @@ class SelfHostNoteMergeHelperTest {
 
         assertTrue(tombstoned.isDeleted)
         assertEquals("block-unknown", tombstoned.id)
-        assertEquals(0, merged.single().displayOrder)
+        assertTrue(isUsablePosition(merged.single().position))
     }
 
     @Test
@@ -191,7 +194,8 @@ class SelfHostNoteMergeHelperTest {
         val corruptLocalBlock = NoteBlockEntity(
             blockId = "block-1",
             noteId = noteId,
-            displayOrder = 3,
+            position = "k",
+            movedAt = 0,
             blockDataJson = "this is not json at all",
             updatedAt = 100L,
             isDeleted = false
@@ -209,7 +213,7 @@ class SelfHostNoteMergeHelperTest {
 
         assertTrue(tombstoned.isDeleted)
         assertEquals("block-1", tombstoned.id)
-        assertEquals(3, merged.single().displayOrder)
+        assertEquals("k", merged.single().position)
     }
 
     @Test
@@ -249,23 +253,23 @@ class SelfHostNoteMergeHelperTest {
         val merged = NoteMergeHelper.mergeBlocks(
             noteId = noteId,
             localBlocks = listOf(
-                blockEntity("block-a", "a", 100L, displayOrder = 0),
-                blockEntity("block-b", "b", 100L, displayOrder = 1),
-                blockEntity("block-c", "c", 100L, displayOrder = 2)
+                blockEntity("block-a", "a", 100L, position = "F"),
+                blockEntity("block-b", "b", 100L, position = "V"),
+                blockEntity("block-c", "c", 100L, position = "k")
             ),
             remoteUpserts = listOf(
-                blockEntity("block-a", "a", 100L, displayOrder = 0),
-                blockEntity("block-x", "x", 200L, displayOrder = 1),
-                blockEntity("block-y", "y", 200L, displayOrder = 2),
-                blockEntity("block-b", "b", 100L, displayOrder = 3),
-                blockEntity("block-c", "c", 100L, displayOrder = 4)
+                blockEntity("block-a", "a", 100L, position = "F"),
+                blockEntity("block-x", "x", 200L, position = "M"),
+                blockEntity("block-y", "y", 200L, position = "Q"),
+                blockEntity("block-b", "b", 100L, position = "V"),
+                blockEntity("block-c", "c", 100L, position = "k")
             ),
             remoteDeletions = emptyList(),
             remoteIsNewer = true
         ).blocks
 
         assertEquals(listOf("block-a", "block-x", "block-y", "block-b", "block-c"), merged.map { it.blockId })
-        assertEquals(listOf(0, 1, 2, 3, 4), merged.map { it.displayOrder })
+        assertEquals(listOf("F", "M", "Q", "V", "k"), merged.map { it.position })
     }
 
     @Test

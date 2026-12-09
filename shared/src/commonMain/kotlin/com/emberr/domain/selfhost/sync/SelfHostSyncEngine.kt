@@ -28,6 +28,7 @@ import com.emberr.domain.ai.chat.ChatSessionMerge
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
+import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.cloud.account.CloudSignInSignal
 import com.emberr.domain.credentials.CredentialVault
@@ -1657,11 +1658,11 @@ class SelfHostSyncEngine(
                 canvasRepository.applyRemoteCanvasWhileSyncLockHeld(noteId, remoteCanvas)
             }
 
-            // Explicitly sort blocks by displayOrder.
+            // Explicitly sort blocks by position, then blockId.
             // This ensures live UI caches reflect the correct order immediately,
             // without waiting for a fresh database read.
             val refreshedContent = NoteContent(
-                blocks = mergedBlocks.sortedBy { it.displayOrder }.mapNotNull { entity ->
+                blocks = mergedBlocks.sortedWith(byPositionThenBlockId).mapNotNull { entity ->
                     try {
                         blockJson.decodeFromString(NoteBlockSerializer, entity.blockDataJson)
                     } catch (cause: Exception) {
