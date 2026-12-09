@@ -699,6 +699,39 @@ data class ThreeDotDividerBlock(
     override val updatedAt: Long = 0L
 ) : NoteBlock()
 
+@Immutable
+@Serializable
+@SerialName("columns")
+data class ColumnsBlock(
+    override val id: String,
+    override val indentationLevel: Int = 0,
+    override val isBold: Boolean = false,
+    override val isItalic: Boolean = false,
+    override val isStrikeThrough: Boolean = false,
+    override val isUnderlined: Boolean = false,
+    override val isHighlighted: Boolean = false,
+    override val isDeleted: Boolean = false,
+    override val isPinned: Boolean = false,
+    override val updatedAt: Long = 0L
+) : NoteBlock()
+
+@Immutable
+@Serializable
+@SerialName("column")
+data class ColumnBlock(
+    override val id: String,
+    val widthShare: Float? = null,
+    override val indentationLevel: Int = 0,
+    override val isBold: Boolean = false,
+    override val isItalic: Boolean = false,
+    override val isStrikeThrough: Boolean = false,
+    override val isUnderlined: Boolean = false,
+    override val isHighlighted: Boolean = false,
+    override val isDeleted: Boolean = false,
+    override val isPinned: Boolean = false,
+    override val updatedAt: Long = 0L
+) : NoteBlock()
+
 @Serializable
 enum class PersonDetailKind(val label: String) {
     PHONE("Phone"),
@@ -767,6 +800,8 @@ fun NoteBlock.markDeleted(): NoteBlock = when (this) {
     is QuoteBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is SolidDividerBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is ThreeDotDividerBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
+    is ColumnsBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
+    is ColumnBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is UnknownBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
 }
 
@@ -956,6 +991,8 @@ fun NoteBlock.withPin(pinned: Boolean, now: Long): NoteBlock = when (this) {
     is QuoteBlock -> copy(isPinned = pinned, updatedAt = now)
     is SolidDividerBlock -> copy(isPinned = pinned, updatedAt = now)
     is ThreeDotDividerBlock -> copy(isPinned = pinned, updatedAt = now)
+    is ColumnsBlock -> copy(isPinned = pinned, updatedAt = now)
+    is ColumnBlock -> copy(isPinned = pinned, updatedAt = now)
     is UnknownBlock -> copy(isPinned = pinned, updatedAt = now)
 }
 
@@ -984,6 +1021,8 @@ fun NoteBlock.withUpdatedAt(now: Long): NoteBlock = when (this) {
     is QuoteBlock -> copy(updatedAt = now)
     is SolidDividerBlock -> copy(updatedAt = now)
     is ThreeDotDividerBlock -> copy(updatedAt = now)
+    is ColumnsBlock -> copy(updatedAt = now)
+    is ColumnBlock -> copy(updatedAt = now)
     is UnknownBlock -> copy(updatedAt = now)
 }
 
@@ -1012,6 +1051,8 @@ fun NoteBlock.withDeleted(deleted: Boolean, now: Long): NoteBlock = when (this) 
     is QuoteBlock -> copy(isDeleted = deleted, updatedAt = now)
     is SolidDividerBlock -> copy(isDeleted = deleted, updatedAt = now)
     is ThreeDotDividerBlock -> copy(isDeleted = deleted, updatedAt = now)
+    is ColumnsBlock -> copy(isDeleted = deleted, updatedAt = now)
+    is ColumnBlock -> copy(isDeleted = deleted, updatedAt = now)
     is UnknownBlock -> copy(isDeleted = deleted, updatedAt = now)
 }
 
@@ -1048,6 +1089,8 @@ fun NoteBlock.withIndentationLevel(level: Int): NoteBlock = when (this) {
     is PersonDetailBlock -> copy(indentationLevel = level)
     is SolidDividerBlock -> copy(indentationLevel = level)
     is ThreeDotDividerBlock -> copy(indentationLevel = level)
+    is ColumnsBlock -> copy(indentationLevel = level)
+    is ColumnBlock -> copy(indentationLevel = level)
     is UnknownBlock -> copy(indentationLevel = level)
 }
 
@@ -1077,6 +1120,8 @@ fun NoteBlock.withId(newId: String): NoteBlock {
         is PersonDetailBlock -> copy(id = newId)
         is SolidDividerBlock -> copy(id = newId)
         is ThreeDotDividerBlock -> copy(id = newId)
+        is ColumnsBlock -> copy(id = newId)
+        is ColumnBlock -> copy(id = newId)
         is UnknownBlock -> copy(id = newId)
     }
 }

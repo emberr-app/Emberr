@@ -37,7 +37,9 @@ class NoteBlockSerializationTest {
         "CredentialsBlock" to "credentials",
         "PersonDetailBlock" to "person_detail",
         "SolidDividerBlock" to "solid_divider",
-        "ThreeDotDividerBlock" to "dot_divider"
+        "ThreeDotDividerBlock" to "dot_divider",
+        "ColumnsBlock" to "columns",
+        "ColumnBlock" to "column"
     )
 
     private fun storedTypeNameOf(json: Json, block: NoteBlock): String =
