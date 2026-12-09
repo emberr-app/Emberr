@@ -25,6 +25,9 @@
     <string name="editor_block_database">Database</string>
     <string name="editor_block_canvas">Canvas</string>
     <string name="editor_block_credentials">Inloggegevens</string>
+    <string name="editor_two_columns">2 kolommen</string>
+    <string name="editor_three_columns">3 kolommen</string>
+    <string name="editor_four_columns">4 kolommen</string>
     <string name="editor_format_bold_text">Vetgedrukte tekst</string>
     <string name="editor_format_italic_text">Cursieve tekst</string>
     <string name="editor_format_underline_text">Onderstreepte tekst</string>

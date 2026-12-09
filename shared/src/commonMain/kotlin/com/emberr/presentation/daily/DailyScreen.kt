@@ -102,6 +102,7 @@ import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
+import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
 import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.hazeSource
@@ -141,12 +142,14 @@ fun DailyScreen(
 
     val clipboardManager = LocalClipboardManager.current
     val blocks by viewModel.visibleBlocks.collectAsState()
+    val columnRowsOnScreen by viewModel.columnRowsOnScreen.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
     val selectionRequest by viewModel.selectionRequest.collectAsState()
     val loadedDateString by viewModel.loadedDateString.collectAsState()
     val previewCache by viewModel.previewCache.collectAsState()
+    val previewColumnRows by viewModel.previewColumnRows.collectAsState()
     val canUndo by viewModel.canUndo.collectAsState()
     val canRedo by viewModel.canRedo.collectAsState()
     val pendingRecurringDeletion by viewModel.pendingRecurringDeletion.collectAsState()
@@ -327,6 +330,8 @@ fun DailyScreen(
                     else -> viewModel.insertNewMediaBlock(type)
                 }
             }
+            override fun canInsertColumnsAt(blockId: String) = viewModel.canInsertColumnsAt(blockId)
+            override fun onInsertColumns(columnCount: Int) = viewModel.insertColumns(columnCount)
             override fun onInsertLinkedNoteBlock(noteId: String) =
                 viewModel.insertNewMediaBlock("linked_note", linkedNoteId = noteId)
             override fun onInsertCanvasBlock(canvasNoteId: String) =
@@ -552,6 +557,7 @@ fun DailyScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         EditorScreen(
                             blocks = displayBlocks,
+                            columnRowsOnScreen = if (isCurrentActivePage) columnRowsOnScreen else previewColumnRows[pageDateString] ?: NoColumnRowsOnScreen,
                             allLinkableNotes = allLinkableNotes,
                             actions = sharedEditorActions,
                             focusRequest = if (isCurrentActivePage) focusRequest else null,

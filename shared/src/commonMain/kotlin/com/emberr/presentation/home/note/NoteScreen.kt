@@ -289,6 +289,7 @@ fun NoteScreen(
     val hazeState = externalHazeState ?: remember { HazeState() }
     val clipboardManager = LocalClipboardManager.current
     val blocks by viewModel.visibleBlocks.collectAsState()
+    val columnRowsOnScreen by viewModel.columnRowsOnScreen.collectAsState()
     val noteTitle by viewModel.noteTitle.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
@@ -584,6 +585,8 @@ fun NoteScreen(
                     else -> viewModel.insertNewMediaBlock(type)
                 }
             }
+            override fun canInsertColumnsAt(blockId: String) = viewModel.canInsertColumnsAt(blockId)
+            override fun onInsertColumns(columnCount: Int) = viewModel.insertColumns(columnCount)
             override fun onInsertLinkedNoteBlock(noteId: String) =
                 viewModel.insertNewMediaBlock("linked_note", linkedNoteId = noteId)
             override fun onInsertCanvasBlock(canvasNoteId: String) =
@@ -682,6 +685,7 @@ fun NoteScreen(
             } else {
                 EditorScreen(
                     blocks = blocks,
+                    columnRowsOnScreen = columnRowsOnScreen,
                     allLinkableNotes = allLinkableNotes,
                     actions = editorActions,
                     focusRequest = focusRequest,

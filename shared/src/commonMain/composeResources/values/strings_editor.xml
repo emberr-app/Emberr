@@ -25,6 +25,9 @@
     <string name="editor_block_database">Database</string>
     <string name="editor_block_canvas">Canvas</string>
     <string name="editor_block_credentials">Credentials</string>
+    <string name="editor_two_columns">2 columns</string>
+    <string name="editor_three_columns">3 columns</string>
+    <string name="editor_four_columns">4 columns</string>
     <string name="editor_format_bold_text">Bold Text</string>
     <string name="editor_format_italic_text">Italic Text</string>
     <string name="editor_format_underline_text">Underline Text</string>

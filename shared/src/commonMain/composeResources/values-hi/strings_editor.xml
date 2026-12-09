@@ -25,6 +25,9 @@
     <string name="editor_block_database">डेटाबेस</string>
     <string name="editor_block_canvas">कैनवास</string>
     <string name="editor_block_credentials">लॉगिन जानकारी</string>
+    <string name="editor_two_columns">2 कॉलम</string>
+    <string name="editor_three_columns">3 कॉलम</string>
+    <string name="editor_four_columns">4 कॉलम</string>
     <string name="editor_format_bold_text">बोल्ड टेक्स्ट</string>
     <string name="editor_format_italic_text">इटैलिक टेक्स्ट</string>
     <string name="editor_format_underline_text">अंडरलाइन टेक्स्ट</string>

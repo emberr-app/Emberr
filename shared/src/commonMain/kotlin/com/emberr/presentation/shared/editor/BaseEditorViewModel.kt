@@ -29,6 +29,8 @@ import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.code.languageAfterCodeEdit
 import com.emberr.domain.model.CodeBlock
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.CredentialField
 import com.emberr.domain.model.CredentialFieldKind
 import com.emberr.domain.model.CredentialsBlock
@@ -76,6 +78,7 @@ import com.emberr.domain.model.textAlignmentOrNull
 import com.emberr.domain.model.valueAsText
 import com.emberr.domain.model.withChildrenPinnedLikeTheirToggleOrCallout
 import com.emberr.domain.model.withDateRange
+import com.emberr.domain.model.withDeleted
 import com.emberr.domain.model.withEditableText
 import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.withBackgroundColor
@@ -117,6 +120,15 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockHo
 import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
 import com.emberr.presentation.shared.editor.formatting.RemoveColorKeyword
 import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
+import com.emberr.presentation.shared.editor.columns.ColumnRowsOnScreen
+import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
+import com.emberr.presentation.shared.editor.columns.columnRowsOnScreenOf
+import com.emberr.presentation.shared.editor.columns.idsWithBlocksInARowSwappedForTheirRow
+import com.emberr.presentation.shared.editor.columns.isInsideAColumn
+import com.emberr.presentation.shared.editor.columns.lowestIndentationLevelFor
+import com.emberr.presentation.shared.editor.columns.newColumnRow
+import com.emberr.presentation.shared.editor.columns.withBlocksPinnedLikeTheirColumnRow
+import com.emberr.presentation.shared.editor.columns.withValidColumnShape
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.markdown.blocksEmberrCopiedAs
 import com.emberr.presentation.shared.editor.markdown.copiedBlocksReadyToPaste
@@ -307,6 +319,7 @@ abstract class BaseEditorViewModel(
                 if (block.indentationLevel > skipUntilLevel) continue
                 else skipUntilLevel = null
             }
+            if (block is ColumnsBlock || block is ColumnBlock) continue
             visible.add(block)
             if (block is ToggleBlock && !block.isExpanded) skipUntilLevel = block.indentationLevel
             if (block is CalloutBlock && !block.showsBody) skipUntilLevel = block.indentationLevel
@@ -332,6 +345,10 @@ abstract class BaseEditorViewModel(
             deduped.values.toList()
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     }
+
+    val columnRowsOnScreen: StateFlow<ColumnRowsOnScreen> = _blocks
+        .map { allBlocks -> columnRowsOnScreenOf(allBlocks) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, NoColumnRowsOnScreen)
 
     protected val _focusRequest = MutableStateFlow<FocusRequest?>(null)
     val focusRequest: StateFlow<FocusRequest?> = _focusRequest.asStateFlow()
@@ -521,7 +538,8 @@ abstract class BaseEditorViewModel(
         if (toToggle.isEmpty()) return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
-            list.map { b -> if (b.id in toToggle) b.withPin(!b.isPinned, now) else b }
+            val idsToFlip = list.idsWithBlocksInARowSwappedForTheirRow(toToggle)
+            list.map { b -> if (b.id in idsToFlip) b.withPin(!b.isPinned, now) else b }
         }
         clearSelection()
         scheduleAutosave()
@@ -564,7 +582,10 @@ abstract class BaseEditorViewModel(
     protected fun modifyBlocks(action: (List<NoteBlock>) -> List<NoteBlock>) {
         lateinit var newList: List<NoteBlock>
         val currentList = _blocks.getAndUpdate { list ->
-            val rawList = action(list).withChildrenPinnedLikeTheirToggleOrCallout(now = System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            val rawList = withValidColumnShape(action(list), now)
+                .withChildrenPinnedLikeTheirToggleOrCallout(now)
+                .withBlocksPinnedLikeTheirColumnRow(now)
 
             val segregatedList = if (rawList.any { it.isPinned }) {
                 val pinned = rawList.filter { it.isPinned }
@@ -585,7 +606,8 @@ abstract class BaseEditorViewModel(
             val needsTrailing = lastVisible == null ||
                     lastVisible !is TextBlock ||
                     lastVisible.text.isNotEmpty() ||
-                    lastVisible.isPinned
+                    lastVisible.isPinned ||
+                    isInsideAColumn(withTrailingBlock, lastVisible.id)
             if (needsTrailing) {
                 withTrailingBlock.add(
                     TextBlock(
@@ -1710,8 +1732,9 @@ abstract class BaseEditorViewModel(
         val id = currentlyFocusedBlockId ?: return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
+            val lowestLevel = lowestIndentationLevelFor(list, id)
             mapBlockById(list, id) { b ->
-                val newLevel = if (increment) b.indentationLevel + 1 else maxOf(0, b.indentationLevel - 1)
+                val newLevel = if (increment) b.indentationLevel + 1 else maxOf(lowestLevel, b.indentationLevel - 1)
                 withIndentation(b, newLevel, now)
             }
         }
@@ -1743,7 +1766,7 @@ abstract class BaseEditorViewModel(
         modifyBlocks { list ->
             list.map { b ->
                 if (b.id !in ids) return@map b
-                val newLevel = if (increment) b.indentationLevel + 1 else maxOf(0, b.indentationLevel - 1)
+                val newLevel = if (increment) b.indentationLevel + 1 else maxOf(lowestIndentationLevelFor(list, b.id), b.indentationLevel - 1)
                 withIndentation(b, newLevel, now)
             }
         }
@@ -1996,8 +2019,9 @@ abstract class BaseEditorViewModel(
         if (removesStyleOfEmptyLine && isEmptyListOrQuote && !touchesRecurringTask(listOf(id))) {
             val now = System.currentTimeMillis()
             modifyBlocks { list ->
+                val lowestLevel = lowestIndentationLevelFor(list, id)
                 mapBlockById(list, id) { b ->
-                    if (b.indentationLevel > 0) {
+                    if (b.indentationLevel > lowestLevel) {
                         withIndentation(b, b.indentationLevel - 1, now)
                     } else {
                         blockOfType("text", b, "", emptyList(), now).withPin(b.isPinned, now)
@@ -2154,7 +2178,7 @@ abstract class BaseEditorViewModel(
             return null
         }
 
-        if (cur.indentationLevel > 0) {
+        if (cur.indentationLevel > lowestIndentationLevelFor(currentBlocks, id)) {
             modifyBlocks { list ->
                 mapBlockById(list, id) { b -> withIndentation(b, b.indentationLevel - 1, now) }
             }
@@ -2217,7 +2241,7 @@ abstract class BaseEditorViewModel(
             return caretAtStart
         }
 
-        if (block.indentationLevel > 0) {
+        if (block.indentationLevel > lowestIndentationLevelFor(_blocks.value, id)) {
             modifyBlocks { list ->
                 mapBlockById(list, id) { b -> withIndentation(b, b.indentationLevel - 1, now) }
             }
@@ -2258,7 +2282,8 @@ abstract class BaseEditorViewModel(
 
     fun backspaceLeavesTopOfNote(id: String): Boolean {
         val firstBlock = visibleBlocks.value.firstOrNull() ?: return false
-        if (firstBlock.id != id || firstBlock.indentationLevel > 0 || touchesRecurringTask(listOf(id))) return false
+        val isIndented = firstBlock.indentationLevel > lowestIndentationLevelFor(_blocks.value, id)
+        if (firstBlock.id != id || isIndented || touchesRecurringTask(listOf(id))) return false
         val isEmpty = firstBlock.editableTextOrNull().isNullOrEmpty()
         return if (isEmpty) firstBlock is TextBlock else !turnsIntoTextBeforeMerging(firstBlock)
     }
@@ -2816,6 +2841,29 @@ abstract class BaseEditorViewModel(
         } else {
             reminderScheduler.cancel(blockId)
         }
+    }
+
+    fun canInsertColumnsAt(blockId: String): Boolean = !isInsideAColumn(_blocks.value, blockId)
+
+    fun insertColumns(columnCount: Int) {
+        val focusedBlockId = currentlyFocusedBlockId ?: return
+        val now = System.currentTimeMillis()
+        var lineToFocusId: String? = null
+        modifyBlocks { list ->
+            spliceAtBlock(list, focusedBlockId) { mutable, focusedIndex ->
+                val focusedBlock = mutable[focusedIndex]
+                val row = newColumnRow(columnCount, focusedBlock.indentationLevel, focusedBlock.isPinned, now) { UUID.randomUUID().toString() }
+                lineToFocusId = row.firstEmptyLineId
+                var insertIndex = focusedIndex + 1
+                while (insertIndex < mutable.size && mutable[insertIndex].indentationLevel > focusedBlock.indentationLevel) insertIndex++
+                mutable.addAll(insertIndex, row.blocks)
+                if (focusedBlock is TextBlock && focusedBlock.text.isEmpty()) {
+                    mutable[focusedIndex] = focusedBlock.withDeleted(deleted = true, now = now)
+                }
+            }
+        }
+        lineToFocusId?.let { _focusRequest.value = FocusRequest(id = it) }
+        scheduleAutosave()
     }
 
     fun insertNewMediaBlock(

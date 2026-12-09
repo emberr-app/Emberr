@@ -25,6 +25,9 @@
     <string name="editor_block_database">Veritabanı</string>
     <string name="editor_block_canvas">Tuval</string>
     <string name="editor_block_credentials">Giriş bilgileri</string>
+    <string name="editor_two_columns">2 sütun</string>
+    <string name="editor_three_columns">3 sütun</string>
+    <string name="editor_four_columns">4 sütun</string>
     <string name="editor_format_bold_text">Kalın metin</string>
     <string name="editor_format_italic_text">İtalik metin</string>
     <string name="editor_format_underline_text">Altı çizili metin</string>

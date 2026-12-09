@@ -136,6 +136,9 @@ import com.emberr.presentation.shared.editor.move.blockMoveDirectionForShortcut
 import com.emberr.presentation.shared.editor.move.hidesDragHandleWhileTyping
 import com.emberr.presentation.shared.editor.move.movesDraggedBlocks
 import com.emberr.presentation.shared.editor.move.rememberBlockDragState
+import com.emberr.presentation.shared.editor.columns.ColumnRowsOnScreen
+import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
+import com.emberr.presentation.shared.editor.columns.atTheirIndentOnScreen
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionBar
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
@@ -181,6 +184,7 @@ private val LinkMenuBlockTypes = setOf("linked_note", "linked_canvas", "linked_d
 fun EditorScreen(
     modifier: Modifier = Modifier,
     blocks: List<NoteBlock>,
+    columnRowsOnScreen: ColumnRowsOnScreen = NoColumnRowsOnScreen,
     actions: EditorActions,
     focusRequest: FocusRequest?,
     selectionRequest: SelectionRequest? = null,
@@ -510,6 +514,7 @@ fun EditorScreen(
                     clearSlashAndExecute { actions.onInsertMediaBlock(type) }
                 }
             }
+            override fun onInsertColumns(columnCount: Int) = clearSlashAndExecute { actions.onInsertColumns(columnCount) }
             override fun onInsertLinkedNoteBlock(noteId: String) {
                 removeSlashTextBeforeLink()
                 actions.onInsertLinkedNoteBlock(noteId)
@@ -720,9 +725,10 @@ fun EditorScreen(
 
     val crossBlockSelection = remember { CrossBlockSelectionState() }
     val blockIdsInOrder = remember(blocks) { blocks.map { it.id } }
+    val blocksAtTheirIndentOnScreen = remember(blocks, columnRowsOnScreen) { blocks.atTheirIndentOnScreen(columnRowsOnScreen) }
     SideEffect { crossBlockSelection.blockIdsInOrder = blockIdsInOrder }
     SideEffect {
-        blockDragState.shownBlocks = blocks
+        blockDragState.shownBlocks = blocksAtTheirIndentOnScreen
         blockDragState.topInsetPx = topBarClearancePx
     }
     var localSelectionRequest by remember { mutableStateOf<SelectionRequest?>(null) }
@@ -1050,9 +1056,11 @@ fun EditorScreen(
                 }
             )
     ) {
-        val calloutFrames = remember(blocks) { calloutFramesByRow(blocks) }
+        val calloutFrames = remember(blocksAtTheirIndentOnScreen) { calloutFramesByRow(blocksAtTheirIndentOnScreen) }
         val blockBackgrounds = remember(blocks) { blockBackgroundsByRow(blocks) }
-        val idsOfChildBlocks = remember(blocks) { blocks.idsOfBlocksInsideAToggleOrCallout() }
+        val idsOfChildBlocks = remember(blocksAtTheirIndentOnScreen, columnRowsOnScreen) {
+            blocksAtTheirIndentOnScreen.idsOfBlocksInsideAToggleOrCallout() + columnRowsOnScreen.idsOfBlocksAfterTheFirstInTheirRow
+        }
         val stopTypingOnEmptySpaceTap: () -> Unit = {
             focusManager.clearFocus()
             keyboardController?.hide()
@@ -1172,8 +1180,11 @@ fun EditorScreen(
                     }
 
                     val previousBlock = blocks.getOrNull(index - 1)
-                    val isFirstChildOfToggleOrCallout = (previousBlock is ToggleBlock || previousBlock is CalloutBlock) &&
-                        block.indentationLevel == previousBlock.indentationLevel + 1
+                    val blockAtItsIndentOnScreen = blocksAtTheirIndentOnScreen[index]
+                    val previousBlockAtItsIndentOnScreen = blocksAtTheirIndentOnScreen.getOrNull(index - 1)
+                    val isFirstChildOfToggleOrCallout =
+                        (previousBlockAtItsIndentOnScreen is ToggleBlock || previousBlockAtItsIndentOnScreen is CalloutBlock) &&
+                            blockAtItsIndentOnScreen.indentationLevel == previousBlockAtItsIndentOnScreen.indentationLevel + 1
 
                     if (sectionLabelFor != null) {
                         val label = sectionLabelFor(block)
@@ -1224,7 +1235,7 @@ fun EditorScreen(
                     ) {
                         NoteBlockItem(
                             block = block,
-                            displayedIndentationLevel = displayedIndentationLevelOf(block, calloutFrames[index]),
+                            displayedIndentationLevel = displayedIndentationLevelOf(blockAtItsIndentOnScreen, calloutFrames[index]),
                             showsPinIcon = block.isPinned && block.id !in idsOfChildBlocks,
                             modifier = Modifier.calloutContentPadding(calloutFrames[index]),
                             background = blockBackgrounds[index],

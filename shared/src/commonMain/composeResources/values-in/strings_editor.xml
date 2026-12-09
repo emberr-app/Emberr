@@ -25,6 +25,9 @@
     <string name="editor_block_database">Basis data</string>
     <string name="editor_block_canvas">Kanvas</string>
     <string name="editor_block_credentials">Kredensial</string>
+    <string name="editor_two_columns">2 kolom</string>
+    <string name="editor_three_columns">3 kolom</string>
+    <string name="editor_four_columns">4 kolom</string>
     <string name="editor_format_bold_text">Teks tebal</string>
     <string name="editor_format_italic_text">Teks miring</string>
     <string name="editor_format_underline_text">Teks bergaris bawah</string>

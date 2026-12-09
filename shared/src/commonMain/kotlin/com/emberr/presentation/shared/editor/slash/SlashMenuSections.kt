@@ -12,6 +12,7 @@ import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.property.labelResource
 import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
@@ -62,6 +63,7 @@ import emberr.shared.generated.resources.database
 import emberr.shared.generated.resources.document_text_12
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.film
+import emberr.shared.generated.resources.sidebar
 import emberr.shared.generated.resources.tv
 import emberr.shared.generated.resources.format_bold
 import emberr.shared.generated.resources.group
@@ -122,6 +124,7 @@ import emberr.shared.generated.resources.editor_current_time
 import emberr.shared.generated.resources.editor_current_weekday
 import emberr.shared.generated.resources.editor_divider_solid_line
 import emberr.shared.generated.resources.editor_divider_three_dots
+import emberr.shared.generated.resources.editor_four_columns
 import emberr.shared.generated.resources.editor_format_bold_text
 import emberr.shared.generated.resources.editor_format_highlight_text
 import emberr.shared.generated.resources.editor_format_italic_text
@@ -138,6 +141,8 @@ import emberr.shared.generated.resources.editor_slash_section_indentation
 import emberr.shared.generated.resources.editor_slash_section_inline_formatting
 import emberr.shared.generated.resources.editor_slash_section_media_links
 import emberr.shared.generated.resources.editor_slash_section_properties
+import emberr.shared.generated.resources.editor_three_columns
+import emberr.shared.generated.resources.editor_two_columns
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.StringResource
 
@@ -175,6 +180,9 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_block_database,
     Res.string.editor_block_canvas,
     Res.string.editor_block_credentials,
+    Res.string.editor_two_columns,
+    Res.string.editor_three_columns,
+    Res.string.editor_four_columns,
     Res.string.editor_format_bold_text,
     Res.string.editor_format_italic_text,
     Res.string.editor_format_underline_text,
@@ -257,7 +265,8 @@ fun buildSlashMenuSections(
     onInsertText: (String) -> Unit,
     usesTwentyFourHourClock: Boolean,
     customProperties: List<CustomPropertyEntity> = emptyList(),
-    insertsTemplatePlaceholders: Boolean = false
+    insertsTemplatePlaceholders: Boolean = false,
+    onInsertColumns: ((Int) -> Unit)? = null
 ): List<SlashMenuSectionData> = listOf(
     SlashMenuSectionData(labels[Res.string.editor_slash_section_basic_blocks], listOf(
         SlashMenuItemData(labels[Res.string.editor_block_text], Icons.AutoMirrored.Filled.Subject) { onChangeBlockType("text") },
@@ -290,7 +299,7 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_canvas], Res.drawable.group) { onInsertMediaBlock("canvas") },
         SlashMenuItemData(labels[Res.string.editor_block_credentials], Res.drawable.lock_password) { onInsertMediaBlock("credentials") }
             .copy(searchWords = listOf("login", "password", "credentials", "account"))
-    )),
+    ) + columnSlashMenuItems(labels, onInsertColumns)),
     dateAndTimeSlashMenuSection(labels, onInsertText, usesTwentyFourHourClock, insertsTemplatePlaceholders),
     SlashMenuSectionData(
         labels[Res.string.editor_slash_section_properties],
@@ -326,6 +335,15 @@ fun buildSlashMenuSections(
     )),
 )
 
+private fun columnSlashMenuItems(labels: SlashMenuLabels, onInsertColumns: ((Int) -> Unit)?): List<SlashMenuItemData> {
+    if (onInsertColumns == null) return emptyList()
+    return listOf(
+        SlashMenuItemData(labels[Res.string.editor_two_columns], Res.drawable.sidebar) { onInsertColumns(2) },
+        SlashMenuItemData(labels[Res.string.editor_three_columns], Res.drawable.sidebar) { onInsertColumns(3) },
+        SlashMenuItemData(labels[Res.string.editor_four_columns], Res.drawable.sidebar) { onInsertColumns(4) }
+    )
+}
+
 fun dateAndTimeSlashMenuSection(
     labels: SlashMenuLabels,
     onInsertText: (String) -> Unit,
@@ -354,7 +372,8 @@ fun buildSlashMenuSearchTexts(labels: SlashMenuLabels, customProperties: List<Cu
         onInsertMediaBlock = {},
         onInsertText = {},
         usesTwentyFourHourClock = false,
-        customProperties = customProperties
+        customProperties = customProperties,
+        onInsertColumns = { _: Int -> }.takeIf { isDesktopPlatform }
     ).flatMap { section -> section.items.flatMap { item -> listOf(item.label) + item.searchWords } }
 
 fun slashQueryCanStillMatch(query: String, slashMenuSearchTexts: List<String>): Boolean =
@@ -378,7 +397,8 @@ fun filteredSlashMenuSections(
     onInsertText: (String) -> Unit,
     usesTwentyFourHourClock: Boolean,
     customProperties: List<CustomPropertyEntity> = emptyList(),
-    insertsTemplatePlaceholders: Boolean = false
+    insertsTemplatePlaceholders: Boolean = false,
+    onInsertColumns: ((Int) -> Unit)? = null
 ): List<SlashMenuSectionData> = buildSlashMenuSections(
     labels,
     onChangeBlockType,
@@ -389,7 +409,8 @@ fun filteredSlashMenuSections(
     onInsertText,
     usesTwentyFourHourClock,
     customProperties,
-    insertsTemplatePlaceholders
+    insertsTemplatePlaceholders,
+    onInsertColumns
 ).map { section ->
     section.copy(items = section.items.filter { it.matchesSlashQuery(query) })
 }.filter { it.items.isNotEmpty() }

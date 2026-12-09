@@ -25,6 +25,9 @@
     <string name="editor_block_database">Base de datos</string>
     <string name="editor_block_canvas">Lienzo</string>
     <string name="editor_block_credentials">Credenciales</string>
+    <string name="editor_two_columns">2 columnas</string>
+    <string name="editor_three_columns">3 columnas</string>
+    <string name="editor_four_columns">4 columnas</string>
     <string name="editor_format_bold_text">Texto en negrita</string>
     <string name="editor_format_italic_text">Texto en cursiva</string>
     <string name="editor_format_underline_text">Texto subrayado</string>

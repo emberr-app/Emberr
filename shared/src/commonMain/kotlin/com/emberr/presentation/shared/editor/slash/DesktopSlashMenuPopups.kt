@@ -31,6 +31,7 @@ private val formatsChosenWithColorCircles = setOf(HighlightFormatName, ColorPick
 @Composable
 internal fun rememberSlashMenuSections(
     isSlashMenuActiveHere: Boolean,
+    canInsertColumns: Boolean,
     slashQuery: String,
     customProperties: List<CustomPropertyEntity>,
     actions: EditorActions,
@@ -40,7 +41,7 @@ internal fun rememberSlashMenuSections(
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
     val isEditingTemplate = LocalIsEditingTemplate.current
     val slashMenuLabels = rememberSlashMenuLabels()
-    return remember(slashQuery, isSlashMenuActiveHere, customProperties, usesTwentyFourHourClock, isEditingTemplate, slashMenuLabels) {
+    return remember(slashQuery, isSlashMenuActiveHere, canInsertColumns, customProperties, usesTwentyFourHourClock, isEditingTemplate, slashMenuLabels) {
         if (isSlashMenuActiveHere) {
             filteredSlashMenuSections(
                 labels = slashMenuLabels,
@@ -60,7 +61,8 @@ internal fun rememberSlashMenuSections(
                 onInsertText = { actions.onReplaceSlashQuery("$it ") },
                 usesTwentyFourHourClock = usesTwentyFourHourClock,
                 customProperties = customProperties,
-                insertsTemplatePlaceholders = isEditingTemplate
+                insertsTemplatePlaceholders = isEditingTemplate,
+                onInsertColumns = if (canInsertColumns) actions::onInsertColumns else null
             )
         } else {
             emptyList()

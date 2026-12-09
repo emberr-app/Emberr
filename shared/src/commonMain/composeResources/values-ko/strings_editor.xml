@@ -25,6 +25,9 @@
     <string name="editor_block_database">데이터베이스</string>
     <string name="editor_block_canvas">캔버스</string>
     <string name="editor_block_credentials">로그인 정보</string>
+    <string name="editor_two_columns">열 2개</string>
+    <string name="editor_three_columns">열 3개</string>
+    <string name="editor_four_columns">열 4개</string>
     <string name="editor_format_bold_text">굵은 텍스트</string>
     <string name="editor_format_italic_text">기울임 텍스트</string>
     <string name="editor_format_underline_text">밑줄 텍스트</string>

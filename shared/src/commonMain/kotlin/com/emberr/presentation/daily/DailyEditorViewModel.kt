@@ -27,6 +27,9 @@ import com.emberr.domain.reminders.scheduleEventReminder
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.editor.BaseEditorViewModel
 import com.emberr.presentation.shared.editor.FocusRequest
+import com.emberr.presentation.shared.editor.columns.ColumnRowsOnScreen
+import com.emberr.presentation.shared.editor.columns.columnRowsOnScreenOf
+import com.emberr.presentation.shared.editor.columns.withValidColumnShape
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,8 +86,11 @@ class DailyEditorViewModel(
     // Preview cache
     private val _previewCache = MutableStateFlow<Map<String, List<NoteBlock>>>(emptyMap())
     val previewCache: StateFlow<Map<String, List<NoteBlock>>> = _previewCache.asStateFlow()
+    private val _previewColumnRows = MutableStateFlow<Map<String, ColumnRowsOnScreen>>(emptyMap())
+    val previewColumnRows: StateFlow<Map<String, ColumnRowsOnScreen>> = _previewColumnRows.asStateFlow()
 
     private fun cachePreviewBlocks(dateString: String, blocks: List<NoteBlock>) {
+        _previewColumnRows.update { it + (dateString to columnRowsOnScreenOf(blocks)) }
         _previewCache.update { it + (dateString to visibleBlocksOf(blocks)) }
     }
 
@@ -234,6 +240,7 @@ class DailyEditorViewModel(
 
     fun evictPreviewCache(keepDates: Set<String>) {
         _previewCache.update { current -> current.filterKeys { it in keepDates } }
+        _previewColumnRows.update { current -> current.filterKeys { it in keepDates } }
     }
 
     // Timeline (read-only recap of every day that actually has content)
@@ -419,7 +426,7 @@ class DailyEditorViewModel(
                         pinnedBlocks + (if (isNoteActuallyEmpty(freshBlocks)) emptyList() else freshBlocks) + tombstones
                     ).filter { !it.isDeleted }
                     merged = ensureTrailingEmptyBlock(merged, date)
-                    val final = recalculateNumberedLists(merged)
+                    val final = recalculateNumberedLists(withValidColumnShape(merged, now = System.currentTimeMillis()))
 
                     if (final != _blocks.value) {
                         _blocks.value = final
@@ -478,7 +485,7 @@ class DailyEditorViewModel(
             pinnedBlocks + (if (isNoteActuallyEmpty(newBlocks)) emptyList() else newBlocks) + tombstones
         ).filter { !it.isDeleted }
         merged = ensureTrailingEmptyBlock(merged, dateString)
-        val finalBlocks = recalculateNumberedLists(merged)
+        val finalBlocks = recalculateNumberedLists(withValidColumnShape(merged, now = System.currentTimeMillis()))
         if (finalBlocks != _blocks.value) {
             _blocks.value = finalBlocks
             cachePreviewBlocks(dateString, finalBlocks)
@@ -537,7 +544,7 @@ class DailyEditorViewModel(
         val cleanExistingBlocks = if (isNoteActuallyEmpty(existingBlocks)) emptyList() else existingBlocks
         var mergedBlocks = pinnedBlocks + cleanExistingBlocks
         mergedBlocks = ensureTrailingEmptyBlock(mergedBlocks, dateString)
-        val finalBlocks = recalculateNumberedLists(mergedBlocks)
+        val finalBlocks = recalculateNumberedLists(withValidColumnShape(mergedBlocks, now = System.currentTimeMillis()))
         if (currentDateString != dateString) return
         if (finalBlocks != _blocks.value) {
             _blocks.value = finalBlocks
@@ -572,7 +579,7 @@ class DailyEditorViewModel(
 
                 mergedBlocks = ensureTrailingEmptyBlock(mergedBlocks, dateString)
 
-                val finalBlocks = recalculateNumberedLists(mergedBlocks)
+                val finalBlocks = recalculateNumberedLists(withValidColumnShape(mergedBlocks, now = System.currentTimeMillis()))
                 if (currentDateString != dateString) return@launch
                 _blocks.value = finalBlocks
                 cachePreviewBlocks(dateString, finalBlocks)
@@ -586,7 +593,7 @@ class DailyEditorViewModel(
 
                 mergedBlocks = ensureTrailingEmptyBlock(mergedBlocks, dateString)
 
-                val finalBlocks = recalculateNumberedLists(mergedBlocks)
+                val finalBlocks = recalculateNumberedLists(withValidColumnShape(mergedBlocks, now = System.currentTimeMillis()))
                 if (currentDateString != dateString) return@launch
                 _blocks.value = finalBlocks
                 cachePreviewBlocks(dateString, finalBlocks)
@@ -814,5 +821,7 @@ private fun isBlockEmptyForTimeline(block: NoteBlock): Boolean = when (block) {
     is CredentialsBlock -> block.hasNothingFilledIn()
     is SolidDividerBlock -> true
     is ThreeDotDividerBlock -> true
+    is ColumnsBlock -> true
+    is ColumnBlock -> true
     else -> false
 }

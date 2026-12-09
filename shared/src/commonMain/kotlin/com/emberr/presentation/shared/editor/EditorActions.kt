@@ -71,6 +71,8 @@ interface EditorActions {
     fun onDocumentPicked(id: String, uri: String)
     fun onAddBlankBlock()
     fun onInsertMediaBlock(type: String)
+    fun canInsertColumnsAt(blockId: String): Boolean = false
+    fun onInsertColumns(columnCount: Int) {}
     fun onOutsideTap()
     fun onVoiceRecorded(id: String, filePath: String, duration: Int)
     fun onRemoveVoice(id: String)

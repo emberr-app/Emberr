@@ -25,6 +25,9 @@
     <string name="editor_block_database">Cơ sở dữ liệu</string>
     <string name="editor_block_canvas">Bảng vẽ</string>
     <string name="editor_block_credentials">Thông tin đăng nhập</string>
+    <string name="editor_two_columns">2 cột</string>
+    <string name="editor_three_columns">3 cột</string>
+    <string name="editor_four_columns">4 cột</string>
     <string name="editor_format_bold_text">Chữ đậm</string>
     <string name="editor_format_italic_text">Chữ nghiêng</string>
     <string name="editor_format_underline_text">Chữ gạch dưới</string>
