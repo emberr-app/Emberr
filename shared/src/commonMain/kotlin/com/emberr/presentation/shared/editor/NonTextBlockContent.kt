@@ -10,6 +10,8 @@ import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.CredentialsBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DocumentBlock
@@ -164,6 +166,7 @@ internal fun NonTextBlockContent(
             runAfterKeyboardCloses = afterKeyboardCloses
         )
         is PersonDetailBlock -> Unit
+        is ColumnsBlock, is ColumnBlock -> Unit
         is UnknownBlock -> UnknownBlockView()
         is TextBlock, is HeadingBlock, is QuoteBlock, is CheckboxBlock, is BulletedListBlock,
         is NumberedListBlock, is ToggleBlock, is CalloutBlock, is CodeBlock -> Unit

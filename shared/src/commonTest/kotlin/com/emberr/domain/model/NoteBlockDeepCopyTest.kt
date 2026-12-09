@@ -45,6 +45,8 @@ class NoteBlockDeepCopyTest {
         is CredentialsBlock -> copy(id = other.id)
         is SolidDividerBlock -> copy(id = other.id)
         is ThreeDotDividerBlock -> copy(id = other.id)
+        is ColumnsBlock -> copy(id = other.id)
+        is ColumnBlock -> copy(id = other.id)
         is PersonDetailBlock -> copy(id = other.id)
         is UnknownBlock -> copy(id = other.id)
     }

@@ -367,6 +367,18 @@ object TestNoteBlocks {
             id = "dot-divider-1",
             indentationLevel = 1,
             updatedAt = 117L
+        ),
+        ColumnsBlock(
+            id = "columns-1",
+            indentationLevel = 1,
+            isPinned = true,
+            updatedAt = 124L
+        ),
+        ColumnBlock(
+            id = "column-1",
+            widthShare = 0.6f,
+            indentationLevel = 2,
+            updatedAt = 125L
         )
     )
 }

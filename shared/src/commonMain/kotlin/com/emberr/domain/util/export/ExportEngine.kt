@@ -70,6 +70,7 @@ object ExportEngine {
                 is LinkedNoteBlock -> { /* Ignored - only linkedNoteId is available here, no title to render */ }
                 is PersonDetailBlock -> builder.appendLine("$indent${block.plainLine()}")
                 is UnknownBlock -> {}
+                is ColumnsBlock, is ColumnBlock -> {}
             }
         }
     }

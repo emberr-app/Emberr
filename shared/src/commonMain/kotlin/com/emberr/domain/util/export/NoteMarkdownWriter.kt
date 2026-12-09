@@ -3,6 +3,8 @@ package com.emberr.domain.util.export
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.DEFAULT_TASK_DURATION_MINUTES
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
@@ -232,6 +234,7 @@ object NoteMarkdownWriter {
             is SolidDividerBlock -> SOLID_DIVIDER_LINE
             is ThreeDotDividerBlock -> DOT_DIVIDER_LINE
             is UnknownBlock -> ""
+            is ColumnsBlock, is ColumnBlock -> ""
         }
     }
 

@@ -282,6 +282,7 @@ class NoteIndexer(
         is CredentialsBlock -> listOf(block.serviceName, block.loginUrl).filter { it.isNotBlank() }.joinToString(" ").ifBlank { null }?.let { "Credentials: $it" }
         is PersonDetailBlock -> null
         is UnknownBlock -> null
+        is ColumnsBlock, is ColumnBlock -> null
     }
 
     fun deleteNoteFromIndex(noteId: String) {
