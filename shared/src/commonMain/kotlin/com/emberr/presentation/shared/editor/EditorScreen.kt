@@ -132,6 +132,7 @@ import com.emberr.presentation.shared.editor.move.BlockDragHandle
 import com.emberr.presentation.shared.editor.move.BlockDraggedCopy
 import com.emberr.presentation.shared.editor.move.BlockDropLine
 import com.emberr.presentation.shared.editor.move.blockDragAppearance
+import com.emberr.presentation.shared.editor.move.blockMoveDirectionForShortcut
 import com.emberr.presentation.shared.editor.move.hidesDragHandleWhileTyping
 import com.emberr.presentation.shared.editor.move.movesDraggedBlocks
 import com.emberr.presentation.shared.editor.move.rememberBlockDragState
@@ -820,6 +821,14 @@ fun EditorScreen(
         return crossBlockSelection.moveCaretFromSelectedBlock(selectedBlockId, step)
     }
 
+    fun moveBlocksOnShortcut(keyEvent: KeyEvent): Boolean {
+        val direction = blockMoveDirectionForShortcut(keyEvent) ?: return false
+        val blockIds = latestSelectedBlockIds.ifEmpty { setOfNotNull(latestActiveBlockId) }
+        if (blockIds.isEmpty()) return false
+        latestWrappedActions.onMoveBlocksOneStep(blockIds, direction)
+        return true
+    }
+
     val crossBlockScrollScope = rememberCoroutineScope()
     var hasFocusInsideEditor by remember { mutableStateOf(false) }
     val latestTopBarClearancePx by rememberUpdatedState(topBarClearancePx)
@@ -994,6 +1003,7 @@ fun EditorScreen(
                             }
                             if (deleteSelectedBlocksOnDeleteKey(keyEvent)) return@onPreviewKeyEvent true
                             if (formatSelectedBlocksOnShortcut(keyEvent)) return@onPreviewKeyEvent true
+                            if (moveBlocksOnShortcut(keyEvent)) return@onPreviewKeyEvent true
                             if (moveCaretFromSelectedBlock(keyEvent)) return@onPreviewKeyEvent true
                             undoOrRedoOnShortcut(keyEvent)
                         }
