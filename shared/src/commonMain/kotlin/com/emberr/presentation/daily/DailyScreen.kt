@@ -643,11 +643,11 @@ fun DailyScreen(
                     onClearSelection = { viewModel.clearSelection() },
                     onSelectAll = { viewModel.selectAllBlocks() },
                     onCopy = {
-                        clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksWithHiddenChildren(), allLinkableNotes)
+                        clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
                         viewModel.clearSelection()
                     },
                     onCut = {
-                        clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksWithHiddenChildren(), allLinkableNotes)
+                        clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
                         viewModel.deleteSelectedBlocksWithHiddenChildren()
                     },
                     onAddBlockAbove = { viewModel.addBlockAboveSelection() },

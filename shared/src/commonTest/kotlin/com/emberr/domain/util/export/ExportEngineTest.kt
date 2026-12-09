@@ -8,6 +8,8 @@ import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
+import com.emberr.domain.model.ColumnBlock
+import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseCustomProperty
@@ -150,6 +152,51 @@ class ExportEngineTest {
         )
 
         assertEquals("> [!info] Outer\n> > [!bug] Inner\n> > deep", markdownOf(*blocks))
+    }
+
+    @Test
+    fun aRowOfColumnsIsWrittenColumnAfterColumnAtTheIndentItWouldHaveWithoutTheRow() {
+        val blocks = arrayOf(
+            TextBlock(id = "text-1", text = "Trip"),
+            ColumnsBlock(id = "row-1"),
+            ColumnBlock(id = "column-1", indentationLevel = 1),
+            TextBlock(id = "text-2", text = "Fruits", indentationLevel = 2),
+            BulletedListBlock(id = "bullet-1", text = "Apples", indentationLevel = 2),
+            BulletedListBlock(id = "bullet-2", text = "Red ones", indentationLevel = 3),
+            ColumnBlock(id = "column-2", indentationLevel = 1),
+            TextBlock(id = "text-3", text = "Vegetables", indentationLevel = 2),
+            BulletedListBlock(id = "bullet-3", text = "Carrots", indentationLevel = 2),
+            TextBlock(id = "text-4", text = "Bring bags")
+        )
+
+        assertEquals(
+            "Trip\n\nFruits\n\n- Apples\n  - Red ones\n\nVegetables\n\n- Carrots\n\nBring bags",
+            markdownOf(*blocks)
+        )
+        assertEquals("Trip\nFruits\n• Apples\n\t• Red ones\nVegetables\n• Carrots\nBring bags", plainTextOf(*blocks))
+    }
+
+    @Test
+    fun aRowOfColumnsInsideAToggleOrACalloutStaysInsideItWithNoExtraIndent() {
+        val blocks = arrayOf(
+            ToggleBlock(id = "toggle-1", text = "Plan"),
+            ColumnsBlock(id = "row-1", indentationLevel = 1),
+            ColumnBlock(id = "column-1", indentationLevel = 2),
+            BulletedListBlock(id = "bullet-1", text = "Pack", indentationLevel = 3),
+            ColumnBlock(id = "column-2", indentationLevel = 2),
+            BulletedListBlock(id = "bullet-2", text = "Book", indentationLevel = 3),
+            CalloutBlock(id = "callout-1", text = "Tip"),
+            ColumnsBlock(id = "row-2", indentationLevel = 1),
+            ColumnBlock(id = "column-3", indentationLevel = 2),
+            TextBlock(id = "text-1", text = "Left", indentationLevel = 3),
+            ColumnBlock(id = "column-4", indentationLevel = 2),
+            TextBlock(id = "text-2", text = "Right", indentationLevel = 3)
+        )
+
+        assertEquals(
+            "- \u25B8 Plan\n  - Pack\n  - Book\n\n> [!note] Tip\n> Left\n>\n> Right",
+            markdownOf(*blocks)
+        )
     }
 
     @Test

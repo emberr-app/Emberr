@@ -85,7 +85,7 @@ fun generateAndSaveAndroidPdf(
         }
         currentY += titleLayout.height + 30f
 
-        for (block in blocks) {
+        for (block in blocks.withColumnRowsStacked()) {
             if (block.isDeleted) continue
 
             val indent = block.indentationLevel * 20f

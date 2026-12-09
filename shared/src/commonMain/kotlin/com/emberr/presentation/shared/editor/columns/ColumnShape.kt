@@ -3,6 +3,7 @@ package com.emberr.presentation.shared.editor.columns
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.model.isColumnMarker
 import com.emberr.domain.model.withDeleted
 import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withUpdatedAt
@@ -15,8 +16,6 @@ fun withValidColumnShape(blocks: List<NoteBlock>, now: Long): List<NoteBlock> {
     repair.repairUntilValid()
     return if (repair.hasChanged) repair.blocks else blocks
 }
-
-private fun NoteBlock.isColumnMarker(): Boolean = this is ColumnsBlock || this is ColumnBlock
 
 private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now: Long) {
 

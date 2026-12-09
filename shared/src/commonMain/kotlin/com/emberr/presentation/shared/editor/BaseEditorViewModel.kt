@@ -123,7 +123,9 @@ import com.emberr.presentation.shared.editor.formatting.TextColorFormatName
 import com.emberr.presentation.shared.editor.columns.ColumnRowsOnScreen
 import com.emberr.presentation.shared.editor.columns.NoColumnRowsOnScreen
 import com.emberr.presentation.shared.editor.columns.columnRowsOnScreenOf
+import com.emberr.presentation.shared.editor.columns.copiedWithWholeColumnRowsKept
 import com.emberr.presentation.shared.editor.columns.idsWithBlocksInARowSwappedForTheirRow
+import com.emberr.presentation.shared.editor.columns.idsWithWholeColumnRowsSwappedForTheirRow
 import com.emberr.presentation.shared.editor.columns.isInsideAColumn
 import com.emberr.presentation.shared.editor.columns.lowestIndentationLevelFor
 import com.emberr.presentation.shared.editor.columns.newColumnRow
@@ -1747,14 +1749,14 @@ abstract class BaseEditorViewModel(
     fun moveBlocks(blockIds: Set<String>, target: BlockDropTarget): Boolean {
         val blocksBeforeMove = _blocks.value
         val now = System.currentTimeMillis()
-        modifyBlocks { list -> blocksAfterDrop(list, blockIds, target, now) }
+        modifyBlocks { list -> blocksAfterDrop(list, list.idsWithWholeColumnRowsSwappedForTheirRow(blockIds), target, now) }
         val hasMoved = _blocks.value != blocksBeforeMove
         if (hasMoved) scheduleAutosave()
         return hasMoved
     }
 
     fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget): Int? =
-        indentationLevelForDrop(_blocks.value, blockIds, target)
+        indentationLevelForDrop(_blocks.value, _blocks.value.idsWithWholeColumnRowsSwappedForTheirRow(blockIds), target)
 
     fun setColumnWidthShares(widthSharesByColumnId: Map<String, Float>) {
         if (widthSharesByColumnId.isEmpty()) return
@@ -1770,8 +1772,9 @@ abstract class BaseEditorViewModel(
 
     fun moveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) {
         val movableBlockIds = blockIds.filterTo(HashSet()) { canMoveBlock(it) }
-        val target = dropTargetForMovingOneStep(_blocks.value, movableBlockIds, direction) ?: return
-        moveBlocks(movableBlockIds, target)
+        val idsToMove = _blocks.value.idsWithWholeColumnRowsSwappedForTheirRow(movableBlockIds)
+        val target = dropTargetForMovingOneStep(_blocks.value, idsToMove, direction) ?: return
+        moveBlocks(idsToMove, target)
     }
 
     fun adjustIndentationForSelectedBlocks(increment: Boolean) = adjustIndentationOfBlocks(_selectedBlockIds.value, increment)
@@ -2317,7 +2320,7 @@ abstract class BaseEditorViewModel(
             modifyBlocks { list -> deleteBlockEverywhereById(list, blockBelow.id) }
             announceDeletedBlocks(listOf(blockBelow.id))
             scheduleAutosave()
-            return null
+            return TextCaret(BlockTextPosition(id, text.length), text)
         }
 
         if (text.isEmpty()) {
@@ -2401,13 +2404,15 @@ abstract class BaseEditorViewModel(
     fun toggleSelection(id: String) { _selectedBlockIds.update { if (it.contains(id)) it - id else it + id } }
     fun clearSelection() { _selectedBlockIds.value = emptySet() }
     fun selectBlocks(ids: Set<String>) { _selectedBlockIds.value = ids }
-    fun selectAllBlocks() { _selectedBlockIds.value = _blocks.value.map { it.id }.toSet() }
+    fun selectAllBlocks() { _selectedBlockIds.value = visibleBlocksOf(_blocks.value).map { it.id }.toSet() }
 
     fun selectedBlocksWithHiddenChildren(): List<NoteBlock> {
         val selectedIds = _selectedBlockIds.value
         val idsToCopy = selectedIds + selectedIds.flatMap { id -> hiddenChildrenOf(id).map { it.id } }
         return _blocks.value.filter { it.id in idsToCopy }
     }
+
+    fun selectedBlocksToCopy(): List<NoteBlock> = _blocks.value.copiedWithWholeColumnRowsKept(selectedBlocksWithHiddenChildren())
 
     fun deleteSelectedBlocksWithHiddenChildren() {
         _selectedBlockIds.value = selectedBlocksWithHiddenChildren().map { it.id }.toSet()
@@ -2626,12 +2631,14 @@ abstract class BaseEditorViewModel(
         return range.end.offset >= endBlockText.length
     }
 
-    fun blocksToCopy(range: CrossBlockTextRange, visibleBlocksInRange: List<NoteBlock>): List<NoteBlock> =
-        visibleBlocksInRange.flatMap { block ->
+    fun blocksToCopy(range: CrossBlockTextRange, visibleBlocksInRange: List<NoteBlock>): List<NoteBlock> {
+        val blocksInRange = visibleBlocksInRange.flatMap { block ->
             val isMiddleBlock = block.id != range.start.blockId && block.id != range.end.blockId
             val isWholeEndBlock = block.id == range.end.blockId && selectionRemovesWholeEndBlock(range)
             if (isMiddleBlock || isWholeEndBlock) listOf(block) + hiddenChildrenOf(block.id) else listOf(block)
         }
+        return _blocks.value.copiedWithWholeColumnRowsKept(blocksInRange)
+    }
 
     private fun hiddenChildrenOf(blockId: String): List<NoteBlock> {
         val allBlocks = _blocks.value
