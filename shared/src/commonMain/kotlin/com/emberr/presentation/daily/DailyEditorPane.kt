@@ -44,6 +44,7 @@ import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.move.BlockDropTarget
+import com.emberr.presentation.shared.editor.move.BlockMoveDirection
 import com.emberr.presentation.shared.editor.EditorScreen
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import com.emberr.presentation.shared.editor.GlobalEditorState
@@ -216,6 +217,8 @@ fun DailyEditorPane(
             override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
             override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
                 viewModel.moveBlocks(blockIds, target)
+            override fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) =
+                viewModel.moveBlocksOneStep(blockIds, direction)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
             override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = viewModel.updateReminder(id, timestamp, allDay)
             override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {

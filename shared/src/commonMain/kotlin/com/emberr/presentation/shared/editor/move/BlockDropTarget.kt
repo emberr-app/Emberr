@@ -3,6 +3,7 @@ package com.emberr.presentation.shared.editor.move
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PersonDetailBlock
+import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withUpdatedAt
@@ -33,6 +34,44 @@ fun blocksAfterDrop(
     val droppedBlocks = plan.movedGroups.flatMap { group -> group.withFirstBlockAt(plan.indentationLevel, now) }
     val newBlocks = blocksBeforeDrop + droppedBlocks + blocksAfterDropSpot
     return if (newBlocks == blocks) blocks else newBlocks
+}
+
+fun dropTargetForMovingOneStep(
+    blocks: List<NoteBlock>,
+    blockIds: Set<String>,
+    direction: BlockMoveDirection
+): BlockDropTarget? {
+    val movedBlockIds = idsOfBlocksMovedTogether(blocks, blockIds)
+    val shownBlocks = blocksShownInEditor(blocks)
+    val indexOfFirstMovedBlock = shownBlocks.indexOfFirst { it.id in movedBlockIds }.takeIf { it != -1 } ?: return null
+    val indexOfLastMovedBlock = shownBlocks.indexOfLast { it.id in movedBlockIds }
+    return when (direction) {
+        BlockMoveDirection.Up -> {
+            if (indexOfFirstMovedBlock == 0) return null
+            BlockDropTarget.BetweenBlocks(afterBlockId = shownBlocks.getOrNull(indexOfFirstMovedBlock - 2)?.id)
+        }
+        BlockMoveDirection.Down -> {
+            val blockBelow = shownBlocks.getOrNull(indexOfLastMovedBlock + 1) ?: return null
+            val isTrailingEmptyLine = blockBelow === shownBlocks.last() && blockBelow is TextBlock && blockBelow.text.isEmpty()
+            if (isTrailingEmptyLine) return null
+            BlockDropTarget.BetweenBlocks(afterBlockId = blockBelow.id)
+        }
+    }
+}
+
+private fun blocksShownInEditor(blocks: List<NoteBlock>): List<NoteBlock> {
+    val shownBlocks = mutableListOf<NoteBlock>()
+    var index = 0
+    while (index < blocks.size) {
+        val block = blocks[index]
+        if (block.isShownInEditor()) {
+            shownBlocks += block
+            index += 1 + hiddenChildrenCountOf(index, blocks)
+        } else {
+            index++
+        }
+    }
+    return shownBlocks
 }
 
 internal fun NoteBlock.hidesItsChildren(): Boolean =

@@ -5,6 +5,7 @@ import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 private const val EditTime = 100L
 private const val DropTime = 500L
@@ -87,5 +88,34 @@ class BlockDropTargetTest {
 
         assertEquals(listOf("toggle:0", "moved:1", "child of moved:2", "after:0"), moved.idsWithIndent())
         assertEquals(listOf(EditTime, DropTime, DropTime, EditTime), moved.map { it.updatedAt })
+    }
+
+    private fun movedOneStep(blocks: List<NoteBlock>, blockId: String, direction: BlockMoveDirection): List<NoteBlock>? =
+        dropTargetForMovingOneStep(blocks, setOf(blockId), direction)
+            ?.let { target -> blocksAfterDrop(blocks, setOf(blockId), target, now = DropTime) }
+
+    @Test
+    fun movingDownJumpsOverACollapsedToggleWithItsHiddenChildren() {
+        val blocks = listOf(
+            text("moved"),
+            ToggleBlock(id = "toggle", isExpanded = false),
+            text("hidden child", indentationLevel = 1),
+            TextBlock(id = "after", text = "after", updatedAt = EditTime)
+        )
+
+        val moved = movedOneStep(blocks, "moved", BlockMoveDirection.Down)
+
+        assertEquals(listOf("toggle:0", "hidden child:1", "moved:0", "after:0"), moved?.idsWithIndent())
+    }
+
+    @Test
+    fun movingUpFromAToggleFirstChildLeavesTheToggleAndMovingDownStopsAtTheEmptyLastLine() {
+        val blocks = listOf(text("a"), ToggleBlock(id = "toggle"), text("moved", indentationLevel = 1), text("other child", indentationLevel = 1))
+
+        val movedUp = movedOneStep(blocks, "moved", BlockMoveDirection.Up)
+        assertEquals(listOf("a:0", "moved:0", "toggle:0", "other child:1"), movedUp?.idsWithIndent())
+
+        val withEmptyLastLine = listOf(TextBlock(id = "moved", text = "moved", updatedAt = EditTime), text("empty last line"))
+        assertNull(dropTargetForMovingOneStep(withEmptyLastLine, setOf("moved"), BlockMoveDirection.Down))
     }
 }
