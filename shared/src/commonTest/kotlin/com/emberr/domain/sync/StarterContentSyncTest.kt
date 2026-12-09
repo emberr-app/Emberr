@@ -47,13 +47,19 @@ class StarterContentSyncTest {
         isDeleted = block.isDeleted
     )
 
-    private fun lanMerge(remoteMeta: NoteMetadataEntity, remoteBlock: TextBlock) = IncomingNoteMerge.merge(
-        localMeta = startHere(updatedAt = STARTER_CONTENT_UPDATED_AT),
-        localContent = NoteContent(blocks = listOf(welcomeLine("Welcome to Emberr", STARTER_CONTENT_UPDATED_AT))),
-        remoteMeta = remoteMeta,
-        remoteContent = NoteContent(blocks = listOf(remoteBlock)),
-        remoteUpdatedAt = remoteMeta.updatedAt
-    )
+    private fun lanMerge(remoteMeta: NoteMetadataEntity, remoteBlock: TextBlock): MergedIncomingNote {
+        val localBlocks = listOf(welcomeLine("Welcome to Emberr", STARTER_CONTENT_UPDATED_AT))
+        val remoteBlocks = listOf(remoteBlock)
+        return IncomingNoteMerge.merge(
+            localMeta = startHere(updatedAt = STARTER_CONTENT_UPDATED_AT),
+            localContent = NoteContent(blocks = localBlocks),
+            localPlaces = placesInListedOrder(localBlocks),
+            remoteMeta = remoteMeta,
+            remoteContent = NoteContent(blocks = remoteBlocks),
+            remotePlaces = placesInListedOrder(remoteBlocks),
+            remoteUpdatedAt = remoteMeta.updatedAt
+        )
+    }
 
     @Test
     fun overLanAFreshDevicesStarterCopyDoesNotUndoTextEditedOnTheLaptop() {

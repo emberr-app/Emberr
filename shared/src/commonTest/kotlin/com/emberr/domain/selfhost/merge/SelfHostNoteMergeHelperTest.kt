@@ -26,15 +26,17 @@ class SelfHostNoteMergeHelperTest {
         updatedAt: Long,
         position: String = "V",
         noteId: String = this.noteId,
-        isDeleted: Boolean = false
+        isDeleted: Boolean = false,
+        movedAt: Long = 0,
+        indentationLevel: Int = 0
     ) = NoteBlockEntity(
         blockId = blockId,
         noteId = noteId,
         position = position,
-        movedAt = 0,
+        movedAt = movedAt,
         blockDataJson = blockJson.encodeToString(
             NoteBlock.serializer(),
-            TextBlock(id = blockId, text = text, updatedAt = updatedAt)
+            TextBlock(id = blockId, text = text, updatedAt = updatedAt, indentationLevel = indentationLevel)
         ),
         updatedAt = updatedAt,
         isDeleted = isDeleted
@@ -290,5 +292,91 @@ class SelfHostNoteMergeHelperTest {
         assertEquals("Buy oat milk and bread, and eggs", decodedText(mergeResult.blocks.single()))
         assertEquals(301L, mergeResult.blocks.single().updatedAt)
         assertEquals(setOf("block-a"), mergeResult.textMergedBlockIds)
+    }
+
+    private fun blocksABCD(movedBlock: NoteBlockEntity) = listOf(
+        blockEntity("block-a", "a", 100L, position = "F"),
+        blockEntity("block-b", "b", 100L, position = "V"),
+        blockEntity("block-c", "c", 100L, position = "k"),
+        blockEntity("block-d", "d", 100L, position = "t")
+    ).map { block -> if (block.blockId == movedBlock.blockId) movedBlock else block }
+
+    @Test
+    fun twoDevicesMovingDifferentBlocksKeepBothMoves() {
+        val merged = NoteMergeHelper.mergeBlocks(
+            noteId = noteId,
+            localBlocks = blocksABCD(movedBlock = blockEntity("block-a", "a", 100L, position = "x", movedAt = 300L)),
+            remoteUpserts = blocksABCD(movedBlock = blockEntity("block-d", "d", 100L, position = "8", movedAt = 200L)),
+            remoteDeletions = emptyList(),
+            remoteIsNewer = false
+        ).blocks
+
+        assertEquals(listOf("block-d", "block-b", "block-c", "block-a"), merged.map { it.blockId })
+        assertEquals(200L, merged.first().movedAt)
+    }
+
+    @Test
+    fun theSameBlockMovedOnBothDevicesTakesTheLaterMove() {
+        val merged = NoteMergeHelper.mergeBlocks(
+            noteId = noteId,
+            localBlocks = blocksABCD(movedBlock = blockEntity("block-a", "a", 100L, position = "n", movedAt = 200L)),
+            remoteUpserts = blocksABCD(movedBlock = blockEntity("block-a", "a", 100L, position = "x", movedAt = 300L)),
+            remoteDeletions = emptyList(),
+            remoteIsNewer = false
+        ).blocks
+
+        assertEquals(listOf("block-b", "block-c", "block-d", "block-a"), merged.map { it.blockId })
+        assertEquals(300L, merged.last().movedAt)
+    }
+
+    @Test
+    fun aBlockDroppedIntoAToggleHereKeepsATypoFixedOnTheOtherDevice() {
+        val merged = NoteMergeHelper.mergeBlocks(
+            noteId = noteId,
+            localBlocks = listOf(blockEntity("block-1", "pasport", 100L, movedAt = 300L, indentationLevel = 1)),
+            remoteUpserts = listOf(blockEntity("block-1", "passport", 400L)),
+            remoteDeletions = emptyList(),
+            remoteIsNewer = true
+        ).blocks
+
+        val mergedBlock = decoded(merged.single()) as TextBlock
+        assertEquals("passport", mergedBlock.text)
+        assertEquals(1, mergedBlock.indentationLevel)
+        assertEquals(300L, merged.single().movedAt)
+    }
+
+    @Test
+    fun withEqualMoveTimesTheNewerNotesPlaceWins() {
+        val merged = NoteMergeHelper.mergeBlocks(
+            noteId = noteId,
+            localBlocks = listOf(blockEntity("block-1", "milk", 100L, position = "F")),
+            remoteUpserts = listOf(blockEntity("block-1", "milk", 100L, position = "x")),
+            remoteDeletions = emptyList(),
+            remoteIsNewer = true
+        ).blocks
+
+        assertEquals("x", merged.single().position)
+    }
+
+    @Test
+    fun unusablePositionsFromTheOtherDeviceDoNotCrashAndStillSort() {
+        val merged = NoteMergeHelper.mergeBlocks(
+            noteId = noteId,
+            localBlocks = listOf(
+                blockEntity("block-a", "a", 100L, position = "F"),
+                blockEntity("block-b", "b", 100L, position = "V")
+            ),
+            remoteUpserts = listOf(
+                blockEntity("block-a", "a", 100L, position = "", movedAt = 500L),
+                blockEntity("block-b", "b", 100L, position = "V"),
+                blockEntity("block-new", "new", 200L, position = "V0")
+            ),
+            remoteDeletions = emptyList(),
+            remoteIsNewer = true
+        ).blocks
+
+        assertEquals(listOf("block-a", "block-b", "block-new"), merged.map { it.blockId })
+        assertEquals("F", merged.first().position)
+        assertTrue(merged.all { isUsablePosition(it.position) })
     }
 }

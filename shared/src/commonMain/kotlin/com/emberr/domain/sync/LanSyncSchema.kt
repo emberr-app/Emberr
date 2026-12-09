@@ -1,8 +1,8 @@
 package com.emberr.domain.sync
 
-const val LAN_SYNC_SCHEMA_VERSION = 4
+const val LAN_SYNC_SCHEMA_VERSION = 5
 
-const val OLDEST_SUPPORTED_LAN_SYNC_SCHEMA_VERSION = 4
+const val OLDEST_SUPPORTED_LAN_SYNC_SCHEMA_VERSION = 5
 
 fun isSupportedLanSyncSchemaVersion(peerSchemaVersion: Int): Boolean =
     peerSchemaVersion in OLDEST_SUPPORTED_LAN_SYNC_SCHEMA_VERSION..LAN_SYNC_SCHEMA_VERSION

@@ -42,7 +42,7 @@ class LanSyncSchemaTest {
     )
 
     private val reviewedSyncEnvelopeFields =
-        "entityId, entityType, updatedAt, isDeleted, metadataJson, contentJson, embeddedBlocksJson, canvasJson"
+        "entityId, entityType, updatedAt, isDeleted, metadataJson, contentJson, embeddedBlocksJson, canvasJson, blockPositionsJson"
 
     @Test
     fun theBlockFormatSentBetweenDevicesHasNotChangedWithoutAReview() {
