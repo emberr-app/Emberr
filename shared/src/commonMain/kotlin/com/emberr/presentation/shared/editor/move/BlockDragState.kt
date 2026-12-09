@@ -63,6 +63,7 @@ private const val DropIntoBlockHighlightAlphaInDarkTheme = 0.15f
 private const val DropIntoBlockHighlightAlphaInLightTheme = 0.1f
 private val DropIntoBlockHighlightInset = 8.dp + if (isDesktopPlatform) 16.dp else 0.dp
 private val CountBadgeMostRoomAbove = 8.dp
+private val CountBadgeGapFromBlockEnd = BlockTextInsetAtNoIndent + if (isDesktopPlatform) 16.dp else 0.dp
 private const val BesideDropZoneShareOfBlock = 0.2f
 private val BesideDropZoneMostWidth = 64.dp
 private val BesideDropLineGapFromText = 8.dp
@@ -556,7 +557,7 @@ private fun DraggedBlockCountBadge(count: Int, boundsOfDraggedCopy: () -> Rect?)
                 val badge = measurable.measure(constraints)
                 layout(badge.width, badge.height) {
                     val copy = boundsOfDraggedCopy() ?: return@layout
-                    val x = copy.right - BlockTextInsetAtNoIndent.toPx() - badge.width
+                    val x = copy.right - CountBadgeGapFromBlockEnd.toPx() - badge.width
                     val y = copy.top + minOf((copy.height - badge.height) / 2, CountBadgeMostRoomAbove.toPx())
                     badge.place(x.roundToInt(), y.roundToInt())
                 }
