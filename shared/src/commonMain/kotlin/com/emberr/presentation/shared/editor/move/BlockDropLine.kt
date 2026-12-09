@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.isSpecified
 import com.emberr.domain.util.system.isDesktopPlatform
 
 internal val BlockIndentStep = 28.dp
-private val BlockTextInsetAtNoIndent = 16.dp + if (isDesktopPlatform) 16.dp else 0.dp
+internal val BlockTextInsetAtNoIndent = 16.dp + if (isDesktopPlatform) 16.dp else 0.dp
 private val DropLineThickness = 2.dp
 
 @Composable

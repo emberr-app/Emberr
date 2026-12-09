@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -33,14 +35,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.ui.theme.LocalAppIsDark
 import kotlinx.coroutines.coroutineScope
+import kotlin.math.roundToInt
 
 private const val MovedBlockAlpha = 0.35f
 private const val DraggedCopyAlpha = 0.55f
@@ -49,6 +55,7 @@ private const val CollapsedBlockEdgeZoneFraction = 0.25f
 private const val DropIntoBlockHighlightAlphaInDarkTheme = 0.15f
 private const val DropIntoBlockHighlightAlphaInLightTheme = 0.1f
 private val DropIntoBlockHighlightInset = 8.dp + if (isDesktopPlatform) 16.dp else 0.dp
+private val CountBadgeMostRoomAbove = 8.dp
 
 private class ListPlaceToKeepAfterDrop(
     val blockIdKeptInPlace: String?,
@@ -90,7 +97,8 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         private set
 
     private var indexOfShownBlockById: Map<String, Int> = emptyMap()
-    private var draggedBlockIds: Set<String> = emptySet()
+    var draggedBlockIds by mutableStateOf<Set<String>>(emptySet())
+        private set
     private var listPlaceToKeepAfterDrop: ListPlaceToKeepAfterDrop? = null
     private val layersOfBlocks = mutableMapOf<String, GraphicsLayer>()
     private val coordinatesOfBlocks = mutableMapOf<String, LayoutCoordinates>()
@@ -174,6 +182,11 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     }
 
     internal fun layerOfBlock(blockId: String): GraphicsLayer? = layersOfBlocks[blockId]
+
+    internal fun boundsOfDraggedCopy(): Rect? {
+        val layer = grabbedBlockId?.let { layersOfBlocks[it] } ?: return null
+        return Rect(pointerInList - grabOffsetInBlock, layer.size.toSize())
+    }
 
     internal fun rememberBlockLayer(blockId: String, layer: GraphicsLayer) {
         layersOfBlocks[blockId] = layer
@@ -354,4 +367,27 @@ fun BlockDraggedCopy(state: BlockDragState) {
         val topLeft = state.pointerInList - state.grabOffsetInBlock
         translate(left = topLeft.x, top = topLeft.y) { drawLayer(layer) }
     }
+    val draggedBlockCount = state.draggedBlockIds.size
+    if (draggedBlockCount > 1) {
+        DraggedBlockCountBadge(draggedBlockCount, boundsOfDraggedCopy = state::boundsOfDraggedCopy)
+    }
+}
+
+@Composable
+private fun DraggedBlockCountBadge(count: Int, boundsOfDraggedCopy: () -> Rect?) {
+    Text(
+        text = decimalText(count.toDouble(), minimumFractionDigits = 0, maximumFractionDigits = 0),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .layout { measurable, constraints ->
+                val badge = measurable.measure(constraints)
+                layout(badge.width, badge.height) {
+                    val copy = boundsOfDraggedCopy() ?: return@layout
+                    val x = copy.right - BlockTextInsetAtNoIndent.toPx() - badge.width
+                    val y = copy.top + minOf((copy.height - badge.height) / 2, CountBadgeMostRoomAbove.toPx())
+                    badge.place(x.roundToInt(), y.roundToInt())
+                }
+            }
+    )
 }
