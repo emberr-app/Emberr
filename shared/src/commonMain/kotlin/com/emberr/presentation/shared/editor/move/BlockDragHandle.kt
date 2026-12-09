@@ -12,11 +12,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -26,12 +30,35 @@ import com.emberr.presentation.shared.components.IconTooltip
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.editor_drag_to_move
 import emberr.shared.generated.resources.editor_move_block
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.stringResource
 
-private val BlockDragHandleWidth = 22.dp
+private val BlockDragHandleWidth = 24.dp
 private val BlockDragHandleHeight = 24.dp
 private val BlockDragHandleGapBeforeContent = 4.dp
-private val BlockDragHandleIconSize = 18.dp
+private val BlockDragHandleIconSize = 22.dp
+private const val TypingPauseBeforeHandleShowsMillis = 1000L
+
+@Composable
+fun Modifier.hidesDragHandleWhileTyping(state: BlockDragState): Modifier {
+    val keyPresses = remember { Channel<Unit>(Channel.CONFLATED) }
+    LaunchedEffect(state, keyPresses) {
+        keyPresses.receiveAsFlow().collectLatest {
+            delay(TypingPauseBeforeHandleShowsMillis)
+            state.isHandleHiddenWhileTyping = false
+        }
+    }
+    return onPreviewKeyEvent { event ->
+        if (event.type == KeyEventType.KeyDown) {
+            state.isHandleHiddenWhileTyping = true
+            keyPresses.trySend(Unit)
+        }
+        false
+    }
+}
 
 fun Modifier.inBlockGutter(contentStart: Dp, firstLineTop: Dp, firstLineHeight: Dp?): Modifier = offset(
     x = (contentStart - BlockDragHandleWidth - BlockDragHandleGapBeforeContent).coerceAtLeast(0.dp),
