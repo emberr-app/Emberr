@@ -291,7 +291,6 @@ class SelfHostNoteMergeHelperTest {
 
         assertEquals("Buy oat milk and bread, and eggs", decodedText(mergeResult.blocks.single()))
         assertEquals(301L, mergeResult.blocks.single().updatedAt)
-        assertEquals(setOf("block-a"), mergeResult.textMergedBlockIds)
     }
 
     private fun blocksABCD(movedBlock: NoteBlockEntity) = listOf(

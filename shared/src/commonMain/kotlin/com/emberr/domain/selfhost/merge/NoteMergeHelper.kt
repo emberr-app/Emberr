@@ -22,8 +22,7 @@ import kotlinx.serialization.json.Json
 import kotlin.collections.forEach
 
 data class MergedNoteBlocks(
-    val blocks: List<NoteBlockEntity>,
-    val textMergedBlockIds: Set<String>
+    val blocks: List<NoteBlockEntity>
 )
 
 object NoteMergeHelper {
@@ -47,7 +46,6 @@ object NoteMergeHelper {
 
         val merged = LinkedHashMap<String, NoteBlockEntity>()
         safeLocalBlocks.forEach { merged[it.blockId] = it }
-        val textMergedBlockIds = HashSet<String>()
 
         safeRemoteUpserts.forEach { remoteBlock ->
             val localBlock = merged[remoteBlock.blockId]
@@ -65,7 +63,6 @@ object NoteMergeHelper {
                 merged[remoteBlock.blockId] = mergedDatabaseBlock
             } else if (mergedTextBlock != null) {
                 merged[remoteBlock.blockId] = mergedTextBlock
-                textMergedBlockIds += remoteBlock.blockId
             } else if (localBlock == null || remoteBlock.updatedAt > localBlock.updatedAt) {
                 merged[remoteBlock.blockId] = remoteBlock
             }
@@ -99,10 +96,7 @@ object NoteMergeHelper {
         }
 
         val (deletedBlocks, liveBlocks) = merged.values.partition { it.isDeleted }
-        return MergedNoteBlocks(
-            blocks = liveBlocks.sortedWith(byPositionThenBlockId) + deletedBlocks,
-            textMergedBlockIds = textMergedBlockIds.filterTo(HashSet()) { merged[it]?.isDeleted == false }
-        )
+        return MergedNoteBlocks(blocks = liveBlocks.sortedWith(byPositionThenBlockId) + deletedBlocks)
     }
 
     private fun withNewerPlace(
