@@ -58,6 +58,8 @@ interface EditorActions {
     fun onAdjustIndentationOfBlocks(blockIds: Set<String>, increase: Boolean) {}
     fun canMoveBlock(blockId: String): Boolean = false
     fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget): Boolean = false
+    fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget): Int? = null
+    fun onSetColumnWidthShares(widthSharesByColumnId: Map<String, Float>) {}
     fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) {}
     fun onToggleFormatAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, format: String) {}
     fun onToggleSelection(id: String)

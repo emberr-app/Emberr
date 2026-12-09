@@ -38,14 +38,18 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
+import com.emberr.presentation.shared.editor.columns.ColumnRowItem
 import com.emberr.presentation.shared.editor.columns.EditorListItem
 import com.emberr.presentation.shared.editor.columns.EditorListItems
+import com.emberr.presentation.shared.editor.columns.ShownBlock
 import com.emberr.presentation.shared.editor.columns.SingleBlockItem
 import com.emberr.ui.theme.LocalAppIsDark
 import kotlinx.coroutines.coroutineScope
@@ -59,6 +63,9 @@ private const val DropIntoBlockHighlightAlphaInDarkTheme = 0.15f
 private const val DropIntoBlockHighlightAlphaInLightTheme = 0.1f
 private val DropIntoBlockHighlightInset = 8.dp + if (isDesktopPlatform) 16.dp else 0.dp
 private val CountBadgeMostRoomAbove = 8.dp
+private const val BesideDropZoneShareOfBlock = 0.2f
+private val BesideDropZoneMostWidth = 64.dp
+private val BesideDropLineGapFromText = 8.dp
 
 private class ListPlaceToKeepAfterDrop(
     val blockIdKeptInPlace: String?,
@@ -69,11 +76,44 @@ private class ListPlaceToKeepAfterDrop(
 data class BlockDropSpot(
     val target: BlockDropTarget,
     val indentationLevel: Int,
-    val lineYInList: Float?
+    val line: BlockDropLinePlace?
 )
 
+private class BlockOnScreen(val shownBlock: ShownBlock, val bounds: Rect) {
+    val id: String get() = shownBlock.block.id
+}
+
+private class MeasuredColumn(val id: String, val baseIndentationLevel: Int, val blocks: List<BlockOnScreen>) {
+    val left: Float get() = blocks.first().bounds.left
+    val right: Float get() = blocks.first().bounds.right
+    val top: Float get() = blocks.first().bounds.top
+    val bottom: Float get() = blocks.last().bounds.bottom
+
+    fun horizontalDistanceTo(x: Float): Float = when {
+        x < left -> left - x
+        x > right -> x - right
+        else -> 0f
+    }
+}
+
+private class BesideZone(val blockId: String, val side: BlockSide, val line: BlockDropLinePlace.AlongBlockSide)
+
+private class BesideEdges(
+    private val textLeft: Float,
+    private val textRight: Float,
+    private val boxRight: Float,
+    private val zoneWidth: Float,
+    private val lineGapFromText: Float
+) {
+    fun isInRightZone(x: Float): Boolean = x > boxRight - zoneWidth && x <= boxRight
+    fun lineXBesideText(side: BlockSide): Float = when (side) {
+        BlockSide.Left -> textLeft - lineGapFromText
+        BlockSide.Right -> textRight + lineGapFromText
+    }
+}
+
 @Stable
-class BlockDragState internal constructor(internal val listState: LazyListState) {
+class BlockDragState internal constructor(internal val listState: LazyListState, private val density: Density) {
     var shownBlocks: List<NoteBlock> = emptyList()
         private set
     private var listItems = EditorListItems(emptyList())
@@ -92,6 +132,7 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         internal set
     var idOfSelectedBlockBeingHeld: String? = null
         internal set
+    internal var savedIndentationLevelForDrop: (blockIds: Set<String>, target: BlockDropTarget) -> Int? = { _, _ -> null }
 
     internal var listCoordinates: LayoutCoordinates? = null
     internal var grabOffsetInBlock = Offset.Zero
@@ -150,10 +191,19 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         val blockIdKeptInPlace = when (target) {
             is BlockDropTarget.BetweenBlocks -> target.afterBlockId
             is BlockDropTarget.IntoCollapsedBlock -> target.blockId
+            is BlockDropTarget.IntoColumn -> target.afterBlockId ?: firstBlockIdInColumn(target.columnId) ?: return null
+            is BlockDropTarget.BesideBlock -> target.blockId
         }
         val indexOfKeptItem = if (blockIdKeptInPlace == null) 0 else listItems.itemIndexByBlockId[blockIdKeptInPlace]
         val keptItem = blockItems.firstOrNull { indexInListItems(it) == indexOfKeptItem }
         return keptItem?.let { ListPlaceToKeepAfterDrop(blockIdKeptInPlace, it.offset, listIndexOfFirstItem) }
+    }
+
+    private fun firstBlockIdInColumn(columnId: String): String? {
+        val column = listItems.items
+            .filterIsInstance<ColumnRowItem>()
+            .firstNotNullOfOrNull { row -> row.columns.firstOrNull { it.id == columnId } }
+        return column?.shownBlocks?.firstOrNull()?.block?.id
     }
 
     private fun keepListPlaceAfterDrop() {
@@ -177,12 +227,12 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
     fun isOnDragHandle(pointInWindow: Offset): Boolean =
         coordinatesOfHandles.values.any { it.isAttached && it.boundsInWindow().contains(pointInWindow) }
 
-    internal fun rememberHandle(blockId: String, coordinates: LayoutCoordinates) {
-        coordinatesOfHandles[blockId] = coordinates
+    internal fun rememberHandle(handleId: String, coordinates: LayoutCoordinates) {
+        coordinatesOfHandles[handleId] = coordinates
     }
 
-    internal fun forgetHandle(blockId: String) {
-        coordinatesOfHandles.remove(blockId)
+    internal fun forgetHandle(handleId: String) {
+        coordinatesOfHandles.remove(handleId)
     }
 
     internal fun layerOfBlock(blockId: String): GraphicsLayer? = layersOfBlocks[blockId]
@@ -205,6 +255,15 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         layersOfBlocks.remove(blockId)
         coordinatesOfBlocks.remove(blockId)
     }
+
+    private fun boundsOfBlockInList(blockId: String): Rect? {
+        val list = listCoordinates?.takeIf { it.isAttached } ?: return null
+        val blockCoordinates = coordinatesOfBlocks[blockId]?.takeIf { it.isAttached } ?: return null
+        return list.localBoundingBoxOf(blockCoordinates, clipBounds = false)
+    }
+
+    private fun blocksOnScreenOf(shownBlocks: List<ShownBlock>): List<BlockOnScreen> =
+        shownBlocks.mapNotNull { shownBlock -> boundsOfBlockInList(shownBlock.block.id)?.let { BlockOnScreen(shownBlock, it) } }
 
     private fun topLeftOfBlockInList(blockId: String, list: LayoutCoordinates, fallback: Offset): Offset {
         val blockCoordinates = coordinatesOfBlocks[blockId]?.takeIf { it.isAttached } ?: return fallback
@@ -233,20 +292,28 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
         val blockItems = layoutInfo.visibleItemsInfo.filter { indexInListItems(it) != null }
         if (blockItems.isEmpty()) return null
         val pointerYInItems = pointer.y + layoutInfo.viewportStartOffset
-        val dropIntoCollapsedBlock = collapsedBlockAt(pointerYInItems, blockItems)
-            ?.let { blockId -> dropSpotFor(BlockDropTarget.IntoCollapsedBlock(blockId), lineYInList = null) }
+        val itemUnderPointer = blockItems.firstOrNull { pointerYInItems >= it.offset && pointerYInItems < it.offset + it.size }
+        val listItemUnderPointer = itemUnderPointer?.let { listItemOf(it) }
+        if (isDesktopPlatform && listItemUnderPointer != null) {
+            besideDropSpotAt(pointer, listItemUnderPointer)?.let { return it }
+            if (listItemUnderPointer is ColumnRowItem) return dropSpotInsideRowAt(pointer, listItemUnderPointer)
+        }
+        val dropIntoCollapsedBlock = collapsedBlockAt(pointerYInItems, itemUnderPointer)
+            ?.let { blockId -> dropSpotFor(BlockDropTarget.IntoCollapsedBlock(blockId), line = null) }
         return dropIntoCollapsedBlock ?: dropSpotBetweenBlocksAt(pointerYInItems, blockItems, layoutInfo.viewportStartOffset)
     }
 
-    private fun collapsedBlockAt(pointerYInItems: Float, blockItems: List<LazyListItemInfo>): String? {
-        val itemUnderPointer = blockItems.firstOrNull { pointerYInItems >= it.offset && pointerYInItems < it.offset + it.size }
-            ?: return null
+    private fun collapsedBlockAt(pointerYInItems: Float, itemUnderPointer: LazyListItemInfo?): String? {
+        if (itemUnderPointer == null) return null
         val block = singleBlockOf(itemUnderPointer) ?: return null
         if (!block.hidesItsChildren()) return null
-        val edgeZone = itemUnderPointer.size * CollapsedBlockEdgeZoneFraction
-        val isInMiddleOfRow = pointerYInItems > itemUnderPointer.offset + edgeZone &&
-            pointerYInItems < itemUnderPointer.offset + itemUnderPointer.size - edgeZone
-        return if (isInMiddleOfRow) block.id else null
+        val isInMiddle = isInMiddleOfBlock(pointerYInItems, itemUnderPointer.offset.toFloat(), itemUnderPointer.size.toFloat())
+        return if (isInMiddle) block.id else null
+    }
+
+    private fun isInMiddleOfBlock(y: Float, top: Float, height: Float): Boolean {
+        val edgeZone = height * CollapsedBlockEdgeZoneFraction
+        return y > top + edgeZone && y < top + height - edgeZone
     }
 
     private fun dropSpotBetweenBlocksAt(pointerYInItems: Float, blockItems: List<LazyListItemInfo>, viewportStartOffset: Int): BlockDropSpot? {
@@ -262,18 +329,114 @@ class BlockDragState internal constructor(internal val listState: LazyListState)
             afterBlockId = listItemOf(lastBlockItem)?.shownBlocks?.last()?.block?.id
             lineYInItems = lastBlockItem.offset + lastBlockItem.size
         }
-        return dropSpotFor(BlockDropTarget.BetweenBlocks(afterBlockId), lineYInList = (lineYInItems - viewportStartOffset).toFloat())
+        val line = BlockDropLinePlace.AcrossNote(y = (lineYInItems - viewportStartOffset).toFloat())
+        return dropSpotFor(BlockDropTarget.BetweenBlocks(afterBlockId), line)
     }
 
-    private fun dropSpotFor(target: BlockDropTarget, lineYInList: Float?): BlockDropSpot? {
+    private fun dropSpotFor(target: BlockDropTarget, line: BlockDropLinePlace?): BlockDropSpot? {
         val indentationLevel = indentationLevelForDrop(shownBlocks, draggedBlockIds, target) ?: return null
-        return BlockDropSpot(target, indentationLevel, lineYInList)
+        return BlockDropSpot(target, indentationLevel, line)
+    }
+
+    private fun besideDropSpotAt(pointer: Offset, listItem: EditorListItem): BlockDropSpot? {
+        val zone = when (listItem) {
+            is ColumnRowItem -> besideZoneInRowAt(pointer, listItem)
+            is SingleBlockItem -> besideZoneOfLoneBlockAt(pointer, listItem)
+        } ?: return null
+        val target = BlockDropTarget.BesideBlock(zone.blockId, zone.side)
+        val indentationLevel = savedIndentationLevelForDrop(draggedBlockIds, target) ?: return null
+        return BlockDropSpot(target, indentationLevel, zone.line)
+    }
+
+    private fun besideZoneOfLoneBlockAt(pointer: Offset, item: SingleBlockItem): BesideZone? {
+        val block = blocksOnScreenOf(item.shownBlocks).firstOrNull() ?: return null
+        if (pointer.y < block.bounds.top || pointer.y >= block.bounds.bottom) return null
+        val edges = besideEdgesOf(block)
+        val side = when {
+            pointer.x < block.bounds.left -> BlockSide.Left
+            edges.isInRightZone(pointer.x) -> BlockSide.Right
+            else -> return null
+        }
+        val line = BlockDropLinePlace.AlongBlockSide(edges.lineXBesideText(side), block.bounds.top, block.bounds.bottom)
+        return BesideZone(block.id, side, line)
+    }
+
+    private fun besideZoneInRowAt(pointer: Offset, rowItem: ColumnRowItem): BesideZone? {
+        val columns = measuredColumnsOf(rowItem)
+        val firstColumn = columns.firstOrNull()?.takeIf { it.id == rowItem.columns.first().id }
+        if (firstColumn != null && pointer.x < firstColumn.left) return besideZoneLeftOfRow(firstColumn)
+        val columnIndex = columns.indexOfFirst { column -> column.blocks.any { it.bounds.contains(pointer) } }
+        val column = columns.getOrNull(columnIndex) ?: return null
+        val block = column.blocks.first { it.bounds.contains(pointer) }
+        val edges = besideEdgesOf(block)
+        if (!edges.isInRightZone(pointer.x)) return null
+        val columnOnTheRight = columns.getOrNull(columnIndex + 1)
+        val lineX = if (columnOnTheRight != null) {
+            (column.right + columnOnTheRight.left) / 2
+        } else {
+            edges.lineXBesideText(BlockSide.Right)
+        }
+        return BesideZone(block.id, BlockSide.Right, BlockDropLinePlace.AlongBlockSide(lineX, column.top, column.bottom))
+    }
+
+    private fun besideZoneLeftOfRow(firstColumn: MeasuredColumn): BesideZone {
+        val firstBlock = firstColumn.blocks.first()
+        val lineX = besideEdgesOf(firstBlock).lineXBesideText(BlockSide.Left)
+        return BesideZone(firstBlock.id, BlockSide.Left, BlockDropLinePlace.AlongBlockSide(lineX, firstColumn.top, firstColumn.bottom))
+    }
+
+    private fun besideEdgesOf(block: BlockOnScreen): BesideEdges = with(density) {
+        val textIndent = BlockTextInsetAtNoIndent + BlockIndentStep * block.shownBlock.look.displayedIndentationLevel
+        val textLeft = block.bounds.left + textIndent.toPx()
+        val textRight = block.bounds.right - BlockTextInsetAtNoIndent.toPx()
+        BesideEdges(
+            textLeft = textLeft,
+            textRight = textRight,
+            boxRight = block.bounds.right,
+            zoneWidth = minOf((textRight - textLeft) * BesideDropZoneShareOfBlock, BesideDropZoneMostWidth.toPx()),
+            lineGapFromText = BesideDropLineGapFromText.toPx()
+        )
+    }
+
+    private fun dropSpotInsideRowAt(pointer: Offset, rowItem: ColumnRowItem): BlockDropSpot? {
+        val column = measuredColumnsOf(rowItem).minByOrNull { it.horizontalDistanceTo(pointer.x) } ?: return null
+        val collapsedBlockUnderPointer = column.blocks.firstOrNull { block ->
+            block.shownBlock.block.hidesItsChildren() && isInMiddleOfBlock(pointer.y, block.bounds.top, block.bounds.height)
+        }
+        val dropIntoCollapsedBlock = collapsedBlockUnderPointer
+            ?.let { block -> dropSpotFor(BlockDropTarget.IntoCollapsedBlock(block.id), line = null) }
+        return dropIntoCollapsedBlock ?: dropSpotInColumnAt(pointer.y, column)
+    }
+
+    private fun measuredColumnsOf(rowItem: ColumnRowItem): List<MeasuredColumn> =
+        rowItem.columns.mapIndexedNotNull { index, column ->
+            val blocks = blocksOnScreenOf(column.shownBlocks)
+            if (blocks.isEmpty()) null else MeasuredColumn(column.id, rowItem.row.columns[index].baseIndentationLevel, blocks)
+        }
+
+    private fun dropSpotInColumnAt(pointerY: Float, column: MeasuredColumn): BlockDropSpot? {
+        val indexOfBlockBelow = column.blocks.indexOfFirst { it.bounds.center.y > pointerY }
+        val afterBlockId: String?
+        val lineY: Float
+        if (indexOfBlockBelow == -1) {
+            afterBlockId = column.blocks.last().id
+            lineY = column.blocks.last().bounds.bottom
+        } else {
+            afterBlockId = column.blocks.getOrNull(indexOfBlockBelow - 1)?.id
+            lineY = column.blocks[indexOfBlockBelow].bounds.top
+        }
+        val target = BlockDropTarget.IntoColumn(column.id, afterBlockId)
+        val savedIndentationLevel = savedIndentationLevelForDrop(draggedBlockIds, target) ?: return null
+        val line = BlockDropLinePlace.AcrossColumn(lineY, column.left, column.right)
+        return BlockDropSpot(target, indentationLevel = savedIndentationLevel - column.baseIndentationLevel, line)
     }
 }
 
 @Composable
-fun rememberBlockDragState(listState: LazyListState): BlockDragState =
-    remember(listState) { BlockDragState(listState) }
+fun rememberBlockDragState(listState: LazyListState): BlockDragState {
+    val density = LocalDensity.current
+    return remember(listState, density) { BlockDragState(listState, density) }
+}
 
 @Composable
 fun Modifier.movesDraggedBlocks(

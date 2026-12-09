@@ -139,6 +139,7 @@ import com.emberr.presentation.shared.editor.markdown.startsOnNewLine
 import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.move.BlockMoveDirection
 import com.emberr.presentation.shared.editor.move.blocksAfterDrop
+import com.emberr.presentation.shared.editor.move.indentationLevelForDrop
 import com.emberr.presentation.shared.editor.move.dropTargetForMovingOneStep
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
@@ -1750,6 +1751,21 @@ abstract class BaseEditorViewModel(
         val hasMoved = _blocks.value != blocksBeforeMove
         if (hasMoved) scheduleAutosave()
         return hasMoved
+    }
+
+    fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget): Int? =
+        indentationLevelForDrop(_blocks.value, blockIds, target)
+
+    fun setColumnWidthShares(widthSharesByColumnId: Map<String, Float>) {
+        if (widthSharesByColumnId.isEmpty()) return
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            list.map { block ->
+                val widthShare = widthSharesByColumnId[block.id]
+                if (block is ColumnBlock && widthShare != null) block.copy(widthShare = widthShare, updatedAt = now) else block
+            }
+        }
+        scheduleAutosave()
     }
 
     fun moveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) {

@@ -72,13 +72,7 @@ private class OpenColumnRow(val marker: ColumnsBlock) {
     )
 }
 
-fun columnWeightsOf(columns: List<ColumnInRow>): List<Float> {
-    val equalShare = 1f / columns.size
-    val shares = columns.map { it.widthShare ?: equalShare }
-    val totalShare = shares.sum()
-    val sharesAreUsable = totalShare.isFinite() && totalShare > 0f && shares.all { it > 0f }
-    return if (sharesAreUsable) shares.map { it / totalShare } else List(columns.size) { equalShare }
-}
+fun columnWeightsOf(columns: List<ColumnInRow>): List<Float> = weightsOfWidthShares(columns.map { it.widthShare })
 
 class BlockLook(
     val displayedIndentationLevel: Int,

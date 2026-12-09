@@ -16,12 +16,16 @@ fun isInsideAColumn(blocks: List<NoteBlock>, blockId: String): Boolean = columnH
 private fun columnHoldingBlock(blocks: List<NoteBlock>, blockId: String): ColumnBlock? {
     val blockIndex = blocks.indexOfFirst { it.id == blockId && !it.isDeleted }
     if (blockIndex == -1) return null
+    return indexOfColumnHolding(blockIndex, blocks)?.let { blocks[it] as? ColumnBlock }
+}
+
+internal fun indexOfColumnHolding(blockIndex: Int, blocks: List<NoteBlock>): Int? {
     var levelOfCurrentBlock = blocks[blockIndex].indentationLevel
     for (index in blockIndex - 1 downTo 0) {
         if (levelOfCurrentBlock == 0) return null
         val blockAbove = blocks[index]
         if (blockAbove.isDeleted || blockAbove.indentationLevel >= levelOfCurrentBlock) continue
-        if (blockAbove is ColumnBlock) return blockAbove
+        if (blockAbove is ColumnBlock) return index
         levelOfCurrentBlock = blockAbove.indentationLevel
     }
     return null

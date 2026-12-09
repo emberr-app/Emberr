@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -41,6 +42,10 @@ private val BlockDragHandleHeight = 24.dp
 private val BlockDragHandleGapBeforeContent = 4.dp
 private val BlockDragHandleIconSize = 22.dp
 private const val TypingPauseBeforeHandleShowsMillis = 1000L
+private const val DragHandleIconAlpha = 0.4f
+
+@Composable
+internal fun dragHandleIconColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = DragHandleIconAlpha)
 
 @Composable
 fun Modifier.hidesDragHandleWhileTyping(state: BlockDragState): Modifier {
@@ -106,7 +111,7 @@ fun BlockDragHandle(
                 Icon(
                     imageVector = Icons.Default.DragIndicator,
                     contentDescription = stringResource(Res.string.editor_move_block),
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                    tint = dragHandleIconColor(),
                     modifier = Modifier.size(BlockDragHandleIconSize)
                 )
             }

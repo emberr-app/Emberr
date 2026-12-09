@@ -301,6 +301,10 @@ fun DailyScreen(
             override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
             override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
                 viewModel.moveBlocks(blockIds, target)
+            override fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget) =
+                viewModel.indentationLevelAfterDrop(blockIds, target)
+            override fun onSetColumnWidthShares(widthSharesByColumnId: Map<String, Float>) =
+                viewModel.setColumnWidthShares(widthSharesByColumnId)
             override fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) =
                 viewModel.moveBlocksOneStep(blockIds, direction)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)

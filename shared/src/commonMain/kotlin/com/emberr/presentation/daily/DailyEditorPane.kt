@@ -63,7 +63,7 @@ import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private val DesktopDailySideRoomForDragHandle = 20.dp
+private val DesktopDailySidePadding = 44.dp
 
 /**
  * Single-day daily editor pane. The caller selects the day via viewModel.selectDate(date);
@@ -220,6 +220,10 @@ fun DailyEditorPane(
             override fun canMoveBlock(blockId: String) = viewModel.canMoveBlock(blockId)
             override fun onMoveBlocks(blockIds: Set<String>, target: BlockDropTarget) =
                 viewModel.moveBlocks(blockIds, target)
+            override fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget) =
+                viewModel.indentationLevelAfterDrop(blockIds, target)
+            override fun onSetColumnWidthShares(widthSharesByColumnId: Map<String, Float>) =
+                viewModel.setColumnWidthShares(widthSharesByColumnId)
             override fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) =
                 viewModel.moveBlocksOneStep(blockIds, direction)
             override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
@@ -402,7 +406,7 @@ fun DailyEditorPane(
             },
             bottomContentPadding = bottomContentPadding,
             topContentPadding = editorTopPadding,
-            extraBlockSidePadding = if (isDesktopPlatform) DesktopDailySideRoomForDragHandle else 0.dp,
+            extraBlockSidePadding = if (isDesktopPlatform) DesktopDailySidePadding else 0.dp,
             modifier = Modifier.fillMaxSize().hazeSource(state = hazeState),
             onUndo = { viewModel.undo() },
             onRedo = { viewModel.redo() },

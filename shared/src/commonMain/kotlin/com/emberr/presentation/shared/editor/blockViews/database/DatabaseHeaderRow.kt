@@ -3,9 +3,6 @@ package com.emberr.presentation.shared.editor.blockViews.database
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -40,11 +37,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.ColumnWidthSlider
+import com.emberr.presentation.shared.components.WidthResizeHandle
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
 import com.emberr.presentation.shared.components.rememberSheetSlot
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
@@ -81,8 +78,6 @@ import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
-import com.emberr.presentation.shared.editor.components.DesktopCursor
-import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
@@ -284,8 +279,9 @@ private fun DatabaseColumnHeader(
         }
 
         if (isDesktopPlatform && !inSelectionMode) {
-            DatabaseColumnResizeHandle(
+            WidthResizeHandle(
                 width = width,
+                widthRange = MinimumColumnWidth..MaximumColumnWidth,
                 onWidthDragged = onWidthDragged,
                 onWidthChosen = onWidthChosen,
                 modifier = Modifier.align(Alignment.CenterEnd)
@@ -451,40 +447,6 @@ private fun DatabaseColumnActionSheet(
             )
         }
     }
-}
-
-@Composable
-private fun DatabaseColumnResizeHandle(
-    width: Int,
-    onWidthDragged: (Int) -> Unit,
-    onWidthChosen: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val density = LocalDensity.current
-    val latestWidth by rememberUpdatedState(width)
-    var dragRemainder by remember { mutableStateOf(0f) }
-
-    Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .width(8.dp)
-            .desktopPointerCursor(DesktopCursor.RESIZE_HORIZONTAL)
-            .draggable(
-                orientation = Orientation.Horizontal,
-                state = rememberDraggableState { delta ->
-                    dragRemainder += with(density) { delta.toDp().value }
-                    val wholeSteps = dragRemainder.toInt()
-                    if (wholeSteps != 0) {
-                        dragRemainder -= wholeSteps
-                        onWidthDragged((latestWidth + wholeSteps).coerceIn(MinimumColumnWidth, MaximumColumnWidth))
-                    }
-                },
-                onDragStopped = {
-                    dragRemainder = 0f
-                    onWidthChosen(latestWidth)
-                }
-            )
-    )
 }
 
 @Composable

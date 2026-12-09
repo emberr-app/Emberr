@@ -5,12 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,7 +56,6 @@ import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationExceptio
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -77,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.ColumnWidthSlider
+import com.emberr.presentation.shared.components.WidthResizeHandle
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
 import com.emberr.presentation.shared.components.rememberSheetSlot
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
@@ -125,8 +122,6 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionI
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseStyleColorChoices
 import com.emberr.presentation.shared.editor.blockViews.database.databaseBackgroundColorFor
 import com.emberr.presentation.shared.editor.blockViews.database.databaseTextColorFor
-import com.emberr.presentation.shared.editor.components.DesktopCursor
-import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.links.HoveredLink
 import com.emberr.presentation.shared.editor.links.LinkContextMenu
@@ -587,29 +582,12 @@ fun TableBlockView(
                                                 }
 
                                                 if (rowIndex == 0) {
-                                                    val density = LocalDensity.current
-                                                    var widthDragAccumulator by remember(columnIndex) { mutableStateOf(0f) }
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .align(Alignment.CenterEnd)
-                                                            .fillMaxHeight()
-                                                            .width(8.dp)
-                                                            .desktopPointerCursor(DesktopCursor.RESIZE_HORIZONTAL)
-                                                            .draggable(
-                                                                orientation = Orientation.Horizontal,
-                                                                state = rememberDraggableState { delta ->
-                                                                    widthDragAccumulator += with(density) { delta.toDp().value }
-                                                                    val wholePixels = widthDragAccumulator.toInt()
-                                                                    if (wholePixels != 0) {
-                                                                        widthDragAccumulator -= wholePixels
-                                                                        val newWidth = (columnWidthFor(columnIndex) + wholePixels).coerceIn(40, 600)
-                                                                        liveColumnWidths[columnIndex] = newWidth
-                                                                    }
-                                                                },
-                                                                onDragStopped = {
-                                                                    liveColumnWidths[columnIndex]?.let { saveColumnWidth(columnIndex, it) }
-                                                                }
-                                                            )
+                                                    WidthResizeHandle(
+                                                        width = columnWidthFor(columnIndex),
+                                                        widthRange = 40..600,
+                                                        onWidthDragged = { newWidth -> liveColumnWidths[columnIndex] = newWidth },
+                                                        onWidthChosen = { liveColumnWidths[columnIndex]?.let { saveColumnWidth(columnIndex, it) } },
+                                                        modifier = Modifier.align(Alignment.CenterEnd)
                                                     )
                                                 }
                                             }
