@@ -8,7 +8,7 @@ Emberr is a 100% open-source, offline-first, privacy-focused notes and productiv
 
 <img src=".github/assets/screenshots.png" width="100%" alt="Emberr screenshots" />
 
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/emberr-app/Emberr"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" /></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522com.emberr%2522%252C%2522url%2522%253A%2522https%253A%252F%252Femberr.app%252Fdownload%2522%252C%2522author%2522%253A%2522Emberr%2522%252C%2522name%2522%253A%2522Emberr%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522customLinkFilterRegex%255C%2522%253A%255C%2522Emberr-android%255C%255C%255C%255C.apk%2524%255C%2522%252C%255C%2522versionExtractWholePage%255C%2522%253Atrue%252C%255C%2522versionExtractionRegEx%255C%2522%253A%255C%2522Version%2520(%255C%255C%255C%255Cd%252B%255C%255C%255C%255C.%255C%255C%255C%255Cd%252B%255C%255C%255C%255C.%255C%255C%255C%255Cd%252B)%255C%2522%252C%255C%2522matchGroupToUse%255C%2522%253A%255C%25221%255C%2522%252C%255C%2522versionDetection%255C%2522%253Atrue%257D%2522%257D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" /></a>
 
 <a href="https://x.com/emberr_app"><img src="https://img.shields.io/badge/Follow_on_X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow Emberr on X" height="32" /></a>
 <a href="https://www.reddit.com/r/Emberr/"><img src="https://img.shields.io/badge/Join_r%2FEmberr-FF4500?style=for-the-badge&logo=reddit&logoColor=white" alt="Join r/Emberr on Reddit" height="32" /></a>
@@ -75,36 +75,32 @@ Android, Linux and Windows for now.
 
 ## Installation
 
-Every release is on the [Releases](https://github.com/emberr-app/Emberr/releases) page.
+Every file of the latest release, with its size and SHA-256 checksum, is on the [download page](https://emberr.app/download).
 
 ### Android
 
-**Option 1: Google Play (closed testing)**
+**Option 1: Google Play**
 
-Help Emberr reach the Google Play Store. Google needs 12 testers to use it for 14 days before it can be released to everyone.
-
-1. Join the [Emberr testers group](https://groups.google.com/g/emberr-testers).
-2. Then, install **Emberr: Private Workspace** from the Google Play Store using the link in the group.
+Install [Emberr: Private Workspace](https://play.google.com/store/apps/details?id=com.emberr) from the Google Play Store and get updates there like any other app.
 
 If you already have the APK installed, it updates in place, so no data will be lost.
 
 **Option 2: Download the APK**
 
-Download [Emberr-android.apk](https://github.com/emberr-app/Emberr/releases) and open it on your phone to install it. Android may ask you to allow installing apps from your browser.
+Download [Emberr-android.apk](https://downloads.emberr.app/latest/Emberr-android.apk) and open it on your phone to install it. Android may ask you to allow installing apps from your browser.
 
 **Option 3: Obtainium**
 
 Emberr can be tracked and auto-updated with [Obtainium](https://github.com/ImranR98/Obtainium):
 
-1. Open Obtainium and tap **Add App**.
-2. Paste this repository's URL: `https://github.com/emberr-app/Emberr`
-3. Tap **Add** and Obtainium will pull the latest release and keep it updated.
+1. On your phone, tap the **Get it on Obtainium** badge at the top of this page, or **Add to Obtainium** on the [download page](https://emberr.app/download).
+2. Obtainium opens with Emberr already set up. Tap **Add** and it will install the latest release and keep it updated.
 
 ### Linux
 
 **Option 1: Tarball (recommended, adds Emberr to your app menu)**
 
-Download [emberr-x86_64.tar.gz](https://github.com/emberr-app/Emberr/releases), then run:
+Download [emberr-x86_64.tar.gz](https://downloads.emberr.app/latest/emberr-x86_64.tar.gz), then run:
 
 ```sh
 cd ~/Downloads
@@ -116,7 +112,7 @@ It installs for your user only, with no root needed. To remove it, run `uninstal
 
 **Option 2: AppImage (one file, nothing to install)**
 
-Download [Emberr-x86_64.AppImage](https://github.com/emberr-app/Emberr/releases), then run:
+Download [Emberr-x86_64.AppImage](https://downloads.emberr.app/latest/Emberr-x86_64.AppImage), then run:
 
 ```sh
 cd ~/Downloads
@@ -126,7 +122,7 @@ chmod +x Emberr-x86_64.AppImage
 
 ### Windows
 
-Download [Emberr-Setup-x86_64.exe](https://github.com/emberr-app/Emberr/releases) and run it.
+Download [Emberr-Setup-x86_64.exe](https://downloads.emberr.app/latest/Emberr-Setup-x86_64.exe) and run it.
 
 The installer isn't code-signed yet, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
