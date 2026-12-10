@@ -44,7 +44,6 @@ import emberr.shared.generated.resources.settings_third_party_tmdb_proxy
 import emberr.shared.generated.resources.settings_third_party_tmdb_usage
 import emberr.shared.generated.resources.settings_third_party_visit_tmdb
 import emberr.shared.generated.resources.logo_tmdb
-import emberr.shared.generated.resources.square_arrow_out_up_right
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -77,7 +76,6 @@ fun ThirdPartyServicesScreen(onNavigateBack: () -> Unit, showTopBar: Boolean = t
                     TmdbNotice()
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.square_arrow_out_up_right),
                         title = stringResource(Res.string.settings_third_party_visit_tmdb),
                         onClick = { uriHandler.openUri(TMDB_URL) }
                     )

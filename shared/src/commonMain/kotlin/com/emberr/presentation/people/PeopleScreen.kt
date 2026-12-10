@@ -93,7 +93,7 @@ import com.emberr.presentation.shared.components.EmberrButtonSecondaryShape
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.EmberrExpandingSearchBar
+import com.emberr.presentation.shared.components.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.EmberrSelectionPill
 import com.emberr.presentation.shared.components.SelectionPillAction
 import com.emberr.presentation.shared.components.emberrBlur
@@ -155,6 +155,7 @@ private val SearchBarSpace = 96.dp
 private val SpaceBelowHeader = 12.dp
 private val DesktopListMaxWidth = 760.dp
 private val RowAvatarSize = 44.dp
+private val PersonRowVerticalPadding = 16.dp
 private val RowCheckIconSize = 16.dp
 private const val SelectedRowTintAlpha = 0.08f
 private val EmptyArtAvatarSize = 48.dp
@@ -493,15 +494,20 @@ private fun BoxScope.PeopleSearch(
                 .padding(horizontal = ListSidePadding, vertical = 14.dp)
         )
     } else {
-        EmberrExpandingSearchBar(
+        EmberrFloatingSearchBar(
             isOpen = isSearchOpen,
-            placeholder = stringResource(Res.string.people_search_people),
             query = searchText,
             onQueryChange = onSearchTextChange,
-            onOpenClick = onOpenSearch,
-            onCloseClick = onCloseSearch,
+            onOpen = onOpenSearch,
+            onClose = onCloseSearch,
+            placeholder = stringResource(Res.string.people_search_people),
             hazeState = hazeState,
-            modifier = Modifier.align(Alignment.BottomCenter).zIndex(20f).padding(end = if (isSearchOpen) 0.dp else 4.dp)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(20f)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            isCompactWhenClosed = true
         )
     }
 }
@@ -659,7 +665,7 @@ private fun PersonListRowItem(
                     },
                     onLongClick = { showsMenu = true }
                 )
-                .settingsRowSize(),
+                .settingsRowSize(verticalPadding = PersonRowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             SelectableAvatar(person = row.person, name = name, isSelected = isSelected, onToggleSelection = onToggleSelection)

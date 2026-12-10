@@ -31,17 +31,12 @@ import com.emberr.presentation.shared.components.topHeaderBarPadding
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.common_back
-import emberr.shared.generated.resources.emberr_logo
-import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.import_calendar
-import emberr.shared.generated.resources.import_calendar_subtitle
 import emberr.shared.generated.resources.import_from
 import emberr.shared.generated.resources.import_text_and_markdown
 import emberr.shared.generated.resources.import_text_and_markdown_subtitle
 import emberr.shared.generated.resources.settings_import
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -85,26 +80,27 @@ fun ImportScreen(
             )
         ) {
             item(key = "import_sources") {
-                SettingsGroup(title = stringResource(Res.string.import_from)) {
+                SettingsGroup(
+                    title = stringResource(Res.string.import_from),
+                    footnote = stringResource(Res.string.import_text_and_markdown_subtitle)
+                ) {
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.file_text),
                         title = stringResource(Res.string.import_text_and_markdown),
-                        subtitle = stringResource(Res.string.import_text_and_markdown_subtitle),
                         onClick = {
                             viewModel.prepareMarkdownImport()
                             showMarkdownImportSheet = true
                         }
                     )
-                    SettingsDivider()
+                }
+            }
+            item(key = "more_import_sources") {
+                SettingsGroup(title = null) {
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.calendar),
                         title = stringResource(Res.string.import_calendar),
-                        subtitle = stringResource(Res.string.import_calendar_subtitle),
                         onClick = { showCalendarImportSheet = true }
                     )
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.emberr_logo),
                         title = "Emberr",
                         onClick = { showEmberrImportSheet = true }
                     )

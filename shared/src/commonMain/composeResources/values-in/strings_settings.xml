@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Setelan</string>
+    <string name="settings_section_general">Umum</string>
+    <string name="settings_section_home_layout">Beranda &amp; tata letak</string>
+    <string name="settings_section_sync">Sinkronisasi</string>
+    <string name="settings_section_privacy_security">Privasi &amp; keamanan</string>
+    <string name="settings_search_placeholder">Cari setelan</string>
+    <string name="settings_search_no_results">Tidak ada setelan yang cocok</string>
 
     <string name="settings_group_reminders">Pengingat</string>
     <string name="settings_group_data_storage">Data &amp; penyimpanan</string>
-    <string name="settings_group_sync_backup">Sinkronisasi &amp; cadangan</string>
     <string name="settings_group_lan_sync">Sinkronisasi LAN</string>
     <string name="settings_group_security">Keamanan</string>
     <string name="settings_group_editor">Editor</string>
     <string name="settings_group_appearance">Tampilan</string>
     <string name="settings_group_date_time">Tanggal &amp; waktu</string>
-    <string name="settings_group_layout">Tata letak</string>
     <string name="settings_group_overview">Ringkasan</string>
     <string name="settings_group_desktop_window">Jendela desktop</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">Butuh bantuan?</string>
     <string name="settings_group_updates">Pembaruan</string>
     <string name="settings_group_danger_zone">Zona berbahaya</string>
 
     <string name="settings_unrestricted_background">Latar belakang tanpa batasan</string>
+    <string name="settings_unrestricted_background_footnote">Membuat pengingat tiba tepat waktu, bahkan saat Emberr berjalan di latar belakang.</string>
 
     <string name="settings_import">Impor</string>
     <string name="settings_export_backup">Ekspor</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Pilih hari pencadangan</string>
 
     <string name="settings_self_host">Server sendiri</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Putuskan pasangan sinkronisasi LAN untuk memakai server sendiri.</string>
-    <string name="settings_self_host_blocked_by_cloud">Keluar dari Emberr Cloud untuk memakai server sendiri.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Putuskan server sendiri untuk memakai Emberr Cloud.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Putuskan pasangan sinkronisasi LAN untuk memakai Emberr Cloud.</string>
     <string name="settings_sync_network_both">Keduanya</string>
     <string name="settings_sync_network_wifi_only">Hanya Wi-Fi</string>
     <string name="settings_sync_network_data_only">Hanya data seluler</string>
     <string name="settings_sync_network_hint">Server sendiri dan Emberr Cloud hanya menyinkronkan lewat jaringan yang Anda pilih.</string>
+    <string name="settings_sync_with">Sinkronkan dengan</string>
+    <string name="settings_sync_with_footnote">Hanya satu yang bisa aktif dalam satu waktu. Emberr akan bertanya sebelum beralih.</string>
+    <string name="settings_switch_sync_title">Beralih ke %1$s?</string>
+    <string name="settings_switch_sync_failed">Tidak dapat beralih. Coba lagi.</string>
+    <string name="settings_group_network">Jaringan</string>
+    <string name="settings_group_advanced">Lanjutan</string>
+    <string name="settings_self_host_set_up">Siapkan server</string>
+    <string name="settings_self_host_server_settings">Pengaturan server</string>
+    <string name="settings_cloud_log_in">Masuk atau buat akun</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">Putuskan server sendiri untuk memakai sinkronisasi LAN.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">Keluar dari Emberr Cloud untuk memakai sinkronisasi LAN.</string>
     <string name="settings_lan_sync_paired_desktop">Terpasang. Desktop ini otomatis menyinkronkan setiap kali ponsel Anda terhubung lewat LAN.</string>
     <string name="settings_sync_now">Sinkronkan sekarang</string>
     <string name="settings_unpair_from_mobile_device">Putuskan pasangan dari perangkat seluler</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Buram bertahap</string>
     <string name="settings_top_bar_fade_progressive_color">Warna bertahap</string>
     <string name="settings_interface_scale">Skala antarmuka</string>
-    <string name="settings_interface_scale_hint">Membuat semua yang ada di aplikasi lebih besar atau lebih kecil.</string>
+    <string name="settings_interface_scale_footnote">Ukuran font hanya mengubah teks. Skala antarmuka mengubah semuanya, termasuk ikon dan jarak.</string>
     <string name="settings_interface_scale_smaller">Lebih kecil</string>
     <string name="settings_interface_scale_bigger">Lebih besar</string>
     <string name="settings_interface_scale_reset">Setel ulang ke 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12 jam</string>
     <string name="settings_time_format_twenty_four_hour">24 jam</string>
     <string name="settings_first_day_of_week">Hari pertama dalam minggu</string>
-    <string name="settings_first_day_of_week_desktop_hint">Setelan yang sama dengan Hari pertama dalam minggu di setelan Kalender.</string>
     <string name="settings_first_day_of_week_system">Default sistem</string>
     <string name="settings_first_day_of_week_saturday">Sabtu</string>
     <string name="settings_first_day_of_week_sunday">Minggu</string>
     <string name="settings_first_day_of_week_monday">Senin</string>
 
     <string name="settings_daily_notes">Catatan harian</string>
-    <string name="settings_daily_notes_hint">Menyembunyikan catatan harian. Catatan yang sudah ada tetap disimpan.</string>
-    <string name="settings_daily_quote">Kutipan harian</string>
-    <string name="settings_daily_quote_hint">Menampilkan kutipan di hari yang kosong.</string>
+    <string name="settings_daily_notes_off_footnote">Catatan harian disembunyikan. Catatan Anda yang sudah ada tetap disimpan.</string>
+    <string name="settings_daily_quote">Kutipan di hari kosong</string>
     <string name="settings_open_home_first">Buka Beranda dulu</string>
     <string name="settings_mic_button">Tombol mikrofon</string>
     <string name="settings_overview_sidebar_footnote">Pintasan yang ditampilkan di bilah sisi.</string>
@@ -110,20 +115,15 @@
     <string name="settings_subnote_opening_center_dialog">Dialog tengah</string>
     <string name="settings_subnote_opening_full_right_panel">Panel kanan penuh</string>
     <string name="settings_show_scrollbar">Tampilkan bilah gulir</string>
-    <string name="settings_show_scrollbar_hint">Menampilkan bilah gulir di daftar, catatan, dan tabel.</string>
     <string name="settings_custom_title_bar">Bilah judul kustom</string>
-    <string name="settings_custom_title_bar_hint">Memakai bilah judul milik Emberr. Berlaku setelah dimulai ulang.</string>
     <string name="settings_auto_hide_title_bar">Sembunyikan bilah judul otomatis</string>
     <string name="settings_auto_hide_title_bar_hint">Menampilkan bilah judul saat Anda menunjuk ke tepi atas.</string>
     <string name="settings_restart_to_apply_title">Mulai ulang untuk menerapkan</string>
-    <string name="settings_restart_to_apply_message">Jendela tidak bisa beralih antara bilah judulnya sendiri dan bilah judul desktop saat sedang terbuka, jadi Emberr perlu dimulai ulang untuk menerapkan ini. Pekerjaan Anda tersimpan saat Anda mengetik, jadi aman untuk memulai ulang sekarang.</string>
     <string name="settings_restart_later">Nanti</string>
     <string name="settings_restart_now">Mulai ulang sekarang</string>
 
-    <string name="settings_turn_off_ai_features">Matikan fitur AI</string>
+    <string name="settings_ai_features">Fitur AI</string>
     <string name="settings_ai_removing_data">Menghapus model, embedding, dan kunci tersimpan…</string>
-    <string name="settings_ai_off_hint">AI mati. Model dan kunci telah dihapus. Obrolan tetap disimpan.</string>
-    <string name="settings_ai_on_hint">Menyembunyikan asisten dan menghapus model serta kunci. Obrolan tetap disimpan.</string>
     <string name="settings_turn_off_ai_dialog_title">Matikan fitur AI?</string>
     <string name="settings_turn_off_ai_dialog_message">Menghapus model yang diunduh, indeks pencarian, dan kunci API tersimpan. Catatan dan obrolan Anda tetap disimpan.</string>
     <string name="settings_turn_off">Matikan</string>
@@ -136,17 +136,15 @@
 
     <string name="settings_keyboard_toolbar">Bilah alat keyboard</string>
     <string name="settings_automatic_links">Tautan otomatis</string>
-    <string name="settings_automatic_links_hint">Mengubah alamat dan nomor menjadi tautan.</string>
+    <string name="settings_automatic_links_footnote">Alamat web, email, dan nomor telepon di catatan Anda menjadi tautan.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Kirim Masukan</string>
-    <string name="settings_report_issue_or_suggest_feature">Laporkan masalah atau usulkan fitur</string>
     <string name="settings_whats_new">Yang Baru</string>
     <string name="settings_privacy_policy">Kebijakan privasi</string>
     <string name="settings_about_emberr">Tentang Emberr</string>
 
     <string name="settings_clear_all_data">Hapus semua data</string>
-    <string name="settings_clear_all_data_desktop_hint">Menghapus setiap catatan, pengingat, dan lampiran yang tersimpan di perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="settings_clear_all_data_dialog_title">Hapus semua data?</string>
     <string name="settings_clear_all_data_dialog_message">Menghapus semua yang ada di perangkat ini. Perangkat Anda yang lain, server sinkronisasi, dan cadangan tidak tersentuh. </string>
     <string name="settings_clear_data_failed">Tidak dapat menghapus data Anda. Tidak ada yang dihapus.</string>
@@ -264,7 +262,16 @@
     <string name="settings_update_check_now">Periksa pembaruan</string>
     <string name="settings_update_up_to_date">Sudah terbaru</string>
     <string name="settings_update_new">Baru</string>
-    <string name="settings_update_failed">Gagal</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Periksa</string>
+    <string name="settings_update_checking_short">Memeriksa</string>
+    <string name="settings_update_try_again">Coba lagi</string>
+    <string name="settings_update_download">Unduh</string>
+    <string name="settings_update_status_up_to_date">Anda menggunakan versi terbaru</string>
+    <string name="settings_update_status_available">Emberr %1$s sudah tersedia</string>
+    <string name="settings_update_status_downloading">Mengunduh %1$s · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s sudah siap. Mulai ulang untuk menyelesaikan.</string>
+    <string name="settings_update_status_failed">Tidak dapat memeriksa pembaruan</string>
 
     <string name="settings_export_backup_subtitle">Pilih yang ingin disimpan.</string>
     <string name="settings_export_backup_select_spaces">Pilih ruang</string>

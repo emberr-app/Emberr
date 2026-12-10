@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_general">Chung</string>
+    <string name="settings_section_home_layout">Trang chủ &amp; bố cục</string>
+    <string name="settings_section_sync">Đồng bộ</string>
+    <string name="settings_section_privacy_security">Quyền riêng tư &amp; bảo mật</string>
+    <string name="settings_search_placeholder">Tìm cài đặt</string>
+    <string name="settings_search_no_results">Không có cài đặt phù hợp</string>
 
     <string name="settings_group_reminders">Lời nhắc</string>
     <string name="settings_group_data_storage">Dữ liệu &amp; lưu trữ</string>
-    <string name="settings_group_sync_backup">Đồng bộ &amp; sao lưu</string>
     <string name="settings_group_lan_sync">Đồng bộ LAN</string>
     <string name="settings_group_security">Bảo mật</string>
     <string name="settings_group_editor">Trình soạn thảo</string>
     <string name="settings_group_appearance">Giao diện</string>
     <string name="settings_group_date_time">Ngày &amp; giờ</string>
-    <string name="settings_group_layout">Bố cục</string>
     <string name="settings_group_overview">Tổng quan</string>
     <string name="settings_group_desktop_window">Cửa sổ máy tính</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">Cần trợ giúp?</string>
     <string name="settings_group_updates">Cập nhật</string>
     <string name="settings_group_danger_zone">Vùng nguy hiểm</string>
 
     <string name="settings_unrestricted_background">Chạy nền không giới hạn</string>
+    <string name="settings_unrestricted_background_footnote">Giúp lời nhắc đến đúng giờ, kể cả khi Emberr chạy nền.</string>
 
     <string name="settings_import">Nhập</string>
     <string name="settings_export_backup">Xuất dữ liệu</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Chọn ngày sao lưu</string>
 
     <string name="settings_self_host">Máy chủ riêng</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Hủy ghép nối đồng bộ LAN để dùng máy chủ riêng.</string>
-    <string name="settings_self_host_blocked_by_cloud">Đăng xuất Emberr Cloud để dùng máy chủ riêng.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Ngắt kết nối máy chủ riêng để dùng Emberr Cloud.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Hủy ghép nối đồng bộ LAN để dùng Emberr Cloud.</string>
     <string name="settings_sync_network_both">Cả hai</string>
     <string name="settings_sync_network_wifi_only">Chỉ Wi-Fi</string>
     <string name="settings_sync_network_data_only">Chỉ dữ liệu di động</string>
     <string name="settings_sync_network_hint">Máy chủ riêng và Emberr Cloud chỉ đồng bộ qua mạng bạn chọn.</string>
+    <string name="settings_sync_with">Đồng bộ bằng</string>
+    <string name="settings_sync_with_footnote">Mỗi lúc chỉ bật được một cách. Emberr sẽ hỏi trước khi chuyển.</string>
+    <string name="settings_switch_sync_title">Chuyển sang %1$s?</string>
+    <string name="settings_switch_sync_failed">Không thể chuyển. Hãy thử lại.</string>
+    <string name="settings_group_network">Mạng</string>
+    <string name="settings_group_advanced">Nâng cao</string>
+    <string name="settings_self_host_set_up">Thiết lập máy chủ</string>
+    <string name="settings_self_host_server_settings">Cài đặt máy chủ</string>
+    <string name="settings_cloud_log_in">Đăng nhập hoặc tạo tài khoản</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">Ngắt kết nối máy chủ riêng để dùng đồng bộ LAN.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">Đăng xuất Emberr Cloud để dùng đồng bộ LAN.</string>
     <string name="settings_lan_sync_paired_desktop">Đã ghép nối. Máy tính này tự động đồng bộ mỗi khi điện thoại kết nối qua LAN.</string>
     <string name="settings_sync_now">Đồng bộ ngay</string>
     <string name="settings_unpair_from_mobile_device">Hủy ghép nối với thiết bị di động</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Làm mờ chuyển dần</string>
     <string name="settings_top_bar_fade_progressive_color">Màu chuyển dần</string>
     <string name="settings_interface_scale">Tỷ lệ giao diện</string>
-    <string name="settings_interface_scale_hint">Làm mọi thứ trong ứng dụng to hơn hoặc nhỏ hơn.</string>
+    <string name="settings_interface_scale_footnote">Cỡ chữ chỉ thay đổi chữ. Tỷ lệ giao diện thay đổi mọi thứ, kể cả biểu tượng và khoảng cách.</string>
     <string name="settings_interface_scale_smaller">Nhỏ hơn</string>
     <string name="settings_interface_scale_bigger">To hơn</string>
     <string name="settings_interface_scale_reset">Đặt lại 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12 giờ</string>
     <string name="settings_time_format_twenty_four_hour">24 giờ</string>
     <string name="settings_first_day_of_week">Ngày đầu tuần</string>
-    <string name="settings_first_day_of_week_desktop_hint">Cùng cài đặt với Ngày đầu tuần trong cài đặt Lịch.</string>
     <string name="settings_first_day_of_week_system">Mặc định hệ thống</string>
     <string name="settings_first_day_of_week_saturday">Thứ Bảy</string>
     <string name="settings_first_day_of_week_sunday">Chủ Nhật</string>
     <string name="settings_first_day_of_week_monday">Thứ Hai</string>
 
     <string name="settings_daily_notes">Ghi chú hằng ngày</string>
-    <string name="settings_daily_notes_hint">Ẩn ghi chú hằng ngày. Các ghi chú đã có vẫn được giữ.</string>
-    <string name="settings_daily_quote">Trích dẫn hằng ngày</string>
-    <string name="settings_daily_quote_hint">Hiện một câu trích dẫn vào những ngày trống.</string>
+    <string name="settings_daily_notes_off_footnote">Ghi chú hằng ngày đang bị ẩn. Các ghi chú bạn đã có vẫn được giữ.</string>
+    <string name="settings_daily_quote">Trích dẫn ngày trống</string>
     <string name="settings_open_home_first">Mở Trang chủ trước</string>
     <string name="settings_mic_button">Nút micrô</string>
     <string name="settings_overview_sidebar_footnote">Các lối tắt hiển thị trên thanh bên.</string>
@@ -110,20 +115,15 @@
     <string name="settings_subnote_opening_center_dialog">Hộp thoại ở giữa</string>
     <string name="settings_subnote_opening_full_right_panel">Toàn bộ bảng phải</string>
     <string name="settings_show_scrollbar">Hiện thanh cuộn</string>
-    <string name="settings_show_scrollbar_hint">Hiện thanh cuộn trong danh sách, ghi chú và bảng.</string>
     <string name="settings_custom_title_bar">Thanh tiêu đề tùy chỉnh</string>
-    <string name="settings_custom_title_bar_hint">Dùng thanh tiêu đề riêng của Emberr. Áp dụng sau khi khởi động lại.</string>
     <string name="settings_auto_hide_title_bar">Tự động ẩn thanh tiêu đề</string>
     <string name="settings_auto_hide_title_bar_hint">Hiện thanh tiêu đề khi bạn trỏ chuột vào mép trên.</string>
     <string name="settings_restart_to_apply_title">Khởi động lại để áp dụng</string>
-    <string name="settings_restart_to_apply_message">Cửa sổ không thể chuyển giữa thanh tiêu đề riêng và thanh tiêu đề của hệ thống khi đang mở, nên Emberr cần khởi động lại để áp dụng. Nội dung được lưu ngay khi bạn gõ, nên khởi động lại bây giờ vẫn an toàn.</string>
     <string name="settings_restart_later">Để sau</string>
     <string name="settings_restart_now">Khởi động lại ngay</string>
 
-    <string name="settings_turn_off_ai_features">Tắt tính năng AI</string>
+    <string name="settings_ai_features">Tính năng AI</string>
     <string name="settings_ai_removing_data">Đang xóa mô hình, dữ liệu nhúng và khóa đã lưu…</string>
-    <string name="settings_ai_off_hint">AI đang tắt. Mô hình và khóa đã bị xóa. Các cuộc trò chuyện vẫn được giữ.</string>
-    <string name="settings_ai_on_hint">Ẩn trợ lý và xóa mô hình cùng khóa. Các cuộc trò chuyện vẫn được giữ.</string>
     <string name="settings_turn_off_ai_dialog_title">Tắt tính năng AI?</string>
     <string name="settings_turn_off_ai_dialog_message">Xóa các mô hình đã tải, chỉ mục tìm kiếm và khóa API đã lưu. Ghi chú và cuộc trò chuyện của bạn vẫn được giữ.</string>
     <string name="settings_turn_off">Tắt</string>
@@ -136,17 +136,15 @@
 
     <string name="settings_keyboard_toolbar">Thanh công cụ bàn phím</string>
     <string name="settings_automatic_links">Liên kết tự động</string>
-    <string name="settings_automatic_links_hint">Biến địa chỉ và số thành liên kết.</string>
+    <string name="settings_automatic_links_footnote">Địa chỉ web, email và số điện thoại trong ghi chú của bạn sẽ thành liên kết.</string>
 
     <string name="settings_faq">Câu hỏi thường gặp</string>
     <string name="settings_send_feedback">Gửi phản hồi</string>
-    <string name="settings_report_issue_or_suggest_feature">Báo lỗi hoặc đề xuất tính năng</string>
     <string name="settings_whats_new">Có gì mới</string>
     <string name="settings_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="settings_about_emberr">Giới thiệu Emberr</string>
 
     <string name="settings_clear_all_data">Xóa toàn bộ dữ liệu</string>
-    <string name="settings_clear_all_data_desktop_hint">Xóa mọi ghi chú, lời nhắc và tệp đính kèm lưu trên thiết bị này. Không thể hoàn tác.</string>
     <string name="settings_clear_all_data_dialog_title">Xóa toàn bộ dữ liệu?</string>
     <string name="settings_clear_all_data_dialog_message">Xóa mọi thứ trên thiết bị này. Các thiết bị khác, máy chủ đồng bộ và bản sao lưu không bị ảnh hưởng.</string>
     <string name="settings_clear_data_failed">Không xóa được dữ liệu. Chưa có gì bị xóa.</string>
@@ -264,7 +262,16 @@
     <string name="settings_update_check_now">Kiểm tra cập nhật</string>
     <string name="settings_update_up_to_date">Đã là bản mới nhất</string>
     <string name="settings_update_new">Mới</string>
-    <string name="settings_update_failed">Thất bại</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Kiểm tra</string>
+    <string name="settings_update_checking_short">Đang kiểm tra</string>
+    <string name="settings_update_try_again">Thử lại</string>
+    <string name="settings_update_download">Tải xuống</string>
+    <string name="settings_update_status_up_to_date">Bạn đang dùng phiên bản mới nhất</string>
+    <string name="settings_update_status_available">Đã có Emberr %1$s</string>
+    <string name="settings_update_status_downloading">Đang tải %1$s · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s đã sẵn sàng. Khởi động lại để hoàn tất.</string>
+    <string name="settings_update_status_failed">Không thể kiểm tra bản cập nhật</string>
 
     <string name="settings_export_backup_subtitle">Chọn nội dung cần lưu.</string>
     <string name="settings_export_backup_select_spaces">Chọn không gian</string>

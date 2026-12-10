@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Налаштування</string>
+    <string name="settings_section_general">Загальні</string>
+    <string name="settings_section_home_layout">Головна й макет</string>
+    <string name="settings_section_sync">Синхронізація</string>
+    <string name="settings_section_privacy_security">Конфіденційність і безпека</string>
+    <string name="settings_search_placeholder">Пошук налаштувань</string>
+    <string name="settings_search_no_results">Немає відповідних налаштувань</string>
 
     <string name="settings_group_reminders">Нагадування</string>
     <string name="settings_group_data_storage">Дані та сховище</string>
-    <string name="settings_group_sync_backup">Синхронізація та резервні копії</string>
     <string name="settings_group_lan_sync">Синхронізація через LAN</string>
     <string name="settings_group_security">Безпека</string>
     <string name="settings_group_editor">Редактор</string>
     <string name="settings_group_appearance">Вигляд</string>
     <string name="settings_group_date_time">Дата й час</string>
-    <string name="settings_group_layout">Макет</string>
     <string name="settings_group_overview">Огляд</string>
     <string name="settings_group_desktop_window">Вікно на комп'ютері</string>
     <string name="settings_group_ai">ШІ</string>
-    <string name="settings_group_need_help">Потрібна допомога?</string>
     <string name="settings_group_updates">Оновлення</string>
     <string name="settings_group_danger_zone">Небезпечна зона</string>
 
     <string name="settings_unrestricted_background">Необмежена робота у фоні</string>
+    <string name="settings_unrestricted_background_footnote">Нагадування надходять вчасно, навіть коли Emberr працює у фоні.</string>
 
     <string name="settings_import">Імпорт</string>
     <string name="settings_export_backup">Експорт</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Виберіть день копіювання</string>
 
     <string name="settings_self_host">Власний сервер</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Скасуйте пару синхронізації через LAN, щоб використовувати власний сервер.</string>
-    <string name="settings_self_host_blocked_by_cloud">Вийдіть з Emberr Cloud, щоб використовувати власний сервер.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Від'єднайте власний сервер, щоб використовувати Emberr Cloud.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Скасуйте пару синхронізації через LAN, щоб використовувати Emberr Cloud.</string>
     <string name="settings_sync_network_both">Обидві</string>
     <string name="settings_sync_network_wifi_only">Лише Wi-Fi</string>
     <string name="settings_sync_network_data_only">Лише мобільні дані</string>
     <string name="settings_sync_network_hint">Власний сервер і Emberr Cloud синхронізуються лише через вибрану мережу.</string>
+    <string name="settings_sync_with">Спосіб синхронізації</string>
+    <string name="settings_sync_with_footnote">Одночасно може працювати лише один. Emberr запитає перед перемиканням.</string>
+    <string name="settings_switch_sync_title">Перейти на «%1$s»?</string>
+    <string name="settings_switch_sync_failed">Не вдалося перемкнутися. Спробуйте ще раз.</string>
+    <string name="settings_group_network">Мережа</string>
+    <string name="settings_group_advanced">Додатково</string>
+    <string name="settings_self_host_set_up">Налаштувати сервер</string>
+    <string name="settings_self_host_server_settings">Налаштування сервера</string>
+    <string name="settings_cloud_log_in">Увійти або створити обліковий запис</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">Від'єднайте власний сервер, щоб використовувати синхронізацію через LAN.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">Вийдіть з Emberr Cloud, щоб використовувати синхронізацію через LAN.</string>
     <string name="settings_lan_sync_paired_desktop">Пару створено. Цей комп'ютер синхронізується автоматично щоразу, коли ваш телефон підключається через LAN.</string>
     <string name="settings_sync_now">Синхронізувати зараз</string>
     <string name="settings_unpair_from_mobile_device">Скасувати пару з мобільним пристроєм</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Поступове розмиття</string>
     <string name="settings_top_bar_fade_progressive_color">Поступовий колір</string>
     <string name="settings_interface_scale">Масштаб інтерфейсу</string>
-    <string name="settings_interface_scale_hint">Робить усе в застосунку більшим або меншим.</string>
+    <string name="settings_interface_scale_footnote">Розмір шрифту змінює лише текст. Масштаб інтерфейсу змінює все, зокрема значки й відступи.</string>
     <string name="settings_interface_scale_smaller">Менше</string>
     <string name="settings_interface_scale_bigger">Більше</string>
     <string name="settings_interface_scale_reset">Скинути до 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12-годинний</string>
     <string name="settings_time_format_twenty_four_hour">24-годинний</string>
     <string name="settings_first_day_of_week">Перший день тижня</string>
-    <string name="settings_first_day_of_week_desktop_hint">Те саме налаштування, що й «Перший день тижня» в налаштуваннях календаря.</string>
     <string name="settings_first_day_of_week_system">Як у системі</string>
     <string name="settings_first_day_of_week_saturday">Субота</string>
     <string name="settings_first_day_of_week_sunday">Неділя</string>
     <string name="settings_first_day_of_week_monday">Понеділок</string>
 
     <string name="settings_daily_notes">Щоденні нотатки</string>
-    <string name="settings_daily_notes_hint">Приховує щоденні нотатки. Наявні зберігаються.</string>
-    <string name="settings_daily_quote">Цитата дня</string>
-    <string name="settings_daily_quote_hint">Показує цитату в порожні дні.</string>
+    <string name="settings_daily_notes_off_footnote">Щоденні нотатки приховано. Ваші наявні нотатки зберігаються.</string>
+    <string name="settings_daily_quote">Цитата в порожні дні</string>
     <string name="settings_open_home_first">Спочатку відкривати головну</string>
     <string name="settings_mic_button">Кнопка мікрофона</string>
     <string name="settings_overview_sidebar_footnote">Ярлики, показані на бічній панелі.</string>
@@ -109,21 +114,16 @@
     <string name="settings_subnote_opening_side_panel">Бічна панель</string>
     <string name="settings_subnote_opening_center_dialog">Вікно по центру</string>
     <string name="settings_subnote_opening_full_right_panel">Уся права панель</string>
-    <string name="settings_show_scrollbar">Показувати смугу прокручування</string>
-    <string name="settings_show_scrollbar_hint">Показує смуги прокручування у списках, нотатках і таблицях.</string>
+    <string name="settings_show_scrollbar">Показувати смуги прокручування</string>
     <string name="settings_custom_title_bar">Власний рядок заголовка</string>
-    <string name="settings_custom_title_bar_hint">Використовує рядок заголовка Emberr. Застосовується після перезапуску.</string>
     <string name="settings_auto_hide_title_bar">Автоприховування рядка заголовка</string>
     <string name="settings_auto_hide_title_bar_hint">Показує рядок заголовка, коли ви наводите вказівник на верхній край.</string>
     <string name="settings_restart_to_apply_title">Перезапустіть, щоб застосувати</string>
-    <string name="settings_restart_to_apply_message">Відкрите вікно не може перемкнутися між власним рядком заголовка і системним, тому для цього Emberr потрібно перезапустити. Усе зберігається під час введення, тому перезапускати зараз безпечно.</string>
     <string name="settings_restart_later">Пізніше</string>
     <string name="settings_restart_now">Перезапустити</string>
 
-    <string name="settings_turn_off_ai_features">Вимкнути функції ШІ</string>
+    <string name="settings_ai_features">Функції ШІ</string>
     <string name="settings_ai_removing_data">Видалення моделей, ембедингів і збережених ключів…</string>
-    <string name="settings_ai_off_hint">ШІ вимкнено. Моделі та ключі видалено. Чати збережено.</string>
-    <string name="settings_ai_on_hint">Приховує помічника й видаляє моделі та ключі. Чати зберігаються.</string>
     <string name="settings_turn_off_ai_dialog_title">Вимкнути функції ШІ?</string>
     <string name="settings_turn_off_ai_dialog_message">Видаляє завантажені моделі, пошуковий індекс і збережені ключі API. Ваші нотатки й чати зберігаються.</string>
     <string name="settings_turn_off">Вимкнути</string>
@@ -139,17 +139,15 @@
 
     <string name="settings_keyboard_toolbar">Панель інструментів клавіатури</string>
     <string name="settings_automatic_links">Автоматичні посилання</string>
-    <string name="settings_automatic_links_hint">Перетворює адреси й номери на посилання.</string>
+    <string name="settings_automatic_links_footnote">Вебадреси, адреси пошти й номери телефонів у ваших нотатках стають посиланнями.</string>
 
     <string name="settings_faq">Часті запитання</string>
     <string name="settings_send_feedback">Надіслати відгук</string>
-    <string name="settings_report_issue_or_suggest_feature">Повідомити про проблему або запропонувати функцію</string>
     <string name="settings_whats_new">Що нового</string>
     <string name="settings_privacy_policy">Політика конфіденційності</string>
     <string name="settings_about_emberr">Про Emberr</string>
 
     <string name="settings_clear_all_data">Стерти всі дані</string>
-    <string name="settings_clear_all_data_desktop_hint">Видаляє всі нотатки, нагадування й вкладення, збережені на цьому пристрої. Це не можна скасувати.</string>
     <string name="settings_clear_all_data_dialog_title">Стерти всі дані?</string>
     <string name="settings_clear_all_data_dialog_message">Видаляє все на цьому пристрої. Інші ваші пристрої, сервер синхронізації та резервні копії не зачіпаються. </string>
     <string name="settings_clear_data_failed">Не вдалося стерти ваші дані. Нічого не видалено.</string>
@@ -267,7 +265,16 @@
     <string name="settings_update_check_now">Перевірити оновлення</string>
     <string name="settings_update_up_to_date">Остання версія</string>
     <string name="settings_update_new">Нове</string>
-    <string name="settings_update_failed">Помилка</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Перевірити</string>
+    <string name="settings_update_checking_short">Перевірка</string>
+    <string name="settings_update_try_again">Спробувати ще раз</string>
+    <string name="settings_update_download">Завантажити</string>
+    <string name="settings_update_status_up_to_date">У вас остання версія</string>
+    <string name="settings_update_status_available">Доступна версія Emberr %1$s</string>
+    <string name="settings_update_status_downloading">Завантаження %1$s · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s готовий. Перезапустіть, щоб завершити.</string>
+    <string name="settings_update_status_failed">Не вдалося перевірити оновлення</string>
 
     <string name="settings_export_backup_subtitle">Виберіть, що зберегти.</string>
     <string name="settings_export_backup_select_spaces">Вибрати простори</string>

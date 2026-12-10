@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Instellingen</string>
+    <string name="settings_section_general">Algemeen</string>
+    <string name="settings_section_home_layout">Start en indeling</string>
+    <string name="settings_section_sync">Synchronisatie</string>
+    <string name="settings_section_privacy_security">Privacy en beveiliging</string>
+    <string name="settings_search_placeholder">Instellingen zoeken</string>
+    <string name="settings_search_no_results">Geen instellingen gevonden</string>
 
     <string name="settings_group_reminders">Herinneringen</string>
     <string name="settings_group_data_storage">Gegevens en opslag</string>
-    <string name="settings_group_sync_backup">Synchronisatie en back-up</string>
     <string name="settings_group_lan_sync">LAN-synchronisatie</string>
     <string name="settings_group_security">Beveiliging</string>
     <string name="settings_group_editor">Editor</string>
     <string name="settings_group_appearance">Uiterlijk</string>
     <string name="settings_group_date_time">Datum en tijd</string>
-    <string name="settings_group_layout">Indeling</string>
     <string name="settings_group_overview">Overzicht</string>
     <string name="settings_group_desktop_window">Desktopvenster</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">Hulp nodig?</string>
     <string name="settings_group_updates">Updates</string>
     <string name="settings_group_danger_zone">Gevarenzone</string>
 
     <string name="settings_unrestricted_background">Onbeperkt op achtergrond</string>
+    <string name="settings_unrestricted_background_footnote">Zorgt dat herinneringen op tijd komen, ook als Emberr op de achtergrond staat.</string>
 
     <string name="settings_import">Importeren</string>
     <string name="settings_export_backup">Exporteren</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Kies back-updag</string>
 
     <string name="settings_self_host">Eigen server</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Ontkoppel LAN-synchronisatie om een eigen server te gebruiken.</string>
-    <string name="settings_self_host_blocked_by_cloud">Meld je af bij Emberr Cloud om een eigen server te gebruiken.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Verbreek de verbinding met je eigen server om Emberr Cloud te gebruiken.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Ontkoppel LAN-synchronisatie om Emberr Cloud te gebruiken.</string>
     <string name="settings_sync_network_both">Beide</string>
     <string name="settings_sync_network_wifi_only">Alleen wifi</string>
     <string name="settings_sync_network_data_only">Alleen mobiele data</string>
     <string name="settings_sync_network_hint">Eigen server en Emberr Cloud synchroniseren alleen via het netwerk dat je kiest.</string>
+    <string name="settings_sync_with">Synchroniseren met</string>
+    <string name="settings_sync_with_footnote">Er kan er maar één tegelijk aan staan. Emberr vraagt het eerst voordat je wisselt.</string>
+    <string name="settings_switch_sync_title">Overschakelen naar %1$s?</string>
+    <string name="settings_switch_sync_failed">Wisselen is mislukt. Probeer het opnieuw.</string>
+    <string name="settings_group_network">Netwerk</string>
+    <string name="settings_group_advanced">Geavanceerd</string>
+    <string name="settings_self_host_set_up">Server instellen</string>
+    <string name="settings_self_host_server_settings">Serverinstellingen</string>
+    <string name="settings_cloud_log_in">Inloggen of account aanmaken</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">Verbreek de verbinding met je eigen server om LAN-synchronisatie te gebruiken.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">Meld je af bij Emberr Cloud om LAN-synchronisatie te gebruiken.</string>
     <string name="settings_lan_sync_paired_desktop">Gekoppeld. Deze desktop synchroniseert automatisch zodra je telefoon via LAN verbinding maakt.</string>
     <string name="settings_sync_now">Nu synchroniseren</string>
     <string name="settings_unpair_from_mobile_device">Ontkoppelen van mobiel apparaat</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Geleidelijk vervagen</string>
     <string name="settings_top_bar_fade_progressive_color">Geleidelijke kleur</string>
     <string name="settings_interface_scale">Interfaceschaal</string>
-    <string name="settings_interface_scale_hint">Maakt alles in de app groter of kleiner.</string>
+    <string name="settings_interface_scale_footnote">Lettergrootte verandert alleen tekst. Interfaceschaal verandert alles, ook pictogrammen en witruimte.</string>
     <string name="settings_interface_scale_smaller">Kleiner</string>
     <string name="settings_interface_scale_bigger">Groter</string>
     <string name="settings_interface_scale_reset">Terug naar 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12-uurs</string>
     <string name="settings_time_format_twenty_four_hour">24-uurs</string>
     <string name="settings_first_day_of_week">Eerste dag van de week</string>
-    <string name="settings_first_day_of_week_desktop_hint">Dezelfde instelling als Eerste dag van de week in de agenda-instellingen.</string>
     <string name="settings_first_day_of_week_system">Systeemstandaard</string>
     <string name="settings_first_day_of_week_saturday">Zaterdag</string>
     <string name="settings_first_day_of_week_sunday">Zondag</string>
     <string name="settings_first_day_of_week_monday">Maandag</string>
 
     <string name="settings_daily_notes">Dagnotities</string>
-    <string name="settings_daily_notes_hint">Verbergt dagnotities. Bestaande blijven bewaard.</string>
-    <string name="settings_daily_quote">Dagelijks citaat</string>
-    <string name="settings_daily_quote_hint">Toont een citaat op lege dagen.</string>
+    <string name="settings_daily_notes_off_footnote">Dagnotities zijn verborgen. Je bestaande notities blijven bewaard.</string>
+    <string name="settings_daily_quote">Citaat op lege dagen</string>
     <string name="settings_open_home_first">Eerst Home openen</string>
     <string name="settings_mic_button">Microfoonknop</string>
     <string name="settings_overview_sidebar_footnote">Snelkoppelingen in de zijbalk.</string>
@@ -109,21 +114,16 @@
     <string name="settings_subnote_opening_side_panel">Zijpaneel</string>
     <string name="settings_subnote_opening_center_dialog">Venster in het midden</string>
     <string name="settings_subnote_opening_full_right_panel">Volledig rechterpaneel</string>
-    <string name="settings_show_scrollbar">Schuifbalk tonen</string>
-    <string name="settings_show_scrollbar_hint">Toont schuifbalken in lijsten, notities en tabellen.</string>
+    <string name="settings_show_scrollbar">Schuifbalken tonen</string>
     <string name="settings_custom_title_bar">Eigen titelbalk</string>
-    <string name="settings_custom_title_bar_hint">Gebruikt de titelbalk van Emberr. Werkt na herstarten.</string>
     <string name="settings_auto_hide_title_bar">Titelbalk automatisch verbergen</string>
     <string name="settings_auto_hide_title_bar_hint">Toont de titelbalk als je naar de bovenrand wijst.</string>
     <string name="settings_restart_to_apply_title">Herstarten om toe te passen</string>
-    <string name="settings_restart_to_apply_message">Het venster kan niet wisselen tussen zijn eigen titelbalk en die van de desktop terwijl het open is, dus Emberr moet herstarten om dit toe te passen. Je werk wordt opgeslagen terwijl je typt, dus nu herstarten is veilig.</string>
     <string name="settings_restart_later">Later</string>
     <string name="settings_restart_now">Nu herstarten</string>
 
-    <string name="settings_turn_off_ai_features">AI-functies uitschakelen</string>
+    <string name="settings_ai_features">AI-functies</string>
     <string name="settings_ai_removing_data">Modellen, embeddings en opgeslagen sleutels verwijderen…</string>
-    <string name="settings_ai_off_hint">AI staat uit. Modellen en sleutels zijn verwijderd. Chats blijven bewaard.</string>
-    <string name="settings_ai_on_hint">Verbergt de assistent en verwijdert modellen en sleutels. Chats blijven bewaard.</string>
     <string name="settings_turn_off_ai_dialog_title">AI-functies uitschakelen?</string>
     <string name="settings_turn_off_ai_dialog_message">Verwijdert gedownloade modellen, de zoekindex en opgeslagen API-sleutels. Je notities en chats blijven bewaard.</string>
     <string name="settings_turn_off">Uitschakelen</string>
@@ -137,17 +137,15 @@
 
     <string name="settings_keyboard_toolbar">Toetsenbordwerkbalk</string>
     <string name="settings_automatic_links">Automatische links</string>
-    <string name="settings_automatic_links_hint">Maakt van adressen en nummers links.</string>
+    <string name="settings_automatic_links_footnote">Webadressen, e-mailadressen en telefoonnummers in je notities worden links.</string>
 
     <string name="settings_faq">Veelgestelde vragen</string>
     <string name="settings_send_feedback">Feedback sturen</string>
-    <string name="settings_report_issue_or_suggest_feature">Probleem melden of functie voorstellen</string>
     <string name="settings_whats_new">Wat is er nieuw</string>
     <string name="settings_privacy_policy">Privacybeleid</string>
     <string name="settings_about_emberr">Over Emberr</string>
 
     <string name="settings_clear_all_data">Alle gegevens wissen</string>
-    <string name="settings_clear_all_data_desktop_hint">Verwijdert elke notitie, herinnering en bijlage op dit apparaat. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_clear_all_data_dialog_title">Alle gegevens wissen?</string>
     <string name="settings_clear_all_data_dialog_message">Verwijdert alles op dit apparaat. Je andere apparaten, synchronisatieserver en back-ups blijven onaangeroerd. </string>
     <string name="settings_clear_data_failed">Kon je gegevens niet wissen. Er is niets verwijderd.</string>
@@ -265,7 +263,16 @@
     <string name="settings_update_check_now">Op updates controleren</string>
     <string name="settings_update_up_to_date">Bijgewerkt</string>
     <string name="settings_update_new">Nieuw</string>
-    <string name="settings_update_failed">Mislukt</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Controleren</string>
+    <string name="settings_update_checking_short">Bezig met controleren</string>
+    <string name="settings_update_try_again">Opnieuw proberen</string>
+    <string name="settings_update_download">Downloaden</string>
+    <string name="settings_update_status_up_to_date">Je gebruikt de nieuwste versie</string>
+    <string name="settings_update_status_available">Emberr %1$s is beschikbaar</string>
+    <string name="settings_update_status_downloading">%1$s downloaden · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s is klaar. Start opnieuw om af te ronden.</string>
+    <string name="settings_update_status_failed">Kon niet controleren op updates</string>
 
     <string name="settings_export_backup_subtitle">Kies wat je wilt opslaan.</string>
     <string name="settings_export_backup_select_spaces">Ruimtes kiezen</string>

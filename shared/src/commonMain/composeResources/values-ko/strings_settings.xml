@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">설정</string>
+    <string name="settings_section_general">일반</string>
+    <string name="settings_section_home_layout">홈 및 레이아웃</string>
+    <string name="settings_section_sync">동기화</string>
+    <string name="settings_section_privacy_security">개인정보 및 보안</string>
+    <string name="settings_search_placeholder">설정 검색</string>
+    <string name="settings_search_no_results">일치하는 설정이 없어요</string>
 
     <string name="settings_group_reminders">알림</string>
     <string name="settings_group_data_storage">데이터 및 저장 공간</string>
-    <string name="settings_group_sync_backup">동기화 및 백업</string>
     <string name="settings_group_lan_sync">LAN 동기화</string>
     <string name="settings_group_security">보안</string>
     <string name="settings_group_editor">편집기</string>
     <string name="settings_group_appearance">모양</string>
     <string name="settings_group_date_time">날짜 및 시간</string>
-    <string name="settings_group_layout">레이아웃</string>
     <string name="settings_group_overview">개요</string>
     <string name="settings_group_desktop_window">데스크톱 창</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">도움이 필요하세요?</string>
     <string name="settings_group_updates">업데이트</string>
     <string name="settings_group_danger_zone">위험 구역</string>
 
     <string name="settings_unrestricted_background">백그라운드 제한 없음</string>
+    <string name="settings_unrestricted_background_footnote">Emberr가 백그라운드에 있어도 알림이 제때 도착해요.</string>
 
     <string name="settings_import">가져오기</string>
     <string name="settings_export_backup">내보내기</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">백업 요일 선택</string>
 
     <string name="settings_self_host">자체 서버</string>
-    <string name="settings_self_host_blocked_by_lan_sync">자체 서버를 사용하려면 LAN 동기화 페어링을 해제하세요.</string>
-    <string name="settings_self_host_blocked_by_cloud">자체 서버를 사용하려면 Emberr Cloud에서 로그아웃하세요.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Emberr Cloud를 사용하려면 자체 서버 연결을 해제하세요.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Emberr Cloud를 사용하려면 LAN 동기화 페어링을 해제하세요.</string>
     <string name="settings_sync_network_both">모두</string>
     <string name="settings_sync_network_wifi_only">Wi-Fi만</string>
     <string name="settings_sync_network_data_only">모바일 데이터만</string>
     <string name="settings_sync_network_hint">자체 서버와 Emberr Cloud는 선택한 네트워크에서만 동기화돼요.</string>
+    <string name="settings_sync_with">동기화 방식</string>
+    <string name="settings_sync_with_footnote">한 번에 하나만 켤 수 있어요. 전환하기 전에 Emberr가 확인해요.</string>
+    <string name="settings_switch_sync_title">%1$s(으)로 전환할까요?</string>
+    <string name="settings_switch_sync_failed">전환하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="settings_group_network">네트워크</string>
+    <string name="settings_group_advanced">고급</string>
+    <string name="settings_self_host_set_up">서버 설정하기</string>
+    <string name="settings_self_host_server_settings">서버 설정</string>
+    <string name="settings_cloud_log_in">로그인 또는 계정 만들기</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">LAN 동기화를 사용하려면 자체 서버 연결을 해제하세요.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">LAN 동기화를 사용하려면 Emberr Cloud에서 로그아웃하세요.</string>
     <string name="settings_lan_sync_paired_desktop">페어링됨. 휴대폰이 LAN으로 연결될 때마다 이 데스크톱이 자동으로 동기화돼요.</string>
     <string name="settings_sync_now">지금 동기화</string>
     <string name="settings_unpair_from_mobile_device">모바일 기기와 페어링 해제</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">점진적 흐림</string>
     <string name="settings_top_bar_fade_progressive_color">점진적 색상</string>
     <string name="settings_interface_scale">인터페이스 크기</string>
-    <string name="settings_interface_scale_hint">앱의 모든 요소를 크게 또는 작게 만들어요.</string>
+    <string name="settings_interface_scale_footnote">글자 크기는 글자만 바꿔요. 인터페이스 크기는 아이콘과 간격을 포함해 모든 것을 바꿔요.</string>
     <string name="settings_interface_scale_smaller">작게</string>
     <string name="settings_interface_scale_bigger">크게</string>
     <string name="settings_interface_scale_reset">100%로 재설정</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12시간</string>
     <string name="settings_time_format_twenty_four_hour">24시간</string>
     <string name="settings_first_day_of_week">한 주의 시작 요일</string>
-    <string name="settings_first_day_of_week_desktop_hint">캘린더 설정의 한 주의 시작 요일과 같은 설정이에요.</string>
     <string name="settings_first_day_of_week_system">시스템 기본값</string>
     <string name="settings_first_day_of_week_saturday">토요일</string>
     <string name="settings_first_day_of_week_sunday">일요일</string>
     <string name="settings_first_day_of_week_monday">월요일</string>
 
     <string name="settings_daily_notes">데일리 노트</string>
-    <string name="settings_daily_notes_hint">데일리 노트를 숨겨요. 기존 노트는 유지돼요.</string>
-    <string name="settings_daily_quote">오늘의 명언</string>
-    <string name="settings_daily_quote_hint">빈 날에 명언을 보여 줘요.</string>
+    <string name="settings_daily_notes_off_footnote">데일리 노트가 숨겨져 있어요. 기존 노트는 유지돼요.</string>
+    <string name="settings_daily_quote">빈 날의 명언</string>
     <string name="settings_open_home_first">홈 먼저 열기</string>
     <string name="settings_mic_button">마이크 버튼</string>
     <string name="settings_overview_sidebar_footnote">사이드바에 표시되는 바로가기예요.</string>
@@ -110,20 +115,15 @@
     <string name="settings_subnote_opening_center_dialog">가운데 대화상자</string>
     <string name="settings_subnote_opening_full_right_panel">오른쪽 전체 패널</string>
     <string name="settings_show_scrollbar">스크롤바 표시</string>
-    <string name="settings_show_scrollbar_hint">목록, 노트, 표에 스크롤바를 표시해요.</string>
     <string name="settings_custom_title_bar">사용자 지정 제목 표시줄</string>
-    <string name="settings_custom_title_bar_hint">Emberr 자체 제목 표시줄을 사용해요. 다시 시작한 후 적용돼요.</string>
     <string name="settings_auto_hide_title_bar">제목 표시줄 자동 숨기기</string>
     <string name="settings_auto_hide_title_bar_hint">포인터를 위쪽 가장자리에 가져가면 제목 표시줄이 나타나요.</string>
     <string name="settings_restart_to_apply_title">다시 시작하여 적용</string>
-    <string name="settings_restart_to_apply_message">창이 열려 있는 동안에는 자체 제목 표시줄과 데스크톱 제목 표시줄 사이를 전환할 수 없어서, 적용하려면 Emberr를 다시 시작해야 해요. 작업 내용은 입력하는 대로 저장되므로 지금 다시 시작해도 안전해요.</string>
     <string name="settings_restart_later">나중에</string>
     <string name="settings_restart_now">지금 다시 시작</string>
 
-    <string name="settings_turn_off_ai_features">AI 기능 끄기</string>
+    <string name="settings_ai_features">AI 기능</string>
     <string name="settings_ai_removing_data">모델, 임베딩, 저장된 키를 제거하는 중…</string>
-    <string name="settings_ai_off_hint">AI가 꺼져 있어요. 모델과 키는 제거됐어요. 채팅은 유지돼요.</string>
-    <string name="settings_ai_on_hint">어시스턴트를 숨기고 모델과 키를 삭제해요. 채팅은 유지돼요.</string>
     <string name="settings_turn_off_ai_dialog_title">AI 기능을 끌까요?</string>
     <string name="settings_turn_off_ai_dialog_message">다운로드한 모델, 검색 색인, 저장된 API 키를 삭제해요. 노트와 채팅은 유지돼요.</string>
     <string name="settings_turn_off">끄기</string>
@@ -136,17 +136,15 @@
 
     <string name="settings_keyboard_toolbar">키보드 도구 모음</string>
     <string name="settings_automatic_links">자동 링크</string>
-    <string name="settings_automatic_links_hint">주소와 번호를 링크로 바꿔요.</string>
+    <string name="settings_automatic_links_footnote">노트 속 웹 주소, 이메일, 전화번호가 링크로 바뀌어요.</string>
 
     <string name="settings_faq">자주 묻는 질문</string>
     <string name="settings_send_feedback">의견 보내기</string>
-    <string name="settings_report_issue_or_suggest_feature">문제 신고 또는 기능 제안</string>
     <string name="settings_whats_new">새로운 기능</string>
     <string name="settings_privacy_policy">개인정보처리방침</string>
     <string name="settings_about_emberr">Emberr 정보</string>
 
     <string name="settings_clear_all_data">모든 데이터 지우기</string>
-    <string name="settings_clear_all_data_desktop_hint">이 기기에 저장된 모든 노트, 알림, 첨부 파일을 삭제해요. 되돌릴 수 없어요.</string>
     <string name="settings_clear_all_data_dialog_title">모든 데이터를 지울까요?</string>
     <string name="settings_clear_all_data_dialog_message">이 기기의 모든 것을 삭제해요. 다른 기기, 동기화 서버, 백업은 그대로 유지돼요. </string>
     <string name="settings_clear_data_failed">데이터를 지우지 못했어요. 아무것도 삭제되지 않았어요.</string>
@@ -264,7 +262,16 @@
     <string name="settings_update_check_now">업데이트 확인</string>
     <string name="settings_update_up_to_date">최신 버전</string>
     <string name="settings_update_new">신규</string>
-    <string name="settings_update_failed">실패</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">확인</string>
+    <string name="settings_update_checking_short">확인 중</string>
+    <string name="settings_update_try_again">다시 시도</string>
+    <string name="settings_update_download">다운로드</string>
+    <string name="settings_update_status_up_to_date">최신 버전을 사용 중이에요</string>
+    <string name="settings_update_status_available">Emberr %1$s 버전을 사용할 수 있어요</string>
+    <string name="settings_update_status_downloading">%1$s 다운로드 중 · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s 버전이 준비됐어요. 다시 시작하면 완료돼요.</string>
+    <string name="settings_update_status_failed">업데이트를 확인할 수 없어요</string>
 
     <string name="settings_export_backup_subtitle">저장할 항목을 선택하세요.</string>
     <string name="settings_export_backup_select_spaces">스페이스 선택</string>

@@ -51,7 +51,12 @@ class AppUpdateController(
 
     fun startDownload() {
         val release = (_state.value as? AppUpdateState.Available)?.release ?: return
-        val currentInstallation = installation ?: return
+        val currentInstallation = installation
+        if (currentInstallation == null) {
+            _prompt.value = null
+            openLinkInRunningBrowser(LATEST_RELEASE_PAGE_URL)
+            return
+        }
         val download = currentInstallation.downloadFor(release) ?: return
         _prompt.value = null
 
@@ -102,7 +107,6 @@ class AppUpdateController(
 
     private fun checkForUpdate(isRequestedByUser: Boolean, offerDownloadWhenFound: Boolean = !isRequestedByUser) {
         val currentVersion = installedVersion ?: return
-        val currentInstallation = installation ?: return
 
         val currentState = _state.value
         val isBusy = currentState is AppUpdateState.Checking ||
@@ -114,7 +118,7 @@ class AppUpdateController(
         updateScope.launch {
             try {
                 val newerRelease = updateDownloader.findNewerRelease(currentVersion)
-                    ?.takeIf { release -> currentInstallation.downloadFor(release) != null }
+                    ?.takeIf(::canOfferRelease)
                 if (newerRelease == null) {
                     _state.value = AppUpdateState.UpToDate
                 } else {
@@ -134,6 +138,9 @@ class AppUpdateController(
             }
         }
     }
+
+    private fun canOfferRelease(release: AppUpdateManifest): Boolean =
+        installation == null || installation.downloadFor(release) != null
 
     private fun failureReasonFor(cause: Exception, fallbackReason: StringResource): StringResource =
         (cause as? AppUpdateException)?.reason ?: fallbackReason

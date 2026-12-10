@@ -247,7 +247,10 @@ private fun SetupForm(
         )
     ) {
         item {
-            SettingsGroup(title = stringResource(Res.string.selfhost_group_server_details)) {
+            SettingsGroup(
+                title = stringResource(Res.string.selfhost_group_server_details),
+                footnote = stringResource(Res.string.selfhost_server_details_hint)
+            ) {
                 ServerDetailsCard(form = form, viewModel = viewModel)
             }
         }
@@ -479,13 +482,19 @@ private fun ConnectedDashboard(
         }
 
         item {
-            SettingsGroup(title = stringResource(Res.string.selfhost_group_recovery_passphrase)) {
+            SettingsGroup(
+                title = stringResource(Res.string.selfhost_group_recovery_passphrase),
+                footnote = if (state.hasSavedRecoveryPassphrase) {
+                    stringResource(Res.string.selfhost_passphrase_needed_hint)
+                } else {
+                    null
+                }
+            ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (state.hasSavedRecoveryPassphrase) {
-                        SettingsHint(text = stringResource(Res.string.selfhost_passphrase_needed_hint))
                         EmberrButtonSecondary(
                             text = stringResource(Res.string.selfhost_show_passphrase_button),
                             onClick = {
@@ -730,10 +739,6 @@ private fun ServerDetailsCard(form: SelfHostSetupFormState, viewModel: SelfHostS
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         val onSubmitServerDetails: () -> Unit = { if (form.canTestConnection) viewModel.testConnection() }
-
-        SettingsHint(
-            text = stringResource(Res.string.selfhost_server_details_hint)
-        )
 
         EmberrTextField(
             value = form.serverUrl,

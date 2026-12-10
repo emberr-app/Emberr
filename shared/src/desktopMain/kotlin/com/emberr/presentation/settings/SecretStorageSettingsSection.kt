@@ -27,8 +27,6 @@ import emberr.shared.generated.resources.settings_credential_storage_plain_text
 import emberr.shared.generated.resources.settings_credential_storage_plain_text_detail
 import emberr.shared.generated.resources.settings_credential_storage_protected_detail
 import emberr.shared.generated.resources.settings_group_security
-import emberr.shared.generated.resources.shield_alert
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -40,7 +38,6 @@ actual fun SecretStorageSettingsSection() {
 
     SettingsGroup(title = stringResource(Res.string.settings_group_security)) {
         SettingsActionRow(
-            icon = painterResource(Res.drawable.shield_alert),
             title = stringResource(Res.string.settings_credential_storage),
             trailingLabel = shortSummaryFor(storageState),
             isDestructive = storageState is SecretStorageState.StoredInPlainText,

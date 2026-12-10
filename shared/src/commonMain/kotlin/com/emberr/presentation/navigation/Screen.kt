@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.emberr.presentation.settings.SettingsSection
 
 /**
  * Defines all the navigation routes used across the app.
@@ -30,6 +31,10 @@ sealed class Screen(val route: String, val title: String? = null, val icon: Imag
     object People : Screen("people")
 
     object Settings : Screen("settings")
+
+    object SettingsPage : Screen("settings_page/{section}") {
+        fun createRoute(section: SettingsSection) = "settings_page/${section.name}"
+    }
 
     object SelfHostSetup : Screen("self_host_setup")
 

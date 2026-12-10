@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">设置</string>
+    <string name="settings_section_general">通用</string>
+    <string name="settings_section_home_layout">首页与布局</string>
+    <string name="settings_section_sync">同步</string>
+    <string name="settings_section_privacy_security">隐私与安全</string>
+    <string name="settings_search_placeholder">搜索设置</string>
+    <string name="settings_search_no_results">没有匹配的设置</string>
 
     <string name="settings_group_reminders">提醒</string>
     <string name="settings_group_data_storage">数据与存储</string>
-    <string name="settings_group_sync_backup">同步与备份</string>
     <string name="settings_group_lan_sync">局域网同步</string>
     <string name="settings_group_security">安全</string>
     <string name="settings_group_editor">编辑器</string>
     <string name="settings_group_appearance">外观</string>
     <string name="settings_group_date_time">日期与时间</string>
-    <string name="settings_group_layout">布局</string>
     <string name="settings_group_overview">概览</string>
     <string name="settings_group_desktop_window">桌面窗口</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">需要帮助？</string>
     <string name="settings_group_updates">更新</string>
     <string name="settings_group_danger_zone">危险操作</string>
 
     <string name="settings_unrestricted_background">不限制后台</string>
+    <string name="settings_unrestricted_background_footnote">即使 Emberr 在后台，提醒也能准时送达。</string>
 
     <string name="settings_import">导入</string>
     <string name="settings_export_backup">导出</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">选择备份日</string>
 
     <string name="settings_self_host">自托管</string>
-    <string name="settings_self_host_blocked_by_lan_sync">请先解除局域网同步配对，再使用自托管。</string>
-    <string name="settings_self_host_blocked_by_cloud">请先退出 Emberr Cloud，再使用自托管。</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">请先断开自托管，再使用 Emberr Cloud。</string>
-    <string name="settings_cloud_blocked_by_lan_sync">请先解除局域网同步配对，再使用 Emberr Cloud。</string>
     <string name="settings_sync_network_both">两者</string>
     <string name="settings_sync_network_wifi_only">仅 Wi-Fi</string>
     <string name="settings_sync_network_data_only">仅移动数据</string>
     <string name="settings_sync_network_hint">自托管和 Emberr Cloud 只会通过你选择的网络同步。</string>
+    <string name="settings_sync_with">同步方式</string>
+    <string name="settings_sync_with_footnote">同一时间只能开启一种。切换前 Emberr 会先询问你。</string>
+    <string name="settings_switch_sync_title">切换到%1$s？</string>
+    <string name="settings_switch_sync_failed">无法切换。请重试。</string>
+    <string name="settings_group_network">网络</string>
+    <string name="settings_group_advanced">高级</string>
+    <string name="settings_self_host_set_up">设置服务器</string>
+    <string name="settings_self_host_server_settings">服务器设置</string>
+    <string name="settings_cloud_log_in">登录或创建账户</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">请先断开自托管，再使用局域网同步。</string>
-    <string name="settings_lan_sync_blocked_by_cloud">请先退出 Emberr Cloud，再使用局域网同步。</string>
     <string name="settings_lan_sync_paired_desktop">已配对。每当手机通过局域网连接时，这台电脑都会自动同步。</string>
     <string name="settings_sync_now">立即同步</string>
     <string name="settings_unpair_from_mobile_device">与移动设备解除配对</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">渐进模糊</string>
     <string name="settings_top_bar_fade_progressive_color">渐进颜色</string>
     <string name="settings_interface_scale">界面缩放</string>
-    <string name="settings_interface_scale_hint">放大或缩小应用中的所有内容。</string>
+    <string name="settings_interface_scale_footnote">字体大小只改变文字。界面缩放会改变所有内容，包括图标和间距。</string>
     <string name="settings_interface_scale_smaller">缩小</string>
     <string name="settings_interface_scale_bigger">放大</string>
     <string name="settings_interface_scale_reset">重置为 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12 小时制</string>
     <string name="settings_time_format_twenty_four_hour">24 小时制</string>
     <string name="settings_first_day_of_week">每周第一天</string>
-    <string name="settings_first_day_of_week_desktop_hint">与日历设置中的“每周第一天”是同一个设置。</string>
     <string name="settings_first_day_of_week_system">系统默认</string>
     <string name="settings_first_day_of_week_saturday">星期六</string>
     <string name="settings_first_day_of_week_sunday">星期日</string>
     <string name="settings_first_day_of_week_monday">星期一</string>
 
     <string name="settings_daily_notes">每日笔记</string>
-    <string name="settings_daily_notes_hint">隐藏每日笔记。已有的笔记会保留。</string>
-    <string name="settings_daily_quote">每日一句</string>
-    <string name="settings_daily_quote_hint">在空白的日子显示一句名言。</string>
+    <string name="settings_daily_notes_off_footnote">每日笔记已隐藏。你已有的笔记会保留。</string>
+    <string name="settings_daily_quote">空白日显示每日一句</string>
     <string name="settings_open_home_first">先打开主页</string>
     <string name="settings_mic_button">麦克风按钮</string>
     <string name="settings_overview_sidebar_footnote">显示在侧边栏中的快捷方式。</string>
@@ -110,20 +115,15 @@
     <string name="settings_subnote_opening_center_dialog">居中对话框</string>
     <string name="settings_subnote_opening_full_right_panel">右侧完整面板</string>
     <string name="settings_show_scrollbar">显示滚动条</string>
-    <string name="settings_show_scrollbar_hint">在列表、笔记和表格中显示滚动条。</string>
     <string name="settings_custom_title_bar">自定义标题栏</string>
-    <string name="settings_custom_title_bar_hint">使用 Emberr 自己的标题栏。重启后生效。</string>
     <string name="settings_auto_hide_title_bar">自动隐藏标题栏</string>
     <string name="settings_auto_hide_title_bar_hint">鼠标移到顶部边缘时显示标题栏。</string>
     <string name="settings_restart_to_apply_title">重启以应用</string>
-    <string name="settings_restart_to_apply_message">窗口打开时无法在自己的标题栏和系统标题栏之间切换，因此 Emberr 需要重启才能应用此设置。内容会在输入时自动保存，现在重启是安全的。</string>
     <string name="settings_restart_later">稍后</string>
     <string name="settings_restart_now">立即重启</string>
 
-    <string name="settings_turn_off_ai_features">关闭 AI 功能</string>
+    <string name="settings_ai_features">AI 功能</string>
     <string name="settings_ai_removing_data">正在移除模型、嵌入和已保存的密钥…</string>
-    <string name="settings_ai_off_hint">AI 已关闭。模型和密钥已移除，聊天记录会保留。</string>
-    <string name="settings_ai_on_hint">隐藏助手并删除模型和密钥。聊天记录会保留。</string>
     <string name="settings_turn_off_ai_dialog_title">关闭 AI 功能？</string>
     <string name="settings_turn_off_ai_dialog_message">将删除已下载的模型、搜索索引和已保存的 API 密钥。你的笔记和聊天记录会保留。</string>
     <string name="settings_turn_off">关闭</string>
@@ -136,17 +136,15 @@
 
     <string name="settings_keyboard_toolbar">键盘工具栏</string>
     <string name="settings_automatic_links">自动链接</string>
-    <string name="settings_automatic_links_hint">将地址和号码转为链接。</string>
+    <string name="settings_automatic_links_footnote">笔记中的网址、电子邮件和电话号码会变成链接。</string>
 
     <string name="settings_faq">常见问题</string>
     <string name="settings_send_feedback">发送反馈</string>
-    <string name="settings_report_issue_or_suggest_feature">报告问题或建议新功能</string>
     <string name="settings_whats_new">新功能</string>
     <string name="settings_privacy_policy">隐私政策</string>
     <string name="settings_about_emberr">关于 Emberr</string>
 
     <string name="settings_clear_all_data">清除所有数据</string>
-    <string name="settings_clear_all_data_desktop_hint">删除此设备上存储的所有笔记、提醒和附件。此操作无法撤销。</string>
     <string name="settings_clear_all_data_dialog_title">清除所有数据？</string>
     <string name="settings_clear_all_data_dialog_message">将删除此设备上的所有内容。你的其他设备、同步服务器和备份不受影响。</string>
     <string name="settings_clear_data_failed">无法清除你的数据。没有删除任何内容。</string>
@@ -264,7 +262,16 @@
     <string name="settings_update_check_now">检查更新</string>
     <string name="settings_update_up_to_date">已是最新版本</string>
     <string name="settings_update_new">新版本</string>
-    <string name="settings_update_failed">失败</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">检查</string>
+    <string name="settings_update_checking_short">正在检查</string>
+    <string name="settings_update_try_again">重试</string>
+    <string name="settings_update_download">下载</string>
+    <string name="settings_update_status_up_to_date">你使用的是最新版本</string>
+    <string name="settings_update_status_available">Emberr %1$s 现已推出</string>
+    <string name="settings_update_status_downloading">正在下载 %1$s · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s 已准备就绪。重启即可完成。</string>
+    <string name="settings_update_status_failed">无法检查更新</string>
 
     <string name="settings_export_backup_subtitle">选择要保存的内容。</string>
     <string name="settings_export_backup_select_spaces">选择空间</string>

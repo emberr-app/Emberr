@@ -406,7 +406,7 @@ val androidModule = module {
         com.emberr.domain.sync.AndroidLanSyncServerController()
     }
     single { com.emberr.domain.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
-    viewModel { SyncViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { SyncViewModel(get(), get(), get(), get(), get(), get(), lazy { get() }, lazy { get() }) }
 
     single {
         AndroidManualBackupExporter(

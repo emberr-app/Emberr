@@ -95,7 +95,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrExpandingSearchBar
+import com.emberr.presentation.shared.components.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.PersonOption
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
@@ -703,17 +703,20 @@ fun CalendarScreen(
                 KmpBackHandler(enabled = eventSelection.hasSelection, onBack = eventSelection::clear)
 
                 if (!eventSelection.hasSelection) {
-                    EmberrExpandingSearchBar(
+                    EmberrFloatingSearchBar(
                         isOpen = isSearchOpen,
-                        placeholder = stringResource(Res.string.calendar_search_events),
                         query = searchQuery,
                         onQueryChange = viewModel::onSearchQueryChange,
-                        onOpenClick = { isSearchOpen = true },
-                        onCloseClick = closeSearch,
+                        onOpen = { isSearchOpen = true },
+                        onClose = closeSearch,
+                        placeholder = stringResource(Res.string.calendar_search_events),
                         hazeState = internalHazeState,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .zIndex(20f)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        isCompactWhenClosed = true
                     )
                 }
                 KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)

@@ -184,9 +184,6 @@ import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.eye_closed
 import emberr.shared.generated.resources.eye_open
-import emberr.shared.generated.resources.lock
-import emberr.shared.generated.resources.mail
-import emberr.shared.generated.resources.trash
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -632,21 +629,18 @@ private fun SignedInStep(state: CloudAccountScreenState, viewModel: CloudAccount
 
         SettingsGroup(title = stringResource(Res.string.cloud_manage_account)) {
             SettingsActionRow(
-                icon = painterResource(Res.drawable.lock),
                 title = stringResource(Res.string.cloud_change_password),
                 isEnabled = !state.isWorking,
                 onClick = viewModel::startChangePassword
             )
             SettingsDivider()
             SettingsActionRow(
-                icon = painterResource(Res.drawable.mail),
                 title = stringResource(Res.string.cloud_change_email),
                 isEnabled = !state.isWorking,
                 onClick = viewModel::startChangeEmail
             )
             SettingsDivider()
             SettingsActionRow(
-                icon = painterResource(Res.drawable.eye_open),
                 title = recoveryWordsTitle,
                 isEnabled = !state.isWorking,
                 onClick = {
@@ -665,7 +659,6 @@ private fun SignedInStep(state: CloudAccountScreenState, viewModel: CloudAccount
             )
             SettingsDivider()
             SettingsActionRow(
-                icon = painterResource(Res.drawable.trash),
                 title = stringResource(Res.string.cloud_delete_account),
                 isDestructive = true,
                 isEnabled = !state.isWorking,

@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -34,11 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -154,10 +148,10 @@ import kotlinx.datetime.todayIn
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.EmberrSidebarSearchBar
 import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
-import com.emberr.presentation.shared.components.customEmberrShadow
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -169,7 +163,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -194,13 +187,10 @@ import emberr.shared.generated.resources.history2
 import emberr.shared.generated.resources.pen_square
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.refresh_cw
-import emberr.shared.generated.resources.search
-import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import java.awt.Cursor
 import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.app_shell_ask_ai
-import emberr.shared.generated.resources.app_shell_clear_search
 import emberr.shared.generated.resources.app_shell_search_anything
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_create
@@ -377,74 +367,13 @@ private fun SidebarSearchBar(
         }
     }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .customEmberrShadow(CircleShape)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.background)
-            .padding(start = 16.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(Res.drawable.search),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(Modifier.width(10.dp))
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            singleLine = true,
-            textStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
-            modifier = Modifier
-                .weight(1f)
-                .focusRequester(focusRequester)
-                .onPreviewKeyEvent { keyEvent ->
-                    val isEscapePressed = keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.Escape
-                    if (isEscapePressed && query.isNotEmpty()) {
-                        onQueryChange("")
-                        true
-                    } else {
-                        false
-                    }
-                },
-            decorationBox = { innerTextField ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = stringResource(Res.string.app_shell_search_anything),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-                        )
-                    }
-                    innerTextField()
-                }
-            }
-        )
-        if (query.isNotEmpty()) {
-            val clearInteractionSource = remember { MutableInteractionSource() }
-            IconTooltip(text = stringResource(Res.string.app_shell_clear_search)) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .noRippleClickable(clearInteractionSource) { onQueryChange("") },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.x),
-                        contentDescription = stringResource(Res.string.app_shell_clear_search),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-        }
-    }
+    EmberrSidebarSearchBar(
+        query = query,
+        onQueryChange = onQueryChange,
+        placeholder = stringResource(Res.string.app_shell_search_anything),
+        modifier = modifier,
+        textFieldModifier = Modifier.focusRequester(focusRequester)
+    )
 }
 
 @Composable
