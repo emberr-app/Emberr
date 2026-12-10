@@ -208,6 +208,7 @@
 
     <string name="settings_about_title">情報</string>
     <string name="settings_about_source_code">ソースコード</string>
+    <string name="settings_source_code_github_flagged">現在、GitHub がブロックされています。解決するまでお待ちください。その間、ソースコードは GitLab で読めます。</string>
     <string name="settings_about_open_source_licenses">オープンソースライセンス</string>
     <string name="settings_about_third_party_services">サードパーティのサービス</string>
     <string name="settings_about_tagline">オープンソースでオフラインファーストのメモ・生産性アプリ</string>

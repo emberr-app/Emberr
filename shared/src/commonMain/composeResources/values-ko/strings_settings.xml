@@ -208,6 +208,7 @@
 
     <string name="settings_about_title">정보</string>
     <string name="settings_about_source_code">소스 코드</string>
+    <string name="settings_source_code_github_flagged">지금 GitHub가 차단되어 있어요. 해결될 때까지 조금만 기다려 주세요. 그동안 GitLab에서 소스 코드를 읽을 수 있어요.</string>
     <string name="settings_about_open_source_licenses">오픈 소스 라이선스</string>
     <string name="settings_about_third_party_services">타사 서비스</string>
     <string name="settings_about_tagline">오픈 소스, 오프라인 우선 노트 및 생산성 앱</string>

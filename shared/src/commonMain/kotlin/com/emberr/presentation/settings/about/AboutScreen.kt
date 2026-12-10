@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -29,6 +30,7 @@ import com.emberr.domain.util.system.appVersionName
 import com.emberr.presentation.settings.SettingsActionRow
 import com.emberr.presentation.settings.SettingsDivider
 import com.emberr.presentation.settings.SettingsGroup
+import com.emberr.presentation.settings.SourceCodeMenuBox
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.EmberrLogo
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
@@ -52,7 +54,6 @@ import emberr.shared.generated.resources.info
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val SOURCE_CODE_URL = "https://github.com/emberr-app/Emberr"
 private const val AGPL_LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
 
 @Composable
@@ -96,11 +97,13 @@ fun AboutScreen(
                 SettingsGroup(title = "Emberr") {
                     AppLicenseNotice()
                     SettingsDivider()
-                    SettingsActionRow(
-                        icon = painterResource(Res.drawable.code),
-                        title = stringResource(Res.string.settings_about_source_code),
-                        onClick = { uriHandler.openUri(SOURCE_CODE_URL) }
-                    )
+                    SourceCodeMenuBox(cutoutShape = RectangleShape) { openMenu ->
+                        SettingsActionRow(
+                            icon = painterResource(Res.drawable.code),
+                            title = stringResource(Res.string.settings_about_source_code),
+                            onClick = openMenu
+                        )
+                    }
                     SettingsDivider()
                     SettingsActionRow(
                         icon = painterResource(Res.drawable.doc_text),

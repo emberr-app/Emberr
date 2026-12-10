@@ -36,13 +36,14 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private class EmberrSocialLink(val name: String, val address: String, val icon: DrawableResource, val iconSize: Dp)
+private class EmberrSocialLink(val name: String, val icon: DrawableResource, val iconSize: Dp)
 
-private val EmberrSocialLinks = listOf(
-    EmberrSocialLink(name = "X", address = "https://x.com/emberr_app", icon = Res.drawable.logo_x_outline, iconSize = 22.dp),
-    EmberrSocialLink(name = "GitHub", address = "https://github.com/emberr-app/Emberr", icon = Res.drawable.logo_github_outline, iconSize = 24.dp),
-    EmberrSocialLink(name = "Reddit", address = "https://www.reddit.com/r/Emberr/s/HLrywiUCkd", icon = Res.drawable.logo_reddit_outline, iconSize = 24.dp)
-)
+private const val X_PROFILE_URL = "https://x.com/emberr_app"
+private const val REDDIT_COMMUNITY_URL = "https://www.reddit.com/r/Emberr/s/HLrywiUCkd"
+
+private val XSocialLink = EmberrSocialLink(name = "X", icon = Res.drawable.logo_x_outline, iconSize = 22.dp)
+private val SourceCodeSocialLink = EmberrSocialLink(name = "GitHub", icon = Res.drawable.logo_github_outline, iconSize = 24.dp)
+private val RedditSocialLink = EmberrSocialLink(name = "Reddit", icon = Res.drawable.logo_reddit_outline, iconSize = 24.dp)
 
 @Composable
 internal fun SettingsFooter() {
@@ -62,9 +63,11 @@ internal fun SettingsFooter() {
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            EmberrSocialLinks.forEach { link ->
-                SocialLinkIcon(link = link, onClick = { uriHandler.openUri(link.address) })
+            SocialLinkIcon(link = XSocialLink, onClick = { uriHandler.openUri(X_PROFILE_URL) })
+            SourceCodeMenuBox(cutoutShape = CircleShape) { openMenu ->
+                SocialLinkIcon(link = SourceCodeSocialLink, onClick = openMenu)
             }
+            SocialLinkIcon(link = RedditSocialLink, onClick = { uriHandler.openUri(REDDIT_COMMUNITY_URL) })
         }
     }
 }

@@ -209,6 +209,7 @@
 
     <string name="settings_about_title">जानकारी</string>
     <string name="settings_about_source_code">सोर्स कोड</string>
+    <string name="settings_source_code_github_flagged">हमारा GitHub अभी ब्लॉक है। कृपया इसके ठीक होने तक इंतज़ार करें। तब तक आप GitLab पर सोर्स कोड पढ़ सकते हैं।</string>
     <string name="settings_about_open_source_licenses">ओपन-सोर्स लाइसेंस</string>
     <string name="settings_about_third_party_services">थर्ड-पार्टी सेवाएँ</string>
     <string name="settings_about_tagline">ओपन-सोर्स, ऑफ़लाइन-फ़र्स्ट नोट और प्रोडक्टिविटी ऐप</string>

@@ -208,6 +208,7 @@
 
     <string name="settings_about_title">Giới thiệu</string>
     <string name="settings_about_source_code">Mã nguồn</string>
+    <string name="settings_source_code_github_flagged">GitHub của chúng tôi hiện đang bị chặn. Vui lòng chờ đến khi vấn đề được giải quyết. Trong lúc đó, bạn có thể đọc mã nguồn trên GitLab.</string>
     <string name="settings_about_open_source_licenses">Giấy phép mã nguồn mở</string>
     <string name="settings_about_third_party_services">Dịch vụ bên thứ ba</string>
     <string name="settings_about_tagline">Ứng dụng ghi chú và năng suất mã nguồn mở, ưu tiên ngoại tuyến</string>

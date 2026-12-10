@@ -209,6 +209,7 @@
 
     <string name="settings_about_title">Über</string>
     <string name="settings_about_source_code">Quellcode</string>
+    <string name="settings_source_code_github_flagged">Unser GitHub ist gerade gesperrt. Bitte hab etwas Geduld, bis das geklärt ist. In der Zwischenzeit kannst du den Quellcode auf GitLab lesen.</string>
     <string name="settings_about_open_source_licenses">Open-Source-Lizenzen</string>
     <string name="settings_about_third_party_services">Dienste von Drittanbietern</string>
     <string name="settings_about_tagline">Open-Source-App für Notizen und Produktivität, offline zuerst</string>
