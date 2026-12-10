@@ -239,6 +239,7 @@ tasks.withType<Test>().configureEach {
 
 tasks.withType<JavaExec>().matching { it.name == "run" || it.name == "desktopRun" || it.name.startsWith("hotRun") }.configureEach {
     systemProperty("emberr.debugBuild", "true")
+    systemProperty("jpackage.app-version", libs.versions.appVersion.get())
 }
 
 tasks.withType<JavaExec>().matching { it.name.startsWith("hotRun") }.configureEach {

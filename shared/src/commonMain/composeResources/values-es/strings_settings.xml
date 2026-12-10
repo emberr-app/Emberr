@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Ajustes</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_home_layout">Inicio y diseño</string>
+    <string name="settings_section_sync">Sincronización</string>
+    <string name="settings_section_privacy_security">Privacidad y seguridad</string>
+    <string name="settings_search_placeholder">Buscar ajustes</string>
+    <string name="settings_search_no_results">No hay ajustes que coincidan</string>
 
     <string name="settings_group_reminders">Recordatorios</string>
     <string name="settings_group_data_storage">Datos y almacenamiento</string>
-    <string name="settings_group_sync_backup">Sincronización y copia de seguridad</string>
     <string name="settings_group_lan_sync">Sincronización LAN</string>
     <string name="settings_group_security">Seguridad</string>
     <string name="settings_group_editor">Editor</string>
     <string name="settings_group_appearance">Apariencia</string>
     <string name="settings_group_date_time">Fecha y hora</string>
-    <string name="settings_group_layout">Diseño</string>
     <string name="settings_group_overview">Vista general</string>
     <string name="settings_group_desktop_window">Ventana de escritorio</string>
     <string name="settings_group_ai">IA</string>
-    <string name="settings_group_need_help">¿Necesitas ayuda?</string>
     <string name="settings_group_updates">Actualizaciones</string>
     <string name="settings_group_danger_zone">Zona de peligro</string>
 
     <string name="settings_unrestricted_background">Segundo plano sin restricciones</string>
+    <string name="settings_unrestricted_background_footnote">Permite que los recordatorios lleguen a tiempo, incluso con Emberr en segundo plano.</string>
 
     <string name="settings_import">Importar</string>
     <string name="settings_export_backup">Exportar</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Elige el día de la copia</string>
 
     <string name="settings_self_host">Servidor propio</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Desvincula la sincronización LAN para usar un servidor propio.</string>
-    <string name="settings_self_host_blocked_by_cloud">Cierra sesión en Emberr Cloud para usar un servidor propio.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Desconecta el servidor propio para usar Emberr Cloud.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Desvincula la sincronización LAN para usar Emberr Cloud.</string>
     <string name="settings_sync_network_both">Ambas</string>
     <string name="settings_sync_network_wifi_only">Solo Wi-Fi</string>
     <string name="settings_sync_network_data_only">Solo datos</string>
     <string name="settings_sync_network_hint">El servidor propio y Emberr Cloud solo sincronizan por la red que elijas.</string>
+    <string name="settings_sync_with">Sincronizar con</string>
+    <string name="settings_sync_with_footnote">Solo puede haber una activa a la vez. Emberr te pregunta antes de cambiar.</string>
+    <string name="settings_switch_sync_title">¿Cambiar a %1$s?</string>
+    <string name="settings_switch_sync_failed">No se pudo cambiar. Inténtalo de nuevo.</string>
+    <string name="settings_group_network">Red</string>
+    <string name="settings_group_advanced">Avanzado</string>
+    <string name="settings_self_host_set_up">Configurar servidor</string>
+    <string name="settings_self_host_server_settings">Ajustes del servidor</string>
+    <string name="settings_cloud_log_in">Iniciar sesión o crear cuenta</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">Desconecta el servidor propio para usar la sincronización LAN.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">Cierra sesión en Emberr Cloud para usar la sincronización LAN.</string>
     <string name="settings_lan_sync_paired_desktop">Vinculado. Esta computadora se sincroniza solo cada vez que tu teléfono se conecta por LAN.</string>
     <string name="settings_sync_now">Sincronizar ahora</string>
     <string name="settings_unpair_from_mobile_device">Desvincular del dispositivo móvil</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Desenfoque progresivo</string>
     <string name="settings_top_bar_fade_progressive_color">Color progresivo</string>
     <string name="settings_interface_scale">Escala de la interfaz</string>
-    <string name="settings_interface_scale_hint">Hace todo en la app más grande o más pequeño.</string>
+    <string name="settings_interface_scale_footnote">Tamaño de letra cambia solo el texto. Escala de la interfaz cambia todo, incluidos iconos y espacios.</string>
     <string name="settings_interface_scale_smaller">Más pequeño</string>
     <string name="settings_interface_scale_bigger">Más grande</string>
     <string name="settings_interface_scale_reset">Restablecer al 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12 horas</string>
     <string name="settings_time_format_twenty_four_hour">24 horas</string>
     <string name="settings_first_day_of_week">Primer día de la semana</string>
-    <string name="settings_first_day_of_week_desktop_hint">Es el mismo ajuste que Primer día de la semana en los ajustes del calendario.</string>
     <string name="settings_first_day_of_week_system">Predeterminado del sistema</string>
     <string name="settings_first_day_of_week_saturday">Sábado</string>
     <string name="settings_first_day_of_week_sunday">Domingo</string>
     <string name="settings_first_day_of_week_monday">Lunes</string>
 
     <string name="settings_daily_notes">Notas diarias</string>
-    <string name="settings_daily_notes_hint">Oculta las notas diarias. Las existentes se conservan.</string>
-    <string name="settings_daily_quote">Cita diaria</string>
-    <string name="settings_daily_quote_hint">Muestra una cita en los días vacíos.</string>
+    <string name="settings_daily_notes_off_footnote">Las notas diarias están ocultas. Tus notas existentes se conservan.</string>
+    <string name="settings_daily_quote">Cita en días vacíos</string>
     <string name="settings_open_home_first">Abrir Inicio primero</string>
     <string name="settings_mic_button">Botón de micrófono</string>
     <string name="settings_overview_sidebar_footnote">Accesos directos que se muestran en la barra lateral.</string>
@@ -109,21 +114,16 @@
     <string name="settings_subnote_opening_side_panel">Panel lateral</string>
     <string name="settings_subnote_opening_center_dialog">Diálogo central</string>
     <string name="settings_subnote_opening_full_right_panel">Panel derecho completo</string>
-    <string name="settings_show_scrollbar">Mostrar barra de desplazamiento</string>
-    <string name="settings_show_scrollbar_hint">Muestra barras de desplazamiento en listas, notas y tablas.</string>
+    <string name="settings_show_scrollbar">Mostrar barras de desplazamiento</string>
     <string name="settings_custom_title_bar">Barra de título personalizada</string>
-    <string name="settings_custom_title_bar_hint">Usa la barra de título propia de Emberr. Se aplica tras reiniciar.</string>
     <string name="settings_auto_hide_title_bar">Ocultar barra de título automáticamente</string>
     <string name="settings_auto_hide_title_bar_hint">Muestra la barra de título al señalar el borde superior.</string>
     <string name="settings_restart_to_apply_title">Reinicia para aplicar</string>
-    <string name="settings_restart_to_apply_message">La ventana no puede cambiar entre su propia barra de título y la del escritorio mientras está abierta, así que Emberr debe reiniciarse para aplicarlo. Tu trabajo se guarda mientras escribes, así que puedes reiniciar ahora sin problema.</string>
     <string name="settings_restart_later">Más tarde</string>
     <string name="settings_restart_now">Reiniciar ahora</string>
 
-    <string name="settings_turn_off_ai_features">Desactivar funciones de IA</string>
+    <string name="settings_ai_features">Funciones de IA</string>
     <string name="settings_ai_removing_data">Eliminando modelos, embeddings y claves guardadas…</string>
-    <string name="settings_ai_off_hint">La IA está desactivada. Se eliminaron los modelos y las claves. Los chats se conservan.</string>
-    <string name="settings_ai_on_hint">Oculta el asistente y elimina los modelos y las claves. Los chats se conservan.</string>
     <string name="settings_turn_off_ai_dialog_title">¿Desactivar funciones de IA?</string>
     <string name="settings_turn_off_ai_dialog_message">Elimina los modelos descargados, el índice de búsqueda y las claves de API guardadas. Tus notas y chats se conservan.</string>
     <string name="settings_turn_off">Desactivar</string>
@@ -137,17 +137,15 @@
 
     <string name="settings_keyboard_toolbar">Barra de herramientas del teclado</string>
     <string name="settings_automatic_links">Enlaces automáticos</string>
-    <string name="settings_automatic_links_hint">Convierte direcciones y números en enlaces.</string>
+    <string name="settings_automatic_links_footnote">Las direcciones web, correos y números de teléfono de tus notas se convierten en enlaces.</string>
 
     <string name="settings_faq">Preguntas frecuentes</string>
     <string name="settings_send_feedback">Enviar comentarios</string>
-    <string name="settings_report_issue_or_suggest_feature">Informar de un problema o sugerir una función</string>
     <string name="settings_whats_new">Novedades</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_about_emberr">Acerca de Emberr</string>
 
     <string name="settings_clear_all_data">Borrar todos los datos</string>
-    <string name="settings_clear_all_data_desktop_hint">Elimina todas las notas, recordatorios y adjuntos guardados en este dispositivo. No se puede deshacer.</string>
     <string name="settings_clear_all_data_dialog_title">¿Borrar todos los datos?</string>
     <string name="settings_clear_all_data_dialog_message">Elimina todo lo que hay en este dispositivo. Tus otros dispositivos, el servidor de sincronización y las copias de seguridad no se tocan. </string>
     <string name="settings_clear_data_failed">No se pudieron borrar tus datos. No se eliminó nada.</string>
@@ -265,7 +263,16 @@
     <string name="settings_update_check_now">Buscar actualizaciones</string>
     <string name="settings_update_up_to_date">Actualizado</string>
     <string name="settings_update_new">Nueva</string>
-    <string name="settings_update_failed">Error</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Comprobar</string>
+    <string name="settings_update_checking_short">Comprobando</string>
+    <string name="settings_update_try_again">Intentar de nuevo</string>
+    <string name="settings_update_download">Descargar</string>
+    <string name="settings_update_status_up_to_date">Tienes la versión más reciente</string>
+    <string name="settings_update_status_available">Emberr %1$s está disponible</string>
+    <string name="settings_update_status_downloading">Descargando %1$s · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s está listo. Reinicia para terminar.</string>
+    <string name="settings_update_status_failed">No se pudo comprobar si hay actualizaciones</string>
 
     <string name="settings_export_backup_subtitle">Elige qué guardar.</string>
     <string name="settings_export_backup_select_spaces">Elegir espacios</string>

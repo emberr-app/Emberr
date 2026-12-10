@@ -180,7 +180,7 @@ val desktopModule = module {
         )
     }
     single { com.emberr.domain.sync.LanSyncRunner(get(), get(), get(), get(), get()) }
-    factory { SyncViewModel(get(), get(), get(), get(), get(), get(), get<com.emberr.domain.sync.SyncServerAvailability>().status) }
+    factory { SyncViewModel(get(), get(), get(), get(), get(), get(), lazy { get() }, lazy { get() }, get<com.emberr.domain.sync.SyncServerAvailability>().status) }
 
     // Automatic Backup
     single<BackupRescheduler> { DesktopBackupRescheduler() }

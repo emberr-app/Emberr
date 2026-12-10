@@ -10,6 +10,7 @@ import com.emberr.domain.selfhost.crypto.SecureSyncKeyStorage
 import com.emberr.domain.selfhost.crypto.VaultKeyLock
 import com.emberr.domain.selfhost.webdav.SelfHostServerCredentials
 import com.emberr.domain.selfhost.sync.SelfHostConnectionState
+import com.emberr.domain.selfhost.sync.SelfHostDisconnector
 import com.emberr.domain.selfhost.sync.SelfHostSyncEngine
 import com.emberr.domain.selfhost.sync.SelfHostSyncLog
 import com.emberr.domain.selfhost.sync.SelfHostSyncProgress
@@ -138,6 +139,7 @@ class SelfHostSetupViewModel(
     private val settingsManager: SettingsManager,
     private val foregroundSyncPoller: ForegroundSyncPoller,
     private val selfHostConnectionState: SelfHostConnectionState,
+    private val selfHostDisconnector: SelfHostDisconnector,
     private val syncNetworkRule: SyncNetworkRule
 ) : ViewModel() {
 
@@ -582,15 +584,7 @@ class SelfHostSetupViewModel(
         viewModelScope.launch {
             updateConnected { it.copy(isDisconnecting = true) }
 
-            foregroundSyncPoller.stop()
-            try {
-                selfHostSyncScheduler.cancelAll()
-            } catch (cause: Exception) {
-                SelfHostSyncLog.e("ViewModel: failed to cancel scheduled sync jobs during disconnect", cause)
-            }
-
-            secureSyncKeyStorage.clearAll()
-            selfHostConnectionState.refresh()
+            selfHostDisconnector.disconnect()
 
             _screenState.value = SelfHostScreenState.Unconfigured(freshFormState())
         }

@@ -43,6 +43,8 @@ import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
+import com.emberr.presentation.settings.SettingsSection
+import com.emberr.presentation.settings.settingsSectionNamed
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.LocalMobileMenuScrim
@@ -905,7 +907,7 @@ fun EmberrApp(
                                 )
                             },
                             exitTransition = {
-                                if (targetState.destination.route in listOf(Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                if (targetState.destination.route in listOf(Screen.SettingsPage.route, Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
                                     ExitTransition.None
                                 } else {
                                     slideOutOfContainer(
@@ -915,7 +917,7 @@ fun EmberrApp(
                                 }
                             },
                             popEnterTransition = {
-                                if (initialState.destination.route in listOf(Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                if (initialState.destination.route in listOf(Screen.SettingsPage.route, Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
                                     EnterTransition.None
                                 } else {
                                     slideIntoContainer(
@@ -954,7 +956,66 @@ fun EmberrApp(
                                 onNavigateToAbout = { navController.navigate(Screen.About.route) },
                                 onNavigateToImportNotes = { navController.navigate(Screen.ImportNotes.route) },
                                 onNavigateToKeyboardToolbarSettings = { navController.navigate(Screen.KeyboardToolbarSettings.route) },
-                                onNavigateToColorThemeSettings = { navController.navigate(Screen.ColorThemeSettings.route) }
+                                onNavigateToColorThemeSettings = { navController.navigate(Screen.ColorThemeSettings.route) },
+                                onOpenSection = { section -> navController.navigate(Screen.SettingsPage.createRoute(section)) }
+                            )
+                        }
+
+                        composable(
+                            route = Screen.SettingsPage.route,
+                            arguments = listOf(navArgument("section") { type = NavType.StringType }),
+                            enterTransition = {
+                                slideIntoContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Left,
+                                    tween(300)
+                                )
+                            },
+                            exitTransition = {
+                                if (targetState.destination.route in listOf(Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                    ExitTransition.None
+                                } else {
+                                    slideOutOfContainer(
+                                        AnimatedContentTransitionScope.SlideDirection.Left,
+                                        tween(300)
+                                    )
+                                }
+                            },
+                            popEnterTransition = {
+                                if (initialState.destination.route in listOf(Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                    EnterTransition.None
+                                } else {
+                                    slideIntoContainer(
+                                        AnimatedContentTransitionScope.SlideDirection.Right,
+                                        tween(300)
+                                    )
+                                }
+                            },
+                            popExitTransition = {
+                                slideOutOfContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Right,
+                                    tween(300)
+                                )
+                            }
+                        ) { backStackEntry ->
+                            val settingsHomeEntry = remember(backStackEntry) {
+                                runCatching { navController.getBackStackEntry(Screen.Settings.route) }.getOrDefault(backStackEntry)
+                            }
+                            val section = settingsSectionNamed(backStackEntry.savedStateHandle.get<String>("section"))
+                                ?: SettingsSection.GENERAL
+                            com.emberr.presentation.settings.SettingsScreen(
+                                onNavigateBack = { navController.popBackStack() },
+                                onExportReady = onExportBackup,
+                                onExportMarkdownVaultReady = onExportMarkdownVault,
+                                onRequestBackupFolder = onRequestBackupFolder,
+                                onNavigateToSelfHostSetup = { navController.navigate(Screen.SelfHostSetup.route) },
+                                onNavigateToEmberrCloud = { navController.navigate(Screen.EmberrCloud.route) },
+                                onNavigateToAbout = { navController.navigate(Screen.About.route) },
+                                onNavigateToImportNotes = { navController.navigate(Screen.ImportNotes.route) },
+                                onNavigateToKeyboardToolbarSettings = { navController.navigate(Screen.KeyboardToolbarSettings.route) },
+                                onNavigateToColorThemeSettings = { navController.navigate(Screen.ColorThemeSettings.route) },
+                                section = section,
+                                viewModel = koinViewModel(viewModelStoreOwner = settingsHomeEntry),
+                                syncViewModel = koinViewModel(viewModelStoreOwner = settingsHomeEntry)
                             )
                         }
 

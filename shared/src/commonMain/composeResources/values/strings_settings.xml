@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_home_layout">Home &amp; Layout</string>
+    <string name="settings_section_sync">Sync</string>
+    <string name="settings_section_privacy_security">Privacy &amp; Security</string>
+    <string name="settings_search_placeholder">Search settings</string>
+    <string name="settings_search_no_results">No matching settings</string>
 
     <string name="settings_group_reminders">Reminders</string>
     <string name="settings_group_data_storage">Data &amp; Storage</string>
-    <string name="settings_group_sync_backup">Sync &amp; Backup</string>
     <string name="settings_group_lan_sync">LAN Sync</string>
     <string name="settings_group_security">Security</string>
     <string name="settings_group_editor">Editor</string>
     <string name="settings_group_appearance">Appearance</string>
     <string name="settings_group_date_time">Date &amp; Time</string>
-    <string name="settings_group_layout">Layout</string>
     <string name="settings_group_overview">Overview</string>
     <string name="settings_group_desktop_window">Desktop Window</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">Need Help?</string>
     <string name="settings_group_updates">Updates</string>
     <string name="settings_group_danger_zone">Danger Zone</string>
 
     <string name="settings_unrestricted_background">Unrestricted Background</string>
+    <string name="settings_unrestricted_background_footnote">Lets reminders arrive on time, even when Emberr is in the background.</string>
 
     <string name="settings_import">Import</string>
     <string name="settings_export_backup">Export</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Select Backup Day</string>
 
     <string name="settings_self_host">Self-Host</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Unpair LAN Sync to use Self-Host.</string>
-    <string name="settings_self_host_blocked_by_cloud">Sign out of Emberr Cloud to use Self-Host.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Disconnect Self-Host to use Emberr Cloud.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Unpair LAN Sync to use Emberr Cloud.</string>
     <string name="settings_sync_network_both">Both</string>
     <string name="settings_sync_network_wifi_only">Wi-Fi only</string>
     <string name="settings_sync_network_data_only">Data only</string>
     <string name="settings_sync_network_hint">Self-Host and Emberr Cloud only sync over the network you pick.</string>
+    <string name="settings_sync_with">Sync With</string>
+    <string name="settings_sync_with_footnote">Only one can be on at a time. Emberr asks before switching.</string>
+    <string name="settings_switch_sync_title">Switch to %1$s?</string>
+    <string name="settings_switch_sync_failed">Couldn't switch. Try again.</string>
+    <string name="settings_group_network">Network</string>
+    <string name="settings_group_advanced">Advanced</string>
+    <string name="settings_self_host_set_up">Set Up Server</string>
+    <string name="settings_self_host_server_settings">Server Settings</string>
+    <string name="settings_cloud_log_in">Log In or Create Account</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">Disconnect Self-Host to use LAN Sync.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">Sign out of Emberr Cloud to use LAN Sync.</string>
     <string name="settings_lan_sync_paired_desktop">Paired. This desktop syncs automatically whenever your phone connects over LAN.</string>
     <string name="settings_sync_now">Sync Now</string>
     <string name="settings_unpair_from_mobile_device">Unpair from Mobile Device</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Progressive Blur</string>
     <string name="settings_top_bar_fade_progressive_color">Progressive Color</string>
     <string name="settings_interface_scale">Interface Scale</string>
-    <string name="settings_interface_scale_hint">Makes everything in the app bigger or smaller.</string>
+    <string name="settings_interface_scale_footnote">Font Size changes only text. Interface Scale changes everything, including icons and spacing.</string>
     <string name="settings_interface_scale_smaller">Smaller</string>
     <string name="settings_interface_scale_bigger">Bigger</string>
     <string name="settings_interface_scale_reset">Reset to 100%</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12-hour</string>
     <string name="settings_time_format_twenty_four_hour">24-hour</string>
     <string name="settings_first_day_of_week">First Day of Week</string>
-    <string name="settings_first_day_of_week_desktop_hint">Same setting as First Day of Week in Calendar settings.</string>
     <string name="settings_first_day_of_week_system">System default</string>
     <string name="settings_first_day_of_week_saturday">Saturday</string>
     <string name="settings_first_day_of_week_sunday">Sunday</string>
     <string name="settings_first_day_of_week_monday">Monday</string>
 
     <string name="settings_daily_notes">Daily Notes</string>
-    <string name="settings_daily_notes_hint">Hides daily notes. Existing ones are kept.</string>
-    <string name="settings_daily_quote">Daily Quote</string>
-    <string name="settings_daily_quote_hint">Shows a quote on empty days.</string>
+    <string name="settings_daily_notes_off_footnote">Daily notes are hidden. Your existing ones are kept.</string>
+    <string name="settings_daily_quote">Quote on Empty Days</string>
     <string name="settings_open_home_first">Open Home First</string>
     <string name="settings_mic_button">Mic Button</string>
     <string name="settings_overview_sidebar_footnote">Shortcuts shown in the sidebar.</string>
@@ -109,21 +114,16 @@
     <string name="settings_subnote_opening_side_panel">Side Panel</string>
     <string name="settings_subnote_opening_center_dialog">Center Dialog</string>
     <string name="settings_subnote_opening_full_right_panel">Full Right Panel</string>
-    <string name="settings_show_scrollbar">Show Scrollbar</string>
-    <string name="settings_show_scrollbar_hint">Shows scrollbars in lists, notes and tables.</string>
+    <string name="settings_show_scrollbar">Show Scrollbars</string>
     <string name="settings_custom_title_bar">Custom Title Bar</string>
-    <string name="settings_custom_title_bar_hint">Uses Emberr's own title bar. Applies after restart.</string>
     <string name="settings_auto_hide_title_bar">Auto-hide Title Bar</string>
     <string name="settings_auto_hide_title_bar_hint">Shows the title bar when you point at the top edge.</string>
     <string name="settings_restart_to_apply_title">Restart to apply</string>
-    <string name="settings_restart_to_apply_message">The window cannot switch between its own title bar and the desktop's one while it is open, so Emberr needs to restart to apply this. Unsaved work is saved as you type, so restarting now is safe.</string>
     <string name="settings_restart_later">Later</string>
     <string name="settings_restart_now">Restart Now</string>
 
-    <string name="settings_turn_off_ai_features">Turn Off AI Features</string>
+    <string name="settings_ai_features">AI Features</string>
     <string name="settings_ai_removing_data">Removing models, embeddings and saved keys…</string>
-    <string name="settings_ai_off_hint">AI is off. Models and keys are removed. Chats are kept.</string>
-    <string name="settings_ai_on_hint">Hides the assistant and deletes models and keys. Chats are kept.</string>
     <string name="settings_turn_off_ai_dialog_title">Turn Off AI Features?</string>
     <string name="settings_turn_off_ai_dialog_message">Deletes downloaded models, the search index and saved API keys. Your notes and chats are kept.</string>
     <string name="settings_turn_off">Turn Off</string>
@@ -137,17 +137,15 @@
 
     <string name="settings_keyboard_toolbar">Keyboard Toolbar</string>
     <string name="settings_automatic_links">Automatic Links</string>
-    <string name="settings_automatic_links_hint">Turns addresses and numbers into links.</string>
+    <string name="settings_automatic_links_footnote">Web addresses, emails and phone numbers in your notes become links.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Send Feedback</string>
-    <string name="settings_report_issue_or_suggest_feature">Report an issue or suggest a feature</string>
     <string name="settings_whats_new">What's New</string>
     <string name="settings_privacy_policy">Privacy Policy</string>
     <string name="settings_about_emberr">About Emberr</string>
 
     <string name="settings_clear_all_data">Clear All Data</string>
-    <string name="settings_clear_all_data_desktop_hint">Deletes every note, reminder and attachment stored on this device. This cannot be undone.</string>
     <string name="settings_clear_all_data_dialog_title">Clear All Data?</string>
     <string name="settings_clear_all_data_dialog_message">Deletes everything on this device. Your other devices, sync server and backups are not touched. </string>
     <string name="settings_clear_data_failed">Couldn't clear your data. Nothing was deleted.</string>
@@ -265,7 +263,16 @@
     <string name="settings_update_check_now">Check for updates</string>
     <string name="settings_update_up_to_date">Up to date</string>
     <string name="settings_update_new">New</string>
-    <string name="settings_update_failed">Failed</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Check</string>
+    <string name="settings_update_checking_short">Checking</string>
+    <string name="settings_update_try_again">Try again</string>
+    <string name="settings_update_download">Download</string>
+    <string name="settings_update_status_up_to_date">You're on the latest version</string>
+    <string name="settings_update_status_available">Emberr %1$s is available</string>
+    <string name="settings_update_status_downloading">Downloading %1$s · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s is ready. Restart to finish.</string>
+    <string name="settings_update_status_failed">Couldn't check for updates</string>
 
     <string name="settings_export_backup_subtitle">Choose what to save.</string>
     <string name="settings_export_backup_select_spaces">Select Spaces</string>

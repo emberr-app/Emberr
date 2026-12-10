@@ -3,8 +3,11 @@ package com.emberr.presentation.sync
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.domain.cloud.account.CloudAccountRepository
 import com.emberr.domain.cloud.account.CloudSignInSignal
 import com.emberr.domain.selfhost.sync.SelfHostConnectionState
+import com.emberr.domain.selfhost.sync.SelfHostDisconnector
+import com.emberr.domain.selfhost.sync.SelfHostSyncLog
 import com.emberr.domain.sync.LanSyncRunner
 import com.emberr.domain.sync.LanSyncServerController
 import com.emberr.domain.sync.SyncPairingData
@@ -12,6 +15,7 @@ import com.emberr.domain.sync.SyncPairingState
 import com.emberr.domain.sync.SyncRepository
 import com.emberr.domain.sync.SyncServerStatus
 import com.emberr.domain.util.system.isDesktopPlatform
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -23,6 +27,8 @@ class SyncViewModel(
     private val lanSyncServerController: LanSyncServerController,
     private val lanSyncRunner: LanSyncRunner,
     selfHostConnectionState: SelfHostConnectionState,
+    private val selfHostDisconnector: Lazy<SelfHostDisconnector>,
+    private val cloudAccountRepository: Lazy<CloudAccountRepository>,
     val serverStatus: StateFlow<SyncServerStatus>? = null
 ) : ViewModel() {
 
@@ -104,4 +110,26 @@ class SyncViewModel(
     }
 
     fun triggerManualSync() = lanSyncRunner.triggerManualSync()
+
+    fun disconnectSelfHost(onFailure: () -> Unit) {
+        try {
+            selfHostDisconnector.value.disconnect()
+        } catch (error: Exception) {
+            SelfHostSyncLog.e("Settings: failed to disconnect self-host", error)
+            onFailure()
+        }
+    }
+
+    fun signOutOfCloud(onFailure: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                cloudAccountRepository.value.signOutThisDevice()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                error.printStackTrace()
+                onFailure()
+            }
+        }
+    }
 }

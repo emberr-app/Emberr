@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -31,6 +30,7 @@ import com.emberr.presentation.settings.SettingsActionRow
 import com.emberr.presentation.settings.SettingsDivider
 import com.emberr.presentation.settings.SettingsGroup
 import com.emberr.presentation.settings.SourceCodeMenuBox
+import com.emberr.presentation.shared.components.MobileMenuShape
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.EmberrLogo
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
@@ -47,11 +47,6 @@ import emberr.shared.generated.resources.settings_about_source_code
 import emberr.shared.generated.resources.settings_about_tagline
 import emberr.shared.generated.resources.settings_about_third_party_services
 import emberr.shared.generated.resources.settings_about_title
-import emberr.shared.generated.resources.code
-import emberr.shared.generated.resources.doc_text
-import emberr.shared.generated.resources.documents_stack
-import emberr.shared.generated.resources.info
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val AGPL_LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
@@ -97,28 +92,24 @@ fun AboutScreen(
                 SettingsGroup(title = "Emberr") {
                     AppLicenseNotice()
                     SettingsDivider()
-                    SourceCodeMenuBox(cutoutShape = RectangleShape) { openMenu ->
+                    SourceCodeMenuBox(cutoutShape = MobileMenuShape) { openMenu ->
                         SettingsActionRow(
-                            icon = painterResource(Res.drawable.code),
                             title = stringResource(Res.string.settings_about_source_code),
                             onClick = openMenu
                         )
                     }
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.doc_text),
                         title = "GNU AGPL v3.0",
                         onClick = { uriHandler.openUri(AGPL_LICENSE_URL) }
                     )
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.documents_stack),
                         title = stringResource(Res.string.settings_about_open_source_licenses),
                         onClick = onOpenSourceLicensesClick
                     )
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.info),
                         title = stringResource(Res.string.settings_about_third_party_services),
                         onClick = onThirdPartyServicesClick
                     )

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
+import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.logo_github_outline
 import emberr.shared.generated.resources.logo_reddit_outline
@@ -47,8 +48,6 @@ private val RedditSocialLink = EmberrSocialLink(name = "Reddit", icon = Res.draw
 
 @Composable
 internal fun SettingsFooter() {
-    val uriHandler = LocalUriHandler.current
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -62,13 +61,37 @@ internal fun SettingsFooter() {
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         )
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SocialLinkIcon(link = XSocialLink, onClick = { uriHandler.openUri(X_PROFILE_URL) })
-            SourceCodeMenuBox(cutoutShape = CircleShape) { openMenu ->
-                SocialLinkIcon(link = SourceCodeSocialLink, onClick = openMenu)
-            }
-            SocialLinkIcon(link = RedditSocialLink, onClick = { uriHandler.openUri(REDDIT_COMMUNITY_URL) })
+        SocialLinkIcons(spacing = 12.dp)
+    }
+}
+
+@Composable
+internal fun SettingsSidebarFooter() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(Res.string.settings_footer_support_us),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            maxLines = 1,
+            autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall),
+            modifier = Modifier.padding(start = 12.dp)
+        )
+        Spacer(Modifier.height(6.dp))
+        SocialLinkIcons(spacing = 4.dp, modifier = Modifier.padding(start = 2.dp))
+    }
+}
+
+@Composable
+private fun SocialLinkIcons(spacing: Dp, modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(spacing)) {
+        SocialLinkIcon(link = XSocialLink, onClick = { uriHandler.openUri(X_PROFILE_URL) })
+        SourceCodeMenuBox(cutoutShape = CircleShape) { openMenu ->
+            SocialLinkIcon(link = SourceCodeSocialLink, onClick = openMenu)
         }
+        SocialLinkIcon(link = RedditSocialLink, onClick = { uriHandler.openUri(REDDIT_COMMUNITY_URL) })
     }
 }
 

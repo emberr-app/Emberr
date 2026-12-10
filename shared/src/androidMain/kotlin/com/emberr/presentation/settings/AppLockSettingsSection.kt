@@ -34,11 +34,7 @@ import emberr.shared.generated.resources.settings_group_security
 import emberr.shared.generated.resources.settings_screen_security
 import emberr.shared.generated.resources.settings_screen_security_hint
 import emberr.shared.generated.resources.settings_screen_security_hint_with_screenshots
-import emberr.shared.generated.resources.eye_closed
-import emberr.shared.generated.resources.lock_keyhole2
-import emberr.shared.generated.resources.timer_reset
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -73,7 +69,6 @@ actual fun AppLockSettingsSection() {
 
     SettingsGroup(title = stringResource(Res.string.settings_group_security)) {
         SettingsToggleRow(
-            icon = painterResource(Res.drawable.lock_keyhole2),
             title = stringResource(Res.string.settings_app_lock),
             isChecked = isAppLockOn,
             onCheckedChange = ::changeAppLock
@@ -87,7 +82,6 @@ actual fun AppLockSettingsSection() {
             Column(modifier = Modifier.fillMaxWidth()) {
                 SettingsDivider()
                 SettingsChoiceRow(
-                    icon = painterResource(Res.drawable.timer_reset),
                     title = stringResource(Res.string.settings_auto_lock),
                     value = autoLockDelayLabel(autoLockDelay),
                     choices = AutoLockDelay.entries.map { delay ->
@@ -100,13 +94,15 @@ actual fun AppLockSettingsSection() {
                 )
             }
         }
+    }
 
-        SettingsDivider()
+    SettingsGroup(
+        title = null,
+        footnote = stringResource(screenSecurityFootnoteResource)
+    ) {
         SettingsToggleRow(
-            icon = painterResource(Res.drawable.eye_closed),
             title = stringResource(Res.string.settings_screen_security),
             isChecked = isScreenSecurityOn,
-            subtitle = stringResource(screenSecurityFootnoteResource),
             onCheckedChange = appLockManager::changeScreenSecurity
         )
     }

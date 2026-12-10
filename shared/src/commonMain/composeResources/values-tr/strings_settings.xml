@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_general">Genel</string>
+    <string name="settings_section_home_layout">Ana sayfa ve düzen</string>
+    <string name="settings_section_sync">Eşitleme</string>
+    <string name="settings_section_privacy_security">Gizlilik ve güvenlik</string>
+    <string name="settings_search_placeholder">Ayarlarda ara</string>
+    <string name="settings_search_no_results">Eşleşen ayar yok</string>
 
     <string name="settings_group_reminders">Anımsatıcılar</string>
     <string name="settings_group_data_storage">Veri ve depolama</string>
-    <string name="settings_group_sync_backup">Eşitleme ve yedek</string>
     <string name="settings_group_lan_sync">LAN eşitleme</string>
     <string name="settings_group_security">Güvenlik</string>
     <string name="settings_group_editor">Düzenleyici</string>
     <string name="settings_group_appearance">Görünüm</string>
     <string name="settings_group_date_time">Tarih ve saat</string>
-    <string name="settings_group_layout">Düzen</string>
     <string name="settings_group_overview">Genel bakış</string>
     <string name="settings_group_desktop_window">Masaüstü penceresi</string>
     <string name="settings_group_ai">Yapay zeka</string>
-    <string name="settings_group_need_help">Yardım mı lazım?</string>
     <string name="settings_group_updates">Güncellemeler</string>
     <string name="settings_group_danger_zone">Tehlikeli bölge</string>
 
     <string name="settings_unrestricted_background">Kısıtlamasız arka plan</string>
+    <string name="settings_unrestricted_background_footnote">Emberr arka plandayken bile anımsatıcıların zamanında gelmesini sağlar.</string>
 
     <string name="settings_import">İçe aktar</string>
     <string name="settings_export_backup">Dışa aktar</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">Yedekleme gününü seçin</string>
 
     <string name="settings_self_host">Kendi sunucunuz</string>
-    <string name="settings_self_host_blocked_by_lan_sync">Kendi sunucunuzu kullanmak için LAN eşitleme eşlemesini kaldırın.</string>
-    <string name="settings_self_host_blocked_by_cloud">Kendi sunucunuzu kullanmak için Emberr Cloud oturumunu kapatın.</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Emberr Cloud'u kullanmak için Kendi sunucunuz bağlantısını kesin.</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Emberr Cloud'u kullanmak için LAN eşitleme eşlemesini kaldırın.</string>
     <string name="settings_sync_network_both">Her ikisi</string>
     <string name="settings_sync_network_wifi_only">Yalnızca Wi-Fi</string>
     <string name="settings_sync_network_data_only">Yalnızca mobil veri</string>
     <string name="settings_sync_network_hint">Kendi sunucunuz ve Emberr Cloud yalnızca seçtiğiniz ağ üzerinden eşitler.</string>
+    <string name="settings_sync_with">Eşitleme yöntemi</string>
+    <string name="settings_sync_with_footnote">Aynı anda yalnızca biri açık olabilir. Emberr geçiş yapmadan önce sorar.</string>
+    <string name="settings_switch_sync_title">%1$s yöntemine geçilsin mi?</string>
+    <string name="settings_switch_sync_failed">Geçiş yapılamadı. Tekrar deneyin.</string>
+    <string name="settings_group_network">Ağ</string>
+    <string name="settings_group_advanced">Gelişmiş</string>
+    <string name="settings_self_host_set_up">Sunucuyu kur</string>
+    <string name="settings_self_host_server_settings">Sunucu ayarları</string>
+    <string name="settings_cloud_log_in">Giriş yap veya hesap oluştur</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">LAN eşitlemeyi kullanmak için Kendi sunucunuz bağlantısını kesin.</string>
-    <string name="settings_lan_sync_blocked_by_cloud">LAN eşitlemeyi kullanmak için Emberr Cloud oturumunu kapatın.</string>
     <string name="settings_lan_sync_paired_desktop">Eşlendi. Telefonunuz LAN üzerinden bağlandığında bu masaüstü otomatik olarak eşitlenir.</string>
     <string name="settings_sync_now">Şimdi eşitle</string>
     <string name="settings_unpair_from_mobile_device">Mobil cihazla eşlemeyi kaldır</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">Kademeli bulanık</string>
     <string name="settings_top_bar_fade_progressive_color">Kademeli renk</string>
     <string name="settings_interface_scale">Arayüz ölçeği</string>
-    <string name="settings_interface_scale_hint">Uygulamadaki her şeyi büyütür veya küçültür.</string>
+    <string name="settings_interface_scale_footnote">Yazı boyutu yalnızca metni değiştirir. Arayüz ölçeği simgeler ve boşluklar dahil her şeyi değiştirir.</string>
     <string name="settings_interface_scale_smaller">Daha küçük</string>
     <string name="settings_interface_scale_bigger">Daha büyük</string>
     <string name="settings_interface_scale_reset">%100'e sıfırla</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12 saat</string>
     <string name="settings_time_format_twenty_four_hour">24 saat</string>
     <string name="settings_first_day_of_week">Haftanın ilk günü</string>
-    <string name="settings_first_day_of_week_desktop_hint">Takvim ayarlarındaki Haftanın ilk günü ile aynı ayardır.</string>
     <string name="settings_first_day_of_week_system">Sistem varsayılanı</string>
     <string name="settings_first_day_of_week_saturday">Cumartesi</string>
     <string name="settings_first_day_of_week_sunday">Pazar</string>
     <string name="settings_first_day_of_week_monday">Pazartesi</string>
 
     <string name="settings_daily_notes">Günlük notlar</string>
-    <string name="settings_daily_notes_hint">Günlük notları gizler. Mevcut notlar korunur.</string>
-    <string name="settings_daily_quote">Günün sözü</string>
-    <string name="settings_daily_quote_hint">Boş günlerde bir söz gösterir.</string>
+    <string name="settings_daily_notes_off_footnote">Günlük notlar gizli. Mevcut notlarınız korunur.</string>
+    <string name="settings_daily_quote">Boş günlerde söz</string>
     <string name="settings_open_home_first">Önce Ana sayfayı aç</string>
     <string name="settings_mic_button">Mikrofon düğmesi</string>
     <string name="settings_overview_sidebar_footnote">Kenar çubuğunda gösterilen kısayollar.</string>
@@ -109,21 +114,16 @@
     <string name="settings_subnote_opening_side_panel">Yan panel</string>
     <string name="settings_subnote_opening_center_dialog">Ortada pencere</string>
     <string name="settings_subnote_opening_full_right_panel">Tam sağ panel</string>
-    <string name="settings_show_scrollbar">Kaydırma çubuğunu göster</string>
-    <string name="settings_show_scrollbar_hint">Listelerde, notlarda ve tablolarda kaydırma çubuklarını gösterir.</string>
+    <string name="settings_show_scrollbar">Kaydırma çubuklarını göster</string>
     <string name="settings_custom_title_bar">Özel başlık çubuğu</string>
-    <string name="settings_custom_title_bar_hint">Emberr'ın kendi başlık çubuğunu kullanır. Yeniden başlatınca geçerli olur.</string>
     <string name="settings_auto_hide_title_bar">Başlık çubuğunu otomatik gizle</string>
     <string name="settings_auto_hide_title_bar_hint">İmleci üst kenara getirdiğinizde başlık çubuğunu gösterir.</string>
     <string name="settings_restart_to_apply_title">Uygulamak için yeniden başlatın</string>
-    <string name="settings_restart_to_apply_message">Pencere açıkken kendi başlık çubuğu ile masaüstünün başlık çubuğu arasında geçiş yapamaz, bu yüzden bunu uygulamak için Emberr'ın yeniden başlaması gerekiyor. Çalışmalarınız yazarken kaydedilir, bu yüzden şimdi yeniden başlatmak güvenlidir.</string>
     <string name="settings_restart_later">Daha sonra</string>
     <string name="settings_restart_now">Şimdi yeniden başlat</string>
 
-    <string name="settings_turn_off_ai_features">Yapay zeka özelliklerini kapat</string>
+    <string name="settings_ai_features">Yapay zeka özellikleri</string>
     <string name="settings_ai_removing_data">Modeller, gömmeler ve kayıtlı anahtarlar kaldırılıyor…</string>
-    <string name="settings_ai_off_hint">Yapay zeka kapalı. Modeller ve anahtarlar kaldırıldı. Sohbetler korunur.</string>
-    <string name="settings_ai_on_hint">Asistanı gizler, modelleri ve anahtarları siler. Sohbetler korunur.</string>
     <string name="settings_turn_off_ai_dialog_title">Yapay zeka özellikleri kapatılsın mı?</string>
     <string name="settings_turn_off_ai_dialog_message">İndirilen modelleri, arama dizinini ve kayıtlı API anahtarlarını siler. Notlarınız ve sohbetleriniz korunur.</string>
     <string name="settings_turn_off">Kapat</string>
@@ -137,17 +137,15 @@
 
     <string name="settings_keyboard_toolbar">Klavye araç çubuğu</string>
     <string name="settings_automatic_links">Otomatik bağlantılar</string>
-    <string name="settings_automatic_links_hint">Adresleri ve numaraları bağlantıya dönüştürür.</string>
+    <string name="settings_automatic_links_footnote">Notlarınızdaki web adresleri, e-postalar ve telefon numaraları bağlantıya dönüşür.</string>
 
     <string name="settings_faq">SSS</string>
     <string name="settings_send_feedback">Geri bildirim gönder</string>
-    <string name="settings_report_issue_or_suggest_feature">Sorun bildir veya özellik öner</string>
     <string name="settings_whats_new">Yenilikler</string>
     <string name="settings_privacy_policy">Gizlilik politikası</string>
     <string name="settings_about_emberr">Emberr hakkında</string>
 
     <string name="settings_clear_all_data">Tüm verileri temizle</string>
-    <string name="settings_clear_all_data_desktop_hint">Bu cihazda saklanan tüm notları, anımsatıcıları ve ekleri siler. Bu işlem geri alınamaz.</string>
     <string name="settings_clear_all_data_dialog_title">Tüm veriler temizlensin mi?</string>
     <string name="settings_clear_all_data_dialog_message">Bu cihazdaki her şeyi siler. Diğer cihazlarınıza, eşitleme sunucunuza ve yedeklerinize dokunulmaz. </string>
     <string name="settings_clear_data_failed">Verileriniz temizlenemedi. Hiçbir şey silinmedi.</string>
@@ -265,7 +263,16 @@
     <string name="settings_update_check_now">Güncellemeleri denetle</string>
     <string name="settings_update_up_to_date">Güncel</string>
     <string name="settings_update_new">Yeni</string>
-    <string name="settings_update_failed">Başarısız</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">Denetle</string>
+    <string name="settings_update_checking_short">Denetleniyor</string>
+    <string name="settings_update_try_again">Yeniden dene</string>
+    <string name="settings_update_download">İndir</string>
+    <string name="settings_update_status_up_to_date">En son sürümü kullanıyorsunuz</string>
+    <string name="settings_update_status_available">Emberr %1$s çıktı</string>
+    <string name="settings_update_status_downloading">%1$s indiriliyor · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s hazır. Tamamlamak için yeniden başlatın.</string>
+    <string name="settings_update_status_failed">Güncellemeler denetlenemedi</string>
 
     <string name="settings_export_backup_subtitle">Neyin kaydedileceğini seçin.</string>
     <string name="settings_export_backup_select_spaces">Alanları seçin</string>

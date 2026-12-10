@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">सेटिंग</string>
+    <string name="settings_section_general">सामान्य</string>
+    <string name="settings_section_home_layout">होम और लेआउट</string>
+    <string name="settings_section_sync">सिंक</string>
+    <string name="settings_section_privacy_security">गोपनीयता और सुरक्षा</string>
+    <string name="settings_search_placeholder">सेटिंग खोजें</string>
+    <string name="settings_search_no_results">कोई मिलती-जुलती सेटिंग नहीं</string>
 
     <string name="settings_group_reminders">रिमाइंडर</string>
     <string name="settings_group_data_storage">डेटा और स्टोरेज</string>
-    <string name="settings_group_sync_backup">सिंक और बैकअप</string>
     <string name="settings_group_lan_sync">LAN सिंक</string>
     <string name="settings_group_security">सुरक्षा</string>
     <string name="settings_group_editor">एडिटर</string>
     <string name="settings_group_appearance">रूप-रंग</string>
     <string name="settings_group_date_time">तारीख और समय</string>
-    <string name="settings_group_layout">लेआउट</string>
     <string name="settings_group_overview">ओवरव्यू</string>
     <string name="settings_group_desktop_window">डेस्कटॉप विंडो</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">मदद चाहिए?</string>
     <string name="settings_group_updates">अपडेट</string>
     <string name="settings_group_danger_zone">खतरे वाला क्षेत्र</string>
 
     <string name="settings_unrestricted_background">बैकग्राउंड पर कोई रोक नहीं</string>
+    <string name="settings_unrestricted_background_footnote">Emberr बैकग्राउंड में हो, तब भी रिमाइंडर समय पर आते हैं।</string>
 
     <string name="settings_import">इंपोर्ट करें</string>
     <string name="settings_export_backup">एक्सपोर्ट करें</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">बैकअप का दिन चुनें</string>
 
     <string name="settings_self_host">अपना सर्वर</string>
-    <string name="settings_self_host_blocked_by_lan_sync">अपना सर्वर इस्तेमाल करने के लिए LAN सिंक अनपेयर करें।</string>
-    <string name="settings_self_host_blocked_by_cloud">अपना सर्वर इस्तेमाल करने के लिए Emberr Cloud से साइन आउट करें।</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Emberr Cloud इस्तेमाल करने के लिए अपना सर्वर डिस्कनेक्ट करें।</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Emberr Cloud इस्तेमाल करने के लिए LAN सिंक अनपेयर करें।</string>
     <string name="settings_sync_network_both">दोनों</string>
     <string name="settings_sync_network_wifi_only">सिर्फ़ Wi-Fi</string>
     <string name="settings_sync_network_data_only">सिर्फ़ मोबाइल डेटा</string>
     <string name="settings_sync_network_hint">अपना सर्वर और Emberr Cloud सिर्फ़ आपके चुने नेटवर्क पर सिंक करते हैं।</string>
+    <string name="settings_sync_with">सिंक का तरीका</string>
+    <string name="settings_sync_with_footnote">एक समय में सिर्फ़ एक चालू रह सकता है। बदलने से पहले Emberr आपसे पूछता है।</string>
+    <string name="settings_switch_sync_title">%1$s पर स्विच करें?</string>
+    <string name="settings_switch_sync_failed">बदला नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="settings_group_network">नेटवर्क</string>
+    <string name="settings_group_advanced">एडवांस्ड</string>
+    <string name="settings_self_host_set_up">सर्वर सेट अप करें</string>
+    <string name="settings_self_host_server_settings">सर्वर सेटिंग</string>
+    <string name="settings_cloud_log_in">लॉग इन करें या अकाउंट बनाएँ</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">LAN सिंक इस्तेमाल करने के लिए अपना सर्वर डिस्कनेक्ट करें।</string>
-    <string name="settings_lan_sync_blocked_by_cloud">LAN सिंक इस्तेमाल करने के लिए Emberr Cloud से साइन आउट करें।</string>
     <string name="settings_lan_sync_paired_desktop">पेयर हो गया। जब भी आपका फ़ोन LAN पर जुड़ता है, यह डेस्कटॉप अपने-आप सिंक हो जाता है।</string>
     <string name="settings_sync_now">अभी सिंक करें</string>
     <string name="settings_unpair_from_mobile_device">मोबाइल डिवाइस से अनपेयर करें</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">धीरे-धीरे धुंधला</string>
     <string name="settings_top_bar_fade_progressive_color">धीरे-धीरे रंग</string>
     <string name="settings_interface_scale">इंटरफ़ेस स्केल</string>
-    <string name="settings_interface_scale_hint">ऐप में सब कुछ बड़ा या छोटा करता है।</string>
+    <string name="settings_interface_scale_footnote">फ़ॉन्ट साइज़ सिर्फ़ टेक्स्ट बदलता है। इंटरफ़ेस स्केल आइकन और जगह समेत सब कुछ बदलता है।</string>
     <string name="settings_interface_scale_smaller">छोटा</string>
     <string name="settings_interface_scale_bigger">बड़ा</string>
     <string name="settings_interface_scale_reset">100% पर रीसेट करें</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12-घंटे</string>
     <string name="settings_time_format_twenty_four_hour">24-घंटे</string>
     <string name="settings_first_day_of_week">हफ़्ते का पहला दिन</string>
-    <string name="settings_first_day_of_week_desktop_hint">कैलेंडर सेटिंग में हफ़्ते का पहला दिन वाली ही सेटिंग।</string>
     <string name="settings_first_day_of_week_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="settings_first_day_of_week_saturday">शनिवार</string>
     <string name="settings_first_day_of_week_sunday">रविवार</string>
     <string name="settings_first_day_of_week_monday">सोमवार</string>
 
     <string name="settings_daily_notes">दैनिक नोट</string>
-    <string name="settings_daily_notes_hint">दैनिक नोट छिपाता है। मौजूदा नोट बने रहते हैं।</string>
-    <string name="settings_daily_quote">दैनिक विचार</string>
-    <string name="settings_daily_quote_hint">खाली दिनों पर एक विचार दिखाता है।</string>
+    <string name="settings_daily_notes_off_footnote">दैनिक नोट छिपे हुए हैं। आपके मौजूदा नोट बने रहते हैं।</string>
+    <string name="settings_daily_quote">खाली दिनों पर विचार</string>
     <string name="settings_open_home_first">पहले होम खोलें</string>
     <string name="settings_mic_button">माइक बटन</string>
     <string name="settings_overview_sidebar_footnote">साइडबार में दिखने वाले शॉर्टकट।</string>
@@ -110,20 +115,15 @@
     <string name="settings_subnote_opening_center_dialog">बीच में डायलॉग</string>
     <string name="settings_subnote_opening_full_right_panel">पूरा दायाँ पैनल</string>
     <string name="settings_show_scrollbar">स्क्रॉलबार दिखाएँ</string>
-    <string name="settings_show_scrollbar_hint">सूचियों, नोट और तालिकाओं में स्क्रॉलबार दिखाता है।</string>
     <string name="settings_custom_title_bar">कस्टम टाइटल बार</string>
-    <string name="settings_custom_title_bar_hint">Emberr का अपना टाइटल बार इस्तेमाल करता है। दोबारा शुरू करने के बाद लागू होता है।</string>
     <string name="settings_auto_hide_title_bar">टाइटल बार अपने-आप छिपाएँ</string>
     <string name="settings_auto_hide_title_bar_hint">ऊपरी किनारे पर पॉइंटर ले जाने पर टाइटल बार दिखाता है।</string>
     <string name="settings_restart_to_apply_title">लागू करने के लिए दोबारा शुरू करें</string>
-    <string name="settings_restart_to_apply_message">विंडो खुली रहते हुए अपने टाइटल बार और डेस्कटॉप के टाइटल बार के बीच नहीं बदल सकती, इसलिए इसे लागू करने के लिए Emberr को दोबारा शुरू होना होगा। आपका काम टाइप करते समय ही सेव हो जाता है, इसलिए अभी दोबारा शुरू करना सुरक्षित है।</string>
     <string name="settings_restart_later">बाद में</string>
     <string name="settings_restart_now">अभी दोबारा शुरू करें</string>
 
-    <string name="settings_turn_off_ai_features">AI सुविधाएँ बंद करें</string>
+    <string name="settings_ai_features">AI सुविधाएँ</string>
     <string name="settings_ai_removing_data">मॉडल, एम्बेडिंग और सेव की गई की हटाई जा रही हैं…</string>
-    <string name="settings_ai_off_hint">AI बंद है। मॉडल और की हटा दी गई हैं। चैट बनी रहती हैं।</string>
-    <string name="settings_ai_on_hint">असिस्टेंट छिपाता है और मॉडल व की मिटा देता है। चैट बनी रहती हैं।</string>
     <string name="settings_turn_off_ai_dialog_title">AI सुविधाएँ बंद करें?</string>
     <string name="settings_turn_off_ai_dialog_message">डाउनलोड किए गए मॉडल, सर्च इंडेक्स और सेव की गई API की मिटा देता है। आपके नोट और चैट बने रहते हैं।</string>
     <string name="settings_turn_off">बंद करें</string>
@@ -137,17 +137,15 @@
 
     <string name="settings_keyboard_toolbar">कीबोर्ड टूलबार</string>
     <string name="settings_automatic_links">स्वचालित लिंक</string>
-    <string name="settings_automatic_links_hint">पतों और नंबरों को लिंक बनाता है।</string>
+    <string name="settings_automatic_links_footnote">आपके नोट में वेब पते, ईमेल और फ़ोन नंबर लिंक बन जाते हैं।</string>
 
     <string name="settings_faq">अक्सर पूछे जाने वाले सवाल</string>
     <string name="settings_send_feedback">फ़ीडबैक भेजें</string>
-    <string name="settings_report_issue_or_suggest_feature">समस्या रिपोर्ट करें या नई सुविधा सुझाएं</string>
     <string name="settings_whats_new">नया क्या है</string>
     <string name="settings_privacy_policy">प्राइवेसी पॉलिसी</string>
     <string name="settings_about_emberr">Emberr के बारे में</string>
 
     <string name="settings_clear_all_data">सारा डेटा साफ़ करें</string>
-    <string name="settings_clear_all_data_desktop_hint">इस डिवाइस पर रखे हर नोट, रिमाइंडर और अटैचमेंट को मिटा देता है। इसे वापस नहीं किया जा सकता।</string>
     <string name="settings_clear_all_data_dialog_title">सारा डेटा साफ़ करें?</string>
     <string name="settings_clear_all_data_dialog_message">इस डिवाइस पर सब कुछ मिटा देता है। आपके दूसरे डिवाइस, सिंक सर्वर और बैकअप नहीं छुए जाते। </string>
     <string name="settings_clear_data_failed">आपका डेटा साफ़ नहीं हो सका। कुछ भी नहीं मिटाया गया।</string>
@@ -265,7 +263,16 @@
     <string name="settings_update_check_now">अपडेट जाँचें</string>
     <string name="settings_update_up_to_date">अप टू डेट</string>
     <string name="settings_update_new">नया</string>
-    <string name="settings_update_failed">विफल</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">जाँचें</string>
+    <string name="settings_update_checking_short">जाँच हो रही है</string>
+    <string name="settings_update_try_again">फिर से कोशिश करें</string>
+    <string name="settings_update_download">डाउनलोड करें</string>
+    <string name="settings_update_status_up_to_date">आप नवीनतम वर्शन इस्तेमाल कर रहे हैं</string>
+    <string name="settings_update_status_available">Emberr %1$s उपलब्ध है</string>
+    <string name="settings_update_status_downloading">%1$s डाउनलोड हो रहा है · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$s तैयार है। पूरा करने के लिए रीस्टार्ट करें।</string>
+    <string name="settings_update_status_failed">अपडेट की जाँच नहीं हो सकी</string>
 
     <string name="settings_export_backup_subtitle">चुनें कि क्या सेव करना है।</string>
     <string name="settings_export_backup_select_spaces">स्पेस चुनें</string>

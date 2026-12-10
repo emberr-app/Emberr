@@ -45,6 +45,7 @@ import com.emberr.domain.credentials.PasswordGeneratorOptionsStore
 import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.credentials.SecureCredentialKeyStorage
 import com.emberr.domain.selfhost.sync.ForegroundSyncPoller
+import com.emberr.domain.selfhost.sync.SelfHostDisconnector
 import com.emberr.domain.selfhost.sync.SelfHostSyncEngine
 import com.emberr.domain.sync.SyncNetworkRule
 import com.emberr.domain.selfhost.webdav.WebDavSyncClient
@@ -599,6 +600,14 @@ val sharedModule = module {
         )
     }
     single { SyncNetworkRule(settingsManager = get(), meteredNetworkChecker = get()) }
+    single {
+        SelfHostDisconnector(
+            foregroundSyncPoller = get(),
+            selfHostSyncScheduler = get(),
+            secureSyncKeyStorage = get(),
+            selfHostConnectionState = get()
+        )
+    }
 
     single { VaultKeyLock(keyDerivationManager = get(), syncEncryptionManager = get()) }
     single {
@@ -766,6 +775,7 @@ val sharedModule = module {
             settingsManager = get(),
             foregroundSyncPoller = get(),
             selfHostConnectionState = get(),
+            selfHostDisconnector = get(),
             syncNetworkRule = get()
         )
     }

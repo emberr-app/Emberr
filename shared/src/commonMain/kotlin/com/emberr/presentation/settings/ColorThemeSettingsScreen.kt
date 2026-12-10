@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -58,7 +57,6 @@ import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.ui.theme.ColorThemePreference
 import com.emberr.ui.theme.FULL_STRENGTH_PERCENT
-import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureArea
 import com.emberr.ui.theme.ThemePreference
 import com.emberr.ui.theme.availableColorThemes
@@ -87,13 +85,6 @@ import emberr.shared.generated.resources.settings_theme_strength
 import emberr.shared.generated.resources.settings_theme_text_and_icons
 import emberr.shared.generated.resources.settings_theme_text_and_icons_hint
 import emberr.shared.generated.resources.check
-import emberr.shared.generated.resources.moon_cloud
-import emberr.shared.generated.resources.paper_texture
-import emberr.shared.generated.resources.show_on
-import emberr.shared.generated.resources.sun
-import emberr.shared.generated.resources.text_type
-import emberr.shared.generated.resources.texture_strength
-import emberr.shared.generated.resources.theme_strength
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -149,9 +140,8 @@ fun ColorThemeSettingsScreen(
             )
         ) {
             item(key = "mode") {
-                SettingsGroup(title = stringResource(Res.string.settings_theme_mode)) {
+                SettingsGroup(title = null) {
                     SettingsChoiceRow(
-                        icon = painterResource(if (LocalAppIsDark.current) Res.drawable.moon_cloud else Res.drawable.sun),
                         title = stringResource(Res.string.settings_theme_mode),
                         value = selectedThemeMode.label(),
                         choices = ThemePreference.entries.map { option ->
@@ -167,7 +157,6 @@ fun ColorThemeSettingsScreen(
                 item(key = "strength") {
                     SettingsGroup(title = stringResource(Res.string.settings_theme_group_strength)) {
                         PercentSliderRow(
-                            icon = painterResource(Res.drawable.theme_strength),
                             title = stringResource(Res.string.settings_theme_strength),
                             percent = colorThemeStrength,
                             onPercentChange = { newStrength ->
@@ -179,24 +168,26 @@ fun ColorThemeSettingsScreen(
             }
 
             item(key = "text_and_icons") {
-                SettingsGroup(title = stringResource(Res.string.settings_theme_group_text_and_icons)) {
+                SettingsGroup(
+                    title = stringResource(Res.string.settings_theme_group_text_and_icons),
+                    footnote = stringResource(Res.string.settings_theme_text_and_icons_hint)
+                ) {
                     SettingsToggleRow(
-                        icon = painterResource(Res.drawable.text_type),
                         title = stringResource(Res.string.settings_theme_text_and_icons),
                         isChecked = themedTextAndIcons,
-                        subtitle = stringResource(Res.string.settings_theme_text_and_icons_hint),
                         onCheckedChange = { viewModel.setThemedTextAndIcons(it) }
                     )
                 }
             }
 
             item(key = "texture") {
-                SettingsGroup(title = stringResource(Res.string.settings_theme_group_texture)) {
+                SettingsGroup(
+                    title = stringResource(Res.string.settings_theme_group_texture),
+                    footnote = stringResource(Res.string.settings_paper_texture_hint)
+                ) {
                     SettingsToggleRow(
-                        icon = painterResource(Res.drawable.paper_texture),
                         title = stringResource(Res.string.settings_paper_texture),
                         isChecked = paperTextureEnabled,
-                        subtitle = stringResource(Res.string.settings_paper_texture_hint),
                         onCheckedChange = { viewModel.setPaperTextureEnabled(it) }
                     )
                     if (paperTextureEnabled) {
@@ -211,7 +202,6 @@ fun ColorThemeSettingsScreen(
                         )
                         SettingsDivider()
                         PercentSliderRow(
-                            icon = painterResource(Res.drawable.texture_strength),
                             title = stringResource(Res.string.settings_texture_strength),
                             percent = paperTextureStrength,
                             onPercentChange = { newStrength ->
@@ -297,8 +287,6 @@ private fun PaperTextureAreasRow(
 
     if (isDesktopPlatform) {
         Row(modifier = Modifier.fillMaxWidth().settingsRowSize(), verticalAlignment = Alignment.CenterVertically) {
-            SettingsRowIcon(icon = painterResource(Res.drawable.show_on))
-            Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(Res.string.settings_paper_texture_show_on),
                 style = MaterialTheme.typography.bodyLarge,
@@ -313,7 +301,6 @@ private fun PaperTextureAreasRow(
         }
     } else {
         SettingsActionRow(
-            icon = painterResource(Res.drawable.show_on),
             title = stringResource(Res.string.settings_paper_texture_show_on),
             trailingLabel = paperTextureAreasLabel(areas),
             onClick = { isMenuOpen = true }
@@ -340,15 +327,12 @@ private fun PaperTextureAreasRow(
 
 @Composable
 private fun PercentSliderRow(
-    icon: Painter,
     title: String,
     percent: Int,
     onPercentChange: (Int) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth().settingsRowSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SettingsRowIcon(icon = icon)
-            Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,

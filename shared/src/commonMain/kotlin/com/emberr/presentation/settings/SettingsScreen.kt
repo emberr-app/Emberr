@@ -16,20 +16,20 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -71,6 +71,9 @@ import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.EmberrFloatingSearchBar
+import com.emberr.presentation.shared.components.EmberrSidebarSearchBar
+import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.LocalSitsOnCard
@@ -86,8 +89,10 @@ import com.emberr.presentation.shared.components.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.emberrControlContainerColor
 import com.emberr.presentation.shared.components.SelectedOptionBackground
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
+import com.emberr.presentation.shared.components.shrinkToFitOneLine
 import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.presentation.sync.SyncPairingDialog
 import com.emberr.presentation.sync.SyncScannerDialog
@@ -113,6 +118,10 @@ import com.emberr.domain.util.time.timeFormatPreferenceNamed
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import com.emberr.presentation.home.overview.OverviewSection
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.check
+import emberr.shared.generated.resources.cloud_account
+import emberr.shared.generated.resources.cloud_sign_out
+import emberr.shared.generated.resources.cloud_sign_out_of_this_device_message
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_close
@@ -122,15 +131,15 @@ import emberr.shared.generated.resources.common_on
 import emberr.shared.generated.resources.common_percent_value
 import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.common_version_label
-import emberr.shared.generated.resources.settings_about_emberr
-import emberr.shared.generated.resources.settings_ai_off_hint
-import emberr.shared.generated.resources.settings_ai_on_hint
+import emberr.shared.generated.resources.selfhost_disconnect
+import emberr.shared.generated.resources.selfhost_disconnect_message
+import emberr.shared.generated.resources.settings_ai_features
 import emberr.shared.generated.resources.settings_ai_removing_data
 import emberr.shared.generated.resources.settings_auto_hide_title_bar
 import emberr.shared.generated.resources.settings_auto_hide_title_bar_hint
 import emberr.shared.generated.resources.settings_automatic_backups
 import emberr.shared.generated.resources.settings_automatic_links
-import emberr.shared.generated.resources.settings_automatic_links_hint
+import emberr.shared.generated.resources.settings_automatic_links_footnote
 import emberr.shared.generated.resources.settings_backup_day
 import emberr.shared.generated.resources.settings_backup_frequency_daily
 import emberr.shared.generated.resources.settings_backup_frequency_weekly
@@ -138,26 +147,20 @@ import emberr.shared.generated.resources.settings_backup_location
 import emberr.shared.generated.resources.settings_backup_location_change
 import emberr.shared.generated.resources.settings_backup_time
 import emberr.shared.generated.resources.settings_clear_all_data
-import emberr.shared.generated.resources.settings_clear_all_data_desktop_hint
 import emberr.shared.generated.resources.settings_clear_all_data_dialog_message
 import emberr.shared.generated.resources.settings_clear_all_data_dialog_title
-import emberr.shared.generated.resources.settings_cloud_blocked_by_lan_sync
-import emberr.shared.generated.resources.settings_cloud_blocked_by_self_host
+import emberr.shared.generated.resources.settings_cloud_log_in
 import emberr.shared.generated.resources.settings_custom_title_bar
-import emberr.shared.generated.resources.settings_custom_title_bar_hint
 import emberr.shared.generated.resources.settings_daily_notes
-import emberr.shared.generated.resources.settings_daily_notes_hint
+import emberr.shared.generated.resources.settings_daily_notes_off_footnote
 import emberr.shared.generated.resources.settings_daily_quote
-import emberr.shared.generated.resources.settings_daily_quote_hint
 import emberr.shared.generated.resources.settings_emberr_cloud
 import emberr.shared.generated.resources.settings_erase
 import emberr.shared.generated.resources.settings_erase_cloud_dialog_message
 import emberr.shared.generated.resources.settings_erase_cloud_password
 import emberr.shared.generated.resources.settings_erasing
 import emberr.shared.generated.resources.settings_export_backup
-import emberr.shared.generated.resources.settings_faq
 import emberr.shared.generated.resources.settings_first_day_of_week
-import emberr.shared.generated.resources.settings_first_day_of_week_desktop_hint
 import emberr.shared.generated.resources.settings_font_size
 import emberr.shared.generated.resources.settings_font_size_default
 import emberr.shared.generated.resources.settings_font_size_extra_large
@@ -165,51 +168,42 @@ import emberr.shared.generated.resources.settings_font_size_extra_small
 import emberr.shared.generated.resources.settings_font_size_large
 import emberr.shared.generated.resources.settings_font_size_small
 import emberr.shared.generated.resources.settings_font_style
+import emberr.shared.generated.resources.settings_group_advanced
+import emberr.shared.generated.resources.settings_group_network
+import emberr.shared.generated.resources.settings_interface_scale_footnote
 import emberr.shared.generated.resources.settings_language
 import emberr.shared.generated.resources.settings_search_languages
 import emberr.shared.generated.resources.settings_language_restart_message
 import emberr.shared.generated.resources.settings_group_ai
-import emberr.shared.generated.resources.settings_group_appearance
 import emberr.shared.generated.resources.settings_group_danger_zone
-import emberr.shared.generated.resources.settings_group_data_storage
 import emberr.shared.generated.resources.settings_group_date_time
-import emberr.shared.generated.resources.settings_group_desktop_window
-import emberr.shared.generated.resources.settings_group_editor
 import emberr.shared.generated.resources.settings_group_lan_sync
-import emberr.shared.generated.resources.settings_group_layout
-import emberr.shared.generated.resources.settings_group_need_help
 import emberr.shared.generated.resources.settings_group_overview
 import emberr.shared.generated.resources.settings_group_reminders
-import emberr.shared.generated.resources.settings_group_sync_backup
 import emberr.shared.generated.resources.settings_import
 import emberr.shared.generated.resources.settings_interface_scale
 import emberr.shared.generated.resources.settings_interface_scale_bigger
-import emberr.shared.generated.resources.settings_interface_scale_hint
 import emberr.shared.generated.resources.settings_interface_scale_reset
 import emberr.shared.generated.resources.settings_interface_scale_smaller
 import emberr.shared.generated.resources.settings_keyboard_toolbar
-import emberr.shared.generated.resources.settings_lan_sync_blocked_by_cloud
-import emberr.shared.generated.resources.settings_lan_sync_blocked_by_self_host
 import emberr.shared.generated.resources.settings_lan_sync_paired_desktop
 import emberr.shared.generated.resources.settings_mic_button
 import emberr.shared.generated.resources.settings_open_home_first
 import emberr.shared.generated.resources.settings_overview_sidebar_footnote
 import emberr.shared.generated.resources.settings_pair_mobile_device
 import emberr.shared.generated.resources.settings_pair_with_desktop
-import emberr.shared.generated.resources.settings_privacy_policy
-import emberr.shared.generated.resources.settings_report_issue_or_suggest_feature
-import emberr.shared.generated.resources.settings_send_feedback
+import emberr.shared.generated.resources.settings_search_placeholder
+import emberr.shared.generated.resources.settings_self_host_server_settings
+import emberr.shared.generated.resources.settings_self_host_set_up
 import emberr.shared.generated.resources.settings_restart_later
 import emberr.shared.generated.resources.settings_restart_now
-import emberr.shared.generated.resources.settings_restart_to_apply_message
 import emberr.shared.generated.resources.settings_restart_to_apply_title
 import emberr.shared.generated.resources.settings_select_backup_day
 import emberr.shared.generated.resources.settings_self_host
-import emberr.shared.generated.resources.settings_self_host_blocked_by_cloud
-import emberr.shared.generated.resources.settings_self_host_blocked_by_lan_sync
 import emberr.shared.generated.resources.settings_show_scrollbar
-import emberr.shared.generated.resources.settings_show_scrollbar_hint
 import emberr.shared.generated.resources.settings_subnote_opening
+import emberr.shared.generated.resources.settings_switch_sync_failed
+import emberr.shared.generated.resources.settings_switch_sync_title
 import emberr.shared.generated.resources.settings_sync_network_both
 import emberr.shared.generated.resources.settings_sync_network_data_only
 import emberr.shared.generated.resources.settings_sync_network_hint
@@ -217,6 +211,8 @@ import emberr.shared.generated.resources.settings_sync_network_wifi_only
 import emberr.shared.generated.resources.settings_sync_now
 import emberr.shared.generated.resources.settings_sync_port
 import emberr.shared.generated.resources.settings_sync_port_hint
+import emberr.shared.generated.resources.settings_sync_with
+import emberr.shared.generated.resources.settings_sync_with_footnote
 import emberr.shared.generated.resources.settings_theme
 import emberr.shared.generated.resources.settings_time_format
 import emberr.shared.generated.resources.settings_title
@@ -226,7 +222,6 @@ import emberr.shared.generated.resources.settings_top_bar_fade_subtitle
 import emberr.shared.generated.resources.settings_turn_off
 import emberr.shared.generated.resources.settings_turn_off_ai_dialog_message
 import emberr.shared.generated.resources.settings_turn_off_ai_dialog_title
-import emberr.shared.generated.resources.settings_turn_off_ai_features
 import emberr.shared.generated.resources.settings_unpair
 import emberr.shared.generated.resources.settings_unpair_dialog_message_desktop
 import emberr.shared.generated.resources.settings_unpair_dialog_message_phone
@@ -234,63 +229,43 @@ import emberr.shared.generated.resources.settings_unpair_dialog_title
 import emberr.shared.generated.resources.settings_unpair_from_desktop
 import emberr.shared.generated.resources.settings_unpair_from_mobile_device
 import emberr.shared.generated.resources.settings_unrestricted_background
-import emberr.shared.generated.resources.settings_whats_new
-import emberr.shared.generated.resources.astroid
-import emberr.shared.generated.resources.badge_plus
-import emberr.shared.generated.resources.badge_question_mark
-import emberr.shared.generated.resources.message
+import emberr.shared.generated.resources.settings_unrestricted_background_footnote
 import emberr.shared.generated.resources.bell
-import emberr.shared.generated.resources.calendar
-import emberr.shared.generated.resources.calendar_clock
-import emberr.shared.generated.resources.daily
-import emberr.shared.generated.resources.download
 import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.chevron_right
-import emberr.shared.generated.resources.folder_input
-import emberr.shared.generated.resources.folder_sync
-import emberr.shared.generated.resources.house
-import emberr.shared.generated.resources.info
-import emberr.shared.generated.resources.keyboard
-import emberr.shared.generated.resources.link
-import emberr.shared.generated.resources.lock
 import emberr.shared.generated.resources.message_lan_sync_could_not_start
 import emberr.shared.generated.resources.message_lan_sync_port_in_use
-import emberr.shared.generated.resources.microphone
-import emberr.shared.generated.resources.quote_down2
-import emberr.shared.generated.resources.palette
-import emberr.shared.generated.resources.globe
-import emberr.shared.generated.resources.qr_code
-import emberr.shared.generated.resources.refresh_cw
-import emberr.shared.generated.resources.scan_line
-import emberr.shared.generated.resources.share
-import emberr.shared.generated.resources.shield_alert
-import emberr.shared.generated.resources.sidebar
-import emberr.shared.generated.resources.scale
 import emberr.shared.generated.resources.minus
 import emberr.shared.generated.resources.plus
-import emberr.shared.generated.resources.sliders_horizontal
-import emberr.shared.generated.resources.text_type
-import emberr.shared.generated.resources.clock_circle
-import emberr.shared.generated.resources.timer_reset
 import emberr.shared.generated.resources.triangle_alert
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.highContrastBorder
 import com.emberr.presentation.shared.LanguageChangeTransition
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.presentation.home.overview.label
 
 private const val PRIVACY_POLICY_URL = "https://emberr.app/privacy"
+private const val FAQ_URL = "https://emberr.app/#faq"
 private const val REPORT_ISSUE_URL = "https://github.com/emberr-app/Emberr/issues"
 private const val LANGUAGE_NAMES_ROLLED_PAST = 8
 private const val LANGUAGE_NAMES_SHOWN_BELOW = 2
-private val SettingsCardShape = RoundedCornerShape(18.dp)
-private val SettingsRowMinHeight = 62.dp
+private val SettingsCardCornerRadius = 18.dp
+private val SettingsCardShape = RoundedCornerShape(SettingsCardCornerRadius)
+private val SegmentedOptionsPadding = 6.dp
+private val SettingsRowMinHeight = 60.dp
 private val SettingsRowSidePadding = 16.dp
 private val SettingsPaneMaxWidth = 760.dp
+private val SettingsSidebarWidth = 300.dp
+private val SettingsSidebarStartPadding = 28.dp
+private val SettingsSidebarEndPadding = 20.dp
+private val SettingsDesktopPageStartPadding = 56.dp
+private val SettingsDesktopPageEndPadding = 48.dp
+private val SettingsSidebarLayoutMinWidth = 840.dp
 private val LanguageMenuMaxHeight = 520.dp
 private const val SUB_PAGE_FADE_MILLIS = 150
 
@@ -306,17 +281,20 @@ private val SyncNetworkLabels = listOf(
     SelfHostSyncNetwork.WIFI_ONLY to Res.string.settings_sync_network_wifi_only,
     SelfHostSyncNetwork.MOBILE_DATA_ONLY to Res.string.settings_sync_network_data_only
 )
+private enum class SyncMethod(val titleResource: StringResource) {
+    LAN_SYNC(Res.string.settings_group_lan_sync),
+    SELF_HOST(Res.string.settings_self_host),
+    EMBERR_CLOUD(Res.string.settings_emberr_cloud)
+}
+
+private val shownSyncMethods = SyncMethod.entries.filter { method -> isDebugBuild || method != SyncMethod.EMBERR_CLOUD }
+
 private val FontSizeOptions = listOf(
     FontSizePreference.EXTRA_SMALL.name to Res.string.settings_font_size_extra_small,
     FontSizePreference.SMALL.name to Res.string.settings_font_size_small,
     FontSizePreference.DEFAULT.name to Res.string.settings_font_size_default,
     FontSizePreference.LARGE.name to Res.string.settings_font_size_large,
     FontSizePreference.EXTRA_LARGE.name to Res.string.settings_font_size_extra_large
-)
-
-private class SettingsCategory(
-    val title: String,
-    val content: @Composable () -> Unit
 )
 
 @Composable
@@ -331,6 +309,8 @@ fun SettingsScreen(
     onNavigateToImportNotes: () -> Unit = {},
     onNavigateToKeyboardToolbarSettings: () -> Unit = {},
     onNavigateToColorThemeSettings: () -> Unit = {},
+    section: SettingsSection? = null,
+    onOpenSection: (SettingsSection) -> Unit = {},
     desktopSubPage: SettingsSubPage? = null,
     onDesktopSubPageChange: (SettingsSubPage?) -> Unit = {},
     showBackButton: Boolean = true,
@@ -361,6 +341,15 @@ fun SettingsScreen(
     var activePairingData by remember { mutableStateOf<SyncPairingData?>(null) }
     var showScannerDialog by remember { mutableStateOf(false) }
     var showUnpairConfirmation by remember { mutableStateOf(false) }
+    val activeSyncMethod = when {
+        isPaired -> SyncMethod.LAN_SYNC
+        isSelfHostConnected -> SyncMethod.SELF_HOST
+        isSignedInToCloud -> SyncMethod.EMBERR_CLOUD
+        else -> null
+    }
+    var pickedSyncMethodName by rememberSaveable { mutableStateOf(SyncMethod.LAN_SYNC.name) }
+    val shownSyncMethod = activeSyncMethod ?: SyncMethod.valueOf(pickedSyncMethodName)
+    var syncMethodToSwitchTo by remember { mutableStateOf<SyncMethod?>(null) }
     var syncPortInput by remember { mutableStateOf(syncViewModel.getSyncPort().toString()) }
 
     val autoBackupEnabled by viewModel.autoBackupEnabled.collectAsState()
@@ -431,127 +420,40 @@ fun SettingsScreen(
 
     val hazeState = remember { HazeState() }
     val listState = rememberLazyListState()
-    val desktopListScrollState = rememberScrollState()
-    val desktopTopEdgeFadeAlpha by remember(desktopSubPage) {
-        derivedStateOf { if (desktopSubPage == null && desktopListScrollState.value > 0) 1f else 0f }
+    var desktopSectionName by rememberSaveable { mutableStateOf<String?>(null) }
+    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val searchResults = settingsSearchResults(searchQuery)
+    val isShowingSearchResults = isSearchOpen && searchQuery.isNotBlank()
+    val closeSearch = {
+        isSearchOpen = false
+        searchQuery = ""
+    }
+    val uriHandler = LocalUriHandler.current
+    var isWhatsNewOpen by remember { mutableStateOf(false) }
+    val openHomeRow: (SettingsHomeRow) -> Unit = { row ->
+        when (row) {
+            SettingsHomeRow.FAQ -> uriHandler.openUri(FAQ_URL)
+            SettingsHomeRow.SEND_FEEDBACK -> uriHandler.openUri(REPORT_ISSUE_URL)
+            SettingsHomeRow.WHATS_NEW -> isWhatsNewOpen = true
+            SettingsHomeRow.PRIVACY_POLICY -> uriHandler.openUri(PRIVACY_POLICY_URL)
+            SettingsHomeRow.ABOUT_EMBERR -> onNavigateToAbout()
+        }
     }
     val density = LocalDensity.current
     var topBarHeightPx by remember { mutableFloatStateOf(0f) }
     val topBarHeightDp = with(density) { topBarHeightPx.toDp() }
 
-    val categories = buildList {
-        if (!isDesktopPlatform) {
-            add(
-                SettingsCategory(title = "Reminders") {
-                    RemindersSettingsSection()
-                }
-            )
-        }
+    KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
 
-        add(
-            SettingsCategory(title = DATA_CATEGORY_TITLE) {
-                DataSettingsSection(
-                    autoBackupEnabled = autoBackupEnabled,
-                    backupFrequency = backupFrequency,
-                    backupTime = backupTime,
-                    backupDay = backupDay,
-                    onExportClick = { showExportSpacesSheet = true },
-                    onImportNotesClick = onNavigateToImportNotes,
-                    onAutoBackupChange = { isChecked ->
-                        when {
-                            !isChecked -> viewModel.setAutoBackupEnabled(false)
-                            backupDirectoryUri == null -> onRequestBackupFolder()
-                            else -> viewModel.setAutoBackupEnabled(true)
-                        }
-                    },
-                    onBackupFrequencySelected = { frequency ->
-                        viewModel.saveBackupSchedule(frequency, backupTime, backupDay)
-                    },
-                    onPickBackupDay = { showDayPicker = true },
-                    onPickBackupTime = { showTimePicker = true },
-                    onChooseBackupFolder = onRequestBackupFolder
-                )
-            }
-        )
-
-        add(
-            SettingsCategory(title = SYNC_CATEGORY_TITLE) {
-                SyncSettingsSection(
-                    isPaired = isPaired,
-                    isSelfHostConnected = isSelfHostConnected,
-                    isSignedInToCloud = isSignedInToCloud,
-                    syncNetwork = syncNetwork,
-                    onSyncNetworkSelected = viewModel::setSyncNetwork,
-                    syncStatus = syncStatusText,
-                    lastSyncSummary = lanLastSyncSummary,
-                    serverUnavailableReason = serverUnavailableReason,
-                    syncPortInput = syncPortInput,
-                    onSyncPortChange = { input ->
-                        val digitsOnly = input.filter { it.isDigit() }.take(5)
-                        syncPortInput = digitsOnly
-                        val port = digitsOnly.toIntOrNull()
-                        if (port != null && port in 1024..65535) {
-                            syncViewModel.setSyncPort(port)
-                        }
-                    },
-                    onOpenSelfHostSetup = onNavigateToSelfHostSetup,
-                    onOpenEmberrCloud = onNavigateToEmberrCloud,
-                    onSyncNow = { syncViewModel.triggerManualSync() },
-                    onPairMobileDevice = {
-                        syncViewModel.startServerForPairing()
-                        activePairingData = syncViewModel.generatePairingData()
-                        showPairingDialog = true
-                    },
-                    onPairWithDesktop = { showScannerDialog = true },
-                    onUnpair = { showUnpairConfirmation = true }
-                )
-            }
-        )
-
-        add(
-            SettingsCategory(title = "Security") {
-                SecretStorageSettingsSection()
-                AppLockSettingsSection()
-            }
-        )
-
-        add(
-            SettingsCategory(title = "Editor") {
-                EditorSettingsSection(
-                    automaticLinksEnabled = automaticLinksEnabled,
-                    onAutomaticLinksEnabledChange = viewModel::setAutomaticLinksEnabled,
-                    onKeyboardToolbarClick = onNavigateToKeyboardToolbarSettings
-                )
-            }
-        )
-
-        add(
-            SettingsCategory(title = "Appearance") {
-                val selectedFontStyle = runCatching { FontStylePreference.valueOf(fontStylePreference) }
-                    .getOrDefault(FontStylePreference.POPPINS)
+    val sectionContent: @Composable (SettingsSection) -> Unit = { shownSection ->
+        when (shownSection) {
+            SettingsSection.GENERAL -> {
                 val selectedTimeFormat = timeFormatPreferenceNamed(timeFormatPreference)
                 val selectedFirstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreference)
-                val selectedSubNoteOpenMode = runCatching { SubNoteOpenMode.valueOf(subNoteOpenMode) }
-                    .getOrDefault(SubNoteOpenMode.SIDE_PANEL)
 
-                AppearanceSettingsSection(
+                GeneralSettingsSection(
                     languageLabel = chosenLanguage.label(),
-                    colorThemeLabel = colorThemePreferenceNamed(colorThemePreference).label(),
-                    fontSizeLabel = fontSizeLabelFor(fontSizePreference),
-                    interfaceScalePercent = interfaceScalePercent,
-                    fontStyleLabel = selectedFontStyle.label(),
-                    timeFormatLabel = selectedTimeFormat.label(),
-                    firstDayOfWeekLabel = selectedFirstDayOfWeek.label(),
-                    subNoteOpenModeLabel = selectedSubNoteOpenMode.label(),
-                    topBarFadeStyleLabel = topBarFadeStyleFor(topBarFadeStyle).label(topBarFadeProgressive),
-                    showScrollbar = showScrollbar,
-                    dailyNotesEnabled = dailyNotesEnabled,
-                    startOnHome = startOnHome,
-                    micButtonVisible = micButtonVisible,
-                    dailyQuoteVisible = dailyQuoteVisible,
-                    hiddenOverviewSections = hiddenOverviewSections,
-                    customWindowFrameEnabled = customWindowFrameEnabled,
-                    autoHideTitleBar = autoHideTitleBar,
                     languageChoices = AppLanguage.entries.map { language ->
                         val languageLabel = languageLabels.getValue(language)
                         SettingsChoice(
@@ -576,6 +478,35 @@ fun SettingsScreen(
                             }
                         }
                     },
+                    timeFormatLabel = selectedTimeFormat.label(),
+                    timeFormatChoices = TimeFormatPreference.entries.map { option ->
+                        SettingsChoice(label = option.label(), isSelected = option == selectedTimeFormat) {
+                            viewModel.setTimeFormatPreference(option.name)
+                        }
+                    },
+                    firstDayOfWeekLabel = selectedFirstDayOfWeek.label(),
+                    firstDayOfWeekChoices = FirstDayOfWeekPreference.entries.map { option ->
+                        SettingsChoice(label = option.label(), isSelected = option == selectedFirstDayOfWeek) {
+                            viewModel.setFirstDayOfWeekPreference(option.name)
+                        }
+                    }
+                )
+                if (!isDesktopPlatform) {
+                    RemindersSettingsSection()
+                }
+                AppUpdateSettingsSection()
+            }
+
+            SettingsSection.APPEARANCE -> {
+                val selectedFontStyle = runCatching { FontStylePreference.valueOf(fontStylePreference) }
+                    .getOrDefault(FontStylePreference.POPPINS)
+
+                AppearanceSettingsSection(
+                    colorThemeLabel = colorThemePreferenceNamed(colorThemePreference).label(),
+                    fontSizeLabel = fontSizeLabelFor(fontSizePreference),
+                    interfaceScalePercent = interfaceScalePercent,
+                    fontStyleLabel = selectedFontStyle.label(),
+                    topBarFadeStyleLabel = topBarFadeStyleFor(topBarFadeStyle).label(topBarFadeProgressive),
                     fontSizeChoices = FontSizeOptions.map { (preferenceName, labelResource) ->
                         SettingsChoice(label = stringResource(labelResource), isSelected = preferenceName == fontSizePreference) {
                             viewModel.setFontSizePreference(preferenceName)
@@ -588,21 +519,6 @@ fun SettingsScreen(
                             labelFontFamily = fontFamilyFor(option)
                         ) {
                             viewModel.setFontStylePreference(option.name)
-                        }
-                    },
-                    timeFormatChoices = TimeFormatPreference.entries.map { option ->
-                        SettingsChoice(label = option.label(), isSelected = option == selectedTimeFormat) {
-                            viewModel.setTimeFormatPreference(option.name)
-                        }
-                    },
-                    firstDayOfWeekChoices = FirstDayOfWeekPreference.entries.map { option ->
-                        SettingsChoice(label = option.label(), isSelected = option == selectedFirstDayOfWeek) {
-                            viewModel.setFirstDayOfWeekPreference(option.name)
-                        }
-                    },
-                    subNoteOpenModeChoices = SubNoteOpenMode.entries.map { option ->
-                        SettingsChoice(label = option.label(), isSelected = option == selectedSubNoteOpenMode) {
-                            viewModel.setSubNoteOpenMode(option.name)
                         }
                     },
                     topBarFadeStyleChoices = TopBarFadeStyle.entries.filter { isDebugBuild || it != TopBarFadeStyle.FALLBACK }.map { option ->
@@ -622,23 +538,117 @@ fun SettingsScreen(
                     },
                     onColorThemeClick = onNavigateToColorThemeSettings,
                     onInterfaceScaleChange = { viewModel.setInterfaceScalePercent(it) },
-                    onTopBarFadeStyleClick = { showTopBarFadeStyleSheet = true },
-                    onShowScrollbarChange = { viewModel.setShowScrollbar(it) },
-                    onDailyNotesEnabledChange = { viewModel.setDailyNotesEnabled(it) },
-                    onStartOnHomeChange = { viewModel.setStartOnHome(it) },
-                    onMicButtonVisibleChange = { viewModel.setMicButtonVisible(it) },
-                    onDailyQuoteVisibleChange = { viewModel.setDailyQuoteVisible(it) },
-                    onOverviewSectionVisibleChange = { section, isVisible ->
-                        viewModel.setOverviewSectionVisible(section, isVisible)
+                    onTopBarFadeStyleClick = { showTopBarFadeStyleSheet = true }
+                )
+            }
+
+            SettingsSection.EDITOR -> EditorSettingsSection(
+                automaticLinksEnabled = automaticLinksEnabled,
+                onAutomaticLinksEnabledChange = viewModel::setAutomaticLinksEnabled,
+                onKeyboardToolbarClick = onNavigateToKeyboardToolbarSettings
+            )
+
+            SettingsSection.HOME_AND_LAYOUT -> HomeLayoutSettingsSection(
+                dailyNotesEnabled = dailyNotesEnabled,
+                dailyQuoteVisible = dailyQuoteVisible,
+                startOnHome = startOnHome,
+                micButtonVisible = micButtonVisible,
+                hiddenOverviewSections = hiddenOverviewSections,
+                onDailyNotesEnabledChange = { viewModel.setDailyNotesEnabled(it) },
+                onDailyQuoteVisibleChange = { viewModel.setDailyQuoteVisible(it) },
+                onStartOnHomeChange = { viewModel.setStartOnHome(it) },
+                onMicButtonVisibleChange = { viewModel.setMicButtonVisible(it) },
+                onOverviewSectionVisibleChange = { overviewSection, isVisible ->
+                    viewModel.setOverviewSectionVisible(overviewSection, isVisible)
+                }
+            )
+
+            SettingsSection.WINDOW -> {
+                val selectedSubNoteOpenMode = runCatching { SubNoteOpenMode.valueOf(subNoteOpenMode) }
+                    .getOrDefault(SubNoteOpenMode.SIDE_PANEL)
+
+                WindowSettingsSection(
+                    subNoteOpenModeLabel = selectedSubNoteOpenMode.label(),
+                    subNoteOpenModeChoices = SubNoteOpenMode.entries.map { option ->
+                        SettingsChoice(label = option.label(), isSelected = option == selectedSubNoteOpenMode) {
+                            viewModel.setSubNoteOpenMode(option.name)
+                        }
                     },
+                    showScrollbar = showScrollbar,
+                    customWindowFrameEnabled = customWindowFrameEnabled,
+                    autoHideTitleBar = autoHideTitleBar,
+                    onShowScrollbarChange = { viewModel.setShowScrollbar(it) },
                     onCustomWindowFrameChange = { viewModel.setCustomWindowFrameEnabled(it) },
                     onAutoHideTitleBarChange = { viewModel.setAutoHideTitleBar(it) }
                 )
             }
-        )
 
-        add(
-            SettingsCategory(title = "AI") {
+            SettingsSection.SYNC -> SyncSettingsSection(
+                shownSyncMethod = shownSyncMethod,
+                onSyncMethodPicked = { method ->
+                    when {
+                        method == shownSyncMethod -> Unit
+                        activeSyncMethod == null -> pickedSyncMethodName = method.name
+                        else -> syncMethodToSwitchTo = method
+                    }
+                },
+                isPaired = isPaired,
+                isSelfHostConnected = isSelfHostConnected,
+                isSignedInToCloud = isSignedInToCloud,
+                syncNetwork = syncNetwork,
+                onSyncNetworkSelected = viewModel::setSyncNetwork,
+                syncStatus = syncStatusText,
+                lastSyncSummary = lanLastSyncSummary,
+                serverUnavailableReason = serverUnavailableReason,
+                syncPortInput = syncPortInput,
+                onSyncPortChange = { input ->
+                    val digitsOnly = input.filter { it.isDigit() }.take(5)
+                    syncPortInput = digitsOnly
+                    val port = digitsOnly.toIntOrNull()
+                    if (port != null && port in 1024..65535) {
+                        syncViewModel.setSyncPort(port)
+                    }
+                },
+                onOpenSelfHostSetup = onNavigateToSelfHostSetup,
+                onOpenEmberrCloud = onNavigateToEmberrCloud,
+                onSyncNow = { syncViewModel.triggerManualSync() },
+                onPairMobileDevice = {
+                    syncViewModel.startServerForPairing()
+                    activePairingData = syncViewModel.generatePairingData()
+                    showPairingDialog = true
+                },
+                onPairWithDesktop = { showScannerDialog = true },
+                onUnpair = { showUnpairConfirmation = true }
+            )
+
+            SettingsSection.DATA -> {
+                DataSettingsSection(
+                    autoBackupEnabled = autoBackupEnabled,
+                    backupFrequency = backupFrequency,
+                    backupTime = backupTime,
+                    backupDay = backupDay,
+                    onExportClick = { showExportSpacesSheet = true },
+                    onImportNotesClick = onNavigateToImportNotes,
+                    onAutoBackupChange = { isChecked ->
+                        when {
+                            !isChecked -> viewModel.setAutoBackupEnabled(false)
+                            backupDirectoryUri == null -> onRequestBackupFolder()
+                            else -> viewModel.setAutoBackupEnabled(true)
+                        }
+                    },
+                    onBackupFrequencySelected = { frequency ->
+                        viewModel.saveBackupSchedule(frequency, backupTime, backupDay)
+                    },
+                    onPickBackupDay = { showDayPicker = true },
+                    onPickBackupTime = { showTimePicker = true },
+                    onChooseBackupFolder = onRequestBackupFolder
+                )
+                DangerZoneSettingsSection(onClearAllData = { showClearAllDataConfirmation = true })
+            }
+
+            SettingsSection.PRIVACY_AND_SECURITY -> {
+                SecretStorageSettingsSection()
+                AppLockSettingsSection()
                 AiSettingsSection(
                     aiFeaturesDisabled = aiFeaturesDisabled,
                     isPurgingAiData = isPurgingAiData,
@@ -646,69 +656,185 @@ fun SettingsScreen(
                     onEnableRequested = { viewModel.setAiFeaturesDisabled(false) }
                 )
             }
-        )
 
-        add(
-            SettingsCategory(title = HELP_CATEGORY_TITLE) {
-                Column {
-                    HelpSettingsSection(onAboutClick = onNavigateToAbout)
-                    AppUpdateSettingsSection()
-                }
-            }
-        )
-
-        add(
-            SettingsCategory(title = "Danger Zone") {
-                DangerZoneSettingsSection(onClearAllData = { showClearAllDataConfirmation = true })
-            }
-        )
-
-        add(SettingsCategory(title = "Footer") { SettingsFooter() })
+        }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val showsSidebar = isDesktopPlatform && maxWidth >= SettingsSidebarLayoutMinWidth
+        val desktopSection = settingsSectionNamed(desktopSectionName)
+        val shownSection = when {
+            !isDesktopPlatform -> section
+            showsSidebar && desktopSubPage != null -> desktopSubPage.section
+            showsSidebar -> desktopSection ?: SettingsSection.GENERAL
+            else -> desktopSection
+        }
+        val showsHomeList = shownSection == null && desktopSubPage == null
+                val openSection: (SettingsSection) -> Unit = { chosenSection ->
+            closeSearch()
+            if (isDesktopPlatform) {
+                desktopSectionName = chosenSection.name
+                if (desktopSubPage != null) onDesktopSubPageChange(null)
+            } else {
+                onOpenSection(chosenSection)
+            }
+        }
+        val openSearchResult: (SettingsSearchTarget) -> Unit = { target ->
+            when (target) {
+                is SettingsSearchTarget.Section -> openSection(target.section)
+                is SettingsSearchTarget.HomeRow -> {
+                    closeSearch()
+                    openHomeRow(target.row)
+                }
+            }
+        }
+        val desktopPageScrollState = remember(shownSection) { ScrollState(0) }
+        val desktopTopEdgeFadeAlpha by remember(desktopPageScrollState, showsHomeList, desktopSubPage) {
+            derivedStateOf {
+                val isScrolled = if (showsHomeList) listState.canScrollBackward else desktopPageScrollState.value > 0
+                if (desktopSubPage == null && isScrolled) 1f else 0f
+            }
+        }
         val surfaceModifier = Modifier
             .fillMaxSize()
             .hazeSource(state = hazeState)
             .background(MaterialTheme.colorScheme.background)
+        val subPageContent: @Composable (SettingsSubPage) -> Unit = { page ->
+            val goBack = { onDesktopSubPageChange(page.parentPage) }
+            when (page) {
+                SettingsSubPage.SELF_HOST -> SelfHostSetupScreen(onNavigateBack = goBack, showTopBar = false)
+                SettingsSubPage.EMBERR_CLOUD -> if (isDebugBuild) {
+                    CloudAccountScreen(onNavigateBack = goBack, showTopBar = false)
+                }
+                SettingsSubPage.IMPORT -> ImportScreen(
+                    onNavigateBack = goBack,
+                    showTopBar = false
+                )
+                SettingsSubPage.ABOUT -> AboutScreen(
+                    onNavigateBack = goBack,
+                    onOpenSourceLicensesClick = { onDesktopSubPageChange(SettingsSubPage.OPEN_SOURCE_LICENSES) },
+                    onThirdPartyServicesClick = { onDesktopSubPageChange(SettingsSubPage.THIRD_PARTY_SERVICES) },
+                    showTopBar = false
+                )
+                SettingsSubPage.COLOR_THEME -> ColorThemeSettingsScreen(onNavigateBack = goBack, showTopBar = false)
+                SettingsSubPage.OPEN_SOURCE_LICENSES -> OpenSourceLicensesScreen(onNavigateBack = goBack, showTopBar = false)
+                SettingsSubPage.THIRD_PARTY_SERVICES -> ThirdPartyServicesScreen(onNavigateBack = goBack, showTopBar = false)
+            }
+        }
 
-        if (isDesktopPlatform) {
-            DesktopSettingsPanes(
-                categories = categories,
-                contentTopPadding = topBarHeightDp,
+        when {
+            showsSidebar -> Row(modifier = surfaceModifier) {
+                Column(
+                    modifier = Modifier
+                        .width(SettingsSidebarWidth)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            start = SettingsSidebarStartPadding,
+                            end = SettingsSidebarEndPadding,
+                            top = topBarHeightDp + 12.dp,
+                            bottom = 24.dp
+                        )
+                ) {
+                    EmberrSidebarSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { query ->
+                            searchQuery = query
+                            isSearchOpen = query.isNotEmpty()
+                        },
+                        placeholder = stringResource(Res.string.settings_search_placeholder),
+                        modifier = Modifier.emberrBorder(CircleShape)
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    if (isShowingSearchResults) {
+                        SettingsSidebarSearchResults(results = searchResults, onResultClick = openSearchResult)
+                    } else {
+                        SettingsSidebarSections(selectedSection = shownSection, onSectionClick = openSection)
+                        Spacer(modifier = Modifier.weight(1f))
+                        Spacer(modifier = Modifier.height(40.dp))
+                        HelpSidebarRows(
+                            isAboutSelected = desktopSubPage != null && desktopSubPage.section == null,
+                            onRowClick = { row ->
+                                closeSearch()
+                                openHomeRow(row)
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        SettingsSidebarFooter()
+                    }
+                }
+
+                DesktopSettingsPagePane(
+                    subPage = desktopSubPage,
+                    onSubPageChange = onDesktopSubPageChange,
+                    subPageContent = subPageContent,
+                    pageScrollState = desktopPageScrollState,
+                    contentTopPadding = topBarHeightDp + 12.dp,
+                    isAlignedToStart = true,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                ) {
+                    shownSection?.let { page ->
+                        Text(
+                            text = stringResource(page.titleResource),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.padding(start = 6.dp, bottom = 20.dp)
+                        )
+                        sectionContent(page)
+                    }
+                }
+            }
+
+            isDesktopPlatform && !showsHomeList -> DesktopSettingsPagePane(
                 subPage = desktopSubPage,
                 onSubPageChange = onDesktopSubPageChange,
-                subPageContent = { page ->
-                    val goBack = { onDesktopSubPageChange(page.parentPage) }
-                    when (page) {
-                        SettingsSubPage.SELF_HOST -> SelfHostSetupScreen(onNavigateBack = goBack, showTopBar = false)
-                        SettingsSubPage.EMBERR_CLOUD -> if (isDebugBuild) {
-                            CloudAccountScreen(onNavigateBack = goBack, showTopBar = false)
-                        }
-                        SettingsSubPage.IMPORT -> ImportScreen(
-                            onNavigateBack = goBack,
-                            showTopBar = false
-                        )
-                        SettingsSubPage.ABOUT -> AboutScreen(
-                            onNavigateBack = goBack,
-                            onOpenSourceLicensesClick = { onDesktopSubPageChange(SettingsSubPage.OPEN_SOURCE_LICENSES) },
-                            onThirdPartyServicesClick = { onDesktopSubPageChange(SettingsSubPage.THIRD_PARTY_SERVICES) },
-                            showTopBar = false
-                        )
-                        SettingsSubPage.COLOR_THEME -> ColorThemeSettingsScreen(onNavigateBack = goBack, showTopBar = false)
-                        SettingsSubPage.OPEN_SOURCE_LICENSES -> OpenSourceLicensesScreen(onNavigateBack = goBack, showTopBar = false)
-                        SettingsSubPage.THIRD_PARTY_SERVICES -> ThirdPartyServicesScreen(onNavigateBack = goBack, showTopBar = false)
-                    }
-                },
-                listScrollState = desktopListScrollState,
+                subPageContent = subPageContent,
+                pageScrollState = desktopPageScrollState,
+                contentTopPadding = topBarHeightDp,
                 modifier = surfaceModifier
-            )
-        } else {
-            MobileSettingsList(
-                categories = categories,
+            ) {
+                shownSection?.let { page -> sectionContent(page) }
+            }
+
+            shownSection != null -> MobileSettingsList(
                 listState = listState,
                 contentTopPadding = topBarHeightDp + 8.dp,
+                contentBottomPadding = 56.dp,
                 modifier = surfaceModifier
+            ) {
+                sectionContent(shownSection)
+            }
+
+            else -> MobileSettingsList(
+                listState = listState,
+                contentTopPadding = topBarHeightDp + 8.dp,
+                contentBottomPadding = settingsSearchBarReservedHeight() + 24.dp,
+                modifier = surfaceModifier
+            ) {
+                if (isShowingSearchResults) {
+                    SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
+                } else {
+                    SettingsSectionCards(onSectionClick = openSection)
+                    HelpSettingsSection(onRowClick = openHomeRow)
+                    SettingsFooter()
+                }
+            }
+        }
+
+        if (showsHomeList) {
+            EmberrFloatingSearchBar(
+                isOpen = isSearchOpen,
+                query = searchQuery,
+                onQueryChange = { query -> searchQuery = query },
+                onOpen = { isSearchOpen = true },
+                onClose = closeSearch,
+                placeholder = stringResource(Res.string.settings_search_placeholder),
+                hazeState = hazeState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                isCompactWhenClosed = !isDesktopPlatform
             )
         }
 
@@ -719,8 +845,11 @@ fun SettingsScreen(
                 .zIndex(10f)
                 .onGloballyPositioned { coordinates -> topBarHeightPx = coordinates.size.height.toFloat() }
         ) {
+            val sectionTitle = shownSection
+                ?.takeIf { !showsSidebar && desktopSubPage == null }
+                ?.let { page -> stringResource(page.titleResource) }
             EmberrTopHeaderBar(
-                title = stringResource(Res.string.settings_title),
+                title = sectionTitle ?: stringResource(Res.string.settings_title),
                 hazeState = hazeState,
                 topEdgeFadeAlpha = if (isDesktopPlatform) desktopTopEdgeFadeAlpha else 1f,
                 contentPadding = topHeaderBarPadding(bottom = 16.dp),
@@ -728,7 +857,11 @@ fun SettingsScreen(
                 backTooltip = stringResource(Res.string.common_back),
                 onBackClick = {
                     val openSubPage = desktopSubPage
-                    if (openSubPage != null) onDesktopSubPageChange(openSubPage.parentPage) else onNavigateBack()
+                    when {
+                        openSubPage != null -> onDesktopSubPageChange(openSubPage.parentPage)
+                        isDesktopPlatform && !showsSidebar && desktopSection != null -> desktopSectionName = null
+                        else -> onNavigateBack()
+                    }
                 }
             )
         }
@@ -963,6 +1096,30 @@ fun SettingsScreen(
         )
     }
 
+    val switchTarget = syncMethodToSwitchTo
+    if (switchTarget != null && activeSyncMethod != null) {
+        val switchFailedMessage = stringResource(Res.string.settings_switch_sync_failed)
+        val showSwitchFailed = { showNativeToast(switchFailedMessage) }
+        SwitchSyncMethodDialog(
+            currentMethod = activeSyncMethod,
+            newMethod = switchTarget,
+            onConfirm = {
+                syncMethodToSwitchTo = null
+                pickedSyncMethodName = switchTarget.name
+                when (activeSyncMethod) {
+                    SyncMethod.LAN_SYNC -> syncViewModel.unpair()
+                    SyncMethod.SELF_HOST -> syncViewModel.disconnectSelfHost(onFailure = showSwitchFailed)
+                    SyncMethod.EMBERR_CLOUD -> syncViewModel.signOutOfCloud(onFailure = showSwitchFailed)
+                }
+            },
+            onDismiss = { syncMethodToSwitchTo = null }
+        )
+    }
+
+    if (isWhatsNewOpen) {
+        EmberrUpdateDialog(onDismissRequest = { isWhatsNewOpen = false })
+    }
+
     if (showUnpairConfirmation) {
         EmberrAlertDialog(
             onDismissRequest = { showUnpairConfirmation = false },
@@ -999,32 +1156,38 @@ fun SettingsScreen(
 
 @Composable
 private fun MobileSettingsList(
-    categories: List<SettingsCategory>,
     listState: LazyListState,
     contentTopPadding: Dp,
-    modifier: Modifier = Modifier
+    contentBottomPadding: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
 ) {
     LazyColumn(
         state = listState,
         modifier = modifier,
-        contentPadding = PaddingValues(top = contentTopPadding, bottom = 56.dp)
+        contentPadding = PaddingValues(top = contentTopPadding, bottom = contentBottomPadding)
     ) {
-        categories.forEach { category ->
-            item(key = category.title) { category.content() }
-        }
+        item { Column(modifier = Modifier.fillMaxWidth()) { content() } }
     }
 }
 
 @Composable
-private fun DesktopSettingsPanes(
-    categories: List<SettingsCategory>,
-    contentTopPadding: Dp,
+private fun DesktopSettingsPagePane(
     subPage: SettingsSubPage?,
     onSubPageChange: (SettingsSubPage?) -> Unit,
     subPageContent: @Composable (SettingsSubPage) -> Unit,
-    listScrollState: ScrollState,
-    modifier: Modifier = Modifier
+    pageScrollState: ScrollState,
+    contentTopPadding: Dp,
+    modifier: Modifier = Modifier,
+    isAlignedToStart: Boolean = false,
+    pageContent: @Composable () -> Unit
 ) {
+    val pageSidePadding = if (isAlignedToStart) {
+        PaddingValues(start = SettingsDesktopPageStartPadding, end = SettingsDesktopPageEndPadding)
+    } else {
+        PaddingValues()
+    }
+
     AnimatedContent(
         targetState = subPage,
         transitionSpec = {
@@ -1037,8 +1200,9 @@ private fun DesktopSettingsPanes(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(listScrollState),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .verticalScroll(pageScrollState)
+                        .padding(pageSidePadding),
+                    horizontalAlignment = if (isAlignedToStart) Alignment.Start else Alignment.CenterHorizontally
                 ) {
                     Column(
                         modifier = Modifier
@@ -1046,14 +1210,12 @@ private fun DesktopSettingsPanes(
                             .fillMaxWidth()
                             .padding(top = contentTopPadding, bottom = 48.dp)
                     ) {
-                        categories.forEach { category ->
-                            key(category.title) { category.content() }
-                        }
+                        pageContent()
                     }
                 }
 
                 EmberrVerticalScrollbar(
-                    scrollState = listScrollState,
+                    scrollState = pageScrollState,
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .fillMaxHeight()
@@ -1062,8 +1224,8 @@ private fun DesktopSettingsPanes(
             }
         } else {
             Box(
-                modifier = Modifier.fillMaxSize().padding(top = contentTopPadding),
-                contentAlignment = Alignment.TopCenter
+                modifier = Modifier.fillMaxSize().padding(top = contentTopPadding).padding(pageSidePadding),
+                contentAlignment = if (isAlignedToStart) Alignment.TopStart else Alignment.TopCenter
             ) {
                 Column(modifier = Modifier.widthIn(max = SettingsPaneMaxWidth).fillMaxSize()) {
                     SettingsSubPageBackButton(onClick = { onSubPageChange(shownSubPage.parentPage) })
@@ -1094,12 +1256,14 @@ private fun backupDayLabel(savedDay: String): String =
 
 @Composable
 private fun RemindersSettingsSection() {
-    SettingsGroup(title = stringResource(Res.string.settings_group_reminders)) {
+    SettingsGroup(
+        title = stringResource(Res.string.settings_group_reminders),
+        footnote = stringResource(Res.string.settings_unrestricted_background_footnote)
+    ) {
         val permissionCoordinator = rememberAppPermissionCoordinator()
         val isUnrestricted = permissionCoordinator.isGranted(AppPermission.UnrestrictedBackground)
 
         SettingsActionRow(
-            icon = painterResource(Res.drawable.timer_reset),
             title = stringResource(Res.string.settings_unrestricted_background),
             trailingLabel = if (isUnrestricted) stringResource(Res.string.common_on) else stringResource(Res.string.common_off),
             onClick = { permissionCoordinator.request(AppPermission.UnrestrictedBackground) }
@@ -1121,15 +1285,13 @@ private fun DataSettingsSection(
     onPickBackupTime: () -> Unit,
     onChooseBackupFolder: () -> Unit
 ) {
-    SettingsGroup(title = stringResource(Res.string.settings_group_data_storage)) {
+    SettingsGroup(title = null) {
         SettingsActionRow(
-            icon = painterResource(Res.drawable.download),
             title = stringResource(Res.string.settings_import),
             onClick = onImportNotesClick
         )
         SettingsDivider()
         SettingsActionRow(
-            icon = painterResource(Res.drawable.share),
             title = stringResource(Res.string.settings_export_backup),
             onClick = onExportClick
         )
@@ -1137,7 +1299,6 @@ private fun DataSettingsSection(
         if (!isDesktopPlatform) {
             SettingsDivider()
             SettingsToggleRow(
-                icon = painterResource(Res.drawable.folder_sync),
                 title = stringResource(Res.string.settings_automatic_backups),
                 isChecked = autoBackupEnabled,
                 onCheckedChange = onAutoBackupChange
@@ -1160,7 +1321,6 @@ private fun DataSettingsSection(
                     if (backupFrequency == "Weekly") {
                         SettingsDivider()
                         SettingsActionRow(
-                            icon = painterResource(Res.drawable.calendar_clock),
                             title = stringResource(Res.string.settings_backup_day),
                             trailingLabel = backupDayLabel(backupDay),
                             onClick = onPickBackupDay
@@ -1169,7 +1329,6 @@ private fun DataSettingsSection(
 
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.timer_reset),
                         title = stringResource(Res.string.settings_backup_time),
                         trailingLabel = backupTimeLabel(backupTime, LocalUsesTwentyFourHourClock.current),
                         onClick = onPickBackupTime
@@ -1177,7 +1336,6 @@ private fun DataSettingsSection(
 
                     SettingsDivider()
                     SettingsActionRow(
-                        icon = painterResource(Res.drawable.folder_input),
                         title = stringResource(Res.string.settings_backup_location),
                         trailingLabel = stringResource(Res.string.settings_backup_location_change),
                         onClick = onChooseBackupFolder
@@ -1190,6 +1348,8 @@ private fun DataSettingsSection(
 
 @Composable
 private fun SyncSettingsSection(
+    shownSyncMethod: SyncMethod,
+    onSyncMethodPicked: (SyncMethod) -> Unit,
     isPaired: Boolean,
     isSelfHostConnected: Boolean,
     isSignedInToCloud: Boolean,
@@ -1207,101 +1367,226 @@ private fun SyncSettingsSection(
     onPairWithDesktop: () -> Unit,
     onUnpair: () -> Unit
 ) {
-    SettingsGroup(title = stringResource(Res.string.settings_group_sync_backup)) {
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.refresh_cw),
-            title = stringResource(Res.string.settings_self_host),
-            subtitle = when {
-                isPaired -> stringResource(Res.string.settings_self_host_blocked_by_lan_sync)
-                isSignedInToCloud -> stringResource(Res.string.settings_self_host_blocked_by_cloud)
-                else -> null
-            },
-            isEnabled = !isPaired && !isSignedInToCloud,
-            onClick = onOpenSelfHostSetup
-        )
-        if (isDebugBuild) {
-            SettingsDivider()
-            SettingsActionRow(
-                icon = painterResource(Res.drawable.lock),
-                title = stringResource(Res.string.settings_emberr_cloud),
-                subtitle = when {
-                    isSignedInToCloud -> null
-                    isSelfHostConnected -> stringResource(Res.string.settings_cloud_blocked_by_self_host)
-                    isPaired -> stringResource(Res.string.settings_cloud_blocked_by_lan_sync)
-                    else -> null
-                },
-                isEnabled = isSignedInToCloud || (!isSelfHostConnected && !isPaired),
-                onClick = onOpenEmberrCloud
+    SettingsGroup(
+        title = stringResource(Res.string.settings_sync_with),
+        footnote = stringResource(Res.string.settings_sync_with_footnote)
+    ) {
+        shownSyncMethods.forEachIndexed { index, method ->
+            if (index > 0) SettingsDivider()
+            SyncMethodRow(
+                title = stringResource(method.titleResource),
+                isSelected = method == shownSyncMethod,
+                onClick = { onSyncMethodPicked(method) }
             )
-        }
-        if (!isDesktopPlatform) {
-            SettingsDivider()
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                SettingsSegmentedOptions(
-                    options = SyncNetworkLabels.map { it.first },
-                    selectedOption = syncNetwork,
-                    optionLabel = { network -> stringResource(SyncNetworkLabels.first { it.first == network }.second) },
-                    onOptionSelected = onSyncNetworkSelected
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = stringResource(Res.string.settings_sync_network_hint),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                )
-            }
         }
     }
 
-    SettingsGroup(title = stringResource(Res.string.settings_group_lan_sync)) {
-        val lanSyncBlockedReason = when {
-            isSelfHostConnected -> stringResource(Res.string.settings_lan_sync_blocked_by_self_host)
-            isSignedInToCloud -> stringResource(Res.string.settings_lan_sync_blocked_by_cloud)
-            else -> null
-        }
+    when (shownSyncMethod) {
+        SyncMethod.LAN_SYNC -> LanSyncSettings(
+            isPaired = isPaired,
+            syncStatus = syncStatus,
+            lastSyncSummary = lastSyncSummary,
+            serverUnavailableReason = serverUnavailableReason,
+            syncPortInput = syncPortInput,
+            onSyncPortChange = onSyncPortChange,
+            onSyncNow = onSyncNow,
+            onPairMobileDevice = onPairMobileDevice,
+            onPairWithDesktop = onPairWithDesktop,
+            onUnpair = onUnpair
+        )
 
-        if (isDesktopPlatform && serverUnavailableReason != null) {
-            SettingsWarningNotice(message = serverUnavailableReason)
-        }
+        SyncMethod.SELF_HOST -> SyncServiceSettings(
+            actionTitle = if (isSelfHostConnected) {
+                stringResource(Res.string.settings_self_host_server_settings)
+            } else {
+                stringResource(Res.string.settings_self_host_set_up)
+            },
+            onActionClick = onOpenSelfHostSetup,
+            syncNetwork = syncNetwork,
+            onSyncNetworkSelected = onSyncNetworkSelected
+        )
 
-        when {
-            isPaired -> {
-                if (isDesktopPlatform) {
-                    Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
-                        Text(
-                            text = stringResource(Res.string.settings_lan_sync_paired_desktop),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-                        )
-                        Text(
-                            text = lastSyncSummary,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
+        SyncMethod.EMBERR_CLOUD -> SyncServiceSettings(
+            actionTitle = if (isSignedInToCloud) {
+                stringResource(Res.string.cloud_account)
+            } else {
+                stringResource(Res.string.settings_cloud_log_in)
+            },
+            onActionClick = onOpenEmberrCloud,
+            syncNetwork = syncNetwork,
+            onSyncNetworkSelected = onSyncNetworkSelected
+        )
+    }
+}
+
+@Composable
+private fun SyncServiceSettings(
+    actionTitle: String,
+    onActionClick: () -> Unit,
+    syncNetwork: SelfHostSyncNetwork,
+    onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit
+) {
+    SettingsGroup(title = null) {
+        SettingsActionRow(title = actionTitle, onClick = onActionClick)
+    }
+    SyncNetworkSettings(syncNetwork = syncNetwork, onSyncNetworkSelected = onSyncNetworkSelected)
+}
+
+@Composable
+private fun SwitchSyncMethodDialog(
+    currentMethod: SyncMethod,
+    newMethod: SyncMethod,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    EmberrAlertDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.settings_switch_sync_title, stringResource(newMethod.titleResource))
+    ) {
+        Text(
+            text = when (currentMethod) {
+                SyncMethod.LAN_SYNC -> if (isDesktopPlatform) {
+                    stringResource(Res.string.settings_unpair_dialog_message_desktop)
                 } else {
-                    SettingsActionRow(
-                        icon = painterResource(Res.drawable.refresh_cw),
-                        title = stringResource(Res.string.settings_sync_now),
-                        trailingLabel = syncStatus,
-                        subtitle = lastSyncSummary,
-                        onClick = onSyncNow
-                    )
+                    stringResource(Res.string.settings_unpair_dialog_message_phone)
                 }
+                SyncMethod.SELF_HOST -> stringResource(Res.string.selfhost_disconnect_message)
+                SyncMethod.EMBERR_CLOUD -> stringResource(Res.string.cloud_sign_out_of_this_device_message)
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.common_cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            )
+            EmberrButtonPrimary(
+                text = when (currentMethod) {
+                    SyncMethod.LAN_SYNC -> stringResource(Res.string.settings_unpair)
+                    SyncMethod.SELF_HOST -> stringResource(Res.string.selfhost_disconnect)
+                    SyncMethod.EMBERR_CLOUD -> stringResource(Res.string.cloud_sign_out)
+                },
+                onClick = onConfirm,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
 
-                SettingsDivider()
+@Composable
+private fun SyncMethodRow(title: String, isSelected: Boolean, onClick: () -> Unit) {
+    SettingsRowLayout(
+        modifier = Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+    ) {
+        SettingsRowTitle(title = title, subtitle = null, modifier = Modifier.weight(1f))
+        if (isSelected) {
+            Icon(
+                painterResource(Res.drawable.check),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SyncNetworkSettings(
+    syncNetwork: SelfHostSyncNetwork,
+    onSyncNetworkSelected: (SelfHostSyncNetwork) -> Unit
+) {
+    if (isDesktopPlatform) return
+
+    SettingsGroup(
+        title = stringResource(Res.string.settings_group_network),
+        cardColor = Color.Transparent,
+        footnote = stringResource(Res.string.settings_sync_network_hint)
+    ) {
+        SettingsSegmentedOptions(
+            options = SyncNetworkLabels.map { it.first },
+            selectedOption = syncNetwork,
+            optionLabel = { network -> stringResource(SyncNetworkLabels.first { it.first == network }.second) },
+            onOptionSelected = onSyncNetworkSelected,
+            containerColor = MaterialTheme.colorScheme.surface,
+            cornerRadius = SettingsCardCornerRadius,
+            modifier = Modifier.height(SettingsRowMinHeight)
+        )
+    }
+}
+
+@Composable
+private fun LanSyncSettings(
+    isPaired: Boolean,
+    syncStatus: String,
+    lastSyncSummary: String,
+    serverUnavailableReason: String?,
+    syncPortInput: String,
+    onSyncPortChange: (String) -> Unit,
+    onSyncNow: () -> Unit,
+    onPairMobileDevice: () -> Unit,
+    onPairWithDesktop: () -> Unit,
+    onUnpair: () -> Unit
+) {
+    when {
+        isPaired && isDesktopPlatform -> SettingsGroup(title = null) {
+            if (serverUnavailableReason != null) {
+                SettingsWarningNotice(message = serverUnavailableReason)
+            }
+            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
+                Text(
+                    text = stringResource(Res.string.settings_lan_sync_paired_desktop),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                )
+                Text(
+                    text = lastSyncSummary,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            SettingsDivider()
+            SettingsActionRow(
+                title = stringResource(Res.string.settings_unpair_from_mobile_device),
+                isDestructive = true,
+                onClick = onUnpair
+            )
+        }
+
+        isPaired -> {
+            SettingsGroup(title = null, footnote = lastSyncSummary) {
                 SettingsActionRow(
-                    icon = rememberVectorPainter(Icons.Default.LinkOff),
-                    title = if (isDesktopPlatform) stringResource(Res.string.settings_unpair_from_mobile_device) else stringResource(Res.string.settings_unpair_from_desktop),
+                    title = stringResource(Res.string.settings_sync_now),
+                    trailingLabel = syncStatus,
+                    onClick = onSyncNow
+                )
+            }
+            SettingsGroup(title = null) {
+                SettingsActionRow(
+                    title = stringResource(Res.string.settings_unpair_from_desktop),
                     isDestructive = true,
                     onClick = onUnpair
                 )
             }
+        }
 
-            isDesktopPlatform -> {
+        isDesktopPlatform -> {
+            SettingsGroup(title = null) {
+                if (serverUnavailableReason != null) {
+                    SettingsWarningNotice(message = serverUnavailableReason)
+                }
+                SettingsActionRow(
+                    title = stringResource(Res.string.settings_pair_mobile_device),
+                    onClick = onPairMobileDevice
+                )
+            }
+            SettingsGroup(
+                title = stringResource(Res.string.settings_group_advanced),
+                footnote = stringResource(Res.string.settings_sync_port_hint)
+            ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                     Text(
                         text = stringResource(Res.string.settings_sync_port),
@@ -1316,87 +1601,72 @@ private fun SyncSettingsSection(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.settings_sync_port_hint),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-                    )
                 }
-                SettingsDivider()
-                SettingsActionRow(
-                    icon = painterResource(Res.drawable.qr_code),
-                    title = stringResource(Res.string.settings_pair_mobile_device),
-                    subtitle = lanSyncBlockedReason,
-                    isEnabled = !isSelfHostConnected && !isSignedInToCloud,
-                    onClick = onPairMobileDevice
-                )
             }
+        }
 
-            else -> {
-                SettingsActionRow(
-                    icon = painterResource(Res.drawable.scan_line),
-                    title = stringResource(Res.string.settings_pair_with_desktop),
-                    subtitle = lanSyncBlockedReason,
-                    isEnabled = !isSelfHostConnected && !isSignedInToCloud,
-                    onClick = onPairWithDesktop
-                )
-            }
+        else -> SettingsGroup(title = null) {
+            SettingsActionRow(
+                title = stringResource(Res.string.settings_pair_with_desktop),
+                onClick = onPairWithDesktop
+            )
         }
     }
 }
 
 @Composable
-private fun AppearanceSettingsSection(
+private fun GeneralSettingsSection(
     languageLabel: String,
-    colorThemeLabel: String,
-    fontSizeLabel: String,
-    interfaceScalePercent: Int,
-    fontStyleLabel: String,
-    timeFormatLabel: String,
-    firstDayOfWeekLabel: String,
-    subNoteOpenModeLabel: String,
-    topBarFadeStyleLabel: String,
-    showScrollbar: Boolean,
-    dailyNotesEnabled: Boolean,
-    startOnHome: Boolean,
-    micButtonVisible: Boolean,
-    dailyQuoteVisible: Boolean,
-    hiddenOverviewSections: Set<String>,
-    customWindowFrameEnabled: Boolean,
-    autoHideTitleBar: Boolean,
     languageChoices: List<SettingsChoice>,
-    fontSizeChoices: List<SettingsChoice>,
-    fontStyleChoices: List<SettingsChoice>,
+    timeFormatLabel: String,
     timeFormatChoices: List<SettingsChoice>,
-    firstDayOfWeekChoices: List<SettingsChoice>,
-    subNoteOpenModeChoices: List<SettingsChoice>,
-    topBarFadeStyleChoices: List<SettingsChoice>,
-    topBarFadeProgressiveToggle: SettingsMenuToggle?,
-    onColorThemeClick: () -> Unit,
-    onInterfaceScaleChange: (Int) -> Unit,
-    onTopBarFadeStyleClick: () -> Unit,
-    onShowScrollbarChange: (Boolean) -> Unit,
-    onDailyNotesEnabledChange: (Boolean) -> Unit,
-    onStartOnHomeChange: (Boolean) -> Unit,
-    onMicButtonVisibleChange: (Boolean) -> Unit,
-    onDailyQuoteVisibleChange: (Boolean) -> Unit,
-    onOverviewSectionVisibleChange: (OverviewSection, Boolean) -> Unit,
-    onCustomWindowFrameChange: (Boolean) -> Unit,
-    onAutoHideTitleBarChange: (Boolean) -> Unit
+    firstDayOfWeekLabel: String,
+    firstDayOfWeekChoices: List<SettingsChoice>
 ) {
-    SettingsGroup(title = stringResource(Res.string.settings_group_appearance)) {
+    SettingsGroup(title = null) {
         SettingsChoiceRow(
-            icon = painterResource(Res.drawable.globe),
             title = stringResource(Res.string.settings_language),
             value = languageLabel,
             choices = languageChoices,
             searchPlaceholder = stringResource(Res.string.settings_search_languages),
             desktopMenuMaxHeight = LanguageMenuMaxHeight
         )
+    }
+    SettingsGroup(title = stringResource(Res.string.settings_group_date_time)) {
+        SettingsChoiceRow(
+            title = stringResource(Res.string.settings_time_format),
+            value = timeFormatLabel,
+            choices = timeFormatChoices
+        )
         SettingsDivider()
+        SettingsChoiceRow(
+            title = stringResource(Res.string.settings_first_day_of_week),
+            value = firstDayOfWeekLabel,
+            choices = firstDayOfWeekChoices
+        )
+    }
+}
+
+@Composable
+private fun AppearanceSettingsSection(
+    colorThemeLabel: String,
+    fontSizeLabel: String,
+    interfaceScalePercent: Int,
+    fontStyleLabel: String,
+    topBarFadeStyleLabel: String,
+    fontSizeChoices: List<SettingsChoice>,
+    fontStyleChoices: List<SettingsChoice>,
+    topBarFadeStyleChoices: List<SettingsChoice>,
+    topBarFadeProgressiveToggle: SettingsMenuToggle?,
+    onColorThemeClick: () -> Unit,
+    onInterfaceScaleChange: (Int) -> Unit,
+    onTopBarFadeStyleClick: () -> Unit
+) {
+    SettingsGroup(
+        title = null,
+        footnote = stringResource(Res.string.settings_interface_scale_footnote)
+    ) {
         SettingsActionRow(
-            icon = painterResource(Res.drawable.palette),
             title = stringResource(Res.string.settings_theme),
             trailingLabel = colorThemeLabel,
             onClick = onColorThemeClick
@@ -1404,7 +1674,6 @@ private fun AppearanceSettingsSection(
         SettingsDivider()
         if (isDesktopPlatform) {
             SettingsChoiceRow(
-                icon = painterResource(Res.drawable.palette),
                 title = stringResource(Res.string.settings_top_bar_fade),
                 value = topBarFadeStyleLabel,
                 choices = topBarFadeStyleChoices,
@@ -1412,7 +1681,6 @@ private fun AppearanceSettingsSection(
             )
         } else {
             SettingsActionRow(
-                icon = painterResource(Res.drawable.palette),
                 title = stringResource(Res.string.settings_top_bar_fade),
                 trailingLabel = topBarFadeStyleLabel,
                 onClick = onTopBarFadeStyleClick
@@ -1425,146 +1693,154 @@ private fun AppearanceSettingsSection(
         )
         SettingsDivider()
         SettingsChoiceRow(
-            icon = painterResource(Res.drawable.sliders_horizontal),
             title = stringResource(Res.string.settings_font_size),
             value = fontSizeLabel,
             choices = fontSizeChoices
         )
         SettingsDivider()
         SettingsChoiceRow(
-            icon = painterResource(Res.drawable.text_type),
             title = stringResource(Res.string.settings_font_style),
             value = fontStyleLabel,
             choices = fontStyleChoices
         )
     }
+}
 
-    SettingsGroup(title = stringResource(Res.string.settings_group_date_time)) {
-        SettingsChoiceRow(
-            icon = painterResource(Res.drawable.clock_circle),
-            title = stringResource(Res.string.settings_time_format),
-            value = timeFormatLabel,
-            choices = timeFormatChoices
-        )
-        SettingsDivider()
-        SettingsChoiceRow(
-            icon = painterResource(Res.drawable.calendar),
-            title = stringResource(Res.string.settings_first_day_of_week),
-            value = firstDayOfWeekLabel,
-            choices = firstDayOfWeekChoices,
-            subtitle = if (isDesktopPlatform) stringResource(Res.string.settings_first_day_of_week_desktop_hint) else null
-        )
-    }
-
-    SettingsGroup(title = stringResource(Res.string.settings_group_layout)) {
+@Composable
+private fun HomeLayoutSettingsSection(
+    dailyNotesEnabled: Boolean,
+    dailyQuoteVisible: Boolean,
+    startOnHome: Boolean,
+    micButtonVisible: Boolean,
+    hiddenOverviewSections: Set<String>,
+    onDailyNotesEnabledChange: (Boolean) -> Unit,
+    onDailyQuoteVisibleChange: (Boolean) -> Unit,
+    onStartOnHomeChange: (Boolean) -> Unit,
+    onMicButtonVisibleChange: (Boolean) -> Unit,
+    onOverviewSectionVisibleChange: (OverviewSection, Boolean) -> Unit
+) {
+    SettingsGroup(
+        title = null,
+        footnote = if (dailyNotesEnabled) null else stringResource(Res.string.settings_daily_notes_off_footnote)
+    ) {
         SettingsToggleRow(
-            icon = painterResource(Res.drawable.daily),
             title = stringResource(Res.string.settings_daily_notes),
             isChecked = dailyNotesEnabled,
-            subtitle = if (isDesktopPlatform) stringResource(Res.string.settings_daily_notes_hint) else null,
             onCheckedChange = onDailyNotesEnabledChange
         )
-
         if (dailyNotesEnabled) {
             SettingsDivider()
             SettingsToggleRow(
-                icon = painterResource(Res.drawable.quote_down2),
                 title = stringResource(Res.string.settings_daily_quote),
                 isChecked = dailyQuoteVisible,
-                subtitle = stringResource(Res.string.settings_daily_quote_hint),
                 onCheckedChange = onDailyQuoteVisibleChange
             )
         }
-
         if (!isDesktopPlatform && dailyNotesEnabled) {
             SettingsDivider()
             SettingsToggleRow(
-                icon = painterResource(Res.drawable.house),
                 title = stringResource(Res.string.settings_open_home_first),
                 isChecked = startOnHome,
                 onCheckedChange = onStartOnHomeChange
             )
         }
-
         if (!isDesktopPlatform) {
             SettingsDivider()
             SettingsToggleRow(
-                icon = painterResource(Res.drawable.microphone),
                 title = stringResource(Res.string.settings_mic_button),
                 isChecked = micButtonVisible,
                 onCheckedChange = onMicButtonVisibleChange
             )
         }
     }
-
-    SettingsGroup(title = stringResource(Res.string.settings_group_overview)) {
-        OverviewSection.entries.forEachIndexed { index, section ->
+    SettingsGroup(
+        title = stringResource(Res.string.settings_group_overview),
+        footnote = if (isDesktopPlatform) stringResource(Res.string.settings_overview_sidebar_footnote) else null
+    ) {
+        OverviewSection.entries.forEachIndexed { index, overviewSection ->
             if (index > 0) SettingsDivider()
             SettingsToggleRow(
-                icon = painterResource(section.icon),
-                title = section.label(),
-                isChecked = section.storageKey !in hiddenOverviewSections,
-                onCheckedChange = { isVisible -> onOverviewSectionVisibleChange(section, isVisible) }
+                title = overviewSection.label(),
+                isChecked = overviewSection.storageKey !in hiddenOverviewSections,
+                onCheckedChange = { isVisible -> onOverviewSectionVisibleChange(overviewSection, isVisible) }
             )
-        }
-
-        if (isDesktopPlatform) {
-            SettingsFootnote(text = stringResource(Res.string.settings_overview_sidebar_footnote))
         }
     }
+}
 
-    if (isDesktopPlatform) {
-        SettingsGroup(title = stringResource(Res.string.settings_group_desktop_window)) {
-            SettingsChoiceRow(
-                icon = painterResource(Res.drawable.sidebar),
-                title = stringResource(Res.string.settings_subnote_opening),
-                value = subNoteOpenModeLabel,
-                choices = subNoteOpenModeChoices
-            )
+@Composable
+private fun WindowSettingsSection(
+    subNoteOpenModeLabel: String,
+    subNoteOpenModeChoices: List<SettingsChoice>,
+    showScrollbar: Boolean,
+    customWindowFrameEnabled: Boolean,
+    autoHideTitleBar: Boolean,
+    onShowScrollbarChange: (Boolean) -> Unit,
+    onCustomWindowFrameChange: (Boolean) -> Unit,
+    onAutoHideTitleBarChange: (Boolean) -> Unit
+) {
+    SettingsGroup(title = null) {
+        SettingsChoiceRow(
+            title = stringResource(Res.string.settings_subnote_opening),
+            value = subNoteOpenModeLabel,
+            choices = subNoteOpenModeChoices
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(Res.string.settings_show_scrollbar),
+            isChecked = showScrollbar,
+            onCheckedChange = onShowScrollbarChange
+        )
+    }
 
+    val customWindowFrameWhenOpened by rememberSaveable { mutableStateOf(customWindowFrameEnabled) }
+    SettingsGroup(
+        title = null,
+        footnote = if (customWindowFrameEnabled) stringResource(Res.string.settings_auto_hide_title_bar_hint) else null
+    ) {
+        SettingsToggleRow(
+            title = stringResource(Res.string.settings_custom_title_bar),
+            isChecked = customWindowFrameEnabled,
+            trailingAction = if (customWindowFrameEnabled != customWindowFrameWhenOpened) {
+                { RestartNowChip() }
+            } else {
+                null
+            },
+            onCheckedChange = onCustomWindowFrameChange
+        )
+        if (customWindowFrameEnabled) {
             SettingsDivider()
             SettingsToggleRow(
-                icon = painterResource(Res.drawable.sidebar),
-                title = stringResource(Res.string.settings_show_scrollbar),
-                isChecked = showScrollbar,
-                subtitle = stringResource(Res.string.settings_show_scrollbar_hint),
-                onCheckedChange = onShowScrollbarChange
+                title = stringResource(Res.string.settings_auto_hide_title_bar),
+                isChecked = autoHideTitleBar,
+                onCheckedChange = onAutoHideTitleBarChange
             )
+        }
+    }
+}
 
-            SettingsDivider()
+@Composable
+private fun RestartNowChip() {
+    val coroutineScope = rememberCoroutineScope()
 
-            var showCustomWindowFrameNotice by remember { mutableStateOf(false) }
-
-            SettingsToggleRow(
-                icon = painterResource(Res.drawable.sidebar),
-                title = stringResource(Res.string.settings_custom_title_bar),
-                isChecked = customWindowFrameEnabled,
-                subtitle = stringResource(Res.string.settings_custom_title_bar_hint),
-                onCheckedChange = { enabled ->
-                    onCustomWindowFrameChange(enabled)
-                    showCustomWindowFrameNotice = true
+    Text(
+        text = stringResource(Res.string.settings_restart_now),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall),
+        modifier = Modifier
+            .clip(SmallRoundedCornerShape)
+            .background(emberrControlContainerColor())
+            .clickable {
+                coroutineScope.launch {
+                    ActiveEditorRegistry.flushAllPending()
+                    restartApplication()
                 }
-            )
-
-            if (customWindowFrameEnabled) {
-                SettingsDivider()
-                SettingsToggleRow(
-                    icon = painterResource(Res.drawable.sidebar),
-                    title = stringResource(Res.string.settings_auto_hide_title_bar),
-                    isChecked = autoHideTitleBar,
-                    subtitle = stringResource(Res.string.settings_auto_hide_title_bar_hint),
-                    onCheckedChange = onAutoHideTitleBarChange
-                )
             }
-
-            if (showCustomWindowFrameNotice) {
-                RestartToApplyDialog(
-                    message = stringResource(Res.string.settings_restart_to_apply_message),
-                    onDismiss = { showCustomWindowFrameNotice = false }
-                )
-            }
-        }
-    }
+            .padding(horizontal = 10.dp, vertical = 5.dp)
+    )
 }
 
 @Composable
@@ -1610,18 +1886,12 @@ private fun AiSettingsSection(
 ) {
     SettingsGroup(title = stringResource(Res.string.settings_group_ai)) {
         SettingsToggleRow(
-            icon = painterResource(Res.drawable.astroid),
-            title = stringResource(Res.string.settings_turn_off_ai_features),
-            isChecked = aiFeaturesDisabled,
-            subtitle = when {
-                isPurgingAiData -> stringResource(Res.string.settings_ai_removing_data)
-                !isDesktopPlatform -> null
-                aiFeaturesDisabled -> stringResource(Res.string.settings_ai_off_hint)
-                else -> stringResource(Res.string.settings_ai_on_hint)
-            },
-            onCheckedChange = { isChecked ->
+            title = stringResource(Res.string.settings_ai_features),
+            isChecked = !aiFeaturesDisabled,
+            subtitle = if (isPurgingAiData) stringResource(Res.string.settings_ai_removing_data) else null,
+            onCheckedChange = { isTurningOn ->
                 if (!isPurgingAiData) {
-                    if (isChecked) onDisableRequested() else onEnableRequested()
+                    if (isTurningOn) onEnableRequested() else onDisableRequested()
                 }
             }
         )
@@ -1634,19 +1904,20 @@ private fun EditorSettingsSection(
     onAutomaticLinksEnabledChange: (Boolean) -> Unit,
     onKeyboardToolbarClick: () -> Unit
 ) {
-    SettingsGroup(title = stringResource(Res.string.settings_group_editor)) {
+    SettingsGroup(
+        title = null,
+        footnote = stringResource(Res.string.settings_automatic_links_footnote)
+    ) {
         SettingsToggleRow(
-            icon = painterResource(Res.drawable.link),
             title = stringResource(Res.string.settings_automatic_links),
             isChecked = automaticLinksEnabled,
-            subtitle = stringResource(Res.string.settings_automatic_links_hint),
             onCheckedChange = onAutomaticLinksEnabledChange
         )
+    }
 
-        if (!isDesktopPlatform) {
-            SettingsDivider()
+    if (!isDesktopPlatform) {
+        SettingsGroup(title = null) {
             SettingsActionRow(
-                icon = painterResource(Res.drawable.keyboard),
                 title = stringResource(Res.string.settings_keyboard_toolbar),
                 onClick = onKeyboardToolbarClick
             )
@@ -1655,46 +1926,32 @@ private fun EditorSettingsSection(
 }
 
 @Composable
-private fun HelpSettingsSection(onAboutClick: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
-    var isWhatsNewOpen by remember { mutableStateOf(false) }
-    SettingsGroup(title = stringResource(Res.string.settings_group_need_help)) {
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.badge_question_mark),
-            title = stringResource(Res.string.settings_faq),
-            isEnabled = false,
-            onClick = {}
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.message),
-            title = stringResource(Res.string.settings_send_feedback),
-            subtitle = stringResource(Res.string.settings_report_issue_or_suggest_feature),
-            onClick = { uriHandler.openUri(REPORT_ISSUE_URL) }
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.badge_plus),
-            title = stringResource(Res.string.settings_whats_new),
-            onClick = { isWhatsNewOpen = true }
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.shield_alert),
-            title = stringResource(Res.string.settings_privacy_policy),
-            onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = painterResource(Res.drawable.info),
-            title = stringResource(Res.string.settings_about_emberr),
-            trailingLabel = appVersionName?.let { stringResource(Res.string.common_version_label, it) },
-            onClick = onAboutClick
-        )
+private fun HelpSettingsSection(onRowClick: (SettingsHomeRow) -> Unit) {
+    SettingsGroup(title = null) {
+        SettingsHomeRow.entries.forEachIndexed { index, row ->
+            if (index > 0) SettingsDivider()
+            SettingsActionRow(
+                icon = painterResource(row.icon),
+                title = stringResource(row.titleResource),
+                trailingLabel = if (row == SettingsHomeRow.ABOUT_EMBERR) {
+                    appVersionName?.let { stringResource(Res.string.common_version_label, it) }
+                } else {
+                    null
+                },
+                onClick = { onRowClick(row) }
+            )
+        }
     }
+}
 
-    if (isWhatsNewOpen) {
-        EmberrUpdateDialog(onDismissRequest = { isWhatsNewOpen = false })
+@Composable
+private fun HelpSidebarRows(isAboutSelected: Boolean, onRowClick: (SettingsHomeRow) -> Unit) {
+    SettingsHomeRow.entries.forEach { row ->
+        SettingsSidebarLinkRow(
+            title = stringResource(row.titleResource),
+            isSelected = row == SettingsHomeRow.ABOUT_EMBERR && isAboutSelected,
+            onClick = { onRowClick(row) }
+        )
     }
 }
 
@@ -1702,13 +1959,7 @@ private fun HelpSettingsSection(onAboutClick: () -> Unit) {
 private fun DangerZoneSettingsSection(onClearAllData: () -> Unit) {
     SettingsGroup(title = stringResource(Res.string.settings_group_danger_zone)) {
         SettingsActionRow(
-            icon = painterResource(Res.drawable.triangle_alert),
             title = stringResource(Res.string.settings_clear_all_data),
-            subtitle = if (isDesktopPlatform) {
-                stringResource(Res.string.settings_clear_all_data_desktop_hint)
-            } else {
-                null
-            },
             isDestructive = true,
             onClick = onClearAllData
         )
@@ -1788,9 +2039,10 @@ internal fun SettingsDivider() {
 
 @Composable
 fun SettingsGroup(
-    title: String,
+    title: String?,
     cardColor: Color = MaterialTheme.colorScheme.surface,
     topPadding: Dp = 22.dp,
+    footnote: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
@@ -1799,7 +2051,9 @@ fun SettingsGroup(
             .padding(horizontal = 16.dp)
             .padding(top = topPadding)
     ) {
-        SettingsGroupTitle(title = title)
+        if (title != null) {
+            SettingsGroupTitle(title = title)
+        }
 
         CompositionLocalProvider(LocalSitsOnCard provides true) {
             Column(
@@ -1811,6 +2065,15 @@ fun SettingsGroup(
                 content = content
             )
         }
+
+        if (footnote != null) {
+            Text(
+                text = footnote,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            )
+        }
     }
 }
 
@@ -1819,7 +2082,8 @@ internal fun SettingsGroupTitle(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
         modifier = Modifier.padding(start = 6.dp, bottom = 10.dp)
     )
 }
@@ -1892,15 +2156,17 @@ internal fun <T> SettingsSegmentedOptions(
     selectedOption: T,
     optionLabel: @Composable (T) -> String,
     onOptionSelected: (T) -> Unit,
+    containerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+    cornerRadius: Dp = 14.dp,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .clip(RoundedCornerShape(cornerRadius))
+            .background(containerColor)
+            .padding(SegmentedOptionsPadding),
+        horizontalArrangement = Arrangement.spacedBy(SegmentedOptionsPadding)
     ) {
         options.forEach { option ->
             val isSelected = option == selectedOption
@@ -1908,7 +2174,8 @@ internal fun <T> SettingsSegmentedOptions(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(11.dp))
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(cornerRadius - SegmentedOptionsPadding))
                     .background(if (isSelected) SelectedOptionBackground else Color.Transparent)
                     .clickable { onOptionSelected(option) }
                     .padding(vertical = 9.dp),
@@ -1931,7 +2198,7 @@ internal fun <T> SettingsSegmentedOptions(
 
 @Composable
 fun SettingsActionRow(
-    icon: Painter,
+    icon: Painter? = null,
     title: String,
     trailingLabel: String? = null,
     subtitle: String? = null,
@@ -1944,11 +2211,13 @@ fun SettingsActionRow(
     val contentAlpha = if (isEnabled) 1f else 0.38f
 
     SettingsRowLayout(modifier = Modifier.clickable(enabled = isEnabled) { onClick() }) {
-        Box(modifier = Modifier.alpha(contentAlpha)) {
-            SettingsRowIcon(icon = icon, isDestructive = isDestructive)
-        }
+        if (icon != null) {
+            Box(modifier = Modifier.alpha(contentAlpha)) {
+                SettingsRowIcon(icon = icon, isDestructive = isDestructive)
+            }
 
-        Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(16.dp))
+        }
 
         SettingsRowTitle(
             title = title,
@@ -1986,11 +2255,9 @@ private fun InterfaceScaleStepperRow(
     onPercentChosen: (Int) -> Unit
 ) {
     SettingsRowLayout(modifier = Modifier) {
-        SettingsRowIcon(icon = painterResource(Res.drawable.scale))
-        Spacer(modifier = Modifier.width(16.dp))
         SettingsRowTitle(
             title = stringResource(Res.string.settings_interface_scale),
-            subtitle = if (isDesktopPlatform) stringResource(Res.string.settings_interface_scale_hint) else null,
+            subtitle = null,
             modifier = Modifier.weight(1f)
         )
         Row(
@@ -2116,7 +2383,7 @@ internal class SettingsMenuToggle(
 
 @Composable
 internal fun SettingsChoiceRow(
-    icon: Painter,
+    icon: Painter? = null,
     title: String,
     value: String,
     choices: List<SettingsChoice>,
@@ -2129,9 +2396,11 @@ internal fun SettingsChoiceRow(
 
     if (isDesktopPlatform) {
         SettingsRowLayout(modifier = Modifier) {
-            SettingsRowIcon(icon = icon)
+            if (icon != null) {
+                SettingsRowIcon(icon = icon)
 
-            Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(16.dp))
+            }
 
             SettingsRowTitle(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
 
@@ -2237,20 +2506,29 @@ internal fun SettingsChoiceRow(
 
 @Composable
 fun SettingsToggleRow(
-    icon: Painter,
+    icon: Painter? = null,
     title: String,
     isChecked: Boolean,
     subtitle: String? = null,
+    trailingAction: (@Composable () -> Unit)? = null,
     onCheckedChange: (Boolean) -> Unit
 ) {
     SettingsRowLayout(modifier = Modifier.clickable { onCheckedChange(!isChecked) }) {
-        SettingsRowIcon(icon = icon)
+        if (icon != null) {
+            SettingsRowIcon(icon = icon)
 
-        Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(16.dp))
+        }
 
         SettingsRowTitle(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
 
         Spacer(modifier = Modifier.width(12.dp))
+
+        if (trailingAction != null) {
+            trailingAction()
+
+            Spacer(modifier = Modifier.width(10.dp))
+        }
 
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
             Switch(
@@ -2269,8 +2547,8 @@ fun SettingsToggleRow(
     }
 }
 
-internal fun Modifier.settingsRowSize(): Modifier =
-    heightIn(min = SettingsRowMinHeight).padding(horizontal = SettingsRowSidePadding, vertical = 12.dp)
+internal fun Modifier.settingsRowSize(verticalPadding: Dp = 12.dp): Modifier =
+    heightIn(min = SettingsRowMinHeight).padding(horizontal = SettingsRowSidePadding, vertical = verticalPadding)
 
 @Composable
 private fun fontSizeLabelFor(preferenceName: String): String = stringResource(

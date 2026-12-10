@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">設定</string>
+    <string name="settings_section_general">一般</string>
+    <string name="settings_section_home_layout">ホームとレイアウト</string>
+    <string name="settings_section_sync">同期</string>
+    <string name="settings_section_privacy_security">プライバシーとセキュリティ</string>
+    <string name="settings_search_placeholder">設定を検索</string>
+    <string name="settings_search_no_results">一致する設定はありません</string>
 
     <string name="settings_group_reminders">リマインダー</string>
     <string name="settings_group_data_storage">データとストレージ</string>
-    <string name="settings_group_sync_backup">同期とバックアップ</string>
     <string name="settings_group_lan_sync">LAN同期</string>
     <string name="settings_group_security">セキュリティ</string>
     <string name="settings_group_editor">エディタ</string>
     <string name="settings_group_appearance">外観</string>
     <string name="settings_group_date_time">日付と時刻</string>
-    <string name="settings_group_layout">レイアウト</string>
     <string name="settings_group_overview">概要</string>
     <string name="settings_group_desktop_window">デスクトップウインドウ</string>
     <string name="settings_group_ai">AI</string>
-    <string name="settings_group_need_help">お困りですか？</string>
     <string name="settings_group_updates">アップデート</string>
     <string name="settings_group_danger_zone">危険な操作</string>
 
     <string name="settings_unrestricted_background">バックグラウンドの制限なし</string>
+    <string name="settings_unrestricted_background_footnote">Emberrがバックグラウンドにあっても、リマインダーが時間どおりに届きます。</string>
 
     <string name="settings_import">インポート</string>
     <string name="settings_export_backup">エクスポート</string>
@@ -32,18 +36,21 @@
     <string name="settings_select_backup_day">バックアップの曜日を選択</string>
 
     <string name="settings_self_host">セルフホスト</string>
-    <string name="settings_self_host_blocked_by_lan_sync">セルフホストを使うにはLAN同期のペアリングを解除してください。</string>
-    <string name="settings_self_host_blocked_by_cloud">セルフホストを使うにはEmberr Cloudからサインアウトしてください。</string>
     <string name="settings_emberr_cloud">Emberr Cloud</string>
-    <string name="settings_cloud_blocked_by_self_host">Emberr Cloudを使うにはセルフホストを切断してください。</string>
-    <string name="settings_cloud_blocked_by_lan_sync">Emberr Cloudを使うにはLAN同期のペアリングを解除してください。</string>
     <string name="settings_sync_network_both">両方</string>
     <string name="settings_sync_network_wifi_only">Wi-Fiのみ</string>
     <string name="settings_sync_network_data_only">モバイルデータのみ</string>
     <string name="settings_sync_network_hint">セルフホストとEmberr Cloudは、選択したネットワークでのみ同期します。</string>
+    <string name="settings_sync_with">同期方法</string>
+    <string name="settings_sync_with_footnote">同時に使えるのは1つだけです。切り替える前にEmberrが確認します。</string>
+    <string name="settings_switch_sync_title">%1$sに切り替えますか？</string>
+    <string name="settings_switch_sync_failed">切り替えられませんでした。もう一度お試しください。</string>
+    <string name="settings_group_network">ネットワーク</string>
+    <string name="settings_group_advanced">詳細設定</string>
+    <string name="settings_self_host_set_up">サーバーを設定</string>
+    <string name="settings_self_host_server_settings">サーバー設定</string>
+    <string name="settings_cloud_log_in">ログインまたはアカウントを作成</string>
 
-    <string name="settings_lan_sync_blocked_by_self_host">LAN同期を使うにはセルフホストを切断してください。</string>
-    <string name="settings_lan_sync_blocked_by_cloud">LAN同期を使うにはEmberr Cloudからサインアウトしてください。</string>
     <string name="settings_lan_sync_paired_desktop">ペアリング済みです。スマートフォンがLANで接続するたびに、このデスクトップは自動的に同期します。</string>
     <string name="settings_sync_now">今すぐ同期</string>
     <string name="settings_unpair_from_mobile_device">モバイルデバイスとのペアリングを解除</string>
@@ -68,7 +75,7 @@
     <string name="settings_top_bar_fade_progressive_blur">グラデーションぼかし</string>
     <string name="settings_top_bar_fade_progressive_color">グラデーションカラー</string>
     <string name="settings_interface_scale">表示倍率</string>
-    <string name="settings_interface_scale_hint">アプリ全体の表示を大きくまたは小さくします。</string>
+    <string name="settings_interface_scale_footnote">文字サイズは文字だけを変更します。表示倍率はアイコンや余白を含むすべてを変更します。</string>
     <string name="settings_interface_scale_smaller">縮小</string>
     <string name="settings_interface_scale_bigger">拡大</string>
     <string name="settings_interface_scale_reset">100%に戻す</string>
@@ -91,16 +98,14 @@
     <string name="settings_time_format_twelve_hour">12時間表示</string>
     <string name="settings_time_format_twenty_four_hour">24時間表示</string>
     <string name="settings_first_day_of_week">週の始まり</string>
-    <string name="settings_first_day_of_week_desktop_hint">カレンダー設定の「週の始まり」と同じ設定です。</string>
     <string name="settings_first_day_of_week_system">システムのデフォルト</string>
     <string name="settings_first_day_of_week_saturday">土曜日</string>
     <string name="settings_first_day_of_week_sunday">日曜日</string>
     <string name="settings_first_day_of_week_monday">月曜日</string>
 
     <string name="settings_daily_notes">デイリーメモ</string>
-    <string name="settings_daily_notes_hint">デイリーメモを非表示にします。既存のメモは残ります。</string>
-    <string name="settings_daily_quote">今日の名言</string>
-    <string name="settings_daily_quote_hint">何もない日に名言を表示します。</string>
+    <string name="settings_daily_notes_off_footnote">デイリーメモは非表示です。既存のメモは残ります。</string>
+    <string name="settings_daily_quote">空いている日の名言</string>
     <string name="settings_open_home_first">最初にホームを開く</string>
     <string name="settings_mic_button">マイクボタン</string>
     <string name="settings_overview_sidebar_footnote">サイドバーに表示されるショートカットです。</string>
@@ -110,20 +115,15 @@
     <string name="settings_subnote_opening_center_dialog">中央のダイアログ</string>
     <string name="settings_subnote_opening_full_right_panel">右側の全面パネル</string>
     <string name="settings_show_scrollbar">スクロールバーを表示</string>
-    <string name="settings_show_scrollbar_hint">リスト、メモ、表にスクロールバーを表示します。</string>
     <string name="settings_custom_title_bar">カスタムタイトルバー</string>
-    <string name="settings_custom_title_bar_hint">Emberr独自のタイトルバーを使います。再起動後に反映されます。</string>
     <string name="settings_auto_hide_title_bar">タイトルバーを自動的に隠す</string>
     <string name="settings_auto_hide_title_bar_hint">画面の上端にポインタを合わせるとタイトルバーを表示します。</string>
     <string name="settings_restart_to_apply_title">再起動して反映</string>
-    <string name="settings_restart_to_apply_message">ウインドウを開いたまま独自のタイトルバーとデスクトップのタイトルバーを切り替えることはできないため、反映するにはEmberrを再起動する必要があります。入力内容はその都度保存されているため、今すぐ再起動しても問題ありません。</string>
     <string name="settings_restart_later">後で</string>
     <string name="settings_restart_now">今すぐ再起動</string>
 
-    <string name="settings_turn_off_ai_features">AI機能をオフにする</string>
+    <string name="settings_ai_features">AI機能</string>
     <string name="settings_ai_removing_data">モデル、埋め込み、保存されたキーを削除しています…</string>
-    <string name="settings_ai_off_hint">AIはオフです。モデルとキーは削除されています。チャットは残ります。</string>
-    <string name="settings_ai_on_hint">アシスタントを非表示にし、モデルとキーを削除します。チャットは残ります。</string>
     <string name="settings_turn_off_ai_dialog_title">AI機能をオフにしますか？</string>
     <string name="settings_turn_off_ai_dialog_message">ダウンロードしたモデル、検索インデックス、保存されたAPIキーを削除します。メモとチャットは残ります。</string>
     <string name="settings_turn_off">オフにする</string>
@@ -136,17 +136,15 @@
 
     <string name="settings_keyboard_toolbar">キーボードツールバー</string>
     <string name="settings_automatic_links">自動リンク</string>
-    <string name="settings_automatic_links_hint">アドレスや番号をリンクにします。</string>
+    <string name="settings_automatic_links_footnote">メモ内のウェブアドレス、メールアドレス、電話番号がリンクになります。</string>
 
     <string name="settings_faq">よくある質問</string>
     <string name="settings_send_feedback">フィードバックを送信</string>
-    <string name="settings_report_issue_or_suggest_feature">問題の報告・機能の提案</string>
     <string name="settings_whats_new">新機能</string>
     <string name="settings_privacy_policy">プライバシーポリシー</string>
     <string name="settings_about_emberr">Emberrについて</string>
 
     <string name="settings_clear_all_data">すべてのデータを消去</string>
-    <string name="settings_clear_all_data_desktop_hint">このデバイスに保存されているすべてのメモ、リマインダー、添付ファイルを削除します。この操作は元に戻せません。</string>
     <string name="settings_clear_all_data_dialog_title">すべてのデータを消去しますか？</string>
     <string name="settings_clear_all_data_dialog_message">このデバイス上のすべてを削除します。他のデバイス、同期サーバー、バックアップには影響しません。</string>
     <string name="settings_clear_data_failed">データを消去できませんでした。何も削除されていません。</string>
@@ -264,7 +262,16 @@
     <string name="settings_update_check_now">アップデートを確認</string>
     <string name="settings_update_up_to_date">最新です</string>
     <string name="settings_update_new">新着</string>
-    <string name="settings_update_failed">失敗</string>
+    <string name="settings_update_installed_version">Emberr %1$s</string>
+    <string name="settings_update_check">確認</string>
+    <string name="settings_update_checking_short">確認中</string>
+    <string name="settings_update_try_again">再試行</string>
+    <string name="settings_update_download">ダウンロード</string>
+    <string name="settings_update_status_up_to_date">最新バージョンを使用しています</string>
+    <string name="settings_update_status_available">Emberr %1$sが利用可能です</string>
+    <string name="settings_update_status_downloading">%1$sをダウンロード中 · %2$s</string>
+    <string name="settings_update_status_ready">Emberr %1$sの準備ができました。再起動して完了します。</string>
+    <string name="settings_update_status_failed">アップデートを確認できませんでした</string>
 
     <string name="settings_export_backup_subtitle">保存する内容を選択してください。</string>
     <string name="settings_export_backup_select_spaces">スペースを選択</string>
