@@ -49,7 +49,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
@@ -75,6 +74,7 @@ import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.ColumnWidthSlider
 import com.emberr.presentation.shared.components.WidthResizeHandle
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
+import com.emberr.presentation.shared.components.SelectedCellShape
 import com.emberr.presentation.shared.components.rememberSheetSlot
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.domain.model.InlineSpan
@@ -542,7 +542,7 @@ fun TableBlockView(
                                                     } else {
                                                         Modifier
                                                             .mobileMenuArea(cellMenuAnchor)
-                                                            .mobileMenuTrigger(cellMenuAnchor, cutoutShape = RectangleShape)
+                                                            .mobileMenuTrigger(cellMenuAnchor, cutoutShape = SelectedCellShape)
                                                     }
                                                 )
                                         ) {
@@ -719,7 +719,7 @@ private fun TableCellMobileMenu(
 ) {
     var openSubmenu by remember(expanded) { mutableStateOf<TableCellSubmenu?>(null) }
 
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = actions.closeMenu, cutoutShape = RectangleShape) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = actions.closeMenu, cutoutShape = SelectedCellShape) {
         if (rowIndex in 0 until rowCount && colIndex in 0 until columnCount) {
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.editor_table_insert),
@@ -945,7 +945,7 @@ private fun TableGridCell(
             .drawBehind {
                 drawEdgesInside(borderColor, wholePixelLineWidth(TableLineWidth), right = true, bottom = true)
             }
-            .then(if (isHighlighted) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary) else Modifier)
+            .then(if (isHighlighted) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary, SelectedCellShape) else Modifier)
             .pointerInput(inSelectionMode) {
                 val textAreaStart = Offset(CellHorizontalPadding.toPx(), CellVerticalPadding.toPx())
                 awaitEachGesture {
