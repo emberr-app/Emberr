@@ -67,7 +67,7 @@ private fun SecretStorageDetailDialog(
     ) {
         Text(
             text = detailedExplanationFor(storageState),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
         )
         Spacer(Modifier.height(20.dp))

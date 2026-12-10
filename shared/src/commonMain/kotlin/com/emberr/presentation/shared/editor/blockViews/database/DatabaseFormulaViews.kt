@@ -256,7 +256,7 @@ private fun FormulaPieceButton(label: String, onClick: () -> Unit, icon: Drawabl
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

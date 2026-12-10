@@ -39,7 +39,7 @@ fun WidgetSpaceChooser(
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
             text = stringResource(Res.string.widgets_choose_a_space),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)
@@ -90,7 +90,7 @@ private fun SpaceChooserRow(title: String, subtitle: String?, onClick: () -> Uni
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

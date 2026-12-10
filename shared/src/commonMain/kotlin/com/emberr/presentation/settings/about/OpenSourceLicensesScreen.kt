@@ -222,7 +222,7 @@ private fun LibraryRow(
                 if (licenseNames.isNotEmpty()) {
                     Text(
                         text = licenseNames.joinToString(", "),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -266,7 +266,7 @@ private fun LibraryLicenseSheet(library: Library, onDismiss: () -> Unit) {
         library.licensesToShow().forEachIndexed { index, license ->
             Text(
                 text = license.name.ifBlank { stringResource(Res.string.settings_licenses_unnamed_license) },
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = if (index == 0) 0.dp else 24.dp, bottom = 8.dp)
@@ -274,7 +274,7 @@ private fun LibraryLicenseSheet(library: Library, onDismiss: () -> Unit) {
             Text(
                 text = license.licenseContent?.takeIf { it.isNotBlank() }
                     ?: stringResource(Res.string.settings_licenses_full_text_at, license.url.orEmpty()),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
             )
         }

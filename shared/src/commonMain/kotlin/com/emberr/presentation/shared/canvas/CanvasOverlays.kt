@@ -463,7 +463,7 @@ fun CanvasTitlePill(title: String, hazeState: HazeState, modifier: Modifier = Mo
         Box(modifier = Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
             Text(
                 text = title.ifBlank { stringResource(Res.string.canvas_untitled_canvas) },
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -1101,7 +1101,8 @@ private fun ToolPanelSection(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
         content()
@@ -1689,7 +1690,7 @@ fun CanvasPastePill(anchorOnScreen: Offset, onPaste: () -> Unit) {
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(18.dp)
         )
-        Text(stringResource(Res.string.canvas_paste_image), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(Res.string.canvas_paste_image), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -1731,7 +1732,7 @@ fun CanvasAddingImageOverlay() {
                     strokeWidth = 3.dp,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(stringResource(Res.string.canvas_adding_image), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(Res.string.canvas_adding_image), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }

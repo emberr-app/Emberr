@@ -479,7 +479,7 @@ internal fun PropertyTagsValue(
     onUpdateTags: (List<String>) -> Unit,
     runAfterKeyboardCloses: (() -> Unit) -> Unit,
     widthModifier: Modifier,
-    tagTextStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    tagTextStyle: TextStyle = MaterialTheme.typography.labelSmall,
     alignment: TextAlignment? = null,
     wrapsText: Boolean = true
 ) {

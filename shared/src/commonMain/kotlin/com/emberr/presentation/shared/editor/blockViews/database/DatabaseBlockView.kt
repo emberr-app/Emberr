@@ -196,7 +196,7 @@ fun DatabaseBlockView(
         DatabaseSettingsState.Loading -> Unit
         DatabaseSettingsState.Missing -> Text(
             text = stringResource(Res.string.database_missing),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = DatabaseSidePadding, vertical = DatabaseVerticalPadding)
         )

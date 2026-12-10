@@ -1190,7 +1190,7 @@ internal fun CanvasEdgeLabel(
     val screenCenter = viewport.worldToScreen(worldCenter, baseDensity.density)
     val pixelsPerUnit = viewport.pixelsPerUnit(baseDensity.density)
     val zoomedDensity = Density(pixelsPerUnit, baseDensity.fontScale)
-    val textStyle = MaterialTheme.typography.bodyMedium.copy(
+    val textStyle = MaterialTheme.typography.labelSmall.copy(
         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = EDGE_LABEL_TEXT_ALPHA),
         textAlign = TextAlign.Center
     )

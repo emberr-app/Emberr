@@ -1129,7 +1129,7 @@ private fun PlanAndStorage(accountDetails: CloudAccountDetails, planText: String
         planText?.let { text ->
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             )
         }
@@ -1163,7 +1163,7 @@ private fun MediaFileDetails(details: CloudMediaPassDetails) {
             )
             Text(
                 text = stringResource(mediaInNoteText(file.fileName), file.noteTitle),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

@@ -169,7 +169,7 @@ internal fun ImportPickedSummary(pickedLabel: String, countsLine: String, extraL
         )
         Text(
             text = countsLine,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
@@ -297,7 +297,7 @@ internal fun ImportOutcomeMessage(
             color = MaterialTheme.colorScheme.onSurface
         )
         detailLines.forEach { line ->
-            Text(text = line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = line, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
         }
         if (errorLine != null) {
             Text(

@@ -187,7 +187,7 @@ fun VoiceTaskDialog(
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 text = statusText,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
@@ -195,14 +195,14 @@ fun VoiceTaskDialog(
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = stringResource(Res.string.voice_add_tasks_with_voice),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                             )
                             if (state.error == VoiceRecognitionError.UNAVAILABLE) {
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     text = stringResource(Res.string.voice_install_speech_app),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                                     textAlign = TextAlign.Center
                                 )
@@ -244,7 +244,7 @@ fun VoiceTaskDialog(
                                     Spacer(Modifier.height(8.dp))
                                     Text(
                                         text = stringResource(Res.string.voice_tap_a_task_to_fix_it),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                                     )
                                 }
@@ -437,11 +437,11 @@ private fun ReminderChip(icon: Painter, label: String, menuAnchor: MobileMenuAnc
         Spacer(Modifier.width(4.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = chipColor.copy(alpha = 0.6f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            autoSize = shrinkToFitOneLine(MaterialTheme.typography.bodySmall)
+            autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall)
         )
     }
 }
@@ -452,7 +452,7 @@ private fun BeingHeardRow(text: String) {
         footer = {
             Text(
                 text = "…",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )
         }

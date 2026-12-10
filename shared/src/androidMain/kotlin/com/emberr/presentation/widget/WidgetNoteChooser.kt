@@ -177,7 +177,7 @@ fun WidgetSetupNotice(message: String) {
     ) {
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline
         )
     }
@@ -334,7 +334,7 @@ private fun ChooserEmptyState(icon: Painter, message: String) {
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
             textAlign = TextAlign.Center
         )

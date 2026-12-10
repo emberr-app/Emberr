@@ -245,7 +245,7 @@ private fun WebLinkCardContent(url: String) {
     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
         Text(
             text = preview?.title ?: webLinkHost(url),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
@@ -289,7 +289,7 @@ private fun NoteLinkCardContent(note: NoteMetadataEntity?) {
             }
             Text(
                 text = if (emoji == null) title else "$emoji  $title",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,

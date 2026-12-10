@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 fun UnknownBlockView() {
     Text(
         text = stringResource(Res.string.editor_block_needs_newer_version),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()

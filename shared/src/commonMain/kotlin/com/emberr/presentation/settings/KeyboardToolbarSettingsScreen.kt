@@ -143,7 +143,7 @@ fun KeyboardToolbarSettingsScreen(
                     if (toolbarEntries.isEmpty()) {
                         Text(
                             text = stringResource(Res.string.settings_toolbar_empty),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                             modifier = Modifier.padding(16.dp)
                         )

@@ -174,7 +174,7 @@ private fun MiniMonthCalendar(
         ) {
             Text(
                 text = formatMonthYear(shownMonth),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
@@ -407,7 +407,7 @@ private fun SidePanelVisibilityRow(
 
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isShown) 0.82f else 0.45f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -91,7 +91,7 @@ internal fun CanvasImageCard(node: CanvasNodeEntity, viewport: CanvasViewport, i
                     ) {
                         Text(
                             text = stringResource(if (availability == MediaAvailability.Failed) Res.string.canvas_image_failed_to_download else Res.string.canvas_downloading_image),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline,
                             textAlign = TextAlign.Center
                         )

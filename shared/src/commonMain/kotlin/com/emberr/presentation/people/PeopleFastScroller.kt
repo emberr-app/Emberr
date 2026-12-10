@@ -124,7 +124,7 @@ fun PeopleFastScroller(
             ) {
                 Text(
                     text = bubbleLetter,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary
                 )

@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 enum class IconTooltipPosition { Below, Above, Start }
@@ -42,7 +43,8 @@ internal fun HintLinesBubble(linesWithBoldMarkedWords: List<String>) {
         linesWithBoldMarkedWords.forEach { line ->
             Text(
                 text = textWithBoldMarkedParts(line, boldColor = MaterialTheme.colorScheme.onSurface),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = HintLineTextAlpha),
                 maxLines = 1
             )

@@ -339,7 +339,8 @@ private fun SlashMenuItem(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 shortcutHint,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                 maxLines = 1
             )

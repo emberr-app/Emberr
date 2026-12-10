@@ -818,7 +818,7 @@ private fun DatabaseBoardGroupLabel(value: DatabaseBoardGroupValue, columnLabel:
         is DatabaseBoardGroupValue.Option -> PropertyTagChip(
             tagName = value.name,
             tagPoolKey = tagPoolKey,
-            textStyle = MaterialTheme.typography.bodyMedium
+            textStyle = MaterialTheme.typography.labelSmall
         )
         is DatabaseBoardGroupValue.Person -> Row(verticalAlignment = Alignment.CenterVertically) {
             val person = rememberPeopleToPick()?.firstOrNull { it.id == value.personNoteId }
@@ -886,7 +886,7 @@ private fun DatabaseCollapsedBoardColumn(
         )
         Text(
             text = group.value.labelText(columnLabel),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

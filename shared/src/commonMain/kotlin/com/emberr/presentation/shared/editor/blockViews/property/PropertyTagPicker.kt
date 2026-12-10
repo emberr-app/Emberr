@@ -121,7 +121,7 @@ fun PropertyTagChip(
     tagName: String,
     modifier: Modifier = Modifier,
     tagPoolKey: String? = null,
-    textStyle: TextStyle = MaterialTheme.typography.bodyMedium
+    textStyle: TextStyle = MaterialTheme.typography.labelSmall
 ) {
     val colorName = rememberPropertyTagColorName(tagPoolKey, tagName)
     val backgroundColor = propertyTagColor(tagName, LocalAppIsDark.current, colorName)
@@ -671,7 +671,7 @@ private fun CreatePropertyTagRow(tagName: String, onClick: () -> Unit) {
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = stringResource(Res.string.property_create),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.width(8.dp))

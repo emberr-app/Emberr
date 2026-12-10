@@ -151,25 +151,25 @@ private fun AppLicenseNotice() {
     Column(modifier = Modifier.padding(16.dp)) {
         Text(
             text = listOfNotNull("Emberr", appVersionName?.let { stringResource(Res.string.common_version_label, it) }).joinToString(" "),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(Res.string.settings_about_tagline),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 2.dp)
         )
         Text(
             text = stringResource(Res.string.settings_about_copyright),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
         )
         Text(
             text = stringResource(Res.string.settings_about_license_notice),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
     }

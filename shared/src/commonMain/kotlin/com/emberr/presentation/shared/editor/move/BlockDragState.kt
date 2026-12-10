@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -356,7 +357,8 @@ fun BlockDraggedCopy(state: BlockDragState) {
 private fun DraggedBlockCountBadge(count: Int, boundsOfDraggedCopy: () -> Rect?) {
     Text(
         text = decimalText(count.toDouble(), minimumFractionDigits = 0, maximumFractionDigits = 0),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .layout { measurable, constraints ->

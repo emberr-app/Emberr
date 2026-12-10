@@ -37,7 +37,7 @@ fun PlainTextSecretWarningDialog() {
     ) {
         Text(
             text = stringResource(Res.string.settings_plain_text_warning_message, plainTextState.reason, plainTextState.remedy),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
         )
         Spacer(Modifier.height(20.dp))
