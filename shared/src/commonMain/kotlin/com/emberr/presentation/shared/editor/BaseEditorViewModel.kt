@@ -61,6 +61,7 @@ import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.defaultHighlightColorName
+import com.emberr.domain.model.descendantIndexRangeOf
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.backgroundColorNameOrNull
 import com.emberr.domain.model.canHaveBlockColors
@@ -3392,9 +3393,14 @@ abstract class BaseEditorViewModel(
         val newId = UUID.randomUUID().toString()
         modifyBlocks { list ->
             spliceAtBlock(list, id) { mutable, idx ->
-                val indent = mutable[idx].indentationLevel
-                val alignment = mutable[idx].textAlignmentOrNull() ?: TextAlignment.LEFT
-                mutable.add(idx + 1, TextBlock(id = newId, text = "", indentationLevel = indent, textAlignment = alignment, updatedAt = now))
+                val block = mutable[idx]
+                val childIndices = mutable.descendantIndexRangeOf(idx)
+                val hidesChildren = block.hidesItsChildren()
+                val insertIndex = if (hidesChildren) childIndices.last + 1 else idx + 1
+                val firstShownChildIndex = if (hidesChildren) null else childIndices.firstOrNull { !mutable[it].isDeleted }
+                val indent = firstShownChildIndex?.let { mutable[it].indentationLevel } ?: block.indentationLevel
+                val alignment = block.textAlignmentOrNull() ?: TextAlignment.LEFT
+                mutable.add(insertIndex, TextBlock(id = newId, text = "", indentationLevel = indent, textAlignment = alignment, updatedAt = now))
             }
         }
         _focusRequest.value = FocusRequest(id = newId)

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -128,6 +129,8 @@ import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrame
 import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHost
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
+import com.emberr.presentation.shared.editor.move.AddBlockButton
+import com.emberr.presentation.shared.editor.move.AddBlockButtonWidth
 import com.emberr.presentation.shared.editor.move.BlockDragHandle
 import com.emberr.presentation.shared.editor.move.BlockDragState
 import com.emberr.presentation.shared.editor.move.BlockDraggedCopy
@@ -953,7 +956,7 @@ fun EditorScreen(
                     localFocusRequest = null
                     showSlashMenu = false
                 },
-                isOnDragHandle = blockDragState.layoutRegistry::isOnDragHandle
+                isOnBlockButton = blockDragState.layoutRegistry::isOnBlockButton
             )
             .drawBlockSelectionBox(crossBlockSelection, selectionBoxColor)
     } else {
@@ -1104,12 +1107,22 @@ fun EditorScreen(
                 dragState = blockDragState,
                 canMove = { wrappedActions.canMoveBlock(block.id) },
                 selectedOrThisBlockIds = { if (block.id in latestSelectedBlockIds) latestSelectedBlockIds else setOf(block.id) },
+                onAddBlockBelow = { wrappedActions.onAddBlockBelow(block.id) },
+                onAddBlockAbove = { wrappedActions.onAddBlockAbove(block.id) },
+                onOpenBlockMenu = if (showsSelectionMenuOnRightClick) {
+                    { pointInWindow ->
+                        if (block.id !in latestSelectedBlockIds) wrappedActions.onToggleSelection(block.id)
+                        openSelectionMenuAt(pointInWindow)
+                    }
+                } else {
+                    null
+                },
                 modifier = modifier
                     .then(if (isInsideColumnRow) Modifier.scrollsIntoViewOnFocusRequest(targetedFocusRequest) else Modifier)
                     .blockDragAppearance(blockDragState, block.id)
                     .drawCalloutFrames(look.calloutFrames, MaterialTheme.colorScheme.surface)
                     .then(crossBlockSelectionModifier)
-            ) { dragHandle ->
+            ) { blockButtons ->
                 NoteBlockItem(
                     block = block,
                     displayedIndentationLevel = look.displayedIndentationLevel,
@@ -1141,7 +1154,7 @@ fun EditorScreen(
                     onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
                     onShiftClick = selectBlockRangeTo,
                     trailingLabel = trailingLabelFor?.invoke(block),
-                    dragHandle = dragHandle
+                    blockButtons = blockButtons
                 )
             }
         }
@@ -1453,17 +1466,31 @@ private fun MovableBlockFrame(
     dragState: BlockDragState,
     canMove: () -> Boolean,
     selectedOrThisBlockIds: () -> Set<String>,
+    onAddBlockBelow: () -> Unit,
+    onAddBlockAbove: () -> Unit,
+    onOpenBlockMenu: ((pointInWindow: Offset) -> Unit)?,
     modifier: Modifier,
-    content: @Composable (dragHandle: (@Composable (placement: Modifier) -> Unit)?) -> Unit
+    content: @Composable (blockButtons: (@Composable (placement: Modifier) -> Unit)?) -> Unit
 ) {
     val hoverSource = remember { MutableInteractionSource() }
     val isHovered by hoverSource.collectIsHoveredAsState()
-    val showsDragHandle = isDesktopPlatform && isHovered && !dragState.isDragging &&
-        !dragState.isHandleHiddenWhileTyping && canMove()
+    val buttonsHoverSource = remember { MutableInteractionSource() }
+    val areButtonsHovered by buttonsHoverSource.collectIsHoveredAsState()
+    val isActiveBlockForButtons = if (dragState.isDragging) dragState.grabbedBlockId == blockId else isHovered || areButtonsHovered
+    val showsBlockButtons = isDesktopPlatform && isActiveBlockForButtons && !dragState.isHandleHiddenWhileTyping && canMove()
     Box(modifier = modifier.then(if (isDesktopPlatform) Modifier.hoverable(hoverSource) else Modifier)) {
         content(
-            if (showsDragHandle) {
-                { placement -> BlockDragHandle(blockId, dragState, selectedOrThisBlockIds, placement) }
+            if (showsBlockButtons) {
+                { placement ->
+                    Row(modifier = placement.hoverable(buttonsHoverSource)) {
+                        if (dragState.isDragging) {
+                            Spacer(Modifier.width(AddBlockButtonWidth))
+                        } else {
+                            AddBlockButton(blockId, dragState, onAddBlockBelow, onAddBlockAbove)
+                        }
+                        BlockDragHandle(blockId, dragState, selectedOrThisBlockIds, onOpenBlockMenu)
+                    }
+                }
             } else {
                 null
             }

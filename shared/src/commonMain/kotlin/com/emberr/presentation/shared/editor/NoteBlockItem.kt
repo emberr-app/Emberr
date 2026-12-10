@@ -63,6 +63,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
@@ -208,7 +209,7 @@ fun NoteBlockItem(
     onRightClick: ((Offset) -> Unit)? = null,
     onShiftClick: ((String) -> Unit)? = null,
     trailingLabel: String? = null,
-    dragHandle: (@Composable (placement: Modifier) -> Unit)? = null,
+    blockButtons: (@Composable (placement: Modifier) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val focusRequester = remember { FocusRequester() }
@@ -329,6 +330,8 @@ fun NoteBlockItem(
         onRightClick?.invoke(blockTopLeftInWindow + pressPositionInBlock)
     }
     val latestRightClickHandler by rememberUpdatedState(handleRightClick)
+    var blockButtonsBounds by remember { mutableStateOf<Rect?>(null) }
+    val latestShowsBlockButtons by rememberUpdatedState(blockButtons != null)
     val latestShiftClickHandler by rememberUpdatedState(onShiftClick)
     val latestInSelectionMode by rememberUpdatedState(inSelectionMode)
 
@@ -342,6 +345,8 @@ fun NoteBlockItem(
                         if (event.type != PointerEventType.Press) continue
                         val press = event.changes.firstOrNull() ?: continue
                         if (press.isConsumed) continue
+                        val isOnBlockButtons = latestShowsBlockButtons && blockButtonsBounds?.contains(press.position) == true
+                        if (isOnBlockButtons) continue
 
                         val startsSelectionWithCtrlClick = event.buttons.isPrimaryPressed &&
                             (event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed) &&
@@ -704,16 +709,18 @@ fun NoteBlockItem(
             onToggleSelection = { actions.onToggleSelection(block.id) }
         )
 
-        if (dragHandle != null) {
+        if (blockButtons != null) {
             val firstTextLineHeight = textLayoutResult
                 ?.takeIf { isTextBased && block !is CodeBlock && it.lineCount > 0 }
                 ?.let { with(density) { it.getLineBottom(0).toDp() } }
-            dragHandle(
-                Modifier.inBlockGutter(
-                    contentStart = startPadding + blockBackgroundSideRoom(background),
-                    firstLineTop = internalVerticalPadding + blockBackgroundTopRoom(background),
-                    firstLineHeight = firstTextLineHeight
-                )
+            blockButtons(
+                Modifier
+                    .inBlockGutter(
+                        contentStart = startPadding + blockBackgroundSideRoom(background),
+                        firstLineTop = internalVerticalPadding + blockBackgroundTopRoom(background),
+                        firstLineHeight = firstTextLineHeight
+                    )
+                    .onPlaced { coordinates -> blockButtonsBounds = coordinates.boundsInParent() }
             )
         }
     }

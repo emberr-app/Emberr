@@ -230,6 +230,24 @@ class NoteEditorViewModelTest {
         )
     }
 
+    @Test
+    fun addingABlockBelowACollapsedToggleKeepsItsHiddenChildrenInsideTheToggle() = runBlocking {
+        val viewModel = noteOpenedWith(
+            ToggleBlock(id = "collapsed toggle", text = "Folded", isExpanded = false),
+            TextBlock(id = "hidden child", text = "Hidden", indentationLevel = 1),
+            TextBlock(id = "below", text = "Below")
+        )
+
+        viewModel.addBlockBelow("collapsed toggle")
+
+        val knownIds = setOf("collapsed toggle", "hidden child", "below")
+        val liveBlocks = savedBlocksOf(viewModel).filter { !it.isDeleted }
+        assertEquals(
+            listOf("collapsed toggle:0", "hidden child:1", "new:0", "below:0"),
+            liveBlocks.take(4).map { "${if (it.id in knownIds) it.id else "new"}:${it.indentationLevel}" }
+        )
+    }
+
     private fun List<NoteBlock>.kindsWithIndent(): List<String> = map { block ->
         val kind = when (block) {
             is ColumnsBlock -> "columns"

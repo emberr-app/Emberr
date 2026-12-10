@@ -323,4 +323,6 @@
     <string name="editor_code_no_languages_match">Немає мов за запитом «%1$s»</string>
     <string name="editor_drag_to_move">Перетягніть, щоб перемістити</string>
     <string name="editor_move_block">Перемістити блок</string>
+    <string name="editor_add_block_click_hint">**Натисніть**, щоб додати нижче</string>
+    <string name="editor_add_block_shift_click_hint">**Натисніть із Shift**, щоб додати блок вище</string>
 </resources>

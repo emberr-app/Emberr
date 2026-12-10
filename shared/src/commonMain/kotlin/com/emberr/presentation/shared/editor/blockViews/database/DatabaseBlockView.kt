@@ -145,7 +145,8 @@ internal val DatabaseCellMinHeight = 44.dp
 internal val DatabaseGutterWidth = 44.dp
 internal val DatabaseCellHorizontalPadding = 12.dp
 internal val DatabaseCellVerticalPadding = 9.dp
-internal val DatabaseSidePadding = 18.dp
+private val DatabaseOutlineRoomOnDesktop = 1.dp
+internal val DatabaseSidePadding = if (isDesktopPlatform) DatabaseOutlineRoomOnDesktop else 18.dp
 private val DatabaseVerticalPadding = 12.dp
 private val HeaderEndPadding = 10.dp
 private val BoardSidePaddingInset = 6.dp
@@ -506,7 +507,7 @@ private fun DatabaseBlockContent(
                         editor = editor,
                         onOpenRow = onOpenRow,
                         runAfterKeyboardCloses = runAfterKeyboardCloses,
-                        modifier = Modifier.padding(horizontal = DatabaseSidePadding - BoardSidePaddingInset)
+                        modifier = Modifier.padding(horizontal = (DatabaseSidePadding - BoardSidePaddingInset).coerceAtLeast(0.dp))
                     )
                     if (rowCountCaption != null) {
                         DatabaseNewRowLine(

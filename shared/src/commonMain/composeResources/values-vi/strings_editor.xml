@@ -311,4 +311,6 @@
     <string name="editor_code_no_languages_match">Không có ngôn ngữ nào khớp với "%1$s"</string>
     <string name="editor_drag_to_move">Kéo để di chuyển</string>
     <string name="editor_move_block">Di chuyển khối</string>
+    <string name="editor_add_block_click_hint">**Nhấp** để thêm bên dưới</string>
+    <string name="editor_add_block_shift_click_hint">**Shift+nhấp** để thêm khối phía trên</string>
 </resources>

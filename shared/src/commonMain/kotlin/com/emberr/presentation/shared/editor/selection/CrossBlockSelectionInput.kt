@@ -67,7 +67,7 @@ fun Modifier.selectAcrossBlocksByDragging(
     selectedBlockIds: () -> Set<String>,
     selectBlocksWithBox: ((Set<String>) -> Unit)?,
     onSelectingBlocksWithBoxStarted: () -> Unit,
-    isOnDragHandle: (pointInWindow: Offset) -> Boolean
+    isOnBlockButton: (pointInWindow: Offset) -> Boolean
 ): Modifier = this
     .onGloballyPositioned { selection.rememberListCoordinates(it) }
     .pointerInput(selection, scrollableState) {
@@ -81,7 +81,7 @@ fun Modifier.selectAcrossBlocksByDragging(
                 val isMousePress = down.type == PointerType.Mouse
                 val buttons = currentEvent.buttons
                 val pressInWindow = selection.windowPointOf(down.position)
-                if (pressInWindow != null && isOnDragHandle(pressInWindow)) return@awaitEachGesture
+                if (pressInWindow != null && isOnBlockButton(pressInWindow)) return@awaitEachGesture
                 val pressedPosition = pressInWindow?.let { selection.positionAt(it, mustBeInsideBlock = true) }
 
                 val isRightClickInsideSelection = isMousePress &&

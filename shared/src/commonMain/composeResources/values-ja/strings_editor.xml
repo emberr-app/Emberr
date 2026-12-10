@@ -311,4 +311,6 @@
     <string name="editor_code_no_languages_match">「%1$s」に一致する言語はありません</string>
     <string name="editor_drag_to_move">ドラッグして移動</string>
     <string name="editor_move_block">ブロックを移動</string>
+    <string name="editor_add_block_click_hint">**クリック**で下に追加</string>
+    <string name="editor_add_block_shift_click_hint">**Shift+クリック**で上にブロックを追加</string>
 </resources>

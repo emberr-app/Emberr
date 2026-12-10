@@ -304,4 +304,6 @@
     <string name="editor_code_no_languages_match">Nessun linguaggio corrisponde a "%1$s"</string>
     <string name="editor_drag_to_move">Trascina per spostare</string>
     <string name="editor_move_block">Sposta blocco</string>
+    <string name="editor_add_block_click_hint">**Fai clic** per aggiungere sotto</string>
+    <string name="editor_add_block_shift_click_hint">**Maiusc+clic** per aggiungere un blocco sopra</string>
 </resources>

@@ -315,4 +315,6 @@
     <string name="editor_code_no_languages_match">No languages match "%1$s"</string>
     <string name="editor_drag_to_move">Drag to move</string>
     <string name="editor_move_block">Move block</string>
+    <string name="editor_add_block_click_hint">**Click** to add below</string>
+    <string name="editor_add_block_shift_click_hint">**Shift-click** to add a block above</string>
 </resources>
