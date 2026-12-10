@@ -19,10 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.settings.SettingsActionRow
-import com.emberr.presentation.settings.SettingsDivider
-import com.emberr.presentation.settings.SettingsGroup
-import com.emberr.presentation.settings.SettingsToggleRow
+import com.emberr.presentation.settings.components.SettingsActionRow
+import com.emberr.presentation.settings.components.SettingsDivider
+import com.emberr.presentation.settings.components.SettingsGroup
+import com.emberr.presentation.settings.components.SettingsToggleRow
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_percent_value
 import emberr.shared.generated.resources.common_version_label

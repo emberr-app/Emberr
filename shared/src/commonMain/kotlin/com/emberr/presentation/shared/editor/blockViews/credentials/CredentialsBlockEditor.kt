@@ -80,8 +80,8 @@ import com.emberr.domain.model.changesNothing
 import com.emberr.domain.util.network.BROWSER_USER_AGENT
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.settings.cloud.ModerateColor
-import com.emberr.presentation.settings.cloud.StrongColor
+import com.emberr.presentation.settings.sync.cloud.ModerateColor
+import com.emberr.presentation.settings.sync.cloud.StrongColor
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary

@@ -58,7 +58,7 @@ import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.components.shownSpaceName
 import com.emberr.presentation.shared.editor.ViewModelEditorActions
 import com.emberr.presentation.settings.SettingsScreen
-import com.emberr.presentation.settings.SettingsSubPage
+import com.emberr.presentation.settings.home.SettingsSubPage
 import com.emberr.presentation.shared.UserSettings
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary

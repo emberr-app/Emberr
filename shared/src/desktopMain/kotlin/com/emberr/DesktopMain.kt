@@ -61,8 +61,8 @@ import com.emberr.domain.util.time.desktopSystemFirstDayOfWeek
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import com.emberr.presentation.EmberrApp
 import com.emberr.presentation.LocalImagePicker
-import com.emberr.presentation.settings.PlainTextSecretWarningDialog
-import com.emberr.presentation.settings.importer.showOnlyImages
+import com.emberr.presentation.settings.privacy.PlainTextSecretWarningDialog
+import com.emberr.presentation.settings.data.importer.showOnlyImages
 import com.emberr.presentation.desktop.DesktopEscapeKeyBus
 import com.emberr.presentation.desktop.DesktopSearchShortcutBus
 import com.emberr.presentation.desktop.DesktopRestartBus

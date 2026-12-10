@@ -4,7 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.emberr.presentation.settings.SettingsSection
+import com.emberr.presentation.settings.home.SettingsSection
 
 /**
  * Defines all the navigation routes used across the app.

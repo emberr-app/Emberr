@@ -43,8 +43,8 @@ import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
-import com.emberr.presentation.settings.SettingsSection
-import com.emberr.presentation.settings.settingsSectionNamed
+import com.emberr.presentation.settings.home.SettingsSection
+import com.emberr.presentation.settings.home.settingsSectionNamed
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.LocalMobileMenuScrim
@@ -1046,7 +1046,7 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            com.emberr.presentation.settings.ColorThemeSettingsScreen(
+                            com.emberr.presentation.settings.appearance.ColorThemeSettingsScreen(
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }
@@ -1078,7 +1078,7 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            com.emberr.presentation.settings.KeyboardToolbarSettingsScreen(
+                            com.emberr.presentation.settings.editor.KeyboardToolbarSettingsScreen(
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }
@@ -1110,7 +1110,7 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            com.emberr.presentation.settings.selfhost.SelfHostSetupScreen(
+                            com.emberr.presentation.settings.sync.selfhost.SelfHostSetupScreen(
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }
@@ -1143,7 +1143,7 @@ fun EmberrApp(
                             }
                         ) {
                             if (isDebugBuild) {
-                                com.emberr.presentation.settings.cloud.CloudAccountScreen(
+                                com.emberr.presentation.settings.sync.cloud.CloudAccountScreen(
                                     onNavigateBack = { navController.popBackStack() }
                                 )
                             } else {
@@ -1183,7 +1183,7 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            com.emberr.presentation.settings.importer.ImportScreen(
+                            com.emberr.presentation.settings.data.importer.ImportScreen(
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }

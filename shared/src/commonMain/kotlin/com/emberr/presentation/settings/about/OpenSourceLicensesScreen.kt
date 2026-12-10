@@ -40,8 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.emberr.presentation.settings.SettingsGroupTitle
-import com.emberr.presentation.settings.SettingsValuePill
+import com.emberr.presentation.settings.components.SettingsGroupTitle
+import com.emberr.presentation.settings.components.SettingsValuePill
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrButtonSecondary

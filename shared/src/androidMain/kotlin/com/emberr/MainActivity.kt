@@ -36,8 +36,8 @@ import com.emberr.domain.util.eventbus.WidgetNavigationBus
 import com.emberr.domain.util.eventbus.ShareEventBus
 import com.emberr.presentation.applock.SystemUnlockPrompt
 import com.emberr.presentation.applock.openAppLockScreen
-import com.emberr.presentation.settings.importer.backupProblemText
-import com.emberr.presentation.settings.selfhost.SelfHostUpdateRequiredDialog
+import com.emberr.presentation.settings.data.importer.backupProblemText
+import com.emberr.presentation.settings.sync.selfhost.SelfHostUpdateRequiredDialog
 import com.emberr.presentation.share.pendingShareForSharedText
 import com.emberr.presentation.share.removeBrowserHighlightLink
 import com.emberr.presentation.shared.FirstContentRenderSignal

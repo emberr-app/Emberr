@@ -43,6 +43,7 @@ import emberr.shared.generated.resources.settings_erase_cloud_something_went_wro
 import emberr.shared.generated.resources.settings_erase_cloud_too_many_tries
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
+import com.emberr.presentation.settings.appearance.showInterfaceScaleToast
 
 class SettingsViewModel(
     private val settingsManager: SettingsManager,

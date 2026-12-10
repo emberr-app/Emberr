@@ -34,9 +34,9 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.model.CategoryPastelPalette
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.settings.SettingsActionRow
-import com.emberr.presentation.settings.SettingsDivider
-import com.emberr.presentation.settings.SettingsGroup
+import com.emberr.presentation.settings.components.SettingsActionRow
+import com.emberr.presentation.settings.components.SettingsDivider
+import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrButtonPrimary

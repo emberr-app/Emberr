@@ -51,8 +51,8 @@ import com.emberr.domain.sync.SyncNetworkRule
 import com.emberr.domain.selfhost.webdav.WebDavSyncClient
 import com.emberr.domain.util.task.HeuristicTaskExtractor
 import com.emberr.domain.util.task.TaskExtractor
-import com.emberr.presentation.settings.cloud.CloudAccountViewModel
-import com.emberr.presentation.settings.selfhost.SelfHostSetupViewModel
+import com.emberr.presentation.settings.sync.cloud.CloudAccountViewModel
+import com.emberr.presentation.settings.sync.selfhost.SelfHostSetupViewModel
 import com.emberr.presentation.daily.DailyEditorViewModel
 import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.trash.TrashViewModel
@@ -496,7 +496,7 @@ val sharedModule = module {
         )
     }
     viewModel {
-        com.emberr.presentation.settings.importer.CalendarImportViewModel(
+        com.emberr.presentation.settings.data.importer.CalendarImportViewModel(
             calendarFileReader = get(),
             calendarLinkDownloader = get(),
             calendarImporter = get(),
@@ -504,13 +504,13 @@ val sharedModule = module {
         )
     }
     viewModel {
-        com.emberr.presentation.settings.importer.EmberrImportViewModel(
+        com.emberr.presentation.settings.data.importer.EmberrImportViewModel(
             backupFileReader = get(),
             emberrBackupImporter = get()
         )
     }
     viewModel {
-        com.emberr.presentation.settings.importer.ImportViewModel(
+        com.emberr.presentation.settings.data.importer.ImportViewModel(
             spaceRepository = get(),
             activeSpaceStore = get(),
             importFileReader = get(),

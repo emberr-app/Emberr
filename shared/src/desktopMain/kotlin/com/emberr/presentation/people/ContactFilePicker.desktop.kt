@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.settings.importer.fileDialogAboveActiveWindow
+import com.emberr.presentation.settings.data.importer.fileDialogAboveActiveWindow
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.people_choose_contact_files
 import emberr.shared.generated.resources.people_could_not_read_file
