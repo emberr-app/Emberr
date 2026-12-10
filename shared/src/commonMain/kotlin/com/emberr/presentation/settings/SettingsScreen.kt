@@ -165,11 +165,12 @@ private const val LANGUAGE_NAMES_SHOWN_BELOW = 2
 
 private val SettingsPaneMaxWidth = 760.dp
 private val SettingsSidebarWidth = 300.dp
-private val SettingsSidebarStartPadding = 28.dp
+private val SettingsSidebarStartPadding = 40.dp
 private val SettingsSidebarEndPadding = 20.dp
 private val SettingsDesktopPageStartPadding = 56.dp
-private val SettingsDesktopPageEndPadding = 48.dp
+private val SettingsDesktopPageEndPadding = 64.dp
 private val SettingsSidebarLayoutMinWidth = 840.dp
+private val SettingsSidebarBottomPadding = 36.dp
 
 private const val SUB_PAGE_FADE_MILLIS = 150
 
@@ -620,7 +621,7 @@ fun SettingsScreen(
                             start = SettingsSidebarStartPadding,
                             end = SettingsSidebarEndPadding,
                             top = topBarHeightDp + 12.dp,
-                            bottom = 24.dp
+                            bottom = SettingsSidebarBottomPadding
                         )
                 ) {
                     EmberrSidebarSearchBar(
@@ -650,6 +651,13 @@ fun SettingsScreen(
                         SettingsSidebarFooter()
                     }
                 }
+
+                VerticalDivider(
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f).orHighContrastLine(),
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .padding(top = topBarHeightDp + 12.dp, bottom = SettingsSidebarBottomPadding)
+                )
 
                 DesktopSettingsPagePane(
                     subPage = desktopSubPage,
@@ -695,9 +703,22 @@ fun SettingsScreen(
             else -> MobileSettingsList(
                 listState = listState,
                 contentTopPadding = topBarHeightDp + 8.dp,
-                contentBottomPadding = settingsSearchBarReservedHeight() + 24.dp,
+                contentBottomPadding = if (isDesktopPlatform) 56.dp else settingsSearchBarReservedHeight() + 24.dp,
                 modifier = surfaceModifier
             ) {
+                if (isDesktopPlatform) {
+                    EmberrSidebarSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { query ->
+                            searchQuery = query
+                            isSearchOpen = query.isNotEmpty()
+                        },
+                        placeholder = stringResource(Res.string.settings_search_placeholder),
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .emberrBorder(CircleShape)
+                    )
+                }
                 if (isShowingSearchResults) {
                     SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
                 } else {
@@ -708,7 +729,7 @@ fun SettingsScreen(
             }
         }
 
-        if (showsHomeList) {
+        if (showsHomeList && !isDesktopPlatform) {
             EmberrFloatingSearchBar(
                 isOpen = isSearchOpen,
                 query = searchQuery,
@@ -721,7 +742,7 @@ fun SettingsScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                isCompactWhenClosed = !isDesktopPlatform
+                isCompactWhenClosed = true
             )
         }
 
