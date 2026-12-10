@@ -44,7 +44,7 @@ fun DesktopToastHost() {
         ) {
             Text(
                 text = toast?.message.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.inverseOnSurface,
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(50))

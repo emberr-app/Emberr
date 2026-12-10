@@ -183,7 +183,7 @@ private fun SharePreviewRow(share: PendingShare) {
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = share.url,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -199,7 +199,7 @@ private fun SharePreviewRow(share: PendingShare) {
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = share.text,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -218,7 +218,7 @@ private fun SharePreviewRow(share: PendingShare) {
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = stringResource(Res.string.share_shared_image),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -232,7 +232,7 @@ private fun SharePreviewRow(share: PendingShare) {
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = share.fileName,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -253,7 +253,7 @@ private fun SharePreviewRow(share: PendingShare) {
                         share.items.size,
                         share.items.size
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

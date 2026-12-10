@@ -171,7 +171,7 @@ private fun ShareSheetReplica(isWorkSpaceChosen: Boolean, isDailyRowPressed: Boo
             Spacer(Modifier.width(12.dp))
             Text(
                 text = SHARED_LINK,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

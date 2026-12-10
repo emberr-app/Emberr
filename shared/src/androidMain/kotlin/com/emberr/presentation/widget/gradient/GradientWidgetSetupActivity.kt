@@ -239,7 +239,7 @@ private fun GradientSwatch(gradient: WidgetGradient, isSelected: Boolean, onClic
         ) {
             Text(
                 text = stringResource(Res.string.widgets_whats_on_your_mind),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 modifier = Modifier.align(Alignment.BottomStart)
@@ -267,7 +267,7 @@ private fun GradientSwatch(gradient: WidgetGradient, isSelected: Boolean, onClic
 
         Text(
             text = stringResource(gradient.nameResource),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)

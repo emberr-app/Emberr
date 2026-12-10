@@ -423,7 +423,7 @@ private fun ColorThemePreviewCard(
         ) {
             Text(
                 text = colorTheme.label(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f)
             )

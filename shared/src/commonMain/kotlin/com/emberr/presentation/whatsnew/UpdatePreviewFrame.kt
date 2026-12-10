@@ -467,7 +467,7 @@ internal fun UpdatePreviewTextMenu(
                 val isPressed = label == pressedLabel
                 Text(
                     text = stringResource(label),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     modifier = Modifier
@@ -490,7 +490,7 @@ internal fun UpdatePreviewToast(message: String, isShown: Boolean, modifier: Mod
     ) {
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.inverseOnSurface,
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.inverseSurface, ToastShape)

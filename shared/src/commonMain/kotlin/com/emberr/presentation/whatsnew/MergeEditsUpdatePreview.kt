@@ -181,7 +181,7 @@ internal fun MergeEditsUpdatePreview() {
         label = "merge_preview_sync_turn"
     )
     val sizes = if (isDesktopPlatform) DesktopDeviceSizes else MobileDeviceSizes
-    val noteTextStyle = if (isDesktopPlatform) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium
+    val noteTextStyle = if (isDesktopPlatform) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.labelSmall
 
     UpdatePreviewFrame {
         val laptop: @Composable () -> Unit = {
@@ -202,7 +202,7 @@ internal fun MergeEditsUpdatePreview() {
                     caretIndex = phoneCaretIndex,
                     arrivedRange = phoneArrivedRange,
                     arrivedWordsAlpha = arrivedWordsAlpha,
-                    textStyle = MaterialTheme.typography.bodyMedium
+                    textStyle = MaterialTheme.typography.labelSmall
                 )
             }
         }

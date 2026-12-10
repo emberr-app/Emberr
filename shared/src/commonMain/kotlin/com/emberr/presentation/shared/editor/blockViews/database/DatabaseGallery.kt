@@ -387,7 +387,7 @@ private fun DatabaseCardFormulaValue(result: FormulaValue, numberFormat: Databas
     }
     Text(
         text = result.textToShow(),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
@@ -431,16 +431,16 @@ private fun DatabaseCardValue(cell: PropertyBlock, numberFormat: DatabaseNumberF
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(text = cell.displayLabel(), style = MaterialTheme.typography.bodyMedium, color = valueColor, maxLines = 1)
+                Text(text = cell.displayLabel(), style = MaterialTheme.typography.labelSmall, color = valueColor, maxLines = 1)
             }
         }
         cell.valueType.holdsDate -> if (cell.date != null) {
-            Text(text = formatPropertyDateRange(cell.dateRange, LocalUsesTwentyFourHourClock.current), style = MaterialTheme.typography.bodyMedium, color = valueColor, maxLines = 1)
+            Text(text = formatPropertyDateRange(cell.dateRange, LocalUsesTwentyFourHourClock.current), style = MaterialTheme.typography.labelSmall, color = valueColor, maxLines = 1)
         }
         else -> {
             Text(
                 text = cell.text.trim(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = valueColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -457,6 +457,6 @@ private fun DatabaseCardNumberValue(number: Double, numberFormat: DatabaseNumber
         textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
         alignment = null,
         modifier = Modifier.fillMaxWidth(),
-        textStyle = MaterialTheme.typography.bodyMedium
+        textStyle = MaterialTheme.typography.labelSmall
     )
 }

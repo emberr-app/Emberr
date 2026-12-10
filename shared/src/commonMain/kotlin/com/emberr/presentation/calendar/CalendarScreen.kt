@@ -1985,7 +1985,7 @@ private fun MonthDayCell(
         ) {
             Text(
                 text = date.day.toString(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
                 color = when {
                     isToday -> MaterialTheme.colorScheme.onPrimary
@@ -2049,7 +2049,8 @@ private fun CalendarViewModeSwitcher(
                 ) {
                     Text(
                         text = currentLabel,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1
                     )

@@ -110,12 +110,12 @@ private fun TmdbNotice() {
     Column(modifier = Modifier.padding(16.dp)) {
         Text(
             text = stringResource(Res.string.settings_third_party_tmdb_usage),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(Res.string.settings_third_party_tmdb_proxy),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             modifier = Modifier.padding(top = 8.dp)
         )
@@ -129,13 +129,13 @@ private fun TmdbNotice() {
         )
         Text(
             text = stringResource(Res.string.settings_third_party_tmdb_notice),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             modifier = Modifier.padding(top = 8.dp)
         )
         Text(
             text = stringResource(Res.string.settings_third_party_justwatch_notice),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             modifier = Modifier.padding(top = 2.dp)
         )

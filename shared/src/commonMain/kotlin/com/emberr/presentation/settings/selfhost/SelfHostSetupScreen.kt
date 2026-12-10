@@ -1019,7 +1019,7 @@ private fun ServerAddressBox(serverUrl: String) {
         SelectionContainer(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(
                 text = serverUrl,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }

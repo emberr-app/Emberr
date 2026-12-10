@@ -398,7 +398,7 @@ private fun SidebarSearchBar(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+            textStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
             modifier = Modifier
                 .weight(1f)
@@ -417,7 +417,7 @@ private fun SidebarSearchBar(
                     if (query.isEmpty()) {
                         Text(
                             text = stringResource(Res.string.app_shell_search_anything),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                         )
                     }

@@ -179,7 +179,7 @@ fun ImageBlockView(
                         Spacer(Modifier.width(10.dp))
                         Text(
                             stringResource(Res.string.editor_failed_to_download_image),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -193,7 +193,7 @@ fun ImageBlockView(
                         Spacer(Modifier.width(10.dp))
                         Text(
                             transferText ?: stringResource(Res.string.editor_downloading_image),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
                     }

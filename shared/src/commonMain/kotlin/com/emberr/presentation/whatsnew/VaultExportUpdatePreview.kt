@@ -406,7 +406,7 @@ private fun VaultTreeRowView(row: VaultTreeRow, isShown: Boolean) {
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = row.name,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = if (isRoot) FontWeight.Bold else FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

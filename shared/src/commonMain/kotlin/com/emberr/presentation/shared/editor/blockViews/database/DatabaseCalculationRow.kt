@@ -127,7 +127,7 @@ private fun DatabaseCalculationCell(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = result.displayTextIn(block.numberFormats[column.columnKey]),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

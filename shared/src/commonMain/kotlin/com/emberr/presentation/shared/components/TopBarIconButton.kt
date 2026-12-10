@@ -113,12 +113,12 @@ fun TopBarPillButton(
         ) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = tint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelLarge)
+                autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall)
             )
         }
     }

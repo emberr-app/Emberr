@@ -110,7 +110,7 @@ private fun UpdateChoiceDialog(
 private fun UpdateDialogMessage(message: String) {
     Text(
         text = message,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
     )
 }
