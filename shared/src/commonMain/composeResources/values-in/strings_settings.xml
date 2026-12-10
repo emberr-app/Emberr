@@ -208,6 +208,7 @@
 
     <string name="settings_about_title">Tentang</string>
     <string name="settings_about_source_code">Kode sumber</string>
+    <string name="settings_source_code_github_flagged">GitHub kami sedang diblokir. Mohon bersabar sampai masalah ini selesai. Sementara itu, Anda bisa membaca kode sumber di GitLab.</string>
     <string name="settings_about_open_source_licenses">Lisensi sumber terbuka</string>
     <string name="settings_about_third_party_services">Layanan pihak ketiga</string>
     <string name="settings_about_tagline">Aplikasi catatan dan produktivitas sumber terbuka yang mengutamakan offline</string>

@@ -208,6 +208,7 @@
 
     <string name="settings_about_title">关于</string>
     <string name="settings_about_source_code">源代码</string>
+    <string name="settings_source_code_github_flagged">我们的 GitHub 目前被封禁。请耐心等待问题解决。在此期间，你可以在 GitLab 上阅读源代码。</string>
     <string name="settings_about_open_source_licenses">开源许可</string>
     <string name="settings_about_third_party_services">第三方服务</string>
     <string name="settings_about_tagline">开源、离线优先的笔记和效率应用</string>

@@ -211,6 +211,7 @@
 
     <string name="settings_about_title">Про застосунок</string>
     <string name="settings_about_source_code">Вихідний код</string>
+    <string name="settings_source_code_github_flagged">Наш GitHub зараз заблоковано. Будь ласка, зачекайте, поки це не вирішиться. Тим часом ви можете прочитати вихідний код на GitLab.</string>
     <string name="settings_about_open_source_licenses">Ліцензії відкритого коду</string>
     <string name="settings_about_third_party_services">Сторонні сервіси</string>
     <string name="settings_about_tagline">Застосунок для нотаток і продуктивності з відкритим кодом, що працює офлайн</string>
