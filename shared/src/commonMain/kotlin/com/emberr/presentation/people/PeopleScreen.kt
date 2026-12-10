@@ -85,8 +85,8 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.people.ContactImportProgress
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.settings.SettingsDivider
-import com.emberr.presentation.settings.settingsRowSize
+import com.emberr.presentation.settings.components.SettingsDivider
+import com.emberr.presentation.settings.components.settingsRowSize
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrButtonSecondaryShape

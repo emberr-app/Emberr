@@ -26,9 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.emberr.presentation.settings.SettingsActionRow
-import com.emberr.presentation.settings.SettingsDivider
-import com.emberr.presentation.settings.SettingsGroup
+import com.emberr.presentation.settings.components.SettingsActionRow
+import com.emberr.presentation.settings.components.SettingsDivider
+import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.topHeaderBarPadding

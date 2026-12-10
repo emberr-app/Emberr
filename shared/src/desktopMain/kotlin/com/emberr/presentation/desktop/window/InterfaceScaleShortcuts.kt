@@ -10,7 +10,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.prefs.SyncConstants
-import com.emberr.presentation.settings.showInterfaceScaleToast
+import com.emberr.presentation.settings.appearance.showInterfaceScaleToast
 import com.emberr.ui.theme.interfaceScalePercentMovedBySteps
 
 private val ScaleUpKeys = setOf(Key.Equals, Key.Plus, Key.NumPadAdd)

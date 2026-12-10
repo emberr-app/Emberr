@@ -6,7 +6,7 @@ import com.emberr.domain.update.AppUpdateState
 import com.emberr.domain.update.LATEST_RELEASE_PAGE_URL
 import com.emberr.domain.util.network.openLinkInRunningBrowser
 import com.emberr.domain.util.system.restartApplication
-import com.emberr.presentation.settings.selfhost.SelfHostUpdateRequiredDialog
+import com.emberr.presentation.settings.sync.selfhost.SelfHostUpdateRequiredDialog
 import org.koin.compose.koinInject
 
 @Composable

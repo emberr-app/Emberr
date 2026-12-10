@@ -26,10 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.domain.util.system.appVersionName
-import com.emberr.presentation.settings.SettingsActionRow
-import com.emberr.presentation.settings.SettingsDivider
-import com.emberr.presentation.settings.SettingsGroup
-import com.emberr.presentation.settings.SourceCodeMenuBox
+import com.emberr.presentation.settings.components.SettingsActionRow
+import com.emberr.presentation.settings.components.SettingsDivider
+import com.emberr.presentation.settings.components.SettingsGroup
+import com.emberr.presentation.settings.home.SourceCodeMenuBox
 import com.emberr.presentation.shared.components.MobileMenuShape
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.EmberrLogo

@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import com.emberr.presentation.settings.importer.fileDialogAboveActiveWindow
-import com.emberr.presentation.settings.importer.showOnlyImages
+import com.emberr.presentation.settings.data.importer.fileDialogAboveActiveWindow
+import com.emberr.presentation.settings.data.importer.showOnlyImages
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_select_image
 import org.jetbrains.compose.resources.stringResource

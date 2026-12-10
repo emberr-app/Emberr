@@ -48,10 +48,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.presentation.settings.SettingsDivider
-import com.emberr.presentation.settings.SettingsGroupTitle
-import com.emberr.presentation.settings.SettingsRowIcon
-import com.emberr.presentation.settings.settingsRowSize
+import com.emberr.presentation.settings.components.SettingsDivider
+import com.emberr.presentation.settings.components.SettingsGroupTitle
+import com.emberr.presentation.settings.components.SettingsRowIcon
+import com.emberr.presentation.settings.components.settingsRowSize
 import com.emberr.presentation.shared.components.EmberrSearchTextField
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.shownNoteTitle

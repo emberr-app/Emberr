@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emberr.domain.util.system.AppPermission
 import com.emberr.domain.util.system.rememberAppPermissionCoordinator
-import com.emberr.presentation.settings.label
+import com.emberr.presentation.settings.components.label
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.ui.theme.FontSizePreference
 import com.emberr.ui.theme.FontStylePreference
