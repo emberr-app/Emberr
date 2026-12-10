@@ -2,6 +2,7 @@ package com.emberr.presentation.shared.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ fun Modifier.emberrBorder(shape: Shape, color: Color = emberrBorderColor): Modif
     border(width = emberrBorderWidth, color = color, shape = shape)
 
 val SelectedCellOutlineWidth = 1.5.dp
+val SelectedCellShape = RoundedCornerShape(12.dp)
 
 @Composable
 fun wholePixelWidth(width: Dp): Dp = with(LocalDensity.current) { width.roundToPx().coerceAtLeast(1).toDp() }

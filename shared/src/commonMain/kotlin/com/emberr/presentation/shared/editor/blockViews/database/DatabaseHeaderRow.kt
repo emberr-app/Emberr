@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +42,7 @@ import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.ColumnWidthSlider
 import com.emberr.presentation.shared.components.WidthResizeHandle
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
+import com.emberr.presentation.shared.components.SelectedCellShape
 import com.emberr.presentation.shared.components.rememberSheetSlot
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.wholePixelWidth
@@ -230,7 +230,7 @@ private fun DatabaseColumnHeader(
                 } else {
                     Modifier
                         .mobileMenuArea(menuAnchor)
-                        .mobileMenuTrigger(menuAnchor, cutoutShape = RectangleShape)
+                        .mobileMenuTrigger(menuAnchor, cutoutShape = SelectedCellShape)
                 }
             )
             .width(width.dp)
@@ -238,7 +238,7 @@ private fun DatabaseColumnHeader(
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
             .clickable(enabled = canOpenMenu) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
             .columnDragGesture(dragState, column, isEnabled = canOpenMenu, onDrop = { latestOnDrop() })
-            .then(if (showMenu) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary) else Modifier)
+            .then(if (showMenu) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary, SelectedCellShape) else Modifier)
     ) {
         Box(
             modifier = Modifier
@@ -350,7 +350,7 @@ private fun DatabaseColumnMobileMenu(
     }
     fun openSheet(sheet: DatabaseColumnSheet) = closeMenuAnd { onOpenSheet(sheet) }
 
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = RectangleShape) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = SelectedCellShape) {
         ColumnWidthSlider(
             label = stringResource(Res.string.database_column_width),
             width = width,

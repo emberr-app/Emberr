@@ -16,7 +16,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -35,6 +34,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.wholePixelWidth
 import com.emberr.presentation.shared.components.ColumnWidthSlider
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
+import com.emberr.presentation.shared.components.SelectedCellShape
 import com.emberr.presentation.shared.components.rememberSheetSlot
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.MenuAtTap
@@ -124,7 +124,7 @@ internal fun DatabaseCellWithActions(
                 } else {
                     Modifier
                         .mobileMenuArea(menuAnchor)
-                        .mobileMenuTrigger(menuAnchor, cutoutShape = RectangleShape)
+                        .mobileMenuTrigger(menuAnchor, cutoutShape = SelectedCellShape)
                 }
             )
             .then(
@@ -138,7 +138,7 @@ internal fun DatabaseCellWithActions(
                     }
                 }
             )
-            .then(if (showsActions) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary) else Modifier)
+            .then(if (showsActions) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary, SelectedCellShape) else Modifier)
     ) {
         cell()
 
@@ -234,7 +234,7 @@ private fun DatabaseCellActionsMobileMenu(
         action()
     }
 
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = RectangleShape) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = SelectedCellShape) {
         val places = DatabaseCellPlaces(block, rowNoteId, column, shownRowIds)
         val viewId = places.view.id
         EmberrMobileSubmenuOption(
