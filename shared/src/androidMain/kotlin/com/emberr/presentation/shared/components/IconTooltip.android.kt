@@ -54,3 +54,20 @@ actual fun IconTooltip(
         content = content
     )
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+actual fun HintLinesTooltip(
+    linesWithBoldMarkedWords: List<String>,
+    content: @Composable () -> Unit
+) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+            positioning = TooltipAnchorPosition.Below,
+            spacingBetweenTooltipAndAnchor = TooltipGap
+        ),
+        tooltip = { HintLinesBubble(linesWithBoldMarkedWords) },
+        state = rememberTooltipState(),
+        content = content
+    )
+}

@@ -315,4 +315,6 @@
     <string name="editor_code_no_languages_match">"%1$s" ile eşleşen dil yok</string>
     <string name="editor_drag_to_move">Taşımak için sürükleyin</string>
     <string name="editor_move_block">Bloğu taşı</string>
+    <string name="editor_add_block_click_hint">Alta eklemek için **tıklayın**</string>
+    <string name="editor_add_block_shift_click_hint">Üste blok eklemek için **Shift ile tıklayın**</string>
 </resources>

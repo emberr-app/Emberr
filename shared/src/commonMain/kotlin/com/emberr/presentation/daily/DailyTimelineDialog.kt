@@ -152,7 +152,7 @@ private val NoteLinkRegex = """\[([^\]]+)\]\(emberr://note/([^)]+)\)""".toRegex(
 private val DialogShape = RoundedCornerShape(24.dp)
 private val BubbleShape = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp)
 private val IndentationStep = 14.dp
-private val TableBlockSideInsetCancellation = 16.dp
+private val TableBlockSideInsetCancellation = if (isDesktopPlatform) 0.dp else 16.dp
 private val HeaderBlurHeight = 90.dp
 private val HeaderGradientHeight = 110.dp
 

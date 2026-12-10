@@ -89,3 +89,17 @@ actual fun IconTooltip(
         content = content
     )
 }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+actual fun HintLinesTooltip(
+    linesWithBoldMarkedWords: List<String>,
+    content: @Composable () -> Unit
+) {
+    TooltipArea(
+        tooltip = { HintLinesBubble(linesWithBoldMarkedWords) },
+        delayMillis = TOOLTIP_DELAY_MILLIS,
+        tooltipPlacement = BelowPlacement,
+        content = content
+    )
+}

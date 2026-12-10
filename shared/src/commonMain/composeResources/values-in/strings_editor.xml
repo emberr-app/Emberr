@@ -311,4 +311,6 @@
     <string name="editor_code_no_languages_match">Tidak ada bahasa yang cocok dengan "%1$s"</string>
     <string name="editor_drag_to_move">Seret untuk memindahkan</string>
     <string name="editor_move_block">Pindahkan blok</string>
+    <string name="editor_add_block_click_hint">**Klik** untuk menambah di bawah</string>
+    <string name="editor_add_block_shift_click_hint">**Shift+klik** untuk menambah blok di atas</string>
 </resources>

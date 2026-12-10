@@ -11,9 +11,14 @@ internal class BlockLayoutRegistry {
     private val layersOfBlocks = mutableMapOf<String, GraphicsLayer>()
     private val coordinatesOfBlocks = mutableMapOf<String, LayoutCoordinates>()
     private val coordinatesOfHandles = mutableMapOf<String, LayoutCoordinates>()
+    private val coordinatesOfAddButtons = mutableMapOf<String, LayoutCoordinates>()
 
-    fun isOnDragHandle(pointInWindow: Offset): Boolean =
-        coordinatesOfHandles.values.any { it.isAttached && it.boundsInWindow().contains(pointInWindow) }
+    fun isOnBlockButton(pointInWindow: Offset): Boolean =
+        coordinatesOfHandles.values.any { it.containsInWindow(pointInWindow) } ||
+            coordinatesOfAddButtons.values.any { it.containsInWindow(pointInWindow) }
+
+    private fun LayoutCoordinates.containsInWindow(pointInWindow: Offset): Boolean =
+        isAttached && boundsInWindow().contains(pointInWindow)
 
     fun rememberHandle(handleId: String, coordinates: LayoutCoordinates) {
         coordinatesOfHandles[handleId] = coordinates
@@ -21,6 +26,14 @@ internal class BlockLayoutRegistry {
 
     fun forgetHandle(handleId: String) {
         coordinatesOfHandles.remove(handleId)
+    }
+
+    fun rememberAddButton(blockId: String, coordinates: LayoutCoordinates) {
+        coordinatesOfAddButtons[blockId] = coordinates
+    }
+
+    fun forgetAddButton(blockId: String) {
+        coordinatesOfAddButtons.remove(blockId)
     }
 
     fun coordinatesOfHandle(handleId: String): LayoutCoordinates? = coordinatesOfHandles[handleId]

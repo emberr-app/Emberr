@@ -117,7 +117,7 @@ internal fun blockVerticalPadding(block: NoteBlock): Dp = when (block) {
 }
 
 internal fun blockStartPadding(block: NoteBlock, displayedIndentationLevel: Int, desktopExtraPadding: Dp): Dp = when {
-    block is TableBlock || block is DatabaseBlock -> (displayedIndentationLevel * 28).dp + desktopExtraPadding
+    (block is TableBlock || block is DatabaseBlock) && !isDesktopPlatform -> (displayedIndentationLevel * 28).dp + desktopExtraPadding
     block is CheckboxBlock -> (18 + (displayedIndentationLevel * 28)).dp + desktopExtraPadding
     block is BulletedListBlock -> (18 + (displayedIndentationLevel * 28)).dp + desktopExtraPadding
     block is NumberedListBlock -> (18 + (displayedIndentationLevel * 28)).dp + desktopExtraPadding
@@ -126,7 +126,7 @@ internal fun blockStartPadding(block: NoteBlock, displayedIndentationLevel: Int,
 }
 
 internal fun blockEndPadding(block: NoteBlock, desktopExtraPadding: Dp): Dp =
-    (if (block is TableBlock || block is DatabaseBlock) 0.dp else 16.dp) + desktopExtraPadding
+    (if ((block is TableBlock || block is DatabaseBlock) && !isDesktopPlatform) 0.dp else 16.dp) + desktopExtraPadding
 
 @Composable
 internal fun RowScope.blockContentModifier(block: NoteBlock): Modifier {

@@ -47,6 +47,8 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.editor.ColumnRowItem
 import com.emberr.presentation.shared.editor.EditorListItems
+import com.emberr.presentation.shared.editor.components.DesktopCursor
+import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.ui.theme.LocalAppIsDark
 import kotlinx.coroutines.coroutineScope
 import kotlin.math.roundToInt
@@ -224,6 +226,7 @@ fun Modifier.movesDraggedBlocks(
     val latestCanMoveBlock by rememberUpdatedState(canMoveBlock)
     val latestOnDrop by rememberUpdatedState(onDrop)
     return onGloballyPositioned { state.layoutRegistry.listCoordinates = it }
+        .then(if (state.isDragging) Modifier.desktopPointerCursor(DesktopCursor.HAND, overrideDescendants = true) else Modifier)
         .pointerInput(state) {
             coroutineScope {
                 val autoScroll = DragAutoScroll(this, state.listState) { state.refreshDropSpot() }

@@ -315,4 +315,6 @@
     <string name="editor_code_no_languages_match">Geen talen gevonden voor “%1$s”</string>
     <string name="editor_drag_to_move">Sleep om te verplaatsen</string>
     <string name="editor_move_block">Blok verplaatsen</string>
+    <string name="editor_add_block_click_hint">**Klik** om eronder toe te voegen</string>
+    <string name="editor_add_block_shift_click_hint">**Shift-klik** om erboven een blok toe te voegen</string>
 </resources>

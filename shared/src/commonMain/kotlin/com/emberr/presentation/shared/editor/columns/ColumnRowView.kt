@@ -32,12 +32,14 @@ import com.emberr.presentation.shared.components.WidthResizeHandle
 import com.emberr.presentation.shared.editor.ColumnRowItem
 import com.emberr.presentation.shared.editor.ShownBlock
 import com.emberr.presentation.shared.editor.move.BlockDragState
+import com.emberr.presentation.shared.editor.move.VisibleGutterButtonsWidth
 import com.emberr.presentation.shared.editor.move.dragHandleIconColor
 import kotlin.math.roundToInt
 
 private val GapBetweenColumns = 8.dp
 private val DividerLineThickness = 2.dp
 private val DividerHoverWidth = 16.dp
+private val DividerCenterLeftOfGap = (VisibleGutterButtonsWidth - GapBetweenColumns) / 2
 private const val DividerLineFadeMillis = 150
 
 @Composable
@@ -96,7 +98,7 @@ fun ColumnRowView(
                             onWidthChosen = {
                                 if (liveWidthShares.isNotEmpty()) onWidthSharesChosen(liveWidthShares.toMap())
                             },
-                            modifier = Modifier.offset(x = leftEdgeOfGap.dp - (DividerHoverWidth - GapBetweenColumns) / 2)
+                            modifier = Modifier.offset(x = leftEdgeOfGap.dp - DividerCenterLeftOfGap - DividerHoverWidth / 2)
                         )
                     }
                 }

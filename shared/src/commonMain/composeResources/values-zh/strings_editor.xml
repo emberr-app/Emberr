@@ -311,4 +311,6 @@
     <string name="editor_code_no_languages_match">没有与“%1$s”匹配的语言</string>
     <string name="editor_drag_to_move">拖动以移动</string>
     <string name="editor_move_block">移动块</string>
+    <string name="editor_add_block_click_hint">**点击**在下方添加</string>
+    <string name="editor_add_block_shift_click_hint">**Shift+点击**在上方添加块</string>
 </resources>
