@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Ambos</string>
     <string name="settings_sync_network_wifi_only">Só Wi-Fi</string>
     <string name="settings_sync_network_data_only">Só dados móveis</string>
-    <string name="settings_sync_network_hint">O servidor próprio e o Emberr Cloud só sincronizam pela rede que você escolher.</string>
+    <string name="settings_sync_network_hint">O servidor próprio só sincroniza pela rede que você escolher.</string>
     <string name="settings_sync_with">Sincronizar com</string>
     <string name="settings_sync_with_footnote">Só uma pode ficar ativa por vez. O Emberr pergunta antes de trocar.</string>
     <string name="settings_switch_sync_title">Trocar para %1$s?</string>

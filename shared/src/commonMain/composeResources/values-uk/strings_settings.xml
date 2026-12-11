@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Обидві</string>
     <string name="settings_sync_network_wifi_only">Лише Wi-Fi</string>
     <string name="settings_sync_network_data_only">Лише мобільні дані</string>
-    <string name="settings_sync_network_hint">Власний сервер і Emberr Cloud синхронізуються лише через вибрану мережу.</string>
+    <string name="settings_sync_network_hint">Власний сервер синхронізується лише через вибрану мережу.</string>
     <string name="settings_sync_with">Спосіб синхронізації</string>
     <string name="settings_sync_with_footnote">Одночасно може працювати лише один. Emberr запитає перед перемиканням.</string>
     <string name="settings_switch_sync_title">Перейти на «%1$s»?</string>

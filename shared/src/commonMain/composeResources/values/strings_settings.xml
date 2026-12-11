@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Both</string>
     <string name="settings_sync_network_wifi_only">Wi-Fi only</string>
     <string name="settings_sync_network_data_only">Data only</string>
-    <string name="settings_sync_network_hint">Self-Host and Emberr Cloud only sync over the network you pick.</string>
+    <string name="settings_sync_network_hint">Self-Host only syncs over the network you pick.</string>
     <string name="settings_sync_with">Sync With</string>
     <string name="settings_sync_with_footnote">Only one can be on at a time. Emberr asks before switching.</string>
     <string name="settings_switch_sync_title">Switch to %1$s?</string>

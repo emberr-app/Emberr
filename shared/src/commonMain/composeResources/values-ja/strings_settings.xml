@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">両方</string>
     <string name="settings_sync_network_wifi_only">Wi-Fiのみ</string>
     <string name="settings_sync_network_data_only">モバイルデータのみ</string>
-    <string name="settings_sync_network_hint">セルフホストとEmberr Cloudは、選択したネットワークでのみ同期します。</string>
+    <string name="settings_sync_network_hint">セルフホストは、選択したネットワークでのみ同期します。</string>
     <string name="settings_sync_with">同期方法</string>
     <string name="settings_sync_with_footnote">同時に使えるのは1つだけです。切り替える前にEmberrが確認します。</string>
     <string name="settings_switch_sync_title">%1$sに切り替えますか？</string>

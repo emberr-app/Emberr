@@ -3,7 +3,7 @@
     <string name="settings_title">Definições</string>
     <string name="settings_search_placeholder">Pesquisar definições</string>
     <string name="settings_search_no_results">Nenhuma definição encontrada</string>
-    <string name="settings_sync_network_hint">O servidor próprio e o Emberr Cloud só sincronizam pela rede que escolheres.</string>
+    <string name="settings_sync_network_hint">O servidor próprio só sincroniza pela rede que escolheres.</string>
     <string name="settings_sync_with_footnote">Só uma pode estar ativa de cada vez. O Emberr pergunta antes de mudar.</string>
     <string name="settings_switch_sync_title">Mudar para %1$s?</string>
     <string name="settings_switch_sync_failed">Não foi possível mudar. Tenta novamente.</string>

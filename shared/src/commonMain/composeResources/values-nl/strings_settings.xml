@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Beide</string>
     <string name="settings_sync_network_wifi_only">Alleen wifi</string>
     <string name="settings_sync_network_data_only">Alleen mobiele data</string>
-    <string name="settings_sync_network_hint">Eigen server en Emberr Cloud synchroniseren alleen via het netwerk dat je kiest.</string>
+    <string name="settings_sync_network_hint">Eigen server synchroniseert alleen via het netwerk dat je kiest.</string>
     <string name="settings_sync_with">Synchroniseren met</string>
     <string name="settings_sync_with_footnote">Er kan er maar één tegelijk aan staan. Emberr vraagt het eerst voordat je wisselt.</string>
     <string name="settings_switch_sync_title">Overschakelen naar %1$s?</string>

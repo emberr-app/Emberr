@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">दोनों</string>
     <string name="settings_sync_network_wifi_only">सिर्फ़ Wi-Fi</string>
     <string name="settings_sync_network_data_only">सिर्फ़ मोबाइल डेटा</string>
-    <string name="settings_sync_network_hint">अपना सर्वर और Emberr Cloud सिर्फ़ आपके चुने नेटवर्क पर सिंक करते हैं।</string>
+    <string name="settings_sync_network_hint">अपना सर्वर सिर्फ़ आपके चुने नेटवर्क पर सिंक करता है।</string>
     <string name="settings_sync_with">सिंक का तरीका</string>
     <string name="settings_sync_with_footnote">एक समय में सिर्फ़ एक चालू रह सकता है। बदलने से पहले Emberr आपसे पूछता है।</string>
     <string name="settings_switch_sync_title">%1$s पर स्विच करें?</string>

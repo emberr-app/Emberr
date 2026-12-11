@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Her ikisi</string>
     <string name="settings_sync_network_wifi_only">Yalnızca Wi-Fi</string>
     <string name="settings_sync_network_data_only">Yalnızca mobil veri</string>
-    <string name="settings_sync_network_hint">Kendi sunucunuz ve Emberr Cloud yalnızca seçtiğiniz ağ üzerinden eşitler.</string>
+    <string name="settings_sync_network_hint">Kendi sunucunuz yalnızca seçtiğiniz ağ üzerinden eşitler.</string>
     <string name="settings_sync_with">Eşitleme yöntemi</string>
     <string name="settings_sync_with_footnote">Aynı anda yalnızca biri açık olabilir. Emberr geçiş yapmadan önce sorar.</string>
     <string name="settings_switch_sync_title">%1$s yöntemine geçilsin mi?</string>
