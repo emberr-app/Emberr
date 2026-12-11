@@ -32,6 +32,7 @@ import emberr.shared.generated.resources.settings_interface_scale_footnote
 import emberr.shared.generated.resources.settings_interface_scale_reset
 import emberr.shared.generated.resources.settings_interface_scale_smaller
 import emberr.shared.generated.resources.settings_theme
+import emberr.shared.generated.resources.settings_theme_mode
 import emberr.shared.generated.resources.settings_top_bar_fade
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -46,6 +47,8 @@ import com.emberr.presentation.settings.components.SettingsRowTitle
 
 @Composable
 internal fun AppearanceSettingsSection(
+    themeModeLabel: String,
+    themeModeChoices: List<SettingsChoice>,
     colorThemeLabel: String,
     fontSizeLabel: String,
     interfaceScalePercent: Int,
@@ -63,6 +66,12 @@ internal fun AppearanceSettingsSection(
         title = null,
         footnote = stringResource(Res.string.settings_interface_scale_footnote)
     ) {
+        SettingsChoiceRow(
+            title = stringResource(Res.string.settings_theme_mode),
+            value = themeModeLabel,
+            choices = themeModeChoices
+        )
+        SettingsDivider()
         SettingsActionRow(
             title = stringResource(Res.string.settings_theme),
             trailingLabel = colorThemeLabel,

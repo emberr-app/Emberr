@@ -52,7 +52,6 @@ import com.emberr.presentation.shared.components.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.EmberrSidebarSearchBar
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.whatsnew.EmberrUpdateDialog
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrSwitch
@@ -74,6 +73,7 @@ import com.emberr.ui.theme.FontStylePreference
 import com.emberr.ui.theme.colorThemePreferenceNamed
 import com.emberr.ui.theme.fontFamilyFor
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
+import com.emberr.ui.theme.ThemePreference
 import com.emberr.domain.util.time.TimeFormatPreference
 import com.emberr.domain.util.time.FirstDayOfWeekPreference
 import com.emberr.domain.util.time.timeFormatPreferenceNamed
@@ -199,6 +199,7 @@ fun SettingsScreen(
     onNavigateToImportNotes: () -> Unit = {},
     onNavigateToKeyboardToolbarSettings: () -> Unit = {},
     onNavigateToColorThemeSettings: () -> Unit = {},
+    onOpenWhatsNew: () -> Unit = {},
     section: SettingsSection? = null,
     onOpenSection: (SettingsSection) -> Unit = {},
     desktopSubPage: SettingsSubPage? = null,
@@ -252,6 +253,7 @@ fun SettingsScreen(
     var showTimePicker by remember { mutableStateOf(false) }
     var showDayPicker by remember { mutableStateOf(false) }
 
+    val themePreference by viewModel.themePreference.collectAsState()
     val colorThemePreference by viewModel.colorThemePreference.collectAsState()
 
     val fontSizePreference by viewModel.fontSizePreference.collectAsState()
@@ -322,12 +324,11 @@ fun SettingsScreen(
         searchBarShrinkState.expand()
     }
     val uriHandler = LocalUriHandler.current
-    var isWhatsNewOpen by remember { mutableStateOf(false) }
     val openHomeRow: (SettingsHomeRow) -> Unit = { row ->
         when (row) {
             SettingsHomeRow.FAQ -> uriHandler.openUri(FAQ_URL)
             SettingsHomeRow.SEND_FEEDBACK -> uriHandler.openUri(REPORT_ISSUE_URL)
-            SettingsHomeRow.WHATS_NEW -> isWhatsNewOpen = true
+            SettingsHomeRow.WHATS_NEW -> onOpenWhatsNew()
             SettingsHomeRow.PRIVACY_POLICY -> uriHandler.openUri(PRIVACY_POLICY_URL)
             SettingsHomeRow.ABOUT_EMBERR -> onNavigateToAbout()
         }
@@ -393,7 +394,14 @@ fun SettingsScreen(
                 val selectedFontStyle = runCatching { FontStylePreference.valueOf(fontStylePreference) }
                     .getOrDefault(FontStylePreference.POPPINS)
 
+                val selectedThemeMode = ThemePreference.entries.firstOrNull { it.name == themePreference } ?: ThemePreference.SYSTEM
                 AppearanceSettingsSection(
+                    themeModeLabel = selectedThemeMode.label(),
+                    themeModeChoices = ThemePreference.entries.map { option ->
+                        SettingsChoice(label = option.label(), isSelected = option == selectedThemeMode) {
+                            viewModel.setThemePreference(option.name)
+                        }
+                    },
                     colorThemeLabel = colorThemePreferenceNamed(colorThemePreference).label(),
                     fontSizeLabel = fontSizeLabelFor(fontSizePreference),
                     interfaceScalePercent = interfaceScalePercent,
@@ -1027,10 +1035,6 @@ fun SettingsScreen(
             },
             onDismiss = { syncMethodToSwitchTo = null }
         )
-    }
-
-    if (isWhatsNewOpen) {
-        EmberrUpdateDialog(onDismissRequest = { isWhatsNewOpen = false })
     }
 
     if (showUnpairConfirmation) {

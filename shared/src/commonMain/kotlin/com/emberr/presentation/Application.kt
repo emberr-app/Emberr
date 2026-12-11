@@ -72,6 +72,7 @@ import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.share.ShareReceiverSheet
 import com.emberr.presentation.share.ShareViewModel
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
+import com.emberr.presentation.whatsnew.WhatsNewScreen
 import dev.chrisbanes.haze.hazeSource
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -84,6 +85,16 @@ private const val FULL_SCREEN_OVERLAY_BLUR_Z_INDEX = 2f
 private val SEARCH_BAR_RESERVED_HEIGHT = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING + 6.dp
 
 private val ABOUT_SUB_SCREEN_ROUTES = setOf(Screen.OpenSourceLicenses.route, Screen.ThirdPartyServices.route)
+private val SETTINGS_SUB_SCREEN_ROUTES = setOf(
+    Screen.SelfHostSetup.route,
+    Screen.EmberrCloud.route,
+    Screen.About.route,
+    Screen.WhatsNew.route,
+    Screen.ImportNotes.route,
+    Screen.KeyboardToolbarSettings.route,
+    Screen.ColorThemeSettings.route
+)
+private val SETTINGS_PAGE_AND_SUB_SCREEN_ROUTES = SETTINGS_SUB_SCREEN_ROUTES + Screen.SettingsPage.route
 
 val LocalImageOverlay = staticCompositionLocalOf<(((@Composable () -> Unit)?) -> Unit)?> { null }
 val LocalCanvasFullScreenOverlay = staticCompositionLocalOf<(((@Composable () -> Unit)?) -> Unit)?> { null }
@@ -883,7 +894,7 @@ fun EmberrApp(
                                 )
                             },
                             exitTransition = {
-                                if (targetState.destination.route in listOf(Screen.SettingsPage.route, Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                if (targetState.destination.route in SETTINGS_PAGE_AND_SUB_SCREEN_ROUTES) {
                                     ExitTransition.None
                                 } else {
                                     slideOutOfContainer(
@@ -893,7 +904,7 @@ fun EmberrApp(
                                 }
                             },
                             popEnterTransition = {
-                                if (initialState.destination.route in listOf(Screen.SettingsPage.route, Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                if (initialState.destination.route in SETTINGS_PAGE_AND_SUB_SCREEN_ROUTES) {
                                     EnterTransition.None
                                 } else {
                                     slideIntoContainer(
@@ -933,8 +944,39 @@ fun EmberrApp(
                                 onNavigateToImportNotes = { navController.navigate(Screen.ImportNotes.route) },
                                 onNavigateToKeyboardToolbarSettings = { navController.navigate(Screen.KeyboardToolbarSettings.route) },
                                 onNavigateToColorThemeSettings = { navController.navigate(Screen.ColorThemeSettings.route) },
+                                onOpenWhatsNew = { navController.navigate(Screen.WhatsNew.route) },
                                 onOpenSection = { section -> navController.navigate(Screen.SettingsPage.createRoute(section)) }
                             )
+                        }
+
+                        composable(
+                            route = Screen.WhatsNew.route,
+                            enterTransition = {
+                                slideIntoContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Left,
+                                    tween(300)
+                                )
+                            },
+                            exitTransition = {
+                                slideOutOfContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Left,
+                                    tween(300)
+                                )
+                            },
+                            popEnterTransition = {
+                                slideIntoContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Right,
+                                    tween(300)
+                                )
+                            },
+                            popExitTransition = {
+                                slideOutOfContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Right,
+                                    tween(300)
+                                )
+                            }
+                        ) {
+                            WhatsNewScreen(onClose = { navController.popBackStack() })
                         }
 
                         composable(
@@ -947,7 +989,7 @@ fun EmberrApp(
                                 )
                             },
                             exitTransition = {
-                                if (targetState.destination.route in listOf(Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                if (targetState.destination.route in SETTINGS_SUB_SCREEN_ROUTES) {
                                     ExitTransition.None
                                 } else {
                                     slideOutOfContainer(
@@ -957,7 +999,7 @@ fun EmberrApp(
                                 }
                             },
                             popEnterTransition = {
-                                if (initialState.destination.route in listOf(Screen.SelfHostSetup.route, Screen.EmberrCloud.route, Screen.About.route, Screen.ImportNotes.route, Screen.KeyboardToolbarSettings.route, Screen.ColorThemeSettings.route)) {
+                                if (initialState.destination.route in SETTINGS_SUB_SCREEN_ROUTES) {
                                     EnterTransition.None
                                 } else {
                                     slideIntoContainer(
@@ -989,6 +1031,7 @@ fun EmberrApp(
                                 onNavigateToImportNotes = { navController.navigate(Screen.ImportNotes.route) },
                                 onNavigateToKeyboardToolbarSettings = { navController.navigate(Screen.KeyboardToolbarSettings.route) },
                                 onNavigateToColorThemeSettings = { navController.navigate(Screen.ColorThemeSettings.route) },
+                                onOpenWhatsNew = { navController.navigate(Screen.WhatsNew.route) },
                                 section = section,
                                 viewModel = koinViewModel(viewModelStoreOwner = settingsHomeEntry),
                                 syncViewModel = koinViewModel(viewModelStoreOwner = settingsHomeEntry)
@@ -1409,6 +1452,8 @@ fun EmberrApp(
                                 currentRoute != Screen.Note.route &&
                                 !bottomBarShrinkState.isShrunk &&
                                 !isSearchBarOpen,
+                            isWhatsNewOpen = currentRoute == Screen.WhatsNew.route,
+                            onOpenWhatsNew = { navController.navigate(Screen.WhatsNew.route) },
                             hazeState = hazeState,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)

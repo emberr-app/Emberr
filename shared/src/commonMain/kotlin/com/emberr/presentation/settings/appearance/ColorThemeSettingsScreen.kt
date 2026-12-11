@@ -58,7 +58,6 @@ import com.emberr.presentation.shared.components.topHeaderBarPadding
 import com.emberr.ui.theme.ColorThemePreference
 import com.emberr.ui.theme.FULL_STRENGTH_PERCENT
 import com.emberr.ui.theme.PaperTextureArea
-import com.emberr.ui.theme.ThemePreference
 import com.emberr.ui.theme.availableColorThemes
 import com.emberr.ui.theme.colorThemePreferenceNamed
 import com.emberr.ui.theme.isPaperTextureAreaChecked
@@ -80,7 +79,6 @@ import emberr.shared.generated.resources.settings_theme_group_colors
 import emberr.shared.generated.resources.settings_theme_group_strength
 import emberr.shared.generated.resources.settings_theme_group_text_and_icons
 import emberr.shared.generated.resources.settings_theme_group_texture
-import emberr.shared.generated.resources.settings_theme_mode
 import emberr.shared.generated.resources.settings_theme_strength
 import emberr.shared.generated.resources.settings_theme_text_and_icons
 import emberr.shared.generated.resources.settings_theme_text_and_icons_hint
@@ -91,8 +89,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 import com.emberr.presentation.settings.SettingsViewModel
 import com.emberr.presentation.settings.components.SettingsActionRow
-import com.emberr.presentation.settings.components.SettingsChoice
-import com.emberr.presentation.settings.components.SettingsChoiceRow
 import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.components.SettingsGroupTitle
@@ -124,8 +120,6 @@ fun ColorThemeSettingsScreen(
     val topBarHeightDp = with(density) { topBarHeightPx.toDp() }
     val colorThemePreferenceName by viewModel.colorThemePreference.collectAsState()
     val selectedColorTheme = colorThemePreferenceNamed(colorThemePreferenceName)
-    val themeModeName by viewModel.themePreference.collectAsState()
-    val selectedThemeMode = ThemePreference.entries.firstOrNull { it.name == themeModeName } ?: ThemePreference.SYSTEM
     val themedTextAndIcons by viewModel.themedTextAndIcons.collectAsState()
     val colorThemeStrength by viewModel.colorThemeStrength.collectAsState()
     val paperTextureEnabled by viewModel.paperTextureEnabled.collectAsState()
@@ -151,20 +145,6 @@ fun ColorThemeSettingsScreen(
                 bottom = 48.dp
             )
         ) {
-            item(key = "mode") {
-                SettingsGroup(title = null) {
-                    SettingsChoiceRow(
-                        title = stringResource(Res.string.settings_theme_mode),
-                        value = selectedThemeMode.label(),
-                        choices = ThemePreference.entries.map { option ->
-                            SettingsChoice(label = option.label(), isSelected = option == selectedThemeMode) {
-                                viewModel.setThemePreference(option.name)
-                            }
-                        }
-                    )
-                }
-            }
-
             if (selectedColorTheme != ColorThemePreference.EMBERR) {
                 item(key = "strength") {
                     SettingsGroup(title = stringResource(Res.string.settings_theme_group_strength)) {

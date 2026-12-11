@@ -42,6 +42,8 @@ sealed class Screen(val route: String, val title: String? = null, val icon: Imag
 
     object About : Screen("about")
 
+    object WhatsNew : Screen("whats_new")
+
     object KeyboardToolbarSettings : Screen("keyboard_toolbar_settings")
 
     object ColorThemeSettings : Screen("color_theme_settings")
