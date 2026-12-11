@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.LayoutModifier
@@ -43,6 +42,7 @@ import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
@@ -90,6 +90,7 @@ internal fun DatabaseMenu(
     desktopWidth: Dp? = null,
     showsCloseButton: Boolean = true,
     hasSearchBar: Boolean = false,
+    mobileHeaderAction: EmberrBottomSheetAction? = null,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     if (isDesktopPlatform) {
@@ -116,6 +117,7 @@ internal fun DatabaseMenu(
             expanded = expanded,
             onDismiss = onDismiss,
             title = title,
+            headerAction = mobileHeaderAction,
             contentHorizontalPadding = 0.dp,
             scrollsContent = !hasSearchBar
         ) { closeAnd ->
@@ -145,14 +147,13 @@ internal fun DatabaseActionsMenu(
     expanded: Boolean,
     title: String,
     onDismiss: () -> Unit,
-    cutoutShape: Shape? = null,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     if (isDesktopPlatform) {
         DatabaseMenu(expanded = expanded, title = title, onDismiss = onDismiss, content = content)
         return
     }
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = cutoutShape) {
+    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
         content { action ->
             onDismiss()
             action()
@@ -168,6 +169,7 @@ internal fun DatabaseMenuLayer(
     showsCloseButton: Boolean = true,
     anchorIsMenuRow: Boolean = true,
     hasSearchBar: Boolean = false,
+    mobileHeaderAction: EmberrBottomSheetAction? = null,
     content: @Composable ColumnScope.(closeLayerAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     EmberrDesktopSubmenu(
@@ -182,6 +184,7 @@ internal fun DatabaseMenuLayer(
             desktopWidth = desktopWidth,
             showsCloseButton = showsCloseButton,
             hasSearchBar = hasSearchBar,
+            mobileHeaderAction = mobileHeaderAction,
             content = content
         )
     }

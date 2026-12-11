@@ -152,6 +152,7 @@ data class DatabaseView(
     val sorts: List<DatabaseSort> = emptyList(),
     val freezesTitleColumn: Boolean = false,
     val wrapsCellText: Boolean = true,
+    val wrapsTextByColumnKey: Map<String, Boolean> = emptyMap(),
     val loadLimit: Int = DEFAULT_LOAD_LIMIT
 )
 

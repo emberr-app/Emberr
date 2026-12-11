@@ -4,7 +4,7 @@ import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,7 +77,7 @@ internal fun ChatSessionRow(
             } else {
                 Modifier
                     .mobileMenuArea(optionsMenuAnchor)
-                    .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                    .mobileMenuTrigger(optionsMenuAnchor)
                     .opensMobileMenuOnHold(optionsMenuAnchor) { showMenu = true }
             }
         ) {

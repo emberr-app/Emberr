@@ -361,7 +361,8 @@ fun NoteBlockItem(
 
                         val opensContextMenu = event.buttons.isSecondaryPressed &&
                             linkHoverState.hoveredLink == null &&
-                            !GlobalEditorState.isPointerOverDatabaseViewPill
+                            !GlobalEditorState.isPointerOverDatabaseViewPill &&
+                            !GlobalEditorState.isPointerOverRightClickMenu
                         val extendsSelection = event.buttons.isPrimaryPressed &&
                             event.keyboardModifiers.isShiftPressed &&
                             latestInSelectionMode

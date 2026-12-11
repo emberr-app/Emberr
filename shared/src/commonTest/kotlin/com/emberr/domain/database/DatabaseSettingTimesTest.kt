@@ -20,6 +20,7 @@ import com.emberr.domain.model.withPropertyTagReplaced
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class DatabaseSettingTimesTest {
@@ -252,6 +253,14 @@ class DatabaseSettingTimesTest {
     }
 
     @Test
+    fun aViewSavedBeforeWrapPerColumnExistedWrapsEveryColumnTheWayItsSwitchSays() {
+        val view = Json.decodeFromString<DatabaseView>("""{"id":"table-id","name":"Table","type":"TABLE","wrapsCellText":false}""")
+
+        assertFalse(view.wrapsTextIn(statusColumn))
+        assertFalse(view.wrapsTextIn(DatabaseColumnTarget.NotesTitle))
+    }
+
+    @Test
     fun aFilterAddedOnOneDeviceAndARowOrderChangedOnTheOtherInTheSameViewAreBothKept() {
         val phone = tableWithView.editedAt(300L) { table -> table.withDefaultViewChanged { it.copy(filters = it.filters + doneFilter) } }
         val laptop = tableWithView.editedAt(200L) { table -> table.withDefaultViewChanged { it.copy(manualRowOrder = listOf("b", "a")) } }
@@ -306,6 +315,7 @@ class DatabaseSettingTimesTest {
             cardSize = DatabaseCardSize.LARGE,
             freezesTitleColumn = true,
             wrapsCellText = false,
+            wrapsTextByColumnKey = mapOf("STATUS" to true),
             loadLimit = 100,
             hiddenColumnKeys = listOf("TAGS"),
             groupByColumnKey = "STATUS",

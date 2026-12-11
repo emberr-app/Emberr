@@ -28,13 +28,15 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.MobileMenuScrimFadeMillis
-import com.emberr.presentation.shared.components.mobileMenuScrimAlpha
+import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 
 private val MOBILE_TOOL_PANEL_TOP_CLEARANCE = 66.dp
 private val MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
 private val MOBILE_TITLE_PILL_END_SPACE = 116.dp
+private const val TOOL_CARDS_DIM_ALPHA = 0.3f
+private const val TOOL_CARDS_DARK_DIM_ALPHA = 0.6f
+private const val TOOL_CARDS_DIM_FADE_MILLIS = 150
 
 /** Places the phone canvas controls on screen: top bar, back button, dim scrim, tool list, tool pill and selection bar. */
 @Composable
@@ -136,11 +138,11 @@ internal fun BoxScope.CanvasPhoneLayer(
     }
 
     val isDimShown = areToolCardsAllowed && (isToolListOpen || (isToolPanelOpen && hasCardToOpen))
-    val dimAlpha = mobileMenuScrimAlpha()
+    val dimAlpha = if (LocalAppIsDark.current) TOOL_CARDS_DARK_DIM_ALPHA else TOOL_CARDS_DIM_ALPHA
     AnimatedVisibility(
         visible = isDimShown,
-        enter = fadeIn(tween(MobileMenuScrimFadeMillis)),
-        exit = fadeOut(tween(MobileMenuScrimFadeMillis)),
+        enter = fadeIn(tween(TOOL_CARDS_DIM_FADE_MILLIS)),
+        exit = fadeOut(tween(TOOL_CARDS_DIM_FADE_MILLIS)),
         modifier = Modifier.matchParentSize()
     ) {
         Box(

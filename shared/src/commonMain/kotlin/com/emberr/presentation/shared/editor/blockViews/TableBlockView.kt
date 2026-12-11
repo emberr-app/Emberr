@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -92,6 +93,7 @@ import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
@@ -542,7 +544,7 @@ fun TableBlockView(
                                                     } else {
                                                         Modifier
                                                             .mobileMenuArea(cellMenuAnchor)
-                                                            .mobileMenuTrigger(cellMenuAnchor, cutoutShape = SelectedCellShape)
+                                                            .mobileMenuTrigger(cellMenuAnchor)
                                                     }
                                                 )
                                         ) {
@@ -719,7 +721,12 @@ private fun TableCellMobileMenu(
 ) {
     var openSubmenu by remember(expanded) { mutableStateOf<TableCellSubmenu?>(null) }
 
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = actions.closeMenu, cutoutShape = SelectedCellShape) {
+    EmberrMobileMenu(
+        anchor = anchor,
+        expanded = expanded,
+        onDismissRequest = actions.closeMenu,
+        placement = MobileMenuPlacement.Finger
+    ) {
         if (rowIndex in 0 until rowCount && colIndex in 0 until columnCount) {
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.editor_table_insert),
@@ -946,6 +953,11 @@ private fun TableGridCell(
                 drawEdgesInside(borderColor, wholePixelLineWidth(TableLineWidth), right = true, bottom = true)
             }
             .then(if (isHighlighted) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary, SelectedCellShape) else Modifier)
+            .opensMenuOnRightClick(
+                isEnabled = !inSelectionMode,
+                letsTextHandleRightClick = { isFocused || linkHoverState.hoveredLink != null },
+                onRightClick = onLongPress
+            )
             .pointerInput(inSelectionMode) {
                 val textAreaStart = Offset(CellHorizontalPadding.toPx(), CellVerticalPadding.toPx())
                 awaitEachGesture {
@@ -958,7 +970,6 @@ private fun TableGridCell(
                         }
                     } catch (_: PointerEventTimeoutCancellationException) {
                         isLongPress = true
-                        currentEvent.changes.forEach { it.consume() }
                     }
                     if (isLongPress && !inSelectionMode) {
                         val pressedLink = if (isFocused) {
@@ -973,6 +984,12 @@ private fun TableGridCell(
                             is HoveredLink.Phone -> webLinkActions.copyLink(pressedLink.phone)
                             else -> onLongPress()
                         }
+                    }
+                    if (isLongPress) {
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            event.changes.forEach { it.consume() }
+                        } while (event.changes.any { it.pressed })
                     }
                 }
             }

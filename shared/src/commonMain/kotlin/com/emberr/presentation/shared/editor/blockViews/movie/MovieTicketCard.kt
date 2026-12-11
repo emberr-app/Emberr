@@ -3,7 +3,7 @@ package com.emberr.presentation.shared.editor.blockViews.movie
 import androidx.compose.foundation.LocalIndication
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -271,7 +271,7 @@ internal fun MovieTicketCard(
                     } else {
                         Modifier
                             .mobileMenuArea(optionsMenuAnchor)
-                            .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                            .mobileMenuTrigger(optionsMenuAnchor)
                             .opensMobileMenuOnHold(optionsMenuAnchor) { runAfterKeyboardCloses { isMenuOpen = true } }
                     }
                 )

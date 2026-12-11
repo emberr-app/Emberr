@@ -61,7 +61,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
@@ -89,7 +88,6 @@ import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.settingsRowSize
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrButtonSecondaryShape
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
@@ -262,7 +260,7 @@ fun PeopleScreen(
                 allRows.isEmpty() -> PeopleEmptyState(
                     onNewPerson = { createPerson("") },
                     onImportContacts = showImportOptions,
-                    importContactsModifier = Modifier.mobileMenuTrigger(addPeopleMenuAnchor, cutoutShape = EmberrButtonSecondaryShape),
+                    importContactsModifier = Modifier.mobileMenuTrigger(addPeopleMenuAnchor),
                     modifier = Modifier.padding(top = topAreaHeight)
                 )
                 else -> {
@@ -592,7 +590,6 @@ private fun PeopleList(
                         }
                         PersonListRowItem(
                             row = item.row,
-                            rowShape = personRowShape(item),
                             today = today,
                             isSelected = item.row.person.noteId in selectedPersonNoteIds,
                             isSelecting = isSelecting,
@@ -624,7 +621,6 @@ private fun personRowShape(item: PersonItem): RoundedCornerShape {
 @Composable
 private fun PersonListRowItem(
     row: PersonListRow,
-    rowShape: Shape,
     today: LocalDate,
     isSelected: Boolean,
     isSelecting: Boolean,
@@ -650,7 +646,7 @@ private fun PersonListRowItem(
                         Modifier
                     } else {
                         Modifier
-                            .mobileMenuTrigger(menuAnchor, cutoutShape = rowShape)
+                            .mobileMenuTrigger(menuAnchor)
                             .opensMobileMenuOnHold(menuAnchor, holdMillis = longPressMillis) { showsMenu = true }
                     }
                 )
@@ -737,8 +733,7 @@ private fun PersonListRowItem(
                 expanded = showsMenu,
                 onDismiss = { showsMenu = false },
                 onOpen = onOpen,
-                onMoveToTrash = onMoveToTrash,
-                cutoutShape = rowShape
+                onMoveToTrash = onMoveToTrash
             )
         }
     }

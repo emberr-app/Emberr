@@ -28,6 +28,7 @@ import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.IconTooltipPosition
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.MobileMenuPlacement
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.logo_github_outline
 import emberr.shared.generated.resources.logo_reddit_outline
@@ -88,7 +89,7 @@ private fun SocialLinkIcons(spacing: Dp, modifier: Modifier = Modifier) {
 
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(spacing)) {
         SocialLinkIcon(link = XSocialLink, onClick = { uriHandler.openUri(X_PROFILE_URL) })
-        SourceCodeMenuBox(cutoutShape = CircleShape) { openMenu ->
+        SourceCodeMenuBox(mobilePlacement = MobileMenuPlacement.CenteredOnTrigger) { openMenu ->
             SocialLinkIcon(link = SourceCodeSocialLink, onClick = openMenu)
         }
         SocialLinkIcon(link = RedditSocialLink, onClick = { uriHandler.openUri(REDDIT_COMMUNITY_URL) })

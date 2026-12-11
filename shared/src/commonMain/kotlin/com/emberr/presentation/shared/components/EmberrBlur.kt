@@ -32,7 +32,7 @@ object EmberrBlur {
             tints = listOf(
                 HazeTint(MaterialTheme.colorScheme.background.copy(alpha = ChromeTintAlpha))
             ),
-            blurRadius = 32.dp,
+            blurRadius = 40.dp,
             noiseFactor = 0f,
             fallbackTint = HazeTint(MaterialTheme.colorScheme.background)
         )
@@ -44,10 +44,36 @@ object EmberrBlur {
         tints = listOf(
             HazeTint(MaterialTheme.colorScheme.background.copy(alpha = lerp(ChromeTintAlpha, maxOf(ChromeTintAlpha, fullTintAlpha), fadeProgress)))
         ),
-        blurRadius = 32.dp,
+        blurRadius = 40.dp,
         noiseFactor = 0f,
         fallbackTint = HazeTint(MaterialTheme.colorScheme.background)
     )
+
+    val MobileMenu: HazeStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = HazeStyle(
+            backgroundColor = MaterialTheme.colorScheme.background,
+            tints = listOf(
+                HazeTint(MaterialTheme.colorScheme.background.copy(alpha = ChromeTintAlpha + 0.05f))
+            ),
+            blurRadius = 40.dp,
+            noiseFactor = 0f,
+            fallbackTint = HazeTint(MaterialTheme.colorScheme.background)
+        )
+
+    val DesktopMenu: HazeStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = HazeStyle(
+            backgroundColor = MaterialTheme.colorScheme.surface,
+            tints = listOf(
+                HazeTint(MaterialTheme.colorScheme.surface.copy(alpha = ChromeTintAlpha))
+            ),
+            blurRadius = 40.dp,
+            noiseFactor = 0f,
+            fallbackTint = HazeTint(MaterialTheme.colorScheme.surface)
+        )
 
     /** Heavier separation — sheets, dialogs, anything that must hold long-form text. */
     val Thick: HazeStyle

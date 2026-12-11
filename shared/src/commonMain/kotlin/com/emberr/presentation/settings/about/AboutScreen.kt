@@ -30,11 +30,11 @@ import com.emberr.presentation.settings.components.SettingsActionRow
 import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.home.SourceCodeMenuBox
-import com.emberr.presentation.shared.components.MobileMenuShape
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.EmberrLogo
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.components.MobileMenuPlacement
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -92,7 +92,7 @@ fun AboutScreen(
                 SettingsGroup(title = "Emberr") {
                     AppLicenseNotice()
                     SettingsDivider()
-                    SourceCodeMenuBox(cutoutShape = MobileMenuShape) { openMenu ->
+                    SourceCodeMenuBox(mobilePlacement = MobileMenuPlacement.Finger) { openMenu ->
                         SettingsActionRow(
                             title = stringResource(Res.string.settings_about_source_code),
                             onClick = openMenu

@@ -1,7 +1,7 @@
 package com.emberr.presentation.shared.editor.text
 
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -102,7 +102,7 @@ internal fun BlockLeadingMarker(
                                         Modifier
                                     } else {
                                         Modifier
-                                            .mobileMenuLiftedTrigger(calloutOptionsAnchor)
+                                            .mobileMenuTrigger(calloutOptionsAnchor)
                                             .opensMobileMenuOnHold(calloutOptionsAnchor) { showCalloutOptions = true }
                                     }
                                 )

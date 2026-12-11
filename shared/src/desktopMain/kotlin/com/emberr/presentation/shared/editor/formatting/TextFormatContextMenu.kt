@@ -27,7 +27,7 @@ import com.emberr.presentation.shared.editor.selection.TextSelectionMenuActions
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 actual fun TextFormatContextMenu(
-    onToggleFormat: (String) -> Unit,
+    onToggleFormat: ((String) -> Unit)?,
     markdownClipboardActions: MarkdownClipboardActions?,
     onPasteImage: (() -> Boolean)?,
     content: @Composable () -> Unit
@@ -35,7 +35,8 @@ actual fun TextFormatContextMenu(
     val latestOnToggleFormat by rememberUpdatedState(onToggleFormat)
     val latestOnPasteImage by rememberUpdatedState(onPasteImage)
     val pastesImages = onPasteImage != null
-    val textContextMenu = remember(markdownClipboardActions, pastesImages) {
+    val canFormat = onToggleFormat != null
+    val textContextMenu = remember(markdownClipboardActions, pastesImages, canFormat) {
         val pasteImage: (() -> Unit)? = if (pastesImages) {
             { latestOnPasteImage?.invoke() }
         } else {
@@ -44,7 +45,11 @@ actual fun TextFormatContextMenu(
         EmberrTextContextMenu(
             markdownClipboardActions = markdownClipboardActions,
             onPasteImage = pasteImage,
-            onToggleFormat = { format -> latestOnToggleFormat(format) }
+            onToggleFormat = if (canFormat) {
+                { format -> latestOnToggleFormat?.invoke(format) }
+            } else {
+                null
+            }
         )
     }
     CompositionLocalProvider(LocalTextContextMenu provides textContextMenu, content = content)
@@ -54,7 +59,7 @@ actual fun TextFormatContextMenu(
 private class EmberrTextContextMenu(
     private val markdownClipboardActions: MarkdownClipboardActions?,
     private val onPasteImage: (() -> Unit)?,
-    private val onToggleFormat: (String) -> Unit
+    private val onToggleFormat: ((String) -> Unit)?
 ) : TextContextMenu {
 
     @Composable
@@ -69,6 +74,7 @@ private class EmberrTextContextMenu(
                         val event = awaitPointerEvent()
                         if (event.type != PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
                         val press = event.changes.firstOrNull() ?: continue
+                        if (press.isConsumed) continue
                         press.consume()
                         selectionWhenOpened = GlobalEditorState.currentSelection
                         tableCellKeyWhenOpened = GlobalEditorState.currentlyFocusedTableCellKey
@@ -112,10 +118,12 @@ private class EmberrTextContextMenu(
                 { deleteSelection() }
             },
             selectAll = textManager.selectAll?.takeIf { it.enabled }?.execute,
-            toggleFormat = { format ->
-                GlobalEditorState.currentSelection = selectionWhenOpened
-                GlobalEditorState.currentlyFocusedTableCellKey = tableCellKeyWhenOpened
-                onToggleFormat(format)
+            toggleFormat = onToggleFormat?.let { toggle ->
+                { format ->
+                    GlobalEditorState.currentSelection = selectionWhenOpened
+                    GlobalEditorState.currentlyFocusedTableCellKey = tableCellKeyWhenOpened
+                    toggle(format)
+                }
             },
             canColorBlockBackground = tableCellKeyWhenOpened == null && selectionWhenOpened.collapsed
         )

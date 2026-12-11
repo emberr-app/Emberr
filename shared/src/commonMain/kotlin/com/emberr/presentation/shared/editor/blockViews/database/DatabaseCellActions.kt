@@ -25,7 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.DatabaseStyleTarget
-import com.emberr.domain.database.columnsInTableOrder
+import com.emberr.domain.database.columnAfter
 import com.emberr.domain.database.visibleColumnsInTableOrder
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCellStyle
@@ -41,12 +41,14 @@ import com.emberr.presentation.shared.components.MenuAtTap
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
 import com.emberr.presentation.shared.components.waitForReleaseOrMove
+import com.emberr.presentation.shared.editor.blockViews.opensMenuOnRightClick
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_left
@@ -109,6 +111,7 @@ internal fun DatabaseCellWithActions(
     val tapAnchor = rememberMenuTapAnchor()
     val menuAnchor = rememberMobileMenuAnchor()
     val actionSheet = rememberSheetSlot<DatabaseCellSheet>()
+    var removalToConfirm by remember { mutableStateOf<DatabaseRemoval?>(null) }
     val latestRunAfterKeyboardCloses by rememberUpdatedState(runAfterKeyboardCloses)
     val backgroundColor = databaseBackgroundColorFor(style.backgroundColorName)
 
@@ -118,13 +121,18 @@ internal fun DatabaseCellWithActions(
             .then(if (backgroundColor != null) Modifier.background(backgroundColor) else Modifier)
             .onFocusChanged { isTypingInCell = it.hasFocus }
             .menuTapAnchor(tapAnchor)
+            .opensMenuOnRightClick(
+                isEnabled = !inSelectionMode,
+                letsTextHandleRightClick = { isTypingInCell },
+                onRightClick = { latestRunAfterKeyboardCloses { showsActions = true } }
+            )
             .then(
                 if (isDesktopPlatform) {
                     Modifier
                 } else {
                     Modifier
                         .mobileMenuArea(menuAnchor)
-                        .mobileMenuTrigger(menuAnchor, cutoutShape = SelectedCellShape)
+                        .mobileMenuTrigger(menuAnchor)
                 }
             )
             .then(
@@ -150,9 +158,9 @@ internal fun DatabaseCellWithActions(
                     rowNoteId = rowNoteId,
                     column = column,
                     shownRowIds = shownRowIds,
-                    rowCount = rowCount,
                     onSelectRow = onSelectRow,
                     editor = editor,
+                    askToRemove = { removalToConfirm = it },
                     onDismiss = { showsActions = false }
                 )
             }
@@ -170,6 +178,7 @@ internal fun DatabaseCellWithActions(
                 onSelectRow = onSelectRow,
                 editor = editor,
                 onOpenSheet = actionSheet::open,
+                askToRemove = { removalToConfirm = it },
                 onDismiss = { showsActions = false }
             )
             actionSheet.shownSheet?.let { sheet ->
@@ -179,11 +188,14 @@ internal fun DatabaseCellWithActions(
                     block = block,
                     rowNoteId = rowNoteId,
                     column = column,
-                    rowCount = rowCount,
                     editor = editor,
+                    askToRemove = { removalToConfirm = it },
                     onDismiss = actionSheet::close
                 )
             }
+        }
+        removalToConfirm?.let { removal ->
+            DatabaseRemovalDialog(removal = removal, block = block, rowCount = rowCount, editor = editor, onDismiss = { removalToConfirm = null })
         }
     }
 }
@@ -191,7 +203,6 @@ internal fun DatabaseCellWithActions(
 private sealed interface DatabaseCellSheet {
     class AddColumn(val beforeColumn: DatabaseColumnTarget?) : DatabaseCellSheet
     class Style(val target: DatabaseStyleTarget) : DatabaseCellSheet
-    data object RemoveColumn : DatabaseCellSheet
 }
 
 private enum class DatabaseCellSubmenu { INSERT, MOVE, STYLE }
@@ -207,8 +218,7 @@ private class DatabaseCellPlaces(block: DatabaseBlock, rowNoteId: String, column
     private val columnPosition = visibleColumns.indexOf(column)
     val columnToTheLeft = visibleColumns.getOrNull(columnPosition - 1)
     val columnToTheRight = visibleColumns.getOrNull(columnPosition + 1)
-    private val allColumns = block.columnsInTableOrder()
-    val columnAfterThisOne = allColumns.getOrNull(allColumns.indexOf(column) + 1)
+    val columnAfterThisOne = block.columnAfter(column)
     val canMoveSomething = rowAbove != null || rowBelow != null || columnToTheLeft != null || columnToTheRight != null
 }
 
@@ -226,6 +236,7 @@ private fun DatabaseCellActionsMobileMenu(
     onSelectRow: () -> Unit,
     editor: DatabaseBlockEditor,
     onOpenSheet: (DatabaseCellSheet) -> Unit,
+    askToRemove: (DatabaseRemoval) -> Unit,
     onDismiss: () -> Unit
 ) {
     var openSubmenu by remember(expanded) { mutableStateOf<DatabaseCellSubmenu?>(null) }
@@ -234,7 +245,12 @@ private fun DatabaseCellActionsMobileMenu(
         action()
     }
 
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = SelectedCellShape) {
+    EmberrMobileMenu(
+        anchor = anchor,
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        placement = MobileMenuPlacement.Finger
+    ) {
         val places = DatabaseCellPlaces(block, rowNoteId, column, shownRowIds)
         val viewId = places.view.id
         EmberrMobileSubmenuOption(
@@ -352,7 +368,7 @@ private fun DatabaseCellActionsMobileMenu(
                 label = stringResource(Res.string.database_remove_column),
                 icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
                 labelColor = MaterialTheme.colorScheme.error,
-                onClick = { closeMenuAnd { onOpenSheet(DatabaseCellSheet.RemoveColumn) } }
+                onClick = { closeMenuAnd { askToRemove(DatabaseRemoval.Column(column)) } }
             )
         }
     }
@@ -365,28 +381,26 @@ private fun DatabaseCellActionSheet(
     block: DatabaseBlock,
     rowNoteId: String,
     column: DatabaseColumnTarget,
-    rowCount: Int,
     editor: DatabaseBlockEditor,
+    askToRemove: (DatabaseRemoval) -> Unit,
     onDismiss: () -> Unit
 ) {
     val title = when (sheet) {
         is DatabaseCellSheet.AddColumn -> stringResource(Res.string.database_add_property)
         is DatabaseCellSheet.Style -> stringResource(sheet.target.label())
-        DatabaseCellSheet.RemoveColumn -> stringResource(Res.string.database_remove_column)
     }
     DatabaseMenu(
         expanded = expanded,
         title = title,
         onDismiss = onDismiss,
-        showsCloseButton = sheet !is DatabaseCellSheet.RemoveColumn,
         hasSearchBar = sheet is DatabaseCellSheet.AddColumn
     ) { closeAnd ->
         when (sheet) {
             is DatabaseCellSheet.AddColumn -> DatabaseAddColumnChoices(
                 block = block,
-                rowCount = rowCount,
                 editor = editor,
                 closePickerAnd = closeAnd,
+                askToRemove = askToRemove,
                 beforeColumn = sheet.beforeColumn
             )
             is DatabaseCellSheet.Style -> DatabaseStyleChoices(
@@ -395,12 +409,6 @@ private fun DatabaseCellActionSheet(
                 rowNoteId = rowNoteId,
                 column = column,
                 editor = editor
-            )
-            DatabaseCellSheet.RemoveColumn -> DatabaseRemoveColumnConfirmation(
-                label = block.displayLabelOf(column),
-                rowCount = rowCount,
-                onCancel = { closeAnd { } },
-                onRemove = { closeAnd { editor.removeColumn(block.id, column) } }
             )
         }
     }
@@ -440,9 +448,9 @@ private fun DatabaseCellActionsMenu(
     rowNoteId: String,
     column: DatabaseColumnTarget,
     shownRowIds: List<String>,
-    rowCount: Int,
     onSelectRow: () -> Unit,
     editor: DatabaseBlockEditor,
+    askToRemove: (DatabaseRemoval) -> Unit,
     onDismiss: () -> Unit
 ) {
     val places = DatabaseCellPlaces(block, rowNoteId, column, shownRowIds)
@@ -464,19 +472,19 @@ private fun DatabaseCellActionsMenu(
             label = stringResource(Res.string.database_insert_column_left),
             icon = Res.drawable.arrow_left,
             block = block,
-            rowCount = rowCount,
             beforeColumn = column,
             editor = editor,
-            closeMenuAnd = closeAnd
+            closeMenuAnd = closeAnd,
+            askToRemove = askToRemove
         )
         DatabaseInsertColumnOption(
             label = stringResource(Res.string.database_insert_column_right),
             icon = Res.drawable.arrow_right,
             block = block,
-            rowCount = rowCount,
             beforeColumn = places.columnAfterThisOne,
             editor = editor,
-            closeMenuAnd = closeAnd
+            closeMenuAnd = closeAnd,
+            askToRemove = askToRemove
         )
 
         if (places.canMoveSomething) {
@@ -532,38 +540,25 @@ private fun DatabaseCellActionsMenu(
             onClick = { closeAnd { editor.deleteRow(rowNoteId) } }
         )
         if (places.isPropertyColumn) {
-            DatabaseMenuLayer(
-                title = stringResource(Res.string.database_remove_column),
-                showsCloseButton = false,
-                anchor = { openLayer ->
-                    DatabaseMenuOption(
-                        label = stringResource(Res.string.database_remove_column),
-                        icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
-                        labelColor = MaterialTheme.colorScheme.error,
-                        onClick = openLayer
-                    )
-                }
-            ) { closeLayerAnd ->
-                DatabaseRemoveColumnConfirmation(
-                    label = block.displayLabelOf(column),
-                    rowCount = rowCount,
-                    onCancel = { closeLayerAnd { } },
-                    onRemove = { closeLayerAnd { closeAnd { editor.removeColumn(block.id, column) } } }
-                )
-            }
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_remove_column),
+                icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { closeAnd { askToRemove(DatabaseRemoval.Column(column)) } }
+            )
         }
     }
 }
 
 @Composable
-private fun DatabaseInsertColumnOption(
+internal fun DatabaseInsertColumnOption(
     label: String,
     icon: DrawableResource,
     block: DatabaseBlock,
-    rowCount: Int,
     beforeColumn: DatabaseColumnTarget?,
     editor: DatabaseBlockEditor,
-    closeMenuAnd: (() -> Unit) -> Unit
+    closeMenuAnd: (() -> Unit) -> Unit,
+    askToRemove: (DatabaseRemoval) -> Unit
 ) {
     DatabaseMenuLayer(
         title = stringResource(Res.string.database_add_property),
@@ -574,9 +569,9 @@ private fun DatabaseInsertColumnOption(
     ) { closeLayerAnd ->
         DatabaseAddColumnChoices(
             block = block,
-            rowCount = rowCount,
             editor = editor,
             closePickerAnd = { action -> closeLayerAnd { closeMenuAnd(action) } },
+            askToRemove = askToRemove,
             beforeColumn = beforeColumn
         )
     }

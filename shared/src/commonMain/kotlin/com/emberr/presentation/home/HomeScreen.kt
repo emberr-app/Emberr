@@ -87,7 +87,6 @@ import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.NameBottomSheet
 import com.emberr.presentation.shared.components.MobileStartTitleExtraPadding
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.noRippleClickable
@@ -1126,7 +1125,7 @@ fun HomeScreen(
                     { showSpaceOptions = true }
                 },
                 titleModifier = Modifier
-                    .mobileMenuLiftedTrigger(spaceMenuAnchor)
+                    .mobileMenuTrigger(spaceMenuAnchor)
                     .opensMobileMenuOnHold(spaceMenuAnchor) { showSpaceOptions = true }
                     .padding(start = MobileStartTitleExtraPadding),
                 showBackButton = false,

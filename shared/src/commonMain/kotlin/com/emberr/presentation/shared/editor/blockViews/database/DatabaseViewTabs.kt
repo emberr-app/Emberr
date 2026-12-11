@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
@@ -217,7 +216,7 @@ private fun DatabaseViewTab(
         Row(
             modifier = Modifier
                 .graphicsLayer { translationX = dragState.offsetOf(view.id) }
-                .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor, cutoutShape = RoundedCornerShape(8.dp)))
+                .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor))
                 .clip(RoundedCornerShape(8.dp))
                 .background(pillBackground)
                 .then(
@@ -261,8 +260,7 @@ private fun DatabaseViewTab(
             anchor = menuAnchor,
             expanded = showMenu,
             title = viewName,
-            onDismiss = { showMenu = false },
-            cutoutShape = RoundedCornerShape(8.dp)
+            onDismiss = { showMenu = false }
         ) { closeAnd ->
             if (isDesktopPlatform) {
                 DatabaseMenuLayer(
@@ -356,7 +354,7 @@ private fun DatabaseAddViewButton(
                             Modifier
                         } else {
                             Modifier
-                                .mobileMenuLiftedTrigger(menuAnchor)
+                                .mobileMenuTrigger(menuAnchor)
                                 .opensMobileMenuOnHold(menuAnchor) { showMenu = true }
                         }
                     )

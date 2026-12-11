@@ -11,7 +11,6 @@ import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.clickable
@@ -70,7 +69,6 @@ import emberr.shared.generated.resources.trash_restore_note
 import emberr.shared.generated.resources.trash_title
 import org.jetbrains.compose.resources.stringResource
 
-private val TrashCardShape = RoundedCornerShape(12.dp)
 private val HORIZONTAL_PADDING = 16.dp
 
 @Composable
@@ -298,8 +296,7 @@ private fun TrashNoteMobileMenu(
     EmberrMobileMenu(
         anchor = anchor,
         expanded = expanded,
-        onDismissRequest = onDismiss,
-        cutoutShape = TrashCardShape
+        onDismissRequest = onDismiss
     ) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_restore_note),

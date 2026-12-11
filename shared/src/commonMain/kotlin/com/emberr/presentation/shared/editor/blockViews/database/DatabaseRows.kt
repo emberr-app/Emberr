@@ -59,7 +59,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -112,7 +112,7 @@ internal fun DatabaseRowItem(
     onColumnWidthDragged: (DatabaseColumnTarget, Int) -> Unit,
     onColumnWidthChosen: (DatabaseColumnTarget, Int) -> Unit,
     showsIcon: Boolean,
-    wrapsText: Boolean,
+    wrapsText: (DatabaseColumnTarget) -> Boolean,
     frozenColumns: Set<DatabaseColumnTarget>,
     tableScrollState: ScrollState,
     rowSelection: DatabaseRowSelection,
@@ -177,7 +177,7 @@ internal fun DatabaseRowItem(
                                 width = columnWidth(column),
                                 textColor = databaseCellTextColor(cellStyle),
                                 alignment = cellStyle.alignment,
-                                wrapsText = wrapsText,
+                                wrapsText = wrapsText(column),
                                 inSelectionMode = blocksEdits,
                                 canOpen = !inSelectionMode,
                                 shouldTakeFocus = shouldTakeFocus,
@@ -194,7 +194,7 @@ internal fun DatabaseRowItem(
                             column = column,
                             style = cellStyle,
                             width = columnWidth(column),
-                            wrapsText = wrapsText,
+                            wrapsText = wrapsText(column),
                             inSelectionMode = blocksEdits,
                             historyStepsApplied = historyStepsApplied,
                             editor = editor,
@@ -525,7 +525,7 @@ private fun DatabaseRowMenuButton(
                                 Modifier
                             } else {
                                 Modifier
-                                    .mobileMenuLiftedTrigger(menuAnchor)
+                                    .mobileMenuTrigger(menuAnchor)
                                     .opensMobileMenuOnHold(menuAnchor) { showMenu = true }
                             }
                         )

@@ -115,7 +115,7 @@ fun EmberrDesktopMenu(
             modifier
                 .then(submenuModifier)
                 .then(placementModifier)
-                .emberrBlur(blurSource, EmberrBlur.Thick)
+                .emberrBlur(blurSource, EmberrBlur.DesktopMenu)
                 .padding(horizontal = MenuHorizontalPadding)
         } else {
             modifier

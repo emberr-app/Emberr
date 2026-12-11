@@ -59,6 +59,10 @@ object GlobalEditorState {
 
     var isPointerOverDatabaseViewPill: Boolean = false
 
+    var rightClickMenusUnderPointer: Int = 0
+
+    val isPointerOverRightClickMenu: Boolean get() = rightClickMenusUnderPointer > 0
+
     var pressStartedOnViewPill: Boolean = false
 
     var tapsOutsideNewDatabaseRows by mutableIntStateOf(0)

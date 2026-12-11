@@ -96,7 +96,7 @@ fun EmberrChoiceRow(
                     value = value,
                     isMenuOpen = isMenuOpen,
                     onMenuOpenChange = { isOpen -> isMenuOpen = isOpen },
-                    valueButtonModifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuHighlight(choiceMenuAnchor, ValueButtonShape),
+                    valueButtonModifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuHighlight(choiceMenuAnchor),
                     menuContent = menuContent
                 )
             },

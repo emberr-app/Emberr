@@ -50,7 +50,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -785,8 +784,7 @@ internal fun PersonActionsMenu(
     onMoveToTrash: () -> Unit,
     onChangeIcon: (() -> Unit)? = null,
     onChangePhoto: (() -> Unit)? = null,
-    onRemovePhoto: (() -> Unit)? = null,
-    cutoutShape: Shape? = null
+    onRemovePhoto: (() -> Unit)? = null
 ) {
     val trashColor = MaterialTheme.colorScheme.error
     val openLabel = stringResource(Res.string.people_open)
@@ -816,7 +814,7 @@ internal fun PersonActionsMenu(
             }
         }
     } else {
-        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = cutoutShape) {
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
             options.forEach { option ->
                 if (option.color != null) {
                     EmberrMobileMenuDivider()

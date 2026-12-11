@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,10 +60,7 @@ import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
-import com.emberr.presentation.shared.components.LocalMobileMenuScrim
 import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.MobileMenuScrim
-import com.emberr.presentation.shared.components.MobileMenuScrimState
 import com.emberr.presentation.shared.components.ReminderPresetMenu
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
@@ -157,120 +153,114 @@ fun VoiceTaskDialog(
             usePlatformDefaultWidth = false
         )
     ) {
-        val voiceMenuScrim = remember { MobileMenuScrimState() }
-        CompositionLocalProvider(LocalMobileMenuScrim provides voiceMenuScrim) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 24.dp)
-                        .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
-                ) {
-                    PaperTextureBox(
-                        modifier = Modifier
-                            .widthIn(max = 380.dp)
-                            .fillMaxWidth(0.88f)
-                            .clip(VoiceTaskDialogShape)
-                            .background(dialogBackgroundColor)
-                            .animateContentSize(tween(durationMillis = 300, easing = FastOutSlowInEasing))
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-                            VoiceMicButton(
-                                isListening = state.isListening,
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onMicClick()
-                                },
-                                modifier = Modifier.size(micButtonSize)
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text = statusText,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(Res.string.voice_add_tasks_with_voice),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                            )
-                            if (state.error == VoiceRecognitionError.UNAVAILABLE) {
-                                Spacer(Modifier.height(8.dp))
-                                Text(
-                                    text = stringResource(Res.string.voice_install_speech_app),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                    textAlign = TextAlign.Center
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 24.dp)
+                .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
+        ) {
+            PaperTextureBox(
+                modifier = Modifier
+                    .widthIn(max = 380.dp)
+                    .fillMaxWidth(0.88f)
+                    .clip(VoiceTaskDialogShape)
+                    .background(dialogBackgroundColor)
+                    .animateContentSize(tween(durationMillis = 300, easing = FastOutSlowInEasing))
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(24.dp)) {
+                    VoiceMicButton(
+                        isListening = state.isListening,
+                        onClick = {
+                            focusManager.clearFocus()
+                            onMicClick()
+                        },
+                        modifier = Modifier.size(micButtonSize)
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.voice_add_tasks_with_voice),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                    if (state.error == VoiceRecognitionError.UNAVAILABLE) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(Res.string.voice_install_speech_app),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    if (state.tasks.isNotEmpty() || state.partialText.isNotBlank()) {
+                        Spacer(Modifier.height(20.dp))
+                        Column(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .fillMaxWidth()
+                                .heightIn(max = 280.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+                                .verticalScroll(taskListScrollState)
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            state.tasks.forEachIndexed { index, task ->
+                                EditableVoiceTaskRow(
+                                    text = task.taskText,
+                                    reminder = task.timestamp,
+                                    today = today,
+                                    timeZone = timeZone,
+                                    onReminderMenuOpen = onTaskEditStart,
+                                    onReminderChange = { reminder -> onTaskReminderChange(index, reminder) },
+                                    onEditStart = {
+                                        editingTaskIndex = index
+                                        onTaskEditStart()
+                                    },
+                                    onEditEnd = { if (editingTaskIndex == index) editingTaskIndex = null },
+                                    onTextChange = { newText -> onTaskTextChange(index, newText) }
                                 )
                             }
-
-                            if (state.tasks.isNotEmpty() || state.partialText.isNotBlank()) {
-                                Spacer(Modifier.height(20.dp))
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f, fill = false)
-                                        .fillMaxWidth()
-                                        .heightIn(max = 280.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
-                                        .verticalScroll(taskListScrollState)
-                                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                                ) {
-                                    state.tasks.forEachIndexed { index, task ->
-                                        EditableVoiceTaskRow(
-                                            text = task.taskText,
-                                            reminder = task.timestamp,
-                                            today = today,
-                                            timeZone = timeZone,
-                                            onReminderMenuOpen = onTaskEditStart,
-                                            onReminderChange = { reminder -> onTaskReminderChange(index, reminder) },
-                                            onEditStart = {
-                                                editingTaskIndex = index
-                                                onTaskEditStart()
-                                            },
-                                            onEditEnd = { if (editingTaskIndex == index) editingTaskIndex = null },
-                                            onTextChange = { newText -> onTaskTextChange(index, newText) }
-                                        )
-                                    }
-                                    if (state.partialText.isNotBlank()) {
-                                        BeingHeardRow(text = state.partialText)
-                                    }
-                                }
-                                if (state.tasks.isNotEmpty()) {
-                                    Spacer(Modifier.height(8.dp))
-                                    Text(
-                                        text = stringResource(Res.string.voice_tap_a_task_to_fix_it),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.height(24.dp))
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                EmberrButtonSecondary(
-                                    text = stringResource(Res.string.voice_discard),
-                                    onClick = onDiscard,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                EmberrButtonPrimary(
-                                    text = stringResource(Res.string.voice_add),
-                                    onClick = onAdd,
-                                    enabled = state.tasks.any { it.taskText.isNotBlank() },
-                                    modifier = Modifier.weight(1f)
-                                )
+                            if (state.partialText.isNotBlank()) {
+                                BeingHeardRow(text = state.partialText)
                             }
                         }
+                        if (state.tasks.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(Res.string.voice_tap_a_task_to_fix_it),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(24.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        EmberrButtonSecondary(
+                            text = stringResource(Res.string.voice_discard),
+                            onClick = onDiscard,
+                            modifier = Modifier.weight(1f)
+                        )
+                        EmberrButtonPrimary(
+                            text = stringResource(Res.string.voice_add),
+                            onClick = onAdd,
+                            enabled = state.tasks.any { it.taskText.isNotBlank() },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
-                MobileMenuScrim(voiceMenuScrim)
             }
         }
     }
@@ -421,7 +411,7 @@ private fun ReminderChip(icon: Painter, label: String, menuAnchor: MobileMenuAnc
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(top = 4.dp)
-            .mobileMenuTrigger(menuAnchor, cutoutShape = RoundedCornerShape(6.dp))
+            .mobileMenuTrigger(menuAnchor)
             .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor, onOpen = onClick))
             .clip(RoundedCornerShape(6.dp))
             .background(chipColor.copy(alpha = 0.06f))
