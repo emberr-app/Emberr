@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.shared.components.notificationPinFor
 import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 
@@ -84,6 +85,7 @@ internal fun BoxScope.CanvasPhoneLayer(
     val areToolCardsAllowed = areShownControlsVisible && !isSelectionBarVisible && !isEditingText
     var toolPillWidthPx by remember(noteId) { mutableIntStateOf(0) }
     var toolListWidthPx by remember(noteId) { mutableIntStateOf(0) }
+    val canvasTitle by viewModel.title.collectAsState()
 
     AnimatedVisibility(
         visible = areShownControlsVisible,
@@ -109,6 +111,7 @@ internal fun BoxScope.CanvasPhoneLayer(
             showFavoriteOption = !isEmbedded,
             showMoveToTrashOption = !isEmbedded,
             isFavorite = isFavorite,
+            notificationPin = if (isEmbedded) null else notificationPinFor(noteId, canvasTitle),
             loadCurrentTitle = { viewModel.currentTitle() },
             onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
             onToggleFavorite = { viewModel.toggleFavorite() },
@@ -117,7 +120,6 @@ internal fun BoxScope.CanvasPhoneLayer(
     }
 
     if (isEmbedded && !areControlsHidden) {
-        val canvasTitle by viewModel.title.collectAsState()
         CanvasTitlePill(
             title = canvasTitle,
             hazeState = hazeState,

@@ -41,6 +41,8 @@ import com.emberr.presentation.shared.components.EmberrMobileMenuCard
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.NameBottomSheet
+import com.emberr.presentation.shared.components.NotificationPin
+import com.emberr.presentation.shared.components.NotificationPinMenuOption
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.TopBarIconButtonItem
@@ -92,7 +94,7 @@ private val PillToolIconSize = 20.dp
 private val ZoomStepButtonSize = 36.dp
 private val ZoomPercentWidth = 48.dp
 
-/** Shows the phone canvas top-right controls: a more-options menu (zoom, dots, rename, trash) and a full-screen button. */
+/** Shows the phone canvas top-right controls: a more-options menu (zoom, dots, rename, favorite, notification pin, trash) and a full-screen button. */
 @Composable
 fun CanvasMobileTopBar(
     hazeState: HazeState,
@@ -108,6 +110,7 @@ fun CanvasMobileTopBar(
     showFavoriteOption: Boolean,
     showMoveToTrashOption: Boolean,
     isFavorite: Boolean,
+    notificationPin: NotificationPin?,
     loadCurrentTitle: suspend () -> String,
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
@@ -187,6 +190,9 @@ fun CanvasMobileTopBar(
                         icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
                         onClick = { closeMenuThen(onToggleFavorite) }
                     )
+                }
+                notificationPin?.let { pin ->
+                    NotificationPinMenuOption(pin, onClick = { closeMenuThen(pin.toggle) })
                 }
                 if (showMoveToTrashOption) {
                     EmberrMobileMenuDivider()
