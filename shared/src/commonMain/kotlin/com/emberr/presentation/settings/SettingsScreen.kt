@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -60,6 +61,7 @@ import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
 import com.emberr.presentation.sync.SyncPairingDialog
 import com.emberr.presentation.sync.SyncScannerDialog
 import com.emberr.presentation.sync.SyncViewModel
@@ -313,9 +315,11 @@ fun SettingsScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchResults = settingsSearchResults(searchQuery)
     val isShowingSearchResults = isSearchOpen && searchQuery.isNotBlank()
+    val searchBarShrinkState = rememberShrinkOnScrollState()
     val closeSearch = {
         isSearchOpen = false
         searchQuery = ""
+        searchBarShrinkState.expand()
     }
     val uriHandler = LocalUriHandler.current
     var isWhatsNewOpen by remember { mutableStateOf(false) }
@@ -704,7 +708,7 @@ fun SettingsScreen(
                 listState = listState,
                 contentTopPadding = topBarHeightDp + 8.dp,
                 contentBottomPadding = if (isDesktopPlatform) 56.dp else settingsSearchBarReservedHeight() + 24.dp,
-                modifier = surfaceModifier
+                modifier = surfaceModifier.nestedScroll(searchBarShrinkState.nestedScrollConnection)
             ) {
                 if (isDesktopPlatform) {
                     EmberrSidebarSearchBar(
@@ -742,7 +746,8 @@ fun SettingsScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                isCompactWhenClosed = true
+                isCompactWhenClosed = true,
+                isShrunk = searchBarShrinkState.isShrunk
             )
         }
 

@@ -3,6 +3,7 @@ package com.emberr.presentation.shared.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,8 +39,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
 import com.emberr.presentation.BottomBarSearchField
+import com.emberr.presentation.COMPACT_BOTTOM_BAR_BOTTOM_PADDING
+import com.emberr.presentation.COMPACT_BOTTOM_BAR_PILL_HEIGHT
 import com.emberr.presentation.EXPANDED_BOTTOM_BAR_PILL_HEIGHT
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
@@ -55,8 +60,17 @@ fun EmberrFloatingSearchBar(
     placeholder: String,
     hazeState: HazeState,
     modifier: Modifier = Modifier,
-    isCompactWhenClosed: Boolean = false
+    isCompactWhenClosed: Boolean = false,
+    isShrunk: Boolean = false
 ) {
+    val isClosedAndShrunk = isShrunk && !isOpen
+    val shrinkProgress by animateFloatAsState(
+        targetValue = if (isClosedAndShrunk) 1f else 0f,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing)
+    )
+    val pillHeight = lerp(EXPANDED_BOTTOM_BAR_PILL_HEIGHT, COMPACT_BOTTOM_BAR_PILL_HEIGHT, shrinkProgress)
+    val bottomGap = lerp(BOTTOM_BAR_BOTTOM_PADDING, COMPACT_BOTTOM_BAR_BOTTOM_PADDING, shrinkProgress)
+    val closedContentScale = pillHeight / EXPANDED_BOTTOM_BAR_PILL_HEIGHT
     val keyboardInsets = WindowInsets.ime
     val navigationBarInsets = WindowInsets.navigationBars
     val fillsWidthWhenClosed = if (isCompactWhenClosed) Modifier else Modifier.fillMaxWidth()
@@ -68,7 +82,7 @@ fun EmberrFloatingSearchBar(
                 IntOffset(0, -keyboardLift.coerceAtLeast(0))
             }
             .navigationBarsPadding()
-            .padding(bottom = BOTTOM_BAR_BOTTOM_PADDING),
+            .padding(bottom = bottomGap),
         contentAlignment = Alignment.BottomCenter
     ) {
         Surface(
@@ -76,7 +90,7 @@ fun EmberrFloatingSearchBar(
             color = Color.Transparent,
             modifier = Modifier
                 .then(fillsWidthWhenClosed)
-                .height(EXPANDED_BOTTOM_BAR_PILL_HEIGHT)
+                .height(pillHeight)
                 .emberrBorder(CircleShape)
                 .customEmberrShadow(CircleShape)
                 .clip(CircleShape)
@@ -108,19 +122,20 @@ fun EmberrFloatingSearchBar(
                                 indication = NoRippleIndicationNodeFactory,
                                 onClick = onOpen
                             )
-                            .padding(start = 14.dp, end = 14.dp),
+                            .padding(horizontal = 14.dp * closedContentScale),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.search),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp * closedContentScale)
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(10.dp * closedContentScale))
                         Text(
                             text = placeholder,
                             style = MaterialTheme.typography.bodyLarge,
+                            fontSize = MaterialTheme.typography.bodyLarge.fontSize * closedContentScale,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

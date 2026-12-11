@@ -8,6 +8,7 @@ import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,6 +63,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -239,10 +241,12 @@ fun PeopleScreen(
     }
 
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
+    val searchBarShrinkState = rememberShrinkOnScrollState()
     val closeSearch: () -> Unit = {
         focusManager.clearFocus()
         searchText = ""
         isSearchOpen = false
+        searchBarShrinkState.expand()
     }
 
     KmpBackHandler(enabled = isSelecting) { viewModel.clearSelection() }
@@ -252,6 +256,7 @@ fun PeopleScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .nestedScroll(searchBarShrinkState.nestedScrollConnection)
                 .hazeSource(state = hazeState)
                 .background(backgroundColor)
         ) {
@@ -343,6 +348,7 @@ fun PeopleScreen(
                 isSearchOpen = isSearchOpen,
                 onOpenSearch = { isSearchOpen = true },
                 onCloseSearch = closeSearch,
+                isSearchBarShrunk = searchBarShrinkState.isShrunk,
                 onSubmit = { focusManager.clearFocus() },
                 hazeState = hazeState
             )
@@ -472,6 +478,7 @@ private fun BoxScope.PeopleSearch(
     isSearchOpen: Boolean,
     onOpenSearch: () -> Unit,
     onCloseSearch: () -> Unit,
+    isSearchBarShrunk: Boolean,
     onSubmit: () -> Unit,
     hazeState: HazeState
 ) {
@@ -505,7 +512,8 @@ private fun BoxScope.PeopleSearch(
                 .zIndex(20f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            isCompactWhenClosed = true
+            isCompactWhenClosed = true,
+            isShrunk = isSearchBarShrunk
         )
     }
 }

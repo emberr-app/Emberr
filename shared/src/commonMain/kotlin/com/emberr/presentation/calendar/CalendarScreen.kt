@@ -75,6 +75,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -166,6 +167,7 @@ import com.emberr.domain.util.time.startOfWeek
 import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
+import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.weekdayName
@@ -240,11 +242,14 @@ fun CalendarScreen(
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     val areSearchResultsVisible = isSearchOpen && searchQuery.isNotBlank()
     val focusManager = LocalFocusManager.current
+    val searchBarShrinkState = rememberShrinkOnScrollState()
     val closeSearch: () -> Unit = {
         focusManager.clearFocus()
         viewModel.onSearchQueryChange("")
         isSearchOpen = false
+        searchBarShrinkState.expand()
     }
+    LaunchedEffect(viewMode) { searchBarShrinkState.expand() }
 
     val scrollState = remember(viewMode) { ScrollState(0) }
     val topEdgeFadeAlpha by remember(scrollState) {
@@ -346,6 +351,7 @@ fun CalendarScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .nestedScroll(searchBarShrinkState.nestedScrollConnection)
                     .hazeSource(state = internalHazeState)
                     .background(MaterialTheme.colorScheme.background)
                     .padding(start = sidePanelSpace)
@@ -716,7 +722,8 @@ fun CalendarScreen(
                             .zIndex(20f)
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
-                        isCompactWhenClosed = true
+                        isCompactWhenClosed = true,
+                        isShrunk = searchBarShrinkState.isShrunk
                     )
                 }
                 KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
