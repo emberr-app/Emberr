@@ -1,6 +1,32 @@
 package com.emberr.presentation.whatsnew
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import com.emberr.presentation.shared.components.EmberrPillShadowAmbientColor
+import com.emberr.presentation.shared.components.EmberrPillShadowSpotColor
+import com.emberr.presentation.shared.components.MobileMenuShape
+import com.emberr.presentation.shared.editor.move.AddBlockButtonWidth
+import com.emberr.presentation.shared.editor.move.dragHandleIconColor
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,7 +64,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -50,13 +75,10 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -70,11 +92,6 @@ import com.emberr.presentation.shared.components.orHighContrastLine
 import com.emberr.presentation.shared.components.sheetCardColor
 import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
-import com.emberr.presentation.shared.editor.text.BlockBackground
-import com.emberr.presentation.shared.editor.text.blockBackgroundBottomRoom
-import com.emberr.presentation.shared.editor.text.blockBackgroundSideRoom
-import com.emberr.presentation.shared.editor.text.blockBackgroundTopRoom
-import com.emberr.presentation.shared.editor.text.drawBlockBackground
 import com.emberr.presentation.shared.editor.toolbar.DefaultKeyboardToolbarItems
 import com.emberr.presentation.shared.editor.toolbar.KeyboardToolbarItem
 import com.emberr.presentation.shared.editor.toolbar.KeyboardToolbarItemIcon
@@ -97,7 +114,6 @@ import emberr.shared.generated.resources.text_x
 import emberr.shared.generated.resources.underline
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.note_options
@@ -108,7 +124,7 @@ internal val UpdatePreviewNoteTopPadding = 20.dp
 private val DesktopPreviewDrawnWidth = 960.dp
 private val MobilePreviewDrawnWidth = 360.dp
 private const val DESKTOP_PREVIEW_WIDTH_TO_HEIGHT_RATIO = 2f
-internal const val MOBILE_PREVIEW_WIDTH_TO_HEIGHT_RATIO = 3f / 4f
+private const val MOBILE_PREVIEW_WIDTH_TO_HEIGHT_RATIO = 3f / 4f
 private val KeyCapShape = RoundedCornerShape(8.dp)
 private val KeyCapsStayShownAfterPress = 1400.milliseconds
 internal val UpdatePreviewToolbarShape = RoundedCornerShape(12.dp)
@@ -117,7 +133,7 @@ private val LightKeyboardColors = KeyboardColors(background = Color(0xFFE4E4E7),
 private val DarkKeyboardColors = KeyboardColors(background = Color(0xFF1B1B1D), key = Color(0xFF3A3A3D))
 private val KeyboardRowKeyCounts = listOf(10, 9, 7)
 private val KeyboardHeight = 124.dp
-internal val UpdatePreviewCaretBlinkDelay = 500.milliseconds
+private val UpdatePreviewCaretBlinkDelay = 500.milliseconds
 private const val SHOWN_TOOLBAR_ITEM_COUNT = 12
 private const val UPDATE_PREVIEW_SCRIM_ALPHA = 0.32f
 private const val SHEET_SCRIM_FADE_MILLIS = 220
@@ -125,13 +141,30 @@ private const val SHEET_SLIDE_IN_MILLIS = 260
 private const val SHEET_SLIDE_OUT_MILLIS = 220
 private val UpdatePreviewSheetSidePadding = 20.dp
 private val UpdatePreviewMenuShape = RoundedCornerShape(18.dp)
-internal val UpdatePreviewMenuGrowsFromTopStart = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0f)
-internal val UpdatePreviewMenuGrowsFromTopEnd = TransformOrigin(pivotFractionX = 1f, pivotFractionY = 0f)
+private val UpdatePreviewMenuGrowsFromTopStart = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0f)
 private const val DEFAULT_MENU_ANIMATION_MILLIS = 120
-private val TextMenuShape = RoundedCornerShape(50)
-private val ToastShape = RoundedCornerShape(50)
-private val FormattingPreviewNoteMaxWidth = 520.dp
+private val UpdatePreviewNoteMaxWidth = 520.dp
 private val NoMenuAction: () -> Unit = {}
+private val UpdatePreviewMenuGrowsFromTopEnd = TransformOrigin(pivotFractionX = 1f, pivotFractionY = 0f)
+private const val MOBILE_MENU_HIDDEN_SCALE = 0.92f
+private val MobileMenuMinWidth = 220.dp
+private val MobileMenuMaxWidth = 300.dp
+private val AddIconEmptyEdge = 6.dp
+internal val UpdatePreviewHandleCenterX = AddBlockButtonWidth - AddIconEmptyEdge + 12.dp
+internal val UpdatePreviewDropLineThickness = 2.dp
+internal const val UPDATE_PREVIEW_DRAGGED_COPY_ALPHA = 0.55f
+internal const val UPDATE_PREVIEW_MOVED_BLOCK_ALPHA = 0.35f
+private const val GUTTER_FADE_MILLIS = 150
+private const val POINTER_FADE_MILLIS = 200
+internal val UpdatePreviewTouchDotSize = 36.dp
+private val PointerCanvasSize = 26.dp
+private val PointerOutlineWidth = 2.dp
+private val FingerLineWidth = 1.dp
+private const val POINTER_EDGE_ROOM = 1.5f
+private val ArrowPointerHotspot = Offset(POINTER_EDGE_ROOM, POINTER_EDGE_ROOM)
+private val HandPointerHotspot = Offset(POINTER_EDGE_ROOM + 7.5f, POINTER_EDGE_ROOM)
+private val PointerFillColor = Color.White
+private val PointerOutlineColor = Color(0xFF1A1A1A)
 
 private class KeyboardColors(val background: Color, val key: Color)
 
@@ -351,7 +384,7 @@ internal fun UpdatePreviewKeyboard(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Modifier.updatePreviewSheetSurface(): Modifier = this
+private fun Modifier.updatePreviewSheetSurface(): Modifier = this
     .clip(BottomSheetShape)
     .background(sheetCardColor())
     .emberrBorder(BottomSheetShape, color = emberrSoftBorderColor)
@@ -377,7 +410,7 @@ internal fun BoxScope.UpdatePreviewBottomSheet(isShown: Boolean, content: @Compo
 }
 
 @Composable
-internal fun UpdatePreviewSheetHeader(title: String, subtitle: String? = null) {
+internal fun UpdatePreviewSheetHeader(title: String) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -395,13 +428,6 @@ internal fun UpdatePreviewSheetHeader(title: String, subtitle: String? = null) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
         }
         if (!isDesktopPlatform) {
             HorizontalDivider(
@@ -417,15 +443,12 @@ internal fun UpdatePreviewPopupMenu(
     isShown: Boolean,
     width: Dp,
     modifier: Modifier = Modifier,
-    growsFrom: TransformOrigin = UpdatePreviewMenuGrowsFromTopStart,
-    animationMillis: Int = DEFAULT_MENU_ANIMATION_MILLIS,
-    verticalPadding: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     AnimatedVisibility(
         visible = isShown,
-        enter = fadeIn(tween(animationMillis)) + scaleIn(tween(animationMillis), initialScale = 0.96f, transformOrigin = growsFrom),
-        exit = fadeOut(tween(animationMillis)) + scaleOut(tween(animationMillis), targetScale = 0.96f, transformOrigin = growsFrom),
+        enter = fadeIn(tween(DEFAULT_MENU_ANIMATION_MILLIS)) + scaleIn(tween(DEFAULT_MENU_ANIMATION_MILLIS), initialScale = 0.96f, transformOrigin = UpdatePreviewMenuGrowsFromTopStart),
+        exit = fadeOut(tween(DEFAULT_MENU_ANIMATION_MILLIS)) + scaleOut(tween(DEFAULT_MENU_ANIMATION_MILLIS), targetScale = 0.96f, transformOrigin = UpdatePreviewMenuGrowsFromTopStart),
         modifier = modifier
     ) {
         Column(
@@ -435,66 +458,8 @@ internal fun UpdatePreviewPopupMenu(
                 .clip(UpdatePreviewMenuShape)
                 .background(MaterialTheme.colorScheme.surface)
                 .emberrBorder(UpdatePreviewMenuShape, color = emberrSoftBorderColor)
-                .padding(horizontal = 6.dp, vertical = verticalPadding),
+                .padding(horizontal = 6.dp),
             content = content
-        )
-    }
-}
-
-@Composable
-internal fun UpdatePreviewTextMenu(
-    labels: List<StringResource>,
-    pressedLabel: StringResource?,
-    isShown: Boolean,
-    modifier: Modifier = Modifier
-) {
-    AnimatedVisibility(
-        visible = isShown,
-        enter = fadeIn(tween(180)),
-        exit = fadeOut(tween(180)),
-        modifier = modifier
-    ) {
-        Row(
-            modifier = Modifier
-                .customEmberrShadow(TextMenuShape)
-                .clip(TextMenuShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .emberrBorder(TextMenuShape)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            labels.forEach { label ->
-                val isPressed = label == pressedLabel
-                Text(
-                    text = stringResource(label),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .clip(TextMenuShape)
-                        .background(if (isPressed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f) else Color.Transparent)
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun UpdatePreviewToast(message: String, isShown: Boolean, modifier: Modifier = Modifier) {
-    AnimatedVisibility(
-        visible = isShown,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        modifier = modifier
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.inverseOnSurface,
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.inverseSurface, ToastShape)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
         )
     }
 }
@@ -514,7 +479,7 @@ internal fun formattingPreviewMenuItems(): List<SlashMenuItemData> = listOf(
 )
 
 @Composable
-internal fun FormattingPreviewNote(title: String, lines: @Composable () -> Unit) {
+internal fun UpdatePreviewNote(title: String, lines: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -525,7 +490,7 @@ internal fun FormattingPreviewNote(title: String, lines: @Composable () -> Unit)
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
-                .then(if (isDesktopPlatform) Modifier.widthIn(max = FormattingPreviewNoteMaxWidth) else Modifier)
+                .then(if (isDesktopPlatform) Modifier.widthIn(max = UpdatePreviewNoteMaxWidth) else Modifier)
         ) {
             Text(
                 text = title,
@@ -540,54 +505,167 @@ internal fun FormattingPreviewNote(title: String, lines: @Composable () -> Unit)
 }
 
 @Composable
-internal fun FormattingPreviewNoteLine(
-    textBeforeAnchor: AnnotatedString,
-    modifier: Modifier = Modifier,
-    textAfterAnchor: String = "",
-    background: BlockBackground? = null,
-    showsCaret: Boolean = false,
-    popupBelowAnchor: @Composable () -> Unit = {}
-) {
-    val isDarkTheme = LocalAppIsDark.current
-    var anchorXPx by remember { mutableIntStateOf(0) }
-    var lineHeightPx by remember { mutableIntStateOf(0) }
+internal fun UpdatePreviewNoteLine(text: AnnotatedString) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+    )
+}
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .drawBlockBackground(background, isDarkTheme, startInset = 0.dp, endInset = 0.dp)
-            .padding(horizontal = blockBackgroundSideRoom(background))
-            .padding(top = blockBackgroundTopRoom(background), bottom = blockBackgroundBottomRoom(background))
-            .padding(vertical = 3.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.onSizeChanged { size -> lineHeightPx = size.height }
-        ) {
-            Text(
-                text = textBeforeAnchor,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.onSizeChanged { size -> anchorXPx = size.width }
-            )
-            if (textAfterAnchor.isNotEmpty()) {
-                Text(
-                    text = textAfterAnchor,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
-            if (showsCaret) {
-                UpdatePreviewCaret(height = 22.dp)
-            }
-        }
-        Box(
-            modifier = Modifier.layout { measurable, _ ->
-                val popup = measurable.measure(Constraints())
-                layout(0, 0) { popup.place(anchorXPx, lineHeightPx + 4.dp.roundToPx()) }
-            }
-        ) {
-            popupBelowAnchor()
+internal class UpdatePreviewPointerPosition {
+    val x = Animatable(0f)
+    val y = Animatable(0f)
+
+    suspend fun snapTo(newX: Dp, newY: Dp) {
+        x.snapTo(newX.value)
+        y.snapTo(newY.value)
+    }
+
+    suspend fun moveTo(newX: Dp, newY: Dp, durationMillis: Int) {
+        coroutineScope {
+            launch { x.animateTo(newX.value, tween(durationMillis, easing = FastOutSlowInEasing)) }
+            launch { y.animateTo(newY.value, tween(durationMillis, easing = FastOutSlowInEasing)) }
         }
     }
+}
+
+@Composable
+internal fun UpdatePreviewBlockGutterButtons(isShown: Boolean, modifier: Modifier = Modifier) {
+    val buttonsAlpha by animateFloatAsState(if (isShown) 1f else 0f, tween(GUTTER_FADE_MILLIS))
+    val iconColor = dragHandleIconColor()
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .offset(x = -AddIconEmptyEdge)
+            .graphicsLayer { alpha = buttonsAlpha }
+    ) {
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = iconColor,
+            modifier = Modifier.size(AddBlockButtonWidth)
+        )
+        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.Default.DragIndicator,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun UpdatePreviewDesktopPointer(position: UpdatePreviewPointerPosition, isShown: Boolean) {
+    val pointerAlpha by animateFloatAsState(if (isShown) 1f else 0f, tween(POINTER_FADE_MILLIS))
+
+    UpdatePreviewPointer(
+        isHand = false,
+        modifier = Modifier
+            .offset(
+                x = position.x.value.dp - ArrowPointerHotspot.x.dp,
+                y = position.y.value.dp - ArrowPointerHotspot.y.dp
+            )
+            .graphicsLayer { alpha = pointerAlpha }
+    )
+}
+
+internal fun updatePreviewPointerHotspot(isHand: Boolean): Offset =
+    if (isHand) HandPointerHotspot else ArrowPointerHotspot
+
+@Composable
+internal fun UpdatePreviewPointer(isHand: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(PointerCanvasSize)) {
+        val unit = 1.dp.toPx()
+        val pointerShape = if (isHand) handPointerPath(unit) else arrowPointerPath(unit)
+        drawPath(pointerShape, PointerOutlineColor, style = Stroke(width = PointerOutlineWidth.toPx(), join = StrokeJoin.Round))
+        drawPath(pointerShape, PointerFillColor)
+        if (isHand) {
+            handFingerGaps(unit).forEach { (gapStart, gapEnd) ->
+                drawLine(PointerOutlineColor, gapStart, gapEnd, strokeWidth = FingerLineWidth.toPx())
+            }
+        }
+    }
+}
+
+@Composable
+internal fun UpdatePreviewTouchDot(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(UpdatePreviewTouchDotSize)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), CircleShape)
+    )
+}
+
+@Composable
+internal fun Modifier.updatePreviewMobileMenuSurface(appearProgress: Float): Modifier = this
+    .graphicsLayer {
+        alpha = appearProgress
+        val scale = MOBILE_MENU_HIDDEN_SCALE + (1f - MOBILE_MENU_HIDDEN_SCALE) * appearProgress
+        scaleX = scale
+        scaleY = scale
+        transformOrigin = UpdatePreviewMenuGrowsFromTopEnd
+    }
+    .width(IntrinsicSize.Max)
+    .widthIn(min = MobileMenuMinWidth, max = MobileMenuMaxWidth)
+    .emberrBorder(MobileMenuShape)
+    .customEmberrShadow(
+        shape = MobileMenuShape,
+        spotColor = EmberrPillShadowSpotColor,
+        ambientColor = EmberrPillShadowAmbientColor
+    )
+    .clip(MobileMenuShape)
+    .background(MaterialTheme.colorScheme.background)
+
+private fun arrowPointerPath(unit: Float): Path {
+    val corners = listOf(
+        Offset(0f, 0f),
+        Offset(0f, 17f),
+        Offset(4.2f, 13.2f),
+        Offset(7f, 19.5f),
+        Offset(9.6f, 18.4f),
+        Offset(6.9f, 12.3f),
+        Offset(12.2f, 12.3f)
+    ).map { corner -> (corner + ArrowPointerHotspot) * unit }
+    return Path().apply {
+        moveTo(corners.first().x, corners.first().y)
+        corners.drop(1).forEach { corner -> lineTo(corner.x, corner.y) }
+        close()
+    }
+}
+
+private fun handPointerPath(unit: Float): Path {
+    val handParts = listOf(
+        roundedRectPath(5.5f, 0f, 9.5f, 13f, 2f, unit),
+        roundedRectPath(9.5f, 6.5f, 13f, 13f, 1.75f, unit),
+        roundedRectPath(13f, 7.5f, 16.5f, 13.5f, 1.75f, unit),
+        roundedRectPath(3f, 10f, 16.5f, 21.5f, 4f, unit),
+        roundedRectPath(0f, 11f, 6f, 15.5f, 2.25f, unit)
+    )
+    return handParts.reduce { combined, part -> Path().apply { op(combined, part, PathOperation.Union) } }
+}
+
+private fun roundedRectPath(left: Float, top: Float, right: Float, bottom: Float, cornerRadius: Float, unit: Float): Path =
+    Path().apply {
+        addRoundRect(
+            RoundRect(
+                left = (left + POINTER_EDGE_ROOM) * unit,
+                top = (top + POINTER_EDGE_ROOM) * unit,
+                right = (right + POINTER_EDGE_ROOM) * unit,
+                bottom = (bottom + POINTER_EDGE_ROOM) * unit,
+                cornerRadius = CornerRadius(cornerRadius * unit)
+            )
+        )
+    }
+
+private fun handFingerGaps(unit: Float): List<Pair<Offset, Offset>> = listOf(
+    Offset(9.5f, 8.5f) to Offset(9.5f, 12.5f),
+    Offset(13f, 9.5f) to Offset(13f, 13f)
+).map { (gapStart, gapEnd) ->
+    (gapStart + Offset(POINTER_EDGE_ROOM, POINTER_EDGE_ROOM)) * unit to (gapEnd + Offset(POINTER_EDGE_ROOM, POINTER_EDGE_ROOM)) * unit
 }

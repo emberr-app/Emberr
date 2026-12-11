@@ -1,284 +1,199 @@
 package com.emberr.presentation.whatsnew
 
 import androidx.compose.runtime.Composable
-import com.emberr.domain.update.LATEST_RELEASE_PAGE_URL
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.domain.util.system.isLinuxDesktop
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.whatsnew_calendar_delete_several_desktop
-import emberr.shared.generated.resources.whatsnew_calendar_delete_several_mobile
-import emberr.shared.generated.resources.whatsnew_calendar_heading
-import emberr.shared.generated.resources.whatsnew_calendar_location_desktop
-import emberr.shared.generated.resources.whatsnew_calendar_location_mobile
-import emberr.shared.generated.resources.whatsnew_calendar_past_done
-import emberr.shared.generated.resources.whatsnew_calendar_repeats
-import emberr.shared.generated.resources.whatsnew_calendar_where
-import emberr.shared.generated.resources.whatsnew_canvas_arrows_desktop
-import emberr.shared.generated.resources.whatsnew_canvas_arrows_mobile
-import emberr.shared.generated.resources.whatsnew_canvas_cards_grow_desktop
-import emberr.shared.generated.resources.whatsnew_canvas_edge_scroll_desktop
-import emberr.shared.generated.resources.whatsnew_canvas_heading
-import emberr.shared.generated.resources.whatsnew_canvas_lasso
-import emberr.shared.generated.resources.whatsnew_canvas_several_photos_desktop
-import emberr.shared.generated.resources.whatsnew_canvas_share_photos_mobile
-import emberr.shared.generated.resources.whatsnew_canvas_undo_mobile
-import emberr.shared.generated.resources.whatsnew_canvas_where
-import emberr.shared.generated.resources.whatsnew_canvas_zoom
-import emberr.shared.generated.resources.whatsnew_code_colors
-import emberr.shared.generated.resources.whatsnew_code_copy
-import emberr.shared.generated.resources.whatsnew_code_heading
-import emberr.shared.generated.resources.whatsnew_code_options
-import emberr.shared.generated.resources.whatsnew_code_where
-import emberr.shared.generated.resources.whatsnew_colors_description_desktop
-import emberr.shared.generated.resources.whatsnew_colors_description_mobile
-import emberr.shared.generated.resources.whatsnew_colors_heading
-import emberr.shared.generated.resources.whatsnew_colors_where
-import emberr.shared.generated.resources.whatsnew_icons_covers
-import emberr.shared.generated.resources.whatsnew_icons_heading
-import emberr.shared.generated.resources.whatsnew_icons_icons
-import emberr.shared.generated.resources.whatsnew_icons_where
-import emberr.shared.generated.resources.whatsnew_ics_description
-import emberr.shared.generated.resources.whatsnew_ics_heading
-import emberr.shared.generated.resources.whatsnew_ics_where
-import emberr.shared.generated.resources.whatsnew_images_canvas_desktop
-import emberr.shared.generated.resources.whatsnew_images_copy_full_screen_desktop
-import emberr.shared.generated.resources.whatsnew_images_description_mobile
-import emberr.shared.generated.resources.whatsnew_images_heading
-import emberr.shared.generated.resources.whatsnew_images_paste_desktop
-import emberr.shared.generated.resources.whatsnew_images_where
-import emberr.shared.generated.resources.whatsnew_merge_description
-import emberr.shared.generated.resources.whatsnew_merge_heading
-import emberr.shared.generated.resources.whatsnew_merge_where
-import emberr.shared.generated.resources.whatsnew_others_automatic_links
-import emberr.shared.generated.resources.whatsnew_others_credentials_url
-import emberr.shared.generated.resources.whatsnew_others_deleted_note
-import emberr.shared.generated.resources.whatsnew_others_full_screen_image
+import emberr.shared.generated.resources.whatsnew_canvas_tools_fade_mobile
+import emberr.shared.generated.resources.whatsnew_canvas_tools_heading
+import emberr.shared.generated.resources.whatsnew_canvas_tools_hide_mobile
+import emberr.shared.generated.resources.whatsnew_canvas_tools_list_mobile
+import emberr.shared.generated.resources.whatsnew_canvas_tools_move
+import emberr.shared.generated.resources.whatsnew_canvas_tools_select
+import emberr.shared.generated.resources.whatsnew_canvas_tools_shapes_desktop
+import emberr.shared.generated.resources.whatsnew_canvas_tools_where
+import emberr.shared.generated.resources.whatsnew_columns_drag
+import emberr.shared.generated.resources.whatsnew_columns_heading
+import emberr.shared.generated.resources.whatsnew_columns_phone
+import emberr.shared.generated.resources.whatsnew_columns_resize
+import emberr.shared.generated.resources.whatsnew_columns_side_by_side
+import emberr.shared.generated.resources.whatsnew_columns_where
+import emberr.shared.generated.resources.whatsnew_custom_colors_everywhere
+import emberr.shared.generated.resources.whatsnew_custom_colors_export
+import emberr.shared.generated.resources.whatsnew_custom_colors_heading
+import emberr.shared.generated.resources.whatsnew_custom_colors_pick
+import emberr.shared.generated.resources.whatsnew_custom_colors_where
+import emberr.shared.generated.resources.whatsnew_menus_haptics
+import emberr.shared.generated.resources.whatsnew_menus_heading
+import emberr.shared.generated.resources.whatsnew_menus_open
+import emberr.shared.generated.resources.whatsnew_menus_slide
+import emberr.shared.generated.resources.whatsnew_menus_where
+import emberr.shared.generated.resources.whatsnew_move_drag_desktop
+import emberr.shared.generated.resources.whatsnew_move_heading
+import emberr.shared.generated.resources.whatsnew_move_hold_mobile
+import emberr.shared.generated.resources.whatsnew_move_indent
+import emberr.shared.generated.resources.whatsnew_move_keys_desktop
+import emberr.shared.generated.resources.whatsnew_move_plus_desktop
+import emberr.shared.generated.resources.whatsnew_move_several
+import emberr.shared.generated.resources.whatsnew_move_sync
+import emberr.shared.generated.resources.whatsnew_move_where_desktop
+import emberr.shared.generated.resources.whatsnew_move_where_mobile
+import emberr.shared.generated.resources.whatsnew_others_columns_mobile
+import emberr.shared.generated.resources.whatsnew_others_faster_notes
+import emberr.shared.generated.resources.whatsnew_others_folder_move_syncs
+import emberr.shared.generated.resources.whatsnew_others_font_everywhere
 import emberr.shared.generated.resources.whatsnew_others_heading
-import emberr.shared.generated.resources.whatsnew_others_headings
-import emberr.shared.generated.resources.whatsnew_others_linux_window
-import emberr.shared.generated.resources.whatsnew_others_reorder_tags
-import emberr.shared.generated.resources.whatsnew_others_selfhost_moved
+import emberr.shared.generated.resources.whatsnew_others_lan_sync
+import emberr.shared.generated.resources.whatsnew_others_links_stay_text
+import emberr.shared.generated.resources.whatsnew_others_search_shrinks
 import emberr.shared.generated.resources.whatsnew_others_small_fixes
-import emberr.shared.generated.resources.whatsnew_others_trash_closes_pane
-import emberr.shared.generated.resources.whatsnew_others_updates_site
-import emberr.shared.generated.resources.whatsnew_others_wheel_scrolling
+import emberr.shared.generated.resources.whatsnew_others_tasks_space
+import emberr.shared.generated.resources.whatsnew_others_vibration_mobile
 import emberr.shared.generated.resources.whatsnew_others_where
-import emberr.shared.generated.resources.whatsnew_paste_copy_out
-import emberr.shared.generated.resources.whatsnew_paste_formatting
-import emberr.shared.generated.resources.whatsnew_paste_heading
-import emberr.shared.generated.resources.whatsnew_paste_keep_formatting_mobile
-import emberr.shared.generated.resources.whatsnew_paste_plain_desktop
-import emberr.shared.generated.resources.whatsnew_paste_where
-import emberr.shared.generated.resources.whatsnew_share_daily_note
-import emberr.shared.generated.resources.whatsnew_share_heading
-import emberr.shared.generated.resources.whatsnew_share_space
-import emberr.shared.generated.resources.whatsnew_share_text
-import emberr.shared.generated.resources.whatsnew_share_where
-import emberr.shared.generated.resources.whatsnew_shortcuts_description
-import emberr.shared.generated.resources.whatsnew_shortcuts_heading
-import emberr.shared.generated.resources.whatsnew_shortcuts_where
-import emberr.shared.generated.resources.whatsnew_templates_description
-import emberr.shared.generated.resources.whatsnew_templates_heading
-import emberr.shared.generated.resources.whatsnew_templates_where
-import emberr.shared.generated.resources.whatsnew_update_devices_description
-import emberr.shared.generated.resources.whatsnew_update_devices_heading
-import emberr.shared.generated.resources.whatsnew_update_devices_where
-import emberr.shared.generated.resources.whatsnew_vault_export
-import emberr.shared.generated.resources.whatsnew_vault_heading
-import emberr.shared.generated.resources.whatsnew_vault_where
+import emberr.shared.generated.resources.whatsnew_pin_follows
+import emberr.shared.generated.resources.whatsnew_pin_heading
+import emberr.shared.generated.resources.whatsnew_pin_keep
+import emberr.shared.generated.resources.whatsnew_pin_stays
+import emberr.shared.generated.resources.whatsnew_pin_where
+import emberr.shared.generated.resources.whatsnew_settings_heading
+import emberr.shared.generated.resources.whatsnew_settings_search
+import emberr.shared.generated.resources.whatsnew_settings_sections
+import emberr.shared.generated.resources.whatsnew_settings_sidebar_desktop
+import emberr.shared.generated.resources.whatsnew_settings_sync_with
+import emberr.shared.generated.resources.whatsnew_settings_where
 import org.jetbrains.compose.resources.StringResource
 
 internal class UpdateNotesSection(
     val heading: StringResource,
     val whereToFind: StringResource? = null,
-    val description: StringResource? = null,
     val items: List<StringResource> = emptyList(),
     val isNew: Boolean = false,
-    val preview: (@Composable () -> Unit)? = null,
-    val linkUrl: String? = null
+    val preview: (@Composable () -> Unit)? = null
 )
 
 internal val CurrentUpdateNotes = listOfNotNull(
     UpdateNotesSection(
-        heading = Res.string.whatsnew_update_devices_heading,
-        whereToFind = Res.string.whatsnew_update_devices_where,
-        preview = { UpdateAllDevicesUpdatePreview() },
-        description = Res.string.whatsnew_update_devices_description,
-        linkUrl = LATEST_RELEASE_PAGE_URL
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_merge_heading,
-        whereToFind = Res.string.whatsnew_merge_where,
+        heading = Res.string.whatsnew_move_heading,
+        whereToFind = if (isDesktopPlatform) Res.string.whatsnew_move_where_desktop else Res.string.whatsnew_move_where_mobile,
         isNew = true,
-        preview = { MergeEditsUpdatePreview() },
-        description = Res.string.whatsnew_merge_description
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_colors_heading,
-        whereToFind = Res.string.whatsnew_colors_where,
-        isNew = true,
-        preview = { ColorsUpdatePreview() },
-        description = if (isDesktopPlatform) {
-            Res.string.whatsnew_colors_description_desktop
-        } else {
-            Res.string.whatsnew_colors_description_mobile
-        }
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_paste_heading,
-        whereToFind = Res.string.whatsnew_paste_where,
-        isNew = true,
-        preview = { PasteFormattingUpdatePreview() },
-        items = listOf(
-            Res.string.whatsnew_paste_formatting,
-            if (isDesktopPlatform) {
-                Res.string.whatsnew_paste_plain_desktop
-            } else {
-                Res.string.whatsnew_paste_keep_formatting_mobile
-            },
-            Res.string.whatsnew_paste_copy_out
-        )
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_images_heading,
-        whereToFind = Res.string.whatsnew_images_where,
-        isNew = true,
-        preview = { PasteImagesUpdatePreview() },
-        description = if (isDesktopPlatform) null else Res.string.whatsnew_images_description_mobile,
+        preview = { MoveBlocksUpdatePreview() },
         items = if (isDesktopPlatform) {
             listOf(
-                Res.string.whatsnew_images_paste_desktop,
-                Res.string.whatsnew_images_canvas_desktop,
-                Res.string.whatsnew_images_copy_full_screen_desktop
+                Res.string.whatsnew_move_drag_desktop,
+                Res.string.whatsnew_move_several,
+                Res.string.whatsnew_move_indent,
+                Res.string.whatsnew_move_keys_desktop,
+                Res.string.whatsnew_move_plus_desktop,
+                Res.string.whatsnew_move_sync
             )
         } else {
-            emptyList()
+            listOf(
+                Res.string.whatsnew_move_hold_mobile,
+                Res.string.whatsnew_move_several,
+                Res.string.whatsnew_move_indent,
+                Res.string.whatsnew_move_sync
+            )
         }
     ),
     if (isDesktopPlatform) {
         UpdateNotesSection(
-            heading = Res.string.whatsnew_shortcuts_heading,
-            whereToFind = Res.string.whatsnew_shortcuts_where,
+            heading = Res.string.whatsnew_columns_heading,
+            whereToFind = Res.string.whatsnew_columns_where,
             isNew = true,
-            preview = { FormattingShortcutsUpdatePreview() },
-            description = Res.string.whatsnew_shortcuts_description
-        )
-    } else {
-        null
-    },
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_code_heading,
-        whereToFind = Res.string.whatsnew_code_where,
-        preview = { CodeBlocksUpdatePreview() },
-        items = listOf(
-            Res.string.whatsnew_code_colors,
-            Res.string.whatsnew_code_copy,
-            Res.string.whatsnew_code_options
-        )
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_icons_heading,
-        whereToFind = Res.string.whatsnew_icons_where,
-        isNew = true,
-        preview = { NoteIconsUpdatePreview() },
-        items = listOf(
-            Res.string.whatsnew_icons_icons,
-            Res.string.whatsnew_icons_covers
-        )
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_templates_heading,
-        whereToFind = Res.string.whatsnew_templates_where,
-        isNew = true,
-        preview = { TemplatePlaceholdersUpdatePreview() },
-        description = Res.string.whatsnew_templates_description
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_canvas_heading,
-        whereToFind = Res.string.whatsnew_canvas_where,
-        preview = { CanvasUpdatePreview() },
-        items = if (isDesktopPlatform) {
-            listOf(
-                Res.string.whatsnew_canvas_lasso,
-                Res.string.whatsnew_canvas_zoom,
-                Res.string.whatsnew_canvas_arrows_desktop,
-                Res.string.whatsnew_canvas_cards_grow_desktop,
-                Res.string.whatsnew_canvas_edge_scroll_desktop,
-                Res.string.whatsnew_canvas_several_photos_desktop
-            )
-        } else {
-            listOf(
-                Res.string.whatsnew_canvas_lasso,
-                Res.string.whatsnew_canvas_undo_mobile,
-                Res.string.whatsnew_canvas_zoom,
-                Res.string.whatsnew_canvas_arrows_mobile,
-                Res.string.whatsnew_canvas_share_photos_mobile
-            )
-        }
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_calendar_heading,
-        whereToFind = Res.string.whatsnew_calendar_where,
-        preview = { CalendarUpdatePreview() },
-        items = if (isDesktopPlatform) {
-            listOf(
-                Res.string.whatsnew_calendar_location_desktop,
-                Res.string.whatsnew_calendar_repeats,
-                Res.string.whatsnew_calendar_delete_several_desktop,
-                Res.string.whatsnew_calendar_past_done
-            )
-        } else {
-            listOf(
-                Res.string.whatsnew_calendar_location_mobile,
-                Res.string.whatsnew_calendar_repeats,
-                Res.string.whatsnew_calendar_delete_several_mobile,
-                Res.string.whatsnew_calendar_past_done
-            )
-        }
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_ics_heading,
-        whereToFind = Res.string.whatsnew_ics_where,
-        isNew = true,
-        preview = { CalendarImportUpdatePreview() },
-        description = Res.string.whatsnew_ics_description
-    ),
-    UpdateNotesSection(
-        heading = Res.string.whatsnew_vault_heading,
-        whereToFind = Res.string.whatsnew_vault_where,
-        isNew = true,
-        preview = { VaultExportUpdatePreview() },
-        description = Res.string.whatsnew_vault_export
-    ),
-    if (isDesktopPlatform) {
-        null
-    } else {
-        UpdateNotesSection(
-            heading = Res.string.whatsnew_share_heading,
-            whereToFind = Res.string.whatsnew_share_where,
-            preview = { ShareSheetUpdatePreview() },
+            preview = { ColumnsUpdatePreview() },
             items = listOf(
-                Res.string.whatsnew_share_daily_note,
-                Res.string.whatsnew_share_space,
-                Res.string.whatsnew_share_text
+                Res.string.whatsnew_columns_side_by_side,
+                Res.string.whatsnew_columns_drag,
+                Res.string.whatsnew_columns_resize,
+                Res.string.whatsnew_columns_phone
             )
         )
+    } else {
+        null
     },
+    UpdateNotesSection(
+        heading = Res.string.whatsnew_custom_colors_heading,
+        whereToFind = Res.string.whatsnew_custom_colors_where,
+        isNew = true,
+        preview = { CustomColorsUpdatePreview() },
+        items = listOf(
+            Res.string.whatsnew_custom_colors_pick,
+            Res.string.whatsnew_custom_colors_everywhere,
+            Res.string.whatsnew_custom_colors_export
+        )
+    ),
+    if (!isDesktopPlatform) {
+        UpdateNotesSection(
+            heading = Res.string.whatsnew_menus_heading,
+            whereToFind = Res.string.whatsnew_menus_where,
+            preview = { QuickMenusUpdatePreview() },
+            items = listOf(
+                Res.string.whatsnew_menus_open,
+                Res.string.whatsnew_menus_slide,
+                Res.string.whatsnew_menus_haptics
+            )
+        )
+    } else {
+        null
+    },
+    if (!isDesktopPlatform) {
+        UpdateNotesSection(
+            heading = Res.string.whatsnew_pin_heading,
+            whereToFind = Res.string.whatsnew_pin_where,
+            isNew = true,
+            preview = { PinNotificationUpdatePreview() },
+            items = listOf(
+                Res.string.whatsnew_pin_keep,
+                Res.string.whatsnew_pin_stays,
+                Res.string.whatsnew_pin_follows
+            )
+        )
+    } else {
+        null
+    },
+    UpdateNotesSection(
+        heading = Res.string.whatsnew_settings_heading,
+        whereToFind = Res.string.whatsnew_settings_where,
+        preview = { SettingsUpdatePreview() },
+        items = listOfNotNull(
+            Res.string.whatsnew_settings_sections,
+            Res.string.whatsnew_settings_search,
+            Res.string.whatsnew_settings_sync_with,
+            if (isDesktopPlatform) Res.string.whatsnew_settings_sidebar_desktop else null
+        )
+    ),
+    UpdateNotesSection(
+        heading = Res.string.whatsnew_canvas_tools_heading,
+        whereToFind = Res.string.whatsnew_canvas_tools_where,
+        preview = { CanvasToolsUpdatePreview() },
+        items = if (isDesktopPlatform) {
+            listOf(
+                Res.string.whatsnew_canvas_tools_move,
+                Res.string.whatsnew_canvas_tools_shapes_desktop,
+                Res.string.whatsnew_canvas_tools_select
+            )
+        } else {
+            listOf(
+                Res.string.whatsnew_canvas_tools_list_mobile,
+                Res.string.whatsnew_canvas_tools_fade_mobile,
+                Res.string.whatsnew_canvas_tools_hide_mobile,
+                Res.string.whatsnew_canvas_tools_move,
+                Res.string.whatsnew_canvas_tools_select
+            )
+        }
+    ),
     UpdateNotesSection(
         heading = Res.string.whatsnew_others_heading,
         whereToFind = Res.string.whatsnew_others_where,
         items = listOfNotNull(
-            Res.string.whatsnew_others_headings,
-            Res.string.whatsnew_others_reorder_tags,
-            Res.string.whatsnew_others_automatic_links,
-            Res.string.whatsnew_others_credentials_url,
-            Res.string.whatsnew_others_full_screen_image,
-            Res.string.whatsnew_others_selfhost_moved,
-            Res.string.whatsnew_others_deleted_note,
-            if (isDesktopPlatform) Res.string.whatsnew_others_updates_site else null,
-            if (isDesktopPlatform) Res.string.whatsnew_others_wheel_scrolling else null,
-            if (isDesktopPlatform) Res.string.whatsnew_others_trash_closes_pane else null,
-            if (isLinuxDesktop) Res.string.whatsnew_others_linux_window else null,
+            Res.string.whatsnew_others_lan_sync,
+            Res.string.whatsnew_others_faster_notes,
+            Res.string.whatsnew_others_links_stay_text,
+            Res.string.whatsnew_others_font_everywhere,
+            Res.string.whatsnew_others_folder_move_syncs,
+            Res.string.whatsnew_others_tasks_space,
+            Res.string.whatsnew_others_search_shrinks,
+            if (!isDesktopPlatform) Res.string.whatsnew_others_columns_mobile else null,
+            if (!isDesktopPlatform) Res.string.whatsnew_others_vibration_mobile else null,
             Res.string.whatsnew_others_small_fixes
         )
     )

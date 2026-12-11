@@ -51,6 +51,7 @@ import emberr.shared.generated.resources.settings_show_scrollbar
 import emberr.shared.generated.resources.settings_subnote_opening
 import emberr.shared.generated.resources.settings_sync_port
 import emberr.shared.generated.resources.settings_theme
+import emberr.shared.generated.resources.settings_theme_mode
 import emberr.shared.generated.resources.settings_time_format
 import emberr.shared.generated.resources.settings_top_bar_fade
 import emberr.shared.generated.resources.settings_unrestricted_background
@@ -87,6 +88,7 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.GENERAL, Res.string.settings_language, Res.string.settings_time_format, Res.string.settings_first_day_of_week)
     addEntries(
         SettingsSection.APPEARANCE,
+        Res.string.settings_theme_mode,
         Res.string.settings_theme,
         Res.string.settings_top_bar_fade,
         Res.string.settings_interface_scale,

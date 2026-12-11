@@ -82,6 +82,7 @@ import com.emberr.presentation.calendar.matchingDetail
 import com.emberr.presentation.calendar.searchResultDateLabel
 import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
+import com.emberr.presentation.whatsnew.WhatsNewScreen
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.presentation.daily.CollapsedWeekStrip
 import com.emberr.presentation.daily.DailyEditorPane
@@ -261,6 +262,7 @@ sealed interface DetailPane {
     data object Images : DetailPane
     data object Documents : DetailPane
     data object Calendar : DetailPane
+    data object WhatsNew : DetailPane
 }
 
 private fun DetailPane?.settingsSubPage(): SettingsSubPage? = when (this) {
@@ -305,6 +307,7 @@ internal fun DetailPane.encode(): String = when (this) {
     DetailPane.Images -> "PANEL:IMAGES"
     DetailPane.Documents -> "PANEL:DOCUMENTS"
     DetailPane.Calendar -> "PANEL:CALENDAR"
+    DetailPane.WhatsNew -> "PANEL:WHATS_NEW"
 }
 
 internal fun decodeDetailPane(raw: String, today: LocalDate): DetailPane = when {
@@ -328,6 +331,7 @@ internal fun decodeDetailPane(raw: String, today: LocalDate): DetailPane = when 
     raw == "PANEL:IMAGES" -> DetailPane.Images
     raw == "PANEL:DOCUMENTS" -> DetailPane.Documents
     raw == "PANEL:CALENDAR" -> DetailPane.Calendar
+    raw == "PANEL:WHATS_NEW" -> DetailPane.WhatsNew
     else -> DetailPane.Daily(today)
 }
 
@@ -1115,6 +1119,24 @@ fun DesktopMainScreen(
             splitState.isSplit -> splitState.closePane(paneIndex)
             else -> detail = if (isDailyNotesEnabled) DetailPane.Daily(selectedDate) else DetailPane.Empty
         }
+    }
+
+    var paneUnderWhatsNew by remember { mutableStateOf<DetailPane?>(null) }
+    val openWhatsNew: () -> Unit = {
+        if (detail != DetailPane.WhatsNew) {
+            paneUnderWhatsNew = detail
+            detail = DetailPane.WhatsNew
+        }
+    }
+    val closeWhatsNew: () -> Unit = {
+        val paneToShowAgain = paneUnderWhatsNew
+        paneUnderWhatsNew = null
+        if (paneToShowAgain != null && detail == DetailPane.WhatsNew) detail = paneToShowAgain
+        else closePaneFor(DetailPane.WhatsNew)
+    }
+    val latestCloseWhatsNew by rememberUpdatedState(closeWhatsNew)
+    LaunchedEffect(Unit) {
+        DesktopEscapeKeyBus.presses.collect { if (detail == DetailPane.WhatsNew) latestCloseWhatsNew() }
     }
 
     val trashedNoteIds by remember {
@@ -2007,6 +2029,7 @@ fun DesktopMainScreen(
                         onNavigateToAbout = { detail = DetailPane.About },
                         onNavigateToImportNotes = { detail = DetailPane.ImportNotes },
                         onNavigateToColorThemeSettings = { detail = DetailPane.ColorTheme },
+                        onOpenWhatsNew = openWhatsNew,
                         desktopSubPage = d.settingsSubPage(),
                         onDesktopSubPageChange = { page -> detail = page.toDetailPane() },
                         syncViewModel = syncViewModel
@@ -2057,6 +2080,17 @@ fun DesktopMainScreen(
             DetailPane.Bookmarks -> key("bookmarks") {
                 Box(Modifier.fillMaxSize()) {
                     BookmarksScreen(onNavigateBack = closeDetailPane)
+                }
+            }
+            DetailPane.WhatsNew -> key("whats_new") {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .onPointerEvent(PointerEventType.Press) { event ->
+                            if (event.buttons.isBackPressed) closeWhatsNew()
+                        }
+                ) {
+                    WhatsNewScreen(onClose = closeWhatsNew)
                 }
             }
             DetailPane.Calendar -> key("calendar") {
@@ -2133,6 +2167,8 @@ fun DesktopMainScreen(
                         EmberrUpdatePeek(
                             isDue = isUpdatePeekDue,
                             canShow = true,
+                            isWhatsNewOpen = DetailPane.WhatsNew in splitState.panes,
+                            onOpenWhatsNew = openWhatsNew,
                             hazeState = hazeState,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)

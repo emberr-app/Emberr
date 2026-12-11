@@ -222,7 +222,7 @@ fun CanvasMobileTopBar(
 
 /** Shows a minus button, the current zoom percent and a plus button in a row, used in the phone options menu. */
 @Composable
-private fun ZoomStepper(zoomPercent: () -> Int, onZoomIn: () -> Unit, onZoomOut: () -> Unit) {
+internal fun ZoomStepper(zoomPercent: () -> Int, onZoomIn: () -> Unit, onZoomOut: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         ZoomStepButton(Res.drawable.minus, stringResource(Res.string.canvas_zoom_out), onZoomOut)
         Text(
