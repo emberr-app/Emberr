@@ -16,10 +16,10 @@ interface DocumentBlockDao {
     @Query("DELETE FROM document_blocks WHERE noteId = :noteId")
     suspend fun deleteByNoteId(noteId: String)
 
-    @Query("SELECT * FROM document_blocks WHERE noteId IN (SELECT noteId FROM notes_metadata WHERE spaceId IN (:spaceIds) AND trashedAt IS NULL) ORDER BY noteCreatedAt DESC")
+    @Query("SELECT * FROM document_blocks WHERE noteId IN (SELECT noteId FROM notes_metadata WHERE spaceId IN (:spaceIds) AND trashedAt IS NULL AND isTemplate = 0) ORDER BY noteCreatedAt DESC")
     fun getAllDocumentsFlow(spaceIds: List<String>): Flow<List<DocumentBlockEntity>>
 
-    @Query("SELECT COUNT(*) FROM document_blocks WHERE noteId IN (SELECT noteId FROM notes_metadata WHERE spaceId IN (:spaceIds) AND trashedAt IS NULL)")
+    @Query("SELECT COUNT(*) FROM document_blocks WHERE noteId IN (SELECT noteId FROM notes_metadata WHERE spaceId IN (:spaceIds) AND trashedAt IS NULL AND isTemplate = 0)")
     fun getDocumentsCount(spaceIds: List<String>): Flow<Int>
 
     @Query("SELECT * FROM document_blocks ORDER BY noteCreatedAt DESC")
