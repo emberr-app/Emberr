@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Cả hai</string>
     <string name="settings_sync_network_wifi_only">Chỉ Wi-Fi</string>
     <string name="settings_sync_network_data_only">Chỉ dữ liệu di động</string>
-    <string name="settings_sync_network_hint">Máy chủ riêng và Emberr Cloud chỉ đồng bộ qua mạng bạn chọn.</string>
+    <string name="settings_sync_network_hint">Máy chủ riêng chỉ đồng bộ qua mạng bạn chọn.</string>
     <string name="settings_sync_with">Đồng bộ bằng</string>
     <string name="settings_sync_with_footnote">Mỗi lúc chỉ bật được một cách. Emberr sẽ hỏi trước khi chuyển.</string>
     <string name="settings_switch_sync_title">Chuyển sang %1$s?</string>

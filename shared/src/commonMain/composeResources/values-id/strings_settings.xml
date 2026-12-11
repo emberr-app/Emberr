@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">Keduanya</string>
     <string name="settings_sync_network_wifi_only">Hanya Wi-Fi</string>
     <string name="settings_sync_network_data_only">Hanya data seluler</string>
-    <string name="settings_sync_network_hint">Server sendiri dan Emberr Cloud hanya menyinkronkan lewat jaringan yang Anda pilih.</string>
+    <string name="settings_sync_network_hint">Server sendiri hanya menyinkronkan lewat jaringan yang Anda pilih.</string>
     <string name="settings_sync_with">Sinkronkan dengan</string>
     <string name="settings_sync_with_footnote">Hanya satu yang bisa aktif dalam satu waktu. Emberr akan bertanya sebelum beralih.</string>
     <string name="settings_switch_sync_title">Beralih ke %1$s?</string>

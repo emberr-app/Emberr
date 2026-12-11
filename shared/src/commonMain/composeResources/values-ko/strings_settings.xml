@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">모두</string>
     <string name="settings_sync_network_wifi_only">Wi-Fi만</string>
     <string name="settings_sync_network_data_only">모바일 데이터만</string>
-    <string name="settings_sync_network_hint">자체 서버와 Emberr Cloud는 선택한 네트워크에서만 동기화돼요.</string>
+    <string name="settings_sync_network_hint">자체 서버는 선택한 네트워크에서만 동기화돼요.</string>
     <string name="settings_sync_with">동기화 방식</string>
     <string name="settings_sync_with_footnote">한 번에 하나만 켤 수 있어요. 전환하기 전에 Emberr가 확인해요.</string>
     <string name="settings_switch_sync_title">%1$s(으)로 전환할까요?</string>

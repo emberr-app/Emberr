@@ -40,7 +40,7 @@
     <string name="settings_sync_network_both">两者</string>
     <string name="settings_sync_network_wifi_only">仅 Wi-Fi</string>
     <string name="settings_sync_network_data_only">仅移动数据</string>
-    <string name="settings_sync_network_hint">自托管和 Emberr Cloud 只会通过你选择的网络同步。</string>
+    <string name="settings_sync_network_hint">自托管只会通过你选择的网络同步。</string>
     <string name="settings_sync_with">同步方式</string>
     <string name="settings_sync_with_footnote">同一时间只能开启一种。切换前 Emberr 会先询问你。</string>
     <string name="settings_switch_sync_title">切换到%1$s？</string>
