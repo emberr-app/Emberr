@@ -266,6 +266,7 @@ private val SelectionBarShape = RoundedCornerShape(12.dp)
 private val TitlePillShape = RoundedCornerShape(50)
 private const val SHAPE_PICKER_COLUMNS = 4
 private val ShapeOptionSize = 40.dp
+private val ShapeOptionGap = 4.dp
 private val ShapeOptionShape = RoundedCornerShape(10.dp)
 private val ShapeIconSize = 22.dp
 private const val MAX_SHAPE_ICON_RATIO = 1.6f
@@ -273,6 +274,11 @@ private const val TOOL_PANEL_SELECTED_TINT_ALPHA = 0.15f
 private val ToolPanelShape = RoundedCornerShape(16.dp)
 private val ToolPanelWidth = if (isDesktopPlatform) 256.dp else 320.dp
 private val ToolPanelPadding = if (isDesktopPlatform) 16.dp else 24.dp
+private val ShapeOptionWidth = if (isDesktopPlatform) {
+    (ToolPanelWidth - ToolPanelPadding * 2 - ShapeOptionGap * (SHAPE_PICKER_COLUMNS - 1)) / SHAPE_PICKER_COLUMNS
+} else {
+    ShapeOptionSize
+}
 private val ToolPanelExtraSectionSpacing = if (isDesktopPlatform) 0.dp else 4.dp
 private const val LINE_STYLE_COLUMNS = 3
 private val ToolPanelOptionWidth = if (isDesktopPlatform) 44.dp else 52.dp
@@ -493,9 +499,9 @@ fun CanvasBackButton(hazeState: HazeState, onClick: () -> Unit, modifier: Modifi
 /** Lays out every box shape as clickable options in rows, highlighting the selected shape. */
 @Composable
 private fun CanvasShapeGrid(tint: Color, selectedShape: CanvasNodeShape?, onShapeSelected: (CanvasNodeShape) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ShapeOptionGap)) {
         CanvasNodeShape.entries.chunked(SHAPE_PICKER_COLUMNS).forEach { rowOfShapes ->
-            ToolPanelSpreadRow(spacing = 4.dp) {
+            ToolPanelSpreadRow(spacing = ShapeOptionGap) {
                 rowOfShapes.forEach { shape ->
                     CanvasShapeOption(shape = shape, tint = tint, isSelected = shape == selectedShape, onClick = { onShapeSelected(shape) })
                 }
@@ -511,7 +517,7 @@ private fun CanvasShapeOption(shape: CanvasNodeShape, tint: Color, isSelected: B
     IconTooltip(text = label) {
         Box(
             modifier = Modifier
-                .size(ShapeOptionSize)
+                .size(width = ShapeOptionWidth, height = ShapeOptionSize)
                 .clip(ShapeOptionShape)
                 .background(if (isSelected) tint.copy(alpha = TOOL_PANEL_SELECTED_TINT_ALPHA) else Color.Transparent)
                 .focusProperties { canFocus = false }
