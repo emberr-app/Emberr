@@ -207,6 +207,11 @@ fun EmberrApp(
     val eventSearchResults by searchViewModel.eventResults.collectAsState()
     val personSearchResults by searchViewModel.personResults.collectAsState()
     var openedPersonNoteId by remember { mutableStateOf<String?>(null) }
+    val openHomeInPlaceOfFirstNote: () -> Unit = {
+        navController.navigate(Screen.Home.route) {
+            popUpTo(navController.graph.id) { inclusive = true }
+        }
+    }
     var isSearchBarOpen by remember { mutableStateOf(false) }
     val areSearchResultsVisible = isSearchBarOpen && searchQuery.isNotBlank()
     val closeSearchBar: () -> Unit = {
@@ -640,22 +645,27 @@ fun EmberrApp(
                             }
                         ) { backStackEntry ->
                             val routedNoteId = backStackEntry.savedStateHandle.get<String>("noteId") ?: ""
+                            val isFirstScreenOfLaunch = remember(backStackEntry) { navController.previousBackStackEntry == null }
+                            val leaveNote: () -> Unit = {
+                                if (isFirstScreenOfLaunch) openHomeInPlaceOfFirstNote() else navController.popBackStack()
+                            }
+                            KmpBackHandler(enabled = isFirstScreenOfLaunch, onBack = openHomeInPlaceOfFirstNote)
                             val noteToOpen by produceState<com.emberr.presentation.home.note.NoteToOpen?>(initialValue = null, routedNoteId) {
                                 value = com.emberr.presentation.home.note.loadNoteToOpen(noteRepository, routedNoteId)
                             }
                             when (noteToOpen?.kind) {
                                 NoteKind.CANVAS -> CanvasScreen(
                                     noteId = routedNoteId,
-                                    onNavigateBack = { if (!navController.popBackStack()) onExitApp() }
+                                    onNavigateBack = leaveNote
                                 )
                                 NoteKind.PERSON -> LaunchedEffect(routedNoteId) {
-                                    navController.popBackStack()
+                                    leaveNote()
                                     openedPersonNoteId = routedNoteId
                                 }
                                 NoteKind.NOTE, NoteKind.DATABASE -> com.emberr.presentation.home.note.NoteScreen(
                                     noteId = routedNoteId,
                                     preloadedNote = noteToOpen?.preloadedNote,
-                                    onNavigateBack = { if (!navController.popBackStack()) onExitApp() },
+                                    onNavigateBack = leaveNote,
                                     onNavigateToEditor = { subNoteId ->
                                         navController.navigate(Screen.Note.createRoute(subNoteId))
                                     },

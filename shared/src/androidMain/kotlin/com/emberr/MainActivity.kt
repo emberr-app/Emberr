@@ -205,8 +205,9 @@ class MainActivity : FragmentActivity() {
         }
 
         val opensOnDaily = settingsManager.isDailyNotesEnabled() && !settingsManager.isStartOnHomeEnabled()
-        val routeForThisLaunch = consumeWidgetRoute(intent)
-            ?: if (opensOnDaily) Screen.Daily.route else Screen.Home.route
+        val isReopenedFromRecents = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        val startScreenRoute = if (opensOnDaily) Screen.Daily.route else Screen.Home.route
+        val routeForThisLaunch = if (isReopenedFromRecents) startScreenRoute else consumeWidgetRoute(intent) ?: startScreenRoute
 
         val opensOnDailyOrHome = routeForThisLaunch.startsWith(Screen.Daily.createRoute()) ||
                 routeForThisLaunch == Screen.Home.route
@@ -217,7 +218,7 @@ class MainActivity : FragmentActivity() {
             !EmberrApplication.isReady || isStillLoadingStartScreen
         }
 
-        handleIntent(intent)
+        if (!isReopenedFromRecents) handleIntent(intent)
 
         val lanSyncRunner: LanSyncRunner by inject()
 
