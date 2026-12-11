@@ -151,7 +151,7 @@ internal fun ColumnScope.CheckboxReminderRow(
                 IconTooltip(text = stringResource(Res.string.editor_date)) {
                     Row(
                         modifier = Modifier
-                            .mobileMenuTrigger(dateMenuAnchor, cutoutShape = RoundedCornerShape(5.dp))
+                            .mobileMenuTrigger(dateMenuAnchor)
                             .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(dateMenuAnchor) { pickerState.showPresetMenu = true })
                             .clip(RoundedCornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surface)
@@ -192,7 +192,7 @@ internal fun ColumnScope.CheckboxReminderRow(
                 IconTooltip(text = stringResource(Res.string.editor_time)) {
                     Row(
                         modifier = Modifier
-                            .mobileMenuTrigger(timeMenuAnchor, cutoutShape = RoundedCornerShape(5.dp))
+                            .mobileMenuTrigger(timeMenuAnchor)
                             .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(timeMenuAnchor) { pickerState.showTimePresetMenu = true })
                             .clip(RoundedCornerShape(5.dp))
                             .background(MaterialTheme.colorScheme.surface)

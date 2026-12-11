@@ -6,7 +6,7 @@ import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -298,7 +298,7 @@ private fun CredentialsViewHeader(
                 } else {
                     Modifier
                         .mobileMenuArea(optionsMenuAnchor)
-                        .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                        .mobileMenuTrigger(optionsMenuAnchor)
                         .opensMobileMenuOnHold(optionsMenuAnchor) { runAfterKeyboardCloses { isMenuOpen = true } }
                 }
             ) {

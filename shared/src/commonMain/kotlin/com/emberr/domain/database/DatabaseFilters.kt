@@ -4,6 +4,7 @@ import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseFilter
 import com.emberr.domain.model.DatabaseFilterCondition
+import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyDateRange
@@ -18,6 +19,13 @@ import kotlinx.datetime.plus
 
 fun newDatabaseFilter(id: String, target: DatabaseColumnTarget, valueType: PropertyValueType): DatabaseFilter =
     DatabaseFilter(id = id, target = target, condition = filterConditionsFor(valueType).first())
+
+fun DatabaseView.withFilterAddedOrChanged(filter: DatabaseFilter, change: (DatabaseFilter) -> DatabaseFilter): DatabaseView =
+    if (filters.any { it.id == filter.id }) {
+        copy(filters = filters.map { if (it.id == filter.id) change(it) else it })
+    } else {
+        copy(filters = filters + change(filter))
+    }
 
 fun List<NoteBlock>.withCellsMatchingFilters(database: DatabaseBlock, rowNoteId: String, now: Long, today: LocalDate): List<NoteBlock> =
     database.usableFilters()

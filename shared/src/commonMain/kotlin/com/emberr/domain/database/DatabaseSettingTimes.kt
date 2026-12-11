@@ -197,6 +197,7 @@ private fun DatabaseView.withPartFrom(other: DatabaseView, part: ViewPart): Data
         cardSize = other.cardSize,
         freezesTitleColumn = other.freezesTitleColumn,
         wrapsCellText = other.wrapsCellText,
+        wrapsTextByColumnKey = other.wrapsTextByColumnKey,
         loadLimit = other.loadLimit
     )
     ViewPart.HIDDEN_COLUMNS -> copy(hiddenColumnKeys = other.hiddenColumnKeys)

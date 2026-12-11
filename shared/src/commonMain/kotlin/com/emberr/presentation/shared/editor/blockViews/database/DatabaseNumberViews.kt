@@ -209,7 +209,7 @@ internal fun DatabaseNumberFormatOption(
 }
 
 @Composable
-internal fun DatabaseNumberFormatMenuRow(block: DatabaseBlock, column: DatabaseColumnTarget, onClick: () -> Unit) {
+private fun DatabaseNumberFormatMenuRow(block: DatabaseBlock, column: DatabaseColumnTarget, onClick: () -> Unit) {
     DatabaseMenuOption(
         label = stringResource(Res.string.database_number_format),
         icon = { DatabaseOptionIcon(Res.drawable.hash) },
@@ -219,7 +219,7 @@ internal fun DatabaseNumberFormatMenuRow(block: DatabaseBlock, column: DatabaseC
 }
 
 @Composable
-internal fun DatabaseNumberFormatChoices(
+private fun DatabaseNumberFormatChoices(
     block: DatabaseBlock,
     column: DatabaseColumnTarget,
     editor: DatabaseBlockEditor

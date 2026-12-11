@@ -7,12 +7,11 @@ import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuLiftedTrigger
+import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -166,7 +165,7 @@ internal fun CodeBlockHeader(
                                 Modifier
                             } else {
                                 Modifier
-                                    .mobileMenuLiftedTrigger(optionsMenuAnchor)
+                                    .mobileMenuTrigger(optionsMenuAnchor)
                                     .opensMobileMenuOnHold(optionsMenuAnchor) { showsOptions = true }
                             }
                         )

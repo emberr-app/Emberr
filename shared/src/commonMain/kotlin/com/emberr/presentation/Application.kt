@@ -47,9 +47,6 @@ import com.emberr.presentation.settings.home.SettingsSection
 import com.emberr.presentation.settings.home.settingsSectionNamed
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
-import com.emberr.presentation.shared.components.LocalMobileMenuScrim
-import com.emberr.presentation.shared.components.MobileMenuScrim
-import com.emberr.presentation.shared.components.MobileMenuScrimState
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.LocalEmberrBlurSource
 import com.emberr.presentation.shared.components.isBlurFallbackForced
@@ -335,7 +332,6 @@ fun EmberrApp(
     }
 
     var fullScreenContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-    val mobileMenuScrim = remember { MobileMenuScrimState() }
 
     var isStatusBarInsetReady by remember { mutableStateOf(isDesktopPlatform) }
     if (!isDesktopPlatform) {
@@ -356,8 +352,7 @@ fun EmberrApp(
         LocalDocumentPicker provides onPickDocument,
         LocalFileOpener provides onOpenFile,
         LocalNoteOpener provides if (isDesktopPlatform) null else { noteId -> navController.navigate(Screen.Note.createRoute(noteId)) },
-        LocalEmberrBlurSource provides if (isDesktopPlatform) null else hazeState,
-        LocalMobileMenuScrim provides mobileMenuScrim
+        LocalEmberrBlurSource provides if (isDesktopPlatform) null else hazeState
     ) {
         if (isDesktopPlatform) {
             var isOnboardingCompleted by remember { mutableStateOf(settingsManager.isOnboardingCompleted()) }
@@ -1538,8 +1533,6 @@ fun EmberrApp(
                             content()
                         }
                     }
-
-                    MobileMenuScrim(mobileMenuScrim)
 
                     AnimatedVisibility(
                         visible = !isOnboardingCompleted,

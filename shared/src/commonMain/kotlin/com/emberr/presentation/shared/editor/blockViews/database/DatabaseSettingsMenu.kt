@@ -15,6 +15,7 @@ import com.emberr.domain.database.groupableColumns
 import com.emberr.domain.database.groupedBy
 import com.emberr.domain.database.sharedPropertiesNotYetAdded
 import com.emberr.domain.database.valueTypesThatCanGroupABoard
+import com.emberr.domain.database.withTextWrapInEveryColumn
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColumnTarget
@@ -104,7 +105,7 @@ internal fun DatabaseSettingsMenu(
                 label = stringResource(Res.string.database_wrap_cell_text),
                 icon = { DatabaseOptionIcon(Res.drawable.textalign_justifycenter2) },
                 trailing = { EmberrSwitch(isOn = activeView.wrapsCellText) },
-                onClick = { editor.changeView(block.id, activeView.id) { it.copy(wrapsCellText = !it.wrapsCellText) } }
+                onClick = { editor.changeView(block.id, activeView.id) { it.withTextWrapInEveryColumn(!it.wrapsCellText) } }
             )
         }
         if (activeView.type != DatabaseViewType.TABLE) {

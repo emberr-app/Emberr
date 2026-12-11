@@ -1040,7 +1040,7 @@ private fun DurationChip(state: EventEditorState, onDurationChange: (minutes: In
             label = formatDuration(state.durationMinutes),
             icon = painterResource(Res.drawable.clock_circle),
             modifier = Modifier
-                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .mobileMenuTrigger(menuAnchor)
                 .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showMenu = true }),
             onClick = { showMenu = true }
         )
@@ -1109,7 +1109,7 @@ private fun AllDayReminderChip(
             label = if (allDay.isReminderOn) reminderTime else stringResource(Res.string.calendar_no_reminder),
             icon = painterResource(if (allDay.isReminderOn) Res.drawable.bell else Res.drawable.bell_off2),
             modifier = Modifier
-                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .mobileMenuTrigger(menuAnchor)
                 .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showMenu = true }),
             onClick = { showMenu = true }
         )
@@ -1159,7 +1159,7 @@ private fun CategoryChoiceChip(
             label = category?.let { shownCategoryName(it.name) } ?: stringResource(Res.string.calendar_no_category),
             dotColor = category?.colorHex?.toCategoryColor() ?: noCategoryColor,
             modifier = Modifier
-                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .mobileMenuTrigger(menuAnchor)
                 .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showMenu = true }),
             onClick = { showMenu = true }
         )
@@ -1229,7 +1229,7 @@ private fun RepeatChip(state: EventEditorState, isEnabled: Boolean, onRecurrence
             icon = painterResource(Res.drawable.refresh_cw),
             isEnabled = isEnabled,
             modifier = Modifier
-                .mobileMenuTrigger(menuAnchor, cutoutShape = ChipShape)
+                .mobileMenuTrigger(menuAnchor)
                 .then(if (isDesktopPlatform || !isEnabled) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor) { showRepeatMenu = true }),
             onClick = { showRepeatMenu = true }
         )

@@ -50,7 +50,7 @@ fun Modifier.emberrBorder(shape: Shape, color: Color = emberrBorderColor): Modif
     border(width = emberrBorderWidth, color = color, shape = shape)
 
 val SelectedCellOutlineWidth = 1.5.dp
-val SelectedCellShape = RoundedCornerShape(12.dp)
+val SelectedCellShape = RoundedCornerShape(4.dp)
 
 @Composable
 fun wholePixelWidth(width: Dp): Dp = with(LocalDensity.current) { width.roundToPx().coerceAtLeast(1).toDp() }

@@ -1,19 +1,16 @@
 package com.emberr.presentation.shared.components
 
-import com.emberr.ui.theme.LocalAppIsDark
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -52,29 +49,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -108,9 +93,6 @@ private val MobileMenuInnerPadding = 6.dp
 private val MobileMenuOptionOuterHorizontalPadding = 2.dp
 internal val MobileMenuShape = RoundedCornerShape(18.dp)
 private const val MobileMenuAppearMillis = 120
-private const val MobileMenuScrimAlpha = 0.3f
-private const val MobileMenuDarkScrimAlpha = 0.6f
-internal const val MobileMenuScrimFadeMillis = 150
 private const val MobileMenuHoldToOpenMillis = 250L
 private const val MobileMenuHighlightFadeMillis = 90
 private const val MobileMenuHighlightAlpha = 0.08f
@@ -129,94 +111,27 @@ object MobileMenuPressClaim {
     fun isClaimed(pointer: PointerId): Boolean = claimedPointer == pointer
 }
 
-enum class MobileMenuPlacement { Trigger, Finger, Highlight }
+enum class MobileMenuPlacement { Trigger, CenteredOnTrigger, Finger, Highlight }
 
 @Stable
 class MobileMenuAnchor {
     var triggerBounds by mutableStateOf(Rect.Zero)
     internal var areaCoordinates: LayoutCoordinates? = null
     internal var openMenuDragSelection: MobileMenuDragSelection? = null
-    internal var liftedTriggerLayer: GraphicsLayer? = null
 
     internal var touchPositionInArea by mutableStateOf<Offset?>(null)
-    internal var triggerShape by mutableStateOf<Shape?>(null)
     internal var highlightCoordinates: LayoutCoordinates? = null
-    internal var highlightShape: Shape? = null
 
-    internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?, touchPositionInTrigger: Offset, shape: Shape?) {
+    internal fun recordTrigger(triggerCoordinates: LayoutCoordinates?, touchPositionInTrigger: Offset) {
         val area = areaCoordinates?.takeIf { it.isAttached } ?: return
         val trigger = triggerCoordinates?.takeIf { it.isAttached } ?: return
         triggerBounds = area.localBoundingBoxOf(trigger, clipBounds = false)
         touchPositionInArea = area.localPositionOf(trigger, touchPositionInTrigger)
-        triggerShape = shape
     }
 }
 
 @Composable
 fun rememberMobileMenuAnchor(): MobileMenuAnchor = remember { MobileMenuAnchor() }
-
-@Stable
-class MobileMenuScrimState {
-    var isShown by mutableStateOf(false)
-    var isHeldByNextLayer by mutableStateOf(false)
-    var cutoutInWindow by mutableStateOf(Rect.Zero)
-    var cutoutShape by mutableStateOf<Shape?>(null)
-    var liftedTrigger by mutableStateOf<GraphicsLayer?>(null)
-}
-
-val LocalMobileMenuScrim = staticCompositionLocalOf<MobileMenuScrimState?> { null }
-
-@Composable
-fun MobileMenuScrim(state: MobileMenuScrimState, modifier: Modifier = Modifier) {
-    val shownScrimAlpha = mobileMenuScrimAlpha()
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (state.isShown || state.isHeldByNextLayer) shownScrimAlpha else 0f,
-        animationSpec = tween(MobileMenuScrimFadeMillis)
-    )
-    val cutoutFill by animateFloatAsState(
-        targetValue = if (state.isHeldByNextLayer && !state.isShown) 1f else 0f,
-        animationSpec = tween(MobileMenuScrimFadeMillis)
-    )
-    var scrimOriginInWindow by remember { mutableStateOf(Offset.Zero) }
-    if (scrimAlpha == 0f) return
-
-    Canvas(modifier = modifier.fillMaxSize().onGloballyPositioned { scrimOriginInWindow = it.positionInWindow() }) {
-        val cutout = state.cutoutInWindow.translate(-scrimOriginInWindow)
-        val liftedTrigger = state.liftedTrigger
-        if (liftedTrigger != null) {
-            drawRect(Color.Black.copy(alpha = scrimAlpha))
-            val liftedTriggerAlpha = 1f - cutoutFill
-            translate(cutout.left, cutout.top) {
-                if (liftedTriggerAlpha >= 1f) {
-                    drawLayer(liftedTrigger)
-                } else if (liftedTriggerAlpha > 0f) {
-                    drawContext.canvas.saveLayer(Rect(Offset.Zero, cutout.size), Paint().apply { alpha = liftedTriggerAlpha })
-                    drawLayer(liftedTrigger)
-                    drawContext.canvas.restore()
-                }
-            }
-        } else {
-            val cutoutOutline = Path().apply {
-                val shape = state.cutoutShape
-                if (shape == null) {
-                    addRoundRect(RoundRect(cutout, CornerRadius(cutout.height / 2)))
-                } else {
-                    addOutline(shape.createOutline(cutout.size, layoutDirection, this@Canvas))
-                    translate(cutout.topLeft)
-                }
-            }
-            val scrimWithCutout = Path().apply {
-                fillType = PathFillType.EvenOdd
-                addRect(Rect(Offset.Zero, size))
-                addPath(cutoutOutline)
-            }
-            drawPath(scrimWithCutout, Color.Black.copy(alpha = scrimAlpha))
-            if (cutoutFill > 0f) {
-                drawPath(cutoutOutline, Color.Black.copy(alpha = scrimAlpha * cutoutFill))
-            }
-        }
-    }
-}
 
 private fun Modifier.takesNoSpaceInParent(): Modifier = layout { measurable, _ ->
     val placeable = measurable.measure(Constraints())
@@ -226,32 +141,19 @@ private fun Modifier.takesNoSpaceInParent(): Modifier = layout { measurable, _ -
 fun Modifier.mobileMenuArea(anchor: MobileMenuAnchor): Modifier =
     onGloballyPositioned { anchor.areaCoordinates = it }
 
-fun Modifier.mobileMenuHighlight(anchor: MobileMenuAnchor, shape: Shape): Modifier = onGloballyPositioned { coordinates ->
+fun Modifier.mobileMenuHighlight(anchor: MobileMenuAnchor): Modifier = onGloballyPositioned { coordinates ->
     anchor.highlightCoordinates = coordinates
-    anchor.highlightShape = shape
 }
 
-fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor, cutoutShape: Shape? = null): Modifier = composed {
+fun Modifier.mobileMenuTrigger(anchor: MobileMenuAnchor): Modifier = composed {
     var triggerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     onGloballyPositioned { triggerCoordinates = it }
-        .pointerInput(anchor, cutoutShape) {
+        .pointerInput(anchor) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                anchor.recordTrigger(triggerCoordinates, down.position, cutoutShape)
+                anchor.recordTrigger(triggerCoordinates, down.position)
             }
         }
-}
-
-fun Modifier.mobileMenuLiftedTrigger(anchor: MobileMenuAnchor): Modifier = composed {
-    val triggerLayer = rememberGraphicsLayer()
-    DisposableEffect(anchor, triggerLayer) {
-        anchor.liftedTriggerLayer = triggerLayer
-        onDispose { if (anchor.liftedTriggerLayer === triggerLayer) anchor.liftedTriggerLayer = null }
-    }
-    mobileMenuTrigger(anchor).drawWithContent {
-        triggerLayer.record { this@drawWithContent.drawContent() }
-        drawLayer(triggerLayer)
-    }
 }
 
 fun Modifier.opensMobileMenuOnHold(
@@ -298,10 +200,8 @@ fun EmberrMobileMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    dimsScreen: Boolean = true,
     fixedLeftShift: Dp = 0.dp,
     towardMoreSpaceShift: Dp = 0.dp,
-    cutoutShape: Shape? = null,
     placement: MobileMenuPlacement = MobileMenuPlacement.Trigger,
     anchorVerticalInset: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
@@ -327,33 +227,19 @@ fun EmberrMobileMenu(
                 windowMarginPx = MobileMenuWindowMargin.roundToPx(),
                 fixedLeftShiftPx = fixedLeftShift.roundToPx(),
                 towardMoreSpaceShiftPx = towardMoreSpaceShift.roundToPx(),
-                centersOnAnchor = placement == MobileMenuPlacement.Finger
+                centersOnAnchor = placement == MobileMenuPlacement.Finger || placement == MobileMenuPlacement.CenteredOnTrigger
             )
         }
     }
 
-    val scrim = LocalMobileMenuScrim.current
-    var triggerBoundsInWindow by remember { mutableStateOf(Rect.Zero) }
     val menuVisibility = remember { MutableTransitionState(false) }
     menuVisibility.targetState = expanded
-
-    if (scrim != null && expanded && dimsScreen) {
-        DisposableEffect(scrim, triggerBoundsInWindow, cutoutShape, anchor.triggerShape) {
-            val highlight = anchor.highlightCoordinates?.takeIf { it.isAttached }
-            scrim.cutoutInWindow = highlight?.let { Rect(it.positionInWindow(), it.size.toSize()) } ?: triggerBoundsInWindow
-            scrim.cutoutShape = cutoutShape ?: (if (highlight != null) anchor.highlightShape else anchor.triggerShape)
-            scrim.liftedTrigger = anchor.liftedTriggerLayer
-            scrim.isShown = true
-            onDispose { scrim.isShown = false }
-        }
-    }
 
     Box(
         modifier = Modifier
             .takesNoSpaceInParent()
             .offset { bounds.topLeft.round() }
             .size(triggerSize)
-            .onGloballyPositioned { triggerBoundsInWindow = Rect(it.positionInWindow(), it.size.toSize()) }
     ) {
         if (menuVisibility.currentState || menuVisibility.targetState) {
             val menuPopup: @Composable () -> Unit = {
@@ -424,7 +310,7 @@ private fun MobileMenuSurface(
                     )
                     .clip(MobileMenuShape)
                     .then(
-                        if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.Regular)
+                        if (blurSource != null) Modifier.emberrBlur(blurSource, EmberrBlur.MobileMenu)
                         else Modifier.background(MaterialTheme.colorScheme.background)
                     )
                     .drawsMobileMenuHighlight(highlight, mobileMenuHighlightColor())
@@ -464,7 +350,7 @@ fun EmberrMobileMenuCard(
             .selectsOptionsByDragging(dragSelection)
             .emberrBorder(MobileMenuShape)
             .clip(MobileMenuShape)
-            .emberrBlur(hazeState, EmberrBlur.Regular)
+            .emberrBlur(hazeState, EmberrBlur.MobileMenu)
             .drawsMobileMenuHighlight(highlight, mobileMenuHighlightColor())
     ) {
         Column(
@@ -517,9 +403,6 @@ private fun rememberMobileMenuHighlight(dragSelection: MobileMenuDragSelection):
 
 @Composable
 private fun mobileMenuHighlightColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = MobileMenuHighlightAlpha)
-
-@Composable
-internal fun mobileMenuScrimAlpha(): Float = if (LocalAppIsDark.current) MobileMenuDarkScrimAlpha else MobileMenuScrimAlpha
 
 private fun Modifier.drawsMobileMenuHighlight(highlight: MobileMenuHighlight, color: Color): Modifier = drawBehind {
     val opacity = highlight.opacity.value
@@ -735,7 +618,6 @@ fun EmberrMobileSubmenuOption(
             anchor = submenuAnchor,
             expanded = isOpen,
             onDismissRequest = onClose,
-            dimsScreen = false,
             towardMoreSpaceShift = MobileSubmenuSideShift,
             content = content
         )

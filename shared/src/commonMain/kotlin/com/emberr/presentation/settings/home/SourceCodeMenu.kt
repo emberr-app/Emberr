@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -22,6 +21,7 @@ import com.emberr.presentation.shared.components.EmberrMenuIcon
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.MobileMenuPlacement
 import com.emberr.presentation.shared.components.mobileMenuArea
 import com.emberr.presentation.shared.components.mobileMenuTrigger
 import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
@@ -38,21 +38,21 @@ private val NoticeVerticalPadding = 10.dp
 
 @Composable
 internal fun SourceCodeMenuBox(
-    cutoutShape: Shape,
+    mobilePlacement: MobileMenuPlacement,
     modifier: Modifier = Modifier,
     content: @Composable (openMenu: () -> Unit) -> Unit
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
     val menuAnchor = rememberMobileMenuAnchor()
 
-    Box(modifier = modifier.mobileMenuArea(menuAnchor).mobileMenuTrigger(menuAnchor, cutoutShape = cutoutShape)) {
+    Box(modifier = modifier.mobileMenuArea(menuAnchor).mobileMenuTrigger(menuAnchor)) {
         content { isMenuOpen = true }
-        SourceCodeMenu(anchor = menuAnchor, expanded = isMenuOpen, onDismiss = { isMenuOpen = false })
+        SourceCodeMenu(anchor = menuAnchor, mobilePlacement = mobilePlacement, expanded = isMenuOpen, onDismiss = { isMenuOpen = false })
     }
 }
 
 @Composable
-private fun SourceCodeMenu(anchor: MobileMenuAnchor, expanded: Boolean, onDismiss: () -> Unit) {
+private fun SourceCodeMenu(anchor: MobileMenuAnchor, mobilePlacement: MobileMenuPlacement, expanded: Boolean, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val openGitLabMirror = {
         onDismiss()
@@ -66,7 +66,7 @@ private fun SourceCodeMenu(anchor: MobileMenuAnchor, expanded: Boolean, onDismis
             EmberrDesktopMenuOption(label = "GitLab", icon = gitLabIcon, onClick = openGitLabMirror)
         }
     } else {
-        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+        EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, placement = mobilePlacement) {
             GitHubFlaggedNotice(horizontalPadding = MobileNoticeHorizontalPadding)
             EmberrMobileMenuOption(label = "GitLab", icon = gitLabIcon, onClick = openGitLabMirror)
         }

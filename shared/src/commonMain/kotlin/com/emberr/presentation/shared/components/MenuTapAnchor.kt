@@ -1,7 +1,5 @@
 package com.emberr.presentation.shared.components
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -16,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
@@ -47,8 +46,13 @@ class MenuTapAnchor {
 fun rememberMenuTapAnchor(): MenuTapAnchor = remember { MenuTapAnchor() }
 
 fun Modifier.menuTapAnchor(anchor: MenuTapAnchor): Modifier = pointerInput(anchor) {
-    awaitEachGesture {
-        anchor.tapPosition = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type == PointerEventType.Press) {
+                event.changes.firstOrNull()?.let { anchor.tapPosition = it.position }
+            }
+        }
     }
 }
 

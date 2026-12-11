@@ -12,11 +12,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,10 +34,11 @@ import com.emberr.domain.model.DatabaseNumberFormat
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueTypeOf
-import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.sigma
 import emberr.shared.generated.resources.x
@@ -141,18 +139,28 @@ private fun DatabaseCalculationCell(
 internal fun DatabaseCalculateOption(
     block: DatabaseBlock,
     column: DatabaseColumnTarget,
-    editor: DatabaseBlockEditor,
-    closeMenuAnd: (() -> Unit) -> Unit
+    editor: DatabaseBlockEditor
 ) {
     DatabaseMenuLayer(
         title = stringResource(Res.string.database_calculate),
-        anchor = { openLayer -> DatabaseCalculateMenuRow(block = block, column = column, onClick = openLayer) }
+        anchor = { openLayer -> DatabaseCalculateMenuRow(block = block, column = column, onClick = openLayer) },
+        mobileHeaderAction = if (block.calculationOf(column) == null) {
+            null
+        } else {
+            EmberrBottomSheetAction(
+                icon = painterResource(Res.drawable.trash),
+                contentDescription = stringResource(Res.string.database_remove_calculation),
+                tint = MaterialTheme.colorScheme.error,
+                closesSheet = true,
+                onClick = { editor.setCalculation(block.id, column, null) }
+            )
+        }
     ) { closeCalculateAnd ->
         DatabaseCalculateChoices(
             block = block,
             column = column,
             editor = editor,
-            closeAnd = { action -> closeCalculateAnd { closeMenuAnd(action) } }
+            closeAnd = closeCalculateAnd
         )
     }
 }
@@ -179,55 +187,6 @@ internal fun DatabaseCalculateMenuRow(block: DatabaseBlock, column: DatabaseColu
 
 private fun DatabaseBlock.calculationGroupsFor(column: DatabaseColumnTarget): Map<DatabaseCalculationGroup, List<DatabaseCalculation>> =
     calculationsFor(valueTypeOf(column) ?: PropertyValueType.TEXT).groupBy { it.group }
-
-@Composable
-internal fun DatabaseCalculateSubmenu(
-    block: DatabaseBlock,
-    column: DatabaseColumnTarget,
-    editor: DatabaseBlockEditor,
-    isOpen: Boolean,
-    onOpen: () -> Unit,
-    onClose: () -> Unit,
-    closeMenuAnd: (() -> Unit) -> Unit
-) {
-    val calculation = block.calculationOf(column)
-    var openGroup by remember(isOpen) { mutableStateOf<DatabaseCalculationGroup?>(null) }
-
-    EmberrMobileSubmenuOption(
-        label = stringResource(Res.string.database_calculate),
-        icon = { DatabaseOptionIcon(Res.drawable.sigma) },
-        isOpen = isOpen,
-        onOpen = onOpen,
-        onClose = onClose
-    ) {
-        block.calculationGroupsFor(column).forEach { (group, options) ->
-            key(group) {
-                EmberrMobileSubmenuOption(
-                    label = group.displayName(),
-                    isOpen = openGroup == group,
-                    onOpen = { openGroup = group },
-                    onClose = { openGroup = null }
-                ) {
-                    options.forEach { option ->
-                        DatabaseMenuOption(
-                            label = option.displayName(),
-                            isSelected = option == calculation,
-                            onClick = { closeMenuAnd { editor.setCalculation(block.id, column, option) } }
-                        )
-                    }
-                }
-            }
-        }
-        if (calculation != null) {
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_remove_calculation),
-                icon = { DatabaseOptionIcon(Res.drawable.x, tint = MaterialTheme.colorScheme.error) },
-                labelColor = MaterialTheme.colorScheme.error,
-                onClick = { closeMenuAnd { editor.setCalculation(block.id, column, null) } }
-            )
-        }
-    }
-}
 
 @Composable
 internal fun DatabaseCalculateChoices(
@@ -265,7 +224,7 @@ internal fun DatabaseCalculateChoices(
                         label = option.displayName(),
                         isSelected = option == calculation,
                         onClick = {
-                            closeGroupAnd { closeAnd { editor.setCalculation(block.id, column, option) } }
+                            closeGroupAnd { editor.setCalculation(block.id, column, option) }
                         }
                     )
                 }
@@ -273,7 +232,7 @@ internal fun DatabaseCalculateChoices(
         }
     }
 
-    if (calculation != null) {
+    if (calculation != null && isDesktopPlatform) {
         DatabaseMenuOption(
             label = stringResource(Res.string.database_remove_calculation),
             icon = { DatabaseOptionIcon(Res.drawable.x, tint = MaterialTheme.colorScheme.error) },

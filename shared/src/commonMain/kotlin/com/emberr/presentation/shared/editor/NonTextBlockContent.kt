@@ -119,15 +119,17 @@ internal fun NonTextBlockContent(
             runAfterKeyboardCloses = afterKeyboardCloses
         )
         is DatabaseBlock -> actions.databaseBlockEditor?.let { databaseBlockEditor ->
-            DatabaseBlockView(
-                block = block,
-                editor = databaseBlockEditor,
-                inSelectionMode = inSelectionMode,
-                onToggleSelection = { actions.onToggleSelection(block.id) },
-                onOpenRow = { actions.onNoteLinkClick(it) },
-                onDelete = { actions.onDeleteBlock(block.id) },
-                runAfterKeyboardCloses = afterKeyboardCloses
-            )
+            TextFormatContextMenu(onToggleFormat = null) {
+                DatabaseBlockView(
+                    block = block,
+                    editor = databaseBlockEditor,
+                    inSelectionMode = inSelectionMode,
+                    onToggleSelection = { actions.onToggleSelection(block.id) },
+                    onOpenRow = { actions.onNoteLinkClick(it) },
+                    onDelete = { actions.onDeleteBlock(block.id) },
+                    runAfterKeyboardCloses = afterKeyboardCloses
+                )
+            }
         }
         is VoiceBlock -> AudioBlockView(
             block = block,

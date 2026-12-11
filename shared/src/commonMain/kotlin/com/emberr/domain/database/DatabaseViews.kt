@@ -2,8 +2,10 @@ package com.emberr.domain.database
 
 import com.emberr.domain.model.DEFAULT_VIEW_ID
 import com.emberr.domain.model.DatabaseBlock
+import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.model.DatabaseViewType
+import com.emberr.domain.model.columnKey
 
 private val defaultTableView = DatabaseView(id = DEFAULT_VIEW_ID, name = DatabaseViewType.TABLE.label, type = DatabaseViewType.TABLE)
 
@@ -38,6 +40,20 @@ fun DatabaseBlock.withViewDeleted(viewId: String): DatabaseBlock {
     if (remainingViews.isEmpty()) return this
     return copy(views = remainingViews, activeViewId = activeViewId.takeUnless { it == viewId })
 }
+
+fun DatabaseView.wrapsTextIn(column: DatabaseColumnTarget): Boolean =
+    wrapsTextByColumnKey[column.columnKey] ?: wrapsCellText
+
+fun DatabaseView.withTextWrapIn(column: DatabaseColumnTarget, wraps: Boolean): DatabaseView = copy(
+    wrapsTextByColumnKey = if (wraps == wrapsCellText) {
+        wrapsTextByColumnKey - column.columnKey
+    } else {
+        wrapsTextByColumnKey + (column.columnKey to wraps)
+    }
+)
+
+fun DatabaseView.withTextWrapInEveryColumn(wraps: Boolean): DatabaseView =
+    copy(wrapsCellText = wraps, wrapsTextByColumnKey = emptyMap())
 
 fun List<DatabaseRow>.loadedRows(loadedCount: Int, alwaysShownRowIds: Collection<String> = emptySet()): List<DatabaseRow> =
     filterIndexed { position, row -> position < loadedCount || row.noteId in alwaysShownRowIds }

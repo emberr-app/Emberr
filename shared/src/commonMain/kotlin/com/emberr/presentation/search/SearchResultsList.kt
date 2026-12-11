@@ -278,7 +278,6 @@ private fun SearchResultOptionsMenu(
         anchor = anchor,
         expanded = expanded,
         onDismissRequest = onDismiss,
-        cutoutShape = ResultShape,
         placement = MobileMenuPlacement.Finger
     ) {
         if (result.canBeRenamed) {

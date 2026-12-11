@@ -93,6 +93,7 @@ import com.emberr.domain.database.visibleColumns
 import com.emberr.domain.database.visibleColumnsInTableOrder
 import com.emberr.domain.database.withFormulaResults
 import com.emberr.domain.database.withSharedSettingsFrom
+import com.emberr.domain.database.wrapsTextIn
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseViewType
@@ -587,7 +588,7 @@ private fun DatabaseBlockContent(
                                                 onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
                                                 onColumnWidthChosen = ::chooseColumnWidth,
                                                 showsIcon = activeView.showsIcon,
-                                                wrapsText = activeView.wrapsCellText,
+                                                wrapsText = activeView::wrapsTextIn,
                                                 frozenColumns = frozenColumns,
                                                 tableScrollState = scrollState,
                                                 rowSelection = rowSelection,

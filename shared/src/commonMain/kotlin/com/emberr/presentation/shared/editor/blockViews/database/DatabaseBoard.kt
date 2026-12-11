@@ -690,7 +690,7 @@ private fun DatabaseBoardColumnHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { gestureCoordinates.coordinates = it }
-                .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor, cutoutShape = RoundedCornerShape(8.dp)))
+                .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor))
                 .clip(RoundedCornerShape(8.dp))
                 .clickable(enabled = !inSelectionMode) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
                 .boardDragGesture(
@@ -733,8 +733,7 @@ private fun DatabaseBoardColumnHeader(
                 anchor = menuAnchor,
                 expanded = showMenu,
                 title = labelText,
-                onDismiss = { showMenu = false },
-                cutoutShape = RoundedCornerShape(8.dp)
+                onDismiss = { showMenu = false }
             ) { closeAnd ->
                 if (optionName != null && tagPoolKey != null) {
                     if (isDesktopPlatform) {

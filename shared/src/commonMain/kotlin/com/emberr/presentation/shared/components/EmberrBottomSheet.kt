@@ -162,21 +162,10 @@ fun EmberrBottomSheet(
     desktopSubmenusOpenBesideCard: Boolean = false,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
-    val menuScrim = LocalMobileMenuScrim.current
-    val takesOverMenuDim = remember(expanded) { expanded && !isDesktopPlatform && menuScrim?.isShown == true }
-    if (takesOverMenuDim && menuScrim != null) {
-        DisposableEffect(menuScrim) {
-            menuScrim.isHeldByNextLayer = true
-            onDispose { menuScrim.isHeldByNextLayer = false }
-        }
-    }
     val showsSheet = if (isDesktopPlatform) expanded else rememberShowAfterKeyboardCloses(isRequested = expanded)
     if (!showsSheet) return
 
-    CompositionLocalProvider(
-        LocalBringIntoViewSpec provides SheetBringIntoViewSpec,
-        LocalMobileMenuScrim provides null
-    ) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides SheetBringIntoViewSpec) {
         if (isDesktopPlatform) {
             EmberrFloatingDialog(
                 onDismiss = onDismiss,
@@ -200,7 +189,6 @@ fun EmberrBottomSheet(
                 isDismissible = isDismissible,
                 scrollsContent = scrollsContent,
                 floats = floats,
-                dimsBehind = !takesOverMenuDim,
                 content = content
             )
         }
@@ -326,7 +314,6 @@ private fun EmberrModalBottomSheet(
     isDismissible: Boolean,
     scrollsContent: Boolean,
     floats: Boolean,
-    dimsBehind: Boolean,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -336,7 +323,6 @@ private fun EmberrModalBottomSheet(
         confirmValueChange = { newValue -> newValue != SheetValue.Hidden || latestIsDismissible }
     )
     val nonScrollingAreaDragRelay = rememberScrollableState { 0f }
-    val sheetMenuScrim = remember { MobileMenuScrimState() }
     val keepScrolledContentAwayFromSheet = remember { KeepScrolledContentAwayFromSheet() }
     val sheetContentHazeState = remember { HazeState() }
     val screenBlurSource = LocalEmberrBlurSource.current
@@ -375,7 +361,7 @@ private fun EmberrModalBottomSheet(
         contentWindowInsets = { WindowInsets(0) },
         containerColor = Color.Transparent,
         shape = RoundedCornerShape(0.dp),
-        scrimColor = if (dimsBehind) Color.Black.copy(alpha = 0.32f) else Color.Transparent,
+        scrimColor = Color.Black.copy(alpha = 0.32f),
         dragHandle = null,
         properties = ModalBottomSheetProperties(
             shouldDismissOnBackPress = false
@@ -442,7 +428,6 @@ private fun EmberrModalBottomSheet(
                     CompositionLocalProvider(
                         LocalIndication provides NoRippleIndicationNodeFactory,
                         LocalEmberrSheetHeaderSpace provides headerSpace.takeUnless { scrollsContent },
-                        LocalMobileMenuScrim provides sheetMenuScrim,
                         LocalEmberrBlurSource provides (screenBlurSource ?: sheetContentHazeState)
                     ) {
                         content { action -> closeAnd(action) }
@@ -465,8 +450,6 @@ private fun EmberrModalBottomSheet(
                     )
                 }
             }
-
-            MobileMenuScrim(sheetMenuScrim, modifier = Modifier.matchParentSize())
         }
     }
 }

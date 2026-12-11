@@ -43,33 +43,34 @@ import com.emberr.presentation.shared.components.ColumnWidthSlider
 import com.emberr.presentation.shared.components.WidthResizeHandle
 import com.emberr.presentation.shared.components.SelectedCellOutlineWidth
 import com.emberr.presentation.shared.components.SelectedCellShape
-import com.emberr.presentation.shared.components.rememberSheetSlot
-import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.wholePixelWidth
-import com.emberr.presentation.shared.components.EmberrMobileMenu
-import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.editor.blockViews.opensMenuOnRightClick
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.builtInPropertiesNotYetAdded
+import com.emberr.domain.database.columnAfter
 import com.emberr.domain.database.canFormatNumbersIn
-import com.emberr.domain.database.formulaOf
 import com.emberr.domain.database.customPropertiesNotShown
 import com.emberr.domain.database.isFormulaColumn
 import com.emberr.domain.database.isPropertyNameTaken
+import com.emberr.domain.database.newDatabaseFilter
 import com.emberr.domain.database.sharedPropertiesNotYetAdded
 import com.emberr.domain.database.visibleColumnsInTableOrder
+import com.emberr.domain.database.withFilterAddedOrChanged
+import com.emberr.domain.database.withTextWrapIn
+import com.emberr.domain.database.wrapsTextIn
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseCustomProperty
+import com.emberr.domain.model.DatabaseSort
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.customPropertyWithId
+import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.properties.PropertyEditor
 import com.emberr.presentation.properties.PropertyEditorState
 import com.emberr.presentation.shared.components.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrSwitch
 import com.emberr.presentation.shared.components.EmberrSearchSheetBody
@@ -81,39 +82,42 @@ import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.sigma
-import emberr.shared.generated.resources.database_edit_formula
-import emberr.shared.generated.resources.database_number_format
+import emberr.shared.generated.resources.arrow_down
+import emberr.shared.generated.resources.arrow_left
+import emberr.shared.generated.resources.arrow_right
+import emberr.shared.generated.resources.arrow_up
 import emberr.shared.generated.resources.funnel
+import emberr.shared.generated.resources.list_sort_descending
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.plus
+import emberr.shared.generated.resources.textalign_justifycenter2
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.blockViews.property.displayName
-import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_delete
 import emberr.shared.generated.resources.database_add_property
 import emberr.shared.generated.resources.database_add_to_properties
 import emberr.shared.generated.resources.database_column_width
-import emberr.shared.generated.resources.database_delete_property
-import emberr.shared.generated.resources.database_delete_property_question
-import emberr.shared.generated.resources.database_delete_property_with_values
-import emberr.shared.generated.resources.database_delete_shared_property_question
 import emberr.shared.generated.resources.database_edit_named
 import emberr.shared.generated.resources.database_edit_property
+import emberr.shared.generated.resources.database_filter
 import emberr.shared.generated.resources.database_filtered
 import emberr.shared.generated.resources.database_from_properties
 import emberr.shared.generated.resources.database_in_this_database
+import emberr.shared.generated.resources.database_insert_column_left
+import emberr.shared.generated.resources.database_insert_column_right
 import emberr.shared.generated.resources.database_new_property
 import emberr.shared.generated.resources.database_remove_column
-import emberr.shared.generated.resources.database_remove_column_question
-import emberr.shared.generated.resources.database_remove_column_with_values
 import emberr.shared.generated.resources.database_row_count
 import emberr.shared.generated.resources.database_search_properties
-import emberr.shared.generated.resources.editor_remove
+import emberr.shared.generated.resources.database_sort
+import emberr.shared.generated.resources.database_sort_ascending
+import emberr.shared.generated.resources.database_sort_descending
+import emberr.shared.generated.resources.database_wrap_cell_text
 import emberr.shared.generated.resources.editor_table_add_column
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 internal fun DatabaseHeaderRow(
@@ -207,12 +211,11 @@ private fun DatabaseColumnHeader(
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    var removalToConfirm by remember { mutableStateOf<DatabaseRemoval?>(null) }
     val lineColor = tableGridLineColor
     val canOpenMenu = !inSelectionMode
     val latestOnDrop by rememberUpdatedState(onDrop)
     val tapAnchor = rememberMenuTapAnchor()
-    val menuAnchor = rememberMobileMenuAnchor()
-    val actionSheet = rememberSheetSlot<DatabaseColumnSheet>()
 
     Box(
         modifier = Modifier
@@ -224,21 +227,19 @@ private fun DatabaseColumnHeader(
             .staysInPlaceWhileScrolling(isFrozen, tableScrollState, frozenBackground, lineColor.takeIf { drawsTableLeftBorder })
             .raisedWhileColumnDragged(dragState, column)
             .menuTapAnchor(tapAnchor)
-            .then(
-                if (isDesktopPlatform) {
-                    Modifier
-                } else {
-                    Modifier
-                        .mobileMenuArea(menuAnchor)
-                        .mobileMenuTrigger(menuAnchor, cutoutShape = SelectedCellShape)
-                }
-            )
+            .opensMenuOnRightClick(isEnabled = canOpenMenu) { runAfterKeyboardCloses { showMenu = true } }
             .width(width.dp)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .clickable(enabled = canOpenMenu) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
+            .clickable(enabled = canOpenMenu) { runAfterKeyboardCloses { showMenu = true } }
             .columnDragGesture(dragState, column, isEnabled = canOpenMenu, onDrop = { latestOnDrop() })
-            .then(if (showMenu) Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary, SelectedCellShape) else Modifier)
+            .then(
+                if (showMenu && isDesktopPlatform) {
+                    Modifier.border(wholePixelWidth(SelectedCellOutlineWidth), MaterialTheme.colorScheme.primary, SelectedCellShape)
+                } else {
+                    Modifier
+                }
+            )
     ) {
         Box(
             modifier = Modifier
@@ -288,20 +289,8 @@ private fun DatabaseColumnHeader(
             )
         }
 
-        if (isDesktopPlatform) {
-            MenuAtTap(tapAnchor, menuWidth = DesktopDatabaseMenuMaxWidth) {
-                DatabaseColumnMenu(
-                    expanded = showMenu,
-                    block = block,
-                    column = column,
-                    rowCount = rowCount,
-                    editor = editor,
-                    onDismiss = { showMenu = false }
-                )
-            }
-        } else {
-            DatabaseColumnMobileMenu(
-                anchor = menuAnchor,
+        val columnMenu = @Composable {
+            DatabaseColumnMenu(
                 expanded = showMenu,
                 block = block,
                 column = column,
@@ -309,142 +298,17 @@ private fun DatabaseColumnHeader(
                 onWidthDragged = onWidthDragged,
                 onWidthChosen = onWidthChosen,
                 editor = editor,
-                onOpenSheet = actionSheet::open,
+                askToRemove = { removalToConfirm = it },
                 onDismiss = { showMenu = false }
             )
-            actionSheet.shownSheet?.let { sheet ->
-                DatabaseColumnActionSheet(
-                    sheet = sheet,
-                    expanded = actionSheet.isOpen,
-                    block = block,
-                    column = column,
-                    rowCount = rowCount,
-                    editor = editor,
-                    onDismiss = actionSheet::close
-                )
-            }
         }
-    }
-}
-
-private enum class DatabaseColumnSheet { EDIT_PROPERTY, EDIT_FORMULA, NUMBER_FORMAT, REMOVE_COLUMN }
-
-@Composable
-private fun DatabaseColumnMobileMenu(
-    anchor: MobileMenuAnchor,
-    expanded: Boolean,
-    block: DatabaseBlock,
-    column: DatabaseColumnTarget,
-    width: Int,
-    onWidthDragged: (Int) -> Unit,
-    onWidthChosen: (Int) -> Unit,
-    editor: DatabaseBlockEditor,
-    onOpenSheet: (DatabaseColumnSheet) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val customProperty = block.customPropertyOf(column)
-    var isCalculateOpen by remember(expanded) { mutableStateOf(false) }
-    fun closeMenuAnd(action: () -> Unit) {
-        onDismiss()
-        action()
-    }
-    fun openSheet(sheet: DatabaseColumnSheet) = closeMenuAnd { onOpenSheet(sheet) }
-
-    EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss, cutoutShape = SelectedCellShape) {
-        ColumnWidthSlider(
-            label = stringResource(Res.string.database_column_width),
-            width = width,
-            widthRange = MinimumColumnWidth..MaximumColumnWidth,
-            onWidthDragged = onWidthDragged,
-            onWidthChosen = onWidthChosen,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-        EmberrMobileMenuDivider()
-        if (customProperty != null) {
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_edit_property),
-                icon = { DatabaseOptionIcon(Res.drawable.pen) },
-                onClick = { openSheet(DatabaseColumnSheet.EDIT_PROPERTY) }
-            )
+        if (isDesktopPlatform) {
+            MenuAtTap(tapAnchor, menuWidth = DesktopDatabaseMenuMaxWidth) { columnMenu() }
+        } else {
+            columnMenu()
         }
-        if (block.isFormulaColumn(column)) {
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_edit_formula),
-                icon = { DatabaseOptionIcon(Res.drawable.sigma) },
-                onClick = { openSheet(DatabaseColumnSheet.EDIT_FORMULA) }
-            )
-        }
-        if (block.canFormatNumbersIn(column)) {
-            DatabaseNumberFormatMenuRow(block = block, column = column, onClick = { openSheet(DatabaseColumnSheet.NUMBER_FORMAT) })
-        }
-        DatabaseCalculateSubmenu(
-            block = block,
-            column = column,
-            editor = editor,
-            isOpen = isCalculateOpen,
-            onOpen = { isCalculateOpen = true },
-            onClose = { isCalculateOpen = false },
-            closeMenuAnd = ::closeMenuAnd
-        )
-        if (column != DatabaseColumnTarget.NotesTitle) {
-            EmberrMobileMenuDivider()
-            DatabaseMenuOption(
-                label = stringResource(Res.string.database_remove_column),
-                icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
-                labelColor = MaterialTheme.colorScheme.error,
-                onClick = { openSheet(DatabaseColumnSheet.REMOVE_COLUMN) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun DatabaseColumnActionSheet(
-    sheet: DatabaseColumnSheet,
-    expanded: Boolean,
-    block: DatabaseBlock,
-    column: DatabaseColumnTarget,
-    rowCount: Int,
-    editor: DatabaseBlockEditor,
-    onDismiss: () -> Unit
-) {
-    val customProperty = block.customPropertyOf(column)
-    val title = stringResource(
-        when (sheet) {
-            DatabaseColumnSheet.EDIT_PROPERTY -> Res.string.database_edit_property
-            DatabaseColumnSheet.EDIT_FORMULA -> Res.string.database_edit_formula
-            DatabaseColumnSheet.NUMBER_FORMAT -> Res.string.database_number_format
-            DatabaseColumnSheet.REMOVE_COLUMN -> Res.string.database_remove_column
-        }
-    )
-    val hasOwnButtons = sheet == DatabaseColumnSheet.EDIT_PROPERTY || sheet == DatabaseColumnSheet.EDIT_FORMULA || sheet == DatabaseColumnSheet.REMOVE_COLUMN
-
-    DatabaseMenu(expanded = expanded, title = title, onDismiss = onDismiss, showsCloseButton = !hasOwnButtons) { closeAnd ->
-        when (sheet) {
-            DatabaseColumnSheet.EDIT_PROPERTY -> if (customProperty != null) {
-                DatabaseEditPropertyPage(
-                    block = block,
-                    property = customProperty,
-                    rowCount = rowCount,
-                    editor = editor,
-                    onCancel = { closeAnd { } },
-                    closeAnd = closeAnd
-                )
-            }
-            DatabaseColumnSheet.EDIT_FORMULA -> DatabaseFormulaPage(
-                block = block,
-                column = column,
-                savedFormula = block.formulaOf(column),
-                onCancel = { closeAnd { } },
-                onSave = { formula -> closeAnd { editor.setFormula(block.id, column, formula) } }
-            )
-            DatabaseColumnSheet.NUMBER_FORMAT -> DatabaseNumberFormatChoices(block = block, column = column, editor = editor)
-            DatabaseColumnSheet.REMOVE_COLUMN -> DatabaseRemoveColumnConfirmation(
-                label = block.displayLabelOf(column),
-                rowCount = rowCount,
-                onCancel = { closeAnd { } },
-                onRemove = { closeAnd { editor.removeColumn(block.id, column) } }
-            )
+        removalToConfirm?.let { removal ->
+            DatabaseRemovalDialog(removal = removal, block = block, rowCount = rowCount, editor = editor, onDismiss = { removalToConfirm = null })
         }
     }
 }
@@ -454,14 +318,46 @@ private fun DatabaseColumnMenu(
     expanded: Boolean,
     block: DatabaseBlock,
     column: DatabaseColumnTarget,
-    rowCount: Int,
+    width: Int,
+    onWidthDragged: (Int) -> Unit,
+    onWidthChosen: (Int) -> Unit,
     editor: DatabaseBlockEditor,
+    askToRemove: (DatabaseRemoval) -> Unit,
     onDismiss: () -> Unit
 ) {
     val label = block.displayLabelOf(column)
     val customProperty = block.customPropertyOf(column)
+    val view = block.activeView()
+    val canRemoveColumn = column != DatabaseColumnTarget.NotesTitle
 
-    DatabaseMenu(expanded = expanded, title = label, onDismiss = onDismiss) { closeMenuAnd ->
+    DatabaseMenu(
+        expanded = expanded,
+        title = label,
+        onDismiss = onDismiss,
+        mobileHeaderAction = if (canRemoveColumn) {
+            EmberrBottomSheetAction(
+                icon = painterResource(Res.drawable.trash),
+                contentDescription = stringResource(Res.string.database_remove_column),
+                tint = MaterialTheme.colorScheme.error,
+                closesSheet = true,
+                onClick = { askToRemove(DatabaseRemoval.Column(column)) }
+            )
+        } else {
+            null
+        }
+    ) { closeMenuAnd ->
+        if (!isDesktopPlatform) {
+            DatabaseMenuContent {
+                ColumnWidthSlider(
+                    label = stringResource(Res.string.database_column_width),
+                    width = width,
+                    widthRange = MinimumColumnWidth..MaximumColumnWidth,
+                    onWidthDragged = onWidthDragged,
+                    onWidthChosen = onWidthChosen
+                )
+            }
+            DatabaseMenuSectionDivider()
+        }
         if (customProperty != null) {
             DatabaseMenuLayer(
                 title = stringResource(Res.string.database_edit_property),
@@ -477,10 +373,10 @@ private fun DatabaseColumnMenu(
                 DatabaseEditPropertyPage(
                     block = block,
                     property = customProperty,
-                    rowCount = rowCount,
                     editor = editor,
                     onCancel = { closeLayerAnd { } },
-                    closeAnd = { action -> closeLayerAnd { closeMenuAnd(action) } }
+                    closeAnd = { action -> closeLayerAnd { closeMenuAnd(action) } },
+                    askToRemove = askToRemove
                 )
             }
         }
@@ -490,74 +386,110 @@ private fun DatabaseColumnMenu(
         if (block.canFormatNumbersIn(column)) {
             DatabaseNumberFormatOption(block = block, column = column, editor = editor)
         }
-        DatabaseCalculateOption(block = block, column = column, editor = editor, closeMenuAnd = closeMenuAnd)
-        if (column != DatabaseColumnTarget.NotesTitle) {
-            DatabaseMenuLayer(
-                title = stringResource(Res.string.database_remove_column),
-                showsCloseButton = false,
-                anchor = { openLayer ->
-                    DatabaseMenuOption(
-                        label = stringResource(Res.string.database_remove_column),
-                        icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
-                        labelColor = MaterialTheme.colorScheme.error,
-                        onClick = openLayer
-                    )
-                }
-            ) { closeLayerAnd ->
-                DatabaseRemoveColumnConfirmation(
-                    label = label,
-                    rowCount = rowCount,
-                    onCancel = { closeLayerAnd { } },
-                    onRemove = { closeLayerAnd { closeMenuAnd { editor.removeColumn(block.id, column) } } }
+        DatabaseCalculateOption(block = block, column = column, editor = editor)
+
+        DatabaseMenuSectionDivider()
+        DatabaseColumnFilterOption(block = block, column = column, editor = editor)
+        DatabaseMenuLayer(
+            title = stringResource(Res.string.database_sort),
+            anchor = { openLayer ->
+                DatabaseMenuOption(
+                    label = stringResource(Res.string.database_sort),
+                    icon = { DatabaseOptionIcon(Res.drawable.list_sort_descending) },
+                    onClick = openLayer
                 )
             }
+        ) { closeLayerAnd ->
+            val ascendingSort = DatabaseSort(target = column, isDescending = false)
+            val descendingSort = DatabaseSort(target = column, isDescending = true)
+            fun sortBy(sort: DatabaseSort) = closeLayerAnd { closeMenuAnd { editor.setSorts(block.id, view.id, listOf(sort)) } }
+
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_sort_ascending),
+                isSelected = ascendingSort in view.sorts,
+                icon = { DatabaseOptionIcon(Res.drawable.arrow_up) },
+                onClick = { sortBy(ascendingSort) }
+            )
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_sort_descending),
+                isSelected = descendingSort in view.sorts,
+                icon = { DatabaseOptionIcon(Res.drawable.arrow_down) },
+                onClick = { sortBy(descendingSort) }
+            )
+        }
+        DatabaseMenuOption(
+            label = stringResource(Res.string.database_wrap_cell_text),
+            icon = { DatabaseOptionIcon(Res.drawable.textalign_justifycenter2) },
+            trailing = { EmberrSwitch(isOn = view.wrapsTextIn(column)) },
+            onClick = { editor.changeView(block.id, view.id) { it.withTextWrapIn(column, !it.wrapsTextIn(column)) } }
+        )
+
+        DatabaseMenuSectionDivider()
+        DatabaseInsertColumnOption(
+            label = stringResource(Res.string.database_insert_column_left),
+            icon = Res.drawable.arrow_left,
+            block = block,
+            beforeColumn = column,
+            editor = editor,
+            closeMenuAnd = closeMenuAnd,
+            askToRemove = askToRemove
+        )
+        DatabaseInsertColumnOption(
+            label = stringResource(Res.string.database_insert_column_right),
+            icon = Res.drawable.arrow_right,
+            block = block,
+            beforeColumn = block.columnAfter(column),
+            editor = editor,
+            closeMenuAnd = closeMenuAnd,
+            askToRemove = askToRemove
+        )
+
+        if (canRemoveColumn && isDesktopPlatform) {
+            DatabaseMenuSectionDivider()
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_remove_column),
+                icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { closeMenuAnd { askToRemove(DatabaseRemoval.Column(column)) } }
+            )
         }
     }
 }
 
+@OptIn(ExperimentalUuidApi::class)
 @Composable
-internal fun DatabaseRemoveColumnConfirmation(
-    label: String,
-    rowCount: Int,
-    onCancel: () -> Unit,
-    onRemove: () -> Unit
+private fun DatabaseColumnFilterOption(
+    block: DatabaseBlock,
+    column: DatabaseColumnTarget,
+    editor: DatabaseBlockEditor
 ) {
-    val message = if (rowCount == 0) {
-        stringResource(Res.string.database_remove_column_question, label)
-    } else {
-        pluralStringResource(Res.plurals.database_remove_column_with_values, rowCount, label, rowCount)
+    val view = block.activeView()
+    val valueType = block.valueTypeOf(column) ?: PropertyValueType.TEXT
+    val unsavedFilter = remember(column, valueType) { newDatabaseFilter(id = Uuid.random().toString(), target = column, valueType = valueType) }
+    val savedFilters = view.filters.filter { it.target == column }
+
+    DatabaseMenuLayer(
+        title = block.displayLabelOf(column),
+        anchor = { openLayer ->
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_filter),
+                icon = { DatabaseOptionIcon(Res.drawable.funnel) },
+                onClick = openLayer
+            )
+        }
+    ) { closeLayerAnd ->
+        savedFilters.ifEmpty { listOf(unsavedFilter) }.forEach { filter ->
+            key(filter.id) {
+                DatabaseFilterEditor(
+                    block = block,
+                    filter = filter,
+                    editor = editor,
+                    onChange = { change -> editor.changeView(block.id, view.id) { it.withFilterAddedOrChanged(filter, change) } },
+                    onRemove = { closeLayerAnd { editor.removeFilter(block.id, view.id, filter.id) } }
+                )
+            }
+        }
     }
-
-    DatabaseMenuMessage(text = message)
-    DatabaseMenuButtons(
-        cancelText = stringResource(Res.string.common_cancel),
-        onCancel = onCancel,
-        confirmText = stringResource(Res.string.editor_remove),
-        onConfirm = onRemove
-    )
-}
-
-@Composable
-private fun DatabaseDeletePropertyConfirmation(
-    name: String,
-    rowCount: Int,
-    isShared: Boolean,
-    onCancel: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val message = when {
-        isShared -> stringResource(Res.string.database_delete_shared_property_question, name)
-        rowCount == 0 -> stringResource(Res.string.database_delete_property_question, name)
-        else -> pluralStringResource(Res.plurals.database_delete_property_with_values, rowCount, name, rowCount)
-    }
-
-    DatabaseMenuMessage(text = message)
-    DatabaseMenuButtons(
-        cancelText = stringResource(Res.string.common_cancel),
-        onCancel = onCancel,
-        confirmText = stringResource(Res.string.common_delete),
-        onConfirm = onDelete
-    )
 }
 
 @Composable
@@ -578,6 +510,7 @@ private fun DatabaseAddColumnButton(
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
     var showPicker by remember { mutableStateOf(false) }
+    var removalToConfirm by remember { mutableStateOf<DatabaseRemoval?>(null) }
     val lineColor = tableGridLineColor
 
     Box(
@@ -603,10 +536,13 @@ private fun DatabaseAddColumnButton(
         DatabaseMenu(expanded = showPicker, title = stringResource(Res.string.database_add_property), onDismiss = { showPicker = false }, hasSearchBar = true) { closePickerAnd ->
             DatabaseAddColumnChoices(
                 block = block,
-                rowCount = rowCount,
                 editor = editor,
-                closePickerAnd = closePickerAnd
+                closePickerAnd = closePickerAnd,
+                askToRemove = { removalToConfirm = it }
             )
+        }
+        removalToConfirm?.let { removal ->
+            DatabaseRemovalDialog(removal = removal, block = block, rowCount = rowCount, editor = editor, onDismiss = { removalToConfirm = null })
         }
     }
 }
@@ -614,9 +550,9 @@ private fun DatabaseAddColumnButton(
 @Composable
 internal fun DatabaseAddColumnChoices(
     block: DatabaseBlock,
-    rowCount: Int,
     editor: DatabaseBlockEditor,
     closePickerAnd: (() -> Unit) -> Unit,
+    askToRemove: (DatabaseRemoval) -> Unit,
     beforeColumn: DatabaseColumnTarget? = null
 ) {
     var searchText by remember { mutableStateOf("") }
@@ -685,10 +621,10 @@ internal fun DatabaseAddColumnChoices(
                             DatabaseEditPropertyPage(
                                 block = block,
                                 property = property,
-                                rowCount = rowCount,
                                 editor = editor,
                                 onCancel = { closeLayerAnd { } },
-                                closeAnd = closeLayerAnd
+                                closeAnd = closeLayerAnd,
+                                askToRemove = { removal -> closePickerAnd { askToRemove(removal) } }
                             )
                         }
                     }
@@ -829,10 +765,10 @@ private fun DatabaseAddToPropertiesOption(isOn: Boolean, onToggle: () -> Unit) {
 private fun DatabaseEditPropertyPage(
     block: DatabaseBlock,
     property: DatabaseCustomProperty,
-    rowCount: Int,
     editor: DatabaseBlockEditor,
     onCancel: () -> Unit,
-    closeAnd: (() -> Unit) -> Unit
+    closeAnd: (() -> Unit) -> Unit,
+    askToRemove: (DatabaseRemoval) -> Unit
 ) {
     var state by remember(property.id) {
         mutableStateOf(
@@ -849,44 +785,23 @@ private fun DatabaseEditPropertyPage(
     val isNameTaken = block.isPropertyNameTaken(state.name, ignoringPropertyId = property.id) ||
         (isShared && sharedProperties.any { it.id != property.id && it.name.equals(state.name.trim(), ignoreCase = true) })
 
-    DatabaseMenuLayer(
-        title = stringResource(Res.string.database_delete_property),
-        showsCloseButton = false,
-        anchor = { openLayer ->
-            DatabaseMenuContent {
-                PropertyEditor(
-                    state = state,
-                    isNameTaken = isNameTaken,
-                    onNameChange = { state = state.copy(name = it) },
-                    onValueTypeChange = {},
-                    onDeleteRequest = openLayer,
-                    onDeleteCancel = {},
-                    onDeleteConfirm = {},
-                    onCancel = onCancel,
-                    onSave = {
-                        if (state.name.isNotBlank() && !isNameTaken) {
-                            val newName = state.name
-                            closeAnd {
-                                if (newName.trim() != property.name) {
-                                    if (isShared) editor.renameSharedProperty(property.id, newName) else editor.renameProperty(block.id, property.id, newName)
-                                }
-                            }
-                        }
-                    }
-                )
-            }
-        },
-        anchorIsMenuRow = false
-    ) { closeConfirmationAnd ->
-        DatabaseDeletePropertyConfirmation(
-            name = property.name,
-            rowCount = rowCount,
-            isShared = isShared,
-            onCancel = { closeConfirmationAnd { } },
-            onDelete = {
-                closeConfirmationAnd {
+    DatabaseMenuContent {
+        PropertyEditor(
+            state = state,
+            isNameTaken = isNameTaken,
+            onNameChange = { state = state.copy(name = it) },
+            onValueTypeChange = {},
+            onDeleteRequest = { closeAnd { askToRemove(DatabaseRemoval.Property(property, isShared)) } },
+            onDeleteCancel = {},
+            onDeleteConfirm = {},
+            onCancel = onCancel,
+            onSave = {
+                if (state.name.isNotBlank() && !isNameTaken) {
+                    val newName = state.name
                     closeAnd {
-                        if (isShared) editor.deleteSharedProperty(property.id) else editor.deleteProperty(block.id, property.id)
+                        if (newName.trim() != property.name) {
+                            if (isShared) editor.renameSharedProperty(property.id, newName) else editor.renameProperty(block.id, property.id, newName)
+                        }
                     }
                 }
             }

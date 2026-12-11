@@ -33,6 +33,11 @@ fun DatabaseBlock.columnsInTableOrder(): List<DatabaseColumnTarget> {
     return columns.toMutableList().apply { add(notesPosition, DatabaseColumnTarget.NotesTitle) }
 }
 
+fun DatabaseBlock.columnAfter(column: DatabaseColumnTarget): DatabaseColumnTarget? {
+    val columns = columnsInTableOrder()
+    return columns.getOrNull(columns.indexOf(column) + 1)
+}
+
 fun DatabaseBlock.visibleColumnsInTableOrder(): List<DatabaseColumnTarget> {
     val hiddenColumnKeys = activeView().hiddenColumnKeys
     return columnsInTableOrder().filter { it == DatabaseColumnTarget.NotesTitle || it.columnKey !in hiddenColumnKeys }
@@ -89,7 +94,8 @@ fun DatabaseBlock.withColumnRemoved(column: DatabaseColumnTarget): DatabaseBlock
         view.copy(
             hiddenColumnKeys = view.hiddenColumnKeys - column.columnKey,
             filters = view.filters.filterNot { it.target == column },
-            sorts = view.sorts.filterNot { it.target == column }
+            sorts = view.sorts.filterNot { it.target == column },
+            wrapsTextByColumnKey = view.wrapsTextByColumnKey - column.columnKey
         )
     }
 )
