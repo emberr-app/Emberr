@@ -59,6 +59,7 @@ import emberr.shared.generated.resources.scissor2
 import emberr.shared.generated.resources.select_all
 import emberr.shared.generated.resources.text_tool_2
 import emberr.shared.generated.resources.thumbtack
+import emberr.shared.generated.resources.thumbtack_filled
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
@@ -189,13 +190,12 @@ fun BlockSelectionPill(
                         Box(
                             modifier = Modifier
                                 .clip(SmallRoundedCornerShape)
-                                .background(if (isSelectionPinned) tint.copy(alpha = 0.15f) else Color.Transparent)
                                 .clickable { onTogglePin() }
                                 .size(34.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                painterResource(Res.drawable.thumbtack),
+                                painterResource(if (isSelectionPinned) Res.drawable.thumbtack_filled else Res.drawable.thumbtack),
                                 if (isSelectionPinned) stringResource(Res.string.editor_unpin_block) else stringResource(Res.string.editor_pin_block),
                                 modifier = Modifier.size(iconSize),
                                 tint = tint

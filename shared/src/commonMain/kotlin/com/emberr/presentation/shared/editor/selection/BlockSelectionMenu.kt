@@ -40,6 +40,7 @@ import emberr.shared.generated.resources.textalign_justifycenter2
 import emberr.shared.generated.resources.textalign_left2
 import emberr.shared.generated.resources.textalign_right2
 import emberr.shared.generated.resources.thumbtack
+import emberr.shared.generated.resources.thumbtack_filled
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.underline
 import emberr.shared.generated.resources.unordered_list
@@ -145,7 +146,7 @@ fun BlockSelectionMenuContent(
                         add(
                             SlashMenuItemData(
                                 label = if (isSelectionPinned) stringResource(Res.string.editor_unpin) else stringResource(Res.string.editor_pin),
-                                icon = Res.drawable.thumbtack,
+                                icon = if (isSelectionPinned) Res.drawable.thumbtack_filled else Res.drawable.thumbtack,
                                 action = closeThen(onTogglePin)
                             )
                         )
