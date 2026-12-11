@@ -17,9 +17,6 @@ import emberr.shared.generated.resources.voice_default_task_text
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -50,6 +47,7 @@ import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.components.LocalEmberrBlurSource
 import com.emberr.presentation.shared.components.isBlurFallbackForced
+import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
 import com.emberr.presentation.trash.TrashScreen
 import com.emberr.presentation.people.ContactImportResultToasts
 import com.emberr.presentation.people.PeopleScreen
@@ -199,7 +197,7 @@ fun EmberrApp(
         val opensOnDaily = isDailyNotesEnabled && !settingsManager.isStartOnHomeEnabled()
         mutableStateOf(if (opensOnDaily) Screen.Daily.route else Screen.Home.route)
     }
-    var isBottomBarCompact by remember { mutableStateOf(false) }
+    val bottomBarShrinkState = rememberShrinkOnScrollState()
 
     // Mobile search: the bottom bar turns into the search field, and the moment there is a query
     // the results take over the screen above it.
@@ -213,7 +211,7 @@ fun EmberrApp(
     val areSearchResultsVisible = isSearchBarOpen && searchQuery.isNotBlank()
     val closeSearchBar: () -> Unit = {
         isSearchBarOpen = false
-        isBottomBarCompact = false
+        bottomBarShrinkState.expand()
         searchViewModel.onQueryChange("")
     }
 
@@ -221,7 +219,7 @@ fun EmberrApp(
         if (currentRoute == Screen.Daily.route || currentRoute == Screen.Home.route) {
             activeTab = currentRoute
         }
-        isBottomBarCompact = false
+        bottomBarShrinkState.expand()
     }
 
     // AI chat ViewModel
@@ -256,33 +254,6 @@ fun EmberrApp(
     val toggleSidebar: () -> Unit = {
         isSidebarVisible = !isSidebarVisible
         settingsManager.saveDesktopSidebarVisible(isSidebarVisible)
-    }
-
-    val bottomBarScrollAccumulator = remember { FloatArray(1) }
-    val bottomBarNestedScrollConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                val delta = available.y
-                if (delta == 0f) return Offset.Zero
-
-                val accumulated = bottomBarScrollAccumulator[0]
-                if ((delta < 0f && accumulated > 0f) || (delta > 0f && accumulated < 0f)) {
-                    bottomBarScrollAccumulator[0] = 0f
-                }
-                bottomBarScrollAccumulator[0] += delta
-
-                val toggleThresholdPx = 60f
-                if (bottomBarScrollAccumulator[0] <= -toggleThresholdPx && !isBottomBarCompact) {
-                    isBottomBarCompact = true
-                    bottomBarScrollAccumulator[0] = 0f
-                } else if (bottomBarScrollAccumulator[0] >= toggleThresholdPx && isBottomBarCompact) {
-                    isBottomBarCompact = false
-                    bottomBarScrollAccumulator[0] = 0f
-                }
-
-                return Offset.Zero
-            }
-        }
     }
 
     val aiChatCoroutineScope = rememberCoroutineScope()
@@ -464,7 +435,7 @@ fun EmberrApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background)
-                        .nestedScroll(bottomBarNestedScrollConnection)
+                        .nestedScroll(bottomBarShrinkState.nestedScrollConnection)
                 ) {
                     NavHost(
                         navController = navController,
@@ -1415,7 +1386,7 @@ fun EmberrApp(
 
                     if (!isDesktopPlatform) {
                         val updatePeekBottomGap by animateDpAsState(
-                            targetValue = if (isBottomBarCompact) {
+                            targetValue = if (bottomBarShrinkState.isShrunk) {
                                 COMPACT_BOTTOM_BAR_PILL_HEIGHT + COMPACT_BOTTOM_BAR_BOTTOM_PADDING
                             } else {
                                 EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING
@@ -1426,7 +1397,7 @@ fun EmberrApp(
                             isDue = isUpdatePeekDue,
                             canShow = isBottomBarVisible &&
                                 currentRoute != Screen.Note.route &&
-                                !isBottomBarCompact &&
+                                !bottomBarShrinkState.isShrunk &&
                                 !isSearchBarOpen,
                             hazeState = hazeState,
                             modifier = Modifier
@@ -1485,7 +1456,7 @@ fun EmberrApp(
                                     )
                                 },
                                 isListening = voiceTaskSessionState.isListening,
-                                isCompact = isBottomBarCompact
+                                isCompact = bottomBarShrinkState.isShrunk
                             )
                         }
                     }
