@@ -13,12 +13,6 @@ interface CalendarTaskDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertTasks(tasks: List<CalendarTaskEntity>)
 
-    @Query("SELECT * FROM calendar_tasks WHERE targetDate LIKE :yearMonth || '%' AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL)")
-    suspend fun getTasksInMonth(yearMonth: String): List<CalendarTaskEntity>
-
-    @Query("SELECT * FROM calendar_tasks WHERE targetDate = :dateString AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL)")
-    suspend fun getTasksOnDate(dateString: String): List<CalendarTaskEntity>
-
     @Query("SELECT * FROM calendar_tasks WHERE blockId = :blockId LIMIT 1")
     suspend fun getTaskById(blockId: String): CalendarTaskEntity?
 
@@ -32,17 +26,20 @@ interface CalendarTaskDao {
     @Query("DELETE FROM calendar_tasks WHERE spaceId = :spaceId AND noteId = :noteId")
     suspend fun deleteTasksByNoteId(spaceId: String, noteId: String)
 
-    @Query("SELECT * FROM calendar_tasks WHERE targetDate >= :fromDate AND isChecked = 0 AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL) ORDER BY targetDate ASC")
+    @Query("SELECT * FROM calendar_tasks WHERE targetDate >= :fromDate AND isChecked = 0 AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1) ORDER BY targetDate ASC")
     suspend fun getUpcomingTasks(fromDate: String): List<CalendarTaskEntity>
 
-    @Query("SELECT * FROM calendar_tasks WHERE noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL)")
-    suspend fun getTasksOutsideTrashAcrossSpaces(): List<CalendarTaskEntity>
+    @Query("SELECT * FROM calendar_tasks WHERE noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    suspend fun getTasksOutsideTrashAndTemplatesAcrossSpaces(): List<CalendarTaskEntity>
 
     @Query("SELECT * FROM calendar_tasks")
     fun getAllTasksAcrossSpacesFlow(): Flow<List<CalendarTaskEntity>>
 
-    @Query("SELECT * FROM calendar_tasks WHERE noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL)")
-    fun getTasksOutsideTrashAcrossSpacesFlow(): Flow<List<CalendarTaskEntity>>
+    @Query("SELECT * FROM calendar_tasks WHERE noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    fun getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(): Flow<List<CalendarTaskEntity>>
+
+    @Query("SELECT * FROM calendar_tasks WHERE spaceId IN (:spaceIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    fun getTasksOutsideTrashAndTemplatesInSpacesFlow(spaceIds: List<String>): Flow<List<CalendarTaskEntity>>
 
     @Query("SELECT * FROM calendar_tasks")
     suspend fun getAllTasksAcrossSpaces(): List<CalendarTaskEntity>

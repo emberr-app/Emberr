@@ -14,6 +14,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.util.sync.SyncCoordinator
@@ -53,7 +54,8 @@ data class BlockLocation(val noteId: String, val isDaily: Boolean)
 class TasksViewModel(
     private val repository: NoteRepository,
     private val reminderScheduler: ReminderScheduler,
-    private val spaceRepository: SpaceRepository
+    private val spaceRepository: SpaceRepository,
+    private val activeSpaceStore: ActiveSpaceStore
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(true)
@@ -158,6 +160,15 @@ class TasksViewModel(
 
     init {
         loadAllTasks()
+        viewModelScope.launch {
+            activeSpaceStore.activeSpaceId.drop(1).collect { clearSelectionAndFocus() }
+        }
+    }
+
+    private fun clearSelectionAndFocus() {
+        clearSelection()
+        clearFocusRequest()
+        focusedBlockId = null
     }
 
     @OptIn(DelicateCoroutinesApi::class)
@@ -176,7 +187,7 @@ class TasksViewModel(
             _isLoading.value = true
 
             val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-            repository.getTasksWithCurrentRepeatDays(today).collectLatest { allTasks ->
+            repository.getTasksWithCurrentRepeatDaysInActiveSpaceAndAccount(today).collectLatest { allTasks ->
                 val (completedTasks, activeTasks) = allTasks.partition { it.isChecked }
                 val activeTasksById = activeTasks.associateBy { it.blockId }
                 val completedTasksById = completedTasks.associateBy { it.blockId }

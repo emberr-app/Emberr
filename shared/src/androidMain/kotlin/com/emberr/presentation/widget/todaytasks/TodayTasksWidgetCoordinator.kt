@@ -24,7 +24,7 @@ class TodayTasksWidgetCoordinator(
     fun start() {
         coordinatorScope.launch {
             try {
-                calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow()
+                calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow()
                     .distinctUntilChanged()
                     .debounce(todayTasksSettleDelayMillis)
                     .collect { refreshTodayTasksWidgets(context) }
