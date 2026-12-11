@@ -34,6 +34,8 @@
     <string name="note_note_width">Ширина нотатки</string>
     <string name="note_unfavorite">Прибрати з вибраного</string>
     <string name="note_favorite">Додати у вибране</string>
+    <string name="note_pin_notification">Закріпити сповіщення</string>
+    <string name="note_unpin_notification">Відкріпити сповіщення</string>
     <string name="note_open_as_sticky_note">Відкрити як стікер</string>
     <string name="note_export_note">Експортувати нотатку</string>
     <string name="note_copy_text">Копіювати текст</string>

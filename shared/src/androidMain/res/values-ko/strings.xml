@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Emberr 새 버전이 나오면 알려 줘요</string>
     <string name="notification_update_available">Emberr %1$s 버전을 사용할 수 있어요</string>
     <string name="notification_update_tap_to_download">탭해서 GitHub에서 다운로드하세요.</string>
+    <string name="notification_channel_pinned_notes">고정된 노트</string>
+    <string name="notification_unpin">고정 해제</string>
+    <string name="notification_untitled_note">제목 없음</string>
+    <string name="notification_pinned_note">고정된 노트</string>
     <string name="widget_preview_quote">앞서 나가는 비결은 시작하는 것이다.</string>
     <string name="widget_preview_weekend_trip">주말 여행</string>
     <string name="widget_preview_packing">짐 싸기</string>

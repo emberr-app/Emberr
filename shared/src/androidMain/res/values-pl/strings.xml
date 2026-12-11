@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Informuje, gdy dostępna jest nowa wersja Emberr</string>
     <string name="notification_update_available">Dostępny jest Emberr %1$s</string>
     <string name="notification_update_tap_to_download">Dotknij, aby pobrać z GitHub.</string>
+    <string name="notification_channel_pinned_notes">Przypięte notatki</string>
+    <string name="notification_unpin">Odepnij</string>
+    <string name="notification_untitled_note">Bez tytułu</string>
+    <string name="notification_pinned_note">Przypięta notatka</string>
     <string name="widget_preview_quote">Sekretem sukcesu jest zacząć.</string>
     <string name="widget_preview_weekend_trip">Wyjazd na weekend</string>
     <string name="widget_preview_packing">Pakowanie</string>

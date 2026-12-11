@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Vous prévient quand une nouvelle version d\'Emberr est disponible</string>
     <string name="notification_update_available">Emberr %1$s est disponible</string>
     <string name="notification_update_tap_to_download">Appuyez pour la télécharger depuis GitHub.</string>
+    <string name="notification_channel_pinned_notes">Notes épinglées</string>
+    <string name="notification_unpin">Détacher</string>
+    <string name="notification_untitled_note">Sans titre</string>
+    <string name="notification_pinned_note">Note épinglée</string>
     <string name="widget_preview_quote">Le secret pour avancer, c\'est de commencer.</string>
     <string name="widget_preview_weekend_trip">Week-end en voyage</string>
     <string name="widget_preview_packing">Valise</string>

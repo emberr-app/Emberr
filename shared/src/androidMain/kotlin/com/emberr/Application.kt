@@ -78,6 +78,7 @@ class EmberrApplication : Application() {
             getKoin().get<com.emberr.presentation.widget.calendar.CalendarWidgetCoordinator>().start()
             getKoin().get<com.emberr.presentation.widget.calendaragenda.CalendarAgendaWidgetCoordinator>().start()
             getKoin().get<com.emberr.presentation.widget.upcomingevents.UpcomingEventsWidgetCoordinator>().start()
+            getKoin().get<com.emberr.domain.pinnednotes.AndroidPinnedNoteNotifications>().startKeepingNotificationsUpToDate()
             com.emberr.presentation.widget.scheduleWidgetRefreshForNextDay(this@EmberrApplication)
             com.emberr.presentation.widget.publishWidgetPreviewsAfterInstallOrUpdate(this@EmberrApplication)
             getKoin().get<com.emberr.domain.people.BirthdaysCategoryKeeper>().start()

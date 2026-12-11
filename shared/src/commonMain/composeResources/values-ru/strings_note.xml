@@ -34,6 +34,8 @@
     <string name="note_note_width">Ширина заметки</string>
     <string name="note_unfavorite">Убрать из избранного</string>
     <string name="note_favorite">В избранное</string>
+    <string name="note_pin_notification">Закрепить уведомление</string>
+    <string name="note_unpin_notification">Открепить уведомление</string>
     <string name="note_open_as_sticky_note">Открыть как стикер</string>
     <string name="note_export_note">Экспорт заметки</string>
     <string name="note_copy_text">Копировать текст</string>

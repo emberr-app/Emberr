@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Emberrの新しいバージョンが利用可能になったときにお知らせします</string>
     <string name="notification_update_available">Emberr %1$sが利用可能です</string>
     <string name="notification_update_tap_to_download">タップしてGitHubからダウンロードしてください。</string>
+    <string name="notification_channel_pinned_notes">ピン留めしたメモ</string>
+    <string name="notification_unpin">ピン留めを解除</string>
+    <string name="notification_untitled_note">無題</string>
+    <string name="notification_pinned_note">ピン留めしたメモ</string>
     <string name="widget_preview_quote">前に進む秘訣は、まず始めることです。</string>
     <string name="widget_preview_weekend_trip">週末旅行</string>
     <string name="widget_preview_packing">荷造り</string>

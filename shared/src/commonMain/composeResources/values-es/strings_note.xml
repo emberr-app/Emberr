@@ -34,6 +34,8 @@
     <string name="note_note_width">Ancho de la nota</string>
     <string name="note_unfavorite">Quitar de Favoritos</string>
     <string name="note_favorite">Agregar a Favoritos</string>
+    <string name="note_pin_notification">Fijar notificación</string>
+    <string name="note_unpin_notification">Quitar notificación</string>
     <string name="note_open_as_sticky_note">Abrir como nota adhesiva</string>
     <string name="note_export_note">Exportar nota</string>
     <string name="note_copy_text">Copiar texto</string>
