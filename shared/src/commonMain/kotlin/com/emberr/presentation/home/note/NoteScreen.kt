@@ -3,6 +3,9 @@ package com.emberr.presentation.home.note
 import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.EmberrMobileMenu
 import com.emberr.presentation.shared.components.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.NotificationPin
+import com.emberr.presentation.shared.components.NotificationPinMenuOption
+import com.emberr.presentation.shared.components.notificationPinFor
 import com.emberr.presentation.shared.components.EmberrMobileSubmenuOption
 import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.mobileMenuArea
@@ -853,6 +856,7 @@ fun NoteScreen(
                                     anchor = optionsMenuAnchor,
                                     expanded = showOptionsMenu,
                                     isFavorite = isFavorite,
+                                    notificationPin = notificationPinFor(noteId, noteTitle),
                                     noteIcon = noteIcon,
                                     hasCover = coverImagePath != null,
                                     showWordCount = showWordCount,
@@ -1869,6 +1873,7 @@ fun NoteOptionsMobileMenu(
     anchor: MobileMenuAnchor,
     expanded: Boolean,
     isFavorite: Boolean,
+    notificationPin: NotificationPin,
     noteIcon: String?,
     hasCover: Boolean,
     showWordCount: Boolean,
@@ -1945,6 +1950,7 @@ fun NoteOptionsMobileMenu(
                 icon = { EmberrMenuIcon(if (isFavorite) Res.drawable.star else Res.drawable.star_outline) },
                 onClick = { closeMenuAnd(onToggleFavorite) }
             )
+            NotificationPinMenuOption(notificationPin, onClick = { closeMenuAnd(notificationPin.toggle) })
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.note_export_note),
                 icon = { EmberrMenuIcon(Res.drawable.share, iconSize = SquareFrameMenuIconSize) },

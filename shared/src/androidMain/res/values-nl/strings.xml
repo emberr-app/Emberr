@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Laat weten wanneer er een nieuwe versie van Emberr beschikbaar is</string>
     <string name="notification_update_available">Emberr %1$s is beschikbaar</string>
     <string name="notification_update_tap_to_download">Tik om te downloaden van GitHub.</string>
+    <string name="notification_channel_pinned_notes">Vastgezette notities</string>
+    <string name="notification_unpin">Losmaken</string>
+    <string name="notification_untitled_note">Naamloos</string>
+    <string name="notification_pinned_note">Vastgezette notitie</string>
     <string name="widget_preview_quote">Het geheim van vooruitkomen is beginnen.</string>
     <string name="widget_preview_weekend_trip">Weekendje weg</string>
     <string name="widget_preview_packing">Inpakken</string>

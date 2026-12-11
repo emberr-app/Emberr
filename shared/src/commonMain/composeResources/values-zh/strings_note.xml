@@ -34,6 +34,8 @@
     <string name="note_note_width">笔记宽度</string>
     <string name="note_unfavorite">取消收藏</string>
     <string name="note_favorite">收藏</string>
+    <string name="note_pin_notification">固定通知</string>
+    <string name="note_unpin_notification">取消固定通知</string>
     <string name="note_open_as_sticky_note">以便签打开</string>
     <string name="note_export_note">导出笔记</string>
     <string name="note_copy_text">复制文本</string>

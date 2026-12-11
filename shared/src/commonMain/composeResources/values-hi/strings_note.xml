@@ -34,6 +34,8 @@
     <string name="note_note_width">नोट की चौड़ाई</string>
     <string name="note_unfavorite">पसंदीदा से हटाएँ</string>
     <string name="note_favorite">पसंदीदा</string>
+    <string name="note_pin_notification">सूचना में पिन करें</string>
+    <string name="note_unpin_notification">सूचना से अनपिन करें</string>
     <string name="note_open_as_sticky_note">स्टिकी नोट के रूप में खोलें</string>
     <string name="note_export_note">नोट एक्सपोर्ट करें</string>
     <string name="note_copy_text">टेक्स्ट कॉपी करें</string>

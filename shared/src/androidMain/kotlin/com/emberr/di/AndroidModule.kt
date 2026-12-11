@@ -67,6 +67,8 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.voice.NativeVoiceRecognizer
 import com.emberr.domain.util.voice.VoiceRecognizer
 import com.emberr.presentation.ai.RagViewModel
+import com.emberr.domain.pinnednotes.AndroidPinnedNoteNotifications
+import com.emberr.domain.pinnednotes.PinnedNoteNotifications
 import com.emberr.domain.reminders.AndroidReminderScheduler
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.sync.SyncViewModel
@@ -429,6 +431,8 @@ val androidModule = module {
     }
     single { BackupScheduler(context = get(), settingsManager = get()) }
     single { BackupNotifier(context = get()) }
+    single { AndroidPinnedNoteNotifications(context = androidContext(), noteDao = get()) }
+    single<PinnedNoteNotifications> { get<AndroidPinnedNoteNotifications>() }
     single {
         AndroidUpdateChecker(
             context = get(),

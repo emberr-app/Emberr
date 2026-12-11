@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Thông báo khi có phiên bản Emberr mới</string>
     <string name="notification_update_available">Đã có Emberr %1$s</string>
     <string name="notification_update_tap_to_download">Nhấn để tải xuống từ GitHub.</string>
+    <string name="notification_channel_pinned_notes">Ghi chú đã ghim</string>
+    <string name="notification_unpin">Bỏ ghim</string>
+    <string name="notification_untitled_note">Không có tiêu đề</string>
+    <string name="notification_pinned_note">Ghi chú đã ghim</string>
     <string name="widget_preview_quote">Bí quyết để tiến lên là bắt đầu.</string>
     <string name="widget_preview_weekend_trip">Chuyến đi cuối tuần</string>
     <string name="widget_preview_packing">Đồ cần mang</string>

@@ -88,6 +88,10 @@
     <string name="notification_channel_app_updates_description">Emberr\'in yeni bir sürümü çıktığında size haber verir</string>
     <string name="notification_update_available">Emberr %1$s çıktı</string>
     <string name="notification_update_tap_to_download">GitHub\'dan indirmek için dokunun.</string>
+    <string name="notification_channel_pinned_notes">Sabitlenmiş notlar</string>
+    <string name="notification_unpin">Sabitlemeyi kaldır</string>
+    <string name="notification_untitled_note">Adsız</string>
+    <string name="notification_pinned_note">Sabitlenmiş not</string>
     <string name="widget_preview_quote">İlerlemenin sırrı başlamaktır.</string>
     <string name="widget_preview_weekend_trip">Hafta sonu gezisi</string>
     <string name="widget_preview_packing">Bavul hazırlığı</string>

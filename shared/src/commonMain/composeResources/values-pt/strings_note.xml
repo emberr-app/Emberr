@@ -34,6 +34,8 @@
     <string name="note_note_width">Largura da nota</string>
     <string name="note_unfavorite">Desfavoritar</string>
     <string name="note_favorite">Favoritar</string>
+    <string name="note_pin_notification">Fixar notificação</string>
+    <string name="note_unpin_notification">Desafixar notificação</string>
     <string name="note_open_as_sticky_note">Abrir como nota adesiva</string>
     <string name="note_export_note">Exportar nota</string>
     <string name="note_copy_text">Copiar texto</string>
