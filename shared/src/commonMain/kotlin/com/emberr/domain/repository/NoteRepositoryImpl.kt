@@ -1728,7 +1728,7 @@ class NoteRepositoryImpl(
     override suspend fun deleteEventBlocks(blockIds: Set<String>): List<String> =
         withContext(Dispatchers.IO) {
             if (blockIds.isEmpty()) return@withContext emptyList()
-            deleteEventTasks { calendarTaskDao.getTasksOutsideTrashAcrossSpaces().filter { task -> task.blockId in blockIds } }
+            deleteEventTasks { calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpaces().filter { task -> task.blockId in blockIds } }
         }
 
     private suspend fun deleteEventTasks(findEventsToDelete: suspend () -> List<CalendarTaskEntity>): List<String> {
@@ -1751,7 +1751,7 @@ class NoteRepositoryImpl(
     }
 
     private suspend fun eventsInCategory(categoryId: String?): List<CalendarTaskEntity> {
-        val events = calendarTaskDao.getTasksOutsideTrashAcrossSpaces().filter { task -> task.reminderTimestamp != null }
+        val events = calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpaces().filter { task -> task.reminderTimestamp != null }
         if (categoryId != null) return events.filter { task -> task.categoryId == categoryId }
         val existingCategoryIds = categoryDao.getAllCategoriesOnce(ACCOUNT_SPACE_ID).map { it.categoryId }.toSet()
         return events.filter { task -> task.categoryId == null || task.categoryId !in existingCategoryIds }
@@ -2724,7 +2724,7 @@ class NoteRepositoryImpl(
         val monthStart = LocalDate(year, month, 1)
         val monthEnd = monthStart.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
         return combine(
-            calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow(),
+            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
             calendarEventExceptionDao.getAllExceptionsFlow()
         ) { tasks, exceptions -> expandOccurrences(tasks, exceptions, monthStart, monthEnd) }
     }
@@ -2732,7 +2732,7 @@ class NoteRepositoryImpl(
     override fun getCalendarTasksForDate(dateString: String): Flow<List<CalendarTaskEntity>> {
         val date = LocalDate.parse(dateString)
         return combine(
-            calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow(),
+            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
             calendarEventExceptionDao.getAllExceptionsFlow()
         ) { tasks, exceptions -> expandOccurrences(tasks, exceptions, date, date) }
     }
@@ -2741,17 +2741,23 @@ class NoteRepositoryImpl(
         val startDate = LocalDate.parse(startDateString)
         val endDate = LocalDate.parse(endDateString)
         return combine(
-            calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow(),
+            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
             calendarEventExceptionDao.getAllExceptionsFlow()
         ) { tasks, exceptions -> expandOccurrences(tasks, exceptions, startDate, endDate) }
     }
 
     override fun getAllTasksFlow(): Flow<List<CalendarTaskEntity>> =
-        calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow()
+        calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow()
 
     override fun getTasksWithCurrentRepeatDays(today: LocalDate): Flow<List<CalendarTaskEntity>> =
+        tasksWithCurrentRepeatDays(calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(), today)
+
+    override fun getTasksWithCurrentRepeatDaysInActiveSpaceAndAccount(today: LocalDate): Flow<List<CalendarTaskEntity>> =
+        tasksWithCurrentRepeatDays(inActiveSpaceAndAccount { calendarTaskDao.getTasksOutsideTrashAndTemplatesInSpacesFlow(it) }, today)
+
+    private fun tasksWithCurrentRepeatDays(tasksFlow: Flow<List<CalendarTaskEntity>>, today: LocalDate): Flow<List<CalendarTaskEntity>> =
         combine(
-            calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow(),
+            tasksFlow,
             calendarEventExceptionDao.getAllExceptionsFlow()
         ) { tasks, exceptions ->
             val lastSearchedDay = today.plus(daysSearchedForNextRepeatDay, DateTimeUnit.DAY)
@@ -2769,7 +2775,7 @@ class NoteRepositoryImpl(
 
     override fun getCalendarTasksForSearch(today: LocalDate): Flow<List<CalendarTaskEntity>> =
         combine(
-            calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow(),
+            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
             calendarEventExceptionDao.getAllExceptionsFlow()
         ) { tasks, exceptions ->
             val exceptionsByKey = exceptions.associateBy { it.blockId to it.occurrenceDate }
@@ -2880,7 +2886,7 @@ class NoteRepositoryImpl(
 
     private suspend fun pastEventMarks(markAsDone: Boolean): PastEventMarks =
         PastEventMarking.plan(
-            tasks = calendarTaskDao.getTasksOutsideTrashAcrossSpaces(),
+            tasks = calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpaces(),
             exceptions = calendarEventExceptionDao.getAllExceptions(),
             markAsDone = markAsDone,
             now = Instant.fromEpochMilliseconds(System.currentTimeMillis())
@@ -3289,7 +3295,7 @@ class NoteRepositoryImpl(
         return newBlockId
     }
 
-    override fun getIncompleteTasksCount(): Flow<Int> = noteDao.getIncompleteTasksCount()
+    override fun getIncompleteTasksCount(): Flow<Int> = inActiveSpaceAndAccount { noteDao.getIncompleteTasksCount(it) }
 
     private suspend fun syncMediaReferences(noteId: String, blocks: List<NoteBlock>) {
         mediaReferenceDao.deleteByNoteId(noteId)

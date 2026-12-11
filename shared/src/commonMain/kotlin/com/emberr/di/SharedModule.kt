@@ -366,7 +366,8 @@ val sharedModule = module {
         com.emberr.presentation.home.overview.tasks.TasksViewModel(
             repository = get(),
             reminderScheduler = get(),
-            spaceRepository = get()
+            spaceRepository = get(),
+            activeSpaceStore = get()
         )
     }
     viewModel {

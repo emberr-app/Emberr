@@ -28,7 +28,7 @@ class CalendarAgendaWidgetCoordinator(
         coordinatorScope.launch {
             try {
                 combine(
-                    calendarTaskDao.getTasksOutsideTrashAcrossSpacesFlow().distinctUntilChanged(),
+                    calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow().distinctUntilChanged(),
                     widgetBirthdays.changes()
                 ) { tasks, _ -> tasks }
                     .debounce(agendaSettleDelayMillis)

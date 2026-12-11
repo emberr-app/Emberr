@@ -317,7 +317,7 @@ class EmberrBackupImporterTest {
         assertEquals("local-work", (liveBlocksAfterFirstImport.last() as CheckboxBlock).categoryId)
         assertEquals(listOf("local-day"), appDatabase.noteDao().getAllNotesForBackup().map { it.noteId })
         assertEquals(listOf("local-work"), dao.getAllCategoriesIncludingDeleted().map { it.categoryId })
-        assertEquals(2, appDatabase.calendarTaskDao().getTasksOutsideTrashAcrossSpaces().count { it.text == "Dentist" })
+        assertEquals(2, appDatabase.calendarTaskDao().getTasksOutsideTrashAndTemplatesAcrossSpaces().count { it.text == "Dentist" })
     }
 
     private fun NoteBlock.textOrNull(): String? = (this as? TextBlock)?.text ?: (this as? CheckboxBlock)?.text
