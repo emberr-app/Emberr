@@ -28,6 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -203,10 +211,9 @@ fun WindowScope.EmberrWindowFrame(
                 drawWindowShadow(frameSize.cornerRadius.toPx(), shadowStrength)
             }
         }
-        PaperTextureBox(modifier = Modifier.fillMaxSize().clip(frameShape), propagateMinConstraints = true) {
+        PaperTextureBox(modifier = Modifier.fillMaxSize().roundCornersWithoutEdgeBleed(frameShape), propagateMinConstraints = true) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                shape = frameShape,
                 color = MaterialTheme.colorScheme.background,
                 shadowElevation = EmberrShadowElevation.None
             ) {
@@ -508,6 +515,24 @@ private fun DrawScope.drawCloseGlyph(color: Color) {
     drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), stroke, StrokeCap.Round)
     drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), stroke, StrokeCap.Round)
 }
+
+private fun Modifier.roundCornersWithoutEdgeBleed(shape: Shape): Modifier =
+    if (shape == RectangleShape) {
+        this
+    } else {
+        graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithCache {
+                val areaOutsideShape = Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(Rect(Offset.Zero, size))
+                    addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache))
+                }
+                onDrawWithContent {
+                    drawContent()
+                    drawPath(areaOutsideShape, Color.Black, blendMode = BlendMode.DstOut)
+                }
+            }
+    }
 
 private fun DrawScope.drawWindowShadow(cornerRadius: Float, strength: Float) {
     drawBlurredRoundedRect(cornerRadius, EmberrWindowShadow.AmbientBlur, EmberrWindowShadow.AmbientDrop, EmberrWindowShadow.AmbientAlpha * strength)
