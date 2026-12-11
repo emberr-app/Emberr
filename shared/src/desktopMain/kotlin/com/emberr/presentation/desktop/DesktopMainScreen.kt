@@ -238,6 +238,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 private val PANEL_PADDING = 16.dp
 private val PANEL_TOP_MARGIN = 12.dp
 private val DesktopPanelShape = RoundedCornerShape(18.dp)
+private const val PEEK_SIDEBAR_BLUR_Z_INDEX = 10f
 
 // Right-panel state. Replaces Home's boolean flags.
 sealed interface DetailPane {
@@ -2245,6 +2246,7 @@ fun DesktopMainScreen(
                             .width(panelWidth)
                             .fillMaxHeight()
                             .clip(DesktopPanelShape)
+                            .hazeSource(hazeState, zIndex = PEEK_SIDEBAR_BLUR_Z_INDEX)
                             .emberrBlur(
                                 hazeState,
                                 EmberrBlur.Thick.copy(
