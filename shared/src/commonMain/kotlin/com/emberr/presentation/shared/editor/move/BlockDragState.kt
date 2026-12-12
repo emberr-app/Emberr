@@ -47,6 +47,7 @@ import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.editor.ColumnRowItem
+import com.emberr.presentation.shared.editor.DesktopExtraBlockPadding
 import com.emberr.presentation.shared.editor.EditorListItems
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
@@ -59,9 +60,9 @@ private const val DraggedCopyAlpha = 0.55f
 private const val MovedBlockFadeMillis = 150
 private const val DropIntoBlockHighlightAlphaInDarkTheme = 0.15f
 private const val DropIntoBlockHighlightAlphaInLightTheme = 0.1f
-private val DropIntoBlockHighlightInset = 8.dp + if (isDesktopPlatform) 16.dp else 0.dp
+private val DropIntoBlockHighlightInset = 8.dp + DesktopExtraBlockPadding
 private val CountBadgeMostRoomAbove = 8.dp
-private val CountBadgeGapFromBlockEnd = BlockTextInsetAtNoIndent + if (isDesktopPlatform) 16.dp else 0.dp
+private val CountBadgeGapFromBlockEnd = BlockTextInsetAtNoIndent + DesktopExtraBlockPadding
 
 private class ScrollAnchor(
     val blockIdKeptInPlace: String?,

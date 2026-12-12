@@ -12,10 +12,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
-import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.editor.DesktopExtraBlockPadding
 
 internal val BlockIndentStep = 28.dp
-internal val BlockTextInsetAtNoIndent = 16.dp + if (isDesktopPlatform) 16.dp else 0.dp
+internal val BlockTextInsetAtNoIndent = 16.dp + DesktopExtraBlockPadding
 private val DropLineThickness = 2.dp
 
 sealed interface BlockDropLinePlace {

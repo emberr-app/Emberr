@@ -33,6 +33,7 @@ import com.emberr.domain.model.textColorNameOrNull
 import com.emberr.domain.model.textAlignmentOrNull
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.ui.theme.LocalEmberrFontStyle
 import com.emberr.ui.theme.fontFamilyFor
 import com.emberr.ui.theme.noteHighlightColorFor
@@ -133,7 +134,9 @@ internal fun RowScope.blockContentModifier(block: NoteBlock): Modifier {
     val quoteAccentColor = Color(0xFFFFD54F)
     return if (block is CodeBlock) {
         Modifier.weight(1f).padding(horizontal = 4.dp)
-            .background(MaterialTheme.colorScheme.surface, DefaultBlockShape).padding(16.dp)
+            .background(MaterialTheme.colorScheme.surface, DefaultBlockShape)
+            .outlinedInsideCallout(DefaultBlockShape)
+            .padding(16.dp)
     } else if (block is QuoteBlock) {
         Modifier.weight(1f).padding(horizontal = 4.dp).drawBehind {
             drawLine(color = quoteAccentColor, start = Offset(0f, 0f), end = Offset(0f, size.height), strokeWidth = 2.dp.toPx())

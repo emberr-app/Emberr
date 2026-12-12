@@ -75,6 +75,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
@@ -114,6 +115,8 @@ import com.emberr.presentation.shared.editor.blockViews.callout.displayName
 import com.emberr.presentation.shared.editor.blockViews.code.CodeBlockHeader
 import com.emberr.presentation.shared.editor.blockViews.code.codeBlockLinesModifier
 import com.emberr.presentation.shared.editor.blockViews.code.rememberCodeHighlighting
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseTitleLineHeight
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseVerticalPadding
 import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
 import com.emberr.presentation.shared.editor.formatting.TextAndBackgroundColorCircles
@@ -140,6 +143,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
+import com.emberr.presentation.shared.editor.selection.BlockSelectionHorizontalPadding
 import com.emberr.presentation.shared.editor.selection.BlockSelectionOverlay
 import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminderPickerDialogs
 import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminderRow
@@ -175,6 +179,7 @@ import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 
 val DefaultBlockShape = RoundedCornerShape(12.dp)
+val DesktopExtraBlockPadding = if (isDesktopPlatform) 16.dp else 0.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -210,6 +215,8 @@ fun NoteBlockItem(
     onShiftClick: ((String) -> Unit)? = null,
     trailingLabel: String? = null,
     blockButtons: (@Composable (placement: Modifier) -> Unit)? = null,
+    blockButtonsContentStart: Dp? = null,
+    selectionTintDrawnByCallout: Boolean = false,
 ) {
     val density = LocalDensity.current
     val focusRequester = remember { FocusRequester() }
@@ -300,9 +307,8 @@ fun NoteBlockItem(
         backgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
     )
 
-    val desktopExtraPadding = if (isDesktopPlatform) 16.dp else 0.dp
-    val startPadding = blockStartPadding(block, displayedIndentationLevel, desktopExtraPadding)
-    val endPadding = blockEndPadding(block, desktopExtraPadding)
+    val startPadding = blockStartPadding(block, displayedIndentationLevel, DesktopExtraBlockPadding)
+    val endPadding = blockEndPadding(block, DesktopExtraBlockPadding)
 
     val isSlashMenuActiveHere = isDesktopPlatform && isActiveBlock && showSlashMenu
     val isNoteLinkMenuActiveHere = isDesktopPlatform && isActiveBlock && showNoteLinkMenu
@@ -704,9 +710,9 @@ fun NoteBlockItem(
 
         BlockSelectionOverlay(
             blockId = block.id,
-            isSelected = isSelected,
+            isSelected = isSelected && !selectionTintDrawnByCallout,
             inSelectionMode = inSelectionMode,
-            horizontalPadding = 8.dp + desktopExtraPadding,
+            horizontalPadding = BlockSelectionHorizontalPadding,
             onToggleSelection = { actions.onToggleSelection(block.id) }
         )
 
@@ -714,12 +720,14 @@ fun NoteBlockItem(
             val firstTextLineHeight = textLayoutResult
                 ?.takeIf { isTextBased && block !is CodeBlock && it.lineCount > 0 }
                 ?.let { with(density) { it.getLineBottom(0).toDp() } }
+            val isDatabase = block is DatabaseBlock
             blockButtons(
                 Modifier
                     .inBlockGutter(
-                        contentStart = startPadding + blockBackgroundSideRoom(background),
-                        firstLineTop = internalVerticalPadding + blockBackgroundTopRoom(background),
-                        firstLineHeight = firstTextLineHeight
+                        contentStart = blockButtonsContentStart ?: (startPadding + blockBackgroundSideRoom(background)),
+                        firstLineTop = internalVerticalPadding + blockBackgroundTopRoom(background) +
+                            if (isDatabase) DatabaseVerticalPadding else 0.dp,
+                        firstLineHeight = if (isDatabase) with(density) { DatabaseTitleLineHeight.toDp() } else firstTextLineHeight
                     )
                     .onPlaced { coordinates -> blockButtonsBounds = coordinates.boundsInParent() }
             )

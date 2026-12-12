@@ -130,6 +130,7 @@ fun DailyScreen(
     val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
+    val highlightedBlockIds by viewModel.selectedBlockIdsWithEverythingInside.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
     val selectionRequest by viewModel.selectionRequest.collectAsState()
     val loadedDateString by viewModel.loadedDateString.collectAsState()
@@ -430,8 +431,9 @@ fun DailyScreen(
                             topBarClearancePx = with(density) { editorTopContentPadding.toPx() },
                             listState = pageListState,
                             selectedBlockIds = selectedBlockIds,
+                            highlightedBlockIds = highlightedBlockIds,
                             onClearSelection = { viewModel.clearSelection() },
-                            onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                            onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                             onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
                             mobileMenuState = mobileMenuState,
                             onMobileMenuStateChange = onMobileMenuStateChange,
@@ -509,11 +511,11 @@ fun DailyScreen(
                     },
                     onCut = {
                         clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
-                        viewModel.deleteSelectedBlocksWithHiddenChildren()
+                        viewModel.deleteSelectedBlocksWithEverythingInside()
                     },
                     onAddBlockAbove = { viewModel.addBlockAboveSelection() },
                     onAddBlockBelow = { viewModel.addBlockBelowSelection() },
-                    onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                    onDelete = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                     onTogglePin = { sharedEditorActions.onTogglePin() },
                     isSelectionPinned = isSelectionPinned,
                     selectedBlocks = selectedBlocksList,

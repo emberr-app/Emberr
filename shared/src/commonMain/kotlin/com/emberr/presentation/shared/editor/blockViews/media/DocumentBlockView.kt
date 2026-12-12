@@ -30,6 +30,7 @@ import com.emberr.domain.sync.MediaRetryCoordinator
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.circle_x
 import emberr.shared.generated.resources.document_text_12
@@ -83,6 +84,7 @@ fun DocumentBlockView(
                 .defaultMinSize(minHeight = 52.dp)
                 .clip(DefaultBlockShape)
                 .background(MaterialTheme.colorScheme.surface)
+                .outlinedInsideCallout(DefaultBlockShape)
                 .combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -114,6 +116,7 @@ fun DocumentBlockView(
                 .padding(vertical = 4.dp)
                 .clip(DefaultBlockShape)
                 .background(MaterialTheme.colorScheme.surface)
+                .outlinedInsideCallout(DefaultBlockShape)
                 .combinedClickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

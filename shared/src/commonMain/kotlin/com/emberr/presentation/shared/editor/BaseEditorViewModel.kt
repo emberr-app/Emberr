@@ -66,6 +66,7 @@ import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.backgroundColorNameOrNull
 import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.idsWithEverythingInside
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.model.MovieDetails
@@ -86,6 +87,7 @@ import com.emberr.domain.model.withBlockColorsOf
 import com.emberr.domain.model.withTextColor
 import com.emberr.domain.model.withHighlight
 import com.emberr.domain.model.withId
+import com.emberr.domain.model.withIndentationShiftedWithEverythingInside
 import com.emberr.domain.model.withInlineSpans
 import com.emberr.domain.model.withPin
 import com.emberr.domain.model.withTextAlignment
@@ -343,6 +345,9 @@ abstract class BaseEditorViewModel(
 
     protected val _selectedBlockIds = MutableStateFlow<Set<String>>(emptySet())
     val selectedBlockIds: StateFlow<Set<String>> = _selectedBlockIds.asStateFlow()
+    val selectedBlockIdsWithEverythingInside: StateFlow<Set<String>> =
+        combine(_selectedBlockIds, _blocks) { selectedIds, allBlocks -> allBlocks.idsWithEverythingInside(selectedIds) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     protected val _pendingRecurringDeletion = MutableStateFlow<PendingRecurringDeletion?>(null)
     val pendingRecurringDeletion: StateFlow<PendingRecurringDeletion?> = _pendingRecurringDeletion.asStateFlow()
@@ -1715,15 +1720,7 @@ abstract class BaseEditorViewModel(
 
     fun adjustIndentation(increment: Boolean) {
         val id = currentlyFocusedBlockId ?: return
-        val now = System.currentTimeMillis()
-        modifyBlocks { list ->
-            val lowestLevel = list.lowestIndentationLevelFor(id)
-            mapBlockById(list, id) { b ->
-                val newLevel = if (increment) b.indentationLevel + 1 else maxOf(lowestLevel, b.indentationLevel - 1)
-                withIndentation(b, newLevel, now)
-            }
-        }
-        scheduleAutosave()
+        adjustIndentationOfBlocks(setOf(id), increment)
     }
 
     fun canMoveBlock(blockId: String): Boolean = !isVirtualOccurrence(blockId)
@@ -1763,11 +1760,7 @@ abstract class BaseEditorViewModel(
         if (ids.isEmpty()) return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
-            list.map { b ->
-                if (b.id !in ids) return@map b
-                val newLevel = if (increment) b.indentationLevel + 1 else maxOf(list.lowestIndentationLevelFor(b.id), b.indentationLevel - 1)
-                withIndentation(b, newLevel, now)
-            }
+            list.withIndentationShiftedWithEverythingInside(ids, increment, list::lowestIndentationLevelFor, now)
         }
         scheduleAutosave()
     }
@@ -1804,13 +1797,14 @@ abstract class BaseEditorViewModel(
                     mutable[idx] = updatedText
 
                     val newId = UUID.randomUUID().toString()
+                    val place = placeForNewBlockBelow(mutable, idx)
                     val newBlock = when (type) {
-                        "divider_solid" -> SolidDividerBlock(id = newId, indentationLevel = b.indentationLevel, updatedAt = now)
-                        "divider_dots" -> ThreeDotDividerBlock(id = newId, indentationLevel = b.indentationLevel, updatedAt = now)
-                        "voice" -> VoiceBlock(id = newId, indentationLevel = b.indentationLevel, updatedAt = now)
+                        "divider_solid" -> SolidDividerBlock(id = newId, indentationLevel = place.indentationLevel, updatedAt = now)
+                        "divider_dots" -> ThreeDotDividerBlock(id = newId, indentationLevel = place.indentationLevel, updatedAt = now)
+                        "voice" -> VoiceBlock(id = newId, indentationLevel = place.indentationLevel, updatedAt = now)
                         else -> b
                     }
-                    mutable.add(idx + 1, newBlock.withPin(b.isPinned, now))
+                    mutable.add(place.index, newBlock.withPin(b.isPinned, now))
                 } else {
                     val inheritedAlignment = b.textAlignmentOrNull() ?: TextAlignment.LEFT
                     val inheritedSpans = shiftSpansForEdit(b.inlineSpansOrEmpty(), rawText, cleanedText)
@@ -1845,7 +1839,7 @@ abstract class BaseEditorViewModel(
             "number" -> NumberedListBlock(id, text, 1, b.indentationLevel, inheritedAlignment, spans, updatedAt = now)
             "toggle" -> ToggleBlock(id, text, true, b.indentationLevel, inheritedAlignment, spans, updatedAt = now)
             "callout" -> CalloutBlock(id, text, indentationLevel = b.indentationLevel, textAlignment = inheritedAlignment, inlineSpans = spans, updatedAt = now)
-            "code" -> CodeBlock(id, text, textAlignment = inheritedAlignment, updatedAt = now)
+            "code" -> CodeBlock(id, text, indentationLevel = b.indentationLevel, textAlignment = inheritedAlignment, updatedAt = now)
             "voice" -> VoiceBlock(id, indentationLevel = b.indentationLevel, updatedAt = now)
             "divider_solid" -> SolidDividerBlock(id = id, indentationLevel = b.indentationLevel, updatedAt = now)
             "divider_dots" -> ThreeDotDividerBlock(id = id, indentationLevel = b.indentationLevel, updatedAt = now)
@@ -1878,7 +1872,8 @@ abstract class BaseEditorViewModel(
                     spliceAtBlock(list, blockId) { mutable, idx ->
                         val b = mutable[idx]
                         mutable[idx] = SolidDividerBlock(id = blockId, indentationLevel = b.indentationLevel, updatedAt = now).withPin(b.isPinned, now)
-                        mutable.add(idx + 1, TextBlock(newTextBlockId, "", b.indentationLevel, updatedAt = now).withPin(b.isPinned, now))
+                        val place = placeForNewBlockBelow(mutable, idx)
+                        mutable.add(place.index, TextBlock(newTextBlockId, "", place.indentationLevel, updatedAt = now).withPin(b.isPinned, now))
                     }
                 }
                 _focusRequest.value = FocusRequest(id = newTextBlockId)
@@ -1944,7 +1939,7 @@ abstract class BaseEditorViewModel(
                     "number" -> NumberedListBlock(b.id, text, 1, b.indentationLevel, alignment, spans, updatedAt = now)
                     "toggle" -> ToggleBlock(b.id, text, true, b.indentationLevel, alignment, spans, updatedAt = now)
                     "callout" -> CalloutBlock(b.id, text, indentationLevel = b.indentationLevel, textAlignment = alignment, inlineSpans = spans, updatedAt = now)
-                    "code" -> CodeBlock(b.id, text, textAlignment = alignment, updatedAt = now)
+                    "code" -> CodeBlock(b.id, text, indentationLevel = b.indentationLevel, textAlignment = alignment, updatedAt = now)
                     else -> b
                 }
                 newBlock.withPin(b.isPinned, now).withBlockColorsOf(b, now)
@@ -1993,7 +1988,7 @@ abstract class BaseEditorViewModel(
     private fun leaveCodeBlock(codeBlock: CodeBlock) {
         val shownBlocks = visibleBlocks.value
         val blockBelow = shownBlocks.getOrNull(shownBlocks.indexOfFirst { it.id == codeBlock.id } + 1)
-        val emptyLineBelow = (blockBelow as? TextBlock)?.takeIf { it.text.isEmpty() && it.indentationLevel == codeBlock.indentationLevel }
+        val emptyLineBelow = (blockBelow as? TextBlock)?.takeIf { it.text.isEmpty() && it.indentationLevel >= codeBlock.indentationLevel }
         if (emptyLineBelow != null) {
             _focusRequest.value = FocusRequest(id = emptyLineBelow.id)
             return
@@ -2002,7 +1997,8 @@ abstract class BaseEditorViewModel(
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
             spliceAtBlock(list, codeBlock.id) { mutable, idx ->
-                mutable.add(idx + 1, TextBlock(id = newId, text = "", indentationLevel = codeBlock.indentationLevel, isPinned = codeBlock.isPinned, updatedAt = now))
+                val place = placeForNewBlockBelow(mutable, idx)
+                mutable.add(place.index, TextBlock(id = newId, text = "", indentationLevel = place.indentationLevel, isPinned = codeBlock.isPinned, updatedAt = now))
             }
         }
         _focusRequest.value = FocusRequest(id = newId)
@@ -2386,16 +2382,16 @@ abstract class BaseEditorViewModel(
     fun selectBlocks(ids: Set<String>) { _selectedBlockIds.value = ids }
     fun selectAllBlocks() { _selectedBlockIds.value = blocksShownInEditor(_blocks.value).map { it.id }.toSet() }
 
-    fun selectedBlocksWithHiddenChildren(): List<NoteBlock> {
-        val selectedIds = _selectedBlockIds.value
-        val idsToCopy = selectedIds + selectedIds.flatMap { id -> hiddenChildrenOf(id).map { it.id } }
-        return _blocks.value.filter { it.id in idsToCopy }
+    private fun selectedBlocksWithEverythingInside(): List<NoteBlock> {
+        val allBlocks = _blocks.value
+        val idsWithInsides = allBlocks.idsWithEverythingInside(_selectedBlockIds.value)
+        return allBlocks.filter { it.id in idsWithInsides }
     }
 
-    fun selectedBlocksToCopy(): List<NoteBlock> = _blocks.value.copiedWithWholeColumnRowsKept(selectedBlocksWithHiddenChildren())
+    fun selectedBlocksToCopy(): List<NoteBlock> = _blocks.value.copiedWithWholeColumnRowsKept(selectedBlocksWithEverythingInside())
 
-    fun deleteSelectedBlocksWithHiddenChildren() {
-        _selectedBlockIds.value = selectedBlocksWithHiddenChildren().map { it.id }.toSet()
+    fun deleteSelectedBlocksWithEverythingInside() {
+        _selectedBlockIds.value = selectedBlocksWithEverythingInside().map { it.id }.toSet()
         deleteSelectedBlocks()
     }
 
@@ -2702,7 +2698,8 @@ abstract class BaseEditorViewModel(
             spliceAtBlock(list, selected.last()) { mutable, idx ->
                 val targetLevel = mutable[idx].indentationLevel
                 val targetAlignment = mutable[idx].textAlignmentOrNull() ?: TextAlignment.LEFT
-                mutable.add(idx + 1, TextBlock(id = UUID.randomUUID().toString(), text = "", indentationLevel = targetLevel, textAlignment = targetAlignment, updatedAt = now))
+                val indexAfterChildren = mutable.descendantIndexRangeOf(idx).last + 1
+                mutable.add(indexAfterChildren, TextBlock(id = UUID.randomUUID().toString(), text = "", indentationLevel = targetLevel, textAlignment = targetAlignment, updatedAt = now))
             }
         }
         clearSelection()
@@ -3166,15 +3163,16 @@ abstract class BaseEditorViewModel(
                 spliceAtBlock(list, blockId) { mutable, index ->
                     val currentBlock = mutable[index]
                     val replacesEmptyLine = currentBlock is TextBlock && currentBlock.text.isEmpty()
+                    val placeBelow = placeForNewBlockBelow(mutable, index)
                     val imageBlock = ImageBlock(
                         id = if (replacesEmptyLine) currentBlock.id else UUID.randomUUID().toString(),
                         localFilePath = localFileName,
-                        indentationLevel = currentBlock.indentationLevel,
+                        indentationLevel = if (replacesEmptyLine) currentBlock.indentationLevel else placeBelow.indentationLevel,
                         isPinned = currentBlock.isPinned,
                         updatedAt = now
                     )
                     pastedBlockId = imageBlock.id
-                    if (replacesEmptyLine) mutable[index] = imageBlock else mutable.add(index + 1, imageBlock)
+                    if (replacesEmptyLine) mutable[index] = imageBlock else mutable.add(placeBelow.index, imageBlock)
                 }
             }
             pastedBlockId?.let { _focusRequest.value = FocusRequest(id = it) }
@@ -3393,18 +3391,23 @@ abstract class BaseEditorViewModel(
         val newId = UUID.randomUUID().toString()
         modifyBlocks { list ->
             spliceAtBlock(list, id) { mutable, idx ->
-                val block = mutable[idx]
-                val childIndices = mutable.descendantIndexRangeOf(idx)
-                val hidesChildren = block.hidesItsChildren()
-                val insertIndex = if (hidesChildren) childIndices.last + 1 else idx + 1
-                val firstShownChildIndex = if (hidesChildren) null else childIndices.firstOrNull { !mutable[it].isDeleted }
-                val indent = firstShownChildIndex?.let { mutable[it].indentationLevel } ?: block.indentationLevel
-                val alignment = block.textAlignmentOrNull() ?: TextAlignment.LEFT
-                mutable.add(insertIndex, TextBlock(id = newId, text = "", indentationLevel = indent, textAlignment = alignment, updatedAt = now))
+                val place = placeForNewBlockBelow(mutable, idx)
+                val alignment = mutable[idx].textAlignmentOrNull() ?: TextAlignment.LEFT
+                mutable.add(place.index, TextBlock(id = newId, text = "", indentationLevel = place.indentationLevel, textAlignment = alignment, updatedAt = now))
             }
         }
         _focusRequest.value = FocusRequest(id = newId)
         scheduleAutosave()
+    }
+
+    private class PlaceForNewBlock(val index: Int, val indentationLevel: Int)
+
+    private fun placeForNewBlockBelow(blocks: List<NoteBlock>, blockIndex: Int): PlaceForNewBlock {
+        val block = blocks[blockIndex]
+        val childIndices = blocks.descendantIndexRangeOf(blockIndex)
+        if (block.hidesItsChildren()) return PlaceForNewBlock(childIndices.last + 1, block.indentationLevel)
+        val firstShownChild = childIndices.firstOrNull { !blocks[it].isDeleted }?.let { blocks[it] }
+        return PlaceForNewBlock(blockIndex + 1, firstShownChild?.indentationLevel ?: block.indentationLevel)
     }
 
     fun createLinkedNote(title: String): String {

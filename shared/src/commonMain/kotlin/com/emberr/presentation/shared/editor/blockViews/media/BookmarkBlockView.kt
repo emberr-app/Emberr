@@ -58,6 +58,9 @@ import com.emberr.presentation.shared.components.emberrBlur
 import com.emberr.presentation.shared.components.emberrBorder
 import com.emberr.presentation.shared.components.shownBookmarkTitle
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.callout.InsideCalloutOutlineAlpha
+import com.emberr.presentation.shared.editor.blockViews.callout.LocalIsInsideCallout
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -110,6 +113,7 @@ fun BookmarkBlockView(
                     .fillMaxWidth()
                     .clip(DefaultBlockShape)
                     .background(MaterialTheme.colorScheme.surface)
+                    .outlinedInsideCallout(DefaultBlockShape)
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -158,7 +162,11 @@ fun BookmarkBlockView(
                 .fillMaxWidth()
                 .clip(DefaultBlockShape)
                 .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f), DefaultBlockShape)
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outline.copy(alpha = if (LocalIsInsideCallout.current) InsideCalloutOutlineAlpha else 0.1f),
+                    DefaultBlockShape
+                )
 
             val textContent = @Composable { modifier: Modifier ->
                 Column(

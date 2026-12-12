@@ -19,16 +19,16 @@ class CalloutFramesTest {
 
         assertEquals(
             listOf(
-                listOf(CalloutFrame(CalloutType.INFO, 0, 0, isFirstRow = true, isLastRow = false)),
+                listOf(CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = true, isLastRow = false)),
                 listOf(
-                    CalloutFrame(CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = false),
-                    CalloutFrame(CalloutType.BUG, 0, 1, isFirstRow = true, isLastRow = false)
+                    CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = false),
+                    CalloutFrame("inner", CalloutType.BUG, 0, 1, isFirstRow = true, isLastRow = false)
                 ),
                 listOf(
-                    CalloutFrame(CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = false),
-                    CalloutFrame(CalloutType.BUG, 0, 1, isFirstRow = false, isLastRow = true)
+                    CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = false),
+                    CalloutFrame("inner", CalloutType.BUG, 0, 1, isFirstRow = false, isLastRow = true)
                 ),
-                listOf(CalloutFrame(CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = true))
+                listOf(CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = true))
             ),
             calloutFramesByRow(blocks)
         )
