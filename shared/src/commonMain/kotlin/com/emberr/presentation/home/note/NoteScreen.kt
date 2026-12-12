@@ -284,6 +284,7 @@ fun NoteScreen(
     val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
     val noteTitle by viewModel.noteTitle.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
+    val highlightedBlockIds by viewModel.selectedBlockIdsWithEverythingInside.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
     val selectionRequest by viewModel.selectionRequest.collectAsState()
     val noteIcon by viewModel.noteIcon.collectAsState()
@@ -567,8 +568,9 @@ fun NoteScreen(
                         selectionRequest = selectionRequest,
                         topBarClearancePx = topBarBottomPx,
                         selectedBlockIds = selectedBlockIds,
+                        highlightedBlockIds = highlightedBlockIds,
                         onClearSelection = { viewModel.clearSelection() },
-                        onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                        onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                         onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
                         onSelectBlocks = { viewModel.selectBlocks(it) },
                         selectionMenuContent = { closeMenu ->
@@ -581,9 +583,9 @@ fun NoteScreen(
                                 },
                                 onCut = {
                                     clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
-                                    viewModel.deleteSelectedBlocksWithHiddenChildren()
+                                    viewModel.deleteSelectedBlocksWithEverythingInside()
                                 },
-                                onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                                onDelete = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                                 onSelectAll = { viewModel.selectAllBlocks() },
                                 onClearSelection = { viewModel.clearSelection() },
                                 selectedBlocks = selectedBlocksList,
@@ -914,11 +916,11 @@ fun NoteScreen(
                         },
                         onCut = {
                             clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
-                            viewModel.deleteSelectedBlocksWithHiddenChildren()
+                            viewModel.deleteSelectedBlocksWithEverythingInside()
                         },
                         onAddBlockAbove = { viewModel.addBlockAboveSelection() },
                         onAddBlockBelow = { viewModel.addBlockBelowSelection() },
-                        onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                        onDelete = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                         onTogglePin = { viewModel.togglePinSelectedBlocks() },
                         isSelectionPinned = isSelectionPinned,
                         selectedBlocks = selectedBlocksList,

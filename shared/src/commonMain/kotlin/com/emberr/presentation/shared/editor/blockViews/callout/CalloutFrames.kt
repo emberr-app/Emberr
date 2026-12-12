@@ -7,13 +7,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.NoteBlock
-import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.editor.DesktopExtraBlockPadding
 
 data class CalloutFrame(
+    val calloutBlockId: String,
     val calloutType: CalloutType,
     val displayedIndentationLevel: Int,
     val nestingDepth: Int,
@@ -28,6 +30,8 @@ private val CalloutFrameEndGap = 4.dp
 private val CalloutContentSidePadding = 24.dp
 private val CalloutContentEdgePadding = 16.dp
 private val CalloutHeaderToBodyGap = 10.dp
+private val BlockButtonsGapBeforeCalloutFrame = 4.dp
+private val CalloutFrameSideInsetOnThisPlatform = CalloutFrameSideInset + DesktopExtraBlockPadding
 
 fun calloutFramesByRow(blocks: List<NoteBlock>): List<List<CalloutFrame>> {
     val framesByRow = List(blocks.size) { mutableListOf<CalloutFrame>() }
@@ -38,6 +42,7 @@ fun calloutFramesByRow(blocks: List<NoteBlock>): List<List<CalloutFrame>> {
         val enclosingCalloutCount = framesByRow[firstRow].size
         for (row in firstRow..lastRow) {
             framesByRow[row] += CalloutFrame(
+                calloutBlockId = block.id,
                 calloutType = block.calloutType,
                 displayedIndentationLevel = block.indentationLevel - enclosingCalloutCount,
                 nestingDepth = enclosingCalloutCount,
@@ -54,7 +59,7 @@ fun displayedIndentationLevelOf(block: NoteBlock, frames: List<CalloutFrame>): I
 
 fun Modifier.drawCalloutFrames(frames: List<CalloutFrame>, surfaceColor: Color): Modifier {
     if (frames.isEmpty()) return this
-    val sideInset = CalloutFrameSideInset + if (isDesktopPlatform) 16.dp else 0.dp
+    val sideInset = CalloutFrameSideInsetOnThisPlatform
     return drawBehind {
         frames.forEach { frame ->
             val nestingInset = CalloutContentSidePadding * frame.nestingDepth
@@ -82,6 +87,12 @@ fun Modifier.drawCalloutFrames(frames: List<CalloutFrame>, surfaceColor: Color):
             drawPath(framePath, frame.calloutType.backgroundColor(surfaceColor))
         }
     }
+}
+
+fun blockButtonsContentStartOutsideCallout(frames: List<CalloutFrame>): Dp? {
+    val outermostFrame = frames.firstOrNull() ?: return null
+    val outermostFrameStart = CalloutFrameSideInsetOnThisPlatform + CalloutFrameIndentStep * outermostFrame.displayedIndentationLevel
+    return outermostFrameStart - BlockButtonsGapBeforeCalloutFrame - CalloutContentSidePadding * frames.size
 }
 
 fun Modifier.calloutContentPadding(frames: List<CalloutFrame>): Modifier {

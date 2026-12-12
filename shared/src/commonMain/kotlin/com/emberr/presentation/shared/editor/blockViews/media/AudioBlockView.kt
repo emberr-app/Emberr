@@ -41,6 +41,7 @@ import com.emberr.domain.util.system.AppPermission
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.rememberAppPermissionCoordinator
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.circle_x
 import emberr.shared.generated.resources.microphone
@@ -126,6 +127,7 @@ fun AudioBlockView(
                 if (isRecording) MaterialTheme.colorScheme.errorContainer
                 else MaterialTheme.colorScheme.surface
             )
+            .outlinedInsideCallout(DefaultBlockShape)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

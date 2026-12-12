@@ -148,7 +148,8 @@ internal val DatabaseCellHorizontalPadding = 12.dp
 internal val DatabaseCellVerticalPadding = 9.dp
 private val DatabaseOutlineRoomOnDesktop = 1.dp
 internal val DatabaseSidePadding = if (isDesktopPlatform) DatabaseOutlineRoomOnDesktop else 18.dp
-private val DatabaseVerticalPadding = 12.dp
+internal val DatabaseVerticalPadding = 12.dp
+internal val DatabaseTitleLineHeight = if (isDesktopPlatform) 32.sp else 26.sp
 private val HeaderEndPadding = 10.dp
 private val BoardSidePaddingInset = 6.dp
 private val HeaderButtonGap = 6.dp
@@ -686,7 +687,7 @@ private fun DatabaseTitleField(
     val titleStyle = TextStyle(
         fontFamily = fontFamilyFor(LocalEmberrFontStyle.current),
         fontSize = if (isDesktopPlatform) 24.sp else 20.sp,
-        lineHeight = if (isDesktopPlatform) 32.sp else 26.sp,
+        lineHeight = DatabaseTitleLineHeight,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground
     )

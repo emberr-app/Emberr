@@ -14,16 +14,37 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.editor.DesktopExtraBlockPadding
 import com.emberr.ui.theme.LocalAppIsDark
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+internal val BlockSelectionHorizontalPadding = 8.dp + DesktopExtraBlockPadding
+
+@Composable
+internal fun blockSelectionTint(): Color =
+    MaterialTheme.colorScheme.primary.copy(alpha = if (LocalAppIsDark.current) 0.15f else 0.1f)
+
+internal fun Modifier.drawSelectionTintAcrossRow(isTinted: Boolean, tint: Color): Modifier {
+    if (!isTinted) return this
+    return drawWithContent {
+        drawContent()
+        val sidePadding = BlockSelectionHorizontalPadding.toPx()
+        if (size.width <= sidePadding * 2) return@drawWithContent
+        drawRect(tint, topLeft = Offset(sidePadding, 0f), size = Size(size.width - sidePadding * 2, size.height))
+    }
+}
 
 @Composable
 internal fun BoxScope.BlockSelectionOverlay(
@@ -33,7 +54,6 @@ internal fun BoxScope.BlockSelectionOverlay(
     horizontalPadding: Dp,
     onToggleSelection: () -> Unit
 ) {
-    val isDarkTheme = LocalAppIsDark.current
     val crossBlockSelection = LocalCrossBlockSelection.current
     var selectionOverlayTopLeftInWindow by remember { mutableStateOf(Offset.Zero) }
     val leaveBlockSelectionAt: (Offset) -> Unit = leave@{ clickInWindow ->
@@ -48,7 +68,7 @@ internal fun BoxScope.BlockSelectionOverlay(
             Modifier
                 .matchParentSize()
                 .padding(horizontal = horizontalPadding)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = if (isDarkTheme) 0.15f else 0.1f))
+                .background(blockSelectionTint())
         )
     }
 

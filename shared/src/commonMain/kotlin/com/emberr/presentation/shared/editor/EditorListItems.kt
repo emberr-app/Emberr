@@ -52,6 +52,26 @@ class EditorListItems(val items: List<EditorListItem>) {
     fun itemHoldingBlock(blockId: String): EditorListItem? = itemIndexByBlockId[blockId]?.let { items[it] }
 }
 
+class CalloutSelectionTint(
+    val idsOfBlocksDrawingTheTint: Set<String>,
+    val idsOfBlocksInsideATintedCallout: Set<String>
+)
+
+fun calloutSelectionTintOf(listItems: EditorListItems, idsShownAsSelected: Set<String>): CalloutSelectionTint {
+    fun List<CalloutFrame>.hasSelectedCallout() = any { it.calloutBlockId in idsShownAsSelected }
+    val idsDrawingTheTint = HashSet<String>()
+    val idsInsideATintedCallout = HashSet<String>()
+    listItems.items.forEach { item ->
+        val wholeRowIsTinted = item is ColumnRowItem && item.look.calloutFrames.hasSelectedCallout()
+        item.shownBlocks.forEach { shownBlock ->
+            val ownCalloutIsTinted = shownBlock.look.calloutFrames.hasSelectedCallout()
+            if (ownCalloutIsTinted && !wholeRowIsTinted) idsDrawingTheTint += shownBlock.block.id
+            if (ownCalloutIsTinted || wholeRowIsTinted) idsInsideATintedCallout += shownBlock.block.id
+        }
+    }
+    return CalloutSelectionTint(idsDrawingTheTint, idsInsideATintedCallout)
+}
+
 fun editorListItemsOf(
     shownBlocks: List<NoteBlock>,
     blocksWithColumnIndentsHidden: List<NoteBlock>,

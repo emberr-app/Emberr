@@ -92,6 +92,7 @@ fun DailyEditorPane(
     )
     val blocks = shownDay.blocks
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
+    val highlightedBlockIds by viewModel.selectedBlockIdsWithEverythingInside.collectAsState()
     val focusRequest by viewModel.focusRequest.collectAsState()
     val selectionRequest by viewModel.selectionRequest.collectAsState()
     val canUndo by viewModel.canUndo.collectAsState()
@@ -215,8 +216,9 @@ fun DailyEditorPane(
             focusRequest = if (isSelectedDayLive) focusRequest else null,
             selectionRequest = if (isSelectedDayLive) selectionRequest else null,
             selectedBlockIds = selectedBlockIds,
+            highlightedBlockIds = highlightedBlockIds,
             onClearSelection = { viewModel.clearSelection() },
-            onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+            onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocksWithEverythingInside() },
             onToggleFormatOfSelectedBlocks = { viewModel.toggleFormatForSelectedBlocks(it) },
             onSelectBlocks = { viewModel.selectBlocks(it) },
             selectionMenuContent = { closeMenu ->
@@ -229,9 +231,9 @@ fun DailyEditorPane(
                     },
                     onCut = {
                         clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
-                        viewModel.deleteSelectedBlocksWithHiddenChildren()
+                        viewModel.deleteSelectedBlocksWithEverythingInside()
                     },
-                    onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                    onDelete = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                     onSelectAll = { viewModel.selectAllBlocks() },
                     onClearSelection = { viewModel.clearSelection() },
                     selectedBlocks = selectedBlocksList,
@@ -389,11 +391,11 @@ fun DailyEditorPane(
                 },
                 onCut = {
                     clipboardManager.copyEmberrBlocks(viewModel.selectedBlocksToCopy(), allLinkableNotes)
-                    viewModel.deleteSelectedBlocksWithHiddenChildren()
+                    viewModel.deleteSelectedBlocksWithEverythingInside()
                 },
                 onAddBlockAbove = { viewModel.addBlockAboveSelection() },
                 onAddBlockBelow = { viewModel.addBlockBelowSelection() },
-                onDelete = { viewModel.deleteSelectedBlocksWithHiddenChildren() },
+                onDelete = { viewModel.deleteSelectedBlocksWithEverythingInside() },
                 onTogglePin = { actions.onTogglePin() },
                 isSelectionPinned = isSelectionPinned,
                 selectedBlocks = selectedBlocksList,

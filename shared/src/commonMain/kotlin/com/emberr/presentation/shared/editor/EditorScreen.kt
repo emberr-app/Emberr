@@ -124,6 +124,8 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.editor.blockViews.callout.LocalIsInsideCallout
+import com.emberr.presentation.shared.editor.blockViews.callout.blockButtonsContentStartOutsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPadding
 import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrames
 import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHost
@@ -156,8 +158,10 @@ import com.emberr.presentation.shared.editor.selection.SelectionStep
 import com.emberr.presentation.shared.editor.selection.TextCaret
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenuActions
+import com.emberr.presentation.shared.editor.selection.blockSelectionTint
 import com.emberr.presentation.shared.editor.selection.blocksCutToRange
 import com.emberr.presentation.shared.editor.selection.drawBlockSelectionBox
+import com.emberr.presentation.shared.editor.selection.drawSelectionTintAcrossRow
 import com.emberr.presentation.shared.editor.selection.handleCrossBlockSelectionKey
 import com.emberr.presentation.shared.editor.selection.selectAcrossBlocksByDragging
 import com.emberr.presentation.shared.editor.selection.selectTextAcrossBlocksByTouch
@@ -194,6 +198,7 @@ fun EditorScreen(
     focusRequest: FocusRequest?,
     selectionRequest: SelectionRequest? = null,
     selectedBlockIds: Set<String>,
+    highlightedBlockIds: Set<String> = selectedBlockIds,
     selectionMenuContent: (@Composable (onCloseMenu: () -> Unit) -> Unit)? = null,
     onClearSelection: () -> Unit = {},
     onDeleteSelectedBlocks: () -> Unit = {},
@@ -696,9 +701,11 @@ fun EditorScreen(
     }
 
     val blockIdsDraggedOnPhone = if (isDesktopPlatform) emptySet<String>() else blockDragState.draggedBlockIds
-    val immutableSelectedIds = remember(selectedBlockIds, blockIdsDraggedOnPhone) {
-        (selectedBlockIds + blockIdsDraggedOnPhone).toImmutableSet()
+    val idsShownAsSelected = remember(highlightedBlockIds, blockIdsDraggedOnPhone) {
+        (highlightedBlockIds + blockIdsDraggedOnPhone).toImmutableSet()
     }
+    val calloutSelectionTint = remember(listItems, idsShownAsSelected) { calloutSelectionTintOf(listItems, idsShownAsSelected) }
+    val selectionTint = blockSelectionTint()
     val validNoteIds = remember(allLinkableNotes) { allLinkableNotes.mapTo(HashSet()) { it.noteId } }
 
     val onFocusBlock: (String) -> Unit = remember(wrappedActions) {
@@ -1120,42 +1127,48 @@ fun EditorScreen(
                 modifier = modifier
                     .then(if (isInsideColumnRow) Modifier.scrollsIntoViewOnFocusRequest(targetedFocusRequest) else Modifier)
                     .blockDragAppearance(blockDragState, block.id)
+                    .drawSelectionTintAcrossRow(isTinted = block.id in calloutSelectionTint.idsOfBlocksDrawingTheTint, tint = selectionTint)
                     .drawCalloutFrames(look.calloutFrames, MaterialTheme.colorScheme.surface)
                     .then(crossBlockSelectionModifier)
             ) { blockButtons ->
-                NoteBlockItem(
-                    block = block,
-                    displayedIndentationLevel = look.displayedIndentationLevel,
-                    showsPinIcon = block.isPinned && block.id !in idsOfChildBlocks,
-                    modifier = Modifier.calloutContentPadding(look.calloutFrames),
-                    background = look.background,
-                    allLinkableNotes = allLinkableNotes,
-                    customProperties = customProperties,
-                    actions = wrappedActions,
-                    focusRequest = targetedFocusRequest,
-                    selectedBlockIds = immutableSelectedIds,
-                    inSelectionMode = isSelectionMode,
-                    activeBlockId = activeBlockId,
-                    onFocus = onFocusBlock,
-                    showSlashMenu = showSlashMenu,
-                    slashQuery = slashQuery,
-                    onDismissSlashMenu = onDismissSlash,
-                    showNoteLinkMenu = showNoteLinkMenu,
-                    onDismissNoteLinkMenu = dismissNoteLinkMenu,
-                    showCanvasLinkMenu = showCanvasLinkMenu,
-                    onDismissCanvasLinkMenu = dismissCanvasLinkMenu,
-                    showDatabaseLinkMenu = showDatabaseLinkMenu,
-                    onDismissDatabaseLinkMenu = dismissDatabaseLinkMenu,
-                    onLinkMenuBack = if (isDesktopLinkMenuFromSlash) reopenSlashMenu else null,
-                    isFirstChildOfToggleOrCallout = look.isFirstChildOfToggleOrCallout,
-                    emptyNotePlaceholder = if (blocks.size == 1) emptyNotePlaceholder else "",
-                    selectionRequest = localSelectionRequest ?: selectionRequest,
-                    validNoteIds = validNoteIds,
-                    onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
-                    onShiftClick = selectBlockRangeTo,
-                    trailingLabel = trailingLabelFor?.invoke(block),
-                    blockButtons = blockButtons
-                )
+                val isInsideCallout = LocalIsInsideCallout.current || look.calloutFrames.isNotEmpty()
+                CompositionLocalProvider(LocalIsInsideCallout provides isInsideCallout) {
+                    NoteBlockItem(
+                        block = block,
+                        displayedIndentationLevel = look.displayedIndentationLevel,
+                        showsPinIcon = block.isPinned && block.id !in idsOfChildBlocks,
+                        modifier = Modifier.calloutContentPadding(look.calloutFrames),
+                        background = look.background,
+                        allLinkableNotes = allLinkableNotes,
+                        customProperties = customProperties,
+                        actions = wrappedActions,
+                        focusRequest = targetedFocusRequest,
+                        selectedBlockIds = idsShownAsSelected,
+                        inSelectionMode = isSelectionMode,
+                        activeBlockId = activeBlockId,
+                        onFocus = onFocusBlock,
+                        showSlashMenu = showSlashMenu,
+                        slashQuery = slashQuery,
+                        onDismissSlashMenu = onDismissSlash,
+                        showNoteLinkMenu = showNoteLinkMenu,
+                        onDismissNoteLinkMenu = dismissNoteLinkMenu,
+                        showCanvasLinkMenu = showCanvasLinkMenu,
+                        onDismissCanvasLinkMenu = dismissCanvasLinkMenu,
+                        showDatabaseLinkMenu = showDatabaseLinkMenu,
+                        onDismissDatabaseLinkMenu = dismissDatabaseLinkMenu,
+                        onLinkMenuBack = if (isDesktopLinkMenuFromSlash) reopenSlashMenu else null,
+                        isFirstChildOfToggleOrCallout = look.isFirstChildOfToggleOrCallout,
+                        emptyNotePlaceholder = if (blocks.size == 1) emptyNotePlaceholder else "",
+                        selectionRequest = localSelectionRequest ?: selectionRequest,
+                        validNoteIds = validNoteIds,
+                        onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
+                        onShiftClick = selectBlockRangeTo,
+                        trailingLabel = trailingLabelFor?.invoke(block),
+                        blockButtons = blockButtons,
+                        blockButtonsContentStart = blockButtonsContentStartOutsideCallout(look.calloutFrames),
+                        selectionTintDrawnByCallout = block.id in calloutSelectionTint.idsOfBlocksInsideATintedCallout
+                    )
+                }
             }
         }
         val stopTypingOnEmptySpaceTap: () -> Unit = {
@@ -1315,17 +1328,23 @@ fun EditorScreen(
                                 .centeredWithMaxWidth(contentMaxWidth)
                                 .fillMaxWidth()
                                 .padding(horizontal = extraBlockSidePadding)
+                                .drawSelectionTintAcrossRow(
+                                    isTinted = item.look.calloutFrames.any { it.calloutBlockId in idsShownAsSelected },
+                                    tint = selectionTint
+                                )
                                 .drawCalloutFrames(item.look.calloutFrames, MaterialTheme.colorScheme.surface)
                         ) {
-                            ColumnRowView(
-                                item = item,
-                                dragState = blockDragState,
-                                onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
-                                modifier = Modifier
-                                    .calloutContentPadding(item.look.calloutFrames)
-                                    .padding(start = BlockIndentStep * item.look.displayedIndentationLevel)
-                            ) { shownBlock ->
-                                ShownBlockView(shownBlock = shownBlock, modifier = Modifier.fillMaxWidth(), isInsideColumnRow = true)
+                            CompositionLocalProvider(LocalIsInsideCallout provides item.look.calloutFrames.isNotEmpty()) {
+                                ColumnRowView(
+                                    item = item,
+                                    dragState = blockDragState,
+                                    onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
+                                    modifier = Modifier
+                                        .calloutContentPadding(item.look.calloutFrames)
+                                        .padding(start = BlockIndentStep * item.look.displayedIndentationLevel)
+                                ) { shownBlock ->
+                                    ShownBlockView(shownBlock = shownBlock, modifier = Modifier.fillMaxWidth(), isInsideColumnRow = true)
+                                }
                             }
                         }
                     }

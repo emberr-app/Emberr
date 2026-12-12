@@ -71,6 +71,7 @@ import com.emberr.domain.util.system.showFeedback
 import com.emberr.presentation.LocalImageOverlay
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.ImageLinkFetch
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.camera
@@ -157,6 +158,7 @@ fun ImageBlockView(
                     .heightIn(min = 100.dp, max = 160.dp)
                     .clip(DefaultBlockShape)
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
+                    .outlinedInsideCallout(DefaultBlockShape)
                     .combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -248,6 +250,7 @@ fun ImageBlockView(
                         .graphicsLayer { alpha = if (showFullScreen) 0f else 1f }
                         .clip(DefaultBlockShape)
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
+                        .outlinedInsideCallout(DefaultBlockShape)
                         .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -383,6 +386,7 @@ private fun EmptyImageBlock(
             .defaultMinSize(minHeight = 52.dp)
             .clip(DefaultBlockShape)
             .background(MaterialTheme.colorScheme.surface)
+            .outlinedInsideCallout(DefaultBlockShape)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(
