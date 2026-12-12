@@ -32,6 +32,7 @@ import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.home.overview.visibleOverviewSections
 import com.emberr.presentation.shared.FirstContentRenderSignal
+import com.emberr.presentation.shared.LaunchAnimationSignal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -448,7 +449,7 @@ class HomeViewModel(
         _isLoading.value = false
         if (!isDesktopPlatform) {
             viewModelScope.launch {
-                FirstContentRenderSignal.awaitFirstContentOrTimeout()
+                LaunchAnimationSignal.awaitLaunchAnimationFinishedOrTimeout()
                 startLoadingHomeLists()
             }
         }

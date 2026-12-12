@@ -41,7 +41,9 @@ import com.emberr.presentation.settings.sync.selfhost.SelfHostUpdateRequiredDial
 import com.emberr.presentation.share.pendingShareForSharedText
 import com.emberr.presentation.share.removeBrowserHighlightLink
 import com.emberr.presentation.shared.FirstContentRenderSignal
+import com.emberr.presentation.shared.LaunchAnimationSignal
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
+import com.emberr.presentation.splash.playLogoZoomExit
 import com.emberr.presentation.widget.calendar.refreshCalendarWidgets
 import com.emberr.presentation.widget.calendaragenda.refreshCalendarAgendaWidgets
 import com.emberr.presentation.widget.note.refreshNoteWidgets
@@ -211,11 +213,15 @@ class MainActivity : FragmentActivity() {
 
         val opensOnDailyOrHome = routeForThisLaunch.startsWith(Screen.Daily.createRoute()) ||
                 routeForThisLaunch == Screen.Home.route
-        splashScreen.setKeepOnScreenCondition {
-            val isStillLoadingStartScreen = opensOnDailyOrHome &&
-                    !FirstContentRenderSignal.hasFirstContent() &&
-                    splashShownAt.elapsedNow() < FirstContentRenderSignal.longestWaitForFirstContent
-            !EmberrApplication.isReady || isStillLoadingStartScreen
+        splashScreen.setKeepOnScreenCondition { !EmberrApplication.isReady }
+        splashScreen.setOnExitAnimationListener { splashScreenViewProvider ->
+            lifecycleScope.launch {
+                if (opensOnDailyOrHome) {
+                    val timeLeftToWait = FirstContentRenderSignal.longestWaitForFirstContent - splashShownAt.elapsedNow()
+                    FirstContentRenderSignal.awaitFirstContentOrTimeout(longestWait = timeLeftToWait)
+                }
+                playLogoZoomExit(splashScreenViewProvider, onFinished = LaunchAnimationSignal::reportLaunchAnimationFinished)
+            }
         }
 
         if (!isReopenedFromRecents) handleIntent(intent)
