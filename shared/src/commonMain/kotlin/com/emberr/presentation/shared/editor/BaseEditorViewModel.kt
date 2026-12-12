@@ -2383,7 +2383,15 @@ abstract class BaseEditorViewModel(
     }
 
     fun clearFocusRequest() { _focusRequest.value = null }
-    fun toggleSelection(id: String) { _selectedBlockIds.update { if (it.contains(id)) it - id else it + id } }
+    fun toggleSelection(id: String) {
+        if (isHighlightedOnlyBecauseItsParentIsSelected(id)) return
+        _selectedBlockIds.update { if (it.contains(id)) it - id else it + id }
+    }
+
+    private fun isHighlightedOnlyBecauseItsParentIsSelected(blockId: String): Boolean {
+        val selectedIds = _selectedBlockIds.value
+        return blockId !in selectedIds && blockId in _blocks.value.idsWithEverythingInside(selectedIds)
+    }
     fun clearSelection() { _selectedBlockIds.value = emptySet() }
     fun selectBlocks(ids: Set<String>) { _selectedBlockIds.value = ids }
     fun selectAllBlocks() { _selectedBlockIds.value = blocksShownInEditor(_blocks.value).map { it.id }.toSet() }
