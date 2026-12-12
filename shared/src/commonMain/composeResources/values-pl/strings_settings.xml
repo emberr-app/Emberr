@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Własny pasek tytułu</string>
     <string name="settings_auto_hide_title_bar">Automatycznie ukrywaj pasek tytułu</string>
     <string name="settings_auto_hide_title_bar_hint">Pokazuje pasek tytułu, gdy wskażesz górną krawędź.</string>
+    <string name="settings_panel_border">Obramowanie panelu</string>
+    <string name="settings_panel_border_width">Grubość obramowania</string>
     <string name="settings_restart_to_apply_title">Uruchom ponownie, aby zastosować</string>
     <string name="settings_restart_later">Później</string>
     <string name="settings_restart_now">Uruchom ponownie</string>

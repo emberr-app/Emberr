@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Barre de titre personnalisée</string>
     <string name="settings_auto_hide_title_bar">Masquer la barre de titre</string>
     <string name="settings_auto_hide_title_bar_hint">Affiche la barre de titre quand vous pointez le bord supérieur.</string>
+    <string name="settings_panel_border">Bordure du panneau</string>
+    <string name="settings_panel_border_width">Épaisseur de la bordure</string>
     <string name="settings_restart_to_apply_title">Redémarrer pour appliquer</string>
     <string name="settings_restart_later">Plus tard</string>
     <string name="settings_restart_now">Redémarrer</string>

@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Своя строка заголовка</string>
     <string name="settings_auto_hide_title_bar">Автоскрытие строки заголовка</string>
     <string name="settings_auto_hide_title_bar_hint">Показывает строку заголовка, когда вы наводите указатель на верхний край.</string>
+    <string name="settings_panel_border">Рамка панели</string>
+    <string name="settings_panel_border_width">Толщина рамки</string>
     <string name="settings_restart_to_apply_title">Перезапустите, чтобы применить</string>
     <string name="settings_restart_later">Позже</string>
     <string name="settings_restart_now">Перезапустить</string>

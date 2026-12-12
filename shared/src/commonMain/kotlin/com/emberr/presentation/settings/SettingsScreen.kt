@@ -283,6 +283,8 @@ fun SettingsScreen(
     val hiddenOverviewSections by viewModel.hiddenOverviewSections.collectAsState()
     val customWindowFrameEnabled by viewModel.customWindowFrameEnabled.collectAsState()
     val autoHideTitleBar by viewModel.autoHideTitleBar.collectAsState()
+    val panelBorderEnabled by viewModel.panelBorderEnabled.collectAsState()
+    val panelBorderWidth by viewModel.panelBorderWidth.collectAsState()
 
     val aiFeaturesDisabled by viewModel.aiFeaturesDisabled.collectAsState()
     val isPurgingAiData by viewModel.isPurgingAiData.collectAsState()
@@ -477,9 +479,13 @@ fun SettingsScreen(
                     showScrollbar = showScrollbar,
                     customWindowFrameEnabled = customWindowFrameEnabled,
                     autoHideTitleBar = autoHideTitleBar,
+                    panelBorderEnabled = panelBorderEnabled,
+                    panelBorderWidth = panelBorderWidth,
                     onShowScrollbarChange = { viewModel.setShowScrollbar(it) },
                     onCustomWindowFrameChange = { viewModel.setCustomWindowFrameEnabled(it) },
-                    onAutoHideTitleBarChange = { viewModel.setAutoHideTitleBar(it) }
+                    onAutoHideTitleBarChange = { viewModel.setAutoHideTitleBar(it) },
+                    onPanelBorderEnabledChange = viewModel::setPanelBorderEnabled,
+                    onPanelBorderWidthChange = viewModel::setPanelBorderWidth
                 )
             }
 

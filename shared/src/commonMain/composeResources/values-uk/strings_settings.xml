@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Власний рядок заголовка</string>
     <string name="settings_auto_hide_title_bar">Автоприховування рядка заголовка</string>
     <string name="settings_auto_hide_title_bar_hint">Показує рядок заголовка, коли ви наводите вказівник на верхній край.</string>
+    <string name="settings_panel_border">Рамка панелі</string>
+    <string name="settings_panel_border_width">Товщина рамки</string>
     <string name="settings_restart_to_apply_title">Перезапустіть, щоб застосувати</string>
     <string name="settings_restart_later">Пізніше</string>
     <string name="settings_restart_now">Перезапустити</string>

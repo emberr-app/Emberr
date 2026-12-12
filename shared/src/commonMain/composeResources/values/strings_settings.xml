@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Custom Title Bar</string>
     <string name="settings_auto_hide_title_bar">Auto-hide Title Bar</string>
     <string name="settings_auto_hide_title_bar_hint">Shows the title bar when you point at the top edge.</string>
+    <string name="settings_panel_border">Panel Border</string>
+    <string name="settings_panel_border_width">Border Width</string>
     <string name="settings_restart_to_apply_title">Restart to apply</string>
     <string name="settings_restart_later">Later</string>
     <string name="settings_restart_now">Restart Now</string>

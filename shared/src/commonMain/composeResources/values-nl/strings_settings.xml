@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Eigen titelbalk</string>
     <string name="settings_auto_hide_title_bar">Titelbalk automatisch verbergen</string>
     <string name="settings_auto_hide_title_bar_hint">Toont de titelbalk als je naar de bovenrand wijst.</string>
+    <string name="settings_panel_border">Paneelrand</string>
+    <string name="settings_panel_border_width">Randdikte</string>
     <string name="settings_restart_to_apply_title">Herstarten om toe te passen</string>
     <string name="settings_restart_later">Later</string>
     <string name="settings_restart_now">Nu herstarten</string>

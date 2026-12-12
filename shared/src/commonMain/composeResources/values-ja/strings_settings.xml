@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">カスタムタイトルバー</string>
     <string name="settings_auto_hide_title_bar">タイトルバーを自動的に隠す</string>
     <string name="settings_auto_hide_title_bar_hint">画面の上端にポインタを合わせるとタイトルバーを表示します。</string>
+    <string name="settings_panel_border">パネルの枠線</string>
+    <string name="settings_panel_border_width">枠線の太さ</string>
     <string name="settings_restart_to_apply_title">再起動して反映</string>
     <string name="settings_restart_later">後で</string>
     <string name="settings_restart_now">今すぐ再起動</string>
