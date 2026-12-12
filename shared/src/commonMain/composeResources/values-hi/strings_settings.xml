@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">कस्टम टाइटल बार</string>
     <string name="settings_auto_hide_title_bar">टाइटल बार अपने-आप छिपाएँ</string>
     <string name="settings_auto_hide_title_bar_hint">ऊपरी किनारे पर पॉइंटर ले जाने पर टाइटल बार दिखाता है।</string>
+    <string name="settings_panel_border">पैनल बॉर्डर</string>
+    <string name="settings_panel_border_width">बॉर्डर की मोटाई</string>
     <string name="settings_restart_to_apply_title">लागू करने के लिए दोबारा शुरू करें</string>
     <string name="settings_restart_later">बाद में</string>
     <string name="settings_restart_now">अभी दोबारा शुरू करें</string>

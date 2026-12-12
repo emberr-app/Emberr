@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Özel başlık çubuğu</string>
     <string name="settings_auto_hide_title_bar">Başlık çubuğunu otomatik gizle</string>
     <string name="settings_auto_hide_title_bar_hint">İmleci üst kenara getirdiğinizde başlık çubuğunu gösterir.</string>
+    <string name="settings_panel_border">Panel kenarlığı</string>
+    <string name="settings_panel_border_width">Kenarlık kalınlığı</string>
     <string name="settings_restart_to_apply_title">Uygulamak için yeniden başlatın</string>
     <string name="settings_restart_later">Daha sonra</string>
     <string name="settings_restart_now">Şimdi yeniden başlat</string>

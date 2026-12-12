@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">自定义标题栏</string>
     <string name="settings_auto_hide_title_bar">自动隐藏标题栏</string>
     <string name="settings_auto_hide_title_bar_hint">鼠标移到顶部边缘时显示标题栏。</string>
+    <string name="settings_panel_border">面板边框</string>
+    <string name="settings_panel_border_width">边框粗细</string>
     <string name="settings_restart_to_apply_title">重启以应用</string>
     <string name="settings_restart_later">稍后</string>
     <string name="settings_restart_now">立即重启</string>

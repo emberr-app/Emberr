@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Eigene Titelleiste</string>
     <string name="settings_auto_hide_title_bar">Titelleiste automatisch ausblenden</string>
     <string name="settings_auto_hide_title_bar_hint">Zeigt die Titelleiste, wenn du auf den oberen Rand zeigst.</string>
+    <string name="settings_panel_border">Bereichsrahmen</string>
+    <string name="settings_panel_border_width">Rahmenbreite</string>
     <string name="settings_restart_to_apply_title">Neustart zum Übernehmen</string>
     <string name="settings_restart_later">Später</string>
     <string name="settings_restart_now">Jetzt neu starten</string>

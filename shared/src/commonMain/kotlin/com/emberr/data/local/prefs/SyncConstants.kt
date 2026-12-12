@@ -93,6 +93,10 @@ object SyncConstants {
     const val DEFAULT_CUSTOM_WINDOW_FRAME = true
     const val KEY_AUTO_HIDE_TITLE_BAR = "auto_hide_title_bar"
     const val DEFAULT_AUTO_HIDE_TITLE_BAR = true
+    const val KEY_PANEL_BORDER = "panel_border"
+    const val DEFAULT_PANEL_BORDER = true
+    const val KEY_PANEL_BORDER_WIDTH = "panel_border_width"
+    const val DEFAULT_PANEL_BORDER_WIDTH = 8f
     const val KEY_AUTOMATIC_UPDATE_CHECK = "automatic_update_check"
     const val DEFAULT_AUTOMATIC_UPDATE_CHECK = true
     const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"

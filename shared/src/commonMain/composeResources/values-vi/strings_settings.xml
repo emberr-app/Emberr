@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Thanh tiêu đề tùy chỉnh</string>
     <string name="settings_auto_hide_title_bar">Tự động ẩn thanh tiêu đề</string>
     <string name="settings_auto_hide_title_bar_hint">Hiện thanh tiêu đề khi bạn trỏ chuột vào mép trên.</string>
+    <string name="settings_panel_border">Viền bảng</string>
+    <string name="settings_panel_border_width">Độ dày viền</string>
     <string name="settings_restart_to_apply_title">Khởi động lại để áp dụng</string>
     <string name="settings_restart_later">Để sau</string>
     <string name="settings_restart_now">Khởi động lại ngay</string>

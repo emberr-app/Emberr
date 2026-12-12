@@ -232,6 +232,14 @@ interface SettingsManager {
     fun isAutoHideTitleBarEnabled(): Boolean
     fun saveAutoHideTitleBar(enabled: Boolean)
 
+    val panelBorderEnabledFlow: Flow<Boolean>
+    fun isPanelBorderEnabled(): Boolean
+    fun savePanelBorderEnabled(enabled: Boolean)
+
+    val panelBorderWidthFlow: Flow<Float>
+    fun getPanelBorderWidth(): Float
+    fun savePanelBorderWidth(width: Float)
+
     val automaticUpdateCheckEnabledFlow: Flow<Boolean>
     fun isAutomaticUpdateCheckEnabled(): Boolean
     fun saveAutomaticUpdateCheckEnabled(enabled: Boolean)

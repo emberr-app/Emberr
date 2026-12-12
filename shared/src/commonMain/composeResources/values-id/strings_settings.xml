@@ -118,6 +118,8 @@
     <string name="settings_custom_title_bar">Bilah judul kustom</string>
     <string name="settings_auto_hide_title_bar">Sembunyikan bilah judul otomatis</string>
     <string name="settings_auto_hide_title_bar_hint">Menampilkan bilah judul saat Anda menunjuk ke tepi atas.</string>
+    <string name="settings_panel_border">Bingkai panel</string>
+    <string name="settings_panel_border_width">Ketebalan bingkai</string>
     <string name="settings_restart_to_apply_title">Mulai ulang untuk menerapkan</string>
     <string name="settings_restart_later">Nanti</string>
     <string name="settings_restart_now">Mulai ulang sekarang</string>

@@ -682,6 +682,30 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         _autoHideTitleBar.value = enabled
     }
 
+    private val _panelBorderEnabled = MutableStateFlow(
+        prefs.getBoolean(SyncConstants.KEY_PANEL_BORDER, SyncConstants.DEFAULT_PANEL_BORDER)
+    )
+    override val panelBorderEnabledFlow: Flow<Boolean> = _panelBorderEnabled
+
+    override fun isPanelBorderEnabled(): Boolean = _panelBorderEnabled.value
+
+    override fun savePanelBorderEnabled(enabled: Boolean) {
+        prefs.putBoolean(SyncConstants.KEY_PANEL_BORDER, enabled)
+        _panelBorderEnabled.value = enabled
+    }
+
+    private val _panelBorderWidth = MutableStateFlow(
+        prefs.getFloat(SyncConstants.KEY_PANEL_BORDER_WIDTH, SyncConstants.DEFAULT_PANEL_BORDER_WIDTH)
+    )
+    override val panelBorderWidthFlow: Flow<Float> = _panelBorderWidth
+
+    override fun getPanelBorderWidth(): Float = _panelBorderWidth.value
+
+    override fun savePanelBorderWidth(width: Float) {
+        prefs.putFloat(SyncConstants.KEY_PANEL_BORDER_WIDTH, width)
+        _panelBorderWidth.value = width
+    }
+
     private val _automaticUpdateCheckEnabled = MutableStateFlow(
         prefs.getBoolean(
             SyncConstants.KEY_AUTOMATIC_UPDATE_CHECK,

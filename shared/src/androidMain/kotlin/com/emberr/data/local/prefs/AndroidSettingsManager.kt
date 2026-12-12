@@ -742,6 +742,14 @@ class AndroidSettingsManager(
         _autoHideTitleBar.value = enabled
     }
 
+    override val panelBorderEnabledFlow: Flow<Boolean> = MutableStateFlow(SyncConstants.DEFAULT_PANEL_BORDER)
+    override fun isPanelBorderEnabled(): Boolean = SyncConstants.DEFAULT_PANEL_BORDER
+    override fun savePanelBorderEnabled(enabled: Boolean) {}
+
+    override val panelBorderWidthFlow: Flow<Float> = MutableStateFlow(SyncConstants.DEFAULT_PANEL_BORDER_WIDTH)
+    override fun getPanelBorderWidth(): Float = SyncConstants.DEFAULT_PANEL_BORDER_WIDTH
+    override fun savePanelBorderWidth(width: Float) {}
+
     private val _automaticUpdateCheckEnabled = MutableStateFlow(
         sharedPreferences.getBoolean(
             SyncConstants.KEY_AUTOMATIC_UPDATE_CHECK,

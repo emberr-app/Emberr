@@ -48,6 +48,8 @@ import emberr.shared.generated.resources.settings_screen_security
 import emberr.shared.generated.resources.settings_search_no_results
 import emberr.shared.generated.resources.settings_self_host
 import emberr.shared.generated.resources.settings_show_scrollbar
+import emberr.shared.generated.resources.settings_panel_border
+import emberr.shared.generated.resources.settings_panel_border_width
 import emberr.shared.generated.resources.settings_subnote_opening
 import emberr.shared.generated.resources.settings_sync_port
 import emberr.shared.generated.resources.settings_theme
@@ -108,6 +110,8 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
             SettingsSection.WINDOW,
             Res.string.settings_subnote_opening,
             Res.string.settings_show_scrollbar,
+            Res.string.settings_panel_border,
+            Res.string.settings_panel_border_width,
             Res.string.settings_custom_title_bar,
             Res.string.settings_auto_hide_title_bar
         )

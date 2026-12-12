@@ -364,6 +364,26 @@ class SettingsViewModel(
         settingsManager.saveAutoHideTitleBar(enabled)
     }
 
+    val panelBorderEnabled: StateFlow<Boolean> = settingsManager.panelBorderEnabledFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = settingsManager.isPanelBorderEnabled()
+    )
+
+    fun setPanelBorderEnabled(enabled: Boolean) {
+        settingsManager.savePanelBorderEnabled(enabled)
+    }
+
+    val panelBorderWidth: StateFlow<Float> = settingsManager.panelBorderWidthFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = settingsManager.getPanelBorderWidth()
+    )
+
+    fun setPanelBorderWidth(width: Float) {
+        settingsManager.savePanelBorderWidth(width)
+    }
+
     val aiFeaturesDisabled: StateFlow<Boolean> = settingsManager.aiFeaturesDisabledFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
