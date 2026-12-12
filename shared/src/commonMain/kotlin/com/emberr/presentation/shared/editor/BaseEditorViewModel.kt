@@ -2676,11 +2676,10 @@ abstract class BaseEditorViewModel(
     }
 
     fun addBlockAboveSelection() {
-        val selected = _selectedBlockIds.value
-        if (selected.isEmpty()) return
+        val topmostSelectedId = selectedBlocksInNoteOrder().firstOrNull()?.id ?: return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
-            spliceAtBlock(list, selected.first()) { mutable, idx ->
+            spliceAtBlock(list, topmostSelectedId) { mutable, idx ->
                 val targetLevel = mutable[idx].indentationLevel
                 val targetAlignment = mutable[idx].textAlignmentOrNull() ?: TextAlignment.LEFT
                 mutable.add(idx, TextBlock(id = UUID.randomUUID().toString(), text = "", indentationLevel = targetLevel, textAlignment = targetAlignment, updatedAt = now))
@@ -2691,11 +2690,10 @@ abstract class BaseEditorViewModel(
     }
 
     fun addBlockBelowSelection() {
-        val selected = _selectedBlockIds.value
-        if (selected.isEmpty()) return
+        val bottommostSelectedId = selectedBlocksInNoteOrder().lastOrNull()?.id ?: return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
-            spliceAtBlock(list, selected.last()) { mutable, idx ->
+            spliceAtBlock(list, bottommostSelectedId) { mutable, idx ->
                 val targetLevel = mutable[idx].indentationLevel
                 val targetAlignment = mutable[idx].textAlignmentOrNull() ?: TextAlignment.LEFT
                 val indexAfterChildren = mutable.descendantIndexRangeOf(idx).last + 1
@@ -2704,6 +2702,11 @@ abstract class BaseEditorViewModel(
         }
         clearSelection()
         scheduleAutosave()
+    }
+
+    private fun selectedBlocksInNoteOrder(): List<NoteBlock> {
+        val selected = _selectedBlockIds.value
+        return _blocks.value.filter { it.id in selected && !it.isDeleted }
     }
 
     private fun withText(b: NoteBlock, newText: String, now: Long, spans: List<InlineSpan> = b.inlineSpansOrEmpty()): NoteBlock = when (b) {
