@@ -754,6 +754,7 @@ fun EditorScreen(
         blockDragState.updateShownBlocks(blocksAtTheirIndentOnScreen, listItems)
         blockDragState.topInsetPx = topBarClearancePx
         blockDragState.indentationLevelInNoteForDrop = wrappedActions::indentationLevelAfterDrop
+        blockDragState.idsMovedTogetherWhenDragging = wrappedActions::idsMovedTogetherWhenDragging
     }
     var localSelectionRequest by remember { mutableStateOf<SelectionRequest?>(null) }
     LaunchedEffect(selectionRequest?.nonce) { localSelectionRequest = null }

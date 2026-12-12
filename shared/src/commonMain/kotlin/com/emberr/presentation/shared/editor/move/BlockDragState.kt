@@ -95,6 +95,7 @@ class BlockDragState internal constructor(internal val listState: LazyListState,
         internal set
     internal var idOfSelectedBlockBeingHeld: String? = null
     internal var indentationLevelInNoteForDrop: (blockIds: Set<String>, target: BlockDropTarget) -> Int? = { _, _ -> null }
+    internal var idsMovedTogetherWhenDragging: (blockIds: Set<String>) -> Set<String> = { blockIds -> blockIds }
 
     internal val layoutRegistry = BlockLayoutRegistry()
     internal var grabOffsetInBlock = Offset.Zero
@@ -117,7 +118,7 @@ class BlockDragState internal constructor(internal val listState: LazyListState,
             stopDragging()
             return
         }
-        idsOfDraggedBlocksWithChildren = idsOfBlocksMovedTogether(shownBlocks, draggedBlockIds)
+        idsOfDraggedBlocksWithChildren = idsMovedTogetherWhenDragging(draggedBlockIds)
         refreshDropSpot()
     }
 
@@ -127,7 +128,7 @@ class BlockDragState internal constructor(internal val listState: LazyListState,
         val pointer = list.windowToLocal(pointerInWindow)
         grabOffsetInBlock = pointer - layoutRegistry.topLeftOfBlockInList(grabbedBlockId, list, fallback = pointer)
         draggedBlockIds = blockIdsToMove
-        idsOfDraggedBlocksWithChildren = idsOfBlocksMovedTogether(shownBlocks, blockIdsToMove)
+        idsOfDraggedBlocksWithChildren = idsMovedTogetherWhenDragging(blockIdsToMove)
         this.grabbedBlockId = grabbedBlockId
         followPointer(pointer)
     }
