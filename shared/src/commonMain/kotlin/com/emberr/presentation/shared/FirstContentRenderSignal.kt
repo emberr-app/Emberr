@@ -2,6 +2,7 @@ package com.emberr.presentation.shared
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 object FirstContentRenderSignal {
@@ -14,9 +15,7 @@ object FirstContentRenderSignal {
         firstContentRendered.complete(Unit)
     }
 
-    fun hasFirstContent(): Boolean = firstContentRendered.isCompleted
-
-    suspend fun awaitFirstContentOrTimeout() {
-        withTimeoutOrNull(longestWaitForFirstContent) { firstContentRendered.await() }
+    suspend fun awaitFirstContentOrTimeout(longestWait: Duration = longestWaitForFirstContent) {
+        withTimeoutOrNull(longestWait) { firstContentRendered.await() }
     }
 }
