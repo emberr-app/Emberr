@@ -1,6 +1,5 @@
 package com.emberr.presentation.desktop
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -171,9 +170,6 @@ private val DEFAULT_RAG_PANEL_WIDTH = 400.dp
 
 private const val NEARBY_DAILY_PREFETCH_RADIUS = 3
 
-@OptIn(ExperimentalMaterial3Api::class,
-    ExperimentalSharedTransitionApi::class
-)
 @Composable
 fun DesktopMainScreen(
     homeViewModel: HomeViewModel = koinViewModel(),
@@ -433,12 +429,10 @@ fun DesktopMainScreen(
     }
 
     CompositionLocalProvider(LocalEmberrBlurSource provides hazeState) {
-        Scaffold(containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets(0)) { paddingValues ->
+        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .consumeWindowInsets(paddingValues)
                     .onGloballyPositioned { coordinates -> screenOriginInWindow = coordinates.positionInWindow() }
             ) {
                 DesktopMainLayout(
