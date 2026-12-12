@@ -145,6 +145,7 @@ import com.emberr.presentation.shared.editor.move.BlockMoveDirection
 import com.emberr.presentation.shared.editor.move.blocksAfterDrop
 import com.emberr.presentation.shared.editor.move.indentationLevelForDrop
 import com.emberr.presentation.shared.editor.move.dropTargetForMovingOneStep
+import com.emberr.presentation.shared.editor.move.idsOfBlocksMovedTogether
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import com.emberr.presentation.shared.editor.selection.TextCaret
@@ -1735,7 +1736,12 @@ abstract class BaseEditorViewModel(
     }
 
     fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget): Int? =
-        indentationLevelForDrop(_blocks.value, _blocks.value.idsWithFullyChosenRowsReplacedByTheirRow(blockIds), target)
+        indentationLevelForDrop(_blocks.value, idsToMove(blockIds), target)
+
+    fun idsMovedTogetherWhenDragging(blockIds: Set<String>): Set<String> =
+        idsOfBlocksMovedTogether(_blocks.value, idsToMove(blockIds))
+
+    private fun idsToMove(blockIds: Set<String>): Set<String> = _blocks.value.idsWithFullyChosenRowsReplacedByTheirRow(blockIds)
 
     fun setColumnWidthShares(widthSharesByColumnId: Map<String, Float>) {
         if (widthSharesByColumnId.isEmpty()) return
@@ -1750,7 +1756,7 @@ abstract class BaseEditorViewModel(
     }
 
     fun moveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) {
-        val target = dropTargetForMovingOneStep(_blocks.value, _blocks.value.idsWithFullyChosenRowsReplacedByTheirRow(blockIds), direction) ?: return
+        val target = dropTargetForMovingOneStep(_blocks.value, idsToMove(blockIds), direction) ?: return
         moveBlocks(blockIds, target)
     }
 

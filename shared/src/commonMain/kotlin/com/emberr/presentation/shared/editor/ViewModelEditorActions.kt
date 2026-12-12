@@ -64,6 +64,8 @@ abstract class ViewModelEditorActions(
         editorViewModel.moveBlocks(blockIds, target)
     override fun indentationLevelAfterDrop(blockIds: Set<String>, target: BlockDropTarget) =
         editorViewModel.indentationLevelAfterDrop(blockIds, target)
+    override fun idsMovedTogetherWhenDragging(blockIds: Set<String>) =
+        editorViewModel.idsMovedTogetherWhenDragging(blockIds)
     override fun onSetColumnWidthShares(widthSharesByColumnId: Map<String, Float>) =
         editorViewModel.setColumnWidthShares(widthSharesByColumnId)
     override fun onMoveBlocksOneStep(blockIds: Set<String>, direction: BlockMoveDirection) =
