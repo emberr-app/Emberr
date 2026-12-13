@@ -99,7 +99,7 @@ private const val MobileMenuHighlightAlpha = 0.08f
 private const val MobileMenuDisabledAlpha = 0.38f
 private val MobileMenuHighlightInset = 2.dp
 private val MobileMenuHighlightCornerRadius = 12.dp
-private val MobileMenuHighlightSpring = spring<Float>(stiffness = Spring.StiffnessMedium)
+private val MobileMenuHighlightSpring = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 600f)
 
 object MobileMenuPressClaim {
     private var claimedPointer: PointerId? = null
