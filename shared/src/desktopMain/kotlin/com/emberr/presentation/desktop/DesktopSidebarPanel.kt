@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
@@ -592,19 +593,22 @@ internal fun DesktopSidebarPanel(
                                                         icon = painterResource(Res.drawable.arrow_up_down),
                                                         contentDescription = stringResource(Res.string.home_sort),
                                                         onClick = { showSortMenu = true },
-                                                        tooltip = stringResource(Res.string.home_sort_notes)
+                                                        tooltip = stringResource(Res.string.home_sort_notes),
+                                                        modifier = Modifier.focusProperties { canFocus = false }
                                                     ),
                                                     TopBarIconButtonItem(
                                                         icon = painterResource(Res.drawable.folder_plus),
                                                         contentDescription = stringResource(Res.string.home_new_folder_tooltip),
                                                         onClick = { addFolderInput = ""; showAddFolderPopup = true },
-                                                        tooltip = stringResource(Res.string.home_new_folder_tooltip)
+                                                        tooltip = stringResource(Res.string.home_new_folder_tooltip),
+                                                        modifier = Modifier.focusProperties { canFocus = false }
                                                     ),
                                                     TopBarIconButtonItem(
                                                         icon = painterResource(Res.drawable.pen_square),
                                                         contentDescription = stringResource(Res.string.home_new_note_tooltip),
                                                         onClick = { showAddNotePopup = true },
-                                                        tooltip = stringResource(Res.string.home_new_note_tooltip)
+                                                        tooltip = stringResource(Res.string.home_new_note_tooltip),
+                                                        modifier = Modifier.focusProperties { canFocus = false }
                                                     )
                                                 )
                                             )
