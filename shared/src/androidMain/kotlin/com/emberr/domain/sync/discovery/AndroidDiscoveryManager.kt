@@ -13,9 +13,9 @@ class AndroidDiscoveryManager(context: Context) : SyncDiscoveryManager {
     override val discoveredDevices = MutableStateFlow<List<DiscoveredDevice>>(emptyList())
 
     private val isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-    private val isBenchmarkBuild = context.packageName.endsWith(".benchmark")
+    private val isBenchmarkOrSmoothBuild = context.packageName.endsWith(".benchmark") || context.packageName.endsWith(".smooth")
 
-    private val serviceType = discoveryServiceTypeFor(isDebugBuild || isBenchmarkBuild)
+    private val serviceType = discoveryServiceTypeFor(isDebugBuild || isBenchmarkOrSmoothBuild)
 
     private var discoveryListener: NsdManager.DiscoveryListener? = null
 
