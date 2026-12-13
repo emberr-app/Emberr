@@ -113,7 +113,6 @@ import com.emberr.presentation.shared.components.readableTextColorOn
 import com.emberr.presentation.shared.components.PeoplePicker
 import com.emberr.presentation.shared.components.PersonOption
 import com.emberr.presentation.shared.components.displayName
-import com.emberr.presentation.shared.components.EmberrBlur
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.calendar_add_a_description
 import emberr.shared.generated.resources.calendar_add_a_link
@@ -193,7 +192,6 @@ import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
-import com.emberr.presentation.shared.components.EmberrShadowElevation
 import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.DesktopDatePickerMenuWidth
 import com.emberr.presentation.shared.components.DesktopTimePickerMenuWidth
@@ -202,10 +200,9 @@ import com.emberr.presentation.shared.components.MenuTapAnchor
 import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
-import com.emberr.presentation.shared.components.TopBarIconButton
+import com.emberr.presentation.shared.components.PlainIconButton
 import com.emberr.presentation.shared.components.menuTapAnchor
 import com.emberr.presentation.shared.components.rememberMenuTapAnchor
-import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.bell
 import emberr.shared.generated.resources.bell_off2
@@ -1016,14 +1013,10 @@ private fun EventEditorHeader(
 private fun DeleteEventButton(alignedTo: TextStyle, onDelete: () -> Unit) {
     val lineHeight = with(LocalDensity.current) { alignedTo.lineHeight.toDp() }
     Box(modifier = Modifier.height(lineHeight).wrapContentHeight(unbounded = true)) {
-        TopBarIconButton(
+        PlainIconButton(
             icon = painterResource(Res.drawable.trash),
             contentDescription = stringResource(Res.string.common_delete),
-            bgColor = Color.Transparent,
             tint = MaterialTheme.colorScheme.error,
-            hazeState = remember { HazeState() },
-            hazeStyle = EmberrBlur.Regular,
-            shadowElevation = EmberrShadowElevation.None,
             tooltip = stringResource(Res.string.calendar_delete_event),
             onClick = onDelete
         )

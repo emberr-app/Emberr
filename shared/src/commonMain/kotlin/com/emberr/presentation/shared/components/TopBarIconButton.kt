@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 private const val SCROLL_CHEVRON_PAGE_SHARE = 0.75f
+private val PLAIN_ICON_SIZE = 22.dp
 
 object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     private class NoRippleIndicationNode : Modifier.Node(), DrawModifierNode {
@@ -204,6 +205,35 @@ fun TopBarIconButton(
         tooltipPosition = tooltipPosition,
         onClick = onClick
     )
+}
+
+@Composable
+fun PlainIconButton(
+    icon: Painter,
+    contentDescription: String,
+    tint: Color,
+    tooltip: String? = null,
+    onClick: () -> Unit
+) {
+    IconTooltip(text = tooltip) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(TopHeaderBarButtonSize)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = NoRippleIndicationNodeFactory,
+                    onClick = onClick
+                )
+        ) {
+            Icon(
+                painter = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(PLAIN_ICON_SIZE)
+            )
+        }
+    }
 }
 
 data class TopBarIconButtonItem(
