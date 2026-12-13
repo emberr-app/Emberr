@@ -241,6 +241,7 @@ fun CalendarScreen(
     val searchResults by viewModel.searchResults.collectAsState()
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     val areSearchResultsVisible = isSearchOpen && searchQuery.isNotBlank()
+    val showsTimelineHeader = viewMode != CalendarViewMode.MONTH && !areSearchResultsVisible
     val focusManager = LocalFocusManager.current
     val searchBarShrinkState = rememberShrinkOnScrollState()
     val closeSearch: () -> Unit = {
@@ -257,10 +258,8 @@ fun CalendarScreen(
     }
 
     val density = LocalDensity.current
-    var topBarHeightPx by remember { mutableFloatStateOf(0f) }
-    val topBarHeightDp = with(density) { topBarHeightPx.toDp() }
-    var timelineHeaderHeightPx by remember { mutableFloatStateOf(0f) }
-    val timelineHeaderHeightDp = with(density) { timelineHeaderHeightPx.toDp() }
+    var previousFrameTopBarHeightPx by remember { mutableFloatStateOf(0f) }
+    val previousFrameTopBarHeightDp = with(density) { previousFrameTopBarHeightPx.toDp() }
     var allDayListDate by remember { mutableStateOf<LocalDate?>(null) }
 
     LaunchedEffect(Unit) {
@@ -342,282 +341,10 @@ fun CalendarScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0)
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .consumeWindowInsets(paddingValues)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(searchBarShrinkState.nestedScrollConnection)
-                    .hazeSource(state = internalHazeState)
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(start = sidePanelSpace)
-            ) {
-                val onEventClick: (CalendarEvent) -> Unit = openEvent
-                val onEventResize: (CalendarEvent, EventTimeRange) -> Unit = { event, newTimeRange ->
-                    if (event.recurrenceRule == null) {
-                        viewModel.resizeEvent(event, newTimeRange)
-                    } else {
-                        pendingScopeAction = { scope -> viewModel.resizeEvent(event, newTimeRange, scope) }
-                    }
-                }
-
-                when (viewMode) {
-                    CalendarViewMode.DAY -> {
-                        CalendarTimeGrid(
-                            selectedDate = selectedDate,
-                            slideDirection = slideDirection,
-                            events = timeGridEvents,
-                            categories = categories,
-                            peopleById = peopleById,
-                            scrollState = scrollState,
-                            topBarHeightDp = topBarHeightDp,
-                            headerHeight = timelineHeaderHeightDp,
-                            onSwipePreviousDay = {
-                                slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
-                                selectedDate = selectedDate.plus(-1, DateTimeUnit.DAY)
-                            },
-                            onSwipeNextDay = {
-                                slideDirection = AnimatedContentTransitionScope.SlideDirection.Left
-                                selectedDate = selectedDate.plus(1, DateTimeUnit.DAY)
-                            },
-                            onHourClick = { hour ->
-                                eventEditorState = EventEditorState(
-                                    original = null,
-                                    name = "",
-                                    date = selectedDate,
-                                    hour = hour,
-                                    minute = 0,
-                                    categoryId = null,
-                                    durationMinutes = 30
-                                )
-                            },
-                            resizeState = eventResizeState,
-                            moveTracker = eventMoveTracker,
-                            eventSelection = eventSelection,
-                            onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
-                            onEventClick = onEventClick,
-                            onEventResize = onEventResize,
-                            onEventMove = onEventMove,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        )
-                    }
-                    CalendarViewMode.MONTH -> {
-                        MonthView(
-                            selectedDate = selectedDate,
-                            slideDirection = slideDirection,
-                            viewModel = viewModel,
-                            categories = categories,
-                            selectedDateEvents = events,
-                            onSwipePreviousMonth = {
-                                slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
-                                selectedDate =
-                                    LocalDate(selectedDate.year, selectedDate.month, 1).plus(-1, DateTimeUnit.MONTH)
-                            },
-                            onSwipeNextMonth = {
-                                slideDirection = AnimatedContentTransitionScope.SlideDirection.Left
-                                selectedDate =
-                                    LocalDate(selectedDate.year, selectedDate.month, 1).plus(1, DateTimeUnit.MONTH)
-                            },
-                            onDayClick = { date ->
-                                slideDirection = if (date < selectedDate) {
-                                    AnimatedContentTransitionScope.SlideDirection.Right
-                                } else {
-                                    AnimatedContentTransitionScope.SlideDirection.Left
-                                }
-                                selectedDate = date
-                            },
-                            onEventClick = onEventClick,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .padding(top = topBarHeightDp)
-                        )
-                    }
-                    else -> {
-                        MultiDayTimeGrid(
-                            startDate = selectedDate,
-                            dayCount = dayCount,
-                            slideDirection = slideDirection,
-                            viewModel = viewModel,
-                            categories = categories,
-                            peopleById = peopleById,
-                            scrollState = scrollState,
-                            topBarHeightDp = topBarHeightDp,
-                            headerHeight = timelineHeaderHeightDp,
-                            onSwipePrevious = {
-                                slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
-                                selectedDate = selectedDate.plus(-dayCount.toLong(), DateTimeUnit.DAY)
-                            },
-                            onSwipeNext = {
-                                slideDirection = AnimatedContentTransitionScope.SlideDirection.Left
-                                selectedDate = selectedDate.plus(dayCount.toLong(), DateTimeUnit.DAY)
-                            },
-                            onHourClick = { date, hour ->
-                                eventEditorState = EventEditorState(
-                                    original = null,
-                                    name = "",
-                                    date = date,
-                                    hour = hour,
-                                    minute = 0,
-                                    categoryId = null,
-                                    durationMinutes = 30
-                                )
-                            },
-                            resizeState = eventResizeState,
-                            moveTracker = eventMoveTracker,
-                            eventSelection = eventSelection,
-                            onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
-                            onEventClick = onEventClick,
-                            onEventResize = onEventResize,
-                            onEventMove = onEventMove,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        )
-                    }
-                }
-            }
-
-            if (!isDesktopPlatform) {
-                AnimatedVisibility(
-                    visible = areSearchResultsVisible,
-                    enter = fadeIn(tween(150)),
-                    exit = fadeOut(tween(150)),
-                    modifier = Modifier.fillMaxSize().zIndex(5f)
-                ) {
-                    CalendarSearchResultsList(
-                        query = searchQuery,
-                        results = searchResults,
-                        categories = categories,
-                        hazeState = internalHazeState,
-                        topPadding = topBarHeightDp,
-                        onEventClick = { event ->
-                            closeSearch()
-                            val eventDate = LocalDate.parse(event.dateString)
-                            slideDirection = if (eventDate < selectedDate) {
-                                AnimatedContentTransitionScope.SlideDirection.Right
-                            } else {
-                                AnimatedContentTransitionScope.SlideDirection.Left
-                            }
-                            selectedDate = eventDate
-                            openEvent(event)
-                        }
-                    )
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .zIndex(10f)
-                    .onGloballyPositioned { coordinates -> topBarHeightPx = coordinates.size.height.toFloat() }
-                    .pointerInput(Unit) { detectTapGestures {} }
-            ) {
-                EmberrTopHeaderBar(
-                    hazeState = internalHazeState,
-                    topEdgeFadeAlpha = topEdgeFadeAlpha,
-                    topEdgeBlurHeight = if (viewMode != CalendarViewMode.MONTH) {
-                        topBarHeightDp + timelineHeaderHeightDp + 48.dp
-                    } else {
-                        TopEdgeBlurHeight
-                    },
-                    topEdgeGradientHeight = if (viewMode != CalendarViewMode.MONTH) {
-                        topBarHeightDp + timelineHeaderHeightDp + 108.dp
-                    } else {
-                        TopEdgeGradientHeight
-                    },
-                    flatFadeHeight = if (viewMode != CalendarViewMode.MONTH && !areSearchResultsVisible) {
-                        topBarHeightDp + timelineHeaderHeightDp
-                    } else {
-                        null
-                    },
-                    contentPadding = topHeaderBarPadding(bottom = 16.dp),
-                    verticalAlignment = Alignment.Top,
-                    showBackButton = showBackButton,
-                    backTooltip = stringResource(Res.string.common_back),
-                    onBackClick = onNavigateBack,
-                    centerContent = {
-                        if (isDesktopPlatform) {
-                            Box(
-                                modifier = Modifier.weight(1f).padding(start = 24.dp, end = 16.dp),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                CalendarTitle(
-                                    selectedDate = selectedDate,
-                                    viewMode = viewMode
-                                )
-                            }
-                        } else {
-                            CalendarTitle(
-                                selectedDate = selectedDate,
-                                viewMode = viewMode
-                            )
-                        }
-                    },
-                    actions = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(if (isDesktopPlatform) 12.dp else 8.dp)) {
-                            if (viewMode == CalendarViewMode.MONTH) {
-                                TopBarIconButton(
-                                    icon = painterResource(Res.drawable.plus),
-                                    contentDescription = stringResource(Res.string.calendar_add_event),
-                                    bgColor = Color.Transparent,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    hazeState = internalHazeState,
-                                    hazeStyle = EmberrBlur.Regular,
-                                    tooltip = stringResource(Res.string.calendar_add_event),
-                                    onClick = {
-                                        eventEditorState = EventEditorState(
-                                            original = null,
-                                            name = "",
-                                            date = selectedDate,
-                                            hour = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour,
-                                            minute = 0,
-                                            categoryId = null,
-                                            durationMinutes = 30
-                                        )
-                                    }
-                                )
-                            }
-                            if (isDesktopPlatform) {
-                                CalendarViewModeSwitcher(
-                                    viewMode = viewMode,
-                                    onViewModeChange = viewModel::setViewMode,
-                                    hazeState = internalHazeState
-                                )
-                                TopBarIconButton(
-                                    icon = sidePanelIcon,
-                                    contentDescription = if (isSidePanelVisible) stringResource(Res.string.calendar_hide_panel) else stringResource(Res.string.calendar_show_panel),
-                                    bgColor = Color.Transparent,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    hazeState = internalHazeState,
-                                    hazeStyle = EmberrBlur.Regular,
-                                    tooltip = if (isSidePanelVisible) stringResource(Res.string.calendar_hide_panel) else stringResource(Res.string.calendar_show_panel),
-                                    onClick = viewModel::toggleSidePanel
-                                )
-                            }
-                            TopBarIconButton(
-                                icon = painterResource(Res.drawable.cog),
-                                contentDescription = stringResource(Res.string.calendar_calendar_settings),
-                                bgColor = Color.Transparent,
-                                tint = MaterialTheme.colorScheme.primary,
-                                hazeState = internalHazeState,
-                                hazeStyle = EmberrBlur.Regular,
-                                tooltip = stringResource(Res.string.calendar_calendar_settings),
-                                onClick = { showSettingsPanel = true }
-                            )
-                        }
-                    }
-                )
-            }
-
-            if (viewMode != CalendarViewMode.MONTH && !areSearchResultsVisible) {
+        CalendarLayers(
+            timelineHeaderStartPadding = sidePanelSpace,
+            showsTimelineHeader = showsTimelineHeader,
+            timelineHeader = {
                 TimelineHeader(
                     dates = if (viewMode == CalendarViewMode.DAY) listOf(selectedDate) else multiDayDates,
                     showsDayLabels = viewMode != CalendarViewMode.DAY,
@@ -649,103 +376,370 @@ fun CalendarScreen(
                             }
                         }
                     },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            topBar = { timelineHeaderHeightDp ->
+                Box(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .zIndex(11f)
-                        .padding(start = sidePanelSpace, top = topBarHeightDp)
-                        .onSizeChanged { size -> timelineHeaderHeightPx = size.height.toFloat() }
-                )
-            }
-
-            AnimatedVisibility(
-                visible = showsSidePanel,
-                enter = slideInHorizontally(tween(SidePanelAnimationMillis, easing = FastOutSlowInEasing)) { width -> -width } +
-                        fadeIn(tween(SidePanelAnimationMillis)),
-                exit = slideOutHorizontally(tween(SidePanelAnimationMillis, easing = FastOutSlowInEasing)) { width -> -width } +
-                        fadeOut(tween(SidePanelAnimationMillis)),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .zIndex(12f)
-                    .padding(top = topBarHeightDp)
-            ) {
-                CalendarSidePanel(
-                    selectedDate = selectedDate,
-                    visibleDates = when (viewMode) {
-                        CalendarViewMode.DAY, CalendarViewMode.MONTH -> listOf(selectedDate)
-                        else -> multiDayDates
-                    },
-                    categories = categories,
-                    hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
-                    spaces = spaces,
-                    onDateClick = { date ->
-                        slideDirection = if (date < selectedDate) {
-                            AnimatedContentTransitionScope.SlideDirection.Right
+                        .onSizeChanged { size -> previousFrameTopBarHeightPx = size.height.toFloat() }
+                        .pointerInput(Unit) { detectTapGestures {} }
+                ) {
+                    EmberrTopHeaderBar(
+                        hazeState = internalHazeState,
+                        topEdgeFadeAlpha = topEdgeFadeAlpha,
+                        topEdgeBlurHeight = if (viewMode != CalendarViewMode.MONTH) {
+                            previousFrameTopBarHeightDp + timelineHeaderHeightDp + 48.dp
                         } else {
-                            AnimatedContentTransitionScope.SlideDirection.Left
+                            TopEdgeBlurHeight
+                        },
+                        topEdgeGradientHeight = if (viewMode != CalendarViewMode.MONTH) {
+                            previousFrameTopBarHeightDp + timelineHeaderHeightDp + 108.dp
+                        } else {
+                            TopEdgeGradientHeight
+                        },
+                        flatFadeExtendsBelowBy = if (showsTimelineHeader) {
+                            timelineHeaderHeightDp
+                        } else {
+                            null
+                        },
+                        contentPadding = topHeaderBarPadding(bottom = 16.dp),
+                        verticalAlignment = Alignment.Top,
+                        showBackButton = showBackButton,
+                        backTooltip = stringResource(Res.string.common_back),
+                        onBackClick = onNavigateBack,
+                        centerContent = {
+                            if (isDesktopPlatform) {
+                                Box(
+                                    modifier = Modifier.weight(1f).padding(start = 24.dp, end = 16.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    CalendarTitle(
+                                        selectedDate = selectedDate,
+                                        viewMode = viewMode
+                                    )
+                                }
+                            } else {
+                                CalendarTitle(
+                                    selectedDate = selectedDate,
+                                    viewMode = viewMode
+                                )
+                            }
+                        },
+                        actions = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(if (isDesktopPlatform) 12.dp else 8.dp)) {
+                                if (viewMode == CalendarViewMode.MONTH) {
+                                    TopBarIconButton(
+                                        icon = painterResource(Res.drawable.plus),
+                                        contentDescription = stringResource(Res.string.calendar_add_event),
+                                        bgColor = Color.Transparent,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        hazeState = internalHazeState,
+                                        hazeStyle = EmberrBlur.Regular,
+                                        tooltip = stringResource(Res.string.calendar_add_event),
+                                        onClick = {
+                                            eventEditorState = EventEditorState(
+                                                original = null,
+                                                name = "",
+                                                date = selectedDate,
+                                                hour = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour,
+                                                minute = 0,
+                                                categoryId = null,
+                                                durationMinutes = 30
+                                            )
+                                        }
+                                    )
+                                }
+                                if (isDesktopPlatform) {
+                                    CalendarViewModeSwitcher(
+                                        viewMode = viewMode,
+                                        onViewModeChange = viewModel::setViewMode,
+                                        hazeState = internalHazeState
+                                    )
+                                    TopBarIconButton(
+                                        icon = sidePanelIcon,
+                                        contentDescription = if (isSidePanelVisible) stringResource(Res.string.calendar_hide_panel) else stringResource(Res.string.calendar_show_panel),
+                                        bgColor = Color.Transparent,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        hazeState = internalHazeState,
+                                        hazeStyle = EmberrBlur.Regular,
+                                        tooltip = if (isSidePanelVisible) stringResource(Res.string.calendar_hide_panel) else stringResource(Res.string.calendar_show_panel),
+                                        onClick = viewModel::toggleSidePanel
+                                    )
+                                }
+                                TopBarIconButton(
+                                    icon = painterResource(Res.drawable.cog),
+                                    contentDescription = stringResource(Res.string.calendar_calendar_settings),
+                                    bgColor = Color.Transparent,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    hazeState = internalHazeState,
+                                    hazeStyle = EmberrBlur.Regular,
+                                    tooltip = stringResource(Res.string.calendar_calendar_settings),
+                                    onClick = { showSettingsPanel = true }
+                                )
+                            }
                         }
-                        selectedDate = date
-                    },
-                    onToggleVisibility = viewModel::toggleCategoryVisibility
-                )
-            }
-
-            if (!isDesktopPlatform) {
-                EmberrSelectionPill(
-                    isVisible = eventSelection.hasSelection,
-                    selectedCount = eventSelection.selectedEventsByKey.size,
-                    onClearSelection = eventSelection::clear,
-                    actions = listOf(
-                        SelectionPillAction(Res.drawable.select_all, stringResource(Res.string.components_select_all), eventSelection::selectAllShownEvents),
-                        SelectionPillAction(Res.drawable.trash, stringResource(Res.string.common_delete)) {
-                            selectedEventsToDelete = eventSelection.selectedEvents
-                        }
-                    ),
-                    hazeState = internalHazeState,
+                    )
+                }
+            },
+            body = { topBarHeightDp, timelineHeaderHeightDp ->
+                Column(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .zIndex(21f)
-                )
-                KmpBackHandler(enabled = eventSelection.hasSelection, onBack = eventSelection::clear)
+                        .fillMaxSize()
+                        .nestedScroll(searchBarShrinkState.nestedScrollConnection)
+                        .hazeSource(state = internalHazeState)
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(start = sidePanelSpace)
+                ) {
+                    val onEventClick: (CalendarEvent) -> Unit = openEvent
+                    val onEventResize: (CalendarEvent, EventTimeRange) -> Unit = { event, newTimeRange ->
+                        if (event.recurrenceRule == null) {
+                            viewModel.resizeEvent(event, newTimeRange)
+                        } else {
+                            pendingScopeAction = { scope -> viewModel.resizeEvent(event, newTimeRange, scope) }
+                        }
+                    }
 
-                if (!eventSelection.hasSelection) {
-                    EmberrFloatingSearchBar(
-                        isOpen = isSearchOpen,
-                        query = searchQuery,
-                        onQueryChange = viewModel::onSearchQueryChange,
-                        onOpen = { isSearchOpen = true },
-                        onClose = closeSearch,
-                        placeholder = stringResource(Res.string.calendar_search_events),
+                    when (viewMode) {
+                        CalendarViewMode.DAY -> {
+                            CalendarTimeGrid(
+                                selectedDate = selectedDate,
+                                slideDirection = slideDirection,
+                                events = timeGridEvents,
+                                categories = categories,
+                                peopleById = peopleById,
+                                scrollState = scrollState,
+                                topBarHeightDp = topBarHeightDp,
+                                headerHeight = timelineHeaderHeightDp,
+                                onSwipePreviousDay = {
+                                    slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
+                                    selectedDate = selectedDate.plus(-1, DateTimeUnit.DAY)
+                                },
+                                onSwipeNextDay = {
+                                    slideDirection = AnimatedContentTransitionScope.SlideDirection.Left
+                                    selectedDate = selectedDate.plus(1, DateTimeUnit.DAY)
+                                },
+                                onHourClick = { hour ->
+                                    eventEditorState = EventEditorState(
+                                        original = null,
+                                        name = "",
+                                        date = selectedDate,
+                                        hour = hour,
+                                        minute = 0,
+                                        categoryId = null,
+                                        durationMinutes = 30
+                                    )
+                                },
+                                resizeState = eventResizeState,
+                                moveTracker = eventMoveTracker,
+                                eventSelection = eventSelection,
+                                onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
+                                onEventClick = onEventClick,
+                                onEventResize = onEventResize,
+                                onEventMove = onEventMove,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                            )
+                        }
+                        CalendarViewMode.MONTH -> {
+                            MonthView(
+                                selectedDate = selectedDate,
+                                slideDirection = slideDirection,
+                                viewModel = viewModel,
+                                categories = categories,
+                                selectedDateEvents = events,
+                                onSwipePreviousMonth = {
+                                    slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
+                                    selectedDate =
+                                        LocalDate(selectedDate.year, selectedDate.month, 1).plus(-1, DateTimeUnit.MONTH)
+                                },
+                                onSwipeNextMonth = {
+                                    slideDirection = AnimatedContentTransitionScope.SlideDirection.Left
+                                    selectedDate =
+                                        LocalDate(selectedDate.year, selectedDate.month, 1).plus(1, DateTimeUnit.MONTH)
+                                },
+                                onDayClick = { date ->
+                                    slideDirection = if (date < selectedDate) {
+                                        AnimatedContentTransitionScope.SlideDirection.Right
+                                    } else {
+                                        AnimatedContentTransitionScope.SlideDirection.Left
+                                    }
+                                    selectedDate = date
+                                },
+                                onEventClick = onEventClick,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .padding(top = topBarHeightDp)
+                            )
+                        }
+                        else -> {
+                            MultiDayTimeGrid(
+                                startDate = selectedDate,
+                                dayCount = dayCount,
+                                slideDirection = slideDirection,
+                                viewModel = viewModel,
+                                categories = categories,
+                                peopleById = peopleById,
+                                scrollState = scrollState,
+                                topBarHeightDp = topBarHeightDp,
+                                headerHeight = timelineHeaderHeightDp,
+                                onSwipePrevious = {
+                                    slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
+                                    selectedDate = selectedDate.plus(-dayCount.toLong(), DateTimeUnit.DAY)
+                                },
+                                onSwipeNext = {
+                                    slideDirection = AnimatedContentTransitionScope.SlideDirection.Left
+                                    selectedDate = selectedDate.plus(dayCount.toLong(), DateTimeUnit.DAY)
+                                },
+                                onHourClick = { date, hour ->
+                                    eventEditorState = EventEditorState(
+                                        original = null,
+                                        name = "",
+                                        date = date,
+                                        hour = hour,
+                                        minute = 0,
+                                        categoryId = null,
+                                        durationMinutes = 30
+                                    )
+                                },
+                                resizeState = eventResizeState,
+                                moveTracker = eventMoveTracker,
+                                eventSelection = eventSelection,
+                                onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
+                                onEventClick = onEventClick,
+                                onEventResize = onEventResize,
+                                onEventMove = onEventMove,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                if (!isDesktopPlatform) {
+                    AnimatedVisibility(
+                        visible = areSearchResultsVisible,
+                        enter = fadeIn(tween(150)),
+                        exit = fadeOut(tween(150)),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        CalendarSearchResultsList(
+                            query = searchQuery,
+                            results = searchResults,
+                            categories = categories,
+                            hazeState = internalHazeState,
+                            topPadding = topBarHeightDp,
+                            onEventClick = { event ->
+                                closeSearch()
+                                val eventDate = LocalDate.parse(event.dateString)
+                                slideDirection = if (eventDate < selectedDate) {
+                                    AnimatedContentTransitionScope.SlideDirection.Right
+                                } else {
+                                    AnimatedContentTransitionScope.SlideDirection.Left
+                                }
+                                selectedDate = eventDate
+                                openEvent(event)
+                            }
+                        )
+                    }
+                }
+            },
+            overlays = { topBarHeightDp ->
+                AnimatedVisibility(
+                    visible = showsSidePanel,
+                    enter = slideInHorizontally(tween(SidePanelAnimationMillis, easing = FastOutSlowInEasing)) { width -> -width } +
+                            fadeIn(tween(SidePanelAnimationMillis)),
+                    exit = slideOutHorizontally(tween(SidePanelAnimationMillis, easing = FastOutSlowInEasing)) { width -> -width } +
+                            fadeOut(tween(SidePanelAnimationMillis)),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(top = topBarHeightDp)
+                ) {
+                    CalendarSidePanel(
+                        selectedDate = selectedDate,
+                        visibleDates = when (viewMode) {
+                            CalendarViewMode.DAY, CalendarViewMode.MONTH -> listOf(selectedDate)
+                            else -> multiDayDates
+                        },
+                        categories = categories,
+                        hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
+                        spaces = spaces,
+                        onDateClick = { date ->
+                            slideDirection = if (date < selectedDate) {
+                                AnimatedContentTransitionScope.SlideDirection.Right
+                            } else {
+                                AnimatedContentTransitionScope.SlideDirection.Left
+                            }
+                            selectedDate = date
+                        },
+                        onToggleVisibility = viewModel::toggleCategoryVisibility
+                    )
+                }
+
+                if (!isDesktopPlatform) {
+                    EmberrSelectionPill(
+                        isVisible = eventSelection.hasSelection,
+                        selectedCount = eventSelection.selectedEventsByKey.size,
+                        onClearSelection = eventSelection::clear,
+                        actions = listOf(
+                            SelectionPillAction(Res.drawable.select_all, stringResource(Res.string.components_select_all), eventSelection::selectAllShownEvents),
+                            SelectionPillAction(Res.drawable.trash, stringResource(Res.string.common_delete)) {
+                                selectedEventsToDelete = eventSelection.selectedEvents
+                            }
+                        ),
                         hazeState = internalHazeState,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .zIndex(20f)
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        isCompactWhenClosed = true,
-                        isShrunk = searchBarShrinkState.isShrunk
+                            .zIndex(21f)
+                    )
+                    KmpBackHandler(enabled = eventSelection.hasSelection, onBack = eventSelection::clear)
+
+                    if (!eventSelection.hasSelection) {
+                        EmberrFloatingSearchBar(
+                            isOpen = isSearchOpen,
+                            query = searchQuery,
+                            onQueryChange = viewModel::onSearchQueryChange,
+                            onOpen = { isSearchOpen = true },
+                            onClose = closeSearch,
+                            placeholder = stringResource(Res.string.calendar_search_events),
+                            hazeState = internalHazeState,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .zIndex(20f)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            isCompactWhenClosed = true,
+                            isShrunk = searchBarShrinkState.isShrunk
+                        )
+                    }
+                    KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
+                }
+
+                CalendarSettingsPanel(
+                    title = stringResource(Res.string.calendar_settings),
+                    isOpen = showSettingsPanel,
+                    onClose = { showSettingsPanel = false },
+                    hazeState = internalHazeState,
+                    modifier = Modifier.zIndex(30f)
+                ) {
+                    CalendarSettingsFromViewModel(
+                        viewModel = viewModel,
+                        viewMode = if (isDesktopPlatform) null else viewMode,
+                        onViewModeChange = { mode ->
+                            viewModel.setViewMode(mode)
+                            showSettingsPanel = false
+                        }
                     )
                 }
-                KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
-            }
-
-            CalendarSettingsPanel(
-                title = stringResource(Res.string.calendar_settings),
-                isOpen = showSettingsPanel,
-                onClose = { showSettingsPanel = false },
-                hazeState = internalHazeState,
-                modifier = Modifier.zIndex(30f)
-            ) {
-                CalendarSettingsFromViewModel(
-                    viewModel = viewModel,
-                    viewMode = if (isDesktopPlatform) null else viewMode,
-                    onViewModeChange = { mode ->
-                        viewModel.setViewMode(mode)
-                        showSettingsPanel = false
-                    }
-                )
-            }
-        }
+            },
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues)
+        )
     }
 
     SavingEventEditorSheet(

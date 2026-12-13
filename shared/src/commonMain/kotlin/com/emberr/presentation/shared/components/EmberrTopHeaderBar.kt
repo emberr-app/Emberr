@@ -128,6 +128,7 @@ fun EmberrTopHeaderBar(
     topEdgeGradientHeight: Dp = TopEdgeGradientHeight,
     topEdgeBlurHeight: Dp = TopEdgeBlurHeight,
     flatFadeHeight: Dp? = null,
+    flatFadeExtendsBelowBy: Dp? = null,
     hazeState: HazeState? = null,
     hazeStyle: HazeStyle = EmberrBlur.Regular,
     applyStatusBarPadding: Boolean = !isDesktopPlatform,
@@ -158,8 +159,9 @@ fun EmberrTopHeaderBar(
                 .background(background)
         ) {
             if (!isFadeProgressive) {
-                val flatFadeExtraHeight = contentPadding.calculateTopPadding() - contentPadding.calculateBottomPadding() +
+                val defaultFlatFadeExtraHeight = contentPadding.calculateTopPadding() - contentPadding.calculateBottomPadding() +
                     if (isDesktopPlatform) 0.dp else MobileFlatFadeExtraGap
+                val flatFadeExtraHeight = flatFadeExtendsBelowBy ?: defaultFlatFadeExtraHeight
 
                 if (showColorFade) {
                     Box(
