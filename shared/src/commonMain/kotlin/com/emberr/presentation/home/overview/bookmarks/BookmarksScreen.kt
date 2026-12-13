@@ -272,7 +272,7 @@ fun BookmarksScreen(
                     items(visibleGroups, key = { it.monthYear }) { group ->
                         Column(
                             modifier = Modifier
-                                .animateItem()
+                                .animateItem(placementSpec = null)
                                 .background(MaterialTheme.colorScheme.background)
                         ) {
                             Text(
