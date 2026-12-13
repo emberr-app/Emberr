@@ -3,6 +3,8 @@ package com.emberr.presentation.shared.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.ScrollableState
@@ -27,10 +29,12 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -64,6 +68,7 @@ private val SheetHeaderFadeOverhang = 24.dp
 private val FloatingDialogContentMaxHeight = 560.dp
 private val SheetIconSpacing = 8.dp
 private val SheetContentBottomPadding = 20.dp
+private val SheetHeaderActionIconSize = 22.dp
 
 val LocalDialogWindowTitleBar = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
@@ -72,6 +77,11 @@ class EmberrSheetHeaderSpace(val height: Dp, val onContentScrolledChange: (Boole
 val LocalEmberrSheetHeaderSpace = compositionLocalOf<EmberrSheetHeaderSpace?> { null }
 
 private fun Modifier.emberrSheetBottomPadding(): Modifier = this.navigationBarsPadding().padding(bottom = SheetContentBottomPadding)
+
+private fun Modifier.addsNoHeight(): Modifier = this.layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    layout(placeable.width, 0) { placeable.place(0, -placeable.height / 2) }
+}
 
 @Composable
 fun ReportSheetContentScrolled(state: ScrollableState) {
@@ -510,17 +520,27 @@ private fun EmberrSheetHeader(
             },
             actions = {
                 if (headerAction != null) {
-                    TopBarIconButton(
-                        icon = headerAction.icon,
-                        contentDescription = headerAction.contentDescription,
-                        bgColor = Color.Transparent,
-                        tint = headerAction.tint ?: MaterialTheme.colorScheme.onSurface,
-                        hazeState = hazeState,
-                        hazeStyle = headerBlurStyle,
-                        shadowElevation = EmberrShadowElevation.None,
-                        tooltip = headerAction.tooltip,
-                        onClick = { onActionClick(headerAction) }
-                    )
+                    Box(modifier = if (isDesktopPlatform) Modifier else Modifier.addsNoHeight()) {
+                        IconTooltip(text = headerAction.tooltip) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(TopHeaderBarButtonSize)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = NoRippleIndicationNodeFactory,
+                                        onClick = { onActionClick(headerAction) }
+                                    )
+                            ) {
+                                Icon(
+                                    painter = headerAction.icon,
+                                    contentDescription = headerAction.contentDescription,
+                                    tint = headerAction.tint ?: MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(SheetHeaderActionIconSize)
+                                )
+                            }
+                        }
+                    }
                 }
             }
         )
