@@ -3,6 +3,7 @@ package com.emberr.presentation
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -80,6 +82,8 @@ private val DESKTOP_SIDEBAR_WIDTH = 340.dp
 private const val ONBOARDING_OVERLAY_FADE_MILLIS = 650
 private const val ONBOARDING_SWAP_FADE_OUT_MILLIS = 300
 private const val ONBOARDING_SWAP_FADE_IN_MILLIS = 380
+private const val TAB_SWITCH_FADE_MILLIS = 250
+private val TAB_ROUTES = setOf(Screen.Daily.route, Screen.Home.route)
 
 private const val FULL_SCREEN_OVERLAY_BLUR_Z_INDEX = 2f
 private val SEARCH_BAR_RESERVED_HEIGHT = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING + 6.dp
@@ -479,7 +483,11 @@ fun EmberrApp(
 
                         composable(
                             route = Screen.Daily.route,
-                            arguments = listOf(navArgument("date") { type = NavType.StringType; nullable = true })
+                            arguments = listOf(navArgument("date") { type = NavType.StringType; nullable = true }),
+                            enterTransition = { tabSwitchEnterTransition() },
+                            exitTransition = { tabSwitchExitTransition() },
+                            popEnterTransition = { tabSwitchBackEnterTransition() },
+                            popExitTransition = { tabSwitchBackExitTransition() }
                         ) { backStackEntry ->
                             DailyScreen(
                                 bottomContentPadding = if (isSelectionActive) 0.dp else bottomBarHeightDp,
@@ -501,7 +509,13 @@ fun EmberrApp(
                             )
                         }
 
-                        composable(Screen.Home.route) {
+                        composable(
+                            route = Screen.Home.route,
+                            enterTransition = { tabSwitchEnterTransition() },
+                            exitTransition = { tabSwitchExitTransition() },
+                            popEnterTransition = { tabSwitchBackEnterTransition() },
+                            popExitTransition = { tabSwitchBackExitTransition() }
+                        ) {
                             com.emberr.presentation.home.HomeScreen(
                                 viewModel = HomeViewModel,
                                 gridState = homeGridState,
@@ -1587,3 +1601,18 @@ private fun claimUpdatePeekForThisLaunch(settingsManager: com.emberr.data.local.
     settingsManager.saveLastUpdatePeekVersion(currentVersion)
     return settingsManager.isOnboardingCompleted()
 }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isSwitchingTabs(): Boolean =
+    initialState.destination.route in TAB_ROUTES && targetState.destination.route in TAB_ROUTES
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchEnterTransition(): EnterTransition? =
+    if (isSwitchingTabs()) fadeIn(tween(durationMillis = TAB_SWITCH_FADE_MILLIS)) else null
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchExitTransition(): ExitTransition? =
+    if (isSwitchingTabs()) fadeOut(snap(delayMillis = TAB_SWITCH_FADE_MILLIS)) else null
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchBackEnterTransition(): EnterTransition? =
+    if (isSwitchingTabs()) EnterTransition.None else null
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchBackExitTransition(): ExitTransition? =
+    if (isSwitchingTabs()) fadeOut(tween(durationMillis = TAB_SWITCH_FADE_MILLIS)) else null
