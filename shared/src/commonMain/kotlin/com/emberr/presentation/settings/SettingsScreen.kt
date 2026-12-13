@@ -22,13 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.sync.SyncPairingData
 import com.emberr.domain.sync.SyncServerStatus
@@ -57,6 +54,7 @@ import com.emberr.presentation.shared.components.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.EmberrSwitch
 import com.emberr.presentation.shared.components.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.TopBarAboveContentLayout
 import com.emberr.presentation.shared.components.TopBarIconButton
 import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.topHeaderBarPadding
@@ -335,9 +333,6 @@ fun SettingsScreen(
             SettingsHomeRow.ABOUT_EMBERR -> onNavigateToAbout()
         }
     }
-    val density = LocalDensity.current
-    var topBarHeightPx by remember { mutableFloatStateOf(0f) }
-    val topBarHeightDp = with(density) { topBarHeightPx.toDp() }
 
     KmpBackHandler(enabled = isSearchOpen, onBack = closeSearch)
 
@@ -628,169 +623,165 @@ fun SettingsScreen(
             }
         }
 
-        when {
-            showsSidebar -> Row(modifier = surfaceModifier) {
-                Column(
-                    modifier = Modifier
-                        .width(SettingsSidebarWidth)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(
-                            start = SettingsSidebarStartPadding,
-                            end = SettingsSidebarEndPadding,
-                            top = topBarHeightDp + 12.dp,
-                            bottom = SettingsSidebarBottomPadding
+        TopBarAboveContentLayout(
+            topBar = {
+                val sectionTitle = shownSection
+                    ?.takeIf { !showsSidebar && desktopSubPage == null }
+                    ?.let { page -> stringResource(page.titleResource) }
+                EmberrTopHeaderBar(
+                    title = sectionTitle ?: stringResource(Res.string.settings_title),
+                    hazeState = hazeState,
+                    topEdgeFadeAlpha = if (isDesktopPlatform) desktopTopEdgeFadeAlpha else 1f,
+                    contentPadding = topHeaderBarPadding(bottom = 16.dp),
+                    showBackButton = showBackButton,
+                    backTooltip = stringResource(Res.string.common_back),
+                    onBackClick = {
+                        val openSubPage = desktopSubPage
+                        when {
+                            openSubPage != null -> onDesktopSubPageChange(openSubPage.parentPage)
+                            isDesktopPlatform && !showsSidebar && desktopSection != null -> desktopSectionName = null
+                            else -> onNavigateBack()
+                        }
+                    }
+                )
+            }
+        ) { topBarHeightDp ->
+            when {
+                showsSidebar -> Row(modifier = surfaceModifier) {
+                    Column(
+                        modifier = Modifier
+                            .width(SettingsSidebarWidth)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(
+                                start = SettingsSidebarStartPadding,
+                                end = SettingsSidebarEndPadding,
+                                top = topBarHeightDp + 12.dp,
+                                bottom = SettingsSidebarBottomPadding
+                            )
+                    ) {
+                        EmberrSidebarSearchBar(
+                            query = searchQuery,
+                            onQueryChange = { query ->
+                                searchQuery = query
+                                isSearchOpen = query.isNotEmpty()
+                            },
+                            placeholder = stringResource(Res.string.settings_search_placeholder),
+                            modifier = Modifier.emberrBorder(CircleShape)
                         )
-                ) {
-                    EmberrSidebarSearchBar(
-                        query = searchQuery,
-                        onQueryChange = { query ->
-                            searchQuery = query
-                            isSearchOpen = query.isNotEmpty()
-                        },
-                        placeholder = stringResource(Res.string.settings_search_placeholder),
-                        modifier = Modifier.emberrBorder(CircleShape)
+                        Spacer(modifier = Modifier.height(24.dp))
+                        if (isShowingSearchResults) {
+                            SettingsSidebarSearchResults(results = searchResults, onResultClick = openSearchResult)
+                        } else {
+                            SettingsSidebarSections(selectedSection = shownSection, onSectionClick = openSection)
+                            Spacer(modifier = Modifier.weight(1f))
+                            Spacer(modifier = Modifier.height(40.dp))
+                            HelpSidebarRows(
+                                isAboutSelected = desktopSubPage != null && desktopSubPage.section == null,
+                                onRowClick = { row ->
+                                    closeSearch()
+                                    openHomeRow(row)
+                                }
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            SettingsSidebarFooter()
+                        }
+                    }
+
+                    VerticalDivider(
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f).orHighContrastLine(),
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .padding(top = topBarHeightDp + 12.dp, bottom = SettingsSidebarBottomPadding)
                     )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    if (isShowingSearchResults) {
-                        SettingsSidebarSearchResults(results = searchResults, onResultClick = openSearchResult)
-                    } else {
-                        SettingsSidebarSections(selectedSection = shownSection, onSectionClick = openSection)
-                        Spacer(modifier = Modifier.weight(1f))
-                        Spacer(modifier = Modifier.height(40.dp))
-                        HelpSidebarRows(
-                            isAboutSelected = desktopSubPage != null && desktopSubPage.section == null,
-                            onRowClick = { row ->
-                                closeSearch()
-                                openHomeRow(row)
-                            }
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        SettingsSidebarFooter()
+
+                    DesktopSettingsPagePane(
+                        subPage = desktopSubPage,
+                        onSubPageChange = onDesktopSubPageChange,
+                        subPageContent = subPageContent,
+                        pageScrollState = desktopPageScrollState,
+                        contentTopPadding = topBarHeightDp + 12.dp,
+                        isAlignedToStart = true,
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    ) {
+                        shownSection?.let { page ->
+                            Text(
+                                text = stringResource(page.titleResource),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.padding(start = 6.dp, bottom = 20.dp)
+                            )
+                            sectionContent(page)
+                        }
                     }
                 }
 
-                VerticalDivider(
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f).orHighContrastLine(),
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .padding(top = topBarHeightDp + 12.dp, bottom = SettingsSidebarBottomPadding)
-                )
-
-                DesktopSettingsPagePane(
+                isDesktopPlatform && !showsHomeList -> DesktopSettingsPagePane(
                     subPage = desktopSubPage,
                     onSubPageChange = onDesktopSubPageChange,
                     subPageContent = subPageContent,
                     pageScrollState = desktopPageScrollState,
-                    contentTopPadding = topBarHeightDp + 12.dp,
-                    isAlignedToStart = true,
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                    contentTopPadding = topBarHeightDp,
+                    modifier = surfaceModifier
                 ) {
-                    shownSection?.let { page ->
-                        Text(
-                            text = stringResource(page.titleResource),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(start = 6.dp, bottom = 20.dp)
+                    shownSection?.let { page -> sectionContent(page) }
+                }
+
+                shownSection != null -> MobileSettingsList(
+                    listState = listState,
+                    contentTopPadding = topBarHeightDp + 8.dp,
+                    contentBottomPadding = 56.dp,
+                    modifier = surfaceModifier
+                ) {
+                    sectionContent(shownSection)
+                }
+
+                else -> MobileSettingsList(
+                    listState = listState,
+                    contentTopPadding = topBarHeightDp + 8.dp,
+                    contentBottomPadding = if (isDesktopPlatform) 56.dp else settingsSearchBarReservedHeight() + 24.dp,
+                    modifier = surfaceModifier.nestedScroll(searchBarShrinkState.nestedScrollConnection)
+                ) {
+                    if (isDesktopPlatform) {
+                        EmberrSidebarSearchBar(
+                            query = searchQuery,
+                            onQueryChange = { query ->
+                                searchQuery = query
+                                isSearchOpen = query.isNotEmpty()
+                            },
+                            placeholder = stringResource(Res.string.settings_search_placeholder),
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .emberrBorder(CircleShape)
                         )
-                        sectionContent(page)
+                    }
+                    if (isShowingSearchResults) {
+                        SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
+                    } else {
+                        SettingsSectionCards(onSectionClick = openSection)
+                        HelpSettingsSection(onRowClick = openHomeRow)
+                        SettingsFooter()
                     }
                 }
             }
 
-            isDesktopPlatform && !showsHomeList -> DesktopSettingsPagePane(
-                subPage = desktopSubPage,
-                onSubPageChange = onDesktopSubPageChange,
-                subPageContent = subPageContent,
-                pageScrollState = desktopPageScrollState,
-                contentTopPadding = topBarHeightDp,
-                modifier = surfaceModifier
-            ) {
-                shownSection?.let { page -> sectionContent(page) }
+            if (showsHomeList && !isDesktopPlatform) {
+                EmberrFloatingSearchBar(
+                    isOpen = isSearchOpen,
+                    query = searchQuery,
+                    onQueryChange = { query -> searchQuery = query },
+                    onOpen = { isSearchOpen = true },
+                    onClose = closeSearch,
+                    placeholder = stringResource(Res.string.settings_search_placeholder),
+                    hazeState = hazeState,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    isCompactWhenClosed = true,
+                    isShrunk = searchBarShrinkState.isShrunk
+                )
             }
-
-            shownSection != null -> MobileSettingsList(
-                listState = listState,
-                contentTopPadding = topBarHeightDp + 8.dp,
-                contentBottomPadding = 56.dp,
-                modifier = surfaceModifier
-            ) {
-                sectionContent(shownSection)
-            }
-
-            else -> MobileSettingsList(
-                listState = listState,
-                contentTopPadding = topBarHeightDp + 8.dp,
-                contentBottomPadding = if (isDesktopPlatform) 56.dp else settingsSearchBarReservedHeight() + 24.dp,
-                modifier = surfaceModifier.nestedScroll(searchBarShrinkState.nestedScrollConnection)
-            ) {
-                if (isDesktopPlatform) {
-                    EmberrSidebarSearchBar(
-                        query = searchQuery,
-                        onQueryChange = { query ->
-                            searchQuery = query
-                            isSearchOpen = query.isNotEmpty()
-                        },
-                        placeholder = stringResource(Res.string.settings_search_placeholder),
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .emberrBorder(CircleShape)
-                    )
-                }
-                if (isShowingSearchResults) {
-                    SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
-                } else {
-                    SettingsSectionCards(onSectionClick = openSection)
-                    HelpSettingsSection(onRowClick = openHomeRow)
-                    SettingsFooter()
-                }
-            }
-        }
-
-        if (showsHomeList && !isDesktopPlatform) {
-            EmberrFloatingSearchBar(
-                isOpen = isSearchOpen,
-                query = searchQuery,
-                onQueryChange = { query -> searchQuery = query },
-                onOpen = { isSearchOpen = true },
-                onClose = closeSearch,
-                placeholder = stringResource(Res.string.settings_search_placeholder),
-                hazeState = hazeState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                isCompactWhenClosed = true,
-                isShrunk = searchBarShrinkState.isShrunk
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .zIndex(10f)
-                .onGloballyPositioned { coordinates -> topBarHeightPx = coordinates.size.height.toFloat() }
-        ) {
-            val sectionTitle = shownSection
-                ?.takeIf { !showsSidebar && desktopSubPage == null }
-                ?.let { page -> stringResource(page.titleResource) }
-            EmberrTopHeaderBar(
-                title = sectionTitle ?: stringResource(Res.string.settings_title),
-                hazeState = hazeState,
-                topEdgeFadeAlpha = if (isDesktopPlatform) desktopTopEdgeFadeAlpha else 1f,
-                contentPadding = topHeaderBarPadding(bottom = 16.dp),
-                showBackButton = showBackButton,
-                backTooltip = stringResource(Res.string.common_back),
-                onBackClick = {
-                    val openSubPage = desktopSubPage
-                    when {
-                        openSubPage != null -> onDesktopSubPageChange(openSubPage.parentPage)
-                        isDesktopPlatform && !showsSidebar && desktopSection != null -> desktopSectionName = null
-                        else -> onNavigateBack()
-                    }
-                }
-            )
         }
     }
 

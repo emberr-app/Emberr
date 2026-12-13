@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.WindowInsets
@@ -89,7 +90,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
@@ -241,13 +241,14 @@ fun CanvasScreen(
         return CanvasViewPosition(centerX = worldCenter.x, centerY = worldCenter.y, zoom = board.viewport.zoom)
     }
 
-    LaunchedEffect(noteId, board.boardSize) {
-        if (hasRestoredViewPosition || board.boardSize == IntSize.Zero) return@LaunchedEffect
+    /** Moves the view to the position saved last time, once, as soon as the board's size is known. */
+    fun restoreSavedViewOnce(boardWidthPx: Int, boardHeightPx: Int) {
+        if (hasRestoredViewPosition || boardWidthPx <= 0 || boardHeightPx <= 0) return
         viewModel.savedViewPosition(noteId)?.let { saved ->
             board.viewport = canvasViewportCenteredOn(
                 worldCenter = Offset(saved.centerX, saved.centerY),
                 zoom = saved.zoom,
-                screenCenter = Offset(board.boardSize.width / 2f, board.boardSize.height / 2f),
+                screenCenter = Offset(boardWidthPx / 2f, boardHeightPx / 2f),
                 density = pixelDensity
             )
         }
@@ -444,7 +445,7 @@ fun CanvasScreen(
             }
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .hazeSource(state = hazeState)
@@ -502,6 +503,8 @@ fun CanvasScreen(
                     if (isDesktopPlatform) handleCanvasMouseGestures(board) else handleCanvasTouchGestures(board)
                 }
         ) {
+            restoreSavedViewOnce(constraints.maxWidth, constraints.maxHeight)
+
             Canvas(Modifier.fillMaxSize()) {
                 if (isDotGridVisible) drawDotGrid(board.viewport, pixelDensity, dotColor)
             }
