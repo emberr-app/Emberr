@@ -64,6 +64,15 @@ android {
             applicationIdSuffix = ".benchmark"
             versionNameSuffix = "-benchmark"
         }
+        create("smooth") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            applicationIdSuffix = ".smooth"
+            versionNameSuffix = "-smooth"
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
+        }
     }
 
     compileOptions {
