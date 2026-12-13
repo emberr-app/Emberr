@@ -3,8 +3,6 @@ package com.emberr.presentation.shared.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.ScrollableState
@@ -68,7 +66,6 @@ private val SheetHeaderFadeOverhang = 24.dp
 private val FloatingDialogContentMaxHeight = 560.dp
 private val SheetIconSpacing = 8.dp
 private val SheetContentBottomPadding = 20.dp
-private val SheetHeaderActionIconSize = 22.dp
 
 val LocalDialogWindowTitleBar = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
@@ -521,25 +518,13 @@ private fun EmberrSheetHeader(
             actions = {
                 if (headerAction != null) {
                     Box(modifier = if (isDesktopPlatform) Modifier else Modifier.addsNoHeight()) {
-                        IconTooltip(text = headerAction.tooltip) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(TopHeaderBarButtonSize)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = NoRippleIndicationNodeFactory,
-                                        onClick = { onActionClick(headerAction) }
-                                    )
-                            ) {
-                                Icon(
-                                    painter = headerAction.icon,
-                                    contentDescription = headerAction.contentDescription,
-                                    tint = headerAction.tint ?: MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(SheetHeaderActionIconSize)
-                                )
-                            }
-                        }
+                        PlainIconButton(
+                            icon = headerAction.icon,
+                            contentDescription = headerAction.contentDescription,
+                            tint = headerAction.tint ?: MaterialTheme.colorScheme.onSurface,
+                            tooltip = headerAction.tooltip,
+                            onClick = { onActionClick(headerAction) }
+                        )
                     }
                 }
             }
