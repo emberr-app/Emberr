@@ -4,6 +4,8 @@ import androidx.room.RoomDatabase
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.emberr.data.local.room.AppDatabase
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SpaceEntity
@@ -148,6 +150,62 @@ class EmberrBackupZipTest {
             val blocks = backupFile.backupData.blocks.sortedWith(byPositionThenBlockId)
             assertEquals(listOf("milk", "bread"), blocks.map { it.blockId })
             assertEquals(setOf(0L), blocks.mapTo(HashSet()) { it.movedAt })
+        }
+    }
+
+    @Test
+    fun anEventAndItsDayChangeComeBackFromTheBackupWhileDeletedOnesAreLeftOut() = runTest {
+        val event = CalendarEventEntity(
+            eventId = "standup",
+            title = "Standup",
+            startDate = "2026-11-02",
+            startTimestamp = 1L,
+            createdAt = 1L,
+            updatedAt = 2L
+        )
+        val change = CalendarEventChangeEntity(eventId = "standup", occurrenceDate = "2026-11-09", isCancelled = true, updatedAt = 3L)
+        val databaseFile = File(workFolder, "export.db")
+        val database = openDatabase(databaseFile.absolutePath)
+        try {
+            database.calendarEventDao().upsert(event)
+            database.calendarEventDao().upsert(event.copy(eventId = "deleted", isDeleted = true))
+            database.calendarEventChangeDao().upsertAll(
+                listOf(change, change.copy(occurrenceDate = "2026-11-16", isDeleted = true), change.copy(eventId = "deleted"))
+            )
+            database.keepOnlySpacesForExport(emptySet(), keepDailyNotes = false, keepCalendar = true)
+        } finally {
+            database.close()
+        }
+        zipFile.outputStream().use { output ->
+            writeBackupZip(output, databaseFile, sourceMediaFolder, mediaFileNames = emptySet(), credentialKeys = emptyList())
+        }
+
+        openBackup().use { backupFile ->
+            assertEquals(listOf(event), backupFile.backupData.calendarEvents)
+            assertEquals(listOf(change), backupFile.backupData.calendarEventChanges)
+        }
+    }
+
+    @Test
+    fun aBackupFromBeforeEventsOpensWithItsNotesAndNoEvents() = runTest {
+        val oldDatabaseFile = File(workFolder, "old-export.db")
+        MigrationTestHelper(
+            schemaDirectoryPath = Path.of("schemas"),
+            databasePath = oldDatabaseFile.toPath(),
+            driver = BundledSQLiteDriver(),
+            databaseClass = AppDatabase::class
+        ).createDatabase(10).apply {
+            insertNote(noteId = "groceries", spaceId = "default")
+            close()
+        }
+        zipFile.outputStream().use { output ->
+            writeBackupZip(output, oldDatabaseFile, sourceMediaFolder, mediaFileNames = emptySet(), credentialKeys = emptyList())
+        }
+
+        openBackup().use { backupFile ->
+            assertEquals(listOf("groceries"), backupFile.backupData.notes.map { it.noteId })
+            assertEquals(emptyList(), backupFile.backupData.calendarEvents)
+            assertEquals(emptyList(), backupFile.backupData.calendarEventChanges)
         }
     }
 

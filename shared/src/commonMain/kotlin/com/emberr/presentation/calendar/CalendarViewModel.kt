@@ -3,31 +3,37 @@ package com.emberr.presentation.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.data.local.prefs.SettingsManager
-import com.emberr.data.local.room.entity.CalendarTaskEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.entity.TaskSource
+import com.emberr.data.local.room.entity.toPersonNoteIdsColumn
+import com.emberr.data.local.room.entity.withRecurrenceRule
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.calendar.TaskToEventConverter
+import com.emberr.domain.calendar.datesShownOn
+import com.emberr.domain.calendar.isBirthday
+import com.emberr.domain.calendar.isEvent
+import com.emberr.domain.calendar.isTask
 import com.emberr.domain.model.AllDaySpan
-import com.emberr.domain.model.CheckboxBlock
-import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.fittedTo
-import com.emberr.domain.model.markDeleted
-import com.emberr.domain.reminders.scheduleEventReminder
-import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.people.PeopleRepository
-import com.emberr.domain.people.birthdaysInRange
+import com.emberr.domain.repository.CalendarEventRepository
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.TaskDetails
 import com.emberr.domain.space.SpaceRepository
+import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.FirstDayOfWeekPreference
+import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
-import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.shared.components.PersonOption
 import com.emberr.presentation.shared.components.loadNoteTitleNames
 import emberr.shared.generated.resources.Res
@@ -40,13 +46,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -58,14 +61,37 @@ import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.getString
-import emberr.shared.generated.resources.notifications_task_reminder
-import emberr.shared.generated.resources.notifications_unfinished_task
 import emberr.shared.generated.resources.notifications_daily_title
 import emberr.shared.generated.resources.calendar_birthdays
 
+data class CalendarItemChanges(
+    val dateString: String,
+    val timestamp: Long,
+    val title: String,
+    val categoryId: String?,
+    val durationMinutes: Int,
+    val url: String?,
+    val description: String?,
+    val location: String?,
+    val locationCoordinates: PlaceCoordinates?,
+    val allDay: AllDaySpan?,
+    val personNoteIds: List<String>,
+    val recurrenceRule: RecurrenceRule?
+) {
+    fun shiftedByDays(days: Int): CalendarItemChanges = copy(
+        dateString = LocalDate.parse(dateString).plus(days, DateTimeUnit.DAY).toString(),
+        timestamp = Instant.fromEpochMilliseconds(timestamp)
+            .plus(days, DateTimeUnit.DAY, TimeZone.currentSystemDefault())
+            .toEpochMilliseconds()
+    )
+}
+
 class CalendarViewModel(
     private val repository: NoteRepository,
-    private val reminderScheduler: ReminderScheduler,
+    private val calendarTaskRepository: CalendarTaskRepository,
+    private val calendarEventRepository: CalendarEventRepository,
+    private val calendarItemsSource: CalendarItemsSource,
+    private val taskToEventConverter: TaskToEventConverter,
     private val settingsManager: SettingsManager,
     private val spaceRepository: SpaceRepository,
     private val peopleRepository: PeopleRepository
@@ -112,16 +138,6 @@ class CalendarViewModel(
         }
     }
 
-    private val categoryVisibility: Flow<CalendarCategoryVisibility> = combine(
-        hiddenCategoryVisibilityKeys,
-        repository.getAllCategories()
-    ) { hiddenKeys, categoryEntities ->
-        CalendarCategoryVisibility(
-            hiddenVisibilityKeys = hiddenKeys,
-            existingCategoryIds = categoryEntities.map { it.categoryId }.toSet()
-        )
-    }.shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
-
     fun toggleCategoryVisibility(visibilityKey: String) {
         val hiddenKeys = settingsManager.getHiddenCalendarCategories()
         settingsManager.saveHiddenCalendarCategories(
@@ -148,9 +164,9 @@ class CalendarViewModel(
         settingsManager.saveLocationSuggestionsEnabled(isOn)
     }
 
-    suspend fun countPastEventsToMark(markAsDone: Boolean): Int? =
+    suspend fun countPastTasksToMark(markAsDone: Boolean): Int? =
         try {
-            repository.countPastEventsToMark(markAsDone)
+            calendarTaskRepository.countPastTasksToMark(markAsDone)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (e: Exception) {
@@ -158,14 +174,8 @@ class CalendarViewModel(
             null
         }
 
-    fun markPastEvents(markAsDone: Boolean) {
-        viewModelScope.launch {
-            try {
-                repository.markPastEvents(markAsDone)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+    fun markPastTasks(markAsDone: Boolean) {
+        launchLogged { calendarTaskRepository.markPastTasks(markAsDone) }
     }
 
     val areBirthdayRemindersOn: StateFlow<Boolean> = settingsManager.birthdayRemindersEnabledFlow
@@ -186,22 +196,16 @@ class CalendarViewModel(
     private val searchQueryState = MutableStateFlow("")
     val searchQuery: StateFlow<String> = searchQueryState.asStateFlow()
 
-    private val peopleWithDetails = peopleRepository.observePeopleWithDetails()
-        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
-
     val searchResults: StateFlow<CalendarSearchResults?> = combine(
         searchQueryState,
-        repository.getCalendarTasksForSearch(todayWhenCalendarOpened)
-            .map { tasks -> tasks.mapNotNull { it.toCalendarEvent() } },
-        peopleWithDetails
-            .map { people -> nextBirthdayEvents(people, todayWhenCalendarOpened) },
+        calendarItemsSource.observeItemsForSearch(todayWhenCalendarOpened),
         categories
-    ) { query, events, birthdayEvents, currentCategories ->
+    ) { query, items, currentCategories ->
         if (query.isBlank()) {
-            CalendarSearchResults(upcomingEvents = emptyList(), pastEvents = emptyList())
+            CalendarSearchResults(upcomingItems = emptyList(), pastItems = emptyList())
         } else {
-            searchCalendarEvents(
-                events + birthdayEvents,
+            searchCalendarItems(
+                items,
                 currentCategories,
                 query.trim(),
                 todayWhenCalendarOpened,
@@ -235,9 +239,9 @@ class CalendarViewModel(
         }
     }
 
-    suspend fun countEventsInCategory(id: String?): Int? =
+    suspend fun countItemsInCategory(id: String?): Int? =
         try {
-            repository.countEventsInCategory(id)
+            calendarTaskRepository.countTasksInCategory(id) + calendarEventRepository.countEventsInCategory(id)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (e: Exception) {
@@ -245,415 +249,353 @@ class CalendarViewModel(
             null
         }
 
-    fun clearEventsInCategory(id: String?) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.clearEventsInCategory(id).forEach { blockId -> reminderScheduler.cancel(blockId) }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+    fun clearItemsInCategory(id: String?) {
+        launchLogged { deleteItemsInCategory(id) }
     }
 
-    fun deleteCategoryAndEvents(id: String) {
+    fun deleteCategoryAndItems(id: String) {
         if (id == BIRTHDAYS_CATEGORY_ID) return
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.deleteCategoryAndEvents(id).forEach { blockId -> reminderScheduler.cancel(blockId) }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+        launchLogged {
+            deleteItemsInCategory(id)
+            repository.deleteCategory(id)
         }
     }
 
-    private fun shownEventsWithBirthdays(
-        tasks: Flow<List<CalendarTaskEntity>>,
-        firstDate: LocalDate,
-        lastDate: LocalDate
-    ): Flow<List<CalendarEvent>> =
-        combine(tasks, categoryVisibility, peopleWithDetails) { taskRows, visibility, people ->
-            val events = taskRows.filter { task -> visibility.isEventShown(task) }.mapNotNull { it.toCalendarEvent() }
-            if (!visibility.areBirthdaysShown) return@combine events
-            events + birthdaysInRange(people, firstDate, lastDate).map { birthday -> birthday.toCalendarEvent() }
+    private suspend fun deleteItemsInCategory(id: String?) {
+        calendarTaskRepository.clearTasksInCategory(id)
+        calendarEventRepository.clearEventsInCategory(id)
+    }
+
+    suspend fun countTasksToConvertInCategory(id: String): Int? =
+        try {
+            calendarTaskRepository.countTasksInCategory(id)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
 
-    fun eventsForDate(dateString: String): Flow<List<CalendarEvent>> {
+    fun convertTasksInCategoryToEvents(id: String) {
+        launchLogged { taskToEventConverter.convertTasksInCategory(id) }
+    }
+
+    fun convertTaskToEvent(task: CalendarItem, onConverted: () -> Unit) {
+        if (!task.isTask) return
+        launchLogged { if (taskToEventConverter.convertTask(task.id)) onConverted() }
+    }
+
+    fun itemsForDate(dateString: String): Flow<List<CalendarItem>> {
         val date = LocalDate.parse(dateString)
-        return shownEventsWithBirthdays(repository.getCalendarTasksForDate(dateString), date, date)
+        return calendarItemsSource.observeShownItemsInRange(date, date)
     }
-    fun eventsInRange(startDate: LocalDate, endDate: LocalDate): Flow<List<CalendarEvent>> =
-        shownEventsWithBirthdays(repository.getCalendarTasksInRange(startDate.toString(), endDate.toString()), startDate, endDate)
-    fun timeGridEventsForDate(date: LocalDate): Flow<List<CalendarEvent>> =
-        eventsInRange(date.minus(1, DateTimeUnit.DAY), date).map { events ->
-            events.filter { event -> date in event.datesShownOn() || event.continuesInto(date) }
+
+    fun itemsInRange(startDate: LocalDate, endDate: LocalDate): Flow<List<CalendarItem>> =
+        calendarItemsSource.observeShownItemsInRange(startDate, endDate)
+
+    fun timeGridItemsForDate(date: LocalDate): Flow<List<CalendarItem>> =
+        itemsInRange(date.minus(1, DateTimeUnit.DAY), date).map { items ->
+            items.filter { item -> date in item.datesShownOn() || item.continuesInto(date) }
         }
-    fun eventsForMonth(yearMonth: String): Flow<List<CalendarEvent>> {
+
+    fun itemsForMonth(yearMonth: String): Flow<List<CalendarItem>> {
         val firstOfMonth = LocalDate.parse("$yearMonth-01")
         val lastOfMonth = firstOfMonth.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
-        return shownEventsWithBirthdays(repository.getCalendarTasksForMonth(yearMonth), firstOfMonth, lastOfMonth)
+        return calendarItemsSource.observeShownItemsInRange(firstOfMonth, lastOfMonth)
     }
 
-    suspend fun sourceNoteTitle(event: CalendarEvent): String? {
-        if (event.sourceType != TaskSource.NOTE) return null
-        val note = runCatching { repository.getNoteById(event.noteId) }.getOrNull() ?: return null
+    fun itemWithId(itemId: String, shownDateString: String? = null): Flow<CalendarItem?> =
+        calendarItemsSource.observeItem(itemId, shownDateString)
+
+    suspend fun sourceNoteTitle(item: CalendarItem): String? {
+        if (!item.isTask) return null
+        val noteId = item.taskNoteId ?: return null
+        val note = runCatching { repository.getNoteById(noteId) }.getOrNull() ?: return null
+        if (item.taskSource == TaskSource.DAILY) {
+            val dailyDate = note.dateString?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
+            return getString(Res.string.notifications_daily_title, formatDate(dailyDate, DateTextStyle.SHORT_MONTH_DAY_YEAR))
+        }
         return loadNoteTitleNames().shown(note.title.trim())
     }
 
-    // Used by the checkbox row's three-dot menu (Daily/Note screens) to look up the CalendarEvent
-    // for a tapped blockId. When occurrenceDate is known (the checkbox is a virtual recurring
-    // occurrence materialized on some day other than the series' anchor), it's resolved through the
-    // same expansion getCalendarTasksForDate uses so per-occurrence overrides/completion apply -
-    // otherwise it falls back to the base (anchor) row.
-    fun eventForBlock(blockId: String, occurrenceDate: String? = null): Flow<CalendarEvent?> {
-        val source = occurrenceDate?.let { repository.getCalendarTasksForDate(it) } ?: repository.getAllTasksFlow()
-        return source.map { tasks -> tasks.firstOrNull { it.blockId == blockId }?.toCalendarEvent() }
+    fun setTaskDone(task: CalendarItem, isDone: Boolean) {
+        if (!task.isTask) return
+        launchLogged {
+            if (task.recurrenceRule != null) {
+                calendarTaskRepository.upsertOccurrenceCompletion(task.id, task.occurrenceDateString, isDone)
+            } else {
+                calendarTaskRepository.toggleTaskCompletion(task.id, isDone)
+                val changedEntityId = if (task.taskSource == TaskSource.NOTE) task.taskNoteId else task.dateString
+                changedEntityId?.let { SyncEventBus.emitSyncCompleted(it) }
+            }
+        }
     }
 
-    // Events ARE checkboxes: creating/rescheduling one means writing a CheckboxBlock into that
-    // day's note content (which re-derives the CalendarTaskEntity row as a side effect, see
-    // NoteRepositoryImpl.syncCalendarTasks) - there is no separate "event" storage to keep in sync.
-    fun saveEvent(
-        original: CalendarEvent?,
-        dateString: String,
-        timestamp: Long,
-        name: String,
-        categoryId: String?,
-        durationMinutes: Int,
-        url: String?,
-        description: String?,
-        location: String?,
-        locationCoordinates: PlaceCoordinates?,
-        allDay: AllDaySpan?,
-        personNoteIds: List<String>,
-        recurrenceRule: RecurrenceRule? = null,
-        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS
-    ) {
-        if (original?.isBirthday == true) return
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val normalizedUrl = url?.trim()?.takeIf { it.isNotEmpty() }?.let(::normalizeEventUrl)
-                val normalizedDescription = description?.trim()?.takeIf { it.isNotEmpty() }
-                val normalizedLocation = location?.trim()?.takeIf { it.isNotEmpty() }
-                val normalizedLocationCoordinates = locationCoordinates?.takeIf { normalizedLocation != null }
-                val fittedRecurrenceRule = recurrenceRule?.fittedTo(LocalDate.parse(dateString))
+    fun saveFromEditor(state: ItemEditorState) {
+        saveChanges(state.original, state.toItemChanges(), state.editScope)
+    }
 
-                // A scoped edit ("this event" / "all future events" / "all past events") on an
-                // already-recurring event needs series-splitting logic that lives in the
-                // repository - the date is fixed to the acted-on occurrence in every scope but
-                // ALL_EVENTS, since single-occurrence edits can't move a date (see plan).
-                if (original != null && original.recurrenceRule != null && editScope != RecurrenceEditScope.ALL_EVENTS) {
-                    repository.applyRecurrenceScopedEdit(
-                        blockId = original.blockId,
+    private fun saveChanges(original: CalendarItem?, changes: CalendarItemChanges, editScope: RecurrenceEditScope) {
+        when {
+            original == null || original.isEvent -> saveEvent(original, changes, editScope)
+            original.isTask -> saveTask(original, changes, editScope)
+        }
+    }
+
+    private fun saveEvent(original: CalendarItem?, changes: CalendarItemChanges, editScope: RecurrenceEditScope) {
+        launchLogged {
+            when {
+                original == null -> calendarEventRepository.createEvent(eventEntityFrom(UUID.randomUUID().toString(), changes))
+                original.recurrenceRule != null && editScope != RecurrenceEditScope.ALL_OCCURRENCES ->
+                    calendarEventRepository.applyScopedEdit(
+                        eventId = original.id,
                         occurrenceDate = original.occurrenceDateString,
                         scope = editScope,
-                        text = name,
-                        timestamp = timestamp,
-                        categoryId = categoryId,
-                        durationMinutes = durationMinutes,
-                        url = normalizedUrl,
-                        description = normalizedDescription,
-                        location = normalizedLocation,
-                        locationCoordinates = normalizedLocationCoordinates,
-                        allDay = allDay,
-                        personNoteIds = personNoteIds
+                        editedEvent = eventEntityFrom(original.id, changes)
                     )
-                    SyncEventBus.emitSyncCompleted(original.dateString)
-                    return@launch
-                }
-
-                if (original != null && original.recurrenceRule != null) {
-                    val seriesStartDateString = repository.getAllTasksFlow().first()
-                        .firstOrNull { it.blockId == original.blockId }?.targetDate
-                    if (seriesStartDateString != null && seriesStartDateString != original.dateString) {
-                        val daysFromOccurrenceToSeriesStart =
-                            LocalDate.parse(original.dateString).daysUntil(LocalDate.parse(seriesStartDateString))
-                        saveEvent(
-                            original = original.copy(dateString = seriesStartDateString, occurrenceDateString = seriesStartDateString),
-                            dateString = LocalDate.parse(dateString)
-                                .plus(daysFromOccurrenceToSeriesStart, DateTimeUnit.DAY).toString(),
-                            timestamp = Instant.fromEpochMilliseconds(timestamp)
-                                .plus(daysFromOccurrenceToSeriesStart, DateTimeUnit.DAY, TimeZone.currentSystemDefault())
-                                .toEpochMilliseconds(),
-                            name = name,
-                            categoryId = categoryId,
-                            durationMinutes = durationMinutes,
-                            url = url,
-                            description = description,
-                            location = location,
-                            locationCoordinates = locationCoordinates,
-                            allDay = allDay,
-                            personNoteIds = personNoteIds,
-                            recurrenceRule = recurrenceRule,
-                            editScope = editScope
-                        )
-                        return@launch
-                    }
-                }
-
-                val blockId = original?.blockId ?: UUID.randomUUID().toString()
-                val now = System.currentTimeMillis()
-
-                if (original != null && original.sourceType == TaskSource.NOTE) {
-                    var notificationTitle = getString(Res.string.notifications_task_reminder)
-                    SyncCoordinator.mutex.withLock {
-                        val meta = repository.getNoteById(original.noteId) ?: return@withLock
-                        val content = repository.getNoteContent(original.noteId) ?: return@withLock
-                        val baseBlock = content.blocks.firstOrNull { it.id == blockId } as? CheckboxBlock
-                            ?: CheckboxBlock(id = blockId, updatedAt = now)
-                        val updatedBlock = baseBlock.copy(
-                            text = name,
-                            reminderTimestamp = timestamp,
-                            categoryId = categoryId,
-                            durationMinutes = durationMinutes,
-                            url = normalizedUrl,
-                            description = normalizedDescription,
-                            location = normalizedLocation,
-                            locationCoordinates = normalizedLocationCoordinates,
-                            recurrenceRule = fittedRecurrenceRule,
-                            allDay = allDay,
-                            personNoteIds = personNoteIds,
-                            updatedAt = now
-                        )
-                        val updatedBlocks = content.blocks.map { if (it.id == blockId) updatedBlock else it }
-                        repository.saveNote(meta.copy(updatedAt = now), NoteContent(blocks = updatedBlocks))
-                        notificationTitle = meta.title.ifBlank { getString(Res.string.notifications_task_reminder) }
-                    }
-                    SyncEventBus.emitSyncCompleted(original.noteId)
-                    reminderScheduler.scheduleEventReminder(
-                        blockId, notificationTitle, name.ifBlank { getString(Res.string.notifications_unfinished_task) }, timestamp, allDay, fittedRecurrenceRule
-                    )
-                    return@launch
-                }
-
-                var baseBlock = CheckboxBlock(id = blockId, updatedAt = now)
-                var oldBlocks: List<NoteBlock> = emptyList()
-                if (original != null) {
-                    oldBlocks = repository.getDailyNote(original.dateString)?.blocks ?: emptyList()
-                    (oldBlocks.firstOrNull { it.id == blockId } as? CheckboxBlock)?.let { baseBlock = it }
-                }
-
-                val updatedBlock = baseBlock.copy(
-                    text = name,
-                    reminderTimestamp = timestamp,
-                    categoryId = categoryId,
-                    durationMinutes = durationMinutes,
-                    url = normalizedUrl,
-                    description = normalizedDescription,
-                    location = normalizedLocation,
-                    locationCoordinates = normalizedLocationCoordinates,
-                    recurrenceRule = fittedRecurrenceRule,
-                    allDay = allDay,
-                    personNoteIds = personNoteIds,
-                    updatedAt = now
-                )
-
-                SyncCoordinator.mutex.withLock {
-                    val targetBlocks = repository.getDailyNote(dateString)?.blocks ?: emptyList()
-                    val newBlocks = if (targetBlocks.any { it.id == blockId }) {
-                        targetBlocks.map { if (it.id == blockId) updatedBlock else it }
-                    } else {
-                        listOf(updatedBlock) + targetBlocks
-                    }
-                    repository.saveDailyNote(dateString, NoteContent(blocks = newBlocks))
-
-                    if (original != null && original.dateString != dateString) {
-                        repository.saveDailyNote(
-                            original.dateString,
-                            NoteContent(blocks = oldBlocks.map { if (it.id == blockId) it.markDeleted() else it })
-                        )
-                    }
-                }
-
-                SyncEventBus.emitBlockMoved(
-                    blockId = blockId,
-                    fromDateString = original?.dateString?.takeIf { it != dateString },
-                    toDateString = dateString
-                )
-
-                reminderScheduler.scheduleEventReminder(
-                    blockId = blockId,
-                    noteTitle = getString(Res.string.notifications_daily_title, dateString),
-                    text = name.ifBlank { getString(Res.string.notifications_unfinished_task) },
-                    timestamp = timestamp,
-                    allDay = allDay,
-                    recurrenceRule = fittedRecurrenceRule
-                )
-            } catch (e: Exception) {
-                e.printStackTrace()
+                else -> updateWholeEvent(original, changes)
             }
         }
     }
 
-    fun resizeEvent(
-        event: CalendarEvent,
-        newTimeRange: EventTimeRange,
-        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS,
-        allDay: AllDaySpan? = event.allDay
-    ) {
-        if (event.isBirthday) return
-        val newTimestamp = timestampOnDate(event.dateString, newTimeRange.startMinuteOfDay)
-        if (event.recurrenceRule == null) {
-            saveEvent(
-                original = event,
-                dateString = event.dateString,
-                timestamp = newTimestamp,
-                name = event.text,
-                categoryId = event.categoryId,
-                durationMinutes = newTimeRange.durationMinutes,
-                url = event.url,
-                description = event.description,
-                location = event.location,
-                locationCoordinates = event.locationCoordinates,
-                allDay = allDay,
-                personNoteIds = event.personNoteIds
-            )
-            return
+    private suspend fun updateWholeEvent(original: CalendarItem, changes: CalendarItemChanges) {
+        val savedEvent = calendarEventRepository.getEvent(original.id) ?: return
+        val daysFromShownDateToSeriesStart = if (original.recurrenceRule == null) {
+            0
+        } else {
+            LocalDate.parse(original.dateString).daysUntil(LocalDate.parse(savedEvent.startDate))
         }
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                repository.applyRecurrenceScopedEdit(
-                    blockId = event.blockId,
-                    occurrenceDate = event.occurrenceDateString,
-                    scope = editScope,
-                    text = event.text,
-                    timestamp = newTimestamp,
-                    categoryId = event.categoryId,
-                    durationMinutes = newTimeRange.durationMinutes,
-                    url = event.url,
-                    description = event.description,
-                    location = event.location,
-                    locationCoordinates = event.locationCoordinates,
-                    allDay = allDay,
-                    personNoteIds = event.personNoteIds
-                )
-                SyncEventBus.emitSyncCompleted(event.dateString)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        val seriesChanges = changes.shiftedByDays(daysFromShownDateToSeriesStart)
+        calendarEventRepository.updateEvent(eventEntityFrom(savedEvent.eventId, seriesChanges).copy(createdAt = savedEvent.createdAt))
     }
 
-    fun moveEvent(
-        event: CalendarEvent,
-        targetDateString: String,
-        newTimeRange: EventTimeRange,
-        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS,
-        allDay: AllDaySpan? = event.allDay
-    ) {
-        if (event.isBirthday) return
-        if (targetDateString == event.dateString) {
-            resizeEvent(event, newTimeRange, editScope, allDay)
-            return
-        }
-        if (event.recurrenceRule != null) {
-            val daysDragged = LocalDate.parse(event.dateString).daysUntil(LocalDate.parse(targetDateString))
-            val seriesTargetDateString = if (editScope == RecurrenceEditScope.THIS_EVENT) {
-                targetDateString
+    private fun eventEntityFrom(eventId: String, changes: CalendarItemChanges): CalendarEventEntity {
+        val startDate = LocalDate.parse(changes.dateString)
+        return CalendarEventEntity(
+            eventId = eventId,
+            title = changes.title,
+            startDate = changes.dateString,
+            startTimestamp = changes.timestamp,
+            durationMinutes = changes.durationMinutes,
+            isAllDay = changes.allDay != null,
+            allDayLengthInDays = changes.allDay?.lengthInDays ?: 1,
+            isAllDayReminderOn = changes.allDay?.isReminderOn ?: true,
+            categoryId = changes.categoryId,
+            location = changes.location,
+            locationLatitude = changes.locationCoordinates?.latitude,
+            locationLongitude = changes.locationCoordinates?.longitude,
+            url = changes.url,
+            description = changes.description,
+            personNoteIds = changes.personNoteIds.toPersonNoteIdsColumn(),
+            createdAt = 0L,
+            updatedAt = 0L
+        ).withRecurrenceRule(changes.recurrenceRule?.fittedTo(startDate))
+    }
+
+    private fun saveTask(original: CalendarItem, changes: CalendarItemChanges, editScope: RecurrenceEditScope) {
+        launchLogged {
+            if (original.recurrenceRule != null && editScope != RecurrenceEditScope.ALL_OCCURRENCES) {
+                applyScopedTaskEdit(original, changes, editScope)
             } else {
-                LocalDate.parse(event.occurrenceDateString).plus(daysDragged, DateTimeUnit.DAY).toString()
+                saveWholeTask(original, changes)
             }
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    repository.applyRecurrenceScopedMove(
-                        blockId = event.blockId,
-                        occurrenceDate = event.occurrenceDateString,
-                        targetDate = seriesTargetDateString,
-                        scope = editScope,
-                        timestamp = timestampOnDate(targetDateString, newTimeRange.startMinuteOfDay),
-                        allDay = allDay
-                    )
-                    SyncEventBus.emitSyncCompleted(event.dateString)
-                    SyncEventBus.emitSyncCompleted(targetDateString)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-            return
         }
-        saveEvent(
-            original = event,
-            dateString = targetDateString,
-            timestamp = timestampOnDate(targetDateString, newTimeRange.startMinuteOfDay),
-            name = event.text,
-            categoryId = event.categoryId,
-            durationMinutes = newTimeRange.durationMinutes,
-            url = event.url,
-            description = event.description,
-            location = event.location,
-            locationCoordinates = event.locationCoordinates,
-            allDay = allDay,
-            personNoteIds = event.personNoteIds
+    }
+
+    private suspend fun applyScopedTaskEdit(task: CalendarItem, changes: CalendarItemChanges, editScope: RecurrenceEditScope) {
+        calendarTaskRepository.applyScopedEdit(
+            blockId = task.id,
+            occurrenceDate = task.occurrenceDateString,
+            scope = editScope,
+            editedDetails = changes.toTaskDetails()
+        )
+        SyncEventBus.emitSyncCompleted(task.dateString)
+    }
+
+    private suspend fun saveWholeTask(original: CalendarItem, changes: CalendarItemChanges) {
+        val savedTask = calendarTaskRepository.getTask(original.id) ?: return
+        val seriesStartDate = savedTask.targetDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val daysFromShownDateToSeriesStart = if (original.recurrenceRule == null || seriesStartDate == null) {
+            0
+        } else {
+            LocalDate.parse(original.dateString).daysUntil(seriesStartDate)
+        }
+        val seriesChanges = changes.shiftedByDays(daysFromShownDateToSeriesStart)
+        calendarTaskRepository.saveTask(
+            blockId = original.id,
+            dateString = seriesChanges.dateString,
+            details = seriesChanges.toTaskDetails(),
+            recurrenceRule = seriesChanges.recurrenceRule?.fittedTo(LocalDate.parse(seriesChanges.dateString))
         )
     }
 
-    fun changeAllDaySpan(
-        event: CalendarEvent,
-        newStartDate: LocalDate,
-        newLengthInDays: Int,
-        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS
+    fun resizeItem(
+        item: CalendarItem,
+        newTimeRange: ItemTimeRange,
+        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_OCCURRENCES,
+        allDay: AllDaySpan? = item.allDay
     ) {
-        if (event.isBirthday) return
-        val allDay = event.allDay ?: return
-        moveEvent(event, newStartDate.toString(), event.timeRange(), editScope, allDay.copy(lengthInDays = newLengthInDays))
+        if (item.isBirthday) return
+        val changes = item.toChanges(
+            dateString = item.dateString,
+            timestamp = timestampOnDate(item.dateString, newTimeRange.startMinuteOfDay),
+            durationMinutes = newTimeRange.durationMinutes,
+            allDay = allDay
+        )
+        if (item.isTask && item.recurrenceRule != null) {
+            launchLogged { applyScopedTaskEdit(item, changes, editScope) }
+        } else {
+            saveChanges(item, changes, editScope)
+        }
     }
 
-    fun deleteEvents(events: List<CalendarEvent>, deletesWholeSeries: Boolean) {
-        val deletableEvents = events.filterNot { it.isBirthday }
-        if (deletableEvents.isEmpty()) return
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val (singleDays, wholeEvents) = deletableEvents.partition { event -> event.recurrenceRule != null && !deletesWholeSeries }
-                singleDays.forEach { event ->
-                    repository.applyRecurrenceScopedDelete(event.blockId, event.occurrenceDateString, RecurrenceEditScope.THIS_EVENT)
-                    reminderScheduler.cancel(event.blockId)
-                }
-                repository.deleteEventBlocks(wholeEvents.map { it.blockId }.toSet()).forEach { blockId -> reminderScheduler.cancel(blockId) }
-                deletableEvents.flatMap { event -> listOf(event.dateString, event.noteId) }.distinct().forEach { SyncEventBus.emitSyncCompleted(it) }
-            } catch (e: Exception) {
-                e.printStackTrace()
+    fun moveItem(
+        item: CalendarItem,
+        targetDateString: String,
+        newTimeRange: ItemTimeRange,
+        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_OCCURRENCES,
+        allDay: AllDaySpan? = item.allDay
+    ) {
+        if (item.isBirthday) return
+        if (targetDateString == item.dateString) {
+            resizeItem(item, newTimeRange, editScope, allDay)
+            return
+        }
+        val timestamp = timestampOnDate(targetDateString, newTimeRange.startMinuteOfDay)
+        if (item.recurrenceRule == null) {
+            val changes = item.toChanges(targetDateString, timestamp, newTimeRange.durationMinutes, allDay)
+            saveChanges(item, changes, RecurrenceEditScope.ALL_OCCURRENCES)
+            return
+        }
+        val seriesTargetDateString = seriesTargetDateFor(item, targetDateString, editScope)
+        launchLogged {
+            if (item.isEvent) {
+                calendarEventRepository.applyScopedMove(item.id, item.occurrenceDateString, seriesTargetDateString, editScope, timestamp, allDay)
+            } else {
+                calendarTaskRepository.applyScopedMove(
+                    blockId = item.id,
+                    occurrenceDate = item.occurrenceDateString,
+                    targetDate = seriesTargetDateString,
+                    scope = editScope,
+                    timestamp = timestamp,
+                    allDay = allDay
+                )
+                SyncEventBus.emitSyncCompleted(item.dateString)
+                SyncEventBus.emitSyncCompleted(targetDateString)
             }
         }
     }
 
-    fun deleteEvent(event: CalendarEvent, editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS) {
-        if (event.isBirthday) return
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                if (event.recurrenceRule != null) {
-                    // Routed through the repository even for ALL_EVENTS so the base block's
-                    // markDeleted() and its now-orphaned per-occurrence exceptions are cleaned up
-                    // together - see NoteRepositoryImpl.deleteEntireSeries.
-                    repository.applyRecurrenceScopedDelete(event.blockId, event.occurrenceDateString, editScope)
-                    SyncEventBus.emitSyncCompleted(event.dateString)
-                    reminderScheduler.cancel(event.blockId)
-                    return@launch
-                }
+    private fun seriesTargetDateFor(item: CalendarItem, targetDateString: String, editScope: RecurrenceEditScope): String {
+        if (editScope == RecurrenceEditScope.THIS_OCCURRENCE) return targetDateString
+        val daysDragged = LocalDate.parse(item.dateString).daysUntil(LocalDate.parse(targetDateString))
+        return LocalDate.parse(item.occurrenceDateString).plus(daysDragged, DateTimeUnit.DAY).toString()
+    }
 
-                if (event.sourceType == TaskSource.NOTE) {
-                    SyncCoordinator.mutex.withLock {
-                        val meta = repository.getNoteById(event.noteId) ?: return@launch
-                        val content = repository.getNoteContent(event.noteId) ?: return@launch
-                        val updatedBlocks = content.blocks.map { if (it.id == event.blockId) it.markDeleted() else it }
-                        repository.saveNote(meta.copy(updatedAt = System.currentTimeMillis()), NoteContent(blocks = updatedBlocks))
-                    }
-                    SyncEventBus.emitSyncCompleted(event.noteId)
-                } else {
-                    SyncCoordinator.mutex.withLock {
-                        val blocks = repository.getDailyNote(event.dateString)?.blocks ?: return@launch
-                        repository.saveDailyNote(
-                            event.dateString,
-                            NoteContent(blocks = blocks.map { if (it.id == event.blockId) it.markDeleted() else it })
-                        )
-                    }
-                    SyncEventBus.emitBlockRemoved(event.blockId, event.dateString)
-                }
-                reminderScheduler.cancel(event.blockId)
+    fun changeAllDaySpan(
+        item: CalendarItem,
+        newStartDate: LocalDate,
+        newLengthInDays: Int,
+        editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_OCCURRENCES
+    ) {
+        if (item.isBirthday) return
+        val allDay = item.allDay ?: return
+        moveItem(item, newStartDate.toString(), item.timeRange(), editScope, allDay.copy(lengthInDays = newLengthInDays))
+    }
+
+    fun deleteItems(items: List<CalendarItem>, deletesWholeSeries: Boolean) {
+        val deletableItems = items.filterNot { it.isBirthday }
+        if (deletableItems.isEmpty()) return
+        launchLogged {
+            val (events, tasks) = deletableItems.partition { item -> item.isEvent }
+            deleteEvents(events, deletesWholeSeries)
+            deleteTasks(tasks, deletesWholeSeries)
+        }
+    }
+
+    private suspend fun deleteEvents(events: List<CalendarItem>, deletesWholeSeries: Boolean) {
+        val (singleDays, wholeEvents) = events.partition { event -> event.recurrenceRule != null && !deletesWholeSeries }
+        singleDays.forEach { event ->
+            calendarEventRepository.applyScopedDelete(event.id, event.occurrenceDateString, RecurrenceEditScope.THIS_OCCURRENCE)
+        }
+        wholeEvents.map { event -> event.id }.distinct().forEach { eventId -> calendarEventRepository.deleteEvent(eventId) }
+    }
+
+    private suspend fun deleteTasks(tasks: List<CalendarItem>, deletesWholeSeries: Boolean) {
+        if (tasks.isEmpty()) return
+        val (singleDays, wholeTasks) = tasks.partition { task -> task.recurrenceRule != null && !deletesWholeSeries }
+        singleDays.forEach { task ->
+            calendarTaskRepository.applyScopedDelete(task.id, task.occurrenceDateString, RecurrenceEditScope.THIS_OCCURRENCE)
+        }
+        calendarTaskRepository.deleteTaskBlocks(wholeTasks.map { it.id }.toSet())
+        tasks.flatMap { task -> listOfNotNull(task.dateString, task.taskNoteId) }.distinct().forEach { SyncEventBus.emitSyncCompleted(it) }
+    }
+
+    fun deleteItem(item: CalendarItem, editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_OCCURRENCES) {
+        if (item.isBirthday) return
+        launchLogged { if (item.isEvent) deleteEvent(item, editScope) else deleteTask(item, editScope) }
+    }
+
+    private suspend fun deleteEvent(event: CalendarItem, editScope: RecurrenceEditScope) {
+        if (event.recurrenceRule != null) {
+            calendarEventRepository.applyScopedDelete(event.id, event.occurrenceDateString, editScope)
+        } else {
+            calendarEventRepository.deleteEvent(event.id)
+        }
+    }
+
+    private suspend fun deleteTask(task: CalendarItem, editScope: RecurrenceEditScope) {
+        if (task.recurrenceRule != null) {
+            calendarTaskRepository.applyScopedDelete(task.id, task.occurrenceDateString, editScope)
+            SyncEventBus.emitSyncCompleted(task.dateString)
+            return
+        }
+        calendarTaskRepository.deleteTaskBlocks(setOf(task.id))
+        if (task.taskSource == TaskSource.DAILY) SyncEventBus.emitBlockRemoved(task.id, task.dateString)
+    }
+
+    private fun launchLogged(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
     }
 }
+
+private fun CalendarItemChanges.toTaskDetails(): TaskDetails =
+    TaskDetails(
+        text = title,
+        timestamp = timestamp,
+        categoryId = categoryId,
+        durationMinutes = durationMinutes,
+        url = url,
+        description = description,
+        location = location,
+        locationCoordinates = locationCoordinates,
+        allDay = allDay,
+        personNoteIds = personNoteIds
+    )
+
+private fun CalendarItem.toChanges(dateString: String, timestamp: Long, durationMinutes: Int, allDay: AllDaySpan?): CalendarItemChanges =
+    CalendarItemChanges(
+        dateString = dateString,
+        timestamp = timestamp,
+        title = title,
+        categoryId = categoryId,
+        durationMinutes = durationMinutes,
+        url = url,
+        description = description,
+        location = location,
+        locationCoordinates = locationCoordinates,
+        allDay = allDay,
+        personNoteIds = personNoteIds,
+        recurrenceRule = recurrenceRule
+    )
 
 internal fun CategoryEntity.toCalendarCategory() = CalendarCategory(
     id = categoryId,
@@ -664,5 +606,5 @@ internal fun CategoryEntity.toCalendarCategory() = CalendarCategory(
 // UriHandler.openUri requires an absolute URI with a scheme - users typically type
 // "example.com" rather than "https://example.com", so default a missing scheme to https
 // instead of letting the link silently fail to open when tapped in the read view.
-internal fun normalizeEventUrl(raw: String): String =
+internal fun normalizeItemUrl(raw: String): String =
     if (raw.contains("://")) raw else "https://$raw"

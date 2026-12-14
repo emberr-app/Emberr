@@ -123,6 +123,28 @@ class NoteManifestEntriesTest {
     }
 
     @Test
+    fun aDeletedEventOnTheServerIsNotListedAmongTheNoteEntries() {
+        val deletedEvent = SelfHostManifestEntry(
+            entryId = "dentist",
+            entryType = SelfHostEntryType.EVENT,
+            spaceId = ACCOUNT_SPACE_ID,
+            updatedAt = 1000L,
+            isDeleted = true
+        )
+
+        val entries = buildNoteManifestEntries(
+            serverEntries = listOf(deletedEvent),
+            localNotes = emptyList(),
+            localTombstones = emptyList(),
+            mediaFileNamesByNoteId = emptyMap(),
+            noteIdsStillWaitingToUpload = emptySet(),
+            oldSpaceDailyVersionsMergedHere = emptyMap()
+        ).entries
+
+        assertEquals(emptyList<SelfHostManifestEntry>(), entries)
+    }
+
+    @Test
     fun aNoteEditedAfterItWasDeletedElsewhereComesBackIntoTheListWithoutItsDeletion() {
         assertEquals(listOf("groceries" to false), manifestWithDeletedGroceriesAndLocalNoteEditedAt(updatedAt = 1005L))
     }

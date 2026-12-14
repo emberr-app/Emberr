@@ -1,6 +1,6 @@
 package com.emberr.domain.reminders
 
 interface ReminderScheduler {
-    fun schedule(blockId: String, noteTitle: String, text: String, timestamp: Long)
-    fun cancel(blockId: String)
+    fun schedule(reminderId: String, title: String, text: String, timestamp: Long)
+    fun cancel(reminderId: String)
 }

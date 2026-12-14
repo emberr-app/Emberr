@@ -26,13 +26,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.lastDate
+import com.emberr.domain.tasks.reminderDateOrDefault
+import com.emberr.domain.tasks.reminderTimestampAt
+import com.emberr.presentation.calendar.RepeatOptionsMenu
+import com.emberr.presentation.calendar.formatRecurrenceSummary
 import com.emberr.domain.util.time.formatTimeOfDay
 import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.MobileMenuAnchor
 import com.emberr.presentation.shared.components.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.MinimalTimePickerDialog
 import com.emberr.presentation.shared.components.ReminderPresetMenu
@@ -46,11 +54,9 @@ import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.clock_circle
+import emberr.shared.generated.resources.refresh_cw
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.painterResource
@@ -64,9 +70,10 @@ import emberr.shared.generated.resources.editor_reminder_all_day_range
 import emberr.shared.generated.resources.editor_reminder_date_and_time
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.editor_date
-import emberr.shared.generated.resources.editor_event_options
+import emberr.shared.generated.resources.editor_task_options
 import emberr.shared.generated.resources.editor_more_details
 import emberr.shared.generated.resources.editor_time
+import emberr.shared.generated.resources.editor_repeat
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
 
@@ -75,20 +82,14 @@ private fun shortDateLabel(date: LocalDate): String = formatDate(date, DateTextS
 private fun CheckboxBlock.reminderTimestampOnNewDate(newTimestamp: Long): Long {
     val currentTimestamp = reminderTimestamp
     if (allDay == null || currentTimestamp == null) return newTimestamp
-    val currentTime = Instant.fromEpochMilliseconds(currentTimestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-    return reminderTimestampAtTime(newTimestamp, currentTime.hour, currentTime.minute)
+    val timeZone = TimeZone.currentSystemDefault()
+    val currentTime = Instant.fromEpochMilliseconds(currentTimestamp).toLocalDateTime(timeZone)
+    val newDate = Instant.fromEpochMilliseconds(newTimestamp).toLocalDateTime(timeZone).date
+    return reminderTimestampAt(newDate, currentTime.hour, currentTime.minute)
 }
 
-private fun reminderTimestampAtTime(currentTimestamp: Long?, hour: Int, minute: Int): Long {
-    val timeZone = TimeZone.currentSystemDefault()
-    val currentInstant = currentTimestamp?.let { Instant.fromEpochMilliseconds(it) } ?: Clock.System.now()
-    val currentDateTime = currentInstant.toLocalDateTime(timeZone)
-    val newDateTime = LocalDateTime(
-        currentDateTime.year, currentDateTime.month.number, currentDateTime.day,
-        hour, minute, 0, 0
-    )
-    return newDateTime.toInstant(timeZone).toEpochMilliseconds()
-}
+private fun CheckboxBlock.reminderTimestampAtTime(dailyPageDate: LocalDate?, hour: Int, minute: Int): Long =
+    reminderTimestampAt(reminderDateOrDefault(dailyPageDate), hour, minute)
 
 @Stable
 internal class ReminderPickerState {
@@ -97,6 +98,36 @@ internal class ReminderPickerState {
     var showDatePicker by mutableStateOf(false)
     var showTimePicker by mutableStateOf(false)
     var isReminderPickerOpening by mutableStateOf(false)
+    var showRepeatMenu by mutableStateOf(false)
+}
+
+@Composable
+private fun ReminderRowIconButton(
+    menuAnchor: MobileMenuAnchor,
+    label: String,
+    icon: Painter,
+    iconSize: Dp,
+    isSet: Boolean,
+    onOpenMenu: () -> Unit
+) {
+    IconTooltip(text = label) {
+        Row(
+            modifier = Modifier
+                .mobileMenuTrigger(menuAnchor)
+                .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(menuAnchor, onOpen = onOpenMenu))
+                .clip(RoundedCornerShape(5.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .clickable(onClick = onOpenMenu)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                icon, label,
+                modifier = Modifier.size(iconSize),
+                tint = if (isSet) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
 }
 
 @Composable
@@ -110,7 +141,7 @@ internal fun ColumnScope.CheckboxReminderRow(
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
     val hasReminder = block.reminderTimestamp != null
     val isPickerOpen = pickerState.showPresetMenu || pickerState.showTimePresetMenu || pickerState.showDatePicker ||
-        pickerState.showTimePicker || pickerState.isReminderPickerOpening
+        pickerState.showTimePicker || pickerState.isReminderPickerOpening || pickerState.showRepeatMenu
     AnimatedVisibility(
         visible = isActiveBlock || hasReminder || isPickerOpen,
         enter = fadeIn() + expandVertically(),
@@ -133,107 +164,115 @@ internal fun ColumnScope.CheckboxReminderRow(
                                     .toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
                             }
                             afterKeyboardCloses {
-                                actions.onOpenEventOptions(block.id, occurrenceDate)
+                                actions.onOpenTaskOptions(block.id, occurrenceDate)
                             }
                         }
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                     ) {
                         Icon(
-                            Icons.Default.MoreVert, stringResource(Res.string.editor_event_options),
+                            Icons.Default.MoreVert, stringResource(Res.string.editor_task_options),
                             modifier = Modifier.size(15.dp),
                             tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                 }
             }
-            val dateMenuAnchor = rememberMobileMenuAnchor()
-            Box(modifier = Modifier.mobileMenuArea(dateMenuAnchor)) {
-                IconTooltip(text = stringResource(Res.string.editor_date)) {
-                    Row(
-                        modifier = Modifier
-                            .mobileMenuTrigger(dateMenuAnchor)
-                            .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(dateMenuAnchor) { pickerState.showPresetMenu = true })
-                            .clip(RoundedCornerShape(5.dp))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .clickable { pickerState.showPresetMenu = true }
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painterResource(Res.drawable.calendar_add), stringResource(Res.string.editor_date),
-                            modifier = Modifier.size(15.dp),
-                            tint = if (hasReminder) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                ReminderPresetMenu(
-                    anchor = dateMenuAnchor,
-                    expanded = pickerState.showPresetMenu,
-                    onDismiss = { pickerState.showPresetMenu = false },
-                    onPresetSelected = {
-                        actions.onUpdateReminder(
-                            block.id,
-                            block.reminderTimestampOnNewDate(it),
-                            block.allDay
-                        )
-                    },
-                    onCustomSelected = { pickerState.showDatePicker = true },
-                    customDateInitialTimestamp = block.reminderTimestamp,
-                    onCustomDateChosen = { timestamp ->
-                        actions.onUpdateReminder(block.id, block.reminderTimestampOnNewDate(timestamp), block.allDay)
-                    },
-                    onRemove = if (hasReminder) {
-                        { actions.onUpdateReminder(block.id, null, null) }
-                    } else null
-                )
-            }
-            val timeMenuAnchor = rememberMobileMenuAnchor()
-            Box(modifier = Modifier.mobileMenuArea(timeMenuAnchor)) {
-                IconTooltip(text = stringResource(Res.string.editor_time)) {
-                    Row(
-                        modifier = Modifier
-                            .mobileMenuTrigger(timeMenuAnchor)
-                            .then(if (isDesktopPlatform) Modifier else Modifier.opensMobileMenuOnHold(timeMenuAnchor) { pickerState.showTimePresetMenu = true })
-                            .clip(RoundedCornerShape(5.dp))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .clickable { pickerState.showTimePresetMenu = true }
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painterResource(Res.drawable.clock_circle), stringResource(Res.string.editor_time),
-                            modifier = Modifier.size(16.dp),
-                            tint = if (hasReminder) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                TimePresetMenu(
-                    anchor = timeMenuAnchor,
-                    expanded = pickerState.showTimePresetMenu,
-                    onDismiss = { pickerState.showTimePresetMenu = false },
-                    onPresetSelected = {
-                        actions.onUpdateReminder(
-                            block.id,
-                            it,
-                            null
-                        )
-                    },
-                    onCustomSelected = { pickerState.showTimePicker = true },
-                    customTimeInitialTimestamp = block.reminderTimestamp,
-                    onCustomTimeChosen = { hour, minute ->
-                        actions.onUpdateReminder(block.id, reminderTimestampAtTime(block.reminderTimestamp, hour, minute), null)
-                    },
-                    isAllDay = block.allDay != null,
-                    onAllDaySelected = {
-                        if (block.allDay == null) {
+            if (!block.isShownFromAnotherNote) {
+                val dateMenuAnchor = rememberMobileMenuAnchor()
+                Box(modifier = Modifier.mobileMenuArea(dateMenuAnchor)) {
+                    ReminderRowIconButton(
+                        menuAnchor = dateMenuAnchor,
+                        label = stringResource(Res.string.editor_date),
+                        icon = painterResource(Res.drawable.calendar_add),
+                        iconSize = 15.dp,
+                        isSet = hasReminder,
+                        onOpenMenu = { pickerState.showPresetMenu = true }
+                    )
+                    ReminderPresetMenu(
+                        anchor = dateMenuAnchor,
+                        expanded = pickerState.showPresetMenu,
+                        onDismiss = { pickerState.showPresetMenu = false },
+                        onPresetSelected = {
                             actions.onUpdateReminder(
                                 block.id,
-                                reminderTimestampAtTime(block.reminderTimestamp, DEFAULT_ALL_DAY_REMINDER_HOUR, 0),
-                                AllDaySpan()
+                                block.reminderTimestampOnNewDate(it),
+                                block.allDay
                             )
+                        },
+                        onCustomSelected = { pickerState.showDatePicker = true },
+                        customDateInitialTimestamp = block.reminderTimestamp,
+                        onCustomDateChosen = { timestamp ->
+                            actions.onUpdateReminder(block.id, block.reminderTimestampOnNewDate(timestamp), block.allDay)
+                        },
+                        onRemove = if (hasReminder) {
+                            { actions.onUpdateReminder(block.id, null, null) }
+                        } else null
+                    )
+                }
+                val timeMenuAnchor = rememberMobileMenuAnchor()
+                Box(modifier = Modifier.mobileMenuArea(timeMenuAnchor)) {
+                    ReminderRowIconButton(
+                        menuAnchor = timeMenuAnchor,
+                        label = stringResource(Res.string.editor_time),
+                        icon = painterResource(Res.drawable.clock_circle),
+                        iconSize = 16.dp,
+                        isSet = hasReminder,
+                        onOpenMenu = { pickerState.showTimePresetMenu = true }
+                    )
+                    TimePresetMenu(
+                        anchor = timeMenuAnchor,
+                        expanded = pickerState.showTimePresetMenu,
+                        onDismiss = { pickerState.showTimePresetMenu = false },
+                        onPresetSelected = {
+                            actions.onUpdateReminder(
+                                block.id,
+                                it,
+                                null
+                            )
+                        },
+                        onCustomSelected = { pickerState.showTimePicker = true },
+                        customTimeInitialTimestamp = block.reminderTimestamp,
+                        onCustomTimeChosen = { hour, minute ->
+                            actions.onUpdateReminder(block.id, block.reminderTimestampAtTime(actions.dailyPageDate, hour, minute), null)
+                        },
+                        isAllDay = block.allDay != null,
+                        showsTimesFromNow = block.recurrenceRule == null,
+                        onAllDaySelected = {
+                            if (block.allDay == null) {
+                                actions.onUpdateReminder(
+                                    block.id,
+                                    block.reminderTimestampAtTime(actions.dailyPageDate, DEFAULT_ALL_DAY_REMINDER_HOUR, 0),
+                                    AllDaySpan()
+                                )
+                            }
                         }
+                    )
+                }
+                if (actions.canSetRepeat) {
+                    val repeatMenuAnchor = rememberMobileMenuAnchor()
+                    Box(modifier = Modifier.mobileMenuArea(repeatMenuAnchor)) {
+                        ReminderRowIconButton(
+                            menuAnchor = repeatMenuAnchor,
+                            label = stringResource(Res.string.editor_repeat),
+                            icon = painterResource(Res.drawable.refresh_cw),
+                            iconSize = 15.dp,
+                            isSet = block.recurrenceRule != null,
+                            onOpenMenu = { pickerState.showRepeatMenu = true }
+                        )
+                        RepeatOptionsMenu(
+                            anchor = repeatMenuAnchor,
+                            expanded = pickerState.showRepeatMenu,
+                            initialRule = block.recurrenceRule,
+                            anchorDate = block.reminderDateOrDefault(actions.dailyPageDate),
+                            onDismiss = { pickerState.showRepeatMenu = false },
+                            onConfirm = { rule ->
+                                actions.onUpdateRepeat(block.id, rule)
+                                pickerState.showRepeatMenu = false
+                            },
+                            showsNever = block.recurrenceRule != null
+                        )
                     }
-                )
+                }
             }
             if (hasReminder) {
                 val dt = remember(block.reminderTimestamp) {
@@ -257,6 +296,27 @@ internal fun ColumnScope.CheckboxReminderRow(
                     else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                 )
             }
+            val repeatRule = block.recurrenceRule
+            if (block.isShownFromAnotherNote && repeatRule != null) {
+                Row(
+                    modifier = Modifier.weight(1f, fill = false),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painterResource(Res.drawable.refresh_cw), null,
+                        modifier = Modifier.size(12.dp),
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        text = formatRecurrenceSummary(repeatRule, block.reminderDateOrDefault(null)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }
@@ -278,7 +338,7 @@ internal fun CheckboxReminderPickerDialogs(block: CheckboxBlock, actions: Editor
             initialTimestamp = block.reminderTimestamp,
             onDismiss = { pickerState.showTimePicker = false },
             onConfirm = { hour, minute ->
-                actions.onUpdateReminder(block.id, reminderTimestampAtTime(block.reminderTimestamp, hour, minute), null)
+                actions.onUpdateReminder(block.id, block.reminderTimestampAtTime(actions.dailyPageDate, hour, minute), null)
                 pickerState.showTimePicker = false
             }
         )

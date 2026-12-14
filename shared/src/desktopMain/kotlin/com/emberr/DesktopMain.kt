@@ -36,6 +36,7 @@ import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.prefs.SyncConstants
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.calendar.upgradeOldCalendarData
 import com.emberr.di.desktopModule
 import com.emberr.di.sharedModule
 import com.emberr.domain.media.LocalMediaGarbageCollector
@@ -234,6 +235,12 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         timeStartupStep("Reminder rescheduling") {
             withContext(Dispatchers.IO) { reminderRescheduler.rescheduleUpcomingReminders() }
         }
+        GlobalContext.get().get<CoroutineScope>(named("AppScope")).launch {
+            upgradeOldCalendarData(
+                taskToEventConverter = GlobalContext.get().get<com.emberr.domain.calendar.TaskToEventConverter>(),
+                calendarTaskRepository = GlobalContext.get().get<com.emberr.domain.repository.CalendarTaskRepository>()
+            )
+        }
         val birthdayReminderScheduler = GlobalContext.get().get<com.emberr.domain.people.BirthdayReminderScheduler>()
         DesktopReminderShownBus.remindersShown.collect {
             withContext(Dispatchers.IO) {
@@ -330,7 +337,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
     val isMainWindowOnScreen = isMainWindowOpen && !mainWindowState.isMinimized
 
     LaunchedEffect(Unit) {
-        ReminderClickBus.pendingBlockId.filterNotNull().collect { showMainWindow() }
+        ReminderClickBus.pendingReminderId.filterNotNull().collect { showMainWindow() }
     }
 
     LaunchedEffect(Unit) {
@@ -409,7 +416,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         SlowFrameReporter.ReportSlowFramesDuringInput()
 
         LaunchedEffect(Unit) {
-            ReminderClickBus.pendingBlockId.filterNotNull().collect {
+            ReminderClickBus.pendingReminderId.filterNotNull().collect {
                 currentWindow.toFront()
                 currentWindow.requestFocus()
             }

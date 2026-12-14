@@ -12,6 +12,7 @@ import com.emberr.data.local.room.entity.CloudSpaceEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.cloud.account.CloudAccountRepository
 import com.emberr.domain.cloud.account.CloudAccountStorage
 import com.emberr.domain.cloud.api.CloudApiClient
@@ -31,6 +32,7 @@ import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
 import com.emberr.domain.cloud.keys.CloudItemType
 import com.emberr.domain.repository.AccountMergeResult
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.selfhost.merge.mergeFolders
 import com.emberr.domain.selfhost.merge.mergeSpaces
@@ -81,9 +83,12 @@ class CloudSyncEngine(
     private val folderDao: FolderDao,
     private val spaceRepository: SpaceRepository,
     private val noteRepository: NoteRepository,
+    private val calendarTaskRepository: CalendarTaskRepository,
+    private val taskToEventConverter: TaskToEventConverter,
     private val noteSync: CloudNoteSync,
     private val listSync: CloudListSync,
     private val chatSync: CloudChatSync,
+    private val eventSync: CloudCalendarEventSync,
     private val mediaSync: CloudMediaSync,
     private val localChanges: CloudLocalChanges,
     private val selfHostConnectionState: SelfHostConnectionState,
@@ -325,12 +330,15 @@ class CloudSyncEngine(
         noteSync.applyPulledNotes(sessionToken, streams, itemsNotYetAppliedByStream, counts)
         val listPass = listSync.applyPulledLists(itemsNotYetAppliedByStream, counts)
         chatSync.applyPulledChats(itemsNotYetAppliedByStream, counts)
+        eventSync.applyPulledEvents(itemsNotYetAppliedByStream, counts)
         pulledChangesByStream.forEach { (stream, pulledChanges) ->
             savePulledMediaLocks(stream, pulledChanges.mediaLocks)
             cloudSpaceDao.updateLastRevisionSeen(stream.appSpaceId, pulledChanges.latestRevision)
         }
 
         val accountMerge = mergeDailyNotesIntoAccount()
+        taskToEventConverter.convertImportedTasks()
+        calendarTaskRepository.moveFirstDayDoneStateOntoTaskBlocks()
         deleteDailyNotesLeftEmpty()
         streams.filterNot { it.isAccountStream }.forEach { stream -> pushStream(sessionToken, stream, counts) }
         noteSync.pushNotes(sessionToken, streams, counts)
@@ -342,6 +350,7 @@ class CloudSyncEngine(
             counts = counts
         )
         chatSync.pushChats(sessionToken, streams, counts)
+        eventSync.pushEvents(sessionToken, streams, counts)
         moveActiveSpaceIfSpacesChanged(counts)
 
         return counts.passResult()

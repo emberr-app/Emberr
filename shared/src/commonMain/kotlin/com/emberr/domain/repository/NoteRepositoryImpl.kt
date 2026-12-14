@@ -1,8 +1,9 @@
 package com.emberr.domain.repository
 
+import com.emberr.data.local.room.SQL_VARIABLES_PER_QUERY
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BookmarkBlockDao
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.CategoryDao
@@ -12,13 +13,10 @@ import com.emberr.data.local.room.dao.ImageBlockDao
 import com.emberr.data.local.room.dao.MediaReferenceDao
 import com.emberr.data.local.room.dao.MovieBlockDao
 import com.emberr.data.local.room.dao.NoteDao
-import com.emberr.data.local.room.dao.PropertyTagDao
-import com.emberr.data.local.room.dao.CustomPropertyDao
 import com.emberr.data.local.room.dao.SelfHostDeletedNoteDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
 import com.emberr.data.local.room.entity.MovieBlockEntity
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.DocumentBlockEntity
@@ -28,17 +26,11 @@ import com.emberr.data.local.room.entity.MediaReferenceEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.data.local.room.entity.PropertyTagEntity
-import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.data.local.room.entity.toEntityColumns
 import com.emberr.data.local.room.entity.locationCoordinates
-import com.emberr.data.local.room.entity.personNoteIdList
 import com.emberr.data.local.room.entity.toPersonNoteIdsColumn
-import com.emberr.data.local.room.entity.shownOnDateString
-import com.emberr.data.local.room.entity.toRecurrenceRule
-import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.blockposition.BlockPlace
 import com.emberr.domain.blockposition.SavedBlockPosition
@@ -84,18 +76,12 @@ import com.emberr.domain.database.withRowIdsReplaced
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.people.personNamesById
 import com.emberr.domain.people.personNamesLinkedIn
-import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.BookmarkBlock
-import com.emberr.domain.model.BulletedListBlock
-import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
-import com.emberr.domain.model.CodeBlock
-import com.emberr.domain.model.CredentialsBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DocumentBlock
-import com.emberr.domain.model.HeadingBlock
 import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.MovieBlock
@@ -107,38 +93,13 @@ import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.NoteContent
-import com.emberr.domain.model.NoteSearchResult
-import com.emberr.domain.model.NumberedListBlock
-import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.PropertyBlock
-import com.emberr.domain.model.PropertyValueType
-import com.emberr.domain.model.RecurrenceEditScope
-import com.emberr.domain.model.RecurrenceEngine
-import com.emberr.domain.model.RecurrenceRule
-import com.emberr.domain.model.RecurrenceSeriesShift
-import com.emberr.domain.model.shiftRecurringSeries
-import com.emberr.domain.model.TextBlock
-import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.generateDailyNoteSnippet
 import com.emberr.domain.model.holdsOnlyEmptyTextLines
-import com.emberr.domain.model.markDeleted
-import com.emberr.domain.model.withPropertyTagReplaced
-import com.emberr.domain.model.withCustomPropertyRenamed
-import com.emberr.domain.model.withCustomPropertyRemoved
-import com.emberr.domain.model.valueAsText
-import com.emberr.domain.model.searchableText
-import com.emberr.domain.model.lastDate
-import com.emberr.domain.reminders.PastEventMarking
-import com.emberr.domain.reminders.PastEventMarks
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.search.LINKED_NOTE_BLOCK_JSON_MARKER
 import com.emberr.domain.movie.WatchlistCleanup
-import com.emberr.domain.search.latestParentByChildId
-import com.emberr.domain.search.subNoteParentTitles
-import com.emberr.domain.search.withSubNoteParents
 import com.emberr.domain.selfhost.media.MediaReferenceScanner
-import com.emberr.domain.util.search.containsForSearch
-import com.emberr.domain.util.search.searchGlobPattern
 import com.emberr.domain.util.sync.DailyDaysOpenInEditor
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
@@ -147,12 +108,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.sync.withNewerDetailsFrom
 import com.emberr.domain.template.TemplatePlaceholder
@@ -166,18 +121,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import java.util.UUID
 import kotlin.time.Instant
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.number
 import kotlinx.serialization.json.buildJsonObject
@@ -218,11 +170,8 @@ import kotlinx.serialization.json.put
 // autosave debounce window). BaseEditorViewModel.onCleared() fires a final save on
 // normal process death, so real-world data loss is essentially zero.
 
-private const val daysSearchedForNextRepeatDay = 366
-private const val SQL_VARIABLES_PER_QUERY = 500
 private val EMPTY_DAILY_NOTE_CLEANUP_MAX_WAIT = 5.seconds
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class NoteRepositoryImpl(
     private val activeSpaceStore: com.emberr.domain.space.ActiveSpaceStore,
     private val noteDao: NoteDao,
@@ -230,34 +179,18 @@ class NoteRepositoryImpl(
     private val blockDao: BlockDao,
     private val noteIndexer: NoteIndexer,
     private val calendarTaskDao: CalendarTaskDao,
-    private val calendarEventExceptionDao: CalendarEventExceptionDao,
+    private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
+    private val calendarEventRepository: CalendarEventRepository,
     private val imageBlockDao: ImageBlockDao,
     private val documentBlockDao: DocumentBlockDao,
     private val bookmarkBlockDao: BookmarkBlockDao,
     private val categoryDao: CategoryDao,
-    private val propertyTagDao: PropertyTagDao,
-    private val customPropertyDao: CustomPropertyDao,
     private val selfHostDeletedNoteDao: SelfHostDeletedNoteDao,
     private val mediaReferenceDao: MediaReferenceDao,
     private val canvasDao: CanvasDao,
     private val movieBlockDao: MovieBlockDao,
     private val templatePlaceholderValuesProvider: TemplatePlaceholderValuesProvider = twelveHourTemplatePlaceholderValuesProvider
 ) : NoteRepository {
-
-    private val jsonFormat = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
-
-    private fun <T> inActiveSpace(scopedQuery: (String) -> Flow<T>): Flow<T> =
-        activeSpaceStore.activeSpaceId.flatMapLatest { spaceId -> scopedQuery(spaceId) }
-
-    private fun activeSpaceId(): String = activeSpaceStore.currentActiveSpaceId()
-
-    private fun <T> inActiveSpaceAndAccount(scopedQuery: (List<String>) -> Flow<T>): Flow<T> =
-        activeSpaceStore.activeSpaceId.flatMapLatest { spaceId -> scopedQuery(listOf(spaceId, ACCOUNT_SPACE_ID)) }
-
-    private fun activeSpaceAndAccountIds(): List<String> = listOf(activeSpaceId(), ACCOUNT_SPACE_ID)
 
     private fun dailyCacheKey(spaceId: String, dateString: String) = "$spaceId|$dateString"
 
@@ -292,7 +225,7 @@ class NoteRepositoryImpl(
             val entities = blockDao.getAllBlocksForNoteIncludingDeleted(metadata.noteId)
             if (entities.isEmpty()) return@withContext null
 
-            val blocks = entities.mapNotNull { entity -> decodeBlockOrNull(entity.blockDataJson) }
+            val blocks = entities.mapNotNull { entity -> decodeStoredBlockOrNull(entity.blockDataJson) }
             val content = NoteContent(blocks = blocks)
 
             // Populate the cache so subsequent reads and observers get this value.
@@ -389,7 +322,7 @@ class NoteRepositoryImpl(
             }
         }
         val mergedBlocks = mergedBlocksByBlockId.values.map { it.copy(noteId = winner.noteId) }
-        val decodedBlocks = mergedBlocks.mapNotNull { entity -> decodeBlockOrNull(entity.blockDataJson) }
+        val decodedBlocks = mergedBlocks.mapNotNull { entity -> decodeStoredBlockOrNull(entity.blockDataJson) }
 
         noteDao.insertOrUpdateMetadata(winner.copy(filePath = ""))
         blockDao.insertOrUpdateBlocks(mergedBlocks)
@@ -399,6 +332,8 @@ class NoteRepositoryImpl(
         syncMovieBlocks(winner.noteId, decodedBlocks)
         syncMediaReferences(winner.noteId, decodedBlocks)
 
+        losers.forEach { loser -> calendarTaskDao.deleteTasksByNoteId(spaceId, loser.noteId) }
+        syncCalendarTasks(spaceId = spaceId, noteId = winner.noteId, blocks = decodedBlocks, sourceType = TaskSource.DAILY, dailyDateString = dateString)
         losers.forEach { loser ->
             imageBlockDao.deleteByNoteId(loser.noteId)
             documentBlockDao.deleteByNoteId(loser.noteId)
@@ -566,7 +501,7 @@ class NoteRepositoryImpl(
 
     private fun subNotePointersIn(blocks: List<NoteBlockEntity>): List<SubNotePointer> =
         blocks.distinctBy { it.noteId to it.blockId }.mapNotNull { entity ->
-            val block = decodeBlockOrNull(entity.blockDataJson)?.takeUnless { it.isDeleted }
+            val block = decodeStoredBlockOrNull(entity.blockDataJson)?.takeUnless { it.isDeleted }
             val group = when (block) {
                 is CanvasBlock -> SubNoteGroup.SingleNote(block.canvasNoteId)
                 is LinkedNoteBlock -> SubNoteGroup.SingleNote(block.linkedNoteId)
@@ -612,7 +547,7 @@ class NoteRepositoryImpl(
         val movedNote = note.copy(spaceId = spaceId, updatedAt = updatedAt)
         noteDao.insertOrUpdateMetadata(movedNote)
         calendarTaskDao.deleteTasksByNoteId(note.spaceId, note.noteId)
-        val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(note.noteId).mapNotNull { decodeBlockOrNull(it.blockDataJson) }
+        val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(note.noteId).mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
         refreshProjectionsForNote(movedNote, blocks)
         try {
             noteIndexer.moveNoteToSpace(note.noteId, spaceId)
@@ -677,11 +612,9 @@ class NoteRepositoryImpl(
         )
         noteDao.insertOrUpdateMetadata(movedSurvivor)
 
-        notesOnDate.map { it.spaceId }.distinct().filter { it != ACCOUNT_SPACE_ID }.forEach { oldSpaceId ->
-            calendarTaskDao.deleteTasksByNoteId(oldSpaceId, dateString)
-        }
+        notesOnDate.forEach { note -> calendarTaskDao.deleteTasksByNoteId(note.spaceId, note.noteId) }
         val mergedBlocks = blockDao.getAllBlocksForNoteIncludingDeleted(survivor.noteId)
-            .mapNotNull { entity -> decodeBlockOrNull(entity.blockDataJson) }
+            .mapNotNull { entity -> decodeStoredBlockOrNull(entity.blockDataJson) }
         refreshProjectionsForNote(movedSurvivor, mergedBlocks)
 
         for (note in mergedAwayNotes) {
@@ -757,7 +690,7 @@ class NoteRepositoryImpl(
                 val savedNote = if (localNote == null) {
                     val noteId = if (noteDao.getNoteById(backupNote.noteId) == null) backupNote.noteId else UUID.randomUUID().toString()
                     val snippet = if (backupNote.isDaily) {
-                        generateDailyNoteSnippet(backupBlocks.mapNotNull { decodeBlockOrNull(it.blockDataJson) })
+                        generateDailyNoteSnippet(backupBlocks.mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) })
                     } else {
                         backupNote.snippet
                     }
@@ -776,7 +709,7 @@ class NoteRepositoryImpl(
                     val snippet = if (localNote.isDaily) {
                         generateDailyNoteSnippet(
                             blockDao.getAllBlocksForNoteIncludingDeleted(localNote.noteId)
-                                .mapNotNull { decodeBlockOrNull(it.blockDataJson) }
+                                .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
                                 .filterNot { it.isDeleted }
                         )
                     } else {
@@ -786,7 +719,7 @@ class NoteRepositoryImpl(
                 }
 
                 val savedBlocks = blockDao.getAllBlocksForNoteIncludingDeleted(savedNote.noteId)
-                    .mapNotNull { entity -> decodeBlockOrNull(entity.blockDataJson) }
+                    .mapNotNull { entity -> decodeStoredBlockOrNull(entity.blockDataJson) }
                 refreshProjectionsForNote(savedNote, savedBlocks)
                 cacheSavedContent(ACCOUNT_SPACE_ID, savedNote.noteId, savedNote.dateString?.takeIf { savedNote.isDaily }, NoteContent(blocks = savedBlocks))
                 changedNotes[savedNote.noteId] = savedNote
@@ -854,7 +787,8 @@ class NoteRepositoryImpl(
             .mapNotNull { it.categoryId }
             .filter { it in deletedCategoryIds }
         return (calendarTaskDao.getCategoryIdsUsedByTasks(deletedIds) +
-            calendarEventExceptionDao.getOverrideCategoryIdsUsedBy(deletedIds) +
+            taskOccurrenceChangeDao.getOverrideCategoryIdsUsedBy(deletedIds) +
+            calendarEventRepository.getCategoryIdsUsedByEvents(deletedIds) +
             pinnedCheckboxCategoryIds).toSet()
     }
 
@@ -865,11 +799,11 @@ class NoteRepositoryImpl(
         val rewrittenNoteIds = LinkedHashSet<String>()
         val rewrittenDailyNoteDates = LinkedHashSet<String>()
         for (entity in blockDao.findBlocksContainingIncludingDeleted(removedId)) {
-            val checkbox = decodeBlockOrNull(entity.blockDataJson) as? CheckboxBlock ?: continue
+            val checkbox = decodeStoredBlockOrNull(entity.blockDataJson) as? CheckboxBlock ?: continue
             if (checkbox.categoryId != removedId) continue
             val rewrittenCheckbox = checkbox.copy(categoryId = survivorId, updatedAt = now)
             blockDao.insertOrUpdateBlock(
-                entity.copy(blockDataJson = jsonFormat.encodeToString(NoteBlockSerializer, rewrittenCheckbox), updatedAt = now)
+                entity.copy(blockDataJson = storedBlockJson.encodeToString(NoteBlockSerializer, rewrittenCheckbox), updatedAt = now)
             )
             rewrittenNoteIds.add(entity.noteId)
         }
@@ -878,7 +812,7 @@ class NoteRepositoryImpl(
             val metadata = noteDao.getNoteById(noteId) ?: continue
             val updatedMetadata = metadata.copy(updatedAt = now)
             noteDao.insertOrUpdateMetadata(updatedMetadata)
-            val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(noteId).mapNotNull { decodeBlockOrNull(it.blockDataJson) }
+            val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(noteId).mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
             refreshProjectionsForNote(updatedMetadata, blocks)
             noteContentCache.update { it - noteId }
             metadata.dateString?.takeIf { metadata.isDaily }?.let { dailyDateString ->
@@ -887,9 +821,10 @@ class NoteRepositoryImpl(
             }
         }
 
-        val rewrittenExceptionCount = calendarEventExceptionDao.replaceOverrideCategoryId(removedId, survivorId, now)
+        val rewrittenOccurrenceChangeCount = taskOccurrenceChangeDao.replaceOverrideCategoryId(removedId, survivorId, now)
+        val rewrittenEventRowCount = calendarEventRepository.replaceCategoryIdWhileSyncLockHeld(removedId, survivorId)
         return RewrittenCategoryReferences(
-            rewroteAnything = rewrittenNoteIds.isNotEmpty() || rewrittenExceptionCount > 0,
+            rewroteAnything = rewrittenNoteIds.isNotEmpty() || rewrittenOccurrenceChangeCount > 0 || rewrittenEventRowCount > 0,
             dailyNoteDates = rewrittenDailyNoteDates
         )
     }
@@ -920,7 +855,7 @@ class NoteRepositoryImpl(
         content.blocks.forEach { block ->
             val existingBlock = currentEntities[block.id]
             val place = newPlaces.getValue(block.id)
-            val blockDataJson by lazy { jsonFormat.encodeToString(NoteBlockSerializer, block) }
+            val blockDataJson by lazy { storedBlockJson.encodeToString(NoteBlockSerializer, block) }
             if (
                 existingBlock == null ||
                 existingBlock.updatedAt != block.updatedAt ||
@@ -960,7 +895,7 @@ class NoteRepositoryImpl(
 
         return SavedNoteContent.blocksTheNoteHoldsAfterSaving(
             blocksBeingSaved = content.blocks,
-            blocksAlreadyStored = currentEntities.values.mapNotNull { decodeBlockOrNull(it.blockDataJson) },
+            blocksAlreadyStored = currentEntities.values.mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) },
             removedAt = now
         )
     }
@@ -971,24 +906,17 @@ class NoteRepositoryImpl(
             val savedIndentationLevel = if (savedEntity.updatedAt == block.updatedAt) {
                 block.indentationLevel
             } else {
-                decodeBlockOrNull(savedEntity.blockDataJson)?.indentationLevel ?: block.indentationLevel
+                decodeStoredBlockOrNull(savedEntity.blockDataJson)?.indentationLevel ?: block.indentationLevel
             }
             block.id to BlockPlace(savedEntity.position, savedEntity.movedAt, savedIndentationLevel)
         }.toMap()
-
-    private fun decodeBlockOrNull(blockDataJson: String): NoteBlock? =
-        try {
-            jsonFormat.decodeFromString(NoteBlockSerializer, blockDataJson)
-        } catch (_: Exception) {
-            null
-        }
 
     // Flips isDeleted on a serialised block without a typed copy for every NoteBlock subtype.
 // The "type" discriminator and all other fields are preserved, so decode still resolves the
 // right subtype. Returns null on unparseable JSON - the load-side decode already drops those.
     private fun markJsonDeleted(blockJson: String, now: Long): String? =
         try {
-            val obj = jsonFormat.parseToJsonElement(blockJson).jsonObject
+            val obj = storedBlockJson.parseToJsonElement(blockJson).jsonObject
             buildJsonObject {
                 obj.forEach { (k, v) -> if (k != "isDeleted" && k != "updatedAt") put(k, v) }
                 put("isDeleted", true)
@@ -1048,7 +976,7 @@ class NoteRepositoryImpl(
             if (dateString != "global_pinned") {
                 syncCalendarTasks(
                     spaceId = spaceId,
-                    noteId = dateString,
+                    noteId = noteId,
                     blocks = content.blocks,
                     sourceType = TaskSource.DAILY,
                     dailyDateString = dateString
@@ -1075,186 +1003,7 @@ class NoteRepositoryImpl(
             }
         }
 
-    override fun searchDailyNotes(query: String): Flow<List<NoteMetadataEntity>> =
-        noteDao.searchDailyNotes(ACCOUNT_SPACE_ID, query)
-
-    // The fast half of cross-note search: one indexed-ish LIKE over note_metadata only. No block
-    // JSON is touched, so the sidebar can paint these hits while the content scan is still running.
-    override suspend fun searchNoteTitlesAndSnippets(query: String): List<NoteSearchResult> =
-        withContext(Dispatchers.IO) {
-            if (query.isBlank()) return@withContext emptyList()
-            val results = noteDao.searchNotesByTitleOrSnippet(activeSpaceAndAccountIds(), searchGlobPattern(query)).map { metadata ->
-                NoteSearchResult(
-                    note = metadata,
-                    matchedText = metadata.snippet.ifBlank { metadata.title }
-                )
-            }
-            resolveSubNoteParents(results)
-        }
-
-    // Cross-note search. Runs the two DAO queries added for this feature:
-    // 1) a title/snippet LIKE match (cheap, covers most everyday searches), and
-    // 2) a content LIKE match over the raw block JSON, which only tells us *which* notes
-    //    matched - so for those we still have to decode blocks to find the actual matching
-    //    text to show/highlight. That decode only happens for notes not already found by (1),
-    //    keeping the expensive part proportional to result size, not corpus size.
-    override suspend fun searchNotes(query: String): List<NoteSearchResult> =
-        withContext(Dispatchers.IO) {
-            if (query.isBlank()) return@withContext emptyList()
-
-            val spaceIds = activeSpaceAndAccountIds()
-            val metadataResults = searchNoteTitlesAndSnippets(query)
-            val matchedIds = metadataResults.mapTo(mutableSetOf()) { it.note.noteId }
-
-            val contentMatchIds = blockDao.findNoteIdsMatchingSearchPattern(spaceIds, searchGlobPattern(query))
-                .filterNot { it in matchedIds }
-
-            val contentMatches = if (contentMatchIds.isEmpty()) {
-                emptyList()
-            } else {
-                noteDao.getSearchableNotesByIds(contentMatchIds).mapNotNull { metadata ->
-                    val matchedText = findMatchingBlockText(metadata.noteId, query) ?: return@mapNotNull null
-                    NoteSearchResult(note = metadata, matchedText = matchedText)
-                }
-            }
-
-            val alreadyFoundIds = matchedIds + contentMatches.map { it.note.noteId }
-            val canvasMatches = findCanvasTextMatches(spaceIds, query).filterNot { it.note.noteId in alreadyFoundIds }
-            val alreadyFoundOrCanvasIds = alreadyFoundIds + canvasMatches.map { it.note.noteId }
-            val databaseMatches = findDatabaseTitleMatches(spaceIds, query, contentMatchIds).filterNot { it.note.noteId in alreadyFoundOrCanvasIds }
-
-            (metadataResults + resolveSubNoteParents(contentMatches + canvasMatches + databaseMatches))
-                .distinctBy { it.note.noteId }
-                .sortedByDescending { it.note.updatedAt }
-        }
-
-    private suspend fun resolveSubNoteParents(results: List<NoteSearchResult>): List<NoteSearchResult> {
-        if (results.none { it.note.isSubNote }) return results
-        val loadLiveParents: suspend (List<String>) -> List<NoteMetadataEntity> = { noteIds ->
-            noteDao.getNotesByIds(noteIds).filter { it.trashedAt == null }
-        }
-        val parentsByDatabaseId = parentsOf(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER, loadLiveParents) { it.shownDatabaseIdOrNull() }
-        val parentsByLinkedNoteId = parentsOf(LINKED_NOTE_BLOCK_JSON_MARKER, loadLiveParents) { (it as? LinkedNoteBlock)?.linkedNoteId }
-        val parentsByWatchlistId = parentsOf(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD, loadLiveParents) { (it as? WatchlistBlock)?.watchlistNoteId }
-        return results
-            .withSubNoteParents(parentsByDatabaseId, parentsByLinkedNoteId)
-            .map { result -> parentsByWatchlistId[result.note.noteId]?.let { parent -> result.copy(note = parent, parentTitle = null) } ?: result }
-            .distinctBy { it.note.noteId }
-    }
-
-    override suspend fun parentTitlesOfSubNotes(notes: List<NoteMetadataEntity>): Map<String, String> =
-        withContext(Dispatchers.IO) {
-            if (notes.none { it.isSubNote }) return@withContext emptyMap()
-            val loadAnyParents: suspend (List<String>) -> List<NoteMetadataEntity> = { noteIds ->
-                noteDao.getNotesByIdsIncludingTemplates(noteIds)
-            }
-            val parentsByDatabaseId = parentsOf(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER, loadAnyParents) { it.shownDatabaseIdOrNull() }
-            val parentsByLinkedOrWatchlistNoteId = parentsOf(LINKED_NOTE_BLOCK_JSON_MARKER, loadAnyParents) { (it as? LinkedNoteBlock)?.linkedNoteId } +
-                parentsOf(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD, loadAnyParents) { (it as? WatchlistBlock)?.watchlistNoteId }
-            notes.subNoteParentTitles(parentsByDatabaseId, parentsByLinkedOrWatchlistNoteId)
-        }
-
-    private fun NoteBlock.shownDatabaseIdOrNull(): String? = (this as? DatabaseBlock)?.takeUnless { it.holdsSharedSettings }?.databaseId
-
-    private suspend fun parentsOf(
-        blockJsonMarker: String,
-        loadParents: suspend (List<String>) -> List<NoteMetadataEntity>,
-        childIdOf: (NoteBlock) -> String?
-    ): Map<String, NoteMetadataEntity> {
-        val parentNoteIdByChildId = blockDao.findBlocksContainingIncludingDeleted(blockJsonMarker)
-            .filter { !it.isDeleted }
-            .mapNotNull { entity ->
-                val childId = decodeBlockOrNull(entity.blockDataJson)?.let(childIdOf) ?: return@mapNotNull null
-                childId to entity.noteId
-            }
-        if (parentNoteIdByChildId.isEmpty()) return emptyMap()
-        val parentsByNoteId = loadParents(parentNoteIdByChildId.map { it.second }.distinct()).associateBy { it.noteId }
-        return parentNoteIdByChildId
-            .mapNotNull { (childId, parentNoteId) -> parentsByNoteId[parentNoteId]?.let { parent -> childId to parent } }
-            .latestParentByChildId()
-    }
-
-    private suspend fun findCanvasTextMatches(spaceIds: List<String>, query: String): List<NoteSearchResult> {
-        val resultsByNoteId = LinkedHashMap<String, NoteSearchResult>()
-        val pattern = searchGlobPattern(query)
-        for (canvasNoteId in canvasDao.findCanvasNoteIdsWithTextMatching(spaceIds, pattern)) {
-            val matchedText = canvasDao.findFirstNodeTextMatching(canvasNoteId, pattern) ?: continue
-            val canvasMetadata = noteDao.getNoteById(canvasNoteId) ?: continue
-            val resultNoteIds = if (canvasMetadata.isSubNote) notesContainingCanvas(canvasNoteId) else listOf(canvasNoteId)
-            if (resultNoteIds.isEmpty()) continue
-            noteDao.getSearchableNotesByIds(resultNoteIds)
-                .filter { it.spaceId in spaceIds }
-                .forEach { note -> resultsByNoteId.putIfAbsent(note.noteId, NoteSearchResult(note = note, matchedText = matchedText)) }
-        }
-        return resultsByNoteId.values.toList()
-    }
-
-    private suspend fun findDatabaseTitleMatches(spaceIds: List<String>, query: String, contentMatchIds: List<String>): List<NoteSearchResult> {
-        val resultsByNoteId = LinkedHashMap<String, NoteSearchResult>()
-        for (databaseNote in noteDao.getNotesByIdsIncludingTemplates(contentMatchIds).filter { it.kind == NoteKind.DATABASE }) {
-            val settings = blockDao.findMatchingBlocksForNote(databaseNote.noteId, searchGlobPattern(query))
-                .firstNotNullOfOrNull { entity -> (decodeBlockOrNull(entity.blockDataJson) as? DatabaseBlock)?.takeIf { it.holdsSharedSettings } }
-                ?: continue
-            if (!settings.title.containsForSearch(query)) continue
-            noteDao.getSearchableNotesByIds(notesShowingDatabase(settings.databaseId))
-                .filter { it.spaceId in spaceIds }
-                .forEach { note -> resultsByNoteId.putIfAbsent(note.noteId, NoteSearchResult(note = note, matchedText = settings.title)) }
-        }
-        return resultsByNoteId.values.toList()
-    }
-
-    private suspend fun notesShowingDatabase(databaseId: String): List<String> =
-        blockDao.findBlocksContainingIncludingDeleted("\"databaseId\":\"$databaseId\"")
-            .filter { entity ->
-                if (entity.isDeleted) return@filter false
-                val view = decodeBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@filter false
-                view.databaseId == databaseId && !view.holdsSharedSettings && !view.isDeleted
-            }
-            .map { it.noteId }
-            .distinct()
-
-    private suspend fun notesContainingCanvas(canvasNoteId: String): List<String> =
-        blockDao.findBlocksContainingIncludingDeleted(canvasNoteId)
-            .filter { !it.isDeleted && it.noteId != canvasNoteId }
-            .map { it.noteId }
-            .distinct()
-
-    // Returns the flattened text of the first live block whose text contains the query
-    // (case-insensitive). SQLite has already narrowed this to blocks whose raw JSON holds the
-    // query, so only a handful of rows ever reach the decoder.
-    private suspend fun findMatchingBlockText(noteId: String, query: String): String? {
-        val entities = blockDao.findMatchingBlocksForNote(noteId, searchGlobPattern(query))
-        for (entity in entities) {
-            val block = decodeBlockOrNull(entity.blockDataJson) ?: continue
-            if (block.isDeleted) continue
-            val text = flattenBlockText(block) ?: continue
-            if (text.containsForSearch(query)) return text
-        }
-        return null
-    }
-
-    // Reduces any block type down to its searchable plain text, mirroring the
-    // per-block-type switch already used for the (unused) filter in HomeViewModel.notes.
-    private fun flattenBlockText(block: NoteBlock): String? = when (block) {
-        is TextBlock -> block.text
-        is HeadingBlock -> block.text
-        is CheckboxBlock -> block.text
-        is BulletedListBlock -> block.text
-        is NumberedListBlock -> block.text
-        is ToggleBlock -> block.text
-        is CalloutBlock -> block.text
-        is CodeBlock -> block.code
-        is BookmarkBlock -> block.title?.takeIf { it.isNotBlank() } ?: block.url
-        is DocumentBlock -> block.fileName
-        is PropertyBlock -> block.valueAsText()
-        is DatabaseBlock -> block.title
-        is MovieBlock -> block.details?.title
-        is WatchlistBlock -> block.title
-        is CredentialsBlock -> block.searchableText()
-        else -> null
-    }.let { text -> text?.takeIf { it.isNotBlank() } }
-
-    override fun getAllNotes(): Flow<List<NoteMetadataEntity>> = inActiveSpace { noteDao.getAllNotes(it) }
+    override fun getAllNotes(): Flow<List<NoteMetadataEntity>> = activeSpaceStore.inActiveSpace { noteDao.getAllNotes(it) }
 
     override suspend fun getAllNotesAcrossSpaces(): List<NoteMetadataEntity> =
         withContext(Dispatchers.IO) { noteDao.getAllNotesAcrossSpaces() }
@@ -1262,13 +1011,13 @@ class NoteRepositoryImpl(
     override fun getNotesInFolder(folderId: String): Flow<List<NoteMetadataEntity>> = noteDao.getNotesInFolder(folderId)
 
     override fun getNoteCountsByFolder(): Flow<Map<String, Int>> =
-        inActiveSpace { spaceId ->
+        activeSpaceStore.inActiveSpace { spaceId ->
             noteDao.getNoteCountsByFolder(spaceId).map { rows -> rows.associate { it.folderId to it.noteCount } }
         }
 
-    override fun getFavoriteNotes(): Flow<List<NoteMetadataEntity>> = inActiveSpace { noteDao.getFavoriteNotes(it) }
+    override fun getFavoriteNotes(): Flow<List<NoteMetadataEntity>> = activeSpaceStore.inActiveSpace { noteDao.getFavoriteNotes(it) }
 
-    override fun getTrashedNotes(): Flow<List<NoteMetadataEntity>> = inActiveSpaceAndAccount { noteDao.getTrashedNotes(it) }
+    override fun getTrashedNotes(): Flow<List<NoteMetadataEntity>> = activeSpaceStore.inActiveSpaceAndAccount { noteDao.getTrashedNotes(it) }
 
     override suspend fun getNoteContent(noteId: String): NoteContent? =
         withContext(Dispatchers.IO) {
@@ -1278,7 +1027,7 @@ class NoteRepositoryImpl(
             val entities = blockDao.getAllBlocksForNoteIncludingDeleted(noteId)
             if (entities.isEmpty()) return@withContext null
 
-            val blocks = entities.mapNotNull { entity -> decodeBlockOrNull(entity.blockDataJson) }
+            val blocks = entities.mapNotNull { entity -> decodeStoredBlockOrNull(entity.blockDataJson) }
             val content = NoteContent(blocks = blocks)
 
             // Populate cache on first DB read so future reads and observers are live.
@@ -1306,7 +1055,7 @@ class NoteRepositoryImpl(
                 if (dateString != null && dateString != "global_pinned") {
                     syncCalendarTasks(
                         spaceId = metadata.spaceId,
-                        noteId = dateString,
+                        noteId = metadata.noteId,
                         blocks = blocks,
                         sourceType = TaskSource.DAILY,
                         dailyDateString = dateString
@@ -1417,7 +1166,7 @@ class NoteRepositoryImpl(
         withContext(Dispatchers.IO) {
 
             val existingMetadata = noteDao.getNoteById(metadata.noteId)
-            val resolvedSpaceId = existingMetadata?.spaceId ?: requestedSpaceId ?: activeSpaceId()
+            val resolvedSpaceId = existingMetadata?.spaceId ?: requestedSpaceId ?: activeSpaceStore.currentActiveSpaceId()
             val spacedMetadata = metadata.copy(spaceId = resolvedSpaceId).withNewerDetailsFrom(existingMetadata)
 
             val stampedMetadata =
@@ -1448,7 +1197,7 @@ class NoteRepositoryImpl(
             val metadata = noteDao.getNoteById(noteId)
             val previousTombstone = selfHostDeletedNoteDao.getTombstoneByNoteId(noteId)
             val blocksOfNote = blockDao.getAllBlocksForNoteIncludingDeleted(noteId)
-                .mapNotNull { decodeBlockOrNull(it.blockDataJson) }
+                .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
             if (metadata?.kind != NoteKind.DATABASE) parkViewsOfDatabasesNoOtherNoteShows(noteId, blocksOfNote)
             parkCanvasBlocksNoOtherNoteShows(noteId, blocksOfNote)
             parkWatchlistBlocksNoOtherNoteShows(noteId, blocksOfNote)
@@ -1459,7 +1208,7 @@ class NoteRepositoryImpl(
                     isDaily = metadata?.isDaily ?: previousTombstone?.isDaily ?: false,
                     dateString = metadata?.dateString ?: previousTombstone?.dateString,
                     deletedAt = deletedAt,
-                    spaceId = metadata?.spaceId ?: previousTombstone?.spaceId ?: activeSpaceId()
+                    spaceId = metadata?.spaceId ?: previousTombstone?.spaceId ?: activeSpaceStore.currentActiveSpaceId()
                 )
             )
             AutoSyncTrigger.requestSync()
@@ -1471,7 +1220,7 @@ class NoteRepositoryImpl(
         if (views.isEmpty()) return
         val databaseBlocksInOtherNotes = blockDao.findBlocksContainingIncludingDeleted(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER)
             .filter { it.noteId != noteId }
-            .mapNotNull { decodeBlockOrNull(it.blockDataJson) as? DatabaseBlock }
+            .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) as? DatabaseBlock }
         val databaseIdsNoOtherNoteShows = DatabaseRowCleanup.databasesNoLiveBlockUses(views.mapTo(HashSet()) { it.databaseId }, databaseBlocksInOtherNotes)
         val now = System.currentTimeMillis()
         views.filter { it.databaseId in databaseIdsNoOtherNoteShows }.forEach { view -> parkDatabaseView(view, now) }
@@ -1492,7 +1241,7 @@ class NoteRepositoryImpl(
         if (canvasBlocks.isEmpty()) return
         val canvasBlocksInOtherNotes = blockDao.findBlocksContainingIncludingDeleted(EmbeddedCanvasCleanup.CANVAS_NOTE_ID_FIELD)
             .filter { it.noteId != noteId }
-            .mapNotNull { decodeBlockOrNull(it.blockDataJson) as? CanvasBlock }
+            .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) as? CanvasBlock }
         val canvasIdsNoOtherNoteShows = EmbeddedCanvasCleanup.canvasesNoLiveBlockUses(canvasBlocks.mapTo(HashSet()) { it.canvasNoteId }, canvasBlocksInOtherNotes)
         val now = System.currentTimeMillis()
         canvasBlocks.filter { it.canvasNoteId in canvasIdsNoOtherNoteShows }.forEach { canvasBlock -> parkCanvasBlock(canvasBlock, now) }
@@ -1512,7 +1261,7 @@ class NoteRepositoryImpl(
         if (watchlistBlocks.isEmpty()) return
         val watchlistBlocksInOtherNotes = blockDao.findBlocksContainingIncludingDeleted(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD)
             .filter { it.noteId != noteId }
-            .mapNotNull { decodeBlockOrNull(it.blockDataJson) as? WatchlistBlock }
+            .mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) as? WatchlistBlock }
         val watchlistIdsNoOtherNoteShows = WatchlistCleanup.watchlistsNoLiveBlockUses(watchlistBlocks.mapTo(HashSet()) { it.watchlistNoteId }, watchlistBlocksInOtherNotes)
         val now = System.currentTimeMillis()
         watchlistBlocks.filter { it.watchlistNoteId in watchlistIdsNoOtherNoteShows }.forEach { watchlistBlock -> parkWatchlistBlock(watchlistBlock, now) }
@@ -1575,12 +1324,11 @@ class NoteRepositoryImpl(
 
     private suspend fun deleteCalendarProjectionsForNote(metadata: NoteMetadataEntity?) {
         if (metadata == null) return
-        val taskNoteKey = if (metadata.isDaily) metadata.dateString ?: return else metadata.noteId
-
-        calendarTaskDao.getTasksForNote(metadata.spaceId, taskNoteKey).forEach { task ->
-            calendarEventExceptionDao.deleteExceptionsForBlock(task.blockId)
+        val now = System.currentTimeMillis()
+        calendarTaskDao.getTasksForNote(metadata.spaceId, metadata.noteId).forEach { task ->
+            taskOccurrenceChangeDao.softDeleteChangesForBlock(task.blockId, now)
         }
-        calendarTaskDao.deleteTasksByNoteId(metadata.spaceId, taskNoteKey)
+        calendarTaskDao.deleteTasksByNoteId(metadata.spaceId, metadata.noteId)
     }
 
     override suspend fun getNoteTombstonesModifiedSince(timestamp: Long): List<SelfHostDeletedNoteEntity> =
@@ -1624,7 +1372,7 @@ class NoteRepositoryImpl(
     override fun observeNotesByIds(noteIds: List<String>): Flow<List<NoteMetadataEntity>> =
         noteDao.observeNotesByIds(noteIds)
 
-    override fun getAllFolders(): Flow<List<FolderEntity>> = inActiveSpace { folderDao.getAllFolders(it) }
+    override fun getAllFolders(): Flow<List<FolderEntity>> = activeSpaceStore.inActiveSpace { folderDao.getAllFolders(it) }
 
     override suspend fun getAllFoldersAcrossSpaces(): List<FolderEntity> = folderDao.getAllFoldersAcrossSpaces().first()
 
@@ -1640,7 +1388,7 @@ class NoteRepositoryImpl(
     private suspend fun insertFolderResolvingSpace(folder: FolderEntity, requestedSpaceId: String?, stampUpdatedAt: Boolean) =
         withContext(Dispatchers.IO) {
             val resolvedSpaceId =
-                folderDao.getFolderById(folder.folderId)?.spaceId ?: requestedSpaceId ?: activeSpaceId()
+                folderDao.getFolderById(folder.folderId)?.spaceId ?: requestedSpaceId ?: activeSpaceStore.currentActiveSpaceId()
             val updatedAt = if (stampUpdatedAt) System.currentTimeMillis() else folder.updatedAt
             folderDao.insertFolder(
                 folder.copy(updatedAt = updatedAt, spaceId = resolvedSpaceId)
@@ -1712,51 +1460,6 @@ class NoteRepositoryImpl(
             AutoSyncTrigger.requestSync()
         }
 
-    override suspend fun countEventsInCategory(categoryId: String?): Int =
-        withContext(Dispatchers.IO) { eventsInCategory(categoryId).size }
-
-    override suspend fun deleteCategoryAndEvents(categoryId: String): List<String> =
-        withContext(Dispatchers.IO) {
-            val deletedBlockIds = clearEventsInCategory(categoryId)
-            deleteCategory(categoryId)
-            deletedBlockIds
-        }
-
-    override suspend fun clearEventsInCategory(categoryId: String?): List<String> =
-        withContext(Dispatchers.IO) { deleteEventTasks { eventsInCategory(categoryId) } }
-
-    override suspend fun deleteEventBlocks(blockIds: Set<String>): List<String> =
-        withContext(Dispatchers.IO) {
-            if (blockIds.isEmpty()) return@withContext emptyList()
-            deleteEventTasks { calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpaces().filter { task -> task.blockId in blockIds } }
-        }
-
-    private suspend fun deleteEventTasks(findEventsToDelete: suspend () -> List<CalendarTaskEntity>): List<String> {
-        waitUntilDailyNotesAreInAccount()
-        return SyncCoordinator.mutex.withLock {
-            val events = findEventsToDelete()
-            changeEventBlocksInTheirNotes(events) { block -> block.markDeleted() }
-            events.forEach { event -> calendarEventExceptionDao.deleteExceptionsForBlock(event.blockId) }
-            events.map { it.blockId }
-        }
-    }
-
-    private suspend fun changeEventBlocksInTheirNotes(events: List<CalendarTaskEntity>, change: (NoteBlock) -> NoteBlock) {
-        events.groupBy { it.sourceType to it.noteId }.values.forEach { eventsInOneNote ->
-            val owner = eventsInOneNote.first()
-            val blockIdsToChange = eventsInOneNote.map { it.blockId }.toSet()
-            saveOwnerBlocks(owner, loadOwnerBlocks(owner).map { block -> if (block.id in blockIdsToChange) change(block) else block })
-            SyncEventBus.emitSyncCompleted(owner.noteId)
-        }
-    }
-
-    private suspend fun eventsInCategory(categoryId: String?): List<CalendarTaskEntity> {
-        val events = calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpaces().filter { task -> task.reminderTimestamp != null }
-        if (categoryId != null) return events.filter { task -> task.categoryId == categoryId }
-        val existingCategoryIds = categoryDao.getAllCategoriesOnce(ACCOUNT_SPACE_ID).map { it.categoryId }.toSet()
-        return events.filter { task -> task.categoryId == null || task.categoryId !in existingCategoryIds }
-    }
-
     override suspend fun getCategoriesModifiedSince(timestamp: Long): List<CategoryEntity> =
         categoryDao.getCategoriesModifiedSince(timestamp)
 
@@ -1772,260 +1475,6 @@ class NoteRepositoryImpl(
             }
         }
 
-    override fun getPropertyTags(propertyKey: String): Flow<List<PropertyTagEntity>> =
-        inActiveSpace { propertyTagDao.getAllTags(it) }
-            .map { tags -> tags.filter { it.propertyKey == propertyKey } }
-
-    override fun getAllPropertyTags(): Flow<List<PropertyTagEntity>> = inActiveSpace { propertyTagDao.getAllTags(it) }
-
-    override suspend fun createPropertyTag(propertyKey: String, name: String) =
-        withContext(Dispatchers.IO) {
-            propertyTagDao.insertOrUpdateTag(newPropertyTagAtTheEnd(propertyKey, name, System.currentTimeMillis()))
-            AutoSyncTrigger.requestSync()
-        }
-
-    override suspend fun createPropertyTagsInSpace(spaceId: String, propertyKey: String, names: List<String>): List<PropertyTagEntity> =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val savedTags = propertyTagDao.getAllTagsOnce(spaceId).filter { it.propertyKey == propertyKey }
-            val newNames = names
-                .filter { name -> savedTags.none { it.name.equals(name, ignoreCase = true) } }
-                .distinctBy { it.lowercase() }
-            if (newNames.isEmpty()) return@withContext emptyList()
-
-            val firstSortOrder = (savedTags.maxOfOrNull { it.sortOrder } ?: -1) + 1
-            val newTags = newNames.mapIndexed { position, name ->
-                PropertyTagEntity(
-                    tagId = UUID.randomUUID().toString(),
-                    propertyKey = propertyKey,
-                    name = name,
-                    createdAt = now,
-                    updatedAt = now,
-                    spaceId = spaceId,
-                    sortOrder = firstSortOrder + position
-                )
-            }
-            newTags.forEach { tag -> propertyTagDao.insertOrUpdateTag(tag) }
-            AutoSyncTrigger.requestSync()
-            newTags
-        }
-
-    override suspend fun reorderPropertyTags(propertyKey: String, orderedNames: List<String>) =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val savedTags = propertyTagDao.getAllTagsOnce(activeSpaceId()).filter { it.propertyKey == propertyKey }
-            orderedNames.forEachIndexed { position, name ->
-                val matchingTags = savedTags.filter { it.name.equals(name, ignoreCase = true) }
-                if (matchingTags.isEmpty()) {
-                    propertyTagDao.insertOrUpdateTag(newPropertyTagAtTheEnd(propertyKey, name, now).copy(sortOrder = position))
-                }
-                matchingTags.filter { it.sortOrder != position }.forEach { tag ->
-                    propertyTagDao.insertOrUpdateTag(tag.copy(sortOrder = position, updatedAt = now))
-                }
-            }
-            AutoSyncTrigger.requestSync()
-        }
-
-    override suspend fun setPropertyTagColor(propertyKey: String, name: String, colorName: String?) =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val matchingTags = liveTagsNamed(propertyKey, name)
-            if (matchingTags.isEmpty()) {
-                propertyTagDao.insertOrUpdateTag(newPropertyTagAtTheEnd(propertyKey, name, now).copy(colorName = colorName))
-            }
-            matchingTags.filter { it.colorName != colorName }.forEach { tag ->
-                propertyTagDao.insertOrUpdateTag(tag.copy(colorName = colorName, updatedAt = now))
-            }
-            AutoSyncTrigger.requestSync()
-        }
-
-    private suspend fun newPropertyTagAtTheEnd(propertyKey: String, name: String, now: Long): PropertyTagEntity {
-        val lastSortOrder = propertyTagDao.getAllTagsOnce(activeSpaceId())
-            .filter { it.propertyKey == propertyKey }
-            .maxOfOrNull { it.sortOrder }
-        return PropertyTagEntity(
-            tagId = UUID.randomUUID().toString(),
-            propertyKey = propertyKey,
-            name = name,
-            createdAt = now,
-            updatedAt = now,
-            spaceId = activeSpaceId(),
-            sortOrder = (lastSortOrder ?: -1) + 1
-        )
-    }
-
-    override suspend fun renamePropertyTag(propertyKey: String, oldName: String, newName: String) =
-        withContext(Dispatchers.IO) {
-            val rewrittenNotes = SyncCoordinator.mutex.withLock {
-                val now = System.currentTimeMillis()
-                val matchingTags = liveTagsNamed(propertyKey, oldName)
-                if (matchingTags.isEmpty()) {
-                    propertyTagDao.insertOrUpdateTag(newPropertyTagAtTheEnd(propertyKey, newName, now))
-                } else {
-                    matchingTags.forEach { propertyTagDao.insertOrUpdateTag(it.copy(name = newName, updatedAt = now)) }
-                }
-                rewritePropertyBlocksInNotes { block, rewriteTime ->
-                    block.withPropertyTagReplaced(propertyKey, oldName, newName, rewriteTime)
-                }
-            }
-            AutoSyncTrigger.requestSync()
-            reindexNotes(rewrittenNotes)
-        }
-
-    override suspend fun deletePropertyTag(propertyKey: String, name: String) =
-        withContext(Dispatchers.IO) {
-            val rewrittenNotes = SyncCoordinator.mutex.withLock {
-                val now = System.currentTimeMillis()
-                liveTagsNamed(propertyKey, name).forEach {
-                    propertyTagDao.insertOrUpdateTag(it.copy(isDeleted = true, updatedAt = now))
-                }
-                rewritePropertyBlocksInNotes { block, rewriteTime ->
-                    block.withPropertyTagReplaced(propertyKey, name, null, rewriteTime)
-                }
-            }
-            AutoSyncTrigger.requestSync()
-            reindexNotes(rewrittenNotes)
-        }
-
-    private suspend fun liveTagsNamed(propertyKey: String, name: String): List<PropertyTagEntity> =
-        propertyTagDao.getAllTagsOnce(activeSpaceId())
-            .filter { it.propertyKey == propertyKey && it.name.equals(name, ignoreCase = true) }
-
-    private suspend fun rewritePropertyBlocksInNotes(
-        rewrite: (NoteBlock, Long) -> NoteBlock
-    ): List<Pair<NoteMetadataEntity, NoteContent>> {
-        val rewrittenNotes = mutableListOf<Pair<NoteMetadataEntity, NoteContent>>()
-        val noteIds = (
-            blockDao.findNoteIdsMatchingContent(activeSpaceAndAccountIds(), "\"type\":\"property\"") +
-                blockDao.findNoteIdsMatchingContent(activeSpaceAndAccountIds(), "\"type\":\"database\"")
-            ).distinct()
-        for (noteId in noteIds) {
-            val metadata = noteDao.getNoteById(noteId) ?: continue
-            val dailyDateString = metadata.dateString?.takeIf { metadata.isDaily }
-            val blocks = (if (dailyDateString != null) getDailyNote(dailyDateString) else getNoteContent(noteId))
-                ?.blocks ?: continue
-            val now = System.currentTimeMillis()
-            val updatedBlocks = blocks.map { rewrite(it, now) }
-            if (updatedBlocks == blocks) continue
-            val updatedContent = NoteContent(blocks = updatedBlocks)
-            if (dailyDateString != null) {
-                saveDailyNote(dailyDateString, updatedContent)
-            } else {
-                saveNote(metadata, updatedContent)
-            }
-            rewrittenNotes.add(metadata to updatedContent)
-        }
-        return rewrittenNotes
-    }
-
-    private suspend fun reindexNotes(notes: List<Pair<NoteMetadataEntity, NoteContent>>) {
-        notes.forEach { (metadata, content) -> indexNote(metadata, content) }
-    }
-
-    override suspend fun getPropertyTagsModifiedSince(timestamp: Long): List<PropertyTagEntity> =
-        propertyTagDao.getTagsModifiedSince(timestamp)
-
-    override suspend fun applyRemotePropertyTag(tag: PropertyTagEntity) =
-        withContext(Dispatchers.IO) {
-            val local = propertyTagDao.getTagById(tag.tagId)
-            if (local == null || tag.updatedAt > local.updatedAt) {
-                propertyTagDao.insertOrUpdateTag(tag)
-            }
-        }
-
-    override fun getCustomProperties(): Flow<List<CustomPropertyEntity>> =
-        inActiveSpace { customPropertyDao.getAllProperties(it) }
-
-    override suspend fun createCustomProperty(name: String, valueType: PropertyValueType): CustomPropertyEntity =
-        createCustomPropertyInSpace(activeSpaceId(), name, valueType)
-
-    override suspend fun findCustomPropertyInSpace(spaceId: String, name: String): CustomPropertyEntity? =
-        withContext(Dispatchers.IO) {
-            customPropertyDao.getAllProperties(spaceId).first().firstOrNull { it.name.equals(name, ignoreCase = true) }
-        }
-
-    override suspend fun createCustomPropertyInSpace(
-        spaceId: String,
-        name: String,
-        valueType: PropertyValueType
-    ): CustomPropertyEntity =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val newProperty = CustomPropertyEntity(
-                propertyId = UUID.randomUUID().toString(),
-                name = name,
-                valueType = valueType,
-                createdAt = now,
-                updatedAt = now,
-                spaceId = spaceId
-            )
-            customPropertyDao.insertOrUpdateProperty(newProperty)
-            AutoSyncTrigger.requestSync()
-            newProperty
-        }
-
-    override suspend fun renameCustomProperty(propertyId: String, newName: String) =
-        withContext(Dispatchers.IO) {
-            val rewrittenNotes = SyncCoordinator.mutex.withLock {
-                val existing = customPropertyDao.getPropertyById(propertyId) ?: return@withLock emptyList()
-                customPropertyDao.insertOrUpdateProperty(
-                    existing.copy(name = newName, updatedAt = System.currentTimeMillis())
-                )
-                rewritePropertyBlocksInNotes { block, rewriteTime ->
-                    block.withCustomPropertyRenamed(propertyId, newName, rewriteTime)
-                }
-            }
-            AutoSyncTrigger.requestSync()
-            reindexNotes(rewrittenNotes)
-        }
-
-    override suspend fun deleteCustomProperty(propertyId: String) =
-        withContext(Dispatchers.IO) {
-            val rewrittenNotes = SyncCoordinator.mutex.withLock {
-                val now = System.currentTimeMillis()
-                val existing = customPropertyDao.getPropertyById(propertyId)
-                if (existing != null) {
-                    customPropertyDao.insertOrUpdateProperty(existing.copy(isDeleted = true, updatedAt = now))
-                }
-                propertyTagDao.getAllTagsOnce(activeSpaceId())
-                    .filter { it.propertyKey == propertyId }
-                    .forEach { propertyTagDao.insertOrUpdateTag(it.copy(isDeleted = true, updatedAt = now)) }
-                rewritePropertyBlocksInNotes { block, rewriteTime ->
-                    block.withCustomPropertyRemoved(propertyId, rewriteTime)
-                }
-            }
-            AutoSyncTrigger.requestSync()
-            reindexNotes(rewrittenNotes)
-        }
-
-    override suspend fun deleteCustomPropertiesAndTags(propertyIds: List<String>, tagIds: List<String>) =
-        withContext(Dispatchers.IO) {
-            if (propertyIds.isEmpty() && tagIds.isEmpty()) return@withContext
-            val now = System.currentTimeMillis()
-            propertyIds.forEach { propertyId ->
-                customPropertyDao.getPropertyById(propertyId)?.let { property ->
-                    customPropertyDao.insertOrUpdateProperty(property.copy(isDeleted = true, updatedAt = now))
-                }
-            }
-            tagIds.forEach { tagId ->
-                propertyTagDao.getTagById(tagId)?.let { tag ->
-                    propertyTagDao.insertOrUpdateTag(tag.copy(isDeleted = true, updatedAt = now))
-                }
-            }
-            AutoSyncTrigger.requestSync()
-        }
-
-    override suspend fun getCustomPropertiesModifiedSince(timestamp: Long): List<CustomPropertyEntity> =
-        customPropertyDao.getPropertiesModifiedSince(timestamp)
-
-    override suspend fun applyRemoteCustomProperty(property: CustomPropertyEntity) =
-        withContext(Dispatchers.IO) {
-            val local = customPropertyDao.getPropertyById(property.propertyId)
-            if (local == null || property.updatedAt > local.updatedAt) {
-                customPropertyDao.insertOrUpdateProperty(property)
-            }
-        }
-
     override fun observeDatabaseRows(databaseId: String): Flow<List<DatabaseRow>> =
         combine(
             noteDao.observeRowNotesInTable(databaseId),
@@ -2035,7 +1484,7 @@ class NoteRepositoryImpl(
             val personNamesById = people.personNamesById()
             val blocksByRowNoteId = propertyBlockEntities.groupBy(
                 keySelector = { it.noteId },
-                valueTransform = { decodeBlockOrNull(it.blockDataJson) }
+                valueTransform = { decodeStoredBlockOrNull(it.blockDataJson) }
             )
             rowNotes.map { rowNote ->
                 buildDatabaseRow(
@@ -2221,15 +1670,6 @@ class NoteRepositoryImpl(
             blocks.withDatabaseCellRenamed(propertyId, rowNoteId, newName, now)
         }
 
-    override suspend fun deleteSavedTagsOf(propertyKey: String) =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            propertyTagDao.getAllTagsOnce(activeSpaceId())
-                .filter { it.propertyKey == propertyKey }
-                .forEach { propertyTagDao.insertOrUpdateTag(it.copy(isDeleted = true, updatedAt = now)) }
-            AutoSyncTrigger.requestSync()
-        }
-
     private suspend fun changeColumnInEveryRow(
         databaseId: String,
         column: DatabaseColumnTarget,
@@ -2298,7 +1738,7 @@ class NoteRepositoryImpl(
         blockDao.observeBlocksForNote(databaseNoteId(databaseId))
             .map { entities ->
                 entities.firstNotNullOfOrNull { entity ->
-                    (decodeBlockOrNull(entity.blockDataJson) as? DatabaseBlock)?.takeIf { it.holdsSharedSettings && it.databaseId == databaseId }
+                    (decodeStoredBlockOrNull(entity.blockDataJson) as? DatabaseBlock)?.takeIf { it.holdsSharedSettings && it.databaseId == databaseId }
                 }
             }
             .transform { settings ->
@@ -2339,7 +1779,7 @@ class NoteRepositoryImpl(
             try {
                 blockDao.findBlocksContainingIncludingDeleted(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER)
                     .filter { !it.isDeleted }
-                    .mapNotNull { (decodeBlockOrNull(it.blockDataJson) as? DatabaseBlock)?.takeUnless { block -> block.holdsSharedSettings }?.databaseId }
+                    .mapNotNull { (decodeStoredBlockOrNull(it.blockDataJson) as? DatabaseBlock)?.takeUnless { block -> block.holdsSharedSettings }?.databaseId }
                     .distinct()
                     .forEach { databaseId -> createMissingDatabaseNote(databaseId) }
             } catch (cause: CancellationException) {
@@ -2356,7 +1796,7 @@ class NoteRepositoryImpl(
                 val (hostNoteId, viewWithSettings) = blockDao.findBlocksContainingIncludingDeleted(databaseId)
                     .filter { !it.isDeleted }
                     .mapNotNull { entity ->
-                        val databaseBlock = decodeBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
+                        val databaseBlock = decodeStoredBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
                         if (databaseBlock.databaseId != databaseId || databaseBlock.holdsSharedSettings || databaseBlock.isDeleted) return@mapNotNull null
                         entity.noteId to databaseBlock
                     }
@@ -2401,7 +1841,7 @@ class NoteRepositoryImpl(
             val databaseBlocksWithNoteIds = blockDao.findBlocksContainingIncludingDeleted(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER)
                 .filter { !it.isDeleted }
                 .mapNotNull { entity ->
-                    val databaseBlock = decodeBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
+                    val databaseBlock = decodeStoredBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
                     if (databaseBlock.isDeleted) return@mapNotNull null
                     entity.noteId to databaseBlock
                 }
@@ -2410,7 +1850,7 @@ class NoteRepositoryImpl(
                 .associate { (_, settings) -> settings.databaseId to settings.title }
             val views = databaseBlocksWithNoteIds.filterNot { (_, databaseBlock) -> databaseBlock.holdsSharedSettings }
             if (views.isEmpty()) return@withContext emptyList()
-            val spaceIds = activeSpaceAndAccountIds()
+            val spaceIds = activeSpaceStore.activeSpaceAndAccountIds()
             val notesById = noteDao.getNotesByIds(views.map { (noteId, _) -> noteId }.distinct())
                 .filter { it.trashedAt == null && it.spaceId in spaceIds }
                 .associateBy { it.noteId }
@@ -2425,9 +1865,9 @@ class NoteRepositoryImpl(
         saveNote(rowNote, getNoteContent(rowNote.noteId) ?: NoteContent(blocks = emptyList()))
     }
 
-    override fun getAllTemplates(): Flow<List<NoteMetadataEntity>> = inActiveSpace { noteDao.getAllTemplates(it) }
+    override fun getAllTemplates(): Flow<List<NoteMetadataEntity>> = activeSpaceStore.inActiveSpace { noteDao.getAllTemplates(it) }
 
-    override fun getAllDatabaseTemplates(): Flow<List<NoteMetadataEntity>> = inActiveSpace { noteDao.getAllDatabaseTemplates(it) }
+    override fun getAllDatabaseTemplates(): Flow<List<NoteMetadataEntity>> = activeSpaceStore.inActiveSpace { noteDao.getAllDatabaseTemplates(it) }
 
     override suspend fun createDatabaseTemplate(database: DatabaseBlock): String =
         withContext(Dispatchers.IO) {
@@ -2479,7 +1919,7 @@ class NoteRepositoryImpl(
 
     override suspend fun indexNotesShowingDatabase(databaseId: String) =
         withContext(Dispatchers.IO) {
-            noteDao.getSearchableNotesByIds(notesShowingDatabase(databaseId)).forEach { note ->
+            noteDao.getSearchableNotesByIds(blockDao.noteIdsShowingDatabase(databaseId)).forEach { note ->
                 val content = getNoteContent(note.noteId) ?: return@forEach
                 indexNote(note, content)
             }
@@ -2501,7 +1941,7 @@ class NoteRepositoryImpl(
         val databaseBlocksWithNoteIds = blockDao.findBlocksContainingIncludingDeleted(databaseId)
             .filter { !it.isDeleted }
             .mapNotNull { entity ->
-                val databaseBlock = decodeBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
+                val databaseBlock = decodeStoredBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
                 if (databaseBlock.databaseId != databaseId) return@mapNotNull null
                 entity.noteId to databaseBlock
             }
@@ -2518,7 +1958,7 @@ class NoteRepositoryImpl(
             try {
                 val metadata = noteDao.getNoteById(noteId) ?: return@withContext
                 val ownerNoteTitle = if (metadata.isSubNote) {
-                    notesContainingCanvas(noteId).firstNotNullOfOrNull { ownerId ->
+                    blockDao.noteIdsContainingCanvas(noteId).firstNotNullOfOrNull { ownerId ->
                         noteDao.getNoteById(ownerId)?.title?.takeIf { it.isNotBlank() }
                     }
                 } else {
@@ -2569,7 +2009,6 @@ class NoteRepositoryImpl(
         sourceType: TaskSource,
         dailyDateString: String? = null
     ) {
-        calendarTaskDao.deleteTasksByNoteId(spaceId, noteId)
         val allCheckboxes = extractActiveCheckboxes(blocks)
         val tasksToInsert = allCheckboxes.map { block ->
             val targetDate = when (sourceType) {
@@ -2616,686 +2055,18 @@ class NoteRepositoryImpl(
             )
         }
 
-        if (tasksToInsert.isNotEmpty()) {
-            calendarTaskDao.upsertTasks(tasksToInsert)
-        }
+        calendarTaskDao.replaceTasksForNote(spaceId, noteId, tasksToInsert)
     }
-
-    // Recurring rows in calendar_tasks store only their anchor occurrence - this expands them
-    // into one synthetic row per occurrence date that falls in [rangeStart, rangeEnd], applying
-    // any per-occurrence exception (cancellation, completion, or field override) on top. Both
-    // Calendar and the Daily screen's virtual-occurrence materialization read through this.
-    private fun expandOccurrences(
-        tasks: List<CalendarTaskEntity>,
-        exceptions: List<CalendarEventExceptionEntity>,
-        rangeStart: LocalDate,
-        rangeEnd: LocalDate
-    ): List<CalendarTaskEntity> {
-        val range = rangeStart..rangeEnd
-        val exceptionsByKey = exceptions.associateBy { it.blockId to it.occurrenceDate }
-        val exceptionsByBlock = exceptions.groupBy { it.blockId }
-        val exceptionsWithOverriddenTimeByBlock = exceptions
-            .filter { it.overrideTimestamp != null && !it.isCancelled }
-            .groupBy { it.blockId }
-        val result = mutableListOf<CalendarTaskEntity>()
-
-        for (task in tasks) {
-            val rule = task.toRecurrenceRule()
-            if (rule == null) {
-                if (task.isShownWithin(range)) result.add(task)
-                continue
-            }
-
-            val anchor = task.targetDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: continue
-            val longestLengthInDays = longestAllDayLengthInDays(task, exceptionsByBlock[task.blockId].orEmpty())
-            val searchStart = rangeStart.minus(longestLengthInDays - 1, DateTimeUnit.DAY)
-            val searchRange = searchStart..rangeEnd
-
-            for (occurrenceDate in RecurrenceEngine.occurrenceDatesInRange(rule, anchor, searchStart, rangeEnd)) {
-                val occurrence = occurrenceRow(task, anchor, occurrenceDate, exceptionsByKey[task.blockId to occurrenceDate.toString()])
-                if (occurrence != null && occurrence.isShownWithin(range)) result.add(occurrence)
-            }
-
-            for (exception in exceptionsWithOverriddenTimeByBlock[task.blockId].orEmpty()) {
-                val occurrenceDate = runCatching { LocalDate.parse(exception.occurrenceDate) }.getOrNull() ?: continue
-                if (occurrenceDate in searchRange || !RecurrenceEngine.occursOn(rule, anchor, occurrenceDate)) continue
-                val occurrence = occurrenceRow(task, anchor, occurrenceDate, exception)
-                if (occurrence != null && occurrence.isShownWithin(range)) result.add(occurrence)
-            }
-        }
-        return result
-    }
-
-    private fun occurrenceRow(
-        task: CalendarTaskEntity,
-        anchor: LocalDate,
-        occurrenceDate: LocalDate,
-        exception: CalendarEventExceptionEntity?
-    ): CalendarTaskEntity? {
-        if (exception?.isCancelled == true) return null
-        val occurrenceTimestamp = exception?.overrideTimestamp
-            ?: task.reminderTimestamp?.let { retargetTimestampToDate(it, occurrenceDate) }
-        return task.copy(
-            targetDate = occurrenceDate.toString(),
-            reminderTimestamp = occurrenceTimestamp,
-            isChecked = exception?.isChecked ?: (occurrenceDate == anchor && task.isChecked),
-            text = exception?.overrideText ?: task.text,
-            categoryId = exception?.overrideCategoryId ?: task.categoryId,
-            durationMinutes = exception?.overrideDurationMinutes ?: task.durationMinutes,
-            url = exception?.overrideUrl ?: task.url,
-            description = exception?.overrideDescription ?: task.description,
-            location = exception?.overrideLocation ?: task.location,
-            locationLatitude = if (exception?.overrideLocation != null) exception.overrideLocationLatitude else task.locationLatitude,
-            locationLongitude = if (exception?.overrideLocation != null) exception.overrideLocationLongitude else task.locationLongitude,
-            isAllDay = exception?.overrideIsAllDay ?: task.isAllDay,
-            allDayLengthInDays = exception?.overrideAllDayLengthInDays ?: task.allDayLengthInDays,
-            isAllDayReminderOn = exception?.overrideIsAllDayReminderOn ?: task.isAllDayReminderOn,
-            personNoteIds = if (exception?.overridePersonNoteIds != null) {
-                exception.overridePersonNoteIds.ifEmpty { null }
-            } else {
-                task.personNoteIds
-            }
-        )
-    }
-
-    private fun CalendarTaskEntity.isShownWithin(range: ClosedRange<LocalDate>): Boolean {
-        val shownOn = shownOnDateString()?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return false
-        val lastShownOn = toAllDaySpan()?.lastDate(shownOn) ?: shownOn
-        return shownOn <= range.endInclusive && lastShownOn >= range.start
-    }
-
-    private fun longestAllDayLengthInDays(task: CalendarTaskEntity, blockExceptions: List<CalendarEventExceptionEntity>): Int {
-        val taskLengthInDays = if (task.isAllDay) task.allDayLengthInDays else 1
-        val overriddenLengthsInDays = blockExceptions.mapNotNull { it.overrideAllDayLengthInDays }
-        return (overriddenLengthsInDays + taskLengthInDays).max().coerceAtLeast(1)
-    }
-
-    private fun retargetTimestampToDate(originalTimestamp: Long, newDate: LocalDate): Long {
-        val originalDateTime = Instant.fromEpochMilliseconds(originalTimestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-        val retargeted = LocalDateTime(
-            newDate.year, newDate.month.number, newDate.day,
-            originalDateTime.hour, originalDateTime.minute, originalDateTime.second
-        )
-        return retargeted.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-    }
-
-    override fun getCalendarTasksForMonth(yearMonth: String): Flow<List<CalendarTaskEntity>> {
-        val (year, month) = yearMonth.split("-").map { it.toInt() }
-        val monthStart = LocalDate(year, month, 1)
-        val monthEnd = monthStart.plus(1, DateTimeUnit.MONTH).minus(1, DateTimeUnit.DAY)
-        return combine(
-            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
-            calendarEventExceptionDao.getAllExceptionsFlow()
-        ) { tasks, exceptions -> expandOccurrences(tasks, exceptions, monthStart, monthEnd) }
-    }
-
-    override fun getCalendarTasksForDate(dateString: String): Flow<List<CalendarTaskEntity>> {
-        val date = LocalDate.parse(dateString)
-        return combine(
-            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
-            calendarEventExceptionDao.getAllExceptionsFlow()
-        ) { tasks, exceptions -> expandOccurrences(tasks, exceptions, date, date) }
-    }
-
-    override fun getCalendarTasksInRange(startDateString: String, endDateString: String): Flow<List<CalendarTaskEntity>> {
-        val startDate = LocalDate.parse(startDateString)
-        val endDate = LocalDate.parse(endDateString)
-        return combine(
-            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
-            calendarEventExceptionDao.getAllExceptionsFlow()
-        ) { tasks, exceptions -> expandOccurrences(tasks, exceptions, startDate, endDate) }
-    }
-
-    override fun getAllTasksFlow(): Flow<List<CalendarTaskEntity>> =
-        calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow()
-
-    override fun getTasksWithCurrentRepeatDays(today: LocalDate): Flow<List<CalendarTaskEntity>> =
-        tasksWithCurrentRepeatDays(calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(), today)
-
-    override fun getTasksWithCurrentRepeatDaysInActiveSpaceAndAccount(today: LocalDate): Flow<List<CalendarTaskEntity>> =
-        tasksWithCurrentRepeatDays(inActiveSpaceAndAccount { calendarTaskDao.getTasksOutsideTrashAndTemplatesInSpacesFlow(it) }, today)
-
-    private fun tasksWithCurrentRepeatDays(tasksFlow: Flow<List<CalendarTaskEntity>>, today: LocalDate): Flow<List<CalendarTaskEntity>> =
-        combine(
-            tasksFlow,
-            calendarEventExceptionDao.getAllExceptionsFlow()
-        ) { tasks, exceptions ->
-            val lastSearchedDay = today.plus(daysSearchedForNextRepeatDay, DateTimeUnit.DAY)
-            tasks.flatMap { task ->
-                val firstDay = task.targetDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                if (task.toRecurrenceRule() == null || firstDay == null) return@flatMap listOf(task)
-                val repeatDays = expandOccurrences(listOf(task), exceptions, firstDay, maxOf(firstDay, lastSearchedDay))
-                    .sortedBy { day -> day.targetDate }
-                listOfNotNull(
-                    repeatDays.firstOrNull { day -> !day.isChecked },
-                    repeatDays.lastOrNull { day -> day.isChecked }
-                )
-            }
-        }
-
-    override fun getCalendarTasksForSearch(today: LocalDate): Flow<List<CalendarTaskEntity>> =
-        combine(
-            calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(),
-            calendarEventExceptionDao.getAllExceptionsFlow()
-        ) { tasks, exceptions ->
-            val exceptionsByKey = exceptions.associateBy { it.blockId to it.occurrenceDate }
-            val cancelledOccurrences = exceptions
-                .filter { it.isCancelled }
-                .map { it.blockId to it.occurrenceDate }
-                .toSet()
-            tasks.flatMap { task ->
-                val rule = task.toRecurrenceRule() ?: return@flatMap listOf(task)
-                val anchor = task.targetDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                    ?: return@flatMap emptyList()
-                val occurrenceDate = RecurrenceEngine.nextOrLastOccurrence(rule, anchor, today) { date ->
-                    (task.blockId to date.toString()) in cancelledOccurrences
-                } ?: return@flatMap emptyList()
-                listOfNotNull(occurrenceRow(task, anchor, occurrenceDate, exceptionsByKey[task.blockId to occurrenceDate.toString()]))
-            }
-        }
-
-    override suspend fun upsertOccurrenceCompletion(blockId: String, occurrenceDate: String, isChecked: Boolean) =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val existing = calendarEventExceptionDao.getException(blockId, occurrenceDate)
-            calendarEventExceptionDao.upsert(
-                (existing ?: CalendarEventExceptionEntity(
-                    blockId = blockId,
-                    occurrenceDate = occurrenceDate,
-                    updatedAt = now
-                )).copy(
-                    isChecked = isChecked,
-                    completedAt = if (isChecked) now else null,
-                    updatedAt = now
-                )
-            )
-            AutoSyncTrigger.requestSync()
-        }
-
-    override suspend fun applyRemoteEventException(exception: CalendarEventExceptionEntity) =
-        withContext(Dispatchers.IO) {
-            val local = calendarEventExceptionDao.getException(exception.blockId, exception.occurrenceDate)
-            if (local == null || exception.updatedAt > local.updatedAt) {
-                calendarEventExceptionDao.upsert(exception)
-            }
-        }
-
-    override suspend fun toggleTaskCompletion(blockId: String, isChecked: Boolean) =
-        withContext(Dispatchers.IO) {
-            waitUntilDailyNotesAreInAccount()
-            SyncCoordinator.mutex.withLock {
-                val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
-                val blocks = loadOwnerBlocks(task)
-                val now = System.currentTimeMillis()
-                val updated = blocks.map { block ->
-                    if (block.id == blockId && block is CheckboxBlock) {
-                        block.copy(isChecked = isChecked, completedAt = if (isChecked) now else null, updatedAt = now)
-                    } else block
-                }
-                saveOwnerBlocks(task, updated)
-            }
-        }
 
     override suspend fun blockIdsSavedBefore(blockIds: Collection<String>): Set<String> =
         withContext(Dispatchers.IO) {
             blockIds.distinct().chunked(SQL_VARIABLES_PER_QUERY).flatMap { chunk -> blockDao.findSavedBlockIdsIncludingDeleted(chunk) }.toSet()
         }
 
-    override suspend fun getEventExceptions(blockIds: Collection<String>): List<CalendarEventExceptionEntity> =
+    override suspend fun liveBlockIdsAmong(blockIds: Collection<String>): Set<String> =
         withContext(Dispatchers.IO) {
-            val wantedBlockIds = blockIds.toSet()
-            calendarEventExceptionDao.getAllExceptions().filter { it.blockId in wantedBlockIds }
+            blockIds.distinct().chunked(SQL_VARIABLES_PER_QUERY).flatMap { chunk -> blockDao.findLiveBlockIds(chunk) }.toSet()
         }
-
-    override suspend fun saveEventExceptions(exceptions: List<CalendarEventExceptionEntity>) =
-        withContext(Dispatchers.IO) {
-            if (exceptions.isEmpty()) return@withContext
-            calendarEventExceptionDao.upsertAll(exceptions)
-            AutoSyncTrigger.requestSync()
-        }
-
-    override suspend fun countPastEventsToMark(markAsDone: Boolean): Int =
-        withContext(Dispatchers.IO) { pastEventMarks(markAsDone).count }
-
-    override suspend fun markPastEvents(markAsDone: Boolean): Int =
-        withContext(Dispatchers.IO) {
-            waitUntilDailyNotesAreInAccount()
-            SyncCoordinator.mutex.withLock {
-                val marks = pastEventMarks(markAsDone)
-                val now = System.currentTimeMillis()
-                changeEventBlocksInTheirNotes(marks.singleEvents) { block ->
-                    if (block is CheckboxBlock) {
-                        block.copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
-                    } else block
-                }
-                if (marks.repeatingDays.isNotEmpty()) {
-                    val existingByBlockAndDate = calendarEventExceptionDao.getAllExceptions().associateBy { it.blockId to it.occurrenceDate }
-                    calendarEventExceptionDao.upsertAll(
-                        marks.repeatingDays.map { (task, date) ->
-                            val occurrenceDate = date.toString()
-                            (existingByBlockAndDate[task.blockId to occurrenceDate]
-                                ?: CalendarEventExceptionEntity(blockId = task.blockId, occurrenceDate = occurrenceDate, updatedAt = now))
-                                .copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
-                        }
-                    )
-                    AutoSyncTrigger.requestSync()
-                }
-                marks.count
-            }
-        }
-
-    private suspend fun pastEventMarks(markAsDone: Boolean): PastEventMarks =
-        PastEventMarking.plan(
-            tasks = calendarTaskDao.getTasksOutsideTrashAndTemplatesAcrossSpaces(),
-            exceptions = calendarEventExceptionDao.getAllExceptions(),
-            markAsDone = markAsDone,
-            now = Instant.fromEpochMilliseconds(System.currentTimeMillis())
-        )
-
-    override suspend fun updateTaskText(blockId: String, text: String) =
-        withContext(Dispatchers.IO) {
-            SyncCoordinator.mutex.withLock {
-                val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
-                val blocks = loadOwnerBlocks(task)
-                val now = System.currentTimeMillis()
-                val updated = blocks.map { block ->
-                    if (block.id == blockId && block is CheckboxBlock) block.copy(text = text, updatedAt = now) else block
-                }
-                saveOwnerBlocks(task, updated)
-            }
-        }
-
-    private suspend fun loadOwnerBlocks(task: CalendarTaskEntity): List<NoteBlock> = when (task.sourceType) {
-        TaskSource.DAILY -> getDailyNote(task.noteId)?.blocks ?: emptyList()
-        TaskSource.NOTE -> getNoteContent(task.noteId)?.blocks ?: emptyList()
-    }
-
-    private suspend fun saveOwnerBlocks(task: CalendarTaskEntity, blocks: List<NoteBlock>) {
-        when (task.sourceType) {
-            TaskSource.DAILY -> saveDailyNote(task.noteId, NoteContent(blocks = blocks))
-            TaskSource.NOTE -> {
-                val meta = getNoteById(task.noteId) ?: return
-                saveNote(meta, NoteContent(blocks = blocks))
-            }
-        }
-    }
-
-    override suspend fun applyRecurrenceScopedDelete(blockId: String, occurrenceDate: String, scope: RecurrenceEditScope) =
-        withContext(Dispatchers.IO) {
-            SyncCoordinator.mutex.withLock {
-                val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
-                val rule = task.toRecurrenceRule()
-                if (rule == null || scope == RecurrenceEditScope.ALL_EVENTS) {
-                    deleteEntireSeries(task)
-                    return@withLock
-                }
-
-                val anchor = task.targetDate?.let { LocalDate.parse(it) } ?: return@withLock
-                keepAnchorCompletionAsException(task, anchor)
-                val d = LocalDate.parse(occurrenceDate)
-
-                when (scope) {
-                    RecurrenceEditScope.THIS_EVENT -> {
-                        upsertException(blockId, occurrenceDate) { it.copy(isCancelled = true) }
-                    }
-                    RecurrenceEditScope.ALL_FUTURE_EVENTS -> {
-                        if (d == anchor) {
-                            deleteEntireSeries(task)
-                        } else {
-                            val previous = RecurrenceEngine.previousOccurrence(rule, anchor, before = d)
-                            truncateSeriesUntil(task, previous?.toString())
-                            calendarEventExceptionDao.deleteExceptionsFrom(blockId, occurrenceDate)
-                        }
-                    }
-                    RecurrenceEditScope.ALL_PAST_EVENTS -> {
-                        val next = RecurrenceEngine.nextOccurrence(rule, anchor, after = d)
-                        if (next == null) {
-                            deleteEntireSeries(task)
-                        } else {
-                            moveSeriesAnchor(task, next)
-                            calendarEventExceptionDao.deleteExceptionsUpTo(blockId, occurrenceDate)
-                        }
-                    }
-                    RecurrenceEditScope.ALL_EVENTS -> Unit
-                }
-            }
-        }
-
-    override suspend fun applyRecurrenceScopedEdit(
-        blockId: String,
-        occurrenceDate: String,
-        scope: RecurrenceEditScope,
-        text: String,
-        timestamp: Long,
-        categoryId: String?,
-        durationMinutes: Int,
-        url: String?,
-        description: String?,
-        location: String?,
-        locationCoordinates: PlaceCoordinates?,
-        allDay: AllDaySpan?,
-        personNoteIds: List<String>
-    ) = withContext(Dispatchers.IO) {
-        SyncCoordinator.mutex.withLock {
-            val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
-            val rule = task.toRecurrenceRule()
-            if (rule == null || scope == RecurrenceEditScope.ALL_EVENTS) {
-                editEntireSeries(task, text, timestamp, categoryId, durationMinutes, url, description, location, locationCoordinates, allDay, personNoteIds)
-                return@withLock
-            }
-
-            val anchor = task.targetDate?.let { LocalDate.parse(it) } ?: return@withLock
-            keepAnchorCompletionAsException(task, anchor)
-            val d = LocalDate.parse(occurrenceDate)
-
-            when (scope) {
-                RecurrenceEditScope.THIS_EVENT -> {
-                    upsertException(blockId, occurrenceDate) {
-                        it.copy(
-                            overrideText = text,
-                            overrideTimestamp = timestamp,
-                            overrideCategoryId = categoryId,
-                            overrideDurationMinutes = durationMinutes,
-                            overrideUrl = url,
-                            overrideDescription = description,
-                            overrideLocation = location,
-                            overrideLocationLatitude = locationCoordinates?.latitude,
-                            overrideLocationLongitude = locationCoordinates?.longitude,
-                            overrideIsAllDay = allDay != null,
-                            overrideAllDayLengthInDays = allDay?.lengthInDays,
-                            overrideIsAllDayReminderOn = allDay?.isReminderOn,
-                            overridePersonNoteIds = personNoteIds.joinToString(",")
-                        )
-                    }
-                }
-                RecurrenceEditScope.ALL_FUTURE_EVENTS -> {
-                    if (d == anchor) {
-                        editEntireSeries(task, text, timestamp, categoryId, durationMinutes, url, description, location, locationCoordinates, allDay, personNoteIds)
-                    } else {
-                        val previous = RecurrenceEngine.previousOccurrence(rule, anchor, before = d)
-                        truncateSeriesUntil(task, previous?.toString())
-                        val newBlockId = createSplitSeries(
-                            task, rule, anchor = d, until = rule.untilDateString,
-                            text = text, timestamp = timestamp, categoryId = categoryId,
-                            durationMinutes = durationMinutes, url = url, description = description, location = location,
-                            locationCoordinates = locationCoordinates, allDay = allDay,
-                            personNoteIds = personNoteIds
-                        )
-                        calendarEventExceptionDao.rekeyExceptionsFrom(blockId, newBlockId, occurrenceDate, System.currentTimeMillis())
-                    }
-                }
-                RecurrenceEditScope.ALL_PAST_EVENTS -> {
-                    val next = RecurrenceEngine.nextOccurrence(rule, anchor, after = d)
-                    val newBlockId = createSplitSeries(
-                        task, rule, anchor = anchor, until = occurrenceDate,
-                        text = text, timestamp = timestamp, categoryId = categoryId,
-                        durationMinutes = durationMinutes, url = url, description = description, location = location,
-                        locationCoordinates = locationCoordinates, allDay = allDay,
-                        personNoteIds = personNoteIds
-                    )
-                    calendarEventExceptionDao.rekeyExceptionsUpTo(blockId, newBlockId, occurrenceDate, System.currentTimeMillis())
-                    if (next == null) {
-                        deleteEntireSeries(task)
-                    } else {
-                        moveSeriesAnchor(task, next)
-                    }
-                }
-                RecurrenceEditScope.ALL_EVENTS -> Unit
-            }
-        }
-    }
-
-    override suspend fun applyRecurrenceScopedMove(
-        blockId: String,
-        occurrenceDate: String,
-        targetDate: String,
-        scope: RecurrenceEditScope,
-        timestamp: Long,
-        allDay: AllDaySpan?
-    ) = withContext(Dispatchers.IO) {
-        SyncCoordinator.mutex.withLock {
-            val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
-            val rule = task.toRecurrenceRule() ?: return@withLock
-            val anchor = task.targetDate?.let { LocalDate.parse(it) } ?: return@withLock
-            keepAnchorCompletionAsException(task, anchor)
-            val draggedOccurrence = LocalDate.parse(occurrenceDate)
-            val target = LocalDate.parse(targetDate)
-
-            when (scope) {
-                RecurrenceEditScope.THIS_EVENT -> {
-                    upsertException(blockId, occurrenceDate) {
-                        it.copy(
-                            overrideTimestamp = timestamp,
-                            overrideIsAllDay = allDay != null,
-                            overrideAllDayLengthInDays = allDay?.lengthInDays,
-                            overrideIsAllDayReminderOn = allDay?.isReminderOn
-                        )
-                    }
-                }
-                RecurrenceEditScope.ALL_EVENTS -> moveWholeSeries(task, rule, anchor, draggedOccurrence, target, timestamp, allDay)
-                RecurrenceEditScope.ALL_FUTURE_EVENTS -> {
-                    val previous = RecurrenceEngine.previousOccurrence(rule, anchor, before = draggedOccurrence)
-                    if (previous == null) {
-                        moveWholeSeries(task, rule, anchor, draggedOccurrence, target, timestamp, allDay)
-                    } else {
-                        val shift = shiftRecurringSeries(rule, draggedOccurrence, draggedOccurrence, target)
-                        truncateSeriesUntil(task, previous.toString())
-                        val newBlockId = createShiftedSeries(task, shift, timestamp, allDay)
-                        copyShiftedExceptions(blockId, newBlockId, shift) { date -> date >= draggedOccurrence }
-                        calendarEventExceptionDao.deleteExceptionsFrom(blockId, occurrenceDate)
-                    }
-                }
-                RecurrenceEditScope.ALL_PAST_EVENTS -> {
-                    val next = RecurrenceEngine.nextOccurrence(rule, anchor, after = draggedOccurrence)
-                    if (next == null) {
-                        moveWholeSeries(task, rule, anchor, draggedOccurrence, target, timestamp, allDay)
-                    } else {
-                        val pastRule = rule.copy(untilDateString = occurrenceDate)
-                        val shift = shiftRecurringSeries(pastRule, anchor, draggedOccurrence, target)
-                        val newBlockId = createShiftedSeries(task, shift, timestamp, allDay)
-                        copyShiftedExceptions(blockId, newBlockId, shift) { date -> date <= draggedOccurrence }
-                        calendarEventExceptionDao.deleteExceptionsUpTo(blockId, occurrenceDate)
-                        moveSeriesAnchor(task, next)
-                    }
-                }
-            }
-        }
-    }
-
-    private suspend fun keepAnchorCompletionAsException(task: CalendarTaskEntity, anchor: LocalDate) {
-        if (!task.isChecked) return
-        val anchorDateString = anchor.toString()
-        if (calendarEventExceptionDao.getException(task.blockId, anchorDateString) != null) return
-        val now = System.currentTimeMillis()
-        calendarEventExceptionDao.upsert(
-            CalendarEventExceptionEntity(
-                blockId = task.blockId,
-                occurrenceDate = anchorDateString,
-                isChecked = true,
-                completedAt = now,
-                updatedAt = now
-            )
-        )
-    }
-
-    private suspend fun moveWholeSeries(
-        task: CalendarTaskEntity,
-        rule: RecurrenceRule,
-        anchor: LocalDate,
-        draggedOccurrence: LocalDate,
-        target: LocalDate,
-        timestamp: Long,
-        allDay: AllDaySpan?
-    ) {
-        val shift = shiftRecurringSeries(rule, anchor, draggedOccurrence, target)
-        val newBlockId = createShiftedSeries(task, shift, timestamp, allDay)
-        copyShiftedExceptions(task.blockId, newBlockId, shift) { true }
-        deleteEntireSeries(task)
-    }
-
-    private suspend fun createShiftedSeries(
-        task: CalendarTaskEntity,
-        shift: RecurrenceSeriesShift,
-        timestamp: Long,
-        allDay: AllDaySpan?
-    ): String =
-        createSplitSeries(
-            task, shift.rule, anchor = shift.anchor, until = shift.rule.untilDateString,
-            text = task.text, timestamp = timestamp, categoryId = task.categoryId,
-            durationMinutes = task.durationMinutes, url = task.url, description = task.description, location = task.location,
-            locationCoordinates = task.locationCoordinates(), allDay = allDay, personNoteIds = task.personNoteIdList()
-        )
-
-    private suspend fun copyShiftedExceptions(
-        fromBlockId: String,
-        toBlockId: String,
-        shift: RecurrenceSeriesShift,
-        isIncluded: (LocalDate) -> Boolean
-    ) {
-        val now = System.currentTimeMillis()
-        calendarEventExceptionDao.getExceptionsForBlock(fromBlockId)
-            .map { exception -> exception to LocalDate.parse(exception.occurrenceDate) }
-            .filter { (_, occurrenceDate) -> isIncluded(occurrenceDate) }
-            .sortedByDescending { (_, occurrenceDate) -> shift.shiftedOccurrenceDate(occurrenceDate) != occurrenceDate }
-            .forEach { (exception, occurrenceDate) ->
-                val shiftedDate = shift.shiftedOccurrenceDate(occurrenceDate)
-                calendarEventExceptionDao.upsert(
-                    exception.copy(
-                        blockId = toBlockId,
-                        occurrenceDate = shiftedDate.toString(),
-                        overrideTimestamp = exception.overrideTimestamp?.let { overriddenTimestamp ->
-                            val shownOn = Instant.fromEpochMilliseconds(overriddenTimestamp)
-                                .toLocalDateTime(TimeZone.currentSystemDefault()).date
-                            retargetTimestampToDate(overriddenTimestamp, shownOn.plus(occurrenceDate.daysUntil(shiftedDate), DateTimeUnit.DAY))
-                        },
-                        updatedAt = now
-                    )
-                )
-            }
-        AutoSyncTrigger.requestSync()
-    }
-
-    private suspend fun upsertException(
-        blockId: String,
-        occurrenceDate: String,
-        transform: (CalendarEventExceptionEntity) -> CalendarEventExceptionEntity
-    ) {
-        val now = System.currentTimeMillis()
-        val existing = calendarEventExceptionDao.getException(blockId, occurrenceDate)
-        val base = existing ?: CalendarEventExceptionEntity(
-            blockId = blockId,
-            occurrenceDate = occurrenceDate,
-            updatedAt = now
-        )
-        calendarEventExceptionDao.upsert(transform(base).copy(updatedAt = now))
-        AutoSyncTrigger.requestSync()
-    }
-
-    private suspend fun deleteEntireSeries(task: CalendarTaskEntity) {
-        val blocks = loadOwnerBlocks(task)
-        saveOwnerBlocks(task, blocks.map { if (it.id == task.blockId) it.markDeleted() else it })
-        calendarEventExceptionDao.deleteExceptionsForBlock(task.blockId)
-    }
-
-    private suspend fun editEntireSeries(
-        task: CalendarTaskEntity, text: String, timestamp: Long, categoryId: String?,
-        durationMinutes: Int, url: String?, description: String?, location: String?,
-        locationCoordinates: PlaceCoordinates?, allDay: AllDaySpan?, personNoteIds: List<String>
-    ) {
-        val blocks = loadOwnerBlocks(task)
-        val now = System.currentTimeMillis()
-        val anchorDate = task.targetDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        val timestampOnAnchorDate = anchorDate?.let { retargetTimestampToDate(timestamp, it) } ?: timestamp
-        val updated = blocks.map { block ->
-            if (block.id == task.blockId && block is CheckboxBlock) {
-                block.copy(
-                    text = text, reminderTimestamp = timestampOnAnchorDate, categoryId = categoryId,
-                    durationMinutes = durationMinutes, url = url, description = description, location = location,
-                    locationCoordinates = locationCoordinates, allDay = allDay, personNoteIds = personNoteIds, updatedAt = now
-                )
-            } else block
-        }
-        saveOwnerBlocks(task, updated)
-    }
-
-    private suspend fun truncateSeriesUntil(task: CalendarTaskEntity, untilDateString: String?) {
-        val blocks = loadOwnerBlocks(task)
-        val now = System.currentTimeMillis()
-        val updated = blocks.map { block ->
-            if (block.id == task.blockId && block is CheckboxBlock && block.recurrenceRule != null) {
-                block.copy(recurrenceRule = block.recurrenceRule.copy(untilDateString = untilDateString), updatedAt = now)
-            } else block
-        }
-        saveOwnerBlocks(task, updated)
-    }
-
-    private suspend fun moveSeriesAnchor(task: CalendarTaskEntity, newAnchor: LocalDate) {
-        val blocks = loadOwnerBlocks(task)
-        val now = System.currentTimeMillis()
-        val newTimestamp = task.reminderTimestamp?.let { retargetTimestampToDate(it, newAnchor) }
-        val updated = blocks.map { block ->
-            if (block.id == task.blockId && block is CheckboxBlock) {
-                block.copy(
-                    reminderTimestamp = newTimestamp ?: block.reminderTimestamp,
-                    isChecked = false,
-                    completedAt = null,
-                    updatedAt = now
-                )
-            } else block
-        }
-        if (task.sourceType == TaskSource.NOTE) {
-            saveOwnerBlocks(task, updated)
-            return
-        }
-        val movedBlock = updated.firstOrNull { it.id == task.blockId } ?: return
-        val newAnchorDateString = newAnchor.toString()
-        val newAnchorBlocks = getDailyNote(newAnchorDateString)?.blocks.orEmpty().filter { it.id != task.blockId }
-        saveDailyNote(newAnchorDateString, NoteContent(blocks = listOf(movedBlock) + newAnchorBlocks))
-        saveDailyNote(task.noteId, NoteContent(blocks = blocks.map { if (it.id == task.blockId) it.markDeleted() else it }))
-    }
-
-    // Creates the "split-off" continuation of a series when a future/past-scoped edit needs to
-    // keep a differently-configured portion alive alongside the (truncated or anchor-shifted)
-    // original - e.g. editing "this and following events" leaves earlier occurrences on the
-    // original block and puts the edited occurrence onward on a brand new one.
-    private suspend fun createSplitSeries(
-        task: CalendarTaskEntity, rule: RecurrenceRule, anchor: LocalDate, until: String?,
-        text: String, timestamp: Long, categoryId: String?, durationMinutes: Int, url: String?, description: String?,
-        location: String?, locationCoordinates: PlaceCoordinates?, allDay: AllDaySpan?, personNoteIds: List<String>
-    ): String {
-        val newBlockId = UUID.randomUUID().toString()
-        val now = System.currentTimeMillis()
-        val newBlock = CheckboxBlock(
-            id = newBlockId,
-            text = text,
-            reminderTimestamp = retargetTimestampToDate(timestamp, anchor),
-            categoryId = categoryId,
-            durationMinutes = durationMinutes,
-            url = url,
-            description = description,
-            location = location,
-            locationCoordinates = locationCoordinates,
-            recurrenceRule = rule.copy(untilDateString = until),
-            allDay = allDay,
-            personNoteIds = personNoteIds,
-            updatedAt = now
-        )
-
-        when (task.sourceType) {
-            TaskSource.DAILY -> {
-                val anchorDateString = anchor.toString()
-                val targetBlocks = getDailyNote(anchorDateString)?.blocks ?: emptyList()
-                saveDailyNote(anchorDateString, NoteContent(blocks = listOf(newBlock) + targetBlocks))
-            }
-            TaskSource.NOTE -> {
-                val blocks = loadOwnerBlocks(task)
-                saveOwnerBlocks(task, blocks + newBlock)
-            }
-        }
-        return newBlockId
-    }
-
-    override fun getIncompleteTasksCount(): Flow<Int> = inActiveSpaceAndAccount { noteDao.getIncompleteTasksCount(it) }
 
     private suspend fun syncMediaReferences(noteId: String, blocks: List<NoteBlock>) {
         mediaReferenceDao.deleteByNoteId(noteId)
@@ -3338,7 +2109,7 @@ class NoteRepositoryImpl(
         }
     }
 
-    override fun getAllImagesFlow(): Flow<List<ImageBlockEntity>> = inActiveSpaceAndAccount { imageBlockDao.getAllImagesFlow(it) }
+    override fun getAllImagesFlow(): Flow<List<ImageBlockEntity>> = activeSpaceStore.inActiveSpaceAndAccount { imageBlockDao.getAllImagesFlow(it) }
 
     // Rebuilds the DocumentBlockEntity projection table for a given note on every save.
     // DocumentsScreen reads from this via getAllDocumentsFlow().
@@ -3372,7 +2143,7 @@ class NoteRepositoryImpl(
     }
 
     override fun getAllDocumentsFlow(): Flow<List<DocumentBlockEntity>> =
-        inActiveSpaceAndAccount { documentBlockDao.getAllDocumentsFlow(it) }
+        activeSpaceStore.inActiveSpaceAndAccount { documentBlockDao.getAllDocumentsFlow(it) }
 
     // Rebuilds the BookmarkBlockEntity projection table for a given note on every save.
     // BookmarksScreen reads from this via getAllBookmarksFlow().
@@ -3406,26 +2177,26 @@ class NoteRepositoryImpl(
     }
 
     override fun getAllBookmarksFlow(): Flow<List<BookmarkBlockEntity>> =
-        inActiveSpaceAndAccount { bookmarkBlockDao.getAllBookmarksFlow(it) }
+        activeSpaceStore.inActiveSpaceAndAccount { bookmarkBlockDao.getAllBookmarksFlow(it) }
 
-    override fun getImagesCount(): Flow<Int> = inActiveSpaceAndAccount { imageBlockDao.getImagesCount(it) }
-    override fun getDocumentsCount(): Flow<Int> = inActiveSpaceAndAccount { documentBlockDao.getDocumentsCount(it) }
-    override fun getBookmarksCount(): Flow<Int> = inActiveSpaceAndAccount { bookmarkBlockDao.getBookmarksCount(it) }
+    override fun getImagesCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { imageBlockDao.getImagesCount(it) }
+    override fun getDocumentsCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { documentBlockDao.getDocumentsCount(it) }
+    override fun getBookmarksCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { bookmarkBlockDao.getBookmarksCount(it) }
 
     override fun getAllLinkableNotes(): Flow<List<NoteMetadataEntity>> =
-        inActiveSpace { noteDao.getAllLinkableNotes(it) }
+        activeSpaceStore.inActiveSpace { noteDao.getAllLinkableNotes(it) }
             .map { notes -> notes.withoutWatchlistPages() }
             .flowOn(Dispatchers.IO)
 
     private suspend fun List<NoteMetadataEntity>.withoutWatchlistPages(): List<NoteMetadataEntity> {
         if (none { it.isSubNote && it.title.isEmpty() }) return this
         val watchlistPageIds = blockDao.findBlocksContainingIncludingDeleted(WatchlistCleanup.WATCHLIST_NOTE_ID_FIELD)
-            .mapNotNullTo(HashSet()) { entity -> (decodeBlockOrNull(entity.blockDataJson) as? WatchlistBlock)?.watchlistNoteId }
+            .mapNotNullTo(HashSet()) { entity -> (decodeStoredBlockOrNull(entity.blockDataJson) as? WatchlistBlock)?.watchlistNoteId }
         return filterNot { it.noteId in watchlistPageIds }
     }
 
     override suspend fun getLinkableCanvases(): List<NoteMetadataEntity> =
-        withContext(Dispatchers.IO) { noteDao.getLinkableCanvases(activeSpaceAndAccountIds()) }
+        withContext(Dispatchers.IO) { noteDao.getLinkableCanvases(activeSpaceStore.activeSpaceAndAccountIds()) }
 
     override fun observeNoteMetadata(noteId: String): Flow<NoteMetadataEntity?> = noteDao.observeNoteById(noteId)
 

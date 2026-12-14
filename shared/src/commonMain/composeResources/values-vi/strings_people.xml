@@ -11,11 +11,10 @@
     <string name="people_search_people">Tìm người</string>
     <string name="people_move_to_trash">Chuyển vào thùng rác</string>
     <string name="people_next">Tiếp theo</string>
-    <string name="people_untitled_event">Sự kiện không có tiêu đề</string>
-    <string name="people_no_upcoming_events">Không có sự kiện sắp tới</string>
+    <string name="people_nothing_coming_up">Không có gì sắp tới</string>
     <string name="people_selected">Đã chọn</string>
     <string name="people_empty_title">Chưa có ai</string>
-    <string name="people_empty_message">Thêm người mà bạn muốn ghi nhớ điều gì đó về họ. Những người bạn thêm vào sự kiện cũng sẽ hiện ở đây.</string>
+    <string name="people_empty_message">Thêm người mà bạn muốn ghi nhớ điều gì đó về họ. Những người bạn thêm vào sự kiện hoặc việc cần làm cũng sẽ hiện ở đây.</string>
     <string name="people_new_person">Người mới</string>
     <string name="people_import_contacts">Nhập danh bạ</string>
     <string name="people_no_one_matches">Không ai khớp với “%1$s”</string>
@@ -26,8 +25,8 @@
     <plurals name="people_count">
         <item quantity="other">%1$d người</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="other">%1$d sự kiện</item>
+    <plurals name="people_item_count">
+        <item quantity="other">%1$d mục</item>
     </plurals>
 
     <string name="people_importing_contacts">Đang nhập danh bạ…</string>
@@ -65,7 +64,7 @@
     <string name="people_meta_next_and_last_seen">Lần tới vào %1$s · gặp lần cuối %2$s</string>
     <string name="people_meta_next">Lần tới vào %1$s</string>
     <string name="people_meta_last_seen">Gặp lần cuối %1$s</string>
-    <string name="people_meta_no_events">Chưa có sự kiện nào</string>
+    <string name="people_meta_no_items">Chưa có sự kiện hay việc cần làm nào</string>
     <string name="people_birthday_with_age">%1$s, %2$d · tròn %3$d tuổi</string>
     <string name="people_all_day">Cả ngày</string>
     <string name="people_event_with_names">với %1$s</string>
@@ -96,7 +95,7 @@
     <string name="people_nothing_planned_with">Chưa có kế hoạch nào với %1$s</string>
     <string name="people_nothing_planned_with_them">Chưa có kế hoạch nào với người này</string>
     <string name="people_past">Đã qua</string>
-    <string name="people_no_past_events">Không có sự kiện đã qua</string>
+    <string name="people_no_past_items">Không có sự kiện hay việc cần làm đã qua</string>
     <string name="people_show_fewer">Ẩn bớt</string>
     <string name="people_show_all_count">Hiện tất cả %1$d</string>
 

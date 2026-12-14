@@ -8,6 +8,7 @@ import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CredentialsEdit
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyDateRange
+import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
@@ -20,6 +21,7 @@ import com.emberr.presentation.shared.editor.selection.TextCaret
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.datetime.LocalDate
 
 data class ImageLinkFetch(val address: String, val hasFailed: Boolean)
 
@@ -65,7 +67,10 @@ interface EditorActions {
     fun onToggleFormatAcrossBlocks(range: CrossBlockTextRange, blockIdsInRange: List<String>, format: String) {}
     fun onToggleSelection(id: String)
     fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?)
-    fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {}
+    val canSetRepeat: Boolean get() = false
+    fun onUpdateRepeat(id: String, rule: RecurrenceRule?) {}
+    val dailyPageDate: LocalDate? get() = null
+    fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {}
     fun onUrlSubmit(id: String, url: String)
     fun onImagePicked(id: String, uri: String)
     fun onPasteImage(blockId: String): Boolean = false

@@ -2,25 +2,44 @@
 <resources>
     <string name="calendar_calendar_settings">Definições do calendário</string>
     <string name="calendar_settings">Definições</string>
+    <string name="calendar_nothing_planned">Nada planeado</string>
     <string name="calendar_delete_category">Eliminar categoria</string>
     <string name="calendar_whats_happening">O que está a acontecer?</string>
     <string name="calendar_delete_event">Eliminar evento</string>
+    <string name="calendar_delete_task">Eliminar tarefa</string>
     <string name="calendar_search_places">Pesquisar locais</string>
     <string name="calendar_search_places_placeholder">Pesquisa um local ou morada</string>
     <string name="calendar_search_places_hint">Escreve o nome de um local ou uma morada para pesquisar.</string>
     <string name="calendar_no_places_match">Nenhum local corresponde a "%1$s". Verifica a ortografia ou adiciona a cidade.</string>
     <string name="calendar_could_not_search_places">Não foi possível pesquisar locais agora. Verifica a ligação e tenta novamente.</string>
     <string name="calendar_delete_category_question">Eliminar "%1$s"?</string>
-    <string name="calendar_delete_category_and_events">Eliminar categoria e eventos</string>
+    <string name="calendar_delete_category_and_contents">Eliminar categoria e todo o conteúdo</string>
     <string name="calendar_delete_category_only">Eliminar só a categoria</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">Eliminar %1$d evento</item>
         <item quantity="other">Eliminar %1$d eventos</item>
     </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">Eliminar %1$d tarefa</item>
+        <item quantity="other">Eliminar %1$d tarefas</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">Eliminar %1$d item</item>
+        <item quantity="other">Eliminar %1$d itens</item>
+    </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">Eliminar %1$d evento?</item>
         <item quantity="other">Eliminar %1$d eventos?</item>
     </plurals>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">Eliminar %1$d tarefa?</item>
+        <item quantity="other">Eliminar %1$d tarefas?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">Eliminar %1$d eventos e tarefas?</item>
+        <item quantity="other">Eliminar %1$d eventos e tarefas?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Alguns deles repetem-se.</string>
     <string name="calendar_delete_these_days">Eliminar só estes dias</string>
     <string name="calendar_delete_whole_series">Eliminar a série toda</string>
 </resources>

@@ -86,26 +86,26 @@ class DesktopReminderScheduler : ReminderScheduler {
         }.getOrNull()
     }
 
-    override fun schedule(blockId: String, noteTitle: String, text: String, timestamp: Long) {
-        cancel(blockId)
+    override fun schedule(reminderId: String, title: String, text: String, timestamp: Long) {
+        cancel(reminderId)
         val delay = timestamp - System.currentTimeMillis()
         if (delay <= 0) return
 
         val task = scheduler.schedule({
-            triggerNativeNotification(blockId, noteTitle, text)
-            activeTasks.remove(blockId)
+            triggerNativeNotification(reminderId, title, text)
+            activeTasks.remove(reminderId)
             DesktopReminderShownBus.reminderShown()
         }, delay, TimeUnit.MILLISECONDS)
 
-        activeTasks[blockId] = task
+        activeTasks[reminderId] = task
     }
 
-    override fun cancel(blockId: String) {
-        activeTasks[blockId]?.cancel(false)
-        activeTasks.remove(blockId)
+    override fun cancel(reminderId: String) {
+        activeTasks[reminderId]?.cancel(false)
+        activeTasks.remove(reminderId)
     }
 
-    private fun triggerNativeNotification(blockId: String, title: String, message: String) {
+    private fun triggerNativeNotification(reminderId: String, title: String, message: String) {
         try {
             when {
                 os.contains("win") -> {
@@ -113,14 +113,14 @@ class DesktopReminderScheduler : ReminderScheduler {
                     windowsNotificationProcess(title, message, iconUri).start()
                 }
                 os.contains("mac") -> ProcessBuilder(macNotificationCommand(title, message)).start()
-                else -> showClickableLinuxNotification(blockId, title, message)
+                else -> showClickableLinuxNotification(reminderId, title, message)
             }
         } catch (e: Exception) {
             println("Notification failed: ${e.message}")
         }
     }
 
-    private fun showClickableLinuxNotification(blockId: String, title: String, message: String) {
+    private fun showClickableLinuxNotification(reminderId: String, title: String, message: String) {
         val iconOption = notificationIconFile?.let { listOf("-i", it.absolutePath) }.orEmpty()
 
         if (!linuxNotificationsSupportActions) {
@@ -145,7 +145,7 @@ class DesktopReminderScheduler : ReminderScheduler {
             }.getOrNull()
 
             if (!chosenAction.isNullOrBlank()) {
-                ReminderClickBus.requestOpen(blockId)
+                ReminderClickBus.requestOpen(reminderId)
             }
         }
     }

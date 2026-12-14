@@ -1,7 +1,7 @@
 package com.emberr.domain.backup.manual
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.ChatSessionEntity
@@ -99,7 +99,7 @@ class BackupImportPreparationTest {
         categories: List<CategoryEntity> = emptyList(),
         customProperties: List<CustomPropertyEntity> = emptyList(),
         propertyTags: List<PropertyTagEntity> = emptyList(),
-        exceptions: List<CalendarEventExceptionEntity> = emptyList(),
+        occurrenceChanges: List<TaskOccurrenceChangeEntity> = emptyList(),
         canvasNodes: List<CanvasNodeEntity> = emptyList(),
         chatSessions: List<ChatSessionEntity> = emptyList()
     ) = EmberrBackupData(
@@ -111,7 +111,7 @@ class BackupImportPreparationTest {
         categories = categories,
         customProperties = customProperties,
         propertyTags = propertyTags,
-        calendarEventExceptions = exceptions,
+        taskOccurrenceChanges = occurrenceChanges,
         canvasNodes = canvasNodes,
         chatSessions = chatSessions
     )
@@ -125,6 +125,7 @@ class BackupImportPreparationTest {
         BackupContentChoice(spaceIds, includesDailyNotes = false, includesCalendar = false),
         localCategoryIdByBackupId,
         emptySet(),
+        emptyMap(),
         now,
         ::newId
     ).spaces
@@ -339,22 +340,22 @@ class BackupImportPreparationTest {
     }
 
     @Test
-    fun calendarExceptionsFollowTheirTask() {
+    fun taskOccurrenceChangesFollowTheirTask() {
         val taskBlockId = "7a7a7a7a-1111-4222-8333-444444444444"
         val prepared = prepare(
             backup(
                 notes = listOf(note(noteId)),
                 blocks = listOf(stored(noteId, CheckboxBlock(id = taskBlockId, text = "Gym"))),
-                exceptions = listOf(
-                    CalendarEventExceptionEntity(blockId = taskBlockId, occurrenceDate = "2026-10-12", isCancelled = true, updatedAt = 1L),
-                    CalendarEventExceptionEntity(blockId = "not-in-import", occurrenceDate = "2026-10-12", updatedAt = 1L)
+                occurrenceChanges = listOf(
+                    TaskOccurrenceChangeEntity(blockId = taskBlockId, occurrenceDate = "2026-10-12", isCancelled = true, updatedAt = 1L),
+                    TaskOccurrenceChangeEntity(blockId = "not-in-import", occurrenceDate = "2026-10-12", updatedAt = 1L)
                 )
             )
         )
 
-        val exception = prepared.calendarEventExceptions.single()
-        assertEquals(prepared.blocks.single().blockId, exception.blockId)
-        assertTrue(exception.isCancelled)
+        val occurrenceChange = prepared.taskOccurrenceChanges.single()
+        assertEquals(prepared.blocks.single().blockId, occurrenceChange.blockId)
+        assertTrue(occurrenceChange.isCancelled)
     }
 
     @Test
@@ -390,8 +391,8 @@ class BackupImportPreparationTest {
                 stored(personId, PersonDetailBlock(id = "f5f5f5f5-1111-4222-8333-444444444444", kind = PersonDetailKind.PHONE, value = "123")),
                 stored(dayNoteId, CheckboxBlock(id = eventBlockId, text = "Lunch", personNoteIds = listOf(personId, personNotInBackupId)))
             ),
-            exceptions = listOf(
-                CalendarEventExceptionEntity(
+            occurrenceChanges = listOf(
+                TaskOccurrenceChangeEntity(
                     blockId = eventBlockId,
                     occurrenceDate = "2026-11-09",
                     updatedAt = 1L,
@@ -406,6 +407,7 @@ class BackupImportPreparationTest {
         BackupContentChoice(emptySet(), includesDailyNotes = false, includesCalendar = true),
         emptyMap(),
         localPersonNoteIds,
+        emptyMap(),
         now,
         ::newId
     ).accountData
@@ -419,7 +421,7 @@ class BackupImportPreparationTest {
         assertTrue(importedPerson.noteId != personId)
         assertTrue(decoded(imported.subNoteBlocks.single { it.noteId == importedPerson.noteId }) is PersonDetailBlock)
         assertEquals(listOf(importedPerson.noteId), (decoded(imported.blocksToMerge.single()) as CheckboxBlock).personNoteIds)
-        assertEquals(importedPerson.noteId, imported.calendarEventExceptions.single().overridePersonNoteIds)
+        assertEquals(importedPerson.noteId, imported.taskOccurrenceChanges.single().overridePersonNoteIds)
     }
 
     @Test
@@ -429,6 +431,6 @@ class BackupImportPreparationTest {
         assertEquals(emptyList(), imported.subNotes)
         assertEquals(emptyList(), imported.subNoteBlocks)
         assertEquals(listOf(personId), (decoded(imported.blocksToMerge.single()) as CheckboxBlock).personNoteIds)
-        assertEquals(personId, imported.calendarEventExceptions.single().overridePersonNoteIds)
+        assertEquals(personId, imported.taskOccurrenceChanges.single().overridePersonNoteIds)
     }
 }

@@ -118,12 +118,12 @@ import org.jetbrains.compose.resources.pluralStringResource
 import emberr.shared.generated.resources.calendar_mark_as_done
 import emberr.shared.generated.resources.calendar_mark_as_not_done
 import emberr.shared.generated.resources.calendar_mark_past_events_done
-import emberr.shared.generated.resources.calendar_mark_past_events_done_question
+import emberr.shared.generated.resources.calendar_mark_past_tasks_done_question
 import emberr.shared.generated.resources.calendar_mark_past_events_not_done
-import emberr.shared.generated.resources.calendar_mark_past_events_not_done_question
-import emberr.shared.generated.resources.calendar_no_past_events_to_change
-import emberr.shared.generated.resources.calendar_past_events
-import emberr.shared.generated.resources.calendar_past_events_repeating_note
+import emberr.shared.generated.resources.calendar_mark_past_tasks_not_done_question
+import emberr.shared.generated.resources.calendar_no_past_tasks_to_change
+import emberr.shared.generated.resources.calendar_past_tasks
+import emberr.shared.generated.resources.calendar_past_tasks_repeating_note
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.undo_circle
 import emberr.shared.generated.resources.common_cancel
@@ -317,15 +317,17 @@ fun CalendarSettingsContent(
     onFirstDayOfWeekPreferenceChange: (FirstDayOfWeekPreference) -> Unit,
     areLocationSuggestionsOn: Boolean,
     onLocationSuggestionsOnChange: (Boolean) -> Unit,
-    countPastEventsToMark: suspend (markAsDone: Boolean) -> Int?,
-    onMarkPastEvents: (markAsDone: Boolean) -> Unit,
+    countPastTasksToMark: suspend (markAsDone: Boolean) -> Int?,
+    onMarkPastTasks: (markAsDone: Boolean) -> Unit,
     categories: List<CalendarCategory>,
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
     onDeleteCategory: (id: String) -> Unit,
-    countEventsInCategory: suspend (id: String?) -> Int?,
-    onDeleteCategoryAndEvents: (id: String) -> Unit,
-    onClearEventsInCategory: (id: String?) -> Unit,
+    countItemsInCategory: suspend (id: String?) -> Int?,
+    onDeleteCategoryAndItems: (id: String) -> Unit,
+    onClearItemsInCategory: (id: String?) -> Unit,
+    countTasksToConvertInCategory: suspend (id: String) -> Int?,
+    onConvertTasksInCategory: (id: String) -> Unit,
     hiddenCategoryVisibilityKeys: Set<String>,
     onToggleCategoryVisibility: (visibilityKey: String) -> Unit,
     spaces: List<SpaceEntity>,
@@ -339,13 +341,13 @@ fun CalendarSettingsContent(
 ) {
     var showFirstDayOfWeekOptions by remember { mutableStateOf(false) }
     var showBirthdayReminderTimePicker by remember { mutableStateOf(false) }
-    var pastEventsMarkToConfirm by remember { mutableStateOf<PastEventsMarkToConfirm?>(null) }
-    val noPastEventsToChange = stringResource(Res.string.calendar_no_past_events_to_change)
+    var pastTasksMarkToConfirm by remember { mutableStateOf<PastTasksMarkToConfirm?>(null) }
+    val noPastTasksToChange = stringResource(Res.string.calendar_no_past_tasks_to_change)
     val coroutineScope = rememberCoroutineScope()
-    val askToMarkPastEvents: (Boolean) -> Unit = { markAsDone ->
+    val askToMarkPastTasks: (Boolean) -> Unit = { markAsDone ->
         coroutineScope.launch {
-            val count = countPastEventsToMark(markAsDone) ?: return@launch
-            if (count == 0) showNativeToast(noPastEventsToChange) else pastEventsMarkToConfirm = PastEventsMarkToConfirm(markAsDone, count)
+            val count = countPastTasksToMark(markAsDone) ?: return@launch
+            if (count == 0) showNativeToast(noPastTasksToChange) else pastTasksMarkToConfirm = PastTasksMarkToConfirm(markAsDone, count)
         }
     }
     val cardColor = when {
@@ -379,9 +381,11 @@ fun CalendarSettingsContent(
             onAddCategory = onAddCategory,
             onUpdateCategory = onUpdateCategory,
             onDeleteCategory = onDeleteCategory,
-            countEventsInCategory = countEventsInCategory,
-            onDeleteCategoryAndEvents = onDeleteCategoryAndEvents,
-            onClearEventsInCategory = onClearEventsInCategory,
+            countItemsInCategory = countItemsInCategory,
+            onDeleteCategoryAndItems = onDeleteCategoryAndItems,
+            onClearItemsInCategory = onClearItemsInCategory,
+            countTasksToConvertInCategory = countTasksToConvertInCategory,
+            onConvertTasksInCategory = onConvertTasksInCategory,
             hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
             onToggleCategoryVisibility = onToggleCategoryVisibility,
             spaces = spaces,
@@ -415,17 +419,17 @@ fun CalendarSettingsContent(
             )
         }
 
-        SettingsGroup(title = stringResource(Res.string.calendar_past_events), cardColor = cardColor) {
+        SettingsGroup(title = stringResource(Res.string.calendar_past_tasks), cardColor = cardColor) {
             SettingsActionRow(
                 icon = painterResource(Res.drawable.check_square),
                 title = stringResource(Res.string.calendar_mark_past_events_done),
-                onClick = { askToMarkPastEvents(true) }
+                onClick = { askToMarkPastTasks(true) }
             )
             SettingsDivider()
             SettingsActionRow(
                 icon = painterResource(Res.drawable.undo_circle),
                 title = stringResource(Res.string.calendar_mark_past_events_not_done),
-                onClick = { askToMarkPastEvents(false) }
+                onClick = { askToMarkPastTasks(false) }
             )
         }
 
@@ -492,13 +496,13 @@ fun CalendarSettingsContent(
         }
     }
 
-    pastEventsMarkToConfirm?.let { markToConfirm ->
-        ConfirmPastEventsMarkDialog(
+    pastTasksMarkToConfirm?.let { markToConfirm ->
+        ConfirmPastTasksMarkDialog(
             markToConfirm = markToConfirm,
-            onDismiss = { pastEventsMarkToConfirm = null },
+            onDismiss = { pastTasksMarkToConfirm = null },
             onConfirm = {
-                pastEventsMarkToConfirm = null
-                onMarkPastEvents(markToConfirm.markAsDone)
+                pastTasksMarkToConfirm = null
+                onMarkPastTasks(markToConfirm.markAsDone)
             }
         )
     }
@@ -512,25 +516,25 @@ private fun todayAtMinuteOfDay(minuteOfDay: Int): Long {
         .toEpochMilliseconds()
 }
 
-private class PastEventsMarkToConfirm(val markAsDone: Boolean, val count: Int)
+private class PastTasksMarkToConfirm(val markAsDone: Boolean, val count: Int)
 
 @Composable
-private fun ConfirmPastEventsMarkDialog(
-    markToConfirm: PastEventsMarkToConfirm,
+private fun ConfirmPastTasksMarkDialog(
+    markToConfirm: PastTasksMarkToConfirm,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
     val question = if (markToConfirm.markAsDone) {
-        Res.plurals.calendar_mark_past_events_done_question
+        Res.plurals.calendar_mark_past_tasks_done_question
     } else {
-        Res.plurals.calendar_mark_past_events_not_done_question
+        Res.plurals.calendar_mark_past_tasks_not_done_question
     }
     EmberrAlertDialog(
         onDismissRequest = onDismiss,
         title = pluralStringResource(question, markToConfirm.count, markToConfirm.count)
     ) {
         Text(
-            text = stringResource(Res.string.calendar_past_events_repeating_note),
+            text = stringResource(Res.string.calendar_past_tasks_repeating_note),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
         )

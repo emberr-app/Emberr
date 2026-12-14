@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 
 enum class RecurrenceFrequency { DAILY, WEEKLY, MONTHLY, YEARLY }
 
-enum class RecurrenceEditScope { THIS_EVENT, ALL_FUTURE_EVENTS, ALL_PAST_EVENTS, ALL_EVENTS }
+enum class RecurrenceEditScope { THIS_OCCURRENCE, ALL_FUTURE_OCCURRENCES, ALL_PAST_OCCURRENCES, ALL_OCCURRENCES }
 
 enum class MonthlyRepeatKind { DAY_OF_MONTH, WEEKDAY_POSITION, LAST_WEEKDAY }
 
@@ -166,6 +166,12 @@ object RecurrenceEngine {
             cursor = cursor.plus(1, DateTimeUnit.DAY)
         }
         return null
+    }
+
+    fun firstRepeatDayOnOrAfter(rule: RecurrenceRule, date: LocalDate): LocalDate {
+        val ruleRepeatingEveryPeriod = rule.copy(interval = 1, untilDateString = null)
+        if (occursOn(ruleRepeatingEveryPeriod, date, date)) return date
+        return nextOccurrence(ruleRepeatingEveryPeriod, date, date) ?: date
     }
 
     fun nextOrLastOccurrence(

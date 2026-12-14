@@ -29,6 +29,7 @@ import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.code.languageAfterCodeEdit
 import com.emberr.domain.model.CodeBlock
+import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.CredentialField
 import com.emberr.domain.model.CredentialFieldKind
@@ -51,6 +52,8 @@ import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.QuoteBlock
 import com.emberr.domain.model.RecurrenceEditScope
+import com.emberr.domain.model.RecurrenceEngine
+import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TableCellStyle
@@ -62,6 +65,10 @@ import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.model.descendantIndexRangeOf
+import com.emberr.domain.model.fittedTo
+import com.emberr.domain.tasks.recurrenceRuleForReminderAt
+import com.emberr.domain.tasks.reminderDateOrDefault
+import com.emberr.domain.tasks.reminderTimestampAt
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.backgroundColorNameOrNull
 import com.emberr.domain.model.canHaveBlockColors
@@ -93,18 +100,20 @@ import com.emberr.domain.model.withPin
 import com.emberr.domain.model.withTextAlignment
 import com.emberr.domain.model.withUpdatedAt
 import com.emberr.domain.model.withValidColumnShape
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.table.withShape
 import com.emberr.domain.util.media.ClipboardImage
 import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
-import com.emberr.domain.reminders.scheduleEventReminder
+import com.emberr.domain.reminders.scheduleTaskReminder
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.movie.idsOfBlocksShowingTitle
 import com.emberr.domain.movie.titleKeyOfBlock
 import com.emberr.domain.movie.withWatchStateOnAllCopiesOf
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.table.withActiveViewOf
 import com.emberr.domain.util.eventbus.AiEventBus
@@ -171,6 +180,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import java.util.UUID
@@ -233,6 +243,8 @@ private data class FormatRequest(
 
 abstract class BaseEditorViewModel(
     protected val repository: NoteRepository,
+    protected val calendarTaskRepository: CalendarTaskRepository,
+    propertyRepository: PropertyRepository,
     protected val mediaStorageHelper: MediaStorageHelper,
     protected val webImageFetcher: WebImageFetcher,
     protected val reminderScheduler: ReminderScheduler,
@@ -371,6 +383,7 @@ abstract class BaseEditorViewModel(
     protected open fun onVirtualOccurrenceToggled(blockId: String, isChecked: Boolean) {}
     protected open fun onVirtualOccurrenceTextEdited(blockId: String, text: String) {}
     protected open fun virtualOccurrenceDate(blockId: String): String? = null
+    open val dailyPageDate: LocalDate? get() = null
 
     private fun occurrenceDateFor(block: CheckboxBlock, blockId: String): String? {
         if (isVirtualOccurrence(blockId)) return virtualOccurrenceDate(blockId)
@@ -403,7 +416,7 @@ abstract class BaseEditorViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 pending.recurringTargets.forEach { target ->
-                    repository.applyRecurrenceScopedDelete(target.blockId, target.occurrenceDate, scope)
+                    calendarTaskRepository.applyScopedDelete(target.blockId, target.occurrenceDate, scope)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -433,7 +446,7 @@ abstract class BaseEditorViewModel(
     ) { notes, people -> notes + people }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    private val customProperties: StateFlow<List<CustomPropertyEntity>> = repository.getCustomProperties()
+    private val customProperties: StateFlow<List<CustomPropertyEntity>> = propertyRepository.getCustomProperties()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     protected var lastLocalMutationTime: Long = 0L
@@ -831,7 +844,7 @@ abstract class BaseEditorViewModel(
         }
     }
 
-    val databaseBlockEditor: DatabaseBlockEditor = DatabaseBlockEditor(repository, appScope, databaseBlockHost)
+    val databaseBlockEditor: DatabaseBlockEditor = DatabaseBlockEditor(repository, propertyRepository, appScope, databaseBlockHost)
 
     private val movieBlockHost: MovieBlockHost = object : MovieBlockHost {
         override fun changeMovieBlock(blockId: String, change: (MovieBlock) -> MovieBlock) {
@@ -2839,26 +2852,51 @@ abstract class BaseEditorViewModel(
         val now = System.currentTimeMillis()
         val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock
         val blockText = block?.text ?: ""
+        val recurrenceRule = block?.recurrenceRuleForReminderAt(timestamp)
         modifyBlocks { list ->
             mapBlockById(list, blockId) {
-                if (it is CheckboxBlock) it.copy(reminderTimestamp = timestamp, allDay = allDay, updatedAt = now) else it
+                if (it is CheckboxBlock) {
+                    it.copy(reminderTimestamp = timestamp, allDay = allDay, recurrenceRule = recurrenceRule, updatedAt = now)
+                } else it
             }
         }
         scheduleAutosave()
 
         if (timestamp != null) {
             viewModelScope.launch {
-                reminderScheduler.scheduleEventReminder(
+                reminderScheduler.scheduleTaskReminder(
                     blockId = blockId,
-                    noteTitle = getNoteTitleForReminder(),
+                    title = getNoteTitleForReminder(),
                     text = blockText.ifBlank { getString(Res.string.notifications_unfinished_task) },
                     timestamp = timestamp,
                     allDay = allDay,
-                    recurrenceRule = block?.recurrenceRule
+                    recurrenceRule = recurrenceRule
                 )
             }
         } else {
             reminderScheduler.cancel(blockId)
+        }
+    }
+
+    fun updateRepeat(blockId: String, rule: RecurrenceRule?) {
+        val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock ?: return
+        val reminderTimestamp = block.reminderTimestamp
+        val repeatBaseDate = block.reminderDateOrDefault(dailyPageDate)
+        val startDate = when {
+            reminderTimestamp != null -> repeatBaseDate
+            rule != null -> RecurrenceEngine.firstRepeatDayOnOrAfter(rule, repeatBaseDate)
+            else -> return
+        }
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            mapBlockById(list, blockId) {
+                if (it is CheckboxBlock) it.copy(recurrenceRule = rule?.fittedTo(startDate), updatedAt = now) else it
+            }
+        }
+        if (reminderTimestamp != null) {
+            updateReminder(blockId, reminderTimestamp, block.allDay)
+        } else {
+            updateReminder(blockId, reminderTimestampAt(startDate, DEFAULT_ALL_DAY_REMINDER_HOUR, 0), AllDaySpan())
         }
     }
 

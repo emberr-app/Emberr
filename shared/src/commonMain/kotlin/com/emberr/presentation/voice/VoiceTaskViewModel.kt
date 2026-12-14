@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
-import com.emberr.domain.model.ParsedTask
+import com.emberr.domain.tasks.ParsedTask
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.util.eventbus.VoiceTaskEventBus
 import com.emberr.domain.util.sync.SyncCoordinator
-import com.emberr.domain.util.task.TaskExtractor
+import com.emberr.domain.tasks.TaskExtractor
 import com.emberr.domain.util.voice.VoiceRecognizer
 import com.emberr.domain.reminders.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
@@ -124,8 +124,8 @@ class VoiceTaskViewModel(
 
                             task.timestamp?.let { timeInMillis ->
                                 reminderScheduler.schedule(
-                                    blockId = newVoiceTaskBlock.id,
-                                    noteTitle = getString(Res.string.notifications_daily_title, targetDateString),
+                                    reminderId = newVoiceTaskBlock.id,
+                                    title = getString(Res.string.notifications_daily_title, targetDateString),
                                     text = task.taskText,
                                     timestamp = timeInMillis
                                 )

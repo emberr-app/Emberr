@@ -63,6 +63,23 @@ class RecurrenceEngineTest {
     }
 
     @Test
+    fun aRepeatOnWeekdaysChosenOnASaturdayStartsOnMonday() {
+        val saturday = LocalDate(2026, 12, 12)
+        val weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+
+        assertEquals(LocalDate(2026, 12, 14), RecurrenceEngine.firstRepeatDayOnOrAfter(weeklyRule(daysOfWeek = weekdays), saturday))
+        assertEquals(saturday, RecurrenceEngine.firstRepeatDayOnOrAfter(dailyRule(), saturday))
+    }
+
+    @Test
+    fun aRepeatEveryOtherWeekStartsOnTheNextMatchingDayNotTwoWeeksLater() {
+        val saturday = LocalDate(2026, 12, 12)
+        val everyOtherMonday = weeklyRule(interval = 2, daysOfWeek = setOf(DayOfWeek.MONDAY))
+
+        assertEquals(LocalDate(2026, 12, 14), RecurrenceEngine.firstRepeatDayOnOrAfter(everyOtherMonday, saturday))
+    }
+
+    @Test
     fun theUntilDateIsInclusiveAndAnythingAfterItStops() {
         val anchor = LocalDate(2026, 1, 1)
         val rule = dailyRule(untilDateString = "2026-01-05")

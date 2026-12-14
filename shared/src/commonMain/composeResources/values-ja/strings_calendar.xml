@@ -3,6 +3,8 @@
     <string name="calendar_categories">カテゴリ</string>
     <string name="calendar_no_category_title">カテゴリなし</string>
     <string name="calendar_spaces">スペース</string>
+    <string name="calendar_tasks">タスク</string>
+    <string name="calendar_show_tasks">タスクを表示</string>
     <string name="calendar_untitled_space">無題のスペース</string>
     <string name="calendar_previous_month">前の月</string>
     <string name="calendar_next_month">次の月</string>
@@ -14,6 +16,7 @@
         <item quantity="other">他%1$d件</item>
     </plurals>
     <string name="calendar_untitled_event">無題の予定</string>
+    <string name="calendar_untitled_task">無題のタスク</string>
     <string name="calendar_views">表示</string>
     <string name="calendar_general">一般</string>
     <string name="calendar_birthdays">誕生日</string>
@@ -21,7 +24,7 @@
     <string name="calendar_reminder_time">リマインダーの時刻</string>
     <string name="calendar_with">参加者</string>
     <string name="calendar_could_not_create_person">人物を作成できませんでした</string>
-    <string name="calendar_no_matching_events">一致する予定は見つかりませんでした。</string>
+    <string name="calendar_no_matching_results">一致する結果は見つかりませんでした。</string>
     <string name="calendar_past">過去</string>
     <string name="calendar_repeats">繰り返し</string>
     <string name="calendar_view_day">日</string>
@@ -32,9 +35,9 @@
     <string name="calendar_hide_panel">カレンダーパネルを隠す</string>
     <string name="calendar_show_panel">カレンダーパネルを表示</string>
     <string name="calendar_calendar_settings">カレンダー設定</string>
-    <string name="calendar_search_events">予定を検索</string>
+    <string name="calendar_search_calendar">カレンダーを検索</string>
     <string name="calendar_settings">設定</string>
-    <string name="calendar_no_events">予定なし</string>
+    <string name="calendar_nothing_planned">予定やタスクはありません</string>
     <string name="calendar_add_category">カテゴリを追加</string>
     <string name="calendar_edit_category">カテゴリを編集</string>
     <string name="calendar_delete_category">カテゴリを削除</string>
@@ -96,6 +99,7 @@
     <string name="calendar_could_not_search_places">現在、場所を検索できません。接続を確認して、もう一度お試しください。</string>
     <string name="calendar_add_a_description">説明を追加</string>
     <string name="calendar_delete_event">予定を削除</string>
+    <string name="calendar_delete_task">タスクを削除</string>
     <string name="calendar_custom_end_time">終了時刻を指定…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d日間</item>
@@ -133,42 +137,69 @@
     <string name="calendar_scope_all_future_events">これ以降のすべての予定</string>
     <string name="calendar_scope_all_past_events">これ以前のすべての予定</string>
     <string name="calendar_scope_all_events">すべての予定</string>
-    <string name="calendar_past_events">過去の予定</string>
+    <string name="calendar_which_tasks">対象のタスクを選択</string>
+    <string name="calendar_scope_this_task">このタスク</string>
+    <string name="calendar_scope_all_future_tasks">これ以降のすべてのタスク</string>
+    <string name="calendar_scope_all_past_tasks">これ以前のすべてのタスク</string>
+    <string name="calendar_scope_all_tasks">すべてのタスク</string>
+    <string name="calendar_past_tasks">過去のタスク</string>
     <string name="calendar_mark_past_events_done">すべて完了にする</string>
     <string name="calendar_mark_past_events_not_done">すべて未完了にする</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="other">過去の予定%1$d件を完了にしますか？</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="other">過去のタスク%1$d件を完了にしますか？</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="other">過去の予定%1$d件を未完了にしますか？</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="other">過去のタスク%1$d件を未完了にしますか？</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">繰り返しの予定は、過去の1日ごとに1件として数えます。</string>
+    <string name="calendar_past_tasks_repeating_note">繰り返しのタスクは、過去の1日ごとに1件として数えます。</string>
     <string name="calendar_mark_as_done">完了</string>
     <string name="calendar_mark_as_not_done">未完了</string>
-    <string name="calendar_no_past_events_to_change">変更する過去の予定はありません。</string>
+    <string name="calendar_no_past_tasks_to_change">変更する過去のタスクはありません。</string>
     <string name="calendar_delete_category_question">「%1$s」を削除しますか？</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="other">%1$d件の予定がこのカテゴリを使っています。</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="other">%1$d件の予定とタスクがこのカテゴリを使っています。</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">メモの中で追加した予定も、そのメモから削除されます。</string>
-    <string name="calendar_delete_category_and_events">カテゴリと予定を削除</string>
+    <string name="calendar_delete_category_notes_line">メモの中で追加したタスクも、そのメモから削除されます。</string>
+    <string name="calendar_delete_category_and_contents">カテゴリと中身をすべて削除</string>
     <string name="calendar_delete_category_only">カテゴリだけ削除</string>
-    <string name="calendar_clear_events">予定を消去</string>
+    <string name="calendar_clear_all">すべて消去</string>
     <string name="calendar_clear">消去</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="other">「%2$s」の予定%1$d件を消去しますか？</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="other">「%2$s」の予定とタスク%1$d件を消去しますか？</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="other">カテゴリのない予定%1$d件を消去しますか？</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="other">カテゴリのない予定とタスク%1$d件を消去しますか？</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">消去する予定はありません。</string>
+    <string name="calendar_nothing_to_clear">消去するものはありません。</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="other">%1$d件の予定を削除</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="other">%1$d件のタスクを削除</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="other">%1$d件の項目を削除</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="other">%1$d件の予定を削除しますか？</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">これらの予定の一部は繰り返します。</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="other">%1$d件のタスクを削除しますか？</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="other">%1$d件の予定とタスクを削除しますか？</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">この中には繰り返すものがあります。</string>
     <string name="calendar_delete_these_days">この日だけ削除</string>
     <string name="calendar_delete_whole_series">シリーズ全体を削除</string>
+    <string name="calendar_convert_to_event">予定に変換</string>
+    <string name="calendar_convert">変換</string>
+    <string name="calendar_convert_to_event_question">予定に変換しますか？</string>
+    <string name="calendar_convert_task_leaves_note">このタスクはメモから外れ、予定としてカレンダーに移ります。</string>
+    <string name="calendar_convert_tasks_to_events">タスクを予定に変換</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="other">「%2$s」のタスク%1$d件を予定に変換しますか？</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">これらはメモやデイリーページから外れ、予定としてカレンダーに移ります。</string>
+    <string name="calendar_no_tasks_to_convert">変換するタスクはありません。</string>
 </resources>

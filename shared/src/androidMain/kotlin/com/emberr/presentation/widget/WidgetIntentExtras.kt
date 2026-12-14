@@ -1,4 +1,3 @@
-// The intent extra names every widget uses to tell MainActivity which screen to open.
 package com.emberr.presentation.widget
 
 const val widgetNoteIdExtra = "widget_note_id"
@@ -13,7 +12,8 @@ const val widgetNewEventExtra = "widget_new_event"
 const val widgetBirthdayPersonNoteIdExtra = "widget_birthday_person_note_id"
 
 const val calendarDateUriScheme = "emberr-calendar-day"
-const val calendarEventUriScheme = "emberr-calendar-event"
+const val calendarItemUriScheme = "emberr-calendar-event"
+const val calendarItemShownDateExtra = "calendar_item_shown_date"
 const val widgetNewTaskExtra = "widget_new_task"
 const val widgetNewNoteExtra = "widget_new_note"
 

@@ -87,7 +87,9 @@ val desktopModule = module {
     single<FolderDao> { get<AppDatabase>().folderDao() }
     single<BlockDao> { get<AppDatabase>().blockDao() }
     single<CalendarTaskDao> { get<AppDatabase>().calendarTaskDao() }
-    single<com.emberr.data.local.room.dao.CalendarEventExceptionDao> { get<AppDatabase>().calendarEventExceptionDao() }
+    single<com.emberr.data.local.room.dao.TaskOccurrenceChangeDao> { get<AppDatabase>().taskOccurrenceChangeDao() }
+    single<com.emberr.data.local.room.dao.CalendarEventDao> { get<AppDatabase>().calendarEventDao() }
+    single<com.emberr.data.local.room.dao.CalendarEventChangeDao> { get<AppDatabase>().calendarEventChangeDao() }
     single<ImageBlockDao> { get<AppDatabase>().imageBlockDao() }
     single<DocumentBlockDao> { get<AppDatabase>().documentBlockDao() }
     single<BookmarkBlockDao> { get<AppDatabase>().bookmarkBlockDao() }
@@ -166,7 +168,33 @@ val desktopModule = module {
     single<SyncDiscoveryManager> { DesktopDiscoveryManager() }
     single { com.emberr.domain.sync.SyncServerAvailability() }
     single<com.emberr.domain.sync.SyncClient> { com.emberr.domain.sync.SyncClient(get(), get(), get()) }
-    single<SyncRepository> { SyncRepositoryImpl(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), inject(), get(), get(), get(), get(), get(), get(), get()) }
+    single<SyncRepository> {
+        SyncRepositoryImpl(
+            repository = get(),
+            mediaStorageHelper = get(),
+            settingsManager = get(),
+            encryptionManager = get(),
+            syncClient = get(),
+            chatSessionDao = get(),
+            taskOccurrenceChangeDao = get(),
+            spaceDao = get(),
+            spaceRepository = get(),
+            selfHostDeletedApiConfigDao = get(),
+            aiSettingsRepository = get(),
+            lazyDatabase = inject(),
+            bookmarkCategoryOrderStore = get(),
+            favoriteNoteOrderStore = get(),
+            mediaReferenceIndex = get(),
+            canvasRepository = get(),
+            unappliedSyncChangeDao = get(),
+            credentialVault = get(),
+            blockMergeBaseDao = get(),
+            calendarEventRepository = get(),
+            taskToEventConverter = get(),
+            calendarTaskRepository = get(),
+            propertyRepository = get()
+        )
+    }
     single<com.emberr.domain.sync.LanSyncServerController> {
         com.emberr.domain.sync.DesktopLanSyncServerController(
             settingsManager = get(),

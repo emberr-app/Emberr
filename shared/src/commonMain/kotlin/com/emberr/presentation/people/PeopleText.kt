@@ -1,8 +1,7 @@
 package com.emberr.presentation.people
 
 import androidx.compose.runtime.Composable
-import com.emberr.data.local.room.entity.CalendarTaskEntity
-import com.emberr.data.local.room.entity.shownOnDateString
+import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.people.ContactImportProgress
 import com.emberr.domain.people.ContactImportResult
@@ -17,7 +16,7 @@ import emberr.shared.generated.resources.people_birthday_with_age
 import emberr.shared.generated.resources.people_could_not_add_contacts
 import emberr.shared.generated.resources.people_could_not_read_file
 import emberr.shared.generated.resources.people_count
-import emberr.shared.generated.resources.people_event_count
+import emberr.shared.generated.resources.people_item_count
 import emberr.shared.generated.resources.people_event_with_names
 import emberr.shared.generated.resources.people_import_added
 import emberr.shared.generated.resources.people_import_could_not_add
@@ -27,7 +26,7 @@ import emberr.shared.generated.resources.people_importing_contacts_progress
 import emberr.shared.generated.resources.people_meta_last_seen
 import emberr.shared.generated.resources.people_meta_next
 import emberr.shared.generated.resources.people_meta_next_and_last_seen
-import emberr.shared.generated.resources.people_meta_no_events
+import emberr.shared.generated.resources.people_meta_no_items
 import emberr.shared.generated.resources.people_no_contacts_found
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -83,7 +82,7 @@ fun importingContactsLabel(progress: ContactImportProgress.Importing): String =
 fun peopleCountLabel(count: Int): String = pluralStringResource(Res.plurals.people_count, count, count)
 
 @Composable
-fun eventCountLabel(count: Int): String = pluralStringResource(Res.plurals.people_event_count, count, count)
+fun itemCountLabel(count: Int): String = pluralStringResource(Res.plurals.people_item_count, count, count)
 
 internal fun birthdayMonthDay(month: Int, day: Int): String =
     formatDate(LocalDate(LEAP_YEAR_FOR_BIRTHDAY_TEXT, month, day), DateTextStyle.FULL_MONTH_DAY)
@@ -102,13 +101,13 @@ fun monthDay(date: LocalDate, today: LocalDate): String {
     return formatDate(date, style)
 }
 
-fun eventDate(event: CalendarTaskEntity): LocalDate? =
-    event.shownOnDateString()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+fun itemDate(item: CalendarItem): LocalDate? =
+    runCatching { LocalDate.parse(item.dateString) }.getOrNull()
 
 @Composable
-fun personMetaLine(nextEvent: CalendarTaskEntity?, lastEvent: CalendarTaskEntity?, today: LocalDate): String {
-    val nextDate = nextEvent?.let(::eventDate)
-    val lastDate = lastEvent?.let(::eventDate)
+fun personMetaLine(nextItem: CalendarItem?, lastItem: CalendarItem?, today: LocalDate): String {
+    val nextDate = nextItem?.let(::itemDate)
+    val lastDate = lastItem?.let(::itemDate)
     return when {
         nextDate != null && lastDate != null -> stringResource(
             Res.string.people_meta_next_and_last_seen,
@@ -117,7 +116,7 @@ fun personMetaLine(nextEvent: CalendarTaskEntity?, lastEvent: CalendarTaskEntity
         )
         nextDate != null -> stringResource(Res.string.people_meta_next, weekdayMonthDay(nextDate, today))
         lastDate != null -> stringResource(Res.string.people_meta_last_seen, monthDay(lastDate, today))
-        else -> stringResource(Res.string.people_meta_no_events)
+        else -> stringResource(Res.string.people_meta_no_items)
     }
 }
 
@@ -132,14 +131,12 @@ fun birthdayText(birthday: PersonBirthday, today: LocalDate): String {
 }
 
 @Composable
-fun eventTimeLine(event: CalendarTaskEntity, otherPeopleNames: List<String>, usesTwentyFourHourClock: Boolean): String {
-    val timeParts = when {
-        event.isAllDay -> listOf(stringResource(Res.string.people_all_day))
-        event.reminderTimestamp != null -> {
-            val start = Instant.fromEpochMilliseconds(event.reminderTimestamp).toLocalDateTime(TimeZone.currentSystemDefault())
-            listOf(formatTimeOfDay(start.hour, start.minute, usesTwentyFourHourClock), formatDuration(event.durationMinutes))
-        }
-        else -> emptyList()
+fun itemTimeLine(item: CalendarItem, otherPeopleNames: List<String>, usesTwentyFourHourClock: Boolean): String {
+    val timeParts = if (item.allDay != null) {
+        listOf(stringResource(Res.string.people_all_day))
+    } else {
+        val start = Instant.fromEpochMilliseconds(item.startTimestamp).toLocalDateTime(TimeZone.currentSystemDefault())
+        listOf(formatTimeOfDay(start.hour, start.minute, usesTwentyFourHourClock), formatDuration(item.durationMinutes))
     }
     val withPart = if (otherPeopleNames.isEmpty()) null else stringResource(Res.string.people_event_with_names, otherPeopleNames.joinToString(", "))
     return (timeParts + listOfNotNull(withPart)).joinToString(" · ")

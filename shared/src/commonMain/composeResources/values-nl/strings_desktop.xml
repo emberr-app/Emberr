@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Paneel sluiten</string>
     <string name="desktop_close_this_screen">Dit scherm sluiten</string>
     <string name="desktop_drag_to_swap_screens">Sleep om schermen te wisselen</string>
-    <string name="desktop_search_no_match">Geen notities, afspraken of personen gevonden voor “%1$s”</string>
+    <string name="desktop_search_no_match">Geen notities, afspraken, taken of personen gevonden voor “%1$s”</string>
     <string name="desktop_hide_sidebar">Zijbalk verbergen</string>
     <string name="desktop_collapse_sidebar">Zijbalk inklappen</string>
     <string name="desktop_select_a_note">Kies een notitie in de zijbalk</string>

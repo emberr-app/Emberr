@@ -43,16 +43,16 @@ fun nextAllDayReminderTimestamp(
     return null
 }
 
-fun ReminderScheduler.scheduleEventReminder(
+fun ReminderScheduler.scheduleTaskReminder(
     blockId: String,
-    noteTitle: String,
+    title: String,
     text: String,
     timestamp: Long,
     allDay: AllDaySpan?,
     recurrenceRule: RecurrenceRule?
 ) {
     if (allDay == null) {
-        schedule(blockId, noteTitle, text, timestamp)
+        schedule(blockId, title, text, timestamp)
         return
     }
     val reminderTimestamp = nextAllDayReminderTimestamp(
@@ -61,5 +61,5 @@ fun ReminderScheduler.scheduleEventReminder(
         recurrenceRule = recurrenceRule,
         nowMillis = Clock.System.now().toEpochMilliseconds()
     )
-    if (reminderTimestamp == null) cancel(blockId) else schedule(blockId, noteTitle, text, reminderTimestamp)
+    if (reminderTimestamp == null) cancel(blockId) else schedule(blockId, title, text, reminderTimestamp)
 }

@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.domain.model.cleanPropertyTagName
 import com.emberr.domain.model.withPropertyTagReplaced
-import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.EmberrBottomSheet
 import com.emberr.presentation.shared.components.EmberrBottomSheetAction
@@ -148,8 +148,8 @@ fun PropertyTagPicker(
     onDismiss: () -> Unit,
     onSelectedTagsChange: (List<String>) -> Unit
 ) {
-    val noteRepository = koinInject<NoteRepository>()
-    val savedTags by remember(tagPoolKey) { noteRepository.getPropertyTags(tagPoolKey) }
+    val propertyRepository = koinInject<PropertyRepository>()
+    val savedTags by remember(tagPoolKey) { propertyRepository.getPropertyTags(tagPoolKey) }
         .collectAsState(initial = emptyList())
     val appScope = koinInject<CoroutineScope>(qualifier = named("AppScope"))
     var searchText by remember { mutableStateOf("") }
@@ -187,7 +187,7 @@ fun PropertyTagPicker(
         savedOrderOverride = orderedNames
         appScope.launch {
             try {
-                noteRepository.reorderPropertyTags(tagPoolKey, orderedNames)
+                propertyRepository.reorderPropertyTags(tagPoolKey, orderedNames)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -212,7 +212,7 @@ fun PropertyTagPicker(
         val newTagName = cleanedSearch
         appScope.launch {
             try {
-                noteRepository.createPropertyTag(tagPoolKey, newTagName)
+                propertyRepository.createPropertyTag(tagPoolKey, newTagName)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -240,9 +240,9 @@ fun PropertyTagPicker(
             try {
                 ActiveEditorRegistry.flushAllPending()
                 if (newName == null) {
-                    noteRepository.deletePropertyTag(tagPoolKey, oldName)
+                    propertyRepository.deletePropertyTag(tagPoolKey, oldName)
                 } else {
-                    noteRepository.renamePropertyTag(tagPoolKey, oldName, newName)
+                    propertyRepository.renamePropertyTag(tagPoolKey, oldName, newName)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -253,7 +253,7 @@ fun PropertyTagPicker(
     fun chooseTagColor(tagName: String, colorName: String?) {
         appScope.launch {
             try {
-                noteRepository.setPropertyTagColor(tagPoolKey, tagName, colorName)
+                propertyRepository.setPropertyTagColor(tagPoolKey, tagName, colorName)
             } catch (e: Exception) {
                 e.printStackTrace()
             }

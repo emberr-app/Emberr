@@ -1,7 +1,9 @@
 package com.emberr.presentation.settings.data.importer
 
 import com.emberr.data.local.prefs.SettingsManager
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
+import com.emberr.data.local.room.dao.CalendarEventChangeDao
+import com.emberr.data.local.room.dao.CalendarEventDao
 import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.NoteDao
@@ -12,9 +14,11 @@ import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.importer.ImportFileReader
 import com.emberr.domain.importer.MarkdownNotesImporter
 import com.emberr.domain.importer.PickedImportFiles
+import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.util.media.MediaStorageHelper
@@ -126,14 +130,20 @@ class ImportViewModelTest {
             importFolderReader = null,
             markdownNotesImporter = MarkdownNotesImporter(
                 repository = noteRepository,
+                propertyRepository = neverCalledStub<PropertyRepository>(),
                 canvasRepository = CanvasRepository(canvasDao = neverCalledStub<CanvasDao>(), noteDao = noteDao),
                 mediaStorageHelper = neverCalledStub<MediaStorageHelper>(),
                 webImageFetcher = neverCalledStub<WebImageFetcher>(),
                 reminderRescheduler = ReminderRescheduler(
                     calendarTaskDao = neverCalledStub<CalendarTaskDao>(),
-                    calendarEventExceptionDao = neverCalledStub<CalendarEventExceptionDao>(),
+                    taskOccurrenceChangeDao = neverCalledStub<TaskOccurrenceChangeDao>(),
                     noteDao = noteDao,
-                    reminderScheduler = neverCalledStub<ReminderScheduler>()
+                    reminderScheduler = neverCalledStub<ReminderScheduler>(),
+                    eventReminderScheduler = EventReminderScheduler(
+                        calendarEventDao = neverCalledStub<CalendarEventDao>(),
+                        calendarEventChangeDao = neverCalledStub<CalendarEventChangeDao>(),
+                        reminderScheduler = neverCalledStub<ReminderScheduler>()
+                    )
                 ),
                 appScope = CoroutineScope(Job())
             )

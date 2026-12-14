@@ -10,7 +10,8 @@ enum class CloudItemType {
     DAILY,
     CHAT,
     SPACE_LISTS,
-    ACCOUNT_LISTS
+    ACCOUNT_LISTS,
+    EVENT
 }
 
 class CloudItemKeyManager(private val cloudCrypto: CloudCrypto) {

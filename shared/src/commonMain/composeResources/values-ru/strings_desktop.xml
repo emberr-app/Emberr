@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Закрыть панель</string>
     <string name="desktop_close_this_screen">Закрыть этот экран</string>
     <string name="desktop_drag_to_swap_screens">Перетащите, чтобы поменять экраны местами</string>
-    <string name="desktop_search_no_match">Нет заметок, событий или людей по запросу «%1$s»</string>
+    <string name="desktop_search_no_match">Нет заметок, событий, задач или людей по запросу «%1$s»</string>
     <string name="desktop_hide_sidebar">Скрыть боковую панель</string>
     <string name="desktop_collapse_sidebar">Свернуть боковую панель</string>
     <string name="desktop_select_a_note">Выберите заметку на боковой панели</string>

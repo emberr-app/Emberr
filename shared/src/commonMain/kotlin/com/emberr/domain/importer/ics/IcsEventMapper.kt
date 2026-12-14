@@ -24,9 +24,9 @@ private const val LAST_WEEKDAY_POSITION = -1
 
 data class ImportedCalendarEvent(
     val uid: String,
-    val text: String,
+    val title: String,
     val startDate: LocalDate,
-    val reminderTimestamp: Long,
+    val startTimestamp: Long,
     val durationMinutes: Int,
     val allDay: AllDaySpan?,
     val recurrenceRule: RecurrenceRule?,
@@ -41,8 +41,8 @@ data class ImportedCalendarEvent(
 
 data class ImportedOccurrenceChange(
     val occurrenceDate: LocalDate,
-    val text: String,
-    val reminderTimestamp: Long,
+    val title: String,
+    val startTimestamp: Long,
     val durationMinutes: Int,
     val allDay: AllDaySpan?,
     val url: String?,
@@ -53,7 +53,7 @@ data class ImportedOccurrenceChange(
 
 private class EventTiming(
     val startDate: LocalDate,
-    val reminderTimestamp: Long,
+    val startTimestamp: Long,
     val durationMinutes: Int,
     val allDay: AllDaySpan?
 )
@@ -97,9 +97,9 @@ object IcsEventMapper {
 
         return ImportedCalendarEvent(
             uid = uidOf(event),
-            text = event.summary.orEmpty(),
+            title = event.summary.orEmpty(),
             startDate = timing.startDate,
-            reminderTimestamp = timing.reminderTimestamp,
+            startTimestamp = timing.startTimestamp,
             durationMinutes = timing.durationMinutes,
             allDay = timing.allDay,
             recurrenceRule = recurrenceRule,
@@ -130,8 +130,8 @@ object IcsEventMapper {
         val timing = timingOf(change, timeZone)
         return ImportedOccurrenceChange(
             occurrenceDate = localDateOf(recurrenceId, timeZone),
-            text = change.summary.orEmpty(),
-            reminderTimestamp = timing.reminderTimestamp,
+            title = change.summary.orEmpty(),
+            startTimestamp = timing.startTimestamp,
             durationMinutes = timing.durationMinutes,
             allDay = timing.allDay,
             url = change.url,
@@ -167,7 +167,7 @@ object IcsEventMapper {
                 val reminderTime = alarmTime ?: LocalTime(DEFAULT_ALL_DAY_REMINDER_HOUR, 0)
                 EventTiming(
                     startDate = start.date,
-                    reminderTimestamp = LocalDateTime(start.date, reminderTime).toInstant(timeZone).toEpochMilliseconds(),
+                    startTimestamp = LocalDateTime(start.date, reminderTime).toInstant(timeZone).toEpochMilliseconds(),
                     durationMinutes = DEFAULT_EVENT_MINUTES,
                     allDay = AllDaySpan(lengthInDays = lengthInDays, isReminderOn = event.alarms.isNotEmpty())
                 )
@@ -177,7 +177,7 @@ object IcsEventMapper {
                 val durationMinutes = length?.inWholeMinutes?.toInt()?.takeIf { it > 0 } ?: DEFAULT_EVENT_MINUTES
                 EventTiming(
                     startDate = start.instant.toLocalDateTime(timeZone).date,
-                    reminderTimestamp = start.instant.toEpochMilliseconds(),
+                    startTimestamp = start.instant.toEpochMilliseconds(),
                     durationMinutes = durationMinutes,
                     allDay = null
                 )

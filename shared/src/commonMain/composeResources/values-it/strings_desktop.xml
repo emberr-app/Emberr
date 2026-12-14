@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Chiudi riquadro</string>
     <string name="desktop_close_this_screen">Chiudi questa schermata</string>
     <string name="desktop_drag_to_swap_screens">Trascina per scambiare le schermate</string>
-    <string name="desktop_search_no_match">Nessuna nota, evento o persona corrisponde a "%1$s"</string>
+    <string name="desktop_search_no_match">Nessuna nota, evento, attività o persona corrisponde a "%1$s"</string>
     <string name="desktop_hide_sidebar">Nascondi barra laterale</string>
     <string name="desktop_collapse_sidebar">Comprimi barra laterale</string>
     <string name="desktop_select_a_note">Seleziona una nota dalla barra laterale</string>

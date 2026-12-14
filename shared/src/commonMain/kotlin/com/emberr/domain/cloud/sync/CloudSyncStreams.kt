@@ -7,6 +7,7 @@ import com.emberr.domain.cloud.api.CloudApiErrorCode
 import com.emberr.domain.cloud.api.CloudApiException
 import com.emberr.domain.cloud.api.CloudRemoteItem
 import com.emberr.domain.cloud.api.fromBase64
+import com.emberr.domain.cloud.api.toBase64
 import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
 import com.emberr.domain.cloud.keys.CloudItemType
@@ -15,8 +16,9 @@ import com.emberr.domain.util.sync.withSyncCoordinatorWaitingAtMost
 import kotlin.time.Duration.Companion.seconds
 
 internal const val SPACE_AND_FOLDER_PAYLOAD_VERSION = 1
-internal const val LISTS_PAYLOAD_VERSION = 1
+internal const val LISTS_PAYLOAD_VERSION = 2
 internal const val CHAT_PAYLOAD_VERSION = 1
+internal const val EVENT_PAYLOAD_VERSION = 1
 internal const val MAX_COMMIT_TRIES_PER_ITEM = 3
 
 private val LOCAL_DATA_LOCK_MAX_WAIT = 10.seconds
@@ -28,7 +30,8 @@ private val highestPayloadVersionThisAppReads = mapOf(
     CloudItemType.DAILY to NOTE_PAYLOAD_SCHEMA_VERSION,
     CloudItemType.CHAT to CHAT_PAYLOAD_VERSION,
     CloudItemType.SPACE_LISTS to LISTS_PAYLOAD_VERSION,
-    CloudItemType.ACCOUNT_LISTS to LISTS_PAYLOAD_VERSION
+    CloudItemType.ACCOUNT_LISTS to LISTS_PAYLOAD_VERSION,
+    CloudItemType.EVENT to EVENT_PAYLOAD_VERSION
 )
 
 internal class CloudUpdateRequiredException : Exception("Emberr Cloud holds data this version of the app cannot read")
@@ -90,6 +93,29 @@ internal fun checkThisAppCanRead(item: CloudRemoteItem) {
     }
 }
 
+internal class StreamItemKey(val openKey: ByteArray, val lockedKey: CloudEncryptedBytes)
+
+internal fun rowForPulledItem(
+    stream: CloudStream,
+    item: CloudRemoteItem,
+    itemType: CloudItemType,
+    syncedUpdatedAt: Long
+): CloudItemEntity {
+    val previousRow = stream.rowsByItemId[item.itemId]
+    return CloudItemEntity(
+        spaceRef = stream.spaceRef,
+        itemId = item.itemId,
+        itemType = itemType.name,
+        localId = item.itemId,
+        parentId = item.parentId ?: previousRow?.parentId,
+        encryptedKey = item.lockedKey?.cipherText?.toBase64() ?: previousRow?.encryptedKey,
+        encryptedKeyNonce = item.lockedKey?.nonce?.toBase64() ?: previousRow?.encryptedKeyNonce,
+        revision = item.revision,
+        syncedUpdatedAt = syncedUpdatedAt,
+        isDeleted = item.deleted
+    )
+}
+
 internal fun CloudItemEntity.lockedKeyOrNull(): CloudEncryptedBytes? {
     val cipherText = encryptedKey ?: return null
     val nonce = encryptedKeyNonce ?: return null
@@ -114,6 +140,23 @@ internal class CloudStreamRecords(
         val itemKey = itemKeyManager.unlockChildKey(lockedKey, itemId, openKeyOf(stream, parentId, idsOnThisPath), parentId)
         stream.openKeys[itemId] = itemKey
         return itemKey
+    }
+
+    suspend fun keyLockedByStream(stream: CloudStream, itemId: String, row: CloudItemEntity?): StreamItemKey {
+        val savedLockedKey = row?.lockedKeyOrNull()
+        if (row != null && savedLockedKey != null && row.parentId == stream.appSpaceId) {
+            return StreamItemKey(openKey = openKeyOf(stream, itemId), lockedKey = savedLockedKey)
+        }
+        val newItemKey = itemKeyManager.newItemKey()
+        return StreamItemKey(
+            openKey = newItemKey,
+            lockedKey = itemKeyManager.lockChildKey(
+                childKey = newItemKey,
+                childId = itemId,
+                parentKey = openKeyOf(stream, stream.appSpaceId),
+                parentId = stream.appSpaceId
+            )
+        )
     }
 
     suspend fun openPulledItemKey(stream: CloudStream, item: CloudRemoteItem): ByteArray {

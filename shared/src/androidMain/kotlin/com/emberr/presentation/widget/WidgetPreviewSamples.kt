@@ -15,7 +15,7 @@ import com.emberr.domain.util.time.weekdayName
 import com.emberr.presentation.widget.calendar.CalendarDayCell
 import com.emberr.presentation.widget.calendar.CalendarWidgetContent
 import com.emberr.presentation.widget.calendaragenda.AgendaDayCell
-import com.emberr.presentation.widget.calendaragenda.AgendaEvent
+import com.emberr.presentation.widget.calendaragenda.AgendaItem
 import com.emberr.presentation.widget.calendaragenda.CalendarAgendaWidgetContent
 import com.emberr.presentation.widget.note.WidgetElement
 import com.emberr.presentation.widget.note.WidgetLineMarker
@@ -29,7 +29,7 @@ import com.emberr.presentation.widget.tasks.TasksWidgetContent
 import com.emberr.presentation.widget.tasks.TasksWidgetRow
 import com.emberr.presentation.widget.todaytasks.TodayTaskRow
 import com.emberr.presentation.widget.todaytasks.TodayTasksWidgetContent
-import com.emberr.presentation.widget.upcomingevents.UpcomingEvent
+import com.emberr.presentation.widget.upcomingevents.UpcomingItem
 import com.emberr.presentation.widget.upcomingevents.UpcomingEventsWidgetContent
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
@@ -161,14 +161,14 @@ internal fun previewCalendarAgendaContent(): CalendarAgendaWidgetContent {
                 AgendaDayCell(
                     dayNumber = date?.day,
                     isToday = date == today,
-                    hasEvents = date != null && date.day in dotsByDay
+                    hasItems = date != null && date.day in dotsByDay
                 )
             }
         },
-        events = listOf(
-            AgendaEvent("standup", widgetText(R.string.widget_preview_team_sync), "$todayLabel · ${previewTime(10, 0)}", isDone = false, accentColorHex = blueHex),
-            AgendaEvent("gym", widgetText(R.string.widget_preview_gym), "$todayLabel · ${previewTime(18, 0)}", isDone = false, accentColorHex = greenHex),
-            AgendaEvent("dinner", widgetText(R.string.widget_preview_dinner_with_sam), "$todayLabel · ${previewTime(20, 0)}", isDone = false, accentColorHex = orangeHex)
+        items = listOf(
+            AgendaItem("standup", widgetText(R.string.widget_preview_team_sync), "$todayLabel · ${previewTime(10, 0)}", isDone = false, accentColorHex = blueHex),
+            AgendaItem("gym", widgetText(R.string.widget_preview_gym), "$todayLabel · ${previewTime(18, 0)}", isDone = false, accentColorHex = greenHex),
+            AgendaItem("dinner", widgetText(R.string.widget_preview_dinner_with_sam), "$todayLabel · ${previewTime(20, 0)}", isDone = false, accentColorHex = orangeHex)
         )
     )
 }
@@ -180,11 +180,11 @@ internal fun previewUpcomingEventsContent(): UpcomingEventsWidgetContent {
     val todayLabel = widgetText(R.string.widget_preview_today)
     val tomorrowLabel = widgetText(R.string.widget_preview_tomorrow)
     return UpcomingEventsWidgetContent(
-        events = listOf(
-            previewUpcomingEvent("standup", widgetText(R.string.widget_preview_team_sync), today, todayLabel, previewTime(10, 0), blueHex),
-            previewUpcomingEvent("gym", widgetText(R.string.widget_preview_gym), today, todayLabel, previewTime(18, 0), greenHex),
-            previewUpcomingEvent("dentist", widgetText(R.string.widget_preview_dentist), tomorrow, tomorrowLabel, previewTime(14, 30), orangeHex),
-            previewUpcomingEvent("birthday", widgetText(R.string.widget_preview_alexs_birthday), tomorrow, tomorrowLabel, null, pinkHex)
+        items = listOf(
+            previewUpcomingItem("standup", widgetText(R.string.widget_preview_team_sync), today, todayLabel, previewTime(10, 0), blueHex),
+            previewUpcomingItem("gym", widgetText(R.string.widget_preview_gym), today, todayLabel, previewTime(18, 0), greenHex),
+            previewUpcomingItem("dentist", widgetText(R.string.widget_preview_dentist), tomorrow, tomorrowLabel, previewTime(14, 30), orangeHex),
+            previewUpcomingItem("birthday", widgetText(R.string.widget_preview_alexs_birthday), tomorrow, tomorrowLabel, null, pinkHex)
         )
     )
 }
@@ -218,15 +218,15 @@ private fun previewTask(
     dayLabel = dayLabel
 )
 
-private fun previewUpcomingEvent(
+private fun previewUpcomingItem(
     key: String,
     title: String,
     date: LocalDate,
     dateLabel: String,
     timeLabel: String?,
     accentColorHex: String
-) = UpcomingEvent(
-    blockId = key,
+) = UpcomingItem(
+    itemId = key,
     title = title,
     dateGroupKey = date.toString(),
     dateLabel = dateLabel,

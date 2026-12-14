@@ -9,6 +9,14 @@ import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
+import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.repository.CalendarEventRepositoryImpl
+import com.emberr.domain.repository.taskReminderSchedulerWithoutReminders
+import com.emberr.domain.reminders.EventReminderScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.model.CheckboxBlock
@@ -17,7 +25,10 @@ import com.emberr.domain.model.PersonDetailKind
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.repository.CalendarTaskRepositoryImpl
 import com.emberr.domain.repository.NoteRepositoryImpl
+import com.emberr.domain.repository.TaskDetails
+import com.emberr.domain.repository.calendarEventRepositoryWithoutReminders
 import com.emberr.domain.space.ActiveSpaceStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -48,6 +59,7 @@ class PeopleRepositoryTest {
             "getActiveSpaceId" -> DEFAULT_SPACE_ID
             "getActiveSpaceIdFlow" -> flowOf(DEFAULT_SPACE_ID)
             "isAiFeaturesDisabled" -> true
+            "getHiddenCalendarCategoriesFlow" -> flowOf(emptySet<String>())
             else -> error("These tests do not expect SettingsManager.$methodName to be called")
         }
     }
@@ -62,17 +74,25 @@ class PeopleRepositoryTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
+    )
+
+    private val calendarTaskRepository = CalendarTaskRepositoryImpl(
+        noteRepository = noteRepository,
+        activeSpaceStore = ActiveSpaceStore(settings),
+        calendarTaskDao = appDatabase.calendarTaskDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        categoryDao = appDatabase.categoryDao(),
+        taskReminderScheduler = taskReminderSchedulerWithoutReminders(appDatabase)
     )
 
     private val sundayAfternoon = object : Clock {
@@ -86,8 +106,32 @@ class PeopleRepositoryTest {
         clock = sundayAfternoon
     )
 
+    private val calendarScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private val calendarItemsSource = CalendarItemsSource(
+        noteRepository = noteRepository,
+        calendarTaskRepository = calendarTaskRepository,
+        calendarEventRepository = CalendarEventRepositoryImpl(
+            calendarEventDao = appDatabase.calendarEventDao(),
+            calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
+            categoryDao = appDatabase.categoryDao(),
+            eventReminderScheduler = EventReminderScheduler(
+                calendarEventDao = appDatabase.calendarEventDao(),
+                calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
+                reminderScheduler = stubOf { methodName ->
+                    error("These tests do not expect ReminderScheduler.$methodName to be called")
+                }
+            )
+        ),
+        peopleRepository = peopleRepository,
+        settingsManager = settings,
+        appScope = calendarScope,
+        clock = sundayAfternoon
+    )
+
     @AfterTest
     fun closeDatabases() {
+        calendarScope.cancel()
         appDatabase.close()
         aiIndexDriver.close()
     }
@@ -116,20 +160,22 @@ class PeopleRepositoryTest {
 
     private suspend fun changePeopleOnOneOccurrence(blockId: String, occurrenceDate: String, hour: Int, personNoteIds: List<String>) {
         val day = occurrenceDate.split("-").map { it.toInt() }
-        noteRepository.applyRecurrenceScopedEdit(
+        calendarTaskRepository.applyScopedEdit(
             blockId = blockId,
             occurrenceDate = occurrenceDate,
-            scope = RecurrenceEditScope.THIS_EVENT,
-            text = blockId,
-            timestamp = timestampAt(day[0], day[1], day[2], hour),
-            categoryId = null,
-            durationMinutes = 30,
-            url = null,
-            description = null,
-            location = null,
-            locationCoordinates = null,
-            allDay = null,
-            personNoteIds = personNoteIds
+            scope = RecurrenceEditScope.THIS_OCCURRENCE,
+            editedDetails = TaskDetails(
+                text = blockId,
+                timestamp = timestampAt(day[0], day[1], day[2], hour),
+                categoryId = null,
+                durationMinutes = 30,
+                url = null,
+                description = null,
+                location = null,
+                locationCoordinates = null,
+                allDay = null,
+                personNoteIds = personNoteIds
+            )
         )
     }
 
@@ -157,13 +203,13 @@ class PeopleRepositoryTest {
         changePeopleOnOneOccurrence("lunch", "2026-10-26", hour = 12, personNoteIds = emptyList())
         changePeopleOnOneOccurrence("standup", "2026-11-02", hour = 9, personNoteIds = listOf("maya"))
 
-        val events = peopleRepository.observeEventsWithPerson("maya").first()
+        val items = calendarItemsSource.observeItemsWithPerson("maya").first()
 
         assertEquals(
             listOf("standup" to "2026-11-02", "lunch" to "2026-11-02"),
-            events.upcoming.map { it.blockId to it.targetDate }
+            items.upcoming.map { it.id to it.occurrenceDateString }
         )
-        assertEquals(listOf("lunch" to "2026-10-19"), events.past.map { it.blockId to it.targetDate })
+        assertEquals(listOf("lunch" to "2026-10-19"), items.past.map { it.id to it.occurrenceDateString })
     }
 
     @Test

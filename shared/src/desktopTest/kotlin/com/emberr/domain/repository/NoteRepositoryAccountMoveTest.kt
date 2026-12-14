@@ -6,6 +6,8 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteKind
@@ -60,17 +62,23 @@ class NoteRepositoryAccountMoveTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
+    )
+
+    private val noteSearchRepository = NoteSearchRepositoryImpl(
+        activeSpaceStore = ActiveSpaceStore(settings),
+        noteDao = appDatabase.noteDao(),
+        blockDao = appDatabase.blockDao(),
+        canvasDao = appDatabase.canvasDao()
     )
 
     private val workSpaceId = "work-space"
@@ -230,6 +238,37 @@ class NoteRepositoryAccountMoveTest {
     }
 
     @Test
+    fun anEventAndItsDayChangeOnACategoryThatArrivedDeletedMoveToTheLiveCategoryWithTheSameName() = runTest {
+        val categoryDao = appDatabase.categoryDao()
+        categoryDao.insertOrUpdateCategory(
+            CategoryEntity(categoryId = "a", name = "Work", colorHex = "#111111", createdAt = 1L, spaceId = ACCOUNT_SPACE_ID)
+        )
+        categoryDao.insertOrUpdateCategory(
+            CategoryEntity(categoryId = "b", name = " work ", colorHex = "#222222", createdAt = 2L, isDeleted = true, spaceId = ACCOUNT_SPACE_ID)
+        )
+        appDatabase.calendarEventDao().upsert(
+            CalendarEventEntity(
+                eventId = "dinner",
+                title = "Dinner",
+                startDate = date,
+                startTimestamp = 0L,
+                categoryId = "b",
+                createdAt = 1L,
+                updatedAt = 1L
+            )
+        )
+        appDatabase.calendarEventChangeDao().upsert(
+            CalendarEventChangeEntity(eventId = "dinner", occurrenceDate = date, overrideCategoryId = "b", updatedAt = 1L)
+        )
+
+        val merge = repository.mergeDailyNotesAndCategoriesIntoAccount()
+
+        assertTrue(merge.categoriesChanged)
+        assertEquals("a", appDatabase.calendarEventDao().getEvent("dinner")?.categoryId)
+        assertEquals("a", appDatabase.calendarEventChangeDao().getChange("dinner", date)?.overrideCategoryId)
+    }
+
+    @Test
     fun aUsersOwnOlderBirthdaysCategoryAndTheFixedBirthdaysRowBothStay() = runTest {
         val categoryDao = appDatabase.categoryDao()
         categoryDao.insertOrUpdateCategory(
@@ -278,7 +317,7 @@ class NoteRepositoryAccountMoveTest {
             NoteContent(blocks = listOf(TextBlock(id = "work-budget", text = "Quarterly budget for work", updatedAt = 1L)))
         )
 
-        val results = repository.searchNotes("Quarterly")
+        val results = noteSearchRepository.searchNotes("Quarterly")
 
         val dailyNote = appDatabase.noteDao().getAllDailyNoteMetadataAcrossSpaces().single()
         assertEquals(listOf(dailyNote.noteId), results.map { it.note.noteId })

@@ -25,6 +25,7 @@ import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.generateSnippet
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.util.media.MediaInfo
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
@@ -48,6 +49,7 @@ private const val UNLINKED_ATTACHMENTS_TITLE = "Unlinked attachments"
 
 class MarkdownNotesImporter(
     private val repository: NoteRepository,
+    private val propertyRepository: PropertyRepository,
     private val canvasRepository: CanvasRepository,
     private val mediaStorageHelper: MediaStorageHelper,
     private val webImageFetcher: WebImageFetcher,
@@ -335,8 +337,8 @@ class MarkdownNotesImporter(
                 is PropertyDestination.BuiltIn -> PropertyBlock(id = newImportId(), propertyType = destination.propertyType, updatedAt = now)
                 is PropertyDestination.Custom -> {
                     val customProperty = customPropertiesByName.getOrPut(destination.name.lowercase()) {
-                        repository.findCustomPropertyInSpace(spaceId, destination.name)
-                            ?: finishEvenIfStopped { repository.createCustomPropertyInSpace(spaceId, destination.name, destination.valueType) }
+                        propertyRepository.findCustomPropertyInSpace(spaceId, destination.name)
+                            ?: finishEvenIfStopped { propertyRepository.createCustomPropertyInSpace(spaceId, destination.name, destination.valueType) }
                                 .also { createdProperty -> createdItems.customPropertyIds += createdProperty.propertyId }
                     }
                     PropertyBlock(
@@ -350,7 +352,7 @@ class MarkdownNotesImporter(
             }
             val filledBlock = emptyBlock.withImportedValue(property.value) ?: return@mapNotNull null
             if (filledBlock.valueType.holdsTags) {
-                val createdTags = finishEvenIfStopped { repository.createPropertyTagsInSpace(spaceId, filledBlock.tagPoolKey, filledBlock.tags) }
+                val createdTags = finishEvenIfStopped { propertyRepository.createPropertyTagsInSpace(spaceId, filledBlock.tagPoolKey, filledBlock.tags) }
                 createdItems.propertyTagIds += createdTags.map { it.tagId }
             }
             filledBlock
@@ -504,7 +506,7 @@ class MarkdownNotesImporter(
         }
         createdItems.folderIds.forEach { folderId -> tryDeleting { repository.deleteFolder(folderId) } }
         createdItems.categoryIds.forEach { categoryId -> tryDeleting { repository.deleteCategory(categoryId) } }
-        tryDeleting { repository.deleteCustomPropertiesAndTags(createdItems.customPropertyIds, createdItems.propertyTagIds) }
+        tryDeleting { propertyRepository.deleteCustomPropertiesAndTags(createdItems.customPropertyIds, createdItems.propertyTagIds) }
         createdItems.mediaFileNames.forEach { fileName -> tryDeleting { mediaStorageHelper.deleteMediaFile(fileName) } }
     }
 

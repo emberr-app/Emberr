@@ -1,7 +1,9 @@
 package com.emberr.domain.backup.manual
 
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
@@ -35,11 +37,13 @@ data class EmberrBackupData(
     val documentBlocks: List<DocumentBlockEntity> = emptyList(),
     val bookmarkBlocks: List<BookmarkBlockEntity> = emptyList(),
     val chatSessions: List<ChatSessionEntity> = emptyList(),
-    val calendarEventExceptions: List<CalendarEventExceptionEntity> = emptyList(),
+    val taskOccurrenceChanges: List<TaskOccurrenceChangeEntity> = emptyList(),
     val noteTombstones: List<SelfHostDeletedNoteEntity> = emptyList(),
     val canvasNodes: List<CanvasNodeEntity> = emptyList(),
     val canvasEdges: List<CanvasEdgeEntity> = emptyList(),
-    val canvasStrokes: List<CanvasStrokeEntity> = emptyList()
+    val canvasStrokes: List<CanvasStrokeEntity> = emptyList(),
+    val calendarEvents: List<CalendarEventEntity> = emptyList(),
+    val calendarEventChanges: List<CalendarEventChangeEntity> = emptyList()
 )
 
 data class BackupContentChoice(

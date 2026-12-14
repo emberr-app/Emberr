@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Tutup panel</string>
     <string name="desktop_close_this_screen">Tutup layar ini</string>
     <string name="desktop_drag_to_swap_screens">Seret untuk menukar layar</string>
-    <string name="desktop_search_no_match">Tidak ada catatan, acara, atau orang yang cocok dengan "%1$s"</string>
+    <string name="desktop_search_no_match">Tidak ada catatan, acara, tugas, atau orang yang cocok dengan "%1$s"</string>
     <string name="desktop_hide_sidebar">Sembunyikan bilah sisi</string>
     <string name="desktop_collapse_sidebar">Ciutkan bilah sisi</string>
     <string name="desktop_select_a_note">Pilih catatan dari bilah sisi</string>

@@ -6,11 +6,14 @@ import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.inOneTransaction
 import com.emberr.domain.blockposition.byPositionThenBlockId
+import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.canvas.CanvasContent
 import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.model.CredentialKey
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.reminders.ReminderRescheduler
+import com.emberr.domain.repository.CalendarEventRepository
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.util.media.MediaStorageHelper
@@ -73,9 +76,12 @@ class SavedBackupImport(
 class EmberrBackupImporter(
     private val appDatabase: AppDatabase,
     private val repository: NoteRepository,
+    private val calendarTaskRepository: CalendarTaskRepository,
+    private val calendarEventRepository: CalendarEventRepository,
     private val mediaStorageHelper: MediaStorageHelper,
     private val reminderRescheduler: ReminderRescheduler,
     private val credentialVault: CredentialVault,
+    private val taskToEventConverter: TaskToEventConverter,
     private val appScope: CoroutineScope
 ) {
 
@@ -142,7 +148,16 @@ class EmberrBackupImporter(
             newId = newId
         )
         val localPersonNoteIds = appDatabase.noteDao().observePeople(ACCOUNT_SPACE_ID).first().mapTo(HashSet()) { it.noteId }
-        val preparedBackup = prepareBackupForImport(backup, choice, categories.localCategoryIdByBackupId, localPersonNoteIds, now, newId)
+        val liveLocalEventUpdatedAtById = appDatabase.calendarEventDao().getAllEvents().associate { event -> event.eventId to event.updatedAt }
+        val preparedBackup = prepareBackupForImport(
+            backup,
+            choice,
+            categories.localCategoryIdByBackupId,
+            localPersonNoteIds,
+            liveLocalEventUpdatedAtById,
+            now,
+            newId
+        )
         val prepared = preparedBackup.spaces
         val accountData = preparedBackup.accountData
         val mediaFileNames = mediaFileNamesUsedBy(
@@ -174,7 +189,8 @@ class EmberrBackupImporter(
                         accountData.notesToMerge,
                         accountData.blocksToMerge
                     )
-                    appDatabase.backupDao().insertCalendarEventExceptions(accountData.calendarEventExceptions)
+                    appDatabase.backupDao().insertTaskOccurrenceChanges(accountData.taskOccurrenceChanges)
+                    calendarEventRepository.applyIncomingEventsWhileSyncLockHeld(accountData.calendarEvents, accountData.calendarEventChanges)
                     SavedBackupImport(
                         addedNotes = prepared.copy(
                             notes = prepared.notes + addedSubNotes.notes,
@@ -194,6 +210,8 @@ class EmberrBackupImporter(
             }
             throw error
         }
+        taskToEventConverter.convertImportedTasks()
+        calendarTaskRepository.moveFirstDayDoneStateOntoTaskBlocks()
 
         saved.mergedAccountNotes.forEach { note ->
             SyncEventBus.emitSyncCompleted(note.dateString?.takeIf { note.isDaily } ?: note.noteId, ACCOUNT_SPACE_ID)
@@ -242,7 +260,7 @@ class EmberrBackupImporter(
         dao.insertCanvasNodes(prepared.canvasNodes)
         dao.insertCanvasEdges(prepared.canvasEdges)
         dao.insertCanvasStrokes(prepared.canvasStrokes)
-        dao.insertCalendarEventExceptions(prepared.calendarEventExceptions)
+        dao.insertTaskOccurrenceChanges(prepared.taskOccurrenceChanges)
         refreshProjectionsOf(prepared)
     }
 

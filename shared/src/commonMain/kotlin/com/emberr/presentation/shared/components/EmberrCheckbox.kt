@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -32,17 +33,18 @@ fun EmberrCheckbox(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    tickColor: Color = MaterialTheme.colorScheme.primary
+    tickColor: Color = MaterialTheme.colorScheme.primary,
+    checkboxSize: Dp = 24.dp
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val fillColor by animateColorAsState(if (checked) MaterialTheme.colorScheme.surface else Color.Transparent, tween(120))
     val borderColor by animateColorAsState(if (checked) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.outline, tween(120))
     val tickAlpha by animateFloatAsState(if (checked) 1f else 0f, tween(120))
-    val boxSize by animateDpAsState(if (checked) 21.dp else 19.dp, tween(120))
+    val boxSize by animateDpAsState(if (checked) checkboxSize - 3.dp else checkboxSize - 5.dp, tween(120))
 
     Box(
         modifier = modifier
-            .requiredSize(24.dp)
+            .requiredSize(checkboxSize)
             .then(
                 if (onCheckedChange == null) Modifier else Modifier.toggleable(
                     value = checked,

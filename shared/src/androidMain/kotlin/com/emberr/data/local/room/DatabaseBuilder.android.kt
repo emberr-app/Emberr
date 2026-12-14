@@ -24,6 +24,6 @@ fun getDatabaseBuilder(context: Context, dbFilePath: String): RoomDatabase.Build
 
 actual fun getRoomDatabase(builder: RoomDatabase.Builder<AppDatabase>): AppDatabase {
     return builder
-        .addMigrations(GiveBlocksPositionsMigration)
+        .addMigrations(GiveBlocksPositionsMigration, SeparateCalendarEventsFromTasksMigration)
         .build()
 }

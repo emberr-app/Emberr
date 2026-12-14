@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Spalte schließen</string>
     <string name="desktop_close_this_screen">Diese Ansicht schließen</string>
     <string name="desktop_drag_to_swap_screens">Ziehen, um Ansichten zu tauschen</string>
-    <string name="desktop_search_no_match">Keine Notizen, Termine oder Personen passen zu „%1$s“</string>
+    <string name="desktop_search_no_match">Keine Notizen, Termine, Aufgaben oder Personen passen zu „%1$s“</string>
     <string name="desktop_hide_sidebar">Seitenleiste ausblenden</string>
     <string name="desktop_collapse_sidebar">Seitenleiste einklappen</string>
     <string name="desktop_select_a_note">Wähle eine Notiz in der Seitenleiste aus</string>

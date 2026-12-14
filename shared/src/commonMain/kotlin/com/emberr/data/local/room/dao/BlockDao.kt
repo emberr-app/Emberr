@@ -21,6 +21,9 @@ interface BlockDao {
     @Query("SELECT DISTINCT blockId FROM note_blocks WHERE blockId IN (:blockIds)")
     suspend fun findSavedBlockIdsIncludingDeleted(blockIds: List<String>): List<String>
 
+    @Query("SELECT DISTINCT blockId FROM note_blocks WHERE blockId IN (:blockIds) AND isDeleted = 0")
+    suspend fun findLiveBlockIds(blockIds: List<String>): List<String>
+
     @Query(
         "SELECT DISTINCT noteId FROM note_blocks WHERE isDeleted = 0 " +
             "AND blockDataJson LIKE '%' || :query || '%' " +
@@ -44,10 +47,10 @@ interface BlockDao {
     suspend fun findMatchingBlocksForNote(noteId: String, pattern: String): List<NoteBlockEntity>
 
     @Query(
-        "SELECT * FROM note_blocks WHERE blockId IN (SELECT blockId FROM calendar_event_exceptions) " +
+        "SELECT * FROM note_blocks WHERE blockId IN (SELECT blockId FROM task_occurrence_changes) " +
             "ORDER BY isDeleted DESC"
     )
-    suspend fun getBlocksThatHaveEventExceptions(): List<NoteBlockEntity>
+    suspend fun getBlocksThatHaveTaskOccurrenceChanges(): List<NoteBlockEntity>
 
     @Query("SELECT * FROM note_blocks WHERE blockDataJson LIKE '%' || :text || '%'")
     suspend fun findBlocksContainingIncludingDeleted(text: String): List<NoteBlockEntity>

@@ -16,6 +16,7 @@ import com.emberr.domain.database.localNow
 import com.emberr.domain.database.millisecondsUntil
 import com.emberr.domain.media.LocalMediaGarbageCollector
 import com.emberr.domain.model.*
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.sample.SampleNotesSeeder
@@ -55,6 +56,7 @@ internal val FolderEntity.lastEditedAt: Long
 
 class HomeViewModel(
     private val repository: NoteRepository,
+    private val calendarTaskRepository: CalendarTaskRepository,
     private val settingsManager: SettingsManager,
     private val templateSeeder: DefaultTemplateSeeder,
     private val sampleNotesSeeder: SampleNotesSeeder,
@@ -479,7 +481,7 @@ class HomeViewModel(
             }
         }
         viewModelScope.launch {
-            repository.getIncompleteTasksCount().collect { count ->
+            calendarTaskRepository.getIncompleteTasksCount().collect { count ->
                 _remindersCount.value = count
             }
         }

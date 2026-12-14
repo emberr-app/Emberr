@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">关闭窗格</string>
     <string name="desktop_close_this_screen">关闭此屏幕</string>
     <string name="desktop_drag_to_swap_screens">拖动以交换屏幕</string>
-    <string name="desktop_search_no_match">没有与“%1$s”匹配的笔记、日程或人物</string>
+    <string name="desktop_search_no_match">没有与“%1$s”匹配的笔记、日程、待办或人物</string>
     <string name="desktop_hide_sidebar">隐藏侧边栏</string>
     <string name="desktop_collapse_sidebar">收起侧边栏</string>
     <string name="desktop_select_a_note">从侧边栏中选择一条笔记</string>

@@ -53,10 +53,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.isBirthday
+import com.emberr.domain.calendar.isTask
+import com.emberr.domain.calendar.lastShownDate
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.components.EmberrBottomSheet
+import com.emberr.presentation.shared.components.EmberrCheckbox
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.orHighContrastLine
@@ -64,7 +70,6 @@ import com.emberr.presentation.shared.components.readableTextColorOn
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_all_day_on_date
 import emberr.shared.generated.resources.calendar_hidden_more
-import emberr.shared.generated.resources.calendar_untitled_event
 import kotlin.math.roundToInt
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -85,9 +90,11 @@ private val EmptyAllDayStripHeight = 36.dp
 private val ColumnDividerThickness = 1.dp
 private val DesktopEdgeHandleWidth = 6.dp
 private val TouchEdgeHandleWidth = 14.dp
+private val NarrowestAllDayBarWithCheckbox = 56.dp
+private val AllDayBarCheckboxSize = 18.dp
 
 data class AllDayBar(
-    val event: CalendarEvent,
+    val item: CalendarItem,
     val firstColumn: Int,
     val lastColumn: Int,
     val row: Int,
@@ -106,53 +113,53 @@ data class AllDayStripLayout(
 enum class AllDayDragKind { MOVE, START_EDGE, END_EDGE }
 
 data class AllDaySpanPreview(
-    val event: CalendarEvent,
+    val item: CalendarItem,
     val startDate: LocalDate,
     val lengthInDays: Int,
     val dropsIntoTimeline: Boolean = false
 ) {
     val isUnchanged: Boolean
-        get() = startDate.toString() == event.dateString && lengthInDays == event.allDay?.lengthInDays
+        get() = startDate.toString() == item.dateString && lengthInDays == item.allDay?.lengthInDays
 }
 
 class AllDayDragState {
-    var selectedEvent by mutableStateOf<CalendarEvent?>(null)
+    var selectedItem by mutableStateOf<CalendarItem?>(null)
     var preview by mutableStateOf<AllDaySpanPreview?>(null)
     var isDragging = false
 }
 
-/** Works out an all-day event's new first day and length while it is moved or one of its edges is dragged. */
-fun draggedAllDaySpan(event: CalendarEvent, kind: AllDayDragKind, draggedDays: Int): AllDaySpanPreview {
-    val startDate = LocalDate.parse(event.dateString)
-    val lengthInDays = (event.allDay?.lengthInDays ?: 1).coerceAtLeast(1)
+/** Works out an all-day item's new first day and length while it is moved or one of its edges is dragged. */
+fun draggedAllDaySpan(item: CalendarItem, kind: AllDayDragKind, draggedDays: Int): AllDaySpanPreview {
+    val startDate = LocalDate.parse(item.dateString)
+    val lengthInDays = (item.allDay?.lengthInDays ?: 1).coerceAtLeast(1)
     return when (kind) {
-        AllDayDragKind.MOVE -> AllDaySpanPreview(event, startDate.plus(draggedDays, DateTimeUnit.DAY), lengthInDays)
+        AllDayDragKind.MOVE -> AllDaySpanPreview(item, startDate.plus(draggedDays, DateTimeUnit.DAY), lengthInDays)
         AllDayDragKind.START_EDGE -> {
             val shiftedDays = minOf(draggedDays, lengthInDays - 1)
-            AllDaySpanPreview(event, startDate.plus(shiftedDays, DateTimeUnit.DAY), lengthInDays - shiftedDays)
+            AllDaySpanPreview(item, startDate.plus(shiftedDays, DateTimeUnit.DAY), lengthInDays - shiftedDays)
         }
-        AllDayDragKind.END_EDGE -> AllDaySpanPreview(event, startDate, (lengthInDays + draggedDays).coerceAtLeast(1))
+        AllDayDragKind.END_EDGE -> AllDaySpanPreview(item, startDate, (lengthInDays + draggedDays).coerceAtLeast(1))
     }
 }
 
-private data class AllDayEventInWindow(val event: CalendarEvent, val startDate: LocalDate, val lastDate: LocalDate)
+private data class AllDayItemInWindow(val item: CalendarItem, val startDate: LocalDate, val lastDate: LocalDate)
 
-/** Places all-day events in rows so overlapping ones don't cover each other, and counts the ones that don't fit per day. */
-fun layoutAllDayStrip(events: List<CalendarEvent>, windowDates: List<LocalDate>): AllDayStripLayout {
+/** Places all-day events and tasks in rows so overlapping ones don't cover each other, and counts the ones that don't fit per day. */
+fun layoutAllDayStrip(items: List<CalendarItem>, windowDates: List<LocalDate>): AllDayStripLayout {
     val windowStart = windowDates.first()
     val windowEnd = windowDates.last()
-    val eventsInWindow = events
+    val itemsInWindow = items
         .filter { it.allDay != null }
-        .map { event -> AllDayEventInWindow(event, LocalDate.parse(event.dateString), event.lastShownDate()) }
+        .map { item -> AllDayItemInWindow(item, LocalDate.parse(item.dateString), item.lastShownDate()) }
         .filter { it.startDate <= windowEnd && it.lastDate >= windowStart }
         .sortedWith(
-            compareBy<AllDayEventInWindow> { it.startDate }
+            compareBy<AllDayItemInWindow> { it.startDate }
                 .thenByDescending { it.startDate.daysUntil(it.lastDate) }
-                .thenBy { it.event.text }
+                .thenBy { it.item.title }
         )
 
     val occupiedColumnsByRow = mutableListOf<BooleanArray>()
-    val bars = eventsInWindow.map { (event, startDate, lastDate) ->
+    val bars = itemsInWindow.map { (item, startDate, lastDate) ->
         val firstColumn = windowStart.daysUntil(maxOf(startDate, windowStart))
         val lastColumn = windowStart.daysUntil(minOf(lastDate, windowEnd))
         val columns = firstColumn..lastColumn
@@ -163,7 +170,7 @@ fun layoutAllDayStrip(events: List<CalendarEvent>, windowDates: List<LocalDate>)
         }
         columns.forEach { occupiedColumnsByRow[row][it] = true }
         AllDayBar(
-            event = event,
+            item = item,
             firstColumn = firstColumn,
             lastColumn = lastColumn,
             row = row,
@@ -182,30 +189,35 @@ fun layoutAllDayStrip(events: List<CalendarEvent>, windowDates: List<LocalDate>)
     )
 }
 
-/** The strip above the time grid that shows all-day events as bars you can tap, move and stretch. */
+/** Returns true when a bar that covers this many day columns is wide enough to show a task's checkbox. */
+private fun isWideEnoughForCheckbox(columnStep: Dp, columnsCovered: Int): Boolean =
+    columnStep * columnsCovered >= NarrowestAllDayBarWithCheckbox
+
+/** The strip above the time grid that shows all-day events and tasks as bars you can tap, move and stretch. */
 @Composable
 fun AllDayStrip(
     windowDates: List<LocalDate>,
-    events: List<CalendarEvent>,
+    items: List<CalendarItem>,
     categories: List<CalendarCategory>,
     dragState: AllDayDragState,
-    moveTracker: EventMoveTracker,
-    onEventClick: (CalendarEvent) -> Unit,
+    moveTracker: ItemMoveTracker,
+    onItemClick: (CalendarItem) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     onEmptyDateClick: (LocalDate) -> Unit,
     onMoreClick: (LocalDate) -> Unit,
-    onDropIntoTimeline: (EventMovePreview) -> Unit,
+    onDropIntoTimeline: (ItemMovePreview) -> Unit,
     onAllDaySpanChange: (AllDaySpanPreview) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val layout = remember(events, windowDates) { layoutAllDayStrip(events, windowDates) }
+    val layout = remember(items, windowDates) { layoutAllDayStrip(items, windowDates) }
     val density = LocalDensity.current
-    LaunchedEffect(events) {
+    LaunchedEffect(items) {
         if (!dragState.isDragging) dragState.preview = null
     }
     val rowsHeight = AllDayBarHeight * layout.shownRowCount + AllDayBarGap * (layout.shownRowCount - 1).coerceAtLeast(0)
     val moreLineHeight = if (layout.hasHiddenBars) AllDayBarGap + AllDayMoreLineHeight else 0.dp
-    val isReceivingTimedEvent = moveTracker.preview?.becomesAllDay == true
-    val targetHeight = if (layout.shownBars.isEmpty() && !isReceivingTimedEvent) {
+    val isReceivingTimedItem = moveTracker.preview?.becomesAllDay == true
+    val targetHeight = if (layout.shownBars.isEmpty() && !isReceivingTimedItem) {
         0.dp
     } else {
         maxOf(EmptyAllDayStripHeight, AllDayStripVerticalPadding * 2 + rowsHeight + moreLineHeight)
@@ -235,23 +247,23 @@ fun AllDayStrip(
                 return pointerInWindow.y > strip.positionInWindow().y + strip.size.height
             }
 
-            /** Updates the dragged bar's preview, and hands the event to the time grid when it is dragged below the strip. */
-            fun showDragPreview(event: CalendarEvent, kind: AllDayDragKind, dragX: Float, pointerInWindow: Offset, pointerId: PointerId?) {
+            /** Updates the dragged bar's preview, and hands the item to the time grid when it is dragged below the strip. */
+            fun showDragPreview(item: CalendarItem, kind: AllDayDragKind, dragX: Float, pointerInWindow: Offset, pointerId: PointerId?) {
                 dragState.isDragging = true
                 if (kind == AllDayDragKind.MOVE && pointerId != null && isBelowStrip(pointerInWindow)) {
                     if (moveTracker.activeMove == null) {
-                        moveTracker.startFromAllDayStrip(event, pointerId, pointerInWindow)
+                        moveTracker.startFromAllDayStrip(item, pointerId, pointerInWindow)
                     } else {
                         moveTracker.moveTo(pointerInWindow)
                     }
                 } else if (moveTracker.activeMove?.startedInAllDayStrip == true) {
                     moveTracker.cancelMove()
                 }
-                dragState.preview = draggedAllDaySpan(event, kind, (dragX / columnStepPx).roundToInt())
+                dragState.preview = draggedAllDaySpan(item, kind, (dragX / columnStepPx).roundToInt())
                     .copy(dropsIntoTimeline = moveTracker.activeMove?.startedInAllDayStrip == true)
             }
 
-            /** Ends a drag: saves the new days, drops the event into the time grid, or puts it back if the drag was cancelled. */
+            /** Ends a drag: saves the new days, drops the item into the time grid, or puts it back if the drag was cancelled. */
             fun finishDrag(released: Boolean) {
                 dragState.isDragging = false
                 val preview = dragState.preview
@@ -278,7 +290,7 @@ fun AllDayStrip(
                             .weight(1f)
                             .fillMaxHeight()
                             .clickable(interactionSource = emptyAreaInteractionSource, indication = null) {
-                                if (dragState.selectedEvent != null) dragState.selectedEvent = null else onEmptyDateClick(date)
+                                if (dragState.selectedItem != null) dragState.selectedItem = null else onEmptyDateClick(date)
                             }
                     )
                     if (index != windowDates.lastIndex) {
@@ -292,28 +304,30 @@ fun AllDayStrip(
             }
 
             layout.shownBars.forEach { bar ->
-                key(bar.event.blockId, bar.event.occurrenceDateString) {
+                key(bar.item.kind, bar.item.id, bar.item.occurrenceDateString) {
                     val columnsCovered = bar.lastColumn - bar.firstColumn + 1
-                    val isDraggedAway = bar.event.isSameOccurrenceAs(dragState.preview?.event)
+                    val isDraggedAway = bar.item.isSameOccurrenceAs(dragState.preview?.item)
                     AllDayBarChip(
-                        event = bar.event,
-                        category = categories.firstOrNull { it.id == bar.event.categoryId },
+                        item = bar.item,
+                        category = categories.firstOrNull { it.id == bar.item.categoryId },
                         startsBeforeWindow = bar.startsBeforeWindow,
                         endsAfterWindow = bar.endsAfterWindow,
-                        isSelected = bar.event.isSameOccurrenceAs(dragState.selectedEvent),
-                        canBeChanged = !bar.event.isBirthday,
+                        isSelected = bar.item.isSameOccurrenceAs(dragState.selectedItem),
+                        canBeChanged = !bar.item.isBirthday,
                         onLongPress = {
                             triggerHapticFeedback()
-                            dragState.selectedEvent = bar.event
+                            dragState.selectedItem = bar.item
                         },
                         onDrag = { kind, dragX, pointerInWindow, pointerId ->
-                            showDragPreview(bar.event, kind, dragX, pointerInWindow, pointerId)
+                            showDragPreview(bar.item, kind, dragX, pointerInWindow, pointerId)
                         },
                         onDragEnd = ::finishDrag,
                         onClick = {
-                            dragState.selectedEvent = null
-                            onEventClick(bar.event)
+                            dragState.selectedItem = null
+                            onItemClick(bar.item)
                         },
+                        onDoneChange = { isDone -> onTaskDoneChange(bar.item, isDone) },
+                        showsCheckbox = isWideEnoughForCheckbox(columnStep, columnsCovered),
                         modifier = Modifier
                             .offset(
                                 x = columnStep * bar.firstColumn + AllDayBarInset,
@@ -321,14 +335,14 @@ fun AllDayStrip(
                             )
                             .width(columnStep * columnsCovered - ColumnDividerThickness - AllDayBarInset * 2)
                             .height(AllDayBarHeight)
-                            .alpha(if (isDraggedAway) MovedEventOriginalAlpha else 1f)
+                            .alpha(if (isDraggedAway) MovedItemOriginalAlpha else 1f)
                     )
                 }
             }
 
-            val incomingTimedEvent = moveTracker.preview?.takeIf { it.becomesAllDay }
+            val incomingTimedItem = moveTracker.preview?.takeIf { it.becomesAllDay }
             val stripPreview = dragState.preview?.takeIf { !it.dropsIntoTimeline }
-                ?: incomingTimedEvent?.let { AllDaySpanPreview(it.event, it.targetDate, lengthInDays = 1) }
+                ?: incomingTimedItem?.let { AllDaySpanPreview(it.item, it.targetDate, lengthInDays = 1) }
             stripPreview?.let { preview ->
                 val windowStart = windowDates.first()
                 val windowEnd = windowDates.last()
@@ -336,17 +350,18 @@ fun AllDayStrip(
                 if (preview.startDate <= windowEnd && previewLastDate >= windowStart) {
                     val firstColumn = windowStart.daysUntil(maxOf(preview.startDate, windowStart))
                     val lastColumn = windowStart.daysUntil(minOf(previewLastDate, windowEnd))
-                    val row = layout.shownBars.firstOrNull { it.event.isSameOccurrenceAs(preview.event) }?.row
+                    val row = layout.shownBars.firstOrNull { it.item.isSameOccurrenceAs(preview.item) }?.row
                         ?: (0 until layout.shownRowCount).firstOrNull { candidateRow ->
                             layout.shownBars.none { it.row == candidateRow && firstColumn in it.firstColumn..it.lastColumn }
                         }
                         ?: 0
                     AllDayBarLook(
-                        event = preview.event,
-                        category = categories.firstOrNull { it.id == preview.event.categoryId },
+                        item = preview.item,
+                        category = categories.firstOrNull { it.id == preview.item.categoryId },
                         startsBeforeWindow = preview.startDate < windowStart,
                         endsAfterWindow = previewLastDate > windowEnd,
                         isLifted = true,
+                        showsCheckbox = isWideEnoughForCheckbox(columnStep, lastColumn - firstColumn + 1),
                         modifier = Modifier
                             .offset(
                                 x = columnStep * firstColumn + AllDayBarInset,
@@ -383,10 +398,10 @@ fun AllDayStrip(
     }
 }
 
-/** One all-day event bar, with tap, long press, move and edge-drag gestures. */
+/** One all-day event or task bar, with tap, long press, move and edge-drag gestures. */
 @Composable
 private fun AllDayBarChip(
-    event: CalendarEvent,
+    item: CalendarItem,
     category: CalendarCategory?,
     startsBeforeWindow: Boolean,
     endsAfterWindow: Boolean,
@@ -396,6 +411,8 @@ private fun AllDayBarChip(
     onDrag: (kind: AllDayDragKind, dragX: Float, pointerInWindow: Offset, pointerId: PointerId?) -> Unit,
     onDragEnd: (released: Boolean) -> Unit,
     onClick: () -> Unit,
+    onDoneChange: (Boolean) -> Unit,
+    showsCheckbox: Boolean,
     modifier: Modifier = Modifier
 ) {
     var barCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -406,11 +423,13 @@ private fun AllDayBarChip(
     val showsEdgeHandles = canBeChanged && (isDesktopPlatform || isSelected)
 
     AllDayBarLook(
-        event = event,
+        item = item,
         category = category,
         startsBeforeWindow = startsBeforeWindow,
         endsAfterWindow = endsAfterWindow,
         isSelected = isSelected,
+        onDoneChange = onDoneChange,
+        showsCheckbox = showsCheckbox,
         modifier = modifier,
         gestureModifier = Modifier
             .clickable(onClick = onClick)
@@ -422,9 +441,9 @@ private fun AllDayBarChip(
                     if (isDesktopPlatform && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
                     val coordinates = barCoordinates?.takeIf { it.isAttached } ?: return@awaitEachGesture
                     val moveStart = when {
-                        isDesktopPlatform -> awaitEventMoveStart(down, viewConfiguration.touchSlop * MouseMoveStartSlopRatio)
-                        currentIsSelected -> awaitEventMoveStart(down, viewConfiguration.touchSlop)
-                        else -> awaitEventMoveStartAfterLongPress(down) { currentOnLongPress() }
+                        isDesktopPlatform -> awaitItemMoveStart(down, viewConfiguration.touchSlop * MouseMoveStartSlopRatio)
+                        currentIsSelected -> awaitItemMoveStart(down, viewConfiguration.touchSlop)
+                        else -> awaitItemMoveStartAfterLongPress(down) { currentOnLongPress() }
                     } ?: return@awaitEachGesture
                     currentOnDrag(AllDayDragKind.MOVE, moveStart.position.x - down.position.x, coordinates.localToWindow(moveStart.position), moveStart.id)
                     val released = drag(moveStart.id) { change ->
@@ -496,16 +515,18 @@ private fun AllDayEdgeHandle(
     }
 }
 
-/** Draws how an all-day bar looks: its category color, title, and square edges where it runs past the visible days. */
+/** Draws how an all-day bar looks: its category color, a checkbox for tasks when the bar is wide enough, the title, and square edges where it runs past the visible days. */
 @Composable
 private fun AllDayBarLook(
-    event: CalendarEvent,
+    item: CalendarItem,
     category: CalendarCategory?,
     startsBeforeWindow: Boolean,
     endsAfterWindow: Boolean,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     isLifted: Boolean = false,
+    onDoneChange: ((Boolean) -> Unit)? = null,
+    showsCheckbox: Boolean = true,
     gestureModifier: Modifier = Modifier,
     handles: @Composable BoxScope.() -> Unit = {}
 ) {
@@ -524,27 +545,37 @@ private fun AllDayBarLook(
             .then(gestureModifier),
         contentAlignment = Alignment.CenterStart
     ) {
-        Text(
-            text = event.text.ifBlank { stringResource(Res.string.calendar_untitled_event) },
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = if (event.isChecked) textColor.copy(alpha = CheckedEventTitleAlpha) else textColor,
-            textDecoration = if (event.isChecked) TextDecoration.LineThrough else null,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 6.dp)
-        )
+        Row(modifier = Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (item.isTask && showsCheckbox) {
+                EmberrCheckbox(
+                    checked = item.isDone,
+                    onCheckedChange = onDoneChange,
+                    modifier = Modifier.padding(end = 4.dp),
+                    checkboxSize = AllDayBarCheckboxSize
+                )
+            }
+            Text(
+                text = item.titleOrUntitled(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = if (item.isDone) textColor.copy(alpha = CheckedTaskTitleAlpha) else textColor,
+                textDecoration = if (item.isDone) TextDecoration.LineThrough else null,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         handles()
     }
 }
 
-/** The sheet that lists every all-day event on one day, opened from the "+N more" label. */
+/** The sheet that lists every all-day event and task on one day, opened from the "+N more" label. */
 @Composable
-fun AllDayEventsSheet(
+fun AllDayItemsSheet(
     date: LocalDate?,
-    events: List<CalendarEvent>,
+    items: List<CalendarItem>,
     categories: List<CalendarCategory>,
-    onEventClick: (CalendarEvent) -> Unit,
+    onItemClick: (CalendarItem) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     EmberrBottomSheet(
@@ -556,11 +587,12 @@ fun AllDayEventsSheet(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            events.forEach { event ->
-                MonthEventRow(
-                    event = event,
-                    category = categories.firstOrNull { it.id == event.categoryId },
-                    onClick = { closeAnd { onEventClick(event) } }
+            items.forEach { item ->
+                MonthItemRow(
+                    item = item,
+                    category = categories.firstOrNull { it.id == item.categoryId },
+                    onClick = { closeAnd { onItemClick(item) } },
+                    onDoneChange = { isDone -> onTaskDoneChange(item, isDone) }
                 )
             }
         }

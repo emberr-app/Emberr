@@ -11,11 +11,10 @@
     <string name="people_search_people">Поиск людей</string>
     <string name="people_move_to_trash">Переместить в корзину</string>
     <string name="people_next">Далее</string>
-    <string name="people_untitled_event">Событие без названия</string>
-    <string name="people_no_upcoming_events">Нет предстоящих событий</string>
+    <string name="people_nothing_coming_up">Ничего не запланировано</string>
     <string name="people_selected">Выбрано</string>
     <string name="people_empty_title">Пока никого нет</string>
-    <string name="people_empty_message">Добавьте человека, о котором хотите что-то помнить. Люди, которых вы добавляете в события, тоже появятся здесь.</string>
+    <string name="people_empty_message">Добавьте человека, о котором хотите что-то помнить. Люди, которых вы добавляете в события и задачи, тоже появятся здесь.</string>
     <string name="people_new_person">Новый человек</string>
     <string name="people_import_contacts">Импорт контактов</string>
     <string name="people_no_one_matches">Никого по запросу «%1$s»</string>
@@ -32,11 +31,11 @@
         <item quantity="many">%1$d человек</item>
         <item quantity="other">%1$d человека</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d событие</item>
-        <item quantity="few">%1$d события</item>
-        <item quantity="many">%1$d событий</item>
-        <item quantity="other">%1$d события</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элемента</item>
     </plurals>
 
     <string name="people_importing_contacts">Импорт контактов…</string>
@@ -92,7 +91,7 @@
     <string name="people_meta_next_and_last_seen">Следующая встреча: %1$s · последняя: %2$s</string>
     <string name="people_meta_next">Следующая встреча: %1$s</string>
     <string name="people_meta_last_seen">Последняя встреча: %1$s</string>
-    <string name="people_meta_no_events">Событий пока нет</string>
+    <string name="people_meta_no_items">Событий и задач пока нет</string>
     <string name="people_birthday_with_age">%1$s %2$d · исполнится %3$d</string>
     <string name="people_all_day">Весь день</string>
     <string name="people_event_with_names">с %1$s</string>
@@ -123,7 +122,7 @@
     <string name="people_nothing_planned_with">С %1$s ничего не запланировано</string>
     <string name="people_nothing_planned_with_them">С этим человеком ничего не запланировано</string>
     <string name="people_past">Прошедшие</string>
-    <string name="people_no_past_events">Нет прошедших событий</string>
+    <string name="people_no_past_items">Нет прошедших событий и задач</string>
     <string name="people_show_fewer">Показать меньше</string>
     <string name="people_show_all_count">Показать все (%1$d)</string>
 

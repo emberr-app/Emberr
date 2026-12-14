@@ -13,6 +13,7 @@ import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.markDeleted
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.space.SpaceRepository
@@ -20,7 +21,7 @@ import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.reminders.ReminderScheduler
-import com.emberr.domain.reminders.scheduleEventReminder
+import com.emberr.domain.reminders.scheduleTaskReminder
 import com.emberr.presentation.shared.components.loadNoteTitleNames
 import com.emberr.presentation.shared.components.loadShownSpaceName
 import com.emberr.presentation.shared.editor.FocusRequest
@@ -53,6 +54,7 @@ data class BlockLocation(val noteId: String, val isDaily: Boolean)
 
 class TasksViewModel(
     private val repository: NoteRepository,
+    private val calendarTaskRepository: CalendarTaskRepository,
     private val reminderScheduler: ReminderScheduler,
     private val spaceRepository: SpaceRepository,
     private val activeSpaceStore: ActiveSpaceStore
@@ -187,16 +189,20 @@ class TasksViewModel(
             _isLoading.value = true
 
             val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-            repository.getTasksWithCurrentRepeatDaysInActiveSpaceAndAccount(today).collectLatest { allTasks ->
+            calendarTaskRepository.getTasksWithCurrentRepeatDaysInActiveSpaceAndAccount(today).collectLatest { allTasks ->
                 val (completedTasks, activeTasks) = allTasks.partition { it.isChecked }
                 val activeTasksById = activeTasks.associateBy { it.blockId }
                 val completedTasksById = completedTasks.associateBy { it.blockId }
                 unfinishedRepeatDaysByBlockId.value = repeatDaysByBlockId(activeTasks)
                 finishedRepeatDaysByBlockId.value = repeatDaysByBlockId(completedTasks)
                 val currentTime = System.currentTimeMillis()
+                val dailyNoteIds = allTasks.filter { it.sourceType == TaskSource.DAILY }.map { it.noteId }.distinct()
+                val dailyNoteDatesById = repository.observeNotesByIds(dailyNoteIds).first().associate { note -> note.noteId to note.dateString }
 
                 allTasks.forEach { task ->
-                    blockSourceMap[task.blockId] = BlockLocation(task.noteId, task.sourceType == TaskSource.DAILY)
+                    val isDaily = task.sourceType == TaskSource.DAILY
+                    val noteKey = if (isDaily) dailyNoteDatesById[task.noteId] ?: task.targetDate.orEmpty() else task.noteId
+                    blockSourceMap[task.blockId] = BlockLocation(noteKey, isDaily)
                     sessionBlockCache.remove(task.blockId)
                 }
 
@@ -350,7 +356,7 @@ class TasksViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                repository.upsertOccurrenceCompletion(blockId, repeatDay, isChecked)
+                calendarTaskRepository.upsertOccurrenceCompletion(blockId, repeatDay, isChecked)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -547,7 +553,7 @@ class TasksViewModel(
                 }
 
                 if (timestamp != null) {
-                    reminderScheduler.scheduleEventReminder(
+                    reminderScheduler.scheduleTaskReminder(
                         blockId, notificationTitle, blockText.ifBlank { getString(Res.string.notifications_unfinished_task) }, timestamp, allDay, recurrenceRule
                     )
                 } else {

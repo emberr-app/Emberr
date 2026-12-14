@@ -11,12 +11,16 @@ object WebDavSyncPaths {
     const val MEDIA_DIR = "$ROOT/media"
     const val MEDIA_TRASH_DIR = "$ROOT/media_trash"
     const val CHAT_SESSIONS_DIR = "$ROOT/chat_sessions"
+    const val CALENDAR_EVENTS_DIR = "$ROOT/calendar_events"
     const val SPACES_FILE = "$ROOT/spaces.json"
     const val FOLDERS_FILE = "$ROOT/folders.json"
     const val CATEGORIES_FILE = "$ROOT/categories.json"
     const val PROPERTY_TAGS_FILE = "$ROOT/property_tags.json"
     const val CUSTOM_PROPERTIES_FILE = "$ROOT/custom_properties.json"
-    const val EVENT_EXCEPTIONS_FILE = "$ROOT/event_exceptions.json"
+    // Holds task occurrence changes (one day of a repeating to-do), not calendar events. The file
+    // keeps its pre-1.3.3 name because users' WebDAV servers already have it, and renaming it
+    // would need a server-side move that could lose changes if a sync stopped halfway.
+    const val TASK_OCCURRENCE_CHANGES_FILE = "$ROOT/event_exceptions.json"
     const val API_CONFIGS_FILE = "$ROOT/api_configs.json"
     const val BOOKMARK_CATEGORY_ORDER_FILE = "$ROOT/bookmark_category_order.json"
     const val FAVORITE_NOTE_ORDER_FILE = "$ROOT/favorite_note_order.json"
@@ -29,6 +33,7 @@ object WebDavSyncPaths {
     fun mediaPiecePath(mediaId: String, pieceIndex: Int) =
         "${mediaFolderPath(mediaId)}$MEDIA_PIECE_PREFIX${pieceIndex.toString().padStart(5, '0')}$MEDIA_PIECE_SUFFIX"
     fun chatSessionPath(sessionId: String) = "$CHAT_SESSIONS_DIR/chat_$sessionId.enc"
+    fun calendarEventPath(eventId: String) = "$CALENDAR_EVENTS_DIR/event_$eventId.enc"
     fun encryptionLabel(remotePath: String) = "emberr-file:$remotePath".encodeToByteArray()
 
     fun lastPathSegment(href: String): String = href.trimEnd('/').substringAfterLast('/').decodeURLPart()

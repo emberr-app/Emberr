@@ -6,7 +6,8 @@ import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.PersonDetailKind
-import com.emberr.domain.people.EventsWithPerson
+import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.people.CalendarItemsWithPerson
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.people.PersonWithDetails
 import com.emberr.domain.repository.NoteRepository
@@ -30,6 +31,7 @@ private const val STOP_LISTENING_AFTER_MILLIS = 5_000L
 class PersonViewModel(
     private val personNoteId: String,
     private val peopleRepository: PeopleRepository,
+    calendarItemsSource: CalendarItemsSource,
     noteRepository: NoteRepository,
     private val appScope: CoroutineScope
 ) : ViewModel() {
@@ -37,7 +39,7 @@ class PersonViewModel(
     val person: StateFlow<PersonWithDetails?> = peopleRepository.observePerson(personNoteId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_LISTENING_AFTER_MILLIS), null)
 
-    val events: StateFlow<EventsWithPerson?> = peopleRepository.observeEventsWithPerson(personNoteId)
+    val calendarItems: StateFlow<CalendarItemsWithPerson?> = calendarItemsSource.observeItemsWithPerson(personNoteId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_LISTENING_AFTER_MILLIS), null)
 
     val everyone: StateFlow<List<NoteMetadataEntity>> = peopleRepository.observePeople()

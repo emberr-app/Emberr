@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.calendar.CalendarItem
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
 import com.emberr.presentation.EXPANDED_BOTTOM_BAR_PILL_HEIGHT
 import com.emberr.presentation.search.defaultHighlightStyle
@@ -46,10 +47,9 @@ import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.calendar_no_matching_events
+import emberr.shared.generated.resources.calendar_no_matching_results
 import emberr.shared.generated.resources.calendar_past
 import emberr.shared.generated.resources.calendar_repeats
-import emberr.shared.generated.resources.calendar_untitled_event
 import emberr.shared.generated.resources.refresh_cw
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
@@ -68,7 +68,7 @@ internal fun CalendarSearchResultsList(
     categories: List<CalendarCategory>,
     hazeState: HazeState,
     topPadding: Dp,
-    onEventClick: (CalendarEvent) -> Unit,
+    onItemClick: (CalendarItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val trimmedQuery = query.trim()
@@ -89,7 +89,7 @@ internal fun CalendarSearchResultsList(
         when {
             results == null -> Unit
             results.isEmpty -> Text(
-                text = stringResource(Res.string.calendar_no_matching_events),
+                text = stringResource(Res.string.calendar_no_matching_results),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -101,13 +101,13 @@ internal fun CalendarSearchResultsList(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 searchResultSection(
-                    events = results.upcomingEvents,
+                    sectionItems = results.upcomingItems,
                     keyPrefix = "upcoming",
                     query = trimmedQuery,
                     categories = categories,
-                    onEventClick = onEventClick
+                    onItemClick = onItemClick
                 )
-                if (results.pastEvents.isNotEmpty()) {
+                if (results.pastItems.isNotEmpty()) {
                     item(key = "past_header") {
                         Text(
                             text = stringResource(Res.string.calendar_past),
@@ -119,11 +119,11 @@ internal fun CalendarSearchResultsList(
                     }
                 }
                 searchResultSection(
-                    events = results.pastEvents,
+                    sectionItems = results.pastItems,
                     keyPrefix = "past",
                     query = trimmedQuery,
                     categories = categories,
-                    onEventClick = onEventClick
+                    onItemClick = onItemClick
                 )
             }
         }
@@ -131,13 +131,13 @@ internal fun CalendarSearchResultsList(
 }
 
 private fun LazyListScope.searchResultSection(
-    events: List<CalendarEvent>,
+    sectionItems: List<CalendarItem>,
     keyPrefix: String,
     query: String,
     categories: List<CalendarCategory>,
-    onEventClick: (CalendarEvent) -> Unit
+    onItemClick: (CalendarItem) -> Unit
 ) {
-    events.groupBy { it.dateString }.forEach { (dateString, eventsOnDate) ->
+    sectionItems.groupBy { it.dateString }.forEach { (dateString, itemsOnDate) ->
         item(key = "${keyPrefix}_date_$dateString") {
             Text(
                 text = formatFullDate(LocalDate.parse(dateString)),
@@ -146,12 +146,12 @@ private fun LazyListScope.searchResultSection(
                 modifier = Modifier.padding(start = 4.dp, top = 10.dp)
             )
         }
-        items(eventsOnDate, key = { event -> "${keyPrefix}_${event.blockId}_${event.dateString}" }) { event ->
+        items(itemsOnDate, key = { item -> "${keyPrefix}_${item.kind}_${item.id}_${item.dateString}" }) { item ->
             CalendarSearchResultRow(
-                event = event,
-                category = categories.firstOrNull { it.id == event.categoryId },
+                item = item,
+                category = categories.firstOrNull { it.id == item.categoryId },
                 query = query,
-                onClick = { onEventClick(event) }
+                onClick = { onItemClick(item) }
             )
         }
     }
@@ -159,13 +159,13 @@ private fun LazyListScope.searchResultSection(
 
 @Composable
 private fun CalendarSearchResultRow(
-    event: CalendarEvent,
+    item: CalendarItem,
     category: CalendarCategory?,
     query: String,
     onClick: () -> Unit
 ) {
     val highlightStyle = defaultHighlightStyle(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
-    val matchingDetail = event.matchingDetail(query)
+    val matchingDetail = item.matchingDetail(query)
 
     Row(
         modifier = Modifier
@@ -186,7 +186,7 @@ private fun CalendarSearchResultRow(
         )
         Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(
-                text = highlightMatches(event.text.ifBlank { stringResource(Res.string.calendar_untitled_event) }, query, highlightStyle),
+                text = highlightMatches(item.titleOrUntitled(), query, highlightStyle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -203,7 +203,7 @@ private fun CalendarSearchResultRow(
                 )
             }
         }
-        if (event.recurrenceRule != null) {
+        if (item.recurrenceRule != null) {
             Icon(
                 painter = painterResource(Res.drawable.refresh_cw),
                 contentDescription = stringResource(Res.string.calendar_repeats),
@@ -213,7 +213,7 @@ private fun CalendarSearchResultRow(
             Spacer(modifier = Modifier.width(6.dp))
         }
         Text(
-            text = event.timeOfDayLabel(LocalUsesTwentyFourHourClock.current),
+            text = item.timeOfDayLabel(LocalUsesTwentyFourHourClock.current),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         )

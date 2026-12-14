@@ -41,7 +41,7 @@ class AppDatabaseMigrationTest {
                 databaseClass = AppDatabase::class
             )
             migrationTestHelper.createDatabase(oldVersion).close()
-            migrationTestHelper.runMigrationsAndValidate(newestVersion, listOf(GiveBlocksPositionsMigration)).close()
+            migrationTestHelper.runMigrationsAndValidate(newestVersion, listOf(GiveBlocksPositionsMigration, SeparateCalendarEventsFromTasksMigration)).close()
         }
     }
 
@@ -198,6 +198,68 @@ class AppDatabaseMigrationTest {
         )
 
         assertTrue(alreadyOnServer)
+    }
+
+    @Test
+    fun upgradingToVersion11RenamesTaskChangesAndPointsDailyTasksAtTheDailyNoteHoldingThem() {
+        val migrationTestHelper = migrationTestHelperFor("calendar-events.db")
+        migrationTestHelper.createDatabase(10).apply {
+            insertNote(noteId = "team-notes", spaceId = "account")
+            insertDailyNote(noteId = "older-copy-of-the-day", dateString = "2026-11-02", createdAt = 1)
+            insertDailyNote(noteId = "day-holding-the-task", dateString = "2026-11-02", createdAt = 2)
+            execSQL(
+                "INSERT INTO note_blocks (blockId, noteId, position, movedAt, blockDataJson, updatedAt, isDeleted) " +
+                    "VALUES ('buy-milk', 'day-holding-the-task', 'a0', 0, '{}', 1, 0)"
+            )
+            execSQL(
+                "INSERT INTO calendar_tasks (blockId, noteId, text, isChecked, targetDate, sourceType, spaceId) " +
+                    "VALUES ('buy-milk', '2026-11-02', 'Buy milk', 0, '2026-11-02', 'DAILY', 'account')"
+            )
+            execSQL(
+                "INSERT INTO calendar_tasks (blockId, noteId, text, isChecked, targetDate, sourceType, spaceId) " +
+                    "VALUES ('standup', 'team-notes', 'Standup', 0, '2026-11-02', 'NOTE', 'account')"
+            )
+            execSQL(
+                "INSERT INTO calendar_tasks (blockId, noteId, text, isChecked, targetDate, sourceType, spaceId) " +
+                    "VALUES ('task-of-a-missing-day', '2026-10-01', 'Gone', 0, '2026-10-01', 'DAILY', 'account')"
+            )
+            execSQL(
+                "INSERT INTO calendar_tasks (blockId, noteId, text, isChecked, targetDate, sourceType, spaceId) " +
+                    "VALUES ('task-in-no-daily-note', '2026-11-02', 'Call mum', 0, '2026-11-02', 'DAILY', 'account')"
+            )
+            execSQL(
+                "INSERT INTO calendar_event_exceptions (blockId, occurrenceDate, isCancelled, isChecked, overrideText, updatedAt) " +
+                    "VALUES ('standup', '2026-11-09', 1, 0, 'Late standup', 5)"
+            )
+            close()
+        }
+
+        val upgraded = migrationTestHelper.runMigrationsAndValidate(11, listOf(SeparateCalendarEventsFromTasksMigration))
+
+        assertEquals("day-holding-the-task", upgraded.textInFirstRow("SELECT noteId FROM calendar_tasks WHERE blockId = 'buy-milk'"))
+        assertEquals("2026-11-02", upgraded.textInFirstRow("SELECT targetDate FROM calendar_tasks WHERE blockId = 'buy-milk'"))
+        assertEquals("team-notes", upgraded.textInFirstRow("SELECT noteId FROM calendar_tasks WHERE blockId = 'standup'"))
+        assertEquals(
+            "older-copy-of-the-day",
+            upgraded.textInFirstRow("SELECT noteId FROM calendar_tasks WHERE blockId = 'task-in-no-daily-note'")
+        )
+        assertEquals("0", upgraded.textInFirstRow("SELECT COUNT(*) FROM calendar_tasks WHERE blockId = 'task-of-a-missing-day'"))
+        assertEquals(
+            listOf(listOf("standup", "2026-11-09", "1", "Late standup", "5", "0")),
+            upgraded.textRows("SELECT blockId, occurrenceDate, isCancelled, overrideText, updatedAt, isDeleted FROM task_occurrence_changes")
+        )
+        assertEquals("0", upgraded.textInFirstRow("SELECT COUNT(*) FROM calendar_events"))
+        assertEquals("0", upgraded.textInFirstRow("SELECT COUNT(*) FROM calendar_event_changes"))
+        upgraded.close()
+    }
+
+    private fun SQLiteConnection.insertDailyNote(noteId: String, dateString: String, createdAt: Long) {
+        execSQL(
+            "INSERT INTO notes_metadata (noteId, title, isDaily, dateString, createdAt, updatedAt, filePath, snippet, isFavorite, " +
+                "isSubNote, showWordCount, sortOrder, isTemplate, selfHostSyncedAt, spaceId, kind, titleUpdatedAt, " +
+                "folderUpdatedAt, iconUpdatedAt, favoriteUpdatedAt, coverImageUpdatedAt, wordCountUpdatedAt) " +
+                "VALUES ('$noteId', 'Daily: $dateString', 1, '$dateString', $createdAt, 1, '', '', 0, 0, 0, 0, 0, 0, 'account', 'NOTE', 0, 0, 0, 0, 0, 0)"
+        )
     }
 
     private fun migrationTestHelperFor(databaseFileName: String) = MigrationTestHelper(

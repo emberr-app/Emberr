@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -34,10 +35,12 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.shownNoteTitle
 import com.emberr.presentation.shared.components.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
-import com.emberr.presentation.calendar.CalendarEvent
-import com.emberr.presentation.calendar.CalendarEventSearchResult
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.isTask
+import com.emberr.presentation.calendar.CalendarItemSearchResult
 import com.emberr.presentation.calendar.matchingDetail
 import com.emberr.presentation.calendar.searchResultDateLabel
+import com.emberr.presentation.calendar.titleOrUntitled
 import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.presentation.home.HomeItemKey
@@ -71,16 +74,16 @@ import emberr.shared.generated.resources.desktop_open_in_split_view
 import emberr.shared.generated.resources.desktop_rename_note
 import emberr.shared.generated.resources.desktop_search_no_match
 import emberr.shared.generated.resources.search_daily
-import emberr.shared.generated.resources.search_events
+import emberr.shared.generated.resources.search_calendar
 import emberr.shared.generated.resources.search_in_parent
 import emberr.shared.generated.resources.search_notes
 import emberr.shared.generated.resources.search_people
 import emberr.shared.generated.resources.search_pinned
 import emberr.shared.generated.resources.search_rename
 import emberr.shared.generated.resources.search_repeats
-import emberr.shared.generated.resources.search_show_all_events
+import emberr.shared.generated.resources.search_show_all_calendar_items
+import emberr.shared.generated.resources.search_tasks
 import emberr.shared.generated.resources.search_show_all_people
-import emberr.shared.generated.resources.search_untitled_event
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
 
@@ -94,7 +97,7 @@ internal fun Modifier.noRippleClickable(interactionSource: MutableInteractionSou
 
 private const val SEARCH_EMPTY_MESSAGE_DELAY_MS = 350L
 private val SidebarSearchResultShape = RoundedCornerShape(10.dp)
-private const val COLLAPSED_EVENT_RESULT_COUNT = 3
+private const val COLLAPSED_CALENDAR_ITEM_RESULT_COUNT = 3
 private const val COLLAPSED_PERSON_RESULT_COUNT = 3
 private val SidebarPersonResultAvatarSize = 28.dp
 
@@ -127,10 +130,10 @@ internal fun SidebarSearchBar(
 internal fun SidebarSearchResults(
     query: String,
     results: List<NoteSearchResult>,
-    eventResults: List<CalendarEventSearchResult>,
+    calendarItemResults: List<CalendarItemSearchResult>,
     personResults: List<PersonSearchResult>,
     onResultClick: (NoteSearchResult) -> Unit,
-    onEventClick: (CalendarEvent) -> Unit,
+    onCalendarItemClick: (CalendarItem) -> Unit,
     onPersonClick: (personNoteId: String) -> Unit,
     openInSplitViewActionFor: (NoteSearchResult) -> (() -> Unit)?,
     onRenameNote: (noteId: String, newTitle: String) -> Unit,
@@ -143,19 +146,20 @@ internal fun SidebarSearchResults(
 ) {
     val resultsListState = rememberLazyListState()
     var hasSettledOnNoResults by remember { mutableStateOf(false) }
-    var areAllEventsShown by remember(query) { mutableStateOf(false) }
+    var areAllCalendarItemsShown by remember(query) { mutableStateOf(false) }
+    var areAllTasksShown by remember(query) { mutableStateOf(false) }
     var areAllPeopleShown by remember(query) { mutableStateOf(false) }
-    val shownEventResults = if (areAllEventsShown) eventResults else eventResults.take(COLLAPSED_EVENT_RESULT_COUNT)
-    val isShowAllEventsVisible = shownEventResults.size < eventResults.size
+    val (taskResults, calendarSectionResults) = remember(calendarItemResults) { calendarItemResults.partition { it.item.isTask } }
     val shownPersonResults = if (areAllPeopleShown) personResults else personResults.take(COLLAPSED_PERSON_RESULT_COUNT)
     val isShowAllPeopleVisible = shownPersonResults.size < personResults.size
     val personRowCount = if (personResults.isEmpty()) 0 else 1 + shownPersonResults.size + (if (isShowAllPeopleVisible) 1 else 0)
-    val eventRowCount = if (eventResults.isEmpty()) 0 else 1 + shownEventResults.size + (if (isShowAllEventsVisible) 1 else 0)
-    val isNotesHeaderVisible = results.isNotEmpty() && (personResults.isNotEmpty() || eventResults.isNotEmpty())
-    val rowCountBeforeNotes = personRowCount + eventRowCount + (if (isNotesHeaderVisible) 1 else 0)
-    val hasNoResults = results.isEmpty() && eventResults.isEmpty() && personResults.isEmpty()
+    val calendarItemRowCount = calendarItemSectionRowCount(calendarSectionResults, areAllCalendarItemsShown) +
+        calendarItemSectionRowCount(taskResults, areAllTasksShown)
+    val isNotesHeaderVisible = results.isNotEmpty() && (personResults.isNotEmpty() || calendarItemResults.isNotEmpty())
+    val rowCountBeforeNotes = personRowCount + calendarItemRowCount + (if (isNotesHeaderVisible) 1 else 0)
+    val hasNoResults = results.isEmpty() && calendarItemResults.isEmpty() && personResults.isEmpty()
 
-    LaunchedEffect(query, results, eventResults, personResults) {
+    LaunchedEffect(query, results, calendarItemResults, personResults) {
         hasSettledOnNoResults = false
         if (hasNoResults) {
             delay(SEARCH_EMPTY_MESSAGE_DELAY_MS)
@@ -166,6 +170,9 @@ internal fun SidebarSearchResults(
     LaunchedEffect(query) {
         if (resultsListState.firstVisibleItemIndex > 0) resultsListState.scrollToItem(0)
     }
+
+    val calendarTitle = stringResource(Res.string.search_calendar)
+    val tasksTitle = stringResource(Res.string.search_tasks)
 
     Box(modifier = modifier) {
         if (hasNoResults) {
@@ -230,46 +237,26 @@ internal fun SidebarSearchResults(
                         }
                     }
                 }
-                if (eventResults.isNotEmpty()) {
-                    item(key = "events_header") {
-                        SidebarSearchSectionTitle(
-                            stringResource(Res.string.search_events),
-                            modifier = if (personResults.isNotEmpty()) Modifier.padding(top = 12.dp) else Modifier
-                        )
-                    }
-                    itemsIndexed(
-                        shownEventResults,
-                        key = { _, eventResult -> "event_${eventResult.event.blockId}_${eventResult.event.dateString}" }
-                    ) { index, eventResult ->
-                        Column {
-                            SidebarEventSearchResultRow(
-                                result = eventResult,
-                                query = query,
-                                onClick = { onEventClick(eventResult.event) }
-                            )
-                            if (index < shownEventResults.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 10.dp),
-                                    thickness = 1.dp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f).orHighContrastLine()
-                                )
-                            }
-                        }
-                    }
-                    if (isShowAllEventsVisible) {
-                        item(key = "events_show_all") {
-                            Text(
-                                text = pluralStringResource(Res.plurals.search_show_all_events, eventResults.size, eventResults.size),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .noRippleClickable { areAllEventsShown = true }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
+                sidebarCalendarItemSection(
+                    sectionKey = "calendar",
+                    title = calendarTitle,
+                    results = calendarSectionResults,
+                    isShowingAll = areAllCalendarItemsShown,
+                    hasSectionAbove = personResults.isNotEmpty(),
+                    query = query,
+                    onShowAll = { areAllCalendarItemsShown = true },
+                    onCalendarItemClick = onCalendarItemClick
+                )
+                sidebarCalendarItemSection(
+                    sectionKey = "tasks",
+                    title = tasksTitle,
+                    results = taskResults,
+                    isShowingAll = areAllTasksShown,
+                    hasSectionAbove = personResults.isNotEmpty() || calendarSectionResults.isNotEmpty(),
+                    query = query,
+                    onShowAll = { areAllTasksShown = true },
+                    onCalendarItemClick = onCalendarItemClick
+                )
                 if (isNotesHeaderVisible) {
                     item(key = "notes_header") {
                         SidebarSearchSectionTitle(stringResource(Res.string.search_notes), modifier = Modifier.padding(top = 12.dp))
@@ -299,6 +286,64 @@ internal fun SidebarSearchResults(
             EmberrVerticalScrollbar(
                 listState = resultsListState,
                 modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 4.dp)
+            )
+        }
+    }
+}
+
+private fun shownCalendarItemResults(results: List<CalendarItemSearchResult>, isShowingAll: Boolean): List<CalendarItemSearchResult> =
+    if (isShowingAll) results else results.take(COLLAPSED_CALENDAR_ITEM_RESULT_COUNT)
+
+private fun calendarItemSectionRowCount(results: List<CalendarItemSearchResult>, isShowingAll: Boolean): Int {
+    if (results.isEmpty()) return 0
+    val shownResults = shownCalendarItemResults(results, isShowingAll)
+    return 1 + shownResults.size + (if (shownResults.size < results.size) 1 else 0)
+}
+
+private fun LazyListScope.sidebarCalendarItemSection(
+    sectionKey: String,
+    title: String,
+    results: List<CalendarItemSearchResult>,
+    isShowingAll: Boolean,
+    hasSectionAbove: Boolean,
+    query: String,
+    onShowAll: () -> Unit,
+    onCalendarItemClick: (CalendarItem) -> Unit
+) {
+    if (results.isEmpty()) return
+    val shownResults = shownCalendarItemResults(results, isShowingAll)
+    item(key = "${sectionKey}_header") {
+        SidebarSearchSectionTitle(title, modifier = if (hasSectionAbove) Modifier.padding(top = 12.dp) else Modifier)
+    }
+    itemsIndexed(
+        shownResults,
+        key = { _, calendarItemResult -> "${sectionKey}_${calendarItemResult.item.kind}_${calendarItemResult.item.id}_${calendarItemResult.item.dateString}" }
+    ) { index, calendarItemResult ->
+        Column {
+            SidebarCalendarItemSearchResultRow(
+                result = calendarItemResult,
+                query = query,
+                onClick = { onCalendarItemClick(calendarItemResult.item) }
+            )
+            if (index < shownResults.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f).orHighContrastLine()
+                )
+            }
+        }
+    }
+    if (shownResults.size < results.size) {
+        item(key = "${sectionKey}_show_all") {
+            Text(
+                text = stringResource(Res.string.search_show_all_calendar_items, results.size),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .noRippleClickable { onShowAll() }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             )
         }
     }
@@ -366,22 +411,22 @@ private fun SidebarPersonSearchResultRow(
 }
 
 @Composable
-private fun SidebarEventSearchResultRow(
-    result: CalendarEventSearchResult,
+private fun SidebarCalendarItemSearchResultRow(
+    result: CalendarItemSearchResult,
     query: String,
     onClick: () -> Unit
 ) {
-    val event = result.event
+    val item = result.item
     val trimmedQuery = query.trim()
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val rowBackground by animateColorAsState(
         sidebarRowBackground(isActive = false, isSelected = false, isHovered = isHovered),
         tween(180, easing = FastOutSlowInEasing),
-        label = "event_search_result_bg"
+        label = "calendar_search_result_bg"
     )
     val highlightStyle = defaultHighlightStyle(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
-    val matchingDetail = event.matchingDetail(trimmedQuery)
+    val matchingDetail = item.matchingDetail(trimmedQuery)
 
     Column(
         modifier = Modifier
@@ -402,7 +447,7 @@ private fun SidebarEventSearchResultRow(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = highlightMatches(event.text.ifBlank { stringResource(Res.string.search_untitled_event) }, trimmedQuery, highlightStyle),
+                text = highlightMatches(item.titleOrUntitled(), trimmedQuery, highlightStyle),
                 style = sidebarRowTextStyle,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
                 maxLines = 1,
@@ -424,11 +469,11 @@ private fun SidebarEventSearchResultRow(
             modifier = Modifier.padding(top = 2.dp)
         ) {
             Text(
-                text = event.searchResultDateLabel(LocalUsesTwentyFourHourClock.current),
+                text = item.searchResultDateLabel(LocalUsesTwentyFourHourClock.current),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
             )
-            if (event.recurrenceRule != null) {
+            if (item.recurrenceRule != null) {
                 Spacer(Modifier.width(6.dp))
                 Icon(
                     painter = painterResource(Res.drawable.refresh_cw),

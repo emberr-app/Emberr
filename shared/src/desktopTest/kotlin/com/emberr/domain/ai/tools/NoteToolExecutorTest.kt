@@ -16,6 +16,8 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.repository.NoteRepositoryImpl
+import com.emberr.domain.repository.NoteSearchRepositoryImpl
+import com.emberr.domain.repository.calendarEventRepositoryWithoutReminders
 import com.emberr.domain.space.ActiveSpaceStore
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
@@ -56,21 +58,27 @@ class NoteToolExecutorTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
     )
 
+    private val noteSearchRepository = NoteSearchRepositoryImpl(
+        activeSpaceStore = activeSpaceStore,
+        noteDao = appDatabase.noteDao(),
+        blockDao = appDatabase.blockDao(),
+        canvasDao = appDatabase.canvasDao()
+    )
+
     private val toolCallEvents = NoteToolCallEvents()
-    private val executor = NoteToolExecutor(repository, activeSpaceStore, toolCallEvents)
+    private val executor = NoteToolExecutor(repository, noteSearchRepository, activeSpaceStore, toolCallEvents)
 
     @AfterTest
     fun closeDatabases() {

@@ -11,8 +11,12 @@ import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.domain.model.*
 import com.emberr.domain.movie.MovieTitleSource
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
+import com.emberr.domain.repository.TaskDetails
 import com.emberr.domain.table.DeviceTableLayoutStore
+import com.emberr.domain.tasks.recurrenceRuleForReminderAt
 import com.emberr.domain.util.eventbus.AiEventBus
 import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.domain.util.media.MediaStorageHelper
@@ -24,7 +28,7 @@ import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.eventbus.VoiceTaskEventBus
 import com.emberr.domain.reminders.ReminderScheduler
-import com.emberr.domain.reminders.scheduleEventReminder
+import com.emberr.domain.reminders.scheduleTaskReminder
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.editor.BaseEditorViewModel
 import com.emberr.presentation.shared.editor.FocusRequest
@@ -61,6 +65,8 @@ import org.jetbrains.compose.resources.getString
 @OptIn(ExperimentalCoroutinesApi::class)
 class DailyEditorViewModel(
     repository: NoteRepository,
+    calendarTaskRepository: CalendarTaskRepository,
+    propertyRepository: PropertyRepository,
     mediaStorageHelper: MediaStorageHelper,
     webImageFetcher: WebImageFetcher,
     reminderScheduler: ReminderScheduler,
@@ -69,13 +75,15 @@ class DailyEditorViewModel(
     deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
     peopleRepository: PeopleRepository
-) : BaseEditorViewModel(repository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
+) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
 
     // Date state
     private val _currentDateString = MutableStateFlow<String?>(null)
     private var currentDateString: String?
         get() = _currentDateString.value
         set(value) { _currentDateString.value = value }
+    override val dailyPageDate: LocalDate?
+        get() = currentDateString?.let(LocalDate::parse)
     private val _selectedDate =
         MutableStateFlow(Clock.System.todayIn(TimeZone.currentSystemDefault()))
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
@@ -190,7 +198,12 @@ class DailyEditorViewModel(
 
         autosaveJob?.cancel()
         val now = System.currentTimeMillis()
-        val updatedBlock = block.copy(reminderTimestamp = timestamp, allDay = allDay, updatedAt = now)
+        val updatedBlock = block.copy(
+            reminderTimestamp = timestamp,
+            allDay = allDay,
+            recurrenceRule = block.recurrenceRuleForReminderAt(timestamp),
+            updatedAt = now
+        )
 
         // Cancelling the pending autosave means any of the user's other unsaved edits in this note
         // would be lost if we re-fetched its content from disk, so persist the current in-memory
@@ -216,13 +229,13 @@ class DailyEditorViewModel(
 
                 SyncEventBus.emitBlockMoved(blockId, fromDateString = homeDateString, toDateString = targetDateString)
 
-                reminderScheduler.scheduleEventReminder(
+                reminderScheduler.scheduleTaskReminder(
                     blockId = blockId,
-                    noteTitle = getString(Res.string.notifications_daily_title, targetDateString),
+                    title = getString(Res.string.notifications_daily_title, targetDateString),
                     text = block.text.ifBlank { getString(Res.string.notifications_unfinished_task) },
                     timestamp = timestamp,
                     allDay = allDay,
-                    recurrenceRule = block.recurrenceRule
+                    recurrenceRule = updatedBlock.recurrenceRule
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -698,7 +711,8 @@ class DailyEditorViewModel(
         recurrenceRule = toRecurrenceRule(),
         allDay = toAllDaySpan(),
         personNoteIds = personNoteIdList(),
-        updatedAt = System.currentTimeMillis()
+        updatedAt = System.currentTimeMillis(),
+        isShownFromAnotherNote = true
     )
 
     // Surfaces recurring checkboxes whose literal storage is a different day (or a NOTE) as real,
@@ -708,8 +722,9 @@ class DailyEditorViewModel(
     override val extraVisibleBlocks: StateFlow<List<NoteBlock>> = _currentDateString
         .filterNotNull()
         .flatMapLatest { date ->
-            repository.getCalendarTasksForDate(date).map { tasks ->
-                tasks.filter { it.noteId != date || it.targetDate != date }.distinctBy { it.blockId }
+            calendarTaskRepository.getCalendarTasksForDate(date).map { tasks ->
+                val noteIdOfThisPage = repository.getDailyNoteMetadata(date)?.noteId
+                tasks.filter { it.noteId != noteIdOfThisPage || it.targetDate != date }.distinctBy { it.blockId }
             }
         }
         .onEach { tasks ->
@@ -718,20 +733,15 @@ class DailyEditorViewModel(
         .map { tasks -> tasks.map { it.toVirtualCheckboxBlock() } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    // A non-recurring checkbox only ever has one occurrence, so its base block IS the sole
-    // source of truth - going through the exceptions table (upsertOccurrenceCompletion /
-    // applyRecurrenceScopedEdit) for it would write state that expandOccurrences never reads back
-    // for a non-recurring row, silently discarding the toggle/edit. Only truly recurring series use
-    // the per-occurrence exception mechanism.
     override fun onVirtualOccurrenceToggled(blockId: String, isChecked: Boolean) {
         val date = virtualOccurrenceDate(blockId) ?: return
         val current = extraVisibleBlocks.value.firstOrNull { it.id == blockId } as? CheckboxBlock ?: return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (current.recurrenceRule != null) {
-                    repository.upsertOccurrenceCompletion(blockId, date, isChecked)
+                    calendarTaskRepository.upsertOccurrenceCompletion(blockId, date, isChecked)
                 } else {
-                    repository.toggleTaskCompletion(blockId, isChecked)
+                    calendarTaskRepository.toggleTaskCompletion(blockId, isChecked)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -745,23 +755,25 @@ class DailyEditorViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (current.recurrenceRule != null) {
-                    repository.applyRecurrenceScopedEdit(
+                    calendarTaskRepository.applyScopedEdit(
                         blockId = blockId,
                         occurrenceDate = date,
-                        scope = RecurrenceEditScope.THIS_EVENT,
-                        text = text,
-                        timestamp = current.reminderTimestamp ?: System.currentTimeMillis(),
-                        categoryId = current.categoryId,
-                        durationMinutes = current.durationMinutes,
-                        url = current.url,
-                        description = current.description,
-                        location = current.location,
-                        locationCoordinates = current.locationCoordinates,
-                        allDay = current.allDay,
-                        personNoteIds = current.personNoteIds
+                        scope = RecurrenceEditScope.THIS_OCCURRENCE,
+                        editedDetails = TaskDetails(
+                            text = text,
+                            timestamp = current.reminderTimestamp ?: System.currentTimeMillis(),
+                            categoryId = current.categoryId,
+                            durationMinutes = current.durationMinutes,
+                            url = current.url,
+                            description = current.description,
+                            location = current.location,
+                            locationCoordinates = current.locationCoordinates,
+                            allDay = current.allDay,
+                            personNoteIds = current.personNoteIds
+                        )
                     )
                 } else {
-                    repository.updateTaskText(blockId, text)
+                    calendarTaskRepository.updateTaskText(blockId, text)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -776,7 +788,7 @@ class DailyEditorViewModel(
         .flatMapLatest { date ->
             val monthStr = date.month.number.toString().padStart(2, '0')
             val yearMonth = "${date.year}-$monthStr"
-            repository.getCalendarTasksForMonth(yearMonth)
+            calendarTaskRepository.getCalendarTasksForMonth(yearMonth)
         }
         .map { tasks ->
             tasks

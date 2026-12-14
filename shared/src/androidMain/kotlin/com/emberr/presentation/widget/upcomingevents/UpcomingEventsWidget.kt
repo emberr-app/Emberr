@@ -1,4 +1,3 @@
-// The home screen widget itself: a scrollable, date-grouped list of every upcoming event.
 package com.emberr.presentation.widget.upcomingevents
 
 import android.content.Context
@@ -44,7 +43,8 @@ import com.emberr.MainActivity
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetTopFade
 import com.emberr.presentation.shared.components.readableTextColorOn
-import com.emberr.presentation.widget.calendarEventUriScheme
+import com.emberr.presentation.widget.calendarItemShownDateExtra
+import com.emberr.presentation.widget.calendarItemUriScheme
 import com.emberr.presentation.widget.widgetBirthdayPersonNoteIdExtra
 import com.emberr.presentation.widget.WidgetAddButton
 import com.emberr.presentation.widget.elevatedSurfaceColor
@@ -79,7 +79,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
 
     override val sizeMode = SizeMode.Single
 
-    /** Loads the upcoming events and draws the widget on the home screen, falling back to the last saved list. */
+    /** Loads the upcoming events, to-dos and birthdays and draws the widget on the home screen, falling back to the last saved list. */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val stateAtStart = readWidgetState(context, id)
         val content = loadAndCacheUpcomingEvents(context, id) ?: readCachedUpcomingEvents(context, id)
@@ -105,7 +105,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
         }
     }
 
-    /** Reads fresh upcoming events from the app and saves them for the widget, or returns null if they can't be read. */
+    /** Reads fresh upcoming events, to-dos and birthdays from the app and saves them for the widget, or returns null if they can't be read. */
     private suspend fun loadAndCacheUpcomingEvents(
         context: Context,
         id: GlanceId
@@ -120,7 +120,7 @@ class UpcomingEventsWidget : GlanceAppWidget(), KoinComponent {
     }
 }
 
-/** The whole widget: the "Upcoming" title that opens the calendar, the add button, and the event list below. */
+/** The whole widget: the "Upcoming" title that opens the calendar, the add button, and the list of events, to-dos and birthdays below. */
 @Composable
 internal fun UpcomingEventsWidgetBody(
     context: Context,
@@ -133,7 +133,7 @@ internal fun UpcomingEventsWidgetBody(
             .cornerRadius(widgetCornerRadius)
             .padding(start = widgetSidePadding)
     ) {
-        EventList(context = context, content = content)
+        UpcomingItemList(context = context, content = content)
 
         WidgetTopFade(height = widgetListTopSpace)
 
@@ -165,19 +165,19 @@ internal fun UpcomingEventsWidgetBody(
     }
 }
 
-/** The list of upcoming events grouped under headings, or a short message when there is nothing to show. */
+/** The list of upcoming events, to-dos and birthdays grouped under headings, or a short message when there is nothing to show. */
 @Composable
-private fun EventList(context: Context, content: UpcomingEventsWidgetContent?) {
-    val events = content?.events.orEmpty()
+private fun UpcomingItemList(context: Context, content: UpcomingEventsWidgetContent?) {
+    val upcomingItems = content?.items.orEmpty()
 
-    if (events.isEmpty()) {
+    if (upcomingItems.isEmpty()) {
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(top = widgetListTopSpace, end = widgetSidePadding),
             verticalAlignment = Alignment.Vertical.CenterVertically,
             horizontalAlignment = Alignment.Horizontal.CenterHorizontally
         ) {
             Text(
-                text = if (content == null) widgetText(R.string.widget_open_emberr_to_load_events) else widgetText(R.string.widget_no_upcoming_events),
+                text = if (content == null) widgetText(R.string.widget_open_emberr_to_load_calendar) else widgetText(R.string.widget_nothing_coming_up),
                 maxLines = 2,
                 style = TextStyle(color = secondaryTextColor, fontSize = 15.sp)
             )
@@ -185,26 +185,26 @@ private fun EventList(context: Context, content: UpcomingEventsWidgetContent?) {
         return
     }
 
-    val eventsByDate = events.groupBy { event -> event.dateGroupKey }
+    val upcomingItemsByDate = upcomingItems.groupBy { upcomingItem -> upcomingItem.dateGroupKey }
 
     LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
         headerSpaceItem()
-        eventsByDate.forEach { (dateGroupKey, eventsOnDate) ->
-            val firstEvent = eventsOnDate.first()
-            val isRepeatingGroup = firstEvent.isRepeating
-            val needsHeader = isRepeatingGroup || firstEvent.weekdayShortLabel.isBlank()
+        upcomingItemsByDate.forEach { (dateGroupKey, upcomingItemsOnDate) ->
+            val firstUpcomingItem = upcomingItemsOnDate.first()
+            val isRepeatingGroup = firstUpcomingItem.isRepeating
+            val needsHeader = isRepeatingGroup || firstUpcomingItem.weekdayShortLabel.isBlank()
 
             if (needsHeader) {
                 item(itemId = dateGroupKey.hashCode().toLong()) {
-                    SectionHeader(label = firstEvent.dateLabel)
+                    SectionHeader(label = firstUpcomingItem.dateLabel)
                 }
             }
 
-            items(items = eventsOnDate, itemId = { event -> event.blockId.hashCode().toLong() }) { event ->
-                EventRow(
+            items(items = upcomingItemsOnDate, itemId = { upcomingItem -> upcomingItem.itemId.hashCode().toLong() }) { upcomingItem ->
+                UpcomingItemRow(
                     context = context,
-                    event = event,
-                    showsDate = isRepeatingGroup || event == firstEvent
+                    upcomingItem = upcomingItem,
+                    showsDate = isRepeatingGroup || upcomingItem == firstUpcomingItem
                 )
             }
         }
@@ -212,7 +212,7 @@ private fun EventList(context: Context, content: UpcomingEventsWidgetContent?) {
     }
 }
 
-/** A small faded heading above a group of events. */
+/** A small faded heading above a group of events, to-dos and birthdays. */
 @Composable
 private fun SectionHeader(label: String) {
     Text(
@@ -227,30 +227,30 @@ private fun SectionHeader(label: String) {
     )
 }
 
-/** One event in the list: its date on the left and a colored card with its title and time. */
+/** One event, to-do or birthday in the list: its date on the left and a colored card with its title and time. */
 @Composable
-private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean) {
-    val categoryColor = categoryColorOf(event.accentColorHex)
+private fun UpcomingItemRow(context: Context, upcomingItem: UpcomingItem, showsDate: Boolean) {
+    val categoryColor = categoryColorOf(upcomingItem.accentColorHex)
 
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .padding(bottom = 6.dp, end = widgetSidePadding)
-            .clickable(actionStartActivity(openEventIntent(context, event.blockId, event.birthdayPersonNoteId))),
+            .clickable(actionStartActivity(openItemIntent(context, upcomingItem.itemId, upcomingItem.shownDate, upcomingItem.birthdayPersonNoteId))),
         verticalAlignment = Alignment.Vertical.Top
     ) {
         Column(
             modifier = GlanceModifier.width(dateColumnWidth).padding(top = 4.dp),
             horizontalAlignment = Alignment.Horizontal.CenterHorizontally
         ) {
-            if (showsDate && event.weekdayShortLabel.isNotBlank()) {
+            if (showsDate && upcomingItem.weekdayShortLabel.isNotBlank()) {
                 Text(
-                    text = event.weekdayShortLabel,
+                    text = upcomingItem.weekdayShortLabel,
                     maxLines = 1,
                     style = TextStyle(color = secondaryTextColor, fontSize = 10.sp)
                 )
                 Text(
-                    text = event.dayOfMonthLabel,
+                    text = upcomingItem.dayOfMonthLabel,
                     maxLines = 1,
                     style = TextStyle(
                         color = primaryTextColor,
@@ -271,7 +271,7 @@ private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean)
                 .padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
             Text(
-                text = event.title,
+                text = upcomingItem.title,
                 maxLines = 1,
                 style = TextStyle(
                     color = categoryColor?.let { eventCardTextColorFor(it) } ?: primaryTextColor,
@@ -280,14 +280,14 @@ private fun EventRow(context: Context, event: UpcomingEvent, showsDate: Boolean)
                 )
             )
 
-            if (event.timeLabel != null) {
+            if (upcomingItem.timeLabel != null) {
                 Text(
-                    text = event.timeLabel,
+                    text = upcomingItem.timeLabel,
                     maxLines = 1,
                     style = TextStyle(
                         color = categoryColor?.let { eventCardTextColorFor(it, eventCardTimeAlpha) } ?: secondaryTextColor,
                         fontSize = 12.sp,
-                        fontWeight = if (event.isOverdue) FontWeight.Medium else FontWeight.Normal
+                        fontWeight = if (upcomingItem.isOverdue) FontWeight.Medium else FontWeight.Normal
                     )
                 )
             }
@@ -323,10 +323,11 @@ private fun eventCardTextColorFor(categoryColor: Color, alpha: Float = 1f): Colo
 private fun lightEventCardColorOf(categoryColor: Color): Color =
     lerp(categoryColor, Color.White, lightCardWhiteBlend)
 
-/** Builds the tap action that opens one event in the app. */
-private fun openEventIntent(context: Context, blockId: String, birthdayPersonNoteId: String?): Intent =
+/** Builds the tap action that opens one event, to-do or birthday in the app, on the day the widget shows it. */
+private fun openItemIntent(context: Context, itemId: String, shownDate: String?, birthdayPersonNoteId: String?): Intent =
     Intent(context, MainActivity::class.java)
-        .setData("$calendarEventUriScheme://event/$blockId".toUri())
+        .setData("$calendarItemUriScheme://event/$itemId".toUri())
+        .putExtra(calendarItemShownDateExtra, shownDate)
         .putExtra(widgetBirthdayPersonNoteIdExtra, birthdayPersonNoteId)
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 

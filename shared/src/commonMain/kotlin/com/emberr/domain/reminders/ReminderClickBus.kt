@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.getAndUpdate
 
 object ReminderClickBus {
 
-    private val _pendingBlockId = MutableStateFlow<String?>(null)
-    val pendingBlockId: StateFlow<String?> = _pendingBlockId.asStateFlow()
+    private val _pendingReminderId = MutableStateFlow<String?>(null)
+    val pendingReminderId: StateFlow<String?> = _pendingReminderId.asStateFlow()
 
-    fun requestOpen(blockId: String) {
-        _pendingBlockId.value = blockId
+    fun requestOpen(reminderId: String) {
+        _pendingReminderId.value = reminderId
     }
 
-    fun consumePendingBlockId(): String? = _pendingBlockId.getAndUpdate { null }
+    fun consumePendingReminderId(): String? = _pendingReminderId.getAndUpdate { null }
 }

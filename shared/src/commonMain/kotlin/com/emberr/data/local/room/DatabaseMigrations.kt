@@ -131,3 +131,52 @@ object GiveBlocksPositionsMigration : Migration(9, 10) {
 
     private data class LiveOrDeletedBlocksOfNote(val noteId: String, val areDeleted: Boolean)
 }
+
+object SeparateCalendarEventsFromTasksMigration : Migration(10, 11) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `calendar_events` (`eventId` TEXT NOT NULL, `title` TEXT NOT NULL, `startDate` TEXT NOT NULL,
+            `startTimestamp` INTEGER NOT NULL, `durationMinutes` INTEGER NOT NULL, `isAllDay` INTEGER NOT NULL,
+            `allDayLengthInDays` INTEGER NOT NULL, `isAllDayReminderOn` INTEGER NOT NULL, `recurrenceFrequency` TEXT,
+            `recurrenceInterval` INTEGER NOT NULL, `recurrenceDaysOfWeek` TEXT, `recurrenceUntil` TEXT, `recurrenceMonthlyKind` TEXT,
+            `categoryId` TEXT, `location` TEXT, `locationLatitude` REAL, `locationLongitude` REAL, `url` TEXT, `description` TEXT,
+            `personNoteIds` TEXT, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL,
+            PRIMARY KEY(`eventId`))
+            """.trimIndent()
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `calendar_event_changes` (`eventId` TEXT NOT NULL, `occurrenceDate` TEXT NOT NULL,
+            `isCancelled` INTEGER NOT NULL, `overrideTimestamp` INTEGER, `overrideDurationMinutes` INTEGER, `overrideTitle` TEXT,
+            `overrideCategoryId` TEXT, `overrideUrl` TEXT, `overrideDescription` TEXT, `overrideLocation` TEXT,
+            `overrideLocationLatitude` REAL, `overrideLocationLongitude` REAL, `overrideIsAllDay` INTEGER,
+            `overrideAllDayLengthInDays` INTEGER, `overrideIsAllDayReminderOn` INTEGER, `overridePersonNoteIds` TEXT,
+            `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, PRIMARY KEY(`eventId`, `occurrenceDate`))
+            """.trimIndent()
+        )
+        connection.execSQL("ALTER TABLE calendar_event_exceptions RENAME TO task_occurrence_changes")
+        connection.execSQL("ALTER TABLE task_occurrence_changes ADD COLUMN `isDeleted` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL(
+            """
+            UPDATE calendar_tasks SET noteId = COALESCE(
+                (SELECT notes_metadata.noteId FROM notes_metadata
+                    JOIN note_blocks ON note_blocks.noteId = notes_metadata.noteId
+                    WHERE notes_metadata.isDaily = 1 AND notes_metadata.dateString = calendar_tasks.noteId
+                    AND notes_metadata.spaceId = calendar_tasks.spaceId
+                    AND note_blocks.blockId = calendar_tasks.blockId AND note_blocks.isDeleted = 0
+                    ORDER BY notes_metadata.createdAt, notes_metadata.noteId LIMIT 1),
+                (SELECT notes_metadata.noteId FROM notes_metadata
+                    WHERE notes_metadata.isDaily = 1 AND notes_metadata.dateString = calendar_tasks.noteId
+                    AND notes_metadata.spaceId = calendar_tasks.spaceId
+                    ORDER BY notes_metadata.createdAt, notes_metadata.noteId LIMIT 1),
+                noteId
+            )
+            WHERE sourceType = 'DAILY'
+            """.trimIndent()
+        )
+        connection.execSQL(
+            "DELETE FROM calendar_tasks WHERE sourceType = 'DAILY' AND noteId NOT IN (SELECT noteId FROM notes_metadata)"
+        )
+    }
+}

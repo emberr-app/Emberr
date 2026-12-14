@@ -9,7 +9,8 @@ import com.emberr.data.local.room.dao.BackupDao
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BlockMergeBaseDao
 import com.emberr.data.local.room.dao.BookmarkBlockDao
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.CalendarEventChangeDao
+import com.emberr.data.local.room.dao.CalendarEventDao
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CategoryDao
@@ -28,11 +29,13 @@ import com.emberr.data.local.room.dao.PropertyTagDao
 import com.emberr.data.local.room.dao.SelfHostDeletedApiConfigDao
 import com.emberr.data.local.room.dao.SelfHostDeletedNoteDao
 import com.emberr.data.local.room.dao.SpaceDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.UnappliedSyncChangeDao
 import com.emberr.data.local.room.dao.UnusedMediaFileDao
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
@@ -54,10 +57,11 @@ import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedApiConfigEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.data.local.room.entity.UnusedMediaFileEntity
 
-const val APP_DATABASE_VERSION = 10
+const val APP_DATABASE_VERSION = 11
 
 @Database(
     entities = [
@@ -75,7 +79,7 @@ const val APP_DATABASE_VERSION = 10
         SelfHostDeletedNoteEntity::class,
         ChatSessionEntity::class,
         SelfHostDeletedApiConfigEntity::class,
-        CalendarEventExceptionEntity::class,
+        TaskOccurrenceChangeEntity::class,
         MediaReferenceEntity::class,
         CanvasNodeEntity::class,
         CanvasEdgeEntity::class,
@@ -86,7 +90,9 @@ const val APP_DATABASE_VERSION = 10
         CloudItemEntity::class,
         MovieBlockEntity::class,
         CloudMediaLockEntity::class,
-        BlockMergeBaseEntity::class
+        BlockMergeBaseEntity::class,
+        CalendarEventEntity::class,
+        CalendarEventChangeEntity::class
     ],
     version = APP_DATABASE_VERSION,
     exportSchema = true,
@@ -99,7 +105,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun folderDao(): FolderDao
     abstract fun blockDao(): BlockDao
     abstract fun calendarTaskDao(): CalendarTaskDao
-    abstract fun calendarEventExceptionDao(): CalendarEventExceptionDao
+    abstract fun taskOccurrenceChangeDao(): TaskOccurrenceChangeDao
     abstract fun imageBlockDao(): ImageBlockDao
     abstract fun documentBlockDao(): DocumentBlockDao
     abstract fun bookmarkBlockDao(): BookmarkBlockDao
@@ -119,6 +125,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun movieBlockDao(): MovieBlockDao
     abstract fun cloudMediaLockDao(): CloudMediaLockDao
     abstract fun blockMergeBaseDao(): BlockMergeBaseDao
+    abstract fun calendarEventDao(): CalendarEventDao
+    abstract fun calendarEventChangeDao(): CalendarEventChangeDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")

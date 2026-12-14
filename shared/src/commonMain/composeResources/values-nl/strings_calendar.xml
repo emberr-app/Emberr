@@ -3,6 +3,8 @@
     <string name="calendar_categories">Categorieën</string>
     <string name="calendar_no_category_title">Geen categorie</string>
     <string name="calendar_spaces">Ruimtes</string>
+    <string name="calendar_tasks">Taken</string>
+    <string name="calendar_show_tasks">Taken tonen</string>
     <string name="calendar_untitled_space">Naamloze ruimte</string>
     <string name="calendar_previous_month">Vorige maand</string>
     <string name="calendar_next_month">Volgende maand</string>
@@ -15,6 +17,7 @@
         <item quantity="other">+%1$d meer</item>
     </plurals>
     <string name="calendar_untitled_event">Naamloze afspraak</string>
+    <string name="calendar_untitled_task">Naamloze taak</string>
     <string name="calendar_views">Weergaven</string>
     <string name="calendar_general">Algemeen</string>
     <string name="calendar_birthdays">Verjaardagen</string>
@@ -22,7 +25,7 @@
     <string name="calendar_reminder_time">Tijd van herinnering</string>
     <string name="calendar_with">Met</string>
     <string name="calendar_could_not_create_person">Kan de persoon niet maken</string>
-    <string name="calendar_no_matching_events">Geen overeenkomende afspraken gevonden.</string>
+    <string name="calendar_no_matching_results">Geen overeenkomende resultaten gevonden.</string>
     <string name="calendar_past">Voorbij</string>
     <string name="calendar_repeats">Herhaalt</string>
     <string name="calendar_view_day">Dag</string>
@@ -33,9 +36,9 @@
     <string name="calendar_hide_panel">Agendapaneel verbergen</string>
     <string name="calendar_show_panel">Agendapaneel tonen</string>
     <string name="calendar_calendar_settings">Agenda-instellingen</string>
-    <string name="calendar_search_events">Afspraken zoeken</string>
+    <string name="calendar_search_calendar">Agenda doorzoeken</string>
     <string name="calendar_settings">Instellingen</string>
-    <string name="calendar_no_events">Geen afspraken</string>
+    <string name="calendar_nothing_planned">Niets gepland</string>
     <string name="calendar_add_category">Categorie toevoegen</string>
     <string name="calendar_edit_category">Categorie bewerken</string>
     <string name="calendar_delete_category">Categorie verwijderen</string>
@@ -101,6 +104,7 @@
     <string name="calendar_could_not_search_places">Plaatsen zoeken lukt nu niet. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="calendar_add_a_description">Beschrijving toevoegen</string>
     <string name="calendar_delete_event">Afspraak verwijderen</string>
+    <string name="calendar_delete_task">Taak verwijderen</string>
     <string name="calendar_custom_end_time">Aangepaste eindtijd…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d dag</item>
@@ -140,49 +144,81 @@
     <string name="calendar_scope_all_future_events">Alle toekomstige afspraken</string>
     <string name="calendar_scope_all_past_events">Alle eerdere afspraken</string>
     <string name="calendar_scope_all_events">Alle afspraken</string>
-    <string name="calendar_past_events">Eerdere afspraken</string>
+    <string name="calendar_which_tasks">Welke taken?</string>
+    <string name="calendar_scope_this_task">Deze taak</string>
+    <string name="calendar_scope_all_future_tasks">Alle toekomstige taken</string>
+    <string name="calendar_scope_all_past_tasks">Alle eerdere taken</string>
+    <string name="calendar_scope_all_tasks">Alle taken</string>
+    <string name="calendar_past_tasks">Eerdere taken</string>
     <string name="calendar_mark_past_events_done">Alles als voltooid markeren</string>
     <string name="calendar_mark_past_events_not_done">Alles als niet voltooid markeren</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="one">%1$d eerdere afspraak als voltooid markeren?</item>
-        <item quantity="other">%1$d eerdere afspraken als voltooid markeren?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="one">%1$d eerdere taak als voltooid markeren?</item>
+        <item quantity="other">%1$d eerdere taken als voltooid markeren?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="one">%1$d eerdere afspraak als niet voltooid markeren?</item>
-        <item quantity="other">%1$d eerdere afspraken als niet voltooid markeren?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="one">%1$d eerdere taak als niet voltooid markeren?</item>
+        <item quantity="other">%1$d eerdere taken als niet voltooid markeren?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Elke voorbije dag van een herhalende afspraak telt als één afspraak.</string>
+    <string name="calendar_past_tasks_repeating_note">Elke voorbije dag van een herhalende taak telt als één taak.</string>
     <string name="calendar_mark_as_done">Voltooid</string>
     <string name="calendar_mark_as_not_done">Niet voltooid</string>
-    <string name="calendar_no_past_events_to_change">Er zijn geen eerdere afspraken om te wijzigen.</string>
+    <string name="calendar_no_past_tasks_to_change">Er zijn geen eerdere taken om te wijzigen.</string>
     <string name="calendar_delete_category_question">"%1$s" verwijderen?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="one">%1$d afspraak gebruikt deze categorie.</item>
-        <item quantity="other">%1$d afspraken gebruiken deze categorie.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="one">%1$d afspraak of taak gebruikt deze categorie.</item>
+        <item quantity="other">%1$d afspraken en taken gebruiken deze categorie.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Afspraken die in notities zijn toegevoegd, worden ook uit die notities verwijderd.</string>
-    <string name="calendar_delete_category_and_events">Categorie en afspraken verwijderen</string>
+    <string name="calendar_delete_category_notes_line">Taken die in notities zijn toegevoegd, worden ook uit die notities verwijderd.</string>
+    <string name="calendar_delete_category_and_contents">Categorie en alles erin verwijderen</string>
     <string name="calendar_delete_category_only">Alleen categorie verwijderen</string>
-    <string name="calendar_clear_events">Afspraken wissen</string>
+    <string name="calendar_clear_all">Alles wissen</string>
     <string name="calendar_clear">Wissen</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="one">%1$d afspraak uit "%2$s" wissen?</item>
-        <item quantity="other">%1$d afspraken uit "%2$s" wissen?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="one">%1$d afspraak of taak uit "%2$s" wissen?</item>
+        <item quantity="other">%1$d afspraken en taken uit "%2$s" wissen?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="one">%1$d afspraak zonder categorie wissen?</item>
-        <item quantity="other">%1$d afspraken zonder categorie wissen?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="one">%1$d afspraak of taak zonder categorie wissen?</item>
+        <item quantity="other">%1$d afspraken en taken zonder categorie wissen?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Er zijn geen afspraken om te wissen.</string>
+    <string name="calendar_nothing_to_clear">Er is niets om te wissen.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">%1$d afspraak verwijderen</item>
         <item quantity="other">%1$d afspraken verwijderen</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">%1$d taak verwijderen</item>
+        <item quantity="other">%1$d taken verwijderen</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">%1$d item verwijderen</item>
+        <item quantity="other">%1$d items verwijderen</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">%1$d afspraak verwijderen?</item>
         <item quantity="other">%1$d afspraken verwijderen?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Sommige van deze afspraken herhalen zich.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">%1$d taak verwijderen?</item>
+        <item quantity="other">%1$d taken verwijderen?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">%1$d afspraken en taken verwijderen?</item>
+        <item quantity="other">%1$d afspraken en taken verwijderen?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Sommige hiervan herhalen zich.</string>
     <string name="calendar_delete_these_days">Alleen deze dagen verwijderen</string>
     <string name="calendar_delete_whole_series">Hele reeks verwijderen</string>
+    <string name="calendar_convert_to_event">Omzetten naar afspraak</string>
+    <string name="calendar_convert">Omzetten</string>
+    <string name="calendar_convert_to_event_question">Omzetten naar een afspraak?</string>
+    <string name="calendar_convert_task_leaves_note">Deze taak verdwijnt uit de notitie en komt als afspraak in de Agenda.</string>
+    <string name="calendar_convert_tasks_to_events">Taken omzetten naar afspraken</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="one">%1$d taak uit "%2$s" omzetten naar een afspraak?</item>
+        <item quantity="other">%1$d taken uit "%2$s" omzetten naar afspraken?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Ze verdwijnen uit hun notities en dagpagina's en komen als afspraken in de Agenda.</string>
+    <string name="calendar_no_tasks_to_convert">Er zijn geen taken om om te zetten.</string>
 </resources>

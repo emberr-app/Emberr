@@ -1,5 +1,6 @@
 package com.emberr.domain.cloud.sync
 
+import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.CategoryDao
 import com.emberr.data.local.room.dao.ChatSessionDao
 import com.emberr.data.local.room.dao.CloudItemDao
@@ -9,11 +10,13 @@ import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.dao.PropertyTagDao
 import com.emberr.data.local.room.dao.SelfHostDeletedNoteDao
 import com.emberr.data.local.room.dao.SpaceDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CloudItemEntity
 import com.emberr.data.local.room.entity.CloudSpaceEntity
 import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
 import com.emberr.domain.cloud.keys.CloudItemType
+import com.emberr.domain.repository.CalendarEventRepository
 
 class CloudLocalChanges(
     private val cloudItemDao: CloudItemDao,
@@ -24,7 +27,10 @@ class CloudLocalChanges(
     private val selfHostDeletedNoteDao: SelfHostDeletedNoteDao,
     private val categoryDao: CategoryDao,
     private val propertyTagDao: PropertyTagDao,
-    private val customPropertyDao: CustomPropertyDao
+    private val customPropertyDao: CustomPropertyDao,
+    private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
+    private val blockDao: BlockDao,
+    private val calendarEventRepository: CalendarEventRepository
 ) {
 
     internal suspend fun areWaiting(savedSpaces: List<CloudSpaceEntity>): Boolean {
@@ -72,8 +78,29 @@ class CloudLocalChanges(
             property.spaceId in rowsBySpaceId && property.updatedAt > listRowTimeOf(property.spaceId)
         }
         if (categoryChanged || tagChanged || customPropertyChanged) return true
+        if (taskOccurrenceChangesAreWaiting(rowsBySpaceId.keys, ::listRowTimeOf)) return true
+
+        val eventChanged = calendarEventRepository.getEventSyncPayloadsIncludingDeleted().any { payload ->
+            isNewerThanRow(ACCOUNT_SPACE_ID, payload.event.eventId, payload.newestUpdatedAt())
+        }
+        if (eventChanged) return true
 
         return localDeletesAreWaiting(rowsBySpaceId.values.flatMap { it.values })
+    }
+
+    private suspend fun taskOccurrenceChangesAreWaiting(streamSpaceIds: Set<String>, listRowTimeOf: (spaceId: String) -> Long): Boolean {
+        val oldestListRowTime = streamSpaceIds.minOfOrNull(listRowTimeOf) ?: return false
+        val changesNewerThanSomeList = taskOccurrenceChangeDao.getChangesModifiedSinceIncludingDeleted(oldestListRowTime)
+        if (changesNewerThanSomeList.isEmpty()) return false
+        val noteIdByBlockId = blockDao.getBlocksThatHaveTaskOccurrenceChanges().associate { it.blockId to it.noteId }
+        val changesByStream = taskOccurrenceChangesByStream(
+            occurrenceChanges = changesNewerThanSomeList,
+            noteIdOfBlock = { blockId -> noteIdByBlockId[blockId] },
+            noteOf = { noteId -> noteDao.getNoteById(noteId) }
+        )
+        return changesByStream.any { (spaceId, changes) ->
+            spaceId in streamSpaceIds && changes.any { change -> change.updatedAt > listRowTimeOf(spaceId) }
+        }
     }
 
     private suspend fun localDeletesAreWaiting(rows: List<CloudItemEntity>): Boolean {

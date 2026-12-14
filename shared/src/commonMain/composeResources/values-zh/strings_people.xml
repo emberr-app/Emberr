@@ -11,11 +11,10 @@
     <string name="people_search_people">搜索人物</string>
     <string name="people_move_to_trash">移到废纸篓</string>
     <string name="people_next">下一个</string>
-    <string name="people_untitled_event">无标题日程</string>
-    <string name="people_no_upcoming_events">没有即将到来的日程</string>
+    <string name="people_nothing_coming_up">没有即将到来的安排</string>
     <string name="people_selected">已选择</string>
     <string name="people_empty_title">还没有人物</string>
-    <string name="people_empty_message">添加你想记住相关事情的人。你添加到日程中的人也会显示在这里。</string>
+    <string name="people_empty_message">添加你想记住相关事情的人。你添加到日程或待办中的人也会显示在这里。</string>
     <string name="people_new_person">新建人物</string>
     <string name="people_import_contacts">导入联系人</string>
     <string name="people_no_one_matches">没有与“%1$s”匹配的人物</string>
@@ -26,8 +25,8 @@
     <plurals name="people_count">
         <item quantity="other">%1$d 人</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="other">%1$d 个日程</item>
+    <plurals name="people_item_count">
+        <item quantity="other">%1$d 项</item>
     </plurals>
 
     <string name="people_importing_contacts">正在导入联系人…</string>
@@ -65,7 +64,7 @@
     <string name="people_meta_next_and_last_seen">下次：%1$s · 上次见面：%2$s</string>
     <string name="people_meta_next">下次：%1$s</string>
     <string name="people_meta_last_seen">上次见面：%1$s</string>
-    <string name="people_meta_no_events">还没有日程</string>
+    <string name="people_meta_no_items">还没有日程或待办</string>
     <string name="people_birthday_with_age">%2$d 年 %1$s · 将满 %3$d 岁</string>
     <string name="people_all_day">全天</string>
     <string name="people_event_with_names">与 %1$s</string>
@@ -96,7 +95,7 @@
     <string name="people_nothing_planned_with">还没有与 %1$s 的安排</string>
     <string name="people_nothing_planned_with_them">还没有与 TA 的安排</string>
     <string name="people_past">过去</string>
-    <string name="people_no_past_events">没有过去的日程</string>
+    <string name="people_no_past_items">没有过去的日程或待办</string>
     <string name="people_show_fewer">收起</string>
     <string name="people_show_all_count">显示全部 %1$d 个</string>
 

@@ -96,7 +96,7 @@ import com.emberr.presentation.shared.editor.ImageLinkFetch
 import com.emberr.presentation.shared.editor.ViewModelEditorActions
 import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
-import com.emberr.presentation.calendar.EventEditorSheetHost
+import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -362,8 +362,8 @@ fun NoteScreen(
     var showNoteLinkMenu by remember { mutableStateOf(false) }
     var showCanvasLinkMenu by remember { mutableStateOf(false) }
     var showDatabaseLinkMenu by remember { mutableStateOf(false) }
-    var eventOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
-    var eventOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
+    var taskOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
+    var taskOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
 
     val density = LocalDensity.current
     val imeBottom = WindowInsets.ime.getBottom(density)
@@ -511,9 +511,9 @@ fun NoteScreen(
     val editorActions = remember(viewModel, onOpenFile) {
         object : ViewModelEditorActions(viewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
             override fun backspaceLeavesTopOfNote(id: String) = viewModel.backspaceLeavesTopOfNote(id)
-            override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
-                eventOptionsTargetBlockId = blockId
-                eventOptionsOccurrenceDate = occurrenceDate
+            override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
+                taskOptionsTargetBlockId = blockId
+                taskOptionsOccurrenceDate = occurrenceDate
             }
             override fun onInsertMediaBlock(type: String) {
                 when (type) {
@@ -934,17 +934,18 @@ fun NoteScreen(
                     )
                 }
 
-                EventEditorSheetHost(
-                    targetBlockId = eventOptionsTargetBlockId,
-                    targetOccurrenceDate = eventOptionsOccurrenceDate,
+                ItemEditorSheetHost(
+                    targetItemId = taskOptionsTargetBlockId,
+                    targetOccurrenceDate = taskOptionsOccurrenceDate,
                     onDismissTarget = {
-                        eventOptionsTargetBlockId = null
-                        eventOptionsOccurrenceDate = null
+                        taskOptionsTargetBlockId = null
+                        taskOptionsOccurrenceDate = null
                     }
                 )
 
                 if (pendingRecurringDeletion != null) {
                     RecurrenceScopeChooser(
+                        isTask = true,
                         onDismiss = { viewModel.dismissRecurringDeletion() },
                         onScopeSelected = { scope -> viewModel.confirmRecurringDeletion(scope) }
                     )

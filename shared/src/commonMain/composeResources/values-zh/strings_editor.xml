@@ -182,7 +182,7 @@
     <string name="editor_callout_type_example">示例</string>
     <string name="editor_callout_type_quote">引用</string>
     <string name="editor_callout_foldable">可折叠</string>
-    <string name="editor_untitled_event">无标题日程</string>
+    <string name="editor_untitled_task">无标题待办</string>
     <string name="editor_type_something">输入内容...</string>
     <string name="editor_fold_callout">折叠标注</string>
     <string name="editor_unfold_callout">展开标注</string>
@@ -271,9 +271,10 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s，全天</string>
     <string name="editor_reminder_all_day">%1$s，全天</string>
     <string name="editor_more_details">更多详情</string>
-    <string name="editor_event_options">日程选项</string>
+    <string name="editor_task_options">待办选项</string>
     <string name="editor_date">日期</string>
     <string name="editor_time">时间</string>
+    <string name="editor_repeat">重复</string>
     <string name="editor_full_screen_image">全屏图片</string>
     <string name="editor_download">下载</string>
     <string name="editor_open_link_title_case">打开链接</string>

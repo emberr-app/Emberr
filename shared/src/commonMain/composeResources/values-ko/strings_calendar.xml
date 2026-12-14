@@ -3,6 +3,8 @@
     <string name="calendar_categories">카테고리</string>
     <string name="calendar_no_category_title">카테고리 없음</string>
     <string name="calendar_spaces">스페이스</string>
+    <string name="calendar_tasks">할 일</string>
+    <string name="calendar_show_tasks">할 일 표시</string>
     <string name="calendar_untitled_space">제목 없는 스페이스</string>
     <string name="calendar_previous_month">이전 달</string>
     <string name="calendar_next_month">다음 달</string>
@@ -14,6 +16,7 @@
         <item quantity="other">+%1$d개 더</item>
     </plurals>
     <string name="calendar_untitled_event">제목 없는 일정</string>
+    <string name="calendar_untitled_task">제목 없는 할 일</string>
     <string name="calendar_views">보기</string>
     <string name="calendar_general">일반</string>
     <string name="calendar_birthdays">생일</string>
@@ -21,7 +24,7 @@
     <string name="calendar_reminder_time">알림 시간</string>
     <string name="calendar_with">함께</string>
     <string name="calendar_could_not_create_person">사람을 만들 수 없어요</string>
-    <string name="calendar_no_matching_events">일치하는 일정이 없어요.</string>
+    <string name="calendar_no_matching_results">일치하는 결과가 없어요.</string>
     <string name="calendar_past">지난 일정</string>
     <string name="calendar_repeats">반복</string>
     <string name="calendar_view_day">일</string>
@@ -32,9 +35,9 @@
     <string name="calendar_hide_panel">캘린더 패널 숨기기</string>
     <string name="calendar_show_panel">캘린더 패널 표시</string>
     <string name="calendar_calendar_settings">캘린더 설정</string>
-    <string name="calendar_search_events">일정 검색</string>
+    <string name="calendar_search_calendar">캘린더 검색</string>
     <string name="calendar_settings">설정</string>
-    <string name="calendar_no_events">일정 없음</string>
+    <string name="calendar_nothing_planned">계획된 일이 없어요</string>
     <string name="calendar_add_category">카테고리 추가</string>
     <string name="calendar_edit_category">카테고리 편집</string>
     <string name="calendar_delete_category">카테고리 삭제</string>
@@ -96,6 +99,7 @@
     <string name="calendar_could_not_search_places">지금은 장소를 검색할 수 없어요. 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="calendar_add_a_description">설명 추가</string>
     <string name="calendar_delete_event">일정 삭제</string>
+    <string name="calendar_delete_task">할 일 삭제</string>
     <string name="calendar_custom_end_time">종료 시간 직접 설정…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d일</item>
@@ -133,42 +137,69 @@
     <string name="calendar_scope_all_future_events">이후 모든 일정</string>
     <string name="calendar_scope_all_past_events">이전 모든 일정</string>
     <string name="calendar_scope_all_events">모든 일정</string>
-    <string name="calendar_past_events">지난 일정</string>
+    <string name="calendar_which_tasks">어떤 할 일에 적용할까요?</string>
+    <string name="calendar_scope_this_task">이 할 일</string>
+    <string name="calendar_scope_all_future_tasks">이후 모든 할 일</string>
+    <string name="calendar_scope_all_past_tasks">이전 모든 할 일</string>
+    <string name="calendar_scope_all_tasks">모든 할 일</string>
+    <string name="calendar_past_tasks">지난 할 일</string>
     <string name="calendar_mark_past_events_done">모두 완료로 표시</string>
     <string name="calendar_mark_past_events_not_done">모두 미완료로 표시</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="other">지난 일정 %1$d개를 완료로 표시할까요?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="other">지난 할 일 %1$d개를 완료로 표시할까요?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="other">지난 일정 %1$d개를 미완료로 표시할까요?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="other">지난 할 일 %1$d개를 미완료로 표시할까요?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">반복 일정은 지난 하루하루를 각각 일정 하나로 세요.</string>
+    <string name="calendar_past_tasks_repeating_note">반복 할 일은 지난 하루하루를 각각 할 일 하나로 세요.</string>
     <string name="calendar_mark_as_done">완료</string>
     <string name="calendar_mark_as_not_done">미완료</string>
-    <string name="calendar_no_past_events_to_change">변경할 지난 일정이 없어요.</string>
+    <string name="calendar_no_past_tasks_to_change">변경할 지난 할 일이 없어요.</string>
     <string name="calendar_delete_category_question">"%1$s" 삭제할까요?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="other">일정 %1$d개가 이 카테고리를 사용해요.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="other">일정과 할 일 %1$d개가 이 카테고리를 사용해요.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">메모 안에서 추가한 일정도 그 메모에서 삭제돼요.</string>
-    <string name="calendar_delete_category_and_events">카테고리와 일정 삭제</string>
+    <string name="calendar_delete_category_notes_line">메모 안에서 추가한 할 일도 그 메모에서 삭제돼요.</string>
+    <string name="calendar_delete_category_and_contents">카테고리와 모든 항목 삭제</string>
     <string name="calendar_delete_category_only">카테고리만 삭제</string>
-    <string name="calendar_clear_events">일정 지우기</string>
+    <string name="calendar_clear_all">모두 지우기</string>
     <string name="calendar_clear">지우기</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="other">"%2$s"의 일정 %1$d개를 지울까요?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="other">"%2$s"의 일정과 할 일 %1$d개를 지울까요?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="other">카테고리가 없는 일정 %1$d개를 지울까요?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="other">카테고리가 없는 일정과 할 일 %1$d개를 지울까요?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">지울 일정이 없어요.</string>
+    <string name="calendar_nothing_to_clear">지울 항목이 없어요.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="other">일정 %1$d개 삭제</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="other">할 일 %1$d개 삭제</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="other">항목 %1$d개 삭제</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="other">일정 %1$d개를 삭제할까요?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">이 중 일부 일정은 반복돼요.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="other">할 일 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="other">일정과 할 일 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">이 중 일부는 반복돼요.</string>
     <string name="calendar_delete_these_days">이 날짜만 삭제</string>
     <string name="calendar_delete_whole_series">반복 일정 전체 삭제</string>
+    <string name="calendar_convert_to_event">일정으로 바꾸기</string>
+    <string name="calendar_convert">바꾸기</string>
+    <string name="calendar_convert_to_event_question">일정으로 바꿀까요?</string>
+    <string name="calendar_convert_task_leaves_note">이 할 일은 노트에서 빠지고 일정으로 캘린더에 옮겨져요.</string>
+    <string name="calendar_convert_tasks_to_events">할 일을 일정으로 바꾸기</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="other">"%2$s"의 할 일 %1$d개를 일정으로 바꿀까요?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">노트와 데일리 페이지에서 빠지고 일정으로 캘린더에 옮겨져요.</string>
+    <string name="calendar_no_tasks_to_convert">바꿀 할 일이 없어요.</string>
 </resources>

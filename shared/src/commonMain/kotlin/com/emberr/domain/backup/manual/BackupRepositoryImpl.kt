@@ -2,7 +2,9 @@ package com.emberr.domain.backup.manual
 
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BookmarkBlockDao
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.CalendarEventChangeDao
+import com.emberr.data.local.room.dao.CalendarEventDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.CategoryDao
@@ -30,9 +32,11 @@ class BackupRepositoryImpl(
     private val bookmarkBlockDao: BookmarkBlockDao,
     private val spaceDao: SpaceDao,
     private val chatSessionDao: ChatSessionDao,
-    private val calendarEventExceptionDao: CalendarEventExceptionDao,
+    private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
     private val selfHostDeletedNoteDao: SelfHostDeletedNoteDao,
-    private val canvasDao: CanvasDao
+    private val canvasDao: CanvasDao,
+    private val calendarEventDao: CalendarEventDao,
+    private val calendarEventChangeDao: CalendarEventChangeDao
 ) : BackupRepository {
 
     override suspend fun createBackupData(): EmberrBackupData {
@@ -48,7 +52,7 @@ class BackupRepositoryImpl(
         val allDocuments = documentBlockDao.getAllDocumentsAcrossSpacesFlow().first()
         val allBookmarks = bookmarkBlockDao.getAllBookmarksAcrossSpacesFlow().first()
         val allChatSessions = chatSessionDao.getAllSessionsIncludingDeleted()
-        val allEventExceptions = calendarEventExceptionDao.getAllExceptionsFlow().first()
+        val allTaskOccurrenceChanges = taskOccurrenceChangeDao.getAllChangesFlow().first()
         val allNoteTombstones = selfHostDeletedNoteDao.getAllTombstones()
 
         val allBlocks = mutableListOf<com.emberr.data.local.room.entity.NoteBlockEntity>()
@@ -72,11 +76,13 @@ class BackupRepositoryImpl(
             documentBlocks = allDocuments,
             bookmarkBlocks = allBookmarks,
             chatSessions = allChatSessions,
-            calendarEventExceptions = allEventExceptions,
+            taskOccurrenceChanges = allTaskOccurrenceChanges,
             noteTombstones = allNoteTombstones,
             canvasNodes = canvasDao.getAllNodesForBackup(),
             canvasEdges = canvasDao.getAllEdgesForBackup(),
-            canvasStrokes = canvasDao.getAllStrokesForBackup()
+            canvasStrokes = canvasDao.getAllStrokesForBackup(),
+            calendarEvents = calendarEventDao.getAllEvents(),
+            calendarEventChanges = calendarEventChangeDao.getAllChangesFlow().first()
         )
     }
 }

@@ -217,7 +217,7 @@ internal fun DesktopDetailPane(
             Box(Modifier.fillMaxSize()) {
                 CalendarScreen(
                     onNavigateBack = navigation::closeFocusedPane,
-                    onOpenSourceNote = { event -> ReminderClickBus.requestOpen(event.blockId) }
+                    onOpenSourceNote = { task -> ReminderClickBus.requestOpen(task.id) }
                 )
             }
         }

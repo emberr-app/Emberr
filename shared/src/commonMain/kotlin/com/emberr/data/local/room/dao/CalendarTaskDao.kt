@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -26,8 +27,11 @@ interface CalendarTaskDao {
     @Query("DELETE FROM calendar_tasks WHERE spaceId = :spaceId AND noteId = :noteId")
     suspend fun deleteTasksByNoteId(spaceId: String, noteId: String)
 
-    @Query("SELECT * FROM calendar_tasks WHERE targetDate >= :fromDate AND isChecked = 0 AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1) ORDER BY targetDate ASC")
-    suspend fun getUpcomingTasks(fromDate: String): List<CalendarTaskEntity>
+    @Transaction
+    suspend fun replaceTasksForNote(spaceId: String, noteId: String, tasks: List<CalendarTaskEntity>) {
+        deleteTasksByNoteId(spaceId, noteId)
+        if (tasks.isNotEmpty()) upsertTasks(tasks)
+    }
 
     @Query("SELECT * FROM calendar_tasks WHERE noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
     suspend fun getTasksOutsideTrashAndTemplatesAcrossSpaces(): List<CalendarTaskEntity>
@@ -41,6 +45,15 @@ interface CalendarTaskDao {
     @Query("SELECT * FROM calendar_tasks WHERE spaceId IN (:spaceIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
     fun getTasksOutsideTrashAndTemplatesInSpacesFlow(spaceIds: List<String>): Flow<List<CalendarTaskEntity>>
 
+    @Query("SELECT COUNT(*) FROM calendar_tasks WHERE isChecked = 0 AND spaceId IN (:spaceIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    fun getIncompleteTasksCount(spaceIds: List<String>): Flow<Int>
+
     @Query("SELECT * FROM calendar_tasks")
     suspend fun getAllTasksAcrossSpaces(): List<CalendarTaskEntity>
+
+    @Query("SELECT * FROM calendar_tasks WHERE blockId GLOB :blockIdPrefix || '*' AND targetDate IS NOT NULL AND targetDate != '' AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    suspend fun getDatedTasksStartingWithOutsideTrashAndTemplates(blockIdPrefix: String): List<CalendarTaskEntity>
+
+    @Query("SELECT * FROM calendar_tasks WHERE blockId IN (:blockIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    suspend fun getTasksOutsideTrashAndTemplates(blockIds: List<String>): List<CalendarTaskEntity>
 }

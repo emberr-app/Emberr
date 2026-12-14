@@ -185,7 +185,7 @@
     <string name="editor_callout_type_example">Przykład</string>
     <string name="editor_callout_type_quote">Cytat</string>
     <string name="editor_callout_foldable">Zwijane</string>
-    <string name="editor_untitled_event">Wydarzenie bez tytułu</string>
+    <string name="editor_untitled_task">Zadanie bez tytułu</string>
     <string name="editor_type_something">Wpisz coś...</string>
     <string name="editor_fold_callout">Zwiń wyróżnienie</string>
     <string name="editor_unfold_callout">Rozwiń wyróżnienie</string>
@@ -274,9 +274,10 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, cały dzień</string>
     <string name="editor_reminder_all_day">%1$s, cały dzień</string>
     <string name="editor_more_details">Więcej szczegółów</string>
-    <string name="editor_event_options">Opcje wydarzenia</string>
+    <string name="editor_task_options">Opcje zadania</string>
     <string name="editor_date">Data</string>
     <string name="editor_time">Godzina</string>
+    <string name="editor_repeat">Powtarzaj</string>
     <string name="editor_full_screen_image">Obraz na pełnym ekranie</string>
     <string name="editor_download">Pobierz</string>
     <string name="editor_open_link_title_case">Otwórz link</string>

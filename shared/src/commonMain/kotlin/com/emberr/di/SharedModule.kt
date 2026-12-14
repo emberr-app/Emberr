@@ -17,6 +17,7 @@ import com.emberr.domain.cloud.keys.CloudDailyNoteIds
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
 import com.emberr.domain.cloud.keys.CloudMediaCrypto
 import com.emberr.domain.cloud.keys.CloudRecoveryWords
+import com.emberr.domain.cloud.sync.CloudCalendarEventSync
 import com.emberr.domain.cloud.sync.CloudChatSync
 import com.emberr.domain.cloud.sync.CloudListSync
 import com.emberr.domain.cloud.sync.CloudLocalChanges
@@ -32,13 +33,25 @@ import io.ktor.client.HttpClient
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.calendar.TaskToEventConverter
+import com.emberr.domain.repository.CalendarEventRepository
+import com.emberr.domain.repository.CalendarEventRepositoryImpl
+import com.emberr.domain.repository.CalendarTaskRepository
+import com.emberr.domain.repository.CalendarTaskRepositoryImpl
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.NoteRepositoryImpl
+import com.emberr.domain.repository.NoteSearchRepository
+import com.emberr.domain.repository.NoteSearchRepositoryImpl
+import com.emberr.domain.repository.PropertyRepository
+import com.emberr.domain.repository.PropertyRepositoryImpl
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.people.PeopleRepositoryImpl
 import com.emberr.domain.ai.NoteIndexer
+import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderTargetResolver
+import com.emberr.domain.reminders.TaskReminderScheduler
 import com.emberr.domain.selfhost.crypto.VaultKeyLock
 import com.emberr.domain.credentials.CredentialUnlockSession
 import com.emberr.domain.credentials.PasswordGeneratorOptionsStore
@@ -49,8 +62,8 @@ import com.emberr.domain.selfhost.sync.SelfHostDisconnector
 import com.emberr.domain.selfhost.sync.SelfHostSyncEngine
 import com.emberr.domain.sync.SyncNetworkRule
 import com.emberr.domain.selfhost.webdav.WebDavSyncClient
-import com.emberr.domain.util.task.HeuristicTaskExtractor
-import com.emberr.domain.util.task.TaskExtractor
+import com.emberr.domain.tasks.HeuristicTaskExtractor
+import com.emberr.domain.tasks.TaskExtractor
 import com.emberr.presentation.settings.sync.cloud.CloudAccountViewModel
 import com.emberr.presentation.settings.sync.selfhost.SelfHostSetupViewModel
 import com.emberr.presentation.daily.DailyEditorViewModel
@@ -137,18 +150,93 @@ val sharedModule = module {
             blockDao = get(),
             noteIndexer = get(),
             calendarTaskDao = get(),
-            calendarEventExceptionDao = get(),
+            taskOccurrenceChangeDao = get(),
+            calendarEventRepository = get(),
             imageBlockDao = get(),
             documentBlockDao = get(),
             bookmarkBlockDao = get(),
             categoryDao = get(),
-            propertyTagDao = get(),
-            customPropertyDao = get(),
             selfHostDeletedNoteDao = get(),
             mediaReferenceDao = get(),
             canvasDao = get(),
             movieBlockDao = get(),
             templatePlaceholderValuesProvider = get()
+        )
+    }
+
+    single {
+        TaskReminderScheduler(
+            calendarTaskDao = get(),
+            taskOccurrenceChangeDao = get(),
+            noteDao = get(),
+            reminderScheduler = get()
+        )
+    }
+
+    single<CalendarTaskRepository> {
+        CalendarTaskRepositoryImpl(
+            noteRepository = get(),
+            activeSpaceStore = get(),
+            calendarTaskDao = get(),
+            taskOccurrenceChangeDao = get(),
+            categoryDao = get(),
+            taskReminderScheduler = get()
+        )
+    }
+
+    single<PropertyRepository> {
+        PropertyRepositoryImpl(
+            noteRepository = get(),
+            activeSpaceStore = get(),
+            noteDao = get(),
+            blockDao = get(),
+            propertyTagDao = get(),
+            customPropertyDao = get()
+        )
+    }
+
+    single<NoteSearchRepository> {
+        NoteSearchRepositoryImpl(
+            activeSpaceStore = get(),
+            noteDao = get(),
+            blockDao = get(),
+            canvasDao = get()
+        )
+    }
+
+    single {
+        EventReminderScheduler(
+            calendarEventDao = get(),
+            calendarEventChangeDao = get(),
+            reminderScheduler = get()
+        )
+    }
+
+    single<CalendarEventRepository> {
+        CalendarEventRepositoryImpl(
+            calendarEventDao = get(),
+            calendarEventChangeDao = get(),
+            categoryDao = get(),
+            eventReminderScheduler = get()
+        )
+    }
+
+    single {
+        TaskToEventConverter(
+            calendarTaskRepository = get(),
+            calendarEventRepository = get(),
+            reminderScheduler = get()
+        )
+    }
+
+    single {
+        CalendarItemsSource(
+            noteRepository = get(),
+            calendarTaskRepository = get(),
+            calendarEventRepository = get(),
+            peopleRepository = get(),
+            settingsManager = get(),
+            appScope = get(named("AppScope"))
         )
     }
 
@@ -212,6 +300,7 @@ val sharedModule = module {
     single {
         com.emberr.domain.sample.SampleNotesSeeder(
             repository = get(),
+            propertyRepository = get(),
             settingsManager = get(),
             canvasRepository = get(),
             canvasViewPositionStore = get(),
@@ -222,9 +311,10 @@ val sharedModule = module {
     single {
         ReminderRescheduler(
             calendarTaskDao = get(),
-            calendarEventExceptionDao = get(),
+            taskOccurrenceChangeDao = get(),
             noteDao = get(),
-            reminderScheduler = get()
+            reminderScheduler = get(),
+            eventReminderScheduler = get()
         )
     }
 
@@ -291,6 +381,7 @@ val sharedModule = module {
     single {
         com.emberr.domain.ai.tools.NoteToolExecutor(
             noteRepository = get(),
+            noteSearchRepository = get(),
             activeSpaceStore = get(),
             toolCallEvents = get()
         )
@@ -341,6 +432,7 @@ val sharedModule = module {
     viewModel {
         com.emberr.presentation.home.HomeViewModel(
             repository = get(),
+            calendarTaskRepository = get(),
             settingsManager = get(),
             templateSeeder = get(),
             sampleNotesSeeder = get(),
@@ -365,6 +457,7 @@ val sharedModule = module {
     viewModel {
         com.emberr.presentation.home.overview.tasks.TasksViewModel(
             repository = get(),
+            calendarTaskRepository = get(),
             reminderScheduler = get(),
             spaceRepository = get(),
             activeSpaceStore = get()
@@ -402,6 +495,8 @@ val sharedModule = module {
     viewModel { parameters ->
         com.emberr.presentation.home.note.NoteEditorViewModel(
             repository = get(),
+            calendarTaskRepository = get(),
+            propertyRepository = get(),
             mediaStorageHelper = get(),
             webImageFetcher = get(),
             reminderScheduler = get(),
@@ -417,6 +512,8 @@ val sharedModule = module {
     viewModel {
         DailyEditorViewModel(
             repository = get(),
+            calendarTaskRepository = get(),
+            propertyRepository = get(),
             mediaStorageHelper = get(),
             webImageFetcher = get(),
             reminderScheduler = get(),
@@ -430,7 +527,9 @@ val sharedModule = module {
     single {
         ReminderTargetResolver(
             calendarTaskDao = get(),
-            noteDao = get()
+            noteDao = get(),
+            calendarEventDao = get(),
+            calendarEventChangeDao = get()
         )
     }
 
@@ -447,8 +546,8 @@ val sharedModule = module {
         )
     }
 
-    viewModel { TrashViewModel(repository = get()) }
-    viewModel { SearchViewModel(repository = get(), peopleRepository = get(), activeSpaceStore = get(), settingsManager = get()) }
+    viewModel { TrashViewModel(repository = get(), noteSearchRepository = get()) }
+    viewModel { SearchViewModel(repository = get(), noteSearchRepository = get(), peopleRepository = get(), calendarItemsSource = get(), activeSpaceStore = get(), settingsManager = get()) }
     viewModel {
         com.emberr.presentation.space.SpaceViewModel(
             spaceRepository = get(),
@@ -460,8 +559,8 @@ val sharedModule = module {
     }
     single { com.emberr.domain.location.PhotonPlaceSearch() }
     single {
-        com.emberr.domain.location.EventLocationSuggestions(
-            noteRepository = get(),
+        com.emberr.domain.location.CalendarLocationSuggestions(
+            calendarItemsSource = get(),
             settingsManager = get(),
             placeSearch = get()
         )
@@ -473,15 +572,19 @@ val sharedModule = module {
         com.emberr.domain.backup.manual.EmberrBackupImporter(
             appDatabase = get(),
             repository = get(),
+            calendarTaskRepository = get(),
+            calendarEventRepository = get(),
             mediaStorageHelper = get(),
             reminderRescheduler = get(),
             credentialVault = get(),
+            taskToEventConverter = get(),
             appScope = get(named("AppScope"))
         )
     }
     single {
         com.emberr.domain.importer.MarkdownNotesImporter(
             repository = get(),
+            propertyRepository = get(),
             canvasRepository = get(),
             mediaStorageHelper = get(),
             webImageFetcher = get(),
@@ -493,7 +596,8 @@ val sharedModule = module {
     single {
         com.emberr.domain.importer.ics.IcsCalendarImporter(
             repository = get(),
-            reminderRescheduler = get()
+            calendarEventRepository = get(),
+            taskToEventConverter = get()
         )
     }
     viewModel {
@@ -522,7 +626,10 @@ val sharedModule = module {
     viewModel {
         com.emberr.presentation.calendar.CalendarViewModel(
             repository = get(),
-            reminderScheduler = get(),
+            calendarTaskRepository = get(),
+            calendarEventRepository = get(),
+            calendarItemsSource = get(),
+            taskToEventConverter = get(),
             settingsManager = get(),
             spaceRepository = get(),
             peopleRepository = get()
@@ -531,6 +638,7 @@ val sharedModule = module {
     viewModel {
         com.emberr.presentation.people.PeopleViewModel(
             peopleRepository = get(),
+            calendarItemsSource = get(),
             contactImporter = get(),
             appScope = get(named("AppScope"))
         )
@@ -539,6 +647,7 @@ val sharedModule = module {
         com.emberr.presentation.people.PersonViewModel(
             personNoteId = parameters.get(),
             peopleRepository = get(),
+            calendarItemsSource = get(),
             noteRepository = get(),
             appScope = get(named("AppScope"))
         )
@@ -566,12 +675,13 @@ val sharedModule = module {
             categoryDao = get(),
             propertyTagDao = get(),
             customPropertyDao = get(),
-            calendarEventExceptionDao = get(),
+            taskOccurrenceChangeDao = get(),
             spaceDao = get(),
             spaceRepository = get(),
             settingsManager = get(),
             mediaStorageHelper = get(),
             noteRepository = get(),
+            calendarTaskRepository = get(),
             selfHostDeletedNoteDao = get(),
             chatSessionDao = get(),
             selfHostDeletedApiConfigDao = get(),
@@ -582,7 +692,9 @@ val sharedModule = module {
             mediaReferenceIndex = get(),
             canvasRepository = get(),
             syncNetworkRule = get(),
-            credentialVault = get()
+            credentialVault = get(),
+            calendarEventRepository = get(),
+            taskToEventConverter = get()
         )
     }
     single {
@@ -678,7 +790,7 @@ val sharedModule = module {
             categoryDao = get(),
             propertyTagDao = get(),
             customPropertyDao = get(),
-            calendarEventExceptionDao = get(),
+            taskOccurrenceChangeDao = get(),
             selfHostDeletedApiConfigDao = get(),
             aiSettingsRepository = get(),
             bookmarkCategoryOrderStore = get(),
@@ -694,6 +806,14 @@ val sharedModule = module {
             cloudItemDao = get(),
             chatSessionDao = get(),
             spaceRepository = get()
+        )
+    }
+    single {
+        CloudCalendarEventSync(
+            apiClient = get(),
+            itemKeyManager = get(),
+            cloudItemDao = get(),
+            calendarEventRepository = get()
         )
     }
     single { CloudMediaFileTransfer(apiClient = get(), blobTransfer = get(), mediaCrypto = get()) }
@@ -721,7 +841,10 @@ val sharedModule = module {
             selfHostDeletedNoteDao = get(),
             categoryDao = get(),
             propertyTagDao = get(),
-            customPropertyDao = get()
+            customPropertyDao = get(),
+            taskOccurrenceChangeDao = get(),
+            blockDao = get(),
+            calendarEventRepository = get()
         )
     }
     single {
@@ -741,9 +864,12 @@ val sharedModule = module {
             folderDao = get(),
             spaceRepository = get(),
             noteRepository = get(),
+            calendarTaskRepository = get(),
+            taskToEventConverter = get(),
             noteSync = get(),
             listSync = get(),
             chatSync = get(),
+            eventSync = get(),
             mediaSync = get(),
             localChanges = get(),
             selfHostConnectionState = get(),

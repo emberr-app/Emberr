@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.TextAlignment
-import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.property.labelResource
 import com.emberr.presentation.shared.editor.formatting.BackgroundFormatName
@@ -248,8 +248,8 @@ fun rememberSlashMenuLabels(): SlashMenuLabels {
 
 @Composable
 fun rememberCustomProperties(): List<CustomPropertyEntity> {
-    val noteRepository = koinInject<NoteRepository>()
-    val customProperties by remember(noteRepository) { noteRepository.getCustomProperties() }
+    val propertyRepository = koinInject<PropertyRepository>()
+    val customProperties by remember(propertyRepository) { propertyRepository.getCustomProperties() }
         .collectAsState(initial = emptyList())
     return customProperties
 }

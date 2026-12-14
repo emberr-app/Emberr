@@ -55,7 +55,7 @@ class IcsEventMapperTest {
         )
 
         assertEquals(LocalDate(2026, 11, 10), standup.startDate)
-        assertEquals(berlinTimestamp(2026, 11, 10, 10, 0), standup.reminderTimestamp)
+        assertEquals(berlinTimestamp(2026, 11, 10, 10, 0), standup.startTimestamp)
         assertEquals(60, standup.durationMinutes)
         assertEquals(
             RecurrenceRule(RecurrenceFrequency.MONTHLY, untilDateString = "2027-06-30", monthlyKind = MonthlyRepeatKind.WEEKDAY_POSITION),
@@ -65,8 +65,8 @@ class IcsEventMapperTest {
         assertEquals(listOf(LocalDate(2026, 12, 8)), standup.cancelledOccurrenceDates)
         val movedStandup = standup.changedOccurrences.single()
         assertEquals(LocalDate(2027, 1, 12), movedStandup.occurrenceDate)
-        assertEquals("Team standup (moved)", movedStandup.text)
-        assertEquals(berlinTimestamp(2027, 1, 12, 15, 0), movedStandup.reminderTimestamp)
+        assertEquals("Team standup (moved)", movedStandup.title)
+        assertEquals(berlinTimestamp(2027, 1, 12, 15, 0), movedStandup.startTimestamp)
 
         assertEquals(LocalDate(2026, 12, 24), holiday.startDate)
         assertEquals(AllDaySpan(lengthInDays = 3, isReminderOn = false), holiday.allDay)
@@ -109,7 +109,7 @@ class IcsEventMapperTest {
         )
 
         val (checkup, rent, classes) = events
-        assertEquals(listOf("Checkup", "Pay rent", "Spanish class"), events.map { it.text })
+        assertEquals(listOf("Checkup", "Pay rent", "Spanish class"), events.map { it.title })
 
         assertEquals("Health", checkup.categoryName)
         assertEquals(30, checkup.durationMinutes)
@@ -152,8 +152,8 @@ class IcsEventMapperTest {
         )
 
         assertEquals(AllDaySpan(lengthInDays = 1, isReminderOn = true), party.allDay)
-        assertEquals(berlinTimestamp(2026, 12, 5, 8, 0), party.reminderTimestamp)
+        assertEquals(berlinTimestamp(2026, 12, 5, 8, 0), party.startTimestamp)
         assertEquals(AllDaySpan(lengthInDays = 1, isReminderOn = true), trip.allDay)
-        assertEquals(berlinTimestamp(2026, 12, 10, 9, 0), trip.reminderTimestamp)
+        assertEquals(berlinTimestamp(2026, 12, 10, 9, 0), trip.startTimestamp)
     }
 }

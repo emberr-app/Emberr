@@ -3,7 +3,7 @@ package com.emberr.domain.selfhost.sync
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.BlockMergeBaseDao
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.CategoryDao
 import com.emberr.data.local.room.dao.ChatSessionDao
 import com.emberr.data.local.room.dao.FolderDao
@@ -14,7 +14,7 @@ import com.emberr.data.local.room.dao.SelfHostDeletedApiConfigDao
 import com.emberr.data.local.room.dao.SelfHostDeletedNoteDao
 import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
@@ -29,6 +29,9 @@ import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
 import com.emberr.domain.blockposition.byPositionThenBlockId
+import com.emberr.domain.calendar.CalendarEventSyncPayload
+import com.emberr.domain.calendar.TaskToEventConverter
+import com.emberr.domain.calendar.mergeCalendarEventSyncPayloads
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.cloud.account.CloudSignInSignal
 import com.emberr.domain.credentials.CredentialVault
@@ -36,6 +39,8 @@ import com.emberr.domain.model.BookmarkCategoryOrderBySpace
 import com.emberr.domain.model.CredentialKey
 import com.emberr.domain.model.FavoriteNoteOrderBySpace
 import com.emberr.domain.repository.BookmarkCategoryOrderStore
+import com.emberr.domain.repository.CalendarEventRepository
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.NoteContent
@@ -47,7 +52,7 @@ import com.emberr.domain.sync.merge.rememberBlocksBothSidesHave
 import com.emberr.domain.selfhost.merge.mergeApiConfig
 import com.emberr.domain.selfhost.merge.mergeCategories
 import com.emberr.domain.selfhost.merge.mergeCustomProperties
-import com.emberr.domain.selfhost.merge.mergeEventExceptions
+import com.emberr.domain.selfhost.merge.mergeTaskOccurrenceChanges
 import com.emberr.domain.selfhost.merge.mergeFolders
 import com.emberr.domain.selfhost.merge.mergePropertyTags
 import com.emberr.domain.selfhost.merge.mergeSpaces
@@ -57,6 +62,7 @@ import com.emberr.domain.selfhost.translation.NoteJsonCompiler
 import com.emberr.domain.selfhost.translation.NoteJsonParser
 import com.emberr.domain.selfhost.translation.NotePayloadSyncException
 import com.emberr.domain.selfhost.webdav.JsonDownloadIfChanged
+import com.emberr.domain.selfhost.webdav.WEBDAV_REQUESTS_ALLOWED_AT_ONCE_PER_SERVER
 import com.emberr.domain.selfhost.webdav.WebDavConfigurationException
 import com.emberr.domain.selfhost.webdav.WebDavConflictException
 import com.emberr.domain.selfhost.webdav.WebDavDecryptionException
@@ -77,7 +83,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -87,13 +95,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import okio.ByteString.Companion.encodeUtf8
 
 sealed class SelfHostSyncResult {
     data class Success(val notesSynced: Int, val conflicts: Int, val notesNotSynced: Int = 0) : SelfHostSyncResult()
@@ -103,6 +114,9 @@ sealed class SelfHostSyncResult {
     data object WaitingForAllowedNetwork : SelfHostSyncResult()
     data object Cancelled : SelfHostSyncResult()
 }
+
+private typealias RunEventMergeUnderSyncLock =
+    suspend (mergeAndApply: suspend () -> CalendarEventSyncPayload) -> CalendarEventSyncPayload?
 
 internal enum class ReconcileOutcome { SYNCED, CONFLICT_SKIPPED, LOCK_BUSY, UNCHANGED, BROKEN_NOTE }
 
@@ -129,12 +143,13 @@ class SelfHostSyncEngine(
     private val categoryDao: CategoryDao,
     private val propertyTagDao: PropertyTagDao,
     private val customPropertyDao: CustomPropertyDao,
-    private val calendarEventExceptionDao: CalendarEventExceptionDao,
+    private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
     private val spaceDao: SpaceDao,
     private val spaceRepository: SpaceRepository,
     private val settingsManager: SettingsManager,
     private val mediaStorageHelper: MediaStorageHelper,
     private val noteRepository: NoteRepository,
+    private val calendarTaskRepository: CalendarTaskRepository,
     private val selfHostDeletedNoteDao: SelfHostDeletedNoteDao,
     private val chatSessionDao: ChatSessionDao,
     private val selfHostDeletedApiConfigDao: SelfHostDeletedApiConfigDao,
@@ -145,7 +160,9 @@ class SelfHostSyncEngine(
     private val mediaReferenceIndex: MediaReferenceIndex,
     private val canvasRepository: CanvasRepository,
     private val syncNetworkRule: SyncNetworkRule,
-    private val credentialVault: CredentialVault
+    private val credentialVault: CredentialVault,
+    private val calendarEventRepository: CalendarEventRepository,
+    private val taskToEventConverter: TaskToEventConverter
 ) {
 
     private val database by lazyDatabase
@@ -179,6 +196,7 @@ class SelfHostSyncEngine(
         const val MAX_MANIFEST_UPLOAD_RETRIES = 3
         const val MAX_NOTE_UPLOAD_RETRIES = 2
         const val PROGRESS_REPORT_STEP_BYTES = 256L * 1024
+        const val MAX_EVENT_FILES_IN_FLIGHT = WEBDAV_REQUESTS_ALLOWED_AT_ONCE_PER_SERVER
         val SYNC_LOCK_MAX_WAIT = 10.seconds
         val LIST_FILE_PATHS = listOf(
             WebDavSyncPaths.SPACES_FILE,
@@ -186,7 +204,7 @@ class SelfHostSyncEngine(
             WebDavSyncPaths.CATEGORIES_FILE,
             WebDavSyncPaths.PROPERTY_TAGS_FILE,
             WebDavSyncPaths.CUSTOM_PROPERTIES_FILE,
-            WebDavSyncPaths.EVENT_EXCEPTIONS_FILE,
+            WebDavSyncPaths.TASK_OCCURRENCE_CHANGES_FILE,
             WebDavSyncPaths.API_CONFIGS_FILE,
             WebDavSyncPaths.BOOKMARK_CATEGORY_ORDER_FILE,
             WebDavSyncPaths.FAVORITE_NOTE_ORDER_FILE,
@@ -831,8 +849,8 @@ class SelfHostSyncEngine(
             if (withSyncLock { reconcileCustomProperties() } == null) {
                 SelfHostSyncLog.d("TextSync: custom properties skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
             }
-            if (withSyncLock { reconcileEventExceptions() } == null) {
-                SelfHostSyncLog.d("TextSync: event exceptions skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
+            if (withSyncLock { reconcileTaskOccurrenceChanges() } == null) {
+                SelfHostSyncLog.d("TextSync: task occurrence changes skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
             }
             if (withSyncLock { reconcileApiConfigs() } == null) {
                 SelfHostSyncLog.d("TextSync: api configs skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
@@ -847,7 +865,6 @@ class SelfHostSyncEngine(
                 SelfHostSyncLog.d("TextSync: chat sessions skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
                 manifest.entries.filter { it.entryType == SelfHostEntryType.CHAT_SESSION }
             }
-
             val accountMerge = try {
                 withSyncLock { noteRepository.mergeDailyNotesAndCategoriesIntoAccountWhileSyncLockHeld() }.also { merge ->
                     if (merge == null) SelfHostSyncLog.d("TextSync: account merge skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
@@ -858,6 +875,9 @@ class SelfHostSyncEngine(
                 SelfHostSyncLog.e("TextSync: merging daily notes and categories into the account space failed, will retry next cycle", cause)
                 null
             }
+            taskToEventConverter.convertImportedTasks()
+            calendarTaskRepository.moveFirstDayDoneStateOntoTaskBlocks()
+            val calendarEventEntries = reconcileCalendarEvents(manifest) { mergeAndApply -> withSyncLock(mergeAndApply) }
             if (accountMerge?.categoriesChanged == true && withSyncLock { reconcileCategories() } == null) {
                 SelfHostSyncLog.d("TextSync: merged categories skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
             }
@@ -916,6 +936,7 @@ class SelfHostSyncEngine(
                     previousManifest = latestManifest,
                     noteIdsStillWaitingToUpload = noteIdsStillWaitingToUpload,
                     chatSessionEntries = chatSessionEntries,
+                    calendarEventEntries = calendarEventEntries,
                     oldSpaceDailyVersionsMergedHere = oldSpaceDailyVersionsMergedHere,
                     previousManifestEtag = latestManifestEtag
                 )
@@ -1066,47 +1087,47 @@ class SelfHostSyncEngine(
         }
     }
 
-    private suspend fun reconcileEventExceptions() {
+    private suspend fun reconcileTaskOccurrenceChanges() {
         try {
-            val localExceptions = calendarEventExceptionDao.getExceptionsModifiedSince(0L)
-            if (listFileSyncMemory.isAlreadyInSync(WebDavSyncPaths.EVENT_EXCEPTIONS_FILE, localExceptions.toSet())) {
-                SelfHostSyncLog.d("EventExceptionSync: unchanged on this device and the server, skipped")
+            val localTaskOccurrenceChanges = taskOccurrenceChangeDao.getChangesModifiedSinceIncludingDeleted(0L)
+            if (listFileSyncMemory.isAlreadyInSync(WebDavSyncPaths.TASK_OCCURRENCE_CHANGES_FILE, localTaskOccurrenceChanges.toSet())) {
+                SelfHostSyncLog.d("TaskOccurrenceChangeSync: unchanged on this device and the server, skipped")
                 return
             }
             val remoteJsonWithEtag =
-                webDavSyncClient.downloadAndDecryptJsonWithEtag(WebDavSyncPaths.EVENT_EXCEPTIONS_FILE)
+                webDavSyncClient.downloadAndDecryptJsonWithEtag(WebDavSyncPaths.TASK_OCCURRENCE_CHANGES_FILE)
             val remoteJson = remoteJsonWithEtag?.first
-            val remoteExceptions = remoteJson
-                ?.let { collectionJson.decodeFromString(ListSerializer(CalendarEventExceptionEntity.serializer()), it) }
+            val remoteTaskOccurrenceChanges = remoteJson
+                ?.let { collectionJson.decodeFromString(ListSerializer(TaskOccurrenceChangeEntity.serializer()), it) }
                 .orEmpty()
 
-            val mergedList = mergeEventExceptions(localExceptions, remoteExceptions)
-            mergedList.forEach { calendarEventExceptionDao.upsert(it) }
+            val mergedList = mergeTaskOccurrenceChanges(localTaskOccurrenceChanges, remoteTaskOccurrenceChanges)
+            mergedList.forEach { taskOccurrenceChangeDao.upsert(it) }
 
-            val needsUpload = mergedList.toSet() != remoteExceptions.toSet()
+            val needsUpload = mergedList.toSet() != remoteTaskOccurrenceChanges.toSet()
             if (needsUpload) {
                 webDavSyncClient.uploadEncryptedJson(
-                    WebDavSyncPaths.EVENT_EXCEPTIONS_FILE,
+                    WebDavSyncPaths.TASK_OCCURRENCE_CHANGES_FILE,
                     collectionJson.encodeToString(
-                        ListSerializer(CalendarEventExceptionEntity.serializer()),
+                        ListSerializer(TaskOccurrenceChangeEntity.serializer()),
                         mergedList
                     ),
                     remoteJsonWithEtag?.second
                 )
             }
             listFileSyncMemory.rememberIfNothingChanged(
-                path = WebDavSyncPaths.EVENT_EXCEPTIONS_FILE,
+                path = WebDavSyncPaths.TASK_OCCURRENCE_CHANGES_FILE,
                 downloaded = remoteJsonWithEtag,
-                localState = localExceptions.toSet(),
-                changedNothing = !needsUpload && mergedList.toSet() == localExceptions.toSet()
+                localState = localTaskOccurrenceChanges.toSet(),
+                changedNothing = !needsUpload && mergedList.toSet() == localTaskOccurrenceChanges.toSet()
             )
-            SelfHostSyncLog.d("EventExceptionSync: complete, ${mergedList.size} occurrence override(s) reconciled")
+            SelfHostSyncLog.d("TaskOccurrenceChangeSync: complete, ${mergedList.size} task occurrence change(s) reconciled")
         } catch (cause: WebDavConflictException) {
-            SelfHostSyncLog.d("EventExceptionSync: remote event_exceptions.json changed concurrently, will retry next cycle")
+            SelfHostSyncLog.d("TaskOccurrenceChangeSync: remote event_exceptions.json changed concurrently, will retry next cycle")
         } catch (cause: CancellationException) {
             throw cause
         } catch (cause: Exception) {
-            SelfHostSyncLog.e("EventExceptionSync: failed to sync event exceptions: ${cause.message}", cause)
+            SelfHostSyncLog.e("TaskOccurrenceChangeSync: failed to sync task occurrence changes: ${cause.message}", cause)
         }
     }
 
@@ -1537,6 +1558,105 @@ class SelfHostSyncEngine(
         isDeleted = session.isDeleted
     )
 
+    private suspend fun reconcileCalendarEvents(
+        manifest: SelfHostManifest,
+        withSyncLock: RunEventMergeUnderSyncLock
+    ): List<SelfHostManifestEntry> {
+        val remoteEntriesById = manifest.entries
+            .filter { it.entryType == SelfHostEntryType.EVENT }
+            .associateBy { it.entryId }
+        val localPayloadsById = calendarEventRepository.getEventSyncPayloadsIncludingDeleted().associateBy { it.event.eventId }
+        val candidateIds = remoteEntriesById.keys + localPayloadsById.keys
+
+        val eventFileSlots = Semaphore(MAX_EVENT_FILES_IN_FLIGHT)
+        val eventMergeTurn = Mutex()
+        val entries = coroutineScope {
+            candidateIds.map { eventId ->
+                async {
+                    eventFileSlots.withPermit {
+                        reconcileCalendarEventOrKeepServerEntry(
+                            eventId,
+                            localPayloadsById[eventId],
+                            remoteEntriesById[eventId]
+                        ) { mergeAndApply -> eventMergeTurn.withLock { withSyncLock(mergeAndApply) } }
+                    }
+                }
+            }.awaitAll()
+        }.filterNotNull()
+        SelfHostSyncLog.d("CalendarEventSync: complete, ${entries.size} event(s) reconciled")
+        return entries
+    }
+
+    private suspend fun reconcileCalendarEventOrKeepServerEntry(
+        eventId: String,
+        localPayload: CalendarEventSyncPayload?,
+        remoteEntry: SelfHostManifestEntry?,
+        withSyncLock: RunEventMergeUnderSyncLock
+    ): SelfHostManifestEntry? =
+        try {
+            reconcileCalendarEvent(eventId, localPayload, remoteEntry, withSyncLock)
+        } catch (cause: CancellationException) {
+            throw cause
+        } catch (cause: Exception) {
+            SelfHostSyncLog.e("CalendarEventSync: failed to reconcile $eventId: ${cause.message}", cause)
+            remoteEntry
+        }
+
+    private suspend fun reconcileCalendarEvent(
+        eventId: String,
+        localPayload: CalendarEventSyncPayload?,
+        remoteEntry: SelfHostManifestEntry?,
+        withSyncLock: RunEventMergeUnderSyncLock
+    ): SelfHostManifestEntry? {
+        if (remoteEntry == null) {
+            return localPayload?.let { uploadCalendarEvent(it, ifMatchEtag = null) }
+        }
+        if (localPayload != null && remoteEntry.contentFingerprint == contentFingerprintOf(localPayload)) {
+            return remoteEntry
+        }
+
+        val remoteFile = webDavSyncClient.downloadAndDecryptJsonWithEtag(WebDavSyncPaths.calendarEventPath(eventId))
+        if (remoteFile == null) {
+            return if (localPayload != null) uploadCalendarEvent(localPayload, ifMatchEtag = null) else remoteEntry
+        }
+        val (remoteJson, remoteEtag) = remoteFile
+        val remotePayload = collectionJson.decodeFromString(CalendarEventSyncPayload.serializer(), remoteJson).withEventId(eventId)
+        val mergedPayload = withSyncLock {
+            val currentLocalPayload = calendarEventRepository.getEventSyncPayloadIncludingDeleted(eventId)
+            val merged = if (currentLocalPayload == null) remotePayload else mergeCalendarEventSyncPayloads(currentLocalPayload, remotePayload)
+            calendarEventRepository.applyIncomingEventsWhileSyncLockHeld(listOf(merged.event), merged.changes)
+            merged
+        } ?: run {
+            SelfHostSyncLog.d("CalendarEventSync: $eventId skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
+            return remoteEntry
+        }
+        if (mergedPayload != remotePayload) {
+            uploadCalendarEvent(mergedPayload, remoteEtag)
+        }
+        return calendarEventManifestEntry(mergedPayload)
+    }
+
+    private suspend fun uploadCalendarEvent(payload: CalendarEventSyncPayload, ifMatchEtag: String?): SelfHostManifestEntry {
+        webDavSyncClient.uploadEncryptedJson(
+            WebDavSyncPaths.calendarEventPath(payload.event.eventId),
+            collectionJson.encodeToString(CalendarEventSyncPayload.serializer(), payload),
+            ifMatchEtag
+        )
+        return calendarEventManifestEntry(payload)
+    }
+
+    private fun calendarEventManifestEntry(payload: CalendarEventSyncPayload) = SelfHostManifestEntry(
+        entryId = payload.event.eventId,
+        entryType = SelfHostEntryType.EVENT,
+        spaceId = ACCOUNT_SPACE_ID,
+        updatedAt = payload.newestUpdatedAt(),
+        isDeleted = payload.event.isDeleted,
+        contentFingerprint = contentFingerprintOf(payload)
+    )
+
+    private fun contentFingerprintOf(payload: CalendarEventSyncPayload): String =
+        collectionJson.encodeToString(CalendarEventSyncPayload.serializer(), payload).encodeUtf8().sha256().hex()
+
     private suspend fun reconcileNoteRetryingUploadConflicts(
         candidateId: String,
         remoteEntry: SelfHostManifestEntry?
@@ -1896,6 +2016,7 @@ class SelfHostSyncEngine(
         previousManifest: SelfHostManifest,
         noteIdsStillWaitingToUpload: Set<String> = emptySet(),
         chatSessionEntries: List<SelfHostManifestEntry> = emptyList(),
+        calendarEventEntries: List<SelfHostManifestEntry> = emptyList(),
         oldSpaceDailyVersionsMergedHere: Map<String, Long> = emptyMap(),
         previousManifestEtag: String? = null,
         attempt: Int = 0
@@ -1945,7 +2066,7 @@ class SelfHostSyncEngine(
 
         val preservedMediaEntries = previousManifest.entries.filter { it.entryType == SelfHostEntryType.MEDIA }
         val newManifest = SelfHostManifest(
-            entries = noteManifestEntries.entries + preservedMediaEntries + chatSessionEntries
+            entries = noteManifestEntries.entries + preservedMediaEntries + chatSessionEntries + calendarEventEntries
         )
         if (newManifest.isAlreadySavedAs(previousManifest)) {
             SelfHostSyncLog.d("TextSync: manifest unchanged, not uploading it")
@@ -1968,6 +2089,7 @@ class SelfHostSyncEngine(
                 freshManifest,
                 noteIdsStillWaitingToUpload,
                 chatSessionEntries,
+                calendarEventEntries,
                 oldSpaceDailyVersionsMergedHere,
                 freshEtag,
                 attempt + 1

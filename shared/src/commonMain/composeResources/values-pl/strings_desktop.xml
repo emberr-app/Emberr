@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Zamknij panel</string>
     <string name="desktop_close_this_screen">Zamknij ten ekran</string>
     <string name="desktop_drag_to_swap_screens">Przeciągnij, aby zamienić ekrany</string>
-    <string name="desktop_search_no_match">Brak notatek, wydarzeń i osób pasujących do „%1$s”</string>
+    <string name="desktop_search_no_match">Brak notatek, wydarzeń, zadań i osób pasujących do „%1$s”</string>
     <string name="desktop_hide_sidebar">Ukryj pasek boczny</string>
     <string name="desktop_collapse_sidebar">Zwiń pasek boczny</string>
     <string name="desktop_select_a_note">Wybierz notatkę z paska bocznego</string>

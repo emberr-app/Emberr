@@ -183,7 +183,7 @@
     <string name="editor_callout_type_example">उदाहरण</string>
     <string name="editor_callout_type_quote">उद्धरण</string>
     <string name="editor_callout_foldable">समेटने लायक</string>
-    <string name="editor_untitled_event">बिना शीर्षक इवेंट</string>
+    <string name="editor_untitled_task">बिना शीर्षक काम</string>
     <string name="editor_type_something">कुछ लिखें...</string>
     <string name="editor_fold_callout">कॉलआउट समेटें</string>
     <string name="editor_unfold_callout">कॉलआउट खोलें</string>
@@ -272,9 +272,10 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, पूरे दिन</string>
     <string name="editor_reminder_all_day">%1$s, पूरे दिन</string>
     <string name="editor_more_details">और जानकारी</string>
-    <string name="editor_event_options">इवेंट के विकल्प</string>
+    <string name="editor_task_options">काम के विकल्प</string>
     <string name="editor_date">तारीख</string>
     <string name="editor_time">समय</string>
+    <string name="editor_repeat">दोहराएँ</string>
     <string name="editor_full_screen_image">फ़ुल स्क्रीन इमेज</string>
     <string name="editor_download">डाउनलोड करें</string>
     <string name="editor_open_link_title_case">लिंक खोलें</string>

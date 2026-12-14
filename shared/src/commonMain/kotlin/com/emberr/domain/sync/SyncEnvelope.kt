@@ -12,13 +12,18 @@ enum class SyncType {
     CATEGORY,
     PROPERTY_TAG,
     CUSTOM_PROPERTY,
+    // Carries task occurrence changes (one day of a repeating to-do). It keeps its pre-1.3.3 name
+    // because unapplied_sync_changes saves this name as its key and inside the saved envelope, so
+    // renaming it would strand changes saved by older versions. It is not a calendar event type.
     EVENT_EXCEPTION,
     NOTE_TOMBSTONE,
     CHAT_SESSION,
     EXTERNAL_API_CONFIG,
     BOOKMARK_CATEGORY_ORDER,
     FAVORITE_NOTE_ORDER,
-    CREDENTIAL_KEY
+    CREDENTIAL_KEY,
+    EVENT,
+    EVENT_CHANGE
 }
 
 // Carries a permanent (Trash "delete forever", or folder delete) note deletion over the LAN

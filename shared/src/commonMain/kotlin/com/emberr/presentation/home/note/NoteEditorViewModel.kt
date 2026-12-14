@@ -10,7 +10,9 @@ import com.emberr.domain.database.withDatabasesAsTables
 import com.emberr.domain.model.*
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.movie.withWatchlistsExpanded
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.export.MarkdownAttachment
 import com.emberr.domain.util.export.ExportedCanvas
@@ -43,6 +45,8 @@ import org.jetbrains.compose.resources.getString
 @OptIn(ExperimentalCoroutinesApi::class)
 class NoteEditorViewModel(
     repository: NoteRepository,
+    calendarTaskRepository: CalendarTaskRepository,
+    propertyRepository: PropertyRepository,
     mediaStorageHelper: MediaStorageHelper,
     webImageFetcher: WebImageFetcher,
     reminderScheduler: ReminderScheduler,
@@ -53,7 +57,7 @@ class NoteEditorViewModel(
     peopleRepository: PeopleRepository,
     private val canvasRepository: CanvasRepository,
     preloadedNote: PreloadedNote? = null
-) : BaseEditorViewModel(repository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
+) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()

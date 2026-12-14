@@ -5,7 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.presentation.shared.components.EmberrColorSwatch
 import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
 import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.stateIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-class PropertyTagColorStore(repository: NoteRepository, appScope: CoroutineScope) {
+class PropertyTagColorStore(repository: PropertyRepository, appScope: CoroutineScope) {
     val colorNamesByTag: StateFlow<Map<String, String>> = repository.getAllPropertyTags()
         .map { tags ->
             tags.mapNotNull { tag -> tag.colorName?.let { colorName -> propertyTagColorKey(tag.propertyKey, tag.name) to colorName } }.toMap()

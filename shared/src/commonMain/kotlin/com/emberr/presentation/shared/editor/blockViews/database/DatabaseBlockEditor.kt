@@ -65,6 +65,7 @@ import com.emberr.domain.model.withCustomPropertyRemoved
 import com.emberr.domain.model.withCustomPropertyRenamed
 import com.emberr.domain.model.withDateRange
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import kotlinx.coroutines.CancellationException
@@ -121,6 +122,7 @@ sealed interface DatabaseSettingsState {
 @Stable
 class DatabaseBlockEditor(
     private val repository: NoteRepository,
+    private val propertyRepository: PropertyRepository,
     private val appScope: CoroutineScope,
     private val host: DatabaseBlockHost
 ) {
@@ -374,7 +376,7 @@ class DatabaseBlockEditor(
         host.changeDatabaseBlock(blockId) { it.withNumberFormat(column, format) }
     }
 
-    fun savedTagsOf(tagPoolKey: String): Flow<List<PropertyTagEntity>> = repository.getPropertyTags(tagPoolKey)
+    fun savedTagsOf(tagPoolKey: String): Flow<List<PropertyTagEntity>> = propertyRepository.getPropertyTags(tagPoolKey)
 
     fun addRow(blockId: String) {
         val databaseBlock = host.findDatabaseBlock(blockId) ?: return
@@ -451,19 +453,19 @@ class DatabaseBlockEditor(
 
     fun addGroupOption(tagPoolKey: String, name: String) {
         writeInOrder {
-            repository.createPropertyTag(tagPoolKey, name)
+            propertyRepository.createPropertyTag(tagPoolKey, name)
         }
     }
 
     fun reorderGroupOptions(tagPoolKey: String, orderedNames: List<String>) {
         writeInOrder {
-            repository.reorderPropertyTags(tagPoolKey, orderedNames)
+            propertyRepository.reorderPropertyTags(tagPoolKey, orderedNames)
         }
     }
 
     fun setGroupOptionColor(tagPoolKey: String, name: String, colorName: String?) {
         writeInOrder {
-            repository.setPropertyTagColor(tagPoolKey, name, colorName)
+            propertyRepository.setPropertyTagColor(tagPoolKey, name, colorName)
         }
     }
 
@@ -651,7 +653,7 @@ class DatabaseBlockEditor(
             return
         }
         writeInOrder {
-            val globalProperty = repository.createCustomProperty(cleanedName, valueType)
+            val globalProperty = propertyRepository.createCustomProperty(cleanedName, valueType)
             val property = DatabaseCustomProperty(id = globalProperty.propertyId, name = globalProperty.name, valueType = globalProperty.valueType)
             addPropertyColumn(blockId, property, viewIdToGroupByIt, beforeColumn)
         }
@@ -711,7 +713,7 @@ class DatabaseBlockEditor(
             host.changeDatabaseBlockTogetherWithRows(blockId, rowChanges, historyGeneration) {
                 it.withDatabasePropertyDeleted(propertyId)
             }
-            repository.deleteSavedTagsOf(propertyId)
+            propertyRepository.deleteSavedTagsOf(propertyId)
         }
     }
 
@@ -720,14 +722,14 @@ class DatabaseBlockEditor(
         if (cleanedName.isEmpty()) return
         changeSharedPropertyEverywhere(
             rewriteOpenBlock = { block, now -> block.withCustomPropertyRenamed(propertyId, cleanedName, now) },
-            saveEverywhere = { repository.renameCustomProperty(propertyId, cleanedName) }
+            saveEverywhere = { propertyRepository.renameCustomProperty(propertyId, cleanedName) }
         )
     }
 
     fun deleteSharedProperty(propertyId: String) {
         changeSharedPropertyEverywhere(
             rewriteOpenBlock = { block, now -> block.withCustomPropertyRemoved(propertyId, now) },
-            saveEverywhere = { repository.deleteCustomProperty(propertyId) }
+            saveEverywhere = { propertyRepository.deleteCustomProperty(propertyId) }
         )
     }
 

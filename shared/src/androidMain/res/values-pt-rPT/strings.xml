@@ -8,11 +8,13 @@
     <string name="daily_jot_widget_label">Anota rápido</string>
     <string name="daily_jot_widget_description">Abre a nota diária de hoje e continua a escrever de onde paraste</string>
     <string name="daily_quote_widget_description">A frase de hoje da tua página diária num cartão com gradiente</string>
+    <string name="calendar_agenda_widget_description">O mês ao lado de tudo o que está planeado nele</string>
     <string name="upcoming_events_widget_description">Percorre tudo o que vem aí no teu calendário</string>
     <string name="widget_deleted">Eliminada</string>
     <string name="widget_whats_on_your_mind">Em que estás a pensar?</string>
     <string name="widget_jot_it_down">Anota rápido</string>
-    <string name="widget_open_emberr_to_load_events">Abre o Emberr para carregar os eventos</string>
+    <string name="widget_open_emberr_to_load_calendar">Abre o Emberr para carregar o teu calendário</string>
+    <string name="widget_nothing_planned_this_month">Nada planeado este mês</string>
     <string name="widget_open_emberr_to_load_your_notes">Abre o Emberr para carregar as tuas notas</string>
     <string name="widget_no_notes_yet_tap_to_write_one">Nenhuma nota ainda. Toca para escrever uma.</string>
     <string name="widget_space_deleted_choose_another">Este espaço foi eliminado. Toca para escolher outro</string>

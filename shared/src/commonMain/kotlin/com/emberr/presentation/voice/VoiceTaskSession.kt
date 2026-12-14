@@ -1,7 +1,7 @@
 package com.emberr.presentation.voice
 
-import com.emberr.domain.model.ParsedTask
-import com.emberr.domain.util.task.TaskExtractor
+import com.emberr.domain.tasks.ParsedTask
+import com.emberr.domain.tasks.TaskExtractor
 import com.emberr.domain.util.voice.VoiceRecognizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

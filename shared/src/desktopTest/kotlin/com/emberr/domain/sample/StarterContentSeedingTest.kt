@@ -17,6 +17,8 @@ import com.emberr.domain.database.databaseNoteId
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.repository.NoteRepositoryImpl
+import com.emberr.domain.repository.PropertyRepositoryImpl
+import com.emberr.domain.repository.calendarEventRepositoryWithoutReminders
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.template.DefaultTemplateSeeder
 import com.emberr.domain.template.PREDEFINED_TEMPLATES
@@ -74,23 +76,32 @@ class StarterContentSeedingTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
+    )
+
+    private val propertyRepository = PropertyRepositoryImpl(
+        noteRepository = repository,
+        activeSpaceStore = activeSpaceStore,
+        noteDao = appDatabase.noteDao(),
+        blockDao = appDatabase.blockDao(),
+        propertyTagDao = appDatabase.propertyTagDao(),
+        customPropertyDao = appDatabase.customPropertyDao()
     )
     private val canvasRepository = CanvasRepository(appDatabase.canvasDao(), appDatabase.noteDao())
     private val favoriteNoteOrderStore = FavoriteNoteOrderStore(settings, activeSpaceStore)
 
     private val sampleNotesSeeder = SampleNotesSeeder(
         repository = repository,
+        propertyRepository = propertyRepository,
         settingsManager = settings,
         canvasRepository = canvasRepository,
         canvasViewPositionStore = CanvasViewPositionStore(settings),

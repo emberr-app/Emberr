@@ -11,11 +11,10 @@
     <string name="people_search_people">Шукати людей</string>
     <string name="people_move_to_trash">Перемістити в кошик</string>
     <string name="people_next">Далі</string>
-    <string name="people_untitled_event">Подія без назви</string>
-    <string name="people_no_upcoming_events">Немає майбутніх подій</string>
+    <string name="people_nothing_coming_up">Нічого не заплановано</string>
     <string name="people_selected">Вибрано</string>
     <string name="people_empty_title">Поки немає людей</string>
-    <string name="people_empty_message">Додайте людину, про яку хочете щось пам'ятати. Люди, яких ви додаєте до подій, теж з'являються тут.</string>
+    <string name="people_empty_message">Додайте людину, про яку хочете щось пам'ятати. Люди, яких ви додаєте до подій і завдань, теж з'являються тут.</string>
     <string name="people_new_person">Нова людина</string>
     <string name="people_import_contacts">Імпортувати контакти</string>
     <string name="people_no_one_matches">Ніхто не відповідає «%1$s»</string>
@@ -32,11 +31,11 @@
         <item quantity="many">%1$d людей</item>
         <item quantity="other">%1$d людини</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d подія</item>
-        <item quantity="few">%1$d події</item>
-        <item quantity="many">%1$d подій</item>
-        <item quantity="other">%1$d події</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d елемент</item>
+        <item quantity="few">%1$d елементи</item>
+        <item quantity="many">%1$d елементів</item>
+        <item quantity="other">%1$d елемента</item>
     </plurals>
 
     <string name="people_importing_contacts">Імпорт контактів…</string>
@@ -92,7 +91,7 @@
     <string name="people_meta_next_and_last_seen">Наступна зустріч %1$s · остання %2$s</string>
     <string name="people_meta_next">Наступна зустріч %1$s</string>
     <string name="people_meta_last_seen">Остання зустріч %1$s</string>
-    <string name="people_meta_no_events">Поки немає подій</string>
+    <string name="people_meta_no_items">Поки немає подій чи завдань</string>
     <string name="people_birthday_with_age">%1$s, %2$d · виповнюється %3$d</string>
     <string name="people_all_day">Увесь день</string>
     <string name="people_event_with_names">з %1$s</string>
@@ -123,7 +122,7 @@
     <string name="people_nothing_planned_with">Із %1$s нічого не заплановано</string>
     <string name="people_nothing_planned_with_them">З цією людиною нічого не заплановано</string>
     <string name="people_past">Минулі</string>
-    <string name="people_no_past_events">Немає минулих подій</string>
+    <string name="people_no_past_items">Немає минулих подій чи завдань</string>
     <string name="people_show_fewer">Показати менше</string>
     <string name="people_show_all_count">Показати всі (%1$d)</string>
 

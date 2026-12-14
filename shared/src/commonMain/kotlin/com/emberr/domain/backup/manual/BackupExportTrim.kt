@@ -48,6 +48,7 @@ suspend fun AppDatabase.keepOnlySpacesForExport(
         if (!keepCalendar) {
             dao.deleteNote(ACCOUNT_TASKS_INBOX_NOTE_ID)
             dao.deleteNotes(peopleNoteIds)
+            dao.deleteAllCalendarEvents()
         }
         if (!keepDailyNotes || !keepCalendar) {
             val dailyBlocksToDrop = dao.getBlocksOfDatedDailyNotes(ACCOUNT_SPACE_ID, PINNED_BLOCKS_DATE_STRING).filter { block ->
@@ -64,7 +65,9 @@ suspend fun AppDatabase.keepOnlySpacesForExport(
         dao.deleteCanvasEdgesThatAreDeletedOrHaveNoNote()
         dao.deleteCanvasStrokesThatAreDeletedOrHaveNoNote()
         dao.deleteCalendarTasksThatHaveNoBlock()
-        dao.deleteCalendarEventExceptionsThatHaveNoBlock()
+        dao.deleteTaskOccurrenceChangesThatHaveNoBlock()
+        dao.deleteDeletedCalendarEvents()
+        dao.deleteCalendarEventChangesThatAreDeletedOrHaveNoEvent()
         dao.deleteImageBlocksThatHaveNoBlock()
         dao.deleteDocumentBlocksThatHaveNoBlock()
         dao.deleteBookmarkBlocksThatHaveNoBlock()

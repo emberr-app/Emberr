@@ -38,7 +38,7 @@ import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.EditorEventBus
-import com.emberr.presentation.calendar.EventEditorSheetHost
+import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.presentation.shared.SubNoteOpenMode
@@ -155,11 +155,8 @@ fun DailyEditorPane(
     var subNotePanelId by remember { mutableStateOf<String?>(null) }
     var linkedPersonNoteId by remember { mutableStateOf<String?>(null) }
 
-    // Mirrors DailyScreen: the checkbox row's three-dot menu routes through
-    // EditorActions.onOpenEventOptions, which just parks the target blockId here for
-    // EventEditorSheetHost (below) to resolve into a CalendarEvent and open the sheet.
-    var eventOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
-    var eventOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
+    var taskOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
+    var taskOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
 
     val settingsManager: SettingsManager = koinInject()
     val subNoteOpenModeName by settingsManager.subNoteOpenModeFlow.collectAsState(
@@ -173,9 +170,9 @@ fun DailyEditorPane(
 
     val actions = remember(viewModel, onOpenFile) {
         object : ViewModelEditorActions(viewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
-            override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
-                eventOptionsTargetBlockId = blockId
-                eventOptionsOccurrenceDate = occurrenceDate
+            override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
+                taskOptionsTargetBlockId = blockId
+                taskOptionsOccurrenceDate = occurrenceDate
             }
             override fun onInsertMediaBlock(type: String) {
                 when (type) {
@@ -430,17 +427,18 @@ fun DailyEditorPane(
             PersonView(personNoteId = personNoteId, onDismiss = { linkedPersonNoteId = null })
         }
 
-        EventEditorSheetHost(
-            targetBlockId = eventOptionsTargetBlockId,
-            targetOccurrenceDate = eventOptionsOccurrenceDate,
+        ItemEditorSheetHost(
+            targetItemId = taskOptionsTargetBlockId,
+            targetOccurrenceDate = taskOptionsOccurrenceDate,
             onDismissTarget = {
-                eventOptionsTargetBlockId = null
-                eventOptionsOccurrenceDate = null
+                taskOptionsTargetBlockId = null
+                taskOptionsOccurrenceDate = null
             }
         )
 
         if (pendingRecurringDeletion != null) {
             RecurrenceScopeChooser(
+                isTask = true,
                 onDismiss = { viewModel.dismissRecurringDeletion() },
                 onScopeSelected = { scope -> viewModel.confirmRecurringDeletion(scope) }
             )

@@ -34,11 +34,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.data.local.room.entity.CalendarTaskEntity
-import com.emberr.data.local.room.entity.personNoteIdList
+import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.PersonDetailKind
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.calendar.titleOrUntitled
 import com.emberr.presentation.shared.components.IconTooltip
 import com.emberr.presentation.shared.components.emberrControlContainerColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -66,14 +66,13 @@ import emberr.shared.generated.resources.people_copy
 import emberr.shared.generated.resources.people_details
 import emberr.shared.generated.resources.people_message
 import emberr.shared.generated.resources.people_more_details
-import emberr.shared.generated.resources.people_no_past_events
+import emberr.shared.generated.resources.people_no_past_items
 import emberr.shared.generated.resources.people_nothing_planned_with
 import emberr.shared.generated.resources.people_nothing_planned_with_them
 import emberr.shared.generated.resources.people_open
 import emberr.shared.generated.resources.people_past
 import emberr.shared.generated.resources.people_show_all_count
 import emberr.shared.generated.resources.people_show_fewer
-import emberr.shared.generated.resources.people_untitled_event
 import emberr.shared.generated.resources.people_upcoming
 import emberr.shared.generated.resources.people_write_email
 import kotlinx.datetime.LocalDate
@@ -83,8 +82,8 @@ import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.domain.util.time.shortMonthName
 
-internal const val PAST_EVENTS_SHOWN_BEFORE_SHOW_ALL = 3
-private const val PAST_EVENT_ALPHA = 0.6f
+internal const val PAST_ITEMS_SHOWN_BEFORE_SHOW_ALL = 3
+private const val PAST_ITEM_ALPHA = 0.6f
 private const val DETAIL_HEADING_ALPHA = 0.6f
 
 internal val PersonCardShape = RoundedCornerShape(12.dp)
@@ -99,7 +98,7 @@ private val DetailHeadingIconSize = 14.dp
 private val ChoiceChipShape = RoundedCornerShape(8.dp)
 private val ChoiceChipHorizontalPadding = 10.dp
 private val ChoiceChipVerticalPadding = 5.dp
-private val EventDividerStart = 70.dp
+private val CalendarItemDividerStart = 70.dp
 
 @Composable
 internal fun personPageColor(): Color = MaterialTheme.colorScheme.background
@@ -396,7 +395,7 @@ internal fun kindIcon(kind: PersonDetailKind): Painter = painterResource(
     }
 )
 
-internal class PersonEventRowLook(
+internal class PersonCalendarItemRowLook(
     val namesByPersonNoteId: Map<String, String>,
     val categoryColorsById: Map<String, Color>,
     val shownPersonNoteId: String
@@ -404,10 +403,10 @@ internal class PersonEventRowLook(
 
 @Composable
 internal fun PersonUpcomingSection(
-    upcoming: List<CalendarTaskEntity>,
+    upcoming: List<CalendarItem>,
     firstName: String?,
-    look: PersonEventRowLook,
-    onOpenEvent: (CalendarTaskEntity) -> Unit
+    look: PersonCalendarItemRowLook,
+    onOpenCalendarItem: (CalendarItem) -> Unit
 ) {
     Column {
         PersonSectionHeader(title = stringResource(Res.string.people_upcoming), count = upcoming.size)
@@ -421,14 +420,14 @@ internal fun PersonUpcomingSection(
                     }
                 )
             }
-            upcoming.forEachIndexed { index, event ->
-                if (index > 0) CardRowDivider(start = EventDividerStart)
-                PersonEventRow(
-                    event = event,
+            upcoming.forEachIndexed { index, item ->
+                if (index > 0) CardRowDivider(start = CalendarItemDividerStart)
+                PersonCalendarItemRow(
+                    item = item,
                     look = look,
                     isSoonest = index == 0,
                     isPast = false,
-                    onClick = { onOpenEvent(event) }
+                    onClick = { onOpenCalendarItem(item) }
                 )
             }
         }
@@ -437,28 +436,28 @@ internal fun PersonUpcomingSection(
 
 @Composable
 internal fun PersonPastSection(
-    past: List<CalendarTaskEntity>,
+    past: List<CalendarItem>,
     showsAll: Boolean,
     onShowsAllChange: (Boolean) -> Unit,
-    look: PersonEventRowLook,
-    onOpenEvent: (CalendarTaskEntity) -> Unit
+    look: PersonCalendarItemRowLook,
+    onOpenCalendarItem: (CalendarItem) -> Unit
 ) {
-    val shownEvents = if (showsAll) past else past.take(PAST_EVENTS_SHOWN_BEFORE_SHOW_ALL)
+    val shownItems = if (showsAll) past else past.take(PAST_ITEMS_SHOWN_BEFORE_SHOW_ALL)
     Column {
         PersonSectionHeader(title = stringResource(Res.string.people_past), count = past.size)
         PersonCard {
-            if (past.isEmpty()) CardEmptyLine(stringResource(Res.string.people_no_past_events))
-            shownEvents.forEachIndexed { index, event ->
-                if (index > 0) CardRowDivider(start = EventDividerStart)
-                PersonEventRow(
-                    event = event,
+            if (past.isEmpty()) CardEmptyLine(stringResource(Res.string.people_no_past_items))
+            shownItems.forEachIndexed { index, item ->
+                if (index > 0) CardRowDivider(start = CalendarItemDividerStart)
+                PersonCalendarItemRow(
+                    item = item,
                     look = look,
                     isSoonest = false,
                     isPast = true,
-                    onClick = { onOpenEvent(event) }
+                    onClick = { onOpenCalendarItem(item) }
                 )
             }
-            if (past.size > PAST_EVENTS_SHOWN_BEFORE_SHOW_ALL) {
+            if (past.size > PAST_ITEMS_SHOWN_BEFORE_SHOW_ALL) {
                 CardRowDivider(start = 0.dp)
                 Text(
                     text = if (showsAll) stringResource(Res.string.people_show_fewer) else stringResource(Res.string.people_show_all_count, past.size),
@@ -477,14 +476,14 @@ internal fun PersonPastSection(
 }
 
 @Composable
-private fun PersonEventRow(
-    event: CalendarTaskEntity,
-    look: PersonEventRowLook,
+private fun PersonCalendarItemRow(
+    item: CalendarItem,
+    look: PersonCalendarItemRowLook,
     isSoonest: Boolean,
     isPast: Boolean,
     onClick: () -> Unit
 ) {
-    val otherPeopleNames = event.personNoteIdList()
+    val otherPeopleNames = item.personNoteIds
         .filter { personNoteId -> personNoteId != look.shownPersonNoteId }
         .mapNotNull { personNoteId -> look.namesByPersonNoteId[personNoteId] }
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
@@ -492,12 +491,12 @@ private fun PersonEventRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .then(if (isPast) Modifier.alpha(PAST_EVENT_ALPHA) else Modifier)
+            .then(if (isPast) Modifier.alpha(PAST_ITEM_ALPHA) else Modifier)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        eventDate(event)?.let { date ->
-            EventDateTile(date = date, isHighlighted = isSoonest)
+        itemDate(item)?.let { date ->
+            CalendarItemDateTile(date = date, isHighlighted = isSoonest)
             Spacer(modifier = Modifier.width(14.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -506,11 +505,11 @@ private fun PersonEventRow(
                     modifier = Modifier
                         .size(CategoryDotSize)
                         .clip(CircleShape)
-                        .background(event.categoryId?.let { look.categoryColorsById[it] } ?: MaterialTheme.colorScheme.outline)
+                        .background(item.categoryId?.let { look.categoryColorsById[it] } ?: MaterialTheme.colorScheme.outline)
                 )
                 Spacer(modifier = Modifier.width(7.dp))
                 Text(
-                    text = event.text.ifBlank { stringResource(Res.string.people_untitled_event) },
+                    text = item.titleOrUntitled(),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -518,7 +517,7 @@ private fun PersonEventRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            val timeLine = eventTimeLine(event, otherPeopleNames, usesTwentyFourHourClock)
+            val timeLine = itemTimeLine(item, otherPeopleNames, usesTwentyFourHourClock)
             if (timeLine.isNotEmpty()) {
                 Text(
                     text = timeLine,
@@ -539,7 +538,7 @@ private fun PersonEventRow(
 }
 
 @Composable
-private fun EventDateTile(date: LocalDate, isHighlighted: Boolean) {
+private fun CalendarItemDateTile(date: LocalDate, isHighlighted: Boolean) {
     val smallStyle = MaterialTheme.typography.labelSmall.let { style -> style.copy(lineHeight = style.fontSize) }
     val dayStyle = MaterialTheme.typography.titleLarge.let { style -> style.copy(lineHeight = style.fontSize) }
     Column(
