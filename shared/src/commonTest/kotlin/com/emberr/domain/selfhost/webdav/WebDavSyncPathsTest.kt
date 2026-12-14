@@ -17,6 +17,11 @@ class WebDavSyncPathsTest {
     }
 
     @Test
+    fun taskOccurrenceChangesFileKeepsItsOldNameSoExistingServersStillReadIt() {
+        assertEquals("/emberr_sync/event_exceptions.json", WebDavSyncPaths.TASK_OCCURRENCE_CHANGES_FILE)
+    }
+
+    @Test
     fun eachKindOfRecordGetsItsOwnPrefixedEncryptedFile() {
         assertEquals("/emberr_sync/notes/note_note-1.enc", WebDavSyncPaths.notePath("note-1"))
         assertEquals(
@@ -25,6 +30,7 @@ class WebDavSyncPathsTest {
         )
         assertEquals("/emberr_sync/media/img_media-1/", WebDavSyncPaths.mediaFolderPath("media-1"))
         assertEquals("/emberr_sync/chat_sessions/chat_chat-1.enc", WebDavSyncPaths.chatSessionPath("chat-1"))
+        assertEquals("/emberr_sync/calendar_events/event_event-1.enc", WebDavSyncPaths.calendarEventPath("event-1"))
     }
 
     @Test

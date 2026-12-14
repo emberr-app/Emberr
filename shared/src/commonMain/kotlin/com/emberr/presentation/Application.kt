@@ -36,7 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.util.eventbus.AiEventBus
-import com.emberr.domain.util.eventbus.WidgetCalendarEventBus
+import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -219,7 +219,7 @@ fun EmberrApp(
     val searchViewModel: SearchViewModel = koinViewModel()
     val searchQuery by searchViewModel.query.collectAsState()
     val searchResults by searchViewModel.results.collectAsState()
-    val eventSearchResults by searchViewModel.eventResults.collectAsState()
+    val calendarItemSearchResults by searchViewModel.calendarItemResults.collectAsState()
     val personSearchResults by searchViewModel.personResults.collectAsState()
     var openedPersonNoteId by remember { mutableStateOf<String?>(null) }
     val openHomeInPlaceOfFirstNote: () -> Unit = {
@@ -775,10 +775,24 @@ fun EmberrApp(
                                 )
                             }
                         ) {
+                            val sourceNoteScope = rememberCoroutineScope()
                             com.emberr.presentation.calendar.CalendarScreen(
                                 onNavigateBack = { navController.popBackStack() },
-                                onOpenSourceNote = { event ->
-                                    navController.navigate(Screen.Note.createRoute(event.noteId))
+                                onOpenSourceNote = { task ->
+                                    val noteId = task.taskNoteId
+                                    if (noteId != null && task.taskSource == com.emberr.data.local.room.entity.TaskSource.DAILY) {
+                                        sourceNoteScope.launch {
+                                            val dailyDateString = runCatching { noteRepository.getNoteById(noteId)?.dateString }.getOrNull()
+                                            if (dailyDateString != null) {
+                                                navController.navigate(Screen.Daily.createRoute(dailyDateString)) {
+                                                    popUpTo(navController.graph.id) { inclusive = true }
+                                                    launchSingleTop = true
+                                                }
+                                            }
+                                        }
+                                    } else if (noteId != null) {
+                                        navController.navigate(Screen.Note.createRoute(noteId))
+                                    }
                                 }
                             )
                         }
@@ -1399,7 +1413,7 @@ fun EmberrApp(
                             SearchResultsList(
                                 query = searchQuery,
                                 results = searchResults,
-                                eventResults = eventSearchResults,
+                                calendarItemResults = calendarItemSearchResults,
                                 personResults = personSearchResults,
                                 onNoteClick = { noteId ->
                                     closeSearchBar()
@@ -1412,13 +1426,13 @@ fun EmberrApp(
                                         launchSingleTop = true
                                     }
                                 },
-                                onEventClick = { event ->
+                                onCalendarItemClick = { item ->
                                     closeSearchBar()
-                                    val birthdayPersonNoteId = event.birthdayPersonNoteId
+                                    val birthdayPersonNoteId = item.birthdayPersonNoteId
                                     if (birthdayPersonNoteId != null) {
                                         openedPersonNoteId = birthdayPersonNoteId
                                     } else {
-                                        WidgetCalendarEventBus.requestEvent(event.blockId, event.dateString)
+                                        WidgetCalendarItemBus.requestItem(item.id, item.dateString)
                                         navController.navigate(Screen.Calendar.route) { launchSingleTop = true }
                                     }
                                 },

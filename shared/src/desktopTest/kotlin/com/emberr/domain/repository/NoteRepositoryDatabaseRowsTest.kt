@@ -67,17 +67,32 @@ class NoteRepositoryDatabaseRowsTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
+    )
+
+    private val propertyRepository = PropertyRepositoryImpl(
+        noteRepository = repository,
+        activeSpaceStore = ActiveSpaceStore(settings),
+        noteDao = appDatabase.noteDao(),
+        blockDao = appDatabase.blockDao(),
+        propertyTagDao = appDatabase.propertyTagDao(),
+        customPropertyDao = appDatabase.customPropertyDao()
+    )
+
+    private val noteSearchRepository = NoteSearchRepositoryImpl(
+        activeSpaceStore = ActiveSpaceStore(settings),
+        noteDao = appDatabase.noteDao(),
+        blockDao = appDatabase.blockDao(),
+        canvasDao = appDatabase.canvasDao()
     )
 
     private val nameColumn = DatabaseColumnTarget.Property(PropertyType.NAME)
@@ -258,8 +273,8 @@ class NoteRepositoryDatabaseRowsTest {
         saveNote(note("week-plan", "Week plan"), days)
         saveRow("monday", "days", title = "Monday", name = "Gym at seven")
 
-        val titleResults = repository.searchNoteTitlesAndSnippets("Monday")
-        val contentResults = repository.searchNotes("Gym at seven")
+        val titleResults = noteSearchRepository.searchNoteTitlesAndSnippets("Monday")
+        val contentResults = noteSearchRepository.searchNotes("Gym at seven")
 
         assertEquals(listOf("monday" to "Week plan"), titleResults.map { it.note.noteId to it.parentTitle })
         assertEquals(listOf("monday" to "Week plan"), contentResults.map { it.note.noteId to it.parentTitle })
@@ -275,7 +290,7 @@ class NoteRepositoryDatabaseRowsTest {
         saveNote(note("plain", "Shopping", trashedAt = 70L))
         val trashedNotes = listOf("monday", "template-monday", "plain").mapNotNull { repository.getNoteById(it) }
 
-        val parentTitles = repository.parentTitlesOfSubNotes(trashedNotes)
+        val parentTitles = noteSearchRepository.parentTitlesOfSubNotes(trashedNotes)
 
         assertEquals(mapOf("monday" to "Week plan", "template-monday" to "Week template"), parentTitles)
     }
@@ -287,12 +302,12 @@ class NoteRepositoryDatabaseRowsTest {
         saveRow("template-monday", "template-days", title = "Monday", name = "Gym")
         saveRow("orphan-monday", "nowhere", title = "Monday", name = "Gym")
 
-        val results = repository.searchNotes("Monday")
+        val results = noteSearchRepository.searchNotes("Monday")
 
         assertEquals(emptyList(), results.map { it.note.noteId })
     }
 
-    private suspend fun statusOptionNames(): List<String> = repository.getPropertyTags("STATUS").first().map { it.name }
+    private suspend fun statusOptionNames(): List<String> = propertyRepository.getPropertyTags("STATUS").first().map { it.name }
 
     private suspend fun settingsOf(databaseId: String): DatabaseBlock? = repository.observeDatabaseSettings(databaseId).first()
 
@@ -324,8 +339,8 @@ class NoteRepositoryDatabaseRowsTest {
         repository.createDatabase("films")
         repository.changeDatabaseSettings("films") { it.copy(title = "Films", updatedAt = 5L) }
 
-        val titleResults = repository.searchNoteTitlesAndSnippets("Films")
-        val contentResults = repository.searchNotes("Films")
+        val titleResults = noteSearchRepository.searchNoteTitlesAndSnippets("Films")
+        val contentResults = noteSearchRepository.searchNotes("Films")
         val linkableNotes = repository.getAllLinkableNotes().first()
 
         assertEquals(emptyList(), titleResults)
@@ -340,7 +355,7 @@ class NoteRepositoryDatabaseRowsTest {
         saveNote(note("old", "Old", trashedAt = 5L), linkedDays.copy(id = "trashed-view"))
         repository.createMissingDatabaseNotes()
 
-        val results = repository.searchNotes("Days")
+        val results = noteSearchRepository.searchNotes("Days")
 
         assertEquals(setOf("week-plan", "dashboard"), results.map { it.note.noteId }.toSet())
         assertTrue(results.all { it.matchedText == "Days" })

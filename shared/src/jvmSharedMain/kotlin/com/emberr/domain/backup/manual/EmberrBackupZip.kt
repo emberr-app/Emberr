@@ -122,9 +122,11 @@ private suspend fun readAllData(database: AppDatabase): EmberrBackupData =
             bookmarkBlockDao = database.bookmarkBlockDao(),
             spaceDao = database.spaceDao(),
             chatSessionDao = database.chatSessionDao(),
-            calendarEventExceptionDao = database.calendarEventExceptionDao(),
+            taskOccurrenceChangeDao = database.taskOccurrenceChangeDao(),
             selfHostDeletedNoteDao = database.selfHostDeletedNoteDao(),
-            canvasDao = database.canvasDao()
+            canvasDao = database.canvasDao(),
+            calendarEventDao = database.calendarEventDao(),
+            calendarEventChangeDao = database.calendarEventChangeDao()
         ).createBackupData()
     } finally {
         database.close()

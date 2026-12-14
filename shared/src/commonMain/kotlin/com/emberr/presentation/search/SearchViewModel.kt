@@ -3,17 +3,17 @@ package com.emberr.presentation.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.domain.calendar.CalendarItemsSource
 import com.emberr.domain.model.NoteSearchResult
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.people.PersonSearchResult
 import com.emberr.domain.people.searchPeople
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.NoteSearchRepository
 import com.emberr.domain.space.ActiveSpaceStore
-import com.emberr.presentation.calendar.CalendarEventSearchResult
-import com.emberr.presentation.calendar.nextBirthdayEvents
-import com.emberr.presentation.calendar.searchCalendarEvents
+import com.emberr.presentation.calendar.CalendarItemSearchResult
+import com.emberr.presentation.calendar.searchCalendarItems
 import com.emberr.presentation.calendar.toCalendarCategory
-import com.emberr.presentation.calendar.toCalendarEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -56,7 +56,9 @@ private const val QUERY_SETTLE_MILLIS = 90L
  */
 class SearchViewModel(
     private val repository: NoteRepository,
+    private val noteSearchRepository: NoteSearchRepository,
     private val peopleRepository: PeopleRepository,
+    private val calendarItemsSource: CalendarItemsSource,
     activeSpaceStore: ActiveSpaceStore,
     settingsManager: SettingsManager
 ) : ViewModel() {
@@ -89,10 +91,10 @@ class SearchViewModel(
             if (request.query.isBlank()) flowOf(emptyList())
             else flow {
                 if (!isSameQueryAsBefore) {
-                    val quickMatches = repository.searchNoteTitlesAndSnippets(request.query).visibleFor(request)
+                    val quickMatches = noteSearchRepository.searchNoteTitlesAndSnippets(request.query).visibleFor(request)
                     if (quickMatches.isNotEmpty()) emit(quickMatches)
                 }
-                emit(repository.searchNotes(request.query).visibleFor(request))
+                emit(noteSearchRepository.searchNotes(request.query).visibleFor(request))
             }
         }
         .flowOn(Dispatchers.IO)
@@ -102,7 +104,7 @@ class SearchViewModel(
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    val eventResults: StateFlow<List<CalendarEventSearchResult>> = _query
+    val calendarItemResults: StateFlow<List<CalendarItemSearchResult>> = _query
         .debounce(QUERY_SETTLE_MILLIS)
         .map { query -> query.trim() }
         .distinctUntilChanged()
@@ -112,15 +114,13 @@ class SearchViewModel(
             } else {
                 val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
                 combine(
-                    repository.getCalendarTasksForSearch(today),
-                    peopleWithDetails,
+                    calendarItemsSource.observeItemsForSearch(today),
                     repository.getAllCategories()
-                ) { tasks, people, categoryEntities ->
+                ) { items, categoryEntities ->
                     val categories = categoryEntities.map { it.toCalendarCategory() }
-                    val events = tasks.mapNotNull { it.toCalendarEvent() } + nextBirthdayEvents(people, today)
-                    val matches = searchCalendarEvents(events, categories, query, today, getString(Res.string.calendar_birthdays))
-                    (matches.upcomingEvents + matches.pastEvents).map { event ->
-                        CalendarEventSearchResult(event, categories.firstOrNull { it.id == event.categoryId })
+                    val matches = searchCalendarItems(items, categories, query, today, getString(Res.string.calendar_birthdays))
+                    (matches.upcomingItems + matches.pastItems).map { item ->
+                        CalendarItemSearchResult(item, categories.firstOrNull { it.id == item.categoryId })
                     }
                 }
             }

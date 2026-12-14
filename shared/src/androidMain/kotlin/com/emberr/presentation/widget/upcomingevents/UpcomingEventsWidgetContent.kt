@@ -1,16 +1,16 @@
-// The date-grouped upcoming events that the widget stores and draws.
 package com.emberr.presentation.widget.upcomingevents
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class UpcomingEventsWidgetContent(
-    val events: List<UpcomingEvent>
+    @SerialName("events") val items: List<UpcomingItem>
 )
 
 @Serializable
-data class UpcomingEvent(
-    val blockId: String,
+data class UpcomingItem(
+    @SerialName("blockId") val itemId: String,
     val title: String,
     val dateGroupKey: String,
     val dateLabel: String,
@@ -20,7 +20,8 @@ data class UpcomingEvent(
     val birthdayPersonNoteId: String? = null,
     val dayLabel: String? = null,
     val weekdayShortLabel: String = "",
-    val dayOfMonthLabel: String = ""
+    val dayOfMonthLabel: String = "",
+    val shownDate: String? = null
 ) {
     val isRepeating: Boolean get() = dayLabel != null
 }

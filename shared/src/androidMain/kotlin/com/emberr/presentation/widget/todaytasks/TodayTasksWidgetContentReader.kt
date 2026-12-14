@@ -1,8 +1,7 @@
-// Loads today's tasks and turns them into the date heading and rows the widget draws.
 package com.emberr.presentation.widget.todaytasks
 
 import com.emberr.data.local.room.entity.CalendarTaskEntity
-import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.presentation.widget.WidgetClockFormat
 import com.emberr.presentation.widget.WidgetLog
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +25,7 @@ private const val maximumTasksShown = 12
 private const val maximumCharactersPerTitle = 120
 
 class TodayTasksWidgetContentReader(
-    private val noteRepository: NoteRepository,
+    private val calendarTaskRepository: CalendarTaskRepository,
     private val clockFormat: WidgetClockFormat
 ) {
 
@@ -34,7 +33,7 @@ class TodayTasksWidgetContentReader(
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
         val tasks = try {
-            noteRepository.getCalendarTasksForDate(today.toString()).first()
+            calendarTaskRepository.getCalendarTasksForDate(today.toString()).first()
         } catch (cause: Exception) {
             WidgetLog.e("Could not read today's tasks", cause)
             return@withContext null

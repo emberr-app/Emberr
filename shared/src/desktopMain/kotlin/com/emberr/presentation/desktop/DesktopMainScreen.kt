@@ -52,7 +52,9 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import com.emberr.domain.reminders.ReminderTarget
 import com.emberr.domain.reminders.ReminderTargetResolver
+import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.presentation.shared.components.LocalEmberrBlurSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.sidebar
@@ -352,18 +354,24 @@ fun DesktopMainScreen(
     }
 
     LaunchedEffect(Unit) {
-        ReminderClickBus.pendingBlockId.filterNotNull().collect { blockId ->
-            val birthdayPersonNoteId = personNoteIdOfBirthdayReminder(blockId)
+        ReminderClickBus.pendingReminderId.filterNotNull().collect { reminderId ->
+            val birthdayPersonNoteId = personNoteIdOfBirthdayReminder(reminderId)
             if (birthdayPersonNoteId != null) {
-                ReminderClickBus.consumePendingBlockId()
+                ReminderClickBus.consumePendingReminderId()
                 openedPersonNoteId = birthdayPersonNoteId
                 isPeeking = false
                 return@collect
             }
 
-            val target = withContext(Dispatchers.IO) { reminderTargetResolver.resolve(blockId) }
-            ReminderClickBus.consumePendingBlockId()
-            if (target == null) return@collect
+            val target = withContext(Dispatchers.IO) { reminderTargetResolver.resolve(reminderId) }
+            ReminderClickBus.consumePendingReminderId()
+            if (target is ReminderTarget.Event) {
+                WidgetCalendarItemBus.requestItem(target.eventId, target.shownDateString)
+                navigation.showPane(DetailPane.Calendar)
+                isPeeking = false
+                return@collect
+            }
+            if (target !is ReminderTarget.TaskNote) return@collect
 
             val isPersonNote = withContext(Dispatchers.IO) { noteRepository.getNoteById(target.noteId)?.kind == NoteKind.PERSON }
             if (isPersonNote) {
@@ -542,7 +550,7 @@ fun DesktopMainScreen(
                 if (showTimelineDialog) {
                     val timelineEditorActions = remember(dailyViewModel, onOpenFile) {
                         object : ViewModelEditorActions(dailyViewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
-                            override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {}
+                            override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {}
                             override fun onInsertMediaBlock(type: String) = dailyViewModel.insertNewMediaBlock(type)
                             override fun onNoteLinkClick(noteId: String) {
                                 showTimelineDialog = false

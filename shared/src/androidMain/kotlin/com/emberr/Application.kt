@@ -12,6 +12,7 @@ import com.emberr.di.androidModule
 import com.emberr.di.sharedModule
 import com.emberr.domain.backup.automatic.BackupScheduler
 import com.emberr.domain.backup.manual.deleteBackupImportCopiesLeftFromEarlierRuns
+import com.emberr.domain.calendar.upgradeOldCalendarData
 import com.emberr.domain.cloud.sync.CloudSyncScheduler
 import com.emberr.domain.credentials.CredentialUnlockSession
 import com.emberr.domain.importer.deleteImportCopiesLeftFromEarlierRuns
@@ -87,6 +88,12 @@ class EmberrApplication : Application() {
             getKoin().get<BackupScheduler>()
             getKoin().get<SelfHostSyncScheduler>()
             if (isDebugBuild) getKoin().get<CloudSyncScheduler>().start()
+            getKoin().get<CoroutineScope>(named("AppScope")).launch {
+                upgradeOldCalendarData(
+                    taskToEventConverter = getKoin().get<com.emberr.domain.calendar.TaskToEventConverter>(),
+                    calendarTaskRepository = getKoin().get<com.emberr.domain.repository.CalendarTaskRepository>()
+                )
+            }
         }
 
     }

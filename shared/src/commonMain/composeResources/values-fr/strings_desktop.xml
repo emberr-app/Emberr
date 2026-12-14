@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Fermer le volet</string>
     <string name="desktop_close_this_screen">Fermer cet écran</string>
     <string name="desktop_drag_to_swap_screens">Faites glisser pour échanger les écrans</string>
-    <string name="desktop_search_no_match">Aucune note, aucun événement ni aucune personne ne correspond à "%1$s"</string>
+    <string name="desktop_search_no_match">Aucune note, aucun événement, aucune tâche ni aucune personne ne correspond à "%1$s"</string>
     <string name="desktop_hide_sidebar">Masquer la barre latérale</string>
     <string name="desktop_collapse_sidebar">Réduire la barre latérale</string>
     <string name="desktop_select_a_note">Choisissez une note dans la barre latérale</string>

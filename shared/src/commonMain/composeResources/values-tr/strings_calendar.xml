@@ -3,6 +3,8 @@
     <string name="calendar_categories">Kategoriler</string>
     <string name="calendar_no_category_title">Kategori yok</string>
     <string name="calendar_spaces">Alanlar</string>
+    <string name="calendar_tasks">Görevler</string>
+    <string name="calendar_show_tasks">Görevleri göster</string>
     <string name="calendar_untitled_space">Adsız alan</string>
     <string name="calendar_previous_month">Önceki ay</string>
     <string name="calendar_next_month">Sonraki ay</string>
@@ -15,6 +17,7 @@
         <item quantity="other">+%1$d daha</item>
     </plurals>
     <string name="calendar_untitled_event">Adsız etkinlik</string>
+    <string name="calendar_untitled_task">Adsız görev</string>
     <string name="calendar_views">Görünümler</string>
     <string name="calendar_general">Genel</string>
     <string name="calendar_birthdays">Doğum günleri</string>
@@ -22,7 +25,7 @@
     <string name="calendar_reminder_time">Anımsatıcı saati</string>
     <string name="calendar_with">Katılanlar</string>
     <string name="calendar_could_not_create_person">Kişi oluşturulamadı</string>
-    <string name="calendar_no_matching_events">Eşleşen etkinlik bulunamadı.</string>
+    <string name="calendar_no_matching_results">Eşleşen sonuç bulunamadı.</string>
     <string name="calendar_past">Geçmiş</string>
     <string name="calendar_repeats">Tekrarlanır</string>
     <string name="calendar_view_day">Gün</string>
@@ -33,9 +36,9 @@
     <string name="calendar_hide_panel">Takvim panelini gizle</string>
     <string name="calendar_show_panel">Takvim panelini göster</string>
     <string name="calendar_calendar_settings">Takvim ayarları</string>
-    <string name="calendar_search_events">Etkinlik ara</string>
+    <string name="calendar_search_calendar">Takvimde ara</string>
     <string name="calendar_settings">Ayarlar</string>
-    <string name="calendar_no_events">Etkinlik yok</string>
+    <string name="calendar_nothing_planned">Plan yok</string>
     <string name="calendar_add_category">Kategori ekle</string>
     <string name="calendar_edit_category">Kategoriyi düzenle</string>
     <string name="calendar_delete_category">Kategoriyi sil</string>
@@ -101,6 +104,7 @@
     <string name="calendar_could_not_search_places">Şu anda yer aranamıyor. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="calendar_add_a_description">Açıklama ekle</string>
     <string name="calendar_delete_event">Etkinliği sil</string>
+    <string name="calendar_delete_task">Görevi sil</string>
     <string name="calendar_custom_end_time">Özel bitiş saati…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d gün</item>
@@ -140,49 +144,81 @@
     <string name="calendar_scope_all_future_events">Gelecekteki tüm etkinlikler</string>
     <string name="calendar_scope_all_past_events">Geçmişteki tüm etkinlikler</string>
     <string name="calendar_scope_all_events">Tüm etkinlikler</string>
-    <string name="calendar_past_events">Geçmiş etkinlikler</string>
+    <string name="calendar_which_tasks">Hangi görevler?</string>
+    <string name="calendar_scope_this_task">Bu görev</string>
+    <string name="calendar_scope_all_future_tasks">Gelecekteki tüm görevler</string>
+    <string name="calendar_scope_all_past_tasks">Geçmişteki tüm görevler</string>
+    <string name="calendar_scope_all_tasks">Tüm görevler</string>
+    <string name="calendar_past_tasks">Geçmiş görevler</string>
     <string name="calendar_mark_past_events_done">Tümünü tamamlandı olarak işaretle</string>
     <string name="calendar_mark_past_events_not_done">Tümünü tamamlanmadı olarak işaretle</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="one">%1$d geçmiş etkinlik tamamlandı olarak işaretlensin mi?</item>
-        <item quantity="other">%1$d geçmiş etkinlik tamamlandı olarak işaretlensin mi?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="one">%1$d geçmiş görev tamamlandı olarak işaretlensin mi?</item>
+        <item quantity="other">%1$d geçmiş görev tamamlandı olarak işaretlensin mi?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="one">%1$d geçmiş etkinlik tamamlanmadı olarak işaretlensin mi?</item>
-        <item quantity="other">%1$d geçmiş etkinlik tamamlanmadı olarak işaretlensin mi?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="one">%1$d geçmiş görev tamamlanmadı olarak işaretlensin mi?</item>
+        <item quantity="other">%1$d geçmiş görev tamamlanmadı olarak işaretlensin mi?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Tekrarlanan bir etkinliğin geçmişteki her günü bir etkinlik sayılır.</string>
+    <string name="calendar_past_tasks_repeating_note">Yinelenen bir görevin geçmişteki her günü bir görev sayılır.</string>
     <string name="calendar_mark_as_done">Tamamlandı</string>
     <string name="calendar_mark_as_not_done">Tamamlanmadı</string>
-    <string name="calendar_no_past_events_to_change">Değiştirilecek geçmiş etkinlik yok.</string>
+    <string name="calendar_no_past_tasks_to_change">Değiştirilecek geçmiş görev yok.</string>
     <string name="calendar_delete_category_question">"%1$s" silinsin mi?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="one">%1$d etkinlik bu kategoriyi kullanıyor.</item>
-        <item quantity="other">%1$d etkinlik bu kategoriyi kullanıyor.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="one">%1$d etkinlik veya görev bu kategoriyi kullanıyor.</item>
+        <item quantity="other">%1$d etkinlik ve görev bu kategoriyi kullanıyor.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Notların içine eklenen etkinlikler de o notlardan kaldırılır.</string>
-    <string name="calendar_delete_category_and_events">Kategoriyi ve etkinlikleri sil</string>
+    <string name="calendar_delete_category_notes_line">Notların içine eklenen görevler de o notlardan kaldırılır.</string>
+    <string name="calendar_delete_category_and_contents">Kategoriyi ve içindeki her şeyi sil</string>
     <string name="calendar_delete_category_only">Yalnızca kategoriyi sil</string>
-    <string name="calendar_clear_events">Etkinlikleri temizle</string>
+    <string name="calendar_clear_all">Tümünü temizle</string>
     <string name="calendar_clear">Temizle</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="one">"%2$s" içindeki %1$d etkinlik temizlensin mi?</item>
-        <item quantity="other">"%2$s" içindeki %1$d etkinlik temizlensin mi?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="one">"%2$s" içindeki %1$d etkinlik veya görev temizlensin mi?</item>
+        <item quantity="other">"%2$s" içindeki %1$d etkinlik ve görev temizlensin mi?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="one">Kategorisi olmayan %1$d etkinlik temizlensin mi?</item>
-        <item quantity="other">Kategorisi olmayan %1$d etkinlik temizlensin mi?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="one">Kategorisi olmayan %1$d etkinlik veya görev temizlensin mi?</item>
+        <item quantity="other">Kategorisi olmayan %1$d etkinlik ve görev temizlensin mi?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Temizlenecek etkinlik yok.</string>
+    <string name="calendar_nothing_to_clear">Temizlenecek bir şey yok.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">%1$d etkinliği sil</item>
         <item quantity="other">%1$d etkinliği sil</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">%1$d görevi sil</item>
+        <item quantity="other">%1$d görevi sil</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">%1$d öğeyi sil</item>
+        <item quantity="other">%1$d öğeyi sil</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">%1$d etkinlik silinsin mi?</item>
         <item quantity="other">%1$d etkinlik silinsin mi?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Bu etkinliklerin bazıları tekrarlanıyor.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">%1$d görev silinsin mi?</item>
+        <item quantity="other">%1$d görev silinsin mi?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">%1$d etkinlik ve görev silinsin mi?</item>
+        <item quantity="other">%1$d etkinlik ve görev silinsin mi?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Bazıları tekrarlanıyor.</string>
     <string name="calendar_delete_these_days">Yalnızca bu günleri sil</string>
     <string name="calendar_delete_whole_series">Tüm seriyi sil</string>
+    <string name="calendar_convert_to_event">Etkinliğe dönüştür</string>
+    <string name="calendar_convert">Dönüştür</string>
+    <string name="calendar_convert_to_event_question">Etkinliğe dönüştürülsün mü?</string>
+    <string name="calendar_convert_task_leaves_note">Bu görev notundan çıkarılıp Takvim'e etkinlik olarak taşınacak.</string>
+    <string name="calendar_convert_tasks_to_events">Görevleri etkinliğe dönüştür</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="one">"%2$s" içindeki %1$d görev etkinliğe dönüştürülsün mü?</item>
+        <item quantity="other">"%2$s" içindeki %1$d görev etkinliğe dönüştürülsün mü?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Notlarından ve gün sayfalarından çıkarılıp Takvim'e etkinlik olarak taşınacaklar.</string>
+    <string name="calendar_no_tasks_to_convert">Dönüştürülecek görev yok.</string>
 </resources>

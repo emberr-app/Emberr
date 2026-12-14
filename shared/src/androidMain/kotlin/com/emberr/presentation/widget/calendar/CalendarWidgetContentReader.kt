@@ -1,17 +1,12 @@
-// Builds the month grid, marking today and adding a coloured dot for each task on a day.
 package com.emberr.presentation.widget.calendar
 
-import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.CategoryDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.datesShownOn
+import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.calendar.datesShownOn
+import com.emberr.domain.calendar.isBirthday
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.daysSinceStartOfWeek
-import com.emberr.presentation.calendar.CalendarCategoryVisibility
-import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
-import com.emberr.domain.people.birthdaysInRange
-import com.emberr.domain.repository.NoteRepository
-import com.emberr.presentation.widget.WidgetBirthdays
 import com.emberr.presentation.widget.WidgetFirstDayOfWeek
 import com.emberr.presentation.widget.WidgetLog
 import kotlinx.coroutines.Dispatchers
@@ -35,11 +30,9 @@ private const val daysPerWeek = 7
 private const val neutralDotColorHex = "#848484"
 
 class CalendarWidgetContentReader(
-    private val noteRepository: NoteRepository,
+    private val calendarItemsSource: CalendarItemsSource,
     private val categoryDao: CategoryDao,
     private val firstDayOfWeek: WidgetFirstDayOfWeek,
-    private val settingsManager: SettingsManager,
-    private val widgetBirthdays: WidgetBirthdays,
 ) {
     suspend fun readContentOnce(shownMonth: String?): CalendarWidgetContent? =
         withContext(Dispatchers.IO) {
@@ -48,10 +41,11 @@ class CalendarWidgetContentReader(
             val monthKey = monthKeyOf(firstOfMonth)
             val weekStartsOn = firstDayOfWeek.firstDayOfWeek()
 
-            val tasks = try {
-                noteRepository.getCalendarTasksForMonth(monthKey).first()
+            val lastOfMonth = firstOfMonth.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
+            val items = try {
+                calendarItemsSource.observeShownItemsInRange(firstOfMonth, lastOfMonth).first()
             } catch (cause: Exception) {
-                WidgetLog.e("Could not read tasks for $monthKey", cause)
+                WidgetLog.e("Could not read calendar items for $monthKey", cause)
                 return@withContext null
             }
 
@@ -62,34 +56,16 @@ class CalendarWidgetContentReader(
                 emptyMap()
             }
 
-            val categoryVisibility = CalendarCategoryVisibility(
-                hiddenVisibilityKeys = settingsManager.getHiddenCalendarCategories(),
-                existingCategoryIds = colorsByCategoryId.keys
-            )
-
-            val taskDotsByDate = tasks
-                .filter { task -> categoryVisibility.isEventShown(task) }
-                .filterNot { task -> task.isChecked }
-                .flatMap { task -> task.datesShownOn().map { date -> date.toString() to task } }
-                .groupBy({ (dateString, _) -> dateString }, { (_, task) -> task })
-                .mapValues { (_, tasksOnDate) ->
-                    tasksOnDate.map { task ->
-                        task.categoryId?.let { colorsByCategoryId[it] } ?: neutralDotColorHex
-                    }
+            val dotsByDate = items
+                .filterNot { item -> item.isDone }
+                .sortedBy { item -> item.isBirthday }
+                .flatMap { item -> item.datesShownOn().map { date -> date.toString() to item } }
+                .groupBy({ (dateString, _) -> dateString }, { (_, item) -> item })
+                .mapValues { (_, itemsOnDate) ->
+                    itemsOnDate
+                        .map { item -> item.categoryId?.let { colorsByCategoryId[it] } ?: neutralDotColorHex }
+                        .take(maximumDotsPerDay)
                 }
-
-            val birthdayDotsByDate = if (categoryVisibility.areBirthdaysShown) {
-                val birthdayDotColorHex = colorsByCategoryId[BIRTHDAYS_CATEGORY_ID] ?: neutralDotColorHex
-                val lastOfMonth = firstOfMonth.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
-                birthdaysInRange(widgetBirthdays.readPeople(), firstOfMonth, lastOfMonth)
-                    .groupBy({ birthday -> birthday.date.toString() }, { birthdayDotColorHex })
-            } else {
-                emptyMap()
-            }
-
-            val dotsByDate = (taskDotsByDate.keys + birthdayDotsByDate.keys).associateWith { dateString ->
-                (taskDotsByDate[dateString].orEmpty() + birthdayDotsByDate[dateString].orEmpty()).take(maximumDotsPerDay)
-            }
 
             CalendarWidgetContent(
                 shownMonth = monthKey,

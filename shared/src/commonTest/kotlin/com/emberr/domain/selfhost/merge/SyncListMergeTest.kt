@@ -1,6 +1,6 @@
 package com.emberr.domain.selfhost.merge
 
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedApiConfigEntity
 import com.emberr.domain.ai.external.ExternalAiProvider
@@ -16,7 +16,7 @@ class SyncListMergeTest {
         FolderEntity(folderId = "recipes", name = name, parentFolderId = null, createdAt = 1, updatedAt = updatedAt)
 
     private fun skippedOccurrence(occurrenceDate: String) =
-        CalendarEventExceptionEntity(blockId = "standup", occurrenceDate = occurrenceDate, isCancelled = true, updatedAt = 1000)
+        TaskOccurrenceChangeEntity(blockId = "standup", occurrenceDate = occurrenceDate, isCancelled = true, updatedAt = 1000)
 
     private fun openAiEntry(updatedAt: Long, isDeleted: Boolean = false) = ApiConfigSyncEntry(
         provider = ExternalAiProvider.OPENAI.name,
@@ -37,10 +37,10 @@ class SyncListMergeTest {
     }
 
     @Test
-    fun twoSkippedDatesOfTheSameEventStaySeparate() {
-        val merged = mergeEventExceptions(
-            localExceptions = listOf(skippedOccurrence("2026-10-20")),
-            remoteExceptions = listOf(skippedOccurrence("2026-10-27"))
+    fun twoSkippedDatesOfTheSameTaskStaySeparate() {
+        val merged = mergeTaskOccurrenceChanges(
+            localOccurrenceChanges = listOf(skippedOccurrence("2026-10-20")),
+            remoteOccurrenceChanges = listOf(skippedOccurrence("2026-10-27"))
         )
 
         assertEquals(listOf("2026-10-20", "2026-10-27"), merged.map { it.occurrenceDate })

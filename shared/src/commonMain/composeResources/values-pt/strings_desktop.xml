@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Fechar painel</string>
     <string name="desktop_close_this_screen">Fechar esta tela</string>
     <string name="desktop_drag_to_swap_screens">Arraste para trocar as telas</string>
-    <string name="desktop_search_no_match">Nenhuma nota, evento ou pessoa corresponde a "%1$s"</string>
+    <string name="desktop_search_no_match">Nenhuma nota, evento, tarefa ou pessoa corresponde a "%1$s"</string>
     <string name="desktop_hide_sidebar">Ocultar barra lateral</string>
     <string name="desktop_collapse_sidebar">Recolher barra lateral</string>
     <string name="desktop_select_a_note">Selecione uma nota na barra lateral</string>

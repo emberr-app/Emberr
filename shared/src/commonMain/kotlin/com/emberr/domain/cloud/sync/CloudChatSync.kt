@@ -21,8 +21,6 @@ import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.util.sync.ChatSyncEventBus
 import kotlinx.serialization.json.Json
 
-private class ChatKeyToSend(val openKey: ByteArray, val lockedKey: CloudEncryptedBytes)
-
 class CloudChatSync(
     private val apiClient: CloudApiClient,
     private val blobTransfer: CloudBlobTransfer,
@@ -90,7 +88,7 @@ class CloudChatSync(
             }
             else -> saveRemoteSession(remoteSession, counts)
         }
-        streamRecords.saveRow(stream, rowForChatItem(stream, item, syncedUpdatedAt = remoteSession.updatedAt))
+        streamRecords.saveRow(stream, rowForPulledItem(stream, item, CloudItemType.CHAT, syncedUpdatedAt = remoteSession.updatedAt))
     }
 
     private suspend fun saveRemoteSession(remoteSession: ChatSessionEntity, counts: SyncPassCounts) {
@@ -110,7 +108,7 @@ class CloudChatSync(
             ChatSyncEventBus.emitSessionChanged(localSession.id)
             counts.receivedCount++
         }
-        streamRecords.saveRow(stream, rowForChatItem(stream, item, syncedUpdatedAt = tombstoneMillis))
+        streamRecords.saveRow(stream, rowForPulledItem(stream, item, CloudItemType.CHAT, syncedUpdatedAt = tombstoneMillis))
     }
 
     private suspend fun openPulledChat(stream: CloudStream, item: CloudRemoteItem): ChatSessionEntity {
@@ -130,7 +128,7 @@ class CloudChatSync(
             val row = stream.rowsByItemId[sessionId]
             if (row != null && session.updatedAt <= row.syncedUpdatedAt) return
 
-            val chatKey = chatKeyToSend(stream, sessionId, row)
+            val chatKey = streamRecords.keyLockedByStream(stream, sessionId, row)
             val encryptedChat = itemKeyManager.encryptContent(
                 content = payloadJson.encodeToString(ChatSessionEntity.serializer(), session).encodeToByteArray(),
                 itemKey = chatKey.openKey,
@@ -181,23 +179,6 @@ class CloudChatSync(
         }
     }
 
-    private suspend fun chatKeyToSend(stream: CloudStream, sessionId: String, row: CloudItemEntity?): ChatKeyToSend {
-        val savedLockedKey = row?.lockedKeyOrNull()
-        if (row != null && savedLockedKey != null && row.parentId == stream.appSpaceId) {
-            return ChatKeyToSend(openKey = streamRecords.openKeyOf(stream, sessionId), lockedKey = savedLockedKey)
-        }
-        val newChatKey = itemKeyManager.newItemKey()
-        return ChatKeyToSend(
-            openKey = newChatKey,
-            lockedKey = itemKeyManager.lockChildKey(
-                childKey = newChatKey,
-                childId = sessionId,
-                parentKey = streamRecords.openKeyOf(stream, stream.appSpaceId),
-                parentId = stream.appSpaceId
-            )
-        )
-    }
-
     private suspend fun requestUploadUrlUnlessTooLarge(
         sessionToken: String,
         stream: CloudStream,
@@ -226,21 +207,5 @@ class CloudChatSync(
         checkThisAppCanRead(currentItem)
         check(currentItem.itemType == CloudItemType.CHAT) { "An item changed its type on the server" }
         applyPulledChat(stream, currentItem, counts)
-    }
-
-    private fun rowForChatItem(stream: CloudStream, item: CloudRemoteItem, syncedUpdatedAt: Long): CloudItemEntity {
-        val previousRow = stream.rowsByItemId[item.itemId]
-        return CloudItemEntity(
-            spaceRef = stream.spaceRef,
-            itemId = item.itemId,
-            itemType = CloudItemType.CHAT.name,
-            localId = item.itemId,
-            parentId = item.parentId ?: previousRow?.parentId,
-            encryptedKey = item.lockedKey?.cipherText?.toBase64() ?: previousRow?.encryptedKey,
-            encryptedKeyNonce = item.lockedKey?.nonce?.toBase64() ?: previousRow?.encryptedKeyNonce,
-            revision = item.revision,
-            syncedUpdatedAt = syncedUpdatedAt,
-            isDeleted = item.deleted
-        )
     }
 }

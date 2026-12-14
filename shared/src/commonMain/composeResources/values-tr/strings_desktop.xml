@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Bölmeyi kapat</string>
     <string name="desktop_close_this_screen">Bu ekranı kapat</string>
     <string name="desktop_drag_to_swap_screens">Ekranların yerini değiştirmek için sürükleyin</string>
-    <string name="desktop_search_no_match">"%1$s" ile eşleşen not, etkinlik veya kişi yok</string>
+    <string name="desktop_search_no_match">"%1$s" ile eşleşen not, etkinlik, görev veya kişi yok</string>
     <string name="desktop_hide_sidebar">Kenar çubuğunu gizle</string>
     <string name="desktop_collapse_sidebar">Kenar çubuğunu daralt</string>
     <string name="desktop_select_a_note">Kenar çubuğundan bir not seçin</string>

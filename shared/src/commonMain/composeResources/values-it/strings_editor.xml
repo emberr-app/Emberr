@@ -176,7 +176,7 @@
     <string name="editor_callout_type_example">Esempio</string>
     <string name="editor_callout_type_quote">Citazione</string>
     <string name="editor_callout_foldable">Comprimibile</string>
-    <string name="editor_untitled_event">Evento senza titolo</string>
+    <string name="editor_untitled_task">Attività senza titolo</string>
     <string name="editor_type_something">Scrivi qualcosa...</string>
     <string name="editor_fold_callout">Comprimi riquadro</string>
     <string name="editor_unfold_callout">Espandi riquadro</string>
@@ -262,9 +262,10 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, tutto il giorno</string>
     <string name="editor_reminder_all_day">%1$s, tutto il giorno</string>
     <string name="editor_more_details">Altri dettagli</string>
-    <string name="editor_event_options">Opzioni evento</string>
+    <string name="editor_task_options">Opzioni attività</string>
     <string name="editor_date">Data</string>
     <string name="editor_time">Ora</string>
+    <string name="editor_repeat">Ripeti</string>
     <string name="editor_full_screen_image">Immagine a schermo intero</string>
     <string name="editor_download">Scarica</string>
     <string name="editor_open_link_title_case">Apri link</string>

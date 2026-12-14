@@ -5,7 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
 import com.emberr.data.local.room.entity.CanvasStrokeEntity
@@ -42,7 +42,7 @@ interface BackupDao {
     suspend fun insertCustomProperties(properties: List<CustomPropertyEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertCalendarEventExceptions(exceptions: List<CalendarEventExceptionEntity>)
+    suspend fun insertTaskOccurrenceChanges(changes: List<TaskOccurrenceChangeEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCanvasNodes(nodes: List<CanvasNodeEntity>)
@@ -110,8 +110,17 @@ interface BackupDao {
     @Query("DELETE FROM calendar_tasks WHERE blockId NOT IN (SELECT blockId FROM note_blocks)")
     suspend fun deleteCalendarTasksThatHaveNoBlock()
 
-    @Query("DELETE FROM calendar_event_exceptions WHERE blockId NOT IN (SELECT blockId FROM note_blocks)")
-    suspend fun deleteCalendarEventExceptionsThatHaveNoBlock()
+    @Query("DELETE FROM task_occurrence_changes WHERE blockId NOT IN (SELECT blockId FROM note_blocks)")
+    suspend fun deleteTaskOccurrenceChangesThatHaveNoBlock()
+
+    @Query("DELETE FROM calendar_events")
+    suspend fun deleteAllCalendarEvents()
+
+    @Query("DELETE FROM calendar_events WHERE isDeleted = 1")
+    suspend fun deleteDeletedCalendarEvents()
+
+    @Query("DELETE FROM calendar_event_changes WHERE isDeleted = 1 OR eventId NOT IN (SELECT eventId FROM calendar_events)")
+    suspend fun deleteCalendarEventChangesThatAreDeletedOrHaveNoEvent()
 
     @Query(
         "DELETE FROM image_blocks WHERE NOT EXISTS " +

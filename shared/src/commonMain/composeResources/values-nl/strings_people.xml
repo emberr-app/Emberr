@@ -11,11 +11,10 @@
     <string name="people_search_people">Personen zoeken</string>
     <string name="people_move_to_trash">Naar prullenbak</string>
     <string name="people_next">Volgende</string>
-    <string name="people_untitled_event">Naamloze afspraak</string>
-    <string name="people_no_upcoming_events">Geen komende afspraken</string>
+    <string name="people_nothing_coming_up">Niets op komst</string>
     <string name="people_selected">Geselecteerd</string>
     <string name="people_empty_title">Nog geen personen</string>
-    <string name="people_empty_message">Voeg iemand toe over wie je dingen wilt onthouden. Personen die je aan een afspraak toevoegt, verschijnen hier ook.</string>
+    <string name="people_empty_message">Voeg iemand toe over wie je dingen wilt onthouden. Personen die je aan een afspraak of taak toevoegt, verschijnen hier ook.</string>
     <string name="people_new_person">Nieuwe persoon</string>
     <string name="people_import_contacts">Contacten importeren</string>
     <string name="people_no_one_matches">Niemand gevonden voor “%1$s”</string>
@@ -28,9 +27,9 @@
         <item quantity="one">%1$d persoon</item>
         <item quantity="other">%1$d personen</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d afspraak</item>
-        <item quantity="other">%1$d afspraken</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
     </plurals>
     <string name="people_importing_contacts">Contacten importeren…</string>
     <string name="people_importing_contacts_progress">Contacten importeren… %1$d van %2$d</string>
@@ -72,7 +71,7 @@
     <string name="people_meta_next_and_last_seen">Volgende op %1$s · laatst gezien %2$s</string>
     <string name="people_meta_next">Volgende op %1$s</string>
     <string name="people_meta_last_seen">Laatst gezien %1$s</string>
-    <string name="people_meta_no_events">Nog geen afspraken</string>
+    <string name="people_meta_no_items">Nog geen afspraken of taken</string>
     <string name="people_birthday_with_age">%1$s, %2$d · wordt %3$d</string>
     <string name="people_all_day">Hele dag</string>
     <string name="people_event_with_names">met %1$s</string>
@@ -101,7 +100,7 @@
     <string name="people_nothing_planned_with">Niets gepland met %1$s</string>
     <string name="people_nothing_planned_with_them">Niets gepland met deze persoon</string>
     <string name="people_past">Voorbij</string>
-    <string name="people_no_past_events">Geen eerdere afspraken</string>
+    <string name="people_no_past_items">Geen eerdere afspraken of taken</string>
     <string name="people_show_fewer">Minder tonen</string>
     <string name="people_show_all_count">Alle %1$d tonen</string>
     <string name="people_detail_phone">Telefoon</string>

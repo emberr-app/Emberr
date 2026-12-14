@@ -3,6 +3,8 @@
     <string name="calendar_categories">Kategorie</string>
     <string name="calendar_no_category_title">Bez kategorii</string>
     <string name="calendar_spaces">Przestrzenie</string>
+    <string name="calendar_tasks">Zadania</string>
+    <string name="calendar_show_tasks">Pokaż zadania</string>
     <string name="calendar_untitled_space">Przestrzeń bez tytułu</string>
     <string name="calendar_previous_month">Poprzedni miesiąc</string>
     <string name="calendar_next_month">Następny miesiąc</string>
@@ -17,6 +19,7 @@
         <item quantity="other">+%1$d więcej</item>
     </plurals>
     <string name="calendar_untitled_event">Wydarzenie bez tytułu</string>
+    <string name="calendar_untitled_task">Zadanie bez tytułu</string>
     <string name="calendar_views">Widoki</string>
     <string name="calendar_general">Ogólne</string>
     <string name="calendar_birthdays">Urodziny</string>
@@ -24,7 +27,7 @@
     <string name="calendar_reminder_time">Godzina przypomnienia</string>
     <string name="calendar_with">Z kim</string>
     <string name="calendar_could_not_create_person">Nie udało się utworzyć osoby</string>
-    <string name="calendar_no_matching_events">Nie znaleziono pasujących wydarzeń.</string>
+    <string name="calendar_no_matching_results">Nie znaleziono pasujących wyników.</string>
     <string name="calendar_past">Minione</string>
     <string name="calendar_repeats">Powtarza się</string>
     <string name="calendar_view_day">Dzień</string>
@@ -35,9 +38,9 @@
     <string name="calendar_hide_panel">Ukryj panel kalendarza</string>
     <string name="calendar_show_panel">Pokaż panel kalendarza</string>
     <string name="calendar_calendar_settings">Ustawienia kalendarza</string>
-    <string name="calendar_search_events">Szukaj wydarzeń</string>
+    <string name="calendar_search_calendar">Szukaj w kalendarzu</string>
     <string name="calendar_settings">Ustawienia</string>
-    <string name="calendar_no_events">Brak wydarzeń</string>
+    <string name="calendar_nothing_planned">Nic nie zaplanowano</string>
     <string name="calendar_add_category">Dodaj kategorię</string>
     <string name="calendar_edit_category">Edytuj kategorię</string>
     <string name="calendar_delete_category">Usuń kategorię</string>
@@ -111,6 +114,7 @@
     <string name="calendar_could_not_search_places">Nie można teraz wyszukać miejsc. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="calendar_add_a_description">Dodaj opis</string>
     <string name="calendar_delete_event">Usuń wydarzenie</string>
+    <string name="calendar_delete_task">Usuń zadanie</string>
     <string name="calendar_custom_end_time">Własna godzina końca…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d dzień</item>
@@ -154,55 +158,72 @@
     <string name="calendar_scope_all_future_events">Wszystkie przyszłe wydarzenia</string>
     <string name="calendar_scope_all_past_events">Wszystkie minione wydarzenia</string>
     <string name="calendar_scope_all_events">Wszystkie wydarzenia</string>
-    <string name="calendar_past_events">Minione wydarzenia</string>
+    <string name="calendar_which_tasks">Które zadania?</string>
+    <string name="calendar_scope_this_task">To zadanie</string>
+    <string name="calendar_scope_all_future_tasks">Wszystkie przyszłe zadania</string>
+    <string name="calendar_scope_all_past_tasks">Wszystkie minione zadania</string>
+    <string name="calendar_scope_all_tasks">Wszystkie zadania</string>
+    <string name="calendar_past_tasks">Minione zadania</string>
     <string name="calendar_mark_past_events_done">Oznacz wszystkie jako ukończone</string>
     <string name="calendar_mark_past_events_not_done">Oznacz wszystkie jako nieukończone</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="one">Oznaczyć %1$d minione wydarzenie jako ukończone?</item>
-        <item quantity="few">Oznaczyć %1$d minione wydarzenia jako ukończone?</item>
-        <item quantity="many">Oznaczyć %1$d minionych wydarzeń jako ukończone?</item>
-        <item quantity="other">Oznaczyć %1$d minionego wydarzenia jako ukończone?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="one">Oznaczyć %1$d minione zadanie jako ukończone?</item>
+        <item quantity="few">Oznaczyć %1$d minione zadania jako ukończone?</item>
+        <item quantity="many">Oznaczyć %1$d minionych zadań jako ukończone?</item>
+        <item quantity="other">Oznaczyć %1$d minionego zadania jako ukończone?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="one">Oznaczyć %1$d minione wydarzenie jako nieukończone?</item>
-        <item quantity="few">Oznaczyć %1$d minione wydarzenia jako nieukończone?</item>
-        <item quantity="many">Oznaczyć %1$d minionych wydarzeń jako nieukończone?</item>
-        <item quantity="other">Oznaczyć %1$d minionego wydarzenia jako nieukończone?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="one">Oznaczyć %1$d minione zadanie jako nieukończone?</item>
+        <item quantity="few">Oznaczyć %1$d minione zadania jako nieukończone?</item>
+        <item quantity="many">Oznaczyć %1$d minionych zadań jako nieukończone?</item>
+        <item quantity="other">Oznaczyć %1$d minionego zadania jako nieukończone?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Każdy miniony dzień powtarzającego się wydarzenia liczy się jako jedno wydarzenie.</string>
+    <string name="calendar_past_tasks_repeating_note">Każdy miniony dzień powtarzającego się zadania liczy się jako jedno zadanie.</string>
     <string name="calendar_mark_as_done">Ukończone</string>
     <string name="calendar_mark_as_not_done">Nieukończone</string>
-    <string name="calendar_no_past_events_to_change">Brak minionych wydarzeń do zmiany.</string>
+    <string name="calendar_no_past_tasks_to_change">Brak minionych zadań do zmiany.</string>
     <string name="calendar_delete_category_question">Usunąć „%1$s”?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="one">%1$d wydarzenie używa tej kategorii.</item>
-        <item quantity="few">%1$d wydarzenia używają tej kategorii.</item>
-        <item quantity="many">%1$d wydarzeń używa tej kategorii.</item>
-        <item quantity="other">%1$d wydarzenia używa tej kategorii.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="one">Wydarzenia i zadania z tą kategorią: %1$d.</item>
+        <item quantity="few">Wydarzenia i zadania z tą kategorią: %1$d.</item>
+        <item quantity="many">Wydarzenia i zadania z tą kategorią: %1$d.</item>
+        <item quantity="other">Wydarzenia i zadania z tą kategorią: %1$d.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Wydarzenia dodane w notatkach też zostaną z nich usunięte.</string>
-    <string name="calendar_delete_category_and_events">Usuń kategorię i wydarzenia</string>
+    <string name="calendar_delete_category_notes_line">Zadania dodane w notatkach też zostaną z nich usunięte.</string>
+    <string name="calendar_delete_category_and_contents">Usuń kategorię i całą zawartość</string>
     <string name="calendar_delete_category_only">Usuń tylko kategorię</string>
-    <string name="calendar_clear_events">Wyczyść wydarzenia</string>
+    <string name="calendar_clear_all">Wyczyść wszystko</string>
     <string name="calendar_clear">Wyczyść</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="one">Wyczyścić %1$d wydarzenie z „%2$s”?</item>
-        <item quantity="few">Wyczyścić %1$d wydarzenia z „%2$s”?</item>
-        <item quantity="many">Wyczyścić %1$d wydarzeń z „%2$s”?</item>
-        <item quantity="other">Wyczyścić %1$d wydarzenia z „%2$s”?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="one">Wyczyścić wydarzenia i zadania z „%2$s” (%1$d)?</item>
+        <item quantity="few">Wyczyścić wydarzenia i zadania z „%2$s” (%1$d)?</item>
+        <item quantity="many">Wyczyścić wydarzenia i zadania z „%2$s” (%1$d)?</item>
+        <item quantity="other">Wyczyścić wydarzenia i zadania z „%2$s” (%1$d)?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="one">Wyczyścić %1$d wydarzenie bez kategorii?</item>
-        <item quantity="few">Wyczyścić %1$d wydarzenia bez kategorii?</item>
-        <item quantity="many">Wyczyścić %1$d wydarzeń bez kategorii?</item>
-        <item quantity="other">Wyczyścić %1$d wydarzenia bez kategorii?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="one">Wyczyścić wydarzenia i zadania bez kategorii (%1$d)?</item>
+        <item quantity="few">Wyczyścić wydarzenia i zadania bez kategorii (%1$d)?</item>
+        <item quantity="many">Wyczyścić wydarzenia i zadania bez kategorii (%1$d)?</item>
+        <item quantity="other">Wyczyścić wydarzenia i zadania bez kategorii (%1$d)?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Brak wydarzeń do wyczyszczenia.</string>
+    <string name="calendar_nothing_to_clear">Nie ma nic do wyczyszczenia.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">Usuń %1$d wydarzenie</item>
         <item quantity="few">Usuń %1$d wydarzenia</item>
         <item quantity="many">Usuń %1$d wydarzeń</item>
         <item quantity="other">Usuń %1$d wydarzenia</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">Usuń %1$d zadanie</item>
+        <item quantity="few">Usuń %1$d zadania</item>
+        <item quantity="many">Usuń %1$d zadań</item>
+        <item quantity="other">Usuń %1$d zadania</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">Usuń %1$d element</item>
+        <item quantity="few">Usuń %1$d elementy</item>
+        <item quantity="many">Usuń %1$d elementów</item>
+        <item quantity="other">Usuń %1$d elementu</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">Usunąć %1$d wydarzenie?</item>
@@ -210,7 +231,32 @@
         <item quantity="many">Usunąć %1$d wydarzeń?</item>
         <item quantity="other">Usunąć %1$d wydarzenia?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Niektóre z tych wydarzeń się powtarzają.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">Usunąć %1$d zadanie?</item>
+        <item quantity="few">Usunąć %1$d zadania?</item>
+        <item quantity="many">Usunąć %1$d zadań?</item>
+        <item quantity="other">Usunąć %1$d zadania?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">Usunąć wydarzenia i zadania (%1$d)?</item>
+        <item quantity="few">Usunąć wydarzenia i zadania (%1$d)?</item>
+        <item quantity="many">Usunąć wydarzenia i zadania (%1$d)?</item>
+        <item quantity="other">Usunąć wydarzenia i zadania (%1$d)?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Niektóre z nich się powtarzają.</string>
     <string name="calendar_delete_these_days">Usuń tylko te dni</string>
     <string name="calendar_delete_whole_series">Usuń całą serię</string>
+    <string name="calendar_convert_to_event">Zamień na wydarzenie</string>
+    <string name="calendar_convert">Zamień</string>
+    <string name="calendar_convert_to_event_question">Zamienić na wydarzenie?</string>
+    <string name="calendar_convert_task_leaves_note">To zadanie zniknie z notatki i trafi do Kalendarza jako wydarzenie.</string>
+    <string name="calendar_convert_tasks_to_events">Zamień zadania na wydarzenia</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="one">Zamienić %1$d zadanie z „%2$s” na wydarzenie?</item>
+        <item quantity="few">Zamienić %1$d zadania z „%2$s” na wydarzenia?</item>
+        <item quantity="many">Zamienić %1$d zadań z „%2$s” na wydarzenia?</item>
+        <item quantity="other">Zamienić %1$d zadania z „%2$s” na wydarzenia?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Znikną ze swoich notatek i stron dnia i trafią do Kalendarza jako wydarzenia.</string>
+    <string name="calendar_no_tasks_to_convert">Brak zadań do zamiany.</string>
 </resources>

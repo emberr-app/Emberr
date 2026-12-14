@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Đóng ngăn</string>
     <string name="desktop_close_this_screen">Đóng màn hình này</string>
     <string name="desktop_drag_to_swap_screens">Kéo để đổi chỗ màn hình</string>
-    <string name="desktop_search_no_match">Không có ghi chú, sự kiện hay người nào khớp với "%1$s"</string>
+    <string name="desktop_search_no_match">Không có ghi chú, sự kiện, việc cần làm hay người nào khớp với "%1$s"</string>
     <string name="desktop_hide_sidebar">Ẩn thanh bên</string>
     <string name="desktop_collapse_sidebar">Thu gọn thanh bên</string>
     <string name="desktop_select_a_note">Chọn một ghi chú từ thanh bên</string>

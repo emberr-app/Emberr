@@ -11,11 +11,10 @@
     <string name="people_search_people">Cari orang</string>
     <string name="people_move_to_trash">Pindahkan ke Sampah</string>
     <string name="people_next">Berikutnya</string>
-    <string name="people_untitled_event">Acara tanpa judul</string>
-    <string name="people_no_upcoming_events">Tidak ada acara mendatang</string>
+    <string name="people_nothing_coming_up">Tidak ada yang mendatang</string>
     <string name="people_selected">Dipilih</string>
     <string name="people_empty_title">Belum ada orang</string>
-    <string name="people_empty_message">Tambahkan seseorang yang ingin Anda ingat. Orang yang Anda tambahkan ke acara juga muncul di sini.</string>
+    <string name="people_empty_message">Tambahkan seseorang yang ingin Anda ingat. Orang yang Anda tambahkan ke acara atau tugas juga muncul di sini.</string>
     <string name="people_new_person">Orang baru</string>
     <string name="people_import_contacts">Impor kontak</string>
     <string name="people_no_one_matches">Tidak ada yang cocok dengan “%1$s”</string>
@@ -26,8 +25,8 @@
     <plurals name="people_count">
         <item quantity="other">%1$d orang</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="other">%1$d acara</item>
+    <plurals name="people_item_count">
+        <item quantity="other">%1$d item</item>
     </plurals>
 
     <string name="people_importing_contacts">Mengimpor kontak…</string>
@@ -65,7 +64,7 @@
     <string name="people_meta_next_and_last_seen">Berikutnya %1$s · terakhir bertemu %2$s</string>
     <string name="people_meta_next">Berikutnya %1$s</string>
     <string name="people_meta_last_seen">Terakhir bertemu %1$s</string>
-    <string name="people_meta_no_events">Belum ada acara</string>
+    <string name="people_meta_no_items">Belum ada acara atau tugas</string>
     <string name="people_birthday_with_age">%1$s, %2$d · ke-%3$d</string>
     <string name="people_all_day">Sepanjang hari</string>
     <string name="people_event_with_names">dengan %1$s</string>
@@ -96,7 +95,7 @@
     <string name="people_nothing_planned_with">Tidak ada rencana dengan %1$s</string>
     <string name="people_nothing_planned_with_them">Tidak ada rencana dengannya</string>
     <string name="people_past">Lalu</string>
-    <string name="people_no_past_events">Tidak ada acara sebelumnya</string>
+    <string name="people_no_past_items">Tidak ada acara atau tugas sebelumnya</string>
     <string name="people_show_fewer">Tampilkan lebih sedikit</string>
     <string name="people_show_all_count">Tampilkan semua %1$d</string>
 

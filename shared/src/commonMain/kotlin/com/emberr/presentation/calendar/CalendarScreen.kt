@@ -38,7 +38,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.emberr.domain.util.eventbus.WidgetCalendarDateBus
-import com.emberr.domain.util.eventbus.WidgetCalendarEventBus
+import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.datesShownOn
+import com.emberr.domain.calendar.isTask
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
 import androidx.compose.foundation.shape.CircleShape
@@ -95,6 +98,7 @@ import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.people.PersonView
+import com.emberr.presentation.shared.components.EmberrCheckbox
 import com.emberr.presentation.shared.components.EmberrBlur
 import com.emberr.presentation.shared.components.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.PersonOption
@@ -122,11 +126,10 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_add_event
 import emberr.shared.generated.resources.calendar_calendar_settings
 import emberr.shared.generated.resources.calendar_hide_panel
-import emberr.shared.generated.resources.calendar_no_events
-import emberr.shared.generated.resources.calendar_search_events
+import emberr.shared.generated.resources.calendar_nothing_planned
+import emberr.shared.generated.resources.calendar_search_calendar
 import emberr.shared.generated.resources.calendar_settings
 import emberr.shared.generated.resources.calendar_show_panel
-import emberr.shared.generated.resources.calendar_untitled_event
 import emberr.shared.generated.resources.calendar_view_day
 import emberr.shared.generated.resources.calendar_view_month
 import emberr.shared.generated.resources.calendar_view_three_day
@@ -191,7 +194,7 @@ private val DayCalendarTitleHeight = 72.dp
 fun CalendarScreen(
     onNavigateBack: () -> Unit = {},
     showBackButton: Boolean = true,
-    onOpenSourceNote: ((CalendarEvent) -> Unit)? = null,
+    onOpenSourceNote: ((CalendarItem) -> Unit)? = null,
     viewModel: CalendarViewModel = koinViewModel()
 ) {
     val internalHazeState = remember { HazeState() }
@@ -205,35 +208,33 @@ fun CalendarScreen(
     val hiddenCategoryVisibilityKeys by viewModel.hiddenCategoryVisibilityKeys.collectAsState()
     val spaces by viewModel.spaces.collectAsState()
     val firstDayOfWeek = LocalFirstDayOfWeek.current
-    val events by remember(selectedDate) { viewModel.eventsForDate(selectedDate.toString()) }
+    val items by remember(selectedDate) { viewModel.itemsForDate(selectedDate.toString()) }
         .collectAsState(initial = emptyList())
-    val timeGridEvents by remember(selectedDate) { viewModel.timeGridEventsForDate(selectedDate) }
+    val timeGridItems by remember(selectedDate) { viewModel.timeGridItemsForDate(selectedDate) }
         .collectAsState(initial = emptyList())
-    var eventEditorState by remember { mutableStateOf<EventEditorState?>(null) }
+    var itemEditorState by remember { mutableStateOf<ItemEditorState?>(null) }
     var openedBirthdayPersonNoteId by remember { mutableStateOf<String?>(null) }
-    val openEvent: (CalendarEvent) -> Unit = { event ->
-        val birthdayPersonNoteId = event.birthdayPersonNoteId
-        if (birthdayPersonNoteId != null) openedBirthdayPersonNoteId = birthdayPersonNoteId else eventEditorState = event.toEditorState()
+    val openItem: (CalendarItem) -> Unit = { item ->
+        val birthdayPersonNoteId = item.birthdayPersonNoteId
+        if (birthdayPersonNoteId != null) openedBirthdayPersonNoteId = birthdayPersonNoteId else itemEditorState = item.toEditorState()
     }
-    val shownEvent = eventEditorState?.original
-    val sourceNoteTitle by produceState<String?>(null, shownEvent?.blockId) {
-        value = shownEvent?.let { event -> viewModel.sourceNoteTitle(event) }
+    val shownItem = itemEditorState?.original
+    val sourceNoteTitle by produceState<String?>(null, shownItem?.id, shownItem?.kind) {
+        value = shownItem?.let { item -> viewModel.sourceNoteTitle(item) }
     }
-    // Holds the continuation to run once the user picks a scope in RecurrenceScopeChooser -
-    // set by whichever of Edit/Delete triggered it, null the rest of the time.
-    var pendingScopeAction by remember { mutableStateOf<((RecurrenceEditScope) -> Unit)?>(null) }
-    val eventResizeState = remember { EventResizeState() }
-    val eventMoveTracker = remember { EventMoveTracker() }
+    var pendingScopeAction by remember { mutableStateOf<PendingScopeAction?>(null) }
+    val itemResizeState = remember { ItemResizeState() }
+    val itemMoveTracker = remember { ItemMoveTracker() }
     val allDayDragState = remember { AllDayDragState() }
-    val eventSelection = remember { EventSelectionState() }
-    var selectedEventsToDelete by remember { mutableStateOf<List<CalendarEvent>?>(null) }
+    val itemSelection = remember { ItemSelectionState() }
+    var selectedItemsToDelete by remember { mutableStateOf<List<CalendarItem>?>(null) }
     LaunchedEffect(selectedDate, viewMode) {
-        eventResizeState.eventInResizeMode = null
-        allDayDragState.selectedEvent = null
-        eventSelection.clear()
+        itemResizeState.itemInResizeMode = null
+        allDayDragState.selectedItem = null
+        itemSelection.clear()
     }
-    LaunchedEffect(eventSelection.selectedEventsByKey) {
-        if (!isDesktopPlatform) eventResizeState.eventInResizeMode = eventSelection.selectedEvents.singleOrNull()
+    LaunchedEffect(itemSelection.selectedItemsByKey) {
+        if (!isDesktopPlatform) itemResizeState.itemInResizeMode = itemSelection.selectedItems.singleOrNull()
     }
     var slideDirection by remember { mutableStateOf(AnimatedContentTransitionScope.SlideDirection.Left) }
 
@@ -263,16 +264,16 @@ fun CalendarScreen(
     var allDayListDate by remember { mutableStateOf<LocalDate?>(null) }
 
     LaunchedEffect(Unit) {
-        WidgetCalendarEventBus.requestedEvents.collect { request ->
-            WidgetCalendarEventBus.consumeRequestedEvent()
+        WidgetCalendarItemBus.requestedItems.collect { request ->
+            WidgetCalendarItemBus.consumeRequestedItem()
             if (request.birthdayPersonNoteId != null) {
                 openedBirthdayPersonNoteId = request.birthdayPersonNoteId
                 return@collect
             }
-            val event = viewModel.eventForBlock(request.blockId, request.occurrenceDate).first()
-            if (event != null) {
-                selectedDate = LocalDate.parse(event.dateString)
-                eventEditorState = event.toEditorState()
+            val item = viewModel.itemWithId(request.itemId, request.shownDateString).first()
+            if (item != null) {
+                selectedDate = LocalDate.parse(item.dateString)
+                itemEditorState = item.toEditorState()
             }
         }
     }
@@ -281,7 +282,7 @@ fun CalendarScreen(
         if (WidgetComposeRequestBus.consume(WidgetComposeRequest.NEW_EVENT)) {
             val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
             selectedDate = now.date
-            eventEditorState = EventEditorState(
+            itemEditorState = ItemEditorState(
                 original = null,
                 name = "",
                 date = now.date,
@@ -311,7 +312,7 @@ fun CalendarScreen(
         (0 until dayCount).map { offset -> anchor.plus(offset.toLong(), DateTimeUnit.DAY) }
     }
     SideEffect {
-        eventMoveTracker.visibleDates = if (viewMode == CalendarViewMode.DAY) listOf(selectedDate) else multiDayDates
+        itemMoveTracker.visibleDates = if (viewMode == CalendarViewMode.DAY) listOf(selectedDate) else multiDayDates
     }
     val isSidePanelVisible by viewModel.isSidePanelVisible.collectAsState()
     val sidebarIcon = painterResource(Res.drawable.sidebar)
@@ -327,13 +328,17 @@ fun CalendarScreen(
         label = "CalendarSidePanelSpace"
     )
 
-    val onEventMove: (EventMovePreview) -> Unit = { move ->
+    val onTaskDoneChange: (CalendarItem, Boolean) -> Unit = viewModel::setTaskDone
+
+    val onItemMove: (ItemMovePreview) -> Unit = { move ->
         val targetDateString = move.targetDate.toString()
         val allDay = if (move.becomesAllDay) AllDaySpan() else null
-        if (move.event.recurrenceRule == null) {
-            viewModel.moveEvent(move.event, targetDateString, move.timeRange, allDay = allDay)
+        if (move.item.recurrenceRule == null) {
+            viewModel.moveItem(move.item, targetDateString, move.timeRange, allDay = allDay)
         } else {
-            pendingScopeAction = { scope -> viewModel.moveEvent(move.event, targetDateString, move.timeRange, scope, allDay) }
+            pendingScopeAction = PendingScopeAction(isTask = move.item.isTask) { scope ->
+                viewModel.moveItem(move.item, targetDateString, move.timeRange, scope, allDay)
+            }
         }
     }
 
@@ -351,9 +356,10 @@ fun CalendarScreen(
                     slideDirection = slideDirection,
                     viewModel = viewModel,
                     categories = categories,
-                    onEventClick = openEvent,
+                    onItemClick = openItem,
+                    onTaskDoneChange = onTaskDoneChange,
                     onEmptyAllDayClick = { date ->
-                        eventEditorState = EventEditorState(
+                        itemEditorState = ItemEditorState(
                             original = null,
                             name = "",
                             date = date,
@@ -365,14 +371,14 @@ fun CalendarScreen(
                     },
                     onMoreAllDayClick = { date -> allDayListDate = date },
                     allDayDragState = allDayDragState,
-                    moveTracker = eventMoveTracker,
-                    onDropIntoTimeline = onEventMove,
+                    moveTracker = itemMoveTracker,
+                    onDropIntoTimeline = onItemMove,
                     onAllDaySpanChange = { change ->
-                        if (change.event.recurrenceRule == null) {
-                            viewModel.changeAllDaySpan(change.event, change.startDate, change.lengthInDays)
+                        if (change.item.recurrenceRule == null) {
+                            viewModel.changeAllDaySpan(change.item, change.startDate, change.lengthInDays)
                         } else {
-                            pendingScopeAction = { scope ->
-                                viewModel.changeAllDaySpan(change.event, change.startDate, change.lengthInDays, scope)
+                            pendingScopeAction = PendingScopeAction(isTask = change.item.isTask) { scope ->
+                                viewModel.changeAllDaySpan(change.item, change.startDate, change.lengthInDays, scope)
                             }
                         }
                     },
@@ -439,7 +445,7 @@ fun CalendarScreen(
                                         hazeStyle = EmberrBlur.Regular,
                                         tooltip = stringResource(Res.string.calendar_add_event),
                                         onClick = {
-                                            eventEditorState = EventEditorState(
+                                            itemEditorState = ItemEditorState(
                                                 original = null,
                                                 name = "",
                                                 date = selectedDate,
@@ -492,12 +498,12 @@ fun CalendarScreen(
                         .background(MaterialTheme.colorScheme.background)
                         .padding(start = sidePanelSpace)
                 ) {
-                    val onEventClick: (CalendarEvent) -> Unit = openEvent
-                    val onEventResize: (CalendarEvent, EventTimeRange) -> Unit = { event, newTimeRange ->
-                        if (event.recurrenceRule == null) {
-                            viewModel.resizeEvent(event, newTimeRange)
+                    val onItemClick: (CalendarItem) -> Unit = openItem
+                    val onItemResize: (CalendarItem, ItemTimeRange) -> Unit = { item, newTimeRange ->
+                        if (item.recurrenceRule == null) {
+                            viewModel.resizeItem(item, newTimeRange)
                         } else {
-                            pendingScopeAction = { scope -> viewModel.resizeEvent(event, newTimeRange, scope) }
+                            pendingScopeAction = PendingScopeAction(isTask = item.isTask) { scope -> viewModel.resizeItem(item, newTimeRange, scope) }
                         }
                     }
 
@@ -506,7 +512,7 @@ fun CalendarScreen(
                             CalendarTimeGrid(
                                 selectedDate = selectedDate,
                                 slideDirection = slideDirection,
-                                events = timeGridEvents,
+                                items = timeGridItems,
                                 categories = categories,
                                 peopleById = peopleById,
                                 scrollState = scrollState,
@@ -521,7 +527,7 @@ fun CalendarScreen(
                                     selectedDate = selectedDate.plus(1, DateTimeUnit.DAY)
                                 },
                                 onHourClick = { hour ->
-                                    eventEditorState = EventEditorState(
+                                    itemEditorState = ItemEditorState(
                                         original = null,
                                         name = "",
                                         date = selectedDate,
@@ -531,13 +537,14 @@ fun CalendarScreen(
                                         durationMinutes = 30
                                     )
                                 },
-                                resizeState = eventResizeState,
-                                moveTracker = eventMoveTracker,
-                                eventSelection = eventSelection,
-                                onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
-                                onEventClick = onEventClick,
-                                onEventResize = onEventResize,
-                                onEventMove = onEventMove,
+                                resizeState = itemResizeState,
+                                moveTracker = itemMoveTracker,
+                                itemSelection = itemSelection,
+                                onDeleteSelectedItems = { selectedItemsToDelete = itemSelection.selectedItems },
+                                onItemClick = onItemClick,
+                                onItemResize = onItemResize,
+                                onItemMove = onItemMove,
+                                onTaskDoneChange = onTaskDoneChange,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
@@ -549,7 +556,7 @@ fun CalendarScreen(
                                 slideDirection = slideDirection,
                                 viewModel = viewModel,
                                 categories = categories,
-                                selectedDateEvents = events,
+                                selectedDateItems = items,
                                 onSwipePreviousMonth = {
                                     slideDirection = AnimatedContentTransitionScope.SlideDirection.Right
                                     selectedDate =
@@ -568,7 +575,8 @@ fun CalendarScreen(
                                     }
                                     selectedDate = date
                                 },
-                                onEventClick = onEventClick,
+                                onItemClick = onItemClick,
+                                onTaskDoneChange = onTaskDoneChange,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
@@ -595,7 +603,7 @@ fun CalendarScreen(
                                     selectedDate = selectedDate.plus(dayCount.toLong(), DateTimeUnit.DAY)
                                 },
                                 onHourClick = { date, hour ->
-                                    eventEditorState = EventEditorState(
+                                    itemEditorState = ItemEditorState(
                                         original = null,
                                         name = "",
                                         date = date,
@@ -605,13 +613,14 @@ fun CalendarScreen(
                                         durationMinutes = 30
                                     )
                                 },
-                                resizeState = eventResizeState,
-                                moveTracker = eventMoveTracker,
-                                eventSelection = eventSelection,
-                                onDeleteSelectedEvents = { selectedEventsToDelete = eventSelection.selectedEvents },
-                                onEventClick = onEventClick,
-                                onEventResize = onEventResize,
-                                onEventMove = onEventMove,
+                                resizeState = itemResizeState,
+                                moveTracker = itemMoveTracker,
+                                itemSelection = itemSelection,
+                                onDeleteSelectedItems = { selectedItemsToDelete = itemSelection.selectedItems },
+                                onItemClick = onItemClick,
+                                onItemResize = onItemResize,
+                                onItemMove = onItemMove,
+                                onTaskDoneChange = onTaskDoneChange,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
@@ -633,16 +642,16 @@ fun CalendarScreen(
                             categories = categories,
                             hazeState = internalHazeState,
                             topPadding = topBarHeightDp,
-                            onEventClick = { event ->
+                            onItemClick = { item ->
                                 closeSearch()
-                                val eventDate = LocalDate.parse(event.dateString)
-                                slideDirection = if (eventDate < selectedDate) {
+                                val itemDate = LocalDate.parse(item.dateString)
+                                slideDirection = if (itemDate < selectedDate) {
                                     AnimatedContentTransitionScope.SlideDirection.Right
                                 } else {
                                     AnimatedContentTransitionScope.SlideDirection.Left
                                 }
-                                selectedDate = eventDate
-                                openEvent(event)
+                                selectedDate = itemDate
+                                openItem(item)
                             }
                         )
                     }
@@ -682,13 +691,13 @@ fun CalendarScreen(
 
                 if (!isDesktopPlatform) {
                     EmberrSelectionPill(
-                        isVisible = eventSelection.hasSelection,
-                        selectedCount = eventSelection.selectedEventsByKey.size,
-                        onClearSelection = eventSelection::clear,
+                        isVisible = itemSelection.hasSelection,
+                        selectedCount = itemSelection.selectedItemsByKey.size,
+                        onClearSelection = itemSelection::clear,
                         actions = listOf(
-                            SelectionPillAction(Res.drawable.select_all, stringResource(Res.string.components_select_all), eventSelection::selectAllShownEvents),
+                            SelectionPillAction(Res.drawable.select_all, stringResource(Res.string.components_select_all), itemSelection::selectAllShownItems),
                             SelectionPillAction(Res.drawable.trash, stringResource(Res.string.common_delete)) {
-                                selectedEventsToDelete = eventSelection.selectedEvents
+                                selectedItemsToDelete = itemSelection.selectedItems
                             }
                         ),
                         hazeState = internalHazeState,
@@ -696,16 +705,16 @@ fun CalendarScreen(
                             .align(Alignment.BottomCenter)
                             .zIndex(21f)
                     )
-                    KmpBackHandler(enabled = eventSelection.hasSelection, onBack = eventSelection::clear)
+                    KmpBackHandler(enabled = itemSelection.hasSelection, onBack = itemSelection::clear)
 
-                    if (!eventSelection.hasSelection) {
+                    if (!itemSelection.hasSelection) {
                         EmberrFloatingSearchBar(
                             isOpen = isSearchOpen,
                             query = searchQuery,
                             onQueryChange = viewModel::onSearchQueryChange,
                             onOpen = { isSearchOpen = true },
                             onClose = closeSearch,
-                            placeholder = stringResource(Res.string.calendar_search_events),
+                            placeholder = stringResource(Res.string.calendar_search_calendar),
                             hazeState = internalHazeState,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
@@ -742,31 +751,35 @@ fun CalendarScreen(
         )
     }
 
-    SavingEventEditorSheet(
-        state = eventEditorState,
-        onStateChange = { newState -> eventEditorState = newState },
-        onChooseScope = { runWithScope -> pendingScopeAction = runWithScope },
-        onDismiss = { eventEditorState = null },
+    SavingItemEditorSheet(
+        state = itemEditorState,
+        onStateChange = { newState -> itemEditorState = newState },
+        onChooseScope = { runWithScope ->
+            pendingScopeAction = PendingScopeAction(isTask = itemEditorState?.original?.isTask == true, runWithScope = runWithScope)
+        },
+        onDismiss = { itemEditorState = null },
         calendarViewModel = viewModel,
         sourceNoteTitle = sourceNoteTitle,
         onOpenSourceNote = onOpenSourceNote?.let { openSourceNote ->
-            shownEvent?.let { event ->
+            shownItem?.let { item ->
                 {
-                    eventEditorState = null
-                    openSourceNote(event)
+                    itemEditorState = null
+                    openSourceNote(item)
                 }
             }
-        }
+        },
+        offersConvertToEvent = true
     )
 
-    val allDayListEvents by remember(allDayListDate) {
-        allDayListDate?.let { date -> viewModel.eventsForDate(date.toString()) } ?: flowOf(emptyList<CalendarEvent>())
+    val allDayListItems by remember(allDayListDate) {
+        allDayListDate?.let { date -> viewModel.itemsForDate(date.toString()) } ?: flowOf(emptyList<CalendarItem>())
     }.collectAsState(initial = emptyList())
-    AllDayEventsSheet(
+    AllDayItemsSheet(
         date = allDayListDate,
-        events = allDayListEvents.filter { it.allDay != null },
+        items = allDayListItems.filter { it.allDay != null },
         categories = categories,
-        onEventClick = openEvent,
+        onItemClick = openItem,
+        onTaskDoneChange = onTaskDoneChange,
         onDismiss = { allDayListDate = null }
     )
 
@@ -774,31 +787,32 @@ fun CalendarScreen(
         PersonView(personNoteId = personNoteId, onDismiss = { openedBirthdayPersonNoteId = null })
     }
 
-    pendingScopeAction?.let { runWithScope ->
+    pendingScopeAction?.let { pending ->
         RecurrenceScopeChooser(
+            isTask = pending.isTask,
             onDismiss = {
                 if (pendingScopeAction != null) {
-                    eventResizeState.preview = null
-                    eventMoveTracker.preview = null
+                    itemResizeState.preview = null
+                    itemMoveTracker.preview = null
                     allDayDragState.preview = null
                 }
                 pendingScopeAction = null
             },
             onScopeSelected = { scope ->
                 pendingScopeAction = null
-                runWithScope(scope)
+                pending.runWithScope(scope)
             }
         )
     }
 
-    selectedEventsToDelete?.let { events ->
-        ConfirmSelectedEventsDeletionDialog(
-            events = events,
-            onDismiss = { selectedEventsToDelete = null },
+    selectedItemsToDelete?.let { items ->
+        ConfirmSelectedItemsDeletionDialog(
+            items = items,
+            onDismiss = { selectedItemsToDelete = null },
             onDelete = { deletesWholeSeries ->
-                selectedEventsToDelete = null
-                eventSelection.clear()
-                viewModel.deleteEvents(events, deletesWholeSeries)
+                selectedItemsToDelete = null
+                itemSelection.clear()
+                viewModel.deleteItems(items, deletesWholeSeries)
             }
         )
     }
@@ -899,12 +913,13 @@ private fun TimelineHeader(
     slideDirection: AnimatedContentTransitionScope.SlideDirection,
     viewModel: CalendarViewModel,
     categories: List<CalendarCategory>,
-    onEventClick: (CalendarEvent) -> Unit,
+    onItemClick: (CalendarItem) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     onEmptyAllDayClick: (LocalDate) -> Unit,
     onMoreAllDayClick: (LocalDate) -> Unit,
     allDayDragState: AllDayDragState,
-    moveTracker: EventMoveTracker,
-    onDropIntoTimeline: (EventMovePreview) -> Unit,
+    moveTracker: ItemMoveTracker,
+    onDropIntoTimeline: (ItemMovePreview) -> Unit,
     onAllDaySpanChange: (AllDaySpanPreview) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -946,15 +961,16 @@ private fun TimelineHeader(
                     }
                 }
             }
-            val windowEvents by remember(windowDates) { viewModel.eventsInRange(windowDates.first(), windowDates.last()) }
+            val windowItems by remember(windowDates) { viewModel.itemsInRange(windowDates.first(), windowDates.last()) }
                 .collectAsState(initial = emptyList())
             AllDayStrip(
                 windowDates = windowDates,
-                events = windowEvents,
+                items = windowItems,
                 categories = categories,
                 dragState = allDayDragState,
                 moveTracker = moveTracker,
-                onEventClick = onEventClick,
+                onItemClick = onItemClick,
+                onTaskDoneChange = onTaskDoneChange,
                 onEmptyDateClick = onEmptyAllDayClick,
                 onMoreClick = onMoreAllDayClick,
                 onDropIntoTimeline = onDropIntoTimeline,
@@ -999,15 +1015,17 @@ private fun CalendarSettingsFromViewModel(
         onFirstDayOfWeekPreferenceChange = viewModel::setFirstDayOfWeekPreference,
         areLocationSuggestionsOn = areLocationSuggestionsOn,
         onLocationSuggestionsOnChange = viewModel::setLocationSuggestionsOn,
-        countPastEventsToMark = viewModel::countPastEventsToMark,
-        onMarkPastEvents = viewModel::markPastEvents,
+        countPastTasksToMark = viewModel::countPastTasksToMark,
+        onMarkPastTasks = viewModel::markPastTasks,
         categories = categories,
         onAddCategory = viewModel::addCategory,
         onUpdateCategory = viewModel::updateCategory,
         onDeleteCategory = viewModel::deleteCategory,
-        countEventsInCategory = viewModel::countEventsInCategory,
-        onDeleteCategoryAndEvents = viewModel::deleteCategoryAndEvents,
-        onClearEventsInCategory = viewModel::clearEventsInCategory,
+        countItemsInCategory = viewModel::countItemsInCategory,
+        onDeleteCategoryAndItems = viewModel::deleteCategoryAndItems,
+        onClearItemsInCategory = viewModel::clearItemsInCategory,
+        countTasksToConvertInCategory = viewModel::countTasksToConvertInCategory,
+        onConvertTasksInCategory = viewModel::convertTasksInCategoryToEvents,
         hiddenCategoryVisibilityKeys = hiddenCategoryVisibilityKeys,
         onToggleCategoryVisibility = viewModel::toggleCategoryVisibility,
         spaces = spaces,
@@ -1022,7 +1040,7 @@ private fun CalendarSettingsFromViewModel(
 private fun CalendarTimeGrid(
     selectedDate: LocalDate,
     slideDirection: AnimatedContentTransitionScope.SlideDirection,
-    events: List<CalendarEvent>,
+    items: List<CalendarItem>,
     categories: List<CalendarCategory>,
     peopleById: Map<String, PersonOption>,
     scrollState: ScrollState,
@@ -1030,14 +1048,15 @@ private fun CalendarTimeGrid(
     headerHeight: Dp,
     onSwipePreviousDay: () -> Unit,
     onSwipeNextDay: () -> Unit,
-    resizeState: EventResizeState,
-    moveTracker: EventMoveTracker,
-    eventSelection: EventSelectionState,
-    onDeleteSelectedEvents: () -> Unit,
+    resizeState: ItemResizeState,
+    moveTracker: ItemMoveTracker,
+    itemSelection: ItemSelectionState,
+    onDeleteSelectedItems: () -> Unit,
     onHourClick: (hour: Int) -> Unit,
-    onEventClick: (event: CalendarEvent) -> Unit,
-    onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit,
-    onEventMove: (move: EventMovePreview) -> Unit,
+    onItemClick: (item: CalendarItem) -> Unit,
+    onItemResize: (item: CalendarItem, newTimeRange: ItemTimeRange) -> Unit,
+    onItemMove: (move: ItemMovePreview) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selectionMenuAnchor = rememberMenuTapAnchor()
@@ -1045,8 +1064,8 @@ private fun CalendarTimeGrid(
     val density = LocalDensity.current
     val swipeThresholdPx = with(density) { 80.dp.toPx() }
     val nowMillis = rememberNowMillis()
-    val currentOnEventMove by rememberUpdatedState(onEventMove)
-    EventMoveFrameEffect(moveTracker, onHoldAtPreviousEdge = onSwipePreviousDay, onHoldAtNextEdge = onSwipeNextDay)
+    val currentOnItemMove by rememberUpdatedState(onItemMove)
+    ItemMoveFrameEffect(moveTracker, onHoldAtPreviousEdge = onSwipePreviousDay, onHoldAtNextEdge = onSwipeNextDay)
 
     Box(
         modifier = modifier
@@ -1071,10 +1090,10 @@ private fun CalendarTimeGrid(
                 )
             }
             .onPlaced { moveTracker.gridCoordinates = it }
-            .pointerInput(moveTracker) { followEventMovePointer(moveTracker) { move -> currentOnEventMove(move) } }
+            .pointerInput(moveTracker) { followItemMovePointer(moveTracker) { move -> currentOnItemMove(move) } }
             .menuTapAnchor(selectionMenuAnchor)
-            .opensEventSelectionMenuOnRightClick(eventSelection, selectionMenuAnchor)
-            .clearsEventSelectionOnEscape(eventSelection)
+            .opensItemSelectionMenuOnRightClick(itemSelection, selectionMenuAnchor)
+            .clearsItemSelectionOnEscape(itemSelection)
     ) {
         AnimatedContent(
             targetState = selectedDate,
@@ -1087,7 +1106,7 @@ private fun CalendarTimeGrid(
         ) { date ->
             DayHourGrid(
                 date = date,
-                events = events,
+                items = items,
                 categories = categories,
                 peopleById = peopleById,
                 nowMillis = nowMillis,
@@ -1096,40 +1115,42 @@ private fun CalendarTimeGrid(
                 headerHeight = headerHeight,
                 resizeState = resizeState,
                 moveTracker = moveTracker,
-                eventSelection = eventSelection,
+                itemSelection = itemSelection,
                 onHourClick = onHourClick,
-                onEventClick = onEventClick,
-                onEventResize = onEventResize
+                onItemClick = onItemClick,
+                onItemResize = onItemResize,
+                onTaskDoneChange = onTaskDoneChange
             )
         }
-        FloatingMovedEventCard(tracker = moveTracker, categories = categories, peopleById = peopleById)
-        EventSelectionMenu(eventSelection, selectionMenuAnchor, onDeleteSelectedEvents)
+        FloatingMovedItemCard(tracker = moveTracker, categories = categories, peopleById = peopleById)
+        ItemSelectionMenu(itemSelection, selectionMenuAnchor, onDeleteSelectedItems)
     }
 }
 
 @Composable
 private fun DayHourGrid(
     date: LocalDate,
-    events: List<CalendarEvent>,
+    items: List<CalendarItem>,
     categories: List<CalendarCategory>,
     peopleById: Map<String, PersonOption>,
     nowMillis: Long,
     scrollState: ScrollState,
     topBarHeightDp: Dp,
     headerHeight: Dp,
-    resizeState: EventResizeState,
-    moveTracker: EventMoveTracker,
-    eventSelection: EventSelectionState,
+    resizeState: ItemResizeState,
+    moveTracker: ItemMoveTracker,
+    itemSelection: ItemSelectionState,
     onHourClick: (hour: Int) -> Unit,
-    onEventClick: (event: CalendarEvent) -> Unit,
-    onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit
+    onItemClick: (item: CalendarItem) -> Unit,
+    onItemResize: (item: CalendarItem, newTimeRange: ItemTimeRange) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit
 ) {
     val hourHeight = 72.dp
     val hours = remember { 0..23 }
     val density = LocalDensity.current
     val hourHeightPx = with(density) { hourHeight.toPx() }
     val bottomPadding = if (isDesktopPlatform) 0.dp else calendarSearchBarBottomPadding()
-    val resizeAutoScroll = rememberEventResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
+    val resizeAutoScroll = rememberItemResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
     SideEffect {
         moveTracker.autoScroll = resizeAutoScroll
         moveTracker.hourHeightPx = hourHeightPx
@@ -1141,7 +1162,7 @@ private fun DayHourGrid(
             .fillMaxSize()
             .onPlaced { resizeAutoScroll.viewportCoordinates = it }
             .verticalScroll(scrollState)
-            .selectEventsWithBox(eventSelection) { triggerHapticFeedback() }
+            .selectItemsWithBox(itemSelection) { triggerHapticFeedback() }
             .padding(top = topBarHeightDp + headerHeight, bottom = bottomPadding)
     ) {
         HourLabelColumn(hours = hours, hourHeight = hourHeight)
@@ -1152,17 +1173,18 @@ private fun DayHourGrid(
                 hours = hours,
                 hourHeight = hourHeight,
                 hourHeightPx = hourHeightPx,
-                events = events,
+                items = items,
                 categories = categories,
                 peopleById = peopleById,
                 nowMillis = nowMillis,
                 resizeState = resizeState,
                 resizeAutoScroll = resizeAutoScroll,
                 moveTracker = moveTracker,
-                eventSelection = eventSelection,
+                itemSelection = itemSelection,
                 onHourClick = onHourClick,
-                onEventClick = onEventClick,
-                onEventResize = onEventResize
+                onItemClick = onItemClick,
+                onItemResize = onItemResize,
+                onTaskDoneChange = onTaskDoneChange
             )
         }
     }
@@ -1200,9 +1222,11 @@ private fun HourLabelColumn(hours: IntRange, hourHeight: Dp) {
     }
 }
 
-private class ActiveEventResize(
-    val event: CalendarEvent,
-    val edge: EventResizeEdge,
+private class PendingScopeAction(val isTask: Boolean, val runWithScope: (RecurrenceEditScope) -> Unit)
+
+private class ActiveItemResize(
+    val item: CalendarItem,
+    val edge: ItemResizeEdge,
     val startYInColumn: Float,
     var pointerInWindow: Offset,
     val daysAfterStart: Int
@@ -1216,47 +1240,48 @@ private fun DayColumnBody(
     hours: IntRange,
     hourHeight: Dp,
     hourHeightPx: Float,
-    events: List<CalendarEvent>,
+    items: List<CalendarItem>,
     categories: List<CalendarCategory>,
     peopleById: Map<String, PersonOption>,
     nowMillis: Long,
-    resizeState: EventResizeState,
-    resizeAutoScroll: EventResizeAutoScroll,
-    moveTracker: EventMoveTracker,
-    eventSelection: EventSelectionState,
+    resizeState: ItemResizeState,
+    resizeAutoScroll: ItemResizeAutoScroll,
+    moveTracker: ItemMoveTracker,
+    itemSelection: ItemSelectionState,
     onHourClick: (hour: Int) -> Unit,
-    onEventClick: (event: CalendarEvent) -> Unit,
-    onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit
+    onItemClick: (item: CalendarItem) -> Unit,
+    onItemResize: (item: CalendarItem, newTimeRange: ItemTimeRange) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit
 ) {
     var columnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var activeResize by remember { mutableStateOf<ActiveEventResize?>(null) }
+    var activeResize by remember { mutableStateOf<ActiveItemResize?>(null) }
 
-    fun showResizePreview(resize: ActiveEventResize) {
+    fun showResizePreview(resize: ActiveItemResize) {
         val pointerYInColumn = columnCoordinates?.takeIf { it.isAttached }
             ?.windowToLocal(resize.pointerInWindow)?.y ?: return
         val draggedMinutes = (pointerYInColumn - resize.startYInColumn) / hourHeightPx * 60f
-        val originalTimeRange = resize.event.timeRange()
-        resizeState.preview = EventResizePreview(
-            event = resize.event,
+        val originalTimeRange = resize.item.timeRange()
+        resizeState.preview = ItemResizePreview(
+            item = resize.item,
             timeRange = if (resize.daysAfterStart > 0) {
-                resizeOvernightEventEnd(originalTimeRange, draggedMinutes)
+                resizeOvernightItemEnd(originalTimeRange, draggedMinutes)
             } else {
-                resizeEventTimeRange(originalTimeRange, resize.edge, draggedMinutes)
+                resizeItemTimeRange(originalTimeRange, resize.edge, draggedMinutes)
             }
         )
     }
 
-    LaunchedEffect(events) {
-        val resizedEvent = resizeState.preview?.event
-        if (resizedEvent != null && (resizedEvent.dateString == date.toString() || resizedEvent.continuesInto(date))) {
+    LaunchedEffect(items) {
+        val resizedItem = resizeState.preview?.item
+        if (resizedItem != null && (resizedItem.dateString == date.toString() || resizedItem.continuesInto(date))) {
             resizeState.preview = null
         }
         val movePreview = moveTracker.preview
         if (movePreview != null && moveTracker.activeMove == null) {
             val hasLandedHere = movePreview.targetDate == date ||
                 (movePreview.timeRange.crossesMidnight && movePreview.targetDate.plus(1, DateTimeUnit.DAY) == date)
-            val wasShownHere = movePreview.event.dateString == date.toString() || movePreview.event.continuesInto(date)
-            val hasLeftHere = wasShownHere && events.none { it == movePreview.event }
+            val wasShownHere = movePreview.item.dateString == date.toString() || movePreview.item.continuesInto(date)
+            val hasLeftHere = wasShownHere && items.none { it == movePreview.item }
             if (hasLandedHere || hasLeftHere) moveTracker.preview = null
         }
     }
@@ -1282,10 +1307,10 @@ private fun DayColumnBody(
             .onPlaced { columnCoordinates = it }
             .pointerInput(hourHeightPx) {
                 detectTapGestures { offset ->
-                    if (eventSelection.hasSelection) {
-                        eventSelection.clear()
-                    } else if (resizeState.eventInResizeMode != null) {
-                        resizeState.eventInResizeMode = null
+                    if (itemSelection.hasSelection) {
+                        itemSelection.clear()
+                    } else if (resizeState.itemInResizeMode != null) {
+                        resizeState.itemInResizeMode = null
                     } else {
                         val hour = (offset.y / hourHeightPx).toInt().coerceIn(0, 23)
                         onHourClick(hour)
@@ -1307,43 +1332,44 @@ private fun DayColumnBody(
         val horizontalInset = 6.dp
         val chipGap = 4.dp
         val availableWidth = maxWidth - horizontalInset * 2
-        val positionedEvents = remember(events) { layoutEventsForColumn(events.filter { it.allDay == null }) }
+        val positionedItems = remember(items) { layoutItemsForColumn(items.filter { it.allDay == null }) }
         val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
 
-        positionedEvents.forEach { positioned ->
-            val event = positioned.event
-            key(event.blockId, event.occurrenceDateString) {
-                val cardKey = "${event.blockId}|${event.occurrenceDateString}|$date"
-                DisposableEffect(cardKey) { onDispose { eventSelection.removeCard(cardKey) } }
-                val fullTimeRange = resizeState.preview?.takeIf { event.isSameOccurrenceAs(it.event) }?.timeRange
-                    ?: event.timeRange()
-                val daysAfterStart = event.daysAfterStart(date)
+        positionedItems.forEach { positioned ->
+            val item = positioned.item
+            key(item.kind, item.id, item.occurrenceDateString) {
+                val cardKey = "${item.kind}|${item.id}|${item.occurrenceDateString}|$date"
+                DisposableEffect(cardKey) { onDispose { itemSelection.removeCard(cardKey) } }
+                val fullTimeRange = resizeState.preview?.takeIf { item.isSameOccurrenceAs(it.item) }?.timeRange
+                    ?: item.timeRange()
+                val daysAfterStart = item.daysAfterStart(date)
                 val timeRange = fullTimeRange.partOnDay(daysAfterStart)
                 val resizableEdges = when {
-                    daysAfterStart > 0 -> setOf(EventResizeEdge.BOTTOM)
-                    event.crossesMidnight() -> setOf(EventResizeEdge.TOP)
-                    else -> EventResizeEdge.entries.toSet()
+                    daysAfterStart > 0 -> setOf(ItemResizeEdge.BOTTOM)
+                    item.crossesMidnight() -> setOf(ItemResizeEdge.TOP)
+                    else -> ItemResizeEdge.entries.toSet()
                 }
                 val topOffset = hourHeight * (timeRange.startMinuteOfDay / 60f)
                 val chipHeight = maxOf(24.dp, hourHeight * (timeRange.durationMinutes / 60f))
-                val category = categories.firstOrNull { it.id == event.categoryId }
+                val category = categories.firstOrNull { it.id == item.categoryId }
 
                 val chipWidth = (availableWidth - chipGap * (positioned.columnCount - 1)) / positioned.columnCount
                 val xOffset = horizontalInset + (chipWidth + chipGap) * positioned.columnIndex
 
-                EventChip(
-                    text = event.text,
-                    people = peopleShownOnEvent(event.personNoteIds, peopleById),
-                    timeText = formatEventTimeRange(fullTimeRange, usesTwentyFourHourClock),
+                CalendarItemChip(
+                    text = item.title,
+                    people = peopleShownOnItem(item.personNoteIds, peopleById),
+                    timeText = formatItemTimeRange(fullTimeRange, usesTwentyFourHourClock),
                     color = category?.colorHex?.toCategoryColor() ?: MaterialTheme.colorScheme.surface,
                     hasCategory = category != null,
-                    isChecked = event.isChecked,
+                    isTask = item.isTask,
+                    isDone = item.isDone,
                     height = chipHeight,
                     resizableEdges = resizableEdges,
-                    isInResizeMode = event.isSameOccurrenceAs(resizeState.eventInResizeMode),
+                    isInResizeMode = item.isSameOccurrenceAs(resizeState.itemInResizeMode),
                     onResizeStart = { edge, pointerInWindow ->
                         columnCoordinates?.takeIf { it.isAttached }?.windowToLocal(pointerInWindow)?.y?.let { startY ->
-                            activeResize = ActiveEventResize(event, edge, startY, pointerInWindow, daysAfterStart)
+                            activeResize = ActiveItemResize(item, edge, startY, pointerInWindow, daysAfterStart)
                         }
                     },
                     onResizeMove = { pointerInWindow ->
@@ -1355,11 +1381,11 @@ private fun DayColumnBody(
                     },
                     onResizeEnd = {
                         activeResize = null
-                        val newTimeRange = resizeState.preview?.takeIf { event.isSameOccurrenceAs(it.event) }?.timeRange
-                        if (newTimeRange == null || newTimeRange == event.timeRange()) {
+                        val newTimeRange = resizeState.preview?.takeIf { item.isSameOccurrenceAs(it.item) }?.timeRange
+                        if (newTimeRange == null || newTimeRange == item.timeRange()) {
                             resizeState.preview = null
                         } else {
-                            onEventResize(event, newTimeRange)
+                            onItemResize(item, newTimeRange)
                         }
                     },
                     onResizeCancel = {
@@ -1367,10 +1393,10 @@ private fun DayColumnBody(
                         resizeState.preview = null
                     },
                     onMoveStart = { pointerInWindow, pointerId, cardTopLeftInWindow, cardSize ->
-                        if (!isDesktopPlatform) eventSelection.selectOnly(event)
+                        if (!isDesktopPlatform) itemSelection.selectOnly(item)
                         columnCoordinates?.takeIf { it.isAttached }?.let { column ->
                             moveTracker.start(
-                                event = event,
+                                item = item,
                                 pointerId = pointerId,
                                 pointerInWindow = pointerInWindow,
                                 cardTopLeftInWindow = cardTopLeftInWindow,
@@ -1384,26 +1410,27 @@ private fun DayColumnBody(
                     onLongClick = if (isDesktopPlatform) null else {
                         {
                             triggerHapticFeedback()
-                            if (eventSelection.hasSelection) eventSelection.toggle(event) else eventSelection.selectOnly(event)
+                            if (itemSelection.hasSelection) itemSelection.toggle(item) else itemSelection.selectOnly(item)
                         }
                     },
-                    isSelected = eventSelection.isSelected(event),
-                    onCommandClick = { eventSelection.toggle(event) },
+                    isSelected = itemSelection.isSelected(item),
+                    onCommandClick = { itemSelection.toggle(item) },
+                    onDoneChange = { isDone -> onTaskDoneChange(item, isDone) },
                     onClick = {
-                        if (!isDesktopPlatform && eventSelection.hasSelection) {
-                            eventSelection.toggle(event)
+                        if (!isDesktopPlatform && itemSelection.hasSelection) {
+                            itemSelection.toggle(item)
                         } else {
-                            eventSelection.clear()
-                            resizeState.eventInResizeMode = null
-                            onEventClick(event)
+                            itemSelection.clear()
+                            resizeState.itemInResizeMode = null
+                            onItemClick(item)
                         }
                     },
                     modifier = Modifier
                         .width(chipWidth)
                         .padding(top = topOffset)
                         .offset(x = xOffset)
-                        .onGloballyPositioned { coordinates -> eventSelection.placeCard(cardKey, event, coordinates) }
-                        .alpha(if (event.isSameOccurrenceAs(moveTracker.preview?.event)) MovedEventOriginalAlpha else 1f)
+                        .onGloballyPositioned { coordinates -> itemSelection.placeCard(cardKey, item, coordinates) }
+                        .alpha(if (item.isSameOccurrenceAs(moveTracker.preview?.item)) MovedItemOriginalAlpha else 1f)
                 )
             }
         }
@@ -1415,15 +1442,16 @@ private fun DayColumnBody(
                 else -> return@let
             }
             val partOnThisDay = preview.timeRange.partOnDay(daysAfterStart)
-            val category = categories.firstOrNull { it.id == preview.event.categoryId }
-            EventMovePreviewChip(
-                text = preview.event.text,
-                timeText = formatEventTimeRange(preview.timeRange, usesTwentyFourHourClock),
+            val category = categories.firstOrNull { it.id == preview.item.categoryId }
+            CalendarItemMovePreviewChip(
+                text = preview.item.title,
+                timeText = formatItemTimeRange(preview.timeRange, usesTwentyFourHourClock),
                 color = category?.colorHex?.toCategoryColor() ?: MaterialTheme.colorScheme.surface,
                 hasCategory = category != null,
-                isChecked = preview.event.isChecked,
+                isTask = preview.item.isTask,
+                isDone = preview.item.isDone,
                 height = maxOf(24.dp, hourHeight * (partOnThisDay.durationMinutes / 60f)),
-                people = peopleShownOnEvent(preview.event.personNoteIds, peopleById),
+                people = peopleShownOnItem(preview.item.personNoteIds, peopleById),
                 modifier = Modifier
                     .width(availableWidth)
                     .padding(top = hourHeight * (partOnThisDay.startMinuteOfDay / 60f))
@@ -1488,14 +1516,15 @@ private fun MultiDayTimeGrid(
     headerHeight: Dp,
     onSwipePrevious: () -> Unit,
     onSwipeNext: () -> Unit,
-    resizeState: EventResizeState,
-    moveTracker: EventMoveTracker,
-    eventSelection: EventSelectionState,
-    onDeleteSelectedEvents: () -> Unit,
+    resizeState: ItemResizeState,
+    moveTracker: ItemMoveTracker,
+    itemSelection: ItemSelectionState,
+    onDeleteSelectedItems: () -> Unit,
     onHourClick: (date: LocalDate, hour: Int) -> Unit,
-    onEventClick: (event: CalendarEvent) -> Unit,
-    onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit,
-    onEventMove: (move: EventMovePreview) -> Unit,
+    onItemClick: (item: CalendarItem) -> Unit,
+    onItemResize: (item: CalendarItem, newTimeRange: ItemTimeRange) -> Unit,
+    onItemMove: (move: ItemMovePreview) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selectionMenuAnchor = rememberMenuTapAnchor()
@@ -1503,8 +1532,8 @@ private fun MultiDayTimeGrid(
     val density = LocalDensity.current
     val swipeThresholdPx = with(density) { 80.dp.toPx() }
     val nowMillis = rememberNowMillis()
-    val currentOnEventMove by rememberUpdatedState(onEventMove)
-    EventMoveFrameEffect(moveTracker, onHoldAtPreviousEdge = onSwipePrevious, onHoldAtNextEdge = onSwipeNext)
+    val currentOnItemMove by rememberUpdatedState(onItemMove)
+    ItemMoveFrameEffect(moveTracker, onHoldAtPreviousEdge = onSwipePrevious, onHoldAtNextEdge = onSwipeNext)
 
     Box(
         modifier = modifier
@@ -1530,10 +1559,10 @@ private fun MultiDayTimeGrid(
                 )
             }
             .onPlaced { moveTracker.gridCoordinates = it }
-            .pointerInput(moveTracker) { followEventMovePointer(moveTracker) { move -> currentOnEventMove(move) } }
+            .pointerInput(moveTracker) { followItemMovePointer(moveTracker) { move -> currentOnItemMove(move) } }
             .menuTapAnchor(selectionMenuAnchor)
-            .opensEventSelectionMenuOnRightClick(eventSelection, selectionMenuAnchor)
-            .clearsEventSelectionOnEscape(eventSelection)
+            .opensItemSelectionMenuOnRightClick(itemSelection, selectionMenuAnchor)
+            .clearsItemSelectionOnEscape(itemSelection)
     ) {
         AnimatedContent(
             targetState = startDate,
@@ -1556,14 +1585,15 @@ private fun MultiDayTimeGrid(
                 headerHeight = headerHeight,
                 resizeState = resizeState,
                 moveTracker = moveTracker,
-                eventSelection = eventSelection,
+                itemSelection = itemSelection,
                 onHourClick = onHourClick,
-                onEventClick = onEventClick,
-                onEventResize = onEventResize
+                onItemClick = onItemClick,
+                onItemResize = onItemResize,
+                onTaskDoneChange = onTaskDoneChange
             )
         }
-        FloatingMovedEventCard(tracker = moveTracker, categories = categories, peopleById = peopleById)
-        EventSelectionMenu(eventSelection, selectionMenuAnchor, onDeleteSelectedEvents)
+        FloatingMovedItemCard(tracker = moveTracker, categories = categories, peopleById = peopleById)
+        ItemSelectionMenu(itemSelection, selectionMenuAnchor, onDeleteSelectedItems)
     }
 }
 
@@ -1578,20 +1608,21 @@ private fun MultiDayGridContent(
     scrollState: ScrollState,
     topBarHeightDp: Dp,
     headerHeight: Dp,
-    resizeState: EventResizeState,
-    moveTracker: EventMoveTracker,
-    eventSelection: EventSelectionState,
+    resizeState: ItemResizeState,
+    moveTracker: ItemMoveTracker,
+    itemSelection: ItemSelectionState,
     onHourClick: (date: LocalDate, hour: Int) -> Unit,
-    onEventClick: (event: CalendarEvent) -> Unit,
-    onEventResize: (event: CalendarEvent, newTimeRange: EventTimeRange) -> Unit
+    onItemClick: (item: CalendarItem) -> Unit,
+    onItemResize: (item: CalendarItem, newTimeRange: ItemTimeRange) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit
 ) {
     val firstDayOfWeek = LocalFirstDayOfWeek.current
     val dates = remember(windowStart, dayCount, firstDayOfWeek) {
         val anchor = if (dayCount == 7) windowStart.startOfWeek(firstDayOfWeek) else windowStart
         (0 until dayCount).map { offset -> anchor.plus(offset.toLong(), DateTimeUnit.DAY) }
     }
-    val eventsByDate = dates.associateWith { date ->
-        val state by remember(date) { viewModel.timeGridEventsForDate(date) }
+    val itemsByDate = dates.associateWith { date ->
+        val state by remember(date) { viewModel.timeGridItemsForDate(date) }
             .collectAsState(initial = emptyList())
         state
     }
@@ -1601,7 +1632,7 @@ private fun MultiDayGridContent(
     val density = LocalDensity.current
     val hourHeightPx = with(density) { hourHeight.toPx() }
     val bottomPadding = if (isDesktopPlatform) 0.dp else calendarSearchBarBottomPadding()
-    val resizeAutoScroll = rememberEventResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
+    val resizeAutoScroll = rememberItemResizeAutoScroll(scrollState, topBarHeightDp + headerHeight, bottomPadding)
     SideEffect {
         moveTracker.autoScroll = resizeAutoScroll
         moveTracker.hourHeightPx = hourHeightPx
@@ -1613,7 +1644,7 @@ private fun MultiDayGridContent(
             .fillMaxSize()
             .onPlaced { resizeAutoScroll.viewportCoordinates = it }
             .verticalScroll(scrollState)
-            .selectEventsWithBox(eventSelection) { triggerHapticFeedback() }
+            .selectItemsWithBox(itemSelection) { triggerHapticFeedback() }
             .padding(top = topBarHeightDp + headerHeight, bottom = bottomPadding)
     ) {
         HourLabelColumn(hours = hours, hourHeight = hourHeight)
@@ -1629,17 +1660,18 @@ private fun MultiDayGridContent(
                     hours = hours,
                     hourHeight = hourHeight,
                     hourHeightPx = hourHeightPx,
-                    events = eventsByDate[date] ?: emptyList(),
+                    items = itemsByDate[date] ?: emptyList(),
                     categories = categories,
                     peopleById = peopleById,
                     nowMillis = nowMillis,
                     resizeState = resizeState,
                     resizeAutoScroll = resizeAutoScroll,
                     moveTracker = moveTracker,
-                    eventSelection = eventSelection,
+                    itemSelection = itemSelection,
                     onHourClick = { hour -> onHourClick(date, hour) },
-                    onEventClick = onEventClick,
-                    onEventResize = onEventResize
+                    onItemClick = onItemClick,
+                    onItemResize = onItemResize,
+                    onTaskDoneChange = onTaskDoneChange
                 )
             }
             if (index != dates.lastIndex) {
@@ -1677,11 +1709,12 @@ private fun MonthView(
     slideDirection: AnimatedContentTransitionScope.SlideDirection,
     viewModel: CalendarViewModel,
     categories: List<CalendarCategory>,
-    selectedDateEvents: List<CalendarEvent>,
+    selectedDateItems: List<CalendarItem>,
     onSwipePreviousMonth: () -> Unit,
     onSwipeNextMonth: () -> Unit,
     onDayClick: (LocalDate) -> Unit,
-    onEventClick: (CalendarEvent) -> Unit,
+    onItemClick: (CalendarItem) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (isDesktopPlatform) {
@@ -1696,10 +1729,11 @@ private fun MonthView(
                 onDayClick = onDayClick,
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
-            MonthEventList(
-                events = selectedDateEvents,
+            MonthItemList(
+                dayItems = selectedDateItems,
                 categories = categories,
-                onEventClick = onEventClick,
+                onItemClick = onItemClick,
+                onTaskDoneChange = onTaskDoneChange,
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
         }
@@ -1715,10 +1749,11 @@ private fun MonthView(
                 onDayClick = onDayClick,
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
-            MonthEventList(
-                events = selectedDateEvents,
+            MonthItemList(
+                dayItems = selectedDateItems,
                 categories = categories,
-                onEventClick = onEventClick,
+                onItemClick = onItemClick,
+                onTaskDoneChange = onTaskDoneChange,
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
         }
@@ -1801,12 +1836,12 @@ private fun MonthGridContent(
     val yearMonth = remember(selectedDate.year, selectedDate.month) {
         "${selectedDate.year}-${selectedDate.month.number.toString().padStart(2, '0')}"
     }
-    val monthEvents by remember(yearMonth) { viewModel.eventsForMonth(yearMonth) }
+    val monthItems by remember(yearMonth) { viewModel.itemsForMonth(yearMonth) }
         .collectAsState(initial = emptyList())
-    val eventsByDate = remember(monthEvents) {
-        monthEvents
-            .flatMap { event -> event.datesShownOn().map { date -> date.toString() to event } }
-            .groupBy({ (dateString, _) -> dateString }, { (_, event) -> event })
+    val itemsByDate = remember(monthItems) {
+        monthItems
+            .flatMap { item -> item.datesShownOn().map { date -> date.toString() to item } }
+            .groupBy({ (dateString, _) -> dateString }, { (_, item) -> item })
     }
     val weekRows = remember(gridDates) { gridDates.chunked(7) }
 
@@ -1842,7 +1877,7 @@ private fun MonthGridContent(
                             isCurrentMonth = date.month == selectedDate.month,
                             isToday = date == today,
                             isSelected = date == selectedDate,
-                            events = eventsByDate[date.toString()] ?: emptyList(),
+                            items = itemsByDate[date.toString()] ?: emptyList(),
                             categories = categories,
                             onClick = { onDayClick(date) },
                             modifier = Modifier.weight(1f).fillMaxHeight()
@@ -1855,14 +1890,15 @@ private fun MonthGridContent(
 }
 
 @Composable
-private fun MonthEventList(
-    events: List<CalendarEvent>,
+private fun MonthItemList(
+    dayItems: List<CalendarItem>,
     categories: List<CalendarCategory>,
-    onEventClick: (CalendarEvent) -> Unit,
+    onItemClick: (CalendarItem) -> Unit,
+    onTaskDoneChange: (CalendarItem, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
-    val sortedEvents = remember(events) { events.sortedWith(compareBy({ it.allDay == null }, { it.reminderTimestamp })) }
+    val sortedItems = remember(dayItems) { dayItems.sortedWith(compareBy({ it.allDay == null }, { it.startTimestamp })) }
     val bottomPadding = if (isDesktopPlatform) {
         16.dp
     } else {
@@ -1870,9 +1906,9 @@ private fun MonthEventList(
     }
 
     Box(modifier = modifier) {
-        if (sortedEvents.isEmpty()) {
+        if (sortedItems.isEmpty()) {
             Text(
-                text = stringResource(Res.string.calendar_no_events),
+                text = stringResource(Res.string.calendar_nothing_planned),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier.align(Alignment.Center).padding(bottom = bottomPadding)
@@ -1884,11 +1920,12 @@ private fun MonthEventList(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                items(sortedEvents) { event ->
-                    MonthEventRow(
-                        event = event,
-                        category = categories.firstOrNull { it.id == event.categoryId },
-                        onClick = { onEventClick(event) }
+                items(sortedItems) { item ->
+                    MonthItemRow(
+                        item = item,
+                        category = categories.firstOrNull { it.id == item.categoryId },
+                        onClick = { onItemClick(item) },
+                        onDoneChange = { isDone -> onTaskDoneChange(item, isDone) }
                     )
                 }
             }
@@ -1905,10 +1942,11 @@ private fun MonthEventList(
 }
 
 @Composable
-internal fun MonthEventRow(
-    event: CalendarEvent,
+internal fun MonthItemRow(
+    item: CalendarItem,
     category: CalendarCategory?,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDoneChange: (Boolean) -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -1927,17 +1965,20 @@ internal fun MonthEventRow(
                     CircleShape
                 )
         )
+        if (item.isTask) {
+            EmberrCheckbox(checked = item.isDone, onCheckedChange = onDoneChange, modifier = Modifier.padding(start = 12.dp))
+        }
         Text(
-            text = event.text.ifBlank { stringResource(Res.string.calendar_untitled_event) },
+            text = item.titleOrUntitled(),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (event.isChecked) 0.45f else 1f),
-            textDecoration = if (event.isChecked) TextDecoration.LineThrough else null,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (item.isDone) 0.45f else 1f),
+            textDecoration = if (item.isDone) TextDecoration.LineThrough else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
         )
         Text(
-            text = event.timeOfDayLabel(LocalUsesTwentyFourHourClock.current),
+            text = item.timeOfDayLabel(LocalUsesTwentyFourHourClock.current),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         )
@@ -1950,7 +1991,7 @@ private fun MonthDayCell(
     isCurrentMonth: Boolean,
     isToday: Boolean,
     isSelected: Boolean,
-    events: List<CalendarEvent>,
+    items: List<CalendarItem>,
     categories: List<CalendarCategory>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -1958,8 +1999,8 @@ private fun MonthDayCell(
     val cellShape = RoundedCornerShape(8.dp)
     val surfaceColor = MaterialTheme.colorScheme.surface
     val cellColor = if (isCurrentMonth) surfaceColor else surfaceColor.copy(alpha = 0.5f)
-    val eventColors = events.take(3).map { event ->
-        categories.firstOrNull { it.id == event.categoryId }?.colorHex?.toCategoryColor()
+    val itemColors = items.take(3).map { item ->
+        categories.firstOrNull { it.id == item.categoryId }?.colorHex?.toCategoryColor()
             ?: MaterialTheme.colorScheme.outline
     }
     val dayNumberColor = if (date.dayOfWeek == DayOfWeek.SUNDAY) {
@@ -1972,7 +2013,7 @@ private fun MonthDayCell(
         modifier = modifier
             .clip(cellShape)
             .background(cellColor)
-            .then(if (eventColors.isNotEmpty()) Modifier.background(eventColors.first().copy(alpha = 0.15f)) else Modifier)
+            .then(if (itemColors.isNotEmpty()) Modifier.background(itemColors.first().copy(alpha = 0.15f)) else Modifier)
             .then(if (isSelected) Modifier.border(1.dp, MaterialTheme.colorScheme.outline, cellShape) else Modifier)
             .clickable(onClick = onClick)
             .padding(top = 4.dp),
@@ -2003,7 +2044,7 @@ private fun MonthDayCell(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier.padding(top = 4.dp).height(5.dp)
         ) {
-            eventColors.forEach { color ->
+            itemColors.forEach { color ->
                 Box(
                     modifier = Modifier
                         .size(5.dp)

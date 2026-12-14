@@ -8,7 +8,7 @@ import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.withCustomPropertyRemoved
 import com.emberr.domain.model.withCustomPropertyRenamed
-import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class PropertiesViewModel(
-    private val repository: NoteRepository,
+    private val repository: PropertyRepository,
     private val appScope: CoroutineScope
 ) : ViewModel() {
 

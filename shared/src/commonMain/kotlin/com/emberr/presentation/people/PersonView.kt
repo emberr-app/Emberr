@@ -57,12 +57,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.emberr.data.local.room.entity.CalendarTaskEntity
-import com.emberr.domain.people.EventsWithPerson
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.people.CalendarItemsWithPerson
 import com.emberr.domain.people.PersonWithDetails
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.LocalImagePicker
-import com.emberr.presentation.calendar.EventEditorSheetHost
+import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.home.note.NoteEditorViewModel
 import com.emberr.presentation.home.note.NoteScreen
@@ -180,7 +180,7 @@ fun PersonView(
     val personViewModel: PersonViewModel = koinViewModel(key = "person-$personNoteId") { parametersOf(personNoteId) }
 
     val personWithDetails by personViewModel.person.collectAsState()
-    val eventsWithPerson by personViewModel.events.collectAsState()
+    val calendarItemsWithPerson by personViewModel.calendarItems.collectAsState()
     val everyone by personViewModel.everyone.collectAsState()
     val categories by personViewModel.categories.collectAsState()
     val savedName by notesEditor.noteTitle.collectAsState()
@@ -189,7 +189,7 @@ fun PersonView(
 
     var nameDraft by remember(personNoteId) { mutableStateOf<String?>(null) }
     var showsAllPast by remember(personNoteId) { mutableStateOf(false) }
-    var openEvent by remember(personNoteId) { mutableStateOf<CalendarTaskEntity?>(null) }
+    var openCalendarItem by remember(personNoteId) { mutableStateOf<CalendarItem?>(null) }
     var hasFocusedNameOnOpen by remember(personNoteId) { mutableStateOf(!focusNameOnOpen) }
     var detailPopup by remember(personNoteId) { mutableStateOf<PersonDetailPopup?>(null) }
     var showsIconPicker by remember(personNoteId) { mutableStateOf(false) }
@@ -258,9 +258,9 @@ fun PersonView(
         shownName = nameDraft ?: savedName,
         savedName = savedName,
         personWithDetails = personWithDetails,
-        events = eventsWithPerson,
+        calendarItems = calendarItemsWithPerson,
         today = today,
-        eventRowLook = PersonEventRowLook(
+        calendarItemRowLook = PersonCalendarItemRowLook(
             namesByPersonNoteId = everyone.associate { person -> person.noteId to person.title.trim().ifEmpty { untitledName } },
             categoryColorsById = categories.filterNot { it.isDeleted }.associate { category -> category.categoryId to category.colorHex.toCategoryColor() },
             shownPersonNoteId = personNoteId
@@ -271,7 +271,7 @@ fun PersonView(
         onCommitName = commitName,
         shouldFocusName = !hasFocusedNameOnOpen,
         onNameFocused = { hasFocusedNameOnOpen = true },
-        onOpenEvent = { event -> openEvent = event },
+        onOpenCalendarItem = { item -> openCalendarItem = item },
         onMoveToTrash = moveToTrash,
         detailEditing = detailEditing,
         detailActions = detailActions,
@@ -341,11 +341,11 @@ fun PersonView(
     PersonDetailSheet(editing = detailEditing)
     AndroidPersonIconSheet(page = page)
 
-    EventEditorSheetHost(
-        targetBlockId = openEvent?.blockId,
-        targetOccurrenceDate = openEvent?.takeIf { it.recurrenceFrequency != null }?.targetDate,
+    ItemEditorSheetHost(
+        targetItemId = openCalendarItem?.id,
+        targetOccurrenceDate = openCalendarItem?.takeIf { it.recurrenceRule != null }?.dateString,
         onDismissTarget = {
-            openEvent = null
+            openCalendarItem = null
             isAddingEvent = false
         },
         newEventPersonNoteId = personNoteId.takeIf { isAddingEvent }
@@ -369,16 +369,16 @@ private class PersonPage(
     val shownName: String,
     val savedName: String,
     val personWithDetails: PersonWithDetails?,
-    val events: EventsWithPerson?,
+    val calendarItems: CalendarItemsWithPerson?,
     val today: LocalDate,
-    val eventRowLook: PersonEventRowLook,
+    val calendarItemRowLook: PersonCalendarItemRowLook,
     val showsAllPast: Boolean,
     val onShowsAllPastChange: (Boolean) -> Unit,
     val onNameChange: (String) -> Unit,
     val onCommitName: () -> Unit,
     val shouldFocusName: Boolean,
     val onNameFocused: () -> Unit,
-    val onOpenEvent: (CalendarTaskEntity) -> Unit,
+    val onOpenCalendarItem: (CalendarItem) -> Unit,
     val onMoveToTrash: () -> Unit,
     val detailEditing: PersonDetailEditing,
     val detailActions: PersonDetailActions,
@@ -441,7 +441,7 @@ private fun AndroidPersonHeader(page: PersonPage) {
             verticalArrangement = Arrangement.spacedBy(SectionGap)
         ) {
             PersonDetailsSection(details = page.details, today = page.today, editing = page.detailEditing, actions = page.detailActions)
-            PersonEventSections(page = page)
+            PersonCalendarItemSections(page = page)
             PersonSectionHeader(title = stringResource(Res.string.people_notes))
         }
     }
@@ -492,7 +492,7 @@ private fun DesktopPersonLayout(page: PersonPage, notesEditor: NoteEditorViewMod
                         modifier = Modifier.fillMaxWidth().padding(horizontal = EditorBlockSidePadding).padding(top = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(SectionGap)
                     ) {
-                        PersonEventSections(page = page)
+                        PersonCalendarItemSections(page = page)
                         PersonSectionHeader(title = stringResource(Res.string.people_notes))
                     }
                 }
@@ -502,19 +502,19 @@ private fun DesktopPersonLayout(page: PersonPage, notesEditor: NoteEditorViewMod
 }
 
 @Composable
-private fun PersonEventSections(page: PersonPage) {
+private fun PersonCalendarItemSections(page: PersonPage) {
     PersonUpcomingSection(
-        upcoming = page.events?.upcoming.orEmpty(),
+        upcoming = page.calendarItems?.upcoming.orEmpty(),
         firstName = page.firstName,
-        look = page.eventRowLook,
-        onOpenEvent = page.onOpenEvent
+        look = page.calendarItemRowLook,
+        onOpenCalendarItem = page.onOpenCalendarItem
     )
     PersonPastSection(
-        past = page.events?.past.orEmpty(),
+        past = page.calendarItems?.past.orEmpty(),
         showsAll = page.showsAllPast,
         onShowsAllChange = page.onShowsAllPastChange,
-        look = page.eventRowLook,
-        onOpenEvent = page.onOpenEvent
+        look = page.calendarItemRowLook,
+        onOpenCalendarItem = page.onOpenCalendarItem
     )
 }
 
@@ -725,7 +725,7 @@ private fun PersonNameField(page: PersonPage, isCentered: Boolean, sizeScale: Fl
 @Composable
 private fun PersonMetaLine(page: PersonPage, modifier: Modifier) {
     Text(
-        text = personMetaLine(page.events?.upcoming?.firstOrNull(), page.events?.past?.firstOrNull(), page.today),
+        text = personMetaLine(page.calendarItems?.upcoming?.firstOrNull(), page.calendarItems?.past?.firstOrNull(), page.today),
         style = MaterialTheme.typography.labelSmall,
         color = secondaryTextColor(),
         modifier = modifier

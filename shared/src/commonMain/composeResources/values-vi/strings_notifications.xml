@@ -9,4 +9,5 @@
     <string name="notifications_birthday_turns_age">Hôm nay %1$s tròn %2$d tuổi</string>
     <string name="notifications_birthday_today">Hôm nay là sinh nhật của %1$s</string>
     <string name="notifications_open">Mở</string>
+    <string name="notifications_event_starting_now">Bắt đầu ngay bây giờ</string>
 </resources>

@@ -22,9 +22,12 @@ import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.TextBlock
+import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.repository.NoteRepositoryImpl
+import com.emberr.domain.repository.PropertyRepositoryImpl
+import com.emberr.domain.repository.calendarEventRepositoryWithoutReminders
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.util.media.MediaInfo
 import com.emberr.domain.util.media.MediaStorageHelper
@@ -75,17 +78,25 @@ class MarkdownNotesImporterTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
+    )
+
+    private val propertyRepository = PropertyRepositoryImpl(
+        noteRepository = repository,
+        activeSpaceStore = ActiveSpaceStore(settings),
+        noteDao = appDatabase.noteDao(),
+        blockDao = appDatabase.blockDao(),
+        propertyTagDao = appDatabase.propertyTagDao(),
+        customPropertyDao = appDatabase.customPropertyDao()
     )
 
     private val canvasRepository = CanvasRepository(canvasDao = appDatabase.canvasDao(), noteDao = appDatabase.noteDao())
@@ -193,14 +204,20 @@ class MarkdownNotesImporterTest {
     private fun importer(appScope: CoroutineScope, webImageFetcher: WebImageFetcher = webImages) =
         MarkdownNotesImporter(
             repository = repository,
+            propertyRepository = propertyRepository,
             canvasRepository = canvasRepository,
             mediaStorageHelper = mediaStorage,
             webImageFetcher = webImageFetcher,
             reminderRescheduler = ReminderRescheduler(
                 calendarTaskDao = appDatabase.calendarTaskDao(),
-                calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+                taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
                 noteDao = appDatabase.noteDao(),
-                reminderScheduler = reminderScheduler
+                reminderScheduler = reminderScheduler,
+                eventReminderScheduler = EventReminderScheduler(
+                    calendarEventDao = appDatabase.calendarEventDao(),
+                    calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
+                    reminderScheduler = reminderScheduler
+                )
             ),
             appScope = appScope
         )
@@ -545,8 +562,8 @@ class MarkdownNotesImporterTest {
 
     @Test
     fun stoppingAnImportRemovesWhatItAddedAndKeepsWhatWasThereBefore() = runTest {
-        val existingAuthor = repository.createCustomPropertyInSpace(IMPORT_SPACE_ID, "author", PropertyValueType.TEXT)
-        repository.createPropertyTagsInSpace(IMPORT_SPACE_ID, "TAGS", listOf("project"))
+        val existingAuthor = propertyRepository.createCustomPropertyInSpace(IMPORT_SPACE_ID, "author", PropertyValueType.TEXT)
+        propertyRepository.createPropertyTagsInSpace(IMPORT_SPACE_ID, "TAGS", listOf("project"))
         val webImageSaver = object : WebImageFetcher {
             override suspend fun fetchIntoMedia(url: String): MediaInfo =
                 mediaStorage.saveBytesToInternalStorage("web bytes".encodeToByteArray(), "png", "image/png")

@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">ペインを閉じる</string>
     <string name="desktop_close_this_screen">この画面を閉じる</string>
     <string name="desktop_drag_to_swap_screens">ドラッグして画面を入れ替え</string>
-    <string name="desktop_search_no_match">「%1$s」に一致するメモ、予定、人物はありません</string>
+    <string name="desktop_search_no_match">「%1$s」に一致するメモ、予定、タスク、人物はありません</string>
     <string name="desktop_hide_sidebar">サイドバーを隠す</string>
     <string name="desktop_collapse_sidebar">サイドバーを折りたたむ</string>
     <string name="desktop_select_a_note">サイドバーからメモを選択してください</string>

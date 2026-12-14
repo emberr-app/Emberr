@@ -1,7 +1,7 @@
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.dao.BlockDao
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.CategoryDao
 import com.emberr.data.local.room.dao.CloudItemDao
 import com.emberr.data.local.room.dao.CustomPropertyDao
@@ -9,7 +9,7 @@ import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.dao.PropertyTagDao
 import com.emberr.data.local.room.dao.SelfHostDeletedApiConfigDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CloudItemEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.ai.external.AiSettingsRepository
@@ -22,7 +22,6 @@ import com.emberr.domain.cloud.api.CloudRemoteItem
 import com.emberr.domain.cloud.api.CloudWriteResult
 import com.emberr.domain.cloud.api.toBase64
 import com.emberr.domain.cloud.crypto.CloudDecryptionException
-import com.emberr.domain.cloud.crypto.CloudEncryptedBytes
 import com.emberr.domain.cloud.keys.CloudItemKeyManager
 import com.emberr.domain.cloud.keys.CloudItemType
 import com.emberr.domain.repository.BookmarkCategoryOrderStore
@@ -30,7 +29,7 @@ import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.selfhost.merge.mergeApiConfig
 import com.emberr.domain.selfhost.merge.mergeCategories
 import com.emberr.domain.selfhost.merge.mergeCustomProperties
-import com.emberr.domain.selfhost.merge.mergeEventExceptions
+import com.emberr.domain.selfhost.merge.mergeTaskOccurrenceChanges
 import com.emberr.domain.selfhost.merge.mergePropertyTags
 import com.emberr.domain.selfhost.sync.ApiConfigSyncEntry
 import com.emberr.domain.space.SpaceRepository
@@ -38,10 +37,8 @@ import kotlinx.serialization.json.Json
 
 internal class ListPass {
     val pulledCopiesBySpaceId = HashMap<String, CloudListsPayload>()
-    var exceptionsByStream: Map<String, List<CalendarEventExceptionEntity>>? = null
+    var occurrenceChangesByStream: Map<String, List<TaskOccurrenceChangeEntity>>? = null
 }
-
-private class ListKeyToSend(val openKey: ByteArray, val lockedKey: CloudEncryptedBytes)
 
 class CloudListSync(
     private val apiClient: CloudApiClient,
@@ -52,7 +49,7 @@ class CloudListSync(
     private val categoryDao: CategoryDao,
     private val propertyTagDao: PropertyTagDao,
     private val customPropertyDao: CustomPropertyDao,
-    private val calendarEventExceptionDao: CalendarEventExceptionDao,
+    private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
     private val selfHostDeletedApiConfigDao: SelfHostDeletedApiConfigDao,
     private val aiSettingsRepository: AiSettingsRepository,
     private val bookmarkCategoryOrderStore: BookmarkCategoryOrderStore,
@@ -111,22 +108,7 @@ class CloudListSync(
             if (mergeIntoThisDevice(pulledCopy)) counts.receivedCount++
             pulledCopy.newestEntryTime()
         }
-        val previousRow = stream.rowsByItemId[item.itemId]
-        streamRecords.saveRow(
-            stream,
-            CloudItemEntity(
-                spaceRef = stream.spaceRef,
-                itemId = item.itemId,
-                itemType = listItemTypeOf(stream).name,
-                localId = item.itemId,
-                parentId = item.parentId ?: previousRow?.parentId,
-                encryptedKey = item.lockedKey?.cipherText?.toBase64() ?: previousRow?.encryptedKey,
-                encryptedKeyNonce = item.lockedKey?.nonce?.toBase64() ?: previousRow?.encryptedKeyNonce,
-                revision = item.revision,
-                syncedUpdatedAt = syncedUpdatedAt,
-                isDeleted = item.deleted
-            )
-        )
+        streamRecords.saveRow(stream, rowForPulledItem(stream, item, listItemTypeOf(stream), syncedUpdatedAt))
     }
 
     private suspend fun openPulledList(stream: CloudStream, item: CloudRemoteItem): CloudListsPayload {
@@ -140,7 +122,7 @@ class CloudListSync(
             return CloudListsPayload(
                 propertyTags = propertyTags,
                 customProperties = customProperties,
-                eventExceptions = pulledList.eventExceptions
+                taskOccurrenceChanges = pulledList.taskOccurrenceChanges
             )
         }
         return pulledList.copy(
@@ -166,16 +148,16 @@ class CloudListSync(
         changedProperties.forEach { spaceRepository.ensureSpaceExists(it.spaceId) }
         changedProperties.forEach { customPropertyDao.insertOrUpdateProperty(it) }
 
-        val localExceptions = calendarEventExceptionDao.getExceptionsModifiedSince(0L)
-        val changedExceptions = mergeEventExceptions(localExceptions, pulledList.eventExceptions) - localExceptions.toSet()
-        changedExceptions.forEach { calendarEventExceptionDao.upsert(it) }
+        val localOccurrenceChanges = taskOccurrenceChangeDao.getChangesModifiedSinceIncludingDeleted(0L)
+        val changedOccurrenceChanges = mergeTaskOccurrenceChanges(localOccurrenceChanges, pulledList.taskOccurrenceChanges) - localOccurrenceChanges.toSet()
+        changedOccurrenceChanges.forEach { taskOccurrenceChangeDao.upsert(it) }
 
         val apiConfigsChanged = applyPulledApiConfigs(pulledList.apiConfigs)
         val bookmarkOrdersChanged = bookmarkCategoryOrderStore.applyRemoteOrders(pulledList.bookmarkCategoryOrders)
         val favoriteOrdersChanged = favoriteNoteOrderStore.applyRemoteOrders(pulledList.favoriteNoteOrders)
 
         return changedCategories.isNotEmpty() || changedTags.isNotEmpty() || changedProperties.isNotEmpty() ||
-            changedExceptions.isNotEmpty() || apiConfigsChanged || bookmarkOrdersChanged || favoriteOrdersChanged
+            changedOccurrenceChanges.isNotEmpty() || apiConfigsChanged || bookmarkOrdersChanged || favoriteOrdersChanged
     }
 
     private suspend fun applyPulledApiConfigs(pulledEntries: List<ApiConfigSyncEntry>): Boolean {
@@ -213,7 +195,7 @@ class CloudListSync(
         val tombstoneMillis = tombstoneTimeInMillis(item.updatedAtMicroseconds)
         fun isNotNewerThanTombstone(updatedAt: Long) = !localEditIsNewerThanTombstone(updatedAt, item.updatedAtMicroseconds)
 
-        val localList = buildListOf(stream, exceptionsByStream = emptyMap())
+        val localList = buildListOf(stream, occurrenceChangesByStream = emptyMap())
         val categoriesToDelete = localList.categories.filter { !it.isDeleted && isNotNewerThanTombstone(it.updatedAt) }
         categoriesToDelete.forEach { categoryDao.markCategoryDeleted(it.categoryId, tombstoneMillis) }
         val tagsToDelete = localList.propertyTags.filter { !it.isDeleted && isNotNewerThanTombstone(it.updatedAt) }
@@ -243,15 +225,15 @@ class CloudListSync(
         repeat(MAX_COMMIT_TRIES_PER_ITEM) {
             val row = stream.rowsByItemId[itemId]
             val pulledCopy = pass.pulledCopiesBySpaceId[stream.appSpaceId]
-            val builtList = withLocalDataLock { buildListOf(stream, routedEventExceptions(pass)) }
+            val builtList = withLocalDataLock { buildListOf(stream, routedTaskOccurrenceChanges(pass)) }
             val listToSend = if (pulledCopy == null) {
                 builtList
             } else {
-                builtList.copy(eventExceptions = mergeEventExceptions(builtList.eventExceptions, pulledCopy.eventExceptions))
+                builtList.copy(taskOccurrenceChanges = mergeTaskOccurrenceChanges(builtList.taskOccurrenceChanges, pulledCopy.taskOccurrenceChanges))
             }
             if (!listNeedsPush(listToSend, pulledCopy, row, mustSendChanges)) return
 
-            val listKey = listKeyToSend(stream, itemId, row)
+            val listKey = streamRecords.keyLockedByStream(stream, itemId, row)
             val encryptedPayload = itemKeyManager.encryptContent(
                 content = payloadJson.encodeToString(CloudListsPayload.serializer(), listToSend).encodeToByteArray(),
                 itemKey = listKey.openKey,
@@ -305,23 +287,23 @@ class CloudListSync(
 
     private suspend fun buildListOf(
         stream: CloudStream,
-        exceptionsByStream: Map<String, List<CalendarEventExceptionEntity>>
+        occurrenceChangesByStream: Map<String, List<TaskOccurrenceChangeEntity>>
     ): CloudListsPayload {
         val propertyTags = propertyTagDao.getTagsModifiedSince(0L).filter { it.spaceId == stream.appSpaceId }
         val customProperties = customPropertyDao.getPropertiesModifiedSince(0L).filter { it.spaceId == stream.appSpaceId }
-        val eventExceptions = exceptionsByStream[stream.appSpaceId].orEmpty()
+        val taskOccurrenceChanges = occurrenceChangesByStream[stream.appSpaceId].orEmpty()
         if (!stream.isAccountStream) {
             return CloudListsPayload(
                 propertyTags = propertyTags,
                 customProperties = customProperties,
-                eventExceptions = eventExceptions
+                taskOccurrenceChanges = taskOccurrenceChanges
             )
         }
         return CloudListsPayload(
             categories = categoryDao.getCategoriesModifiedSince(0L).filter { it.spaceId == ACCOUNT_SPACE_ID },
             propertyTags = propertyTags,
             customProperties = customProperties,
-            eventExceptions = eventExceptions,
+            taskOccurrenceChanges = taskOccurrenceChanges,
             apiConfigs = localApiConfigEntries(),
             bookmarkCategoryOrders = bookmarkCategoryOrderStore.getAllOrders(),
             favoriteNoteOrders = favoriteNoteOrderStore.getAllOrders()
@@ -340,34 +322,17 @@ class CloudListSync(
         }
     }
 
-    private suspend fun routedEventExceptions(pass: ListPass): Map<String, List<CalendarEventExceptionEntity>> {
-        pass.exceptionsByStream?.let { return it }
-        val noteIdByBlockId = blockDao.getBlocksThatHaveEventExceptions().associate { it.blockId to it.noteId }
+    private suspend fun routedTaskOccurrenceChanges(pass: ListPass): Map<String, List<TaskOccurrenceChangeEntity>> {
+        pass.occurrenceChangesByStream?.let { return it }
+        val noteIdByBlockId = blockDao.getBlocksThatHaveTaskOccurrenceChanges().associate { it.blockId to it.noteId }
         val notesById = HashMap<String, NoteMetadataEntity?>()
-        val exceptionsByStream = eventExceptionsByStream(
-            exceptions = calendarEventExceptionDao.getExceptionsModifiedSince(0L),
+        val occurrenceChangesByStream = taskOccurrenceChangesByStream(
+            occurrenceChanges = taskOccurrenceChangeDao.getChangesModifiedSinceIncludingDeleted(0L),
             noteIdOfBlock = { blockId -> noteIdByBlockId[blockId] },
             noteOf = { noteId -> notesById.getOrPut(noteId) { noteDao.getNoteById(noteId) } }
         )
-        pass.exceptionsByStream = exceptionsByStream
-        return exceptionsByStream
-    }
-
-    private suspend fun listKeyToSend(stream: CloudStream, itemId: String, row: CloudItemEntity?): ListKeyToSend {
-        val savedLockedKey = row?.lockedKeyOrNull()
-        if (row != null && savedLockedKey != null && row.parentId == stream.appSpaceId) {
-            return ListKeyToSend(openKey = streamRecords.openKeyOf(stream, itemId), lockedKey = savedLockedKey)
-        }
-        val newListKey = itemKeyManager.newItemKey()
-        return ListKeyToSend(
-            openKey = newListKey,
-            lockedKey = itemKeyManager.lockChildKey(
-                childKey = newListKey,
-                childId = itemId,
-                parentKey = streamRecords.openKeyOf(stream, stream.appSpaceId),
-                parentId = stream.appSpaceId
-            )
-        )
+        pass.occurrenceChangesByStream = occurrenceChangesByStream
+        return occurrenceChangesByStream
     }
 
     private suspend fun takeInConflictingList(
@@ -383,7 +348,7 @@ class CloudListSync(
         }
         checkThisAppCanRead(currentItem)
         check(currentItem.itemType == listItemTypeOf(stream)) { "An item changed its type on the server" }
-        pass.exceptionsByStream = null
+        pass.occurrenceChangesByStream = null
         applyPulledList(pass, stream, currentItem, counts)
     }
 }

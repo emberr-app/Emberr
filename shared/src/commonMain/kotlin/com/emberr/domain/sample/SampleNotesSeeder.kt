@@ -18,11 +18,13 @@ import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.generateSnippet
 import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 class SampleNotesSeeder(
     private val repository: NoteRepository,
+    private val propertyRepository: PropertyRepository,
     private val settingsManager: SettingsManager,
     private val canvasRepository: CanvasRepository,
     private val canvasViewPositionStore: CanvasViewPositionStore,
@@ -158,7 +160,7 @@ class SampleNotesSeeder(
             content = NoteContent(blocks = listOf(databaseSettings)),
             stampUpdatedAt = false
         )
-        repository.reorderPropertyTags(PropertyType.STATUS.name, SampleNoteContent.databaseStatusOptions)
+        propertyRepository.reorderPropertyTags(PropertyType.STATUS.name, SampleNoteContent.databaseStatusOptions)
         SampleNoteContent.databaseRows.forEachIndexed { index, row ->
             val rowNoteId = "sample_note_database_row_${index + 1}"
             repository.saveNote(

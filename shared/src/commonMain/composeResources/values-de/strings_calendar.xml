@@ -3,6 +3,8 @@
     <string name="calendar_categories">Kategorien</string>
     <string name="calendar_no_category_title">Keine Kategorie</string>
     <string name="calendar_spaces">Bereiche</string>
+    <string name="calendar_tasks">Aufgaben</string>
+    <string name="calendar_show_tasks">Aufgaben anzeigen</string>
     <string name="calendar_untitled_space">Bereich ohne Titel</string>
     <string name="calendar_previous_month">Vorheriger Monat</string>
     <string name="calendar_next_month">Nächster Monat</string>
@@ -15,6 +17,7 @@
         <item quantity="other">+%1$d weitere</item>
     </plurals>
     <string name="calendar_untitled_event">Termin ohne Titel</string>
+    <string name="calendar_untitled_task">Aufgabe ohne Titel</string>
     <string name="calendar_views">Ansichten</string>
     <string name="calendar_general">Allgemein</string>
     <string name="calendar_birthdays">Geburtstage</string>
@@ -22,7 +25,7 @@
     <string name="calendar_reminder_time">Erinnerungszeit</string>
     <string name="calendar_with">Mit</string>
     <string name="calendar_could_not_create_person">Person konnte nicht erstellt werden</string>
-    <string name="calendar_no_matching_events">Keine passenden Termine gefunden.</string>
+    <string name="calendar_no_matching_results">Keine passenden Ergebnisse gefunden.</string>
     <string name="calendar_past">Vergangen</string>
     <string name="calendar_repeats">Wiederholt sich</string>
     <string name="calendar_view_day">Tag</string>
@@ -33,9 +36,9 @@
     <string name="calendar_hide_panel">Kalenderleiste ausblenden</string>
     <string name="calendar_show_panel">Kalenderleiste einblenden</string>
     <string name="calendar_calendar_settings">Kalendereinstellungen</string>
-    <string name="calendar_search_events">Termine suchen</string>
+    <string name="calendar_search_calendar">Kalender durchsuchen</string>
     <string name="calendar_settings">Einstellungen</string>
-    <string name="calendar_no_events">Keine Termine</string>
+    <string name="calendar_nothing_planned">Nichts geplant</string>
     <string name="calendar_add_category">Kategorie hinzufügen</string>
     <string name="calendar_edit_category">Kategorie bearbeiten</string>
     <string name="calendar_delete_category">Kategorie löschen</string>
@@ -101,6 +104,7 @@
     <string name="calendar_could_not_search_places">Orte können gerade nicht gesucht werden. Prüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="calendar_add_a_description">Beschreibung hinzufügen</string>
     <string name="calendar_delete_event">Termin löschen</string>
+    <string name="calendar_delete_task">Aufgabe löschen</string>
     <string name="calendar_custom_end_time">Eigene Endzeit…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d Tag</item>
@@ -140,49 +144,81 @@
     <string name="calendar_scope_all_future_events">Alle zukünftigen Termine</string>
     <string name="calendar_scope_all_past_events">Alle vergangenen Termine</string>
     <string name="calendar_scope_all_events">Alle Termine</string>
-    <string name="calendar_past_events">Vergangene Termine</string>
+    <string name="calendar_which_tasks">Welche Aufgaben?</string>
+    <string name="calendar_scope_this_task">Diese Aufgabe</string>
+    <string name="calendar_scope_all_future_tasks">Alle zukünftigen Aufgaben</string>
+    <string name="calendar_scope_all_past_tasks">Alle vergangenen Aufgaben</string>
+    <string name="calendar_scope_all_tasks">Alle Aufgaben</string>
+    <string name="calendar_past_tasks">Vergangene Aufgaben</string>
     <string name="calendar_mark_past_events_done">Alle als erledigt markieren</string>
     <string name="calendar_mark_past_events_not_done">Alle als nicht erledigt markieren</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="one">%1$d vergangenen Termin als erledigt markieren?</item>
-        <item quantity="other">%1$d vergangene Termine als erledigt markieren?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="one">%1$d vergangene Aufgabe als erledigt markieren?</item>
+        <item quantity="other">%1$d vergangene Aufgaben als erledigt markieren?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="one">%1$d vergangenen Termin als nicht erledigt markieren?</item>
-        <item quantity="other">%1$d vergangene Termine als nicht erledigt markieren?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="one">%1$d vergangene Aufgabe als nicht erledigt markieren?</item>
+        <item quantity="other">%1$d vergangene Aufgaben als nicht erledigt markieren?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Jeder vergangene Tag eines wiederholten Termins zählt als ein Termin.</string>
+    <string name="calendar_past_tasks_repeating_note">Jeder vergangene Tag einer wiederholten Aufgabe zählt als eine Aufgabe.</string>
     <string name="calendar_mark_as_done">Erledigt</string>
     <string name="calendar_mark_as_not_done">Nicht erledigt</string>
-    <string name="calendar_no_past_events_to_change">Es gibt keine vergangenen Termine zum Ändern.</string>
+    <string name="calendar_no_past_tasks_to_change">Es gibt keine vergangenen Aufgaben zum Ändern.</string>
     <string name="calendar_delete_category_question">„%1$s“ löschen?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="one">%1$d Termin nutzt diese Kategorie.</item>
-        <item quantity="other">%1$d Termine nutzen diese Kategorie.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="one">%1$d Termin oder Aufgabe nutzt diese Kategorie.</item>
+        <item quantity="other">%1$d Termine und Aufgaben nutzen diese Kategorie.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Termine, die in Notizen hinzugefügt wurden, werden auch aus diesen Notizen entfernt.</string>
-    <string name="calendar_delete_category_and_events">Kategorie und Termine löschen</string>
+    <string name="calendar_delete_category_notes_line">Aufgaben, die in Notizen hinzugefügt wurden, werden auch aus diesen Notizen entfernt.</string>
+    <string name="calendar_delete_category_and_contents">Kategorie und alle Inhalte löschen</string>
     <string name="calendar_delete_category_only">Nur Kategorie löschen</string>
-    <string name="calendar_clear_events">Termine leeren</string>
+    <string name="calendar_clear_all">Alles leeren</string>
     <string name="calendar_clear">Leeren</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="one">%1$d Termin aus „%2$s“ löschen?</item>
-        <item quantity="other">%1$d Termine aus „%2$s“ löschen?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="one">%1$d Termin oder Aufgabe aus „%2$s“ löschen?</item>
+        <item quantity="other">%1$d Termine und Aufgaben aus „%2$s“ löschen?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="one">%1$d Termin ohne Kategorie löschen?</item>
-        <item quantity="other">%1$d Termine ohne Kategorie löschen?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="one">%1$d Termin oder Aufgabe ohne Kategorie löschen?</item>
+        <item quantity="other">%1$d Termine und Aufgaben ohne Kategorie löschen?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Es gibt keine Termine zum Löschen.</string>
+    <string name="calendar_nothing_to_clear">Es gibt nichts zu leeren.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">%1$d Termin löschen</item>
         <item quantity="other">%1$d Termine löschen</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">%1$d Aufgabe löschen</item>
+        <item quantity="other">%1$d Aufgaben löschen</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">%1$d Eintrag löschen</item>
+        <item quantity="other">%1$d Einträge löschen</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">%1$d Termin löschen?</item>
         <item quantity="other">%1$d Termine löschen?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Einige dieser Termine wiederholen sich.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">%1$d Aufgabe löschen?</item>
+        <item quantity="other">%1$d Aufgaben löschen?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">%1$d Termine und Aufgaben löschen?</item>
+        <item quantity="other">%1$d Termine und Aufgaben löschen?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Einige davon wiederholen sich.</string>
     <string name="calendar_delete_these_days">Nur diese Tage löschen</string>
     <string name="calendar_delete_whole_series">Ganze Serie löschen</string>
+    <string name="calendar_convert_to_event">In Termin umwandeln</string>
+    <string name="calendar_convert">Umwandeln</string>
+    <string name="calendar_convert_to_event_question">In einen Termin umwandeln?</string>
+    <string name="calendar_convert_task_leaves_note">Diese Aufgabe verschwindet aus ihrer Notiz und wird als Termin in den Kalender verschoben.</string>
+    <string name="calendar_convert_tasks_to_events">Aufgaben in Termine umwandeln</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="one">%1$d Aufgabe aus „%2$s“ in einen Termin umwandeln?</item>
+        <item quantity="other">%1$d Aufgaben aus „%2$s“ in Termine umwandeln?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Sie verschwinden aus ihren Notizen und Tagesseiten und werden als Termine in den Kalender verschoben.</string>
+    <string name="calendar_no_tasks_to_convert">Es gibt keine Aufgaben zum Umwandeln.</string>
 </resources>

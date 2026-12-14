@@ -174,7 +174,7 @@ import emberr.shared.generated.resources.editor_fold_callout
 import emberr.shared.generated.resources.editor_pinned
 import emberr.shared.generated.resources.editor_type_something
 import emberr.shared.generated.resources.editor_unfold_callout
-import emberr.shared.generated.resources.editor_untitled_event
+import emberr.shared.generated.resources.editor_untitled_task
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 
@@ -244,7 +244,7 @@ fun NoteBlockItem(
     }
 
     val placeholderText = when {
-        block is CheckboxBlock && block.reminderTimestamp != null -> stringResource(Res.string.editor_untitled_event)
+        block is CheckboxBlock && block.reminderTimestamp != null -> stringResource(Res.string.editor_untitled_task)
         block is CalloutBlock -> block.calloutType.displayName()
         block is CodeBlock -> stringResource(Res.string.editor_code_placeholder)
         isFirstChildOfToggleOrCallout -> stringResource(Res.string.editor_type_something)

@@ -31,7 +31,7 @@ import com.emberr.domain.model.PendingShare
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
 import com.emberr.domain.util.eventbus.WidgetCalendarDateBus
-import com.emberr.domain.util.eventbus.WidgetCalendarEventBus
+import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.domain.util.eventbus.WidgetNavigationBus
 import com.emberr.domain.util.eventbus.ShareEventBus
 import com.emberr.presentation.applock.SystemUnlockPrompt
@@ -55,7 +55,8 @@ import com.emberr.presentation.widget.upcomingevents.refreshUpcomingEventsWidget
 import com.emberr.presentation.widget.tasks.refreshTaskWidgets
 import com.emberr.presentation.widget.redrawAllWidgets
 import com.emberr.presentation.widget.calendarDateUriScheme
-import com.emberr.presentation.widget.calendarEventUriScheme
+import com.emberr.presentation.widget.calendarItemUriScheme
+import com.emberr.presentation.widget.calendarItemShownDateExtra
 import com.emberr.presentation.widget.widgetBirthdayPersonNoteIdExtra
 import com.emberr.presentation.widget.widgetContinueDailyExtra
 import com.emberr.presentation.widget.widgetDailyDateExtra
@@ -646,15 +647,18 @@ class MainActivity : FragmentActivity() {
             return Screen.Reminders.route
         }
 
-        val calendarEvent = intent.data
-            ?.takeIf { uri -> uri.scheme == calendarEventUriScheme }
+        val calendarItemId = intent.data
+            ?.takeIf { uri -> uri.scheme == calendarItemUriScheme }
             ?.lastPathSegment
             ?.takeIf { it.isNotBlank() }
 
-        if (calendarEvent != null) {
+        if (calendarItemId != null) {
             val birthdayPersonNoteId = intent.getStringExtra(widgetBirthdayPersonNoteIdExtra)?.takeIf { it.isNotBlank() }
             intent.removeExtra(widgetBirthdayPersonNoteIdExtra)
-            WidgetCalendarEventBus.requestEvent(calendarEvent, birthdayPersonNoteId = birthdayPersonNoteId)
+            val shownDateString = intent.getStringExtra(calendarItemShownDateExtra)?.takeIf { it.isNotBlank() }
+            intent.removeExtra(calendarItemShownDateExtra)
+            WidgetCalendarItemBus.requestItem(calendarItemId, shownDateString = shownDateString, birthdayPersonNoteId = birthdayPersonNoteId)
+            intent.data = null
             return Screen.Calendar.route
         }
 
@@ -665,6 +669,7 @@ class MainActivity : FragmentActivity() {
 
         if (calendarDate != null) {
             WidgetCalendarDateBus.requestDate(calendarDate)
+            intent.data = null
             return Screen.Calendar.route
         }
 

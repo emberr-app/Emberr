@@ -56,8 +56,10 @@ data class CalendarTaskEntity(
     val personNoteIds: String? = null
 )
 
-fun CalendarTaskEntity.personNoteIdList(): List<String> =
-    personNoteIds?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+fun CalendarTaskEntity.personNoteIdList(): List<String> = personNoteIdsFromColumn(personNoteIds)
+
+fun personNoteIdsFromColumn(column: String?): List<String> =
+    column?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
 
 fun List<String>.toPersonNoteIdsColumn(): String? = takeIf { it.isNotEmpty() }?.joinToString(",")
 
@@ -72,7 +74,19 @@ fun CalendarTaskEntity.datesShownOn(): List<LocalDate> {
     return generateSequence(firstDate) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= lastDate }.toList()
 }
 
-fun CalendarTaskEntity.toRecurrenceRule(): RecurrenceRule? {
+fun CalendarTaskEntity.toRecurrenceRule(): RecurrenceRule? =
+    recurrenceRuleFromColumns(recurrenceFrequency, recurrenceInterval, recurrenceDaysOfWeek, recurrenceUntil, recurrenceMonthlyKind)
+
+fun CalendarTaskEntity.isOccurrenceDone(anchor: LocalDate, occurrenceDate: LocalDate, change: TaskOccurrenceChangeEntity?): Boolean =
+    if (occurrenceDate == anchor) isChecked else change?.isChecked == true
+
+fun recurrenceRuleFromColumns(
+    recurrenceFrequency: RecurrenceFrequency?,
+    recurrenceInterval: Int,
+    recurrenceDaysOfWeek: String?,
+    recurrenceUntil: String?,
+    recurrenceMonthlyKind: MonthlyRepeatKind?
+): RecurrenceRule? {
     val frequency = recurrenceFrequency ?: return null
     return RecurrenceRule(
         frequency = frequency,

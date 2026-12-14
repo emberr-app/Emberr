@@ -45,6 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.domain.calendar.NO_CATEGORY_VISIBILITY_KEY
+import com.emberr.domain.calendar.TASKS_VISIBILITY_KEY
+import com.emberr.domain.calendar.spaceVisibilityKeyFor
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.startOfWeek
 import com.emberr.presentation.shared.components.IconTooltip
@@ -58,6 +61,8 @@ import emberr.shared.generated.resources.calendar_next_month
 import emberr.shared.generated.resources.calendar_no_category_title
 import emberr.shared.generated.resources.calendar_previous_month
 import emberr.shared.generated.resources.calendar_spaces
+import emberr.shared.generated.resources.calendar_show_tasks
+import emberr.shared.generated.resources.calendar_tasks
 import emberr.shared.generated.resources.calendar_untitled_space
 import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.chevron_right
@@ -133,6 +138,14 @@ internal fun CalendarSidePanel(
                 color = MaterialTheme.colorScheme.outline,
                 isShown = NO_CATEGORY_VISIBILITY_KEY !in hiddenCategoryVisibilityKeys,
                 onClick = { onToggleVisibility(NO_CATEGORY_VISIBILITY_KEY) }
+            )
+
+            SidePanelSectionTitle(title = stringResource(Res.string.calendar_tasks))
+            SidePanelVisibilityRow(
+                label = stringResource(Res.string.calendar_show_tasks),
+                color = MaterialTheme.colorScheme.outline,
+                isShown = TASKS_VISIBILITY_KEY !in hiddenCategoryVisibilityKeys,
+                onClick = { onToggleVisibility(TASKS_VISIBILITY_KEY) }
             )
 
             if (keepsSpacesSectionShown && spaces.isNotEmpty()) {

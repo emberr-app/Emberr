@@ -12,6 +12,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import java.util.UUID
 
 const val DEFAULT_TASK_DURATION_MINUTES = 30
@@ -184,7 +185,8 @@ data class CheckboxBlock(
     val personNoteIds: List<String> = emptyList(),
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
-    override val updatedAt: Long = 0L
+    override val updatedAt: Long = 0L,
+    @Transient val isShownFromAnotherNote: Boolean = false
 ) : NoteBlock()
 
 @Immutable

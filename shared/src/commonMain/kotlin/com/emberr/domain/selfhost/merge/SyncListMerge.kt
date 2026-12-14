@@ -1,6 +1,6 @@
 package com.emberr.domain.selfhost.merge
 
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.FolderEntity
@@ -29,14 +29,14 @@ fun mergeCustomProperties(
 ): List<CustomPropertyEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localProperties, remoteProperties, keyOf = { it.propertyId }, updatedAtOf = { it.updatedAt })
 
-fun mergeEventExceptions(
-    localExceptions: List<CalendarEventExceptionEntity>,
-    remoteExceptions: List<CalendarEventExceptionEntity>
-): List<CalendarEventExceptionEntity> =
-    mergeRowsNewestWinsTieGoesToRemote(localExceptions, remoteExceptions, keyOf = ::occurrenceKeyOf, updatedAtOf = { it.updatedAt })
+fun mergeTaskOccurrenceChanges(
+    localOccurrenceChanges: List<TaskOccurrenceChangeEntity>,
+    remoteOccurrenceChanges: List<TaskOccurrenceChangeEntity>
+): List<TaskOccurrenceChangeEntity> =
+    mergeRowsNewestWinsTieGoesToRemote(localOccurrenceChanges, remoteOccurrenceChanges, keyOf = ::occurrenceKeyOf, updatedAtOf = { it.updatedAt })
 
-private fun occurrenceKeyOf(exception: CalendarEventExceptionEntity): String =
-    "${exception.blockId}|${exception.occurrenceDate}"
+private fun occurrenceKeyOf(occurrenceChange: TaskOccurrenceChangeEntity): String =
+    "${occurrenceChange.blockId}|${occurrenceChange.occurrenceDate}"
 
 private fun <Row> mergeRowsNewestWinsTieGoesToRemote(
     localRows: List<Row>,

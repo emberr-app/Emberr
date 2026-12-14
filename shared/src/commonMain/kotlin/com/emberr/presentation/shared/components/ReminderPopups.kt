@@ -204,7 +204,8 @@ fun TimePresetMenu(
     customTimeInitialTimestamp: Long?,
     onCustomTimeChosen: (hour: Int, minute: Int) -> Unit,
     isAllDay: Boolean = false,
-    onAllDaySelected: (() -> Unit)? = null
+    onAllDaySelected: (() -> Unit)? = null,
+    showsTimesFromNow: Boolean = true
 ) {
     if (isDesktopPlatform) {
         EmberrDesktopMenu(
@@ -222,27 +223,29 @@ fun TimePresetMenu(
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
                 }
-                EmberrDesktopMenuOption(
-                    label = stringResource(Res.string.components_reminder_in_15_mins),
-                    icon = { EmberrMenuIcon(Res.drawable.history2) },
-                    onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_15_MINS)); onDismiss() }
-                )
-                EmberrDesktopMenuOption(
-                    label = stringResource(Res.string.components_reminder_in_1_hour),
-                    icon = { EmberrMenuIcon(Res.drawable.history2) },
-                    onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_1_HOUR)); onDismiss() }
-                )
-                EmberrDesktopMenuOption(
-                    label = stringResource(Res.string.components_reminder_in_3_hours),
-                    icon = { EmberrMenuIcon(Res.drawable.history3) },
-                    onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_3_HOURS)); onDismiss() }
-                )
-                EmberrDesktopMenuOption(
-                    label = stringResource(Res.string.components_reminder_this_evening),
-                    icon = { EmberrMenuIcon(Res.drawable.moon_cloud) },
-                    onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                if (showsTimesFromNow) {
+                    EmberrDesktopMenuOption(
+                        label = stringResource(Res.string.components_reminder_in_15_mins),
+                        icon = { EmberrMenuIcon(Res.drawable.history2) },
+                        onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_15_MINS)); onDismiss() }
+                    )
+                    EmberrDesktopMenuOption(
+                        label = stringResource(Res.string.components_reminder_in_1_hour),
+                        icon = { EmberrMenuIcon(Res.drawable.history2) },
+                        onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_1_HOUR)); onDismiss() }
+                    )
+                    EmberrDesktopMenuOption(
+                        label = stringResource(Res.string.components_reminder_in_3_hours),
+                        icon = { EmberrMenuIcon(Res.drawable.history3) },
+                        onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_3_HOURS)); onDismiss() }
+                    )
+                    EmberrDesktopMenuOption(
+                        label = stringResource(Res.string.components_reminder_this_evening),
+                        icon = { EmberrMenuIcon(Res.drawable.moon_cloud) },
+                        onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                }
                 EmberrDesktopSubmenu(
                     menuWidthEstimate = DesktopTimePickerMenuWidth,
                     anchor = { openPicker, _ ->
@@ -273,27 +276,29 @@ fun TimePresetMenu(
                 )
                 EmberrMobileMenuDivider()
             }
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.components_reminder_in_15_mins),
-                icon = { EmberrMenuIcon(Res.drawable.history2) },
-                onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_15_MINS)); onDismiss() }
-            )
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.components_reminder_in_1_hour),
-                icon = { EmberrMenuIcon(Res.drawable.history2) },
-                onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_1_HOUR)); onDismiss() }
-            )
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.components_reminder_in_3_hours),
-                icon = { EmberrMenuIcon(Res.drawable.history3) },
-                onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_3_HOURS)); onDismiss() }
-            )
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.components_reminder_this_evening),
-                icon = { EmberrMenuIcon(Res.drawable.moon_cloud) },
-                onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
-            )
-            EmberrMobileMenuDivider()
+            if (showsTimesFromNow) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.components_reminder_in_15_mins),
+                    icon = { EmberrMenuIcon(Res.drawable.history2) },
+                    onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_15_MINS)); onDismiss() }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.components_reminder_in_1_hour),
+                    icon = { EmberrMenuIcon(Res.drawable.history2) },
+                    onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_1_HOUR)); onDismiss() }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.components_reminder_in_3_hours),
+                    icon = { EmberrMenuIcon(Res.drawable.history3) },
+                    onClick = { onPresetSelected(getTimePreset(TimePresetType.IN_3_HOURS)); onDismiss() }
+                )
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.components_reminder_this_evening),
+                    icon = { EmberrMenuIcon(Res.drawable.moon_cloud) },
+                    onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
+                )
+                EmberrMobileMenuDivider()
+            }
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.components_reminder_custom_time),
                 icon = { EmberrMenuIcon(Res.drawable.clock_circle) },

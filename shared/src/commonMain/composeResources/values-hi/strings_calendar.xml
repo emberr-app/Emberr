@@ -3,6 +3,8 @@
     <string name="calendar_categories">श्रेणियाँ</string>
     <string name="calendar_no_category_title">कोई श्रेणी नहीं</string>
     <string name="calendar_spaces">स्पेस</string>
+    <string name="calendar_tasks">काम</string>
+    <string name="calendar_show_tasks">काम दिखाएँ</string>
     <string name="calendar_untitled_space">बिना शीर्षक स्पेस</string>
     <string name="calendar_previous_month">पिछला महीना</string>
     <string name="calendar_next_month">अगला महीना</string>
@@ -15,6 +17,7 @@
         <item quantity="other">+%1$d और</item>
     </plurals>
     <string name="calendar_untitled_event">बिना शीर्षक इवेंट</string>
+    <string name="calendar_untitled_task">बिना शीर्षक काम</string>
     <string name="calendar_views">व्यू</string>
     <string name="calendar_general">सामान्य</string>
     <string name="calendar_birthdays">जन्मदिन</string>
@@ -22,7 +25,7 @@
     <string name="calendar_reminder_time">रिमाइंडर का समय</string>
     <string name="calendar_with">साथ में</string>
     <string name="calendar_could_not_create_person">व्यक्ति नहीं बनाया जा सका</string>
-    <string name="calendar_no_matching_events">कोई मेल खाता इवेंट नहीं मिला।</string>
+    <string name="calendar_no_matching_results">कोई मेल खाता नतीजा नहीं मिला।</string>
     <string name="calendar_past">बीते हुए</string>
     <string name="calendar_repeats">दोहराता है</string>
     <string name="calendar_view_day">दिन</string>
@@ -33,9 +36,9 @@
     <string name="calendar_hide_panel">कैलेंडर पैनल छिपाएँ</string>
     <string name="calendar_show_panel">कैलेंडर पैनल दिखाएँ</string>
     <string name="calendar_calendar_settings">कैलेंडर सेटिंग</string>
-    <string name="calendar_search_events">इवेंट खोजें</string>
+    <string name="calendar_search_calendar">कैलेंडर में खोजें</string>
     <string name="calendar_settings">सेटिंग</string>
-    <string name="calendar_no_events">कोई इवेंट नहीं</string>
+    <string name="calendar_nothing_planned">कुछ तय नहीं है</string>
     <string name="calendar_add_category">श्रेणी जोड़ें</string>
     <string name="calendar_edit_category">श्रेणी बदलें</string>
     <string name="calendar_delete_category">श्रेणी मिटाएँ</string>
@@ -101,6 +104,7 @@
     <string name="calendar_could_not_search_places">अभी स्थान नहीं खोजे जा सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="calendar_add_a_description">विवरण जोड़ें</string>
     <string name="calendar_delete_event">इवेंट मिटाएँ</string>
+    <string name="calendar_delete_task">काम मिटाएँ</string>
     <string name="calendar_custom_end_time">खत्म होने का अपना समय…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d दिन</item>
@@ -140,49 +144,81 @@
     <string name="calendar_scope_all_future_events">आगे के सभी इवेंट</string>
     <string name="calendar_scope_all_past_events">पिछले सभी इवेंट</string>
     <string name="calendar_scope_all_events">सभी इवेंट</string>
-    <string name="calendar_past_events">पिछले इवेंट</string>
+    <string name="calendar_which_tasks">कौन-से काम?</string>
+    <string name="calendar_scope_this_task">यह काम</string>
+    <string name="calendar_scope_all_future_tasks">आगे के सभी काम</string>
+    <string name="calendar_scope_all_past_tasks">पिछले सभी काम</string>
+    <string name="calendar_scope_all_tasks">सभी काम</string>
+    <string name="calendar_past_tasks">पिछले काम</string>
     <string name="calendar_mark_past_events_done">सभी को पूरा मार्क करें</string>
     <string name="calendar_mark_past_events_not_done">सभी को अधूरा मार्क करें</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="one">%1$d पिछले इवेंट को पूरा मार्क करें?</item>
-        <item quantity="other">%1$d पिछले इवेंट को पूरा मार्क करें?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="one">%1$d पिछले काम को पूरा मार्क करें?</item>
+        <item quantity="other">%1$d पिछले कामों को पूरा मार्क करें?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="one">%1$d पिछले इवेंट को अधूरा मार्क करें?</item>
-        <item quantity="other">%1$d पिछले इवेंट को अधूरा मार्क करें?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="one">%1$d पिछले काम को अधूरा मार्क करें?</item>
+        <item quantity="other">%1$d पिछले कामों को अधूरा मार्क करें?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">दोहराए जाने वाले इवेंट का हर पिछला दिन एक इवेंट गिना जाता है।</string>
+    <string name="calendar_past_tasks_repeating_note">दोहराए जाने वाले काम का हर पिछला दिन एक काम गिना जाता है।</string>
     <string name="calendar_mark_as_done">पूरे</string>
     <string name="calendar_mark_as_not_done">अधूरे</string>
-    <string name="calendar_no_past_events_to_change">बदलने के लिए कोई पिछला इवेंट नहीं है।</string>
+    <string name="calendar_no_past_tasks_to_change">बदलने के लिए कोई पिछला काम नहीं है।</string>
     <string name="calendar_delete_category_question">"%1$s" हटाएं?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="one">%1$d इवेंट इस कैटेगरी का इस्तेमाल करता है।</item>
-        <item quantity="other">%1$d इवेंट इस कैटेगरी का इस्तेमाल करते हैं।</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="one">%1$d इवेंट या काम इस श्रेणी का इस्तेमाल करता है।</item>
+        <item quantity="other">%1$d इवेंट और काम इस श्रेणी का इस्तेमाल करते हैं।</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">नोट्स के अंदर जोड़े गए इवेंट भी उन नोट्स से हटा दिए जाएंगे।</string>
-    <string name="calendar_delete_category_and_events">कैटेगरी और इवेंट हटाएं</string>
+    <string name="calendar_delete_category_notes_line">नोट्स के अंदर जोड़े गए काम भी उन नोट्स से हटा दिए जाएंगे।</string>
+    <string name="calendar_delete_category_and_contents">श्रेणी और उसमें सब कुछ मिटाएँ</string>
     <string name="calendar_delete_category_only">सिर्फ़ कैटेगरी हटाएं</string>
-    <string name="calendar_clear_events">इवेंट साफ़ करें</string>
+    <string name="calendar_clear_all">सब साफ़ करें</string>
     <string name="calendar_clear">साफ़ करें</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="one">"%2$s" से %1$d इवेंट साफ़ करें?</item>
-        <item quantity="other">"%2$s" से %1$d इवेंट साफ़ करें?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="one">"%2$s" से %1$d इवेंट या काम साफ़ करें?</item>
+        <item quantity="other">"%2$s" से %1$d इवेंट और काम साफ़ करें?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="one">बिना कैटेगरी वाला %1$d इवेंट साफ़ करें?</item>
-        <item quantity="other">बिना कैटेगरी वाले %1$d इवेंट साफ़ करें?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="one">बिना श्रेणी वाला %1$d इवेंट या काम साफ़ करें?</item>
+        <item quantity="other">बिना श्रेणी वाले %1$d इवेंट और काम साफ़ करें?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">साफ़ करने के लिए कोई इवेंट नहीं है।</string>
+    <string name="calendar_nothing_to_clear">साफ़ करने के लिए कुछ नहीं है।</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">%1$d इवेंट हटाएं</item>
         <item quantity="other">%1$d इवेंट हटाएं</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">%1$d काम मिटाएँ</item>
+        <item quantity="other">%1$d काम मिटाएँ</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">%1$d आइटम मिटाएँ</item>
+        <item quantity="other">%1$d आइटम मिटाएँ</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">%1$d इवेंट हटाएं?</item>
         <item quantity="other">%1$d इवेंट हटाएं?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">इनमें से कुछ इवेंट दोहराए जाते हैं।</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">%1$d काम मिटाएँ?</item>
+        <item quantity="other">%1$d काम मिटाएँ?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">%1$d इवेंट और काम मिटाएँ?</item>
+        <item quantity="other">%1$d इवेंट और काम मिटाएँ?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">इनमें से कुछ दोहराते हैं।</string>
     <string name="calendar_delete_these_days">सिर्फ़ ये दिन हटाएं</string>
     <string name="calendar_delete_whole_series">पूरी सीरीज़ हटाएं</string>
+    <string name="calendar_convert_to_event">इवेंट में बदलें</string>
+    <string name="calendar_convert">बदलें</string>
+    <string name="calendar_convert_to_event_question">इवेंट में बदलें?</string>
+    <string name="calendar_convert_task_leaves_note">यह काम अपने नोट से हट जाएगा और इवेंट के रूप में कैलेंडर में चला जाएगा।</string>
+    <string name="calendar_convert_tasks_to_events">कामों को इवेंट में बदलें</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="one">"%2$s" के %1$d काम को इवेंट में बदलें?</item>
+        <item quantity="other">"%2$s" के %1$d कामों को इवेंट में बदलें?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">ये अपने नोट्स और दैनिक पेजों से हट जाएंगे और इवेंट के रूप में कैलेंडर में चले जाएंगे।</string>
+    <string name="calendar_no_tasks_to_convert">बदलने के लिए कोई काम नहीं है।</string>
 </resources>

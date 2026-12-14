@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">Close pane</string>
     <string name="desktop_close_this_screen">Close this screen</string>
     <string name="desktop_drag_to_swap_screens">Drag to swap screens</string>
-    <string name="desktop_search_no_match">No notes, events or people match "%1$s"</string>
+    <string name="desktop_search_no_match">No notes, events, tasks or people match "%1$s"</string>
     <string name="desktop_hide_sidebar">Hide sidebar</string>
     <string name="desktop_collapse_sidebar">Collapse sidebar</string>
     <string name="desktop_select_a_note">Select a note from the sidebar</string>

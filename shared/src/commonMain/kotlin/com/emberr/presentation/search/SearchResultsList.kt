@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,10 +53,12 @@ import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.model.NoteSearchResult
 import com.emberr.domain.people.PersonSearchResult
-import com.emberr.presentation.calendar.CalendarEvent
-import com.emberr.presentation.calendar.CalendarEventSearchResult
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.isTask
+import com.emberr.presentation.calendar.CalendarItemSearchResult
 import com.emberr.presentation.calendar.matchingDetail
 import com.emberr.presentation.calendar.searchResultDateLabel
+import com.emberr.presentation.calendar.titleOrUntitled
 import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.people.personDetailSearchLine
 import com.emberr.presentation.people.shownPersonName
@@ -70,7 +73,7 @@ import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.search_daily
-import emberr.shared.generated.resources.search_events
+import emberr.shared.generated.resources.search_calendar
 import emberr.shared.generated.resources.search_in_parent
 import emberr.shared.generated.resources.search_move_to_trash
 import emberr.shared.generated.resources.search_note_title_placeholder
@@ -81,15 +84,15 @@ import emberr.shared.generated.resources.search_pinned
 import emberr.shared.generated.resources.search_rename
 import emberr.shared.generated.resources.search_rename_note
 import emberr.shared.generated.resources.search_repeats
-import emberr.shared.generated.resources.search_show_all_events
+import emberr.shared.generated.resources.search_show_all_calendar_items
+import emberr.shared.generated.resources.search_tasks
 import emberr.shared.generated.resources.search_show_all_people
 import emberr.shared.generated.resources.search_start_typing
-import emberr.shared.generated.resources.search_untitled_event
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val EMPTY_MESSAGE_DELAY_MILLIS = 350L
-private const val COLLAPSED_EVENT_RESULT_COUNT = 3
+private const val COLLAPSED_CALENDAR_ITEM_RESULT_COUNT = 3
 private const val COLLAPSED_PERSON_RESULT_COUNT = 3
 private val PersonResultAvatarSize = 36.dp
 private val ResultShape = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp)
@@ -103,11 +106,11 @@ private val ResultShape = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bo
 fun SearchResultsList(
     query: String,
     results: List<NoteSearchResult>,
-    eventResults: List<CalendarEventSearchResult>,
+    calendarItemResults: List<CalendarItemSearchResult>,
     personResults: List<PersonSearchResult>,
     onNoteClick: (String) -> Unit,
     onDailyNoteClick: (String) -> Unit,
-    onEventClick: (CalendarEvent) -> Unit,
+    onCalendarItemClick: (CalendarItem) -> Unit,
     onPersonClick: (personNoteId: String) -> Unit,
     onRenameNote: (noteId: String, newTitle: String) -> Unit,
     onSetNoteFavorite: (noteId: String, isFavorite: Boolean) -> Unit,
@@ -121,11 +124,13 @@ fun SearchResultsList(
     val optionsMenuAnchor = rememberMobileMenuAnchor()
     val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
     var showRenameSheet by remember { mutableStateOf(false) }
-    var areAllEventsShown by remember(query) { mutableStateOf(false) }
+    var areAllCalendarItemsShown by remember(query) { mutableStateOf(false) }
+    var areAllTasksShown by remember(query) { mutableStateOf(false) }
+    val (taskResults, calendarSectionResults) = remember(calendarItemResults) { calendarItemResults.partition { it.item.isTask } }
     var areAllPeopleShown by remember(query) { mutableStateOf(false) }
-    val hasNoResults = results.isEmpty() && eventResults.isEmpty() && personResults.isEmpty()
+    val hasNoResults = results.isEmpty() && calendarItemResults.isEmpty() && personResults.isEmpty()
 
-    LaunchedEffect(query, results, eventResults, personResults) {
+    LaunchedEffect(query, results, calendarItemResults, personResults) {
         hasSettledOnNoResults = false
         if (hasNoResults) {
             delay(EMPTY_MESSAGE_DELAY_MILLIS)
@@ -134,7 +139,8 @@ fun SearchResultsList(
     }
 
     val peopleHeader = stringResource(Res.string.search_people)
-    val eventsHeader = stringResource(Res.string.search_events)
+    val calendarHeader = stringResource(Res.string.search_calendar)
+    val tasksHeader = stringResource(Res.string.search_tasks)
     val notesHeader = stringResource(Res.string.search_notes)
 
     Box(modifier = modifier.mobileMenuArea(optionsMenuAnchor)) {
@@ -175,40 +181,27 @@ fun SearchResultsList(
                         }
                     }
                 }
-                if (eventResults.isNotEmpty()) {
-                    item(key = "events_header") {
-                        SearchSectionHeader(
-                            eventsHeader,
-                            modifier = if (personResults.isNotEmpty()) Modifier.padding(top = 8.dp) else Modifier
-                        )
-                    }
-                    val shownEventResults = if (areAllEventsShown) {
-                        eventResults
-                    } else {
-                        eventResults.take(COLLAPSED_EVENT_RESULT_COUNT)
-                    }
-                    items(shownEventResults, key = { "event_${it.event.blockId}_${it.event.dateString}" }) { eventResult ->
-                        EventSearchResultRow(
-                            result = eventResult,
-                            query = query,
-                            onClick = { onEventClick(eventResult.event) }
-                        )
-                    }
-                    if (shownEventResults.size < eventResults.size) {
-                        item(key = "events_show_all") {
-                            Text(
-                                text = pluralStringResource(Res.plurals.search_show_all_events, eventResults.size, eventResults.size),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { areAllEventsShown = true }
-                                    .padding(horizontal = 4.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
-                if (results.isNotEmpty() && (eventResults.isNotEmpty() || personResults.isNotEmpty())) {
+                calendarItemSection(
+                    sectionKey = "calendar",
+                    header = calendarHeader,
+                    results = calendarSectionResults,
+                    isShowingAll = areAllCalendarItemsShown,
+                    hasSectionAbove = personResults.isNotEmpty(),
+                    query = query,
+                    onShowAll = { areAllCalendarItemsShown = true },
+                    onCalendarItemClick = onCalendarItemClick
+                )
+                calendarItemSection(
+                    sectionKey = "tasks",
+                    header = tasksHeader,
+                    results = taskResults,
+                    isShowingAll = areAllTasksShown,
+                    hasSectionAbove = personResults.isNotEmpty() || calendarSectionResults.isNotEmpty(),
+                    query = query,
+                    onShowAll = { areAllTasksShown = true },
+                    onCalendarItemClick = onCalendarItemClick
+                )
+                if (results.isNotEmpty() && (calendarItemResults.isNotEmpty() || personResults.isNotEmpty())) {
                     item(key = "notes_header") { SearchSectionHeader(notesHeader, modifier = Modifier.padding(top = 8.dp)) }
                 }
                 items(results, key = { it.note.noteId }) { result ->
@@ -309,6 +302,43 @@ private fun SearchResultOptionsMenu(
     }
 }
 
+private fun LazyListScope.calendarItemSection(
+    sectionKey: String,
+    header: String,
+    results: List<CalendarItemSearchResult>,
+    isShowingAll: Boolean,
+    hasSectionAbove: Boolean,
+    query: String,
+    onShowAll: () -> Unit,
+    onCalendarItemClick: (CalendarItem) -> Unit
+) {
+    if (results.isEmpty()) return
+    val shownResults = if (isShowingAll) results else results.take(COLLAPSED_CALENDAR_ITEM_RESULT_COUNT)
+    item(key = "${sectionKey}_header") {
+        SearchSectionHeader(header, modifier = if (hasSectionAbove) Modifier.padding(top = 8.dp) else Modifier)
+    }
+    items(shownResults, key = { "${sectionKey}_${it.item.kind}_${it.item.id}_${it.item.dateString}" }) { calendarItemResult ->
+        CalendarItemSearchResultRow(
+            result = calendarItemResult,
+            query = query,
+            onClick = { onCalendarItemClick(calendarItemResult.item) }
+        )
+    }
+    if (shownResults.size < results.size) {
+        item(key = "${sectionKey}_show_all") {
+            Text(
+                text = stringResource(Res.string.search_show_all_calendar_items, results.size),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onShowAll() }
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun SearchSectionHeader(title: String, modifier: Modifier = Modifier) {
     Text(
@@ -320,15 +350,15 @@ private fun SearchSectionHeader(title: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun EventSearchResultRow(
-    result: CalendarEventSearchResult,
+private fun CalendarItemSearchResultRow(
+    result: CalendarItemSearchResult,
     query: String,
     onClick: () -> Unit
 ) {
-    val event = result.event
+    val item = result.item
     val trimmedQuery = query.trim()
     val highlightStyle = defaultHighlightStyle(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
-    val matchingDetail = event.matchingDetail(trimmedQuery)
+    val matchingDetail = item.matchingDetail(trimmedQuery)
 
     Column(
         modifier = Modifier
@@ -353,7 +383,7 @@ private fun EventSearchResultRow(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = highlightMatches(event.text.ifBlank { stringResource(Res.string.search_untitled_event) }, trimmedQuery, highlightStyle),
+                text = highlightMatches(item.titleOrUntitled(), trimmedQuery, highlightStyle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -382,11 +412,11 @@ private fun EventSearchResultRow(
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = event.searchResultDateLabel(LocalUsesTwentyFourHourClock.current),
+                text = item.searchResultDateLabel(LocalUsesTwentyFourHourClock.current),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            if (event.recurrenceRule != null) {
+            if (item.recurrenceRule != null) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(
                     painter = painterResource(Res.drawable.refresh_cw),

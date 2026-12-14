@@ -38,7 +38,7 @@ import com.emberr.presentation.shared.components.EmberrPillShadowSpotColor
 import com.emberr.presentation.shared.components.EmberrTextField
 import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.flippedHorizontally
-import com.emberr.domain.util.eventbus.WidgetCalendarEventBus
+import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.presentation.daily.CollapsedWeekStrip
 import com.emberr.presentation.home.DesktopSortMenu
 import com.emberr.presentation.home.DropInsertPosition
@@ -170,7 +170,7 @@ internal fun DesktopSidebarPanel(
 
     val searchQuery by searchViewModel.query.collectAsState()
     val searchResults by searchViewModel.results.collectAsState()
-    val eventSearchResults by searchViewModel.eventResults.collectAsState()
+    val calendarItemSearchResults by searchViewModel.calendarItemResults.collectAsState()
     val personSearchResults by searchViewModel.personResults.collectAsState()
     val isSearchActive = searchQuery.isNotBlank()
 
@@ -374,18 +374,18 @@ internal fun DesktopSidebarPanel(
                 SidebarSearchResults(
                     query = searchQuery,
                     results = searchResults,
-                    eventResults = eventSearchResults,
+                    calendarItemResults = calendarItemSearchResults,
                     personResults = personSearchResults,
                     onResultClick = { result ->
                         if (result.note.isDaily) result.dailyDateToOpen?.let { navigation.openDaily(LocalDate.parse(it)) }
                         else navigation.openNote(result.note.noteId)
                     },
-                    onEventClick = { event ->
-                        val birthdayPersonNoteId = event.birthdayPersonNoteId
+                    onCalendarItemClick = { item ->
+                        val birthdayPersonNoteId = item.birthdayPersonNoteId
                         if (birthdayPersonNoteId != null) {
                             onOpenPerson(birthdayPersonNoteId)
                         } else {
-                            WidgetCalendarEventBus.requestEvent(event.blockId, event.dateString)
+                            WidgetCalendarItemBus.requestItem(item.id, item.dateString)
                             navigation.showPane(DetailPane.Calendar)
                             navigation.isPeeking = false
                         }

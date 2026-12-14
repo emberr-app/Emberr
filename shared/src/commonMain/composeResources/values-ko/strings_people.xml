@@ -11,11 +11,10 @@
     <string name="people_search_people">사람 검색</string>
     <string name="people_move_to_trash">휴지통으로 이동</string>
     <string name="people_next">다음</string>
-    <string name="people_untitled_event">제목 없는 일정</string>
-    <string name="people_no_upcoming_events">예정된 일정 없음</string>
+    <string name="people_nothing_coming_up">다가오는 일 없음</string>
     <string name="people_selected">선택됨</string>
     <string name="people_empty_title">아직 사람이 없어요</string>
-    <string name="people_empty_message">기억해 두고 싶은 사람을 추가하세요. 일정에 추가한 사람도 여기에 표시돼요.</string>
+    <string name="people_empty_message">기억해 두고 싶은 사람을 추가하세요. 일정이나 할 일에 추가한 사람도 여기에 표시돼요.</string>
     <string name="people_new_person">새 사람</string>
     <string name="people_import_contacts">연락처 가져오기</string>
     <string name="people_no_one_matches">“%1$s”에 일치하는 사람이 없어요</string>
@@ -26,8 +25,8 @@
     <plurals name="people_count">
         <item quantity="other">%1$d명</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="other">일정 %1$d개</item>
+    <plurals name="people_item_count">
+        <item quantity="other">%1$d개</item>
     </plurals>
 
     <string name="people_importing_contacts">연락처 가져오는 중…</string>
@@ -65,7 +64,7 @@
     <string name="people_meta_next_and_last_seen">다음 만남 %1$s · 마지막 만남 %2$s</string>
     <string name="people_meta_next">다음 만남 %1$s</string>
     <string name="people_meta_last_seen">마지막 만남 %1$s</string>
-    <string name="people_meta_no_events">아직 일정 없음</string>
+    <string name="people_meta_no_items">아직 일정이나 할 일 없음</string>
     <string name="people_birthday_with_age">%1$s, %2$d · %3$d세</string>
     <string name="people_all_day">종일</string>
     <string name="people_event_with_names">함께: %1$s</string>
@@ -96,7 +95,7 @@
     <string name="people_nothing_planned_with">%1$s 님과 예정된 일정이 없어요</string>
     <string name="people_nothing_planned_with_them">이 사람과 예정된 일정이 없어요</string>
     <string name="people_past">지난 일정</string>
-    <string name="people_no_past_events">지난 일정 없음</string>
+    <string name="people_no_past_items">지난 일정이나 할 일 없음</string>
     <string name="people_show_fewer">간단히 보기</string>
     <string name="people_show_all_count">%1$d개 모두 보기</string>
 

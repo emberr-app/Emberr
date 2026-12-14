@@ -11,11 +11,10 @@
     <string name="people_search_people">लोग खोजें</string>
     <string name="people_move_to_trash">ट्रैश में ले जाएँ</string>
     <string name="people_next">अगला</string>
-    <string name="people_untitled_event">बिना शीर्षक इवेंट</string>
-    <string name="people_no_upcoming_events">कोई आने वाला इवेंट नहीं</string>
+    <string name="people_nothing_coming_up">आगे कुछ नहीं</string>
     <string name="people_selected">चुने गए</string>
     <string name="people_empty_title">अभी कोई व्यक्ति नहीं</string>
-    <string name="people_empty_message">किसी ऐसे व्यक्ति को जोड़ें जिसके बारे में आप बातें याद रखना चाहते हैं। जिन लोगों को आप किसी इवेंट में जोड़ते हैं, वे भी यहाँ दिखते हैं।</string>
+    <string name="people_empty_message">किसी ऐसे व्यक्ति को जोड़ें जिसके बारे में आप बातें याद रखना चाहते हैं। जिन लोगों को आप किसी इवेंट या काम में जोड़ते हैं, वे भी यहाँ दिखते हैं।</string>
     <string name="people_new_person">नया व्यक्ति</string>
     <string name="people_import_contacts">संपर्क इंपोर्ट करें</string>
     <string name="people_no_one_matches">“%1$s” से कोई मेल नहीं खाता</string>
@@ -28,9 +27,9 @@
         <item quantity="one">%1$d व्यक्ति</item>
         <item quantity="other">%1$d लोग</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d इवेंट</item>
-        <item quantity="other">%1$d इवेंट</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d आइटम</item>
+        <item quantity="other">%1$d आइटम</item>
     </plurals>
 
     <string name="people_importing_contacts">संपर्क इंपोर्ट हो रहे हैं…</string>
@@ -74,7 +73,7 @@
     <string name="people_meta_next_and_last_seen">अगली बार %1$s · पिछली बार %2$s</string>
     <string name="people_meta_next">अगली बार %1$s</string>
     <string name="people_meta_last_seen">पिछली बार %1$s</string>
-    <string name="people_meta_no_events">अभी कोई इवेंट नहीं</string>
+    <string name="people_meta_no_items">अभी कोई इवेंट या काम नहीं</string>
     <string name="people_birthday_with_age">%1$s, %2$d · %3$d साल के होंगे</string>
     <string name="people_all_day">पूरे दिन</string>
     <string name="people_event_with_names">%1$s के साथ</string>
@@ -105,7 +104,7 @@
     <string name="people_nothing_planned_with">%1$s के साथ कुछ तय नहीं है</string>
     <string name="people_nothing_planned_with_them">इनके साथ कुछ तय नहीं है</string>
     <string name="people_past">बीते हुए</string>
-    <string name="people_no_past_events">कोई पिछला इवेंट नहीं</string>
+    <string name="people_no_past_items">कोई पिछला इवेंट या काम नहीं</string>
     <string name="people_show_fewer">कम दिखाएँ</string>
     <string name="people_show_all_count">सभी %1$d दिखाएँ</string>
 

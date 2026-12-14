@@ -3,6 +3,8 @@
     <string name="calendar_categories">Категорії</string>
     <string name="calendar_no_category_title">Без категорії</string>
     <string name="calendar_spaces">Простори</string>
+    <string name="calendar_tasks">Завдання</string>
+    <string name="calendar_show_tasks">Показувати завдання</string>
     <string name="calendar_untitled_space">Простір без назви</string>
     <string name="calendar_previous_month">Попередній місяць</string>
     <string name="calendar_next_month">Наступний місяць</string>
@@ -17,6 +19,7 @@
         <item quantity="other">Ще +%1$d</item>
     </plurals>
     <string name="calendar_untitled_event">Подія без назви</string>
+    <string name="calendar_untitled_task">Завдання без назви</string>
     <string name="calendar_views">Подання</string>
     <string name="calendar_general">Загальні</string>
     <string name="calendar_birthdays">Дні народження</string>
@@ -24,7 +27,7 @@
     <string name="calendar_reminder_time">Час нагадування</string>
     <string name="calendar_with">З ким</string>
     <string name="calendar_could_not_create_person">Не вдалося створити людину</string>
-    <string name="calendar_no_matching_events">Подій не знайдено.</string>
+    <string name="calendar_no_matching_results">Нічого не знайдено.</string>
     <string name="calendar_past">Минулі</string>
     <string name="calendar_repeats">Повторюється</string>
     <string name="calendar_view_day">День</string>
@@ -35,9 +38,9 @@
     <string name="calendar_hide_panel">Сховати панель календаря</string>
     <string name="calendar_show_panel">Показати панель календаря</string>
     <string name="calendar_calendar_settings">Налаштування календаря</string>
-    <string name="calendar_search_events">Шукати події</string>
+    <string name="calendar_search_calendar">Шукати в календарі</string>
     <string name="calendar_settings">Налаштування</string>
-    <string name="calendar_no_events">Немає подій</string>
+    <string name="calendar_nothing_planned">Нічого не заплановано</string>
     <string name="calendar_add_category">Додати категорію</string>
     <string name="calendar_edit_category">Редагувати категорію</string>
     <string name="calendar_delete_category">Видалити категорію</string>
@@ -111,6 +114,7 @@
     <string name="calendar_could_not_search_places">Зараз не вдається знайти місця. Перевірте з'єднання та спробуйте ще раз.</string>
     <string name="calendar_add_a_description">Додати опис</string>
     <string name="calendar_delete_event">Видалити подію</string>
+    <string name="calendar_delete_task">Видалити завдання</string>
     <string name="calendar_custom_end_time">Свій час завершення…</string>
     <plurals name="calendar_day_count">
         <item quantity="one">%1$d день</item>
@@ -154,55 +158,72 @@
     <string name="calendar_scope_all_future_events">Усі майбутні події</string>
     <string name="calendar_scope_all_past_events">Усі минулі події</string>
     <string name="calendar_scope_all_events">Усі події</string>
-    <string name="calendar_past_events">Минулі події</string>
+    <string name="calendar_which_tasks">Які завдання?</string>
+    <string name="calendar_scope_this_task">Це завдання</string>
+    <string name="calendar_scope_all_future_tasks">Усі майбутні завдання</string>
+    <string name="calendar_scope_all_past_tasks">Усі минулі завдання</string>
+    <string name="calendar_scope_all_tasks">Усі завдання</string>
+    <string name="calendar_past_tasks">Минулі завдання</string>
     <string name="calendar_mark_past_events_done">Позначити всі як виконані</string>
     <string name="calendar_mark_past_events_not_done">Позначити всі як невиконані</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="one">Позначити %1$d минулу подію як виконану?</item>
-        <item quantity="few">Позначити %1$d минулі події як виконані?</item>
-        <item quantity="many">Позначити %1$d минулих подій як виконані?</item>
-        <item quantity="other">Позначити %1$d минулої події як виконані?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="one">Позначити %1$d минуле завдання як виконане?</item>
+        <item quantity="few">Позначити %1$d минулі завдання як виконані?</item>
+        <item quantity="many">Позначити %1$d минулих завдань як виконані?</item>
+        <item quantity="other">Позначити %1$d минулого завдання як виконані?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="one">Позначити %1$d минулу подію як невиконану?</item>
-        <item quantity="few">Позначити %1$d минулі події як невиконані?</item>
-        <item quantity="many">Позначити %1$d минулих подій як невиконані?</item>
-        <item quantity="other">Позначити %1$d минулої події як невиконані?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="one">Позначити %1$d минуле завдання як невиконане?</item>
+        <item quantity="few">Позначити %1$d минулі завдання як невиконані?</item>
+        <item quantity="many">Позначити %1$d минулих завдань як невиконані?</item>
+        <item quantity="other">Позначити %1$d минулого завдання як невиконані?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Кожен минулий день повторюваної події рахується як окрема подія.</string>
+    <string name="calendar_past_tasks_repeating_note">Кожен минулий день повторюваного завдання рахується як окреме завдання.</string>
     <string name="calendar_mark_as_done">Виконано</string>
     <string name="calendar_mark_as_not_done">Не виконано</string>
-    <string name="calendar_no_past_events_to_change">Немає минулих подій для зміни.</string>
+    <string name="calendar_no_past_tasks_to_change">Немає минулих завдань для зміни.</string>
     <string name="calendar_delete_category_question">Видалити «%1$s»?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="one">%1$d подія використовує цю категорію.</item>
-        <item quantity="few">%1$d події використовують цю категорію.</item>
-        <item quantity="many">%1$d подій використовують цю категорію.</item>
-        <item quantity="other">%1$d події використовують цю категорію.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="one">Подій і завдань із цією категорією: %1$d.</item>
+        <item quantity="few">Подій і завдань із цією категорією: %1$d.</item>
+        <item quantity="many">Подій і завдань із цією категорією: %1$d.</item>
+        <item quantity="other">Подій і завдань із цією категорією: %1$d.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Події, додані в нотатках, теж буде видалено з цих нотаток.</string>
-    <string name="calendar_delete_category_and_events">Видалити категорію й події</string>
+    <string name="calendar_delete_category_notes_line">Завдання, додані в нотатках, теж буде видалено з цих нотаток.</string>
+    <string name="calendar_delete_category_and_contents">Видалити категорію й усе в ній</string>
     <string name="calendar_delete_category_only">Видалити лише категорію</string>
-    <string name="calendar_clear_events">Очистити події</string>
+    <string name="calendar_clear_all">Очистити все</string>
     <string name="calendar_clear">Очистити</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="one">Видалити %1$d подію з «%2$s»?</item>
-        <item quantity="few">Видалити %1$d події з «%2$s»?</item>
-        <item quantity="many">Видалити %1$d подій з «%2$s»?</item>
-        <item quantity="other">Видалити %1$d події з «%2$s»?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="one">Видалити події та завдання з «%2$s» (%1$d)?</item>
+        <item quantity="few">Видалити події та завдання з «%2$s» (%1$d)?</item>
+        <item quantity="many">Видалити події та завдання з «%2$s» (%1$d)?</item>
+        <item quantity="other">Видалити події та завдання з «%2$s» (%1$d)?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="one">Видалити %1$d подію без категорії?</item>
-        <item quantity="few">Видалити %1$d події без категорії?</item>
-        <item quantity="many">Видалити %1$d подій без категорії?</item>
-        <item quantity="other">Видалити %1$d події без категорії?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="one">Видалити події та завдання без категорії (%1$d)?</item>
+        <item quantity="few">Видалити події та завдання без категорії (%1$d)?</item>
+        <item quantity="many">Видалити події та завдання без категорії (%1$d)?</item>
+        <item quantity="other">Видалити події та завдання без категорії (%1$d)?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Немає подій для очищення.</string>
+    <string name="calendar_nothing_to_clear">Немає чого очищати.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="one">Видалити %1$d подію</item>
         <item quantity="few">Видалити %1$d події</item>
         <item quantity="many">Видалити %1$d подій</item>
         <item quantity="other">Видалити %1$d події</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="one">Видалити %1$d завдання</item>
+        <item quantity="few">Видалити %1$d завдання</item>
+        <item quantity="many">Видалити %1$d завдань</item>
+        <item quantity="other">Видалити %1$d завдання</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="one">Видалити %1$d елемент</item>
+        <item quantity="few">Видалити %1$d елементи</item>
+        <item quantity="many">Видалити %1$d елементів</item>
+        <item quantity="other">Видалити %1$d елемента</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="one">Видалити %1$d подію?</item>
@@ -210,7 +231,32 @@
         <item quantity="many">Видалити %1$d подій?</item>
         <item quantity="other">Видалити %1$d події?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Деякі з цих подій повторюються.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="one">Видалити %1$d завдання?</item>
+        <item quantity="few">Видалити %1$d завдання?</item>
+        <item quantity="many">Видалити %1$d завдань?</item>
+        <item quantity="other">Видалити %1$d завдання?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="one">Видалити події та завдання (%1$d)?</item>
+        <item quantity="few">Видалити події та завдання (%1$d)?</item>
+        <item quantity="many">Видалити події та завдання (%1$d)?</item>
+        <item quantity="other">Видалити події та завдання (%1$d)?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Деякі з них повторюються.</string>
     <string name="calendar_delete_these_days">Видалити лише ці дні</string>
     <string name="calendar_delete_whole_series">Видалити всю серію</string>
+    <string name="calendar_convert_to_event">Перетворити на подію</string>
+    <string name="calendar_convert">Перетворити</string>
+    <string name="calendar_convert_to_event_question">Перетворити на подію?</string>
+    <string name="calendar_convert_task_leaves_note">Це завдання зникне з нотатки й з'явиться в Календарі як подія.</string>
+    <string name="calendar_convert_tasks_to_events">Перетворити завдання на події</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="one">Перетворити завдання з «%2$s» на події? Усього: %1$d.</item>
+        <item quantity="few">Перетворити завдання з «%2$s» на події? Усього: %1$d.</item>
+        <item quantity="many">Перетворити завдання з «%2$s» на події? Усього: %1$d.</item>
+        <item quantity="other">Перетворити завдання з «%2$s» на події? Усього: %1$d.</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Вони зникнуть із нотаток і сторінок дня й з'являться в Календарі як події.</string>
+    <string name="calendar_no_tasks_to_convert">Немає завдань для перетворення.</string>
 </resources>

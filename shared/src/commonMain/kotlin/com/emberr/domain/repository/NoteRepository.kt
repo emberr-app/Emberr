@@ -1,16 +1,12 @@
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
-import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.DocumentBlockEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.ImageBlockEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.data.local.room.entity.PropertyTagEntity
-import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.blockposition.BlockPlace
 import com.emberr.domain.blockposition.SavedBlockPosition
 import com.emberr.domain.canvas.CanvasContent
@@ -20,20 +16,14 @@ import com.emberr.domain.database.DatabaseRowChange
 import com.emberr.domain.database.RepeatedRowToCreate
 import com.emberr.domain.database.HistoryDirection
 import com.emberr.domain.database.LinkableDatabase
-import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.WatchState
-import com.emberr.domain.model.NoteSearchResult
-import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.PropertyBlock
-import com.emberr.domain.model.PropertyValueType
-import com.emberr.domain.model.RecurrenceEditScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.datetime.LocalDate
 
 /**
  * The single source of truth for accessing and modifying note data.
@@ -41,61 +31,8 @@ import kotlinx.datetime.LocalDate
  */
 interface NoteRepository {
 
-    fun getCalendarTasksForMonth(yearMonth: String): Flow<List<CalendarTaskEntity>>
-    fun getCalendarTasksForDate(dateString: String): Flow<List<CalendarTaskEntity>>
-    fun getCalendarTasksInRange(startDateString: String, endDateString: String): Flow<List<CalendarTaskEntity>>
-    fun getAllTasksFlow(): Flow<List<CalendarTaskEntity>>
-    fun getCalendarTasksForSearch(today: LocalDate): Flow<List<CalendarTaskEntity>>
-    fun getTasksWithCurrentRepeatDays(today: LocalDate): Flow<List<CalendarTaskEntity>>
-    fun getTasksWithCurrentRepeatDaysInActiveSpaceAndAccount(today: LocalDate): Flow<List<CalendarTaskEntity>>
-
-    // Marks a single occurrence of a recurring checkbox as done/undone without touching the
-    // base block or any other occurrence - see CalendarEventExceptionEntity.
-    suspend fun upsertOccurrenceCompletion(blockId: String, occurrenceDate: String, isChecked: Boolean)
-
-    // For a NON-recurring checkbox surfaced as a virtual occurrence on some other day/note's
-    // screen (e.g. a NOTE-sourced reminder shown on the Daily screen) - there's only ever one
-    // occurrence, so unlike upsertOccurrenceCompletion above, the base block itself is the sole
-    // source of truth and is what gets toggled/edited directly, wherever it actually lives.
-    suspend fun toggleTaskCompletion(blockId: String, isChecked: Boolean)
-    suspend fun updateTaskText(blockId: String, text: String)
-
-    // Applies an edit/delete to a recurring event under the given scope, splitting the series
-    // into two (a truncated original + a fresh continuation) when the scope is FUTURE/PAST and
-    // the acted-on occurrence isn't the series' first/last. See NoteRepositoryImpl for the full
-    // per-scope mechanics.
-    suspend fun applyRecurrenceScopedDelete(blockId: String, occurrenceDate: String, scope: RecurrenceEditScope)
-
     suspend fun blockIdsSavedBefore(blockIds: Collection<String>): Set<String>
-    suspend fun getEventExceptions(blockIds: Collection<String>): List<CalendarEventExceptionEntity>
-    suspend fun saveEventExceptions(exceptions: List<CalendarEventExceptionEntity>)
-    suspend fun countPastEventsToMark(markAsDone: Boolean): Int
-    suspend fun markPastEvents(markAsDone: Boolean): Int
-
-    suspend fun applyRecurrenceScopedEdit(
-        blockId: String,
-        occurrenceDate: String,
-        scope: RecurrenceEditScope,
-        text: String,
-        timestamp: Long,
-        categoryId: String?,
-        durationMinutes: Int,
-        url: String?,
-        description: String?,
-        location: String?,
-        locationCoordinates: PlaceCoordinates?,
-        allDay: AllDaySpan?,
-        personNoteIds: List<String>
-    )
-
-    suspend fun applyRecurrenceScopedMove(
-        blockId: String,
-        occurrenceDate: String,
-        targetDate: String,
-        scope: RecurrenceEditScope,
-        timestamp: Long,
-        allDay: AllDaySpan?
-    )
+    suspend fun liveBlockIdsAmong(blockIds: Collection<String>): Set<String>
 
     // Daily Tab operations
     suspend fun getDailyNoteMetadata(dateString: String): NoteMetadataEntity?
@@ -176,7 +113,6 @@ interface NoteRepository {
     // Favorites and Trash management
     fun getFavoriteNotes(): Flow<List<NoteMetadataEntity>>
     fun getTrashedNotes(): Flow<List<NoteMetadataEntity>>
-    suspend fun parentTitlesOfSubNotes(notes: List<NoteMetadataEntity>): Map<String, String>
     suspend fun restoreNote(noteId: String)
     suspend fun cleanupOldTrashedNotes()
 
@@ -199,33 +135,8 @@ interface NoteRepository {
     fun getAllCategories(): Flow<List<CategoryEntity>>
     suspend fun insertOrUpdateCategory(categoryId: String, name: String, colorHex: String)
     suspend fun deleteCategory(categoryId: String)
-    suspend fun countEventsInCategory(categoryId: String?): Int
-    suspend fun clearEventsInCategory(categoryId: String?): List<String>
-    suspend fun deleteEventBlocks(blockIds: Set<String>): List<String>
-    suspend fun deleteCategoryAndEvents(categoryId: String): List<String>
     suspend fun getCategoriesModifiedSince(timestamp: Long): List<CategoryEntity>
     suspend fun applyRemoteCategory(category: CategoryEntity)
-
-    fun getPropertyTags(propertyKey: String): Flow<List<PropertyTagEntity>>
-    fun getAllPropertyTags(): Flow<List<PropertyTagEntity>>
-    suspend fun createPropertyTag(propertyKey: String, name: String)
-    suspend fun createPropertyTagsInSpace(spaceId: String, propertyKey: String, names: List<String>): List<PropertyTagEntity>
-    suspend fun reorderPropertyTags(propertyKey: String, orderedNames: List<String>)
-    suspend fun setPropertyTagColor(propertyKey: String, name: String, colorName: String?)
-    suspend fun renamePropertyTag(propertyKey: String, oldName: String, newName: String)
-    suspend fun deletePropertyTag(propertyKey: String, name: String)
-    suspend fun getPropertyTagsModifiedSince(timestamp: Long): List<PropertyTagEntity>
-    suspend fun applyRemotePropertyTag(tag: PropertyTagEntity)
-
-    fun getCustomProperties(): Flow<List<CustomPropertyEntity>>
-    suspend fun createCustomProperty(name: String, valueType: PropertyValueType): CustomPropertyEntity
-    suspend fun findCustomPropertyInSpace(spaceId: String, name: String): CustomPropertyEntity?
-    suspend fun createCustomPropertyInSpace(spaceId: String, name: String, valueType: PropertyValueType): CustomPropertyEntity
-    suspend fun renameCustomProperty(propertyId: String, newName: String)
-    suspend fun deleteCustomProperty(propertyId: String)
-    suspend fun deleteCustomPropertiesAndTags(propertyIds: List<String>, tagIds: List<String>)
-    suspend fun getCustomPropertiesModifiedSince(timestamp: Long): List<CustomPropertyEntity>
-    suspend fun applyRemoteCustomProperty(property: CustomPropertyEntity)
 
     fun observeDatabaseRows(databaseId: String): Flow<List<DatabaseRow>>
     suspend fun createDatabaseRow(
@@ -246,15 +157,12 @@ interface NoteRepository {
     suspend fun addDatabaseColumnToRows(database: DatabaseBlock, column: DatabaseColumnTarget): List<DatabaseRowChange.Cell>
     suspend fun removeDatabaseColumnFromRows(databaseId: String, column: DatabaseColumnTarget): List<DatabaseRowChange.Cell>
     suspend fun renameDatabasePropertyInRows(databaseId: String, propertyId: String, newName: String): List<DatabaseRowChange.Cell>
-    suspend fun deleteSavedTagsOf(propertyKey: String)
     suspend fun applyDatabaseRowChanges(changes: List<DatabaseRowChange>, direction: HistoryDirection)
     fun observeDatabaseSettings(databaseId: String): Flow<DatabaseBlock?>
     suspend fun changeDatabaseSettings(databaseId: String, change: (DatabaseBlock) -> DatabaseBlock?): Boolean
     suspend fun createDatabase(databaseId: String, spaceId: String? = null)
     suspend fun createMissingDatabaseNotes()
     suspend fun getLinkableDatabases(): List<LinkableDatabase>
-
-    suspend fun applyRemoteEventException(exception: CalendarEventExceptionEntity)
 
     // Note templates (full NoteMetadataEntity + NoteContent, reusable as a starting point for new notes)
     fun getAllTemplates(): Flow<List<NoteMetadataEntity>>
@@ -264,12 +172,6 @@ interface NoteRepository {
 
     // sync
     suspend fun getNotesModifiedSince(timestamp: Long): List<NoteMetadataEntity>
-    fun searchDailyNotes(query: String): Flow<List<NoteMetadataEntity>>
-
-    // Cross-note search. searchNoteTitlesAndSnippets is the cheap metadata-only pass the UI
-    // shows first; searchNotes adds the slower block-content matches on top of it.
-    suspend fun searchNoteTitlesAndSnippets(query: String): List<NoteSearchResult>
-    suspend fun searchNotes(query: String): List<NoteSearchResult>
 
     suspend fun indexNote(metadata: NoteMetadataEntity, content: NoteContent)
     suspend fun indexNotesShowingDatabase(databaseId: String)
@@ -277,8 +179,6 @@ interface NoteRepository {
     suspend fun indexStoredCanvas(noteId: String)
     suspend fun getAllCanvasNotesAcrossSpaces(): List<NoteMetadataEntity>
     suspend fun indexDailyNote(dateString: String, content: NoteContent, metadata: NoteMetadataEntity)
-
-    fun getIncompleteTasksCount(): Flow<Int>
 
     fun getNoteCountsByFolder(): Flow<Map<String, Int>>
 

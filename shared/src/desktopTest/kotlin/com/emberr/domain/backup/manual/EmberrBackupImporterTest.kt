@@ -7,6 +7,8 @@ import com.emberr.core.security.AesGcmEncryptionManager
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteBlockEntity
@@ -17,6 +19,7 @@ import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.blockposition.evenlySpreadPositions
+import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.credentials.CredentialKeyStore
 import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.model.CheckboxBlock
@@ -25,9 +28,14 @@ import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.TextBlock
+import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderScheduler
+import com.emberr.domain.repository.CalendarEventRepositoryImpl
+import com.emberr.domain.repository.CalendarTaskRepositoryImpl
 import com.emberr.domain.repository.NoteRepositoryImpl
+import com.emberr.domain.repository.calendarEventRepositoryWithoutReminders
+import com.emberr.domain.repository.taskReminderSchedulerWithoutReminders
 import com.emberr.domain.selfhost.crypto.Pbkdf2KeyDerivationManager
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.util.media.MediaInfo
@@ -75,17 +83,38 @@ class EmberrBackupImporterTest {
         blockDao = appDatabase.blockDao(),
         noteIndexer = NoteIndexer(lazyOf(EmberrDatabase(aiIndexDriver)), LocalAiEngine(aiSettingsThatAreNeverRead), settings),
         calendarTaskDao = appDatabase.calendarTaskDao(),
-        calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        calendarEventRepository = calendarEventRepositoryWithoutReminders(appDatabase),
         imageBlockDao = appDatabase.imageBlockDao(),
         documentBlockDao = appDatabase.documentBlockDao(),
         bookmarkBlockDao = appDatabase.bookmarkBlockDao(),
         categoryDao = appDatabase.categoryDao(),
-        propertyTagDao = appDatabase.propertyTagDao(),
-        customPropertyDao = appDatabase.customPropertyDao(),
         selfHostDeletedNoteDao = appDatabase.selfHostDeletedNoteDao(),
         mediaReferenceDao = appDatabase.mediaReferenceDao(),
         canvasDao = appDatabase.canvasDao(),
         movieBlockDao = appDatabase.movieBlockDao()
+    )
+
+    private val calendarTaskRepository = CalendarTaskRepositoryImpl(
+        noteRepository = repository,
+        activeSpaceStore = ActiveSpaceStore(settings),
+        calendarTaskDao = appDatabase.calendarTaskDao(),
+        taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
+        categoryDao = appDatabase.categoryDao(),
+        taskReminderScheduler = taskReminderSchedulerWithoutReminders(appDatabase)
+    )
+
+    private val eventReminderScheduler = EventReminderScheduler(
+        calendarEventDao = appDatabase.calendarEventDao(),
+        calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
+        reminderScheduler = reminderScheduler
+    )
+
+    private val calendarEventRepository = CalendarEventRepositoryImpl(
+        calendarEventDao = appDatabase.calendarEventDao(),
+        calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
+        categoryDao = appDatabase.categoryDao(),
+        eventReminderScheduler = eventReminderScheduler
     )
 
     private val mediaOnDevice = mutableSetOf<String>()
@@ -144,12 +173,15 @@ class EmberrBackupImporterTest {
     private fun importer(appScope: CoroutineScope) = EmberrBackupImporter(
         appDatabase = appDatabase,
         repository = repository,
+        calendarTaskRepository = calendarTaskRepository,
+        calendarEventRepository = calendarEventRepository,
         mediaStorageHelper = mediaStorage,
         reminderRescheduler = ReminderRescheduler(
             calendarTaskDao = appDatabase.calendarTaskDao(),
-            calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+            taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
             noteDao = appDatabase.noteDao(),
-            reminderScheduler = reminderScheduler
+            reminderScheduler = reminderScheduler,
+            eventReminderScheduler = eventReminderScheduler
         ),
         credentialVault = CredentialVault(
             keyStore = stubOf<CredentialKeyStore> { methodName, _ ->
@@ -158,6 +190,7 @@ class EmberrBackupImporterTest {
             syncEncryptionManager = AesGcmEncryptionManager(),
             keyDerivationManager = Pbkdf2KeyDerivationManager()
         ),
+        taskToEventConverter = TaskToEventConverter(calendarTaskRepository, calendarEventRepository, reminderScheduler),
         appScope = appScope
     )
 
@@ -318,6 +351,80 @@ class EmberrBackupImporterTest {
         assertEquals(listOf("local-day"), appDatabase.noteDao().getAllNotesForBackup().map { it.noteId })
         assertEquals(listOf("local-work"), dao.getAllCategoriesIncludingDeleted().map { it.categoryId })
         assertEquals(2, appDatabase.calendarTaskDao().getTasksOutsideTrashAndTemplatesAcrossSpaces().count { it.text == "Dentist" })
+    }
+
+    @Test
+    fun importedEventsGetNewIdsKeepTheirDayChangesAndUseTheLocalCategory() = runTest {
+        appDatabase.backupDao().insertCategories(
+            listOf(CategoryEntity(categoryId = "local-work", name = "Work", colorHex = "#111111", createdAt = 1L, spaceId = ACCOUNT_SPACE_ID))
+        )
+        fun pastEvent(eventId: String, isDeleted: Boolean = false) = CalendarEventEntity(
+            eventId = eventId,
+            title = eventId,
+            startDate = "2020-03-02",
+            startTimestamp = 1_583_139_600_000L,
+            categoryId = "backup-work",
+            createdAt = 1L,
+            updatedAt = 2L,
+            isDeleted = isDeleted
+        )
+        val backup = EmberrBackupData(
+            exportTimestamp = 1L,
+            categories = listOf(
+                CategoryEntity(categoryId = "backup-work", name = "work", colorHex = "#222222", createdAt = 1L, spaceId = ACCOUNT_SPACE_ID)
+            ),
+            calendarEvents = listOf(pastEvent("dentist"), pastEvent("cancelled-trip", isDeleted = true)),
+            calendarEventChanges = listOf(
+                CalendarEventChangeEntity(eventId = "dentist", occurrenceDate = "2020-03-09", overrideTitle = "Dentist, later", updatedAt = 2L)
+            )
+        )
+
+        importer(backgroundScope).importSpaces(FakeBackupFile(backup), BackupContentChoice(emptySet(), includesDailyNotes = false, includesCalendar = true))
+
+        val importedEvent = appDatabase.calendarEventDao().getAllEventsIncludingDeleted().single()
+        assertEquals("dentist", importedEvent.title)
+        assertTrue(importedEvent.eventId != "dentist")
+        assertEquals("local-work", importedEvent.categoryId)
+        val importedChange = appDatabase.calendarEventChangeDao().getAllChangesIncludingDeleted().single()
+        assertEquals(importedEvent.eventId to "Dentist, later", importedChange.eventId to importedChange.overrideTitle)
+    }
+
+    @Test
+    fun aCalendarFileEventAlreadyOnTheDeviceIsNotCopiedAgainOnRestore() = runTest {
+        val calendarFileEvent = CalendarEventEntity(
+            eventId = "ics-0123456789abcdef0123456789abcdef",
+            title = "Team offsite",
+            startDate = "2020-03-02",
+            startTimestamp = 1_583_139_600_000L,
+            createdAt = 1L,
+            updatedAt = 5L
+        )
+        appDatabase.calendarEventDao().upsert(calendarFileEvent)
+        val backup = EmberrBackupData(exportTimestamp = 1L, calendarEvents = listOf(calendarFileEvent.copy(title = "Offsite", updatedAt = 2L)))
+
+        importer(backgroundScope).importSpaces(FakeBackupFile(backup), BackupContentChoice(emptySet(), includesDailyNotes = false, includesCalendar = true))
+
+        assertEquals(listOf(calendarFileEvent), appDatabase.calendarEventDao().getAllEventsIncludingDeleted())
+    }
+
+    @Test
+    fun aCalendarFileCheckboxFromAnOldBackupBecomesAnEventAfterRestore() = runTest {
+        val backupBlockId = "ics-0123456789abcdef0123456789abcdef"
+        val backup = EmberrBackupData(
+            exportTimestamp = 1L,
+            notes = listOf(dailyNote("backup-day", "2026-10-20")),
+            blocks = listOf(
+                stored("backup-day", CheckboxBlock(id = backupBlockId, text = "Team offsite", reminderTimestamp = 1_792_000_000_000L, updatedAt = 2L))
+                    .copy(updatedAt = 2L)
+            )
+        )
+
+        importer(backgroundScope).importSpaces(FakeBackupFile(backup), BackupContentChoice(emptySet(), includesDailyNotes = true, includesCalendar = true))
+
+        val restoredEvent = appDatabase.calendarEventDao().getAllEvents().single()
+        assertEquals("Team offsite", restoredEvent.title)
+        assertTrue(restoredEvent.eventId.startsWith("ics-") && restoredEvent.eventId != backupBlockId)
+        assertTrue(appDatabase.calendarTaskDao().getAllTasksAcrossSpaces().isEmpty())
     }
 
     private fun NoteBlock.textOrNull(): String? = (this as? TextBlock)?.text ?: (this as? CheckboxBlock)?.text

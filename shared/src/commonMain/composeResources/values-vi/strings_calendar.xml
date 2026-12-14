@@ -3,6 +3,8 @@
     <string name="calendar_categories">Danh mục</string>
     <string name="calendar_no_category_title">Không có danh mục</string>
     <string name="calendar_spaces">Không gian</string>
+    <string name="calendar_tasks">Việc cần làm</string>
+    <string name="calendar_show_tasks">Hiện việc cần làm</string>
     <string name="calendar_untitled_space">Không gian không có tiêu đề</string>
     <string name="calendar_previous_month">Tháng trước</string>
     <string name="calendar_next_month">Tháng sau</string>
@@ -14,6 +16,7 @@
         <item quantity="other">+%1$d mục khác</item>
     </plurals>
     <string name="calendar_untitled_event">Sự kiện không có tiêu đề</string>
+    <string name="calendar_untitled_task">Việc cần làm không có tiêu đề</string>
     <string name="calendar_views">Chế độ xem</string>
     <string name="calendar_general">Chung</string>
     <string name="calendar_birthdays">Sinh nhật</string>
@@ -21,7 +24,7 @@
     <string name="calendar_reminder_time">Thời gian nhắc</string>
     <string name="calendar_with">Với</string>
     <string name="calendar_could_not_create_person">Không thể tạo người này</string>
-    <string name="calendar_no_matching_events">Không tìm thấy sự kiện phù hợp.</string>
+    <string name="calendar_no_matching_results">Không tìm thấy kết quả phù hợp.</string>
     <string name="calendar_past">Đã qua</string>
     <string name="calendar_repeats">Lặp lại</string>
     <string name="calendar_view_day">Ngày</string>
@@ -32,9 +35,9 @@
     <string name="calendar_hide_panel">Ẩn bảng lịch</string>
     <string name="calendar_show_panel">Hiện bảng lịch</string>
     <string name="calendar_calendar_settings">Cài đặt lịch</string>
-    <string name="calendar_search_events">Tìm sự kiện</string>
+    <string name="calendar_search_calendar">Tìm trong lịch</string>
     <string name="calendar_settings">Cài đặt</string>
-    <string name="calendar_no_events">Không có sự kiện</string>
+    <string name="calendar_nothing_planned">Chưa có kế hoạch gì</string>
     <string name="calendar_add_category">Thêm danh mục</string>
     <string name="calendar_edit_category">Sửa danh mục</string>
     <string name="calendar_delete_category">Xóa danh mục</string>
@@ -96,6 +99,7 @@
     <string name="calendar_could_not_search_places">Hiện không thể tìm địa điểm. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="calendar_add_a_description">Thêm mô tả</string>
     <string name="calendar_delete_event">Xóa sự kiện</string>
+    <string name="calendar_delete_task">Xóa việc cần làm</string>
     <string name="calendar_custom_end_time">Giờ kết thúc tùy chỉnh…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d ngày</item>
@@ -133,42 +137,69 @@
     <string name="calendar_scope_all_future_events">Tất cả sự kiện sắp tới</string>
     <string name="calendar_scope_all_past_events">Tất cả sự kiện đã qua</string>
     <string name="calendar_scope_all_events">Tất cả sự kiện</string>
-    <string name="calendar_past_events">Sự kiện đã qua</string>
+    <string name="calendar_which_tasks">Việc cần làm nào?</string>
+    <string name="calendar_scope_this_task">Việc cần làm này</string>
+    <string name="calendar_scope_all_future_tasks">Tất cả việc cần làm sắp tới</string>
+    <string name="calendar_scope_all_past_tasks">Tất cả việc cần làm đã qua</string>
+    <string name="calendar_scope_all_tasks">Tất cả việc cần làm</string>
+    <string name="calendar_past_tasks">Việc cần làm đã qua</string>
     <string name="calendar_mark_past_events_done">Đánh dấu tất cả là đã hoàn thành</string>
     <string name="calendar_mark_past_events_not_done">Đánh dấu tất cả là chưa hoàn thành</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="other">Đánh dấu %1$d sự kiện đã qua là đã hoàn thành?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="other">Đánh dấu %1$d việc cần làm đã qua là đã hoàn thành?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="other">Đánh dấu %1$d sự kiện đã qua là chưa hoàn thành?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="other">Đánh dấu %1$d việc cần làm đã qua là chưa hoàn thành?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Mỗi ngày đã qua của một sự kiện lặp lại được tính là một sự kiện.</string>
+    <string name="calendar_past_tasks_repeating_note">Mỗi ngày đã qua của một việc cần làm lặp lại được tính là một việc cần làm.</string>
     <string name="calendar_mark_as_done">Đã hoàn thành</string>
     <string name="calendar_mark_as_not_done">Chưa hoàn thành</string>
-    <string name="calendar_no_past_events_to_change">Không có sự kiện đã qua nào cần thay đổi.</string>
+    <string name="calendar_no_past_tasks_to_change">Không có việc cần làm đã qua nào cần thay đổi.</string>
     <string name="calendar_delete_category_question">Xóa "%1$s"?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="other">%1$d sự kiện đang dùng danh mục này.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="other">%1$d sự kiện và việc cần làm đang dùng danh mục này.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Các sự kiện được thêm trong ghi chú cũng sẽ bị xóa khỏi các ghi chú đó.</string>
-    <string name="calendar_delete_category_and_events">Xóa danh mục và sự kiện</string>
+    <string name="calendar_delete_category_notes_line">Các việc cần làm được thêm trong ghi chú cũng sẽ bị xóa khỏi các ghi chú đó.</string>
+    <string name="calendar_delete_category_and_contents">Xóa danh mục và mọi thứ trong đó</string>
     <string name="calendar_delete_category_only">Chỉ xóa danh mục</string>
-    <string name="calendar_clear_events">Xóa sự kiện</string>
+    <string name="calendar_clear_all">Xóa tất cả</string>
     <string name="calendar_clear">Xóa</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="other">Xóa %1$d sự kiện khỏi "%2$s"?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="other">Xóa %1$d sự kiện và việc cần làm khỏi "%2$s"?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="other">Xóa %1$d sự kiện không có danh mục?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="other">Xóa %1$d sự kiện và việc cần làm không có danh mục?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Không có sự kiện nào để xóa.</string>
+    <string name="calendar_nothing_to_clear">Không có gì để xóa.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="other">Xóa %1$d sự kiện</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="other">Xóa %1$d việc cần làm</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="other">Xóa %1$d mục</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="other">Xóa %1$d sự kiện?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Một số sự kiện này có lặp lại.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="other">Xóa %1$d việc cần làm?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="other">Xóa %1$d sự kiện và việc cần làm?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Một số mục trong này có lặp lại.</string>
     <string name="calendar_delete_these_days">Chỉ xóa những ngày này</string>
     <string name="calendar_delete_whole_series">Xóa cả chuỗi</string>
+    <string name="calendar_convert_to_event">Chuyển thành sự kiện</string>
+    <string name="calendar_convert">Chuyển</string>
+    <string name="calendar_convert_to_event_question">Chuyển thành sự kiện?</string>
+    <string name="calendar_convert_task_leaves_note">Việc cần làm này sẽ rời khỏi ghi chú và chuyển vào Lịch dưới dạng sự kiện.</string>
+    <string name="calendar_convert_tasks_to_events">Chuyển việc cần làm thành sự kiện</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="other">Chuyển %1$d việc cần làm trong "%2$s" thành sự kiện?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Chúng sẽ rời khỏi ghi chú và trang hằng ngày, rồi chuyển vào Lịch dưới dạng sự kiện.</string>
+    <string name="calendar_no_tasks_to_convert">Không có việc cần làm nào để chuyển.</string>
 </resources>

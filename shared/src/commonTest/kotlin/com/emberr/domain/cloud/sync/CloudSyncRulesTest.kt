@@ -1,7 +1,7 @@
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CloudItemEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
@@ -113,19 +113,19 @@ class CloudSyncRulesTest {
     }
 
     @Test
-    fun anEventExceptionGoesToTheStreamOfTheNoteHoldingItsBlockAndStaysHereWhenThatBlockIsUnknown() {
-        fun exception(blockId: String) = CalendarEventExceptionEntity(blockId = blockId, occurrenceDate = "2026-10-24", isCancelled = true, updatedAt = 1)
+    fun aTaskOccurrenceChangeGoesToTheStreamOfTheNoteHoldingItsBlockAndStaysHereWhenThatBlockIsUnknown() {
+        fun occurrenceChange(blockId: String) = TaskOccurrenceChangeEntity(blockId = blockId, occurrenceDate = "2026-10-24", isCancelled = true, updatedAt = 1)
         val notesById = mapOf("today" to note("today", isDaily = true), "plan" to note("plan"))
         val noteIdByBlockId = mapOf("gym" to "today", "standup" to "plan")
 
-        val exceptionsByStream = eventExceptionsByStream(
-            exceptions = listOf(exception("gym"), exception("standup"), exception("not-here-yet")),
+        val occurrenceChangesByStream = taskOccurrenceChangesByStream(
+            occurrenceChanges = listOf(occurrenceChange("gym"), occurrenceChange("standup"), occurrenceChange("not-here-yet")),
             noteIdOfBlock = { blockId -> noteIdByBlockId[blockId] },
             noteOf = { noteId -> notesById[noteId] }
         )
 
-        assertEquals(listOf("gym"), exceptionsByStream[ACCOUNT_SPACE_ID]?.map { it.blockId })
-        assertEquals(listOf("standup"), exceptionsByStream["work"]?.map { it.blockId })
-        assertEquals(2, exceptionsByStream.values.sumOf { it.size })
+        assertEquals(listOf("gym"), occurrenceChangesByStream[ACCOUNT_SPACE_ID]?.map { it.blockId })
+        assertEquals(listOf("standup"), occurrenceChangesByStream["work"]?.map { it.blockId })
+        assertEquals(2, occurrenceChangesByStream.values.sumOf { it.size })
     }
 }

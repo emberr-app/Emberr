@@ -86,6 +86,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.people.ContactImportProgress
 import com.emberr.domain.util.system.showNativeToast
+import com.emberr.presentation.calendar.titleOrUntitled
 import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.settingsRowSize
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
@@ -130,13 +131,12 @@ import emberr.shared.generated.resources.people_move_to_trash
 import emberr.shared.generated.resources.people_new_person
 import emberr.shared.generated.resources.people_next
 import emberr.shared.generated.resources.people_no_one_matches
-import emberr.shared.generated.resources.people_no_upcoming_events
+import emberr.shared.generated.resources.people_nothing_coming_up
 import emberr.shared.generated.resources.people_search_people
 import emberr.shared.generated.resources.people_select_all
 import emberr.shared.generated.resources.people_selected
 import emberr.shared.generated.resources.people_selected_count
 import emberr.shared.generated.resources.people_title
-import emberr.shared.generated.resources.people_untitled_event
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -643,7 +643,7 @@ private fun PersonListRowItem(
     val longPressMillis = LocalViewConfiguration.current.longPressTimeoutMillis
     val name = row.person.title.trim()
     val shownName = shownPersonName(name)
-    val nextDate = row.nextEvent?.let(::eventDate)
+    val nextDate = row.nextItem?.let(::itemDate)
 
     Box(modifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor)) {
         Row(
@@ -683,15 +683,15 @@ private fun PersonListRowItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val nextEvent = row.nextEvent
-                if (nextEvent != null && nextDate != null) {
+                val nextItem = row.nextItem
+                if (nextItem != null && nextDate != null) {
                     val onSurface = MaterialTheme.colorScheme.onSurface
                     val nextLabel = stringResource(Res.string.people_next)
-                    val eventTitle = nextEvent.text.ifBlank { stringResource(Res.string.people_untitled_event) }
+                    val itemTitle = nextItem.titleOrUntitled()
                     Text(
                         text = buildAnnotatedString {
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = onSurface)) { append(nextLabel) }
-                            append(" · ${weekdayMonthDay(nextDate, today)} · $eventTitle")
+                            append(" · ${weekdayMonthDay(nextDate, today)} · $itemTitle")
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = secondaryTextColor(),
@@ -700,17 +700,17 @@ private fun PersonListRowItem(
                     )
                 } else {
                     Text(
-                        text = stringResource(Res.string.people_no_upcoming_events),
+                        text = stringResource(Res.string.people_nothing_coming_up),
                         style = MaterialTheme.typography.labelSmall,
                         color = mutedTextColor(),
                         maxLines = 1
                     )
                 }
             }
-            if (row.eventCount > 0) {
+            if (row.itemCount > 0) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = eventCountLabel(row.eventCount),
+                    text = itemCountLabel(row.itemCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = mutedTextColor()
                 )

@@ -3,13 +3,15 @@ package com.emberr.domain.sync
 import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.BlockMergeBaseDao
-import com.emberr.data.local.room.dao.CalendarEventExceptionDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.ChatSessionDao
 import com.emberr.data.local.room.dao.SelfHostDeletedApiConfigDao
 import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.dao.UnappliedSyncChangeDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.ChatSessionEntity
 import com.emberr.data.local.room.entity.FolderEntity
@@ -34,7 +36,11 @@ import com.emberr.domain.icons.iconImageFileNameOf
 import com.emberr.domain.model.CredentialKey
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.media.MediaReferenceIndex
+import com.emberr.domain.calendar.TaskToEventConverter
+import com.emberr.domain.repository.CalendarEventRepository
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.model.BOOKMARK_CATEGORY_ORDER_ENTITY_ID
 import com.emberr.domain.model.BookmarkCategoryOrderBySpace
@@ -79,7 +85,7 @@ class SyncRepositoryImpl(
     private val encryptionManager: SyncEncryptionManager,
     private val syncClient: SyncClient,
     private val chatSessionDao: ChatSessionDao,
-    private val calendarEventExceptionDao: CalendarEventExceptionDao,
+    private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
     private val spaceDao: SpaceDao,
     private val spaceRepository: SpaceRepository,
     private val selfHostDeletedApiConfigDao: SelfHostDeletedApiConfigDao,
@@ -91,7 +97,11 @@ class SyncRepositoryImpl(
     private val canvasRepository: CanvasRepository,
     private val unappliedSyncChangeDao: UnappliedSyncChangeDao,
     private val credentialVault: CredentialVault,
-    private val blockMergeBaseDao: BlockMergeBaseDao
+    private val blockMergeBaseDao: BlockMergeBaseDao,
+    private val calendarEventRepository: CalendarEventRepository,
+    private val taskToEventConverter: TaskToEventConverter,
+    private val calendarTaskRepository: CalendarTaskRepository,
+    private val propertyRepository: PropertyRepository
 ) : SyncRepository {
 
     private val database by lazyDatabase
@@ -264,6 +274,7 @@ class SyncRepositoryImpl(
                 return@withContext false
             }
             repository.waitUntilDailyNotesAreInAccount()
+            taskToEventConverter.convertImportedTasks()
             val syncKey = settingsManager.getSyncEncryptionKey()
             val currentAppVersion = appVersionName.orEmpty()
             var allSucceeded = true
@@ -516,20 +527,30 @@ class SyncRepositoryImpl(
                                 val remoteTag =
                                     json.decodeFromString<PropertyTagEntity>(decryptedMetaJson)
                                 spaceRepository.ensureSpaceExists(remoteTag.spaceId)
-                                repository.applyRemotePropertyTag(remoteTag)
+                                propertyRepository.applyRemotePropertyTag(remoteTag)
                             }
 
                             SyncType.CUSTOM_PROPERTY -> {
                                 val remoteProperty =
                                     json.decodeFromString<CustomPropertyEntity>(decryptedMetaJson)
                                 spaceRepository.ensureSpaceExists(remoteProperty.spaceId)
-                                repository.applyRemoteCustomProperty(remoteProperty)
+                                propertyRepository.applyRemoteCustomProperty(remoteProperty)
                             }
 
                             SyncType.EVENT_EXCEPTION -> {
-                                val remoteException =
-                                    json.decodeFromString<CalendarEventExceptionEntity>(decryptedMetaJson)
-                                repository.applyRemoteEventException(remoteException)
+                                val remoteTaskOccurrenceChange =
+                                    json.decodeFromString<TaskOccurrenceChangeEntity>(decryptedMetaJson)
+                                calendarTaskRepository.applyRemoteTaskOccurrenceChange(remoteTaskOccurrenceChange)
+                            }
+
+                            SyncType.EVENT -> {
+                                val remoteEvent = json.decodeFromString<CalendarEventEntity>(decryptedMetaJson)
+                                calendarEventRepository.applyIncomingEventsWhileSyncLockHeld(listOf(remoteEvent), emptyList())
+                            }
+
+                            SyncType.EVENT_CHANGE -> {
+                                val remoteChange = json.decodeFromString<CalendarEventChangeEntity>(decryptedMetaJson)
+                                calendarEventRepository.applyIncomingEventsWhileSyncLockHeld(emptyList(), listOf(remoteChange))
                             }
 
                             SyncType.NOTE_TOMBSTONE -> {
@@ -688,6 +709,8 @@ class SyncRepositoryImpl(
                     LanSyncLog.e("applyRemoteChanges: could not merge incoming daily notes and categories into the account space: ${e.message}", e)
                 }
             }
+            taskToEventConverter.convertImportedTasks()
+            calendarTaskRepository.moveFirstDayDoneStateOntoTaskBlocks()
 
             // A synced-in change can tombstone a block (or a whole note) that this device didn't
             // delete itself, bypassing every editor-driven delete path that already requests a
@@ -956,16 +979,45 @@ class SyncRepositoryImpl(
                 )
             }
 
-            val modifiedExceptions = calendarEventExceptionDao.getExceptionsModifiedSince(lastSyncTime)
-            modifiedExceptions.forEach { exception ->
-                val encryptedException =
-                    encryptionManager.encryptPayload(json.encodeToString(exception), syncKey)
+            val modifiedTaskOccurrenceChanges = taskOccurrenceChangeDao.getChangesModifiedSinceIncludingDeleted(lastSyncTime)
+            modifiedTaskOccurrenceChanges.forEach { taskOccurrenceChange ->
+                val encryptedTaskOccurrenceChange =
+                    encryptionManager.encryptPayload(json.encodeToString(taskOccurrenceChange), syncKey)
                 changes.add(
                     SyncEnvelope(
-                        entityId = "${exception.blockId}|${exception.occurrenceDate}",
+                        entityId = "${taskOccurrenceChange.blockId}|${taskOccurrenceChange.occurrenceDate}",
                         entityType = SyncType.EVENT_EXCEPTION,
-                        metadataJson = encryptedException, contentJson = "",
-                        updatedAt = exception.updatedAt, isDeleted = false
+                        metadataJson = encryptedTaskOccurrenceChange, contentJson = "",
+                        updatedAt = taskOccurrenceChange.updatedAt, isDeleted = taskOccurrenceChange.isDeleted
+                    )
+                )
+            }
+
+            val eventsConvertedFromDeletedTasks = calendarEventRepository.getEventSyncPayloadsConvertedFromTasksDeletedSince(lastSyncTime)
+            val eventsToSend = (calendarEventRepository.getEventsModifiedSinceIncludingDeleted(lastSyncTime) +
+                eventsConvertedFromDeletedTasks.map { payload -> payload.event }).distinctBy { event -> event.eventId }
+            eventsToSend.forEach { event ->
+                val encryptedEvent = encryptionManager.encryptPayload(json.encodeToString(event), syncKey)
+                changes.add(
+                    SyncEnvelope(
+                        entityId = event.eventId,
+                        entityType = SyncType.EVENT,
+                        metadataJson = encryptedEvent, contentJson = "",
+                        updatedAt = event.updatedAt, isDeleted = event.isDeleted
+                    )
+                )
+            }
+
+            val eventChangesToSend = (calendarEventRepository.getEventChangesModifiedSinceIncludingDeleted(lastSyncTime) +
+                eventsConvertedFromDeletedTasks.flatMap { payload -> payload.changes }).distinctBy { change -> change.eventId to change.occurrenceDate }
+            eventChangesToSend.forEach { change ->
+                val encryptedChange = encryptionManager.encryptPayload(json.encodeToString(change), syncKey)
+                changes.add(
+                    SyncEnvelope(
+                        entityId = "${change.eventId}|${change.occurrenceDate}",
+                        entityType = SyncType.EVENT_CHANGE,
+                        metadataJson = encryptedChange, contentJson = "",
+                        updatedAt = change.updatedAt, isDeleted = change.isDeleted
                     )
                 )
             }
@@ -1005,7 +1057,7 @@ class SyncRepositoryImpl(
                 )
             }
 
-            val modifiedPropertyTags = repository.getPropertyTagsModifiedSince(lastSyncTime)
+            val modifiedPropertyTags = propertyRepository.getPropertyTagsModifiedSince(lastSyncTime)
             modifiedPropertyTags.forEach { tag ->
                 val encryptedTag =
                     encryptionManager.encryptPayload(json.encodeToString(tag), syncKey)
@@ -1018,7 +1070,7 @@ class SyncRepositoryImpl(
                 )
             }
 
-            val modifiedCustomProperties = repository.getCustomPropertiesModifiedSince(lastSyncTime)
+            val modifiedCustomProperties = propertyRepository.getCustomPropertiesModifiedSince(lastSyncTime)
             modifiedCustomProperties.forEach { property ->
                 val encryptedProperty =
                     encryptionManager.encryptPayload(json.encodeToString(property), syncKey)

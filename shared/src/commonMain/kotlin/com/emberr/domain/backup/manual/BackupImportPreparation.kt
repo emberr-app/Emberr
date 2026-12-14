@@ -2,7 +2,9 @@ package com.emberr.domain.backup.manual
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventChangeEntity
+import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
 import com.emberr.data.local.room.entity.CanvasStrokeEntity
@@ -13,6 +15,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.database.databaseNoteId
 import com.emberr.domain.database.holdsSharedSettings
+import com.emberr.domain.importer.ics.IMPORTED_EVENT_ID_PREFIX
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.LinkedNoteBlock
@@ -41,6 +44,7 @@ fun prepareBackupForImport(
     choice: BackupContentChoice,
     localCategoryIdByBackupId: Map<String, String>,
     localPersonNoteIds: Set<String>,
+    liveLocalEventUpdatedAtById: Map<String, Long>,
     now: Long,
     newId: () -> String
 ): PreparedBackupImport {
@@ -106,9 +110,16 @@ fun prepareBackupForImport(
 
     val newBlockIdsByOldBlockId = HashMap<String, String>()
     fun importedBlock(block: NoteBlockEntity, blockJson: JsonObject): NoteBlockEntity {
-        val newBlockId = rewriter.rewrite(block.blockId).takeIf { it != block.blockId } ?: newId()
+        val isImportedCalendarBlock = block.blockId.startsWith(IMPORTED_EVENT_ID_PREFIX)
+        val newBlockId = if (isImportedCalendarBlock) {
+            IMPORTED_EVENT_ID_PREFIX + newId()
+        } else {
+            rewriter.rewrite(block.blockId).takeIf { it != block.blockId } ?: newId()
+        }
         newBlockIdsByOldBlockId[block.blockId] = newBlockId
-        val blockJsonWithNewId = JsonObject(blockJson + ("id" to JsonPrimitive(newBlockId)) - CATEGORY_ID_FIELD)
+        val blockUpdatedAt = if (isImportedCalendarBlock) now else block.updatedAt
+        val blockJsonWithNewTimes = if (isImportedCalendarBlock) blockJson + (BLOCK_UPDATED_AT_FIELD to JsonPrimitive(now)) else blockJson
+        val blockJsonWithNewId = JsonObject(blockJsonWithNewTimes + ("id" to JsonPrimitive(newBlockId)) - CATEGORY_ID_FIELD)
         val rewrittenBlockJson = Json.parseToJsonElement(rewriter.rewrite(blockJsonWithNewId.toString())).jsonObject
         return NoteBlockEntity(
             blockId = newBlockId,
@@ -119,7 +130,7 @@ fun prepareBackupForImport(
                 .withCategoryIdPointedAtLocal(blockJson.categoryIdOrNull(), localCategoryIdByBackupId)
                 .withPersonLinksKeptOnlyFor(personNoteIdsAfterImport)
                 .toString(),
-            updatedAt = block.updatedAt,
+            updatedAt = blockUpdatedAt,
             isDeleted = false
         )
     }
@@ -127,14 +138,14 @@ fun prepareBackupForImport(
     val importedBlocksToMerge = blocksToMerge.map { (block, blockJson) -> importedBlock(block, blockJson) }
     val importedSubNoteBlocks = subNoteBlocks.map { (block, blockJson) -> importedBlock(block, blockJson) }
 
-    fun exceptionsFollowing(importedBlocks: List<NoteBlockEntity>): List<CalendarEventExceptionEntity> {
+    fun occurrenceChangesFollowing(importedBlocks: List<NoteBlockEntity>): List<TaskOccurrenceChangeEntity> {
         val importedBlockIds = importedBlocks.mapTo(HashSet()) { it.blockId }
-        return backup.calendarEventExceptions.mapNotNull { exception ->
-            val newBlockId = newBlockIdsByOldBlockId[exception.blockId]?.takeIf { it in importedBlockIds } ?: return@mapNotNull null
-            exception.copy(
+        return backup.taskOccurrenceChanges.mapNotNull { occurrenceChange ->
+            val newBlockId = newBlockIdsByOldBlockId[occurrenceChange.blockId]?.takeIf { it in importedBlockIds } ?: return@mapNotNull null
+            occurrenceChange.copy(
                 blockId = newBlockId,
-                overrideCategoryId = exception.overrideCategoryId?.let { localCategoryIdByBackupId[it] },
-                overridePersonNoteIds = exception.overridePersonNoteIds?.let(::importedPersonLinks),
+                overrideCategoryId = occurrenceChange.overrideCategoryId?.let { localCategoryIdByBackupId[it] },
+                overridePersonNoteIds = occurrenceChange.overridePersonNoteIds?.let(::importedPersonLinks),
                 updatedAt = now
             )
         }
@@ -185,7 +196,7 @@ fun prepareBackupForImport(
             )
         },
         blocks = importedSpaceBlocks,
-        calendarEventExceptions = exceptionsFollowing(importedSpaceBlocks),
+        taskOccurrenceChanges = occurrenceChangesFollowing(importedSpaceBlocks),
         canvasNodes = backup.canvasNodes
             .filter { it.noteId in noteIds && !it.isDeleted }
             .map { node -> node.copy(noteId = rewriter.rewrite(node.noteId)) },
@@ -196,6 +207,36 @@ fun prepareBackupForImport(
             .filter { it.noteId in noteIds && !it.isDeleted }
             .map { stroke -> stroke.copy(noteId = rewriter.rewrite(stroke.noteId)) }
     )
+
+    fun keepsItsId(event: CalendarEventEntity) = event.eventId.startsWith(IMPORTED_EVENT_ID_PREFIX)
+    fun liveLocalCalendarFileCopyStays(event: CalendarEventEntity): Boolean {
+        val localUpdatedAt = liveLocalEventUpdatedAtById[event.eventId] ?: return false
+        return keepsItsId(event) && localUpdatedAt >= event.updatedAt
+    }
+    val eventsToImport = if (choice.includesCalendar) {
+        backup.calendarEvents.filter { event -> !event.isDeleted && !liveLocalCalendarFileCopyStays(event) }
+    } else {
+        emptyList()
+    }
+    val newEventIdsByOldEventId = eventsToImport.associate { event -> event.eventId to if (keepsItsId(event)) event.eventId else newId() }
+    val importedEvents = eventsToImport.map { event ->
+        event.copy(
+            eventId = newEventIdsByOldEventId.getValue(event.eventId),
+            categoryId = event.categoryId?.let { categoryId -> localCategoryIdByBackupId[categoryId] ?: categoryId },
+            personNoteIds = event.personNoteIds?.let(::importedPersonLinks),
+            updatedAt = now
+        )
+    }
+    val importedEventChanges = backup.calendarEventChanges.mapNotNull { change ->
+        val newEventId = newEventIdsByOldEventId[change.eventId]
+        if (newEventId == null || change.isDeleted) return@mapNotNull null
+        change.copy(
+            eventId = newEventId,
+            overrideCategoryId = change.overrideCategoryId?.let { localCategoryIdByBackupId[it] },
+            overridePersonNoteIds = change.overridePersonNoteIds?.let(::importedPersonLinks),
+            updatedAt = now
+        )
+    }
 
     val importedAccountData = AccountDataToImport(
         notesToMerge = notesToMerge.map { note ->
@@ -231,7 +272,9 @@ fun prepareBackupForImport(
         canvasStrokes = backup.canvasStrokes
             .filter { it.noteId in subNoteIds && !it.isDeleted }
             .map { stroke -> stroke.copy(noteId = rewriter.rewrite(stroke.noteId)) },
-        calendarEventExceptions = exceptionsFollowing(importedBlocksToMerge + importedSubNoteBlocks)
+        taskOccurrenceChanges = occurrenceChangesFollowing(importedBlocksToMerge + importedSubNoteBlocks),
+        calendarEvents = importedEvents,
+        calendarEventChanges = importedEventChanges
     )
 
     return PreparedBackupImport(importedSpaces, importedAccountData)
@@ -284,6 +327,7 @@ private fun ownDatabaseIdOf(blockJson: JsonObject): String? {
 }
 
 private const val CATEGORY_ID_FIELD = "categoryId"
+private const val BLOCK_UPDATED_AT_FIELD = "updatedAt"
 private const val CHECKBOX_BLOCK_TYPE = "checkbox"
 private const val PERSON_NOTE_IDS_FIELD = "personNoteIds"
 
@@ -356,7 +400,9 @@ class AccountDataToImport(
     val canvasNodes: List<CanvasNodeEntity>,
     val canvasEdges: List<CanvasEdgeEntity>,
     val canvasStrokes: List<CanvasStrokeEntity>,
-    val calendarEventExceptions: List<CalendarEventExceptionEntity>
+    val taskOccurrenceChanges: List<TaskOccurrenceChangeEntity>,
+    val calendarEvents: List<CalendarEventEntity>,
+    val calendarEventChanges: List<CalendarEventChangeEntity>
 )
 
 class AccountContentInBackup(val hasDailyNotes: Boolean, val hasCalendar: Boolean)
@@ -366,7 +412,7 @@ fun accountContentIn(backup: EmberrBackupData): AccountContentInBackup {
     val pinnedBlocksNoteIds = accountNotes.dailyNotes.filter { it.dateString == PINNED_BLOCKS_DATE_STRING }.mapTo(HashSet()) { it.noteId }
     val datedDailyNoteIds = accountNotes.dailyNotes.mapTo(HashSet()) { it.noteId } - pinnedBlocksNoteIds
     var hasDailyNotes = accountNotes.subNotes.isNotEmpty()
-    var hasCalendar = accountNotes.people.isNotEmpty()
+    var hasCalendar = accountNotes.people.isNotEmpty() || backup.calendarEvents.any { !it.isDeleted }
     for (block in backup.blocks) {
         if (hasDailyNotes && hasCalendar) break
         if (block.isDeleted) continue

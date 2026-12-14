@@ -1,26 +1,20 @@
-// Builds the compact month grid and the ordered list of that month's events.
 package com.emberr.presentation.widget.calendaragenda
 
-import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.CategoryDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarTaskEntity
-import com.emberr.data.local.room.entity.datesShownOn
-import com.emberr.data.local.room.entity.toAllDaySpan
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.calendar.datesShownOn
+import com.emberr.domain.calendar.isBirthday
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.lastDate
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.daysSinceStartOfWeek
-import com.emberr.presentation.calendar.CalendarCategoryVisibility
-import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
-import com.emberr.domain.people.birthdaysInRange
-import com.emberr.domain.repository.NoteRepository
-import com.emberr.presentation.calendar.CalendarEvent
-import com.emberr.presentation.calendar.toCalendarEvent
-import com.emberr.presentation.widget.WidgetBirthdays
 import com.emberr.presentation.widget.WidgetClockFormat
 import com.emberr.presentation.widget.WidgetFirstDayOfWeek
+import com.emberr.presentation.widget.WidgetItemTitles
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.readWidgetItemTitles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -36,7 +30,6 @@ import kotlinx.datetime.todayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.number
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.widgets_untitled_event
 import emberr.shared.generated.resources.widgets_all_day
 import emberr.shared.generated.resources.widgets_date_all_day
 import emberr.shared.generated.resources.widgets_date_range_all_day
@@ -50,16 +43,14 @@ import com.emberr.domain.util.time.weekdayLetter
 
 private const val weeksShown = 6
 private const val daysPerWeek = 7
-private const val maximumEventsShown = 40
+private const val maximumItemsShown = 40
 private const val maximumCharactersPerTitle = 80
 
 class CalendarAgendaWidgetContentReader(
-    private val noteRepository: NoteRepository,
+    private val calendarItemsSource: CalendarItemsSource,
     private val categoryDao: CategoryDao,
     private val clockFormat: WidgetClockFormat,
     private val firstDayOfWeek: WidgetFirstDayOfWeek,
-    private val settingsManager: SettingsManager,
-    private val widgetBirthdays: WidgetBirthdays,
 ) {
     suspend fun readContentOnce(shownMonth: String?): CalendarAgendaWidgetContent? =
         withContext(Dispatchers.IO) {
@@ -68,8 +59,9 @@ class CalendarAgendaWidgetContentReader(
             val monthKey = monthKeyOf(firstOfMonth)
             val weekStartsOn = firstDayOfWeek.firstDayOfWeek()
 
-            val tasks = try {
-                noteRepository.getCalendarTasksForMonth(monthKey).first()
+            val lastOfMonth = firstOfMonth.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
+            val items = try {
+                calendarItemsSource.observeShownItemsInRange(firstOfMonth, lastOfMonth).first()
             } catch (cause: Exception) {
                 WidgetLog.e("Could not read events for $monthKey", cause)
                 return@withContext null
@@ -82,24 +74,12 @@ class CalendarAgendaWidgetContentReader(
                 emptyMap()
             }
 
-            val categoryVisibility = CalendarCategoryVisibility(
-                hiddenVisibilityKeys = settingsManager.getHiddenCalendarCategories(),
-                existingCategoryIds = colorsByCategoryId.keys
-            )
-            val shownTasks = tasks.filter { task -> categoryVisibility.isEventShown(task) }
-            val birthdayEvents = if (categoryVisibility.areBirthdaysShown) {
-                val lastOfMonth = firstOfMonth.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
-                birthdaysInRange(widgetBirthdays.readPeople(), firstOfMonth, lastOfMonth).map { birthday -> birthday.toCalendarEvent() }
-            } else {
-                emptyList()
-            }
-
             CalendarAgendaWidgetContent(
                 shownMonth = monthKey,
                 monthLabel = formatMonthLabel(firstOfMonth),
                 weekdayLabels = daysOfWeekStartingFrom(weekStartsOn).map { day -> weekdayLetter(day) },
-                weeks = buildWeeks(firstOfMonth, today, weekStartsOn, shownTasks, birthdayEvents),
-                events = buildEvents(shownTasks, birthdayEvents, colorsByCategoryId, today)
+                weeks = buildWeeks(firstOfMonth, today, weekStartsOn, items),
+                items = buildAgendaItems(items, colorsByCategoryId, today)
             )
         }
 
@@ -107,13 +87,12 @@ class CalendarAgendaWidgetContentReader(
         firstOfMonth: LocalDate,
         today: LocalDate,
         weekStartsOn: DayOfWeek,
-        tasks: List<CalendarTaskEntity>,
-        birthdayEvents: List<CalendarEvent>
+        items: List<CalendarItem>
     ): List<List<AgendaDayCell>> {
-        val datesWithEvents = tasks
-            .filterNot { task -> task.isChecked }
-            .flatMap { task -> task.datesShownOn().map { date -> date.toString() } }
-            .toSet() + birthdayEvents.map { birthday -> birthday.dateString }
+        val datesWithItems = items
+            .filterNot { item -> item.isDone }
+            .flatMap { item -> item.datesShownOn().map { date -> date.toString() } }
+            .toSet()
 
         val leadingBlanks = daysSinceStartOfWeek(firstOfMonth.dayOfWeek, weekStartsOn)
         val gridStart = firstOfMonth.minus(DatePeriod(days = leadingBlanks))
@@ -123,12 +102,12 @@ class CalendarAgendaWidgetContentReader(
                 val date = gridStart.plus(DatePeriod(days = weekIndex * daysPerWeek + dayIndex))
 
                 if (date.month.number != firstOfMonth.month.number || date.year != firstOfMonth.year) {
-                    AgendaDayCell(dayNumber = null, isToday = false, hasEvents = false)
+                    AgendaDayCell(dayNumber = null, isToday = false, hasItems = false)
                 } else {
                     AgendaDayCell(
                         dayNumber = date.day,
                         isToday = date == today,
-                        hasEvents = date.toString() in datesWithEvents
+                        hasItems = date.toString() in datesWithItems
                     )
                 }
             }
@@ -137,98 +116,91 @@ class CalendarAgendaWidgetContentReader(
         return allWeeks.dropLastWhile { week -> week.all { cell -> cell.dayNumber == null } }
     }
 
-    private suspend fun buildEvents(
-        tasks: List<CalendarTaskEntity>,
-        birthdayEvents: List<CalendarEvent>,
+    private suspend fun buildAgendaItems(
+        items: List<CalendarItem>,
         colorsByCategoryId: Map<String, String>,
         today: LocalDate
-    ): List<AgendaEvent> {
-        val untitledEventTitle = getString(Res.string.widgets_untitled_event)
+    ): List<AgendaItem> {
+        val titles = readWidgetItemTitles()
         val labels = AgendaDayLabels(
             allDay = getString(Res.string.widgets_all_day),
             today = getString(Res.string.widgets_today),
             tomorrow = getString(Res.string.widgets_tomorrow)
         )
-        val (repeatingTasks, oneTimeTasks) = tasks
-            .filter { task -> task.reminderTimestamp != null }
-            .partition { task -> task.recurrenceFrequency != null }
-        val repeatingEvents = repeatingTasks
-            .groupBy { task -> task.blockId }
+        val (birthdays, eventsAndTasks) = items.partition { item -> item.isBirthday }
+        val (repeatingItems, oneTimeItems) = eventsAndTasks.partition { item -> item.recurrenceRule != null }
+        val repeatingAgendaItems = repeatingItems
+            .groupBy { item -> item.kind to item.id }
             .values
             .map { occurrences -> shownRepeatDay(occurrences, today) }
-            .map { task ->
-                val timestamp = task.reminderTimestamp ?: 0L
-                SortableAgendaEvent(
-                    isRepeating = true,
-                    dateString = task.targetDate,
-                    isAllDay = task.isAllDay,
-                    timestamp = timestamp,
-                    event = AgendaEvent(
-                        blockId = task.blockId,
-                        occurrenceDate = task.targetDate,
-                        title = task.text.trim().take(maximumCharactersPerTitle).ifBlank { untitledEventTitle },
-                        whenLabel = if (task.isAllDay) labels.allDay else clockFormat.clockTimeOf(timestamp),
-                        isDone = task.isChecked,
-                        accentColorHex = task.categoryId?.let { colorsByCategoryId[it] },
-                        isRepeating = true,
-                        dayLabel = task.targetDate?.let { date -> formatDayLabel(LocalDate.parse(date), today, labels) }
-                    )
-                )
-            }
-        val taskEvents = oneTimeTasks
-            .map { task ->
-                SortableAgendaEvent(
-                    isRepeating = false,
-                    dateString = task.targetDate,
-                    isAllDay = task.isAllDay,
-                    timestamp = task.reminderTimestamp ?: 0L,
-                    event = AgendaEvent(
-                        blockId = task.blockId,
-                        occurrenceDate = task.targetDate,
-                        title = task.text.trim().take(maximumCharactersPerTitle).ifBlank { untitledEventTitle },
-                        whenLabel = formatWhenLabel(task.reminderTimestamp ?: 0L, task.toAllDaySpan(), clockFormat),
-                        isDone = task.isChecked,
-                        accentColorHex = task.categoryId?.let { colorsByCategoryId[it] }
-                    )
-                )
-            }
-        val birthdays = birthdayEvents.map { birthday ->
-            val timestamp = birthday.reminderTimestamp ?: 0L
-            SortableAgendaEvent(
+            .map { item -> sortableAgendaItemOf(item, isRepeating = true, today, labels, titles, colorsByCategoryId) }
+        val oneTimeAgendaItems = oneTimeItems
+            .map { item -> sortableAgendaItemOf(item, isRepeating = false, today, labels, titles, colorsByCategoryId) }
+        val birthdayAgendaItems = birthdays.map { birthday ->
+            SortableAgendaItem(
                 isRepeating = false,
                 dateString = birthday.dateString,
                 isAllDay = true,
-                timestamp = timestamp,
-                event = AgendaEvent(
-                    blockId = birthday.blockId,
-                    title = birthday.text.take(maximumCharactersPerTitle),
-                    whenLabel = formatWhenLabel(timestamp, birthday.allDay, clockFormat),
+                timestamp = birthday.startTimestamp,
+                agendaItem = AgendaItem(
+                    itemId = birthday.id,
+                    title = birthday.title.take(maximumCharactersPerTitle),
+                    whenLabel = formatWhenLabel(birthday.startTimestamp, birthday.allDay, clockFormat),
                     isDone = false,
-                    accentColorHex = colorsByCategoryId[BIRTHDAYS_CATEGORY_ID],
+                    accentColorHex = birthday.categoryId?.let { colorsByCategoryId[it] },
                     birthdayPersonNoteId = birthday.birthdayPersonNoteId
                 )
             )
         }
-        return (repeatingEvents + taskEvents + birthdays)
+        return (repeatingAgendaItems + oneTimeAgendaItems + birthdayAgendaItems)
             .sortedWith(compareBy({ !it.isRepeating }, { it.dateString }, { !it.isAllDay }, { it.timestamp }))
-            .take(maximumEventsShown)
-            .map { it.event }
+            .take(maximumItemsShown)
+            .map { it.agendaItem }
     }
 
-    private fun shownRepeatDay(occurrences: List<CalendarTaskEntity>, today: LocalDate): CalendarTaskEntity {
-        val sortedOccurrences = occurrences.sortedBy { occurrence -> occurrence.targetDate }
+    private suspend fun sortableAgendaItemOf(
+        item: CalendarItem,
+        isRepeating: Boolean,
+        today: LocalDate,
+        labels: AgendaDayLabels,
+        titles: WidgetItemTitles,
+        colorsByCategoryId: Map<String, String>
+    ): SortableAgendaItem =
+        SortableAgendaItem(
+            isRepeating = isRepeating,
+            dateString = item.dateString,
+            isAllDay = item.allDay != null,
+            timestamp = item.startTimestamp,
+            agendaItem = AgendaItem(
+                itemId = item.id,
+                occurrenceDate = item.occurrenceDateString,
+                shownDate = item.dateString,
+                title = titles.shownTitleOf(item, maximumCharactersPerTitle),
+                whenLabel = if (isRepeating) repeatTimeLabel(item, labels) else formatWhenLabel(item.startTimestamp, item.allDay, clockFormat),
+                isDone = item.isDone,
+                accentColorHex = item.categoryId?.let { colorsByCategoryId[it] },
+                isRepeating = isRepeating,
+                dayLabel = if (isRepeating) formatDayLabel(LocalDate.parse(item.dateString), today, labels) else null
+            )
+        )
+
+    private fun repeatTimeLabel(item: CalendarItem, labels: AgendaDayLabels): String =
+        if (item.allDay != null) labels.allDay else clockFormat.clockTimeOf(item.startTimestamp)
+
+    private fun shownRepeatDay(occurrences: List<CalendarItem>, today: LocalDate): CalendarItem {
+        val sortedOccurrences = occurrences.sortedBy { occurrence -> occurrence.dateString }
         val todayString = today.toString()
-        return sortedOccurrences.firstOrNull { occurrence -> !occurrence.isChecked && (occurrence.targetDate ?: "") >= todayString }
-            ?: sortedOccurrences.firstOrNull { occurrence -> (occurrence.targetDate ?: "") >= todayString }
+        return sortedOccurrences.firstOrNull { occurrence -> !occurrence.isDone && occurrence.dateString >= todayString }
+            ?: sortedOccurrences.firstOrNull { occurrence -> occurrence.dateString >= todayString }
             ?: sortedOccurrences.last()
     }
 
-    private class SortableAgendaEvent(
+    private class SortableAgendaItem(
         val isRepeating: Boolean,
         val dateString: String?,
         val isAllDay: Boolean,
         val timestamp: Long,
-        val event: AgendaEvent
+        val agendaItem: AgendaItem
     )
 }
 

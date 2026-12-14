@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.domain.calendar.NO_CATEGORY_VISIBILITY_KEY
+import com.emberr.domain.calendar.TASKS_VISIBILITY_KEY
+import com.emberr.domain.calendar.spaceVisibilityKeyFor
 import com.emberr.domain.model.CategoryPastelPalette
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -61,7 +64,9 @@ import emberr.shared.generated.resources.calendar_color
 import emberr.shared.generated.resources.calendar_delete_category
 import emberr.shared.generated.resources.calendar_edit_category
 import emberr.shared.generated.resources.calendar_no_category_title
+import emberr.shared.generated.resources.calendar_show_tasks
 import emberr.shared.generated.resources.calendar_spaces
+import emberr.shared.generated.resources.calendar_tasks
 import emberr.shared.generated.resources.calendar_untitled_space
 import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.common_cancel
@@ -73,17 +78,21 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.components.EmberrAlertDialog
 import org.jetbrains.compose.resources.pluralStringResource
-import emberr.shared.generated.resources.calendar_delete_category_and_events
+import emberr.shared.generated.resources.calendar_delete_category_and_contents
 import emberr.shared.generated.resources.calendar_delete_category_notes_line
 import emberr.shared.generated.resources.calendar_delete_category_only
 import emberr.shared.generated.resources.calendar_delete_category_question
-import emberr.shared.generated.resources.calendar_events_use_category
+import emberr.shared.generated.resources.calendar_items_use_category
 import com.emberr.domain.util.system.showNativeToast
 import emberr.shared.generated.resources.calendar_clear
-import emberr.shared.generated.resources.calendar_clear_events
-import emberr.shared.generated.resources.calendar_clear_events_in_category_question
-import emberr.shared.generated.resources.calendar_clear_events_without_category_question
-import emberr.shared.generated.resources.calendar_no_events_to_clear
+import emberr.shared.generated.resources.calendar_clear_all
+import emberr.shared.generated.resources.calendar_clear_items_in_category_question
+import emberr.shared.generated.resources.calendar_clear_items_without_category_question
+import emberr.shared.generated.resources.calendar_nothing_to_clear
+import emberr.shared.generated.resources.calendar_convert_tasks_in_category_question
+import emberr.shared.generated.resources.calendar_convert_tasks_leave_notes
+import emberr.shared.generated.resources.calendar_convert_tasks_to_events
+import emberr.shared.generated.resources.calendar_no_tasks_to_convert
 import emberr.shared.generated.resources.eraser
 import androidx.compose.ui.draw.clip
 
@@ -95,6 +104,7 @@ private val CategoryMenuContentInset = 6.dp
 private val CategoryEditorSectionSpacing = 16.dp
 private val CategoryEditorLabelSpacing = 8.dp
 private val CategoryEditorButtonsSpacing = 24.dp
+private val CategoryEditorStackedButtonsSpacing = 10.dp
 private val SuggestedCategoryColorHexes = listOf("#FFADAD", "#FDFFB6", "#CAFFBF", "#A0C4FF", "#BDB2FF")
 
 private data class CategoryEditorState(
@@ -103,16 +113,18 @@ private data class CategoryEditorState(
     val colorHex: String
 )
 
-/** The calendar settings section that lists categories and spaces, lets you show or hide them, and add, edit or delete categories. */
+/** The calendar settings section that lists categories, tasks and spaces, lets you show or hide them, add, edit or delete categories, and turn a category's tasks into events. */
 @Composable
 fun CategorySection(
     categories: List<CalendarCategory>,
     onAddCategory: (name: String, colorHex: String) -> Unit,
     onUpdateCategory: (id: String, name: String, colorHex: String) -> Unit,
     onDeleteCategory: (id: String) -> Unit,
-    countEventsInCategory: suspend (id: String?) -> Int?,
-    onDeleteCategoryAndEvents: (id: String) -> Unit,
-    onClearEventsInCategory: (id: String?) -> Unit,
+    countItemsInCategory: suspend (id: String?) -> Int?,
+    onDeleteCategoryAndItems: (id: String) -> Unit,
+    onClearItemsInCategory: (id: String?) -> Unit,
+    countTasksToConvertInCategory: suspend (id: String) -> Int?,
+    onConvertTasksInCategory: (id: String) -> Unit,
     hiddenCategoryVisibilityKeys: Set<String>,
     onToggleCategoryVisibility: (visibilityKey: String) -> Unit,
     spaces: List<SpaceEntity>,
@@ -123,29 +135,43 @@ fun CategorySection(
     val shownNamesById = categories.associate { category -> category.id to shownCategoryName(category.name) }
     var categoryDeletionToConfirm by remember { mutableStateOf<CategoryDeletion?>(null) }
     var categoryClearingToConfirm by remember { mutableStateOf<CategoryClearing?>(null) }
-    val noEventsToClear = stringResource(Res.string.calendar_no_events_to_clear)
+    var categoryConversionToConfirm by remember { mutableStateOf<CategoryConversion?>(null) }
+    val noItemsToClear = stringResource(Res.string.calendar_nothing_to_clear)
+    val noTasksToConvert = stringResource(Res.string.calendar_no_tasks_to_convert)
     val coroutineScope = rememberCoroutineScope()
 
-    /** Counts the events in a category, then asks before clearing them, or shows a message if there are none. */
-    fun askToClearEvents(categoryId: String?) {
+    /** Counts the events and tasks in a category, then asks before clearing them, or shows a message if there are none. */
+    fun askToClearItems(categoryId: String?) {
         coroutineScope.launch {
-            val eventCount = countEventsInCategory(categoryId) ?: return@launch
-            if (eventCount == 0) {
-                showNativeToast(noEventsToClear)
+            val itemCount = countItemsInCategory(categoryId) ?: return@launch
+            if (itemCount == 0) {
+                showNativeToast(noItemsToClear)
             } else {
-                categoryClearingToConfirm = CategoryClearing(categoryId, categoryId?.let { shownNamesById[it] }, eventCount)
+                categoryClearingToConfirm = CategoryClearing(categoryId, categoryId?.let { shownNamesById[it] }, itemCount)
             }
         }
     }
 
-    /** Counts the events in a category, then deletes it right away if it is empty, or asks first if it has events. */
+    /** Counts the dated tasks in a category, then asks before turning them into events, or shows a message if there are none. */
+    fun askToConvertTasks(categoryId: String) {
+        coroutineScope.launch {
+            val taskCount = countTasksToConvertInCategory(categoryId) ?: return@launch
+            if (taskCount == 0) {
+                showNativeToast(noTasksToConvert)
+            } else {
+                categoryConversionToConfirm = CategoryConversion(categoryId, shownNamesById[categoryId].orEmpty(), taskCount)
+            }
+        }
+    }
+
+    /** Counts the events and tasks in a category, then deletes it right away if it is empty, or asks first if it has any. */
     fun askToDelete(categoryId: String) {
         coroutineScope.launch {
-            val eventCount = countEventsInCategory(categoryId) ?: return@launch
-            if (eventCount == 0) {
+            val itemCount = countItemsInCategory(categoryId) ?: return@launch
+            if (itemCount == 0) {
                 onDeleteCategory(categoryId)
             } else {
-                categoryDeletionToConfirm = CategoryDeletion(categoryId, shownNamesById[categoryId].orEmpty(), eventCount)
+                categoryDeletionToConfirm = CategoryDeletion(categoryId, shownNamesById[categoryId].orEmpty(), itemCount)
             }
         }
     }
@@ -195,7 +221,8 @@ fun CategorySection(
                 onCancel = { editorState = null },
                 onSave = { performSave(); editorState = null },
                 onDelete = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToDelete(category.id); editorState = null } },
-                onClearEvents = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToClearEvents(category.id); editorState = null } }
+                onClearItems = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToClearItems(category.id); editorState = null } },
+                onConvertTasks = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToConvertTasks(category.id); editorState = null } }
             )
             SettingsDivider()
         }
@@ -204,7 +231,7 @@ fun CategorySection(
             label = stringResource(Res.string.calendar_no_category_title),
             isShown = isDesktopPlatform || noCategoryVisibilityKey !in hiddenCategoryVisibilityKeys,
             onToggleShown = if (isDesktopPlatform) null else { { onToggleCategoryVisibility(noCategoryVisibilityKey) } },
-            onClearEvents = { askToClearEvents(null) }
+            onClearItems = { askToClearItems(null) }
         )
         SettingsDivider()
 
@@ -228,6 +255,16 @@ fun CategorySection(
         )
     }
 
+    if (!isDesktopPlatform) {
+        SettingsGroup(title = stringResource(Res.string.calendar_tasks), cardColor = cardColor) {
+            VisibilityToggleRow(
+                label = stringResource(Res.string.calendar_show_tasks),
+                isShown = TASKS_VISIBILITY_KEY !in hiddenCategoryVisibilityKeys,
+                onToggleShown = { onToggleCategoryVisibility(TASKS_VISIBILITY_KEY) }
+            )
+        }
+    }
+
     val isAnySpaceHidden = spaces.any { space -> spaceVisibilityKeyFor(space.spaceId) in hiddenCategoryVisibilityKeys }
     var keepsSpacesGroupShown by remember { mutableStateOf(false) }
     if (spaces.size >= 2 || isAnySpaceHidden) keepsSpacesGroupShown = true
@@ -246,12 +283,29 @@ fun CategorySection(
     }
 
     categoryClearingToConfirm?.let { clearing ->
-        ConfirmEventClearingDialog(
+        ConfirmItemClearingDialog(
             clearing = clearing,
             onDismiss = { categoryClearingToConfirm = null },
-            onClearEvents = {
+            onClearItems = {
                 categoryClearingToConfirm = null
-                onClearEventsInCategory(clearing.categoryId)
+                onClearItemsInCategory(clearing.categoryId)
+            }
+        )
+    }
+
+    categoryConversionToConfirm?.let { conversion ->
+        ConfirmConvertingToEventsDialog(
+            title = pluralStringResource(
+                Res.plurals.calendar_convert_tasks_in_category_question,
+                conversion.taskCount,
+                conversion.taskCount,
+                conversion.shownName
+            ),
+            message = stringResource(Res.string.calendar_convert_tasks_leave_notes),
+            onDismiss = { categoryConversionToConfirm = null },
+            onConvert = {
+                categoryConversionToConfirm = null
+                onConvertTasksInCategory(conversion.categoryId)
             }
         )
     }
@@ -264,9 +318,9 @@ fun CategorySection(
                 categoryDeletionToConfirm = null
                 onDeleteCategory(deletion.categoryId)
             },
-            onDeleteCategoryAndEvents = {
+            onDeleteCategoryAndItems = {
                 categoryDeletionToConfirm = null
-                onDeleteCategoryAndEvents(deletion.categoryId)
+                onDeleteCategoryAndItems(deletion.categoryId)
             }
         )
     }
@@ -301,8 +355,11 @@ fun CategorySection(
                         onColorChange = { editorState = state.copy(colorHex = it) },
                         onCancel = { closeAnd { editorState = null } },
                         onSave = { closeAnd { performSave(); editorState = null } },
-                        onClearEvents = state.categoryId?.takeIf { id -> id != BIRTHDAYS_CATEGORY_ID }?.let { id ->
-                            { closeAnd { editorState = null; askToClearEvents(id) } }
+                        onClearItems = state.categoryId?.takeIf { id -> id != BIRTHDAYS_CATEGORY_ID }?.let { id ->
+                            { closeAnd { editorState = null; askToClearItems(id) } }
+                        },
+                        onConvertTasks = state.categoryId?.takeIf { id -> id != BIRTHDAYS_CATEGORY_ID }?.let { id ->
+                            { closeAnd { editorState = null; askToConvertTasks(id) } }
                         }
                     )
                 }
@@ -335,7 +392,8 @@ private fun CategoryRow(
     onCancel: () -> Unit,
     onSave: () -> Unit,
     onDelete: (() -> Unit)?,
-    onClearEvents: (() -> Unit)?
+    onClearItems: (() -> Unit)?,
+    onConvertTasks: (() -> Unit)?
 ) {
     val tapAnchor = rememberMenuTapAnchor()
     val shownEditorState = keepShowingWhileClosing(editorState)
@@ -393,7 +451,8 @@ private fun CategoryRow(
                             onColorChange = onColorChange,
                             onCancel = onCancel,
                             onSave = onSave,
-                            onClearEvents = onClearEvents
+                            onClearItems = onClearItems,
+                            onConvertTasks = onConvertTasks
                         )
                     }
                 }
@@ -402,13 +461,13 @@ private fun CategoryRow(
     }
 }
 
-/** A list row with a show or hide dot and a label, used for "No category" and for each space. */
+/** A list row with a show or hide dot and a label, used for "No category", for tasks and for each space. */
 @Composable
 private fun VisibilityToggleRow(
     label: String,
     isShown: Boolean,
     onToggleShown: (() -> Unit)?,
-    onClearEvents: (() -> Unit)? = null
+    onClearItems: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -432,16 +491,16 @@ private fun VisibilityToggleRow(
             modifier = Modifier.weight(1f)
         )
 
-        if (onClearEvents != null) {
-            val clearEventsLabel = stringResource(Res.string.calendar_clear_events)
-            IconTooltip(text = clearEventsLabel) {
+        if (onClearItems != null) {
+            val clearAllLabel = stringResource(Res.string.calendar_clear_all)
+            IconTooltip(text = clearAllLabel) {
                 Icon(
                     painter = painterResource(Res.drawable.eraser),
-                    contentDescription = clearEventsLabel,
+                    contentDescription = clearAllLabel,
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier
                         .clip(CircleShape)
-                        .clickable(onClick = onClearEvents)
+                        .clickable(onClick = onClearItems)
                         .padding(6.dp)
                         .size(18.dp)
                 )
@@ -588,7 +647,7 @@ private fun CategoryMenuHeader(
     Spacer(modifier = Modifier.height(CategoryEditorSectionSpacing))
 }
 
-/** The fields for a category: its name, its color, and the Cancel and Save buttons. */
+/** The fields for a category: its name, its color, its clear and convert buttons, and the Cancel and Save buttons. */
 @Composable
 private fun CategoryEditor(
     state: CategoryEditorState,
@@ -598,7 +657,8 @@ private fun CategoryEditor(
     onColorChange: (String) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
-    onClearEvents: (() -> Unit)? = null
+    onClearItems: (() -> Unit)? = null,
+    onConvertTasks: (() -> Unit)? = null
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         EmberrTextField(
@@ -636,11 +696,19 @@ private fun CategoryEditor(
             modifier = Modifier.padding(horizontal = CategoryMenuContentInset)
         )
 
-        if (onClearEvents != null) {
+        if (onClearItems != null) {
             EmberrButtonSecondary(
-                text = stringResource(Res.string.calendar_clear_events),
-                onClick = onClearEvents,
+                text = stringResource(Res.string.calendar_clear_all),
+                onClick = onClearItems,
                 modifier = Modifier.fillMaxWidth().padding(top = CategoryEditorButtonsSpacing)
+            )
+        }
+
+        if (onConvertTasks != null) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.calendar_convert_tasks_to_events),
+                onClick = onConvertTasks,
+                modifier = Modifier.fillMaxWidth().padding(top = CategoryEditorStackedButtonsSpacing)
             )
         }
 
@@ -665,22 +733,22 @@ private fun CategoryEditor(
     }
 }
 
-private class CategoryDeletion(val categoryId: String, val shownName: String, val eventCount: Int)
+private class CategoryDeletion(val categoryId: String, val shownName: String, val itemCount: Int)
 
-/** Asks whether to delete only the category or the category and all its events. */
+/** Asks whether to delete only the category or the category and all its events and tasks. */
 @Composable
 private fun ConfirmCategoryDeletionDialog(
     deletion: CategoryDeletion,
     onDismiss: () -> Unit,
     onDeleteCategoryOnly: () -> Unit,
-    onDeleteCategoryAndEvents: () -> Unit
+    onDeleteCategoryAndItems: () -> Unit
 ) {
     EmberrAlertDialog(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.calendar_delete_category_question, deletion.shownName)
     ) {
         Text(
-            text = pluralStringResource(Res.plurals.calendar_events_use_category, deletion.eventCount, deletion.eventCount),
+            text = pluralStringResource(Res.plurals.calendar_items_use_category, deletion.itemCount, deletion.itemCount),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
         )
@@ -693,8 +761,8 @@ private fun ConfirmCategoryDeletionDialog(
         Spacer(Modifier.height(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             EmberrButtonDanger(
-                text = stringResource(Res.string.calendar_delete_category_and_events),
-                onClick = onDeleteCategoryAndEvents,
+                text = stringResource(Res.string.calendar_delete_category_and_contents),
+                onClick = onDeleteCategoryAndItems,
                 modifier = Modifier.fillMaxWidth()
             )
             EmberrButtonSecondary(
@@ -711,21 +779,23 @@ private fun ConfirmCategoryDeletionDialog(
     }
 }
 
-private class CategoryClearing(val categoryId: String?, val shownName: String?, val eventCount: Int)
+private class CategoryClearing(val categoryId: String?, val shownName: String?, val itemCount: Int)
 
-/** Asks before clearing all events in a category, or all events without one. */
+private class CategoryConversion(val categoryId: String, val shownName: String, val taskCount: Int)
+
+/** Asks before clearing all events and tasks in a category, or all of them without one. */
 @Composable
-private fun ConfirmEventClearingDialog(
+private fun ConfirmItemClearingDialog(
     clearing: CategoryClearing,
     onDismiss: () -> Unit,
-    onClearEvents: () -> Unit
+    onClearItems: () -> Unit
 ) {
     EmberrAlertDialog(
         onDismissRequest = onDismiss,
         title = if (clearing.shownName != null) {
-            pluralStringResource(Res.plurals.calendar_clear_events_in_category_question, clearing.eventCount, clearing.eventCount, clearing.shownName)
+            pluralStringResource(Res.plurals.calendar_clear_items_in_category_question, clearing.itemCount, clearing.itemCount, clearing.shownName)
         } else {
-            pluralStringResource(Res.plurals.calendar_clear_events_without_category_question, clearing.eventCount, clearing.eventCount)
+            pluralStringResource(Res.plurals.calendar_clear_items_without_category_question, clearing.itemCount, clearing.itemCount)
         }
     ) {
         Text(
@@ -742,7 +812,7 @@ private fun ConfirmEventClearingDialog(
             )
             EmberrButtonDanger(
                 text = stringResource(Res.string.calendar_clear),
-                onClick = onClearEvents,
+                onClick = onClearItems,
                 modifier = Modifier.weight(1f)
             )
         }

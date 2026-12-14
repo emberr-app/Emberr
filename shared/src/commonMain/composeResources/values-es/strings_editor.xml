@@ -176,7 +176,7 @@
     <string name="editor_callout_type_example">Ejemplo</string>
     <string name="editor_callout_type_quote">Cita</string>
     <string name="editor_callout_foldable">Plegable</string>
-    <string name="editor_untitled_event">Evento sin título</string>
+    <string name="editor_untitled_task">Tarea sin título</string>
     <string name="editor_type_something">Escribe algo...</string>
     <string name="editor_fold_callout">Plegar destacado</string>
     <string name="editor_unfold_callout">Desplegar destacado</string>
@@ -262,9 +262,10 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, todo el día</string>
     <string name="editor_reminder_all_day">%1$s, todo el día</string>
     <string name="editor_more_details">Más detalles</string>
-    <string name="editor_event_options">Opciones del evento</string>
+    <string name="editor_task_options">Opciones de la tarea</string>
     <string name="editor_date">Fecha</string>
     <string name="editor_time">Hora</string>
+    <string name="editor_repeat">Repetir</string>
     <string name="editor_full_screen_image">Imagen a pantalla completa</string>
     <string name="editor_download">Descargar</string>
     <string name="editor_open_link_title_case">Abrir enlace</string>

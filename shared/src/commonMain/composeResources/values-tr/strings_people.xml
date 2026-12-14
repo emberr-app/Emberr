@@ -11,11 +11,10 @@
     <string name="people_search_people">Kişilerde ara</string>
     <string name="people_move_to_trash">Çöp Kutusuna taşı</string>
     <string name="people_next">Sonraki</string>
-    <string name="people_untitled_event">Adsız etkinlik</string>
-    <string name="people_no_upcoming_events">Yaklaşan etkinlik yok</string>
+    <string name="people_nothing_coming_up">Yaklaşan bir şey yok</string>
     <string name="people_selected">Seçilenler</string>
     <string name="people_empty_title">Henüz kişi yok</string>
-    <string name="people_empty_message">Hakkında bir şeyler hatırlamak istediğiniz birini ekleyin. Bir etkinliğe eklediğiniz kişiler de burada görünür.</string>
+    <string name="people_empty_message">Hakkında bir şeyler hatırlamak istediğiniz birini ekleyin. Bir etkinliğe veya göreve eklediğiniz kişiler de burada görünür.</string>
     <string name="people_new_person">Yeni kişi</string>
     <string name="people_import_contacts">Kişileri içe aktar</string>
     <string name="people_no_one_matches">“%1$s” ile eşleşen kimse yok</string>
@@ -28,9 +27,9 @@
         <item quantity="one">%1$d kişi</item>
         <item quantity="other">%1$d kişi</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d etkinlik</item>
-        <item quantity="other">%1$d etkinlik</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d öğe</item>
+        <item quantity="other">%1$d öğe</item>
     </plurals>
 
     <string name="people_importing_contacts">Kişiler içe aktarılıyor…</string>
@@ -74,7 +73,7 @@
     <string name="people_meta_next_and_last_seen">Sonraki: %1$s · son görüşme: %2$s</string>
     <string name="people_meta_next">Sonraki: %1$s</string>
     <string name="people_meta_last_seen">Son görüşme: %1$s</string>
-    <string name="people_meta_no_events">Henüz etkinlik yok</string>
+    <string name="people_meta_no_items">Henüz etkinlik veya görev yok</string>
     <string name="people_birthday_with_age">%1$s, %2$d · %3$d yaşına giriyor</string>
     <string name="people_all_day">Tüm gün</string>
     <string name="people_event_with_names">katılanlar: %1$s</string>
@@ -105,7 +104,7 @@
     <string name="people_nothing_planned_with">%1$s ile planlanmış bir şey yok</string>
     <string name="people_nothing_planned_with_them">Bu kişiyle planlanmış bir şey yok</string>
     <string name="people_past">Geçmiş</string>
-    <string name="people_no_past_events">Geçmiş etkinlik yok</string>
+    <string name="people_no_past_items">Geçmiş etkinlik veya görev yok</string>
     <string name="people_show_fewer">Daha az göster</string>
     <string name="people_show_all_count">Tümünü göster (%1$d)</string>
 

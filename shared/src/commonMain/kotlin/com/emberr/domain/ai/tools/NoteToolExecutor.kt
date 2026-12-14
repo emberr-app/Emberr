@@ -6,6 +6,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.database.withDatabasesAsTables
 import com.emberr.domain.people.personNamesLinkedIn
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.NoteSearchRepository
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.util.export.ExportEngine
 import kotlinx.coroutines.CancellationException
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.first
 
 class NoteToolExecutor(
     private val noteRepository: NoteRepository,
+    private val noteSearchRepository: NoteSearchRepository,
     private val activeSpaceStore: ActiveSpaceStore,
     private val toolCallEvents: NoteToolCallEvents
 ) {
@@ -85,7 +87,7 @@ class NoteToolExecutor(
         if (query.isBlank()) return NoteToolResult.Failure("Search query cannot be blank")
 
         val folderPathsById = folderPathsById()
-        val matchingNotes = noteRepository.searchNotes(query.trim()).map { it.note.toFoundNote(folderPathsById) }
+        val matchingNotes = noteSearchRepository.searchNotes(query.trim()).map { it.note.toFoundNote(folderPathsById) }
 
         return NoteToolResult.Notes(
             notes = matchingNotes.take(MAX_LISTED_NOTES),

@@ -66,7 +66,7 @@ import com.emberr.domain.quote.DailyQuote
 import com.emberr.domain.quote.DailyQuoteLibrary
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.calendar.CalendarViewModel
-import com.emberr.presentation.calendar.EventEditorSheetHost
+import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import com.emberr.presentation.shared.UserSettings
 import com.emberr.presentation.shared.components.EmberrBlur
@@ -205,8 +205,8 @@ fun DailyScreen(
     var showCanvasLinkMenu by remember { mutableStateOf(false) }
     var showDatabaseLinkMenu by remember { mutableStateOf(false) }
 
-    var eventOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
-    var eventOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
+    var taskOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
+    var taskOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
 
     SelectionModeObserver(
         isSelectionMode || GlobalEditorState.clearTextSelectionAcrossBlocks != null || GlobalEditorState.isDraggingBlocksOnPhone,
@@ -249,9 +249,9 @@ fun DailyScreen(
 
     val sharedEditorActions = remember(viewModel, onOpenFile) {
         object : ViewModelEditorActions(viewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
-            override fun onOpenEventOptions(blockId: String, occurrenceDate: String?) {
-                eventOptionsTargetBlockId = blockId
-                eventOptionsOccurrenceDate = occurrenceDate
+            override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
+                taskOptionsTargetBlockId = blockId
+                taskOptionsOccurrenceDate = occurrenceDate
             }
             override fun onInsertMediaBlock(type: String) {
                 when (type) {
@@ -529,18 +529,19 @@ fun DailyScreen(
                 )
             }
 
-            EventEditorSheetHost(
-                targetBlockId = eventOptionsTargetBlockId,
-                targetOccurrenceDate = eventOptionsOccurrenceDate,
+            ItemEditorSheetHost(
+                targetItemId = taskOptionsTargetBlockId,
+                targetOccurrenceDate = taskOptionsOccurrenceDate,
                 onDismissTarget = {
-                    eventOptionsTargetBlockId = null
-                    eventOptionsOccurrenceDate = null
+                    taskOptionsTargetBlockId = null
+                    taskOptionsOccurrenceDate = null
                 },
                 calendarViewModel = calendarViewModel
             )
 
             if (pendingRecurringDeletion != null) {
                 RecurrenceScopeChooser(
+                    isTask = true,
                     onDismiss = { viewModel.dismissRecurringDeletion() },
                     onScopeSelected = { scope -> viewModel.confirmRecurringDeletion(scope) }
                 )

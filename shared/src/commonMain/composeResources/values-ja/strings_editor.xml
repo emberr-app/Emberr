@@ -182,7 +182,7 @@
     <string name="editor_callout_type_example">例</string>
     <string name="editor_callout_type_quote">引用</string>
     <string name="editor_callout_foldable">折りたたみ可能</string>
-    <string name="editor_untitled_event">無題の予定</string>
+    <string name="editor_untitled_task">無題のタスク</string>
     <string name="editor_type_something">入力してください...</string>
     <string name="editor_fold_callout">コールアウトを折りたたむ</string>
     <string name="editor_unfold_callout">コールアウトを展開</string>
@@ -271,9 +271,10 @@
     <string name="editor_reminder_all_day_range">%1$s～%2$s、終日</string>
     <string name="editor_reminder_all_day">%1$s、終日</string>
     <string name="editor_more_details">詳細</string>
-    <string name="editor_event_options">予定のオプション</string>
+    <string name="editor_task_options">タスクのオプション</string>
     <string name="editor_date">日付</string>
     <string name="editor_time">時刻</string>
+    <string name="editor_repeat">繰り返し</string>
     <string name="editor_full_screen_image">全画面表示</string>
     <string name="editor_download">ダウンロード</string>
     <string name="editor_open_link_title_case">リンクを開く</string>

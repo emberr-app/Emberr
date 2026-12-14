@@ -4,7 +4,7 @@
     <string name="people_import_from_vcf_file">Importar de ficheiro .vcf</string>
     <string name="people_import_from_phone">Importar do telemóvel</string>
     <string name="people_move_to_trash">Mover para a reciclagem</string>
-    <string name="people_empty_message">Adiciona alguém sobre quem queres lembrar coisas. As pessoas que adicionas a um evento também aparecem aqui.</string>
+    <string name="people_empty_message">Adiciona alguém sobre quem queres lembrar coisas. As pessoas que adicionas a um evento ou tarefa também aparecem aqui.</string>
     <string name="people_import_contacts">Importar contactos</string>
     <string name="people_importing_contacts">A importar contactos…</string>
     <string name="people_importing_contacts_progress">A importar contactos… %1$d de %2$d</string>

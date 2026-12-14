@@ -1,6 +1,6 @@
-// The compact month grid and the month's event list that the widget stores and draws.
 package com.emberr.presentation.widget.calendaragenda
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,19 +9,19 @@ data class CalendarAgendaWidgetContent(
     val monthLabel: String,
     val weekdayLabels: List<String>,
     val weeks: List<List<AgendaDayCell>>,
-    val events: List<AgendaEvent>
+    @SerialName("events") val items: List<AgendaItem>
 )
 
 @Serializable
 data class AgendaDayCell(
     val dayNumber: Int?,
     val isToday: Boolean,
-    val hasEvents: Boolean
+    @SerialName("hasEvents") val hasItems: Boolean
 )
 
 @Serializable
-data class AgendaEvent(
-    val blockId: String,
+data class AgendaItem(
+    @SerialName("blockId") val itemId: String,
     val title: String,
     val whenLabel: String,
     val isDone: Boolean,
@@ -29,5 +29,6 @@ data class AgendaEvent(
     val birthdayPersonNoteId: String? = null,
     val occurrenceDate: String? = null,
     val isRepeating: Boolean = false,
-    val dayLabel: String? = null
+    val dayLabel: String? = null,
+    val shownDate: String? = null
 )

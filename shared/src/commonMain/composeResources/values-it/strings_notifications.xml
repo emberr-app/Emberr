@@ -9,4 +9,5 @@
     <string name="notifications_birthday_turns_age">Oggi %1$s compie %2$d anni</string>
     <string name="notifications_birthday_today">Oggi è il compleanno di %1$s</string>
     <string name="notifications_open">Apri</string>
+    <string name="notifications_event_starting_now">Inizia ora</string>
 </resources>

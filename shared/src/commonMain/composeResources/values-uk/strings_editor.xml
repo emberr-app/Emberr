@@ -185,7 +185,7 @@
     <string name="editor_callout_type_example">Приклад</string>
     <string name="editor_callout_type_quote">Цитата</string>
     <string name="editor_callout_foldable">Згортана</string>
-    <string name="editor_untitled_event">Подія без назви</string>
+    <string name="editor_untitled_task">Завдання без назви</string>
     <string name="editor_type_something">Введіть щось...</string>
     <string name="editor_fold_callout">Згорнути виноску</string>
     <string name="editor_unfold_callout">Розгорнути виноску</string>
@@ -274,9 +274,10 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, увесь день</string>
     <string name="editor_reminder_all_day">%1$s, увесь день</string>
     <string name="editor_more_details">Більше деталей</string>
-    <string name="editor_event_options">Параметри події</string>
+    <string name="editor_task_options">Параметри завдання</string>
     <string name="editor_date">Дата</string>
     <string name="editor_time">Час</string>
+    <string name="editor_repeat">Повторювати</string>
     <string name="editor_full_screen_image">Зображення на весь екран</string>
     <string name="editor_download">Завантажити</string>
     <string name="editor_open_link_title_case">Відкрити посилання</string>

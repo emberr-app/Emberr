@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">패널 닫기</string>
     <string name="desktop_close_this_screen">이 화면 닫기</string>
     <string name="desktop_drag_to_swap_screens">드래그해서 화면 바꾸기</string>
-    <string name="desktop_search_no_match">"%1$s"에 일치하는 노트, 일정, 사람이 없어요</string>
+    <string name="desktop_search_no_match">"%1$s"에 일치하는 노트, 일정, 할 일, 사람이 없어요</string>
     <string name="desktop_hide_sidebar">사이드바 숨기기</string>
     <string name="desktop_collapse_sidebar">사이드바 접기</string>
     <string name="desktop_select_a_note">사이드바에서 노트를 선택하세요</string>

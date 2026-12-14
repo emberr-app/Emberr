@@ -1,4 +1,3 @@
-// The home screen widget itself: a compact month on the left and that month's events on the right.
 package com.emberr.presentation.widget.calendaragenda
 
 import android.appwidget.AppWidgetManager
@@ -52,7 +51,8 @@ import com.emberr.R
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetTopFade
 import com.emberr.presentation.widget.WidgetLog
-import com.emberr.presentation.widget.calendarEventUriScheme
+import com.emberr.presentation.widget.calendarItemShownDateExtra
+import com.emberr.presentation.widget.calendarItemUriScheme
 import com.emberr.presentation.widget.widgetBirthdayPersonNoteIdExtra
 import com.emberr.presentation.widget.highlightColor
 import com.emberr.presentation.widget.onHighlightColor
@@ -179,7 +179,7 @@ internal fun CalendarAgendaWidgetBody(
         Spacer(modifier = GlanceModifier.width(12.dp))
 
         Box(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
-            EventList(context = context, content = content)
+            AgendaItemList(context = context, content = content)
 
             WidgetTopFade(height = agendaListTopSpace)
 
@@ -291,28 +291,28 @@ private fun DayCell(cell: AgendaDayCell) {
             style = TextStyle(
                 color = when {
                     cell.isToday -> onHighlightColor
-                    cell.hasEvents -> primaryTextColor
+                    cell.hasItems -> primaryTextColor
                     else -> secondaryTextColor
                 },
                 fontSize = 11.sp,
-                fontWeight = if (cell.isToday || cell.hasEvents) FontWeight.Bold else FontWeight.Normal
+                fontWeight = if (cell.isToday || cell.hasItems) FontWeight.Bold else FontWeight.Normal
             )
         )
     }
 }
 
 @Composable
-private fun EventList(context: Context, content: CalendarAgendaWidgetContent?) {
-    val events = content?.events.orEmpty()
+private fun AgendaItemList(context: Context, content: CalendarAgendaWidgetContent?) {
+    val agendaItems = content?.items.orEmpty()
 
-    if (events.isEmpty()) {
+    if (agendaItems.isEmpty()) {
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(top = agendaListTopSpace, end = agendaEdgePadding),
             verticalAlignment = Alignment.Vertical.CenterVertically,
             horizontalAlignment = Alignment.Horizontal.CenterHorizontally
         ) {
             Text(
-                text = if (content == null) widgetText(R.string.widget_open_emberr_to_load_events) else widgetText(R.string.widget_no_events_this_month),
+                text = if (content == null) widgetText(R.string.widget_open_emberr_to_load_calendar) else widgetText(R.string.widget_nothing_planned_this_month),
                 maxLines = 2,
                 style = TextStyle(color = secondaryTextColor, fontSize = 15.sp)
             )
@@ -320,21 +320,21 @@ private fun EventList(context: Context, content: CalendarAgendaWidgetContent?) {
         return
     }
 
-    val (repeatingEvents, otherEvents) = events.partition { event -> event.isRepeating }
+    val (repeatingItems, otherItems) = agendaItems.partition { agendaItem -> agendaItem.isRepeating }
 
     LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
         headerSpaceItem(height = agendaListTopSpace)
-        if (repeatingEvents.isNotEmpty()) {
+        if (repeatingItems.isNotEmpty()) {
             item(itemId = repeatingHeaderItemId) { SectionHeader(label = widgetText(R.string.widget_repeating)) }
-            items(items = repeatingEvents, itemId = { event -> "repeating/${event.blockId}".hashCode().toLong() }) { event ->
-                EventRow(context = context, event = event)
+            items(items = repeatingItems, itemId = { agendaItem -> "repeating/${agendaItem.itemId}".hashCode().toLong() }) { agendaItem ->
+                AgendaItemRow(context = context, agendaItem = agendaItem)
             }
-            if (otherEvents.isNotEmpty()) {
-                item(itemId = otherEventsHeaderItemId) { SectionHeader(label = widgetText(R.string.widget_events)) }
+            if (otherItems.isNotEmpty()) {
+                item(itemId = otherEventsHeaderItemId) { SectionHeader(label = widgetText(R.string.widget_other)) }
             }
         }
-        items(items = otherEvents, itemId = { event -> "${event.blockId}/${event.occurrenceDate}".hashCode().toLong() }) { event ->
-            EventRow(context = context, event = event)
+        items(items = otherItems, itemId = { agendaItem -> "${agendaItem.itemId}/${agendaItem.occurrenceDate}".hashCode().toLong() }) { agendaItem ->
+            AgendaItemRow(context = context, agendaItem = agendaItem)
         }
         footerSpaceItem(height = agendaEdgePadding)
     }
@@ -355,18 +355,18 @@ private fun SectionHeader(label: String) {
 }
 
 @Composable
-private fun EventRow(context: Context, event: AgendaEvent) {
+private fun AgendaItemRow(context: Context, agendaItem: AgendaItem) {
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .padding(bottom = 7.dp, end = agendaEdgePadding)
-            .clickable(actionStartActivity(openEventIntent(context, event.blockId, event.birthdayPersonNoteId)))
+            .clickable(actionStartActivity(openItemIntent(context, agendaItem.itemId, agendaItem.shownDate, agendaItem.birthdayPersonNoteId)))
     ) {
         Box(
             modifier = GlanceModifier
                 .padding(top = 7.dp)
                 .size(eventDotSize)
-                .background(accentColorFrom(event.accentColorHex))
+                .background(accentColorFrom(agendaItem.accentColorHex))
                 .cornerRadius(eventDotSize / 2)
         ) {}
 
@@ -374,26 +374,26 @@ private fun EventRow(context: Context, event: AgendaEvent) {
 
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
-                text = event.title,
+                text = agendaItem.title,
                 maxLines = 1,
                 style = TextStyle(
-                    color = if (event.isDone) secondaryTextColor else primaryTextColor,
+                    color = if (agendaItem.isDone) secondaryTextColor else primaryTextColor,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
-                    textDecoration = if (event.isDone) TextDecoration.LineThrough else TextDecoration.None
+                    textDecoration = if (agendaItem.isDone) TextDecoration.LineThrough else TextDecoration.None
                 )
             )
 
             Text(
-                text = event.whenLabel,
+                text = agendaItem.whenLabel,
                 maxLines = 1,
                 style = TextStyle(color = secondaryTextColor, fontSize = 12.sp)
             )
         }
 
-        if (event.dayLabel != null) {
+        if (agendaItem.dayLabel != null) {
             Box(modifier = GlanceModifier.padding(start = 8.dp, top = 4.dp)) {
-                WidgetLabelPill(text = event.dayLabel, background = elevatedSurfaceColor, textColor = primaryTextColor)
+                WidgetLabelPill(text = agendaItem.dayLabel, background = elevatedSurfaceColor, textColor = primaryTextColor)
             }
         }
     }
@@ -417,8 +417,9 @@ private fun agendaMonthStepIntent(context: Context, appWidgetId: Int, isForward:
         putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     }
 
-private fun openEventIntent(context: Context, blockId: String, birthdayPersonNoteId: String?): Intent =
+private fun openItemIntent(context: Context, itemId: String, shownDate: String?, birthdayPersonNoteId: String?): Intent =
     Intent(context, MainActivity::class.java)
-        .setData("$calendarEventUriScheme://event/$blockId".toUri())
+        .setData("$calendarItemUriScheme://event/$itemId".toUri())
+        .putExtra(calendarItemShownDateExtra, shownDate)
         .putExtra(widgetBirthdayPersonNoteIdExtra, birthdayPersonNoteId)
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -2,7 +2,6 @@ package com.emberr.domain.selfhost.webdav
 
 import com.emberr.core.security.SyncEncryptionManager
 import com.emberr.domain.selfhost.crypto.SecureSyncKeyStorage
-import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.onDownload
@@ -53,7 +52,7 @@ class WebDavSyncClient(
     // Every sync operation holds SyncCoordinator.mutex for its full duration, so a server that
     // accepts a connection but never responds would otherwise hang this call - and the shared
     // mutex, and therefore the editor's own saves - forever instead of just failing this cycle.
-    private val httpClient = HttpClient {
+    private val httpClient = createWebDavHttpClient {
         expectSuccess = false
         install(HttpTimeout) {
             requestTimeoutMillis = REQUEST_TIMEOUT_MS
@@ -120,6 +119,7 @@ class WebDavSyncClient(
         createDirectory(WebDavSyncPaths.MEDIA_DIR)
         createDirectory(WebDavSyncPaths.MEDIA_TRASH_DIR)
         createDirectory(WebDavSyncPaths.CHAT_SESSIONS_DIR)
+        createDirectory(WebDavSyncPaths.CALENDAR_EVENTS_DIR)
         serverUrlWithConfirmedFolders = serverUrl
     }
 

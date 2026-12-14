@@ -18,7 +18,9 @@ internal fun buildNoteManifestEntries(
     noteIdsStillWaitingToUpload: Set<String>,
     oldSpaceDailyVersionsMergedHere: Map<String, Long>
 ): NoteManifestEntries {
-    val previousTombstones = serverEntries.filter { it.isDeleted } +
+    val previousTombstones = serverEntries.filter { entry ->
+        entry.isDeleted && (entry.entryType == SelfHostEntryType.NOTE || entry.entryType == SelfHostEntryType.DAILY)
+    } +
         retiredOldSpaceDailyEntries(serverEntries, oldSpaceDailyVersionsMergedHere)
     val localEntries = localNotes.map { note ->
         SelfHostManifestEntry(

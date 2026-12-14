@@ -9,4 +9,5 @@
     <string name="notifications_birthday_turns_age">%1$s आज %2$d साल के हो गए</string>
     <string name="notifications_birthday_today">आज %1$s का जन्मदिन है</string>
     <string name="notifications_open">खोलें</string>
+    <string name="notifications_event_starting_now">अभी शुरू हो रहा है</string>
 </resources>

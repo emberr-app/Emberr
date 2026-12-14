@@ -5,6 +5,7 @@ import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CredentialsEdit
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyDateRange
+import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TableCellStyle
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
@@ -14,6 +15,7 @@ import com.emberr.presentation.shared.editor.markdown.MarkdownShortcut
 import com.emberr.presentation.shared.editor.move.BlockDropTarget
 import com.emberr.presentation.shared.editor.move.BlockMoveDirection
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
+import kotlinx.datetime.LocalDate
 
 abstract class ViewModelEditorActions(
     private val editorViewModel: BaseEditorViewModel,
@@ -23,7 +25,7 @@ abstract class ViewModelEditorActions(
     private val openFile: (filePath: String, mimeType: String) -> Unit
 ) : EditorActions {
 
-    abstract override fun onOpenEventOptions(blockId: String, occurrenceDate: String?)
+    abstract override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?)
 
     override fun onClearSlashQuery() = editorViewModel.clearActiveSlashQuery()
     override fun onReplaceSlashQuery(replacement: String) = editorViewModel.replaceActiveSlashQuery(replacement)
@@ -72,6 +74,9 @@ abstract class ViewModelEditorActions(
         editorViewModel.moveBlocksOneStep(blockIds, direction)
     override fun onToggleSelection(id: String) = editorViewModel.toggleSelection(id)
     override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = editorViewModel.updateReminder(id, timestamp, allDay)
+    override val canSetRepeat: Boolean get() = true
+    override fun onUpdateRepeat(id: String, rule: RecurrenceRule?) = editorViewModel.updateRepeat(id, rule)
+    override val dailyPageDate: LocalDate? get() = editorViewModel.dailyPageDate
     override fun onUrlSubmit(id: String, url: String) = editorViewModel.handleUrlSubmit(id, url)
     override fun onImagePicked(id: String, uri: String) = editorViewModel.handleImagePicked(id, uri)
     override fun onPasteImage(blockId: String): Boolean {

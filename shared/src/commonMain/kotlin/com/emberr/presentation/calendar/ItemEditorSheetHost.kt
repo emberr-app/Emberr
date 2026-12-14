@@ -1,0 +1,197 @@
+package com.emberr.presentation.calendar
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import com.emberr.data.local.room.entity.TaskSource
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.CalendarItemKind
+import com.emberr.domain.calendar.isTask
+import com.emberr.domain.model.RecurrenceEditScope
+import kotlinx.coroutines.flow.flowOf
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.calendar_convert_task_leaves_note
+import emberr.shared.generated.resources.calendar_convert_to_event_question
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun ItemEditorSheetHost(
+    targetItemId: String?,
+    targetOccurrenceDate: String? = null,
+    onDismissTarget: () -> Unit,
+    newEventPersonNoteId: String? = null,
+    calendarViewModel: CalendarViewModel = koinViewModel()
+) {
+    var itemEditorState by remember { mutableStateOf<ItemEditorState?>(null) }
+    var pendingScopeAction by remember { mutableStateOf<((RecurrenceEditScope) -> Unit)?>(null) }
+
+    val resolvedItem: CalendarItem? by remember(targetItemId, targetOccurrenceDate) {
+        if (targetItemId == null) flowOf(null) else calendarViewModel.itemWithId(targetItemId, targetOccurrenceDate)
+    }.collectAsState(initial = null)
+
+    LaunchedEffect(targetItemId, resolvedItem?.id) {
+        if (targetItemId == null) {
+            itemEditorState = null
+            return@LaunchedEffect
+        }
+        if (itemEditorState?.original?.id == targetItemId) return@LaunchedEffect
+        val item = resolvedItem ?: return@LaunchedEffect
+        itemEditorState = item.toEditorState()
+    }
+
+    LaunchedEffect(newEventPersonNoteId) {
+        val personNoteId = newEventPersonNoteId ?: return@LaunchedEffect
+        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        itemEditorState = ItemEditorState(
+            original = null,
+            name = "",
+            date = now.date,
+            hour = now.hour,
+            minute = 0,
+            categoryId = null,
+            personNoteIds = listOf(personNoteId)
+        )
+    }
+
+    val dismiss: () -> Unit = {
+        itemEditorState = null
+        onDismissTarget()
+    }
+
+    SavingItemEditorSheet(
+        state = itemEditorState,
+        onStateChange = { newState -> itemEditorState = newState },
+        onChooseScope = { runWithScope -> pendingScopeAction = runWithScope },
+        onDismiss = dismiss,
+        calendarViewModel = calendarViewModel
+    )
+
+    pendingScopeAction?.let { runWithScope ->
+        RecurrenceScopeChooser(
+            isTask = itemEditorState?.original?.isTask == true,
+            onDismiss = { pendingScopeAction = null },
+            onScopeSelected = { scope ->
+                pendingScopeAction = null
+                runWithScope(scope)
+            }
+        )
+    }
+}
+
+private class LatestEditorState(var value: ItemEditorState?)
+
+@Composable
+fun SavingItemEditorSheet(
+    state: ItemEditorState?,
+    onStateChange: (ItemEditorState?) -> Unit,
+    onChooseScope: (runWithScope: (RecurrenceEditScope) -> Unit) -> Unit,
+    onDismiss: () -> Unit,
+    calendarViewModel: CalendarViewModel,
+    sourceNoteTitle: String? = null,
+    onOpenSourceNote: (() -> Unit)? = null,
+    offersConvertToEvent: Boolean = false
+) {
+    val categories by calendarViewModel.categories.collectAsState()
+    val people by calendarViewModel.people.collectAsState()
+    val latestState = remember { LatestEditorState(state) }
+    latestState.value = state
+    val latestOnStateChange by rememberUpdatedState(onStateChange)
+    val changeState: (ItemEditorState.() -> ItemEditorState) -> Unit = { update ->
+        val newState = latestState.value?.update()
+        latestState.value = newState
+        latestOnStateChange(newState)
+    }
+    var taskToConfirmConverting by remember { mutableStateOf<CalendarItem?>(null) }
+    val convertToEvent: (CalendarItem) -> Unit = { task ->
+        calendarViewModel.convertTaskToEvent(task) {
+            changeState { if (original?.id == task.id) copy(original = task.asConvertedEvent()) else this }
+        }
+    }
+
+    ItemEditorSheet(
+        state = state,
+        categories = categories,
+        people = people,
+        onNameChange = { name -> changeState { copy(name = name) } },
+        onDateChange = { date -> changeState { copy(date = date) } },
+        onTimeChange = { hour, minute -> changeState { copy(hour = hour, minute = minute) } },
+        onDurationChange = { minutes -> changeState { copy(durationMinutes = minutes) } },
+        onCategoryChange = { categoryId -> changeState { copy(categoryId = categoryId) } },
+        onUrlChange = { url -> changeState { copy(url = url) } },
+        onDescriptionChange = { description -> changeState { copy(description = description) } },
+        onLocationChange = { location -> changeState { copy(location = location, locationCoordinates = null) } },
+        onLocationChosen = { location, coordinates -> changeState { copy(location = location, locationCoordinates = coordinates) } },
+        onRecurrenceChange = { rule -> changeState { copy(recurrenceRule = rule) } },
+        onAllDayChange = { allDay -> changeState { copy(allDay = allDay) } },
+        onPeopleChange = { personNoteIds -> changeState { copy(personNoteIds = personNoteIds) } },
+        onCreatePerson = { name ->
+            calendarViewModel.createPerson(name) { personNoteId ->
+                changeState { copy(personNoteIds = personNoteIds + personNoteId) }
+            }
+        },
+        onEditClick = {
+            if (state?.original?.recurrenceRule != null) {
+                onChooseScope { scope -> changeState { copy(isEditing = true, editScope = scope) } }
+            } else {
+                changeState { copy(isEditing = true) }
+            }
+        },
+        onCancelEdit = { onStateChange(state?.original?.toEditorState()) },
+        onSave = {
+            state?.let { savedState -> calendarViewModel.saveFromEditor(savedState) }
+            val viewState = state?.viewAfterSaving()
+            if (viewState != null) onStateChange(viewState) else onDismiss()
+        },
+        onDelete = state?.original?.let { original ->
+            {
+                if (original.recurrenceRule != null) {
+                    onChooseScope { scope ->
+                        calendarViewModel.deleteItem(original, scope)
+                        onDismiss()
+                    }
+                } else {
+                    calendarViewModel.deleteItem(original)
+                    onDismiss()
+                }
+            }
+        },
+        onDismiss = onDismiss,
+        sourceNoteTitle = sourceNoteTitle,
+        onOpenSourceNote = onOpenSourceNote,
+        onDoneChange = state?.original?.takeIf { it.isTask }?.let { task ->
+            { isDone: Boolean ->
+                calendarViewModel.setTaskDone(task, isDone)
+                changeState { copy(original = task.copy(isDone = isDone)) }
+            }
+        },
+        onConvertToEvent = state?.original?.takeIf { offersConvertToEvent && it.isTask }?.let { task ->
+            {
+                if (task.taskSource == TaskSource.NOTE) taskToConfirmConverting = task else convertToEvent(task)
+            }
+        }
+    )
+
+    taskToConfirmConverting?.let { task ->
+        ConfirmConvertingToEventsDialog(
+            title = stringResource(Res.string.calendar_convert_to_event_question),
+            message = stringResource(Res.string.calendar_convert_task_leaves_note),
+            onDismiss = { taskToConfirmConverting = null },
+            onConvert = {
+                taskToConfirmConverting = null
+                convertToEvent(task)
+            }
+        )
+    }
+}
+
+private fun CalendarItem.asConvertedEvent(): CalendarItem =
+    copy(kind = CalendarItemKind.Event, isDone = false, taskNoteId = null, taskSource = null, taskSpaceId = null)

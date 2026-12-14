@@ -7,7 +7,7 @@ import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.CanvasEdgeEntity
 import com.emberr.data.local.room.entity.CanvasNodeEntity
@@ -217,11 +217,11 @@ class BackupExportTrimTest {
                 task("daily-task", "2026-10-11", "space-a", sourceType = TaskSource.DAILY)
             )
         )
-        backupDao.insertCalendarEventExceptions(
+        backupDao.insertTaskOccurrenceChanges(
             listOf(
-                CalendarEventExceptionEntity(blockId = "a-task", occurrenceDate = "2026-10-12", updatedAt = 1L),
-                CalendarEventExceptionEntity(blockId = "b-task", occurrenceDate = "2026-10-12", updatedAt = 1L),
-                CalendarEventExceptionEntity(blockId = "daily-task", occurrenceDate = "2026-10-12", updatedAt = 1L)
+                TaskOccurrenceChangeEntity(blockId = "a-task", occurrenceDate = "2026-10-12", updatedAt = 1L),
+                TaskOccurrenceChangeEntity(blockId = "b-task", occurrenceDate = "2026-10-12", updatedAt = 1L),
+                TaskOccurrenceChangeEntity(blockId = "daily-task", occurrenceDate = "2026-10-12", updatedAt = 1L)
             )
         )
         database.imageBlockDao().upsertImages(
@@ -291,7 +291,7 @@ class BackupExportTrimTest {
         assertEquals(setOf("tag-a"), firstColumnOf("SELECT tagId FROM property_tags"))
         assertEquals(setOf("property-a"), firstColumnOf("SELECT propertyId FROM custom_properties"))
         assertEquals(setOf("a-task", "daily-task"), firstColumnOf("SELECT blockId FROM calendar_tasks"))
-        assertEquals(setOf("a-task", "daily-task"), firstColumnOf("SELECT blockId FROM calendar_event_exceptions"))
+        assertEquals(setOf("a-task", "daily-task"), firstColumnOf("SELECT blockId FROM task_occurrence_changes"))
         assertEquals(setOf("a-image"), firstColumnOf("SELECT blockId FROM image_blocks"))
         assertEquals(setOf("kept.jpg"), firstColumnOf("SELECT fileName FROM media_references"))
     }
@@ -318,7 +318,7 @@ class BackupExportTrimTest {
         assertEquals(setOf("kept.jpg", "voice.m4a", "document.pdf", "cover.png", "canvas.png"), mediaFileNames)
     }
 
-    private class AccountRowsKept(val noteIds: Set<String>, val blockIds: Set<String>, val exceptionBlockIds: Set<String>, val categoryIds: Set<String>)
+    private class AccountRowsKept(val noteIds: Set<String>, val blockIds: Set<String>, val occurrenceChangeBlockIds: Set<String>, val categoryIds: Set<String>)
 
     private suspend fun accountRowsKeptByExport(keepDailyNotes: Boolean, keepCalendar: Boolean): AccountRowsKept {
         val exportCopy = Room.inMemoryDatabaseBuilder<AppDatabase>().setDriver(BundledSQLiteDriver()).build()
@@ -344,8 +344,8 @@ class BackupExportTrimTest {
                     stored(ACCOUNT_TASKS_INBOX_NOTE_ID, CheckboxBlock(id = "inbox-task", text = "Call mum"))
                 )
             )
-            dao.insertCalendarEventExceptions(
-                listOf(CalendarEventExceptionEntity(blockId = "event", occurrenceDate = "2026-10-27", isCancelled = true, updatedAt = 1L))
+            dao.insertTaskOccurrenceChanges(
+                listOf(TaskOccurrenceChangeEntity(blockId = "event", occurrenceDate = "2026-10-27", isCancelled = true, updatedAt = 1L))
             )
             dao.insertCategories(
                 listOf(
@@ -359,7 +359,7 @@ class BackupExportTrimTest {
             return AccountRowsKept(
                 noteIds = firstColumnOf("SELECT noteId FROM notes_metadata", from = exportCopy),
                 blockIds = firstColumnOf("SELECT blockId FROM note_blocks", from = exportCopy),
-                exceptionBlockIds = firstColumnOf("SELECT blockId FROM calendar_event_exceptions", from = exportCopy),
+                occurrenceChangeBlockIds = firstColumnOf("SELECT blockId FROM task_occurrence_changes", from = exportCopy),
                 categoryIds = firstColumnOf("SELECT categoryId FROM calendar_categories", from = exportCopy)
             )
         } finally {
@@ -374,14 +374,14 @@ class BackupExportTrimTest {
         val dailyNotesOnly = accountRowsKeptByExport(keepDailyNotes = true, keepCalendar = false)
 
         assertEquals(setOf("journal", "event", "journal-only", "pinned-task", "sub-note-text", "inbox-task"), both.blockIds)
-        assertEquals(setOf("event"), both.exceptionBlockIds)
+        assertEquals(setOf("event"), both.occurrenceChangeBlockIds)
 
         assertEquals(setOf("event", "inbox-task"), calendarOnly.blockIds)
-        assertEquals(setOf("event"), calendarOnly.exceptionBlockIds)
+        assertEquals(setOf("event"), calendarOnly.occurrenceChangeBlockIds)
         assertEquals(setOf("day-with-both", ACCOUNT_TASKS_INBOX_NOTE_ID), calendarOnly.noteIds)
 
         assertEquals(setOf("journal", "journal-only", "pinned-task", "sub-note-text"), dailyNotesOnly.blockIds)
-        assertEquals(emptySet(), dailyNotesOnly.exceptionBlockIds)
+        assertEquals(emptySet(), dailyNotesOnly.occurrenceChangeBlockIds)
         assertEquals(setOf("day-with-both", "day-with-journal-only", "pinned", "canvas-shown-in-a-day"), dailyNotesOnly.noteIds)
 
         listOf(both, calendarOnly, dailyNotesOnly).forEach { kept ->

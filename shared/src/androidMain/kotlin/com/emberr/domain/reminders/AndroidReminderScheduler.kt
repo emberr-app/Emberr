@@ -14,16 +14,16 @@ class AndroidReminderScheduler(
 ) : ReminderScheduler {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    override fun schedule(blockId: String, noteTitle: String, text: String, timestamp: Long) {
+    override fun schedule(reminderId: String, title: String, text: String, timestamp: Long) {
         val intent = Intent(context, AndroidReminderReceiver::class.java).apply {
-            putExtra("block_id", blockId)
-            putExtra("note_title", noteTitle)
+            putExtra("block_id", reminderId)
+            putExtra("note_title", title)
             putExtra("block_text", text)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            blockId.hashCode(),
+            reminderId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -51,11 +51,11 @@ class AndroidReminderScheduler(
         }
     }
 
-    override fun cancel(blockId: String) {
+    override fun cancel(reminderId: String) {
         val intent = Intent(context, AndroidReminderReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            blockId.hashCode(),
+            reminderId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

@@ -3,10 +3,8 @@ package com.emberr.domain.people
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.data.local.room.entity.personNoteIdList
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.model.NoteContent
@@ -18,30 +16,17 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.util.sync.SyncCoordinator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-
-private const val DAYS_OF_REPEATING_EVENTS_LOOKED_AT_EACH_WAY = 366
 
 @OptIn(ExperimentalUuidApi::class)
 class PeopleRepositoryImpl(
@@ -76,44 +61,6 @@ class PeopleRepositoryImpl(
                 PersonWithDetails(person = person, details = details)
             }
         }.flowOn(Dispatchers.Default)
-
-    override fun observeEventsWithPerson(personNoteId: String): Flow<EventsWithPerson> =
-        observeEventsWithAnyone()
-            .map { (events, now) -> eventsWithPerson(personNoteId, events, now, TimeZone.currentSystemDefault()) }
-            .flowOn(Dispatchers.Default)
-
-    override fun observeEventsWithEachPerson(): Flow<Map<String, EventsWithPerson>> =
-        observeEventsWithAnyone()
-            .map { (events, now) ->
-                val personNoteIds = events.flatMap { event -> event.personNoteIdList() }.toSet()
-                personNoteIds.associateWith { personNoteId ->
-                    eventsWithPerson(personNoteId, events, now, TimeZone.currentSystemDefault())
-                }
-            }
-            .flowOn(Dispatchers.Default)
-
-    private fun observeEventsWithAnyone(): Flow<Pair<List<CalendarTaskEntity>, Instant>> = flow {
-        val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-        val firstDateLookedAt = today.minus(DAYS_OF_REPEATING_EVENTS_LOOKED_AT_EACH_WAY, DateTimeUnit.DAY)
-        val lastDateLookedAt = today.plus(DAYS_OF_REPEATING_EVENTS_LOOKED_AT_EACH_WAY, DateTimeUnit.DAY)
-        val eventsAndOccurrences = combine(
-            noteRepository.getAllTasksFlow(),
-            noteRepository.getCalendarTasksInRange(firstDateLookedAt.toString(), lastDateLookedAt.toString()),
-            everyMinute()
-        ) { allEvents, occurrencesNearToday, now ->
-            val oneOffEvents = allEvents.filter { event -> event.recurrenceFrequency == null && event.personNoteIds != null }
-            val repeatingOccurrences = occurrencesNearToday.filter { event -> event.recurrenceFrequency != null && event.personNoteIds != null }
-            (oneOffEvents + repeatingOccurrences) to now
-        }
-        emitAll(eventsAndOccurrences)
-    }
-
-    private fun everyMinute(): Flow<Instant> = flow {
-        while (true) {
-            emit(clock.now())
-            delay(1.minutes)
-        }
-    }
 
     override suspend fun createPerson(name: String): String = withContext(Dispatchers.IO) {
         val now = nowMillis()

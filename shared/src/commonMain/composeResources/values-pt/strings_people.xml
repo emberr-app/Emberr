@@ -11,11 +11,10 @@
     <string name="people_search_people">Pesquisar pessoas</string>
     <string name="people_move_to_trash">Mover para a lixeira</string>
     <string name="people_next">Próximo</string>
-    <string name="people_untitled_event">Evento sem título</string>
-    <string name="people_no_upcoming_events">Nenhum evento próximo</string>
+    <string name="people_nothing_coming_up">Nada programado</string>
     <string name="people_selected">Selecionado</string>
     <string name="people_empty_title">Nenhuma pessoa ainda</string>
-    <string name="people_empty_message">Adicione alguém sobre quem você quer lembrar coisas. As pessoas que você adiciona a um evento também aparecem aqui.</string>
+    <string name="people_empty_message">Adicione alguém sobre quem você quer lembrar coisas. As pessoas que você adiciona a um evento ou tarefa também aparecem aqui.</string>
     <string name="people_new_person">Nova pessoa</string>
     <string name="people_import_contacts">Importar contatos</string>
     <string name="people_no_one_matches">Ninguém corresponde a “%1$s”</string>
@@ -28,9 +27,9 @@
         <item quantity="one">%1$d pessoa</item>
         <item quantity="other">%1$d pessoas</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d evento</item>
-        <item quantity="other">%1$d eventos</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d itens</item>
     </plurals>
 
     <string name="people_importing_contacts">Importando contatos…</string>
@@ -74,7 +73,7 @@
     <string name="people_meta_next_and_last_seen">Próximo em %1$s · visto por último %2$s</string>
     <string name="people_meta_next">Próximo em %1$s</string>
     <string name="people_meta_last_seen">Visto por último %1$s</string>
-    <string name="people_meta_no_events">Nenhum evento ainda</string>
+    <string name="people_meta_no_items">Nenhum evento ou tarefa ainda</string>
     <string name="people_birthday_with_age">%1$s, %2$d · faz %3$d</string>
     <string name="people_all_day">Dia inteiro</string>
     <string name="people_event_with_names">com %1$s</string>
@@ -105,7 +104,7 @@
     <string name="people_nothing_planned_with">Nada planejado com %1$s</string>
     <string name="people_nothing_planned_with_them">Nada planejado com essa pessoa</string>
     <string name="people_past">Anteriores</string>
-    <string name="people_no_past_events">Nenhum evento anterior</string>
+    <string name="people_no_past_items">Nenhum evento ou tarefa anterior</string>
     <string name="people_show_fewer">Mostrar menos</string>
     <string name="people_show_all_count">Mostrar todos os %1$d</string>
 

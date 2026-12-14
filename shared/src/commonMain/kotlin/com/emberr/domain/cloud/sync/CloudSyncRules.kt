@@ -1,7 +1,7 @@
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
-import com.emberr.data.local.room.entity.CalendarEventExceptionEntity
+import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CloudItemEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
@@ -90,15 +90,15 @@ fun listNeedsPush(
     else -> mustSendChanges || listToSend.newestEntryTime() > row.syncedUpdatedAt
 }
 
-inline fun eventExceptionsByStream(
-    exceptions: List<CalendarEventExceptionEntity>,
+inline fun taskOccurrenceChangesByStream(
+    occurrenceChanges: List<TaskOccurrenceChangeEntity>,
     noteIdOfBlock: (blockId: String) -> String?,
     noteOf: (noteId: String) -> NoteMetadataEntity?
-): Map<String, List<CalendarEventExceptionEntity>> =
-    exceptions
-        .mapNotNull { exception ->
-            val note = noteIdOfBlock(exception.blockId)?.let { noteId -> noteOf(noteId) } ?: return@mapNotNull null
-            streamSpaceIdOf(note) to exception
+): Map<String, List<TaskOccurrenceChangeEntity>> =
+    occurrenceChanges
+        .mapNotNull { occurrenceChange ->
+            val note = noteIdOfBlock(occurrenceChange.blockId)?.let { noteId -> noteOf(noteId) } ?: return@mapNotNull null
+            streamSpaceIdOf(note) to occurrenceChange
         }
         .groupBy(keySelector = { it.first }, valueTransform = { it.second })
 

@@ -10,11 +10,15 @@ import com.emberr.domain.backup.manual.EmberrBackupData
 import com.emberr.domain.backup.manual.EmberrBackupFile
 import com.emberr.domain.backup.manual.EmberrBackupFileReader
 import com.emberr.domain.backup.manual.EmberrBackupImporter
+import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.credentials.CredentialKeyStore
 import com.emberr.domain.credentials.CredentialVault
 import com.emberr.domain.model.CredentialKey
+import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderScheduler
+import com.emberr.domain.repository.CalendarEventRepository
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.selfhost.crypto.Pbkdf2KeyDerivationManager
 import com.emberr.domain.util.media.MediaStorageHelper
@@ -85,17 +89,29 @@ class EmberrImportViewModelTest {
         emberrBackupImporter = EmberrBackupImporter(
             appDatabase = appDatabase,
             repository = stubOf<NoteRepository>(),
+            calendarTaskRepository = stubOf<CalendarTaskRepository>(),
+            calendarEventRepository = stubOf<CalendarEventRepository>(),
             mediaStorageHelper = stubOf<MediaStorageHelper>(),
             reminderRescheduler = ReminderRescheduler(
                 calendarTaskDao = appDatabase.calendarTaskDao(),
-                calendarEventExceptionDao = appDatabase.calendarEventExceptionDao(),
+                taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
                 noteDao = appDatabase.noteDao(),
-                reminderScheduler = stubOf<ReminderScheduler>()
+                reminderScheduler = stubOf<ReminderScheduler>(),
+                eventReminderScheduler = EventReminderScheduler(
+                    calendarEventDao = appDatabase.calendarEventDao(),
+                    calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
+                    reminderScheduler = stubOf<ReminderScheduler>()
+                )
             ),
             credentialVault = CredentialVault(
                 keyStore = stubOf<CredentialKeyStore>(),
                 syncEncryptionManager = AesGcmEncryptionManager(),
                 keyDerivationManager = Pbkdf2KeyDerivationManager()
+            ),
+            taskToEventConverter = TaskToEventConverter(
+                calendarTaskRepository = stubOf<CalendarTaskRepository>(),
+                calendarEventRepository = stubOf<CalendarEventRepository>(),
+                reminderScheduler = stubOf<ReminderScheduler>()
             ),
             appScope = CoroutineScope(Job())
         )

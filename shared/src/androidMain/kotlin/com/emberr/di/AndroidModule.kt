@@ -175,12 +175,10 @@ val androidModule = module {
 
     single {
         com.emberr.presentation.widget.calendaragenda.CalendarAgendaWidgetContentReader(
-            noteRepository = get(),
+            calendarItemsSource = get(),
             categoryDao = get(),
             clockFormat = get(),
-            firstDayOfWeek = get(),
-            settingsManager = get(),
-            widgetBirthdays = get()
+            firstDayOfWeek = get()
         )
     }
 
@@ -188,17 +186,17 @@ val androidModule = module {
         com.emberr.presentation.widget.calendaragenda.CalendarAgendaWidgetCoordinator(
             context = androidContext(),
             calendarTaskDao = get(),
-            widgetBirthdays = get()
+            calendarEventRepository = get(),
+            widgetBirthdays = get(),
+            settingsManager = get()
         )
     }
 
     single {
         com.emberr.presentation.widget.calendar.CalendarWidgetContentReader(
-            noteRepository = get(),
+            calendarItemsSource = get(),
             categoryDao = get(),
-            firstDayOfWeek = get(),
-            settingsManager = get(),
-            widgetBirthdays = get()
+            firstDayOfWeek = get()
         )
     }
 
@@ -206,13 +204,15 @@ val androidModule = module {
         com.emberr.presentation.widget.calendar.CalendarWidgetCoordinator(
             context = androidContext(),
             calendarTaskDao = get(),
-            widgetBirthdays = get()
+            calendarEventRepository = get(),
+            widgetBirthdays = get(),
+            settingsManager = get()
         )
     }
 
     single {
         com.emberr.presentation.widget.todaytasks.TodayTasksWidgetContentReader(
-            noteRepository = get(),
+            calendarTaskRepository = get(),
             clockFormat = get()
         )
     }
@@ -226,12 +226,9 @@ val androidModule = module {
 
     single {
         com.emberr.presentation.widget.upcomingevents.UpcomingEventsWidgetContentReader(
-            calendarTaskDao = get(),
-            noteRepository = get(),
+            calendarItemsSource = get(),
             categoryDao = get(),
-            clockFormat = get(),
-            settingsManager = get(),
-            widgetBirthdays = get()
+            clockFormat = get()
         )
     }
 
@@ -239,7 +236,9 @@ val androidModule = module {
         com.emberr.presentation.widget.upcomingevents.UpcomingEventsWidgetCoordinator(
             context = androidContext(),
             calendarTaskDao = get(),
-            widgetBirthdays = get()
+            calendarEventRepository = get(),
+            widgetBirthdays = get(),
+            settingsManager = get()
         )
     }
 
@@ -280,7 +279,7 @@ val androidModule = module {
 
     single {
         com.emberr.presentation.widget.tasks.TasksWidgetContentReader(
-            noteRepository = get(),
+            calendarTaskRepository = get(),
             noteDao = get(),
             spaceDao = get(),
             clockFormat = get()
@@ -303,7 +302,9 @@ val androidModule = module {
         )
     }
     single<CalendarTaskDao> { get<AppDatabase>().calendarTaskDao() }
-    single<com.emberr.data.local.room.dao.CalendarEventExceptionDao> { get<AppDatabase>().calendarEventExceptionDao() }
+    single<com.emberr.data.local.room.dao.TaskOccurrenceChangeDao> { get<AppDatabase>().taskOccurrenceChangeDao() }
+    single<com.emberr.data.local.room.dao.CalendarEventDao> { get<AppDatabase>().calendarEventDao() }
+    single<com.emberr.data.local.room.dao.CalendarEventChangeDao> { get<AppDatabase>().calendarEventChangeDao() }
     single<ImageBlockDao> { get<AppDatabase>().imageBlockDao() }
     single<DocumentBlockDao> { get<AppDatabase>().documentBlockDao() }
     single<BookmarkBlockDao> { get<AppDatabase>().bookmarkBlockDao() }
@@ -403,7 +404,33 @@ val androidModule = module {
     single<com.emberr.core.security.SyncHmacSigner> { com.emberr.core.security.HmacSha256Signer() }
     single<SyncDiscoveryManager> { AndroidDiscoveryManager(androidContext()) }
     single<com.emberr.domain.sync.SyncClient> { com.emberr.domain.sync.SyncClient(get(), get(), get()) }
-    single<SyncRepository> { SyncRepositoryImpl(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), inject(), get(), get(), get(), get(), get(), get(), get()) }
+    single<SyncRepository> {
+        SyncRepositoryImpl(
+            repository = get(),
+            mediaStorageHelper = get(),
+            settingsManager = get(),
+            encryptionManager = get(),
+            syncClient = get(),
+            chatSessionDao = get(),
+            taskOccurrenceChangeDao = get(),
+            spaceDao = get(),
+            spaceRepository = get(),
+            selfHostDeletedApiConfigDao = get(),
+            aiSettingsRepository = get(),
+            lazyDatabase = inject(),
+            bookmarkCategoryOrderStore = get(),
+            favoriteNoteOrderStore = get(),
+            mediaReferenceIndex = get(),
+            canvasRepository = get(),
+            unappliedSyncChangeDao = get(),
+            credentialVault = get(),
+            blockMergeBaseDao = get(),
+            calendarEventRepository = get(),
+            taskToEventConverter = get(),
+            calendarTaskRepository = get(),
+            propertyRepository = get()
+        )
+    }
     single<com.emberr.domain.sync.LanSyncServerController> {
         com.emberr.domain.sync.AndroidLanSyncServerController()
     }

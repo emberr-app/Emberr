@@ -37,7 +37,7 @@
     <string name="desktop_close_pane">पेन बंद करें</string>
     <string name="desktop_close_this_screen">यह स्क्रीन बंद करें</string>
     <string name="desktop_drag_to_swap_screens">स्क्रीन की जगह बदलने के लिए खींचें</string>
-    <string name="desktop_search_no_match">"%1$s" से कोई नोट, इवेंट या व्यक्ति मेल नहीं खाता</string>
+    <string name="desktop_search_no_match">"%1$s" से कोई नोट, इवेंट, काम या व्यक्ति मेल नहीं खाता</string>
     <string name="desktop_hide_sidebar">साइडबार छिपाएँ</string>
     <string name="desktop_collapse_sidebar">साइडबार समेटें</string>
     <string name="desktop_select_a_note">साइडबार से कोई नोट चुनें</string>

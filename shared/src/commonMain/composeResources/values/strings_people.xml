@@ -11,11 +11,10 @@
     <string name="people_search_people">Search people</string>
     <string name="people_move_to_trash">Move to Trash</string>
     <string name="people_next">Next</string>
-    <string name="people_untitled_event">Untitled event</string>
-    <string name="people_no_upcoming_events">No upcoming events</string>
+    <string name="people_nothing_coming_up">Nothing coming up</string>
     <string name="people_selected">Selected</string>
     <string name="people_empty_title">No people yet</string>
-    <string name="people_empty_message">Add someone you want to remember things about. People you add to an event show up here too.</string>
+    <string name="people_empty_message">Add someone you want to remember things about. People you add to an event or task show up here too.</string>
     <string name="people_new_person">New person</string>
     <string name="people_import_contacts">Import contacts</string>
     <string name="people_no_one_matches">No one matches “%1$s”</string>
@@ -28,9 +27,9 @@
         <item quantity="one">%1$d person</item>
         <item quantity="other">%1$d people</item>
     </plurals>
-    <plurals name="people_event_count">
-        <item quantity="one">%1$d event</item>
-        <item quantity="other">%1$d events</item>
+    <plurals name="people_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
     </plurals>
 
     <string name="people_importing_contacts">Importing contacts…</string>
@@ -74,7 +73,7 @@
     <string name="people_meta_next_and_last_seen">Next on %1$s · last seen %2$s</string>
     <string name="people_meta_next">Next on %1$s</string>
     <string name="people_meta_last_seen">Last seen %1$s</string>
-    <string name="people_meta_no_events">No events yet</string>
+    <string name="people_meta_no_items">No events or tasks yet</string>
     <string name="people_birthday_with_age">%1$s, %2$d · turns %3$d</string>
     <string name="people_all_day">All day</string>
     <string name="people_event_with_names">with %1$s</string>
@@ -105,7 +104,7 @@
     <string name="people_nothing_planned_with">Nothing planned with %1$s</string>
     <string name="people_nothing_planned_with_them">Nothing planned with them</string>
     <string name="people_past">Past</string>
-    <string name="people_no_past_events">No past events</string>
+    <string name="people_no_past_items">No past events or tasks</string>
     <string name="people_show_fewer">Show fewer</string>
     <string name="people_show_all_count">Show all %1$d</string>
 

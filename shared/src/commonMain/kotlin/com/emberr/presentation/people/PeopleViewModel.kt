@@ -2,7 +2,8 @@ package com.emberr.presentation.people
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.emberr.data.local.room.entity.CalendarTaskEntity
+import com.emberr.domain.calendar.CalendarItem
+import com.emberr.domain.calendar.CalendarItemsSource
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.people.ContactImportProgress
 import com.emberr.domain.people.ContactImportResult
@@ -38,12 +39,13 @@ private const val STOP_LISTENING_AFTER_MILLIS = 5_000L
 
 data class PersonListRow(
     val person: NoteMetadataEntity,
-    val nextEvent: CalendarTaskEntity?,
-    val eventCount: Int
+    val nextItem: CalendarItem?,
+    val itemCount: Int
 )
 
 class PeopleViewModel(
     private val peopleRepository: PeopleRepository,
+    calendarItemsSource: CalendarItemsSource,
     private val contactImporter: ContactImporter,
     private val appScope: CoroutineScope
 ) : ViewModel() {
@@ -52,17 +54,17 @@ class PeopleViewModel(
 
     val rows: StateFlow<List<PersonListRow>?> = combine(
         peopleRepository.observePeople(),
-        peopleRepository.observeEventsWithEachPerson(),
+        calendarItemsSource.observeItemsWithEachPerson(),
         blankNewPersonNoteId
-    ) { people, eventsByPerson, hiddenPersonNoteId ->
+    ) { people, calendarItemsByPerson, hiddenPersonNoteId ->
         people
             .filterNot { person -> person.noteId == hiddenPersonNoteId && person.title.isBlank() }
             .map { person ->
-                val events = eventsByPerson[person.noteId]
+                val calendarItems = calendarItemsByPerson[person.noteId]
                 PersonListRow(
                     person = person,
-                    nextEvent = events?.upcoming?.firstOrNull(),
-                    eventCount = events?.let { it.upcoming.size + it.past.size } ?: 0
+                    nextItem = calendarItems?.upcoming?.firstOrNull(),
+                    itemCount = calendarItems?.let { it.upcoming.size + it.past.size } ?: 0
                 )
             }
             .sortedWith(compareBy({ row -> row.person.title.isBlank() }, { row -> row.person.title.trim().lowercase() }))

@@ -3,6 +3,8 @@
     <string name="calendar_categories">Kategori</string>
     <string name="calendar_no_category_title">Tanpa kategori</string>
     <string name="calendar_spaces">Ruang</string>
+    <string name="calendar_tasks">Tugas</string>
+    <string name="calendar_show_tasks">Tampilkan tugas</string>
     <string name="calendar_untitled_space">Ruang tanpa judul</string>
     <string name="calendar_previous_month">Bulan sebelumnya</string>
     <string name="calendar_next_month">Bulan berikutnya</string>
@@ -14,6 +16,7 @@
         <item quantity="other">+%1$d lainnya</item>
     </plurals>
     <string name="calendar_untitled_event">Acara tanpa judul</string>
+    <string name="calendar_untitled_task">Tugas tanpa judul</string>
     <string name="calendar_views">Tampilan</string>
     <string name="calendar_general">Umum</string>
     <string name="calendar_birthdays">Ulang tahun</string>
@@ -21,7 +24,7 @@
     <string name="calendar_reminder_time">Waktu pengingat</string>
     <string name="calendar_with">Dengan</string>
     <string name="calendar_could_not_create_person">Tidak dapat membuat orang</string>
-    <string name="calendar_no_matching_events">Tidak ada acara yang cocok.</string>
+    <string name="calendar_no_matching_results">Tidak ada hasil yang cocok.</string>
     <string name="calendar_past">Lalu</string>
     <string name="calendar_repeats">Berulang</string>
     <string name="calendar_view_day">Hari</string>
@@ -32,9 +35,9 @@
     <string name="calendar_hide_panel">Sembunyikan panel kalender</string>
     <string name="calendar_show_panel">Tampilkan panel kalender</string>
     <string name="calendar_calendar_settings">Setelan kalender</string>
-    <string name="calendar_search_events">Cari acara</string>
+    <string name="calendar_search_calendar">Cari di kalender</string>
     <string name="calendar_settings">Setelan</string>
-    <string name="calendar_no_events">Tidak ada acara</string>
+    <string name="calendar_nothing_planned">Tidak ada rencana</string>
     <string name="calendar_add_category">Tambah kategori</string>
     <string name="calendar_edit_category">Edit kategori</string>
     <string name="calendar_delete_category">Hapus kategori</string>
@@ -96,6 +99,7 @@
     <string name="calendar_could_not_search_places">Tidak dapat mencari tempat saat ini. Periksa koneksi Anda dan coba lagi.</string>
     <string name="calendar_add_a_description">Tambahkan deskripsi</string>
     <string name="calendar_delete_event">Hapus acara</string>
+    <string name="calendar_delete_task">Hapus tugas</string>
     <string name="calendar_custom_end_time">Waktu selesai khusus…</string>
     <plurals name="calendar_day_count">
         <item quantity="other">%1$d hari</item>
@@ -133,42 +137,69 @@
     <string name="calendar_scope_all_future_events">Semua acara mendatang</string>
     <string name="calendar_scope_all_past_events">Semua acara sebelumnya</string>
     <string name="calendar_scope_all_events">Semua acara</string>
-    <string name="calendar_past_events">Acara sebelumnya</string>
+    <string name="calendar_which_tasks">Tugas yang mana?</string>
+    <string name="calendar_scope_this_task">Tugas ini</string>
+    <string name="calendar_scope_all_future_tasks">Semua tugas mendatang</string>
+    <string name="calendar_scope_all_past_tasks">Semua tugas sebelumnya</string>
+    <string name="calendar_scope_all_tasks">Semua tugas</string>
+    <string name="calendar_past_tasks">Tugas sebelumnya</string>
     <string name="calendar_mark_past_events_done">Tandai semua selesai</string>
     <string name="calendar_mark_past_events_not_done">Tandai semua belum selesai</string>
-    <plurals name="calendar_mark_past_events_done_question">
-        <item quantity="other">Tandai %1$d acara sebelumnya sebagai selesai?</item>
+    <plurals name="calendar_mark_past_tasks_done_question">
+        <item quantity="other">Tandai %1$d tugas sebelumnya sebagai selesai?</item>
     </plurals>
-    <plurals name="calendar_mark_past_events_not_done_question">
-        <item quantity="other">Tandai %1$d acara sebelumnya sebagai belum selesai?</item>
+    <plurals name="calendar_mark_past_tasks_not_done_question">
+        <item quantity="other">Tandai %1$d tugas sebelumnya sebagai belum selesai?</item>
     </plurals>
-    <string name="calendar_past_events_repeating_note">Setiap hari yang telah lewat dari acara berulang dihitung sebagai satu acara.</string>
+    <string name="calendar_past_tasks_repeating_note">Setiap hari yang telah lewat dari tugas berulang dihitung sebagai satu tugas.</string>
     <string name="calendar_mark_as_done">Selesai</string>
     <string name="calendar_mark_as_not_done">Belum selesai</string>
-    <string name="calendar_no_past_events_to_change">Tidak ada acara sebelumnya yang perlu diubah.</string>
+    <string name="calendar_no_past_tasks_to_change">Tidak ada tugas sebelumnya yang perlu diubah.</string>
     <string name="calendar_delete_category_question">Hapus "%1$s"?</string>
-    <plurals name="calendar_events_use_category">
-        <item quantity="other">%1$d acara memakai kategori ini.</item>
+    <plurals name="calendar_items_use_category">
+        <item quantity="other">%1$d acara dan tugas memakai kategori ini.</item>
     </plurals>
-    <string name="calendar_delete_category_notes_line">Acara yang ditambahkan di dalam catatan juga dihapus dari catatan tersebut.</string>
-    <string name="calendar_delete_category_and_events">Hapus kategori dan acara</string>
+    <string name="calendar_delete_category_notes_line">Tugas yang ditambahkan di dalam catatan juga dihapus dari catatan tersebut.</string>
+    <string name="calendar_delete_category_and_contents">Hapus kategori dan semua isinya</string>
     <string name="calendar_delete_category_only">Hapus kategori saja</string>
-    <string name="calendar_clear_events">Hapus acara</string>
+    <string name="calendar_clear_all">Hapus semua</string>
     <string name="calendar_clear">Hapus</string>
-    <plurals name="calendar_clear_events_in_category_question">
-        <item quantity="other">Hapus %1$d acara dari "%2$s"?</item>
+    <plurals name="calendar_clear_items_in_category_question">
+        <item quantity="other">Hapus %1$d acara dan tugas dari "%2$s"?</item>
     </plurals>
-    <plurals name="calendar_clear_events_without_category_question">
-        <item quantity="other">Hapus %1$d acara tanpa kategori?</item>
+    <plurals name="calendar_clear_items_without_category_question">
+        <item quantity="other">Hapus %1$d acara dan tugas tanpa kategori?</item>
     </plurals>
-    <string name="calendar_no_events_to_clear">Tidak ada acara untuk dihapus.</string>
+    <string name="calendar_nothing_to_clear">Tidak ada yang perlu dihapus.</string>
     <plurals name="calendar_delete_selected_events">
         <item quantity="other">Hapus %1$d acara</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_tasks">
+        <item quantity="other">Hapus %1$d tugas</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items">
+        <item quantity="other">Hapus %1$d item</item>
     </plurals>
     <plurals name="calendar_delete_selected_events_question">
         <item quantity="other">Hapus %1$d acara?</item>
     </plurals>
-    <string name="calendar_some_selected_events_repeat">Beberapa acara ini berulang.</string>
+    <plurals name="calendar_delete_selected_tasks_question">
+        <item quantity="other">Hapus %1$d tugas?</item>
+    </plurals>
+    <plurals name="calendar_delete_selected_items_question">
+        <item quantity="other">Hapus %1$d acara dan tugas?</item>
+    </plurals>
+    <string name="calendar_some_selected_items_repeat">Beberapa di antaranya berulang.</string>
     <string name="calendar_delete_these_days">Hapus hari-hari ini saja</string>
     <string name="calendar_delete_whole_series">Hapus seluruh seri</string>
+    <string name="calendar_convert_to_event">Ubah menjadi acara</string>
+    <string name="calendar_convert">Ubah</string>
+    <string name="calendar_convert_to_event_question">Ubah menjadi acara?</string>
+    <string name="calendar_convert_task_leaves_note">Tugas ini akan keluar dari catatannya dan pindah ke Kalender sebagai acara.</string>
+    <string name="calendar_convert_tasks_to_events">Ubah tugas menjadi acara</string>
+    <plurals name="calendar_convert_tasks_in_category_question">
+        <item quantity="other">Ubah %1$d tugas di "%2$s" menjadi acara?</item>
+    </plurals>
+    <string name="calendar_convert_tasks_leave_notes">Tugas-tugas ini akan keluar dari catatan dan halaman harian, lalu pindah ke Kalender sebagai acara.</string>
+    <string name="calendar_no_tasks_to_convert">Tidak ada tugas untuk diubah.</string>
 </resources>

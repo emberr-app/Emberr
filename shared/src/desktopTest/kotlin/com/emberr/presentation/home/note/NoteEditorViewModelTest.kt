@@ -3,6 +3,7 @@ package com.emberr.presentation.home.note
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.NoteDao
+import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.model.BulletedListBlock
@@ -15,7 +16,9 @@ import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.reminders.ReminderScheduler
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
@@ -271,6 +274,8 @@ class NoteEditorViewModelTest {
 
     private fun newViewModel(preloadedNote: PreloadedNote? = null) = NoteEditorViewModel(
         repository = noteRepositoryBackedByStoredMetadata(),
+        calendarTaskRepository = neverCalledStub<CalendarTaskRepository>(),
+        propertyRepository = propertyRepositoryWithNoProperties(),
         mediaStorageHelper = neverCalledStub<MediaStorageHelper>(),
         webImageFetcher = neverCalledStub<WebImageFetcher>(),
         reminderScheduler = neverCalledStub<ReminderScheduler>(),
@@ -316,6 +321,17 @@ class NoteEditorViewModelTest {
                     else error("These tests do not expect NoteRepository.${method.name} to be called")
             }
         } as NoteRepository
+
+    private fun propertyRepositoryWithNoProperties(): PropertyRepository =
+        Proxy.newProxyInstance(PropertyRepository::class.java.classLoader, arrayOf(PropertyRepository::class.java)) { stub, method, arguments ->
+            when (method.name) {
+                "toString" -> "stub of PropertyRepository"
+                "hashCode" -> System.identityHashCode(stub)
+                "equals" -> stub === arguments?.firstOrNull()
+                "getCustomProperties" -> flowOf(emptyList<CustomPropertyEntity>())
+                else -> error("These tests do not expect PropertyRepository.${method.name} to be called")
+            }
+        } as PropertyRepository
 
     private fun peopleRepositoryWithNobody(): PeopleRepository =
         Proxy.newProxyInstance(PeopleRepository::class.java.classLoader, arrayOf(PeopleRepository::class.java)) { stub, method, arguments ->
