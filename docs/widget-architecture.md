@@ -9,13 +9,25 @@ Android home screen widgets, built with Glance. Android only — desktop has non
 | `note` | one chosen note's content | note is picked, space irrelevant |
 | `noteshortcut` | one chosen note as a button | same |
 | `notelist` | recent notes | pinned or active |
-| `tasks` | open tasks | every space |
-| `todaytasks` | today's tasks | every space |
-| `calendar` | a month grid | every space |
-| `calendaragenda` | a month grid plus a day's events | every space |
-| `upcomingevents` | events grouped by date | every space |
+| `tasks` | open to-dos | every space |
+| `todaytasks` | today's to-dos | every space |
+| `calendar` | a month grid of events and to-dos | every space |
+| `calendaragenda` | a month grid plus a day's events and to-dos | every space |
+| `upcomingevents` | events, to-dos and birthdays grouped by date | every space |
 
-Only the note widgets are tied to a space: `note` and `noteshortcut` through their chosen note, `notelist` through its pinned space. The calendar and task widgets show every space, like the Calendar and Tasks screens, and have no picker. `calendar` and `calendaragenda` hide the categories and spaces switched off in Calendar Settings (`CalendarCategoryVisibility`), the same as the calendar views.
+Only the note widgets are tied to a space: `note` and `noteshortcut` through their chosen note, `notelist` through its pinned space. The calendar and task widgets show every space, like the Calendar and Tasks screens, and have no picker.
+
+## Calendar widget sources
+
+`calendar`, `calendaragenda` and `upcomingevents` read through `CalendarItemsSource`, the same source as the Calendar screen. It merges calendar events (`calendar_events` with their day changes), dated to-dos (`calendar_tasks`) and birthdays into one `CalendarItem` list, expands repeats, and hides what is switched off in Calendar Settings: categories, spaces (for to-dos in regular notes), birthdays, and all to-dos when Tasks is off. To-dos without a time are left out, the same as in the Calendar.
+
+- `calendar` and `calendaragenda` use `observeShownItemsInRange` for the shown month.
+- `upcomingevents` uses `observeUpcomingItems`: the next day of each event, open to-dos, and birthdays.
+- `tasks` and `todaytasks` read to-dos only, through `CalendarTaskRepository`. Events never appear there.
+
+Their coordinators watch `calendar_tasks`, `calendar_events`, `calendar_event_changes`, people's birthdays and the hidden-items preference, so any of them changing redraws the widget.
+
+The cached content keeps its old JSON keys (`events`, `hasEvents`, `blockId`) through `@SerialName`, so caches written before events existed still decode.
 
 ## Files per widget
 
@@ -86,7 +98,7 @@ Widgets can't navigate. They start `MainActivity` with an extra, and `MainActivi
 | `widget_tasks_screen` | Tasks |
 | `widget_calendar_screen` | Calendar |
 | `widget_home_screen` | Home |
-| `emberr-calendar-day://` / `emberr-calendar-event://` | Calendar, scrolled to a date or event |
+| `emberr-calendar-day://` / `emberr-calendar-event://` | Calendar, scrolled to a date, or opened on one event or to-do on the day it was shown (`calendar_item_shown_date`) |
 
 Opening a **note** never changes the active space — note ids are unique. Calendar, Tasks and the journal show every space, so they never switch either. Only Home is space-scoped: `notelist` intents carry `widget_space_id`, and `MainActivity` switches to that space only for a `widget_home_screen` route.
 

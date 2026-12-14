@@ -32,9 +32,9 @@ One file is simpler to open, back up and sync than one database per space.
 
 The first space is always id `00000000-0000-0000-0000-000000000001`, named `Default`. Fixing the id means two devices set up offline agree on it instead of each making their own "Default".
 
-**The `account` id:** some data belongs to the whole app, not to one space: every daily note (one per date), the pinned daily blocks (`global_pinned`) and the calendar categories (one shared set). These rows use the reserved id `account` (`ACCOUNT_SPACE_ID` in `SpaceEntity.kt`) in the same `spaceId` column. `account` is not a row in `spaces`, so it never shows up in the space list and cannot be deleted. Deleting a space never touches it. Dated checkboxes inside regular notes still belong to their note's space.
+**The `account` id:** some data belongs to the whole app, not to one space: every daily note (one per date), the pinned daily blocks (`global_pinned`) and the calendar categories (one shared set). These rows use the reserved id `account` (`ACCOUNT_SPACE_ID` in `SpaceEntity.kt`) in the same `spaceId` column. `account` is not a row in `spaces`, so it never shows up in the space list and cannot be deleted. Deleting a space never touches it. Dated checkboxes inside regular notes still belong to their note's space. Calendar events belong to the whole app too, but their table has no `spaceId` column at all.
 
-Older installs kept daily notes and categories per space. At every launch `NoteRepository.moveDailyNotesAndCategoriesToAccount` folds them into `account`: daily notes on the same date become one note (the oldest note keeps its blocks first, the others' blocks are added after), and categories with the same name become one (the others are soft-deleted and every checkbox, calendar row and event exception is pointed at the one that stays). Once everything is in `account` it does nothing.
+Older installs kept daily notes and categories per space. At every launch `NoteRepository.moveDailyNotesAndCategoriesToAccount` folds them into `account`: daily notes on the same date become one note (the oldest note keeps its blocks first, the others' blocks are added after), and categories with the same name become one (the others are soft-deleted and every checkbox, calendar row and to-do occurrence change is pointed at the one that stays). Once everything is in `account` it does nothing.
 
 **Sub-notes follow their parent:** a sub-note (`isSubNote = 1`: the note behind an embedded canvas, a database note and its rows, a Tasks linked sub-page) is saved in the space of the note it was made from, so one made inside a daily note lives in `account`. The same launch step, and the merge that runs after every sync, moves older sub-notes into `account` when only `account` notes point at them (through canvas, database or linked-note blocks, nested ones included). A database moves together with all its rows. A moved note gets a new `updatedAt`, so sync carries the move, and both sync engines apply a newer `spaceId` from the other device.
 
@@ -49,7 +49,7 @@ Older installs kept daily notes and categories per space. At every launch `NoteR
 fun getAllNotes(spaceId: String): Flow<List<NoteMetadataEntity>>
 ```
 
-Repositories pass the active space in, so screens never handle space ids. Daily notes and categories use `account` instead, and calendar reads pass the active space plus `account`. Queries that read every space on purpose end in `AcrossSpaces`, used by sync and backup.
+Repositories pass the active space in, so screens never handle space ids. Daily notes and categories use `account` instead. Calendar reads go through `CalendarItemsSource`, which reads events, to-dos from every space and birthdays, then hides the categories, spaces and to-dos the user turned off in calendar settings. Queries that read every space on purpose end in `AcrossSpaces`, used by sync and backup.
 
 ## Tables
 
@@ -92,9 +92,15 @@ data class NoteBlockEntity(
 
 ### Calendar
 
-`calendar_tasks` is a copy, not the original. Checkbox blocks with a date are flattened here so the calendar can search by date without opening every note. Rebuilt on every save.
+The calendar shows two kinds of item. An event lives only in the calendar. A to-do is a checkbox block in a note or daily page. `docs/calendar-events-and-tasks-design.md` has the full design.
 
-`calendar_event_exceptions` stores changes to one occurrence of a repeating event, keyed `(blockId, occurrenceDate)`. A repeating event is a single block with a rule, expanded when read, so future occurrences have no rows. Ticking, moving or cancelling one day is saved here.
+`calendar_events` is the original of every event, one row per event: title, start, duration, all-day span, repeat, category, place, link, notes and people. There is no done state and no `spaceId`. `isDeleted` and `updatedAt` let a delete reach other devices. Only `CalendarEventRepository` writes it.
+
+`calendar_event_changes` stores changes to one day of a repeating event, keyed `(eventId, occurrenceDate)`: cancelled, moved, or a field changed for that day. It also has `isDeleted` and `updatedAt`. Only `CalendarEventRepository` writes it.
+
+`calendar_tasks` is a copy, not the original. Every checkbox in a daily page, and every checkbox with a date in a regular note, is flattened here so the calendar can search by date without opening every note. Only the note save path (`syncCalendarTasks`) writes it, and it is rebuilt on every save. `noteId` is the real note id, also for daily pages, and the day is in `targetDate`. The calendar shows only rows with a time. Undated daily checkboxes stay here for the Daily screen and the Tasks screen.
+
+`task_occurrence_changes` stores changes to one day of a repeating to-do, keyed `(blockId, occurrenceDate)`. A repeating to-do is a single block with a rule, expanded when read, so future days have no rows. Ticking, moving or cancelling one day is saved here. Rows are soft-deleted with `isDeleted`, so sync can see the delete. Only `CalendarTaskRepository` writes it, plus incoming sync and backup restore.
 
 ### Other tables
 
@@ -131,11 +137,13 @@ Separately, sync traffic and backup files are always encrypted with AES-GCM on b
 
 ## Migrations
 
-Version 1 with `fallbackToDestructiveMigration(dropAllTables = true)`. Schema changes are made directly and the app reinstalled.
+The app has users, so every schema change needs a version bump and a migration, kept forever. The version is `APP_DATABASE_VERSION` in `AppDatabase.kt`, now 11. The schema of each version is exported to `shared/schemas/`.
 
-That works only because there are no users yet. Once there are, every change needs a version bump and an `AutoMigration`, kept forever. See `DatabaseMigrations.kt`. The schema is exported to `shared/schemas/`.
+- 1 to 9: `AutoMigration`s, some with a spec class in `DatabaseMigrations.kt`.
+- 9 to 10: `GiveBlocksPositionsMigration` gives every block a sortable `position`.
+- 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, and rewrites the daily rows of `calendar_tasks` from the date to the real note id. Daily rows that match no daily note are removed.
 
-Adding a column changes Room's identity hash, so the old database is dropped even without a version bump. Expected in development.
+Manual migrations are added in `DatabaseBuilder.android.kt` and `DatabaseBuilder.desktop.kt`. `AppDatabaseMigrationTest` checks each upgrade.
 
 ## Rules to follow
 
@@ -143,4 +151,5 @@ Adding a column changes Room's identity hash, so the old database is dropped eve
 - Always set `NoteBlock.updatedAt`. It defaults to `0L`, which looks very old, so sync always picks the other device's copy.
 - Look up daily notes by `(spaceId, dateString)`, never by id. Two devices can each create a row for the same day before syncing.
 - Never write to `calendar_tasks`, `image_blocks`, `document_blocks` or `bookmark_blocks`. They are rebuilt from blocks, so edits are lost on the next save.
+- Write `calendar_events` and `calendar_event_changes` only through `CalendarEventRepository`. It also schedules event reminders and asks for a sync.
 - Treat a query without `spaceId` as a leak. If it truly needs every space, name it `AcrossSpaces`.

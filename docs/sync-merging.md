@@ -82,6 +82,28 @@ A column removed on one device comes back if a cell in it that holds a value was
 
 A row moved to the trash on one device and edited on the other: the edit is always kept. The row is in the trash or not depending on which device saved the note last.
 
+## Calendar events and to-do days
+
+A calendar event is not a block. It is a row in `calendar_events`, and each changed day of a repeating event is a row in `calendar_event_changes`. The sync unit is an event together with its day changes.
+
+- The event row and each day change, keyed `(eventId, occurrenceDate)`, merge on their own. The newer `updatedAt` wins, so two devices editing different days of one event keep both edits.
+- Tie rule: when both copies have the same `updatedAt`, the copy whose JSON text sorts higher wins. Every device compares the same text, so all of them keep the same copy.
+- A delete is a row with `isDeleted`. It wins only when it is newer. A day change that is newer than the event's delete does not bring the event back.
+- Incoming rows are saved through `CalendarEventRepository.applyIncomingEventsWhileSyncLockHeld`. It keeps their times, so nothing is sent back, and it sets the event's reminders right away.
+- Every engine and backup restore use the same rules (`CalendarEventSyncMerge.kt`).
+
+How each sync sends events:
+
+| Sync | Events | Version |
+|---|---|---|
+| LAN | One `EVENT` envelope per event row and one `EVENT_CHANGE` envelope per day change | LAN schema 6 |
+| Self-host | One encrypted file per event with its day changes, `calendar_events/event_<id>.enc`, manifest entry type `EVENT` | manifest 5 |
+| Cloud | One inline `EVENT` item per event with its day changes, in the account stream | `EVENT_PAYLOAD_VERSION` 1 |
+
+Calendar-file events made from old to-dos keep their old times, so they can be older than the last sync. LAN therefore also sends every event whose id matches a block deleted since the last sync, and every calendar-file event that starts on a daily note deleted since then, whatever its own `updatedAt`. Self-host decides whether an event file changed by its `contentFingerprint` (SHA-256 of the payload JSON) in the manifest entry, not by its newest time, for the same reason.
+
+Changes to one day of a repeating to-do are rows in `task_occurrence_changes`, keyed `(blockId, occurrenceDate)`. Each row merges on its own and the newer one wins. They now carry `isDeleted`, so a removed day change reaches other devices. LAN and self-host keep their old wire names: LAN `EVENT_EXCEPTION` (it is also saved in `unapplied_sync_changes`) and self-host `event_exceptions.json`. The cloud lists field is `taskOccurrenceChanges`. Cloud `LISTS_PAYLOAD_VERSION` is 2 because of the new field.
+
 ## When the merge runs
 
 | Situation | What happens |
@@ -121,7 +143,9 @@ A base is deleted when its block is deleted. Notes that already existed when the
 - When two devices both reorder the same table before syncing, only the newer device's order is kept. Nothing is deleted.
 - Older app versions cannot sync tables with ids. The sync versions were raised (LAN 4, self-host manifest 3, note payload 2), so they ask for an update.
 - Older app versions can't sync block places. The sync versions were raised again (LAN 5, self-host manifest 4, note payload 3), so they ask for an update.
+- Older app versions can't sync calendar events. The sync versions were raised again (LAN 6, self-host manifest 5, cloud lists payload 2), so they ask for an update.
+- A device that deleted an old calendar-file to-do before updating can see it come back as an event from a device that converted it first. The converted event is a new row, so the block delete does not cover it.
 
 ## Tests
 
-`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*TableBlockMerge*" --tests "*TableShape*"`
+`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*TableBlockMerge*" --tests "*TableShape*" --tests "*CalendarEventSyncMerge*" --tests "*SyncListMerge*"`
