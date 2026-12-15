@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">未同期の変更あり</string>
     <string name="inbox_sync_not_connected">未接続</string>
     <string name="inbox_coming_up">このあと</string>
-    <string name="inbox_caught_up">すべて確認済みです</string>
+    <string name="inbox_caught_up">すべて確認済みです！</string>
     <string name="inbox_nothing_archived">アーカイブした項目はありません</string>
     <string name="inbox_update_available">Emberr %1$s を利用できます</string>
     <string name="inbox_update_available_detail">最新バージョンを入手</string>

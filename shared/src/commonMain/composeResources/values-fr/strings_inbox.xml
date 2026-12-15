@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">Modifications en attente</string>
     <string name="inbox_sync_not_connected">Non connecté</string>
     <string name="inbox_coming_up">À venir</string>
-    <string name="inbox_caught_up">Vous êtes à jour</string>
+    <string name="inbox_caught_up">Vous êtes à jour !</string>
     <string name="inbox_nothing_archived">Rien d'archivé</string>
     <string name="inbox_update_available">Emberr %1$s est disponible</string>
     <string name="inbox_update_available_detail">Obtenir la dernière version</string>

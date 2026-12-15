@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">बदलाव बाकी हैं</string>
     <string name="inbox_sync_not_connected">कनेक्ट नहीं है</string>
     <string name="inbox_coming_up">आने वाले</string>
-    <string name="inbox_caught_up">आपने सब देख लिया है</string>
+    <string name="inbox_caught_up">आपने सब देख लिया है!</string>
     <string name="inbox_nothing_archived">कुछ भी आर्काइव नहीं है</string>
     <string name="inbox_update_available">Emberr %1$s उपलब्ध है</string>
     <string name="inbox_update_available_detail">नया वर्शन पाएँ</string>

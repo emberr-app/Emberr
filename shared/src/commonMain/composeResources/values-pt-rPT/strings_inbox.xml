@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="inbox_caught_up">Estás em dia</string>
+    <string name="inbox_caught_up">Estás em dia!</string>
     <string name="inbox_update_available_detail">Transfere a versão mais recente</string>
     <string name="inbox_sync_not_connected">Sem ligação</string>
 </resources>
