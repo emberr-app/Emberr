@@ -1,3 +1,4 @@
+// Lists the open source libraries the app uses, with their licenses.
 package com.emberr.presentation.settings.about
 
 import androidx.compose.foundation.background
@@ -40,8 +41,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.emberr.presentation.settings.components.SettingsCardCornerRadius
 import com.emberr.presentation.settings.components.SettingsGroupTitle
 import com.emberr.presentation.settings.components.SettingsValuePill
+import com.emberr.presentation.settings.components.settingsCardColor
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
@@ -72,7 +75,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val LIBRARY_DEFINITIONS_PATH = "files/aboutlibraries.json"
 private const val FONT_ID_PREFIX = "font:"
-private val LibraryCardCornerRadius = 18.dp
+private val LibraryCardCornerRadius = SettingsCardCornerRadius
 
 @Composable
 fun OpenSourceLicensesScreen(onNavigateBack: () -> Unit, showTopBar: Boolean = true) {
@@ -190,7 +193,7 @@ private fun LibraryRow(
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
             .clip(rowShape)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(settingsCardColor())
     ) {
         if (!isFirstInGroup) {
             HorizontalDivider(

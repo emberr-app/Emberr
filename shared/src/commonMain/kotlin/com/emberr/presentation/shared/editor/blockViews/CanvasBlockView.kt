@@ -1,3 +1,4 @@
+// Canvas block in a note: an embedded canvas preview that can be edited in place or opened full screen.
 package com.emberr.presentation.shared.editor.blockViews
 
 import androidx.compose.animation.core.Animatable
@@ -52,6 +53,7 @@ import com.emberr.presentation.LocalCanvasFullScreenOverlay
 import com.emberr.presentation.LocalImageOverlay
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.canvas.CanvasViewModel
+import com.emberr.presentation.shared.components.dialogs.LocalPageColorScheme
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,9 +64,22 @@ private val CanvasBlockCornerRadius = 12.dp
 private val CanvasBlockShape = RoundedCornerShape(CanvasBlockCornerRadius)
 private const val FullScreenAnimationMillis = 350
 
-@OptIn(ExperimentalFoundationApi::class)
+/** Shows the canvas block with the page's own colors, even inside a dialog that changes them. */
 @Composable
 fun CanvasBlockView(
+    block: CanvasBlock,
+    inSelectionMode: Boolean,
+    onToggleSelection: () -> Unit
+) {
+    MaterialTheme(colorScheme = LocalPageColorScheme.current ?: MaterialTheme.colorScheme) {
+        CanvasBlockContent(block, inSelectionMode, onToggleSelection)
+    }
+}
+
+/** The embedded canvas, its tap-to-edit and selection handling, and the switch to full screen. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CanvasBlockContent(
     block: CanvasBlock,
     inSelectionMode: Boolean,
     onToggleSelection: () -> Unit

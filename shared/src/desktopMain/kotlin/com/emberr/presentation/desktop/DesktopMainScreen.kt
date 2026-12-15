@@ -1,3 +1,4 @@
+// Desktop main window: sidebar, right panes, AI panel and the overlays drawn above them.
 package com.emberr.presentation.desktop
 
 import androidx.compose.foundation.background
@@ -17,14 +18,14 @@ import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.presentation.LocalCanvasFullScreenOverlay
+import com.emberr.presentation.shared.components.layout.LocalWindowOverlayHost
+import com.emberr.presentation.shared.components.layout.WindowOverlayHost
 import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
 import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.presentation.shared.components.text.shownFolderName
 import com.emberr.presentation.shared.editor.ViewModelEditorActions
-import com.emberr.presentation.settings.home.SettingsSubPage
 import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
 import com.emberr.presentation.sync.SyncViewModel
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
 import com.emberr.presentation.daily.DailyEditorViewModel
 import com.emberr.presentation.daily.DailyTimelineDialog
@@ -67,14 +68,6 @@ sealed interface DetailPane {
     data class Daily(val date: LocalDate) : DetailPane
     data object Empty : DetailPane
     data class Note(val noteId: String) : DetailPane
-    data object Settings : DetailPane
-    data object SelfHostSetup : DetailPane
-    data object EmberrCloud : DetailPane
-    data object About : DetailPane
-    data object ColorTheme : DetailPane
-    data object ImportNotes : DetailPane
-    data object OpenSourceLicenses : DetailPane
-    data object ThirdPartyServices : DetailPane
     data object Trash : DetailPane
     data object People : DetailPane
     data object Properties : DetailPane
@@ -91,40 +84,10 @@ internal fun paneForSearchResult(result: NoteSearchResult): DetailPane {
     return if (dailyDateString != null) DetailPane.Daily(LocalDate.parse(dailyDateString)) else DetailPane.Note(result.note.noteId)
 }
 
-internal fun DetailPane?.settingsSubPage(): SettingsSubPage? = when (this) {
-    DetailPane.SelfHostSetup -> SettingsSubPage.SELF_HOST
-    DetailPane.EmberrCloud -> if (isDebugBuild) SettingsSubPage.EMBERR_CLOUD else null
-    DetailPane.ImportNotes -> SettingsSubPage.IMPORT
-    DetailPane.About -> SettingsSubPage.ABOUT
-    DetailPane.ColorTheme -> SettingsSubPage.COLOR_THEME
-    DetailPane.OpenSourceLicenses -> SettingsSubPage.OPEN_SOURCE_LICENSES
-    DetailPane.ThirdPartyServices -> SettingsSubPage.THIRD_PARTY_SERVICES
-    else -> null
-}
-
-internal fun SettingsSubPage?.toDetailPane(): DetailPane = when (this) {
-    null -> DetailPane.Settings
-    SettingsSubPage.SELF_HOST -> DetailPane.SelfHostSetup
-    SettingsSubPage.EMBERR_CLOUD -> if (isDebugBuild) DetailPane.EmberrCloud else DetailPane.Settings
-    SettingsSubPage.IMPORT -> DetailPane.ImportNotes
-    SettingsSubPage.ABOUT -> DetailPane.About
-    SettingsSubPage.COLOR_THEME -> DetailPane.ColorTheme
-    SettingsSubPage.OPEN_SOURCE_LICENSES -> DetailPane.OpenSourceLicenses
-    SettingsSubPage.THIRD_PARTY_SERVICES -> DetailPane.ThirdPartyServices
-}
-
 internal fun DetailPane.encode(): String = when (this) {
     is DetailPane.Daily -> "DAILY:${date}"
     DetailPane.Empty -> "PANEL:EMPTY"
     is DetailPane.Note -> "NOTE:${noteId}"
-    DetailPane.Settings -> "PANEL:SETTINGS"
-    DetailPane.SelfHostSetup -> "PANEL:SELFHOST"
-    DetailPane.EmberrCloud -> "PANEL:EMBERR_CLOUD"
-    DetailPane.About -> "PANEL:ABOUT"
-    DetailPane.ColorTheme -> "PANEL:COLOR_THEME"
-    DetailPane.ImportNotes -> "PANEL:IMPORT_NOTES"
-    DetailPane.OpenSourceLicenses -> "PANEL:LICENSES"
-    DetailPane.ThirdPartyServices -> "PANEL:THIRD_PARTY_SERVICES"
     DetailPane.Trash -> "PANEL:TRASH"
     DetailPane.People -> "PANEL:PEOPLE"
     DetailPane.Properties -> "PANEL:PROPERTIES"
@@ -141,14 +104,6 @@ internal fun decodeDetailPane(raw: String, today: LocalDate): DetailPane = when 
         .getOrElse { DetailPane.Daily(today) }
     raw.startsWith("NOTE:") -> DetailPane.Note(raw.removePrefix("NOTE:"))
     raw == "PANEL:EMPTY" -> DetailPane.Empty
-    raw == "PANEL:SETTINGS" -> DetailPane.Settings
-    raw == "PANEL:SELFHOST" -> DetailPane.SelfHostSetup
-    raw == "PANEL:EMBERR_CLOUD" -> if (isDebugBuild) DetailPane.EmberrCloud else DetailPane.Settings
-    raw == "PANEL:ABOUT" -> DetailPane.About
-    raw == "PANEL:COLOR_THEME" -> DetailPane.ColorTheme
-    raw == "PANEL:IMPORT_NOTES" -> DetailPane.ImportNotes
-    raw == "PANEL:LICENSES" -> DetailPane.OpenSourceLicenses
-    raw == "PANEL:THIRD_PARTY_SERVICES" -> DetailPane.ThirdPartyServices
     raw == "PANEL:TRASH" -> DetailPane.Trash
     raw == "PANEL:PEOPLE" -> DetailPane.People
     raw == "PANEL:PROPERTIES" -> DetailPane.Properties
@@ -423,7 +378,6 @@ fun DesktopMainScreen(
                 isSidebarVisible = isSidebarVisible,
                 isUpdatePeekShowing = isUpdatePeekShowing,
                 dailyViewModel = dailyViewModel,
-                syncViewModel = syncViewModel,
                 noteRepository = noteRepository,
                 navigation = navigation,
                 onSelectionModeChange = onSelectionModeChange,
@@ -432,14 +386,16 @@ fun DesktopMainScreen(
                 onPickDocument = onPickDocument,
                 onOpenFile = onOpenFile,
                 onExportMarkdown = onExportMarkdown,
-                onExportPdf = onExportPdf,
-                onExportBackup = onExportBackup,
-                onExportMarkdownVault = onExportMarkdownVault
+                onExportPdf = onExportPdf
             )
         }
     }
 
-    CompositionLocalProvider(LocalEmberrBlurSource provides hazeState) {
+    val windowOverlayHost = remember { WindowOverlayHost() }
+    CompositionLocalProvider(
+        LocalEmberrBlurSource provides hazeState,
+        LocalWindowOverlayHost provides windowOverlayHost
+    ) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
@@ -531,6 +487,14 @@ fun DesktopMainScreen(
                     },
                     modifier = Modifier.fillMaxSize()
                 )
+
+                DesktopSettingsDialog(
+                    navigation = navigation,
+                    syncViewModel = syncViewModel,
+                    onExportBackup = onExportBackup,
+                    onExportMarkdownVault = onExportMarkdownVault
+                )
+                windowOverlayHost.DrawOverlays()
 
                 val noteTitleNames = rememberNoteTitleNames()
                 val noteDragLabel = stringResource(Res.string.home_note)

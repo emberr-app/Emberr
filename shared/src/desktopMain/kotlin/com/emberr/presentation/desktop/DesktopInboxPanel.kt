@@ -1,3 +1,4 @@
+// Inbox panel that slides in from the left over the right panes on desktop.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.AnimatedVisibility
@@ -34,6 +35,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.inbox.InboxSyncStatus
 import com.emberr.presentation.inbox.InboxScreen
+import com.emberr.presentation.shared.components.dialogs.OverlayDimAlpha
+import com.emberr.presentation.settings.home.SettingsSubPage
 import com.emberr.presentation.shared.components.visuals.drawEdgesInside
 import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import com.emberr.presentation.shared.components.visuals.emberrBorderWidth
@@ -41,7 +44,6 @@ import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
 
 private val INBOX_PANEL_WIDTH = 420.dp
 private const val INBOX_PANEL_SLIDE_MILLIS = 220
-private const val INBOX_PANEL_DIM_ALPHA = 0.3f
 
 @Composable
 internal fun BoxScope.DesktopInboxPanel(
@@ -50,7 +52,7 @@ internal fun BoxScope.DesktopInboxPanel(
     navigation: DesktopNavigationState
 ) {
     val dimAlpha by animateFloatAsState(
-        targetValue = if (isOpen) INBOX_PANEL_DIM_ALPHA else 0f,
+        targetValue = if (isOpen) OverlayDimAlpha else 0f,
         animationSpec = tween(INBOX_PANEL_SLIDE_MILLIS)
     )
     Box(Modifier.matchParentSize().clipToBounds()) {
@@ -93,7 +95,7 @@ internal fun BoxScope.DesktopInboxPanel(
                     onNavigateBack = onClose,
                     onOpenSyncSettings = { status ->
                         onClose()
-                        navigation.showPane(syncSettingsPaneFor(status))
+                        navigation.openSettings(syncSettingsPageFor(status))
                     },
                     isSidePanel = true
                 )
@@ -102,7 +104,8 @@ internal fun BoxScope.DesktopInboxPanel(
     }
 }
 
-private fun syncSettingsPaneFor(status: InboxSyncStatus): DetailPane = when (status) {
-    is InboxSyncStatus.OfLanSync -> DetailPane.Settings
-    is InboxSyncStatus.OfSelfHost -> DetailPane.SelfHostSetup
+/** Settings page that holds the sync shown in the inbox; null is the Settings home page, where LAN sync lives. */
+private fun syncSettingsPageFor(status: InboxSyncStatus): SettingsSubPage? = when (status) {
+    is InboxSyncStatus.OfLanSync -> null
+    is InboxSyncStatus.OfSelfHost -> SettingsSubPage.SELF_HOST
 }
