@@ -209,7 +209,6 @@
 
     <string name="settings_about_title">Hakkında</string>
     <string name="settings_about_source_code">Kaynak kodu</string>
-    <string name="settings_source_code_github_flagged">GitHub hesabımız şu anda engelli. Lütfen sorun çözülene kadar bekleyin. Bu sırada kaynak kodunu GitLab'da okuyabilirsiniz.</string>
     <string name="settings_about_open_source_licenses">Açık kaynak lisansları</string>
     <string name="settings_about_third_party_services">Üçüncü taraf hizmetler</string>
     <string name="settings_about_tagline">Açık kaynaklı, çevrimdışı öncelikli not ve verimlilik uygulaması</string>

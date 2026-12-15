@@ -71,7 +71,6 @@
     <string name="settings_export_backup_subtitle">Escolhe o que guardar.</string>
     <string name="settings_export_format_vault_subtitle">Notas como ficheiros Markdown para o Obsidian e outras aplicações</string>
     <string name="settings_footer_support_us">Apoia-nos em</string>
-    <string name="settings_source_code_github_flagged">O nosso GitHub está bloqueado de momento. Aguarda até que isto seja resolvido. Entretanto, podes ler o código-fonte no GitLab.</string>
     <string name="settings_ai_features">Funcionalidades de IA</string>
     <string name="settings_daily_notes_off_footnote">As notas diárias estão ocultas. As tuas notas existentes são mantidas.</string>
     <string name="settings_automatic_links_footnote">Endereços web, e-mails e números de telefone nas tuas notas tornam-se links.</string>

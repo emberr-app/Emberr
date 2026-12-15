@@ -1,3 +1,4 @@
+// Shows the About page with the app version, license and source code links.
 package com.emberr.presentation.settings.about
 
 import androidx.compose.foundation.background
@@ -29,12 +30,11 @@ import com.emberr.domain.util.system.appVersionName
 import com.emberr.presentation.settings.components.SettingsActionRow
 import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
-import com.emberr.presentation.settings.home.SourceCodeMenuBox
+import com.emberr.presentation.settings.home.SOURCE_CODE_URL
 import com.emberr.presentation.settings.desktopSettingsSidePadding
 import com.emberr.presentation.shared.components.visuals.EmberrLogo
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
-import com.emberr.presentation.shared.components.menus.MobileMenuPlacement
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -51,6 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val AGPL_LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
 
+/** Lists the app's version, license notice and links to its source code and licenses. */
 @Composable
 fun AboutScreen(
     onNavigateBack: () -> Unit,
@@ -92,12 +93,10 @@ fun AboutScreen(
                 SettingsGroup(title = "Emberr") {
                     AppLicenseNotice()
                     SettingsDivider()
-                    SourceCodeMenuBox(mobilePlacement = MobileMenuPlacement.Finger) { openMenu ->
-                        SettingsActionRow(
-                            title = stringResource(Res.string.settings_about_source_code),
-                            onClick = openMenu
-                        )
-                    }
+                    SettingsActionRow(
+                        title = stringResource(Res.string.settings_about_source_code),
+                        onClick = { uriHandler.openUri(SOURCE_CODE_URL) }
+                    )
                     SettingsDivider()
                     SettingsActionRow(
                         title = "GNU AGPL v3.0",

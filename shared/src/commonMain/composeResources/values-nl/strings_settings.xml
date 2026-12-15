@@ -209,7 +209,6 @@
 
     <string name="settings_about_title">Over</string>
     <string name="settings_about_source_code">Broncode</string>
-    <string name="settings_source_code_github_flagged">Onze GitHub is op dit moment geblokkeerd. Even geduld tot het is opgelost. Tot die tijd kun je de broncode op GitLab lezen.</string>
     <string name="settings_about_open_source_licenses">Opensourcelicenties</string>
     <string name="settings_about_third_party_services">Diensten van derden</string>
     <string name="settings_about_tagline">Opensource, offline-first app voor notities en productiviteit</string>

@@ -211,7 +211,6 @@
 
     <string name="settings_about_title">O aplikacji</string>
     <string name="settings_about_source_code">Kod źródłowy</string>
-    <string name="settings_source_code_github_flagged">Nasz GitHub jest teraz zablokowany. Prosimy o cierpliwość, dopóki to się nie wyjaśni. W międzyczasie możesz przeczytać kod źródłowy w serwisie GitLab.</string>
     <string name="settings_about_open_source_licenses">Licencje open source</string>
     <string name="settings_about_third_party_services">Usługi zewnętrzne</string>
     <string name="settings_about_tagline">Otwartoźródłowa aplikacja do notatek i produktywności działająca offline</string>
