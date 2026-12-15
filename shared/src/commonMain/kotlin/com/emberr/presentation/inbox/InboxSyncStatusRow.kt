@@ -69,7 +69,7 @@ private val SyncUpToDateColor = Color(0xFF34C759)
 private val SyncChangesWaitingColor = Color(0xFFF5B400)
 
 @Composable
-internal fun SyncStatusRow(status: InboxSyncStatus, onSyncNow: (() -> Unit)?, onClick: () -> Unit) {
+internal fun SyncStatusRow(status: InboxSyncStatus, showsSyncNowButton: Boolean, onSyncNow: () -> Unit, onClick: () -> Unit) {
     val title = when (status) {
         is InboxSyncStatus.OfLanSync -> stringResource(Res.string.settings_group_lan_sync)
         is InboxSyncStatus.OfSelfHost -> stringResource(Res.string.settings_self_host)
@@ -116,7 +116,7 @@ internal fun SyncStatusRow(status: InboxSyncStatus, onSyncNow: (() -> Unit)?, on
                         maxLines = 1
                     )
                 }
-                onSyncNow?.let { syncNow -> SyncNowButton(isSyncing = status.isSyncing, onClick = syncNow) }
+                if (showsSyncNowButton) SyncNowButton(isSyncing = status.isSyncing, onClick = onSyncNow)
             }
         }
     ) {

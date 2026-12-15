@@ -54,9 +54,7 @@ import com.emberr.domain.selfhost.merge.NoteMergeHelper
 import com.emberr.domain.sync.merge.basesByBlockId
 import com.emberr.domain.sync.merge.rememberBlocksBothSidesHave
 import com.emberr.domain.selfhost.merge.mergeApiConfig
-import com.emberr.domain.selfhost.merge.mergeBirthdayReminderSettings
 import com.emberr.domain.selfhost.merge.mergeCategories
-import com.emberr.domain.selfhost.merge.mergeInboxItemStates
 import com.emberr.domain.selfhost.merge.mergeCustomProperties
 import com.emberr.domain.selfhost.merge.mergeTaskOccurrenceChanges
 import com.emberr.domain.selfhost.merge.mergeFolders
@@ -1214,40 +1212,37 @@ class SelfHostSyncEngine(
         path = WebDavSyncPaths.INBOX_ITEM_STATES_FILE,
         rowSerializer = InboxItemStateEntity.serializer(),
         readLocalRows = { inboxItemStateStore.allKeptStates() },
-        mergedRowsOf = { localRows, remoteRows -> mergeInboxItemStates(localRows, inboxItemStateStore.keptStates(remoteRows)) },
-        saveRowsFromServer = { remoteRows -> inboxItemStateStore.saveIncomingStates(remoteRows) }
+        mergeServerRowsIntoThisDevice = { serverRows -> inboxItemStateStore.saveIncomingStates(serverRows) }
     )
 
     private suspend fun reconcileBirthdayReminderSettings() = reconcileListFile(
         path = WebDavSyncPaths.BIRTHDAY_REMINDER_SETTINGS_FILE,
         rowSerializer = BirthdayReminderSettingsEntity.serializer(),
         readLocalRows = { birthdayReminderSettingsRepository.savedSettingsRows() },
-        mergedRowsOf = ::mergeBirthdayReminderSettings,
-        saveRowsFromServer = { remoteRows -> birthdayReminderSettingsRepository.saveIncomingSettings(remoteRows) }
+        mergeServerRowsIntoThisDevice = { serverRows -> birthdayReminderSettingsRepository.saveIncomingSettings(serverRows) }
     )
 
     private suspend fun <Row> reconcileListFile(
         path: String,
         rowSerializer: KSerializer<Row>,
         readLocalRows: suspend () -> List<Row>,
-        mergedRowsOf: (localRows: List<Row>, remoteRows: List<Row>) -> List<Row>,
-        saveRowsFromServer: suspend (List<Row>) -> Unit
+        mergeServerRowsIntoThisDevice: suspend (List<Row>) -> Unit
     ) {
         try {
-            val localRows = readLocalRows()
-            if (listFileSyncMemory.isAlreadyInSync(path, localRows.toSet())) {
+            val localRowsBefore = readLocalRows()
+            if (listFileSyncMemory.isAlreadyInSync(path, localRowsBefore.toSet())) {
                 SelfHostSyncLog.d("ListSync: $path unchanged on this device and the server, skipped")
                 return
             }
             val remoteJsonWithEtag = webDavSyncClient.downloadAndDecryptJsonWithEtag(path)
-            val remoteRows = remoteJsonWithEtag?.first
+            val serverRows = remoteJsonWithEtag?.first
                 ?.let { collectionJson.decodeFromString(ListSerializer(rowSerializer), it) }
                 .orEmpty()
 
-            val mergedRows = mergedRowsOf(localRows, remoteRows)
-            saveRowsFromServer(remoteRows)
+            mergeServerRowsIntoThisDevice(serverRows)
+            val mergedRows = readLocalRows()
 
-            val needsUpload = mergedRows.toSet() != remoteRows.toSet()
+            val needsUpload = mergedRows.toSet() != serverRows.toSet()
             if (needsUpload) {
                 webDavSyncClient.uploadEncryptedJson(
                     path,
@@ -1258,8 +1253,8 @@ class SelfHostSyncEngine(
             listFileSyncMemory.rememberIfNothingChanged(
                 path = path,
                 downloaded = remoteJsonWithEtag,
-                localState = localRows.toSet(),
-                changedNothing = !needsUpload && mergedRows.toSet() == localRows.toSet()
+                localState = localRowsBefore.toSet(),
+                changedNothing = !needsUpload && mergedRows.toSet() == localRowsBefore.toSet()
             )
             SelfHostSyncLog.d("ListSync: $path complete, ${mergedRows.size} row(s) reconciled")
         } catch (cause: WebDavConflictException) {

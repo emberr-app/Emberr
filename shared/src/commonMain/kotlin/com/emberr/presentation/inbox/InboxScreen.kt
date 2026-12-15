@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.calendar.isTask
+import com.emberr.domain.inbox.ComingUpEntry
+import com.emberr.domain.inbox.Inbox
 import com.emberr.domain.inbox.InboxEntry
 import com.emberr.domain.inbox.InboxReminder
 import com.emberr.domain.inbox.InboxSyncStatus
@@ -131,6 +133,42 @@ private enum class InboxFilter(val labelResource: StringResource) {
 
 private class InboxMenuAction(val label: String, val onClick: () -> Unit)
 
+private class ShownInbox(
+    val update: AvailableAppUpdate?,
+    val syncStatuses: List<InboxSyncStatus>,
+    val comingUpToday: List<ComingUpEntry>,
+    val reminders: List<InboxEntry>
+) {
+    val unarchivedEntries: List<InboxEntry> = (comingUpToday.map(ComingUpEntry::entry) + reminders).filterNot(InboxEntry::isArchived)
+    val isEmpty: Boolean = update == null && syncStatuses.isEmpty() && comingUpToday.isEmpty() && reminders.isEmpty()
+}
+
+private fun shownInbox(
+    inbox: Inbox?,
+    filter: InboxFilter,
+    syncStatuses: List<InboxSyncStatus>,
+    availableUpdate: AvailableAppUpdate?
+) = ShownInbox(
+    update = if (filter == InboxFilter.ARCHIVED) null else availableUpdate,
+    syncStatuses = if (filter == InboxFilter.ALL) syncStatuses else emptyList(),
+    comingUpToday = inbox?.comingUpToday.orEmpty().filter { comingUp -> filter.shows(comingUp.entry) },
+    reminders = inbox?.reminders.orEmpty().filter(filter::shows)
+)
+
+@Composable
+private fun inboxMenuActions(unarchivedEntries: List<InboxEntry>, viewModel: InboxViewModel): List<InboxMenuAction> {
+    val unreadEntries = unarchivedEntries.filter(InboxEntry::isUnread)
+    val readEntries = unarchivedEntries.filter(InboxEntry::isRead)
+    val markAllReadLabel = stringResource(Res.string.inbox_mark_all_read)
+    val markAllUnreadLabel = stringResource(Res.string.inbox_mark_all_unread)
+    val archiveAllLabel = stringResource(Res.string.inbox_archive_all)
+    val actions = mutableListOf<InboxMenuAction>()
+    if (unreadEntries.isNotEmpty()) actions += InboxMenuAction(markAllReadLabel) { viewModel.setAllRead(unreadEntries, isRead = true) }
+    if (readEntries.isNotEmpty()) actions += InboxMenuAction(markAllUnreadLabel) { viewModel.setAllRead(readEntries, isRead = false) }
+    if (unarchivedEntries.isNotEmpty()) actions += InboxMenuAction(archiveAllLabel) { viewModel.archiveAll(unarchivedEntries) }
+    return actions
+}
+
 @Composable
 fun InboxScreen(
     onNavigateBack: () -> Unit,
@@ -147,21 +185,8 @@ fun InboxScreen(
     var openedCalendarItem by remember { mutableStateOf<CalendarItem?>(null) }
     var openedPersonNoteId by remember { mutableStateOf<String?>(null) }
 
-    val shownReminders = inbox?.reminders.orEmpty().filter(selectedFilter::shows)
-    val shownComingUpToday = inbox?.comingUpToday.orEmpty().filter(selectedFilter::shows)
-    val unarchivedShownEntries = (shownComingUpToday + shownReminders).filterNot(InboxEntry::isArchived)
-    val unreadShownEntries = unarchivedShownEntries.filter(InboxEntry::isUnread)
-    val readShownEntries = unarchivedShownEntries.filter(InboxEntry::isRead)
-    val moreMenuActions = listOfNotNull(
-        InboxMenuAction(stringResource(Res.string.inbox_mark_all_read)) { viewModel.setAllRead(unreadShownEntries, isRead = true) }
-            .takeIf { unreadShownEntries.isNotEmpty() },
-        InboxMenuAction(stringResource(Res.string.inbox_mark_all_unread)) { viewModel.setAllRead(readShownEntries, isRead = false) }
-            .takeIf { readShownEntries.isNotEmpty() },
-        InboxMenuAction(stringResource(Res.string.inbox_archive_all)) { viewModel.archiveAll(unarchivedShownEntries) }
-            .takeIf { unarchivedShownEntries.isNotEmpty() }
-    )
-    val shownUpdate = availableUpdate?.takeIf { selectedFilter != InboxFilter.ARCHIVED }
-    val shownSyncStatuses = if (selectedFilter == InboxFilter.ALL) syncStatuses else emptyList()
+    val shown = shownInbox(inbox, selectedFilter, syncStatuses, availableUpdate)
+    val moreMenuActions = inboxMenuActions(shown.unarchivedEntries, viewModel)
 
     val openEntry: (InboxEntry) -> Unit = { entry ->
         viewModel.setRead(entry.reminder, isRead = true)
@@ -204,7 +229,7 @@ fun InboxScreen(
                 .hazeSource(state = hazeState)
                 .background(backgroundColor)
         ) {
-            shownUpdate?.let { update ->
+            shown.update?.let { update ->
                 item(key = "needs_attention") { SectionHeader(stringResource(Res.string.inbox_needs_attention)) }
                 item(key = "update_available") {
                     InboxRow(
@@ -218,36 +243,36 @@ fun InboxScreen(
                 }
             }
 
-            if (shownSyncStatuses.isNotEmpty()) {
+            if (shown.syncStatuses.isNotEmpty()) {
                 item(key = "sync") { SectionHeader(stringResource(Res.string.inbox_sync)) }
-                itemsIndexed(shownSyncStatuses, key = { _, status -> syncStatusKey(status) }) { index, status ->
-                    WithDividerBelow(showsDivider = index < shownSyncStatuses.lastIndex) {
+                itemsIndexed(shown.syncStatuses, key = { _, status -> syncStatusKey(status) }) { index, status ->
+                    WithDividerBelow(showsDivider = index < shown.syncStatuses.lastIndex) {
                         SyncStatusRow(
                             status = status,
-                            onSyncNow = { viewModel.syncNow(status) }.takeIf { status.canSyncNowFromHere() },
+                            showsSyncNowButton = status.canSyncNowFromHere(),
+                            onSyncNow = { viewModel.syncNow(status) },
                             onClick = { onOpenSyncSettings(status) }
                         )
                     }
                 }
             }
 
-            if (shownComingUpToday.isNotEmpty()) {
+            if (shown.comingUpToday.isNotEmpty()) {
                 item(key = "coming_up") { SectionHeader(stringResource(Res.string.inbox_coming_up)) }
-                itemsIndexed(shownComingUpToday, key = { _, entry -> "coming_up|${entry.reminder.key}" }) { index, entry ->
-                    val reminder = entry.reminder as? InboxReminder.OfCalendarItem ?: return@itemsIndexed
+                itemsIndexed(shown.comingUpToday, key = { _, comingUp -> "coming_up|${comingUp.entry.reminder.key}" }) { index, comingUp ->
                     ArchivableEntry(
-                        entry = entry,
-                        showsDividerBelow = index < shownComingUpToday.lastIndex,
+                        entry = comingUp.entry,
+                        showsDividerBelow = index < shown.comingUpToday.lastIndex,
                         onSetArchived = viewModel::setArchived,
                         onSetRead = viewModel::setRead
                     ) { hoverActions ->
                         InboxRow(
-                            icon = calendarItemIcon(reminder.item),
-                            title = reminder.item.titleOrUntitled(),
+                            icon = calendarItemIcon(comingUp.item),
+                            title = comingUp.item.titleOrUntitled(),
                             detail = null,
-                            trailingText = reminder.item.timeOfDayLabel(LocalUsesTwentyFourHourClock.current),
-                            isUnread = entry.isUnread,
-                            onClick = { openEntry(entry) },
+                            trailingText = comingUp.item.timeOfDayLabel(LocalUsesTwentyFourHourClock.current),
+                            isUnread = comingUp.entry.isUnread,
+                            onClick = { openEntry(comingUp.entry) },
                             hoverActions = hoverActions
                         )
                     }
@@ -256,7 +281,7 @@ fun InboxScreen(
 
             inbox?.let { currentInbox ->
                 remindersByDay(
-                    entries = shownReminders,
+                    entries = shown.reminders,
                     today = currentInbox.today,
                     nowMillis = currentInbox.nowMillis,
                     onOpen = openEntry,
@@ -265,7 +290,7 @@ fun InboxScreen(
                 )
             }
 
-            if (inbox != null && shownReminders.isEmpty() && shownComingUpToday.isEmpty() && shownUpdate == null && shownSyncStatuses.isEmpty()) {
+            if (inbox != null && shown.isEmpty) {
                 item(key = "empty") {
                     Text(
                         text = stringResource(if (selectedFilter == InboxFilter.ARCHIVED) Res.string.inbox_nothing_archived else Res.string.inbox_caught_up),

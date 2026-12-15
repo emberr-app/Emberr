@@ -40,7 +40,7 @@ class InboxViewModel(
         when {
             SyncConnection.NOT_CONNECTED in connections -> InboxDot.SYNC_NOT_CONNECTED
             SyncConnection.CHANGES_WAITING in connections -> InboxDot.SYNC_CHANGES_WAITING
-            (currentInbox?.comingUpToday.orEmpty() + currentInbox?.reminders.orEmpty()).any(InboxEntry::isUnread) -> InboxDot.NEW_ITEMS
+            currentInbox?.hasUnreadEntry() == true -> InboxDot.NEW_ITEMS
             else -> InboxDot.NONE
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_SHARING_AFTER_MILLIS), InboxDot.NONE)
@@ -80,3 +80,6 @@ class InboxViewModel(
         }
     }
 }
+
+private fun Inbox.hasUnreadEntry(): Boolean =
+    comingUpToday.any { comingUp -> comingUp.entry.isUnread } || reminders.any(InboxEntry::isUnread)

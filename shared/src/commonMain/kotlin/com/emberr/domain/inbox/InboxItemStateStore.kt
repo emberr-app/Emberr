@@ -63,17 +63,20 @@ class InboxItemStateStore(
         val updatedAt = clock.now().toEpochMilliseconds()
         val savedStatesByKey = inboxItemStateDao.getStates(reminders.map { reminder -> reminder.key }).associateBy { state -> state.itemKey }
         val changedStates = reminders.mapNotNull { reminder ->
-            val currentState = savedStatesByKey[reminder.key] ?: InboxItemStateEntity(
-                itemKey = reminder.key,
-                isRead = false,
-                isArchived = false,
-                itemDate = reminder.shownDate.toString(),
-                updatedAt = 0L
-            )
-            change(currentState).takeIf { changedState -> changedState != currentState }?.copy(updatedAt = updatedAt)
+            val currentState = savedStatesByKey[reminder.key] ?: unreadStateOf(reminder)
+            val changedState = change(currentState)
+            if (changedState == currentState) null else changedState.copy(updatedAt = updatedAt)
         }
         if (changedStates.isNotEmpty()) inboxItemStateDao.upsertAll(changedStates)
     }
+
+    private fun unreadStateOf(reminder: InboxReminder) = InboxItemStateEntity(
+        itemKey = reminder.key,
+        isRead = false,
+        isArchived = false,
+        itemDate = reminder.shownDate.toString(),
+        updatedAt = 0L
+    )
 
     private fun oldestDateKept(): String =
         clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.minus(READ_MARKS_KEPT_FOR_DAYS, DateTimeUnit.DAY).toString()
