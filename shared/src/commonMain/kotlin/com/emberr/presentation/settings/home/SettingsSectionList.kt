@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.SelectedOptionBackground
+import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.settings.components.SettingsActionRow

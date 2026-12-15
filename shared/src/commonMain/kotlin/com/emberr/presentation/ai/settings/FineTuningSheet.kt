@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.ai.KnowledgeMode
 import com.emberr.presentation.ai.RagViewModel
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_fine_tuning
 import emberr.shared.generated.resources.ai_knowledge_default_subtitle

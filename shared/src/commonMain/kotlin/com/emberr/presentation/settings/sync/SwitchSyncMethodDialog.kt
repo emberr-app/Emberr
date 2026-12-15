@@ -6,9 +6,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.cloud_sign_out
 import emberr.shared.generated.resources.cloud_sign_out_of_this_device_message

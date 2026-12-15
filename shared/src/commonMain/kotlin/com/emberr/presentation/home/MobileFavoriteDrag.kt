@@ -20,7 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.domain.util.system.triggerHapticFeedback
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment

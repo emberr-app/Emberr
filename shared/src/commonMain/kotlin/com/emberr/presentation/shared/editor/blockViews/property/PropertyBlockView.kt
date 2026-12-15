@@ -61,8 +61,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.EmberrCheckbox
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.PropertyType
@@ -71,9 +71,9 @@ import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.isNumberBeingTyped
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.formatTimeOfDay
-import com.emberr.presentation.shared.components.MenuAtTap
-import com.emberr.presentation.shared.components.menuTapAnchor
-import com.emberr.presentation.shared.components.rememberMenuTapAnchor
+import com.emberr.presentation.shared.components.menus.MenuAtTap
+import com.emberr.presentation.shared.components.menus.menuTapAnchor
+import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions

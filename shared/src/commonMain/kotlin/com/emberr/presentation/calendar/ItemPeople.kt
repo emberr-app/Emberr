@@ -15,10 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.MorePeopleAvatar
-import com.emberr.presentation.shared.components.PersonAvatar
-import com.emberr.presentation.shared.components.PersonOption
-import com.emberr.presentation.shared.components.PersonPill
+import com.emberr.presentation.shared.components.people.MorePeopleAvatar
+import com.emberr.presentation.shared.components.people.PersonAvatar
+import com.emberr.presentation.shared.components.people.PersonOption
+import com.emberr.presentation.shared.components.people.PersonPill
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_with
 import org.jetbrains.compose.resources.stringResource

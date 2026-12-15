@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.update.AppUpdateController
 import com.emberr.domain.update.AppUpdatePrompt
 import com.emberr.domain.util.system.restartApplication
-import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import org.koin.compose.koinInject
 import emberr.shared.generated.resources.desktop_ok
 import emberr.shared.generated.resources.desktop_update_available

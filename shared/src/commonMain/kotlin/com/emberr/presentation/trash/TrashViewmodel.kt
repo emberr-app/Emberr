@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.NoteSearchRepository
-import com.emberr.presentation.shared.components.couldNotRestoreMessage
-import com.emberr.presentation.shared.components.restoredMessage
+import com.emberr.presentation.shared.components.text.couldNotRestoreMessage
+import com.emberr.presentation.shared.components.text.restoredMessage
 import com.emberr.domain.util.system.showNativeToast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted

@@ -1,8 +1,8 @@
 package com.emberr.presentation.shared.editor.blockViews.database
 
-import com.emberr.presentation.shared.components.ViewPillDragState
-import com.emberr.presentation.shared.components.ViewPillSpan
-import com.emberr.presentation.shared.components.viewToDropBefore
+import com.emberr.presentation.shared.components.drag.ViewPillDragState
+import com.emberr.presentation.shared.components.drag.ViewPillSpan
+import com.emberr.presentation.shared.components.drag.viewToDropBefore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

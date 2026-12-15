@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.StickyNoteWindowBus
-import com.emberr.presentation.shared.components.DesktopSidebarToggleButton
-import com.emberr.presentation.shared.components.DesktopSidebarToggleGap
-import com.emberr.presentation.shared.components.LocalDesktopSidebarToggle
+import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleButton
+import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleGap
+import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
 import dev.chrisbanes.haze.HazeState
 
 private val TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp

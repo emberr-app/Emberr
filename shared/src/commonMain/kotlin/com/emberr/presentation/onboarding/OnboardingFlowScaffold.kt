@@ -65,8 +65,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrLogo
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.visuals.EmberrLogo
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.stableStatusBarsPadding
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_left

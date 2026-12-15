@@ -7,8 +7,8 @@ import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.domain.repository.CalendarTaskRepository
-import com.emberr.presentation.shared.components.loadNoteTitleNames
-import com.emberr.presentation.shared.components.loadShownSpaceName
+import com.emberr.presentation.shared.components.text.loadNoteTitleNames
+import com.emberr.presentation.shared.components.text.loadShownSpaceName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch

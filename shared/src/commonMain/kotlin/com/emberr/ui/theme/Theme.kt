@@ -10,7 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.emberr.data.local.prefs.SyncConstants
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrTextContextMenu
+import com.emberr.presentation.shared.components.menus.EmberrTextContextMenu
 import kotlinx.datetime.DayOfWeek
 
 private const val TEXT_SELECTION_BACKGROUND_ALPHA = 0.4f

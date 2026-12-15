@@ -1,6 +1,6 @@
 package com.emberr.presentation.settings.data.importer
 
-import com.emberr.presentation.shared.components.EmberrChoiceOption
+import com.emberr.presentation.shared.components.controls.EmberrChoiceOption
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,8 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.common_percent_value

@@ -38,7 +38,7 @@ import com.emberr.domain.ai.models.hasResumableDownload
 import com.emberr.domain.ai.models.resumeProgressFraction
 import com.emberr.domain.ai.models.restoreModelFile
 import com.emberr.domain.ai.models.softDeleteModelFile
-import com.emberr.presentation.shared.components.NEW_CHAT_TITLE
+import com.emberr.presentation.shared.components.text.NEW_CHAT_TITLE
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

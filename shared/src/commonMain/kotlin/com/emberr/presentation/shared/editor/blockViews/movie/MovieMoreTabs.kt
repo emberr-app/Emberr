@@ -40,10 +40,10 @@ import emberr.shared.generated.resources.movie_no_similar_titles_yet
 import emberr.shared.generated.resources.movie_out_of_ten
 import emberr.shared.generated.resources.movie_read_on_tmdb
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.presentation.shared.components.ShimmerColors
-import com.emberr.presentation.shared.components.shimmerColorsOf
-import com.emberr.presentation.shared.components.rememberShimmerProgress
-import com.emberr.presentation.shared.components.shimmer
+import com.emberr.presentation.shared.components.visuals.ShimmerColors
+import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
+import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
+import com.emberr.presentation.shared.components.visuals.shimmer
 
 private val SimilarPosterMinWidthDesktop = 140.dp
 private val SimilarPosterMinWidthPhone = 88.dp

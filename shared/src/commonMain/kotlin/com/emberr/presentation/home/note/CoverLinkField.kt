@@ -38,9 +38,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.media.webImageAddressOrNull
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrSearchTextField
-import com.emberr.presentation.shared.components.emberrBlur
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
+import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.editor.ImageLinkFetch
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res

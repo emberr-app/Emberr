@@ -28,7 +28,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.WidthResizeHandle
+import com.emberr.presentation.shared.components.layout.WidthResizeHandle
 import com.emberr.presentation.shared.editor.ColumnRowItem
 import com.emberr.presentation.shared.editor.ShownBlock
 import com.emberr.presentation.shared.editor.move.BlockDragState

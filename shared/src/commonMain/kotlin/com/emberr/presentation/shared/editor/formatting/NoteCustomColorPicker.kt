@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
-import com.emberr.presentation.shared.components.EmberrColorPickerSheet
+import com.emberr.presentation.shared.components.colorpicker.EmberrColorPickerSheet
 import com.emberr.presentation.shared.editor.GlobalEditorState
 
 internal class NoteCustomColorRequest(

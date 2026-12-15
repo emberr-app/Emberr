@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseCustomProperty
-import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrButtonDanger
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.buttons.EmberrButtonDanger
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_delete

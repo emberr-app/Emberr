@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.drawEmberrLogoCentered
+import com.emberr.presentation.shared.components.visuals.drawEmberrLogoCentered
 
 private val FloatingEmberrLogoSize = 44.dp
 private const val MOBILE_LOGO_HEIGHT_SHARE = 0.12f

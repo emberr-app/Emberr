@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import kotlin.math.roundToInt

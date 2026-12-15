@@ -14,9 +14,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.prefs.SyncConstants
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
-import com.emberr.presentation.shared.components.emberrControlContainerColor
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.controls.emberrControlContainerColor
 import com.emberr.ui.theme.LARGEST_INTERFACE_SCALE_PERCENT
 import com.emberr.ui.theme.SMALLEST_INTERFACE_SCALE_PERCENT
 import com.emberr.ui.theme.interfaceScalePercentMovedBySteps

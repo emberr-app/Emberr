@@ -84,9 +84,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
-import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.shared.components.EmberrWindowShadow
-import com.emberr.presentation.shared.components.LocalDialogWindowTitleBar
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
+import com.emberr.presentation.shared.components.visuals.EmberrWindowShadow
+import com.emberr.presentation.shared.components.sheets.LocalDialogWindowTitleBar
 import com.emberr.ui.theme.PaperTextureBox
 
 private val CloseHoverColor = Color(0xFFE04B4B)

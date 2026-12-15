@@ -41,9 +41,9 @@ import com.emberr.presentation.people.PeopleScreen
 import com.emberr.presentation.properties.PropertiesScreen
 import com.emberr.presentation.settings.SettingsScreen
 import com.emberr.presentation.shared.canvas.CanvasScreen
-import com.emberr.presentation.shared.components.DesktopSidebarToggleButton
-import com.emberr.presentation.shared.components.LocalDesktopSidebarToggle
-import com.emberr.presentation.shared.components.TopHeaderBarTopPadding
+import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleButton
+import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
+import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.presentation.trash.TrashScreen
 import com.emberr.presentation.whatsnew.WhatsNewScreen

@@ -35,7 +35,7 @@ import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.media.MediaInfo
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.readImagePixelSize
-import com.emberr.presentation.shared.components.CANVAS_GROUP_DEFAULT_TITLE
+import com.emberr.presentation.shared.components.text.CANVAS_GROUP_DEFAULT_TITLE
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.NoteSyncEvent
@@ -62,8 +62,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
-import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
-import com.emberr.presentation.shared.components.movedToTrashMessage
+import com.emberr.presentation.shared.components.text.couldNotMoveToTrashMessage
+import com.emberr.presentation.shared.components.text.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
 import java.util.UUID
 import org.jetbrains.compose.resources.getPluralString

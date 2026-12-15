@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.movie.TmdbTooManyRequestsException
-import com.emberr.presentation.shared.components.WavingDots
+import com.emberr.presentation.shared.components.visuals.WavingDots
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.movie_couldnt_find_on_tmdb
 import emberr.shared.generated.resources.movie_loading
@@ -34,8 +34,8 @@ import emberr.shared.generated.resources.movie_try_again
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.presentation.shared.components.ShimmerColors
-import com.emberr.presentation.shared.components.shimmer
+import com.emberr.presentation.shared.components.visuals.ShimmerColors
+import com.emberr.presentation.shared.components.visuals.shimmer
 
 private val SkeletonLineShape = RoundedCornerShape(4.dp)
 

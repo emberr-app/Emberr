@@ -40,11 +40,11 @@ import coil3.request.ImageRequest
 import com.emberr.domain.cover.DeviceCoverPositionStore
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBlur
-import com.emberr.presentation.shared.components.emberrBorder
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBlur
+import com.emberr.presentation.shared.components.visuals.emberrBorder
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.cover.coverAlignmentFor
 import com.emberr.presentation.shared.cover.rememberSavedCoverPosition
 import com.emberr.presentation.shared.editor.blockViews.media.AnimatedGifLayer

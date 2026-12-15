@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.selfhost.sync.SelfHostSyncNetwork
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrTextField
+import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.cloud_account

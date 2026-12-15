@@ -41,24 +41,24 @@ import com.emberr.presentation.settings.about.ThirdPartyServicesScreen
 import com.emberr.presentation.settings.data.importer.ImportScreen
 import com.emberr.presentation.settings.sync.cloud.CloudAccountScreen
 import com.emberr.presentation.settings.sync.selfhost.SelfHostSetupScreen
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrFloatingSearchBar
-import com.emberr.presentation.shared.components.EmberrSidebarSearchBar
-import com.emberr.presentation.shared.components.emberrBorder
-import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrSwitch
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.TopBarAboveContentLayout
-import com.emberr.presentation.shared.components.TopBarIconButton
-import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
-import com.emberr.presentation.shared.components.topHeaderBarPadding
-import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.layout.EmberrFloatingSearchBar
+import com.emberr.presentation.shared.components.layout.EmberrSidebarSearchBar
+import com.emberr.presentation.shared.components.visuals.emberrBorder
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
+import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.controls.EmberrSwitch
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.components.layout.TopBarAboveContentLayout
+import com.emberr.presentation.shared.components.buttons.TopBarIconButton
+import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
+import com.emberr.presentation.shared.components.layout.rememberShrinkOnScrollState
 import com.emberr.presentation.sync.SyncPairingDialog
 import com.emberr.presentation.sync.SyncScannerDialog
 import com.emberr.presentation.sync.SyncViewModel
@@ -110,7 +110,7 @@ import emberr.shared.generated.resources.settings_unpair_dialog_message_phone
 import emberr.shared.generated.resources.settings_unpair_dialog_title
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.TopBarFadeStyle
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.presentation.shared.LanguageChangeTransition
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -794,7 +794,7 @@ fun SettingsScreen(
             set(java.util.Calendar.MINUTE, minute)
         }
 
-        com.emberr.presentation.shared.components.MinimalTimePickerDialog(
+        com.emberr.presentation.shared.components.reminders.MinimalTimePickerDialog(
             expanded = showTimePicker,
             initialTimestamp = cal.timeInMillis,
             onDismiss = { showTimePicker = false },
@@ -814,7 +814,7 @@ fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                com.emberr.presentation.shared.components.WheelPicker(
+                com.emberr.presentation.shared.components.reminders.WheelPicker(
                     items = days.map(::backupDayLabel),
                     selectedIndex = selectedIndex,
                     onItemSelected = { selectedIndex = it },
@@ -824,7 +824,7 @@ fun SettingsScreen(
         }
 
         if (isDesktopPlatform) {
-            com.emberr.presentation.shared.components.EmberrDesktopMenu(
+            com.emberr.presentation.shared.components.menus.EmberrDesktopMenu(
                 expanded = showDayPicker,
                 onDismissRequest = { showDayPicker = false }
             ) {

@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.ai.models.ModelDownloadProgress
 import com.emberr.domain.ai.models.ModelFileNames
 import com.emberr.presentation.ai.LocalModelUploadState
@@ -37,12 +37,12 @@ import com.emberr.presentation.ai.RagViewModel
 import com.emberr.presentation.ai.text
 import com.emberr.presentation.ai.components.ModelOptionCard
 import com.emberr.presentation.ai.components.UnsupportedHardwareNotice
-import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrTextField
+import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_context_length
 import emberr.shared.generated.resources.ai_context_length_hint

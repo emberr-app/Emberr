@@ -61,11 +61,11 @@ import com.emberr.presentation.settings.home.SettingsSidebarRow
 import com.emberr.presentation.settings.home.SettingsSidebarSections
 import com.emberr.presentation.settings.home.settingsSearchResults
 import com.emberr.presentation.shared.TopBarFadeStyle
-import com.emberr.presentation.shared.components.EmberrSidebarSearchBar
-import com.emberr.presentation.shared.components.TopBarIconButton
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBorder
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.layout.EmberrSidebarSearchBar
+import com.emberr.presentation.shared.components.buttons.TopBarIconButton
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBorder
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.ui.theme.ColorThemePreference
 import com.emberr.ui.theme.ThemePreference
 import com.emberr.ui.theme.FontStylePreference

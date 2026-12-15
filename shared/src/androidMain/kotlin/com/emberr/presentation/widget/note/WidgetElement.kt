@@ -34,7 +34,7 @@ import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.summaryLine
 import com.emberr.domain.model.valueAsText
 import com.emberr.domain.model.withColumnRowsStacked
-import com.emberr.presentation.shared.components.loadShownBookmarkTitle
+import com.emberr.presentation.shared.components.text.loadShownBookmarkTitle
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import com.emberr.presentation.shared.editor.blockViews.callout.nameResource

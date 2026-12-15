@@ -6,11 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.emberr.domain.repository.PropertyRepository
-import com.emberr.presentation.shared.components.EmberrColorSwatch
-import com.emberr.presentation.shared.components.EmberrCustomColorSwatchSavedOnClose
-import com.emberr.presentation.shared.components.EmberrColorSwatchFlowRow
-import com.emberr.presentation.shared.components.label
-import com.emberr.presentation.shared.components.savedCustomColorHexOrNull
+import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatch
+import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatchFlowRow
+import com.emberr.presentation.shared.components.colorpicker.label
+import com.emberr.presentation.shared.components.colorpicker.savedCustomColorHexOrNull
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res

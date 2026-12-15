@@ -4,9 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import com.emberr.domain.model.DEFAULT_PROPERTY_TIME
 import com.emberr.domain.model.PropertyDateRange
-import com.emberr.presentation.shared.components.EmberrSwitch
-import com.emberr.presentation.shared.components.MinimalDatePickerDialog
-import com.emberr.presentation.shared.components.MinimalTimePickerDialog
+import com.emberr.presentation.shared.components.controls.EmberrSwitch
+import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
+import com.emberr.presentation.shared.components.reminders.MinimalTimePickerDialog
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider

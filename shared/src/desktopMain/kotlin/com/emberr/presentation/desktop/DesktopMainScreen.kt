@@ -17,12 +17,12 @@ import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.presentation.LocalCanvasFullScreenOverlay
-import com.emberr.presentation.shared.components.OTHERS_FOLDER_NAME
-import com.emberr.presentation.shared.components.rememberNoteTitleNames
-import com.emberr.presentation.shared.components.shownFolderName
+import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
+import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
+import com.emberr.presentation.shared.components.text.shownFolderName
 import com.emberr.presentation.shared.editor.ViewModelEditorActions
 import com.emberr.presentation.settings.home.SettingsSubPage
-import com.emberr.presentation.shared.components.LocalDesktopSidebarToggle
+import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
@@ -55,7 +55,7 @@ import androidx.compose.ui.layout.positionInWindow
 import com.emberr.domain.reminders.ReminderTarget
 import com.emberr.domain.reminders.ReminderTargetResolver
 import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
-import com.emberr.presentation.shared.components.LocalEmberrBlurSource
+import com.emberr.presentation.shared.components.visuals.LocalEmberrBlurSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.sidebar
 import emberr.shared.generated.resources.desktop_folder

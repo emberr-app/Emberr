@@ -8,7 +8,7 @@ import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
 import com.emberr.domain.repository.NoteRepository
-import com.emberr.presentation.shared.components.loadNoteTitleNames
+import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable

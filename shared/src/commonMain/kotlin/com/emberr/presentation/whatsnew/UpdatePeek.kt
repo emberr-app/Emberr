@@ -35,10 +35,10 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBlur
-import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBlur
+import com.emberr.presentation.shared.components.visuals.emberrBorder
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.whatsnew_see_you_later

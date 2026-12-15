@@ -45,11 +45,11 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.database.LinkableDatabase
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBlur
-import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBlur
+import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.SeparatePaperGrainBox
 import dev.chrisbanes.haze.HazeState

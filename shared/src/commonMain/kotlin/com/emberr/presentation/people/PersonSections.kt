@@ -39,12 +39,12 @@ import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.PersonDetailKind
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.calendar.titleOrUntitled
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.emberrControlContainerColor
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.controls.emberrControlContainerColor
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.highlightBackgroundColor
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.at
 import emberr.shared.generated.resources.calendar_date

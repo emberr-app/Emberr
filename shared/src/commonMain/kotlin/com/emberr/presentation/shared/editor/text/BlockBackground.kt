@@ -12,7 +12,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.backgroundColorNameOrNull
-import com.emberr.presentation.shared.components.savedCustomColorOrNull
+import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.noteHighlightColorFor
 

@@ -19,9 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
-import com.emberr.presentation.shared.components.highContrastBorder
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.visuals.highContrastBorder
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.settings_update_check
 import emberr.shared.generated.resources.settings_update_checking

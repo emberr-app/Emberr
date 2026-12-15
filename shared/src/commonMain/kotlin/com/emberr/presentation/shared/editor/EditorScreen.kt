@@ -121,9 +121,9 @@ import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.idsOfBlocksInsideAToggleOrCallout
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
-import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.editor.blockViews.callout.LocalIsInsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.blockButtonsContentStartOutsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPadding

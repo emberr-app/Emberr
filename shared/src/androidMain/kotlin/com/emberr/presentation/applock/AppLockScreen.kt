@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.lock_keyhole2
 import org.jetbrains.compose.resources.painterResource

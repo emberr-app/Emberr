@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.HintLinesTooltip
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.input.HintLinesTooltip
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import emberr.shared.generated.resources.Res

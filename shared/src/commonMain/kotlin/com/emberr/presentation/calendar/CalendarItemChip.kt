@@ -54,11 +54,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrCheckbox
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
-import com.emberr.presentation.shared.components.readableTextColorOn
-import com.emberr.presentation.shared.components.PersonOption
+import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
+import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.ui.theme.LocalAppIsDark
 import androidx.compose.material3.ExperimentalMaterial3Api
 

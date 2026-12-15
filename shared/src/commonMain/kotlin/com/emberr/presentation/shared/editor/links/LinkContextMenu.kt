@@ -10,9 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.presentation.shared.components.EmberrPopupMenuRow
-import com.emberr.presentation.shared.components.EmberrPopupMenuSurface
-import com.emberr.presentation.shared.components.MenuAtClickPositionProvider
+import com.emberr.presentation.shared.components.menus.EmberrPopupMenuRow
+import com.emberr.presentation.shared.components.menus.EmberrPopupMenuSurface
+import com.emberr.presentation.shared.components.menus.MenuAtClickPositionProvider
 import emberr.shared.generated.resources.editor_call_number
 import emberr.shared.generated.resources.editor_copy_email
 import emberr.shared.generated.resources.editor_copy_link_sentence_case

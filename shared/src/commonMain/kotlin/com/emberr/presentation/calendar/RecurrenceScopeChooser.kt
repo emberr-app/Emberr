@@ -30,9 +30,9 @@ import emberr.shared.generated.resources.calendar_scope_this_task
 import emberr.shared.generated.resources.calendar_which_events
 import emberr.shared.generated.resources.calendar_which_tasks
 import emberr.shared.generated.resources.common_close
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.NoRippleIndicationNodeFactory
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.ExperimentalMaterial3Api

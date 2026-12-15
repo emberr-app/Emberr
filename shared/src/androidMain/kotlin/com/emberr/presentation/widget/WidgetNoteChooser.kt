@@ -52,10 +52,10 @@ import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroupTitle
 import com.emberr.presentation.settings.components.SettingsRowIcon
 import com.emberr.presentation.settings.components.settingsRowSize
-import com.emberr.presentation.shared.components.EmberrSearchTextField
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.shownNoteTitle
-import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.text.shownNoteTitle
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.icons.NoteIconView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource

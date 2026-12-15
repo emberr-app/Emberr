@@ -27,7 +27,7 @@ import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.table.DeviceTableLayoutStore
-import com.emberr.presentation.shared.components.EmberrSwitch
+import com.emberr.presentation.shared.components.controls.EmberrSwitch
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
 import emberr.shared.generated.resources.Res

@@ -1,13 +1,13 @@
 package com.emberr.presentation.shared.editor.blockViews.credentials
 
 import com.emberr.presentation.shared.editor.blockViews.movie.BlockOptionsMenuAnchorInset
-import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.EmberrMobileMenu
-import com.emberr.presentation.shared.components.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.MobileMenuAnchor
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,10 +55,10 @@ import com.emberr.domain.model.CredentialsEdit
 import com.emberr.domain.model.openableLoginUrl
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.LocalSitsOnCard
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.controls.LocalSitsOnCard
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions

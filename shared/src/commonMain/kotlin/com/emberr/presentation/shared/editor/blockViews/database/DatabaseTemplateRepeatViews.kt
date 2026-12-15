@@ -27,7 +27,7 @@ import com.emberr.domain.model.DEFAULT_PROPERTY_TIME
 import com.emberr.domain.model.DatabaseRepeatFrequency
 import com.emberr.domain.model.DatabaseTemplateRepeat
 import com.emberr.domain.model.isoDayNumberToDayOfWeek
-import com.emberr.presentation.shared.components.MinimalTimePickerDialog
+import com.emberr.presentation.shared.components.reminders.MinimalTimePickerDialog
 import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyTime
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res

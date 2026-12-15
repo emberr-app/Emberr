@@ -59,7 +59,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.model.ImageBlock
 import com.emberr.domain.sync.MediaRetryCoordinator
 import com.emberr.domain.util.media.ImageClipboard

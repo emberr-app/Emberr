@@ -5,8 +5,8 @@ import androidx.compose.material.icons.filled.Add
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.people.personDisplayName
-import com.emberr.presentation.shared.components.NoteTitleNames
-import com.emberr.presentation.shared.components.rememberNoteTitleNames
+import com.emberr.presentation.shared.components.text.NoteTitleNames
+import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.doc_text
 import emberr.shared.generated.resources.doc_text_plus

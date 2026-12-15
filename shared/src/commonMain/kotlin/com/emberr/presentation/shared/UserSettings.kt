@@ -11,11 +11,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.EmberrMenuIcon
-import com.emberr.presentation.shared.components.EmberrMobileMenu
-import com.emberr.presentation.shared.components.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.cog
 import emberr.shared.generated.resources.people2

@@ -22,7 +22,7 @@ import com.emberr.domain.canvas.freehand.FreehandInputPoint
 import com.emberr.domain.canvas.freehand.FreehandPoint
 import com.emberr.domain.canvas.freehand.FreehandStrokeOptions
 import com.emberr.domain.canvas.freehand.freehandStroke
-import com.emberr.presentation.shared.components.savedCustomColorOrNull
+import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
 import com.emberr.ui.theme.highlightBackgroundFor
 import kotlin.math.PI
 import kotlin.math.ceil

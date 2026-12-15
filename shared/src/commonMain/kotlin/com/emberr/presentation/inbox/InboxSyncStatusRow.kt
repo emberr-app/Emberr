@@ -35,7 +35,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.formatTimeOfDay
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.sync.text
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res

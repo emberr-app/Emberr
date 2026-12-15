@@ -10,8 +10,8 @@ import com.emberr.domain.people.ContactImportResult
 import com.emberr.domain.people.ContactImporter
 import com.emberr.domain.people.ContactToImport
 import com.emberr.domain.people.PeopleRepository
-import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
-import com.emberr.presentation.shared.components.movedToTrashMessage
+import com.emberr.presentation.shared.components.text.couldNotMoveToTrashMessage
+import com.emberr.presentation.shared.components.text.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.presentation.home.note.NoteEditorViewModel
 import emberr.shared.generated.resources.Res

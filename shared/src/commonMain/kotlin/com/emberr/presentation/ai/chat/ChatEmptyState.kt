@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.Res

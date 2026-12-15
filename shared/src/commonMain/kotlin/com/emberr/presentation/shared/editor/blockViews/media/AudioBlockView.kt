@@ -33,7 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.sync.MediaRetryCoordinator
 import com.emberr.domain.util.media.MediaStorageHelper

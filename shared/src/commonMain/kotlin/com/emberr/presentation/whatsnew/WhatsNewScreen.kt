@@ -54,11 +54,11 @@ import androidx.compose.ui.unit.sp
 import com.emberr.domain.update.LATEST_RELEASE_PAGE_URL
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.emberrBorderColor
-import com.emberr.presentation.shared.components.textWithBoldMarkedParts
-import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.visuals.emberrBorderColor
+import com.emberr.presentation.shared.components.text.textWithBoldMarkedParts
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.editor.centeredWithMaxWidth
 import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.icons.NoteIconView

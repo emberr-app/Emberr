@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.inbox.InboxEntry
 import com.emberr.domain.inbox.InboxReminder
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.archive
 import emberr.shared.generated.resources.inbox

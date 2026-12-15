@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
-import com.emberr.presentation.shared.components.orHighContrastLine
-import com.emberr.presentation.shared.components.shownSpaceName
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
+import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.widgets_choose_a_space
 import emberr.shared.generated.resources.widgets_follow_the_app

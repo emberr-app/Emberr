@@ -50,11 +50,11 @@ import com.emberr.domain.calendar.TASKS_VISIBILITY_KEY
 import com.emberr.domain.calendar.spaceVisibilityKeyFor
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.startOfWeek
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.shownCategoryName
-import com.emberr.presentation.shared.components.shownSpaceName
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.text.shownCategoryName
+import com.emberr.presentation.shared.components.text.shownSpaceName
 import com.emberr.ui.theme.LocalFirstDayOfWeek
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_categories
 import emberr.shared.generated.resources.calendar_next_month

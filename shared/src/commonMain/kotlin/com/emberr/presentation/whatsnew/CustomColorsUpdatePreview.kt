@@ -41,11 +41,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrColorPicker
-import com.emberr.presentation.shared.components.colorOfHex
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBorder
-import com.emberr.presentation.shared.components.hexOfColor
+import com.emberr.presentation.shared.components.colorpicker.EmberrColorPicker
+import com.emberr.presentation.shared.components.colorpicker.colorOfHex
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBorder
+import com.emberr.presentation.shared.components.colorpicker.hexOfColor
 import com.emberr.presentation.shared.editor.selection.colorMenuItem
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData

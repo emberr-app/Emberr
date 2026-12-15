@@ -16,11 +16,11 @@ import com.emberr.data.local.prefs.SyncConstants
 import com.emberr.domain.util.system.restartApplication
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import kotlinx.coroutines.launch
-import com.emberr.presentation.shared.components.EmberrSlider
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
-import com.emberr.presentation.shared.components.emberrControlContainerColor
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.controls.EmberrSlider
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.controls.emberrControlContainerColor
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.settings_auto_hide_title_bar
 import emberr.shared.generated.resources.settings_auto_hide_title_bar_hint

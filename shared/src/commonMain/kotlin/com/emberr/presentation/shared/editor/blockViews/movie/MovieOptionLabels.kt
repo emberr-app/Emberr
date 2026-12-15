@@ -8,7 +8,7 @@ import com.emberr.domain.model.WatchlistFilterField
 import com.emberr.domain.model.WatchlistSortKey
 import com.emberr.domain.model.WatchlistView
 import com.emberr.domain.model.WatchlistViewSettings
-import com.emberr.presentation.shared.components.shownViewName
+import com.emberr.presentation.shared.components.text.shownViewName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.movie_date_added
 import emberr.shared.generated.resources.movie_filter_condition_after

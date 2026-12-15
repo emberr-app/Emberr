@@ -1,6 +1,6 @@
 package com.emberr.presentation.shared.editor.selection
 
-import com.emberr.presentation.shared.components.MobileMenuPressClaim
+import com.emberr.presentation.shared.components.menus.MobileMenuPressClaim
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown

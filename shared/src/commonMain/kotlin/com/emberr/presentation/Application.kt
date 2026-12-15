@@ -46,10 +46,10 @@ import com.emberr.presentation.settings.home.SettingsSection
 import com.emberr.presentation.settings.home.settingsSectionNamed
 import com.emberr.presentation.onboarding.OnboardingScreen
 import com.emberr.presentation.shared.TopBarFadeStyle
-import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.LocalEmberrBlurSource
-import com.emberr.presentation.shared.components.isBlurFallbackForced
-import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
+import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.components.visuals.LocalEmberrBlurSource
+import com.emberr.presentation.shared.components.visuals.isBlurFallbackForced
+import com.emberr.presentation.shared.components.layout.rememberShrinkOnScrollState
 import com.emberr.presentation.trash.TrashScreen
 import com.emberr.presentation.inbox.InboxScreen
 import com.emberr.domain.inbox.InboxSyncStatus

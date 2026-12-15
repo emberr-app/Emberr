@@ -52,7 +52,7 @@ import com.emberr.presentation.LocalCanvasFullScreenOverlay
 import com.emberr.presentation.LocalImageOverlay
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.canvas.CanvasViewModel
-import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt

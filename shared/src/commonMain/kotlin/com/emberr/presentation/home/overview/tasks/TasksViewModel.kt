@@ -22,8 +22,8 @@ import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.reminders.scheduleTaskReminder
-import com.emberr.presentation.shared.components.loadNoteTitleNames
-import com.emberr.presentation.shared.components.loadShownSpaceName
+import com.emberr.presentation.shared.components.text.loadNoteTitleNames
+import com.emberr.presentation.shared.components.text.loadShownSpaceName
 import com.emberr.presentation.shared.editor.FocusRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

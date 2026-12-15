@@ -43,7 +43,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.shownNoteTitle
+import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
