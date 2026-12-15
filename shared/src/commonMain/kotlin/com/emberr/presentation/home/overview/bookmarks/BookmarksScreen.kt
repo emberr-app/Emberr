@@ -1,3 +1,4 @@
+// Overview screen listing saved links from all notes, grouped by month and filtered by category.
 package com.emberr.presentation.home.overview.bookmarks
 
 import androidx.compose.animation.*
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.domain.model.BookmarkBlock
@@ -264,7 +266,7 @@ fun BookmarksScreen(
                             Text(
                                 stringResource(Res.string.overview_bookmarks_empty),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = EmptyStateTextColor
                             )
                         }
                     }

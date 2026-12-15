@@ -1,3 +1,4 @@
+// Overview screen listing tasks from all notes, with completed tasks shown or hidden.
 package com.emberr.presentation.home.overview.tasks
 
 import androidx.compose.foundation.background
@@ -16,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.CredentialsEdit
+import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
@@ -229,7 +231,7 @@ fun TasksScreen(
                                 Text(
                                     text = if (isShowingCompleted) stringResource(Res.string.overview_tasks_none_completed) else stringResource(Res.string.overview_tasks_all_caught_up),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = EmptyStateTextColor
                                 )
                             }
                         }

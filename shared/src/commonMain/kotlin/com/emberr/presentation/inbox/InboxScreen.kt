@@ -1,3 +1,4 @@
+// Inbox screen and desktop side panel: update, sync status and reminder rows, filters and the empty state.
 package com.emberr.presentation.inbox
 
 import androidx.compose.foundation.background
@@ -63,6 +64,7 @@ import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.buttons.PlainIconButton
+import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.presentation.shared.components.layout.TopHeaderTitlePlacement
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
@@ -169,6 +171,7 @@ private fun inboxMenuActions(unarchivedEntries: List<InboxEntry>, viewModel: Inb
     return actions
 }
 
+/** Inbox list with filters and actions, shown full screen or as the desktop side panel. */
 @Composable
 fun InboxScreen(
     onNavigateBack: () -> Unit,
@@ -292,12 +295,9 @@ fun InboxScreen(
 
             if (inbox != null && shown.isEmpty) {
                 item(key = "empty") {
-                    Text(
+                    EmptyInboxMessage(
                         text = stringResource(if (selectedFilter == InboxFilter.ARCHIVED) Res.string.inbox_nothing_archived else Res.string.inbox_caught_up),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.fillMaxWidth().padding(top = 48.dp),
-                        textAlign = TextAlign.Center
+                        modifier = Modifier.fillParentMaxSize()
                     )
                 }
             }
@@ -457,6 +457,19 @@ private fun SectionHeader(title: String) {
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
         modifier = Modifier.padding(start = 4.dp, top = 28.dp, bottom = 4.dp)
     )
+}
+
+/** Muted message centred in the space it is given, shown when the inbox has no rows. */
+@Composable
+private fun EmptyInboxMessage(text: String, modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = EmptyStateTextColor,
+            textAlign = TextAlign.Center
+        )
+    }
 }
 
 @Composable
