@@ -1,3 +1,4 @@
+// Overview screen showing images saved in all notes, grouped by month.
 package com.emberr.presentation.home.overview.images
 
 import androidx.compose.foundation.background
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
+import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.domain.model.ImageBlock
@@ -161,7 +163,7 @@ fun ImagesScreen(
                             Text(
                                 stringResource(Res.string.overview_images_empty),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = EmptyStateTextColor
                             )
                         }
                     }

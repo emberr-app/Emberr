@@ -1,3 +1,4 @@
+// Overview screen listing documents attached in all notes, grouped by month.
 package com.emberr.presentation.home.overview.documents
 
 import androidx.compose.foundation.background
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.domain.model.DocumentBlock
@@ -159,7 +161,7 @@ fun DocumentsScreen(
                             Text(
                                 stringResource(Res.string.overview_documents_empty),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = EmptyStateTextColor
                             )
                         }
                     }
