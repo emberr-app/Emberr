@@ -1,3 +1,4 @@
+// Settings section lists: the home page section cards, and the desktop sidebar rows and search results.
 package com.emberr.presentation.settings.home
 
 import androidx.compose.foundation.background
@@ -22,14 +23,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.settings.components.SettingsActionRow
+import com.emberr.presentation.settings.components.SettingsCardCornerRadius
 import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
+import com.emberr.presentation.settings.components.settingsCardColor
 
-private val SidebarRowShape = RoundedCornerShape(10.dp)
+private val SidebarRowShape = RoundedCornerShape(SettingsCardCornerRadius)
 
 @Composable
 internal fun SettingsSectionCards(onSectionClick: (SettingsSection) -> Unit) {
@@ -100,7 +102,7 @@ internal fun SettingsSidebarLinkRow(title: String, isSelected: Boolean, onClick:
         modifier = Modifier
             .fillMaxWidth()
             .clip(SidebarRowShape)
-            .background(if (isSelected) SelectedOptionBackground else Color.Transparent)
+            .background(if (isSelected) settingsCardColor() else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 9.dp)
     )
@@ -120,7 +122,7 @@ internal fun SettingsSidebarRow(
             .fillMaxWidth()
             .height(48.dp)
             .clip(SidebarRowShape)
-            .background(if (isSelected) SelectedOptionBackground else Color.Transparent)
+            .background(if (isSelected) settingsCardColor() else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically

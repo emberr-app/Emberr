@@ -1,3 +1,4 @@
+// Split view on desktop: several panes side by side, their dividers, drop zones and saved layout.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.core.animateDp
@@ -112,17 +113,6 @@ private val SPLIT_DROP_ZONE_SHAPE = RoundedCornerShape(16.dp)
 private const val SAVED_SPLIT_PREFIX = "SPLIT:"
 private const val SAVED_SPLIT_SEPARATOR = "|"
 private const val SAVED_FRACTION_SEPARATOR = ","
-
-private val settingsScreenPanes = setOf(
-    DetailPane.Settings,
-    DetailPane.SelfHostSetup,
-    DetailPane.EmberrCloud,
-    DetailPane.About,
-    DetailPane.ColorTheme,
-    DetailPane.ImportNotes,
-    DetailPane.OpenSourceLicenses,
-    DetailPane.ThirdPartyServices
-)
 
 sealed interface SplitDropTarget {
     data class ReplacePane(val index: Int) : SplitDropTarget
@@ -387,13 +377,11 @@ private fun fractionsRespectingMinimum(fractions: List<Float>, minimumFraction: 
 
 private fun DetailPane.isSameScreenAs(other: DetailPane): Boolean = when {
     this is DetailPane.Daily && other is DetailPane.Daily -> true
-    this in settingsScreenPanes && other in settingsScreenPanes -> true
     else -> this == other
 }
 
 private fun DetailPane?.screenKey(): Any? = when {
     this is DetailPane.Daily -> "daily"
-    this in settingsScreenPanes -> "settings"
     else -> this
 }
 

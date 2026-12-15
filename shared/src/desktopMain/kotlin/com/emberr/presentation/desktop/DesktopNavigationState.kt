@@ -1,3 +1,4 @@
+// Desktop navigation: which panes are open on the right, and whether the Settings dialog is showing.
 package com.emberr.presentation.desktop
 
 import androidx.compose.runtime.Composable
@@ -10,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.domain.util.system.isDebugBuild
+import com.emberr.presentation.settings.home.SettingsSubPage
 import kotlinx.datetime.LocalDate
 
 @Stable
@@ -23,6 +26,10 @@ internal class DesktopNavigationState(
     var isDailyNotesEnabled by mutableStateOf(isDailyNotesEnabled)
     var selectedDailyDate by mutableStateOf(selectedDailyDate)
     var isPeeking by mutableStateOf(false)
+    var isSettingsOpen by mutableStateOf(false)
+        private set
+    var settingsSubPage by mutableStateOf<SettingsSubPage?>(null)
+        private set
     private var focusedPane: DetailPane? by splitState::focusedPane
     private var paneUnderWhatsNew by mutableStateOf<DetailPane?>(null)
     private var hasRestored = false
@@ -75,7 +82,27 @@ internal class DesktopNavigationState(
         }
     }
 
+    /** Opens the Settings dialog on its home page or on the given sub-page. */
+    fun openSettings(subPage: SettingsSubPage? = null) {
+        showSettingsSubPage(subPage)
+        isSettingsOpen = true
+        isPeeking = false
+    }
+
+    /** Switches the open Settings dialog to a sub-page, or to its home page when null; Emberr Cloud only exists in debug builds. */
+    fun showSettingsSubPage(subPage: SettingsSubPage?) {
+        val isHiddenCloudPage = subPage == SettingsSubPage.EMBERR_CLOUD && !isDebugBuild
+        settingsSubPage = if (isHiddenCloudPage) null else subPage
+    }
+
+    /** Hides the Settings dialog. */
+    fun closeSettings() {
+        isSettingsOpen = false
+    }
+
+    /** Closes the Settings dialog and shows What's New in place of the focused pane. */
     fun openWhatsNew() {
+        isSettingsOpen = false
         if (focusedPane != DetailPane.WhatsNew) {
             paneUnderWhatsNew = focusedPane
             focusedPane = DetailPane.WhatsNew
@@ -89,9 +116,15 @@ internal class DesktopNavigationState(
         else closePane(DetailPane.WhatsNew)
     }
 
+    /** Steps the Settings dialog back to the parent of the open sub-page. */
     fun goBackFromSettingsSubPage() {
-        val openSubPage = focusedPane.settingsSubPage() ?: return
-        focusedPane = openSubPage.parentPage.toDetailPane()
+        val openSubPage = settingsSubPage ?: return
+        settingsSubPage = openSubPage.parentPage
+    }
+
+    /** Escape steps back one Settings sub-page, then closes the Settings dialog. */
+    fun goBackOrCloseSettings() {
+        if (settingsSubPage != null) goBackFromSettingsSubPage() else closeSettings()
     }
 
     fun saveOpenedState() {
@@ -158,10 +191,13 @@ internal fun rememberDesktopNavigationState(
         if (isSidebarVisible) navigation.isPeeking = false
     }
 
+    // Routes Escape to the Settings dialog first, then to What's New.
     LaunchedEffect(Unit) {
         DesktopEscapeKeyBus.presses.collect {
-            if (splitState.focusedPane == DetailPane.WhatsNew) navigation.closeWhatsNew()
-            else navigation.goBackFromSettingsSubPage()
+            when {
+                navigation.isSettingsOpen -> navigation.goBackOrCloseSettings()
+                splitState.focusedPane == DetailPane.WhatsNew -> navigation.closeWhatsNew()
+            }
         }
     }
 

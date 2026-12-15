@@ -1,3 +1,4 @@
+// Desktop left sidebar with search, spaces, folders and the app menu.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.animateColorAsState
@@ -221,7 +222,7 @@ internal fun DesktopSidebarPanel(
             expanded = showSettingsMenu,
             onDismiss = { showSettingsMenu = false },
             onNavigateToPeople = { showSettingsMenu = false; navigation.showPane(DetailPane.People) },
-            onNavigateToSettings = { showSettingsMenu = false; navigation.showPane(DetailPane.Settings) },
+            onNavigateToSettings = { showSettingsMenu = false; navigation.openSettings() },
             onNavigateToProperties = { showSettingsMenu = false; navigation.showPane(DetailPane.Properties) },
             onNavigateToTrash = { showSettingsMenu = false; navigation.showPane(DetailPane.Trash) }
         )

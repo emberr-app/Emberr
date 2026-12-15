@@ -1,3 +1,4 @@
+// Shared building blocks for settings screens: group cards, rows, switches and option pickers.
 package com.emberr.presentation.settings.components
 
 import androidx.compose.foundation.background
@@ -38,11 +39,20 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.home.overview.label
 
-internal val SettingsCardCornerRadius = 18.dp
+private val DesktopSettingsCardCornerRadius = 12.dp
+private val PhoneSettingsCardCornerRadius = 18.dp
+internal val SettingsCardCornerRadius = if (isDesktopPlatform) DesktopSettingsCardCornerRadius else PhoneSettingsCardCornerRadius
 private val SettingsCardShape = RoundedCornerShape(SettingsCardCornerRadius)
 private val SegmentedOptionsPadding = 6.dp
 internal val SettingsRowMinHeight = 60.dp
 private val SettingsRowSidePadding = 16.dp
+
+/** Card color a screen sets for the settings cards inside it; null falls back to the surface color. */
+val LocalSettingsCardColor = staticCompositionLocalOf<Color?> { null }
+
+/** Color of a settings card: the one set through LocalSettingsCardColor, or the surface color. */
+@Composable
+fun settingsCardColor(): Color = LocalSettingsCardColor.current ?: MaterialTheme.colorScheme.surface
 
 @Composable
 internal fun SettingsDivider() {
@@ -55,7 +65,7 @@ internal fun SettingsDivider() {
 @Composable
 fun SettingsGroup(
     title: String?,
-    cardColor: Color = MaterialTheme.colorScheme.surface,
+    cardColor: Color = settingsCardColor(),
     topPadding: Dp = 22.dp,
     footnote: String? = null,
     content: @Composable ColumnScope.() -> Unit

@@ -1,3 +1,4 @@
+// Picks and shows the screen for one right-side pane on desktop.
 package com.emberr.presentation.desktop
 
 import androidx.compose.foundation.layout.Box
@@ -19,12 +20,10 @@ import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.data.local.room.entity.NoteKind
-import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.reminders.ReminderClickBus
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.util.export.MarkdownExport
-import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.presentation.calendar.CalendarScreen
 import com.emberr.presentation.daily.DailyEditorPane
 import com.emberr.presentation.daily.DailyEditorViewModel
@@ -39,12 +38,10 @@ import com.emberr.presentation.home.overview.images.ImagesViewModel
 import com.emberr.presentation.home.overview.tasks.TasksScreen
 import com.emberr.presentation.people.PeopleScreen
 import com.emberr.presentation.properties.PropertiesScreen
-import com.emberr.presentation.settings.SettingsScreen
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleButton
 import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
 import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
-import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.presentation.trash.TrashScreen
 import com.emberr.presentation.whatsnew.WhatsNewScreen
 import dev.chrisbanes.haze.HazeState
@@ -61,7 +58,6 @@ internal fun DesktopDetailPane(
     isSidebarVisible: Boolean,
     isUpdatePeekShowing: Boolean,
     dailyViewModel: DailyEditorViewModel,
-    syncViewModel: SyncViewModel,
     noteRepository: NoteRepository,
     navigation: DesktopNavigationState,
     onSelectionModeChange: (Boolean) -> Unit,
@@ -70,9 +66,7 @@ internal fun DesktopDetailPane(
     onPickDocument: (onPathSelected: (String) -> Unit) -> Unit,
     onOpenFile: (filePath: String, mimeType: String) -> Unit,
     onExportMarkdown: (MarkdownExport) -> Unit,
-    onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit,
-    onExportBackup: (choice: BackupContentChoice) -> Unit,
-    onExportMarkdownVault: (spaceIds: Set<String>) -> Unit
+    onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit
 ) {
     when (pane) {
         null -> Box(Modifier.fillMaxSize()) {
@@ -123,37 +117,6 @@ internal fun DesktopDetailPane(
                     hideWordCount = isUpdatePeekShowing
                 )
                 null -> Box(Modifier.fillMaxSize())
-            }
-        }
-        DetailPane.Settings,
-        DetailPane.SelfHostSetup,
-        DetailPane.EmberrCloud,
-        DetailPane.About,
-        DetailPane.ColorTheme,
-        DetailPane.ImportNotes,
-        DetailPane.OpenSourceLicenses,
-        DetailPane.ThirdPartyServices -> key("settings") {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .onPointerEvent(PointerEventType.Press) { event ->
-                        if (event.buttons.isBackPressed) navigation.goBackFromSettingsSubPage()
-                    }
-            ) {
-                SettingsScreen(
-                    onNavigateBack = navigation::closeFocusedPane,
-                    onExportReady = onExportBackup,
-                    onExportMarkdownVaultReady = onExportMarkdownVault,
-                    onNavigateToSelfHostSetup = { navigation.showPane(DetailPane.SelfHostSetup) },
-                    onNavigateToEmberrCloud = { if (isDebugBuild) navigation.showPane(DetailPane.EmberrCloud) },
-                    onNavigateToAbout = { navigation.showPane(DetailPane.About) },
-                    onNavigateToImportNotes = { navigation.showPane(DetailPane.ImportNotes) },
-                    onNavigateToColorThemeSettings = { navigation.showPane(DetailPane.ColorTheme) },
-                    onOpenWhatsNew = navigation::openWhatsNew,
-                    desktopSubPage = pane.settingsSubPage(),
-                    onDesktopSubPageChange = { page -> navigation.showPane(page.toDetailPane()) },
-                    syncViewModel = syncViewModel
-                )
             }
         }
         DetailPane.Trash -> key("trash") {

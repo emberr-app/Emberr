@@ -1,3 +1,4 @@
+// Sync settings section: picking the sync method, the network LAN sync uses, and the LAN sync rows.
 package com.emberr.presentation.settings.sync
 
 import androidx.compose.foundation.layout.*
@@ -51,6 +52,7 @@ import com.emberr.presentation.settings.components.SettingsRowMinHeight
 import com.emberr.presentation.settings.components.SettingsRowTitle
 import com.emberr.presentation.settings.components.SettingsSegmentedOptions
 import com.emberr.presentation.settings.components.SettingsWarningNotice
+import com.emberr.presentation.settings.components.settingsCardColor
 
 private val SyncNetworkLabels = listOf(
     SelfHostSyncNetwork.WIFI_AND_MOBILE_DATA to Res.string.settings_sync_network_both,
@@ -185,7 +187,7 @@ private fun SyncNetworkSettings(
             selectedOption = syncNetwork,
             optionLabel = { network -> stringResource(SyncNetworkLabels.first { it.first == network }.second) },
             onOptionSelected = onSyncNetworkSelected,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = settingsCardColor(),
             cornerRadius = SettingsCardCornerRadius,
             modifier = Modifier.height(SettingsRowMinHeight)
         )
