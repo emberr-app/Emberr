@@ -1,3 +1,4 @@
+// Note editor screen with its top bar, menus, sheets and linked-note panel.
 package com.emberr.presentation.home.note
 
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
@@ -192,6 +193,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.common_back
+import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.common_untitled
 import emberr.shared.generated.resources.note_align_center
 import emberr.shared.generated.resources.note_align_justify
@@ -262,6 +264,8 @@ fun NoteScreen(
     onOpenFile: (filePath: String, mimeType: String) -> Unit = { _, _ -> },
     onNavigateToEditor: (String) -> Unit = {},
     showBackButton: Boolean = true,
+    backIcon: Painter? = null,
+    backLabel: String? = null,
     isStickyNote: Boolean = false,
     onExportMarkdown: (MarkdownExport) -> Unit = {},
     onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit = { _, _, _ -> },
@@ -773,7 +777,9 @@ fun NoteScreen(
                     ),
                     showBackButton = showBackButton,
                     reserveBackButtonSpace = false,
-                    backTooltip = stringResource(Res.string.common_back),
+                    backIcon = backIcon ?: painterResource(Res.drawable.chevron_left),
+                    backContentDescription = backLabel ?: stringResource(Res.string.common_back),
+                    backTooltip = backLabel ?: stringResource(Res.string.common_back),
                     onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                     onBackClick = {
                         if (isSelectionMode) {
