@@ -114,12 +114,14 @@ private fun SwipeRowActions(swipeRightAction: RowAction?, swipeLeftAction: RowAc
         SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, positionalThreshold = { totalDistance -> totalDistance * SWIPE_ACTION_FRACTION })
     }
     val scope = rememberCoroutineScope()
+    // onDismiss below is created once, so it reads the newest actions through these instead of stale copies.
     val latestSwipeRightAction by rememberUpdatedState(swipeRightAction)
     val latestSwipeLeftAction by rememberUpdatedState(swipeLeftAction)
     val onDismiss: (SwipeToDismissBoxValue) -> Unit = remember {
         { direction ->
             if (direction == SwipeToDismissBoxValue.StartToEnd) {
                 latestSwipeRightAction?.onClick?.invoke()
+                // Read or unread doesn't always remove the row, so slide it back into place.
                 scope.launch { swipeState.reset() }
             } else {
                 latestSwipeLeftAction.onClick()
@@ -158,6 +160,7 @@ private fun SwipeRowActions(swipeRightAction: RowAction?, swipeLeftAction: RowAc
     }
 }
 
+// Widens the row past the list's side padding so the swipe color reaches both screen edges.
 private fun Modifier.stretchIntoSidePadding(sidePadding: Dp): Modifier = layout { measurable, constraints ->
     val sidePaddingPx = sidePadding.roundToPx()
     val stretchedWidth = constraints.maxWidth + sidePaddingPx * 2
@@ -195,7 +198,9 @@ internal fun InboxRow(
         modifier = Modifier.hoverable(hoverInteractionSource),
         trailing = if (showsTrailing) {
             {
+                // Keeps room for the hover buttons, so the title doesn't jump when they appear.
                 Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.widthIn(min = hoverActionsWidth)) {
+                    // Hidden instead of removed while hovering, so the row keeps the same width.
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -216,6 +221,7 @@ internal fun InboxRow(
                     if (showsHoverActions) {
                         Box(
                             contentAlignment = Alignment.CenterEnd,
+                            // Sits on top of the hidden time text and may grow wider than it, pinned to the right edge.
                             modifier = Modifier
                                 .matchParentSize()
                                 .wrapContentSize(align = Alignment.CenterEnd, unbounded = true)

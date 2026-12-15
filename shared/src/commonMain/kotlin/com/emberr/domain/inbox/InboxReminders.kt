@@ -52,15 +52,22 @@ fun remindersThatWentOff(
         birthdays.map { birthday -> birthdayReminderOf(birthday, birthdayReminderMinuteOfDay, timeZone) }
     }
     return (calendarItemReminders + birthdayReminders)
-        .filter { reminder -> reminder.timestamp in (afterMillis + 1)..nowMillis }
+        .filter { reminder -> reminder.timestamp > afterMillis && reminder.timestamp <= nowMillis }
         .sortedByDescending { reminder -> reminder.timestamp }
 }
 
 fun remindersComingUpToday(calendarItems: List<CalendarItem>, today: LocalDate, nowMillis: Long, timeZone: TimeZone): List<InboxReminder.OfCalendarItem> =
     calendarItems
         .flatMap { item -> remindersOf(item, timeZone) }
-        .filter { reminder -> reminder.shownDate == today && (!reminder.ringsAtItsTime || reminder.timestamp > nowMillis) }
-        .sortedWith(compareBy({ reminder -> reminder.item.allDay == null }, { reminder -> reminder.timestamp }))
+        .filter { reminder -> reminder.shownDate == today && reminder.hasNotRungBy(nowMillis) }
+        .sortedWith(allDayFirstThenByTime)
+
+private val allDayFirstThenByTime: Comparator<InboxReminder.OfCalendarItem> =
+    compareBy<InboxReminder.OfCalendarItem> { reminder -> if (reminder.item.allDay != null) 0 else 1 }
+        .thenBy { reminder -> reminder.timestamp }
+
+private fun InboxReminder.OfCalendarItem.hasNotRungBy(nowMillis: Long): Boolean =
+    !ringsAtItsTime || timestamp > nowMillis
 
 fun CalendarItem.isPastDue(nowMillis: Long, today: LocalDate): Boolean = when {
     allDay != null -> lastShownDate() < today
