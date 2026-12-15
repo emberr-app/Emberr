@@ -265,9 +265,44 @@ val sharedModule = module {
     }
 
     single {
+        com.emberr.domain.people.BirthdayReminderSettingsRepository(
+            birthdayReminderSettingsDao = get(),
+            settingsManager = get(),
+            appScope = get(named("AppScope"))
+        )
+    }
+
+    single {
+        com.emberr.domain.inbox.InboxRepository(
+            calendarItemsSource = get(),
+            peopleRepository = get(),
+            birthdayReminderSettingsRepository = get(),
+            inboxItemStateStore = get(),
+            appScope = get(named("AppScope"))
+        )
+    }
+
+    single {
+        com.emberr.domain.inbox.InboxItemStateStore(
+            inboxItemStateDao = get()
+        )
+    }
+
+    single {
+        com.emberr.domain.inbox.InboxSyncStatuses(
+            lanSyncRunner = get(),
+            syncPairingState = get(),
+            selfHostSyncEngine = get(),
+            selfHostConnectionState = get(),
+            appScope = get(named("AppScope"))
+        )
+    }
+
+    single {
         com.emberr.domain.people.BirthdayReminderScheduler(
             peopleRepository = get(),
             settingsManager = get(),
+            birthdayReminderSettingsRepository = get(),
             reminderScheduler = get(),
             appScope = get(named("AppScope"))
         )
@@ -547,6 +582,15 @@ val sharedModule = module {
     }
 
     viewModel { TrashViewModel(repository = get(), noteSearchRepository = get()) }
+    viewModel {
+        com.emberr.presentation.inbox.InboxViewModel(
+            inboxRepository = get(),
+            inboxSyncStatuses = get(),
+            inboxItemStateStore = get(),
+            lanSyncRunner = get(),
+            selfHostSyncScheduler = get()
+        )
+    }
     viewModel { SearchViewModel(repository = get(), noteSearchRepository = get(), peopleRepository = get(), calendarItemsSource = get(), activeSpaceStore = get(), settingsManager = get()) }
     viewModel {
         com.emberr.presentation.space.SpaceViewModel(
@@ -632,7 +676,8 @@ val sharedModule = module {
             taskToEventConverter = get(),
             settingsManager = get(),
             spaceRepository = get(),
-            peopleRepository = get()
+            peopleRepository = get(),
+            birthdayReminderSettingsRepository = get()
         )
     }
     viewModel {
@@ -694,7 +739,9 @@ val sharedModule = module {
             syncNetworkRule = get(),
             credentialVault = get(),
             calendarEventRepository = get(),
-            taskToEventConverter = get()
+            taskToEventConverter = get(),
+            inboxItemStateStore = get(),
+            birthdayReminderSettingsRepository = get()
         )
     }
     single {
@@ -795,7 +842,9 @@ val sharedModule = module {
             aiSettingsRepository = get(),
             bookmarkCategoryOrderStore = get(),
             favoriteNoteOrderStore = get(),
-            spaceRepository = get()
+            spaceRepository = get(),
+            inboxItemStateStore = get(),
+            birthdayReminderSettingsRepository = get()
         )
     }
     single {
@@ -844,7 +893,9 @@ val sharedModule = module {
             customPropertyDao = get(),
             taskOccurrenceChangeDao = get(),
             blockDao = get(),
-            calendarEventRepository = get()
+            calendarEventRepository = get(),
+            inboxItemStateStore = get(),
+            birthdayReminderSettingsRepository = get()
         )
     }
     single {

@@ -15,7 +15,11 @@ import com.emberr.data.local.room.dao.SelfHostDeletedNoteDao
 import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
+import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.CategoryEntity
+import com.emberr.data.local.room.entity.InboxItemStateEntity
+import com.emberr.domain.inbox.InboxItemStateStore
+import com.emberr.domain.people.BirthdayReminderSettingsRepository
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.ChatSessionEntity
@@ -50,7 +54,9 @@ import com.emberr.domain.selfhost.merge.NoteMergeHelper
 import com.emberr.domain.sync.merge.basesByBlockId
 import com.emberr.domain.sync.merge.rememberBlocksBothSidesHave
 import com.emberr.domain.selfhost.merge.mergeApiConfig
+import com.emberr.domain.selfhost.merge.mergeBirthdayReminderSettings
 import com.emberr.domain.selfhost.merge.mergeCategories
+import com.emberr.domain.selfhost.merge.mergeInboxItemStates
 import com.emberr.domain.selfhost.merge.mergeCustomProperties
 import com.emberr.domain.selfhost.merge.mergeTaskOccurrenceChanges
 import com.emberr.domain.selfhost.merge.mergeFolders
@@ -92,6 +98,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -102,6 +109,7 @@ import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import okio.ByteString.Companion.encodeUtf8
@@ -162,7 +170,9 @@ class SelfHostSyncEngine(
     private val syncNetworkRule: SyncNetworkRule,
     private val credentialVault: CredentialVault,
     private val calendarEventRepository: CalendarEventRepository,
-    private val taskToEventConverter: TaskToEventConverter
+    private val taskToEventConverter: TaskToEventConverter,
+    private val inboxItemStateStore: InboxItemStateStore,
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
 ) {
 
     private val database by lazyDatabase
@@ -188,6 +198,14 @@ class SelfHostSyncEngine(
     private val _imageSyncProgress = MutableStateFlow<SelfHostSyncProgress?>(null)
     val imageSyncProgress: StateFlow<SelfHostSyncProgress?> = _imageSyncProgress.asStateFlow()
 
+    private val _lastSyncedAtMillis = MutableStateFlow(settingsManager.getSelfHostLastSyncTimestamp())
+    val lastSyncedAtMillis: StateFlow<Long> = _lastSyncedAtMillis.asStateFlow()
+
+    private val lastTextSyncProblem = MutableStateFlow<SelfHostSyncResult?>(null)
+    private val lastMediaSyncProblem = MutableStateFlow<SelfHostSyncResult?>(null)
+    val lastSyncProblem: Flow<SelfHostSyncResult?> =
+        combine(lastTextSyncProblem, lastMediaSyncProblem) { textProblem, mediaProblem -> textProblem ?: mediaProblem }
+
     @Volatile
     var isPausedUntilAppRestart = false
         private set
@@ -208,7 +226,9 @@ class SelfHostSyncEngine(
             WebDavSyncPaths.API_CONFIGS_FILE,
             WebDavSyncPaths.BOOKMARK_CATEGORY_ORDER_FILE,
             WebDavSyncPaths.FAVORITE_NOTE_ORDER_FILE,
-            WebDavSyncPaths.CREDENTIAL_KEYS_FILE
+            WebDavSyncPaths.CREDENTIAL_KEYS_FILE,
+            WebDavSyncPaths.INBOX_ITEM_STATES_FILE,
+            WebDavSyncPaths.BIRTHDAY_REMINDER_SETTINGS_FILE
         )
     }
 
@@ -237,7 +257,7 @@ class SelfHostSyncEngine(
             } finally {
                 textSyncMutex.unlock()
             }
-        }
+        }.also { result -> rememberProblemOf(result, lastTextSyncProblem) }
     }
 
     suspend fun runSyncAfterAnyRunningOne(): SelfHostSyncResult {
@@ -247,6 +267,7 @@ class SelfHostSyncEngine(
             return SelfHostSyncResult.WaitingForAllowedNetwork
         }
         return runAsCancellablePass { textSyncMutex.withLock { runSyncLocked() } }
+            .also { result -> rememberProblemOf(result, lastTextSyncProblem) }
     }
 
     suspend fun forgetServerSyncProgress() = textSyncMutex.withLock {
@@ -254,6 +275,7 @@ class SelfHostSyncEngine(
         lastSeenManifest = null
         noteDao.forgetSelfHostSyncProgressForAllNotes()
         settingsManager.saveSelfHostLastSyncTimestamp(0L)
+        _lastSyncedAtMillis.value = 0L
         settingsManager.saveSelfHostSupportsETags(null)
         settingsManager.saveSelfHostManifestEtag(null)
     }
@@ -278,7 +300,7 @@ class SelfHostSyncEngine(
             } finally {
                 mediaSyncMutex.unlock()
             }
-        }
+        }.also { result -> rememberProblemOf(result, lastMediaSyncProblem) }
     }
 
     suspend fun syncMediaAfterAnyRunningOne(): SelfHostSyncResult {
@@ -288,6 +310,7 @@ class SelfHostSyncEngine(
             return SelfHostSyncResult.WaitingForAllowedNetwork
         }
         return runAsCancellablePass { mediaSyncMutex.withLock { syncMediaLocked() } }
+            .also { result -> rememberProblemOf(result, lastMediaSyncProblem) }
     }
 
     fun pauseUntilAppRestart() {
@@ -302,6 +325,14 @@ class SelfHostSyncEngine(
     fun stopRunningSync() {
         SelfHostSyncLog.d("Stopping every running sync pass")
         syncPassScope.coroutineContext.cancelChildren()
+    }
+
+    private fun rememberProblemOf(result: SelfHostSyncResult, lastProblem: MutableStateFlow<SelfHostSyncResult?>) {
+        when (result) {
+            is SelfHostSyncResult.Failure -> lastProblem.value = result
+            is SelfHostSyncResult.Success -> lastProblem.value = result.takeIf { it.notesNotSynced > 0 }
+            else -> Unit
+        }
     }
 
     private suspend fun runAsCancellablePass(pass: suspend () -> SelfHostSyncResult): SelfHostSyncResult {
@@ -861,6 +892,12 @@ class SelfHostSyncEngine(
             if (withSyncLock { reconcileFavoriteNoteOrder() } == null) {
                 SelfHostSyncLog.d("TextSync: favorite note order skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
             }
+            if (withSyncLock { reconcileInboxItemStates() } == null) {
+                SelfHostSyncLog.d("TextSync: inbox item states skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
+            }
+            if (withSyncLock { reconcileBirthdayReminderSettings() } == null) {
+                SelfHostSyncLog.d("TextSync: birthday reminder settings skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
+            }
             val chatSessionEntries = withSyncLock { reconcileChatSessions(manifest) } ?: run {
                 SelfHostSyncLog.d("TextSync: chat sessions skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
                 manifest.entries.filter { it.entryType == SelfHostEntryType.CHAT_SESSION }
@@ -945,6 +982,7 @@ class SelfHostSyncEngine(
             // Update the global last sync timestamp purely for UI and polling checks.
             // It's safe to advance this even if some notes had conflicts.
             settingsManager.saveSelfHostLastSyncTimestamp(syncStartTimestamp)
+            _lastSyncedAtMillis.value = syncStartTimestamp
 
             SelfHostSyncLog.d(
                 "TextSync: complete, synced=$syncedCount conflicts=$conflictCount skippedBusy=$skippedBusyCount " +
@@ -1169,6 +1207,67 @@ class SelfHostSyncEngine(
             throw cause
         } catch (cause: Exception) {
             SelfHostSyncLog.e("CategorySync: failed to sync categories: ${cause.message}", cause)
+        }
+    }
+
+    private suspend fun reconcileInboxItemStates() = reconcileListFile(
+        path = WebDavSyncPaths.INBOX_ITEM_STATES_FILE,
+        rowSerializer = InboxItemStateEntity.serializer(),
+        readLocalRows = { inboxItemStateStore.allKeptStates() },
+        mergedRowsOf = { localRows, remoteRows -> mergeInboxItemStates(localRows, inboxItemStateStore.keptStates(remoteRows)) },
+        saveRowsFromServer = { remoteRows -> inboxItemStateStore.saveIncomingStates(remoteRows) }
+    )
+
+    private suspend fun reconcileBirthdayReminderSettings() = reconcileListFile(
+        path = WebDavSyncPaths.BIRTHDAY_REMINDER_SETTINGS_FILE,
+        rowSerializer = BirthdayReminderSettingsEntity.serializer(),
+        readLocalRows = { birthdayReminderSettingsRepository.savedSettingsRows() },
+        mergedRowsOf = ::mergeBirthdayReminderSettings,
+        saveRowsFromServer = { remoteRows -> birthdayReminderSettingsRepository.saveIncomingSettings(remoteRows) }
+    )
+
+    private suspend fun <Row> reconcileListFile(
+        path: String,
+        rowSerializer: KSerializer<Row>,
+        readLocalRows: suspend () -> List<Row>,
+        mergedRowsOf: (localRows: List<Row>, remoteRows: List<Row>) -> List<Row>,
+        saveRowsFromServer: suspend (List<Row>) -> Unit
+    ) {
+        try {
+            val localRows = readLocalRows()
+            if (listFileSyncMemory.isAlreadyInSync(path, localRows.toSet())) {
+                SelfHostSyncLog.d("ListSync: $path unchanged on this device and the server, skipped")
+                return
+            }
+            val remoteJsonWithEtag = webDavSyncClient.downloadAndDecryptJsonWithEtag(path)
+            val remoteRows = remoteJsonWithEtag?.first
+                ?.let { collectionJson.decodeFromString(ListSerializer(rowSerializer), it) }
+                .orEmpty()
+
+            val mergedRows = mergedRowsOf(localRows, remoteRows)
+            saveRowsFromServer(remoteRows)
+
+            val needsUpload = mergedRows.toSet() != remoteRows.toSet()
+            if (needsUpload) {
+                webDavSyncClient.uploadEncryptedJson(
+                    path,
+                    collectionJson.encodeToString(ListSerializer(rowSerializer), mergedRows),
+                    remoteJsonWithEtag?.second
+                )
+            }
+            listFileSyncMemory.rememberIfNothingChanged(
+                path = path,
+                downloaded = remoteJsonWithEtag,
+                localState = localRows.toSet(),
+                changedNothing = !needsUpload && mergedRows.toSet() == localRows.toSet()
+            )
+            SelfHostSyncLog.d("ListSync: $path complete, ${mergedRows.size} row(s) reconciled")
+        } catch (cause: WebDavConflictException) {
+            SelfHostSyncLog.d("ListSync: $path changed on the server at the same time, will retry next cycle")
+        } catch (cause: CancellationException) {
+            throw cause
+        } catch (cause: Exception) {
+            SelfHostSyncLog.e("ListSync: failed to sync $path: ${cause.message}", cause)
         }
     }
 

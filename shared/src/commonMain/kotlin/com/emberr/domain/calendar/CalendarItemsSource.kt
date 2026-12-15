@@ -66,7 +66,7 @@ class CalendarItemsSource(
             shownItems + birthdaysInRange(currentPeople, firstDate, lastDate).map { birthday -> birthday.toCalendarItem() }
         }.flowOn(Dispatchers.Default)
 
-    private fun observeAllItemsInRange(firstDate: LocalDate, lastDate: LocalDate): Flow<List<CalendarItem>> =
+    fun observeAllItemsInRange(firstDate: LocalDate, lastDate: LocalDate): Flow<List<CalendarItem>> =
         combine(
             calendarTaskRepository.getCalendarTasksInRange(firstDate.toString(), lastDate.toString()),
             events,

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">收件箱</string>
+    <string name="inbox_open">打开收件箱</string>
+    <string name="inbox_open_has_new">打开收件箱，有新内容</string>
+    <string name="inbox_open_sync_problem">打开收件箱，同步出现问题</string>
+    <string name="inbox_open_sync_changes_waiting">打开收件箱，有更改待同步</string>
+    <string name="inbox_filter_all">全部</string>
+    <string name="inbox_filter_unread">未读</string>
+    <string name="inbox_filter_archived">已归档</string>
+    <string name="inbox_mark_read">标记为已读</string>
+    <string name="inbox_mark_unread">标记为未读</string>
+    <string name="inbox_more_options">更多选项</string>
+    <string name="inbox_mark_all_read">全部标记为已读</string>
+    <string name="inbox_mark_all_unread">全部标记为未读</string>
+    <string name="inbox_archive_all">全部归档</string>
+    <string name="inbox_archive">归档</string>
+    <string name="inbox_move_to_inbox">移回收件箱</string>
+    <string name="inbox_needs_attention">需要处理</string>
+    <string name="inbox_sync">同步</string>
+    <string name="inbox_sync_up_to_date">已是最新</string>
+    <string name="inbox_sync_changes_waiting">有更改待同步</string>
+    <string name="inbox_sync_not_connected">未连接</string>
+    <string name="inbox_coming_up">即将到来</string>
+    <string name="inbox_caught_up">你已全部看完</string>
+    <string name="inbox_nothing_archived">没有已归档的内容</string>
+    <string name="inbox_update_available">Emberr %1$s 已可用</string>
+    <string name="inbox_update_available_detail">获取最新版本</string>
+    <string name="inbox_self_host_sync_did_not_finish">上次同步没有完成</string>
+</resources>

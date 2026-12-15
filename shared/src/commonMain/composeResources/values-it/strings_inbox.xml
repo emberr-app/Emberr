@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">In arrivo</string>
+    <string name="inbox_open">Apri In arrivo</string>
+    <string name="inbox_open_has_new">Apri In arrivo, nuovi elementi</string>
+    <string name="inbox_open_sync_problem">Apri In arrivo, problema di sincronizzazione</string>
+    <string name="inbox_open_sync_changes_waiting">Apri In arrivo, modifiche in attesa</string>
+    <string name="inbox_filter_all">Tutti</string>
+    <string name="inbox_filter_unread">Da leggere</string>
+    <string name="inbox_filter_archived">Archiviati</string>
+    <string name="inbox_mark_read">Segna come letto</string>
+    <string name="inbox_mark_unread">Segna come non letto</string>
+    <string name="inbox_more_options">Altre opzioni</string>
+    <string name="inbox_mark_all_read">Segna tutto come letto</string>
+    <string name="inbox_mark_all_unread">Segna tutto come non letto</string>
+    <string name="inbox_archive_all">Archivia tutto</string>
+    <string name="inbox_archive">Archivia</string>
+    <string name="inbox_move_to_inbox">Riporta in In arrivo</string>
+    <string name="inbox_needs_attention">Richiede attenzione</string>
+    <string name="inbox_sync">Sincronizzazione</string>
+    <string name="inbox_sync_up_to_date">Aggiornato</string>
+    <string name="inbox_sync_changes_waiting">Modifiche in attesa</string>
+    <string name="inbox_sync_not_connected">Non connesso</string>
+    <string name="inbox_coming_up">In arrivo</string>
+    <string name="inbox_caught_up">Sei in pari</string>
+    <string name="inbox_nothing_archived">Nessun elemento archiviato</string>
+    <string name="inbox_update_available">Emberr %1$s è disponibile</string>
+    <string name="inbox_update_available_detail">Scarica l'ultima versione</string>
+    <string name="inbox_self_host_sync_did_not_finish">L'ultima sincronizzazione non è terminata</string>
+</resources>

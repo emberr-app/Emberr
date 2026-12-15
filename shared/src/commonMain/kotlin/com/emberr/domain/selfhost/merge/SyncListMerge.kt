@@ -1,7 +1,9 @@
 package com.emberr.domain.selfhost.merge
 
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
+import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.CategoryEntity
+import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
@@ -34,6 +36,18 @@ fun mergeTaskOccurrenceChanges(
     remoteOccurrenceChanges: List<TaskOccurrenceChangeEntity>
 ): List<TaskOccurrenceChangeEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localOccurrenceChanges, remoteOccurrenceChanges, keyOf = ::occurrenceKeyOf, updatedAtOf = { it.updatedAt })
+
+fun mergeInboxItemStates(
+    localStates: List<InboxItemStateEntity>,
+    remoteStates: List<InboxItemStateEntity>
+): List<InboxItemStateEntity> =
+    mergeRowsNewestWinsTieGoesToRemote(localStates, remoteStates, keyOf = { it.itemKey }, updatedAtOf = { it.updatedAt })
+
+fun mergeBirthdayReminderSettings(
+    localSettings: List<BirthdayReminderSettingsEntity>,
+    remoteSettings: List<BirthdayReminderSettingsEntity>
+): List<BirthdayReminderSettingsEntity> =
+    mergeRowsNewestWinsTieGoesToRemote(localSettings, remoteSettings, keyOf = { it.settingsId }, updatedAtOf = { it.updatedAt })
 
 private fun occurrenceKeyOf(occurrenceChange: TaskOccurrenceChangeEntity): String =
     "${occurrenceChange.blockId}|${occurrenceChange.occurrenceDate}"

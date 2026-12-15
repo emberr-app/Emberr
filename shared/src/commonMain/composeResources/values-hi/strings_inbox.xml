@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">इनबॉक्स</string>
+    <string name="inbox_open">इनबॉक्स खोलें</string>
+    <string name="inbox_open_has_new">इनबॉक्स खोलें, नए आइटम हैं</string>
+    <string name="inbox_open_sync_problem">इनबॉक्स खोलें, सिंक में समस्या</string>
+    <string name="inbox_open_sync_changes_waiting">इनबॉक्स खोलें, बदलाव बाकी हैं</string>
+    <string name="inbox_filter_all">सभी</string>
+    <string name="inbox_filter_unread">अनपढ़े</string>
+    <string name="inbox_filter_archived">आर्काइव किए गए</string>
+    <string name="inbox_mark_read">पढ़ा हुआ मार्क करें</string>
+    <string name="inbox_mark_unread">बिना पढ़ा मार्क करें</string>
+    <string name="inbox_more_options">और विकल्प</string>
+    <string name="inbox_mark_all_read">सभी को पढ़ा हुआ मार्क करें</string>
+    <string name="inbox_mark_all_unread">सभी को बिना पढ़ा मार्क करें</string>
+    <string name="inbox_archive_all">सभी आर्काइव करें</string>
+    <string name="inbox_archive">आर्काइव करें</string>
+    <string name="inbox_move_to_inbox">वापस इनबॉक्स में ले जाएँ</string>
+    <string name="inbox_needs_attention">ध्यान देने की ज़रूरत है</string>
+    <string name="inbox_sync">सिंक</string>
+    <string name="inbox_sync_up_to_date">अप टू डेट</string>
+    <string name="inbox_sync_changes_waiting">बदलाव बाकी हैं</string>
+    <string name="inbox_sync_not_connected">कनेक्ट नहीं है</string>
+    <string name="inbox_coming_up">आने वाले</string>
+    <string name="inbox_caught_up">आपने सब देख लिया है</string>
+    <string name="inbox_nothing_archived">कुछ भी आर्काइव नहीं है</string>
+    <string name="inbox_update_available">Emberr %1$s उपलब्ध है</string>
+    <string name="inbox_update_available_detail">नया वर्शन पाएँ</string>
+    <string name="inbox_self_host_sync_did_not_finish">पिछला सिंक पूरा नहीं हुआ</string>
+</resources>

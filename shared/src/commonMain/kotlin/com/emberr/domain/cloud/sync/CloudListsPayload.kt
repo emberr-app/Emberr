@@ -1,7 +1,9 @@
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
+import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.CategoryEntity
+import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.domain.model.BookmarkCategoryOrderBySpace
@@ -20,7 +22,9 @@ data class CloudListsPayload(
     val taskOccurrenceChanges: List<TaskOccurrenceChangeEntity> = emptyList(),
     val apiConfigs: List<ApiConfigSyncEntry> = emptyList(),
     val bookmarkCategoryOrders: BookmarkCategoryOrderBySpace = BookmarkCategoryOrderBySpace(),
-    val favoriteNoteOrders: FavoriteNoteOrderBySpace = FavoriteNoteOrderBySpace()
+    val favoriteNoteOrders: FavoriteNoteOrderBySpace = FavoriteNoteOrderBySpace(),
+    val inboxItemStates: List<InboxItemStateEntity> = emptyList(),
+    val birthdayReminderSettings: List<BirthdayReminderSettingsEntity> = emptyList()
 )
 
 fun CloudListsPayload.hasSameEntriesAs(other: CloudListsPayload): Boolean =
@@ -30,7 +34,9 @@ fun CloudListsPayload.hasSameEntriesAs(other: CloudListsPayload): Boolean =
         taskOccurrenceChanges.toSet() == other.taskOccurrenceChanges.toSet() &&
         apiConfigs.toSet() == other.apiConfigs.toSet() &&
         bookmarkCategoryOrders == other.bookmarkCategoryOrders &&
-        favoriteNoteOrders == other.favoriteNoteOrders
+        favoriteNoteOrders == other.favoriteNoteOrders &&
+        inboxItemStates.toSet() == other.inboxItemStates.toSet() &&
+        birthdayReminderSettings.toSet() == other.birthdayReminderSettings.toSet()
 
 fun CloudListsPayload.hasEntries(): Boolean = !hasSameEntriesAs(CloudListsPayload())
 
@@ -41,5 +47,7 @@ fun CloudListsPayload.newestEntryTime(): Long =
         taskOccurrenceChanges.map { it.updatedAt } +
         apiConfigs.map { it.updatedAt } +
         bookmarkCategoryOrders.ordersBySpaceId.values.map { it.updatedAt } +
-        favoriteNoteOrders.ordersBySpaceId.values.map { it.updatedAt }
+        favoriteNoteOrders.ordersBySpaceId.values.map { it.updatedAt } +
+        inboxItemStates.map { it.updatedAt } +
+        birthdayReminderSettings.map { it.updatedAt }
         ).maxOrNull() ?: 0L

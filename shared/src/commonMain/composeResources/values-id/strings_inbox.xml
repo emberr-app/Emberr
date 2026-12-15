@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Kotak Masuk</string>
+    <string name="inbox_open">Buka Kotak Masuk</string>
+    <string name="inbox_open_has_new">Buka Kotak Masuk, ada item baru</string>
+    <string name="inbox_open_sync_problem">Buka Kotak Masuk, ada masalah sinkronisasi</string>
+    <string name="inbox_open_sync_changes_waiting">Buka Kotak Masuk, ada perubahan tertunda</string>
+    <string name="inbox_filter_all">Semua</string>
+    <string name="inbox_filter_unread">Belum dibaca</string>
+    <string name="inbox_filter_archived">Diarsipkan</string>
+    <string name="inbox_mark_read">Tandai sudah dibaca</string>
+    <string name="inbox_mark_unread">Tandai belum dibaca</string>
+    <string name="inbox_more_options">Opsi lainnya</string>
+    <string name="inbox_mark_all_read">Tandai semua sudah dibaca</string>
+    <string name="inbox_mark_all_unread">Tandai semua belum dibaca</string>
+    <string name="inbox_archive_all">Arsipkan semua</string>
+    <string name="inbox_archive">Arsipkan</string>
+    <string name="inbox_move_to_inbox">Kembalikan ke Kotak Masuk</string>
+    <string name="inbox_needs_attention">Perlu perhatian</string>
+    <string name="inbox_sync">Sinkronisasi</string>
+    <string name="inbox_sync_up_to_date">Sudah terbaru</string>
+    <string name="inbox_sync_changes_waiting">Perubahan tertunda</string>
+    <string name="inbox_sync_not_connected">Tidak terhubung</string>
+    <string name="inbox_coming_up">Akan datang</string>
+    <string name="inbox_caught_up">Semua sudah Anda lihat</string>
+    <string name="inbox_nothing_archived">Tidak ada yang diarsipkan</string>
+    <string name="inbox_update_available">Emberr %1$s tersedia</string>
+    <string name="inbox_update_available_detail">Dapatkan versi terbaru</string>
+    <string name="inbox_self_host_sync_did_not_finish">Sinkronisasi terakhir tidak selesai</string>
+</resources>

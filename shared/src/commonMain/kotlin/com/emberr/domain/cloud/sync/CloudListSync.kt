@@ -1,5 +1,7 @@
 package com.emberr.domain.cloud.sync
 
+import com.emberr.domain.inbox.InboxItemStateStore
+import com.emberr.domain.people.BirthdayReminderSettingsRepository
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.CategoryDao
@@ -54,7 +56,9 @@ class CloudListSync(
     private val aiSettingsRepository: AiSettingsRepository,
     private val bookmarkCategoryOrderStore: BookmarkCategoryOrderStore,
     private val favoriteNoteOrderStore: FavoriteNoteOrderStore,
-    private val spaceRepository: SpaceRepository
+    private val spaceRepository: SpaceRepository,
+    private val inboxItemStateStore: InboxItemStateStore,
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
 ) {
 
     private val payloadJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -155,9 +159,12 @@ class CloudListSync(
         val apiConfigsChanged = applyPulledApiConfigs(pulledList.apiConfigs)
         val bookmarkOrdersChanged = bookmarkCategoryOrderStore.applyRemoteOrders(pulledList.bookmarkCategoryOrders)
         val favoriteOrdersChanged = favoriteNoteOrderStore.applyRemoteOrders(pulledList.favoriteNoteOrders)
+        val inboxItemStatesChanged = inboxItemStateStore.saveIncomingStates(pulledList.inboxItemStates)
+        val birthdayReminderSettingsChanged = birthdayReminderSettingsRepository.saveIncomingSettings(pulledList.birthdayReminderSettings)
 
         return changedCategories.isNotEmpty() || changedTags.isNotEmpty() || changedProperties.isNotEmpty() ||
-            changedOccurrenceChanges.isNotEmpty() || apiConfigsChanged || bookmarkOrdersChanged || favoriteOrdersChanged
+            changedOccurrenceChanges.isNotEmpty() || apiConfigsChanged || bookmarkOrdersChanged || favoriteOrdersChanged ||
+            inboxItemStatesChanged || birthdayReminderSettingsChanged
     }
 
     private suspend fun applyPulledApiConfigs(pulledEntries: List<ApiConfigSyncEntry>): Boolean {
@@ -306,7 +313,9 @@ class CloudListSync(
             taskOccurrenceChanges = taskOccurrenceChanges,
             apiConfigs = localApiConfigEntries(),
             bookmarkCategoryOrders = bookmarkCategoryOrderStore.getAllOrders(),
-            favoriteNoteOrders = favoriteNoteOrderStore.getAllOrders()
+            favoriteNoteOrders = favoriteNoteOrderStore.getAllOrders(),
+            inboxItemStates = inboxItemStateStore.allKeptStates(),
+            birthdayReminderSettings = birthdayReminderSettingsRepository.savedSettingsRows()
         )
     }
 

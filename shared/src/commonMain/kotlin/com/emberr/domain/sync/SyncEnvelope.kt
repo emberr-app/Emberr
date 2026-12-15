@@ -23,7 +23,9 @@ enum class SyncType {
     FAVORITE_NOTE_ORDER,
     CREDENTIAL_KEY,
     EVENT,
-    EVENT_CHANGE
+    EVENT_CHANGE,
+    INBOX_ITEM_STATE,
+    BIRTHDAY_REMINDER_SETTINGS
 }
 
 // Carries a permanent (Trash "delete forever", or folder delete) note deletion over the LAN

@@ -13,6 +13,10 @@ import com.emberr.data.local.room.entity.CalendarEventChangeEntity
 import com.emberr.data.local.room.entity.CalendarEventEntity
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CategoryEntity
+import com.emberr.data.local.room.entity.InboxItemStateEntity
+import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
+import com.emberr.domain.inbox.InboxItemStateStore
+import com.emberr.domain.people.BirthdayReminderSettingsRepository
 import com.emberr.data.local.room.entity.ChatSessionEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
@@ -101,7 +105,9 @@ class SyncRepositoryImpl(
     private val calendarEventRepository: CalendarEventRepository,
     private val taskToEventConverter: TaskToEventConverter,
     private val calendarTaskRepository: CalendarTaskRepository,
-    private val propertyRepository: PropertyRepository
+    private val propertyRepository: PropertyRepository,
+    private val inboxItemStateStore: InboxItemStateStore,
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
 ) : SyncRepository {
 
     private val database by lazyDatabase
@@ -642,6 +648,16 @@ class SyncRepositoryImpl(
                                 }
                             }
 
+                            SyncType.INBOX_ITEM_STATE -> {
+                                val remoteState = json.decodeFromString<InboxItemStateEntity>(decryptedMetaJson)
+                                inboxItemStateStore.saveIncomingStates(listOf(remoteState))
+                            }
+
+                            SyncType.BIRTHDAY_REMINDER_SETTINGS -> {
+                                val remoteSettings = json.decodeFromString<BirthdayReminderSettingsEntity>(decryptedMetaJson)
+                                birthdayReminderSettingsRepository.saveIncomingSettings(listOf(remoteSettings))
+                            }
+
                         }
                         RemoteChangeOutcome.APPLIED
                     } catch (e: SerializationException) {
@@ -1042,6 +1058,30 @@ class SyncRepositoryImpl(
                     )
                 )
             }
+
+            inboxItemStateStore.statesChangedSince(lastSyncTime).forEach { state ->
+                val encryptedState = encryptionManager.encryptPayload(json.encodeToString(state), syncKey)
+                changes.add(
+                    SyncEnvelope(
+                        entityId = state.itemKey, entityType = SyncType.INBOX_ITEM_STATE,
+                        metadataJson = encryptedState, contentJson = "",
+                        updatedAt = state.updatedAt, isDeleted = false
+                    )
+                )
+            }
+
+            birthdayReminderSettingsRepository.savedSettingsRows()
+                .filter { settings -> settings.updatedAt > lastSyncTime }
+                .forEach { settings ->
+                    val encryptedSettings = encryptionManager.encryptPayload(json.encodeToString(settings), syncKey)
+                    changes.add(
+                        SyncEnvelope(
+                            entityId = settings.settingsId, entityType = SyncType.BIRTHDAY_REMINDER_SETTINGS,
+                            metadataJson = encryptedSettings, contentJson = "",
+                            updatedAt = settings.updatedAt, isDeleted = false
+                        )
+                    )
+                }
 
             // Collects categories modified since lastSyncTime.
             val modifiedCategories = repository.getCategoriesModifiedSince(lastSyncTime)

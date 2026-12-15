@@ -89,6 +89,7 @@ private suspend fun birthdayReminderText(reminder: BirthdayReminder): String {
 class BirthdayReminderScheduler(
     private val peopleRepository: PeopleRepository,
     private val settingsManager: SettingsManager,
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
     private val reminderScheduler: ReminderScheduler,
     private val appScope: CoroutineScope
 ) {
@@ -102,9 +103,8 @@ class BirthdayReminderScheduler(
                 val birthdaysThatShapeReminders = peopleRepository.observePeopleWithDetails().map(::birthdaySummaryOf)
                 combine(
                     birthdaysThatShapeReminders,
-                    settingsManager.birthdayRemindersEnabledFlow,
-                    settingsManager.birthdayReminderMinuteOfDayFlow
-                ) { birthdays, isEnabled, minuteOfDay -> Triple(birthdays, isEnabled, minuteOfDay) }
+                    birthdayReminderSettingsRepository.settings
+                ) { birthdays, settings -> birthdays to settings }
                     .distinctUntilChanged()
                     .collect { rescheduleBirthdayReminders() }
             } catch (cause: CancellationException) {
@@ -118,12 +118,13 @@ class BirthdayReminderScheduler(
     suspend fun rescheduleBirthdayReminders() {
         reschedulingLock.withLock {
             try {
-                val people = if (settingsManager.isBirthdayRemindersEnabled()) {
+                val settings = birthdayReminderSettingsRepository.currentSettings()
+                val people = if (settings.isEnabled) {
                     peopleRepository.observePeopleWithDetails().first()
                 } else {
                     emptyList()
                 }
-                val reminderMinuteOfDay = settingsManager.getBirthdayReminderMinuteOfDay()
+                val reminderMinuteOfDay = settings.minuteOfDay
                 val nowMillis = Clock.System.now().toEpochMilliseconds()
                 val timeZone = TimeZone.currentSystemDefault()
                 val reminders = people.mapNotNull { person ->

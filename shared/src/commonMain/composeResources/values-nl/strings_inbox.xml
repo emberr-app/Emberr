@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Inbox</string>
+    <string name="inbox_open">Inbox openen</string>
+    <string name="inbox_open_has_new">Inbox openen, nieuwe items</string>
+    <string name="inbox_open_sync_problem">Inbox openen, synchronisatieprobleem</string>
+    <string name="inbox_open_sync_changes_waiting">Inbox openen, wijzigingen wachten</string>
+    <string name="inbox_filter_all">Alles</string>
+    <string name="inbox_filter_unread">Ongelezen</string>
+    <string name="inbox_filter_archived">Gearchiveerd</string>
+    <string name="inbox_mark_read">Markeren als gelezen</string>
+    <string name="inbox_mark_unread">Markeren als ongelezen</string>
+    <string name="inbox_more_options">Meer opties</string>
+    <string name="inbox_mark_all_read">Alles als gelezen markeren</string>
+    <string name="inbox_mark_all_unread">Alles als ongelezen markeren</string>
+    <string name="inbox_archive_all">Alles archiveren</string>
+    <string name="inbox_archive">Archiveren</string>
+    <string name="inbox_move_to_inbox">Terugzetten naar inbox</string>
+    <string name="inbox_needs_attention">Vraagt aandacht</string>
+    <string name="inbox_sync">Synchronisatie</string>
+    <string name="inbox_sync_up_to_date">Bijgewerkt</string>
+    <string name="inbox_sync_changes_waiting">Wijzigingen wachten</string>
+    <string name="inbox_sync_not_connected">Niet verbonden</string>
+    <string name="inbox_coming_up">Binnenkort</string>
+    <string name="inbox_caught_up">Je bent helemaal bij</string>
+    <string name="inbox_nothing_archived">Niets gearchiveerd</string>
+    <string name="inbox_update_available">Emberr %1$s is beschikbaar</string>
+    <string name="inbox_update_available_detail">Download de nieuwste versie</string>
+    <string name="inbox_self_host_sync_did_not_finish">De laatste synchronisatie is niet afgerond</string>
+</resources>

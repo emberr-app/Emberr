@@ -408,6 +408,9 @@ fun DesktopMainScreen(
         }
     }
 
+    var isInboxOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(splitState.focusedPane) { isInboxOpen = false }
+
     // RIGHT PANEL
     val detailPaneContent = @Composable { pane: DetailPane? ->
         val isLeftmostPane = splitState.panes.isEmpty() || splitState.panes.first() == pane
@@ -475,7 +478,12 @@ fun DesktopMainScreen(
                                 showTimelineDialog = true
                             },
                             onOpenPerson = { personNoteId -> openedPersonNoteId = personNoteId },
-                            onDropNoteOutsideList = dropNoteOnContent
+                            onDropNoteOutsideList = dropNoteOnContent,
+                            isInboxOpen = isInboxOpen,
+                            onToggleInbox = {
+                                isInboxOpen = !isInboxOpen
+                                isPeeking = false
+                            }
                         )
                     },
                     panel = {
@@ -491,6 +499,11 @@ fun DesktopMainScreen(
                                 )
                             }
                         }
+                        DesktopInboxPanel(
+                            isOpen = isInboxOpen,
+                            onClose = { isInboxOpen = false },
+                            navigation = navigation
+                        )
                         canvasFullScreenContent?.let { content ->
                             Box(Modifier.zIndex(11f)) { content() }
                         }

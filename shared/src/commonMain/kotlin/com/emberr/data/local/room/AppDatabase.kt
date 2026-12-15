@@ -32,6 +32,8 @@ import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.UnappliedSyncChangeDao
 import com.emberr.data.local.room.dao.UnusedMediaFileDao
+import com.emberr.data.local.room.dao.InboxItemStateDao
+import com.emberr.data.local.room.dao.BirthdayReminderSettingsDao
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -58,6 +60,8 @@ import com.emberr.data.local.room.entity.SelfHostDeletedApiConfigEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
+import com.emberr.data.local.room.entity.InboxItemStateEntity
+import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.data.local.room.entity.UnusedMediaFileEntity
 
@@ -92,7 +96,9 @@ const val APP_DATABASE_VERSION = 11
         CloudMediaLockEntity::class,
         BlockMergeBaseEntity::class,
         CalendarEventEntity::class,
-        CalendarEventChangeEntity::class
+        CalendarEventChangeEntity::class,
+        InboxItemStateEntity::class,
+        BirthdayReminderSettingsEntity::class
     ],
     version = APP_DATABASE_VERSION,
     exportSchema = true,
@@ -127,6 +133,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun blockMergeBaseDao(): BlockMergeBaseDao
     abstract fun calendarEventDao(): CalendarEventDao
     abstract fun calendarEventChangeDao(): CalendarEventChangeDao
+    abstract fun inboxItemStateDao(): InboxItemStateDao
+    abstract fun birthdayReminderSettingsDao(): BirthdayReminderSettingsDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")

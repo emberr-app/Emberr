@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Hộp thư đến</string>
+    <string name="inbox_open">Mở hộp thư đến</string>
+    <string name="inbox_open_has_new">Mở hộp thư đến, có mục mới</string>
+    <string name="inbox_open_sync_problem">Mở hộp thư đến, có sự cố đồng bộ</string>
+    <string name="inbox_open_sync_changes_waiting">Mở hộp thư đến, có thay đổi đang chờ</string>
+    <string name="inbox_filter_all">Tất cả</string>
+    <string name="inbox_filter_unread">Chưa đọc</string>
+    <string name="inbox_filter_archived">Đã lưu trữ</string>
+    <string name="inbox_mark_read">Đánh dấu đã đọc</string>
+    <string name="inbox_mark_unread">Đánh dấu chưa đọc</string>
+    <string name="inbox_more_options">Tùy chọn khác</string>
+    <string name="inbox_mark_all_read">Đánh dấu tất cả là đã đọc</string>
+    <string name="inbox_mark_all_unread">Đánh dấu tất cả là chưa đọc</string>
+    <string name="inbox_archive_all">Lưu trữ tất cả</string>
+    <string name="inbox_archive">Lưu trữ</string>
+    <string name="inbox_move_to_inbox">Chuyển lại vào hộp thư đến</string>
+    <string name="inbox_needs_attention">Cần chú ý</string>
+    <string name="inbox_sync">Đồng bộ</string>
+    <string name="inbox_sync_up_to_date">Đã cập nhật</string>
+    <string name="inbox_sync_changes_waiting">Thay đổi đang chờ</string>
+    <string name="inbox_sync_not_connected">Không kết nối</string>
+    <string name="inbox_coming_up">Sắp tới</string>
+    <string name="inbox_caught_up">Bạn đã xem hết</string>
+    <string name="inbox_nothing_archived">Chưa lưu trữ mục nào</string>
+    <string name="inbox_update_available">Đã có Emberr %1$s</string>
+    <string name="inbox_update_available_detail">Tải phiên bản mới nhất</string>
+    <string name="inbox_self_host_sync_did_not_finish">Lần đồng bộ gần nhất chưa hoàn tất</string>
+</resources>

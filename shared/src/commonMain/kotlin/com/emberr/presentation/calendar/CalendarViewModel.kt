@@ -22,6 +22,7 @@ import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.fittedTo
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
+import com.emberr.domain.people.BirthdayReminderSettingsRepository
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.repository.CalendarEventRepository
 import com.emberr.domain.repository.CalendarTaskRepository
@@ -94,7 +95,8 @@ class CalendarViewModel(
     private val taskToEventConverter: TaskToEventConverter,
     private val settingsManager: SettingsManager,
     private val spaceRepository: SpaceRepository,
-    private val peopleRepository: PeopleRepository
+    private val peopleRepository: PeopleRepository,
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
 ) : ViewModel() {
 
     val categories: StateFlow<List<CalendarCategory>> = repository.getAllCategories()
@@ -178,18 +180,20 @@ class CalendarViewModel(
         launchLogged { calendarTaskRepository.markPastTasks(markAsDone) }
     }
 
-    val areBirthdayRemindersOn: StateFlow<Boolean> = settingsManager.birthdayRemindersEnabledFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, settingsManager.isBirthdayRemindersEnabled())
+    val areBirthdayRemindersOn: StateFlow<Boolean> = birthdayReminderSettingsRepository.settings
+        .map { settings -> settings.isEnabled }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, birthdayReminderSettingsRepository.settings.value.isEnabled)
 
     fun setBirthdayRemindersOn(isOn: Boolean) {
-        settingsManager.saveBirthdayRemindersEnabled(isOn)
+        launchLogged { birthdayReminderSettingsRepository.saveEnabled(isOn) }
     }
 
-    val birthdayReminderMinuteOfDay: StateFlow<Int> = settingsManager.birthdayReminderMinuteOfDayFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, settingsManager.getBirthdayReminderMinuteOfDay())
+    val birthdayReminderMinuteOfDay: StateFlow<Int> = birthdayReminderSettingsRepository.settings
+        .map { settings -> settings.minuteOfDay }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, birthdayReminderSettingsRepository.settings.value.minuteOfDay)
 
     fun setBirthdayReminderTime(hour: Int, minute: Int) {
-        settingsManager.saveBirthdayReminderMinuteOfDay(hour * 60 + minute)
+        launchLogged { birthdayReminderSettingsRepository.saveMinuteOfDay(hour * 60 + minute) }
     }
 
     private val todayWhenCalendarOpened = Clock.System.todayIn(TimeZone.currentSystemDefault())

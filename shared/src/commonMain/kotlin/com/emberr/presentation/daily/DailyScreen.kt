@@ -38,7 +38,13 @@ import emberr.shared.generated.resources.daily_today
 import emberr.shared.generated.resources.note_empty_note_placeholder
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import emberr.shared.generated.resources.inbox
+import emberr.shared.generated.resources.inbox_title
 import org.koin.compose.viewmodel.koinViewModel
+import com.emberr.presentation.inbox.InboxDot
+import com.emberr.presentation.inbox.InboxViewModel
+import com.emberr.presentation.inbox.openInboxDescription
+import com.emberr.presentation.inbox.syncDotColor
 import com.emberr.presentation.shared.components.KmpBackHandler
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
@@ -111,6 +117,7 @@ fun DailyScreen(
     onOpenFile: (filePath: String, mimeType: String) -> Unit = { _, _ -> },
     onNavigateToEditor: (String) -> Unit = {},
     onNavigateToCalendar: () -> Unit = {},
+    onNavigateToInbox: () -> Unit = {},
     onNavigateToPeople: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onNavigateToProperties: () -> Unit = {},
@@ -119,7 +126,8 @@ fun DailyScreen(
     isSearchActive: Boolean = false,
     dateArg: String? = null,
     viewModel: DailyEditorViewModel = koinViewModel(),
-    calendarViewModel: CalendarViewModel = koinViewModel()
+    calendarViewModel: CalendarViewModel = koinViewModel(),
+    inboxViewModel: InboxViewModel = koinViewModel()
 ) {
     val hazeState = remember { HazeState() }
 
@@ -579,6 +587,7 @@ fun DailyScreen(
                         flatFadeHeight = with(density) { headerWithStripHeightPx.toDp() },
                         topEdgeFadeAlpha = topEdgeFadeAlpha,
                         actions = {
+                            val inboxDot by inboxViewModel.inboxDot.collectAsState()
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -604,6 +613,14 @@ fun DailyScreen(
                                         hazeState = hazeState,
                                         hazeStyle = EmberrBlur.Regular,
                                         items = listOf(
+                                            TopBarIconButtonItem(
+                                                icon = painterResource(Res.drawable.inbox),
+                                                contentDescription = stringResource(inboxDot.openInboxDescription()),
+                                                onClick = onNavigateToInbox,
+                                                tooltip = stringResource(Res.string.inbox_title),
+                                                showsDot = inboxDot != InboxDot.NONE,
+                                                dotColor = inboxDot.syncDotColor()
+                                            ),
                                             TopBarIconButtonItem(
                                                 icon = painterResource(Res.drawable.calendar),
                                                 contentDescription = stringResource(Res.string.daily_open_calendar),

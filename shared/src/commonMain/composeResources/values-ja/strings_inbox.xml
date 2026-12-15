@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">受信トレイ</string>
+    <string name="inbox_open">受信トレイを開く</string>
+    <string name="inbox_open_has_new">受信トレイを開く（新着あり）</string>
+    <string name="inbox_open_sync_problem">受信トレイを開く（同期の問題あり）</string>
+    <string name="inbox_open_sync_changes_waiting">受信トレイを開く（未同期の変更あり）</string>
+    <string name="inbox_filter_all">すべて</string>
+    <string name="inbox_filter_unread">未読</string>
+    <string name="inbox_filter_archived">アーカイブ済み</string>
+    <string name="inbox_mark_read">既読にする</string>
+    <string name="inbox_mark_unread">未読にする</string>
+    <string name="inbox_more_options">その他のオプション</string>
+    <string name="inbox_mark_all_read">すべて既読にする</string>
+    <string name="inbox_mark_all_unread">すべて未読にする</string>
+    <string name="inbox_archive_all">すべてアーカイブ</string>
+    <string name="inbox_archive">アーカイブ</string>
+    <string name="inbox_move_to_inbox">受信トレイに戻す</string>
+    <string name="inbox_needs_attention">要確認</string>
+    <string name="inbox_sync">同期</string>
+    <string name="inbox_sync_up_to_date">最新です</string>
+    <string name="inbox_sync_changes_waiting">未同期の変更あり</string>
+    <string name="inbox_sync_not_connected">未接続</string>
+    <string name="inbox_coming_up">このあと</string>
+    <string name="inbox_caught_up">すべて確認済みです</string>
+    <string name="inbox_nothing_archived">アーカイブした項目はありません</string>
+    <string name="inbox_update_available">Emberr %1$s を利用できます</string>
+    <string name="inbox_update_available_detail">最新バージョンを入手</string>
+    <string name="inbox_self_host_sync_did_not_finish">前回の同期が完了しませんでした</string>
+</resources>
