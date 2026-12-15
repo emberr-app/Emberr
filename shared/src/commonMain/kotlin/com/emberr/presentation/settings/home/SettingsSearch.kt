@@ -58,6 +58,8 @@ import emberr.shared.generated.resources.settings_time_format
 import emberr.shared.generated.resources.settings_top_bar_fade
 import emberr.shared.generated.resources.settings_unrestricted_background
 import emberr.shared.generated.resources.settings_update_check_now
+import emberr.shared.generated.resources.router2
+import emberr.shared.generated.resources.server
 import emberr.shared.generated.resources.settings_update_check_on_launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -68,7 +70,11 @@ import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.general.showsAppUpdateSettings
 
-private class SettingsSearchEntry(val titleResource: StringResource, val section: SettingsSection)
+private class SettingsSearchEntry(
+    val titleResource: StringResource,
+    val section: SettingsSection,
+    val icon: DrawableResource = section.icon
+)
 
 internal sealed interface SettingsSearchTarget {
     data class Section(val section: SettingsSection) : SettingsSearchTarget
@@ -100,7 +106,8 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.EDITOR, Res.string.settings_automatic_links)
     addEntries(SettingsSection.HOME_AND_LAYOUT, Res.string.settings_daily_notes, Res.string.settings_daily_quote, Res.string.settings_group_overview)
     OverviewSection.entries.forEach { overviewSection -> addEntries(SettingsSection.HOME_AND_LAYOUT, overviewSection.titleResource) }
-    addEntries(SettingsSection.SYNC, Res.string.settings_self_host, Res.string.settings_group_lan_sync)
+    add(SettingsSearchEntry(Res.string.settings_self_host, SettingsSection.SYNC, Res.drawable.server))
+    add(SettingsSearchEntry(Res.string.settings_group_lan_sync, SettingsSection.SYNC, Res.drawable.router2))
     if (isDebugBuild) addEntries(SettingsSection.SYNC, Res.string.settings_emberr_cloud)
     addEntries(SettingsSection.DATA, Res.string.settings_import, Res.string.settings_export_backup, Res.string.settings_clear_all_data)
     addEntries(SettingsSection.PRIVACY_AND_SECURITY, Res.string.settings_ai_features)
@@ -150,7 +157,7 @@ internal fun settingsSearchResults(query: String): List<SettingsSearchResult> {
     val settingResults = (settingsSearchEntries + updateEntries).map { entry ->
         SettingsSearchResult(
             title = stringResource(entry.titleResource),
-            icon = entry.section.icon,
+            icon = entry.icon,
             trailingLabel = stringResource(entry.section.titleResource),
             target = SettingsSearchTarget.Section(entry.section)
         )
