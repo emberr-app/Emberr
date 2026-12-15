@@ -10,9 +10,9 @@ import com.emberr.domain.util.system.restartApplication
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import kotlinx.coroutines.launch
 import com.emberr.domain.util.system.rememberAppPermissionCoordinator
-import com.emberr.presentation.shared.components.EmberrAlertDialog
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_off
 import emberr.shared.generated.resources.common_on

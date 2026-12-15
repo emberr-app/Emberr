@@ -34,10 +34,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.inbox.InboxSyncStatus
 import com.emberr.presentation.inbox.InboxScreen
-import com.emberr.presentation.shared.components.drawEdgesInside
-import com.emberr.presentation.shared.components.emberrBorderColor
-import com.emberr.presentation.shared.components.emberrBorderWidth
-import com.emberr.presentation.shared.components.wholePixelLineWidth
+import com.emberr.presentation.shared.components.visuals.drawEdgesInside
+import com.emberr.presentation.shared.components.visuals.emberrBorderColor
+import com.emberr.presentation.shared.components.visuals.emberrBorderWidth
+import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
 
 private val INBOX_PANEL_WIDTH = 420.dp
 private const val INBOX_PANEL_SLIDE_MILLIS = 220

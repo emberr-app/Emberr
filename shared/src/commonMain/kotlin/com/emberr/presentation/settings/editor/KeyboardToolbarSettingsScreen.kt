@@ -58,10 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.prefs.SyncConstants
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.editor.toolbar.DefaultKeyboardToolbarItems
 import com.emberr.presentation.shared.editor.toolbar.KeyboardToolbarItem
 import com.emberr.presentation.shared.editor.toolbar.KeyboardToolbarItemIcon

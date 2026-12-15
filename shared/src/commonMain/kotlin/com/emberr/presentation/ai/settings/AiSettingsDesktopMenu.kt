@@ -17,9 +17,9 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.ai.AiGenerationMode
 import com.emberr.domain.ai.KnowledgeMode
 import com.emberr.presentation.ai.RagViewModel
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.EmberrMenuIcon
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.ai_back_to_options

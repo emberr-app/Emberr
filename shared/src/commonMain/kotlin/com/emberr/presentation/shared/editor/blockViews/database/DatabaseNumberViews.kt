@@ -47,8 +47,8 @@ import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.isNumberBeingTyped
 import com.emberr.domain.model.numberOrNull
-import com.emberr.presentation.shared.components.EmberrSwitch
-import com.emberr.presentation.shared.components.EmberrTextField
+import com.emberr.presentation.shared.components.controls.EmberrSwitch
+import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTextValue
 import com.emberr.presentation.shared.editor.blockViews.property.toTextAlign
 import emberr.shared.generated.resources.Res

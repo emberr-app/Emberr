@@ -1,6 +1,6 @@
 package com.emberr.presentation.share
 
-import com.emberr.presentation.shared.components.EmberrChoiceOption
+import com.emberr.presentation.shared.components.controls.EmberrChoiceOption
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,13 +30,13 @@ import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.model.PendingShare
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrChoiceRow
-import com.emberr.presentation.shared.components.NotePickerDialog
-import com.emberr.presentation.shared.components.orHighContrastLine
-import com.emberr.presentation.shared.components.shownSpaceName
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.controls.EmberrChoiceRow
+import com.emberr.presentation.shared.components.dialogs.NotePickerDialog
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
+import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.daily
 import emberr.shared.generated.resources.download3

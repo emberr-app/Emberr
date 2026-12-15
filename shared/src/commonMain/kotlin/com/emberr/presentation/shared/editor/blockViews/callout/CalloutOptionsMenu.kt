@@ -1,9 +1,9 @@
 package com.emberr.presentation.shared.editor.blockViews.callout
 
-import com.emberr.presentation.shared.components.EmberrMobileMenu
-import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
-import com.emberr.presentation.shared.components.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.MobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.CalloutBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.EmberrSwitch
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.controls.EmberrSwitch
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.editor_callout_foldable
 import emberr.shared.generated.resources.Res

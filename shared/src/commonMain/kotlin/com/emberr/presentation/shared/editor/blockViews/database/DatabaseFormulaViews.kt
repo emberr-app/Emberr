@@ -42,8 +42,8 @@ import com.emberr.domain.model.DatabaseNumberFormat
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.labelOf
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrCheckbox
-import com.emberr.presentation.shared.components.EmberrTextField
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
 import com.emberr.presentation.shared.editor.blockViews.property.toTextAlign
 import emberr.shared.generated.resources.Res

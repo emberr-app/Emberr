@@ -25,11 +25,11 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.presentation.shared.SubNoteOpenMode
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.LocalDesktopSidebarToggle
-import com.emberr.presentation.shared.components.TopHeaderBarTopPadding
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
+import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.maximize_2

@@ -31,10 +31,10 @@ import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.home.SourceCodeMenuBox
 import com.emberr.presentation.settings.desktopSettingsSidePadding
-import com.emberr.presentation.shared.components.EmberrLogo
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.topHeaderBarPadding
-import com.emberr.presentation.shared.components.MobileMenuPlacement
+import com.emberr.presentation.shared.components.visuals.EmberrLogo
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
+import com.emberr.presentation.shared.components.menus.MobileMenuPlacement
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res

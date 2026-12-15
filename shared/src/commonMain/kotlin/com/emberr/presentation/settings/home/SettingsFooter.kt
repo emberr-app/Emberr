@@ -24,11 +24,11 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.IconTooltipPosition
-import com.emberr.presentation.shared.components.NoRippleIndicationNodeFactory
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
-import com.emberr.presentation.shared.components.MobileMenuPlacement
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltipPosition
+import com.emberr.presentation.shared.components.buttons.NoRippleIndicationNodeFactory
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.menus.MobileMenuPlacement
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.logo_github_outline
 import emberr.shared.generated.resources.logo_reddit_outline

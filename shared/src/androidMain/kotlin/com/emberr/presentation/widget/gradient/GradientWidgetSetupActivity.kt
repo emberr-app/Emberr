@@ -57,8 +57,8 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.lifecycle.lifecycleScope
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.topHeaderBarPadding
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.widget.WidgetLog
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.ui.theme.EmberrTheme

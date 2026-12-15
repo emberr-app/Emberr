@@ -14,7 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.editor.formatting.shortcutHintForFormat
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuList

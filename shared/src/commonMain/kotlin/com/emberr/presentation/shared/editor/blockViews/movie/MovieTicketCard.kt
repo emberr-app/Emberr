@@ -1,10 +1,10 @@
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.LocalIndication
-import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -73,8 +73,8 @@ import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.model.MovieKind
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.emberrBorderColor
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.x
@@ -92,9 +92,9 @@ import emberr.shared.generated.resources.movie_seasons
 import emberr.shared.generated.resources.movie_show_details
 import emberr.shared.generated.resources.movie_tmdb_rating
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.presentation.shared.components.ShimmerColors
-import com.emberr.presentation.shared.components.rememberShimmerProgress
-import com.emberr.presentation.shared.components.shimmer
+import com.emberr.presentation.shared.components.visuals.ShimmerColors
+import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
+import com.emberr.presentation.shared.components.visuals.shimmer
 
 private val TicketStubWidth = 150.dp
 private val TicketNotchRadius = 10.dp

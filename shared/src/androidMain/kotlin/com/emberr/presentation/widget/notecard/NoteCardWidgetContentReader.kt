@@ -5,7 +5,7 @@ import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.util.media.MediaStorageHelper
-import com.emberr.presentation.shared.components.loadNoteTitleNames
+import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import com.emberr.presentation.widget.WidgetLog
 import com.emberr.presentation.widget.WidgetNoteIconFiles
 import com.emberr.presentation.widget.widgetEmojiIcon

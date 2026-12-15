@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrCheckbox
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.move.VisibleGutterButtonsWidth
 import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.Res

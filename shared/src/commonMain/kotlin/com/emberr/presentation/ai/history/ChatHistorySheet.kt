@@ -22,11 +22,11 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.ai.RagViewModel
 import com.emberr.presentation.ai.components.DesktopMenuRowHorizontalPadding
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.EmberrSearchSheetBody
-import com.emberr.presentation.shared.components.EmberrTextField
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.sheets.EmberrSearchSheetBody
+import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_chat_history_title
 import emberr.shared.generated.resources.ai_new_chat

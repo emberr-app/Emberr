@@ -37,9 +37,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBorder
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBorder
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.editor_unpin
 import emberr.shared.generated.resources.emberr_logo

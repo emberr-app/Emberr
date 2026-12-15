@@ -15,8 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.MenuChoiceButton
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.buttons.MenuChoiceButton
 import com.emberr.domain.database.activeView
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget

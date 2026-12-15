@@ -56,9 +56,9 @@ import com.emberr.domain.movie.shownIn
 import com.emberr.domain.movie.takeLoaded
 import com.emberr.domain.movie.viewsInOrderOf
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.LoadMoreButton
-import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.components.buttons.LoadMoreButton
+import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused

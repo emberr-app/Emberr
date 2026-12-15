@@ -1,9 +1,9 @@
 package com.emberr.presentation.shared.editor.text
 
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.domain.util.system.isDesktopPlatform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -40,7 +40,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.util.system.triggerHapticFeedback
-import com.emberr.presentation.shared.components.EmberrCheckbox
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.blockViews.callout.CalloutOptionsMenu
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.icon

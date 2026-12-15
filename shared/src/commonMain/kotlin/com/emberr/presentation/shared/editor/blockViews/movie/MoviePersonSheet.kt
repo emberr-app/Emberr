@@ -28,8 +28,8 @@ import com.emberr.domain.model.MoviePerson
 import com.emberr.domain.model.MoviePersonRole
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import org.koin.compose.koinInject
 import emberr.shared.generated.resources.common_close
@@ -41,8 +41,8 @@ import emberr.shared.generated.resources.movie_person_died
 import emberr.shared.generated.resources.movie_person_known_for
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.presentation.shared.components.shimmerColorsOf
-import com.emberr.presentation.shared.components.rememberShimmerProgress
+import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
+import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
 
 private val PersonSheetDesktopWidth = 560.dp
 private val PersonSheetSidePadding = 20.dp

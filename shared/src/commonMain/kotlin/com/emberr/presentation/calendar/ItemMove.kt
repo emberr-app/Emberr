@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
-import com.emberr.presentation.shared.components.PersonOption
+import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import kotlin.math.roundToInt
 import kotlinx.datetime.DateTimeUnit

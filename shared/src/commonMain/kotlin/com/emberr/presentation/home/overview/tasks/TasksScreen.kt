@@ -35,8 +35,8 @@ import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.KmpBackHandler
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockSelectionMenuContent
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
@@ -46,9 +46,9 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEd
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.FocusRequest
 import dev.chrisbanes.haze.HazeState
-import com.emberr.presentation.shared.components.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.TopBarIconButton
-import com.emberr.presentation.shared.components.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.buttons.TopBarIconButton
+import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check_square

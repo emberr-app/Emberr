@@ -1,7 +1,7 @@
 package com.emberr.presentation.home.overview.tasks
 
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.presentation.shared.components.NoteTitleNames
+import com.emberr.presentation.shared.components.text.NoteTitleNames
 
 fun taskHeadingsByNoteId(
     notes: List<NoteMetadataEntity>,

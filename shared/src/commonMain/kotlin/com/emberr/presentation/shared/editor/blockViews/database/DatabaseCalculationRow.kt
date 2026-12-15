@@ -35,7 +35,7 @@ import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheetAction
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetAction
 import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.trash

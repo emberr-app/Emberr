@@ -80,10 +80,10 @@ import com.emberr.presentation.shared.canvas.hasToolSettings
 import com.emberr.presentation.shared.canvas.rectDrawnBetween
 import com.emberr.presentation.shared.canvas.screenCurveFor
 import com.emberr.presentation.shared.canvas.toSmoothPath
-import com.emberr.presentation.shared.components.EmberrMenuIcon
-import com.emberr.presentation.shared.components.EmberrMobileMenuDivider
-import com.emberr.presentation.shared.components.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.TopHeaderBarButtonSize
+import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureBox

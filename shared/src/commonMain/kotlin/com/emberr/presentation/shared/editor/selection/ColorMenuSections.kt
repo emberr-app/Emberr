@@ -3,8 +3,8 @@ package com.emberr.presentation.shared.editor.selection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.hexOfColor
-import com.emberr.presentation.shared.components.label
+import com.emberr.presentation.shared.components.colorpicker.hexOfColor
+import com.emberr.presentation.shared.components.colorpicker.label
 import com.emberr.presentation.shared.editor.slash.SlashMenuCustomColorPick
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData

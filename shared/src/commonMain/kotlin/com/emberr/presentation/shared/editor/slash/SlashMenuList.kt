@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.TextAlignment
-import com.emberr.presentation.shared.components.EmberrDesktopColorPickerSubmenu
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.EmberrDesktopSubmenu
-import com.emberr.presentation.shared.components.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.colorpicker.EmberrDesktopColorPickerSubmenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.HighlightColor
@@ -50,7 +50,7 @@ import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.swatchColorOver
 import com.emberr.ui.theme.textColorFor
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.copy

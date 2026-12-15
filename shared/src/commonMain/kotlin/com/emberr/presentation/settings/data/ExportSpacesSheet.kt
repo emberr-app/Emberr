@@ -1,6 +1,6 @@
 package com.emberr.presentation.settings.data
 
-import com.emberr.presentation.shared.components.EmberrChoiceOption
+import com.emberr.presentation.shared.components.controls.EmberrChoiceOption
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -16,13 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.backup.manual.BackupContentChoice
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.EmberrButtonSecondary
-import com.emberr.presentation.shared.components.EmberrChoiceRow
-import com.emberr.presentation.shared.components.EmberrSpaceCheckboxOptions
-import com.emberr.presentation.shared.components.EmberrSwitchRow
-import com.emberr.presentation.shared.components.checkedSpacesLabel
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.controls.EmberrChoiceRow
+import com.emberr.presentation.shared.components.controls.EmberrSpaceCheckboxOptions
+import com.emberr.presentation.shared.components.controls.EmberrSwitchRow
+import com.emberr.presentation.shared.components.controls.checkedSpacesLabel
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.common_close

@@ -17,7 +17,7 @@ import com.emberr.domain.model.DatabaseRepeatFrequency
 import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.model.DatabaseViewType
 import com.emberr.domain.model.labelOf
-import com.emberr.presentation.shared.components.shownViewName
+import com.emberr.presentation.shared.components.text.shownViewName
 import com.emberr.presentation.shared.editor.blockViews.property.displayName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.database_calculation_average

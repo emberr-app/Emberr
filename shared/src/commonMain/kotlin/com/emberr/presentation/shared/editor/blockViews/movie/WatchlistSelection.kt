@@ -34,9 +34,9 @@ import com.emberr.presentation.shared.editor.GlobalEditorState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrCheckbox
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.refresh_cw
 import emberr.shared.generated.resources.trash

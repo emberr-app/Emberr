@@ -25,10 +25,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.ai.chat.ChatMessage
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.MarkdownText
+import com.emberr.presentation.shared.components.text.MarkdownText
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.pen

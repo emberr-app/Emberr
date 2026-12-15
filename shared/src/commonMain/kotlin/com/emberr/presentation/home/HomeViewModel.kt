@@ -25,8 +25,8 @@ import com.emberr.domain.template.DefaultTemplateSeeder
 import com.emberr.domain.template.TemplatePlaceholderValuesProvider
 import com.emberr.domain.template.withTemplatePlaceholdersFilled
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
-import com.emberr.presentation.shared.components.movedToTrashMessage
+import com.emberr.presentation.shared.components.text.couldNotMoveToTrashMessage
+import com.emberr.presentation.shared.components.text.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.util.system.timeStartupStep
 import com.emberr.domain.util.sync.SyncCoordinator

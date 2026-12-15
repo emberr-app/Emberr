@@ -57,11 +57,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.activeView

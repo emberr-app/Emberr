@@ -92,13 +92,13 @@ import com.emberr.domain.model.MovieSearchResult
 import com.emberr.domain.model.titleKey
 import com.emberr.domain.movie.TmdbTooManyRequestsException
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrSearchTextField
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.LocalEmberrSheetHeaderSpace
-import com.emberr.presentation.shared.components.ReportSheetContentScrolled
-import com.emberr.presentation.shared.components.SelectedOptionBackground
-import com.emberr.presentation.shared.components.customEmberrShadow
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.sheets.LocalEmberrSheetHeaderSpace
+import com.emberr.presentation.shared.components.sheets.ReportSheetContentScrolled
+import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
 import com.emberr.presentation.shared.fullKeyboardHeightPx
 import com.emberr.presentation.shared.heightWhileKeyboardMoves
@@ -127,9 +127,9 @@ import emberr.shared.generated.resources.movie_suggestions
 import emberr.shared.generated.resources.movie_too_many_searches
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.getString
-import com.emberr.presentation.shared.components.shimmerColorsOf
-import com.emberr.presentation.shared.components.rememberShimmerProgress
-import com.emberr.presentation.shared.components.shimmer
+import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
+import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
+import com.emberr.presentation.shared.components.visuals.shimmer
 
 private const val SEARCH_DELAY_MILLIS = 250L
 private const val RESULTS_HIDE_DELAY_MILLIS = 150L

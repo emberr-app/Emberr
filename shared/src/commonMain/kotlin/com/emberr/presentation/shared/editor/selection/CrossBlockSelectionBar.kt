@@ -32,11 +32,11 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.IconTooltipPosition
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.input.IconTooltipPosition
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.editor.formatting.HighlightColorCircles
 import com.emberr.presentation.shared.editor.formatting.ColorPickerFormatName
 import com.emberr.presentation.shared.editor.formatting.HighlightFormatName

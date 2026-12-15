@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.orHighContrastLine
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 
 @Composable
 fun SolidDividerBlockView() {

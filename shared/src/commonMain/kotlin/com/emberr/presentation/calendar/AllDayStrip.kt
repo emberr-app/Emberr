@@ -61,12 +61,12 @@ import com.emberr.domain.calendar.isTask
 import com.emberr.domain.calendar.lastShownDate
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrCheckbox
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
-import com.emberr.presentation.shared.components.orHighContrastLine
-import com.emberr.presentation.shared.components.readableTextColorOn
+import com.emberr.presentation.shared.components.visuals.orHighContrastLine
+import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_all_day_on_date
 import emberr.shared.generated.resources.calendar_hidden_more

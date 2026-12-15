@@ -1,11 +1,11 @@
 package com.emberr.presentation.ai.chat
 
-import com.emberr.presentation.shared.components.EmberrMobileMenu
-import com.emberr.presentation.shared.components.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.mobileMenuArea
-import com.emberr.presentation.shared.components.mobileMenuTrigger
-import com.emberr.presentation.shared.components.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
+import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,9 +41,9 @@ import com.emberr.domain.ai.external.ExternalAiProviderConfig
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.ai.RagViewModel
 import com.emberr.presentation.ai.settings.label
-import com.emberr.presentation.shared.components.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.EmberrDesktopMenuOption
-import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_choose_ai_model
 import emberr.shared.generated.resources.ai_model_local

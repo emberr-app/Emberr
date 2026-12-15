@@ -103,10 +103,10 @@ import com.emberr.domain.canvas.textStyle
 import com.emberr.domain.canvas.isGroup
 import com.emberr.domain.canvas.isImage
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.savedCustomColorOrNull
-import com.emberr.presentation.shared.components.KmpBackHandler
-import com.emberr.presentation.shared.components.readableTextColorOn
-import com.emberr.presentation.shared.components.shownCanvasGroupTitle
+import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
+import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
+import com.emberr.presentation.shared.components.text.shownCanvasGroupTitle
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalHoldsPaperGrainStill
 import com.emberr.ui.theme.LocalPaperGrainMover

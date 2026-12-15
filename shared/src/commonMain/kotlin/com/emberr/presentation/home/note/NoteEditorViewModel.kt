@@ -24,8 +24,8 @@ import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.WebImageFetcher
 import com.emberr.domain.util.sync.SyncCoordinator
-import com.emberr.presentation.shared.components.couldNotMoveToTrashMessage
-import com.emberr.presentation.shared.components.movedToTrashMessage
+import com.emberr.presentation.shared.components.text.couldNotMoveToTrashMessage
+import com.emberr.presentation.shared.components.text.movedToTrashMessage
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.shared.editor.BaseEditorViewModel

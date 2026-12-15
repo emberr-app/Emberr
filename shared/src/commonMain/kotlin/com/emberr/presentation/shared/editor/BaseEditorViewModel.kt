@@ -122,8 +122,8 @@ import com.emberr.domain.util.media.WebImageFetcher
 import com.emberr.domain.util.network.HtmlMetadataFetcher
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.voice.AudioRecorder
-import com.emberr.presentation.shared.components.savedCustomColorHexOrNull
-import com.emberr.presentation.shared.components.OTHERS_FOLDER_NAME
+import com.emberr.presentation.shared.components.colorpicker.savedCustomColorHexOrNull
+import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
 import com.emberr.presentation.shared.editor.blockViews.credentials.defaultLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor

@@ -18,9 +18,9 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.domain.importer.ImportProgress
 import com.emberr.domain.importer.ImportResult
 import com.emberr.domain.importer.ImportSummary
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrChoiceRow
-import com.emberr.presentation.shared.components.shownSpaceName
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.controls.EmberrChoiceRow
+import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.folder

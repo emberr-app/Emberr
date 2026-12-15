@@ -77,16 +77,16 @@ import com.emberr.domain.model.titleKey
 import com.emberr.domain.model.youtubeLink
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrBlur
-import com.emberr.presentation.shared.components.EmberrBottomSheet
-import com.emberr.presentation.shared.components.EmberrTab
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.LocalDialogWindowTitleBar
-import com.emberr.presentation.shared.components.customEmberrShadow
-import com.emberr.presentation.shared.components.desktopDialogSize
-import com.emberr.presentation.shared.components.emberrBlur
-import com.emberr.presentation.shared.components.emberrBorder
-import com.emberr.presentation.shared.components.fullScreenDialogProperties
+import com.emberr.presentation.shared.components.visuals.EmberrBlur
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.controls.EmberrTab
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.sheets.LocalDialogWindowTitleBar
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.components.dialogs.desktopDialogSize
+import com.emberr.presentation.shared.components.visuals.emberrBlur
+import com.emberr.presentation.shared.components.visuals.emberrBorder
+import com.emberr.presentation.shared.components.dialogs.fullScreenDialogProperties
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureBox
@@ -146,9 +146,9 @@ import org.jetbrains.compose.resources.StringResource
 import com.emberr.domain.util.format.shortNumberText
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
-import com.emberr.presentation.shared.components.shimmerColorsOf
-import com.emberr.presentation.shared.components.rememberShimmerProgress
-import com.emberr.presentation.shared.components.shimmer
+import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
+import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
+import com.emberr.presentation.shared.components.visuals.shimmer
 
 private val DialogShape = RoundedCornerShape(24.dp)
 private val FactShape = RoundedCornerShape(8.dp)

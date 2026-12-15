@@ -52,9 +52,9 @@ import emberr.shared.generated.resources.movie_season_number
 import emberr.shared.generated.resources.movie_season_short
 import emberr.shared.generated.resources.movie_show_episodes
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.presentation.shared.components.shimmerColorsOf
-import com.emberr.presentation.shared.components.rememberShimmerProgress
-import com.emberr.presentation.shared.components.shimmer
+import com.emberr.presentation.shared.components.visuals.shimmerColorsOf
+import com.emberr.presentation.shared.components.visuals.rememberShimmerProgress
+import com.emberr.presentation.shared.components.visuals.shimmer
 
 private val SeasonPosterWidth = 56.dp
 private val SeasonPosterCornerRadius = 8.dp

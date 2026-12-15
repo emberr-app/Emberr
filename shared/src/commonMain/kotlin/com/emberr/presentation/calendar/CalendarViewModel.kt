@@ -35,8 +35,8 @@ import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.shared.components.PersonOption
-import com.emberr.presentation.shared.components.loadNoteTitleNames
+import com.emberr.presentation.shared.components.people.PersonOption
+import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_could_not_create_person
 import kotlinx.coroutines.CancellationException

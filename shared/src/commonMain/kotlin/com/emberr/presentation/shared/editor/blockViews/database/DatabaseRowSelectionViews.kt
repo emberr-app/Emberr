@@ -30,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.EmberrCheckbox
-import com.emberr.presentation.shared.components.IconTooltip
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.isFormulaColumn
 import com.emberr.domain.model.DatabaseBlock
@@ -44,11 +44,11 @@ import com.emberr.domain.model.tagPoolKey
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.model.withDateRange
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.EmberrTextField
-import com.emberr.presentation.shared.components.MinimalDatePickerDialog
-import com.emberr.presentation.shared.components.PersonAvatar
-import com.emberr.presentation.shared.components.displayName
-import com.emberr.presentation.shared.components.rememberPeopleToPick
+import com.emberr.presentation.shared.components.controls.EmberrTextField
+import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
+import com.emberr.presentation.shared.components.people.PersonAvatar
+import com.emberr.presentation.shared.components.people.displayName
+import com.emberr.presentation.shared.components.people.rememberPeopleToPick
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColor
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res

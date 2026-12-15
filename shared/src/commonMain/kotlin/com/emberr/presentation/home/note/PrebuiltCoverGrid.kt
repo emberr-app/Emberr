@@ -14,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.emberr.presentation.shared.components.emberrBorder
+import com.emberr.presentation.shared.components.visuals.emberrBorder
 import emberr.shared.generated.resources.Res
 
 private val PrebuiltCoverShape = RoundedCornerShape(8.dp)

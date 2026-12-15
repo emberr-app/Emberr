@@ -48,9 +48,9 @@ import androidx.compose.ui.zIndex
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.presentation.shared.components.AnimatedFolderIcon
-import com.emberr.presentation.shared.components.shownFolderName
-import com.emberr.presentation.shared.components.shownNoteTitle
+import com.emberr.presentation.shared.components.visuals.AnimatedFolderIcon
+import com.emberr.presentation.shared.components.text.shownFolderName
+import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.file_text

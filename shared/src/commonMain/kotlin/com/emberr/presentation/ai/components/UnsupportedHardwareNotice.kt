@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.ai.LocalAiUnsupportedReason
 import com.emberr.presentation.ai.text
-import com.emberr.presentation.shared.components.EmberrShadowElevation
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_on_device_unavailable
 import org.jetbrains.compose.resources.stringResource

@@ -54,8 +54,8 @@ import com.emberr.domain.icons.emojiIconOrNull
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.util.network.HtmlMetadataFetcher
 import com.emberr.domain.util.network.UrlMetadata
-import com.emberr.presentation.shared.components.EmberrShadowElevation
-import com.emberr.presentation.shared.components.shownNoteTitle
+import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
+import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.icons.NoteIconView

@@ -42,7 +42,7 @@ import androidx.glance.text.TextStyle
 import com.emberr.MainActivity
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetTopFade
-import com.emberr.presentation.shared.components.readableTextColorOn
+import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
 import com.emberr.presentation.widget.calendarItemShownDateExtra
 import com.emberr.presentation.widget.calendarItemUriScheme
 import com.emberr.presentation.widget.widgetBirthdayPersonNoteIdExtra

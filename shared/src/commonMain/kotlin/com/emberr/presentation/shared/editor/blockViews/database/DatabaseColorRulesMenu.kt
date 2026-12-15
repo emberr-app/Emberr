@@ -19,8 +19,8 @@ import com.emberr.domain.model.DatabaseFilter
 import com.emberr.domain.model.DatabaseFilterCondition
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.valueTypeOf
-import com.emberr.presentation.shared.components.displayName
-import com.emberr.presentation.shared.components.rememberPeopleToPick
+import com.emberr.presentation.shared.components.people.displayName
+import com.emberr.presentation.shared.components.people.rememberPeopleToPick
 import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.palette

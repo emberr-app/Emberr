@@ -6,7 +6,7 @@ import com.emberr.domain.model.GREY_HIGHLIGHT_HEX
 import com.emberr.domain.model.LIME_HIGHLIGHT_HEX
 import com.emberr.domain.model.PINK_HIGHLIGHT_HEX
 import com.emberr.domain.model.defaultHighlightColorName
-import com.emberr.presentation.shared.components.savedCustomColorOrNull
+import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
 
 enum class HighlightColor(
     val storageName: String,

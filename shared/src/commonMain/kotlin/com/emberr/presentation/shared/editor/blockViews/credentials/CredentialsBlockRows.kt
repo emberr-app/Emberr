@@ -58,11 +58,11 @@ import com.emberr.domain.util.system.DeviceLockPrompt
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.rememberDeviceLockPrompt
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.shared.components.emberrBorderWidth
-import com.emberr.presentation.shared.components.IconTooltip
-import com.emberr.presentation.shared.components.SmallRoundedCornerShape
-import com.emberr.presentation.shared.components.emberrBorderColor
-import com.emberr.presentation.shared.components.subtleFillColor
+import com.emberr.presentation.shared.components.visuals.emberrBorderWidth
+import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
+import com.emberr.presentation.shared.components.visuals.emberrBorderColor
+import com.emberr.presentation.shared.components.buttons.subtleFillColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.cloud_hide_password

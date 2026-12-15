@@ -25,7 +25,7 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.media.WebImageFetcher
 import com.emberr.domain.util.sync.SyncCoordinator
-import com.emberr.presentation.shared.components.VIEW_COPY_SUFFIX
+import com.emberr.presentation.shared.components.text.VIEW_COPY_SUFFIX
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
