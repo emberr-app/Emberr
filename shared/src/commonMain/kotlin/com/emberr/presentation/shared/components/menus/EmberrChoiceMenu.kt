@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.emberr.domain.util.system.isDesktopPlatform
 
-/** Lists the choices with the chosen one marked; picking one runs onChoose and closes the menu. */
+/** Lists the choices with the chosen one marked and optional content before or after each label; picking one runs onChoose and closes the menu. */
 @Composable
 fun <T> EmberrChoiceMenu(
     anchor: MobileMenuAnchor,
@@ -18,7 +18,8 @@ fun <T> EmberrChoiceMenu(
     label: @Composable (T) -> String,
     onDismiss: () -> Unit,
     onChoose: (T) -> Unit,
-    icon: (@Composable (T) -> Unit)? = null
+    icon: (@Composable (T) -> Unit)? = null,
+    trailing: (@Composable (T) -> Unit)? = null
 ) {
     if (isDesktopPlatform) {
         EmberrDesktopMenu(
@@ -30,7 +31,8 @@ fun <T> EmberrChoiceMenu(
                 EmberrDesktopMenuOption(
                     label = label(choice),
                     isSelected = choice == chosen,
-                    icon = optionIcon(choice, icon),
+                    icon = optionContent(choice, icon),
+                    trailing = optionContent(choice, trailing),
                     onClick = {
                         onChoose(choice)
                         onDismiss()
@@ -44,7 +46,8 @@ fun <T> EmberrChoiceMenu(
                 EmberrMobileMenuOption(
                     label = label(choice),
                     isSelected = choice == chosen,
-                    icon = optionIcon(choice, icon),
+                    icon = optionContent(choice, icon),
+                    trailing = optionContent(choice, trailing),
                     onClick = {
                         onDismiss()
                         onChoose(choice)
@@ -55,8 +58,8 @@ fun <T> EmberrChoiceMenu(
     }
 }
 
-/** The choice's icon for its menu row, or null when the menu has no icons. */
-private fun <T> optionIcon(choice: T, icon: (@Composable (T) -> Unit)?): (@Composable () -> Unit)? {
-    if (icon == null) return null
-    return { icon(choice) }
+/** The choice's icon or trailing content for its menu row, or null when the menu has none. */
+private fun <T> optionContent(choice: T, content: (@Composable (T) -> Unit)?): (@Composable () -> Unit)? {
+    if (content == null) return null
+    return { content(choice) }
 }

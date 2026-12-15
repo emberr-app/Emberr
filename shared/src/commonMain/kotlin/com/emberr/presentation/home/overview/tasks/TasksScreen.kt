@@ -46,7 +46,7 @@ import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.FocusRequest
-import com.emberr.ui.theme.markerColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.PriorityMarks
 import dev.chrisbanes.haze.HazeState
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
@@ -161,10 +161,8 @@ fun TasksScreen(
             }
         }
     }
-    val priorityDotColors = TaskPriority.entries.associateWith { priority -> priority.markerColor() }
-    val sectionDotColorFor = remember(shownGrouping, priorityDotColors) {
-        { block: NoteBlock -> if (shownGrouping == TasksGrouping.PRIORITY) priorityDotColors[block.taskPriority()] else null }
-    }
+    val headingsShowPriority = shownGrouping == TasksGrouping.PRIORITY
+    val priorityHeadingMarks: @Composable (NoteBlock) -> Unit = { block -> PriorityMarks(block.taskPriority()) }
     val trailingLabelFor = remember(repeatDaysByBlockId, relativeDayLabels) {
         { block: NoteBlock ->
             val repeatDay = repeatDaysByBlockId[block.id]
@@ -299,7 +297,7 @@ fun TasksScreen(
                     modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 80.dp, bottom = 24.dp)
                 )
             } else {
-                val editorActions = remember(viewModel, onOpenFile) {
+                val editorActions = remember(viewModel, onOpenFile, headingsShowPriority) {
                     object : EditorActions {
                         override fun onClearSlashQuery() {}
                         override fun onReplaceSlashQuery(replacement: String) {}
@@ -318,6 +316,7 @@ fun TasksScreen(
                         override fun onUpdateRepeat(id: String, rule: RecurrenceRule?) = viewModel.updateRepeat(id, rule)
                         override val canSetPriority: Boolean get() = true
                         override fun onUpdatePriority(id: String, priority: TaskPriority) = viewModel.updatePriority(id, priority)
+                        override val showsPriorityMarks: Boolean get() = !headingsShowPriority
                         override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
                             taskOptionsTargetBlockId = blockId
                             taskOptionsOccurrenceDate = occurrenceDate
@@ -401,7 +400,7 @@ fun TasksScreen(
                     topContentPadding = topPadding,
                     allLinkableNotes = allLinkableNotes,
                     sectionLabelFor = sectionLabelFor,
-                    sectionDotColorFor = sectionDotColorFor,
+                    sectionLeadingContent = if (headingsShowPriority) priorityHeadingMarks else null,
                     trailingLabelFor = trailingLabelFor,
                     headerContent = {
                         ScreenTitle(

@@ -216,10 +216,11 @@ internal fun CheckboxReminderRow(
         pickerState.showTimePicker || pickerState.isReminderPickerOpening || pickerState.showRepeatMenu || pickerState.showPriorityMenu
     val isBeingEdited = isActiveBlock || isPickerOpen
     val showsButtons = isBeingEdited && (!block.isShownFromAnotherNote || hasReminder)
-    val showsDateText = !isBeingEdited && (hasReminder || block.recurrenceRule != null)
+    val showsPriorityMarks = actions.showsPriorityMarks && block.priority != TaskPriority.NONE
+    val hasDateText = hasReminder || block.recurrenceRule != null || showsPriorityMarks
     val content = when {
         showsButtons -> ReminderRowContent.Buttons
-        showsDateText -> ReminderRowContent.DateText
+        hasDateText -> ReminderRowContent.DateText
         else -> ReminderRowContent.Nothing
     }
     AnimatedContent(
@@ -229,7 +230,7 @@ internal fun CheckboxReminderRow(
     ) { shownContent ->
         when (shownContent) {
             ReminderRowContent.Buttons -> TaskButtons(block, actions, pickerState, afterKeyboardCloses)
-            ReminderRowContent.DateText -> TaskDateText(block, actions.dailyPageDate)
+            ReminderRowContent.DateText -> TaskDateText(block, actions.dailyPageDate, showsPriorityMarks)
             ReminderRowContent.Nothing -> Box(modifier = Modifier)
         }
     }
@@ -411,7 +412,7 @@ private fun RowScope.TaskDateButtonLabel(block: CheckboxBlock) {
     }
 }
 
-/** The priority flag button and its menu. */
+/** The priority flag button, with the priority's exclamation marks, and its menu. */
 @Composable
 private fun TaskPriorityButton(block: CheckboxBlock, actions: EditorActions, pickerState: ReminderPickerState) {
     val priorityMenuAnchor = rememberMobileMenuAnchor()
@@ -424,7 +425,9 @@ private fun TaskPriorityButton(block: CheckboxBlock, actions: EditorActions, pic
             isSet = block.priority != TaskPriority.NONE,
             onOpenMenu = { pickerState.showPriorityMenu = true },
             setTint = block.priority.markerColor() ?: MaterialTheme.colorScheme.onBackground
-        )
+        ) {
+            PriorityMarks(block.priority)
+        }
         TaskPriorityMenu(
             anchor = priorityMenuAnchor,
             expanded = pickerState.showPriorityMenu,
@@ -435,9 +438,9 @@ private fun TaskPriorityButton(block: CheckboxBlock, actions: EditorActions, pic
     }
 }
 
-/** The to-do's reminder and repeat as plain text, shown while it isn't being edited. */
+/** The to-do's reminder, repeat and optional priority marks as plain text, shown while it isn't being edited. */
 @Composable
-private fun TaskDateText(block: CheckboxBlock, dailyPageDate: LocalDate?) {
+private fun TaskDateText(block: CheckboxBlock, dailyPageDate: LocalDate?, showsPriorityMarks: Boolean) {
     Row(
         modifier = Modifier.padding(top = TaskDateTextTopPadding, bottom = ReminderRowBottomPadding),
         horizontalArrangement = Arrangement.spacedBy(TaskDateTextGap),
@@ -467,6 +470,9 @@ private fun TaskDateText(block: CheckboxBlock, dailyPageDate: LocalDate?) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+        if (showsPriorityMarks) {
+            PriorityMarks(block.priority)
         }
     }
 }
