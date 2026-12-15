@@ -104,6 +104,18 @@ Calendar-file events made from old to-dos keep their old times, so they can be o
 
 Changes to one day of a repeating to-do are rows in `task_occurrence_changes`, keyed `(blockId, occurrenceDate)`. Each row merges on its own and the newer one wins. They now carry `isDeleted`, so a removed day change reaches other devices. LAN and self-host keep their old wire names: LAN `EVENT_EXCEPTION` (it is also saved in `unapplied_sync_changes`) and self-host `event_exceptions.json`. The cloud lists field is `taskOccurrenceChanges`. Cloud `LISTS_PAYLOAD_VERSION` is 2 because of the new field.
 
+## Inbox marks and birthday reminder settings
+
+Only the read and archived marks sync, not the inbox items. Each mark is one row, keyed by its item, and the newest change wins. Don't change these keys, or saved marks stop matching their items:
+
+- Timed to-do or event: `task|<blockId>|<occurrenceDate>` or `event|<eventId>|<occurrenceDate>`
+- All-day to-do or event: the same, plus `|<shownDate>` for each day it's shown
+- Birthday: `birthday|<personNoteId>|<date>`
+
+Marks older than 60 days are dropped, and ignored when they arrive. The birthday reminder switch and time are one row that merges the same way.
+
+LAN sends one envelope per changed row. Self-host uses `inbox_item_states.json` and `birthday_reminder_settings.json`. Cloud puts both in the account lists item. Restoring a backup doesn't bring either back.
+
 ## When the merge runs
 
 | Situation | What happens |
@@ -148,4 +160,4 @@ A base is deleted when its block is deleted. Notes that already existed when the
 
 ## Tests
 
-`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*TableBlockMerge*" --tests "*TableShape*" --tests "*CalendarEventSyncMerge*" --tests "*SyncListMerge*"`
+`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*TableBlockMerge*" --tests "*TableShape*" --tests "*CalendarEventSyncMerge*" --tests "*SyncListMerge*" --tests "*InboxItemStateStore*" --tests "*InboxReminders*"`
