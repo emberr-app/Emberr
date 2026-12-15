@@ -1,3 +1,4 @@
+// Reads today's to-dos from the database and turns them into the rows the Today's tasks widget draws.
 package com.emberr.presentation.widget.todaytasks
 
 import com.emberr.data.local.room.entity.CalendarTaskEntity
@@ -23,12 +24,16 @@ import com.emberr.domain.util.time.DateTextStyle
 
 private const val maximumTasksShown = 12
 private const val maximumCharactersPerTitle = 120
+private const val millisPerMinute = 60_000L
+private const val minutesPerHour = 60
 
+/** Builds the Today's tasks widget's date heading, done count and rows. */
 class TodayTasksWidgetContentReader(
     private val calendarTaskRepository: CalendarTaskRepository,
     private val clockFormat: WidgetClockFormat
 ) {
 
+    /** Reads today's to-dos once, or returns null when the database can't be read. */
     suspend fun readContentOnce(): TodayTasksWidgetContent? = withContext(Dispatchers.IO) {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
 
@@ -48,6 +53,7 @@ class TodayTasksWidgetContentReader(
         )
     }
 
+    /** Turns to-dos into rows: open ones first, then by time and title, with an overdue label for missed times. */
     private suspend fun buildRows(tasks: List<CalendarTaskEntity>, now: Long): List<TodayTaskRow> {
         val untitledTaskTitle = getString(Res.string.widgets_untitled_task)
         return tasks
@@ -73,21 +79,24 @@ class TodayTasksWidgetContentReader(
                         isOverdue -> formatOverdueLabel(now - scheduledAt)
                         else -> clockFormat.clockTimeOf(scheduledAt)
                     },
-                    isOverdue = isOverdue
+                    isOverdue = isOverdue,
+                    priority = task.priority
                 )
             }
     }
 }
 
+/** The date as month and day, such as "December 15", in the phone's language. */
 private fun formatMonthAndDay(date: LocalDate): String = formatDate(date, DateTextStyle.FULL_MONTH_DAY)
 
+/** How long ago a missed to-do was due, in minutes under an hour and in hours after that. */
 private suspend fun formatOverdueLabel(elapsedMillis: Long): String {
-    val elapsedMinutes = (elapsedMillis / 60_000L).coerceAtLeast(1L)
+    val elapsedMinutes = (elapsedMillis / millisPerMinute).coerceAtLeast(1L)
 
-    if (elapsedMinutes < 60) {
+    if (elapsedMinutes < minutesPerHour) {
         return getPluralString(Res.plurals.widgets_minutes_ago, elapsedMinutes.toInt(), elapsedMinutes)
     }
 
-    val hours = elapsedMinutes / 60
+    val hours = elapsedMinutes / minutesPerHour
     return getPluralString(Res.plurals.widgets_hours_ago, hours.toInt(), hours)
 }

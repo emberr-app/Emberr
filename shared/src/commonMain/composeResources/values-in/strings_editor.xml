@@ -271,7 +271,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, Sepanjang hari</string>
     <string name="editor_reminder_all_day">%1$s, Sepanjang hari</string>
     <string name="editor_more_details">Detail lainnya</string>
-    <string name="editor_task_options">Opsi tugas</string>
     <string name="editor_date">Tanggal</string>
     <string name="editor_time">Waktu</string>
     <string name="editor_repeat">Ulangi</string>
@@ -314,4 +313,12 @@
     <string name="editor_move_block">Pindahkan blok</string>
     <string name="editor_add_block_click_hint">**Klik** untuk menambah di bawah</string>
     <string name="editor_add_block_shift_click_hint">**Shift+klik** untuk menambah blok di atas</string>
+    <string name="editor_priority">Prioritas</string>
+    <string name="editor_priority_high">Tinggi</string>
+    <string name="editor_priority_medium">Sedang</string>
+    <string name="editor_priority_low">Rendah</string>
+    <string name="editor_priority_none">Tidak ada</string>
+    <string name="editor_high_priority">Prioritas tinggi</string>
+    <string name="editor_medium_priority">Prioritas sedang</string>
+    <string name="editor_low_priority">Prioritas rendah</string>
 </resources>

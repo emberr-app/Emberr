@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">Очистить ссылку</string>
     <string name="overview_bookmarks_all">Все</string>
     <string name="overview_bookmarks_others">Другие</string>
+    <string name="overview_tasks_group_by">Группировать по</string>
+    <string name="overview_tasks_group_note">Заметка</string>
+    <string name="overview_tasks_group_priority">Приоритет</string>
+    <string name="overview_tasks_group_due_date">Срок</string>
+    <string name="overview_tasks_no_priority">Без приоритета</string>
+    <string name="overview_tasks_overdue">Просроченные</string>
+    <string name="overview_tasks_upcoming">Предстоящие</string>
+    <string name="overview_tasks_no_date">Без даты</string>
 </resources>

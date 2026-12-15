@@ -185,15 +185,16 @@ private val CustomRepeatMenuWidth = 340.dp
 
 /** The desktop menu for choosing how an event or task repeats, including the custom repeat form, with "Never" only when showsNever is true. */
 @Composable
-private fun RepeatDesktopMenu(
+internal fun RepeatDesktopMenu(
     initialRule: RecurrenceRule?,
     anchorDate: LocalDate,
     showsNever: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (RecurrenceRule?) -> Unit
+    onConfirm: (RecurrenceRule?) -> Unit,
+    expanded: Boolean = true
 ) {
     EmberrDesktopMenu(
-        expanded = true,
+        expanded = expanded,
         onDismissRequest = onDismiss,
         modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
     ) {
@@ -209,6 +210,7 @@ private fun RepeatDesktopMenu(
             EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_monthly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)) })
             EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_yearly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.YEARLY)) })
             EmberrDesktopSubmenu(
+                opensOnHover = false,
                 menuWidthEstimate = CustomRepeatMenuWidth,
                 anchor = { openCustom, _ -> EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_custom), onClick = openCustom) }
             ) { isCustomOpen, closeCustom ->

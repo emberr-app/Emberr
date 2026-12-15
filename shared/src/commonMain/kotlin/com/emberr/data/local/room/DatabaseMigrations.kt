@@ -1,3 +1,4 @@
+// Room migrations that upgrade the app database from one version to the next.
 package com.emberr.data.local.room
 
 import androidx.room.migration.AutoMigrationSpec
@@ -169,6 +170,7 @@ object SeparateCalendarEventsFromTasksMigration : Migration(10, 11) {
         )
         connection.execSQL("ALTER TABLE calendar_event_exceptions RENAME TO task_occurrence_changes")
         connection.execSQL("ALTER TABLE task_occurrence_changes ADD COLUMN `isDeleted` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE calendar_tasks ADD COLUMN `priority` TEXT NOT NULL DEFAULT 'NONE'")
         connection.execSQL(
             """
             UPDATE calendar_tasks SET noteId = COALESCE(

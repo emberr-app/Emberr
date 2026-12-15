@@ -1,3 +1,4 @@
+// The calendar_tasks table, built from to-dos and events in notes, and helpers that read its columns.
 package com.emberr.data.local.room.entity
 
 import androidx.room.ColumnInfo
@@ -11,6 +12,7 @@ import com.emberr.domain.model.lastDate
 import com.emberr.domain.model.placeCoordinatesOrNull
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.isoDayNumberToDayOfWeek
 import com.emberr.domain.model.toIsoDayNumberCsv
 import kotlin.time.Instant
@@ -53,7 +55,8 @@ data class CalendarTaskEntity(
     @ColumnInfo(defaultValue = "0") val isAllDay: Boolean = false,
     @ColumnInfo(defaultValue = "1") val allDayLengthInDays: Int = 1,
     @ColumnInfo(defaultValue = "1") val isAllDayReminderOn: Boolean = true,
-    val personNoteIds: String? = null
+    val personNoteIds: String? = null,
+    @ColumnInfo(defaultValue = "NONE") val priority: TaskPriority = TaskPriority.NONE
 )
 
 fun CalendarTaskEntity.personNoteIdList(): List<String> = personNoteIdsFromColumn(personNoteIds)

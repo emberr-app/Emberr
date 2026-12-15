@@ -1,3 +1,4 @@
+// Saves app settings on Desktop in a preferences file and the secret store.
 package com.emberr.data.local.prefs
 
 import com.emberr.core.desktop.CustomWindowFrameDefault
@@ -131,6 +132,15 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
 
     override fun savePasswordGeneratorOptionsJson(json: String) {
         prefs.put(SyncConstants.KEY_PASSWORD_GENERATOR_OPTIONS, json)
+    }
+
+    /** Reads the saved Tasks screen grouping name. */
+    override fun getTasksGroupingName(): String? =
+        prefs.getOrNull(SyncConstants.KEY_TASKS_GROUPING)
+
+    /** Saves the Tasks screen grouping name. */
+    override fun saveTasksGroupingName(name: String) {
+        prefs.put(SyncConstants.KEY_TASKS_GROUPING, name)
     }
 
     override fun getLastPushedTimestamp(): Long {

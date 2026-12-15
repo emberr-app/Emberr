@@ -20,11 +20,7 @@ import com.emberr.domain.model.CredentialsEdit
 import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import org.koin.compose.viewmodel.koinViewModel
 import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
@@ -33,6 +29,8 @@ import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyDateRange
+import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
@@ -44,17 +42,31 @@ import com.emberr.presentation.shared.editor.selection.BlockSelectionMenuContent
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
 import com.emberr.presentation.shared.editor.selection.TextCaret
 import com.emberr.presentation.shared.editor.EditorScreen
+import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.FocusRequest
+import com.emberr.ui.theme.markerColor
 import dev.chrisbanes.haze.HazeState
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.circle_plus
+import emberr.shared.generated.resources.list_sort_descending
+import emberr.shared.generated.resources.editor_high_priority
+import emberr.shared.generated.resources.editor_low_priority
+import emberr.shared.generated.resources.editor_medium_priority
+import emberr.shared.generated.resources.overview_tasks_group_by
+import emberr.shared.generated.resources.overview_tasks_no_date
+import emberr.shared.generated.resources.overview_tasks_no_priority
+import emberr.shared.generated.resources.overview_tasks_overdue
+import emberr.shared.generated.resources.overview_tasks_upcoming
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.overview_section_tasks
@@ -72,9 +84,13 @@ import emberr.shared.generated.resources.overview_tasks_today
 import emberr.shared.generated.resources.overview_tasks_tomorrow
 import emberr.shared.generated.resources.overview_tasks_yesterday
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.domain.util.time.formatDate
-import com.emberr.domain.util.time.DateTextStyle
+import com.emberr.domain.util.time.RelativeDayLabels
+import com.emberr.domain.util.time.relativeDayLabel
 
+private val TitleInsetWithOneButton = 112.dp
+private val TitleInsetWithTwoButtons = 168.dp
+
+/** The Tasks screen: every to-do from all notes, grouped by note, priority or due date, with completed ones on a second view. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
@@ -86,6 +102,11 @@ fun TasksScreen(
     val isLoading: Boolean by viewModel.isLoading.collectAsState()
     val blocks: List<NoteBlock> by viewModel.visibleBlocks.collectAsState()
     val isShowingCompleted: Boolean by viewModel.isShowingCompleted.collectAsState()
+    val grouping: TasksGrouping by viewModel.grouping.collectAsState()
+    val shownGrouping = if (isShowingCompleted) TasksGrouping.NOTE else grouping
+    var showsGroupingMenu by remember { mutableStateOf(false) }
+    var taskOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
+    var taskOptionsOccurrenceDate by remember { mutableStateOf<String?>(null) }
 
     val selectedBlockIds: Set<String> by viewModel.selectedBlockIds.collectAsState()
     val isSelectionMode = selectedBlockIds.isNotEmpty()
@@ -108,22 +129,49 @@ fun TasksScreen(
         tomorrow = stringResource(Res.string.overview_tasks_tomorrow),
         yesterday = stringResource(Res.string.overview_tasks_yesterday)
     )
-    val sectionLabelFor = remember(blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId, repeatingLabel, noteLabel, relativeDayLabels) {
+    val priorityLabels = mapOf(
+        TaskPriority.HIGH to stringResource(Res.string.editor_high_priority),
+        TaskPriority.MEDIUM to stringResource(Res.string.editor_medium_priority),
+        TaskPriority.LOW to stringResource(Res.string.editor_low_priority),
+        TaskPriority.NONE to stringResource(Res.string.overview_tasks_no_priority)
+    )
+    val dueGroupLabels = mapOf(
+        TaskDueGroup.OVERDUE to stringResource(Res.string.overview_tasks_overdue),
+        TaskDueGroup.TODAY to relativeDayLabels.today,
+        TaskDueGroup.TOMORROW to relativeDayLabels.tomorrow,
+        TaskDueGroup.UPCOMING to stringResource(Res.string.overview_tasks_upcoming),
+        TaskDueGroup.NO_DATE to stringResource(Res.string.overview_tasks_no_date)
+    )
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val sectionLabelFor = remember(
+        blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId, repeatingLabel, noteLabel, relativeDayLabels,
+        shownGrouping, priorityLabels, dueGroupLabels, today
+    ) {
         { block: NoteBlock ->
             val location = blockLocations[block.id]
             when {
+                shownGrouping == TasksGrouping.PRIORITY -> priorityLabels[block.taskPriority()]
+                shownGrouping == TasksGrouping.DUE_DATE ->
+                    dueGroupLabels[dueGroupOf(taskDay(block, location, repeatDaysByBlockId[block.id]), today)]
                 block.id in repeatDaysByBlockId -> repeatingLabel
                 location == null -> null
                 !location.isDaily && location.noteId in inboxNoteIds -> null
-                location.isDaily -> dailyDateLabel(location.noteId, relativeDayLabels)
+                location.isDaily -> relativeDayLabel(location.noteId, relativeDayLabels)
                 else -> noteHeadingById[location.noteId] ?: noteLabel
             }
         }
     }
-    val trailingLabelFor = remember(repeatDaysByBlockId, relativeDayLabels) {
-        { block: NoteBlock -> repeatDaysByBlockId[block.id]?.let { dateString -> dailyDateLabel(dateString, relativeDayLabels) } }
+    val priorityDotColors = TaskPriority.entries.associateWith { priority -> priority.markerColor() }
+    val sectionDotColorFor = remember(shownGrouping, priorityDotColors) {
+        { block: NoteBlock -> if (shownGrouping == TasksGrouping.PRIORITY) priorityDotColors[block.taskPriority()] else null }
     }
-    val groupedBlocks = remember(blocks, blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId) {
+    val trailingLabelFor = remember(repeatDaysByBlockId, relativeDayLabels) {
+        { block: NoteBlock ->
+            val repeatDay = repeatDaysByBlockId[block.id]
+            if (repeatDay == null) null else relativeDayLabel(repeatDay, relativeDayLabels)
+        }
+    }
+    val blocksInNoteOrder = remember(blocks, blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId) {
         val (repeatingBlocks, nonRepeatingBlocks) = blocks.partition { block -> block.id in repeatDaysByBlockId }
         val sortedRepeatingBlocks = repeatingBlocks.sortedWith(
             compareBy(
@@ -147,6 +195,14 @@ fun TasksScreen(
                 )
             )
         rest + sortedRepeatingBlocks + dailyBlocks + noteBlocks
+    }
+    val groupedBlocks = remember(blocksInNoteOrder, blockLocations, repeatDaysByBlockId, shownGrouping, today) {
+        val dayOf = { block: NoteBlock -> taskDay(block, blockLocations[block.id], repeatDaysByBlockId[block.id]) }
+        when (shownGrouping) {
+            TasksGrouping.NOTE -> blocksInNoteOrder
+            TasksGrouping.PRIORITY -> blocksInNoteOrder.sortedByPriority(dayOf)
+            TasksGrouping.DUE_DATE -> blocksInNoteOrder.sortedByDueDate(today, dayOf)
+        }
     }
 
     KmpBackHandler(enabled = isSelectionMode) {
@@ -258,6 +314,14 @@ fun TasksScreen(
                         }
                         override fun onToggleSelection(id: String) = viewModel.toggleSelection(id)
                         override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = viewModel.updateReminder(id, timestamp, allDay)
+                        override val canSetRepeat: Boolean get() = true
+                        override fun onUpdateRepeat(id: String, rule: RecurrenceRule?) = viewModel.updateRepeat(id, rule)
+                        override val canSetPriority: Boolean get() = true
+                        override fun onUpdatePriority(id: String, priority: TaskPriority) = viewModel.updatePriority(id, priority)
+                        override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
+                            taskOptionsTargetBlockId = blockId
+                            taskOptionsOccurrenceDate = occurrenceDate
+                        }
                         override fun onOpenFile(filePath: String, mimeType: String) { onOpenFile(filePath, mimeType) }
                         override fun onChangeBlockType(type: String) {}
                         override fun onToggleFormat(format: String) {}
@@ -337,6 +401,7 @@ fun TasksScreen(
                     topContentPadding = topPadding,
                     allLinkableNotes = allLinkableNotes,
                     sectionLabelFor = sectionLabelFor,
+                    sectionDotColorFor = sectionDotColorFor,
                     trailingLabelFor = trailingLabelFor,
                     headerContent = {
                         ScreenTitle(
@@ -358,7 +423,7 @@ fun TasksScreen(
                 topEdgeFadeAlpha = if (isAtScrollTop) 0f else 1f,
                 title = if (isShowingCompleted) stringResource(Res.string.overview_tasks_completed) else stringResource(Res.string.overview_section_tasks),
                 titleVisibility = titleCollapseProgress,
-                titleSideInset = 112.dp,
+                titleSideInset = if (isShowingCompleted) TitleInsetWithOneButton else TitleInsetWithTwoButtons,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
                 backTooltip = stringResource(Res.string.common_back),
@@ -371,6 +436,29 @@ fun TasksScreen(
                 actions = {
                     if (!isSelectionMode) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (!isShowingCompleted) {
+                                val groupingMenuAnchor = rememberMobileMenuAnchor()
+                                Box(modifier = Modifier.mobileMenuArea(groupingMenuAnchor).mobileMenuTrigger(groupingMenuAnchor)) {
+                                    TopBarIconButton(
+                                        icon = painterResource(Res.drawable.list_sort_descending),
+                                        contentDescription = stringResource(Res.string.overview_tasks_group_by),
+                                        bgColor = Color.Transparent,
+                                        tint = if (grouping == TasksGrouping.NOTE) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                                        hazeState = hazeState,
+                                        hazeStyle = EmberrBlur.Regular,
+                                        tooltip = stringResource(Res.string.overview_tasks_group_by),
+                                        onClick = { showsGroupingMenu = true }
+                                    )
+                                    TasksGroupingMenu(
+                                        anchor = groupingMenuAnchor,
+                                        expanded = showsGroupingMenu,
+                                        chosenGrouping = grouping,
+                                        onDismiss = { showsGroupingMenu = false },
+                                        onChoose = { chosen -> viewModel.chooseGrouping(chosen) }
+                                    )
+                                }
+                            }
+
                             TopBarIconButton(
                                 icon = painterResource(Res.drawable.check_square),
                                 contentDescription = stringResource(Res.string.overview_tasks_completed_tasks),
@@ -419,27 +507,20 @@ fun TasksScreen(
                     .align(Alignment.BottomCenter)
                     .then(if (isDesktopPlatform) Modifier.padding(bottom = 16.dp) else Modifier.navigationBarsPadding())
             )
+
+            ItemEditorSheetHost(
+                targetItemId = taskOptionsTargetBlockId,
+                targetOccurrenceDate = taskOptionsOccurrenceDate,
+                onDismissTarget = {
+                    taskOptionsTargetBlockId = null
+                    taskOptionsOccurrenceDate = null
+                }
+            )
         }
     }
 }
 
-private data class RelativeDayLabels(val today: String, val tomorrow: String, val yesterday: String)
-
-private fun dailyDateLabel(dateString: String, relativeDayLabels: RelativeDayLabels): String {
-    val date = try {
-        LocalDate.parse(dateString)
-    } catch (e: IllegalArgumentException) {
-        return dateString
-    }
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-    return when (date) {
-        today -> relativeDayLabels.today
-        today.plus(DatePeriod(days = 1)) -> relativeDayLabels.tomorrow
-        today.minus(DatePeriod(days = 1)) -> relativeDayLabels.yesterday
-        else -> formatDate(date, DateTextStyle.SHORT_WEEKDAY_SHORT_MONTH_DAY)
-    }
-}
-
+/** The large Tasks or Completed title at the top of the list. */
 @Composable
 private fun ScreenTitle(isShowingCompleted: Boolean, modifier: Modifier = Modifier) {
     val titleStyle = MaterialTheme.typography.titleLarge.let {

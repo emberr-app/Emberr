@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">Hapus tautan</string>
     <string name="overview_bookmarks_all">Semua</string>
     <string name="overview_bookmarks_others">Lainnya</string>
+    <string name="overview_tasks_group_by">Kelompokkan menurut</string>
+    <string name="overview_tasks_group_note">Catatan</string>
+    <string name="overview_tasks_group_priority">Prioritas</string>
+    <string name="overview_tasks_group_due_date">Tenggat</string>
+    <string name="overview_tasks_no_priority">Tanpa prioritas</string>
+    <string name="overview_tasks_overdue">Terlambat</string>
+    <string name="overview_tasks_upcoming">Mendatang</string>
+    <string name="overview_tasks_no_date">Tanpa tanggal</string>
 </resources>

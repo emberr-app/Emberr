@@ -1,3 +1,4 @@
+// The calendar screen: day, week and month views, and the rows and boxes that show events and to-dos in them.
 package com.emberr.presentation.calendar
 
 import androidx.compose.animation.AnimatedContent
@@ -120,6 +121,8 @@ import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.controls.EmberrSelectionPill
 import com.emberr.presentation.shared.components.controls.SelectionPillAction
+import com.emberr.ui.theme.checkboxBorderColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -1234,6 +1237,7 @@ private class ActiveItemResize(
     var hasMoved = false
 }
 
+/** Draws one day's column in the day or week grid with its timed events and to-dos, and their move and resize previews. */
 @Composable
 private fun DayColumnBody(
     date: LocalDate,
@@ -1256,6 +1260,7 @@ private fun DayColumnBody(
     var columnCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var activeResize by remember { mutableStateOf<ActiveItemResize?>(null) }
 
+    /** Shows the item's new start or end time under the pointer while its edge is dragged. */
     fun showResizePreview(resize: ActiveItemResize) {
         val pointerYInColumn = columnCoordinates?.takeIf { it.isAttached }
             ?.windowToLocal(resize.pointerInWindow)?.y ?: return
@@ -1271,6 +1276,7 @@ private fun DayColumnBody(
         )
     }
 
+    // Clears the resize and move previews once the saved item shows up in its new place
     LaunchedEffect(items) {
         val resizedItem = resizeState.preview?.item
         if (resizedItem != null && (resizedItem.dateString == date.toString() || resizedItem.continuesInto(date))) {
@@ -1286,12 +1292,14 @@ private fun DayColumnBody(
         }
     }
 
+    // Lets the move tracker know where this day's column is, so a moved item can land on it
     DisposableEffect(date, columnCoordinates) {
         val coordinates = columnCoordinates
         if (coordinates != null) moveTracker.registerColumn(date, coordinates)
         onDispose { moveTracker.unregisterColumn(date, coordinates) }
     }
 
+    // Scrolls the grid every frame while an edge is dragged near the top or bottom, and moves the preview along
     LaunchedEffect(activeResize) {
         val resize = activeResize ?: return@LaunchedEffect
         while (true) {
@@ -1339,6 +1347,7 @@ private fun DayColumnBody(
             val item = positioned.item
             key(item.kind, item.id, item.occurrenceDateString) {
                 val cardKey = "${item.kind}|${item.id}|${item.occurrenceDateString}|$date"
+                // Forgets this box's place for drag selection when it leaves the screen
                 DisposableEffect(cardKey) { onDispose { itemSelection.removeCard(cardKey) } }
                 val fullTimeRange = resizeState.preview?.takeIf { item.isSameOccurrenceAs(it.item) }?.timeRange
                     ?: item.timeRange()
@@ -1364,6 +1373,7 @@ private fun DayColumnBody(
                     hasCategory = category != null,
                     isTask = item.isTask,
                     isDone = item.isDone,
+                    taskPriority = item.taskPriority,
                     height = chipHeight,
                     resizableEdges = resizableEdges,
                     isInResizeMode = item.isSameOccurrenceAs(resizeState.itemInResizeMode),
@@ -1450,6 +1460,7 @@ private fun DayColumnBody(
                 hasCategory = category != null,
                 isTask = preview.item.isTask,
                 isDone = preview.item.isDone,
+                taskPriority = preview.item.taskPriority,
                 height = maxOf(24.dp, hourHeight * (partOnThisDay.durationMinutes / 60f)),
                 people = peopleShownOnItem(preview.item.personNoteIds, peopleById),
                 modifier = Modifier
@@ -1941,6 +1952,7 @@ private fun MonthItemList(
     }
 }
 
+/** One event or to-do as a list row: category dot, checkbox for to-dos, title and time. */
 @Composable
 internal fun MonthItemRow(
     item: CalendarItem,
@@ -1966,12 +1978,18 @@ internal fun MonthItemRow(
                 )
         )
         if (item.isTask) {
-            EmberrCheckbox(checked = item.isDone, onCheckedChange = onDoneChange, modifier = Modifier.padding(start = 12.dp))
+            EmberrCheckbox(
+                checked = item.isDone,
+                onCheckedChange = onDoneChange,
+                modifier = Modifier.padding(start = 12.dp),
+                uncheckedBorderColor = item.taskPriority.checkboxBorderColor(),
+                contentDescription = item.taskPriority.fullName()
+            )
         }
         Text(
             text = item.titleOrUntitled(),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (item.isDone) 0.45f else 1f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (item.isDone) CheckedTaskTitleAlpha else 1f),
             textDecoration = if (item.isDone) TextDecoration.LineThrough else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

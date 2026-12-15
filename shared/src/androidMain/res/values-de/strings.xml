@@ -26,6 +26,9 @@
     <string name="widget_deleted">Gelöscht</string>
     <string name="widget_done">Erledigt</string>
     <string name="widget_not_done">Nicht erledigt</string>
+    <string name="widget_not_done_high_priority">Nicht erledigt, hohe Priorität</string>
+    <string name="widget_not_done_medium_priority">Nicht erledigt, mittlere Priorität</string>
+    <string name="widget_not_done_low_priority">Nicht erledigt, niedrige Priorität</string>
     <string name="widget_untitled">Ohne Titel</string>
     <string name="widget_whats_on_your_mind">Was geht dir durch den Kopf?</string>
     <string name="widget_jot_it_down">Schnell notieren</string>

@@ -1,3 +1,4 @@
+// Reads and changes calendar to-dos and events, and the notes they live in.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.SQL_VARIABLES_PER_QUERY
@@ -843,6 +844,7 @@ class CalendarTaskRepositoryImpl(
         saveDailyTaskBlockOnDate(task, blocks, movedBlock, newAnchor.toString())
     }
 
+    /** Starts a new repeating to-do from the anchor day on, with the edited details and the old to-do's priority, and returns its id. */
     private suspend fun createSplitSeries(
         task: CalendarTaskEntity,
         details: TaskDetails,
@@ -864,6 +866,7 @@ class CalendarTaskRepositoryImpl(
             recurrenceRule = rule,
             allDay = details.allDay,
             personNoteIds = details.personNoteIds,
+            priorityName = task.priority.name,
             updatedAt = now
         )
 

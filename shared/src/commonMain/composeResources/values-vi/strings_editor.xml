@@ -271,7 +271,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, cả ngày</string>
     <string name="editor_reminder_all_day">%1$s, cả ngày</string>
     <string name="editor_more_details">Thêm chi tiết</string>
-    <string name="editor_task_options">Tùy chọn việc cần làm</string>
     <string name="editor_date">Ngày</string>
     <string name="editor_time">Giờ</string>
     <string name="editor_repeat">Lặp lại</string>
@@ -314,4 +313,12 @@
     <string name="editor_move_block">Di chuyển khối</string>
     <string name="editor_add_block_click_hint">**Nhấp** để thêm bên dưới</string>
     <string name="editor_add_block_shift_click_hint">**Shift+nhấp** để thêm khối phía trên</string>
+    <string name="editor_priority">Mức ưu tiên</string>
+    <string name="editor_priority_high">Cao</string>
+    <string name="editor_priority_medium">Trung bình</string>
+    <string name="editor_priority_low">Thấp</string>
+    <string name="editor_priority_none">Không</string>
+    <string name="editor_high_priority">Ưu tiên cao</string>
+    <string name="editor_medium_priority">Ưu tiên trung bình</string>
+    <string name="editor_low_priority">Ưu tiên thấp</string>
 </resources>

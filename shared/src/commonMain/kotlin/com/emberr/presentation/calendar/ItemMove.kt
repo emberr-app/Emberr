@@ -1,3 +1,4 @@
+// Moving events and to-dos by drag: tracking the pointer, finding the day and time it lands on, and the floating box.
 package com.emberr.presentation.calendar
 
 import com.emberr.domain.calendar.CalendarItem
@@ -276,6 +277,7 @@ fun ItemMoveFrameEffect(
     }
 }
 
+/** Draws the box that follows the finger while an item is being moved in the day or week grid. */
 @Composable
 fun FloatingMovedItemCard(tracker: ItemMoveTracker, categories: List<CalendarCategory>, peopleById: Map<String, PersonOption>) {
     val move = tracker.activeMove ?: return
@@ -292,6 +294,7 @@ fun FloatingMovedItemCard(tracker: ItemMoveTracker, categories: List<CalendarCat
         hasCategory = category != null,
         isDone = move.item.isDone,
         isTask = move.item.isTask,
+        taskPriority = move.item.taskPriority,
         height = with(density) { move.cardSize.height.toDp() },
         people = peopleShownOnItem(move.item.personNoteIds, peopleById),
         modifier = Modifier

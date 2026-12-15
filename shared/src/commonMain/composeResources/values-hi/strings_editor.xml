@@ -272,7 +272,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, पूरे दिन</string>
     <string name="editor_reminder_all_day">%1$s, पूरे दिन</string>
     <string name="editor_more_details">और जानकारी</string>
-    <string name="editor_task_options">काम के विकल्प</string>
     <string name="editor_date">तारीख</string>
     <string name="editor_time">समय</string>
     <string name="editor_repeat">दोहराएँ</string>
@@ -318,4 +317,12 @@
     <string name="editor_move_block">ब्लॉक ले जाएँ</string>
     <string name="editor_add_block_click_hint">नीचे जोड़ने के लिए **क्लिक करें**</string>
     <string name="editor_add_block_shift_click_hint">ऊपर ब्लॉक जोड़ने के लिए **Shift+क्लिक करें**</string>
+    <string name="editor_priority">प्राथमिकता</string>
+    <string name="editor_priority_high">उच्च</string>
+    <string name="editor_priority_medium">मध्यम</string>
+    <string name="editor_priority_low">निम्न</string>
+    <string name="editor_priority_none">कोई नहीं</string>
+    <string name="editor_high_priority">उच्च प्राथमिकता</string>
+    <string name="editor_medium_priority">मध्यम प्राथमिकता</string>
+    <string name="editor_low_priority">निम्न प्राथमिकता</string>
 </resources>

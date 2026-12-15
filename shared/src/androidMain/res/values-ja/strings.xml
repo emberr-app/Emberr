@@ -26,6 +26,9 @@
     <string name="widget_deleted">削除済み</string>
     <string name="widget_done">完了</string>
     <string name="widget_not_done">未完了</string>
+    <string name="widget_not_done_high_priority">未完了、優先度: 高</string>
+    <string name="widget_not_done_medium_priority">未完了、優先度: 中</string>
+    <string name="widget_not_done_low_priority">未完了、優先度: 低</string>
     <string name="widget_untitled">無題</string>
     <string name="widget_whats_on_your_mind">何を考えていますか？</string>
     <string name="widget_jot_it_down">さっとメモ</string>

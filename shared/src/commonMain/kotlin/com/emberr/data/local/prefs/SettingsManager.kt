@@ -1,3 +1,4 @@
+// The app settings that each platform saves on the device.
 package com.emberr.data.local.prefs
 
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,11 @@ interface SettingsManager {
 
     fun getPasswordGeneratorOptionsJson(): String?
     fun savePasswordGeneratorOptionsJson(json: String)
+
+    /** The saved name of the Tasks screen's grouping, or null when none was chosen yet. */
+    fun getTasksGroupingName(): String?
+    /** Saves the name of the grouping chosen on the Tasks screen. */
+    fun saveTasksGroupingName(name: String)
 
     fun getLastPushedTimestamp(): Long
     fun saveLastPushedTimestamp(timestamp: Long)

@@ -1,3 +1,4 @@
+// Editor actions that pass each change on to an editor view model.
 package com.emberr.presentation.shared.editor
 
 import com.emberr.domain.model.AllDaySpan
@@ -7,6 +8,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TableCellStyle
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
@@ -76,6 +78,8 @@ abstract class ViewModelEditorActions(
     override fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?) = editorViewModel.updateReminder(id, timestamp, allDay)
     override val canSetRepeat: Boolean get() = true
     override fun onUpdateRepeat(id: String, rule: RecurrenceRule?) = editorViewModel.updateRepeat(id, rule)
+    override val canSetPriority: Boolean get() = true
+    override fun onUpdatePriority(id: String, priority: TaskPriority) = editorViewModel.updatePriority(id, priority)
     override val dailyPageDate: LocalDate? get() = editorViewModel.dailyPageDate
     override fun onUrlSubmit(id: String, url: String) = editorViewModel.handleUrlSubmit(id, url)
     override fun onImagePicked(id: String, uri: String) = editorViewModel.handleImagePicked(id, uri)

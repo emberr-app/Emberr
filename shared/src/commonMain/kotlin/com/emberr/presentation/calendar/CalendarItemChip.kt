@@ -1,3 +1,4 @@
+// The boxes that show events and to-dos in the day and week grid, and the copy that follows the finger while moving one.
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.emberr.presentation.calendar
@@ -53,8 +54,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.ui.theme.checkboxBorderColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
@@ -101,6 +105,7 @@ fun CalendarItemChip(
     onResizeCancel: () -> Unit,
     modifier: Modifier = Modifier,
     people: List<PersonOption> = emptyList(),
+    taskPriority: TaskPriority = TaskPriority.NONE,
     resizableEdges: Set<ItemResizeEdge> = ItemResizeEdge.entries.toSet(),
     onMoveStart: ((pointerInWindow: Offset, pointerId: PointerId, cardTopLeftInWindow: Offset, cardSize: IntSize) -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -162,6 +167,7 @@ fun CalendarItemChip(
                 height = height,
                 people = people,
                 chipColor = color,
+                taskPriority = taskPriority,
                 onDoneChange = onDoneChange
             )
 
@@ -238,7 +244,8 @@ fun CalendarItemMovePreviewChip(
     isDone: Boolean,
     height: Dp,
     people: List<PersonOption>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    taskPriority: TaskPriority = TaskPriority.NONE
 ) {
     val textColor = if (hasCategory) readableTextColorOn(color) else MaterialTheme.colorScheme.onSurface
     Surface(
@@ -255,7 +262,8 @@ fun CalendarItemMovePreviewChip(
             isDone = isDone,
             height = height,
             people = people,
-            chipColor = color
+            chipColor = color,
+            taskPriority = taskPriority
         )
     }
 }
@@ -271,6 +279,7 @@ private fun CalendarItemChipLabels(
     height: Dp,
     people: List<PersonOption> = emptyList(),
     chipColor: Color = Color.Unspecified,
+    taskPriority: TaskPriority = TaskPriority.NONE,
     onDoneChange: ((Boolean) -> Unit)? = null
 ) {
     val typography = MaterialTheme.typography
@@ -288,7 +297,9 @@ private fun CalendarItemChipLabels(
                     checked = isDone,
                     onCheckedChange = onDoneChange,
                     modifier = Modifier.padding(end = 4.dp),
-                    checkboxSize = CalendarItemChipCheckboxSize
+                    checkboxSize = CalendarItemChipCheckboxSize,
+                    uncheckedBorderColor = taskPriority.checkboxBorderColor(),
+                    contentDescription = taskPriority.fullName()
                 )
             }
             Text(

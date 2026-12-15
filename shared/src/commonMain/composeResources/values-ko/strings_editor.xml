@@ -271,7 +271,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, 종일</string>
     <string name="editor_reminder_all_day">%1$s, 종일</string>
     <string name="editor_more_details">세부정보 더 보기</string>
-    <string name="editor_task_options">할 일 옵션</string>
     <string name="editor_date">날짜</string>
     <string name="editor_time">시간</string>
     <string name="editor_repeat">반복</string>
@@ -314,4 +313,12 @@
     <string name="editor_move_block">블록 이동</string>
     <string name="editor_add_block_click_hint">**클릭**하면 아래에 추가</string>
     <string name="editor_add_block_shift_click_hint">**Shift+클릭**하면 위에 블록 추가</string>
+    <string name="editor_priority">우선순위</string>
+    <string name="editor_priority_high">높음</string>
+    <string name="editor_priority_medium">보통</string>
+    <string name="editor_priority_low">낮음</string>
+    <string name="editor_priority_none">없음</string>
+    <string name="editor_high_priority">높은 우선순위</string>
+    <string name="editor_medium_priority">보통 우선순위</string>
+    <string name="editor_low_priority">낮은 우선순위</string>
 </resources>

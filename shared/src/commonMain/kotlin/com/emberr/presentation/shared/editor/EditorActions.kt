@@ -1,3 +1,4 @@
+// The actions an editor screen can do on its blocks.
 package com.emberr.presentation.shared.editor
 
 import androidx.compose.runtime.Stable
@@ -9,6 +10,7 @@ import com.emberr.domain.model.CredentialsEdit
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
@@ -69,6 +71,9 @@ interface EditorActions {
     fun onUpdateReminder(id: String, timestamp: Long?, allDay: AllDaySpan?)
     val canSetRepeat: Boolean get() = false
     fun onUpdateRepeat(id: String, rule: RecurrenceRule?) {}
+    val canSetPriority: Boolean get() = false
+    /** Sets a to-do's priority; screens that allow it also turn on canSetPriority. */
+    fun onUpdatePriority(id: String, priority: TaskPriority) {}
     val dailyPageDate: LocalDate? get() = null
     fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {}
     fun onUrlSubmit(id: String, url: String)

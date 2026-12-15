@@ -271,7 +271,6 @@
     <string name="editor_reminder_all_day_range">%1$s～%2$s、終日</string>
     <string name="editor_reminder_all_day">%1$s、終日</string>
     <string name="editor_more_details">詳細</string>
-    <string name="editor_task_options">タスクのオプション</string>
     <string name="editor_date">日付</string>
     <string name="editor_time">時刻</string>
     <string name="editor_repeat">繰り返し</string>
@@ -314,4 +313,12 @@
     <string name="editor_move_block">ブロックを移動</string>
     <string name="editor_add_block_click_hint">**クリック**で下に追加</string>
     <string name="editor_add_block_shift_click_hint">**Shift+クリック**で上にブロックを追加</string>
+    <string name="editor_priority">優先度</string>
+    <string name="editor_priority_high">高</string>
+    <string name="editor_priority_medium">中</string>
+    <string name="editor_priority_low">低</string>
+    <string name="editor_priority_none">なし</string>
+    <string name="editor_high_priority">優先度: 高</string>
+    <string name="editor_medium_priority">優先度: 中</string>
+    <string name="editor_low_priority">優先度: 低</string>
 </resources>

@@ -75,6 +75,9 @@ import com.emberr.presentation.widget.previewNoteContent
 import com.emberr.presentation.widget.RedrawIfStateChangedAtStart
 import com.emberr.presentation.widget.readWidgetState
 import com.emberr.presentation.widget.widgetText
+import com.emberr.presentation.widget.uncheckedBoxColor
+import com.emberr.presentation.widget.uncheckedBoxDescription
+import com.emberr.domain.model.TaskPriority
 
 private const val maximumIndentationLevels = 4
 private const val indentationStepInDp = 12
@@ -419,6 +422,7 @@ private fun TextLineContent(
     }
 }
 
+/** Draws a text line with its bullet or to-do box in a column to the left. */
 @Composable
 private fun MarkedTextLine(
     line: WidgetElement.TextLine,
@@ -439,7 +443,7 @@ private fun MarkedTextLine(
             modifier = GlanceModifier.width(markerColumnWidth).padding(top = markerTopPaddingFor(marker)),
             contentAlignment = Alignment.TopStart
         ) {
-            LineMarker(marker = marker)
+            LineMarker(marker = marker, checkboxPriority = line.checkboxPriority)
         }
 
         Box(modifier = GlanceModifier.defaultWeight()) {
@@ -453,8 +457,9 @@ private fun MarkedTextLine(
     }
 }
 
+/** Draws a line's bullet or to-do box; an unchecked box takes the to-do's priority color. */
 @Composable
-private fun LineMarker(marker: WidgetLineMarker) {
+private fun LineMarker(marker: WidgetLineMarker, checkboxPriority: TaskPriority) {
     when (marker) {
         WidgetLineMarker.BULLET -> Text(
             text = "•",
@@ -463,8 +468,8 @@ private fun LineMarker(marker: WidgetLineMarker) {
 
         WidgetLineMarker.UNCHECKED_BOX -> Image(
             provider = ImageProvider(R.drawable.ic_widget_checkbox_empty),
-            contentDescription = widgetText(R.string.widget_not_done),
-            colorFilter = ColorFilter.tint(primaryTextColor),
+            contentDescription = uncheckedBoxDescription(checkboxPriority),
+            colorFilter = ColorFilter.tint(uncheckedBoxColor(checkboxPriority, colorWithoutPriority = primaryTextColor)),
             modifier = GlanceModifier.size(checklistBoxSize)
         )
 

@@ -1,3 +1,4 @@
+// The checkbox, bullet or number drawn before a block's text.
 package com.emberr.presentation.shared.editor.text
 
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
@@ -44,6 +45,8 @@ import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.blockViews.callout.CalloutOptionsMenu
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.icon
+import com.emberr.ui.theme.checkboxBorderColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.EditorActions
 import emberr.shared.generated.resources.editor_callout_options
@@ -77,7 +80,9 @@ internal fun BlockLeadingMarker(
                     onCheckedChange = {
                         triggerHapticFeedback()
                         actions.onToggleCheckbox(block.id, it)
-                    }
+                    },
+                    uncheckedBorderColor = block.priority.checkboxBorderColor(),
+                    contentDescription = block.priority.fullName()
                 )
                 is BulletedListBlock -> Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(textStyle.color))
                 is NumberedListBlock -> Text("${block.number}.", style = textStyle.copy(fontSize = 17.sp))

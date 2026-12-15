@@ -1,3 +1,4 @@
+// Saves app settings on Android in SharedPreferences.
 package com.emberr.data.local.prefs
 
 import android.content.SharedPreferences
@@ -171,6 +172,15 @@ class AndroidSettingsManager(
 
     override fun savePasswordGeneratorOptionsJson(json: String) {
         sharedPreferences.edit { putString(SyncConstants.KEY_PASSWORD_GENERATOR_OPTIONS, json) }
+    }
+
+    /** Reads the saved Tasks screen grouping name. */
+    override fun getTasksGroupingName(): String? =
+        sharedPreferences.getString(SyncConstants.KEY_TASKS_GROUPING, null)
+
+    /** Saves the Tasks screen grouping name. */
+    override fun saveTasksGroupingName(name: String) {
+        sharedPreferences.edit { putString(SyncConstants.KEY_TASKS_GROUPING, name) }
     }
 
     override fun getLastPushedTimestamp(): Long {

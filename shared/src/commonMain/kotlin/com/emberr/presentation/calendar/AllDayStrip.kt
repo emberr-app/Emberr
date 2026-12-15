@@ -1,3 +1,4 @@
+// The strip of all-day events and to-dos above the day and week grid, and the sheet that lists them when they do not fit.
 package com.emberr.presentation.calendar
 
 import androidx.compose.animation.core.animateDpAsState
@@ -63,6 +64,8 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.ui.theme.checkboxBorderColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
@@ -551,7 +554,9 @@ private fun AllDayBarLook(
                     checked = item.isDone,
                     onCheckedChange = onDoneChange,
                     modifier = Modifier.padding(end = 4.dp),
-                    checkboxSize = AllDayBarCheckboxSize
+                    checkboxSize = AllDayBarCheckboxSize,
+                    uncheckedBorderColor = item.taskPriority.checkboxBorderColor(),
+                    contentDescription = item.taskPriority.fullName()
                 )
             }
             Text(

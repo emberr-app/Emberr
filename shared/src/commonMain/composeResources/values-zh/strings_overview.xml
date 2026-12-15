@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">清除链接</string>
     <string name="overview_bookmarks_all">全部</string>
     <string name="overview_bookmarks_others">其他</string>
+    <string name="overview_tasks_group_by">分组依据</string>
+    <string name="overview_tasks_group_note">笔记</string>
+    <string name="overview_tasks_group_priority">优先级</string>
+    <string name="overview_tasks_group_due_date">截止日期</string>
+    <string name="overview_tasks_no_priority">无优先级</string>
+    <string name="overview_tasks_overdue">已逾期</string>
+    <string name="overview_tasks_upcoming">即将到来</string>
+    <string name="overview_tasks_no_date">无日期</string>
 </resources>

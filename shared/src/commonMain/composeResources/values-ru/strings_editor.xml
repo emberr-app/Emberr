@@ -264,7 +264,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, весь день</string>
     <string name="editor_reminder_all_day">%1$s, весь день</string>
     <string name="editor_more_details">Подробнее</string>
-    <string name="editor_task_options">Параметры задачи</string>
     <string name="editor_date">Дата</string>
     <string name="editor_time">Время</string>
     <string name="editor_repeat">Повторять</string>
@@ -315,4 +314,12 @@
     <string name="editor_move_block">Переместить блок</string>
     <string name="editor_add_block_click_hint">**Нажмите**, чтобы добавить ниже</string>
     <string name="editor_add_block_shift_click_hint">**Нажмите с Shift**, чтобы добавить блок выше</string>
+    <string name="editor_priority">Приоритет</string>
+    <string name="editor_priority_high">Высокий</string>
+    <string name="editor_priority_medium">Средний</string>
+    <string name="editor_priority_low">Низкий</string>
+    <string name="editor_priority_none">Нет</string>
+    <string name="editor_high_priority">Высокий приоритет</string>
+    <string name="editor_medium_priority">Средний приоритет</string>
+    <string name="editor_low_priority">Низкий приоритет</string>
 </resources>

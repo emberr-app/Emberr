@@ -272,7 +272,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, tüm gün</string>
     <string name="editor_reminder_all_day">%1$s, tüm gün</string>
     <string name="editor_more_details">Diğer ayrıntılar</string>
-    <string name="editor_task_options">Görev seçenekleri</string>
     <string name="editor_date">Tarih</string>
     <string name="editor_time">Saat</string>
     <string name="editor_repeat">Tekrarla</string>
@@ -318,4 +317,12 @@
     <string name="editor_move_block">Bloğu taşı</string>
     <string name="editor_add_block_click_hint">Alta eklemek için **tıklayın**</string>
     <string name="editor_add_block_shift_click_hint">Üste blok eklemek için **Shift ile tıklayın**</string>
+    <string name="editor_priority">Öncelik</string>
+    <string name="editor_priority_high">Yüksek</string>
+    <string name="editor_priority_medium">Orta</string>
+    <string name="editor_priority_low">Düşük</string>
+    <string name="editor_priority_none">Yok</string>
+    <string name="editor_high_priority">Yüksek öncelik</string>
+    <string name="editor_medium_priority">Orta öncelik</string>
+    <string name="editor_low_priority">Düşük öncelik</string>
 </resources>

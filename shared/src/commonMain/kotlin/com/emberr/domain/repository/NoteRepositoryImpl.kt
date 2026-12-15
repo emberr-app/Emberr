@@ -1,3 +1,4 @@
+// Saves and loads notes and their blocks, and keeps the tables built from them up to date.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.SQL_VARIABLES_PER_QUERY
@@ -2051,7 +2052,8 @@ class NoteRepositoryImpl(
                 isAllDay = block.allDay != null,
                 allDayLengthInDays = block.allDay?.lengthInDays ?: 1,
                 isAllDayReminderOn = block.allDay?.isReminderOn ?: true,
-                personNoteIds = block.personNoteIds.toPersonNoteIdsColumn()
+                personNoteIds = block.personNoteIds.toPersonNoteIdsColumn(),
+                priority = block.priority
             )
         }
 

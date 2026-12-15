@@ -26,6 +26,9 @@
     <string name="widget_deleted">Supprimé</string>
     <string name="widget_done">Terminé</string>
     <string name="widget_not_done">Non terminé</string>
+    <string name="widget_not_done_high_priority">Non terminé, priorité haute</string>
+    <string name="widget_not_done_medium_priority">Non terminé, priorité moyenne</string>
+    <string name="widget_not_done_low_priority">Non terminé, priorité basse</string>
     <string name="widget_untitled">Sans titre</string>
     <string name="widget_whats_on_your_mind">À quoi pensez-vous ?</string>
     <string name="widget_jot_it_down">Notez-le</string>
