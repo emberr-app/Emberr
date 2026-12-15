@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">Thay đổi đang chờ</string>
     <string name="inbox_sync_not_connected">Không kết nối</string>
     <string name="inbox_coming_up">Sắp tới</string>
-    <string name="inbox_caught_up">Bạn đã xem hết</string>
+    <string name="inbox_caught_up">Bạn đã xem hết!</string>
     <string name="inbox_nothing_archived">Chưa lưu trữ mục nào</string>
     <string name="inbox_update_available">Đã có Emberr %1$s</string>
     <string name="inbox_update_available_detail">Tải phiên bản mới nhất</string>

@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">Wijzigingen wachten</string>
     <string name="inbox_sync_not_connected">Niet verbonden</string>
     <string name="inbox_coming_up">Binnenkort</string>
-    <string name="inbox_caught_up">Je bent helemaal bij</string>
+    <string name="inbox_caught_up">Je bent helemaal bij!</string>
     <string name="inbox_nothing_archived">Niets gearchiveerd</string>
     <string name="inbox_update_available">Emberr %1$s is beschikbaar</string>
     <string name="inbox_update_available_detail">Download de nieuwste versie</string>

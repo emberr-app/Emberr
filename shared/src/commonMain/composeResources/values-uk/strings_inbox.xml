@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">Зміни очікують</string>
     <string name="inbox_sync_not_connected">Немає з'єднання</string>
     <string name="inbox_coming_up">Незабаром</string>
-    <string name="inbox_caught_up">Ви все переглянули</string>
+    <string name="inbox_caught_up">Ви все переглянули!</string>
     <string name="inbox_nothing_archived">В архіві нічого немає</string>
     <string name="inbox_update_available">Доступна версія Emberr %1$s</string>
     <string name="inbox_update_available_detail">Отримайте останню версію</string>

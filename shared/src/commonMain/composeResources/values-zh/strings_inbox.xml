@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">有更改待同步</string>
     <string name="inbox_sync_not_connected">未连接</string>
     <string name="inbox_coming_up">即将到来</string>
-    <string name="inbox_caught_up">你已全部看完</string>
+    <string name="inbox_caught_up">你已全部看完！</string>
     <string name="inbox_nothing_archived">没有已归档的内容</string>
     <string name="inbox_update_available">Emberr %1$s 已可用</string>
     <string name="inbox_update_available_detail">获取最新版本</string>

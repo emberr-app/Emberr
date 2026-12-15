@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">Perubahan tertunda</string>
     <string name="inbox_sync_not_connected">Tidak terhubung</string>
     <string name="inbox_coming_up">Akan datang</string>
-    <string name="inbox_caught_up">Semua sudah Anda lihat</string>
+    <string name="inbox_caught_up">Semua sudah Anda lihat!</string>
     <string name="inbox_nothing_archived">Tidak ada yang diarsipkan</string>
     <string name="inbox_update_available">Emberr %1$s tersedia</string>
     <string name="inbox_update_available_detail">Dapatkan versi terbaru</string>

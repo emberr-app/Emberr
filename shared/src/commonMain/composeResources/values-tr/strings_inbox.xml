@@ -22,7 +22,7 @@
     <string name="inbox_sync_changes_waiting">Bekleyen değişiklikler</string>
     <string name="inbox_sync_not_connected">Bağlı değil</string>
     <string name="inbox_coming_up">Yaklaşanlar</string>
-    <string name="inbox_caught_up">Her şeyi gördünüz</string>
+    <string name="inbox_caught_up">Her şeyi gördünüz!</string>
     <string name="inbox_nothing_archived">Arşivlenmiş öğe yok</string>
     <string name="inbox_update_available">Emberr %1$s kullanılabilir</string>
     <string name="inbox_update_available_detail">En son sürümü edinin</string>
