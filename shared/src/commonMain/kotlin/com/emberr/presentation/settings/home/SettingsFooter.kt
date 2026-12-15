@@ -1,3 +1,4 @@
+// Shows the Support Us row of social and source code links at the bottom of Settings.
 package com.emberr.presentation.settings.home
 
 import androidx.compose.foundation.clickable
@@ -28,7 +29,6 @@ import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
 import com.emberr.presentation.shared.components.buttons.NoRippleIndicationNodeFactory
 import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
-import com.emberr.presentation.shared.components.menus.MobileMenuPlacement
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.logo_github_outline
 import emberr.shared.generated.resources.logo_reddit_outline
@@ -40,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private class EmberrSocialLink(val name: String, val icon: DrawableResource, val iconSize: Dp)
 
+internal const val SOURCE_CODE_URL = "https://github.com/emberr-app/Emberr"
 private const val X_PROFILE_URL = "https://x.com/emberr_app"
 private const val REDDIT_COMMUNITY_URL = "https://www.reddit.com/r/Emberr/s/HLrywiUCkd"
 
@@ -83,15 +84,14 @@ internal fun SettingsSidebarFooter() {
     }
 }
 
+/** Lays out the X, GitHub and Reddit icons in a row, each opening its page. */
 @Composable
 private fun SocialLinkIcons(spacing: Dp, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
 
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(spacing)) {
         SocialLinkIcon(link = XSocialLink, onClick = { uriHandler.openUri(X_PROFILE_URL) })
-        SourceCodeMenuBox(mobilePlacement = MobileMenuPlacement.CenteredOnTrigger) { openMenu ->
-            SocialLinkIcon(link = SourceCodeSocialLink, onClick = openMenu)
-        }
+        SocialLinkIcon(link = SourceCodeSocialLink, onClick = { uriHandler.openUri(SOURCE_CODE_URL) })
         SocialLinkIcon(link = RedditSocialLink, onClick = { uriHandler.openUri(REDDIT_COMMUNITY_URL) })
     }
 }

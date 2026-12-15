@@ -209,7 +209,6 @@
 
     <string name="settings_about_title">Sobre</string>
     <string name="settings_about_source_code">Código-fonte</string>
-    <string name="settings_source_code_github_flagged">Nosso GitHub está bloqueado no momento. Aguarde até que isso seja resolvido. Enquanto isso, você pode ler o código-fonte no GitLab.</string>
     <string name="settings_about_open_source_licenses">Licenças de código aberto</string>
     <string name="settings_about_third_party_services">Serviços de terceiros</string>
     <string name="settings_about_tagline">App de notas e produtividade de código aberto e offline primeiro</string>
