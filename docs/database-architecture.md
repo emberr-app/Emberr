@@ -32,11 +32,28 @@ One file is simpler to open, back up and sync than one database per space.
 
 The first space is always id `00000000-0000-0000-0000-000000000001`, named `Default`. Fixing the id means two devices set up offline agree on it instead of each making their own "Default".
 
-**The `account` id:** some data belongs to the whole app, not to one space: every daily note (one per date), the pinned daily blocks (`global_pinned`) and the calendar categories (one shared set). These rows use the reserved id `account` (`ACCOUNT_SPACE_ID` in `SpaceEntity.kt`) in the same `spaceId` column. `account` is not a row in `spaces`, so it never shows up in the space list and cannot be deleted. Deleting a space never touches it. Dated checkboxes inside regular notes still belong to their note's space. Calendar events belong to the whole app too, but their table has no `spaceId` column at all.
+**The `account` id:** some things belong to the whole app, not to one space:
 
-Older installs kept daily notes and categories per space. At every launch `NoteRepository.moveDailyNotesAndCategoriesToAccount` folds them into `account`: daily notes on the same date become one note (the oldest note keeps its blocks first, the others' blocks are added after), and categories with the same name become one (the others are soft-deleted and every checkbox, calendar row and to-do occurrence change is pointed at the one that stays). Once everything is in `account` it does nothing.
+- daily notes (one per date)
+- pinned daily blocks (`global_pinned`)
+- calendar categories (one shared set)
 
-**Sub-notes follow their parent:** a sub-note (`isSubNote = 1`: the note behind an embedded canvas, a database note and its rows, a Tasks linked sub-page) is saved in the space of the note it was made from, so one made inside a daily note lives in `account`. The same launch step, and the merge that runs after every sync, moves older sub-notes into `account` when only `account` notes point at them (through canvas, database or linked-note blocks, nested ones included). A database moves together with all its rows. A moved note gets a new `updatedAt`, so sync carries the move, and both sync engines apply a newer `spaceId` from the other device.
+Their rows use the special id `account` in the `spaceId` column (`ACCOUNT_SPACE_ID` in `SpaceEntity.kt`). There is no `account` row in `spaces`, so it never shows in the space list and can't be deleted. Deleting a space never touches it.
+
+Calendar events also belong to the whole app, but their table has no `spaceId` column at all. Dated checkboxes in regular notes still belong to their note's space.
+
+Older installs kept daily notes and categories per space. On every launch, `NoteRepository.moveDailyNotesAndCategoriesToAccount` moves them into `account`:
+
+- Daily notes with the same date become one note. The oldest note's blocks come first, then the others'.
+- Categories with the same name become one. The extra ones are soft-deleted, and every checkbox, calendar row and to-do day change that used them now points to the one that stays.
+
+Once everything is in `account`, this step does nothing.
+
+**Sub-notes follow their parent:** a sub-note (`isSubNote = 1`) is a note that lives inside another note: the note behind an embedded canvas, a database and its rows, or a linked sub-page from Tasks. It is saved in the same space as the note it was made from, so one made inside a daily note lives in `account`.
+
+Older sub-notes may still sit in a regular space. The launch step above, and the merge after every sync, move a sub-note into `account` when only `account` notes point to it (through a canvas, database or linked-note block, even nested ones). A database moves together with all its rows.
+
+A moved note gets a new `updatedAt`, so sync carries the move to other devices. Both sync engines apply a newer `spaceId` that comes from the other device.
 
 **The tasks Inbox:** new tasks from the Tasks screen go into one Inbox note in `account` with the fixed id `account-tasks-inbox` (`ACCOUNT_TASKS_INBOX_NOTE_ID` in `SpaceEntity.kt`). Because the id is fixed, two devices that each create it end up with one note whose blocks merge. Older per-space "Inbox" notes keep their tasks, and the Tasks screen shows them in the same Inbox group. Images, documents, bookmarks and shared items still use the per-space Inbox.
 
@@ -110,6 +127,8 @@ The calendar shows two kinds of item. An event lives only in the calendar. A to-
 - `self_host_deleted_notes` — remembers a permanent deletion. Without it another device cannot tell "deleted" from "never existed here".
 - `self_host_deleted_api_configs` — the same for provider settings.
 - `block_merge_bases` — the last copy of each text block that this device and the other sync side both had. Sync compares both sides against it to merge text edited on two devices. `noteId` has `ON DELETE CASCADE`.
+- `inbox_item_states` — read and archived marks for inbox items. The items themselves aren't stored; each device builds them from the calendar and birthdays. A row is dropped 60 days after its item's day.
+- `birthday_reminder_settings` — one row with the birthday reminder switch and time, so they sync.
 
 ## Media files
 
@@ -141,7 +160,7 @@ The app has users, so every schema change needs a version bump and a migration, 
 
 - 1 to 9: `AutoMigration`s, some with a spec class in `DatabaseMigrations.kt`.
 - 9 to 10: `GiveBlocksPositionsMigration` gives every block a sortable `position`.
-- 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, and rewrites the daily rows of `calendar_tasks` from the date to the real note id. Daily rows that match no daily note are removed.
+- 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, and rewrites the daily rows of `calendar_tasks` from the date to the real note id. Daily rows that match no daily note are removed. It also creates `inbox_item_states` and `birthday_reminder_settings`.
 
 Manual migrations are added in `DatabaseBuilder.android.kt` and `DatabaseBuilder.desktop.kt`. `AppDatabaseMigrationTest` checks each upgrade.
 
