@@ -82,6 +82,7 @@ import com.emberr.presentation.shared.components.people.PeoplePicker
 import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.presentation.shared.components.people.displayName
 import com.emberr.ui.theme.checkboxBorderColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.PriorityMarks
 import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.calendar_add_a_description
@@ -778,7 +779,7 @@ private fun RepeatChip(state: ItemEditorState, isEnabled: Boolean, onRecurrenceC
     }
 }
 
-/** A small rounded button used for each setting in the item editor, with an optional icon or color dot. */
+/** A small rounded button used for each setting in the item editor, with an optional icon, color dot or leading content. */
 @Composable
 internal fun ItemEditorChip(
     label: String,
@@ -788,7 +789,8 @@ internal fun ItemEditorChip(
     isSelected: Boolean = false,
     isEnabled: Boolean = true,
     opensMenu: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null
 ) {
     val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else chipContainerColor()
@@ -813,6 +815,9 @@ internal fun ItemEditorChip(
         }
         if (dotColor != null) {
             ChoiceDot(dotColor)
+        }
+        if (leading != null) {
+            leading()
         }
         Text(
             text = label,
@@ -1104,6 +1109,17 @@ private fun ItemViewFields(
                 horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
                 verticalArrangement = Arrangement.spacedBy(ChipSpacing)
             ) {
+                if (shownTask != null) {
+                    val priorityName = shownTask.taskPriority.fullName()
+                    if (priorityName != null) {
+                        ItemEditorChip(
+                            label = priorityName,
+                            leading = { PriorityMarks(shownTask.taskPriority) },
+                            opensMenu = false,
+                            onClick = null
+                        )
+                    }
+                }
                 if (category != null) {
                     ItemEditorChip(
                         label = shownCategoryName(category.name),

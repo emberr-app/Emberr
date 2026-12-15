@@ -74,6 +74,8 @@ interface EditorActions {
     val canSetPriority: Boolean get() = false
     /** Sets a to-do's priority; screens that allow it also turn on canSetPriority. */
     fun onUpdatePriority(id: String, priority: TaskPriority) {}
+    /** Whether the line under a to-do shows its priority marks; screens whose headings already show the priority turn it off. */
+    val showsPriorityMarks: Boolean get() = true
     val dailyPageDate: LocalDate? get() = null
     fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {}
     fun onUrlSubmit(id: String, url: String)
