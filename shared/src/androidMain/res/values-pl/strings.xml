@@ -26,6 +26,9 @@
     <string name="widget_deleted">Usunięto</string>
     <string name="widget_done">Gotowe</string>
     <string name="widget_not_done">Niezrobione</string>
+    <string name="widget_not_done_high_priority">Niezrobione, wysoki priorytet</string>
+    <string name="widget_not_done_medium_priority">Niezrobione, średni priorytet</string>
+    <string name="widget_not_done_low_priority">Niezrobione, niski priorytet</string>
     <string name="widget_untitled">Bez tytułu</string>
     <string name="widget_whats_on_your_mind">O czym myślisz?</string>
     <string name="widget_jot_it_down">Zanotuj to</string>

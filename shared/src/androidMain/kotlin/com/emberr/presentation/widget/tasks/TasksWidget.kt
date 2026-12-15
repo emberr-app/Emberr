@@ -253,6 +253,7 @@ private fun SectionHeadingRow(heading: TasksWidgetRow.SectionHeading) {
     )
 }
 
+/** One to-do row: a checkbox that toggles it, then its title with its time and repeat day. */
 @Composable
 private fun TaskRow(task: TasksWidgetRow.Task, appWidgetId: Int, context: Context) {
     Row(
@@ -262,6 +263,7 @@ private fun TaskRow(task: TasksWidgetRow.Task, appWidgetId: Int, context: Contex
         WidgetCheckbox(
             isChecked = task.isChecked,
             iconAlignment = Alignment.TopStart,
+            priority = task.priority,
             modifier = GlanceModifier
                 .width(checkboxTapWidth)
                 .fillMaxHeight()

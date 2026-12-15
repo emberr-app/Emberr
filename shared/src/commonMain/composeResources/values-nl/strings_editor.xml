@@ -272,7 +272,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, hele dag</string>
     <string name="editor_reminder_all_day">%1$s, hele dag</string>
     <string name="editor_more_details">Meer details</string>
-    <string name="editor_task_options">Opties voor taak</string>
     <string name="editor_date">Datum</string>
     <string name="editor_time">Tijd</string>
     <string name="editor_repeat">Herhalen</string>
@@ -318,4 +317,12 @@
     <string name="editor_move_block">Blok verplaatsen</string>
     <string name="editor_add_block_click_hint">**Klik** om eronder toe te voegen</string>
     <string name="editor_add_block_shift_click_hint">**Shift-klik** om erboven een blok toe te voegen</string>
+    <string name="editor_priority">Prioriteit</string>
+    <string name="editor_priority_high">Hoog</string>
+    <string name="editor_priority_medium">Gemiddeld</string>
+    <string name="editor_priority_low">Laag</string>
+    <string name="editor_priority_none">Geen</string>
+    <string name="editor_high_priority">Hoge prioriteit</string>
+    <string name="editor_medium_priority">Gemiddelde prioriteit</string>
+    <string name="editor_low_priority">Lage prioriteit</string>
 </resources>

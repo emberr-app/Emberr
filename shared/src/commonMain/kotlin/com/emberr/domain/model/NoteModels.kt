@@ -1,3 +1,4 @@
+// The blocks a note is made of and how they are saved as JSON.
 package com.emberr.domain.model
 
 import androidx.compose.runtime.Immutable
@@ -183,11 +184,14 @@ data class CheckboxBlock(
     val recurrenceRule: RecurrenceRule? = null,
     val allDay: AllDaySpan? = null,
     val personNoteIds: List<String> = emptyList(),
+    val priorityName: String = TaskPriority.NONE.name,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L,
     @Transient val isShownFromAnotherNote: Boolean = false
-) : NoteBlock()
+) : NoteBlock() {
+    val priority: TaskPriority get() = TaskPriority.named(priorityName)
+}
 
 @Immutable
 @Serializable

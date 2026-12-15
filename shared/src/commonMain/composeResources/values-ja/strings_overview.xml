@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">リンクをクリア</string>
     <string name="overview_bookmarks_all">すべて</string>
     <string name="overview_bookmarks_others">その他</string>
+    <string name="overview_tasks_group_by">グループ化の基準</string>
+    <string name="overview_tasks_group_note">メモ</string>
+    <string name="overview_tasks_group_priority">優先度</string>
+    <string name="overview_tasks_group_due_date">期限</string>
+    <string name="overview_tasks_no_priority">優先度なし</string>
+    <string name="overview_tasks_overdue">期限切れ</string>
+    <string name="overview_tasks_upcoming">今後</string>
+    <string name="overview_tasks_no_date">日付なし</string>
 </resources>

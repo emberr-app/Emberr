@@ -1,3 +1,4 @@
+// Editing logic shared by every block editor screen.
 package com.emberr.presentation.shared.editor
 
 import androidx.compose.runtime.Stable
@@ -29,7 +30,6 @@ import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.code.languageAfterCodeEdit
 import com.emberr.domain.model.CodeBlock
-import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.CredentialField
 import com.emberr.domain.model.CredentialFieldKind
@@ -52,11 +52,11 @@ import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.PropertyType
 import com.emberr.domain.model.QuoteBlock
 import com.emberr.domain.model.RecurrenceEditScope
-import com.emberr.domain.model.RecurrenceEngine
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TableCellStyle
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
@@ -65,10 +65,8 @@ import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.model.descendantIndexRangeOf
-import com.emberr.domain.model.fittedTo
 import com.emberr.domain.tasks.recurrenceRuleForReminderAt
-import com.emberr.domain.tasks.reminderDateOrDefault
-import com.emberr.domain.tasks.reminderTimestampAt
+import com.emberr.domain.tasks.withRepeat
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.backgroundColorNameOrNull
 import com.emberr.domain.model.canHaveBlockColors
@@ -2878,25 +2876,26 @@ abstract class BaseEditorViewModel(
         }
     }
 
+    /** Sets how the to-do repeats and updates its reminder to match. */
     fun updateRepeat(blockId: String, rule: RecurrenceRule?) {
         val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock ?: return
-        val reminderTimestamp = block.reminderTimestamp
-        val repeatBaseDate = block.reminderDateOrDefault(dailyPageDate)
-        val startDate = when {
-            reminderTimestamp != null -> repeatBaseDate
-            rule != null -> RecurrenceEngine.firstRepeatDayOnOrAfter(rule, repeatBaseDate)
-            else -> return
-        }
+        val repeatingBlock = block.withRepeat(rule, dailyPageDate) ?: return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
             mapBlockById(list, blockId) {
-                if (it is CheckboxBlock) it.copy(recurrenceRule = rule?.fittedTo(startDate), updatedAt = now) else it
+                if (it is CheckboxBlock) it.copy(recurrenceRule = repeatingBlock.recurrenceRule, updatedAt = now) else it
             }
         }
-        if (reminderTimestamp != null) {
-            updateReminder(blockId, reminderTimestamp, block.allDay)
-        } else {
-            updateReminder(blockId, reminderTimestampAt(startDate, DEFAULT_ALL_DAY_REMINDER_HOUR, 0), AllDaySpan())
+        updateReminder(blockId, repeatingBlock.reminderTimestamp, repeatingBlock.allDay)
+    }
+
+    /** Sets the priority of the to-do with this id. */
+    fun updatePriority(blockId: String, priority: TaskPriority) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            mapBlockById(list, blockId) {
+                if (it is CheckboxBlock) it.copy(priorityName = priority.name, updatedAt = now) else it
+            }
         }
     }
 

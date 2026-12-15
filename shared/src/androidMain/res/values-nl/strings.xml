@@ -26,6 +26,9 @@
     <string name="widget_deleted">Verwijderd</string>
     <string name="widget_done">Klaar</string>
     <string name="widget_not_done">Niet klaar</string>
+    <string name="widget_not_done_high_priority">Niet klaar, hoge prioriteit</string>
+    <string name="widget_not_done_medium_priority">Niet klaar, gemiddelde prioriteit</string>
+    <string name="widget_not_done_low_priority">Niet klaar, lage prioriteit</string>
     <string name="widget_untitled">Naamloos</string>
     <string name="widget_whats_on_your_mind">Waar denk je aan?</string>
     <string name="widget_jot_it_down">Snel noteren</string>

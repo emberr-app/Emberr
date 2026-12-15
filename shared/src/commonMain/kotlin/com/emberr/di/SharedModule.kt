@@ -1,3 +1,4 @@
+// Koin setup for the code shared by Android and Desktop.
 package com.emberr.di
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -495,7 +496,8 @@ val sharedModule = module {
             calendarTaskRepository = get(),
             reminderScheduler = get(),
             spaceRepository = get(),
-            activeSpaceStore = get()
+            activeSpaceStore = get(),
+            settingsManager = get()
         )
     }
     viewModel {

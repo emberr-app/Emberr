@@ -1,3 +1,4 @@
+// Checks that each database migration keeps existing data.
 package com.emberr.data.local.room
 
 import androidx.room.testing.MigrationTestHelper
@@ -239,6 +240,7 @@ class AppDatabaseMigrationTest {
         assertEquals("day-holding-the-task", upgraded.textInFirstRow("SELECT noteId FROM calendar_tasks WHERE blockId = 'buy-milk'"))
         assertEquals("2026-11-02", upgraded.textInFirstRow("SELECT targetDate FROM calendar_tasks WHERE blockId = 'buy-milk'"))
         assertEquals("team-notes", upgraded.textInFirstRow("SELECT noteId FROM calendar_tasks WHERE blockId = 'standup'"))
+        assertEquals("NONE", upgraded.textInFirstRow("SELECT priority FROM calendar_tasks WHERE blockId = 'standup'"))
         assertEquals(
             "older-copy-of-the-day",
             upgraded.textInFirstRow("SELECT noteId FROM calendar_tasks WHERE blockId = 'task-in-no-daily-note'")

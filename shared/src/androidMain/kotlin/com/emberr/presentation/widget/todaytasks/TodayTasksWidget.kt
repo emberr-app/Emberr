@@ -298,6 +298,7 @@ private fun DoneCountPill(doneCount: Int, totalCount: Int) {
     }
 }
 
+/** One to-do row: a checkbox that toggles it, then its title and time; tapping the title opens today's page. */
 @Composable
 private fun TodayTaskRowItem(
     context: Context,
@@ -312,6 +313,7 @@ private fun TodayTaskRowItem(
         WidgetCheckbox(
             isChecked = row.isChecked,
             checkedFillColor = surfaceColor,
+            priority = row.priority,
             modifier = GlanceModifier
                 .width(checkboxTapWidth)
                 .fillMaxHeight()

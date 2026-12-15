@@ -1,3 +1,4 @@
+// The single shape the calendar draws for events, to-dos and birthdays, and how to-dos become calendar items.
 package com.emberr.domain.calendar
 
 import com.emberr.data.local.room.entity.CalendarTaskEntity
@@ -10,13 +11,16 @@ import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.lastDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
+/** Whether a calendar item is an event, a to-do with a date, or a person's birthday. */
 enum class CalendarItemKind { Event, Task, Birthday }
 
+/** One event, to-do or birthday as the calendar shows it on one day, with everything the editor sheet needs. */
 data class CalendarItem(
     val kind: CalendarItemKind,
     val id: String,
@@ -37,31 +41,39 @@ data class CalendarItem(
     val taskNoteId: String? = null,
     val taskSource: TaskSource? = null,
     val taskSpaceId: String? = null,
+    val taskPriority: TaskPriority = TaskPriority.NONE,
     val birthdayPersonNoteId: String? = null
 )
 
+/** True when the item is an event. */
 val CalendarItem.isEvent: Boolean
     get() = kind == CalendarItemKind.Event
 
+/** True when the item is a to-do from a note. */
 val CalendarItem.isTask: Boolean
     get() = kind == CalendarItemKind.Task
 
+/** True when the item is a person's birthday. */
 val CalendarItem.isBirthday: Boolean
     get() = kind == CalendarItemKind.Birthday
 
+/** The last day the item covers, which is its start day unless it spans several all-day days. */
 fun CalendarItem.lastShownDate(): LocalDate {
     val startDate = LocalDate.parse(dateString)
     return allDay?.lastDate(startDate) ?: startDate
 }
 
+/** Every day from the item's start day to its last day. */
 fun CalendarItem.datesShownOn(): List<LocalDate> {
     val lastDate = lastShownDate()
     return generateSequence(LocalDate.parse(dateString)) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= lastDate }.toList()
 }
 
+/** True when any day the item covers falls between the two dates. */
 fun CalendarItem.isShownWithin(firstDate: LocalDate, lastDate: LocalDate): Boolean =
     LocalDate.parse(dateString) <= lastDate && lastShownDate() >= firstDate
 
+/** Turns a saved to-do into a calendar item, or null when it has no date. */
 fun CalendarTaskEntity.toCalendarItem(): CalendarItem? {
     val timestamp = reminderTimestamp ?: return null
     val occurrenceDate = targetDate ?: return null
@@ -85,6 +97,7 @@ fun CalendarTaskEntity.toCalendarItem(): CalendarItem? {
         isDone = isChecked,
         taskNoteId = noteId,
         taskSource = sourceType,
-        taskSpaceId = spaceId
+        taskSpaceId = spaceId,
+        taskPriority = priority
     )
 }

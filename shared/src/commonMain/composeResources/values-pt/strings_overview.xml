@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">Limpar link</string>
     <string name="overview_bookmarks_all">Todos</string>
     <string name="overview_bookmarks_others">Outros</string>
+    <string name="overview_tasks_group_by">Agrupar por</string>
+    <string name="overview_tasks_group_note">Nota</string>
+    <string name="overview_tasks_group_priority">Prioridade</string>
+    <string name="overview_tasks_group_due_date">Prazo</string>
+    <string name="overview_tasks_no_priority">Sem prioridade</string>
+    <string name="overview_tasks_overdue">Atrasadas</string>
+    <string name="overview_tasks_upcoming">Próximas</string>
+    <string name="overview_tasks_no_date">Sem data</string>
 </resources>

@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">링크 지우기</string>
     <string name="overview_bookmarks_all">전체</string>
     <string name="overview_bookmarks_others">기타</string>
+    <string name="overview_tasks_group_by">그룹 기준</string>
+    <string name="overview_tasks_group_note">노트</string>
+    <string name="overview_tasks_group_priority">우선순위</string>
+    <string name="overview_tasks_group_due_date">마감일</string>
+    <string name="overview_tasks_no_priority">우선순위 없음</string>
+    <string name="overview_tasks_overdue">기한 지남</string>
+    <string name="overview_tasks_upcoming">예정</string>
+    <string name="overview_tasks_no_date">날짜 없음</string>
 </resources>

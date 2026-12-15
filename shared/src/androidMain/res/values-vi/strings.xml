@@ -26,6 +26,9 @@
     <string name="widget_deleted">Đã xóa</string>
     <string name="widget_done">Xong</string>
     <string name="widget_not_done">Chưa xong</string>
+    <string name="widget_not_done_high_priority">Chưa xong, ưu tiên cao</string>
+    <string name="widget_not_done_medium_priority">Chưa xong, ưu tiên trung bình</string>
+    <string name="widget_not_done_low_priority">Chưa xong, ưu tiên thấp</string>
     <string name="widget_untitled">Không có tiêu đề</string>
     <string name="widget_whats_on_your_mind">Bạn đang nghĩ gì?</string>
     <string name="widget_jot_it_down">Ghi nhanh</string>

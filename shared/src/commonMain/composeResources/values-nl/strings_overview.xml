@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">Link wissen</string>
     <string name="overview_bookmarks_all">Alles</string>
     <string name="overview_bookmarks_others">Overige</string>
+    <string name="overview_tasks_group_by">Groeperen op</string>
+    <string name="overview_tasks_group_note">Notitie</string>
+    <string name="overview_tasks_group_priority">Prioriteit</string>
+    <string name="overview_tasks_group_due_date">Vervaldatum</string>
+    <string name="overview_tasks_no_priority">Geen prioriteit</string>
+    <string name="overview_tasks_overdue">Achterstallig</string>
+    <string name="overview_tasks_upcoming">Gepland</string>
+    <string name="overview_tasks_no_date">Geen datum</string>
 </resources>

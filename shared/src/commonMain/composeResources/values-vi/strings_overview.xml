@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">Xóa liên kết</string>
     <string name="overview_bookmarks_all">Tất cả</string>
     <string name="overview_bookmarks_others">Khác</string>
+    <string name="overview_tasks_group_by">Nhóm theo</string>
+    <string name="overview_tasks_group_note">Ghi chú</string>
+    <string name="overview_tasks_group_priority">Mức ưu tiên</string>
+    <string name="overview_tasks_group_due_date">Hạn chót</string>
+    <string name="overview_tasks_no_priority">Không ưu tiên</string>
+    <string name="overview_tasks_overdue">Quá hạn</string>
+    <string name="overview_tasks_upcoming">Sắp tới</string>
+    <string name="overview_tasks_no_date">Không có ngày</string>
 </resources>

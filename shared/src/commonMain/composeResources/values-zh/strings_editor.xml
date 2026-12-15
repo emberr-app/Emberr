@@ -271,7 +271,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s，全天</string>
     <string name="editor_reminder_all_day">%1$s，全天</string>
     <string name="editor_more_details">更多详情</string>
-    <string name="editor_task_options">待办选项</string>
     <string name="editor_date">日期</string>
     <string name="editor_time">时间</string>
     <string name="editor_repeat">重复</string>
@@ -314,4 +313,12 @@
     <string name="editor_move_block">移动块</string>
     <string name="editor_add_block_click_hint">**点击**在下方添加</string>
     <string name="editor_add_block_shift_click_hint">**Shift+点击**在上方添加块</string>
+    <string name="editor_priority">优先级</string>
+    <string name="editor_priority_high">高</string>
+    <string name="editor_priority_medium">中</string>
+    <string name="editor_priority_low">低</string>
+    <string name="editor_priority_none">无</string>
+    <string name="editor_high_priority">高优先级</string>
+    <string name="editor_medium_priority">中优先级</string>
+    <string name="editor_low_priority">低优先级</string>
 </resources>

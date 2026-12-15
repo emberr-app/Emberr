@@ -1,3 +1,4 @@
+// Checks that the block format devices send each other over LAN sync only changes on purpose.
 package com.emberr.domain.sync
 
 import com.emberr.domain.model.NoteBlock
@@ -18,7 +19,7 @@ class LanSyncSchemaTest {
         "text" to "id, text, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "heading" to "id, text, level, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "quote" to "id, text, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
-        "checkbox" to "id, text, isChecked, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, reminderTimestamp, completedAt, categoryId, durationMinutes, url, description, location, locationCoordinates, recurrenceRule, allDay, personNoteIds, isDeleted, isPinned, updatedAt",
+        "checkbox" to "id, text, isChecked, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, reminderTimestamp, completedAt, categoryId, durationMinutes, url, description, location, locationCoordinates, recurrenceRule, allDay, personNoteIds, priorityName, isDeleted, isPinned, updatedAt",
         "bullet" to "id, text, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "number" to "id, text, number, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "toggle" to "id, text, isExpanded, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",

@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">लिंक साफ़ करें</string>
     <string name="overview_bookmarks_all">सभी</string>
     <string name="overview_bookmarks_others">अन्य</string>
+    <string name="overview_tasks_group_by">इससे ग्रुप करें</string>
+    <string name="overview_tasks_group_note">नोट</string>
+    <string name="overview_tasks_group_priority">प्राथमिकता</string>
+    <string name="overview_tasks_group_due_date">नियत तारीख</string>
+    <string name="overview_tasks_no_priority">कोई प्राथमिकता नहीं</string>
+    <string name="overview_tasks_overdue">बकाया</string>
+    <string name="overview_tasks_upcoming">आने वाले</string>
+    <string name="overview_tasks_no_date">कोई तारीख नहीं</string>
 </resources>

@@ -262,7 +262,6 @@
     <string name="editor_reminder_all_day_range">%1$s – %2$s, tutto il giorno</string>
     <string name="editor_reminder_all_day">%1$s, tutto il giorno</string>
     <string name="editor_more_details">Altri dettagli</string>
-    <string name="editor_task_options">Opzioni attività</string>
     <string name="editor_date">Data</string>
     <string name="editor_time">Ora</string>
     <string name="editor_repeat">Ripeti</string>
@@ -307,4 +306,12 @@
     <string name="editor_move_block">Sposta blocco</string>
     <string name="editor_add_block_click_hint">**Fai clic** per aggiungere sotto</string>
     <string name="editor_add_block_shift_click_hint">**Maiusc+clic** per aggiungere un blocco sopra</string>
+    <string name="editor_priority">Priorità</string>
+    <string name="editor_priority_high">Alta</string>
+    <string name="editor_priority_medium">Media</string>
+    <string name="editor_priority_low">Bassa</string>
+    <string name="editor_priority_none">Nessuna</string>
+    <string name="editor_high_priority">Priorità alta</string>
+    <string name="editor_medium_priority">Priorità media</string>
+    <string name="editor_low_priority">Priorità bassa</string>
 </resources>

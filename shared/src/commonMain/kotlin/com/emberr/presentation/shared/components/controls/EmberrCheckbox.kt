@@ -1,3 +1,4 @@
+// The app's rounded checkbox.
 package com.emberr.presentation.shared.components.controls
 
 import androidx.compose.animation.animateColorAsState
@@ -25,26 +26,39 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private val CheckboxCornerRadius = 5.dp
+private val CheckboxBorderWidth = 1.25.dp
+private val TickStrokeWidth = 1.8.dp
+private val CheckedBoxInset = 3.dp
+private val UncheckedBoxInset = 5.dp
+private const val CheckAnimationMillis = 120
+
+/** Draws the app's checkbox: a rounded outline when unchecked, a filled box with a tick when checked; contentDescription adds words for screen readers. */
 @Composable
 fun EmberrCheckbox(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     tickColor: Color = MaterialTheme.colorScheme.primary,
-    checkboxSize: Dp = 24.dp
+    checkboxSize: Dp = 24.dp,
+    uncheckedBorderColor: Color = MaterialTheme.colorScheme.outline,
+    contentDescription: String? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val fillColor by animateColorAsState(if (checked) MaterialTheme.colorScheme.surface else Color.Transparent, tween(120))
-    val borderColor by animateColorAsState(if (checked) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.outline, tween(120))
-    val tickAlpha by animateFloatAsState(if (checked) 1f else 0f, tween(120))
-    val boxSize by animateDpAsState(if (checked) checkboxSize - 3.dp else checkboxSize - 5.dp, tween(120))
+    val fillColor by animateColorAsState(if (checked) MaterialTheme.colorScheme.surface else Color.Transparent, tween(CheckAnimationMillis))
+    val borderColor by animateColorAsState(if (checked) MaterialTheme.colorScheme.surface else uncheckedBorderColor, tween(CheckAnimationMillis))
+    val tickAlpha by animateFloatAsState(if (checked) 1f else 0f, tween(CheckAnimationMillis))
+    val boxSize by animateDpAsState(if (checked) checkboxSize - CheckedBoxInset else checkboxSize - UncheckedBoxInset, tween(CheckAnimationMillis))
 
     Box(
         modifier = modifier
             .requiredSize(checkboxSize)
+            .then(if (contentDescription == null) Modifier else Modifier.semantics { this.contentDescription = contentDescription })
             .then(
                 if (onCheckedChange == null) Modifier else Modifier.toggleable(
                     value = checked,
@@ -57,14 +71,14 @@ fun EmberrCheckbox(
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(boxSize)) {
-            val borderWidth = 1.25.dp.toPx()
-            val cornerRadius = 5.dp.toPx()
-            drawRoundRect(color = fillColor, cornerRadius = CornerRadius(cornerRadius))
+            val borderWidth = CheckboxBorderWidth.toPx()
+            val cornerRadiusPx = CheckboxCornerRadius.toPx()
+            drawRoundRect(color = fillColor, cornerRadius = CornerRadius(cornerRadiusPx))
             drawRoundRect(
                 color = borderColor,
                 topLeft = Offset(borderWidth / 2, borderWidth / 2),
                 size = Size(size.width - borderWidth, size.height - borderWidth),
-                cornerRadius = CornerRadius(cornerRadius - borderWidth / 2),
+                cornerRadius = CornerRadius(cornerRadiusPx - borderWidth / 2),
                 style = Stroke(width = borderWidth)
             )
             val tickPath = Path().apply {
@@ -75,7 +89,7 @@ fun EmberrCheckbox(
             drawPath(
                 path = tickPath,
                 color = tickColor.copy(alpha = tickAlpha),
-                style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                style = Stroke(width = TickStrokeWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
         }
     }

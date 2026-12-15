@@ -26,6 +26,9 @@
     <string name="widget_deleted">Dihapus</string>
     <string name="widget_done">Selesai</string>
     <string name="widget_not_done">Belum selesai</string>
+    <string name="widget_not_done_high_priority">Belum selesai, prioritas tinggi</string>
+    <string name="widget_not_done_medium_priority">Belum selesai, prioritas sedang</string>
+    <string name="widget_not_done_low_priority">Belum selesai, prioritas rendah</string>
     <string name="widget_untitled">Tanpa judul</string>
     <string name="widget_whats_on_your_mind">Apa yang Anda pikirkan?</string>
     <string name="widget_jot_it_down">Catat sekarang</string>

@@ -1,17 +1,24 @@
+// Loads and changes the to-dos shown on the Tasks screen.
 package com.emberr.presentation.home.overview.tasks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.TaskSource
+import com.emberr.data.local.room.entity.toAllDaySpan
+import com.emberr.data.local.room.entity.toRecurrenceRule
+import com.emberr.domain.tasks.withRepeat
+import com.emberr.domain.util.time.dayOrNull
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
@@ -31,6 +38,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -52,12 +60,16 @@ import emberr.shared.generated.resources.notifications_unfinished_task
 
 data class BlockLocation(val noteId: String, val isDaily: Boolean)
 
+private const val RECENT_LOCAL_EDIT_MILLIS = 3000L
+private const val RECENT_TOGGLE_MILLIS = 2000L
+
 class TasksViewModel(
     private val repository: NoteRepository,
     private val calendarTaskRepository: CalendarTaskRepository,
     private val reminderScheduler: ReminderScheduler,
     private val spaceRepository: SpaceRepository,
-    private val activeSpaceStore: ActiveSpaceStore
+    private val activeSpaceStore: ActiveSpaceStore,
+    private val settingsManager: SettingsManager
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(true)
@@ -68,6 +80,11 @@ class TasksViewModel(
 
     private val _isShowingCompleted = MutableStateFlow(false)
     val isShowingCompleted: StateFlow<Boolean> = _isShowingCompleted.asStateFlow()
+
+    private val _grouping = MutableStateFlow(
+        TasksGrouping.named(settingsManager.getTasksGroupingName())
+    )
+    val grouping: StateFlow<TasksGrouping> = _grouping.asStateFlow()
 
     val visibleBlocks = combine(_activeBlocks, _completedBlocks, _isShowingCompleted) { active, completed, isShowing ->
         if (isShowing) completed else active
@@ -86,6 +103,7 @@ class TasksViewModel(
     val blockLocations: StateFlow<Map<String, BlockLocation>> = _blockLocations.asStateFlow()
 
     private val localEditTimestamps = mutableMapOf<String, Long>()
+    private val localReminderEditTimestamps = mutableMapOf<String, Long>()
     private val localToggleTimestamps = mutableMapOf<String, Long>()
     private val unfinishedRepeatDaysByBlockId = MutableStateFlow<Map<String, String>>(emptyMap())
     private val finishedRepeatDaysByBlockId = MutableStateFlow<Map<String, String>>(emptyMap())
@@ -212,7 +230,7 @@ class TasksViewModel(
                 _activeBlocks.update { currentList ->
                     val updatedList = currentList.mapNotNull { block ->
                         val lastToggle = localToggleTimestamps[block.id] ?: 0L
-                        val isRecentToggle = (currentTime - lastToggle) < 2000L
+                        val isRecentToggle = (currentTime - lastToggle) < RECENT_TOGGLE_MILLIS
 
                         if (isRecentToggle) {
                             block
@@ -220,10 +238,10 @@ class TasksViewModel(
                             val dbTask = activeTasksById[block.id]
                             if (dbTask != null) {
                                 val lastEdit = localEditTimestamps[block.id] ?: 0L
-                                val isRecentEdit = (currentTime - lastEdit) < 3000L || dirtyBlocks.contains(block.id)
+                                val isRecentEdit = (currentTime - lastEdit) < RECENT_LOCAL_EDIT_MILLIS || dirtyBlocks.contains(block.id)
                                 val textToUse = if (isRecentEdit) (block as CheckboxBlock).text else dbTask.text
-                                val reminderToUse = if (dbTask.recurrenceFrequency != null) dbTask.reminderTimestamp else (block as CheckboxBlock).reminderTimestamp
-                                (block as CheckboxBlock).copy(text = textToUse, isChecked = false, reminderTimestamp = reminderToUse)
+                                (block as CheckboxBlock).withReminderFrom(dbTask, currentTime)
+                                    .copy(text = textToUse, isChecked = false, priorityName = dbTask.priority.name)
                             } else if (completedTasksById.containsKey(block.id)) {
                                 null
                             } else {
@@ -234,8 +252,8 @@ class TasksViewModel(
 
                     activeTasks.forEach { task ->
                         val lastToggle = localToggleTimestamps[task.blockId] ?: 0L
-                        if ((currentTime - lastToggle) >= 2000L && updatedList.none { it.id == task.blockId }) {
-                            updatedList.add(CheckboxBlock(task.blockId, task.text, false, 0, reminderTimestamp = task.reminderTimestamp))
+                        if ((currentTime - lastToggle) >= RECENT_TOGGLE_MILLIS && updatedList.none { it.id == task.blockId }) {
+                            updatedList.add(task.toShownCheckbox(isChecked = false))
                         }
                     }
                     updatedList
@@ -244,7 +262,7 @@ class TasksViewModel(
                 _completedBlocks.update { currentList ->
                     val updatedList = currentList.mapNotNull { block ->
                         val lastToggle = localToggleTimestamps[block.id] ?: 0L
-                        val isRecentToggle = (currentTime - lastToggle) < 2000L
+                        val isRecentToggle = (currentTime - lastToggle) < RECENT_TOGGLE_MILLIS
 
                         if (isRecentToggle) {
                             block
@@ -252,10 +270,10 @@ class TasksViewModel(
                             val dbTask = completedTasksById[block.id]
                             if (dbTask != null) {
                                 val lastEdit = localEditTimestamps[block.id] ?: 0L
-                                val isRecentEdit = (currentTime - lastEdit) < 3000L || dirtyBlocks.contains(block.id)
+                                val isRecentEdit = (currentTime - lastEdit) < RECENT_LOCAL_EDIT_MILLIS || dirtyBlocks.contains(block.id)
                                 val textToUse = if (isRecentEdit) (block as CheckboxBlock).text else dbTask.text
-                                val reminderToUse = if (dbTask.recurrenceFrequency != null) dbTask.reminderTimestamp else (block as CheckboxBlock).reminderTimestamp
-                                (block as CheckboxBlock).copy(text = textToUse, isChecked = true, reminderTimestamp = reminderToUse)
+                                (block as CheckboxBlock).withReminderFrom(dbTask, currentTime)
+                                    .copy(text = textToUse, isChecked = true, priorityName = dbTask.priority.name)
                             } else if (activeTasksById.containsKey(block.id)) {
                                 null
                             } else {
@@ -266,8 +284,8 @@ class TasksViewModel(
 
                     completedTasks.forEach { task ->
                         val lastToggle = localToggleTimestamps[task.blockId] ?: 0L
-                        if ((currentTime - lastToggle) >= 2000L && updatedList.none { it.id == task.blockId }) {
-                            updatedList.add(CheckboxBlock(task.blockId, task.text, true, 0, reminderTimestamp = task.reminderTimestamp))
+                        if ((currentTime - lastToggle) >= RECENT_TOGGLE_MILLIS && updatedList.none { it.id == task.blockId }) {
+                            updatedList.add(task.toShownCheckbox(isChecked = true))
                         }
                     }
                     updatedList
@@ -277,6 +295,25 @@ class TasksViewModel(
             }
         }
     }
+
+    /** Takes the reminder and repeat from the database, except for a reminder changed on this screen in the last few seconds. */
+    private fun CheckboxBlock.withReminderFrom(dbTask: CalendarTaskEntity, currentTime: Long): CheckboxBlock {
+        val lastReminderEdit = localReminderEditTimestamps[id] ?: 0L
+        val isRecentReminderEdit = (currentTime - lastReminderEdit) < RECENT_LOCAL_EDIT_MILLIS
+        if (dbTask.recurrenceFrequency == null && isRecentReminderEdit) return this
+        return copy(reminderTimestamp = dbTask.reminderTimestamp, allDay = dbTask.toAllDaySpan(), recurrenceRule = dbTask.toRecurrenceRule())
+    }
+
+    /** The to-do as the Tasks list shows it, built from its calendar row. */
+    private fun CalendarTaskEntity.toShownCheckbox(isChecked: Boolean): CheckboxBlock = CheckboxBlock(
+        id = blockId,
+        text = text,
+        isChecked = isChecked,
+        reminderTimestamp = reminderTimestamp,
+        allDay = toAllDaySpan(),
+        recurrenceRule = toRecurrenceRule(),
+        priorityName = priority.name
+    )
 
     fun toggleCompletedView() {
         _isShowingCompleted.value = !_isShowingCompleted.value
@@ -453,6 +490,7 @@ class TasksViewModel(
 
     fun updateReminder(blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
         val loc = blockSourceMap[blockId] ?: return
+        localReminderEditTimestamps[blockId] = System.currentTimeMillis()
         var blockText = ""
         var previousTimestamp: Long? = null
         var recurrenceRule: RecurrenceRule? = null
@@ -568,6 +606,111 @@ class TasksViewModel(
                 _completedBlocks.update { list -> list.map { if (it.id == blockId && it is CheckboxBlock) it.copy(reminderTimestamp = revert) else it } }
             }
         }
+    }
+
+    /** Saves how a to-do repeats in its note, then reuses updateReminder to save the matching reminder and reschedule its notification. */
+    fun updateRepeat(blockId: String, rule: RecurrenceRule?) {
+        val location = blockSourceMap[blockId] ?: return
+        localReminderEditTimestamps[blockId] = System.currentTimeMillis()
+        val previousRule = shownCheckbox(blockId)?.recurrenceRule
+        updateShownCheckbox(blockId) { it.copy(recurrenceRule = rule) }
+
+        // Saves the repeat into the to-do's note off the main thread, then updates the reminder from the saved to-do.
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val savedBlock = SyncCoordinator.mutex.withLock { saveRepeat(location, blockId, rule) }
+                if (savedBlock == null) {
+                    updateShownCheckbox(blockId) { it.copy(recurrenceRule = previousRule) }
+                    return@launch
+                }
+                withContext(Dispatchers.Main) {
+                    updateShownCheckbox(blockId) { it.copy(recurrenceRule = savedBlock.recurrenceRule) }
+                    updateReminder(blockId, savedBlock.reminderTimestamp, savedBlock.allDay)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                updateShownCheckbox(blockId) { it.copy(recurrenceRule = previousRule) }
+            }
+        }
+    }
+
+    /** Saves the repeat on the to-do in its note and returns the saved to-do, or null when the to-do or its note is gone. */
+    private suspend fun saveRepeat(location: BlockLocation, blockId: String, rule: RecurrenceRule?): CheckboxBlock? {
+        val content = loadContent(location) ?: return null
+        val storedBlock = content.blocks.firstOrNull { it.id == blockId } as? CheckboxBlock ?: return null
+        val dailyPageDate = if (location.isDaily) dayOrNull(location.noteId) else null
+        val repeatingBlock = storedBlock.withRepeat(rule, dailyPageDate) ?: return storedBlock
+        val updatedContent = NoteContent(blocks = updateBlockInList(content.blocks, blockId) { repeatingBlock })
+        if (!saveContent(location, updatedContent)) return null
+        return repeatingBlock
+    }
+
+    /** Shows the to-dos grouped this way and remembers the choice on this device. */
+    fun chooseGrouping(grouping: TasksGrouping) {
+        _grouping.value = grouping
+        settingsManager.saveTasksGroupingName(grouping.name)
+    }
+
+    /** Shows the new priority at once, saves it in the to-do's note, and puts the old one back if saving fails. */
+    fun updatePriority(blockId: String, priority: TaskPriority) {
+        val location = blockSourceMap[blockId] ?: return
+        val previousPriority = shownCheckbox(blockId)?.priority ?: TaskPriority.NONE
+        updateShownCheckbox(blockId) { it.copy(priorityName = priority.name) }
+
+        // Saves the priority into the to-do's note off the main thread.
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                SyncCoordinator.mutex.withLock { savePriority(location, blockId, priority) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                updateShownCheckbox(blockId) { it.copy(priorityName = previousPriority.name) }
+            }
+        }
+    }
+
+    /** Saves the priority on the to-do in its note; does nothing when the note is gone. */
+    private suspend fun savePriority(location: BlockLocation, blockId: String, priority: TaskPriority) {
+        val content = loadContent(location) ?: return
+        val updatedContent = NoteContent(
+            blocks = updateBlockInList(content.blocks, blockId) { it.copy(priorityName = priority.name) }
+        )
+        saveContent(location, updatedContent)
+    }
+
+    /** Loads the blocks of the note or daily page that holds the to-do. */
+    private suspend fun loadContent(location: BlockLocation): NoteContent? {
+        if (location.isDaily) return repository.getDailyNote(location.noteId)
+        return repository.getNoteContent(location.noteId)
+    }
+
+    /** Saves the note or daily page that holds the to-do; returns false when the note is gone. */
+    private suspend fun saveContent(location: BlockLocation, content: NoteContent): Boolean {
+        if (location.isDaily) {
+            repository.saveDailyNote(location.noteId, content)
+            return true
+        }
+        val meta = repository.getNoteById(location.noteId) ?: return false
+        repository.saveNote(meta.copy(updatedAt = System.currentTimeMillis()), content)
+        return true
+    }
+
+    /** The to-do as the screen shows it right now, in either list. */
+    private fun shownCheckbox(blockId: String): CheckboxBlock? {
+        val shownBlock = (_activeBlocks.value + _completedBlocks.value).firstOrNull { it.id == blockId }
+        return shownBlock as? CheckboxBlock
+    }
+
+    /** Changes one to-do in the lists the screen shows, without saving. */
+    private fun updateShownCheckbox(blockId: String, change: (CheckboxBlock) -> CheckboxBlock) {
+        val changeInList = { list: List<NoteBlock> ->
+            list.map { block -> if (block.id == blockId && block is CheckboxBlock) change(block) else block }
+        }
+        _activeBlocks.update(changeInList)
+        _completedBlocks.update(changeInList)
     }
 
     fun updateBlockText(blockId: String, newText: String) {

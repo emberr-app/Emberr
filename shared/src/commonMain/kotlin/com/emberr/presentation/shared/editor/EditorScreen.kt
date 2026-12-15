@@ -1,3 +1,4 @@
+// The block editor list used by notes, daily pages and the Tasks screen.
 package com.emberr.presentation.shared.editor
 
 import androidx.compose.animation.AnimatedVisibility
@@ -42,6 +43,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -73,6 +75,7 @@ import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -187,7 +190,10 @@ import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.pluralStringResource
 
 private val LinkMenuBlockTypes = setOf("linked_note", "linked_canvas", "linked_database")
+private val SectionLabelDotSize = 6.dp
+private val SectionLabelDotGap = 6.dp
 
+/** Shows blocks as an editable list with selection, menus and keyboard handling, plus optional section labels, header and empty message. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun EditorScreen(
@@ -209,6 +215,7 @@ fun EditorScreen(
     toolbarOffset: Dp = 0.dp,
     headerContent: (@Composable LazyItemScope.() -> Unit)? = null,
     sectionLabelFor: ((NoteBlock) -> String?)? = null,
+    sectionDotColorFor: ((NoteBlock) -> Color?)? = null,
     trailingLabelFor: ((NoteBlock) -> String?)? = null,
     emptyContent: (@Composable () -> Unit)? = null,
     emptyNotePlaceholder: String = "",
@@ -1299,10 +1306,8 @@ fun EditorScreen(
                                 val label = sectionLabelFor(block)
                                 val previousLabel = previousBlock?.let(sectionLabelFor)
                                 if (label != null && label != previousLabel) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    val dotColor = sectionDotColorFor?.invoke(block)
+                                    Row(
                                         modifier = Modifier
                                             .centeredWithMaxWidth(contentMaxWidth)
                                             .fillMaxWidth()
@@ -1310,8 +1315,19 @@ fun EditorScreen(
                                                 start = (if (isDesktopPlatform) 36.dp else 20.dp) + extraBlockSidePadding,
                                                 end = (if (isDesktopPlatform) 36.dp else 16.dp) + extraBlockSidePadding
                                             )
-                                            .padding(top = if (index == 0) 0.dp else 20.dp, bottom = 8.dp)
-                                    )
+                                            .padding(top = if (index == 0) 0.dp else 20.dp, bottom = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(SectionLabelDotGap),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        if (dotColor != null) {
+                                            Box(modifier = Modifier.size(SectionLabelDotSize).background(dotColor, CircleShape))
+                                        }
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                        )
+                                    }
                                 }
                             }
 

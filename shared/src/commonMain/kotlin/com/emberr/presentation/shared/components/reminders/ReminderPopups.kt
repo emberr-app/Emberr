@@ -1,3 +1,4 @@
+// Reminder menus and the date and time pickers they open.
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.emberr.presentation.shared.components.reminders
@@ -87,6 +88,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.util.Calendar
@@ -100,6 +102,28 @@ import com.emberr.domain.util.time.dayPeriodName
 private val DesktopMenuWidth = 240.dp
 internal val DesktopDatePickerMenuWidth = 312.dp
 internal val DesktopTimePickerMenuWidth = 292.dp
+private val DesktopMenuDividerVerticalPadding = 4.dp
+private val DesktopMenuDividerHorizontalPadding = 12.dp
+private const val MenuValueAlpha = 0.6f
+
+/** An extra row in the date menu with its current value on the right, optionally below a line; it opens desktopSubmenu on desktop, else closes the menu and runs onClick. */
+class ReminderMenuExtraOption(
+    val label: String,
+    val icon: DrawableResource,
+    val value: String? = null,
+    val isSelected: Boolean = false,
+    val hasDividerAbove: Boolean = false,
+    val desktopSubmenu: ReminderMenuDesktopSubmenu? = null,
+    val onClick: () -> Unit
+)
+
+/** A menu shown beside the date menu on desktop; its content gets whether it is open, how to close it, and how to close every menu. */
+class ReminderMenuDesktopSubmenu(
+    val widthEstimate: Dp,
+    val content: @Composable (isOpen: Boolean, closeSubmenu: () -> Unit, closeAllMenus: () -> Unit) -> Unit
+)
+
+/** The date menu: details, day presets, a custom date, extra rows and Remove, as a desktop or phone menu. */
 @Composable
 fun ReminderPresetMenu(
     anchor: MobileMenuAnchor,
@@ -109,7 +133,9 @@ fun ReminderPresetMenu(
     onCustomSelected: () -> Unit,
     customDateInitialTimestamp: Long?,
     onCustomDateChosen: (Long) -> Unit,
-    onRemove: (() -> Unit)? = null
+    onRemove: (() -> Unit)? = null,
+    detailsOption: ReminderMenuExtraOption? = null,
+    extraOptions: List<ReminderMenuExtraOption> = emptyList()
 ) {
     if (isDesktopPlatform) {
         EmberrDesktopMenu(
@@ -118,6 +144,10 @@ fun ReminderPresetMenu(
             modifier = Modifier.width(DesktopMenuWidth)
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                if (detailsOption != null) {
+                    ReminderMenuExtraOptionRow(option = detailsOption, onDismiss = onDismiss)
+                    DesktopMenuDivider()
+                }
                 EmberrDesktopMenuOption(
                     label = stringResource(Res.string.components_reminder_later_today),
                     icon = { EmberrMenuIcon(Res.drawable.calendar_day) },
@@ -138,7 +168,6 @@ fun ReminderPresetMenu(
                     icon = { EmberrMenuIcon(Res.drawable.square_arrows_right) },
                     onClick = { onPresetSelected(getDatePresetTime(DatePresetType.NEXT_WEEK)); onDismiss() }
                 )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
                 EmberrDesktopSubmenu(
                     menuWidthEstimate = DesktopDatePickerMenuWidth,
                     anchor = { openPicker, _ ->
@@ -156,8 +185,12 @@ fun ReminderPresetMenu(
                         onConfirm = { millis -> onCustomDateChosen(millis); onDismiss() }
                     )
                 }
+                if (extraOptions.isNotEmpty()) {
+                    DesktopMenuDivider()
+                    extraOptions.forEach { option -> ReminderMenuExtraOptionRow(option = option, onDismiss = onDismiss) }
+                }
                 if (onRemove != null) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                    DesktopMenuDivider()
                     EmberrDesktopMenuOption(
                         label = stringResource(Res.string.components_reminder_remove),
                         icon = { EmberrMenuIcon(Res.drawable.bell_off2, tint = MaterialTheme.colorScheme.error) },
@@ -169,6 +202,10 @@ fun ReminderPresetMenu(
         }
     } else {
         EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
+            if (detailsOption != null) {
+                ReminderMenuExtraOptionRow(option = detailsOption, onDismiss = onDismiss)
+                EmberrMobileMenuDivider()
+            }
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.components_reminder_later_today),
                 icon = { EmberrMenuIcon(Res.drawable.calendar_day) },
@@ -189,12 +226,15 @@ fun ReminderPresetMenu(
                 icon = { EmberrMenuIcon(Res.drawable.square_arrows_right) },
                 onClick = { onPresetSelected(getDatePresetTime(DatePresetType.NEXT_WEEK)); onDismiss() }
             )
-            EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.components_reminder_custom_date),
                 icon = { EmberrMenuIcon(Res.drawable.calendar_add3) },
                 onClick = { onDismiss(); onCustomSelected() }
             )
+            if (extraOptions.isNotEmpty()) {
+                EmberrMobileMenuDivider()
+                extraOptions.forEach { option -> ReminderMenuExtraOptionRow(option = option, onDismiss = onDismiss) }
+            }
             if (onRemove != null) {
                 EmberrMobileMenuDivider()
                 EmberrMobileMenuOption(
@@ -205,6 +245,57 @@ fun ReminderPresetMenu(
                 )
             }
         }
+    }
+}
+
+/** A thin line between groups of rows in a desktop menu. */
+@Composable
+private fun DesktopMenuDivider() {
+    HorizontalDivider(modifier = Modifier.padding(vertical = DesktopMenuDividerVerticalPadding, horizontal = DesktopMenuDividerHorizontalPadding))
+}
+
+/** Shows one extra date menu row as a desktop option, a desktop submenu row, or a phone option. */
+@Composable
+private fun ReminderMenuExtraOptionRow(option: ReminderMenuExtraOption, onDismiss: () -> Unit) {
+    if (option.hasDividerAbove) {
+        if (isDesktopPlatform) {
+            DesktopMenuDivider()
+        } else {
+            EmberrMobileMenuDivider()
+        }
+    }
+    val trailing = reminderMenuValueText(option.value)
+    val onClick = {
+        onDismiss()
+        option.onClick()
+    }
+    val desktopSubmenu = option.desktopSubmenu
+    if (isDesktopPlatform && desktopSubmenu != null) {
+        EmberrDesktopSubmenu(
+            menuWidthEstimate = desktopSubmenu.widthEstimate,
+            anchor = { openSubmenu, _ ->
+                EmberrDesktopMenuOption(label = option.label, isSelected = option.isSelected, icon = { EmberrMenuIcon(option.icon) }, trailing = trailing, onClick = openSubmenu)
+            }
+        ) { isOpen, closeSubmenu ->
+            desktopSubmenu.content(isOpen, closeSubmenu, onDismiss)
+        }
+    } else if (isDesktopPlatform) {
+        EmberrDesktopMenuOption(label = option.label, isSelected = option.isSelected, icon = { EmberrMenuIcon(option.icon) }, trailing = trailing, onClick = onClick)
+    } else {
+        EmberrMobileMenuOption(label = option.label, isSelected = option.isSelected, icon = { EmberrMenuIcon(option.icon) }, trailing = trailing, onClick = onClick)
+    }
+}
+
+/** The faded current value shown at the right of a date menu row, or null when there is none. */
+private fun reminderMenuValueText(value: String?): (@Composable () -> Unit)? {
+    if (value == null) return null
+    return {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = MenuValueAlpha),
+            maxLines = 1
+        )
     }
 }
 
@@ -235,7 +326,7 @@ fun TimePresetMenu(
                         icon = { EmberrMenuIcon(Res.drawable.calendar_day) },
                         onClick = { onAllDaySelected(); onDismiss() }
                     )
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                    DesktopMenuDivider()
                 }
                 if (showsTimesFromNow) {
                     EmberrDesktopMenuOption(
@@ -258,7 +349,7 @@ fun TimePresetMenu(
                         icon = { EmberrMenuIcon(Res.drawable.moon_cloud) },
                         onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
                     )
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                    DesktopMenuDivider()
                 }
                 EmberrDesktopSubmenu(
                     menuWidthEstimate = DesktopTimePickerMenuWidth,

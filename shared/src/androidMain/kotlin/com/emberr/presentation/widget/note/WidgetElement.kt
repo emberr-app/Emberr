@@ -23,6 +23,7 @@ import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.QuoteBlock
 import com.emberr.domain.model.SolidDividerBlock
 import com.emberr.domain.model.TableBlock
+import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
@@ -59,10 +60,12 @@ enum class WidgetTextStyleName { HEADING, SUBHEADING, BODY, QUOTE, CODE, SUBTLE 
 @Serializable
 enum class WidgetLineMarker { BULLET, UNCHECKED_BOX, CHECKED_BOX }
 
+/** One drawable piece of a note in the widget: a text line, a divider or a table record. */
 @Serializable
 sealed interface WidgetElement {
     val key: String
 
+    /** A line of text with its style, indent, highlights, and an optional bullet or to-do box. */
     @Serializable
     @SerialName("text")
     data class TextLine(
@@ -74,7 +77,8 @@ sealed interface WidgetElement {
         val isHighlighted: Boolean = false,
         val highlightColorName: String? = null,
         val highlightedRanges: List<HighlightedRange> = emptyList(),
-        val marker: WidgetLineMarker? = null
+        val marker: WidgetLineMarker? = null,
+        val checkboxPriority: TaskPriority = TaskPriority.NONE
     ) : WidgetElement
 
     @Serializable
@@ -171,7 +175,8 @@ private suspend fun convertBlockToElements(
         text = block.text,
         style = WidgetTextStyleName.BODY,
         isStruckThrough = block.isChecked || block.isStrikeThrough,
-        marker = if (block.isChecked) WidgetLineMarker.CHECKED_BOX else WidgetLineMarker.UNCHECKED_BOX
+        marker = if (block.isChecked) WidgetLineMarker.CHECKED_BOX else WidgetLineMarker.UNCHECKED_BOX,
+        checkboxPriority = block.priority
     )
 
     is CodeBlock -> block.code.lines().mapIndexed { index, codeLine ->
@@ -235,13 +240,15 @@ private suspend fun convertBlockToElements(
     is UnknownBlock -> textLine(block, getString(Res.string.widgets_needs_newer_version), WidgetTextStyleName.SUBTLE)
 }
 
+/** Turns one block's text into a single widget line, or nothing when the line is blank. */
 private fun textLine(
     block: NoteBlock,
     text: String,
     style: WidgetTextStyleName,
     prefix: String = "",
     isStruckThrough: Boolean = block.isStrikeThrough,
-    marker: WidgetLineMarker? = null
+    marker: WidgetLineMarker? = null,
+    checkboxPriority: TaskPriority = TaskPriority.NONE
 ): List<WidgetElement> {
     val trimmedLine = (prefix + text).trim()
     if (trimmedLine.isBlank()) return emptyList()
@@ -257,7 +264,8 @@ private fun textLine(
             isHighlighted = block.isHighlighted,
             highlightColorName = block.highlightColorNameOrNull(),
             highlightedRanges = highlightedRangesIn(block, prefix, text, renderedText),
-            marker = marker
+            marker = marker,
+            checkboxPriority = checkboxPriority
         )
     )
 }

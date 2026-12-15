@@ -31,4 +31,12 @@
     <string name="overview_bookmarks_clear_link">Bağlantıyı temizle</string>
     <string name="overview_bookmarks_all">Tümü</string>
     <string name="overview_bookmarks_others">Diğerleri</string>
+    <string name="overview_tasks_group_by">Gruplama ölçütü</string>
+    <string name="overview_tasks_group_note">Not</string>
+    <string name="overview_tasks_group_priority">Öncelik</string>
+    <string name="overview_tasks_group_due_date">Bitiş tarihi</string>
+    <string name="overview_tasks_no_priority">Öncelik yok</string>
+    <string name="overview_tasks_overdue">Gecikmiş</string>
+    <string name="overview_tasks_upcoming">Yaklaşan</string>
+    <string name="overview_tasks_no_date">Tarih yok</string>
 </resources>

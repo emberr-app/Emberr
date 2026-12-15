@@ -1,3 +1,4 @@
+// The sheet that shows and edits one event or to-do: title, date, time, category, people, repeat, link, location and notes.
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.emberr.presentation.calendar
@@ -80,6 +81,8 @@ import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.people.PeoplePicker
 import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.presentation.shared.components.people.displayName
+import com.emberr.ui.theme.checkboxBorderColor
+import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.calendar_add_a_description
 import emberr.shared.generated.resources.calendar_add_a_link
@@ -1069,7 +1072,12 @@ private fun ItemViewFields(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (shownTask != null) {
-                EmberrCheckbox(checked = shownTask.isDone, onCheckedChange = onDoneChange)
+                EmberrCheckbox(
+                    checked = shownTask.isDone,
+                    onCheckedChange = onDoneChange,
+                    uncheckedBorderColor = shownTask.taskPriority.checkboxBorderColor(),
+                    contentDescription = shownTask.taskPriority.fullName()
+                )
             }
             Text(
                 text = state.name.ifBlank { untitledItemTitle(isTask = shownTask != null) },
