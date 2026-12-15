@@ -209,13 +209,9 @@ interface SettingsManager {
     fun getHiddenCalendarCategories(): Set<String>
     fun saveHiddenCalendarCategories(visibilityKeys: Set<String>)
 
-    val birthdayRemindersEnabledFlow: Flow<Boolean>
     fun isBirthdayRemindersEnabled(): Boolean
-    fun saveBirthdayRemindersEnabled(enabled: Boolean)
 
-    val birthdayReminderMinuteOfDayFlow: Flow<Int>
     fun getBirthdayReminderMinuteOfDay(): Int
-    fun saveBirthdayReminderMinuteOfDay(minuteOfDay: Int)
 
     fun getScheduledBirthdayReminderIds(): Set<String>
     fun saveScheduledBirthdayReminderIds(reminderIds: Set<String>)

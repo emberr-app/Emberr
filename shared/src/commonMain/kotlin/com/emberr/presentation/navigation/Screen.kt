@@ -29,6 +29,7 @@ sealed class Screen(val route: String, val title: String? = null, val icon: Imag
     object Documents : Screen("documents")
     object Calendar : Screen("calendar_screen")
     object People : Screen("people")
+    object Inbox : Screen("inbox")
 
     object Settings : Screen("settings")
 

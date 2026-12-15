@@ -155,6 +155,18 @@ object SeparateCalendarEventsFromTasksMigration : Migration(10, 11) {
             `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, PRIMARY KEY(`eventId`, `occurrenceDate`))
             """.trimIndent()
         )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `inbox_item_states` (`itemKey` TEXT NOT NULL, `isRead` INTEGER NOT NULL,
+            `isArchived` INTEGER NOT NULL, `itemDate` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`itemKey`))
+            """.trimIndent()
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `birthday_reminder_settings` (`settingsId` TEXT NOT NULL, `isEnabled` INTEGER NOT NULL,
+            `minuteOfDay` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`settingsId`))
+            """.trimIndent()
+        )
         connection.execSQL("ALTER TABLE calendar_event_exceptions RENAME TO task_occurrence_changes")
         connection.execSQL("ALTER TABLE task_occurrence_changes ADD COLUMN `isDeleted` INTEGER NOT NULL DEFAULT 0")
         connection.execSQL(

@@ -51,6 +51,8 @@ import com.emberr.presentation.shared.components.LocalEmberrBlurSource
 import com.emberr.presentation.shared.components.isBlurFallbackForced
 import com.emberr.presentation.shared.components.rememberShrinkOnScrollState
 import com.emberr.presentation.trash.TrashScreen
+import com.emberr.presentation.inbox.InboxScreen
+import com.emberr.domain.inbox.InboxSyncStatus
 import com.emberr.presentation.people.ContactImportResultToasts
 import com.emberr.presentation.people.PeopleScreen
 import com.emberr.presentation.people.PersonView
@@ -500,6 +502,7 @@ fun EmberrApp(
                                     navController.navigate(Screen.Note.createRoute(noteId))
                                 },
                                 onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
+                                onNavigateToInbox = { navController.navigate(Screen.Inbox.route) },
                                 onNavigateToPeople = { navController.navigate(Screen.People.route) },
                                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
                                 onNavigateToProperties = { navController.navigate("properties_route") },
@@ -531,6 +534,7 @@ fun EmberrApp(
                                     isSelectionActive = isActive
                                 },
                                 onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
+                                onNavigateToInbox = { navController.navigate(Screen.Inbox.route) },
                                 onNavigateToReminders = { navController.navigate(Screen.Reminders.route) },
                                 onNavigateToBookmarks = { navController.navigate(Screen.Bookmarks.route) },
                                 onNavigateToImages = { navController.navigate(Screen.Images.route) },
@@ -571,6 +575,39 @@ fun EmberrApp(
                             }
                         ) {
                             TrashScreen(onNavigateBack = { navController.popBackStack() })
+                        }
+
+                        composable(
+                            route = Screen.Inbox.route,
+                            enterTransition = {
+                                slideIntoContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Left,
+                                    tween(300)
+                                )
+                            },
+                            exitTransition = {
+                                slideOutOfContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Left,
+                                    tween(300)
+                                )
+                            },
+                            popEnterTransition = {
+                                slideIntoContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Right,
+                                    tween(300)
+                                )
+                            },
+                            popExitTransition = {
+                                slideOutOfContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Right,
+                                    tween(300)
+                                )
+                            }
+                        ) {
+                            InboxScreen(
+                                onNavigateBack = { navController.popBackStack() },
+                                onOpenSyncSettings = { status -> navController.navigate(syncSettingsRouteFor(status)) }
+                            )
                         }
 
                         composable(
@@ -1609,6 +1646,12 @@ fun EmberrApp(
         }
     }
 }
+
+private fun syncSettingsRouteFor(status: InboxSyncStatus): String = when (status) {
+    is InboxSyncStatus.OfLanSync -> Screen.SettingsPage.createRoute(SettingsSection.SYNC)
+    is InboxSyncStatus.OfSelfHost -> Screen.SelfHostSetup.route
+}
+
 private fun claimUpdatePeekForThisLaunch(settingsManager: com.emberr.data.local.prefs.SettingsManager): Boolean {
     val currentVersion = appVersionName ?: return false
     if (settingsManager.getLastUpdatePeekVersion() == currentVersion) return false

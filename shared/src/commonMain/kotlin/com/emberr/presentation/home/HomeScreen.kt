@@ -103,7 +103,13 @@ import emberr.shared.generated.resources.home_empty_space_note_or_folder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import org.koin.compose.koinInject
+import emberr.shared.generated.resources.inbox
+import emberr.shared.generated.resources.inbox_title
 import org.koin.compose.viewmodel.koinViewModel
+import com.emberr.presentation.inbox.InboxDot
+import com.emberr.presentation.inbox.InboxViewModel
+import com.emberr.presentation.inbox.openInboxDescription
+import com.emberr.presentation.inbox.syncDotColor
 import com.emberr.presentation.shared.components.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.EmberrTextField
@@ -246,6 +252,7 @@ fun HomeScreen(
     onSelectionModeChange: (Boolean) -> Unit = {},
     onNavigateToEditor: (String) -> Unit,
     onNavigateToCalendar: () -> Unit = {},
+    onNavigateToInbox: () -> Unit = {},
     onNavigateToReminders: () -> Unit,
     onNavigateToBookmarks: () -> Unit,
     onNavigateToImages: () -> Unit,
@@ -257,6 +264,7 @@ fun HomeScreen(
     onToggleSidebar: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     spaceViewModel: com.emberr.presentation.space.SpaceViewModel = koinViewModel(),
+    inboxViewModel: InboxViewModel = koinViewModel(),
 ) {
     val hazeState = remember { HazeState() }
 
@@ -1109,6 +1117,7 @@ fun HomeScreen(
                 titlePlacement = TopHeaderTitlePlacement.Start,
                 titleStyle = MaterialTheme.typography.titleLarge,
                 titleColor = MaterialTheme.colorScheme.onBackground,
+                titlePadding = PaddingValues(top = 10.dp, bottom = 8.dp),
                 titleTrailingIcon = if (isSelectionMode) null else {
                     {
                         Icon(
@@ -1116,7 +1125,8 @@ fun HomeScreen(
                             contentDescription = stringResource(Res.string.home_switch_space),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier
-                                .padding(start = 8.dp, top = 6.dp)
+                                .padding(start = 8.dp)
+                                .offset(y = 3.dp)
                                 .size(22.dp)
                         )
                     }
@@ -1132,7 +1142,7 @@ fun HomeScreen(
                 reserveBackButtonSpace = false,
                 hazeState = hazeState,
                 applyStatusBarPadding = true,
-                contentPadding = topHeaderBarPadding(top = 10.dp, bottom = 16.dp),
+                contentPadding = topHeaderBarPadding(top = 8.dp, bottom = 12.dp),
                 topEdgeFadeAlpha = topEdgeFadeAlpha,
                 leadingContent = {
                     if (!isSelectionMode && isDesktopPlatform) {
@@ -1149,6 +1159,7 @@ fun HomeScreen(
                     }
                 },
                 actions = {
+                    val inboxDot by inboxViewModel.inboxDot.collectAsState()
                     Box(modifier = Modifier.mobileMenuArea(userSettingsMenuAnchor).mobileMenuTrigger(userSettingsMenuAnchor)) {
                         TopBarIconButtonGroup(
                             bgColor = Color.Transparent,
@@ -1156,6 +1167,14 @@ fun HomeScreen(
                             hazeState = hazeState,
                             hazeStyle = EmberrBlur.Regular,
                             items = listOf(
+                                TopBarIconButtonItem(
+                                    icon = painterResource(Res.drawable.inbox),
+                                    contentDescription = stringResource(inboxDot.openInboxDescription()),
+                                    onClick = onNavigateToInbox,
+                                    tooltip = stringResource(Res.string.inbox_title),
+                                    showsDot = inboxDot != InboxDot.NONE,
+                                    dotColor = inboxDot.syncDotColor()
+                                ),
                                 TopBarIconButtonItem(
                                     icon = painterResource(Res.drawable.calendar),
                                     contentDescription = stringResource(Res.string.home_open_calendar),

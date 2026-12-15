@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Вхідні</string>
+    <string name="inbox_open">Відкрити вхідні</string>
+    <string name="inbox_open_has_new">Відкрити вхідні, є нове</string>
+    <string name="inbox_open_sync_problem">Відкрити вхідні, проблема синхронізації</string>
+    <string name="inbox_open_sync_changes_waiting">Відкрити вхідні, зміни очікують</string>
+    <string name="inbox_filter_all">Усі</string>
+    <string name="inbox_filter_unread">Непрочитані</string>
+    <string name="inbox_filter_archived">В архіві</string>
+    <string name="inbox_mark_read">Позначити як прочитане</string>
+    <string name="inbox_mark_unread">Позначити як непрочитане</string>
+    <string name="inbox_more_options">Інші параметри</string>
+    <string name="inbox_mark_all_read">Позначити все як прочитане</string>
+    <string name="inbox_mark_all_unread">Позначити все як непрочитане</string>
+    <string name="inbox_archive_all">Архівувати все</string>
+    <string name="inbox_archive">Архівувати</string>
+    <string name="inbox_move_to_inbox">Повернути у вхідні</string>
+    <string name="inbox_needs_attention">Потребує уваги</string>
+    <string name="inbox_sync">Синхронізація</string>
+    <string name="inbox_sync_up_to_date">Синхронізовано</string>
+    <string name="inbox_sync_changes_waiting">Зміни очікують</string>
+    <string name="inbox_sync_not_connected">Немає з'єднання</string>
+    <string name="inbox_coming_up">Незабаром</string>
+    <string name="inbox_caught_up">Ви все переглянули</string>
+    <string name="inbox_nothing_archived">В архіві нічого немає</string>
+    <string name="inbox_update_available">Доступна версія Emberr %1$s</string>
+    <string name="inbox_update_available_detail">Отримайте останню версію</string>
+    <string name="inbox_self_host_sync_did_not_finish">Остання синхронізація не завершилася</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">받은편지함</string>
+    <string name="inbox_open">받은편지함 열기</string>
+    <string name="inbox_open_has_new">받은편지함 열기, 새 항목 있음</string>
+    <string name="inbox_open_sync_problem">받은편지함 열기, 동기화 문제 있음</string>
+    <string name="inbox_open_sync_changes_waiting">받은편지함 열기, 변경 사항 대기 중</string>
+    <string name="inbox_filter_all">전체</string>
+    <string name="inbox_filter_unread">읽지 않음</string>
+    <string name="inbox_filter_archived">보관됨</string>
+    <string name="inbox_mark_read">읽음으로 표시</string>
+    <string name="inbox_mark_unread">읽지 않음으로 표시</string>
+    <string name="inbox_more_options">옵션 더 보기</string>
+    <string name="inbox_mark_all_read">모두 읽음으로 표시</string>
+    <string name="inbox_mark_all_unread">모두 읽지 않음으로 표시</string>
+    <string name="inbox_archive_all">모두 보관</string>
+    <string name="inbox_archive">보관</string>
+    <string name="inbox_move_to_inbox">받은편지함으로 되돌리기</string>
+    <string name="inbox_needs_attention">확인 필요</string>
+    <string name="inbox_sync">동기화</string>
+    <string name="inbox_sync_up_to_date">최신 상태</string>
+    <string name="inbox_sync_changes_waiting">변경 사항 대기 중</string>
+    <string name="inbox_sync_not_connected">연결 안 됨</string>
+    <string name="inbox_coming_up">예정</string>
+    <string name="inbox_caught_up">모두 확인했어요</string>
+    <string name="inbox_nothing_archived">보관한 항목이 없어요</string>
+    <string name="inbox_update_available">Emberr %1$s 버전을 사용할 수 있어요</string>
+    <string name="inbox_update_available_detail">최신 버전 받기</string>
+    <string name="inbox_self_host_sync_did_not_finish">마지막 동기화가 끝나지 않았어요</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Gelen Kutusu</string>
+    <string name="inbox_open">Gelen Kutusunu aç</string>
+    <string name="inbox_open_has_new">Gelen Kutusunu aç, yeni öğeler var</string>
+    <string name="inbox_open_sync_problem">Gelen Kutusunu aç, senkronizasyon sorunu</string>
+    <string name="inbox_open_sync_changes_waiting">Gelen Kutusunu aç, bekleyen değişiklikler var</string>
+    <string name="inbox_filter_all">Tümü</string>
+    <string name="inbox_filter_unread">Okunmamış</string>
+    <string name="inbox_filter_archived">Arşivlenmiş</string>
+    <string name="inbox_mark_read">Okundu olarak işaretle</string>
+    <string name="inbox_mark_unread">Okunmadı olarak işaretle</string>
+    <string name="inbox_more_options">Diğer seçenekler</string>
+    <string name="inbox_mark_all_read">Tümünü okundu olarak işaretle</string>
+    <string name="inbox_mark_all_unread">Tümünü okunmadı olarak işaretle</string>
+    <string name="inbox_archive_all">Tümünü arşivle</string>
+    <string name="inbox_archive">Arşivle</string>
+    <string name="inbox_move_to_inbox">Gelen Kutusuna geri taşı</string>
+    <string name="inbox_needs_attention">İlgilenmeniz gerekiyor</string>
+    <string name="inbox_sync">Senkronizasyon</string>
+    <string name="inbox_sync_up_to_date">Güncel</string>
+    <string name="inbox_sync_changes_waiting">Bekleyen değişiklikler</string>
+    <string name="inbox_sync_not_connected">Bağlı değil</string>
+    <string name="inbox_coming_up">Yaklaşanlar</string>
+    <string name="inbox_caught_up">Her şeyi gördünüz</string>
+    <string name="inbox_nothing_archived">Arşivlenmiş öğe yok</string>
+    <string name="inbox_update_available">Emberr %1$s kullanılabilir</string>
+    <string name="inbox_update_available_detail">En son sürümü edinin</string>
+    <string name="inbox_self_host_sync_did_not_finish">Son eşitleme tamamlanmadı</string>
+</resources>

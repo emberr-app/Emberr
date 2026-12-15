@@ -90,6 +90,8 @@ val desktopModule = module {
     single<com.emberr.data.local.room.dao.TaskOccurrenceChangeDao> { get<AppDatabase>().taskOccurrenceChangeDao() }
     single<com.emberr.data.local.room.dao.CalendarEventDao> { get<AppDatabase>().calendarEventDao() }
     single<com.emberr.data.local.room.dao.CalendarEventChangeDao> { get<AppDatabase>().calendarEventChangeDao() }
+    single<com.emberr.data.local.room.dao.InboxItemStateDao> { get<AppDatabase>().inboxItemStateDao() }
+    single<com.emberr.data.local.room.dao.BirthdayReminderSettingsDao> { get<AppDatabase>().birthdayReminderSettingsDao() }
     single<ImageBlockDao> { get<AppDatabase>().imageBlockDao() }
     single<DocumentBlockDao> { get<AppDatabase>().documentBlockDao() }
     single<BookmarkBlockDao> { get<AppDatabase>().bookmarkBlockDao() }
@@ -192,7 +194,9 @@ val desktopModule = module {
             calendarEventRepository = get(),
             taskToEventConverter = get(),
             calendarTaskRepository = get(),
-            propertyRepository = get()
+            propertyRepository = get(),
+            inboxItemStateStore = get(),
+            birthdayReminderSettingsRepository = get()
         )
     }
     single<com.emberr.domain.sync.LanSyncServerController> {

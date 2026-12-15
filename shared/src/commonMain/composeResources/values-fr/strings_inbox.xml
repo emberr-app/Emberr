@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Boîte de réception</string>
+    <string name="inbox_open">Ouvrir la boîte de réception</string>
+    <string name="inbox_open_has_new">Ouvrir la boîte de réception, nouveaux éléments</string>
+    <string name="inbox_open_sync_problem">Ouvrir la boîte de réception, problème de synchronisation</string>
+    <string name="inbox_open_sync_changes_waiting">Ouvrir la boîte de réception, modifications en attente</string>
+    <string name="inbox_filter_all">Tout</string>
+    <string name="inbox_filter_unread">Non lus</string>
+    <string name="inbox_filter_archived">Archivés</string>
+    <string name="inbox_mark_read">Marquer comme lu</string>
+    <string name="inbox_mark_unread">Marquer comme non lu</string>
+    <string name="inbox_more_options">Plus d'options</string>
+    <string name="inbox_mark_all_read">Tout marquer comme lu</string>
+    <string name="inbox_mark_all_unread">Tout marquer comme non lu</string>
+    <string name="inbox_archive_all">Tout archiver</string>
+    <string name="inbox_archive">Archiver</string>
+    <string name="inbox_move_to_inbox">Remettre dans la boîte de réception</string>
+    <string name="inbox_needs_attention">À traiter</string>
+    <string name="inbox_sync">Synchronisation</string>
+    <string name="inbox_sync_up_to_date">À jour</string>
+    <string name="inbox_sync_changes_waiting">Modifications en attente</string>
+    <string name="inbox_sync_not_connected">Non connecté</string>
+    <string name="inbox_coming_up">À venir</string>
+    <string name="inbox_caught_up">Vous êtes à jour</string>
+    <string name="inbox_nothing_archived">Rien d'archivé</string>
+    <string name="inbox_update_available">Emberr %1$s est disponible</string>
+    <string name="inbox_update_available_detail">Obtenir la dernière version</string>
+    <string name="inbox_self_host_sync_did_not_finish">La dernière synchronisation n'est pas allée au bout</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Skrzynka odbiorcza</string>
+    <string name="inbox_open">Otwórz skrzynkę odbiorczą</string>
+    <string name="inbox_open_has_new">Otwórz skrzynkę odbiorczą, nowe elementy</string>
+    <string name="inbox_open_sync_problem">Otwórz skrzynkę odbiorczą, problem z synchronizacją</string>
+    <string name="inbox_open_sync_changes_waiting">Otwórz skrzynkę odbiorczą, zmiany czekają</string>
+    <string name="inbox_filter_all">Wszystko</string>
+    <string name="inbox_filter_unread">Nieprzeczytane</string>
+    <string name="inbox_filter_archived">Zarchiwizowane</string>
+    <string name="inbox_mark_read">Oznacz jako przeczytane</string>
+    <string name="inbox_mark_unread">Oznacz jako nieprzeczytane</string>
+    <string name="inbox_more_options">Więcej opcji</string>
+    <string name="inbox_mark_all_read">Oznacz wszystkie jako przeczytane</string>
+    <string name="inbox_mark_all_unread">Oznacz wszystkie jako nieprzeczytane</string>
+    <string name="inbox_archive_all">Archiwizuj wszystkie</string>
+    <string name="inbox_archive">Archiwizuj</string>
+    <string name="inbox_move_to_inbox">Przywróć do skrzynki odbiorczej</string>
+    <string name="inbox_needs_attention">Wymaga uwagi</string>
+    <string name="inbox_sync">Synchronizacja</string>
+    <string name="inbox_sync_up_to_date">Aktualne</string>
+    <string name="inbox_sync_changes_waiting">Zmiany czekają</string>
+    <string name="inbox_sync_not_connected">Brak połączenia</string>
+    <string name="inbox_coming_up">Wkrótce</string>
+    <string name="inbox_caught_up">Wszystko przejrzane</string>
+    <string name="inbox_nothing_archived">Nic nie zarchiwizowano</string>
+    <string name="inbox_update_available">Emberr %1$s jest dostępny</string>
+    <string name="inbox_update_available_detail">Pobierz najnowszą wersję</string>
+    <string name="inbox_self_host_sync_did_not_finish">Ostatnia synchronizacja nie została ukończona</string>
+</resources>

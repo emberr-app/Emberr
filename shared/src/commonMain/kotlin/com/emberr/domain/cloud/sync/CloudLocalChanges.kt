@@ -16,6 +16,8 @@ import com.emberr.data.local.room.entity.CloudItemEntity
 import com.emberr.data.local.room.entity.CloudSpaceEntity
 import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
 import com.emberr.domain.cloud.keys.CloudItemType
+import com.emberr.domain.inbox.InboxItemStateStore
+import com.emberr.domain.people.BirthdayReminderSettingsRepository
 import com.emberr.domain.repository.CalendarEventRepository
 
 class CloudLocalChanges(
@@ -30,7 +32,9 @@ class CloudLocalChanges(
     private val customPropertyDao: CustomPropertyDao,
     private val taskOccurrenceChangeDao: TaskOccurrenceChangeDao,
     private val blockDao: BlockDao,
-    private val calendarEventRepository: CalendarEventRepository
+    private val calendarEventRepository: CalendarEventRepository,
+    private val inboxItemStateStore: InboxItemStateStore,
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
 ) {
 
     internal suspend fun areWaiting(savedSpaces: List<CloudSpaceEntity>): Boolean {
@@ -77,7 +81,10 @@ class CloudLocalChanges(
         val customPropertyChanged = customPropertyDao.getPropertiesModifiedSince(0L).any { property ->
             property.spaceId in rowsBySpaceId && property.updatedAt > listRowTimeOf(property.spaceId)
         }
-        if (categoryChanged || tagChanged || customPropertyChanged) return true
+        val inboxItemStateChanged = inboxItemStateStore.statesChangedSince(listRowTimeOf(ACCOUNT_SPACE_ID)).isNotEmpty()
+        val birthdayReminderSettingsChanged = birthdayReminderSettingsRepository.savedSettingsRows()
+            .any { settings -> settings.updatedAt > listRowTimeOf(ACCOUNT_SPACE_ID) }
+        if (categoryChanged || tagChanged || customPropertyChanged || inboxItemStateChanged || birthdayReminderSettingsChanged) return true
         if (taskOccurrenceChangesAreWaiting(rowsBySpaceId.keys, ::listRowTimeOf)) return true
 
         val eventChanged = calendarEventRepository.getEventSyncPayloadsIncludingDeleted().any { payload ->

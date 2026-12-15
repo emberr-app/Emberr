@@ -63,7 +63,7 @@ class LanSyncSchemaTest {
         val reviewedKinds =
             "NOTE, SPACE, DAILY_NOTE, FOLDER, CATEGORY, PROPERTY_TAG, CUSTOM_PROPERTY, EVENT_EXCEPTION, " +
                     "NOTE_TOMBSTONE, CHAT_SESSION, EXTERNAL_API_CONFIG, BOOKMARK_CATEGORY_ORDER, FAVORITE_NOTE_ORDER, CREDENTIAL_KEY, " +
-                    "EVENT, EVENT_CHANGE"
+                    "EVENT, EVENT_CHANGE, INBOX_ITEM_STATE, BIRTHDAY_REMINDER_SETTINGS"
 
         assertEquals(
             reviewedKinds,

@@ -43,6 +43,10 @@ import com.emberr.presentation.daily.CollapsedWeekStrip
 import com.emberr.presentation.home.DesktopSortMenu
 import com.emberr.presentation.home.DropInsertPosition
 import com.emberr.presentation.home.HomeViewModel
+import com.emberr.presentation.inbox.InboxDot
+import com.emberr.presentation.inbox.InboxViewModel
+import com.emberr.presentation.inbox.openInboxDescription
+import com.emberr.presentation.inbox.syncDotColor
 import com.emberr.presentation.home.HomeItem
 import com.emberr.presentation.home.HomeItemKey
 import com.emberr.presentation.home.TemplatesDesktopMenu
@@ -75,6 +79,9 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_up_down
 import emberr.shared.generated.resources.astroid
 import emberr.shared.generated.resources.calendar
+import emberr.shared.generated.resources.inbox
+import emberr.shared.generated.resources.inbox_title
+import org.koin.compose.viewmodel.koinViewModel
 import emberr.shared.generated.resources.sidebar
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.history2
@@ -148,7 +155,10 @@ internal fun DesktopSidebarPanel(
     onAiIconTap: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenPerson: (personNoteId: String) -> Unit,
-    onDropNoteOutsideList: (payload: String, cursorInWindow: Offset) -> Unit
+    onDropNoteOutsideList: (payload: String, cursorInWindow: Offset) -> Unit,
+    isInboxOpen: Boolean,
+    onToggleInbox: () -> Unit,
+    inboxViewModel: InboxViewModel = koinViewModel()
 ) {
     val favoriteNotes by homeViewModel.favoriteNotes.collectAsState()
     val recentNotes by homeViewModel.recentNotes.collectAsState()
@@ -339,10 +349,20 @@ internal fun DesktopSidebarPanel(
                     }
                 }
                 Box {
+                    val inboxDot by inboxViewModel.inboxDot.collectAsState()
                     TopBarIconButtonGroup(
                         bgColor = MaterialTheme.colorScheme.background,
                         tint = MaterialTheme.colorScheme.primary,
                         items = listOf(
+                            TopBarIconButtonItem(
+                                icon = painterResource(Res.drawable.inbox),
+                                contentDescription = stringResource(inboxDot.openInboxDescription()),
+                                onClick = onToggleInbox,
+                                isSelected = isInboxOpen,
+                                tooltip = stringResource(Res.string.inbox_title),
+                                showsDot = inboxDot != InboxDot.NONE,
+                                dotColor = inboxDot.syncDotColor()
+                            ),
                             TopBarIconButtonItem(
                                 icon = painterResource(Res.drawable.calendar),
                                 contentDescription = stringResource(Res.string.home_calendar),

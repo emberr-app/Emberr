@@ -1,8 +1,11 @@
 package com.emberr.domain.cloud.sync
 
+import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
+import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CloudListsPayloadJsonTest {
@@ -16,5 +19,28 @@ class CloudListsPayloadJsonTest {
         )
 
         assertTrue("\"taskOccurrenceChanges\"" in payloadJson.encodeToString(payload))
+    }
+
+    @Test
+    fun inboxStatesAndBirthdayReminderSettingsAreSentUnderTheirOwnKeys() {
+        val payload = CloudListsPayload(
+            inboxItemStates = listOf(InboxItemStateEntity("task|b|2026-12-10", isRead = true, isArchived = false, itemDate = "2026-12-10", updatedAt = 9)),
+            birthdayReminderSettings = listOf(BirthdayReminderSettingsEntity(isEnabled = true, minuteOfDay = 540, updatedAt = 9))
+        )
+
+        val sentJson = payloadJson.encodeToString(payload)
+
+        assertTrue("\"inboxItemStates\"" in sentJson)
+        assertTrue("\"birthdayReminderSettings\"" in sentJson)
+    }
+
+    @Test
+    fun readingAnInboxItemMakesTheListDifferentFromTheCloudCopy() {
+        val unread = InboxItemStateEntity("task|b|2026-12-10", isRead = false, isArchived = false, itemDate = "2026-12-10", updatedAt = 9)
+
+        assertFalse(
+            CloudListsPayload(inboxItemStates = listOf(unread.copy(isRead = true, updatedAt = 10)))
+                .hasSameEntriesAs(CloudListsPayload(inboxItemStates = listOf(unread)))
+        )
     }
 }

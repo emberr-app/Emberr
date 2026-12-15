@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -56,6 +57,9 @@ import org.jetbrains.compose.resources.painterResource
 
 private const val SCROLL_CHEVRON_PAGE_SHARE = 0.75f
 private val PLAIN_ICON_SIZE = 22.dp
+private val DOT_SIZE = 10.dp
+private val DOT_RING_WIDTH = 2.dp
+private val DOT_OFFSET_FROM_CENTER = 7.dp
 
 object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     private class NoRippleIndicationNode : Modifier.Node(), DrawModifierNode {
@@ -134,7 +138,7 @@ fun TopBarIconButton(
     hazeState: HazeState? = null,
     hazeStyle: HazeStyle? = null,
     size: Dp = 44.dp,
-    iconSize: Dp = 22.dp,
+    iconSize: Dp = 20.dp,
     shadowElevation: Dp = EmberrShadowElevation.Standard,
     tooltip: String? = null,
     tooltipPosition: IconTooltipPosition = IconTooltipPosition.Below,
@@ -185,7 +189,7 @@ fun TopBarIconButton(
     hazeState: HazeState? = null,
     hazeStyle: HazeStyle? = null,
     size: Dp = 44.dp,
-    iconSize: Dp = 22.dp,
+    iconSize: Dp = 20.dp,
     shadowElevation: Dp = EmberrShadowElevation.Standard,
     tooltip: String? = null,
     tooltipPosition: IconTooltipPosition = IconTooltipPosition.Below,
@@ -243,6 +247,8 @@ data class TopBarIconButtonItem(
     val isSelected: Boolean = false,
     val iconSize: Dp? = null,
     val tooltip: String? = null,
+    val showsDot: Boolean = false,
+    val dotColor: Color? = null,
     val modifier: Modifier = Modifier
 )
 
@@ -256,7 +262,7 @@ fun TopBarIconButtonGroup(
     hazeState: HazeState? = null,
     hazeStyle: HazeStyle? = null,
     horizontalPadding: Dp = 6.dp,
-    iconSize: Dp = 22.dp,
+    iconSize: Dp = 20.dp,
     shadowElevation: Dp = EmberrShadowElevation.Standard,
     shadowSpotColor: Color = EmberrShadowSpotColor,
     shadowAmbientColor: Color = EmberrShadowAmbientColor,
@@ -403,6 +409,16 @@ private fun TopBarIconButtonGroupItem(
                 tint = tint,
                 modifier = Modifier.size(item.iconSize ?: iconSize)
             )
+            if (item.showsDot) {
+                Box(
+                    Modifier
+                        .offset(x = DOT_OFFSET_FROM_CENTER, y = -DOT_OFFSET_FROM_CENTER)
+                        .size(DOT_SIZE)
+                        .background(MaterialTheme.colorScheme.background, CircleShape)
+                        .padding(DOT_RING_WIDTH)
+                        .background(item.dotColor ?: tint, CircleShape)
+                )
+            }
         }
     }
 }

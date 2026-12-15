@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_title">Inbox</string>
+    <string name="inbox_open">Open inbox</string>
+    <string name="inbox_open_has_new">Open inbox, new items</string>
+    <string name="inbox_open_sync_problem">Open inbox, sync problem</string>
+    <string name="inbox_open_sync_changes_waiting">Open inbox, changes waiting to sync</string>
+    <string name="inbox_filter_all">All</string>
+    <string name="inbox_filter_unread">Unread</string>
+    <string name="inbox_filter_archived">Archived</string>
+    <string name="inbox_mark_read">Mark as read</string>
+    <string name="inbox_mark_unread">Mark as unread</string>
+    <string name="inbox_more_options">More options</string>
+    <string name="inbox_mark_all_read">Mark all as read</string>
+    <string name="inbox_mark_all_unread">Mark all as unread</string>
+    <string name="inbox_archive_all">Archive all</string>
+    <string name="inbox_archive">Archive</string>
+    <string name="inbox_move_to_inbox">Move back to inbox</string>
+    <string name="inbox_needs_attention">Needs attention</string>
+    <string name="inbox_sync">Sync</string>
+    <string name="inbox_sync_up_to_date">Up to date</string>
+    <string name="inbox_sync_changes_waiting">Changes waiting</string>
+    <string name="inbox_sync_not_connected">Not connected</string>
+    <string name="inbox_coming_up">Coming up</string>
+    <string name="inbox_caught_up">You're all caught up</string>
+    <string name="inbox_nothing_archived">Nothing archived</string>
+    <string name="inbox_update_available">Emberr %1$s is available</string>
+    <string name="inbox_update_available_detail">Get the latest version</string>
+    <string name="inbox_self_host_sync_did_not_finish">The last sync didn't finish</string>
+</resources>
