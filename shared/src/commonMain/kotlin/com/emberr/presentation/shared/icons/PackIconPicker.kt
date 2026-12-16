@@ -1,4 +1,5 @@
-package com.emberr.presentation.home.note
+// The icon picker for notes: a searchable grid of pack icons with emoji and upload buttons.
+package com.emberr.presentation.shared.icons
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -75,7 +76,6 @@ import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
 import com.emberr.presentation.shared.fullKeyboardHeightPx
 import com.emberr.presentation.shared.heightWhileKeyboardMoves
-import com.emberr.presentation.shared.icons.cachedImageVector
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -104,25 +104,30 @@ private val DesktopEmojiPickerHeight = 380.dp
 private val DesktopIconGridHeight = 300.dp
 private val IconCellShape = RoundedCornerShape(8.dp)
 
+/** The icon picker's chosen weight (outline or filled) and search text. */
 private class PackIconPickerState(startingWeight: PackIconWeight) {
     var weight by mutableStateOf(startingWeight)
     var searchText by mutableStateOf("")
 }
 
+/** Keeps the picker state, starting on the weight of the current icon when it is a pack icon. */
 @Composable
 private fun rememberPackIconPickerState(currentIcon: String?): PackIconPickerState = remember {
     val currentWeight = (NoteIconValue.fromSaved(currentIcon) as? NoteIconValue.PackIcon)?.weight
     PackIconPickerState(currentWeight ?: PackIconWeight.OUTLINE)
 }
 
+/** Loads the icons of the chosen weight and filters them by the search text; null while they load. */
 @Composable
 private fun rememberShownPackIcons(state: PackIconPickerState): List<PackIconShape>? {
     var weightIcons by remember(state.weight) { mutableStateOf<List<PackIconShape>?>(null) }
+    // Loads the icons of the chosen weight again whenever the weight changes.
     LaunchedEffect(state.weight) { weightIcons = ReiconPack.icons(state.weight) }
     val loadedIcons = weightIcons ?: return null
     return remember(loadedIcons, state.searchText) { loadedIcons.matching(state.searchText) }
 }
 
+/** The phone icon sheet's content: the icon grid with a search field, an emoji button and an upload button. */
 @Composable
 internal fun PhoneIconSheetBody(
     currentIcon: String?,
@@ -207,6 +212,7 @@ internal fun PhoneIconSheetBody(
     }
 }
 
+/** The desktop icon menu's content: the icon panel, and a Remove Icon row when the note has an icon. */
 @Composable
 internal fun DesktopIconOptionsContent(
     noteIcon: String?,
@@ -234,6 +240,7 @@ internal fun DesktopIconOptionsContent(
     }
 }
 
+/** The desktop icon grid with its search field, emoji button and upload button. */
 @Composable
 private fun DesktopIconPanel(
     currentIcon: String?,
@@ -281,6 +288,7 @@ private fun DesktopIconPanel(
     }
 }
 
+/** The grid of icons, with a "no icons found" line when the search matches nothing. */
 @Composable
 private fun PackIconGrid(
     shownIcons: List<PackIconShape>?,
@@ -319,6 +327,7 @@ private fun PackIconGrid(
     }
 }
 
+/** One icon in the grid, with a background when it is the current icon. */
 @Composable
 private fun PackIconCell(icon: PackIconShape, isSelected: Boolean, onClick: () -> Unit) {
     val vector = remember(icon) { icon.cachedImageVector() }
@@ -334,6 +343,7 @@ private fun PackIconCell(icon: PackIconShape, isSelected: Boolean, onClick: () -
     }
 }
 
+/** The Outline and Filled pills that switch the grid between icon weights. */
 @Composable
 private fun PackIconWeightPills(pickerState: PackIconPickerState, hazeState: HazeState, modifier: Modifier = Modifier) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
@@ -352,6 +362,7 @@ private fun PackIconWeightPills(pickerState: PackIconPickerState, hazeState: Haz
     }
 }
 
+/** One weight pill, filled with the primary color while selected. */
 @Composable
 private fun PackIconWeightPill(label: String, isSelected: Boolean, hazeState: HazeState, onClick: () -> Unit) {
     val backgroundColor by animateColorAsState(
@@ -379,6 +390,7 @@ private fun PackIconWeightPill(label: String, isSelected: Boolean, hazeState: Ha
     )
 }
 
+/** A round blurred button floating over the phone icon grid, with a tooltip above it. */
 @Composable
 private fun FloatingIconSheetButton(icon: Painter, label: String, hazeState: HazeState, onClick: () -> Unit) {
     IconTooltip(text = label, position = IconTooltipPosition.Above) {
@@ -397,6 +409,7 @@ private fun FloatingIconSheetButton(icon: Painter, label: String, hazeState: Haz
     }
 }
 
+/** The desktop emoji button; it opens the emoji picker as a submenu beside it. */
 @Composable
 private fun DesktopEmojiSubmenuButton(onEmojiPicked: (emoji: String) -> Unit) {
     EmberrDesktopSubmenu(
@@ -421,6 +434,7 @@ private fun DesktopEmojiSubmenuButton(onEmojiPicked: (emoji: String) -> Unit) {
     }
 }
 
+/** A round icon button beside the desktop search field, with a tooltip. */
 @Composable
 private fun DesktopIconPanelButton(icon: Painter, label: String, onClick: () -> Unit) {
     IconTooltip(text = label) {

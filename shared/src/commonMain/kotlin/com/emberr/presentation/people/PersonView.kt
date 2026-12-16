@@ -1,3 +1,4 @@
+// A person's page: their name, photo, details, calendar items and notes.
 package com.emberr.presentation.people
 
 import androidx.compose.foundation.background
@@ -135,8 +136,8 @@ import com.emberr.presentation.LocalDocumentPicker
 import com.emberr.presentation.LocalFileOpener
 import com.emberr.presentation.LocalNoteOpener
 import com.emberr.presentation.LocalPhotoTaker
-import com.emberr.presentation.home.note.CategorizedEmojiPicker
-import com.emberr.presentation.home.note.EmojiPickerSheetContent
+import com.emberr.presentation.shared.icons.CategorizedEmojiPicker
+import com.emberr.presentation.shared.icons.EmojiPickerSheetContent
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.dialogs.desktopDialogSize
 import com.emberr.presentation.shared.components.visuals.emberrBorder
