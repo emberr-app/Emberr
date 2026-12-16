@@ -13,7 +13,6 @@ import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -25,12 +24,10 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -48,9 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -74,7 +69,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -86,8 +80,6 @@ import emberr.shared.generated.resources.star_outline
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import com.emberr.presentation.shared.stableStatusBarsPadding
-import com.emberr.presentation.shared.fullKeyboardHeightPx
-import com.emberr.presentation.shared.heightWhileKeyboardMoves
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockSelectionMenuContent
 import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
@@ -104,9 +96,12 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetAction
 import com.emberr.presentation.shared.icons.NoteIconView
+import com.emberr.presentation.shared.icons.DesktopIconMenuWidth
+import com.emberr.presentation.shared.icons.DesktopIconOptionsContent
+import com.emberr.presentation.shared.icons.PhoneIconOptionsSheet
+import com.emberr.presentation.shared.components.menus.DesktopSubmenuItem
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
-import com.emberr.presentation.shared.components.menus.EmberrMenuIconSize
 import com.emberr.presentation.shared.components.menus.SquareFrameMenuIconSize
 import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import dev.chrisbanes.haze.HazeState
@@ -131,27 +126,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.platform.LocalDensity
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.domain.model.TextAlignment
-import com.emberr.domain.repository.EmojiRepository
-import com.emberr.domain.util.search.searchFormOf
 import com.emberr.domain.util.system.showFeedback
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
@@ -162,13 +145,7 @@ import com.emberr.data.local.prefs.SyncConstants
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.painter.Painter
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
-import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.controls.EmberrSlider
-import com.emberr.presentation.shared.components.controls.EmberrTextField
-import com.emberr.presentation.shared.components.sheets.LocalEmberrSheetHeaderSpace
-import com.emberr.presentation.shared.components.sheets.ReportSheetContentScrolled
-import com.emberr.presentation.shared.components.layout.horizontalScrollFromBackAndForwardButtons
-import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
 import com.emberr.ui.theme.NotePaperTextureBox
@@ -216,23 +193,10 @@ import emberr.shared.generated.resources.note_favorite
 import emberr.shared.generated.resources.note_hide_word_count
 import emberr.shared.generated.resources.note_more_options
 import emberr.shared.generated.resources.note_move_to_trash
-import emberr.shared.generated.resources.note_no_emojis_found
 import emberr.shared.generated.resources.note_note_width
 import emberr.shared.generated.resources.note_open_as_sticky_note
 import emberr.shared.generated.resources.note_options
-import emberr.shared.generated.resources.note_pick_emoji
 import emberr.shared.generated.resources.note_remove_cover
-import emberr.shared.generated.resources.note_remove_icon
-import emberr.shared.generated.resources.note_emoji_group_activities
-import emberr.shared.generated.resources.note_emoji_group_animals_nature
-import emberr.shared.generated.resources.note_emoji_group_flags
-import emberr.shared.generated.resources.note_emoji_group_food_drink
-import emberr.shared.generated.resources.note_emoji_group_objects
-import emberr.shared.generated.resources.note_emoji_group_people_body
-import emberr.shared.generated.resources.note_emoji_group_smileys_emotion
-import emberr.shared.generated.resources.note_emoji_group_symbols
-import emberr.shared.generated.resources.note_emoji_group_travel_places
-import emberr.shared.generated.resources.note_search_emojis
 import emberr.shared.generated.resources.note_show_word_count
 import emberr.shared.generated.resources.note_unfavorite
 import emberr.shared.generated.resources.note_upload_cover
@@ -995,9 +959,6 @@ fun NoteScreen(
 }
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
-private val PhoneEmojiSearchBarSpace = 78.dp
-private val EmojiPickerSheetHeight = 450.dp
-private val PhoneEmojiPickerSidePadding = 20.dp
 
 // Note header — cover image, icon, title
 @Composable
@@ -1356,266 +1317,6 @@ private fun titleSlashQueryOf(value: TextFieldValue, slashIndex: Int): String? {
     return query.takeUnless { it.any(Char::isWhitespace) }
 }
 
-// CategorizedEmojiPicker
-@Composable
-fun EmojiPickerSheetContent(onEmojiSelected: (String) -> Unit) {
-    val density = LocalDensity.current
-    val keyboardHeightNow = WindowInsets.ime.getBottom(density)
-    val fullKeyboardHeight = fullKeyboardHeightPx()
-    val sheetHeaderHeight = LocalEmberrSheetHeaderSpace.current?.height ?: 0.dp
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val pickerHeight = with(density) {
-            heightWhileKeyboardMoves(EmojiPickerSheetHeight + sheetHeaderHeight, maxHeight, keyboardHeightNow.toDp(), fullKeyboardHeight.toDp())
-        }
-        Box(modifier = Modifier.fillMaxWidth().height(pickerHeight)) {
-            CategorizedEmojiPicker(onEmojiSelected = onEmojiSelected, modifier = Modifier.fillMaxSize())
-        }
-    }
-}
-
-@Composable
-fun CategorizedEmojiPicker(
-    onEmojiSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val emojiNamesFile = remember { EmojiRepository.emojiNamesFileFor(Locale.current.language, Locale.current.region) }
-    LaunchedEffect(emojiNamesFile) {
-        EmojiRepository.loadIfNeeded(emojiNamesFile)
-    }
-
-    if (!EmojiRepository.isLoaded) {
-        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(36.dp)
-            )
-        }
-        return
-    }
-
-    val categoryNames = EmojiRepository.categories
-    val flatEmojiList = EmojiRepository.flatList
-    val categoryEmojiLists = EmojiRepository.categoryEmojiLists
-    val translatedEmojiNames = EmojiRepository.translatedNames
-
-    var searchQuery by remember { mutableStateOf("") }
-    var searchResults by remember { mutableStateOf<List<String>>(emptyList()) }
-
-    LaunchedEffect(searchQuery, translatedEmojiNames) {
-        if (searchQuery.isBlank()) {
-            searchResults = emptyList()
-            return@LaunchedEffect
-        }
-        delay(200.milliseconds)
-        val q = searchFormOf(searchQuery)
-        searchResults = withContext(Dispatchers.Default) {
-            flatEmojiList.mapNotNullTo(ArrayList(32)) { (emoji, keywords) ->
-                emoji.takeIf { keywords.contains(q) || translatedEmojiNames[emoji]?.contains(q) == true }
-            }
-        }
-    }
-
-    val pagerState = rememberPagerState(pageCount = { categoryNames.size })
-    val coroutineScope = rememberCoroutineScope()
-    val navBarPadding = WindowInsets.navigationBars.exclude(WindowInsets.ime).asPaddingValues().calculateBottomPadding()
-
-    val onTabClick: (Int) -> Unit = remember(pagerState, coroutineScope) {
-        { index -> coroutineScope.launch { pagerState.animateScrollToPage(index) } }
-    }
-
-    val focusManager = LocalFocusManager.current
-    val emojiGridHazeState = remember { HazeState() }
-    val tabRowState = rememberLazyListState()
-    val density = LocalDensity.current
-    var pillRowHeightPx by remember { mutableIntStateOf(0) }
-    val gridBottomPadding = navBarPadding + if (isDesktopPlatform) 16.dp else PhoneEmojiSearchBarSpace
-    val pillRowHeight = with(density) { pillRowHeightPx.toDp() }
-    val sidePadding = if (isDesktopPlatform) 0.dp else PhoneEmojiPickerSidePadding
-    val sheetHeaderHeight = LocalEmberrSheetHeaderSpace.current?.height ?: 0.dp
-    val categoryGridPadding = if (isDesktopPlatform) {
-        PaddingValues(top = pillRowHeight + 12.dp, bottom = gridBottomPadding)
-    } else {
-        PaddingValues(start = sidePadding, top = sheetHeaderHeight + 12.dp, end = sidePadding, bottom = gridBottomPadding + pillRowHeight + 8.dp)
-    }
-    val searchGridState = rememberLazyGridState()
-    val categoryGridStates = categoryNames.map { rememberLazyGridState() }
-    ReportSheetContentScrolled(if (searchQuery.isNotEmpty()) searchGridState else categoryGridStates[pagerState.currentPage])
-
-    LaunchedEffect(pagerState.currentPage) {
-        tabRowState.animateScrollToItem((pagerState.currentPage - 1).coerceAtLeast(0))
-    }
-
-    Box(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            if (isDesktopPlatform) {
-                EmberrTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = stringResource(Res.string.note_search_emojis),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                )
-            }
-
-            if (searchQuery.isNotEmpty()) {
-                if (searchResults.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize().padding(top = sheetHeaderHeight), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(Res.string.note_no_emojis_found),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 44.dp),
-                        state = searchGridState,
-                        modifier = Modifier.fillMaxSize().hazeSource(emojiGridHazeState),
-                        contentPadding = PaddingValues(
-                            start = sidePadding,
-                            top = sheetHeaderHeight + 8.dp,
-                            end = sidePadding,
-                            bottom = gridBottomPadding
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        items(
-                            items = searchResults,
-                            key = { it },
-                            contentType = { "emoji_item" }
-                        ) { emoji ->
-                            EmojiGridItem(emoji = emoji, onClick = { onEmojiSelected(emoji) })
-                        }
-                    }
-                }
-            } else {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    HorizontalPager(
-                        state = pagerState,
-                        beyondViewportPageCount = 0,
-                        modifier = Modifier.fillMaxSize().hazeSource(emojiGridHazeState)
-                    ) { page ->
-                        val activeEmojis = categoryEmojiLists[page]
-
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 44.dp),
-                            state = categoryGridStates[page],
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = categoryGridPadding,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            items(
-                                items = activeEmojis,
-                                key = { it },
-                                contentType = { "emoji_item" }
-                            ) { emoji ->
-                                EmojiGridItem(emoji = emoji, onClick = { onEmojiSelected(emoji) })
-                            }
-                        }
-                    }
-
-                    LazyRow(
-                        state = tabRowState,
-                        contentPadding = PaddingValues(horizontal = sidePadding),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier
-                            .align(if (isDesktopPlatform) Alignment.TopCenter else Alignment.BottomCenter)
-                            .navigationBarsPadding()
-                            .padding(bottom = if (isDesktopPlatform) 0.dp else PhoneEmojiSearchBarSpace)
-                            .fillMaxWidth()
-                            .horizontalScrollFromBackAndForwardButtons(tabRowState)
-                            .onSizeChanged { size -> pillRowHeightPx = size.height }
-                    ) {
-                        itemsIndexed(categoryNames) { index, title ->
-                            EmojiCategoryPill(
-                                label = emojiGroupLabel(title),
-                                isSelected = pagerState.currentPage == index,
-                                hazeState = emojiGridHazeState,
-                                onClick = { onTabClick(index) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (!isDesktopPlatform) {
-            EmberrSearchTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = stringResource(Res.string.note_search_emojis),
-                hazeState = emojiGridHazeState,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                onSubmit = { focusManager.clearFocus() },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .fillMaxWidth()
-                    .padding(horizontal = sidePadding, vertical = 14.dp)
-                    .hidesEditorToolbarWhileFocused()
-            )
-        }
-    }
-}
-
-@Composable
-private fun emojiGroupLabel(groupName: String): String = when (groupName) {
-    "Smileys & Emotion" -> stringResource(Res.string.note_emoji_group_smileys_emotion)
-    "People & Body" -> stringResource(Res.string.note_emoji_group_people_body)
-    "Animals & Nature" -> stringResource(Res.string.note_emoji_group_animals_nature)
-    "Food & Drink" -> stringResource(Res.string.note_emoji_group_food_drink)
-    "Travel & Places" -> stringResource(Res.string.note_emoji_group_travel_places)
-    "Activities" -> stringResource(Res.string.note_emoji_group_activities)
-    "Objects" -> stringResource(Res.string.note_emoji_group_objects)
-    "Symbols" -> stringResource(Res.string.note_emoji_group_symbols)
-    "Flags" -> stringResource(Res.string.note_emoji_group_flags)
-    else -> groupName
-}
-
-@Composable
-private fun EmojiCategoryPill(label: String, isSelected: Boolean, hazeState: HazeState, onClick: () -> Unit) {
-    val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        label = "EmojiCategoryPillBackground"
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-        label = "EmojiCategoryPillContent"
-    )
-    val borderColor = if (isSelected) Color.Transparent else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelSmall,
-        color = contentColor,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(CircleShape)
-            .emberrBlur(hazeState, EmberrBlur.Regular)
-            .background(backgroundColor)
-            .border(width = 0.5.dp, color = borderColor, shape = CircleShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp)
-    )
-}
-
-@Composable
-private fun EmojiGridItem(emoji: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = emoji,
-            fontSize = 28.sp,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
 @Composable
 private fun EditingTemplatePill(hazeState: HazeState?, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(12.dp)
@@ -1794,30 +1495,6 @@ fun NoteOptionsDesktopMenu(
                 labelColor = MaterialTheme.colorScheme.error,
                 onClick = { onDismiss(); onMoveToTrash() }
             )
-        }
-    }
-}
-
-@Composable
-private fun DesktopSubmenuItem(
-    icon: Painter,
-    text: String,
-    menuWidth: Dp = 240.dp,
-    iconSize: Dp = EmberrMenuIconSize,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    EmberrDesktopSubmenu(
-        menuWidthEstimate = menuWidth,
-        anchor = { openSubmenu, _ ->
-            EmberrDesktopMenuOption(label = text, icon = { EmberrMenuIcon(icon, iconSize = iconSize) }, onClick = openSubmenu)
-        }
-    ) { isOpen, closeSubmenu ->
-        EmberrDesktopMenu(
-            expanded = isOpen,
-            onDismissRequest = closeSubmenu,
-            modifier = Modifier.width(menuWidth)
-        ) {
-            Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
         }
     }
 }
@@ -2036,74 +1713,6 @@ fun NoteOptionsMobileMenu(
             onCoverLinkApplied = { closeAnd { } },
             onPrebuiltCoverPicked = { resourcePath -> closeAnd { onPrebuiltCoverPicked(resourcePath) } },
             onUploadCover = { closeAnd { onAddCover() } }
-        )
-      }
-    }
-}
-
-@Composable
-private fun PhoneIconOptionsSheet(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    noteIcon: String?,
-    onIconPicked: (savedIcon: String) -> Unit,
-    onUploadClick: () -> Unit,
-    onRemoveIcon: () -> Unit
-) {
-    var showsEmojiSheet by remember { mutableStateOf(false) }
-    LaunchedEffect(expanded) {
-        if (!expanded) showsEmojiSheet = false
-    }
-
-    EmberrBottomSheet(
-        expanded = expanded,
-        onDismiss = onDismiss,
-        title = stringResource(Res.string.note_choose_icon),
-        headerAction = if (noteIcon != null) {
-            EmberrBottomSheetAction(
-                icon = painterResource(Res.drawable.trash),
-                contentDescription = stringResource(Res.string.note_remove_icon),
-                tint = MaterialTheme.colorScheme.error,
-                tooltip = stringResource(Res.string.note_remove_icon),
-                closesSheet = true,
-                onClick = onRemoveIcon
-            )
-        } else {
-            null
-        },
-        contentHorizontalPadding = 0.dp,
-        scrollsContent = false
-    ) { closeAnd ->
-      CompositionLocalProvider(
-        LocalIndication provides NoRippleIndicationNodeFactory,
-        LocalRippleConfiguration provides null
-      ) {
-        PhoneIconSheetBody(
-            currentIcon = noteIcon,
-            onPackIconPicked = { savedIcon -> closeAnd { onIconPicked(savedIcon) } },
-            onEmojiClick = { showsEmojiSheet = true },
-            onUploadClick = { closeAnd(onUploadClick) }
-        )
-      }
-    }
-
-    EmberrBottomSheet(
-        expanded = expanded && showsEmojiSheet,
-        onDismiss = { showsEmojiSheet = false },
-        title = stringResource(Res.string.note_pick_emoji),
-        contentHorizontalPadding = 0.dp,
-        scrollsContent = false
-    ) { _ ->
-      CompositionLocalProvider(
-        LocalIndication provides NoRippleIndicationNodeFactory,
-        LocalRippleConfiguration provides null
-      ) {
-        EmojiPickerSheetContent(
-            onEmojiSelected = { emoji ->
-                showsEmojiSheet = false
-                onDismiss()
-                onIconPicked(emoji)
-            }
         )
       }
     }
