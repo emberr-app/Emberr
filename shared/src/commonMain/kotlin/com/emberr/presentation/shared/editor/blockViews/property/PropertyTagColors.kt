@@ -1,3 +1,4 @@
+// Tag colors for properties: how they are remembered and the color circles for choosing one.
 package com.emberr.presentation.shared.editor.blockViews.property
 
 import androidx.compose.runtime.Composable
@@ -7,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.emberr.domain.repository.PropertyRepository
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatch
-import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnPick
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatchFlowRow
 import com.emberr.presentation.shared.components.colorpicker.label
 import com.emberr.presentation.shared.components.colorpicker.savedCustomColorHexOrNull
@@ -47,6 +48,7 @@ fun rememberPropertyTagColorName(tagPoolKey: String?, tagName: String): String? 
 fun rememberPropertyTagColor(tagPoolKey: String?, tagName: String): Color =
     propertyTagColor(tagName, LocalAppIsDark.current, rememberPropertyTagColorName(tagPoolKey, tagName))
 
+/** The color circles for a tag: automatic, the suggested colors and a custom color saved on every pick. */
 @Composable
 fun PropertyTagColorChoices(
     tagName: String,
@@ -75,7 +77,7 @@ fun PropertyTagColorChoices(
                 onClick = { onColorChosen(highlightColor.storageName) }
             )
         }
-        EmberrCustomColorSwatchSavedOnClose(
+        EmberrCustomColorSwatchSavedOnPick(
             pickerTitle = stringResource(Res.string.property_color),
             savedCustomColorHex = savedCustomColorHexOrNull(selectedColorName),
             pickerStartColor = propertyTagColor(tagName, isDarkTheme, selectedColorName),

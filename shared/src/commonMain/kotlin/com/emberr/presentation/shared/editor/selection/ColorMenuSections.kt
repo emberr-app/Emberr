@@ -1,3 +1,4 @@
+// The Color menu row with its text color and background submenus, used by the selection menus.
 package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.material3.MaterialTheme
@@ -25,10 +26,13 @@ import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.stringResource
 
+/** The Color menu row with text color and background submenus; the custom color pickers send each pick to onPickCustomTextColor and onPickCustomBackgroundColor, so the menu can stay open. */
 @Composable
 internal fun colorMenuItem(
     onSetTextColor: (String?) -> Unit,
-    onSetBackgroundColor: ((String?) -> Unit)?
+    onSetBackgroundColor: ((String?) -> Unit)?,
+    onPickCustomTextColor: (String) -> Unit = onSetTextColor,
+    onPickCustomBackgroundColor: (String) -> Unit = { colorHex -> onSetBackgroundColor?.invoke(colorHex) }
 ): SlashMenuItemData {
     val isDarkTheme = LocalAppIsDark.current
     val noteBackgroundColor = MaterialTheme.colorScheme.background
@@ -47,7 +51,7 @@ internal fun colorMenuItem(
                     }
                 } + customColorItem(
                     startColorHex = hexOfColor(HighlightColor.defaultColor.textColorFor(isDarkTheme)),
-                    onColorPicked = onSetTextColor
+                    onColorPicked = onPickCustomTextColor
                 )
             ),
             onSetBackgroundColor?.let { setBackgroundColor ->
@@ -64,7 +68,7 @@ internal fun colorMenuItem(
                         }
                     } + customColorItem(
                         startColorHex = hexOfColor(HighlightColor.defaultColor.swatchColorOver(noteBackgroundColor, isDarkTheme)),
-                        onColorPicked = setBackgroundColor
+                        onColorPicked = onPickCustomBackgroundColor
                     )
                 )
             }

@@ -1,3 +1,4 @@
+// The menus, pills and panels drawn over a canvas: tools, colors and selection actions.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -1156,7 +1157,7 @@ private fun ToolPanelCustomColorSwatch(
     }
 }
 
-/** Opens the color grid for a canvas color and saves the picked color once, when the picker closes, so it makes one undo step. */
+/** Opens the color grid for a canvas color and saves each finished pick right away, keeping the picker open. */
 @Composable
 private fun CanvasCustomColorPicker(
     expanded: Boolean,
@@ -1166,18 +1167,13 @@ private fun CanvasCustomColorPicker(
     onDismiss: () -> Unit,
     desktopMenuOffset: DpOffset = DpOffset.Zero
 ) {
-    var pickedColorHex by remember { mutableStateOf<String?>(null) }
     EmberrColorPickerPopup(
         expanded = expanded,
         title = title,
-        colorHex = pickedColorHex ?: hexOfColor(currentColor),
-        onColorChange = { colorHex -> pickedColorHex = colorHex },
+        colorHex = hexOfColor(currentColor),
+        onColorChange = onColorPicked,
         desktopMenuOffset = desktopMenuOffset,
-        onDismiss = {
-            pickedColorHex?.let(onColorPicked)
-            pickedColorHex = null
-            onDismiss()
-        }
+        onDismiss = onDismiss
     )
 }
 

@@ -1,3 +1,4 @@
+// The formatting bar shown when a text selection spans several blocks, with its highlight and color circles.
 package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.foundation.background
@@ -120,6 +121,7 @@ fun CrossBlockSelectionBar(
     }
 }
 
+/** The bar's formatting buttons, or the open highlight or color circles; a circle closes them, custom color picks keep them open. */
 @Composable
 private fun SelectionBarContent(
     actions: TextSelectionMenuActions,
@@ -143,7 +145,8 @@ private fun SelectionBarContent(
                         onOpenColorPickerChange(null)
                         toggleFormat(formatWithColor)
                     },
-                    onClose = { onOpenColorPickerChange(null) }
+                    onClose = { onOpenColorPickerChange(null) },
+                    onCustomColorChosen = toggleFormat
                 )
             }
         } else if (openColorPicker == ColorPickerFormatName && toggleFormat != null) {
@@ -154,7 +157,8 @@ private fun SelectionBarContent(
                         toggleFormat(formatWithColor)
                     },
                     onClose = { onOpenColorPickerChange(null) },
-                    showsBlockBackground = actions.canColorBlockBackground
+                    showsBlockBackground = actions.canColorBlockBackground,
+                    onCustomColorChosen = toggleFormat
                 )
             }
         } else {

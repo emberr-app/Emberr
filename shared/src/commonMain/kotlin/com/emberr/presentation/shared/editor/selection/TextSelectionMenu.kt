@@ -1,3 +1,4 @@
+// The menu for selected text: copy, cut, paste, formatting, highlight and colors.
 package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,7 @@ class TextSelectionMenuActions(
     val canColorBlockBackground: Boolean = true
 )
 
+/** The popup menu for selected text, switching to highlight circles when highlight is chosen; custom color picks keep it open. */
 @Composable
 fun TextSelectionMenu(
     positionInParent: Offset,
@@ -93,7 +95,8 @@ fun TextSelectionMenu(
                         onClose()
                         toggleFormat(formatWithColor)
                     },
-                    onClose = onClose
+                    onClose = onClose,
+                    onCustomColorChosen = toggleFormat
                 )
             } else {
                 val textItems = listOfNotNull(
@@ -129,7 +132,9 @@ fun TextSelectionMenu(
                                 }
                             } else {
                                 null
-                            }
+                            },
+                            onPickCustomTextColor = { colorHex -> toggleFormat(formatWithColor(TextColorFormatName, colorHex)) },
+                            onPickCustomBackgroundColor = { colorHex -> toggleFormat(formatWithColor(BackgroundFormatName, colorHex)) }
                         )
                     )
                 }
