@@ -1,3 +1,4 @@
+// The highlight, text color and background color circles shown in the editor's menus and toolbars.
 package com.emberr.presentation.shared.editor.formatting
 
 import androidx.compose.foundation.clickable
@@ -32,7 +33,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.colorpicker.ColorSwatchSize
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatch
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatchFlowRow
-import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnPick
 import com.emberr.presentation.shared.components.colorpicker.hexOfColor
 import com.emberr.presentation.shared.components.colorpicker.label
 import com.emberr.ui.theme.HighlightColor
@@ -56,28 +57,38 @@ private val ColorCircleRowPadding = PaddingValues(horizontal = 10.dp, vertical =
 
 internal enum class NoteColorKind { HIGHLIGHT, TEXT, BACKGROUND }
 
+/** The highlight color circles; onCustomColorChosen gets each custom color pick, so a menu can close on a circle but stay open while picking. */
 @Composable
-fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit) {
+fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit, onCustomColorChosen: (String) -> Unit = onColorChosen) {
     NoteColorCircleRow(
         kind = NoteColorKind.HIGHLIGHT,
         onColorNameChosen = { colorName -> onColorChosen(formatWithColor(HighlightFormatName, colorName)) },
-        onClose = onClose
+        onClose = onClose,
+        onCustomColorNameChosen = { colorHex -> onCustomColorChosen(formatWithColor(HighlightFormatName, colorHex)) }
     )
 }
 
+/** The text color and block background circles; onCustomColorChosen gets each custom color pick, so a menu can close on a circle but stay open while picking. */
 @Composable
-fun TextAndBackgroundColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit, showsBlockBackground: Boolean = true) {
+fun TextAndBackgroundColorCircles(
+    onColorChosen: (String) -> Unit,
+    onClose: () -> Unit,
+    showsBlockBackground: Boolean = true,
+    onCustomColorChosen: (String) -> Unit = onColorChosen
+) {
     Column(modifier = Modifier.width(IntrinsicSize.Max)) {
         ColorSectionHeading(stringResource(Res.string.editor_text_color), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize, onClose = onClose)
         NoteColorCircleRow(
             kind = NoteColorKind.TEXT,
-            onColorNameChosen = { colorName -> onColorChosen(formatWithColor(TextColorFormatName, colorName)) }
+            onColorNameChosen = { colorName -> onColorChosen(formatWithColor(TextColorFormatName, colorName)) },
+            onCustomColorNameChosen = { colorHex -> onCustomColorChosen(formatWithColor(TextColorFormatName, colorHex)) }
         )
         if (showsBlockBackground) {
             ColorSectionHeading(stringResource(Res.string.editor_block_background), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize)
             NoteColorCircleRow(
                 kind = NoteColorKind.BACKGROUND,
-                onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) }
+                onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) },
+                onCustomColorNameChosen = { colorHex -> onCustomColorChosen(formatWithColor(BackgroundFormatName, colorHex)) }
             )
         }
     }
@@ -109,11 +120,13 @@ internal fun ColorSectionHeading(title: String, padding: PaddingValues, closeIco
     }
 }
 
+/** One row of note color circles: an optional close button, no color, the suggested colors and the custom color circle, whose picks go to onCustomColorNameChosen. */
 @Composable
 internal fun NoteColorCircleRow(
     kind: NoteColorKind,
     onColorNameChosen: (String?) -> Unit,
-    onClose: (() -> Unit)? = null
+    onClose: (() -> Unit)? = null,
+    onCustomColorNameChosen: (String) -> Unit = onColorNameChosen
 ) {
     val isDarkTheme = LocalAppIsDark.current
     val noteBackgroundColor = MaterialTheme.colorScheme.background
@@ -140,7 +153,7 @@ internal fun NoteColorCircleRow(
         NoteCustomColorCircle(
             pickerTitle = pickerTitleOf(kind),
             pickerStartColor = circleColorOf(HighlightColor.defaultColor),
-            onColorPicked = onColorNameChosen
+            onColorPicked = onCustomColorNameChosen
         )
     }
 }
@@ -153,7 +166,7 @@ private fun NoteCustomColorCircle(pickerTitle: String, pickerStartColor: Color, 
         selectionWhenOpened.runWithSelectionRestored { latestOnColorPicked(colorHex) }
     }
     if (isDesktopPlatform) {
-        EmberrCustomColorSwatchSavedOnClose(
+        EmberrCustomColorSwatchSavedOnPick(
             pickerTitle = pickerTitle,
             savedCustomColorHex = null,
             pickerStartColor = pickerStartColor,

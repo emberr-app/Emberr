@@ -1,3 +1,4 @@
+// The menu for selected blocks: turn into, color, alignment and the other block actions.
 package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.material.icons.Icons
@@ -91,6 +92,7 @@ import emberr.shared.generated.resources.editor_slash_section_alignment
 import emberr.shared.generated.resources.editor_slash_section_indentation
 import emberr.shared.generated.resources.editor_turn_into
 
+/** The rows of the selected blocks' menu; color circles close the menu, custom color picks keep it open. */
 @Composable
 fun BlockSelectionMenuContent(
     selectedCount: Int,
@@ -246,7 +248,9 @@ fun BlockSelectionMenuContent(
                         onSetBackgroundColor = { colorName ->
                             onCloseMenu()
                             onSetBackgroundColor(colorName)
-                        }
+                        },
+                        onPickCustomTextColor = onSetTextColor,
+                        onPickCustomBackgroundColor = onSetBackgroundColor
                     )
                 )
             }

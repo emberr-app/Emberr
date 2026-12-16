@@ -1,3 +1,4 @@
+// The style menu for database cells: text and background colors, alignment and text formats.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,7 @@ import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatch
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatchFlowRow
-import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnPick
 import com.emberr.presentation.shared.components.colorpicker.label
 import com.emberr.presentation.shared.components.colorpicker.savedCustomColorHexOrNull
 import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
@@ -153,6 +154,7 @@ internal fun DatabaseBackgroundColorSection(selectedColorName: String?, onColorC
     )
 }
 
+/** One labeled row of cell color circles, ending with a custom color saved on every pick. */
 @Composable
 private fun DatabaseColorSection(
     title: String,
@@ -167,7 +169,7 @@ private fun DatabaseColorSection(
         colorOf = colorOf,
         onColorChosen = onColorChosen,
         customColorSwatch = {
-            EmberrCustomColorSwatchSavedOnClose(
+            EmberrCustomColorSwatchSavedOnPick(
                 pickerTitle = title,
                 savedCustomColorHex = savedCustomColorHexOrNull(selectedColorName),
                 pickerStartColor = pickerStartColor,

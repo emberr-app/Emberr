@@ -1,9 +1,9 @@
+// The phone sheet for custom note colors, opened from the color circles, and the selection it restores.
 package com.emberr.presentation.shared.editor.formatting
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorPickerSheet
@@ -44,19 +44,18 @@ internal class EditorSelectionWhenColorsOpened private constructor(
     }
 }
 
+/** The phone sheet for a custom text, highlight or background color; it applies each finished pick right away and returns to the block when it closes. */
 @Composable
 fun NoteCustomColorPickerHost(onReturnToBlock: (blockId: String, selection: TextRange) -> Unit) {
     val request = NoteCustomColorPicker.openRequest
-    var pickedColorHex by remember(request) { mutableStateOf<String?>(null) }
     EmberrColorPickerSheet(
         expanded = request != null,
         title = request?.pickerTitle.orEmpty(),
-        colorHex = pickedColorHex ?: request?.startColorHex.orEmpty(),
-        onColorChange = { colorHex -> pickedColorHex = colorHex },
+        colorHex = request?.startColorHex.orEmpty(),
+        onColorChange = { colorHex -> request?.applyColorHex(colorHex) },
         onDismiss = {
             NoteCustomColorPicker.openRequest = null
             if (request == null) return@EmberrColorPickerSheet
-            pickedColorHex?.let(request.applyColorHex)
             val selectionWhenOpened = request.selectionWhenOpened
             val blockIdToReturnTo = selectionWhenOpened.focusedBlockId
             if (blockIdToReturnTo != null && selectionWhenOpened.tableCellKey == null) {

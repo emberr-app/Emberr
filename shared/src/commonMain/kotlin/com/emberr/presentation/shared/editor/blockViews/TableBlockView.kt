@@ -1,3 +1,4 @@
+// The table block: its cells, editing, resizing and the cell style menus.
 package com.emberr.presentation.shared.editor.blockViews
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -101,7 +102,7 @@ import com.emberr.presentation.shared.components.visuals.wholePixelWidth
 import com.emberr.presentation.shared.components.visuals.drawEdgesInside
 import com.emberr.presentation.shared.components.visuals.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
-import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnClose
+import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnPick
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
@@ -1097,6 +1098,7 @@ private fun TableStyleMenuLayer(
     }
 }
 
+/** The cell style options: text and background colors, alignment and text formats. */
 @Composable
 private fun TableStyleSheetContent(
     style: TableCellStyle,
@@ -1110,7 +1112,7 @@ private fun TableStyleSheetContent(
         colorOf = { databaseTextColorFor(it.storageName) },
         onColorChosen = { onStyleChange(style.copy(textColorHex = cellHexFor(it))) },
         customColorSwatch = {
-            EmberrCustomColorSwatchSavedOnClose(
+            EmberrCustomColorSwatchSavedOnPick(
                 pickerTitle = textColorTitle,
                 savedCustomColorHex = customCellColorHexOrNull(style.textColorHex),
                 pickerStartColor = MaterialTheme.colorScheme.onSurface,
@@ -1127,7 +1129,7 @@ private fun TableStyleSheetContent(
         colorOf = { databaseBackgroundColorFor(it.storageName) },
         onColorChosen = { onStyleChange(style.copy(backgroundColorHex = cellHexFor(it))) },
         customColorSwatch = {
-            EmberrCustomColorSwatchSavedOnClose(
+            EmberrCustomColorSwatchSavedOnPick(
                 pickerTitle = backgroundColorTitle,
                 savedCustomColorHex = customCellColorHexOrNull(style.backgroundColorHex),
                 pickerStartColor = MaterialTheme.colorScheme.surface,

@@ -1,3 +1,4 @@
+// The shared color picker: color circles, the color grid with a hex field, and the menus and sheets that hold it.
 package com.emberr.presentation.shared.components.colorpicker
 
 import androidx.compose.foundation.background
@@ -26,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -153,21 +153,16 @@ fun EmberrColorSwatchFlowRow(circleCount: Int, modifier: Modifier = Modifier, co
 /** The narrowest width that fits this many color circles on one line with a ColorSwatchGap between each pair. */
 private fun colorSwatchRowMinWidth(circleCount: Int): Dp = ColorSwatchSize * circleCount + ColorSwatchGap * (circleCount - 1)
 
-/** The custom color circle that ends a color row and opens the color grid: a submenu on desktop, a bottom sheet on phone. onPickerClose runs when the picker closes or the circle leaves the screen. */
+/** The custom color circle that ends a color row and opens the color grid: a submenu on desktop, a bottom sheet on phone. */
 @Composable
 fun EmberrCustomColorSwatch(
     pickerTitle: String,
     colorHex: String,
     isCustomColor: Boolean,
-    onColorChange: (String) -> Unit,
-    onPickerClose: () -> Unit = {}
+    onColorChange: (String) -> Unit
 ) {
     val customColor = if (isCustomColor) colorOfHex(colorHex) else null
     val label = stringResource(Res.string.components_custom_color)
-    val latestOnPickerClose by rememberUpdatedState(onPickerClose)
-    DisposableEffect(Unit) {
-        onDispose { latestOnPickerClose() }
-    }
 
     if (isDesktopPlatform) {
         EmberrDesktopSubmenu(
@@ -187,10 +182,7 @@ fun EmberrCustomColorSwatch(
                 expanded = isOpen,
                 colorHex = colorHex,
                 onColorChange = onColorChange,
-                onDismiss = {
-                    closePicker()
-                    onPickerClose()
-                }
+                onDismiss = closePicker
             )
         }
         return
@@ -209,36 +201,27 @@ fun EmberrCustomColorSwatch(
         title = pickerTitle,
         colorHex = colorHex,
         onColorChange = onColorChange,
-        onDismiss = {
-            isSheetOpen = false
-            onPickerClose()
-        }
+        onDismiss = { isSheetOpen = false }
     )
 }
 
-/** The custom color circle for colors that should be saved once: it shows the picked color while the picker is open and calls onColorPicked only when the picker closes. The picker starts from pickerStartColor when no custom color is saved. */
+/** The custom color circle for saved colors: it calls onColorPicked for every finished pick and shows the last picked color, starting the picker from pickerStartColor when no custom color is saved. */
 @Composable
-fun EmberrCustomColorSwatchSavedOnClose(
+fun EmberrCustomColorSwatchSavedOnPick(
     pickerTitle: String,
     savedCustomColorHex: String?,
     pickerStartColor: Color,
     onColorPicked: (String) -> Unit
 ) {
-    var pickedColorHex by remember(savedCustomColorHex) { mutableStateOf<String?>(null) }
-    var hasUnsavedPick by remember { mutableStateOf(false) }
-    val shownCustomColorHex = pickedColorHex ?: savedCustomColorHex
+    var lastPickedColorHex by remember(savedCustomColorHex) { mutableStateOf<String?>(null) }
+    val shownCustomColorHex = lastPickedColorHex ?: savedCustomColorHex
     EmberrCustomColorSwatch(
         pickerTitle = pickerTitle,
         colorHex = shownCustomColorHex ?: hexOfColor(pickerStartColor),
         isCustomColor = shownCustomColorHex != null,
         onColorChange = { colorHex ->
-            pickedColorHex = colorHex
-            hasUnsavedPick = true
-        },
-        onPickerClose = {
-            val colorHexToSave = pickedColorHex
-            if (hasUnsavedPick && colorHexToSave != null) onColorPicked(colorHexToSave)
-            hasUnsavedPick = false
+            lastPickedColorHex = colorHex
+            onColorPicked(colorHex)
         }
     )
 }
@@ -338,7 +321,7 @@ fun EmberrColorPickerPopup(
     }
 }
 
-/** A desktop menu row that opens the color grid beside it and calls onColorPicked once, when the grid closes after a color was picked or the row leaves the screen. */
+/** A desktop menu row that opens the color grid beside it and calls onColorPicked for every finished pick, keeping the grid open. */
 @Composable
 fun EmberrDesktopColorPickerSubmenu(
     startColorHex: String,
@@ -346,11 +329,6 @@ fun EmberrDesktopColorPickerSubmenu(
     modifier: Modifier = Modifier,
     anchor: @Composable (openPicker: () -> Unit, isPickerOpen: Boolean) -> Unit
 ) {
-    var pickedColorHex by remember { mutableStateOf<String?>(null) }
-    val latestOnColorPicked by rememberUpdatedState(onColorPicked)
-    DisposableEffect(Unit) {
-        onDispose { pickedColorHex?.let(latestOnColorPicked) }
-    }
     EmberrDesktopSubmenu(
         modifier = modifier,
         opensOnHover = false,
@@ -359,13 +337,9 @@ fun EmberrDesktopColorPickerSubmenu(
     ) { isOpen, closePicker ->
         ColorPickerMenu(
             expanded = isOpen,
-            colorHex = pickedColorHex ?: startColorHex,
-            onColorChange = { colorHex -> pickedColorHex = colorHex },
-            onDismiss = {
-                closePicker()
-                pickedColorHex?.let(onColorPicked)
-                pickedColorHex = null
-            }
+            colorHex = startColorHex,
+            onColorChange = onColorPicked,
+            onDismiss = closePicker
         )
     }
 }
@@ -416,7 +390,7 @@ fun EmberrColorPickerSheet(
     }
 }
 
-/** The color picker itself: a preview card, the color grid, and a field for typing a hex code. */
+/** The color picker itself: a preview card, the color grid, and a field for typing a hex code; onColorChange runs for each finished pick (a tap, a drag let go, a valid typed hex code), and a drag only previews its colors until it is let go. */
 @Composable
 fun EmberrColorPicker(
     colorHex: String,
@@ -424,7 +398,17 @@ fun EmberrColorPicker(
     modifier: Modifier = Modifier
 ) {
     var typedHexDigits by remember { mutableStateOf<String?>(null) }
-    val color = colorOfHex(colorHex)
+    var draggedColorHex by remember { mutableStateOf<String?>(null) }
+    var lastPickedColorHex by remember(colorHex) { mutableStateOf<String?>(null) }
+    val shownColorHex = draggedColorHex ?: lastPickedColorHex ?: colorHex
+    val color = colorOfHex(shownColorHex)
+
+    /** Ends a drag preview, keeps showing the picked color and reports it. */
+    fun finishPick(pickedColorHex: String) {
+        draggedColorHex = null
+        lastPickedColorHex = pickedColorHex
+        onColorChange(pickedColorHex)
+    }
     val currentTypedHexDigits = typedHexDigits
     val isTypedHexInvalid = currentTypedHexDigits != null && normalizedHexColorOrNull(currentTypedHexDigits) == null
 
@@ -449,21 +433,26 @@ fun EmberrColorPicker(
         }
 
         ColorGrid(
-            selectedColorHex = colorHex,
+            selectedColorHex = shownColorHex,
+            onDragPick = { dragColorHex ->
+                typedHexDigits = null
+                draggedColorHex = dragColorHex
+            },
             onPick = { pickedColorHex ->
                 typedHexDigits = null
-                onColorChange(pickedColorHex)
+                finishPick(pickedColorHex)
             },
             modifier = Modifier.padding(top = PickerSectionSpacing)
         )
 
         ColorPickerLabel(text = stringResource(Res.string.components_hex_code), modifier = Modifier.padding(top = PickerSectionSpacing, bottom = PickerLabelSpacing))
         EmberrTextField(
-            value = typedHexDigits ?: colorHex.removePrefix("#"),
+            value = typedHexDigits ?: shownColorHex.removePrefix("#"),
             onValueChange = { text ->
                 val digits = text.filter { character -> character != '#' && !character.isWhitespace() }.take(HEX_DIGIT_COUNT)
                 typedHexDigits = digits
-                normalizedHexColorOrNull(digits)?.let(onColorChange)
+                val typedColorHex = normalizedHexColorOrNull(digits)
+                if (typedColorHex != null) finishPick(typedColorHex)
             },
             visualTransformation = HashPrefixTransformation,
             keyboardOptions = KeyboardOptions(
@@ -483,13 +472,15 @@ fun EmberrColorPicker(
     }
 }
 
-/** The 12-column grid of colors, where a tap or a drag across it picks a color. */
+/** The 12-column grid of colors: onDragPick runs for each color a drag passes over, and onPick for a tapped color or the color a drag is let go on. */
 @Composable
 private fun ColorGrid(
     selectedColorHex: String,
+    onDragPick: (String) -> Unit,
     onPick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val latestOnDragPick by rememberUpdatedState(onDragPick)
     val latestOnPick by rememberUpdatedState(onPick)
 
     Column(
@@ -498,7 +489,12 @@ private fun ColorGrid(
             .clip(ColorGridShape)
             .emberrBorder(ColorGridShape)
             .drawBehind { drawGridColorsWithoutSeams() }
-            .pointerInput(Unit) { pickColorsWhileDragging(onPick = { colorHex -> latestOnPick(colorHex) }) }
+            .pointerInput(Unit) {
+                pickColorsWhileDragging(
+                    onDragPick = { colorHex -> latestOnDragPick(colorHex) },
+                    onDragFinished = { colorHex -> latestOnPick(colorHex) }
+                )
+            }
     ) {
         ColorGridHexRows.forEachIndexed { rowIndex, rowColorHexes ->
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -516,8 +512,8 @@ private fun ColorGrid(
     }
 }
 
-/** Picks the color under the finger as it drags across the grid, with a small tick each time the color changes. */
-private suspend fun PointerInputScope.pickColorsWhileDragging(onPick: (String) -> Unit) {
+/** Calls onDragPick with the color under the finger as it drags across the grid, with a small tick each time the color changes, and onDragFinished with the last color when the drag is let go. */
+private suspend fun PointerInputScope.pickColorsWhileDragging(onDragPick: (String) -> Unit, onDragFinished: (String) -> Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         var isDragging = false
@@ -532,9 +528,11 @@ private suspend fun PointerInputScope.pickColorsWhileDragging(onPick: (String) -
             if (colorHexUnderFinger != lastPickedColorHex) {
                 triggerTickHapticFeedback()
                 lastPickedColorHex = colorHexUnderFinger
-                onPick(colorHexUnderFinger)
+                onDragPick(colorHexUnderFinger)
             }
         }
+        val finalColorHex = lastPickedColorHex
+        if (finalColorHex != null) onDragFinished(finalColorHex)
     }
 }
 
