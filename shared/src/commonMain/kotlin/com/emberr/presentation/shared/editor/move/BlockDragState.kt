@@ -50,6 +50,8 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.editor.ColumnRowItem
 import com.emberr.presentation.shared.editor.DesktopExtraBlockPadding
+import com.emberr.presentation.shared.editor.DrawnColumn
+import com.emberr.presentation.shared.editor.EditorListItem
 import com.emberr.presentation.shared.editor.EditorListItems
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
@@ -186,11 +188,19 @@ class BlockDragState internal constructor(internal val listState: LazyListState,
         return keptItem?.let { ScrollAnchor(blockIdKeptInPlace, it.offset, listIndexOfFirstItem) }
     }
 
-    private fun firstBlockIdInColumn(columnId: String): String? {
-        val column = listItems.items
-            .filterIsInstance<ColumnRowItem>()
-            .firstNotNullOfOrNull { row -> row.columns.firstOrNull { it.id == columnId } }
-        return column?.shownBlocks?.firstOrNull()?.block?.id
+    /** Finds the first block shown in a column, which may sit in a row on the page or in an inner row. */
+    private fun firstBlockIdInColumn(columnId: String): String? =
+        drawnColumnWithId(columnId, listItems.items)?.shownBlocks?.firstOrNull()?.block?.id
+
+    /** Finds the drawn column with this id among the rows in these items and the inner rows of their columns. */
+    private fun drawnColumnWithId(columnId: String, items: List<EditorListItem>): DrawnColumn? {
+        for (row in items.filterIsInstance<ColumnRowItem>()) {
+            for (column in row.columns) {
+                if (column.id == columnId) return column
+                drawnColumnWithId(columnId, column.items)?.let { return it }
+            }
+        }
+        return null
     }
 
     private fun restoreScrollAnchor() {
