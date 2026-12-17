@@ -1,7 +1,9 @@
+// Finds the column a block or a place sits in, and the lowest indent a block in it may have.
 package com.emberr.presentation.shared.editor.columns
 
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.model.liveAncestorIndicesOfPlace
 
 fun List<NoteBlock>.lowestIndentationLevelFor(blockId: String): Int {
     val columnIndex = indexOfColumnHoldingBlock(blockId) ?: return 0
@@ -19,14 +21,6 @@ private fun List<NoteBlock>.indexOfColumnHoldingBlock(blockId: String): Int? {
 internal fun List<NoteBlock>.indexOfColumnHolding(blockIndex: Int): Int? =
     indexOfColumnHoldingPlace(blockIndex, this[blockIndex].indentationLevel)
 
-internal fun List<NoteBlock>.indexOfColumnHoldingPlace(placeIndex: Int, indentationLevel: Int): Int? {
-    var levelOfCurrentBlock = indentationLevel
-    for (index in placeIndex - 1 downTo 0) {
-        if (levelOfCurrentBlock == 0) return null
-        val blockAbove = this[index]
-        if (blockAbove.isDeleted || blockAbove.indentationLevel >= levelOfCurrentBlock) continue
-        if (blockAbove is ColumnBlock) return index
-        levelOfCurrentBlock = blockAbove.indentationLevel
-    }
-    return null
-}
+/** Finds the nearest column around a place at this index and indentation level, or null when it sits on the page. */
+internal fun List<NoteBlock>.indexOfColumnHoldingPlace(placeIndex: Int, indentationLevel: Int): Int? =
+    liveAncestorIndicesOfPlace(placeIndex, indentationLevel).firstOrNull { this[it] is ColumnBlock }

@@ -1,3 +1,4 @@
+// Checks that the column cleanup repairs broken rows without losing text or rows that may stay.
 package com.emberr.domain.model
 
 import kotlin.test.Test
@@ -18,6 +19,10 @@ class ColumnShapeTest {
 
     private fun column(id: String, indentationLevel: Int = 1) =
         ColumnBlock(id = id, indentationLevel = indentationLevel, updatedAt = EditTime)
+
+    /** Makes a Callout 2 box with no icon or color. */
+    private fun box(id: String, indentationLevel: Int) =
+        CalloutBoxBlock(id = id, indentationLevel = indentationLevel, updatedAt = EditTime)
 
     private fun List<NoteBlock>.liveIdsWithIndent(): List<String> =
         filter { !it.isDeleted }.map { "${it.id}:${it.indentationLevel}" }
@@ -156,5 +161,61 @@ class ColumnShapeTest {
             assertTrue(cleaned.blockWithId(id).isDeleted, "$id is still live")
         }
         assertEquals(blocks.size, cleaned.size)
+    }
+
+    /** A row in a Callout 2 box in a column is the one nesting allowed, so the cleanup must leave the note untouched. */
+    @Test
+    fun aRowInsideACalloutBoxInAColumnStaysAsItIs() {
+        val blocks = listOf(
+            row("outer row"),
+            column("outer left"),
+            box("box", indentationLevel = 2),
+            row("inner row", indentationLevel = 3),
+            column("inner first", indentationLevel = 4),
+            text("fruits", indentationLevel = 5),
+            column("inner second", indentationLevel = 4),
+            text("vegetables", indentationLevel = 5),
+            column("outer right"),
+            text("drinks", indentationLevel = 2)
+        )
+
+        val cleaned = withValidColumnShape(blocks, now = CleanupTime)
+
+        assertSame(blocks, cleaned)
+    }
+
+    /** Only one extra level is allowed, so a row in a box inside an inner row turns into plain blocks and keeps its text. */
+    @Test
+    fun aRowInsideACalloutBoxInAnInnerRowTurnsIntoPlainBlocks() {
+        val blocks = listOf(
+            row("outer row"),
+            column("outer left"),
+            box("outer box", indentationLevel = 2),
+            row("inner row", indentationLevel = 3),
+            column("inner first", indentationLevel = 4),
+            box("inner box", indentationLevel = 5),
+            row("third row", indentationLevel = 6),
+            column("third first", indentationLevel = 7),
+            text("fruits", indentationLevel = 8),
+            column("third second", indentationLevel = 7),
+            text("vegetables", indentationLevel = 8),
+            column("inner second", indentationLevel = 4),
+            text("notes", indentationLevel = 5),
+            column("outer right"),
+            text("drinks", indentationLevel = 2)
+        )
+
+        val cleaned = withValidColumnShape(blocks, now = CleanupTime)
+
+        assertEquals(
+            listOf(
+                "outer row:0", "outer left:1", "outer box:2", "inner row:3", "inner first:4", "inner box:5",
+                "fruits:6", "vegetables:6", "inner second:4", "notes:5", "outer right:1", "drinks:2"
+            ),
+            cleaned.liveIdsWithIndent()
+        )
+        listOf("third row", "third first", "third second").forEach { id ->
+            assertTrue(cleaned.blockWithId(id).isDeleted, "$id is still live")
+        }
     }
 }
