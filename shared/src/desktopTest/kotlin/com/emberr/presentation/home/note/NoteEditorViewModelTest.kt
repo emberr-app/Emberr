@@ -1,3 +1,4 @@
+// Checks the note editor view model: saving around changes made elsewhere, and how keys like Enter and Tab change blocks.
 package com.emberr.presentation.home.note
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -146,6 +147,24 @@ class NoteEditorViewModelTest {
         val emptyLine = savedBlocksOf(viewModel).single { it.id == "empty bullet" }
         assertEquals(TextBlock::class, emptyLine::class)
         assertEquals(2, emptyLine.indentationLevel)
+    }
+
+    /** Enter at the end of a line with lines indented under it starts a new first child, so those lines stay with their parent. */
+    @Test
+    fun enterOnALineWithChildrenStartsANewFirstChildInsteadOfTakingTheChildren() = runBlocking {
+        val viewModel = noteOpenedWith(
+            BulletedListBlock(id = "parent", text = "Plan trip"),
+            BulletedListBlock(id = "child", text = "Book flight", indentationLevel = 1)
+        )
+
+        viewModel.handleEnter("parent", textBefore = "Plan trip", textAfter = "")
+
+        val saved = savedBlocksOf(viewModel).filterNot { it.isDeleted }
+        assertEquals("parent", saved[0].id)
+        assertEquals(0, saved[0].indentationLevel)
+        assertEquals(1, saved[1].indentationLevel)
+        assertEquals("child", saved[2].id)
+        assertEquals(1, saved[2].indentationLevel)
     }
 
     @Test

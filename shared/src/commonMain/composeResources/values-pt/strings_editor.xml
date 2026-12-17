@@ -331,4 +331,14 @@
     <string name="editor_task_status_done">Concluída</string>
     <string name="editor_medium_priority">Prioridade média</string>
     <string name="editor_low_priority">Prioridade baixa</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Marcar tudo (%1$d subtarefa)</item>
+        <item quantity="other">Marcar tudo (%1$d subtarefas)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Marcar só esta</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d de %2$d subtarefa concluída</item>
+        <item quantity="other">%1$d de %2$d subtarefas concluídas</item>
+    </plurals>
 </resources>

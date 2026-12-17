@@ -331,4 +331,14 @@
     <string name="editor_task_status_done">Klaar</string>
     <string name="editor_medium_priority">Gemiddelde prioriteit</string>
     <string name="editor_low_priority">Lage prioriteit</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Alles afvinken (%1$d subtaak)</item>
+        <item quantity="other">Alles afvinken (%1$d subtaken)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Alleen deze afvinken</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d van %2$d subtaak klaar</item>
+        <item quantity="other">%1$d van %2$d subtaken klaar</item>
+    </plurals>
 </resources>

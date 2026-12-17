@@ -327,4 +327,12 @@
     <string name="editor_task_status_done">Selesai</string>
     <string name="editor_medium_priority">Prioritas sedang</string>
     <string name="editor_low_priority">Prioritas rendah</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="other">Centang semua (%1$d subtugas)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Centang yang ini saja</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="other">%1$d dari %2$d subtugas selesai</item>
+    </plurals>
 </resources>

@@ -331,4 +331,14 @@
     <string name="editor_task_status_done">Done</string>
     <string name="editor_medium_priority">Medium priority</string>
     <string name="editor_low_priority">Low priority</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Tick all (%1$d subtask)</item>
+        <item quantity="other">Tick all (%1$d subtasks)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Tick only this one</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d of %2$d subtask done</item>
+        <item quantity="other">%1$d of %2$d subtasks done</item>
+    </plurals>
 </resources>

@@ -150,6 +150,8 @@ import com.emberr.presentation.shared.editor.selection.BlockSelectionOverlay
 import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminderPickerDialogs
 import com.emberr.presentation.shared.editor.blockViews.checkbox.CheckboxReminderRow
 import com.emberr.presentation.shared.editor.blockViews.checkbox.ReminderPickerState
+import com.emberr.presentation.shared.editor.blockViews.checkbox.SubtaskCountLabel
+import com.emberr.presentation.shared.editor.blockViews.checkbox.SubtaskProgress
 import com.emberr.presentation.shared.editor.slash.DesktopMenuAnchor
 import com.emberr.presentation.shared.editor.slash.DesktopSlashMenuPopups
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuSections
@@ -182,6 +184,10 @@ import org.jetbrains.compose.resources.stringResource
 
 val DefaultBlockShape = RoundedCornerShape(12.dp)
 val DesktopExtraBlockPadding = if (isDesktopPlatform) 16.dp else 0.dp
+private val TrailingInfoStartPadding = 8.dp
+private val TrailingInfoTopPadding = 4.dp
+private val PinIconClearance = 20.dp
+private val SubtaskCountEndPadding = 6.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -216,6 +222,7 @@ fun NoteBlockItem(
     onRightClick: ((Offset) -> Unit)? = null,
     onShiftClick: ((String) -> Unit)? = null,
     trailingLabel: String? = null,
+    subtaskProgress: SubtaskProgress? = null,
     blockButtons: (@Composable (placement: Modifier) -> Unit)? = null,
     blockButtonsContentStart: Dp? = null,
     selectionTintDrawnByCallout: Boolean = false,
@@ -684,13 +691,25 @@ fun NoteBlockItem(
                 )
             }
 
+            if (subtaskProgress != null) {
+                val endSpaceForPin = if (showsPinIcon) PinIconClearance else 0.dp
+                SubtaskCountLabel(
+                    progress = subtaskProgress,
+                    modifier = Modifier.padding(
+                        start = TrailingInfoStartPadding,
+                        top = TrailingInfoTopPadding,
+                        end = SubtaskCountEndPadding + endSpaceForPin
+                    )
+                )
+            }
+
             if (trailingLabel != null) {
                 Text(
                     text = trailingLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
                     maxLines = 1,
-                    modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                    modifier = Modifier.padding(start = TrailingInfoStartPadding, top = TrailingInfoTopPadding)
                 )
             }
         }

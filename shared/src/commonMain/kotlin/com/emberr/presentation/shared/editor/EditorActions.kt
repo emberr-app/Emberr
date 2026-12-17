@@ -82,6 +82,10 @@ interface EditorActions {
     val canChangeTaskStatus: Boolean get() = false
     /** Marks a to-do in progress or not started; screens that allow it also turn on canChangeTaskStatus. */
     fun onUpdateInProgress(id: String, isInProgress: Boolean) {}
+    /** How many unchecked, non-repeating subtasks sit inside this to-do; 0 on screens that don't offer ticking them with it. */
+    fun countOpenSubtasks(id: String): Int = 0
+    /** Checks this to-do and every open subtask inside it. */
+    fun onCheckTaskWithSubtasks(id: String) {}
     /** Whether the line under a to-do shows its priority marks; screens whose headings already show the priority turn it off. */
     val showsPriorityMarks: Boolean get() = true
     val dailyPageDate: LocalDate? get() = null

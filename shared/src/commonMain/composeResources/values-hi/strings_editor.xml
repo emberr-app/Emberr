@@ -331,4 +331,14 @@
     <string name="editor_task_status_done">पूरा हुआ</string>
     <string name="editor_medium_priority">मध्यम प्राथमिकता</string>
     <string name="editor_low_priority">निम्न प्राथमिकता</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">सब पर निशान लगाएँ (%1$d उप-काम)</item>
+        <item quantity="other">सब पर निशान लगाएँ (%1$d उप-काम)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">सिर्फ़ इस पर निशान लगाएँ</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%2$d में से %1$d उप-काम पूरा</item>
+        <item quantity="other">%2$d में से %1$d उप-काम पूरे</item>
+    </plurals>
 </resources>

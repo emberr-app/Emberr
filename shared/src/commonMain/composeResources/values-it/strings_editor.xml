@@ -320,4 +320,14 @@
     <string name="editor_task_status_done">Fatto</string>
     <string name="editor_medium_priority">Priorità media</string>
     <string name="editor_low_priority">Priorità bassa</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Spunta tutto (%1$d sottoattività)</item>
+        <item quantity="other">Spunta tutto (%1$d sottoattività)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Spunta solo questa</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d di %2$d sottoattività completata</item>
+        <item quantity="other">%1$d di %2$d sottoattività completate</item>
+    </plurals>
 </resources>

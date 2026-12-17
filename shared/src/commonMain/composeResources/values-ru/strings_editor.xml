@@ -328,4 +328,18 @@
     <string name="editor_task_status_done">Готово</string>
     <string name="editor_medium_priority">Средний приоритет</string>
     <string name="editor_low_priority">Низкий приоритет</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Отметить все (%1$d подзадача)</item>
+        <item quantity="few">Отметить все (%1$d подзадачи)</item>
+        <item quantity="many">Отметить все (%1$d подзадач)</item>
+        <item quantity="other">Отметить все (%1$d подзадачи)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Отметить только эту</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d из %2$d подзадачи выполнено</item>
+        <item quantity="few">%1$d из %2$d подзадач выполнено</item>
+        <item quantity="many">%1$d из %2$d подзадач выполнено</item>
+        <item quantity="other">%1$d из %2$d подзадачи выполнено</item>
+    </plurals>
 </resources>

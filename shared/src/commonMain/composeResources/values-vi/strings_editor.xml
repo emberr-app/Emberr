@@ -327,4 +327,12 @@
     <string name="editor_task_status_done">Xong</string>
     <string name="editor_medium_priority">Ưu tiên trung bình</string>
     <string name="editor_low_priority">Ưu tiên thấp</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="other">Đánh dấu tất cả (%1$d việc con)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Chỉ đánh dấu việc này</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="other">Đã xong %1$d/%2$d việc con</item>
+    </plurals>
 </resources>
