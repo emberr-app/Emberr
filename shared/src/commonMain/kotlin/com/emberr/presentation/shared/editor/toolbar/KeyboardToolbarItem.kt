@@ -41,7 +41,6 @@ import emberr.shared.generated.resources.indent_right
 import emberr.shared.generated.resources.italic
 import emberr.shared.generated.resources.link
 import emberr.shared.generated.resources.lock_password
-import emberr.shared.generated.resources.message
 import emberr.shared.generated.resources.microphone
 import emberr.shared.generated.resources.minus
 import emberr.shared.generated.resources.mouse_square2
@@ -257,7 +256,7 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.TOGGLE_LIST -> ToolbarItemDrawable(Res.drawable.arrow_right2, item, tint, 18.dp)
         KeyboardToolbarItem.QUOTE -> ToolbarItemDrawable(Res.drawable.quote_down2, item, tint, 15.dp)
         KeyboardToolbarItem.CALLOUT -> ToolbarItemDrawable(Res.drawable.card_edit2, item, tint, 16.dp)
-        KeyboardToolbarItem.CALLOUT_2 -> ToolbarItemDrawable(Res.drawable.message, item, tint, 16.dp)
+        KeyboardToolbarItem.CALLOUT_2 -> ToolbarItemDrawable(Res.drawable.card_edit2, item, tint, 16.dp)
         KeyboardToolbarItem.CODE -> ToolbarItemDrawable(Res.drawable.code, item, tint, 18.dp)
         KeyboardToolbarItem.VOICE_NOTE -> ToolbarItemDrawable(Res.drawable.microphone, item, tint, 17.dp)
         KeyboardToolbarItem.IMAGE -> ToolbarItemDrawable(Res.drawable.image, item, tint, 17.dp)

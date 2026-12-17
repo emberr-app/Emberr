@@ -32,7 +32,6 @@ import emberr.shared.generated.resources.format_bold
 import emberr.shared.generated.resources.indent_left
 import emberr.shared.generated.resources.indent_right
 import emberr.shared.generated.resources.italic
-import emberr.shared.generated.resources.message
 import emberr.shared.generated.resources.mouse_square2
 import emberr.shared.generated.resources.ordered_list
 import emberr.shared.generated.resources.quote_down2
@@ -246,7 +245,7 @@ fun BlockSelectionMenuContent(
                             SlashMenuItemData(stringResource(Res.string.editor_block_quote), Res.drawable.quote_down2, 14.dp, closeThen { onChangeBlockType("quote") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_callout), Res.drawable.card_edit2, action = closeThen { onChangeBlockType("callout") }),
                             if (!hasCalloutBoxSelected) {
-                                SlashMenuItemData(stringResource(Res.string.editor_block_callout_2), Res.drawable.message, action = closeThen { onChangeBlockType("callout_box") })
+                                SlashMenuItemData(stringResource(Res.string.editor_block_callout_2), Res.drawable.card_edit2, action = closeThen { onChangeBlockType("callout_box") })
                             } else {
                                 null
                             },
