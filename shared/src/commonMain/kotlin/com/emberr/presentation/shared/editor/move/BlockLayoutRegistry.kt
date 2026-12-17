@@ -1,3 +1,4 @@
+// Remembers where blocks, their + and drag buttons and column dividers sit, for dragging blocks and skipping text selection.
 package com.emberr.presentation.shared.editor.move
 
 import androidx.compose.ui.geometry.Offset
@@ -6,16 +7,34 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 
+/** Remembers the on-screen places of blocks, their buttons and column dividers for one editor. */
 internal class BlockLayoutRegistry {
     var listCoordinates: LayoutCoordinates? = null
     private val layersOfBlocks = mutableMapOf<String, GraphicsLayer>()
     private val coordinatesOfBlocks = mutableMapOf<String, LayoutCoordinates>()
     private val coordinatesOfHandles = mutableMapOf<String, LayoutCoordinates>()
     private val coordinatesOfAddButtons = mutableMapOf<String, LayoutCoordinates>()
+    private val coordinatesOfColumnDividers = mutableMapOf<String, LayoutCoordinates>()
 
+    /** Tells whether a point is on a shown + button, drag handle or column divider, where text selection must not start. */
     fun isOnBlockButton(pointInWindow: Offset): Boolean =
+        isOnAddOrMoveButton(pointInWindow) ||
+            coordinatesOfColumnDividers.values.any { it.containsInWindow(pointInWindow) }
+
+    /** Tells whether a point is on a shown + button or drag handle, which sit in front of column dividers. */
+    fun isOnAddOrMoveButton(pointInWindow: Offset): Boolean =
         coordinatesOfHandles.values.any { it.containsInWindow(pointInWindow) } ||
             coordinatesOfAddButtons.values.any { it.containsInWindow(pointInWindow) }
+
+    /** Remembers where the divider on the right of a column sits. */
+    fun rememberColumnDivider(leftColumnId: String, coordinates: LayoutCoordinates) {
+        coordinatesOfColumnDividers[leftColumnId] = coordinates
+    }
+
+    /** Forgets a column divider that left the screen. */
+    fun forgetColumnDivider(leftColumnId: String) {
+        coordinatesOfColumnDividers.remove(leftColumnId)
+    }
 
     private fun LayoutCoordinates.containsInWindow(pointInWindow: Offset): Boolean =
         isAttached && boundsInWindow().contains(pointInWindow)
