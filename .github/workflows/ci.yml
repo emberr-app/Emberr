@@ -42,7 +42,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Run every test on both the desktop and Android targets
-        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" -Pkotlin.daemon.jvmargs=-Xmx4g :shared:allTests --stacktrace
+        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" :shared:allTests --stacktrace
 
       - name: Check that the database schema files are committed and unchanged
         run: |
@@ -54,7 +54,7 @@ jobs:
           fi
 
       - name: Compile the desktop target
-        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" -Pkotlin.daemon.jvmargs=-Xmx4g :shared:compileKotlinDesktop --stacktrace
+        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" :shared:compileKotlinDesktop --stacktrace
 
       - name: Upload the test reports
         if: failure()
@@ -94,7 +94,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Run Android Lint on the app and shared modules
-        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" -Pkotlin.daemon.jvmargs=-Xmx4g lint --stacktrace
+        run: ./gradlew -Dorg.gradle.java.installations.paths="${{ steps.jetbrains-jdk.outputs.path }}" lint --stacktrace
 
       - name: Upload the lint reports
         if: failure()
