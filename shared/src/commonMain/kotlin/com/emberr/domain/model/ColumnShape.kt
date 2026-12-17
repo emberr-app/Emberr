@@ -1,6 +1,5 @@
+// Repairs the shape of column rows after every edit, load and merge, without losing any text.
 package com.emberr.domain.model
-
-internal const val MAXIMUM_COLUMNS_IN_A_ROW = 8
 
 fun withValidColumnShape(blocks: List<NoteBlock>, now: Long): List<NoteBlock> {
     if (blocks.none { !it.isDeleted && it.isColumnMarker() }) return blocks
@@ -26,7 +25,7 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
     fun repairUntilValid() {
         do {
             val changeCountBeforePass = changeCount
-            dissolveRowsInsideColumns()
+            dissolveRowsWhereNoRowMaySit()
             removeColumnsOutsideRows()
             moveLooseBlocksIntoColumns()
             removeColumnsPastTheLimit()
@@ -36,9 +35,10 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
         } while (changeCount != changeCountBeforePass)
     }
 
-    private fun dissolveRowsInsideColumns() {
+    /** Turns rows that sit where a row may not into plain blocks; a row inside a Callout 2 box in a column stays. */
+    private fun dissolveRowsWhereNoRowMaySit() {
         for (index in blocks.indices) {
-            if (isLiveRowAt(index) && isInAColumnOfARowAt(index)) dissolveRowAt(index)
+            if (isLiveRowAt(index) && blocks.rowPlaceOf(index) == RowPlace.NotAllowed) dissolveRowAt(index)
         }
     }
 
@@ -57,10 +57,12 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
         }
     }
 
+    /** Removes the columns past the limit for where the row sits, so their blocks join the last column kept. */
     private fun removeColumnsPastTheLimit() {
         for (index in blocks.indices) {
             if (!isLiveRowAt(index)) continue
-            blocks.columnIndicesOfRowAt(index).drop(MAXIMUM_COLUMNS_IN_A_ROW).forEach { columnIndex -> deleteBlockAt(columnIndex) }
+            val maximumColumns = blocks.maximumColumnsOfRowAt(index) ?: continue
+            blocks.columnIndicesOfRowAt(index).drop(maximumColumns).forEach { columnIndex -> deleteBlockAt(columnIndex) }
         }
     }
 
@@ -140,7 +142,4 @@ private class ColumnShapeRepair(originalBlocks: List<NoteBlock>, private val now
         val parentIndex = blocks.parentIndexOf(index) ?: return false
         return blocks[parentIndex] is ColumnsBlock
     }
-
-    private fun isInAColumnOfARowAt(index: Int): Boolean =
-        generateSequence(blocks.parentIndexOf(index)) { blocks.parentIndexOf(it) }.any { isColumnInARowAt(it) }
 }
