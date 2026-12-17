@@ -1,3 +1,4 @@
+// Draws a row of columns side by side on desktop, with draggable dividers to resize them.
 package com.emberr.presentation.shared.editor.columns
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.layout.WidthResizeHandle
 import com.emberr.presentation.shared.editor.ColumnRowItem
 import com.emberr.presentation.shared.editor.ShownBlock
+import com.emberr.presentation.shared.editor.SingleBlockItem
 import com.emberr.presentation.shared.editor.move.BlockDragState
 import com.emberr.presentation.shared.editor.move.VisibleGutterButtonsWidth
 import com.emberr.presentation.shared.editor.move.dragHandleIconColor
@@ -42,12 +44,14 @@ private val DividerHoverWidth = 16.dp
 private val DividerCenterLeftOfGap = (VisibleGutterButtonsWidth - GapBetweenColumns) / 2
 private const val DividerLineFadeMillis = 150
 
+/** Draws the row's columns side by side; each column draws its blocks with shownBlockView and its inner rows with innerRowView. */
 @Composable
 fun ColumnRowView(
     item: ColumnRowItem,
     dragState: BlockDragState,
     onWidthSharesChosen: (widthSharesByColumnId: Map<String, Float>) -> Unit,
     modifier: Modifier = Modifier,
+    innerRowView: @Composable (ColumnRowItem) -> Unit,
     shownBlockView: @Composable (ShownBlock) -> Unit
 ) {
     val savedColumns = item.row.columns
@@ -70,8 +74,13 @@ fun ColumnRowView(
             item.columns.forEachIndexed { columnIndex, column ->
                 key(column.id) {
                     Column(modifier = Modifier.weight(weights[columnIndex])) {
-                        column.shownBlocks.forEach { shownBlock ->
-                            key(shownBlock.block.id) { shownBlockView(shownBlock) }
+                        column.items.forEach { columnItem ->
+                            key(columnItem.key) {
+                                when (columnItem) {
+                                    is SingleBlockItem -> shownBlockView(columnItem.shownBlock)
+                                    is ColumnRowItem -> innerRowView(columnItem)
+                                }
+                            }
                         }
                     }
                 }

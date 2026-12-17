@@ -322,7 +322,7 @@ fun NoteBlockItem(
 
     val slashMenuSections = rememberSlashMenuSections(
         isSlashMenuActiveHere = isSlashMenuActiveHere,
-        canInsertColumns = isSlashMenuActiveHere && actions.canInsertColumnsAt(block.id),
+        mostColumnsInsertable = if (isSlashMenuActiveHere) actions.mostColumnsInsertableAt(block.id) else 0,
         slashQuery = slashQuery,
         customProperties = customProperties,
         actions = actions,

@@ -270,7 +270,8 @@ fun buildSlashMenuSections(
     usesTwentyFourHourClock: Boolean,
     customProperties: List<CustomPropertyEntity> = emptyList(),
     insertsTemplatePlaceholders: Boolean = false,
-    onInsertColumns: ((Int) -> Unit)? = null
+    mostColumnsToInsert: Int = 0,
+    onInsertColumns: (Int) -> Unit = {}
 ): List<SlashMenuSectionData> = listOf(
     SlashMenuSectionData(labels[Res.string.editor_slash_section_basic_blocks], listOf(
         SlashMenuItemData(labels[Res.string.editor_block_text], Icons.AutoMirrored.Filled.Subject) { onChangeBlockType("text") },
@@ -304,7 +305,7 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_canvas], Res.drawable.group) { onInsertMediaBlock("canvas") },
         SlashMenuItemData(labels[Res.string.editor_block_credentials], Res.drawable.lock_password) { onInsertMediaBlock("credentials") }
             .copy(searchWords = listOf("login", "password", "credentials", "account"))
-    ) + columnSlashMenuItems(labels, onInsertColumns)),
+    ) + columnSlashMenuItems(labels, mostColumnsToInsert, onInsertColumns)),
     dateAndTimeSlashMenuSection(labels, onInsertText, usesTwentyFourHourClock, insertsTemplatePlaceholders),
     SlashMenuSectionData(
         labels[Res.string.editor_slash_section_properties],
@@ -340,13 +341,20 @@ fun buildSlashMenuSections(
     )),
 )
 
-private fun columnSlashMenuItems(labels: SlashMenuLabels, onInsertColumns: ((Int) -> Unit)?): List<SlashMenuItemData> {
-    if (onInsertColumns == null) return emptyList()
-    return listOf(
-        SlashMenuItemData(labels[Res.string.editor_two_columns], Res.drawable.sidebar) { onInsertColumns(2) },
-        SlashMenuItemData(labels[Res.string.editor_three_columns], Res.drawable.sidebar) { onInsertColumns(3) },
-        SlashMenuItemData(labels[Res.string.editor_four_columns], Res.drawable.sidebar) { onInsertColumns(4) }
+/** The items for 2, 3 and 4 columns, leaving out any with more columns than may go here. */
+private fun columnSlashMenuItems(
+    labels: SlashMenuLabels,
+    mostColumnsToInsert: Int,
+    onInsertColumns: (Int) -> Unit
+): List<SlashMenuItemData> {
+    val columnCountsWithLabels = listOf(
+        2 to Res.string.editor_two_columns,
+        3 to Res.string.editor_three_columns,
+        4 to Res.string.editor_four_columns
     )
+    return columnCountsWithLabels
+        .filter { (columnCount, _) -> columnCount <= mostColumnsToInsert }
+        .map { (columnCount, label) -> SlashMenuItemData(labels[label], Res.drawable.sidebar) { onInsertColumns(columnCount) } }
 }
 
 fun dateAndTimeSlashMenuSection(
@@ -367,12 +375,12 @@ fun dateAndTimeSlashMenuSection(
         }
     ))
 
+/** Lists every label and search word of the slash menu, so typing can stop the menu once nothing could still match. */
 fun buildSlashMenuSearchTexts(
     labels: SlashMenuLabels,
     customProperties: List<CustomPropertyEntity> = emptyList(),
-    showsColumnItems: Boolean
+    mostColumnsShown: Int
 ): List<String> {
-    val doNothingOnInsertColumns: (Int) -> Unit = {}
     return buildSlashMenuSections(
         labels = labels,
         onChangeBlockType = {},
@@ -383,7 +391,7 @@ fun buildSlashMenuSearchTexts(
         onInsertText = {},
         usesTwentyFourHourClock = false,
         customProperties = customProperties,
-        onInsertColumns = if (showsColumnItems) doNothingOnInsertColumns else null
+        mostColumnsToInsert = mostColumnsShown
     ).flatMap { section -> section.items.flatMap { item -> listOf(item.label) + item.searchWords } }
 }
 
@@ -397,6 +405,7 @@ fun SlashMenuItemData.matchesSlashQuery(query: String): Boolean =
         query.isBlank() || label.contains(query, ignoreCase = true) || searchWords.any { it.contains(query, ignoreCase = true) }
     }
 
+/** Lists the slash menu's sections with only the items that match what was typed after the slash. */
 fun filteredSlashMenuSections(
     labels: SlashMenuLabels,
     query: String,
@@ -409,7 +418,8 @@ fun filteredSlashMenuSections(
     usesTwentyFourHourClock: Boolean,
     customProperties: List<CustomPropertyEntity> = emptyList(),
     insertsTemplatePlaceholders: Boolean = false,
-    onInsertColumns: ((Int) -> Unit)? = null
+    mostColumnsToInsert: Int = 0,
+    onInsertColumns: (Int) -> Unit = {}
 ): List<SlashMenuSectionData> = buildSlashMenuSections(
     labels,
     onChangeBlockType,
@@ -421,6 +431,7 @@ fun filteredSlashMenuSections(
     usesTwentyFourHourClock,
     customProperties,
     insertsTemplatePlaceholders,
+    mostColumnsToInsert,
     onInsertColumns
 ).map { section ->
     section.copy(items = section.items.filter { it.matchesSlashQuery(query) })

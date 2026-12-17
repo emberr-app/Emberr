@@ -90,7 +90,8 @@ interface EditorActions {
     fun onDocumentPicked(id: String, uri: String)
     fun onAddBlankBlock()
     fun onInsertMediaBlock(type: String)
-    fun canInsertColumnsAt(blockId: String): Boolean = false
+    /** How many columns a row made from the slash menu at this block may have; 0 when no row may go there. */
+    fun mostColumnsInsertableAt(blockId: String): Int = 0
     fun onInsertColumns(columnCount: Int) {}
     fun onOutsideTap()
     fun onVoiceRecorded(id: String, filePath: String, duration: Int)
