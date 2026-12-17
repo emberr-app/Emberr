@@ -1,10 +1,11 @@
-// The Plugins settings page: one card per optional feature with its switch and a reset, each with a line explaining it.
+// The Plugins settings page: one card per optional feature with its switch, a line explaining it and a reset button.
 package com.emberr.presentation.settings.plugins
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,8 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.plugins.Plugin
-import com.emberr.presentation.settings.components.SettingsActionRow
-import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.components.SettingsToggleRow
 import com.emberr.presentation.shared.components.buttons.EmberrButtonDanger
@@ -33,8 +32,12 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val ResetDialogMessageAlpha = 0.75f
+private const val ExplanationAlpha = 0.55f
+private val CardSidePadding = 16.dp
+private val ExplanationBottomPadding = 14.dp
+private val ResetButtonBottomPadding = 16.dp
 
-/** Shows a card for every plugin with its on or off switch and a reset, with its explanation under the card. */
+/** Shows a card for every plugin and asks before resetting one. */
 @Composable
 internal fun PluginSettingsSection(
     enabledPlugins: Set<Plugin>,
@@ -44,22 +47,12 @@ internal fun PluginSettingsSection(
     var pluginToReset by remember { mutableStateOf<Plugin?>(null) }
 
     for (plugin in Plugin.entries) {
-        SettingsGroup(
-            title = null,
-            footnote = stringResource(plugin.footnoteResource)
-        ) {
-            SettingsToggleRow(
-                title = stringResource(plugin.titleResource),
-                isChecked = plugin in enabledPlugins,
-                onCheckedChange = { isEnabled -> onPluginEnabledChange(plugin, isEnabled) }
-            )
-            SettingsDivider()
-            SettingsActionRow(
-                title = stringResource(Res.string.settings_plugin_reset),
-                isDestructive = true,
-                onClick = { pluginToReset = plugin }
-            )
-        }
+        PluginCard(
+            plugin = plugin,
+            isEnabled = plugin in enabledPlugins,
+            onEnabledChange = { isEnabled -> onPluginEnabledChange(plugin, isEnabled) },
+            onResetClick = { pluginToReset = plugin }
+        )
     }
 
     val shownPluginToReset = pluginToReset
@@ -71,6 +64,34 @@ internal fun PluginSettingsSection(
                 pluginToReset = null
                 onResetPlugin(shownPluginToReset)
             }
+        )
+    }
+}
+
+/** One plugin's card: its name and switch on the top row, then what it does, then its Reset button. */
+@Composable
+private fun PluginCard(
+    plugin: Plugin,
+    isEnabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    onResetClick: () -> Unit
+) {
+    SettingsGroup(title = null) {
+        SettingsToggleRow(
+            title = stringResource(plugin.titleResource),
+            isChecked = isEnabled,
+            onCheckedChange = onEnabledChange
+        )
+        Text(
+            text = stringResource(plugin.explanationResource),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = ExplanationAlpha),
+            modifier = Modifier.padding(start = CardSidePadding, end = CardSidePadding, bottom = ExplanationBottomPadding)
+        )
+        EmberrButtonSecondary(
+            text = stringResource(Res.string.settings_plugin_reset),
+            onClick = onResetClick,
+            modifier = Modifier.padding(start = CardSidePadding, bottom = ResetButtonBottomPadding)
         )
     }
 }
@@ -109,8 +130,8 @@ internal val Plugin.titleResource: StringResource
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos
     }
 
-/** The line under the plugin's switch that says what it does and how to use it. */
-private val Plugin.footnoteResource: StringResource
+/** The text in the plugin's card that says what it does and how to use it. */
+private val Plugin.explanationResource: StringResource
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_footnote
     }
