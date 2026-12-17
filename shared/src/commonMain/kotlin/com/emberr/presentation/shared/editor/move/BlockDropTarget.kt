@@ -9,22 +9,26 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PersonDetailBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
-import com.emberr.domain.model.MAXIMUM_COLUMNS_IN_A_ROW
+import com.emberr.domain.model.RowPlace
 import com.emberr.domain.model.columnIndicesOfRowAt
 import com.emberr.domain.model.columnMarkersAboveEachBlock
 import com.emberr.domain.model.descendantIndexRangeOf
 import com.emberr.domain.model.hasColumnRows
 import com.emberr.domain.model.isColumnMarker
+import com.emberr.domain.model.maximumColumnsOfRowAt
 import com.emberr.domain.model.parentIndexOf
+import com.emberr.domain.model.rowPlaceAt
 import com.emberr.domain.model.withIndentationLevel
 import com.emberr.domain.model.withUpdatedAt
 import com.emberr.presentation.shared.editor.blocksShownInEditor
 import com.emberr.presentation.shared.editor.columns.indexOfColumnHolding
-import com.emberr.presentation.shared.editor.columns.indexOfColumnHoldingPlace
 import com.emberr.presentation.shared.editor.columns.widthSharesWithNewColumn
 import com.emberr.presentation.shared.editor.hidesItsChildren
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+
+/** Any time works when a drop is only built to check where rows land, because the check ignores edit times. */
+private const val TIME_FOR_CHECKING_ROWS_ONLY = 0L
 
 sealed interface BlockDropTarget {
     data class BetweenBlocks(val afterBlockId: String?) : BlockDropTarget
@@ -53,6 +57,7 @@ fun blocksAfterDrop(
     newBlockId: () -> String = { Uuid.random().toString() }
 ): List<NoteBlock> = plannedDropFor(blocks, draggedBlockIds, target)?.blocksAfterDrop(now, newBlockId) ?: blocks
 
+/** Finds where the keyboard shortcut moves blocks one step up or down, or null when they can't move that way. */
 fun dropTargetForMovingOneStep(
     blocks: List<NoteBlock>,
     blockIds: Set<String>,
@@ -64,23 +69,51 @@ fun dropTargetForMovingOneStep(
     val indexOfLastMovedBlock = shownBlocks.indexOfLast { it.id in movedBlockIds }
     val movesARow = blocks.any { it.id in movedBlockIds && it is ColumnsBlock && !it.isDeleted }
     val places = ColumnPlaces(blocks)
+    if (movesARow) {
+        val columnHoldingTheRow = places.columnIdOf(blocks.first { it.id in movedBlockIds && !it.isDeleted })
+        return when (direction) {
+            BlockMoveDirection.Up -> targetForRowOneStepUp(shownBlocks, indexOfFirstMovedBlock, columnHoldingTheRow, places)
+            BlockMoveDirection.Down -> targetForRowOneStepDown(shownBlocks, indexOfLastMovedBlock, columnHoldingTheRow, places)
+        }
+    }
     return when (direction) {
-        BlockMoveDirection.Up -> targetOneStepUp(shownBlocks, indexOfFirstMovedBlock, movesARow, places)
-        BlockMoveDirection.Down -> targetOneStepDown(shownBlocks, indexOfLastMovedBlock, movesARow, places)
+        BlockMoveDirection.Up -> targetForBlocksOneStepUp(shownBlocks, indexOfFirstMovedBlock, places)
+        BlockMoveDirection.Down -> targetForBlocksOneStepDown(shownBlocks, indexOfLastMovedBlock, places)
     }
 }
 
-private fun targetOneStepUp(
+/** Moves blocks holding a row one step up, over the next block or the next whole row in the same column or on the page. */
+private fun targetForRowOneStepUp(
     shownBlocks: List<NoteBlock>,
     indexOfFirstMovedBlock: Int,
-    movesARow: Boolean,
+    columnHoldingTheRow: String?,
     places: ColumnPlaces
 ): BlockDropTarget? {
     if (indexOfFirstMovedBlock == 0) return null
-    if (movesARow) {
-        val indicesSteppedOver = indicesOfWholeRowAround(indexOfFirstMovedBlock - 1, shownBlocks, places)
-        return BlockDropTarget.BetweenBlocks(afterBlockId = shownBlocks.getOrNull(indicesSteppedOver.first - 1)?.id)
-    }
+    val indicesSteppedOver = indicesOfWholeRowAround(indexOfFirstMovedBlock - 1, shownBlocks, places, columnHoldingTheRow)
+    return BlockDropTarget.BetweenBlocks(afterBlockId = shownBlocks.getOrNull(indicesSteppedOver.first - 1)?.id)
+}
+
+/** Moves blocks holding a row one step down, over the next block or the next whole row in the same column or on the page. */
+private fun targetForRowOneStepDown(
+    shownBlocks: List<NoteBlock>,
+    indexOfLastMovedBlock: Int,
+    columnHoldingTheRow: String?,
+    places: ColumnPlaces
+): BlockDropTarget? {
+    val blockBelow = shownBlocks.getOrNull(indexOfLastMovedBlock + 1) ?: return null
+    if (shownBlocks.isTrailingEmptyLine(blockBelow)) return null
+    val indicesSteppedOver = indicesOfWholeRowAround(indexOfLastMovedBlock + 1, shownBlocks, places, columnHoldingTheRow)
+    return BlockDropTarget.BetweenBlocks(afterBlockId = shownBlocks[indicesSteppedOver.last].id)
+}
+
+/** Moves blocks one step up, crossing into the column above at its bottom edge, or up out of an inner row into its column. */
+private fun targetForBlocksOneStepUp(
+    shownBlocks: List<NoteBlock>,
+    indexOfFirstMovedBlock: Int,
+    places: ColumnPlaces
+): BlockDropTarget? {
+    if (indexOfFirstMovedBlock == 0) return null
     val blockAbove = shownBlocks[indexOfFirstMovedBlock - 1]
     val blockTwoAbove = shownBlocks.getOrNull(indexOfFirstMovedBlock - 2)
     val columnAbove = places.columnIdOf(blockAbove) ?: return BlockDropTarget.BetweenBlocks(afterBlockId = blockTwoAbove?.id)
@@ -94,27 +127,29 @@ private fun targetOneStepUp(
     }
 }
 
-private fun targetOneStepDown(
+/** Moves blocks one step down, crossing into the next column at its top edge, or out of an inner row below it. */
+private fun targetForBlocksOneStepDown(
     shownBlocks: List<NoteBlock>,
     indexOfLastMovedBlock: Int,
-    movesARow: Boolean,
     places: ColumnPlaces
 ): BlockDropTarget? {
     val blockBelow = shownBlocks.getOrNull(indexOfLastMovedBlock + 1) ?: return null
-    val isTrailingEmptyLine = blockBelow === shownBlocks.last() && blockBelow is TextBlock && blockBelow.text.isEmpty()
-    if (isTrailingEmptyLine) return null
-    if (movesARow) {
-        val indicesSteppedOver = indicesOfWholeRowAround(indexOfLastMovedBlock + 1, shownBlocks, places)
-        return BlockDropTarget.BetweenBlocks(afterBlockId = shownBlocks[indicesSteppedOver.last].id)
-    }
+    if (shownBlocks.isTrailingEmptyLine(blockBelow)) return null
+    val lastMovedBlock = shownBlocks[indexOfLastMovedBlock]
     val columnBelow = places.columnIdOf(blockBelow)
-    val columnOfMovedBlocks = places.columnIdOf(shownBlocks[indexOfLastMovedBlock])
-    if (columnBelow != null && columnOfMovedBlocks != null && columnBelow != columnOfMovedBlocks) {
-        return BlockDropTarget.IntoColumn(columnBelow, afterBlockId = null)
-    }
+    val columnOfMovedBlocks = places.columnIdOf(lastMovedBlock)
+    val leavesAnInnerRowIntoItsColumn = columnBelow != null && places.isInsideColumn(lastMovedBlock, columnBelow)
+    val crossesIntoTheNextColumn = columnBelow != null && columnOfMovedBlocks != null &&
+        columnBelow != columnOfMovedBlocks && !leavesAnInnerRowIntoItsColumn
+    if (crossesIntoTheNextColumn) return BlockDropTarget.IntoColumn(columnBelow, afterBlockId = null)
     return BlockDropTarget.BetweenBlocks(afterBlockId = blockBelow.id)
 }
 
+/** Whether the block is the empty line every note ends with, which blocks never move below. */
+private fun List<NoteBlock>.isTrailingEmptyLine(block: NoteBlock): Boolean =
+    block === last() && block is TextBlock && block.text.isEmpty()
+
+/** The column markers above each live block, to tell which row and column a block sits in. */
 private class ColumnPlaces(blocks: List<NoteBlock>) {
     private val markersAboveByBlockId = HashMap<String, List<NoteBlock>>()
 
@@ -123,14 +158,31 @@ private class ColumnPlaces(blocks: List<NoteBlock>) {
         blocks.forEachIndexed { index, block -> if (!block.isDeleted) markersAboveByBlockId[block.id] = markersAboveEachBlock[index] }
     }
 
-    fun rowIdOf(block: NoteBlock): String? = markersAboveByBlockId[block.id]?.firstOrNull { it is ColumnsBlock }?.id
+    /** Finds the row holding the block among the rows inside this column, or among the rows on the page when no column is given. */
+    fun rowIdOf(block: NoteBlock, insideColumnId: String?): String? {
+        val markersAbove = markersAboveByBlockId[block.id] ?: return null
+        var markersInside = markersAbove
+        if (insideColumnId != null) {
+            val columnPosition = markersAbove.indexOfFirst { it.id == insideColumnId }
+            if (columnPosition == -1) return null
+            markersInside = markersAbove.subList(columnPosition + 1, markersAbove.size)
+        }
+        return markersInside.firstOrNull { it is ColumnsBlock }?.id
+    }
 
+    /** Finds the innermost column holding the block. */
     fun columnIdOf(block: NoteBlock): String? = markersAboveByBlockId[block.id]?.lastOrNull { it is ColumnBlock }?.id
+
+    /** Whether the block sits inside this column, directly or through an inner row. */
+    fun isInsideColumn(block: NoteBlock, columnId: String): Boolean = markersAboveByBlockId[block.id]?.any { it.id == columnId } == true
 }
 
-private fun indicesOfWholeRowAround(index: Int, shownBlocks: List<NoteBlock>, places: ColumnPlaces): IntRange {
-    val rowId = places.rowIdOf(shownBlocks[index]) ?: return index..index
-    return shownBlocks.indexOfFirst { places.rowIdOf(it) == rowId }..shownBlocks.indexOfLast { places.rowIdOf(it) == rowId }
+/** Finds the shown blocks of the whole row around the block at this index, among rows inside the given column or on the page, or just that block. */
+private fun indicesOfWholeRowAround(index: Int, shownBlocks: List<NoteBlock>, places: ColumnPlaces, insideColumnId: String?): IntRange {
+    val rowId = places.rowIdOf(shownBlocks[index], insideColumnId) ?: return index..index
+    val firstIndex = shownBlocks.indexOfFirst { places.rowIdOf(it, insideColumnId) == rowId }
+    val lastIndex = shownBlocks.indexOfLast { places.rowIdOf(it, insideColumnId) == rowId }
+    return firstIndex..lastIndex
 }
 
 private sealed interface PlannedDrop {
@@ -140,12 +192,20 @@ private sealed interface PlannedDrop {
 
 private class DropPlace(val insertIndex: Int, val indentationLevel: Int)
 
+/** A drop that puts the moved blocks at one place in the note. */
 private class DropAtPlace(
     private val blocksLeftBehind: List<NoteBlock>,
     private val movedGroups: List<List<NoteBlock>>,
     private val place: DropPlace
 ) : PlannedDrop {
     override val droppedIndentationLevel: Int get() = place.indentationLevel
+
+    /** Whether every moved row lands where a row may sit, with no more columns than allowed there. */
+    fun keepsMovedRowsWhereAllowed(): Boolean {
+        val droppedBlocks = movedGroups.droppedAt(place.indentationLevel, TIME_FOR_CHECKING_ROWS_ONLY)
+        val blocksUpToTheDroppedOnes = blocksLeftBehind.subList(0, place.insertIndex) + droppedBlocks
+        return (place.insertIndex until blocksUpToTheDroppedOnes.size).all { index -> blocksUpToTheDroppedOnes.rowFitsAt(index) }
+    }
 
     override fun blocksAfterDrop(now: Long, newBlockId: () -> String): List<NoteBlock> =
         blocksLeftBehind.subList(0, place.insertIndex) +
@@ -217,6 +277,15 @@ private fun List<NoteBlock>.withWidthShares(shareByColumnIndex: Map<Int, Float?>
         if (block.widthShare == share) block else block.copy(widthShare = share, updatedAt = now)
     }
 
+/** Whether the block at this index is no row, or a row that may sit where it is with no more columns than allowed there. */
+private fun List<NoteBlock>.rowFitsAt(index: Int): Boolean {
+    val block = this[index]
+    if (block !is ColumnsBlock || block.isDeleted) return true
+    val maximumColumns = maximumColumnsOfRowAt(index) ?: return false
+    return columnIndicesOfRowAt(index).size <= maximumColumns
+}
+
+/** Plans how the dragged blocks land on the target, or null when they can't land there. */
 private fun plannedDropFor(
     blocks: List<NoteBlock>,
     draggedBlockIds: Set<String>,
@@ -228,9 +297,12 @@ private fun plannedDropFor(
     val movedBlockIds = movedBlocks.mapTo(HashSet()) { it.id }
     val blocksLeftBehind = blocks.filter { it.id !in movedBlockIds }
     val movesARow = movedBlocks.hasColumnRows()
+    /** Plans a drop at this place, refusing one that would put a moved row where rows may not sit. */
     fun dropAt(place: DropPlace?): PlannedDrop? {
-        if (place == null || (movesARow && place.isInsideAColumn(blocksLeftBehind))) return null
-        return DropAtPlace(blocksLeftBehind, movedGroups, place)
+        if (place == null) return null
+        val drop = DropAtPlace(blocksLeftBehind, movedGroups, place)
+        if (movesARow && !drop.keepsMovedRowsWhereAllowed()) return null
+        return drop
     }
     return when (target) {
         is BlockDropTarget.BesideBlock -> dropBesideBlock(target, movedGroups, movedBlocks, blocksLeftBehind)
@@ -305,6 +377,7 @@ private fun indexRightBelowInColumn(afterBlockId: String?, column: ColumnSpan, b
     return index.takeIf { it in column.markerIndex + 1..column.endIndex }
 }
 
+/** Plans a drop beside a block: a new row around it on the page or in a Callout 2 box in a column, else a new column in the row holding it. */
 private fun dropBesideBlock(
     target: BlockDropTarget.BesideBlock,
     movedGroups: List<List<NoteBlock>>,
@@ -314,19 +387,18 @@ private fun dropBesideBlock(
     if (movedBlocks.any { it.id == target.blockId } || movedBlocks.hasColumnRows()) return null
     val targetIndex = blocksLeftBehind.indexOfFirst { it.id == target.blockId && !it.isDeleted }.takeIf { it != -1 } ?: return null
     val holdingColumnIndex = blocksLeftBehind.indexOfColumnHolding(targetIndex)
-    if (holdingColumnIndex == null) {
+    val rowPlaceOfTarget = blocksLeftBehind.rowPlaceAt(targetIndex, blocksLeftBehind[targetIndex].indentationLevel)
+    if (holdingColumnIndex == null || rowPlaceOfTarget == RowPlace.InsideABoxInAColumn) {
         val targetGroup = blocksLeftBehind.subList(targetIndex, blocksLeftBehind.indexAfterChildrenOf(targetIndex))
         if (targetGroup.hasColumnRows()) return null
         return NewRowBesideBlock(blocksLeftBehind, movedGroups, targetIndex, target.side)
     }
     val rowIndex = blocksLeftBehind.parentIndexOf(holdingColumnIndex)?.takeIf { blocksLeftBehind[it] is ColumnsBlock } ?: return null
     val columnIndicesOfRow = blocksLeftBehind.columnIndicesOfRowAt(rowIndex)
-    if (columnIndicesOfRow.size >= MAXIMUM_COLUMNS_IN_A_ROW) return null
+    val maximumColumns = blocksLeftBehind.maximumColumnsOfRowAt(rowIndex) ?: return null
+    if (columnIndicesOfRow.size >= maximumColumns) return null
     return NewColumnInRow(blocksLeftBehind, movedGroups, columnIndicesOfRow, holdingColumnIndex, target.side)
 }
-
-private fun DropPlace.isInsideAColumn(blocksLeftBehind: List<NoteBlock>): Boolean =
-    blocksLeftBehind.indexOfColumnHoldingPlace(insertIndex, indentationLevel) != null
 
 private fun groupsOfMovedBlocks(blocks: List<NoteBlock>, draggedBlockIds: Set<String>): List<List<NoteBlock>> {
     val groups = mutableListOf<List<NoteBlock>>()

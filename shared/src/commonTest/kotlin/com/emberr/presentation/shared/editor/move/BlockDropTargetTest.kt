@@ -1,5 +1,7 @@
+// Checks where dragged and keyboard-moved blocks land, and that rows of columns keep a valid shape.
 package com.emberr.presentation.shared.editor.move
 
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
@@ -203,6 +205,60 @@ class BlockDropTargetTest {
             listOf("above:0", "row:0", "left column:1", "left:2", "right column:1", "moved:2", "right:2"),
             moved.idsWithIndent()
         )
+    }
+
+    /** Makes a Callout 2 box with no icon or color. */
+    private fun box(id: String, indentationLevel: Int) =
+        CalloutBoxBlock(id = id, indentationLevel = indentationLevel, updatedAt = EditTime)
+
+    @Test
+    fun droppingBesideABlockInACalloutBoxInAColumnMakesAnInnerRowInsideTheBox() {
+        val blocks = listOf(
+            ColumnsBlock(id = "row"),
+            ColumnBlock(id = "left column", indentationLevel = 1),
+            box("box", indentationLevel = 2),
+            text("target", indentationLevel = 3),
+            ColumnBlock(id = "right column", indentationLevel = 1),
+            text("right", indentationLevel = 2),
+            text("moved")
+        )
+
+        val moved = blocksAfterDrop(blocks, setOf("moved"), BlockDropTarget.BesideBlock("target", BlockSide.Right), DropTime, newIds())
+
+        assertEquals(
+            listOf("row:0", "left column:1", "box:2", "new 1:3", "new 2:4", "target:5", "new 3:4", "moved:5", "right column:1", "right:2"),
+            moved.idsWithIndent()
+        )
+        assertEquals(moved, withValidColumnShape(moved, now = DropTime))
+    }
+
+    @Test
+    fun aRowMayBeDroppedIntoACalloutBoxInAColumnButNotStraightIntoTheColumn() {
+        val blocks = listOf(
+            ColumnsBlock(id = "outer row"),
+            ColumnBlock(id = "outer left", indentationLevel = 1),
+            box("box", indentationLevel = 2),
+            text("in box", indentationLevel = 3),
+            ColumnBlock(id = "outer right", indentationLevel = 1),
+            text("right", indentationLevel = 2),
+            ColumnsBlock(id = "moved row"),
+            ColumnBlock(id = "moved left", indentationLevel = 1),
+            text("a", indentationLevel = 2),
+            ColumnBlock(id = "moved right", indentationLevel = 1),
+            text("b", indentationLevel = 2)
+        )
+
+        val intoTheBox = blocksAfterDrop(blocks, setOf("moved row"), BlockDropTarget.BetweenBlocks(afterBlockId = "box"), now = DropTime)
+        assertEquals(
+            listOf(
+                "outer row:0", "outer left:1", "box:2", "moved row:3", "moved left:4", "a:5", "moved right:4", "b:5",
+                "in box:3", "outer right:1", "right:2"
+            ),
+            intoTheBox.idsWithIndent()
+        )
+        assertEquals(intoTheBox, withValidColumnShape(intoTheBox, now = DropTime))
+
+        assertNull(indentationLevelForDrop(blocks, setOf("moved row"), BlockDropTarget.BetweenBlocks(afterBlockId = "in box")))
     }
 
     private fun movedOneStep(blocks: List<NoteBlock>, blockId: String, direction: BlockMoveDirection): List<NoteBlock>? =
