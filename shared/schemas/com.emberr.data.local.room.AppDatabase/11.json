@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 11,
-    "identityHash": "e09e3a70a58f404529c7c8b370d90d4d",
+    "identityHash": "1a9f685bec93f568e5fa4fdcf3959b69",
     "entities": [
       {
         "tableName": "spaces",
@@ -407,7 +407,7 @@
       },
       {
         "tableName": "calendar_tasks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`blockId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `text` TEXT NOT NULL, `isChecked` INTEGER NOT NULL, `targetDate` TEXT, `reminderTimestamp` INTEGER, `sourceType` TEXT NOT NULL, `categoryId` TEXT, `durationMinutes` INTEGER NOT NULL DEFAULT 30, `url` TEXT, `description` TEXT, `location` TEXT, `locationLatitude` REAL, `locationLongitude` REAL, `recurrenceFrequency` TEXT, `recurrenceInterval` INTEGER NOT NULL DEFAULT 1, `recurrenceDaysOfWeek` TEXT, `recurrenceUntil` TEXT, `recurrenceMonthlyKind` TEXT, `spaceId` TEXT NOT NULL, `isAllDay` INTEGER NOT NULL DEFAULT 0, `allDayLengthInDays` INTEGER NOT NULL DEFAULT 1, `isAllDayReminderOn` INTEGER NOT NULL DEFAULT 1, `personNoteIds` TEXT, `priority` TEXT NOT NULL DEFAULT 'NONE', `isInProgress` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`blockId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`blockId` TEXT NOT NULL, `noteId` TEXT NOT NULL, `text` TEXT NOT NULL, `isChecked` INTEGER NOT NULL, `targetDate` TEXT, `reminderTimestamp` INTEGER, `sourceType` TEXT NOT NULL, `categoryId` TEXT, `durationMinutes` INTEGER NOT NULL DEFAULT 30, `url` TEXT, `description` TEXT, `location` TEXT, `locationLatitude` REAL, `locationLongitude` REAL, `recurrenceFrequency` TEXT, `recurrenceInterval` INTEGER NOT NULL DEFAULT 1, `recurrenceDaysOfWeek` TEXT, `recurrenceUntil` TEXT, `recurrenceMonthlyKind` TEXT, `spaceId` TEXT NOT NULL, `isAllDay` INTEGER NOT NULL DEFAULT 0, `allDayLengthInDays` INTEGER NOT NULL DEFAULT 1, `isAllDayReminderOn` INTEGER NOT NULL DEFAULT 1, `personNoteIds` TEXT, `priority` TEXT NOT NULL DEFAULT 'NONE', `isInProgress` INTEGER NOT NULL DEFAULT 0, `parentBlockId` TEXT, PRIMARY KEY(`blockId`))",
         "fields": [
           {
             "fieldPath": "blockId",
@@ -558,6 +558,11 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
+          },
+          {
+            "fieldPath": "parentBlockId",
+            "columnName": "parentBlockId",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -2427,7 +2432,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e09e3a70a58f404529c7c8b370d90d4d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1a9f685bec93f568e5fa4fdcf3959b69')"
     ]
   }
 }

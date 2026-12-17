@@ -6,6 +6,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import com.emberr.domain.blockposition.positionsForBlocksInOrder
+import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.model.parentTaskIdsBySubtaskId
+import com.emberr.domain.repository.decodeStoredBlockOrNull
 
 /**
  * =====================================================================
@@ -133,7 +136,7 @@ object GiveBlocksPositionsMigration : Migration(9, 10) {
     private data class LiveOrDeletedBlocksOfNote(val noteId: String, val areDeleted: Boolean)
 }
 
-/** Version 10 to 11: splits calendar events from to-dos and adds the inbox, birthday reminder and plugin tables and the to-do priority and in-progress columns. */
+/** Version 10 to 11: splits calendar events from to-dos and adds the inbox, birthday reminder and plugin tables and the to-do priority, in-progress and parent columns. */
 object SeparateCalendarEventsFromTasksMigration : Migration(10, 11) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL(
@@ -179,6 +182,7 @@ object SeparateCalendarEventsFromTasksMigration : Migration(10, 11) {
         connection.execSQL("ALTER TABLE task_occurrence_changes ADD COLUMN `isDeleted` INTEGER NOT NULL DEFAULT 0")
         connection.execSQL("ALTER TABLE calendar_tasks ADD COLUMN `priority` TEXT NOT NULL DEFAULT 'NONE'")
         connection.execSQL("ALTER TABLE calendar_tasks ADD COLUMN `isInProgress` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE calendar_tasks ADD COLUMN `parentBlockId` TEXT")
         connection.execSQL(
             """
             UPDATE calendar_tasks SET noteId = COALESCE(
@@ -200,5 +204,33 @@ object SeparateCalendarEventsFromTasksMigration : Migration(10, 11) {
         connection.execSQL(
             "DELETE FROM calendar_tasks WHERE sourceType = 'DAILY' AND noteId NOT IN (SELECT noteId FROM notes_metadata)"
         )
+        fillTaskParents(connection)
+    }
+
+    /** Saves each subtask's parent to-do into calendar_tasks, read from the indentation of its note's blocks. */
+    private fun fillTaskParents(connection: SQLiteConnection) {
+        val liveBlocksByNoteId = LinkedHashMap<String, MutableList<NoteBlock>>()
+        connection.prepare(
+            """
+            SELECT noteId, blockDataJson FROM note_blocks
+            WHERE isDeleted = 0 AND noteId IN (SELECT noteId FROM calendar_tasks)
+            ORDER BY noteId, position, blockId
+            """.trimIndent()
+        ).use { statement ->
+            while (statement.step()) {
+                val block = decodeStoredBlockOrNull(statement.getText(1)) ?: continue
+                liveBlocksByNoteId.getOrPut(statement.getText(0)) { mutableListOf() }.add(block)
+            }
+        }
+        connection.prepare("UPDATE calendar_tasks SET parentBlockId = ? WHERE blockId = ?").use { statement ->
+            for (blocks in liveBlocksByNoteId.values) {
+                blocks.parentTaskIdsBySubtaskId().forEach { (subtaskId, parentId) ->
+                    statement.bindText(1, parentId)
+                    statement.bindText(2, subtaskId)
+                    statement.step()
+                    statement.reset()
+                }
+            }
+        }
     }
 }

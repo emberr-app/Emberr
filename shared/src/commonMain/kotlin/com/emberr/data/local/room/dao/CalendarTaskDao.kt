@@ -42,7 +42,8 @@ interface CalendarTaskDao {
     @Query("SELECT * FROM calendar_tasks WHERE noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
     fun getTasksOutsideTrashAndTemplatesAcrossSpacesFlow(): Flow<List<CalendarTaskEntity>>
 
-    @Query("SELECT * FROM calendar_tasks WHERE spaceId IN (:spaceIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")
+    /** To-dos in these spaces outside trash and templates, each note's in the order the note holds them, as replaceTasksForNote inserts them. */
+    @Query("SELECT * FROM calendar_tasks WHERE spaceId IN (:spaceIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1) ORDER BY rowid")
     fun getTasksOutsideTrashAndTemplatesInSpacesFlow(spaceIds: List<String>): Flow<List<CalendarTaskEntity>>
 
     @Query("SELECT COUNT(*) FROM calendar_tasks WHERE isChecked = 0 AND spaceId IN (:spaceIds) AND noteId NOT IN (SELECT noteId FROM notes_metadata WHERE trashedAt IS NOT NULL OR isTemplate = 1)")

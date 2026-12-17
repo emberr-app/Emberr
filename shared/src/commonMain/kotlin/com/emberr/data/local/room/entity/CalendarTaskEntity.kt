@@ -58,7 +58,8 @@ data class CalendarTaskEntity(
     @ColumnInfo(defaultValue = "1") val isAllDayReminderOn: Boolean = true,
     val personNoteIds: String? = null,
     @ColumnInfo(defaultValue = "NONE") val priority: TaskPriority = TaskPriority.NONE,
-    @ColumnInfo(defaultValue = "0") val isInProgress: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isInProgress: Boolean = false,
+    val parentBlockId: String? = null
 )
 
 fun CalendarTaskEntity.personNoteIdList(): List<String> = personNoteIdsFromColumn(personNoteIds)
