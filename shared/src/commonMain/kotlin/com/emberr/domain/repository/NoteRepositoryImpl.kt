@@ -97,6 +97,7 @@ import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.generateDailyNoteSnippet
 import com.emberr.domain.model.holdsOnlyEmptyTextLines
+import com.emberr.domain.model.parentTaskIdsBySubtaskId
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.search.LINKED_NOTE_BLOCK_JSON_MARKER
 import com.emberr.domain.movie.WatchlistCleanup
@@ -2051,6 +2052,7 @@ class NoteRepositoryImpl(
         dailyDateString: String? = null
     ) {
         val allCheckboxes = extractActiveCheckboxes(blocks)
+        val parentTaskIdsBySubtaskId = blocks.parentTaskIdsBySubtaskId()
         val tasksToInsert = allCheckboxes.map { block ->
             val targetDate = when (sourceType) {
                 TaskSource.DAILY -> dailyDateString ?: ""
@@ -2094,7 +2096,8 @@ class NoteRepositoryImpl(
                 isAllDayReminderOn = block.allDay?.isReminderOn ?: true,
                 personNoteIds = block.personNoteIds.toPersonNoteIdsColumn(),
                 priority = block.priority,
-                isInProgress = block.countsAsInProgress
+                isInProgress = block.countsAsInProgress,
+                parentBlockId = parentTaskIdsBySubtaskId[block.id]
             )
         }
 
