@@ -97,7 +97,6 @@ import emberr.shared.generated.resources.editor_align_right
 import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_block_callout_2
-import emberr.shared.generated.resources.message
 import emberr.shared.generated.resources.editor_block_canvas
 import emberr.shared.generated.resources.editor_block_code_block
 import emberr.shared.generated.resources.editor_block_credentials
@@ -285,7 +284,7 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_toggle_list], Res.drawable.arrow_right2) { onChangeBlockType("toggle") },
         SlashMenuItemData(labels[Res.string.editor_block_quote], Res.drawable.quote_down2, 14.dp) { onChangeBlockType("quote") },
         SlashMenuItemData(labels[Res.string.editor_block_callout], Res.drawable.card_edit2) { onChangeBlockType("callout") },
-        SlashMenuItemData(labels[Res.string.editor_block_callout_2], Res.drawable.message) { onChangeBlockType("callout_box") },
+        SlashMenuItemData(labels[Res.string.editor_block_callout_2], Res.drawable.card_edit2) { onChangeBlockType("callout_box") },
         SlashMenuItemData(labels[Res.string.editor_block_code_block], Res.drawable.code) { onChangeBlockType("code") }
     )),
     SlashMenuSectionData(labels[Res.string.editor_slash_section_media_links], listOf(
