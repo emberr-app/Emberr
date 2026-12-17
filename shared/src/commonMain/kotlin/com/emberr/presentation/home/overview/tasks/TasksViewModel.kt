@@ -19,7 +19,11 @@ import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TaskPriority
+import com.emberr.domain.model.idsTickedWithSubtasks
+import com.emberr.domain.model.idsWithEverythingInside
+import com.emberr.domain.model.idsWithSubtasksInside
 import com.emberr.domain.model.markDeleted
+import com.emberr.domain.model.openSubtasksInside
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.space.ActiveSpaceStore
@@ -86,8 +90,15 @@ class TasksViewModel(
     )
     val grouping: StateFlow<TasksGrouping> = _grouping.asStateFlow()
 
-    val visibleBlocks = combine(_activeBlocks, _completedBlocks, _isShowingCompleted) { active, completed, isShowing ->
-        if (isShowing) completed else active
+    private val _taskNesting = MutableStateFlow(TaskNesting())
+    val taskNesting: StateFlow<TaskNesting> = _taskNesting.asStateFlow()
+
+    val visibleBlocks = combine(_activeBlocks, _completedBlocks, _isShowingCompleted, _taskNesting) { active, completed, isShowing, nesting ->
+        if (isShowing) {
+            tasksShownWithTheirFamilies(shownList = completed, otherList = active, parentIdsBySubtaskId = nesting.parentIdsBySubtaskId)
+        } else {
+            tasksShownWithTheirFamilies(shownList = active, otherList = completed, parentIdsBySubtaskId = nesting.parentIdsBySubtaskId)
+        }
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     private val _selectedBlockIds = MutableStateFlow<Set<String>>(emptySet())
@@ -108,9 +119,10 @@ class TasksViewModel(
     private val unfinishedRepeatDaysByBlockId = MutableStateFlow<Map<String, String>>(emptyMap())
     private val finishedRepeatDaysByBlockId = MutableStateFlow<Map<String, String>>(emptyMap())
 
+    /** Repeat days of the shown list's to-dos plus those of subtasks shown from the other list; the shown list's day wins. */
     val visibleRepeatDaysByBlockId: StateFlow<Map<String, String>> =
         combine(unfinishedRepeatDaysByBlockId, finishedRepeatDaysByBlockId, _isShowingCompleted) { unfinished, finished, isShowing ->
-            if (isShowing) finished else unfinished
+            if (isShowing) unfinished + finished else finished + unfinished
         }.stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
 
     private var typingJob: Job? = null
@@ -213,6 +225,7 @@ class TasksViewModel(
                 val completedTasksById = completedTasks.associateBy { it.blockId }
                 unfinishedRepeatDaysByBlockId.value = repeatDaysByBlockId(activeTasks)
                 finishedRepeatDaysByBlockId.value = repeatDaysByBlockId(completedTasks)
+                _taskNesting.value = TaskNesting.of(allTasks)
                 val currentTime = System.currentTimeMillis()
                 val dailyNoteIds = allTasks.filter { it.sourceType == TaskSource.DAILY }.map { it.noteId }.distinct()
                 val dailyNoteDatesById = repository.observeNotesByIds(dailyNoteIds).first().associate { note -> note.noteId to note.dateString }
@@ -407,33 +420,42 @@ class TasksViewModel(
 
     /** Moves a to-do between the open and done lists at once, then saves it in its note and moves it back if saving fails. */
     fun toggleCheckbox(blockId: String, isChecked: Boolean) {
-        val loc = blockSourceMap[blockId] ?: return
+        val location = blockSourceMap[blockId] ?: return
         val repeatDay = if (isChecked) unfinishedRepeatDaysByBlockId.value[blockId] else finishedRepeatDaysByBlockId.value[blockId]
         if (repeatDay != null) {
             toggleRepeatDay(blockId, repeatDay, isChecked)
             return
         }
-        val timestamp = if (isChecked) System.currentTimeMillis() else null
+        setChecked(location, setOf(blockId), isChecked)
+    }
 
-        localToggleTimestamps[blockId] = System.currentTimeMillis()
+    /** How many unchecked, non-repeating subtasks sit inside this to-do. */
+    fun countOpenSubtasks(blockId: String): Int =
+        allLoadedTasks().openSubtasksInside(blockId, _taskNesting.value.parentIdsBySubtaskId).size
 
-        if (isChecked) reminderScheduler.cancel(blockId)
+    /** Checks a non-repeating to-do and every open subtask inside it, all in the to-do's note. */
+    fun checkTaskWithSubtasks(blockId: String) {
+        val location = blockSourceMap[blockId] ?: return
+        val idsToCheck = allLoadedTasks().idsTickedWithSubtasks(blockId, _taskNesting.value.parentIdsBySubtaskId)
+        setChecked(location, idsToCheck, isChecked = true)
+    }
 
-        var movedBlock: NoteBlock? = null
-        if (isChecked) {
-            _activeBlocks.update { list ->
-                val target = list.find { it.id == blockId } as? CheckboxBlock
-                if (target != null) movedBlock = target.withChecked(true).copy(completedAt = timestamp)
-                list.filterNot { it.id == blockId }
-            }
-            if (movedBlock != null) _completedBlocks.update { list -> listOf(movedBlock) + list }
+    /** Every to-do in the open and done lists, whichever one the screen shows. */
+    private fun allLoadedTasks(): List<NoteBlock> = _activeBlocks.value + _completedBlocks.value
+
+    /** Moves these non-repeating to-dos of one note between the open and done lists at once, then saves them and moves them back if saving fails. */
+    private fun setChecked(location: BlockLocation, blockIds: Set<String>, isChecked: Boolean) {
+        val now = System.currentTimeMillis()
+        val timestamp = if (isChecked) now else null
+
+        blockIds.forEach { blockId -> localToggleTimestamps[blockId] = now }
+
+        if (isChecked) blockIds.forEach { blockId -> reminderScheduler.cancel(blockId) }
+
+        val movedBlocks = if (isChecked) {
+            moveTasks(_activeBlocks, _completedBlocks, blockIds) { block -> block.withChecked(true).copy(completedAt = timestamp) }
         } else {
-            _completedBlocks.update { list ->
-                val target = list.find { it.id == blockId } as? CheckboxBlock
-                if (target != null) movedBlock = target.copy(isChecked = false, completedAt = timestamp)
-                list.filterNot { it.id == blockId }
-            }
-            if (movedBlock != null) _activeBlocks.update { list -> listOf(movedBlock) + list }
+            moveTasks(_completedBlocks, _activeBlocks, blockIds) { block -> block.copy(isChecked = false, completedAt = timestamp) }
         }
 
         // Saves the check in the to-do's note off the main thread, holding the sync lock so sync can't overwrite it.
@@ -441,24 +463,24 @@ class TasksViewModel(
             var saved = false
             try {
                 SyncCoordinator.mutex.withLock {
-                    if (loc.isDaily) {
-                        val content = repository.getDailyNote(loc.noteId)
+                    if (location.isDaily) {
+                        val content = repository.getDailyNote(location.noteId)
                         if (content != null) {
-                            val updatedBlocks = updateBlockInList(content.blocks, blockId) {
+                            val updatedBlocks = updateBlocksInList(content.blocks, blockIds) {
                                 it.withChecked(isChecked).copy(completedAt = timestamp)
                             }
                             val updatedContent = NoteContent(blocks = updatedBlocks)
-                            repository.saveDailyNote(loc.noteId, updatedContent)
+                            repository.saveDailyNote(location.noteId, updatedContent)
                             saved = true
-                            repository.getDailyNoteMetadata(loc.noteId)?.let { dailyMeta ->
-                                repository.indexDailyNote(loc.noteId, updatedContent, dailyMeta)
+                            repository.getDailyNoteMetadata(location.noteId)?.let { dailyMeta ->
+                                repository.indexDailyNote(location.noteId, updatedContent, dailyMeta)
                             }
                         }
                     } else {
-                        val meta = repository.getNoteById(loc.noteId)
-                        val content = if (meta != null) repository.getNoteContent(loc.noteId) else null
+                        val meta = repository.getNoteById(location.noteId)
+                        val content = if (meta != null) repository.getNoteContent(location.noteId) else null
                         if (meta != null && content != null) {
-                            val updatedBlocks = updateBlockInList(content.blocks, blockId) {
+                            val updatedBlocks = updateBlocksInList(content.blocks, blockIds) {
                                 it.withChecked(isChecked).copy(completedAt = timestamp)
                             }
                             val updatedMeta = meta.copy(updatedAt = System.currentTimeMillis())
@@ -475,20 +497,35 @@ class TasksViewModel(
                 e.printStackTrace()
             }
 
-            if (!saved) {
-                val reverted = movedBlock as? CheckboxBlock
-                if (reverted != null) {
-                    if (isChecked) {
-                        _completedBlocks.update { list -> list.filterNot { it.id == blockId } }
-                        _activeBlocks.update { list -> listOf(reverted.copy(isChecked = false, completedAt = null)) + list }
-                    } else {
-                        _activeBlocks.update { list -> list.filterNot { it.id == blockId } }
-                        _completedBlocks.update { list -> listOf(reverted.copy(isChecked = true, completedAt = System.currentTimeMillis())) + list }
-                    }
+            if (!saved && movedBlocks.isNotEmpty()) {
+                if (isChecked) {
+                    moveTasks(_completedBlocks, _activeBlocks, blockIds) { block -> block.copy(isChecked = false, completedAt = null) }
+                } else {
+                    moveTasks(_activeBlocks, _completedBlocks, blockIds) { block -> block.copy(isChecked = true, completedAt = System.currentTimeMillis()) }
                 }
             }
         }
         AutoSyncTrigger.requestSync()
+    }
+
+    /** Moves these to-dos from one list to the top of the other, changed by change, and returns the moved ones. */
+    private fun moveTasks(
+        from: MutableStateFlow<List<NoteBlock>>,
+        to: MutableStateFlow<List<NoteBlock>>,
+        blockIds: Set<String>,
+        change: (CheckboxBlock) -> CheckboxBlock
+    ): List<CheckboxBlock> {
+        var movedBlocks = emptyList<CheckboxBlock>()
+        from.update { list ->
+            val changedBlocks = mutableListOf<CheckboxBlock>()
+            for (block in list) {
+                if (block.id in blockIds && block is CheckboxBlock) changedBlocks += change(block)
+            }
+            movedBlocks = changedBlocks
+            list.filterNot { block -> block.id in blockIds }
+        }
+        if (movedBlocks.isNotEmpty()) to.update { list -> movedBlocks + list }
+        return movedBlocks
     }
 
     fun updateReminder(blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
@@ -732,7 +769,7 @@ class TasksViewModel(
 
     /** The to-do as the screen shows it right now, in either list. */
     private fun shownCheckbox(blockId: String): CheckboxBlock? {
-        val shownBlock = (_activeBlocks.value + _completedBlocks.value).firstOrNull { it.id == blockId }
+        val shownBlock = allLoadedTasks().firstOrNull { it.id == blockId }
         return shownBlock as? CheckboxBlock
     }
 
@@ -762,44 +799,44 @@ class TasksViewModel(
         }
     }
 
+    /** Saves the typed text of every edited to-do into its note, keeping the ones that couldn't be saved for the next try. */
     private suspend fun flushDirtyBlocks() {
         val blocksToSave = dirtyBlocks.toList()
         if (blocksToSave.isEmpty()) return
 
-        val currentBlocks = if (_isShowingCompleted.value) _completedBlocks.value else _activeBlocks.value
         val byNote = blocksToSave.groupBy { blockSourceMap[it] }
         val persisted = mutableSetOf<String>()
 
         try {
             SyncCoordinator.mutex.withLock {
-                byNote.forEach { (loc, bIds) ->
-                    if (loc != null) {
-                        val content = if (loc.isDaily) repository.getDailyNote(loc.noteId)
-                        else repository.getNoteContent(loc.noteId)
+                byNote.forEach { (location, blockIds) ->
+                    if (location != null) {
+                        val content = if (location.isDaily) repository.getDailyNote(location.noteId)
+                        else repository.getNoteContent(location.noteId)
 
                         if (content == null) return@forEach
 
                         var updatedBlocks = content.blocks
-                        bIds.forEach { bId ->
-                            updatedBlocks = updateBlockInList(updatedBlocks, bId) { target ->
-                                val latestText = (currentBlocks.find { it.id == bId } as? CheckboxBlock)?.text ?: target.text
+                        blockIds.forEach { blockId ->
+                            updatedBlocks = updateBlockInList(updatedBlocks, blockId) { target ->
+                                val latestText = shownCheckbox(blockId)?.text ?: target.text
                                 target.copy(text = latestText)
                             }
                         }
 
                         val updatedContent = NoteContent(blocks = updatedBlocks)
-                        if (loc.isDaily) {
-                            repository.saveDailyNote(loc.noteId, updatedContent)
-                            repository.getDailyNoteMetadata(loc.noteId)?.let { dailyMeta ->
-                                repository.indexDailyNote(loc.noteId, updatedContent, dailyMeta)
+                        if (location.isDaily) {
+                            repository.saveDailyNote(location.noteId, updatedContent)
+                            repository.getDailyNoteMetadata(location.noteId)?.let { dailyMeta ->
+                                repository.indexDailyNote(location.noteId, updatedContent, dailyMeta)
                             }
                         } else {
-                            val meta = repository.getNoteById(loc.noteId) ?: return@forEach
+                            val meta = repository.getNoteById(location.noteId) ?: return@forEach
                             val updatedMeta = meta.copy(updatedAt = System.currentTimeMillis())
                             repository.saveNote(updatedMeta, updatedContent)
                             repository.indexNote(updatedMeta, updatedContent)
                         }
-                        persisted.addAll(bIds)
+                        persisted.addAll(blockIds)
                     }
                 }
             }
@@ -810,15 +847,23 @@ class TasksViewModel(
         }
     }
 
+    /** Changes one to-do in a note's blocks and stamps it as just updated. */
     private fun updateBlockInList(
         blocks: List<NoteBlock>,
         targetId: String,
+        updater: (CheckboxBlock) -> CheckboxBlock
+    ): List<NoteBlock> = updateBlocksInList(blocks, setOf(targetId), updater)
+
+    /** Changes the to-dos with these ids in a note's blocks and stamps them as just updated. */
+    private fun updateBlocksInList(
+        blocks: List<NoteBlock>,
+        targetIds: Set<String>,
         updater: (CheckboxBlock) -> CheckboxBlock
     ): List<NoteBlock> {
         val now = System.currentTimeMillis()
 
         return blocks.map { block ->
-            if (block.id == targetId && block is CheckboxBlock) {
+            if (block.id in targetIds && block is CheckboxBlock) {
                 updater(block).copy(updatedAt = now)
             } else {
                 block
@@ -980,33 +1025,61 @@ class TasksViewModel(
         }
     }
 
+    /** The selected to-dos with everything indented inside them, read from their notes in note order and skipping notes that are gone, or an empty list when reading fails. */
+    suspend fun selectedBlocksWithEverythingInside(): List<NoteBlock> =
+        withContext(Dispatchers.IO) {
+            val chosenIds = _taskNesting.value.parentIdsBySubtaskId.idsWithSubtasksInside(_selectedBlockIds.value)
+            try {
+                chosenIds.groupBy { blockSourceMap[it] }.flatMap { (location, idsInNote) ->
+                    liveBlocksWithEverythingInside(location, idsInNote.toSet())
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                emptyList()
+            }
+        }
+
+    /** The live blocks of one note that are these ids or sit inside them, or none when the note is unknown or gone. */
+    private suspend fun liveBlocksWithEverythingInside(location: BlockLocation?, blockIds: Set<String>): List<NoteBlock> {
+        if (location == null) return emptyList()
+        val content = loadContent(location)
+        if (content == null) return emptyList()
+        val idsWithInsides = content.blocks.idsWithEverythingInside(blockIds)
+        return content.blocks.filter { block -> block.id in idsWithInsides && !block.isDeleted }
+    }
+
+    /** These blocks with the given ones and everything indented inside them marked deleted. */
+    private fun blocksMarkedDeletedWithEverythingInside(blocks: List<NoteBlock>, blockIds: Set<String>): List<NoteBlock> {
+        val idsToDelete = blocks.idsWithEverythingInside(blockIds)
+        return blocks.map { block -> if (block.id in idsToDelete) block.markDeleted() else block }
+    }
+
+    /** Deletes the selected to-dos from their notes with everything indented inside them, as deleting them in the note does. */
     fun deleteSelectedBlocks() {
-        val toDelete = _selectedBlockIds.value
+        val toDelete = _taskNesting.value.parentIdsBySubtaskId.idsWithSubtasksInside(_selectedBlockIds.value)
         if (toDelete.isEmpty()) return
 
         val blocksByNote = toDelete.groupBy { blockSourceMap[it] }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 SyncCoordinator.mutex.withLock {
-                    blocksByNote.forEach { (loc, blockIdsToDelete) ->
+                    blocksByNote.forEach { (location, blockIdsToDelete) ->
                         blockIdsToDelete.forEach { sessionBlockCache.remove(it) }
-                        if (loc != null) {
-                            if (loc.isDaily) {
-                                val content = repository.getDailyNote(loc.noteId) ?: return@forEach
-                                val updatedBlocks = content.blocks.map { block ->
-                                    if (block.id in blockIdsToDelete) block.markDeleted() else block
-                                }
+                        if (location != null) {
+                            if (location.isDaily) {
+                                val content = repository.getDailyNote(location.noteId) ?: return@forEach
+                                val updatedBlocks = blocksMarkedDeletedWithEverythingInside(content.blocks, blockIdsToDelete.toSet())
                                 val updatedContent = NoteContent(blocks = updatedBlocks)
-                                repository.saveDailyNote(loc.noteId, updatedContent)
-                                repository.getDailyNoteMetadata(loc.noteId)?.let { dailyMeta ->
-                                    repository.indexDailyNote(loc.noteId, updatedContent, dailyMeta)
+                                repository.saveDailyNote(location.noteId, updatedContent)
+                                repository.getDailyNoteMetadata(location.noteId)?.let { dailyMeta ->
+                                    repository.indexDailyNote(location.noteId, updatedContent, dailyMeta)
                                 }
                             } else {
-                                val meta = repository.getNoteById(loc.noteId) ?: return@forEach
-                                val content = repository.getNoteContent(loc.noteId) ?: return@forEach
-                                val updatedBlocks = content.blocks.map { block ->
-                                    if (block.id in blockIdsToDelete) block.markDeleted() else block
-                                }
+                                val meta = repository.getNoteById(location.noteId) ?: return@forEach
+                                val content = repository.getNoteContent(location.noteId) ?: return@forEach
+                                val updatedBlocks = blocksMarkedDeletedWithEverythingInside(content.blocks, blockIdsToDelete.toSet())
                                 val updatedMeta = meta.copy(updatedAt = System.currentTimeMillis())
                                 val updatedContent = NoteContent(blocks = updatedBlocks)
                                 repository.saveNote(updatedMeta, updatedContent)
@@ -1030,8 +1103,8 @@ class TasksViewModel(
         focusedBlockId = id
     }
 
+    /** Selects every to-do the list shows, including subtasks shown from the other list. */
     fun selectAllBlocks() {
-        val currentBlocks = if (_isShowingCompleted.value) _completedBlocks.value else _activeBlocks.value
-        _selectedBlockIds.value = currentBlocks.map { it.id }.toSet()
+        _selectedBlockIds.value = visibleBlocks.value.map { it.id }.toSet()
     }
 }
