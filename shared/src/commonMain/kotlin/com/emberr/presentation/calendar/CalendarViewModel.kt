@@ -336,6 +336,28 @@ class CalendarViewModel(
         }
     }
 
+    /** How many open subtasks the to-do has in its note, or 0 when they can't be read. */
+    suspend fun countOpenSubtasks(task: CalendarItem): Int {
+        if (!task.isTask || task.recurrenceRule != null) return 0
+        return try {
+            calendarTaskRepository.countOpenSubtasks(task.id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            0
+        }
+    }
+
+    /** Checks a to-do and every open subtask inside it in its note. */
+    fun checkTaskWithSubtasks(task: CalendarItem) {
+        if (!task.isTask || task.recurrenceRule != null) return
+        launchLogged {
+            calendarTaskRepository.checkTaskWithSubtasks(task.id)
+            announceTaskNoteChanged(task)
+        }
+    }
+
     /** Marks a to-do in progress or not started in its note; repeating to-dos can't be marked. */
     fun setTaskInProgress(task: CalendarItem, isInProgress: Boolean) {
         if (!task.isTask || task.recurrenceRule != null) return

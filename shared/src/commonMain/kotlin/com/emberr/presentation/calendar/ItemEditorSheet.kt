@@ -241,6 +241,8 @@ fun ItemEditorSheet(
     onOpenSourceNote: (() -> Unit)? = null,
     onDoneChange: ((Boolean) -> Unit)? = null,
     onInProgressChange: ((Boolean) -> Unit)? = null,
+    openSubtaskCount: Int = 0,
+    onCheckWithSubtasks: (() -> Unit)? = null,
     onConvertToEvent: (() -> Unit)? = null
 ) {
     var openPersonNoteId by remember { mutableStateOf<String?>(null) }
@@ -283,6 +285,8 @@ fun ItemEditorSheet(
                     onOpenSourceNote = onOpenSourceNote?.let { open -> { closeAnd(open) } },
                     onDoneChange = onDoneChange,
                     onInProgressChange = onInProgressChange,
+                    openSubtaskCount = openSubtaskCount,
+                    onCheckWithSubtasks = onCheckWithSubtasks,
                     onConvertToEvent = onConvertToEvent
                 )
             }
@@ -324,6 +328,8 @@ private fun ItemEditorFields(
     onOpenSourceNote: (() -> Unit)?,
     onDoneChange: ((Boolean) -> Unit)?,
     onInProgressChange: ((Boolean) -> Unit)?,
+    openSubtaskCount: Int,
+    onCheckWithSubtasks: (() -> Unit)?,
     onConvertToEvent: (() -> Unit)?
 ) {
     val peopleById = remember(people) { people.associateBy { it.id } }
@@ -342,6 +348,8 @@ private fun ItemEditorFields(
             onOpenSourceNote = onOpenSourceNote,
             onDoneChange = onDoneChange,
             onInProgressChange = onInProgressChange,
+            openSubtaskCount = openSubtaskCount,
+            onCheckWithSubtasks = onCheckWithSubtasks,
             onConvertToEvent = onConvertToEvent
         )
         return
@@ -1062,6 +1070,8 @@ private fun ItemViewFields(
     onOpenSourceNote: (() -> Unit)?,
     onDoneChange: ((Boolean) -> Unit)?,
     onInProgressChange: ((Boolean) -> Unit)?,
+    openSubtaskCount: Int,
+    onCheckWithSubtasks: (() -> Unit)?,
     onConvertToEvent: (() -> Unit)?
 ) {
     val shownTask = state.original?.takeIf { it.isTask }
@@ -1089,7 +1099,9 @@ private fun ItemViewFields(
                     priority = shownTask.taskPriority,
                     canChangeStatus = canChangeStatus,
                     onCheckedChange = onDoneChange,
-                    onInProgressChange = onInProgressChange
+                    onInProgressChange = onInProgressChange,
+                    countOpenSubtasks = { openSubtaskCount },
+                    onCheckWithSubtasks = onCheckWithSubtasks
                 )
             }
             Text(

@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -115,6 +116,17 @@ fun SavingItemEditorSheet(
         latestOnStateChange(newState)
     }
     var taskToConfirmConverting by remember { mutableStateOf<CalendarItem?>(null) }
+    val shownTask = if (state?.original?.isTask == true) state.original else null
+    // Counts the shown to-do's open subtasks whenever another to-do opens or it is ticked or unticked, so ticking it can ask about them.
+    val openSubtaskCount by produceState(initialValue = 0, shownTask?.id, shownTask?.isDone) {
+        value = if (shownTask == null) 0 else calendarViewModel.countOpenSubtasks(shownTask)
+    }
+    val checkShownTaskWithSubtasks: (() -> Unit)? = if (shownTask == null || shownTask.recurrenceRule != null) null else {
+        {
+            calendarViewModel.checkTaskWithSubtasks(shownTask)
+            changeState { copy(original = shownTask.withDone(true)) }
+        }
+    }
     val convertToEvent: (CalendarItem) -> Unit = { task ->
         calendarViewModel.convertTaskToEvent(task) {
             changeState { if (original?.id == task.id) copy(original = task.asConvertedEvent()) else this }
@@ -183,6 +195,8 @@ fun SavingItemEditorSheet(
                 changeState { copy(original = task.withInProgress(isInProgress)) }
             }
         },
+        openSubtaskCount = openSubtaskCount,
+        onCheckWithSubtasks = checkShownTaskWithSubtasks,
         onConvertToEvent = state?.original?.takeIf { offersConvertToEvent && it.isTask }?.let { task ->
             {
                 if (task.taskSource == TaskSource.NOTE) taskToConfirmConverting = task else convertToEvent(task)
