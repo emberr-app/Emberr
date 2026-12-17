@@ -1,3 +1,4 @@
+// What the app can ask of the store of to-dos copied out of notes for the calendar, Tasks screen and widgets.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.entity.CalendarTaskEntity
@@ -25,6 +26,10 @@ interface CalendarTaskRepository {
     suspend fun moveFirstDayDoneStateOntoTaskBlocks()
 
     suspend fun toggleTaskCompletion(blockId: String, isChecked: Boolean)
+
+    /** Marks a to-do in progress or not started in its note, from outside the editor; marking a done to-do in progress unchecks it. */
+    suspend fun setTaskInProgress(blockId: String, isInProgress: Boolean)
+
     suspend fun updateTaskText(blockId: String, text: String)
     suspend fun getTask(blockId: String): CalendarTaskEntity?
     suspend fun saveTask(blockId: String, dateString: String, details: TaskDetails, recurrenceRule: RecurrenceRule?)

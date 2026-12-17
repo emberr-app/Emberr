@@ -56,9 +56,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
-import com.emberr.ui.theme.checkboxBorderColor
-import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
+import com.emberr.presentation.shared.components.tasks.TaskStatusCheckbox
+import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
@@ -106,6 +105,7 @@ fun CalendarItemChip(
     modifier: Modifier = Modifier,
     people: List<PersonOption> = emptyList(),
     taskPriority: TaskPriority = TaskPriority.NONE,
+    taskIsInProgress: Boolean = false,
     resizableEdges: Set<ItemResizeEdge> = ItemResizeEdge.entries.toSet(),
     onMoveStart: ((pointerInWindow: Offset, pointerId: PointerId, cardTopLeftInWindow: Offset, cardSize: IntSize) -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -168,6 +168,7 @@ fun CalendarItemChip(
                 people = people,
                 chipColor = color,
                 taskPriority = taskPriority,
+                taskIsInProgress = taskIsInProgress,
                 onDoneChange = onDoneChange
             )
 
@@ -245,7 +246,8 @@ fun CalendarItemMovePreviewChip(
     height: Dp,
     people: List<PersonOption>,
     modifier: Modifier = Modifier,
-    taskPriority: TaskPriority = TaskPriority.NONE
+    taskPriority: TaskPriority = TaskPriority.NONE,
+    taskIsInProgress: Boolean = false
 ) {
     val textColor = if (hasCategory) readableTextColorOn(color) else MaterialTheme.colorScheme.onSurface
     Surface(
@@ -263,7 +265,8 @@ fun CalendarItemMovePreviewChip(
             height = height,
             people = people,
             chipColor = color,
-            taskPriority = taskPriority
+            taskPriority = taskPriority,
+            taskIsInProgress = taskIsInProgress
         )
     }
 }
@@ -280,6 +283,7 @@ private fun CalendarItemChipLabels(
     people: List<PersonOption> = emptyList(),
     chipColor: Color = Color.Unspecified,
     taskPriority: TaskPriority = TaskPriority.NONE,
+    taskIsInProgress: Boolean = false,
     onDoneChange: ((Boolean) -> Unit)? = null
 ) {
     val typography = MaterialTheme.typography
@@ -293,13 +297,15 @@ private fun CalendarItemChipLabels(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (isTask) {
-                EmberrCheckbox(
-                    checked = isDone,
+                TaskStatusCheckbox(
+                    isChecked = isDone,
+                    isInProgress = showsInProgressMark(taskIsInProgress),
+                    priority = taskPriority,
+                    canChangeStatus = false,
                     onCheckedChange = onDoneChange,
+                    onInProgressChange = null,
                     modifier = Modifier.padding(end = 4.dp),
-                    checkboxSize = CalendarItemChipCheckboxSize,
-                    uncheckedBorderColor = taskPriority.checkboxBorderColor(),
-                    contentDescription = taskPriority.fullName()
+                    checkboxSize = CalendarItemChipCheckboxSize
                 )
             }
             Text(

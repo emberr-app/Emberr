@@ -142,6 +142,13 @@
     <string name="settings_keyboard_toolbar">Панель над клавиатурой</string>
     <string name="settings_automatic_links">Автоматические ссылки</string>
     <string name="settings_automatic_links_footnote">Веб-адреса, адреса почты и номера телефонов в ваших заметках становятся ссылками.</string>
+    <string name="settings_section_plugins">Плагины</string>
+    <string name="settings_plugin_in_progress_todos">Задачи в работе</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Удерживайте флажок задачи или нажмите на него правой кнопкой, чтобы отметить задачу как в работе. У задач в работе флажок заполнен наполовину.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Все задачи, отмеченные как в работе, снова станут не начатыми на всех ваших устройствах. Это нельзя отменить.</string>
+    <string name="settings_plugin_reset">Сбросить</string>
+    <string name="settings_plugin_reset_dialog_title">Сбросить «%1$s»?</string>
+    <string name="settings_plugin_reset_failed">Не удалось сбросить плагин. Попробуйте ещё раз.</string>
 
     <string name="settings_faq">Вопросы и ответы</string>
     <string name="settings_send_feedback">Отправить отзыв</string>

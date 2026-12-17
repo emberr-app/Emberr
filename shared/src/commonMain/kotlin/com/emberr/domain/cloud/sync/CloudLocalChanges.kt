@@ -1,3 +1,4 @@
+// Tells whether this device has changes that Emberr Cloud doesn't have yet.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.dao.BlockDao
@@ -18,8 +19,10 @@ import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
 import com.emberr.domain.cloud.keys.CloudItemType
 import com.emberr.domain.inbox.InboxItemStateStore
 import com.emberr.domain.people.BirthdayReminderSettingsRepository
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.repository.CalendarEventRepository
 
+/** Compares this device's data with the Cloud records it last sent, to tell whether a push is needed. */
 class CloudLocalChanges(
     private val cloudItemDao: CloudItemDao,
     private val noteDao: NoteDao,
@@ -34,9 +37,11 @@ class CloudLocalChanges(
     private val blockDao: BlockDao,
     private val calendarEventRepository: CalendarEventRepository,
     private val inboxItemStateStore: InboxItemStateStore,
-    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository
 ) {
 
+    /** Whether anything on this device changed after the Cloud copy it last sent. */
     internal suspend fun areWaiting(savedSpaces: List<CloudSpaceEntity>): Boolean {
         if (noteDao.getNotesNeedingCloudSync().isNotEmpty()) return true
 
@@ -84,7 +89,12 @@ class CloudLocalChanges(
         val inboxItemStateChanged = inboxItemStateStore.statesChangedSince(listRowTimeOf(ACCOUNT_SPACE_ID)).isNotEmpty()
         val birthdayReminderSettingsChanged = birthdayReminderSettingsRepository.savedSettingsRows()
             .any { settings -> settings.updatedAt > listRowTimeOf(ACCOUNT_SPACE_ID) }
-        if (categoryChanged || tagChanged || customPropertyChanged || inboxItemStateChanged || birthdayReminderSettingsChanged) return true
+        val pluginSettingsChanged = pluginSettingsRepository.savedSettingsRows()
+            .any { setting -> setting.updatedAt > listRowTimeOf(ACCOUNT_SPACE_ID) }
+        if (
+            categoryChanged || tagChanged || customPropertyChanged || inboxItemStateChanged ||
+            birthdayReminderSettingsChanged || pluginSettingsChanged
+        ) return true
         if (taskOccurrenceChangesAreWaiting(rowsBySpaceId.keys, ::listRowTimeOf)) return true
 
         val eventChanged = calendarEventRepository.getEventSyncPayloadsIncludingDeleted().any { payload ->

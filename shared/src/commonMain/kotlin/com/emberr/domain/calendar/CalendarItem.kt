@@ -42,6 +42,7 @@ data class CalendarItem(
     val taskSource: TaskSource? = null,
     val taskSpaceId: String? = null,
     val taskPriority: TaskPriority = TaskPriority.NONE,
+    val taskIsInProgress: Boolean = false,
     val birthdayPersonNoteId: String? = null
 )
 
@@ -74,6 +75,12 @@ fun CalendarItem.isShownWithin(firstDate: LocalDate, lastDate: LocalDate): Boole
     LocalDate.parse(dateString) <= lastDate && lastShownDate() >= firstDate
 
 /** Turns a saved to-do into a calendar item, or null when it has no date. */
+/** This to-do shown done or not done; done ends "in progress", like CheckboxBlock.withChecked. */
+fun CalendarItem.withDone(isDone: Boolean): CalendarItem = copy(isDone = isDone, taskIsInProgress = taskIsInProgress && !isDone)
+
+/** This to-do shown in progress or not started; in progress unchecks it, like CheckboxBlock.withInProgress. */
+fun CalendarItem.withInProgress(isInProgress: Boolean): CalendarItem = copy(taskIsInProgress = isInProgress, isDone = isDone && !isInProgress)
+
 fun CalendarTaskEntity.toCalendarItem(): CalendarItem? {
     val timestamp = reminderTimestamp ?: return null
     val occurrenceDate = targetDate ?: return null
@@ -98,6 +105,7 @@ fun CalendarTaskEntity.toCalendarItem(): CalendarItem? {
         taskNoteId = noteId,
         taskSource = sourceType,
         taskSpaceId = spaceId,
-        taskPriority = priority
+        taskPriority = priority,
+        taskIsInProgress = isInProgress
     )
 }

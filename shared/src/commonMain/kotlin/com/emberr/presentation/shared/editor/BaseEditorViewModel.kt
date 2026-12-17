@@ -1100,6 +1100,7 @@ abstract class BaseEditorViewModel(
         audioRecorder.stopPlaying()
     }
 
+    /** Checks or unchecks a to-do in this note, or one day of a repeating to-do shown from another note. */
     fun toggleCheckbox(blockId: String, isChecked: Boolean) {
         if (isVirtualOccurrence(blockId)) {
             onVirtualOccurrenceToggled(blockId, isChecked)
@@ -1110,7 +1111,7 @@ abstract class BaseEditorViewModel(
             mapBlockById(list, blockId) {
                 if (it is CheckboxBlock) {
                     if (isChecked) reminderScheduler.cancel(blockId)
-                    it.copy(isChecked = isChecked, updatedAt = now)
+                    it.withChecked(isChecked).copy(updatedAt = now)
                 } else it
             }
         }
@@ -3003,6 +3004,18 @@ abstract class BaseEditorViewModel(
                 if (it is CheckboxBlock) it.copy(priorityName = priority.name, updatedAt = now) else it
             }
         }
+        scheduleAutosave()
+    }
+
+    /** Marks the to-do with this id in progress or not started; marking a done to-do in progress unchecks it. */
+    fun updateInProgress(blockId: String, isInProgress: Boolean) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            mapBlockById(list, blockId) {
+                if (it is CheckboxBlock) it.withInProgress(isInProgress).copy(updatedAt = now) else it
+            }
+        }
+        scheduleAutosave()
     }
 
     /** How many columns a row made from the slash menu at this block may have; 0 when no row may go there. */

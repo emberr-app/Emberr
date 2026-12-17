@@ -40,19 +40,17 @@ import com.emberr.domain.model.HeadingBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.ToggleBlock
-import com.emberr.domain.util.system.triggerHapticFeedback
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.blockViews.callout.CalloutOptionsMenu
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.icon
-import com.emberr.ui.theme.checkboxBorderColor
-import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
+import com.emberr.presentation.shared.editor.blockViews.checkbox.TaskCheckbox
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.EditorActions
 import emberr.shared.generated.resources.editor_callout_options
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 
+/** Draws the checkbox, bullet, number, toggle arrow or callout icon that starts a block, or nothing for other blocks. */
 @Composable
 internal fun BlockLeadingMarker(
     block: NoteBlock,
@@ -75,15 +73,7 @@ internal fun BlockLeadingMarker(
             contentAlignment = Alignment.Center
         ) {
             when (block) {
-                is CheckboxBlock -> EmberrCheckbox(
-                    checked = block.isChecked,
-                    onCheckedChange = {
-                        triggerHapticFeedback()
-                        actions.onToggleCheckbox(block.id, it)
-                    },
-                    uncheckedBorderColor = block.priority.checkboxBorderColor(),
-                    contentDescription = block.priority.fullName()
-                )
+                is CheckboxBlock -> TaskCheckbox(block, actions)
                 is BulletedListBlock -> Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(textStyle.color))
                 is NumberedListBlock -> Text("${block.number}.", style = textStyle.copy(fontSize = 17.sp))
                 is ToggleBlock -> {

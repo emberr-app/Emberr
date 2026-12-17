@@ -314,6 +314,7 @@ private fun TodayTaskRowItem(
             isChecked = row.isChecked,
             checkedFillColor = surfaceColor,
             priority = row.priority,
+            isInProgress = row.isInProgress,
             modifier = GlanceModifier
                 .width(checkboxTapWidth)
                 .fillMaxHeight()

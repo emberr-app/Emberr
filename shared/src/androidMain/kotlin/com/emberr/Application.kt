@@ -1,3 +1,4 @@
+// The Android application: sets up Koin, the databases and the background work that starts with the app.
 package com.emberr
 
 import android.app.Application
@@ -79,6 +80,7 @@ class EmberrApplication : Application() {
             getKoin().get<com.emberr.presentation.widget.calendar.CalendarWidgetCoordinator>().start()
             getKoin().get<com.emberr.presentation.widget.calendaragenda.CalendarAgendaWidgetCoordinator>().start()
             getKoin().get<com.emberr.presentation.widget.upcomingevents.UpcomingEventsWidgetCoordinator>().start()
+            getKoin().get<com.emberr.presentation.widget.plugins.PluginSwitchWidgetCoordinator>().start()
             getKoin().get<com.emberr.domain.pinnednotes.AndroidPinnedNoteNotifications>().startKeepingNotificationsUpToDate()
             com.emberr.presentation.widget.scheduleWidgetRefreshForNextDay(this@EmberrApplication)
             com.emberr.presentation.widget.publishWidgetPreviewsAfterInstallOrUpdate(this@EmberrApplication)

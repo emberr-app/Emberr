@@ -7,6 +7,7 @@ import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
 import com.emberr.data.local.room.entity.CalendarTaskEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.TaskSource
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import com.emberr.presentation.shared.components.text.loadShownSpaceName
@@ -21,6 +22,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import com.emberr.presentation.widget.WidgetClockFormat
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.plugins.inProgressTodosAreOnForWidget
 import com.emberr.presentation.home.overview.tasks.taskHeadingsByNoteId
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.widgets_repeating
@@ -40,6 +42,7 @@ private const val inboxNoteTitle = "Inbox"
 /** Builds the Tasks widget's rows, grouped under note, daily page and repeating headings like the Tasks screen. */
 class TasksWidgetContentReader(
     private val calendarTaskRepository: CalendarTaskRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository,
     private val noteDao: NoteDao,
     private val spaceDao: SpaceDao,
     private val clockFormat: WidgetClockFormat
@@ -92,6 +95,7 @@ class TasksWidgetContentReader(
         )
         val noteHeadingsById = taskHeadingsByNoteId(notesHoldingTasks, resolveSpaceNames(), labels.untitledNote, loadNoteTitleNames())
         val inboxNoteIds = findInboxNoteIds(noteTitlesById)
+        val showsInProgress = pluginSettingsRepository.inProgressTodosAreOnForWidget()
 
         val (unlabelled, labelled) = tasks.partition { task ->
             headingFor(task, noteHeadingsById, inboxNoteIds, labels) == null
@@ -132,7 +136,8 @@ class TasksWidgetContentReader(
                 timeLabel = task.reminderTimestamp?.let { timestamp -> clockFormat.clockTimeOf(timestamp) },
                 occurrenceDate = task.targetDate,
                 dayLabel = repeatDayLabel(task, labels),
-                priority = task.priority
+                priority = task.priority,
+                isInProgress = showsInProgress && task.isInProgress
             )
         }
 

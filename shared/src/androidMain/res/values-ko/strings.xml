@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">미완료, 높은 우선순위</string>
     <string name="widget_not_done_medium_priority">미완료, 보통 우선순위</string>
     <string name="widget_not_done_low_priority">미완료, 낮은 우선순위</string>
+    <string name="widget_in_progress">진행 중</string>
+    <string name="widget_in_progress_high_priority">진행 중, 높은 우선순위</string>
+    <string name="widget_in_progress_medium_priority">진행 중, 보통 우선순위</string>
+    <string name="widget_in_progress_low_priority">진행 중, 낮은 우선순위</string>
     <string name="widget_untitled">제목 없음</string>
     <string name="widget_whats_on_your_mind">무슨 생각을 하고 있나요?</string>
     <string name="widget_jot_it_down">바로 적기</string>

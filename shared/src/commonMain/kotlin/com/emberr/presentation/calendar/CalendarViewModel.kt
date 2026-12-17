@@ -1,3 +1,4 @@
+// Holds the calendar's items, categories and people, and saves the changes made on the calendar screen.
 package com.emberr.presentation.calendar
 
 import androidx.lifecycle.ViewModel
@@ -322,6 +323,7 @@ class CalendarViewModel(
         return loadNoteTitleNames().shown(note.title.trim())
     }
 
+    /** Checks or unchecks a to-do, or one day of a repeating to-do, in its note. */
     fun setTaskDone(task: CalendarItem, isDone: Boolean) {
         if (!task.isTask) return
         launchLogged {
@@ -329,10 +331,24 @@ class CalendarViewModel(
                 calendarTaskRepository.upsertOccurrenceCompletion(task.id, task.occurrenceDateString, isDone)
             } else {
                 calendarTaskRepository.toggleTaskCompletion(task.id, isDone)
-                val changedEntityId = if (task.taskSource == TaskSource.NOTE) task.taskNoteId else task.dateString
-                changedEntityId?.let { SyncEventBus.emitSyncCompleted(it) }
+                announceTaskNoteChanged(task)
             }
         }
+    }
+
+    /** Marks a to-do in progress or not started in its note; repeating to-dos can't be marked. */
+    fun setTaskInProgress(task: CalendarItem, isInProgress: Boolean) {
+        if (!task.isTask || task.recurrenceRule != null) return
+        launchLogged {
+            calendarTaskRepository.setTaskInProgress(task.id, isInProgress)
+            announceTaskNoteChanged(task)
+        }
+    }
+
+    /** Tells an open note or daily page that holds the to-do to reload it. */
+    private suspend fun announceTaskNoteChanged(task: CalendarItem) {
+        val changedEntityId = if (task.taskSource == TaskSource.NOTE) task.taskNoteId else task.dateString
+        changedEntityId?.let { SyncEventBus.emitSyncCompleted(it) }
     }
 
     fun saveFromEditor(state: ItemEditorState) {

@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">未完成，高优先级</string>
     <string name="widget_not_done_medium_priority">未完成，中优先级</string>
     <string name="widget_not_done_low_priority">未完成，低优先级</string>
+    <string name="widget_in_progress">进行中</string>
+    <string name="widget_in_progress_high_priority">进行中，高优先级</string>
+    <string name="widget_in_progress_medium_priority">进行中，中优先级</string>
+    <string name="widget_in_progress_low_priority">进行中，低优先级</string>
     <string name="widget_untitled">无标题</string>
     <string name="widget_whats_on_your_mind">在想什么？</string>
     <string name="widget_jot_it_down">随手记</string>

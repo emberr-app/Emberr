@@ -60,4 +60,8 @@
     <string name="message_failed_to_open_file">Não foi possível abrir o ficheiro: %1$s</string>
     <string name="message_pdf_saved">PDF guardado com sucesso</string>
     <string name="message_pdf_save_failed">Não foi possível guardar o PDF</string>
+    <string name="widget_in_progress">Em curso</string>
+    <string name="widget_in_progress_high_priority">Em curso, prioridade alta</string>
+    <string name="widget_in_progress_medium_priority">Em curso, prioridade média</string>
+    <string name="widget_in_progress_low_priority">Em curso, prioridade baixa</string>
 </resources>

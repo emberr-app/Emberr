@@ -7,6 +7,7 @@ import com.emberr.domain.database.withDatabasesAsTables
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteBlockSerializer
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import kotlinx.coroutines.Dispatchers
@@ -14,17 +15,21 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.plugins.inProgressTodosAreOnForWidget
 
+/** What the note widget draws: the note's title and its lines. */
 @Serializable
 data class WidgetNoteContent(
     val title: String,
     val elements: List<WidgetElement>
 )
 
+/** Reads a note for the note widget and builds the lines it draws. */
 class WidgetContentReader(
     private val noteDao: NoteDao,
     private val blockDao: BlockDao,
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository
 ) {
     private val blockJson = Json {
         ignoreUnknownKeys = true
@@ -38,6 +43,7 @@ class WidgetContentReader(
             buildContentFromBlocks(noteId, blocks)
         }
 
+    /** Builds the widget's title and lines from the note's blocks, or null when the note is gone or in the trash. */
     suspend fun buildContentFromBlocks(noteId: String, blocks: List<NoteBlock>): WidgetNoteContent? =
         withContext(Dispatchers.Default) {
             val metadata = noteDao.getNoteById(noteId)
@@ -46,7 +52,11 @@ class WidgetContentReader(
             val blocksWithTables = blocks.withDatabasesAsTables(noteRepository)
             WidgetNoteContent(
                 title = loadNoteTitleNames().shown(metadata.title.trim()),
-                elements = buildElementsFromBlocks(blocksWithTables, resolveLinkedNoteTitles(blocksWithTables))
+                elements = buildElementsFromBlocks(
+                    blocks = blocksWithTables,
+                    linkedNoteTitles = resolveLinkedNoteTitles(blocksWithTables),
+                    showsInProgressMarks = pluginSettingsRepository.inProgressTodosAreOnForWidget()
+                )
             )
         }
 

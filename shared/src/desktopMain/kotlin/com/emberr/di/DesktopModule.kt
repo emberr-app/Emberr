@@ -1,3 +1,4 @@
+// Koin setup for the desktop app: databases, platform services and desktop-only classes.
 package com.emberr.di
 
 import com.emberr.core.desktop.DesktopAppStorage
@@ -92,6 +93,7 @@ val desktopModule = module {
     single<com.emberr.data.local.room.dao.CalendarEventChangeDao> { get<AppDatabase>().calendarEventChangeDao() }
     single<com.emberr.data.local.room.dao.InboxItemStateDao> { get<AppDatabase>().inboxItemStateDao() }
     single<com.emberr.data.local.room.dao.BirthdayReminderSettingsDao> { get<AppDatabase>().birthdayReminderSettingsDao() }
+    single<com.emberr.data.local.room.dao.PluginSettingDao> { get<AppDatabase>().pluginSettingDao() }
     single<ImageBlockDao> { get<AppDatabase>().imageBlockDao() }
     single<DocumentBlockDao> { get<AppDatabase>().documentBlockDao() }
     single<BookmarkBlockDao> { get<AppDatabase>().bookmarkBlockDao() }
@@ -196,7 +198,8 @@ val desktopModule = module {
             calendarTaskRepository = get(),
             propertyRepository = get(),
             inboxItemStateStore = get(),
-            birthdayReminderSettingsRepository = get()
+            birthdayReminderSettingsRepository = get(),
+            pluginSettingsRepository = get()
         )
     }
     single<com.emberr.domain.sync.LanSyncServerController> {

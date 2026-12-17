@@ -78,6 +78,10 @@ interface EditorActions {
     val canSetPriority: Boolean get() = false
     /** Sets a to-do's priority; screens that allow it also turn on canSetPriority. */
     fun onUpdatePriority(id: String, priority: TaskPriority) {}
+    /** Whether this screen lets the person change a to-do's status from the checkbox's menu. */
+    val canChangeTaskStatus: Boolean get() = false
+    /** Marks a to-do in progress or not started; screens that allow it also turn on canChangeTaskStatus. */
+    fun onUpdateInProgress(id: String, isInProgress: Boolean) {}
     /** Whether the line under a to-do shows its priority marks; screens whose headings already show the priority turn it off. */
     val showsPriorityMarks: Boolean get() = true
     val dailyPageDate: LocalDate? get() = null

@@ -140,6 +140,13 @@
     <string name="settings_keyboard_toolbar">Tastatur-Symbolleiste</string>
     <string name="settings_automatic_links">Automatische Links</string>
     <string name="settings_automatic_links_footnote">Webadressen, E-Mail-Adressen und Telefonnummern in deinen Notizen werden zu Links.</string>
+    <string name="settings_section_plugins">Plugins</string>
+    <string name="settings_plugin_in_progress_todos">Aufgaben in Arbeit</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Halte das Kästchen einer Aufgabe gedrückt oder klicke mit der rechten Maustaste darauf, um sie als in Arbeit zu markieren. Aufgaben in Arbeit zeigen ein halb gefülltes Kästchen.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Alle Aufgaben, die als in Arbeit markiert sind, werden auf allen deinen Geräten wieder auf nicht begonnen gesetzt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_plugin_reset">Zurücksetzen</string>
+    <string name="settings_plugin_reset_dialog_title">„%1$s“ zurücksetzen?</string>
+    <string name="settings_plugin_reset_failed">Das Plugin konnte nicht zurückgesetzt werden. Versuche es noch einmal.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Feedback senden</string>

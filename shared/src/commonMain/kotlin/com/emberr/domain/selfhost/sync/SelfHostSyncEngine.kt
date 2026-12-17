@@ -1,3 +1,4 @@
+// Syncs notes, lists and media with the user's own WebDAV server.
 package com.emberr.domain.selfhost.sync
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -18,8 +19,10 @@ import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
+import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.domain.inbox.InboxItemStateStore
 import com.emberr.domain.people.BirthdayReminderSettingsRepository
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.ChatSessionEntity
@@ -140,6 +143,7 @@ internal suspend fun reconcileOrSkipBrokenNote(
         ReconcileOutcome.BROKEN_NOTE
     }
 
+/** Syncs this device with the user's WebDAV server: notes, lists, settings and media. */
 class SelfHostSyncEngine(
     private val webDavSyncClient: WebDavSyncClient,
     private val noteDao: NoteDao,
@@ -170,7 +174,8 @@ class SelfHostSyncEngine(
     private val calendarEventRepository: CalendarEventRepository,
     private val taskToEventConverter: TaskToEventConverter,
     private val inboxItemStateStore: InboxItemStateStore,
-    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository
 ) {
 
     private val database by lazyDatabase
@@ -226,7 +231,8 @@ class SelfHostSyncEngine(
             WebDavSyncPaths.FAVORITE_NOTE_ORDER_FILE,
             WebDavSyncPaths.CREDENTIAL_KEYS_FILE,
             WebDavSyncPaths.INBOX_ITEM_STATES_FILE,
-            WebDavSyncPaths.BIRTHDAY_REMINDER_SETTINGS_FILE
+            WebDavSyncPaths.BIRTHDAY_REMINDER_SETTINGS_FILE,
+            WebDavSyncPaths.PLUGIN_SETTINGS_FILE
         )
     }
 
@@ -726,6 +732,7 @@ class SelfHostSyncEngine(
         }
     }
 
+    /** Runs one text sync with the server: spaces and notes, each list and settings file, then chats and calendar events. */
     private suspend fun runSyncLocked(): SelfHostSyncResult {
         noteRepository.waitUntilDailyNotesAreInAccount()
         _noteSyncProgress.value = SelfHostSyncProgress()
@@ -895,6 +902,9 @@ class SelfHostSyncEngine(
             }
             if (withSyncLock { reconcileBirthdayReminderSettings() } == null) {
                 SelfHostSyncLog.d("TextSync: birthday reminder settings skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
+            }
+            if (withSyncLock { reconcilePluginSettings() } == null) {
+                SelfHostSyncLog.d("TextSync: plugin settings skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
             }
             val chatSessionEntries = withSyncLock { reconcileChatSessions(manifest) } ?: run {
                 SelfHostSyncLog.d("TextSync: chat sessions skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
@@ -1220,6 +1230,14 @@ class SelfHostSyncEngine(
         rowSerializer = BirthdayReminderSettingsEntity.serializer(),
         readLocalRows = { birthdayReminderSettingsRepository.savedSettingsRows() },
         mergeServerRowsIntoThisDevice = { serverRows -> birthdayReminderSettingsRepository.saveIncomingSettings(serverRows) }
+    )
+
+    /** Merges the plugin switches with plugin_settings.json on the server. */
+    private suspend fun reconcilePluginSettings() = reconcileListFile(
+        path = WebDavSyncPaths.PLUGIN_SETTINGS_FILE,
+        rowSerializer = PluginSettingEntity.serializer(),
+        readLocalRows = { pluginSettingsRepository.savedSettingsRows() },
+        mergeServerRowsIntoThisDevice = { serverRows -> pluginSettingsRepository.saveIncomingSettings(serverRows) }
     )
 
     private suspend fun <Row> reconcileListFile(

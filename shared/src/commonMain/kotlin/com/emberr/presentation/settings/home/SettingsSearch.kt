@@ -1,3 +1,4 @@
+// The settings each search can find, and the search results and no-results cards.
 package com.emberr.presentation.settings.home
 
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,11 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
 import com.emberr.presentation.EXPANDED_BOTTOM_BAR_PILL_HEIGHT
 import com.emberr.presentation.home.overview.OverviewSection
+import com.emberr.presentation.settings.plugins.titleResource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.settings_ai_features
 import emberr.shared.generated.resources.settings_app_lock
@@ -106,6 +109,7 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.EDITOR, Res.string.settings_automatic_links)
     addEntries(SettingsSection.HOME_AND_LAYOUT, Res.string.settings_daily_notes, Res.string.settings_daily_quote, Res.string.settings_group_overview)
     OverviewSection.entries.forEach { overviewSection -> addEntries(SettingsSection.HOME_AND_LAYOUT, overviewSection.titleResource) }
+    Plugin.entries.forEach { plugin -> addEntries(SettingsSection.PLUGINS, plugin.titleResource) }
     add(SettingsSearchEntry(Res.string.settings_self_host, SettingsSection.SYNC, Res.drawable.server))
     add(SettingsSearchEntry(Res.string.settings_group_lan_sync, SettingsSection.SYNC, Res.drawable.router2))
     if (isDebugBuild) addEntries(SettingsSection.SYNC, Res.string.settings_emberr_cloud)

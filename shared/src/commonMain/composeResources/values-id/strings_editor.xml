@@ -321,6 +321,10 @@
     <string name="editor_priority_low">Rendah</string>
     <string name="editor_priority_none">Tidak ada</string>
     <string name="editor_high_priority">Prioritas tinggi</string>
+    <string name="editor_in_progress">Sedang dikerjakan</string>
+    <string name="editor_in_progress_with_priority">Sedang dikerjakan, %1$s</string>
+    <string name="editor_task_status_to_do">Belum dikerjakan</string>
+    <string name="editor_task_status_done">Selesai</string>
     <string name="editor_medium_priority">Prioritas sedang</string>
     <string name="editor_low_priority">Prioritas rendah</string>
 </resources>

@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">Non terminé, priorité haute</string>
     <string name="widget_not_done_medium_priority">Non terminé, priorité moyenne</string>
     <string name="widget_not_done_low_priority">Non terminé, priorité basse</string>
+    <string name="widget_in_progress">En cours</string>
+    <string name="widget_in_progress_high_priority">En cours, priorité haute</string>
+    <string name="widget_in_progress_medium_priority">En cours, priorité moyenne</string>
+    <string name="widget_in_progress_low_priority">En cours, priorité basse</string>
     <string name="widget_untitled">Sans titre</string>
     <string name="widget_whats_on_your_mind">À quoi pensez-vous ?</string>
     <string name="widget_jot_it_down">Notez-le</string>

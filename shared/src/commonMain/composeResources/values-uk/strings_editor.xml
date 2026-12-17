@@ -333,6 +333,10 @@
     <string name="editor_priority_low">Низький</string>
     <string name="editor_priority_none">Немає</string>
     <string name="editor_high_priority">Високий пріоритет</string>
+    <string name="editor_in_progress">У роботі</string>
+    <string name="editor_in_progress_with_priority">У роботі, %1$s</string>
+    <string name="editor_task_status_to_do">До виконання</string>
+    <string name="editor_task_status_done">Виконано</string>
     <string name="editor_medium_priority">Середній пріоритет</string>
     <string name="editor_low_priority">Низький пріоритет</string>
 </resources>

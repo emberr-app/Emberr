@@ -79,7 +79,8 @@ sealed interface WidgetElement {
         val highlightColorName: String? = null,
         val highlightedRanges: List<HighlightedRange> = emptyList(),
         val marker: WidgetLineMarker? = null,
-        val checkboxPriority: TaskPriority = TaskPriority.NONE
+        val checkboxPriority: TaskPriority = TaskPriority.NONE,
+        val isInProgress: Boolean = false
     ) : WidgetElement
 
     @Serializable
@@ -118,9 +119,11 @@ private const val maximumFieldsPerRecord = 6
 private const val maximumCharactersPerLabel = 40
 private const val maximumCharactersPerValue = 120
 
+/** Turns a note's blocks into widget lines until the widget's drawing budget runs out; in-progress marks show only when asked. */
 suspend fun buildElementsFromBlocks(
     blocks: List<NoteBlock>,
-    linkedNoteTitles: Map<String, String>
+    linkedNoteTitles: Map<String, String>,
+    showsInProgressMarks: Boolean
 ): List<WidgetElement> {
     val collected = mutableListOf<WidgetElement>()
     var spentRenderCost = 0
@@ -128,7 +131,7 @@ suspend fun buildElementsFromBlocks(
     for (block in blocks.withColumnRowsStacked()) {
         if (block.isDeleted) continue
 
-        for (element in convertBlockToElements(block, linkedNoteTitles)) {
+        for (element in convertBlockToElements(block, linkedNoteTitles, showsInProgressMarks)) {
             val elementCost = estimateRenderCost(element)
             if (spentRenderCost + elementCost > maximumRenderCost) return collected
             collected += element
@@ -145,9 +148,11 @@ private fun estimateRenderCost(element: WidgetElement): Int = when (element) {
     is WidgetElement.Record -> element.fields.size * 2
 }
 
+/** Turns one block into the widget lines that show it. */
 private suspend fun convertBlockToElements(
     block: NoteBlock,
-    linkedNoteTitles: Map<String, String>
+    linkedNoteTitles: Map<String, String>,
+    showsInProgressMarks: Boolean
 ): List<WidgetElement> = when (block) {
     is HeadingBlock -> textLine(
         block = block,
@@ -177,7 +182,8 @@ private suspend fun convertBlockToElements(
         style = WidgetTextStyleName.BODY,
         isStruckThrough = block.isChecked || block.isStrikeThrough,
         marker = if (block.isChecked) WidgetLineMarker.CHECKED_BOX else WidgetLineMarker.UNCHECKED_BOX,
-        checkboxPriority = block.priority
+        checkboxPriority = block.priority,
+        isInProgress = showsInProgressMarks && block.countsAsInProgress
     )
 
     is CodeBlock -> block.code.lines().mapIndexed { index, codeLine ->
@@ -249,7 +255,8 @@ private fun textLine(
     prefix: String = "",
     isStruckThrough: Boolean = block.isStrikeThrough,
     marker: WidgetLineMarker? = null,
-    checkboxPriority: TaskPriority = TaskPriority.NONE
+    checkboxPriority: TaskPriority = TaskPriority.NONE,
+    isInProgress: Boolean = false
 ): List<WidgetElement> {
     val trimmedLine = (prefix + text).trim()
     if (trimmedLine.isBlank()) return emptyList()
@@ -266,7 +273,8 @@ private fun textLine(
             highlightColorName = block.highlightColorNameOrNull(),
             highlightedRanges = highlightedRangesIn(block, prefix, text, renderedText),
             marker = marker,
-            checkboxPriority = checkboxPriority
+            checkboxPriority = checkboxPriority,
+            isInProgress = isInProgress
         )
     )
 }

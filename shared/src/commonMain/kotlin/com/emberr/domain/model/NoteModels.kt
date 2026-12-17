@@ -155,6 +155,7 @@ data class QuoteBlock(
     override val updatedAt: Long = 0L
 ) : NoteBlock()
 
+/** A to-do: a checkbox with text, plus its optional date, reminder, repeat, priority and in-progress mark. */
 @Immutable
 @Serializable
 @SerialName("checkbox")
@@ -185,12 +186,28 @@ data class CheckboxBlock(
     val allDay: AllDaySpan? = null,
     val personNoteIds: List<String> = emptyList(),
     val priorityName: String = TaskPriority.NONE.name,
+    val isInProgress: Boolean = false,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L,
     @Transient val isShownFromAnotherNote: Boolean = false
 ) : NoteBlock() {
     val priority: TaskPriority get() = TaskPriority.named(priorityName)
+
+    /** Whether the to-do shows as in progress: marked so and not repeating; a repeating to-do keeps its mark hidden. */
+    val countsAsInProgress: Boolean get() = isInProgress && recurrenceRule == null
+
+    /** This to-do checked or unchecked; checking it ends "in progress", and unchecking it clears its completion time. */
+    fun withChecked(isChecked: Boolean): CheckboxBlock {
+        val shownCompletedAt = if (isChecked) completedAt else null
+        return copy(isChecked = isChecked, isInProgress = isInProgress && !isChecked, completedAt = shownCompletedAt)
+    }
+
+    /** This to-do marked in progress or not started; marking a done to-do in progress unchecks it the same way withChecked does. */
+    fun withInProgress(isInProgress: Boolean): CheckboxBlock {
+        val staysChecked = isChecked && !isInProgress
+        return withChecked(staysChecked).copy(isInProgress = isInProgress)
+    }
 }
 
 @Immutable

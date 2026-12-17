@@ -74,16 +74,17 @@ import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.people.PersonView
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.components.text.shownCategoryName
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.people.PeoplePicker
 import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.presentation.shared.components.people.displayName
-import com.emberr.ui.theme.checkboxBorderColor
 import com.emberr.presentation.shared.editor.blockViews.checkbox.PriorityMarks
 import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
+import com.emberr.presentation.shared.components.tasks.TaskStatusCheckbox
+import com.emberr.presentation.shared.components.tasks.inProgressTodosAreOn
+import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import emberr.shared.generated.resources.calendar_add
 import emberr.shared.generated.resources.calendar_add_a_description
 import emberr.shared.generated.resources.calendar_add_a_link
@@ -239,6 +240,7 @@ fun ItemEditorSheet(
     sourceNoteTitle: String? = null,
     onOpenSourceNote: (() -> Unit)? = null,
     onDoneChange: ((Boolean) -> Unit)? = null,
+    onInProgressChange: ((Boolean) -> Unit)? = null,
     onConvertToEvent: (() -> Unit)? = null
 ) {
     var openPersonNoteId by remember { mutableStateOf<String?>(null) }
@@ -280,6 +282,7 @@ fun ItemEditorSheet(
                     sourceNoteTitle = sourceNoteTitle,
                     onOpenSourceNote = onOpenSourceNote?.let { open -> { closeAnd(open) } },
                     onDoneChange = onDoneChange,
+                    onInProgressChange = onInProgressChange,
                     onConvertToEvent = onConvertToEvent
                 )
             }
@@ -320,6 +323,7 @@ private fun ItemEditorFields(
     sourceNoteTitle: String?,
     onOpenSourceNote: (() -> Unit)?,
     onDoneChange: ((Boolean) -> Unit)?,
+    onInProgressChange: ((Boolean) -> Unit)?,
     onConvertToEvent: (() -> Unit)?
 ) {
     val peopleById = remember(people) { people.associateBy { it.id } }
@@ -337,6 +341,7 @@ private fun ItemEditorFields(
             sourceNoteTitle = sourceNoteTitle,
             onOpenSourceNote = onOpenSourceNote,
             onDoneChange = onDoneChange,
+            onInProgressChange = onInProgressChange,
             onConvertToEvent = onConvertToEvent
         )
         return
@@ -973,37 +978,35 @@ private fun BoxScope.EditorChoiceMenu(
                 onDismissRequest = onDismiss,
                 modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
             ) {
-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    choices.forEach { choice ->
-                        EmberrDesktopMenuOption(
-                            label = choice.label,
-                            subtitle = choice.subtitle,
-                            isSelected = choice.isSelected,
-                            icon = if (choice.dotColor != null) { { ChoiceDot(choice.dotColor) } } else null,
-                            onClick = {
-                                choice.onClick()
+                choices.forEach { choice ->
+                    EmberrDesktopMenuOption(
+                        label = choice.label,
+                        subtitle = choice.subtitle,
+                        isSelected = choice.isSelected,
+                        icon = if (choice.dotColor != null) { { ChoiceDot(choice.dotColor) } } else null,
+                        onClick = {
+                            choice.onClick()
+                            onDismiss()
+                        }
+                    )
+                }
+                if (customTime != null) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                    EmberrDesktopSubmenu(
+                        menuWidthEstimate = DesktopTimePickerMenuWidth,
+                        anchor = { openPicker, _ ->
+                            EmberrDesktopMenuOption(label = customTime.label, onClick = openPicker)
+                        }
+                    ) { isPickerOpen, closePicker ->
+                        MinimalTimePickerDialog(
+                            expanded = isPickerOpen,
+                            initialTimestamp = customTime.initialTimestamp,
+                            onDismiss = closePicker,
+                            onConfirm = { hour, minute ->
+                                customTime.onTimeChosen(hour, minute)
                                 onDismiss()
                             }
                         )
-                    }
-                    if (customTime != null) {
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
-                        EmberrDesktopSubmenu(
-                            menuWidthEstimate = DesktopTimePickerMenuWidth,
-                            anchor = { openPicker, _ ->
-                                EmberrDesktopMenuOption(label = customTime.label, onClick = openPicker)
-                            }
-                        ) { isPickerOpen, closePicker ->
-                            MinimalTimePickerDialog(
-                                expanded = isPickerOpen,
-                                initialTimestamp = customTime.initialTimestamp,
-                                onDismiss = closePicker,
-                                onConfirm = { hour, minute ->
-                                    customTime.onTimeChosen(hour, minute)
-                                    onDismiss()
-                                }
-                            )
-                        }
                     }
                 }
             }
@@ -1044,7 +1047,7 @@ private fun BoxScope.EditorChoiceMenu(
     }
 }
 
-/** The read-only view of an event or task: title, date, time, category, people, repeat, link, location and notes, with a done checkbox and a convert-to-event row for tasks. */
+/** The read-only view of an event or task: title, date, time, category, people, repeat, link, location and notes, with a checkbox whose menu sets to-do, in progress or done, and a convert-to-event row for tasks. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemViewFields(
@@ -1058,6 +1061,7 @@ private fun ItemViewFields(
     sourceNoteTitle: String?,
     onOpenSourceNote: (() -> Unit)?,
     onDoneChange: ((Boolean) -> Unit)?,
+    onInProgressChange: ((Boolean) -> Unit)?,
     onConvertToEvent: (() -> Unit)?
 ) {
     val shownTask = state.original?.takeIf { it.isTask }
@@ -1077,11 +1081,15 @@ private fun ItemViewFields(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (shownTask != null) {
-                EmberrCheckbox(
-                    checked = shownTask.isDone,
+                val canChangeStatus = inProgressTodosAreOn() && onDoneChange != null && onInProgressChange != null &&
+                    shownTask.recurrenceRule == null
+                TaskStatusCheckbox(
+                    isChecked = shownTask.isDone,
+                    isInProgress = showsInProgressMark(shownTask.taskIsInProgress),
+                    priority = shownTask.taskPriority,
+                    canChangeStatus = canChangeStatus,
                     onCheckedChange = onDoneChange,
-                    uncheckedBorderColor = shownTask.taskPriority.checkboxBorderColor(),
-                    contentDescription = shownTask.taskPriority.fullName()
+                    onInProgressChange = onInProgressChange
                 )
             }
             Text(

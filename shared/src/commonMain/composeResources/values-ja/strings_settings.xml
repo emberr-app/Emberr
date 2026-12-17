@@ -139,6 +139,13 @@
     <string name="settings_keyboard_toolbar">キーボードツールバー</string>
     <string name="settings_automatic_links">自動リンク</string>
     <string name="settings_automatic_links_footnote">メモ内のウェブアドレス、メールアドレス、電話番号がリンクになります。</string>
+    <string name="settings_section_plugins">プラグイン</string>
+    <string name="settings_plugin_in_progress_todos">進行中のタスク</string>
+    <string name="settings_plugin_in_progress_todos_footnote">タスクのチェックボックスを長押しまたは右クリックすると、進行中にできます。進行中のタスクは半分塗りつぶされたボックスで表示されます。</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">進行中にしたタスクはすべて、すべてのデバイスで未着手に戻ります。この操作は元に戻せません。</string>
+    <string name="settings_plugin_reset">リセット</string>
+    <string name="settings_plugin_reset_dialog_title">%1$sをリセットしますか？</string>
+    <string name="settings_plugin_reset_failed">プラグインをリセットできませんでした。もう一度お試しください。</string>
 
     <string name="settings_faq">よくある質問</string>
     <string name="settings_send_feedback">フィードバックを送信</string>

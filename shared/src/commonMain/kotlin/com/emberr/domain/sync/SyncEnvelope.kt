@@ -1,8 +1,10 @@
+// The kinds of data and the envelope that carry changes between devices over LAN sync.
 package com.emberr.domain.sync
 
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import kotlinx.serialization.Serializable
 
+/** The kind of data a LAN sync envelope carries; names are sent between devices, so never rename one. */
 @Serializable
 enum class SyncType {
     NOTE,
@@ -25,7 +27,8 @@ enum class SyncType {
     EVENT,
     EVENT_CHANGE,
     INBOX_ITEM_STATE,
-    BIRTHDAY_REMINDER_SETTINGS
+    BIRTHDAY_REMINDER_SETTINGS,
+    PLUGIN_SETTING
 }
 
 // Carries a permanent (Trash "delete forever", or folder delete) note deletion over the LAN

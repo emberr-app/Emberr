@@ -139,6 +139,13 @@
     <string name="settings_keyboard_toolbar">Bilah alat keyboard</string>
     <string name="settings_automatic_links">Tautan otomatis</string>
     <string name="settings_automatic_links_footnote">Alamat web, email, dan nomor telepon di catatan Anda menjadi tautan.</string>
+    <string name="settings_section_plugins">Plugin</string>
+    <string name="settings_plugin_in_progress_todos">Tugas yang sedang dikerjakan</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Tekan lama atau klik kanan kotak centang tugas untuk menandainya sedang dikerjakan. Tugas yang sedang dikerjakan menampilkan kotak yang terisi setengah.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Semua tugas yang ditandai sedang dikerjakan akan kembali menjadi belum dimulai di semua perangkat Anda. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="settings_plugin_reset">Atur ulang</string>
+    <string name="settings_plugin_reset_dialog_title">Atur ulang %1$s?</string>
+    <string name="settings_plugin_reset_failed">Tidak dapat mengatur ulang plugin. Coba lagi.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Kirim Masukan</string>

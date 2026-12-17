@@ -99,7 +99,6 @@ import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.people.PersonView
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.people.PersonOption
@@ -121,8 +120,8 @@ import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.controls.EmberrSelectionPill
 import com.emberr.presentation.shared.components.controls.SelectionPillAction
-import com.emberr.ui.theme.checkboxBorderColor
-import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
+import com.emberr.presentation.shared.components.tasks.TaskStatusCheckbox
+import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -1374,6 +1373,7 @@ private fun DayColumnBody(
                     isTask = item.isTask,
                     isDone = item.isDone,
                     taskPriority = item.taskPriority,
+                    taskIsInProgress = item.taskIsInProgress,
                     height = chipHeight,
                     resizableEdges = resizableEdges,
                     isInResizeMode = item.isSameOccurrenceAs(resizeState.itemInResizeMode),
@@ -1461,6 +1461,7 @@ private fun DayColumnBody(
                 isTask = preview.item.isTask,
                 isDone = preview.item.isDone,
                 taskPriority = preview.item.taskPriority,
+                taskIsInProgress = preview.item.taskIsInProgress,
                 height = maxOf(24.dp, hourHeight * (partOnThisDay.durationMinutes / 60f)),
                 people = peopleShownOnItem(preview.item.personNoteIds, peopleById),
                 modifier = Modifier
@@ -1978,12 +1979,14 @@ internal fun MonthItemRow(
                 )
         )
         if (item.isTask) {
-            EmberrCheckbox(
-                checked = item.isDone,
+            TaskStatusCheckbox(
+                isChecked = item.isDone,
+                isInProgress = showsInProgressMark(item.taskIsInProgress),
+                priority = item.taskPriority,
+                canChangeStatus = false,
                 onCheckedChange = onDoneChange,
-                modifier = Modifier.padding(start = 12.dp),
-                uncheckedBorderColor = item.taskPriority.checkboxBorderColor(),
-                contentDescription = item.taskPriority.fullName()
+                onInProgressChange = null,
+                modifier = Modifier.padding(start = 12.dp)
             )
         }
         Text(

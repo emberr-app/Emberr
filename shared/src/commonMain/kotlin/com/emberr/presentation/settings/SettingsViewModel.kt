@@ -1,3 +1,4 @@
+// Holds the values the settings screen shows and saves the changes the user makes there.
 package com.emberr.presentation.settings
 
 import androidx.lifecycle.ViewModel
@@ -12,6 +13,9 @@ import com.emberr.domain.cloud.api.CloudApiException
 import com.emberr.domain.cloud.api.CloudServerUnreachableException
 import com.emberr.domain.cloud.sync.CloudEraseResult
 import com.emberr.domain.cloud.sync.CloudSyncScheduler
+import com.emberr.domain.plugins.Plugin
+import com.emberr.domain.plugins.PluginDataReset
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.selfhost.sync.SelfHostConnectionState
 import com.emberr.domain.selfhost.sync.SelfHostSyncNetwork
 import com.emberr.domain.selfhost.sync.SelfHostSyncScheduler
@@ -22,13 +26,16 @@ import com.emberr.domain.util.system.eraseAllAppData
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.presentation.home.overview.OverviewSection
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.settings_ai_purge_failed
 import emberr.shared.generated.resources.settings_ai_purge_files_left
@@ -41,8 +48,10 @@ import emberr.shared.generated.resources.settings_erase_cloud_server_unreachable
 import emberr.shared.generated.resources.settings_erase_cloud_signed_out
 import emberr.shared.generated.resources.settings_erase_cloud_something_went_wrong
 import emberr.shared.generated.resources.settings_erase_cloud_too_many_tries
+import emberr.shared.generated.resources.settings_plugin_reset_failed
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.StringResource
 import com.emberr.presentation.settings.appearance.showInterfaceScaleToast
 
 class SettingsViewModel(
@@ -55,7 +64,9 @@ class SettingsViewModel(
     private val syncNetworkRule: SyncNetworkRule,
     private val selfHostConnectionState: SelfHostConnectionState,
     private val selfHostSyncScheduler: SelfHostSyncScheduler,
-    private val cloudSyncScheduler: Lazy<CloudSyncScheduler>
+    private val cloudSyncScheduler: Lazy<CloudSyncScheduler>,
+    private val pluginSettingsRepository: PluginSettingsRepository,
+    private val pluginDataReset: PluginDataReset
 ) : ViewModel() {
 
     val spaces: StateFlow<List<SpaceEntity>> = spaceRepository.observeSpaces().stateIn(
@@ -328,6 +339,36 @@ class SettingsViewModel(
 
     fun setAutomaticLinksEnabled(enabled: Boolean) {
         settingsManager.saveAutomaticLinksEnabled(enabled)
+    }
+
+    val enabledPlugins: StateFlow<Set<Plugin>> = pluginSettingsRepository.enabledPlugins
+
+    /** Turns a plugin on or off; the switch syncs to the user's other devices. */
+    fun setPluginEnabled(plugin: Plugin, isEnabled: Boolean) {
+        launchPluginChangeOnAppScope(failureMessage = null) { pluginSettingsRepository.saveEnabled(plugin, isEnabled) }
+    }
+
+    /** Clears what one plugin saved on every device; its switch stays as it is, and a toast says so when the reset fails. */
+    fun resetPlugin(plugin: Plugin) {
+        launchPluginChangeOnAppScope(failureMessage = Res.string.settings_plugin_reset_failed) { pluginDataReset.reset(plugin) }
+    }
+
+    /** Runs a plugin change that outlives the Settings screen, and shows failureMessage as a toast if the change fails. */
+    private fun launchPluginChangeOnAppScope(failureMessage: StringResource?, change: suspend () -> Unit) {
+        // Runs the change on the app scope, so leaving Settings right away doesn't stop it halfway.
+        appScope.launch {
+            try {
+                change()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (e: Exception) {
+                e.printStackTrace()
+                if (failureMessage != null) {
+                    val message = getString(failureMessage)
+                    withContext(Dispatchers.Main) { showNativeToast(message) }
+                }
+            }
+        }
     }
 
     val hiddenOverviewSections: StateFlow<Set<String>> = settingsManager.hiddenOverviewSectionsFlow.stateIn(

@@ -1,3 +1,4 @@
+// The settings screen: its home list of pages and the page the user opened.
 package com.emberr.presentation.settings
 
 import androidx.compose.animation.AnimatedContent
@@ -128,6 +129,7 @@ import com.emberr.presentation.settings.data.EraseCloudDataDialog
 import com.emberr.presentation.settings.data.ExportSpacesSheet
 import com.emberr.presentation.settings.data.backupDayLabel
 import com.emberr.presentation.settings.editor.EditorSettingsSection
+import com.emberr.presentation.settings.plugins.PluginSettingsSection
 import com.emberr.presentation.settings.general.AppUpdateSettingsSection
 import com.emberr.presentation.settings.general.GeneralSettingsSection
 import com.emberr.presentation.settings.general.RemindersSettingsSection
@@ -278,6 +280,7 @@ fun SettingsScreen(
     val micButtonVisible by viewModel.micButtonVisible.collectAsState()
     val dailyQuoteVisible by viewModel.dailyQuoteVisible.collectAsState()
     val automaticLinksEnabled by viewModel.automaticLinksEnabled.collectAsState()
+    val enabledPlugins by viewModel.enabledPlugins.collectAsState()
     val hiddenOverviewSections by viewModel.hiddenOverviewSections.collectAsState()
     val customWindowFrameEnabled by viewModel.customWindowFrameEnabled.collectAsState()
     val autoHideTitleBar by viewModel.autoHideTitleBar.collectAsState()
@@ -483,6 +486,12 @@ fun SettingsScreen(
                     onPanelBorderWidthChange = viewModel::setPanelBorderWidth
                 )
             }
+
+            SettingsSection.PLUGINS -> PluginSettingsSection(
+                enabledPlugins = enabledPlugins,
+                onPluginEnabledChange = viewModel::setPluginEnabled,
+                onResetPlugin = viewModel::resetPlugin
+            )
 
             SettingsSection.SYNC -> SyncSettingsSection(
                 shownSyncMethod = shownSyncMethod,

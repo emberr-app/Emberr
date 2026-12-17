@@ -63,9 +63,8 @@ import com.emberr.domain.calendar.lastShownDate
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
-import com.emberr.ui.theme.checkboxBorderColor
-import com.emberr.presentation.shared.editor.blockViews.checkbox.fullName
+import com.emberr.presentation.shared.components.tasks.TaskStatusCheckbox
+import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
@@ -550,13 +549,15 @@ private fun AllDayBarLook(
     ) {
         Row(modifier = Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (item.isTask && showsCheckbox) {
-                EmberrCheckbox(
-                    checked = item.isDone,
+                TaskStatusCheckbox(
+                    isChecked = item.isDone,
+                    isInProgress = showsInProgressMark(item.taskIsInProgress),
+                    priority = item.taskPriority,
+                    canChangeStatus = false,
                     onCheckedChange = onDoneChange,
+                    onInProgressChange = null,
                     modifier = Modifier.padding(end = 4.dp),
-                    checkboxSize = AllDayBarCheckboxSize,
-                    uncheckedBorderColor = item.taskPriority.checkboxBorderColor(),
-                    contentDescription = item.taskPriority.fullName()
+                    checkboxSize = AllDayBarCheckboxSize
                 )
             }
             Text(

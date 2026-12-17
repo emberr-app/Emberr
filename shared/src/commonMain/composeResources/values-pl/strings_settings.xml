@@ -142,6 +142,13 @@
     <string name="settings_keyboard_toolbar">Pasek narzędzi klawiatury</string>
     <string name="settings_automatic_links">Automatyczne linki</string>
     <string name="settings_automatic_links_footnote">Adresy stron, e-maile i numery telefonów w Twoich notatkach stają się linkami.</string>
+    <string name="settings_section_plugins">Wtyczki</string>
+    <string name="settings_plugin_in_progress_todos">Zadania w toku</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Przytrzymaj pole zadania lub kliknij je prawym przyciskiem, aby oznaczyć je jako w toku. Zadania w toku mają pole wypełnione do połowy.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Wszystkie zadania oznaczone jako w toku wrócą do stanu nierozpoczętych na wszystkich Twoich urządzeniach. Tego nie można cofnąć.</string>
+    <string name="settings_plugin_reset">Resetuj</string>
+    <string name="settings_plugin_reset_dialog_title">Zresetować „%1$s”?</string>
+    <string name="settings_plugin_reset_failed">Nie udało się zresetować wtyczki. Spróbuj ponownie.</string>
 
     <string name="settings_faq">Często zadawane pytania</string>
     <string name="settings_send_feedback">Wyślij opinię</string>

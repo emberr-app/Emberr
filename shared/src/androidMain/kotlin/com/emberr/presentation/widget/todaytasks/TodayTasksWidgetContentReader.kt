@@ -2,9 +2,11 @@
 package com.emberr.presentation.widget.todaytasks
 
 import com.emberr.data.local.room.entity.CalendarTaskEntity
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.presentation.widget.WidgetClockFormat
 import com.emberr.presentation.widget.WidgetLog
+import com.emberr.presentation.widget.plugins.inProgressTodosAreOnForWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -30,6 +32,7 @@ private const val minutesPerHour = 60
 /** Builds the Today's tasks widget's date heading, done count and rows. */
 class TodayTasksWidgetContentReader(
     private val calendarTaskRepository: CalendarTaskRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository,
     private val clockFormat: WidgetClockFormat
 ) {
 
@@ -46,7 +49,7 @@ class TodayTasksWidgetContentReader(
 
         TodayTasksWidgetContent(
             dateLabel = formatMonthAndDay(today),
-            rows = buildRows(tasks, System.currentTimeMillis()),
+            rows = buildRows(tasks, System.currentTimeMillis(), pluginSettingsRepository.inProgressTodosAreOnForWidget()),
             weekdayLabel = weekdayName(today.dayOfWeek),
             doneCount = tasks.count { task -> task.isChecked },
             totalCount = tasks.size
@@ -54,7 +57,7 @@ class TodayTasksWidgetContentReader(
     }
 
     /** Turns to-dos into rows: open ones first, then by time and title, with an overdue label for missed times. */
-    private suspend fun buildRows(tasks: List<CalendarTaskEntity>, now: Long): List<TodayTaskRow> {
+    private suspend fun buildRows(tasks: List<CalendarTaskEntity>, now: Long, showsInProgress: Boolean): List<TodayTaskRow> {
         val untitledTaskTitle = getString(Res.string.widgets_untitled_task)
         return tasks
             .sortedWith(
@@ -80,7 +83,8 @@ class TodayTasksWidgetContentReader(
                         else -> clockFormat.clockTimeOf(scheduledAt)
                     },
                     isOverdue = isOverdue,
-                    priority = task.priority
+                    priority = task.priority,
+                    isInProgress = showsInProgress && task.isInProgress
                 )
             }
     }

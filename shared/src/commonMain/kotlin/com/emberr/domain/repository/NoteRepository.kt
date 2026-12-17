@@ -1,3 +1,4 @@
+// What the app can ask of the store that holds notes, daily pages and their blocks.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
@@ -87,6 +88,9 @@ interface NoteRepository {
     suspend fun shareWatchStateWithOtherNotes(spaceId: String, titleKey: String, state: WatchState, blockIdsAlreadyChanged: Set<String>)
     suspend fun deleteNote(noteId: String, filePath: String)
     suspend fun deleteAllContentInSpace(spaceId: String)
+
+    /** Clears the in-progress mark from every to-do in every note, on this device and, through sync, on the others. */
+    suspend fun clearInProgressMarks()
 
     // Hard-deletes the local Room row/blocks/index only, with no tombstone insert and no sync
     // trigger - used by SelfHostSyncEngine to apply a tombstone it received from another device,

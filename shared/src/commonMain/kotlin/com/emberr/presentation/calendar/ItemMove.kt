@@ -295,6 +295,7 @@ fun FloatingMovedItemCard(tracker: ItemMoveTracker, categories: List<CalendarCat
         isDone = move.item.isDone,
         isTask = move.item.isTask,
         taskPriority = move.item.taskPriority,
+        taskIsInProgress = move.item.taskIsInProgress,
         height = with(density) { move.cardSize.height.toDp() },
         people = peopleShownOnItem(move.item.personNoteIds, peopleById),
         modifier = Modifier
