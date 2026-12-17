@@ -1511,6 +1511,7 @@ fun EditorScreen(
     }
 }
 
+/** Wraps a block so hovering it on desktop shows its + and drag buttons. */
 @Composable
 private fun MovableBlockFrame(
     blockId: String,
