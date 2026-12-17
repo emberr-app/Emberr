@@ -1,3 +1,4 @@
+// The desktop slash menu's sections and the anchor its popups open from.
 package com.emberr.presentation.shared.editor.slash
 
 import androidx.compose.foundation.layout.Box
@@ -28,10 +29,11 @@ import com.emberr.presentation.shared.editor.formatting.HighlightFormatName
 
 private val formatsChosenWithColorCircles = setOf(HighlightFormatName, ColorPickerFormatName)
 
+/** Remembers the slash menu's sections for this block, rebuilt only when the query or what may be inserted here changes. */
 @Composable
 internal fun rememberSlashMenuSections(
     isSlashMenuActiveHere: Boolean,
-    canInsertColumns: Boolean,
+    mostColumnsInsertable: Int,
     slashQuery: String,
     customProperties: List<CustomPropertyEntity>,
     actions: EditorActions,
@@ -41,7 +43,7 @@ internal fun rememberSlashMenuSections(
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
     val isEditingTemplate = LocalIsEditingTemplate.current
     val slashMenuLabels = rememberSlashMenuLabels()
-    return remember(slashQuery, isSlashMenuActiveHere, canInsertColumns, customProperties, usesTwentyFourHourClock, isEditingTemplate, slashMenuLabels) {
+    return remember(slashQuery, isSlashMenuActiveHere, mostColumnsInsertable, customProperties, usesTwentyFourHourClock, isEditingTemplate, slashMenuLabels) {
         if (isSlashMenuActiveHere) {
             filteredSlashMenuSections(
                 labels = slashMenuLabels,
@@ -62,7 +64,8 @@ internal fun rememberSlashMenuSections(
                 usesTwentyFourHourClock = usesTwentyFourHourClock,
                 customProperties = customProperties,
                 insertsTemplatePlaceholders = isEditingTemplate,
-                onInsertColumns = if (canInsertColumns) actions::onInsertColumns else null
+                mostColumnsToInsert = mostColumnsInsertable,
+                onInsertColumns = actions::onInsertColumns
             )
         } else {
             emptyList()

@@ -44,7 +44,10 @@ class ColumnRowItem(
     override val shownBlocks: List<ShownBlock> = columns.flatMap { it.shownBlocks }
 }
 
-class DrawnColumn(val id: String, val weight: Float, val shownBlocks: List<ShownBlock>)
+/** One drawn column: its blocks and inner rows in order, with every block inside them in shownBlocks. */
+class DrawnColumn(val id: String, val weight: Float, val items: List<EditorListItem>) {
+    val shownBlocks: List<ShownBlock> = items.flatMap { it.shownBlocks }
+}
 
 class EditorListItems(val items: List<EditorListItem>) {
     val itemIndexByKey: Map<String, Int> = items.withIndex().associate { (itemIndex, item) -> item.key to itemIndex }
@@ -60,18 +63,31 @@ class CalloutSelectionTint(
     val idsOfBlocksInsideATintedCallout: Set<String>
 )
 
+/** Works out which blocks draw a selected callout's tint themselves and which sit inside a tint drawn by a row around them. */
 fun calloutSelectionTintOf(listItems: EditorListItems, idsShownAsSelected: Set<String>): CalloutSelectionTint {
     fun List<CalloutFrame>.hasSelectedCallout() = any { it.calloutBlockId in idsShownAsSelected }
     val idsDrawingTheTint = HashSet<String>()
     val idsInsideATintedCallout = HashSet<String>()
-    listItems.items.forEach { item ->
-        val wholeRowIsTinted = item is ColumnRowItem && item.look.calloutFrames.hasSelectedCallout()
-        item.shownBlocks.forEach { shownBlock ->
-            val ownCalloutIsTinted = shownBlock.look.calloutFrames.hasSelectedCallout()
-            if (ownCalloutIsTinted && !wholeRowIsTinted) idsDrawingTheTint += shownBlock.block.id
-            if (ownCalloutIsTinted || wholeRowIsTinted) idsInsideATintedCallout += shownBlock.block.id
+
+    /** Sorts the blocks of these items, going into each row's columns; a tinted row tints everything inside it. */
+    fun addTintsOf(items: List<EditorListItem>, isInsideATintedRow: Boolean) {
+        items.forEach { item ->
+            when (item) {
+                is SingleBlockItem -> {
+                    val shownBlock = item.shownBlock
+                    val ownCalloutIsTinted = shownBlock.look.calloutFrames.hasSelectedCallout()
+                    if (ownCalloutIsTinted && !isInsideATintedRow) idsDrawingTheTint += shownBlock.block.id
+                    if (ownCalloutIsTinted || isInsideATintedRow) idsInsideATintedCallout += shownBlock.block.id
+                }
+                is ColumnRowItem -> {
+                    val rowIsTinted = isInsideATintedRow || item.look.calloutFrames.hasSelectedCallout()
+                    item.columns.forEach { column -> addTintsOf(column.items, rowIsTinted) }
+                }
+            }
         }
     }
+
+    addTintsOf(listItems.items, isInsideATintedRow = false)
     return CalloutSelectionTint(idsDrawingTheTint, idsInsideATintedCallout)
 }
 
@@ -81,41 +97,57 @@ fun editorListItemsOf(
     blocksWithColumnIndentsHidden: List<NoteBlock>,
     rowsDrawnSideBySide: List<ColumnRow>
 ): EditorListItems {
-    val groups = shownBlockGroupsOf(shownBlocks, rowsDrawnSideBySide)
-    val blocksUsedForOuterLooks = groups.map { group -> group.blockUsedForOuterLook(blocksWithColumnIndentsHidden) }
-    val outerLooks = blockLooksOf(blocksUsedForOuterLooks)
-    val items = groups.mapIndexedNotNull { groupIndex, group ->
-        if (isHiddenCalloutBoxRow(blocksUsedForOuterLooks, groupIndex)) return@mapIndexedNotNull null
-        when (group) {
-            is OneShownBlock -> SingleBlockItem(ShownBlock(group.index, shownBlocks[group.index], outerLooks[groupIndex]))
-            is ShownColumnRow -> ColumnRowItem(group.row, outerLooks[groupIndex], drawnColumnsOf(group, shownBlocks))
-        }
+    val items = listItemsOf(shownBlocks, shownBlocks.indices.toList(), rowsDrawnSideBySide, baseIndentationLevel = 0) { index ->
+        blocksWithColumnIndentsHidden[index]
     }
     return EditorListItems(items)
 }
 
-private sealed interface ShownBlockGroup {
-    fun blockUsedForOuterLook(blocksWithColumnIndentsHidden: List<NoteBlock>): NoteBlock
+/** Groups these shown blocks into single blocks and rows and works out how each looks, measuring indents from the base level. */
+private fun listItemsOf(
+    shownBlocks: List<NoteBlock>,
+    shownIndices: List<Int>,
+    rows: List<ColumnRow>,
+    baseIndentationLevel: Int,
+    blockAtItsIndent: (index: Int) -> NoteBlock
+): List<EditorListItem> {
+    val groups = shownBlockGroupsOf(shownBlocks, shownIndices, rows)
+    val blocksUsedForLooks = groups.map { group ->
+        when (group) {
+            is OneShownBlock -> blockAtItsIndent(group.index)
+            is ShownColumnRow -> ColumnsBlock(id = group.row.id, indentationLevel = group.row.indentationLevel - baseIndentationLevel)
+        }
+    }
+    val looks = blockLooksOf(blocksUsedForLooks)
+    return groups.mapIndexedNotNull { groupIndex, group ->
+        if (isHiddenCalloutBoxRow(blocksUsedForLooks, groupIndex)) return@mapIndexedNotNull null
+        when (group) {
+            is OneShownBlock -> SingleBlockItem(ShownBlock(group.index, shownBlocks[group.index], looks[groupIndex]))
+            is ShownColumnRow -> ColumnRowItem(group.row, looks[groupIndex], drawnColumnsOf(group, shownBlocks))
+        }
+    }
 }
 
-private class OneShownBlock(val index: Int) : ShownBlockGroup {
-    override fun blockUsedForOuterLook(blocksWithColumnIndentsHidden: List<NoteBlock>) = blocksWithColumnIndentsHidden[index]
-}
+/** A run of shown blocks that becomes one list item: a single block or a whole row. */
+private sealed interface ShownBlockGroup
 
+/** A shown block drawn on its own, by its index in the shown blocks. */
+private class OneShownBlock(val index: Int) : ShownBlockGroup
+
+/** A row drawn side by side, collecting the indices of the shown blocks in each of its columns. */
 private class ShownColumnRow(val row: ColumnRow) : ShownBlockGroup {
     val shownIndicesByColumn: List<MutableList<Int>> = row.columns.map { mutableListOf() }
 
+    /** Puts the shown block at this index into the column at this position. */
     fun addShownBlock(index: Int, columnIndex: Int) {
         shownIndicesByColumn[columnIndex].add(index)
     }
-
-    override fun blockUsedForOuterLook(blocksWithColumnIndentsHidden: List<NoteBlock>) =
-        ColumnsBlock(id = row.id, indentationLevel = row.indentationLevel)
 }
 
 private class PlaceInRow(val row: ColumnRow, val columnIndex: Int)
 
-private fun shownBlockGroupsOf(shownBlocks: List<NoteBlock>, rows: List<ColumnRow>): List<ShownBlockGroup> {
+/** Splits the shown blocks at these indices into single blocks and the rows they belong to, in order. */
+private fun shownBlockGroupsOf(shownBlocks: List<NoteBlock>, shownIndices: List<Int>, rows: List<ColumnRow>): List<ShownBlockGroup> {
     val placeOfBlockId = HashMap<String, PlaceInRow>()
     rows.forEach { row ->
         row.columns.forEachIndexed { columnIndex, column ->
@@ -124,7 +156,8 @@ private fun shownBlockGroupsOf(shownBlocks: List<NoteBlock>, rows: List<ColumnRo
     }
     val groups = mutableListOf<ShownBlockGroup>()
     val idsOfRowsAlreadyStarted = HashSet<String>()
-    shownBlocks.forEachIndexed { index, block ->
+    shownIndices.forEach { index ->
+        val block = shownBlocks[index]
         val place = placeOfBlockId[block.id]
         val rowOfPreviousGroup = groups.lastOrNull() as? ShownColumnRow
         when {
@@ -137,20 +170,16 @@ private fun shownBlockGroupsOf(shownBlocks: List<NoteBlock>, rows: List<ColumnRo
     return groups
 }
 
-/** Builds the columns of a row, leaving out Callout 2 rows whose first block is drawn beside their icon. */
+/** Builds the columns of a row, with each column's blocks and inner rows measured from the column's own indent. */
 private fun drawnColumnsOf(group: ShownColumnRow, shownBlocks: List<NoteBlock>): List<DrawnColumn> {
     val weights = weightsOfWidthShares(group.row.columns.map { it.widthShare })
     return group.row.columns.mapIndexed { columnIndex, column ->
-        val shownIndices = group.shownIndicesByColumn[columnIndex]
-        val blocksAtTheirIndentInColumn = shownIndices.map { index ->
+        val baseIndentationLevel = column.baseIndentationLevel
+        val items = listItemsOf(shownBlocks, group.shownIndicesByColumn[columnIndex], column.innerRows, baseIndentationLevel) { index ->
             val block = shownBlocks[index]
-            block.withIndentationLevel((block.indentationLevel - column.baseIndentationLevel).coerceAtLeast(0))
+            block.withIndentationLevel((block.indentationLevel - baseIndentationLevel).coerceAtLeast(0))
         }
-        val looks = blockLooksOf(blocksAtTheirIndentInColumn)
-        val shownBlocksInColumn = shownIndices.mapIndexedNotNull { position, index ->
-            if (isHiddenCalloutBoxRow(blocksAtTheirIndentInColumn, position)) null else ShownBlock(index, shownBlocks[index], looks[position])
-        }
-        DrawnColumn(id = column.id, weight = weights[columnIndex], shownBlocks = shownBlocksInColumn)
+        DrawnColumn(id = column.id, weight = weights[columnIndex], items = items)
     }
 }
 

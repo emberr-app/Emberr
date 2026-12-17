@@ -312,12 +312,7 @@ fun EditorScreen(
     val previousTextMap = remember { mutableMapOf<String, String>() }
     val customProperties = rememberCustomProperties()
     val slashMenuLabels = rememberSlashMenuLabels()
-    val slashMenuSearchTexts = remember(customProperties, slashMenuLabels) {
-        buildSlashMenuSearchTexts(slashMenuLabels, customProperties, showsColumnItems = false)
-    }
-    val slashMenuSearchTextsWithColumns = remember(customProperties, slashMenuLabels) {
-        buildSlashMenuSearchTexts(slashMenuLabels, customProperties, showsColumnItems = true)
-    }
+    val slashMenuSearchTextsByMostColumns = remember(customProperties, slashMenuLabels) { HashMap<Int, List<String>>() }
 
     val isScrolled by remember {
         derivedStateOf {
@@ -512,8 +507,10 @@ fun EditorScreen(
                 val textAfterSlash = if (opensASlashCommand) text.substring(lastSlashIndex + 1) else ""
 
                 if (opensASlashCommand) {
-                    val menuShowsColumnItems = isDesktopPlatform && actions.canInsertColumnsAt(id)
-                    val searchTexts = if (menuShowsColumnItems) slashMenuSearchTextsWithColumns else slashMenuSearchTexts
+                    val mostColumnsHere = if (isDesktopPlatform) actions.mostColumnsInsertableAt(id) else 0
+                    val searchTexts = slashMenuSearchTextsByMostColumns.getOrPut(mostColumnsHere) {
+                        buildSlashMenuSearchTexts(slashMenuLabels, customProperties, mostColumnsShown = mostColumnsHere)
+                    }
                     if (!slashQueryCanStillMatch(textAfterSlash, searchTexts)) {
                         isSlashKilled = true
                     } else if (textWasDeleted) {
@@ -1186,6 +1183,35 @@ fun EditorScreen(
                 }
             }
         }
+        /** Draws a row of columns inside its callout boxes, drawing any inner row in its columns the same way. */
+        @Composable
+        fun ColumnRowItemView(item: ColumnRowItem, modifier: Modifier) {
+            val calloutFrames = item.look.calloutFrames
+            Box(
+                modifier = modifier
+                    .drawSelectionTintAcrossRow(
+                        isTinted = calloutFrames.any { it.calloutBlockId in idsShownAsSelected },
+                        tint = selectionTint
+                    )
+                    .drawCalloutFrames(calloutFrames, MaterialTheme.colorScheme.surface, LocalAppIsDark.current)
+            ) {
+                BlockWithCalloutBoxIcons(calloutFrames, onIconChange = { boxId, icon -> latestWrappedActions.onSetCalloutBoxIcon(boxId, icon) }) {
+                    CompositionLocalProvider(LocalIsInsideCallout provides (LocalIsInsideCallout.current || calloutFrames.isNotEmpty())) {
+                        ColumnRowView(
+                            item = item,
+                            dragState = blockDragState,
+                            onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
+                            modifier = Modifier
+                                .calloutContentPadding(calloutFrames)
+                                .padding(start = BlockIndentStep * item.look.displayedIndentationLevel),
+                            innerRowView = { innerRow -> ColumnRowItemView(item = innerRow, modifier = Modifier.fillMaxWidth()) }
+                        ) { shownBlock ->
+                            ShownBlockView(shownBlock = shownBlock, modifier = Modifier.fillMaxWidth(), isInsideColumnRow = true)
+                        }
+                    }
+                }
+            }
+        }
         val stopTypingOnEmptySpaceTap: () -> Unit = {
             focusManager.clearFocus()
             keyboardController?.hide()
@@ -1346,32 +1372,13 @@ fun EditorScreen(
                                 isInsideColumnRow = false
                             )
                         }
-                        is ColumnRowItem -> Box(
+                        is ColumnRowItem -> ColumnRowItemView(
+                            item = item,
                             modifier = Modifier
                                 .centeredWithMaxWidth(contentMaxWidth)
                                 .fillMaxWidth()
                                 .padding(horizontal = extraBlockSidePadding)
-                                .drawSelectionTintAcrossRow(
-                                    isTinted = item.look.calloutFrames.any { it.calloutBlockId in idsShownAsSelected },
-                                    tint = selectionTint
-                                )
-                                .drawCalloutFrames(item.look.calloutFrames, MaterialTheme.colorScheme.surface, LocalAppIsDark.current)
-                        ) {
-                            BlockWithCalloutBoxIcons(item.look.calloutFrames, onIconChange = { boxId, icon -> latestWrappedActions.onSetCalloutBoxIcon(boxId, icon) }) {
-                                CompositionLocalProvider(LocalIsInsideCallout provides item.look.calloutFrames.isNotEmpty()) {
-                                    ColumnRowView(
-                                        item = item,
-                                        dragState = blockDragState,
-                                        onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
-                                        modifier = Modifier
-                                            .calloutContentPadding(item.look.calloutFrames)
-                                            .padding(start = BlockIndentStep * item.look.displayedIndentationLevel)
-                                    ) { shownBlock ->
-                                        ShownBlockView(shownBlock = shownBlock, modifier = Modifier.fillMaxWidth(), isInsideColumnRow = true)
-                                    }
-                                }
-                            }
-                        }
+                        )
                     }
                 }
                 if (blocks.isNotEmpty()) {

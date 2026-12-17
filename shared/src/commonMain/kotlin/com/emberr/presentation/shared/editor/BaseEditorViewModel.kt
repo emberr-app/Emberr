@@ -68,6 +68,7 @@ import com.emberr.domain.model.calloutBoxRightAbove
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.model.descendantIndexRangeOf
 import com.emberr.domain.model.liveDescendantIndicesOf
+import com.emberr.domain.model.maximumColumnsOfRowPlacedAt
 import com.emberr.domain.model.selectionIdOfBlock
 import com.emberr.domain.model.topRowBlockIdOfCalloutBox
 import com.emberr.domain.model.withBlocksWrappedInCalloutBoxes
@@ -3004,7 +3005,13 @@ abstract class BaseEditorViewModel(
         }
     }
 
-    fun canInsertColumnsAt(blockId: String): Boolean = !_blocks.value.isInsideAColumn(blockId)
+    /** How many columns a row made from the slash menu at this block may have; 0 when no row may go there. */
+    fun mostColumnsInsertableAt(blockId: String): Int {
+        val blocks = _blocks.value
+        val blockIndex = blocks.indexOfFirst { it.id == blockId && !it.isDeleted }
+        if (blockIndex == -1) return 0
+        return blocks.maximumColumnsOfRowPlacedAt(blockIndex, blocks[blockIndex].indentationLevel) ?: 0
+    }
 
     fun insertColumns(columnCount: Int) {
         val focusedBlockId = currentlyFocusedBlockId ?: return

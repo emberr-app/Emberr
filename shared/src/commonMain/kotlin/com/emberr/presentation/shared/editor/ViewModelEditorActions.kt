@@ -96,7 +96,7 @@ abstract class ViewModelEditorActions(
     }
     override fun onDocumentPicked(id: String, uri: String) = editorViewModel.handleDocumentPicked(id, uri)
     override fun onAddBlankBlock() = editorViewModel.addBlankBlockBelowFocused()
-    override fun canInsertColumnsAt(blockId: String) = editorViewModel.canInsertColumnsAt(blockId)
+    override fun mostColumnsInsertableAt(blockId: String) = editorViewModel.mostColumnsInsertableAt(blockId)
     override fun onInsertColumns(columnCount: Int) = editorViewModel.insertColumns(columnCount)
     override fun onInsertLinkedNoteBlock(noteId: String) =
         editorViewModel.insertNewMediaBlock("linked_note", linkedNoteId = noteId)
