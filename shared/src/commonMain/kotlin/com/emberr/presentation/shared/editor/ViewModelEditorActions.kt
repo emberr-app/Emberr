@@ -35,6 +35,8 @@ abstract class ViewModelEditorActions(
     override fun onUpdateText(id: String, text: String) = editorViewModel.updateBlockText(id, text)
     override fun onToggleCheckbox(id: String, checked: Boolean) = editorViewModel.toggleCheckbox(id, checked)
     override fun onToggleExpand(id: String) = editorViewModel.toggleFoldedState(id)
+    override fun onStartTypingInCalloutBox(boxId: String) = editorViewModel.startTypingInCalloutBox(boxId)
+    override fun onSetCalloutBoxIcon(boxId: String, icon: String?) = editorViewModel.setCalloutBoxIcon(boxId, icon)
     override fun onFocusBlock(id: String) = editorViewModel.setFocusedBlock(id)
     override fun onChangeBlockType(type: String) = editorViewModel.changeFocusedBlockType(type)
     override fun onToggleFormat(format: String) = editorViewModel.toggleFormat(format)

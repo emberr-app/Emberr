@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">トグルリスト</string>
     <string name="editor_block_quote">引用</string>
     <string name="editor_block_callout">コールアウト</string>
+    <string name="editor_block_callout_2">コールアウト 2</string>
+    <string name="editor_add_icon">アイコンを追加</string>
     <string name="editor_block_code_block">コードブロック</string>
     <string name="editor_block_voice_note">ボイスメモ</string>
     <string name="editor_block_image">画像</string>

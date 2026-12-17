@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Açılır liste</string>
     <string name="editor_block_quote">Alıntı</string>
     <string name="editor_block_callout">Bilgi kutusu</string>
+    <string name="editor_block_callout_2">Bilgi kutusu 2</string>
+    <string name="editor_add_icon">Simge ekle</string>
     <string name="editor_block_code_block">Kod bloğu</string>
     <string name="editor_block_voice_note">Sesli not</string>
     <string name="editor_block_image">Görsel</string>

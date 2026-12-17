@@ -1,3 +1,4 @@
+// Draws one block row in the editor, with its text field or block view and the controls around it.
 package com.emberr.presentation.shared.editor
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -82,6 +83,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
@@ -277,7 +279,7 @@ fun NoteBlockItem(
         }
     }
 
-    val isTextBased = block !is BookmarkBlock && block !is ImageBlock && block !is DocumentBlock && block !is TableBlock && block !is VoiceBlock && block !is SolidDividerBlock && block !is ThreeDotDividerBlock && block !is LinkedNoteBlock && block !is CanvasBlock && block !is PropertyBlock && block !is DatabaseBlock && block !is MovieBlock && block !is WatchlistBlock && block !is CredentialsBlock && block !is UnknownBlock && block !is ColumnsBlock && block !is ColumnBlock
+    val isTextBased = block !is BookmarkBlock && block !is ImageBlock && block !is DocumentBlock && block !is TableBlock && block !is VoiceBlock && block !is SolidDividerBlock && block !is ThreeDotDividerBlock && block !is LinkedNoteBlock && block !is CanvasBlock && block !is PropertyBlock && block !is DatabaseBlock && block !is MovieBlock && block !is WatchlistBlock && block !is CredentialsBlock && block !is UnknownBlock && block !is ColumnsBlock && block !is ColumnBlock && block !is CalloutBoxBlock
     LaunchedEffect(focusRequest?.nonce) {
         if (focusRequest == null || focusRequest.id != block.id) return@LaunchedEffect
 

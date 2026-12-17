@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Lista expansível</string>
     <string name="editor_block_quote">Citação</string>
     <string name="editor_block_callout">Destaque</string>
+    <string name="editor_block_callout_2">Destaque 2</string>
+    <string name="editor_add_icon">Adicionar ícone</string>
     <string name="editor_block_code_block">Bloco de código</string>
     <string name="editor_block_voice_note">Nota de voz</string>
     <string name="editor_block_image">Imagem</string>

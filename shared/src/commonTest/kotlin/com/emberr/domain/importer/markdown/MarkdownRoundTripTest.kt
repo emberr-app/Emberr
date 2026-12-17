@@ -1,14 +1,17 @@
+// Checks that notes exported to Markdown come back the same when imported.
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
 import com.emberr.domain.model.HeadingBlock
 import com.emberr.domain.model.InlineSpan
 import com.emberr.domain.model.MonthlyRepeatKind
+import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.QuoteBlock
 import com.emberr.domain.model.RecurrenceFrequency
@@ -18,6 +21,7 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.util.export.NoteMarkdownWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -198,4 +202,37 @@ class MarkdownRoundTripTest {
         assertNull(importedReading.url)
         assertEquals(reading.description, importedReading.description)
     }
+
+    @Test
+    fun calloutBoxComesBackFromItsAsideWithItsIconAndTheBlocksInside() {
+        val blocks = listOf(
+            TextBlock(id = "before", text = "Before"),
+            CalloutBoxBlock(id = "box", icon = "💡"),
+            HeadingBlock(id = "title", text = "Groceries", level = 3, indentationLevel = 1),
+            BulletedListBlock(id = "milk", text = "Milk", indentationLevel = 1),
+            CalloutBoxBlock(id = "inner box", indentationLevel = 1),
+            TextBlock(id = "deep", text = "Deep", indentationLevel = 2),
+            BulletedListBlock(id = "item", text = "Item"),
+            CalloutBoxBlock(id = "listed box", icon = "🔥", indentationLevel = 1),
+            TextBlock(id = "under", text = "Under a list", indentationLevel = 2)
+        )
+
+        val exportedMarkdown = NoteMarkdownWriter.writeMarkdown(blocks)
+        val importedBlocks = ImportedNoteConverter.convert("Callout 2.md", exportedMarkdown, NoImportedLinks, now = 1L).blocks
+
+        assertEquals(blocks.map(::describeForAside), importedBlocks.map(::describeForAside))
+    }
+
+    @Test
+    fun notionAsideBecomesCalloutBoxWithTheTextBesideItsIconInside() {
+        val notionMarkdown = "<aside>\n💡 Remember the milk\n\n</aside>\n\nAfter"
+
+        val importedBlocks = ImportedNoteConverter.convert("Notion.md", notionMarkdown, NoImportedLinks, now = 1L).blocks
+
+        assertEquals(listOf("box 💡 at 0", "Remember the milk at 1", "After at 0"), importedBlocks.map(::describeForAside))
+    }
+
+    /** Describes a block by its icon or text and its indentation, the parts an aside must keep. */
+    private fun describeForAside(block: NoteBlock): String =
+        if (block is CalloutBoxBlock) "box ${block.icon} at ${block.indentationLevel}" else "${block.editableTextOrNull()} at ${block.indentationLevel}"
 }

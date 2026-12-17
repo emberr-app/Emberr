@@ -1,3 +1,4 @@
+// The editor's keyboard toolbar and the block and format menus it opens on phones.
 package com.emberr.presentation.shared.editor.toolbar
 
 import androidx.compose.animation.animateContentSize
@@ -87,6 +88,7 @@ import org.jetbrains.compose.resources.stringResource
 
 enum class MobileMenuState { MAIN, SLASH, MENU, MENTION, LINK_TO_NOTE, LINK_TO_CANVAS, LINK_TO_DATABASE }
 
+/** Shows the toolbar above the phone keyboard and the menus its buttons open. */
 @Composable
 fun EditorToolbar(
     modifier: Modifier = Modifier,
@@ -211,14 +213,18 @@ fun EditorToolbar(
             KeyboardToolbarItem.TOGGLE_LIST -> onChangeBlockType("toggle")
             KeyboardToolbarItem.QUOTE -> onChangeBlockType("quote")
             KeyboardToolbarItem.CALLOUT -> onChangeBlockType("callout")
+            KeyboardToolbarItem.CALLOUT_2 -> onChangeBlockType("callout_box")
             KeyboardToolbarItem.CODE -> onChangeBlockType("code")
             KeyboardToolbarItem.VOICE_NOTE -> onChangeBlockType("voice")
             KeyboardToolbarItem.IMAGE -> insertBlockFromToolbar("image")
             KeyboardToolbarItem.DOCUMENT -> insertBlockFromToolbar("document")
             KeyboardToolbarItem.WEB_BOOKMARK -> insertBlockFromToolbar("bookmark")
+            KeyboardToolbarItem.MOVIE_OR_SHOW -> insertBlockFromToolbar("movie")
+            KeyboardToolbarItem.WATCHLIST -> insertBlockFromToolbar("watchlist")
             KeyboardToolbarItem.SIMPLE_TABLE -> insertBlockFromToolbar("table")
             KeyboardToolbarItem.DATABASE -> insertBlockFromToolbar("database")
             KeyboardToolbarItem.CANVAS -> insertBlockFromToolbar("canvas")
+            KeyboardToolbarItem.CREDENTIALS -> insertBlockFromToolbar("credentials")
             KeyboardToolbarItem.LINKED_NOTE -> insertBlockFromToolbar("linked_note")
             KeyboardToolbarItem.LINKED_CANVAS -> insertBlockFromToolbar("linked_canvas")
             KeyboardToolbarItem.LINKED_DATABASE -> insertBlockFromToolbar("linked_database")

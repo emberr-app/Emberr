@@ -1,6 +1,8 @@
+// Works out where dragged blocks land and builds the block list after a drop.
 package com.emberr.presentation.shared.editor.move
 
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
@@ -352,8 +354,9 @@ private fun indexRightBelow(afterBlockId: String?, blocks: List<NoteBlock>): Int
 private fun List<NoteBlock>.firstShownBlockBelow(gap: GapInArea): NoteBlock? =
     subList(gap.insertIndex, gap.areaEndIndex).firstOrNull { it.isShownInEditor() }
 
+/** Whether a block dropped right below this one goes inside it as its first block. */
 private fun NoteBlock.isOpenToggleOrCallout(): Boolean =
-    (this is ToggleBlock && isExpanded) || (this is CalloutBlock && showsBody)
+    (this is ToggleBlock && isExpanded) || (this is CalloutBlock && showsBody) || this is CalloutBoxBlock
 
 private fun NoteBlock.isShownInEditor(): Boolean =
     !isDeleted && this !is PersonDetailBlock && !isColumnMarker()

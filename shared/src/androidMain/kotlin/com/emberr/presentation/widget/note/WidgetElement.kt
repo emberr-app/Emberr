@@ -4,6 +4,7 @@ package com.emberr.presentation.widget.note
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
@@ -235,7 +236,7 @@ private suspend fun convertBlockToElements(
 
     is PersonDetailBlock -> emptyList()
 
-    is ColumnsBlock, is ColumnBlock -> emptyList()
+    is ColumnsBlock, is ColumnBlock, is CalloutBoxBlock -> emptyList()
 
     is UnknownBlock -> textLine(block, getString(Res.string.widgets_needs_newer_version), WidgetTextStyleName.SUBTLE)
 }

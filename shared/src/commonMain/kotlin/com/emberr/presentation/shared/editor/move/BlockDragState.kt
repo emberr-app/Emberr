@@ -1,3 +1,4 @@
+// Tracks a block drag in the editor: what is dragged, where it would land, and the touch and mouse gestures that move it.
 package com.emberr.presentation.shared.editor.move
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.emberr.domain.model.NoteBlock
+import com.emberr.domain.model.selectionIdOfBlock
 import com.emberr.domain.util.format.decimalText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
@@ -144,6 +146,9 @@ class BlockDragState internal constructor(internal val listState: LazyListState,
 
     internal fun blockIdAt(pointer: Offset): String? = dropSpotFinder().blockIdAt(pointer)
 
+    /** Gives the id a row is selected under: a Callout 2's top row stands for its whole box. */
+    internal fun selectionIdOf(blockId: String): String = shownBlocks.selectionIdOfBlock(blockId)
+
     private fun dropSpotFinder() = BlockDropSpotFinder(
         listState = listState,
         density = density,
@@ -218,6 +223,7 @@ fun rememberBlockDragState(listState: LazyListState): BlockDragState {
     return remember(listState, density) { BlockDragState(listState, density) }
 }
 
+/** Follows a block drag over the list and drops it on release; on phones a long press on a selected block starts the drag. */
 @Composable
 fun Modifier.movesDraggedBlocks(
     state: BlockDragState,
@@ -236,7 +242,7 @@ fun Modifier.movesDraggedBlocks(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val pressedBlockId = if (isDesktopPlatform) null else state.blockIdAt(down.position)
-                    if (pressedBlockId != null && pressedBlockId in latestSelectedBlockIds()) {
+                    if (pressedBlockId != null && state.selectionIdOf(pressedBlockId) in latestSelectedBlockIds()) {
                         state.idOfSelectedBlockBeingHeld = pressedBlockId
                     }
                     try {
@@ -258,6 +264,7 @@ fun Modifier.movesDraggedBlocks(
         }
 }
 
+/** Waits for a long press that then moves on a selected block, starts the drag, and gives back that pointer change, or null when the touch ends first. */
 private suspend fun AwaitPointerEventScope.awaitLongPressDragStart(
     down: PointerInputChange,
     pressedBlockId: String?,
@@ -275,9 +282,10 @@ private suspend fun AwaitPointerEventScope.awaitLongPressDragStart(
         if (pressedBlockId == null || hasCheckedLongPress || !hasMovedPastSlop) continue
         hasCheckedLongPress = true
         val selectedIds = selectedBlockIds()
+        val pressedSelectionId = state.selectionIdOf(pressedBlockId)
         val canStartDrag = change.uptimeMillis >= longPressTime &&
-            pressedBlockId in selectedIds &&
-            canMoveBlock(pressedBlockId)
+            pressedSelectionId in selectedIds &&
+            canMoveBlock(pressedSelectionId)
         val list = state.layoutRegistry.listCoordinates?.takeIf { it.isAttached }
         if (!canStartDrag || list == null) continue
         triggerHapticFeedback()

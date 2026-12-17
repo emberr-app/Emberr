@@ -127,13 +127,13 @@ private fun rememberShownPackIcons(state: PackIconPickerState): List<PackIconSha
     return remember(loadedIcons, state.searchText) { loadedIcons.matching(state.searchText) }
 }
 
-/** The phone icon sheet's content: the icon grid with a search field, an emoji button and an upload button. */
+/** The phone icon sheet's content: the icon grid with a search field, an emoji button and, when uploads are allowed, an upload button. */
 @Composable
 internal fun PhoneIconSheetBody(
     currentIcon: String?,
     onPackIconPicked: (savedIcon: String) -> Unit,
     onEmojiClick: () -> Unit,
-    onUploadClick: () -> Unit
+    onUploadClick: (() -> Unit)?
 ) {
     val pickerState = rememberPackIconPickerState(currentIcon)
     val shownIcons = rememberShownPackIcons(pickerState)
@@ -202,29 +202,36 @@ internal fun PhoneIconSheetBody(
                 hazeState = gridHazeState,
                 onClick = onEmojiClick
             )
-            FloatingIconSheetButton(
-                icon = painterResource(Res.drawable.upload2),
-                label = stringResource(Res.string.note_upload_icon),
-                hazeState = gridHazeState,
-                onClick = onUploadClick
-            )
+            if (onUploadClick != null) {
+                FloatingIconSheetButton(
+                    icon = painterResource(Res.drawable.upload2),
+                    label = stringResource(Res.string.note_upload_icon),
+                    hazeState = gridHazeState,
+                    onClick = onUploadClick
+                )
+            }
         }
     }
 }
 
-/** The desktop icon menu's content: the icon panel, and a Remove Icon row when the note has an icon. */
+/** The desktop icon menu's content: the icon panel, and a Remove Icon row when there is an icon; no upload button when onUploadIcon is null. */
 @Composable
 internal fun DesktopIconOptionsContent(
     noteIcon: String?,
     onIconPicked: (savedIcon: String) -> Unit,
-    onUploadIcon: () -> Unit,
+    onUploadIcon: (() -> Unit)?,
     onRemoveIcon: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val closeAndUpload: (() -> Unit)? = if (onUploadIcon != null) {
+        { onDismiss(); onUploadIcon() }
+    } else {
+        null
+    }
     DesktopIconPanel(
         currentIcon = noteIcon,
         onIconPicked = { savedIcon -> onDismiss(); onIconPicked(savedIcon) },
-        onUploadClick = { onDismiss(); onUploadIcon() },
+        onUploadClick = closeAndUpload,
         modifier = Modifier.padding(horizontal = DesktopIconPanelSidePadding, vertical = 6.dp)
     )
     if (noteIcon != null) {
@@ -240,12 +247,12 @@ internal fun DesktopIconOptionsContent(
     }
 }
 
-/** The desktop icon grid with its search field, emoji button and upload button. */
+/** The desktop icon grid with its search field, emoji button and, when uploads are allowed, an upload button. */
 @Composable
 private fun DesktopIconPanel(
     currentIcon: String?,
     onIconPicked: (savedIcon: String) -> Unit,
-    onUploadClick: () -> Unit,
+    onUploadClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val pickerState = rememberPackIconPickerState(currentIcon)
@@ -264,11 +271,13 @@ private fun DesktopIconPanel(
                 modifier = Modifier.weight(1f)
             )
             DesktopEmojiSubmenuButton(onEmojiPicked = onIconPicked)
-            DesktopIconPanelButton(
-                icon = painterResource(Res.drawable.upload2),
-                label = stringResource(Res.string.note_upload_icon),
-                onClick = onUploadClick
-            )
+            if (onUploadClick != null) {
+                DesktopIconPanelButton(
+                    icon = painterResource(Res.drawable.upload2),
+                    label = stringResource(Res.string.note_upload_icon),
+                    onClick = onUploadClick
+                )
+            }
         }
         Box(modifier = Modifier.padding(top = 10.dp).size(width = DesktopIconGridWidth, height = DesktopIconGridHeight)) {
             PackIconGrid(

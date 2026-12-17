@@ -1,3 +1,4 @@
+// The sections and items of the slash menu, and the labels they use.
 package com.emberr.presentation.shared.editor.slash
 
 import androidx.compose.material.icons.Icons
@@ -95,6 +96,8 @@ import emberr.shared.generated.resources.editor_align_left
 import emberr.shared.generated.resources.editor_align_right
 import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
+import emberr.shared.generated.resources.editor_block_callout_2
+import emberr.shared.generated.resources.message
 import emberr.shared.generated.resources.editor_block_canvas
 import emberr.shared.generated.resources.editor_block_code_block
 import emberr.shared.generated.resources.editor_block_credentials
@@ -165,6 +168,7 @@ private val slashMenuLabelResources = listOf(
     Res.string.editor_block_toggle_list,
     Res.string.editor_block_quote,
     Res.string.editor_block_callout,
+    Res.string.editor_block_callout_2,
     Res.string.editor_block_code_block,
     Res.string.editor_block_voice_note,
     Res.string.editor_block_image,
@@ -254,6 +258,7 @@ fun rememberCustomProperties(): List<CustomPropertyEntity> {
     return customProperties
 }
 
+/** Lists the slash menu's sections, from basic blocks to media, colors and properties. */
 fun buildSlashMenuSections(
     labels: SlashMenuLabels,
     onChangeBlockType: (String) -> Unit,
@@ -279,6 +284,7 @@ fun buildSlashMenuSections(
         SlashMenuItemData(labels[Res.string.editor_block_toggle_list], Res.drawable.arrow_right2) { onChangeBlockType("toggle") },
         SlashMenuItemData(labels[Res.string.editor_block_quote], Res.drawable.quote_down2, 14.dp) { onChangeBlockType("quote") },
         SlashMenuItemData(labels[Res.string.editor_block_callout], Res.drawable.card_edit2) { onChangeBlockType("callout") },
+        SlashMenuItemData(labels[Res.string.editor_block_callout_2], Res.drawable.message) { onChangeBlockType("callout_box") },
         SlashMenuItemData(labels[Res.string.editor_block_code_block], Res.drawable.code) { onChangeBlockType("code") }
     )),
     SlashMenuSectionData(labels[Res.string.editor_slash_section_media_links], listOf(

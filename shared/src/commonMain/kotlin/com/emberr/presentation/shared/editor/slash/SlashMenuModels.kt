@@ -1,3 +1,4 @@
+// The rows, icons and sections that slash menus and block menus are built from.
 package com.emberr.presentation.shared.editor.slash
 
 import androidx.compose.ui.graphics.Color
@@ -20,6 +21,10 @@ sealed interface SlashMenuIcon {
 
 class SlashMenuCustomColorPick(val startColorHex: String, val onColorPicked: (String) -> Unit)
 
+/** Makes a menu row open the icon picker beside the menu, handing back the picked icon's saved text, or null when the icon is removed. */
+class SlashMenuIconPick(val currentIcon: String?, val onIconChange: (savedIcon: String?) -> Unit)
+
+/** One row of a slash or block menu: what it shows and what tapping it does, opens or picks. */
 data class SlashMenuItemData(
     val label: String,
     val icon: SlashMenuIcon,
@@ -28,7 +33,8 @@ data class SlashMenuItemData(
     val searchWords: List<String> = emptyList(),
     val shortcutHint: String? = null,
     val showsOnlyWhenSearching: Boolean = false,
-    val customColorPick: SlashMenuCustomColorPick? = null
+    val customColorPick: SlashMenuCustomColorPick? = null,
+    val iconPick: SlashMenuIconPick? = null
 ) {
     constructor(label: String, icon: SlashMenuIcon, action: () -> Unit) : this(label, icon, action, null)
 }

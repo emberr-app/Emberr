@@ -1,3 +1,4 @@
+// The Daily screen: a day's note editor with its date header, sheets and selection bar.
 package com.emberr.presentation.daily
 
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
@@ -107,6 +108,7 @@ import com.emberr.domain.util.time.shortWeekdayName
 private val DailyHeaderBaseBlurHeight = 140.dp
 private val DailyHeaderBaseGradientHeight = 240.dp
 
+/** Shows the daily note for the chosen date and lets the user edit it. */
 @Composable
 fun DailyScreen(
     onSelectionModeChange: (Boolean) -> Unit = {},
@@ -533,6 +535,7 @@ fun DailyScreen(
                     onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
                     onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
                     onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
+                    onSetCalloutBoxIcon = { boxId, icon -> viewModel.setCalloutBoxIcon(boxId, icon) },
                     hazeState = hazeState
                 )
             }

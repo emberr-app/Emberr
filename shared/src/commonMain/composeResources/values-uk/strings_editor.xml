@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Розгортний список</string>
     <string name="editor_block_quote">Цитата</string>
     <string name="editor_block_callout">Виноска</string>
+    <string name="editor_block_callout_2">Виноска 2</string>
+    <string name="editor_add_icon">Додати значок</string>
     <string name="editor_block_code_block">Блок коду</string>
     <string name="editor_block_voice_note">Голосова нотатка</string>
     <string name="editor_block_image">Зображення</string>

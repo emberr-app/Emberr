@@ -1,3 +1,4 @@
+// The text field every editor text block types into, with its own text state, menus and shortcuts.
 package com.emberr.presentation.shared.editor.text
 
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -101,6 +102,9 @@ private val TrailingNoteLinkRegex = """\[([^\]]+)\]\(emberr://note/([^)]+)\)$"""
 private val EmptyLineSelectionWidth = 6.dp
 private val BlockBoundaryEditGap = 100.milliseconds
 
+/** How faint the typing hint of an empty line is. */
+const val EditorTypingHintAlpha = 0.35f
+
 private fun storedOffsetBesideSkippingNoteLinks(text: String, storedOffset: Int, forward: Boolean): Int? {
     val candidate = if (forward) storedOffset + 1 else storedOffset - 1
     if (candidate !in 0..text.length) return null
@@ -114,6 +118,7 @@ private fun storedOffsetBesideSkippingNoteLinks(text: String, storedOffset: Int,
     }
 }
 
+/** Edits one block's text, holding the typed text locally and sending each change up to the editor. */
 @Composable
 fun IsolatedEditorTextField(
     modifier: Modifier = Modifier,
@@ -546,7 +551,7 @@ fun IsolatedEditorTextField(
             Text(
                 text = placeholderText,
                 style = textStyle.copy(
-                    color = placeholderColor.takeOrElse { MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f) }
+                    color = placeholderColor.takeOrElse { MaterialTheme.colorScheme.onSurface.copy(alpha = EditorTypingHintAlpha) }
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -621,6 +626,7 @@ fun IsolatedEditorTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .showCursorLineInsteadOfOtherLines(cursorRectWhileFocused)
+                .reportsFirstTextLineCenter { localTextLayoutResult }
                 .onGloballyPositioned { fieldCoordinates = it }
                 .then(
                     if (isDesktopPlatform) {

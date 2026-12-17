@@ -1,6 +1,8 @@
+// Groups the shown blocks into editor list rows and works out how each row looks.
 package com.emberr.presentation.shared.editor
 
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.ToggleBlock
@@ -8,6 +10,7 @@ import com.emberr.domain.model.withIndentationLevel
 import com.emberr.presentation.shared.editor.blockViews.callout.CalloutFrame
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutFramesByRow
 import com.emberr.presentation.shared.editor.blockViews.callout.displayedIndentationLevelOf
+import com.emberr.presentation.shared.editor.blockViews.callout.isHiddenCalloutBoxRow
 import com.emberr.presentation.shared.editor.columns.ColumnRow
 import com.emberr.presentation.shared.editor.columns.weightsOfWidthShares
 import com.emberr.presentation.shared.editor.text.BlockBackground
@@ -72,14 +75,17 @@ fun calloutSelectionTintOf(listItems: EditorListItems, idsShownAsSelected: Set<S
     return CalloutSelectionTint(idsDrawingTheTint, idsInsideATintedCallout)
 }
 
+/** Builds the editor's list rows, leaving out Callout 2 rows whose first block is drawn beside their icon. */
 fun editorListItemsOf(
     shownBlocks: List<NoteBlock>,
     blocksWithColumnIndentsHidden: List<NoteBlock>,
     rowsDrawnSideBySide: List<ColumnRow>
 ): EditorListItems {
     val groups = shownBlockGroupsOf(shownBlocks, rowsDrawnSideBySide)
-    val outerLooks = blockLooksOf(groups.map { group -> group.blockUsedForOuterLook(blocksWithColumnIndentsHidden) })
-    val items = groups.mapIndexed { groupIndex, group ->
+    val blocksUsedForOuterLooks = groups.map { group -> group.blockUsedForOuterLook(blocksWithColumnIndentsHidden) }
+    val outerLooks = blockLooksOf(blocksUsedForOuterLooks)
+    val items = groups.mapIndexedNotNull { groupIndex, group ->
+        if (isHiddenCalloutBoxRow(blocksUsedForOuterLooks, groupIndex)) return@mapIndexedNotNull null
         when (group) {
             is OneShownBlock -> SingleBlockItem(ShownBlock(group.index, shownBlocks[group.index], outerLooks[groupIndex]))
             is ShownColumnRow -> ColumnRowItem(group.row, outerLooks[groupIndex], drawnColumnsOf(group, shownBlocks))
@@ -131,6 +137,7 @@ private fun shownBlockGroupsOf(shownBlocks: List<NoteBlock>, rows: List<ColumnRo
     return groups
 }
 
+/** Builds the columns of a row, leaving out Callout 2 rows whose first block is drawn beside their icon. */
 private fun drawnColumnsOf(group: ShownColumnRow, shownBlocks: List<NoteBlock>): List<DrawnColumn> {
     val weights = weightsOfWidthShares(group.row.columns.map { it.widthShare })
     return group.row.columns.mapIndexed { columnIndex, column ->
@@ -140,11 +147,10 @@ private fun drawnColumnsOf(group: ShownColumnRow, shownBlocks: List<NoteBlock>):
             block.withIndentationLevel((block.indentationLevel - column.baseIndentationLevel).coerceAtLeast(0))
         }
         val looks = blockLooksOf(blocksAtTheirIndentInColumn)
-        DrawnColumn(
-            id = column.id,
-            weight = weights[columnIndex],
-            shownBlocks = shownIndices.mapIndexed { position, index -> ShownBlock(index, shownBlocks[index], looks[position]) }
-        )
+        val shownBlocksInColumn = shownIndices.mapIndexedNotNull { position, index ->
+            if (isHiddenCalloutBoxRow(blocksAtTheirIndentInColumn, position)) null else ShownBlock(index, shownBlocks[index], looks[position])
+        }
+        DrawnColumn(id = column.id, weight = weights[columnIndex], shownBlocks = shownBlocksInColumn)
     }
 }
 
@@ -161,5 +167,6 @@ private fun blockLooksOf(blocksAtTheirIndent: List<NoteBlock>): List<BlockLook> 
     }
 }
 
+/** Whether the block is the first line inside a toggle or either kind of callout, which shows a typing hint when empty. */
 private fun isFirstChildOfToggleOrCallout(block: NoteBlock, blockAbove: NoteBlock?): Boolean =
-    (blockAbove is ToggleBlock || blockAbove is CalloutBlock) && block.indentationLevel == blockAbove.indentationLevel + 1
+    (blockAbove is ToggleBlock || blockAbove is CalloutBlock || blockAbove is CalloutBoxBlock) && block.indentationLevel == blockAbove.indentationLevel + 1

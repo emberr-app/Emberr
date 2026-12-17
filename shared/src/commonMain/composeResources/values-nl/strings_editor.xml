@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Uitklaplijst</string>
     <string name="editor_block_quote">Citaat</string>
     <string name="editor_block_callout">Opvalblok</string>
+    <string name="editor_block_callout_2">Opvalblok 2</string>
+    <string name="editor_add_icon">Pictogram toevoegen</string>
     <string name="editor_block_code_block">Codeblok</string>
     <string name="editor_block_voice_note">Spraakmemo</string>
     <string name="editor_block_image">Afbeelding</string>

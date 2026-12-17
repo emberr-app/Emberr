@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Daftar lipat</string>
     <string name="editor_block_quote">Kutipan</string>
     <string name="editor_block_callout">Sorotan</string>
+    <string name="editor_block_callout_2">Sorotan 2</string>
+    <string name="editor_add_icon">Tambahkan ikon</string>
     <string name="editor_block_code_block">Blok kode</string>
     <string name="editor_block_voice_note">Catatan suara</string>
     <string name="editor_block_image">Gambar</string>

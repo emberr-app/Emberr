@@ -303,6 +303,25 @@ data class CalloutBlock(
     val showsBody: Boolean get() = !isFoldable || isExpanded
 }
 
+/** A colored box with an optional icon around the blocks indented under it; it has no text of its own. */
+@Immutable
+@Serializable
+@SerialName("callout_box")
+data class CalloutBoxBlock(
+    override val id: String,
+    val icon: String? = null,
+    val backgroundColorName: String? = null,
+    override val indentationLevel: Int = 0,
+    override val isBold: Boolean = false,
+    override val isItalic: Boolean = false,
+    override val isStrikeThrough: Boolean = false,
+    override val isUnderlined: Boolean = false,
+    override val isHighlighted: Boolean = false,
+    override val isDeleted: Boolean = false,
+    override val isPinned: Boolean = false,
+    override val updatedAt: Long = 0L
+) : NoteBlock()
+
 @Immutable
 @Serializable
 @SerialName("code")
@@ -789,6 +808,7 @@ fun NoteBlock.markDeleted(): NoteBlock = when (this) {
     is NumberedListBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is ToggleBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is CalloutBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
+    is CalloutBoxBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is CodeBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is BookmarkBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
     is LinkedNoteBlock -> copy(isDeleted = true, updatedAt = System.currentTimeMillis())
@@ -909,9 +929,10 @@ fun NoteBlock.withHighlight(isHighlighted: Boolean, colorName: String?, now: Lon
     else -> this
 }
 
+/** Whether the Color menu applies to the block; for a Callout 2 the background colors the box and the text color goes to its top row. */
 fun NoteBlock.canHaveBlockColors(): Boolean =
     this is TextBlock || this is HeadingBlock || this is QuoteBlock || this is CheckboxBlock ||
-        this is BulletedListBlock || this is NumberedListBlock || this is ToggleBlock
+        this is BulletedListBlock || this is NumberedListBlock || this is ToggleBlock || this is CalloutBoxBlock
 
 fun NoteBlock.backgroundColorNameOrNull(): String? = when (this) {
     is TextBlock -> backgroundColorName
@@ -921,6 +942,7 @@ fun NoteBlock.backgroundColorNameOrNull(): String? = when (this) {
     is BulletedListBlock -> backgroundColorName
     is NumberedListBlock -> backgroundColorName
     is ToggleBlock -> backgroundColorName
+    is CalloutBoxBlock -> backgroundColorName
     else -> null
 }
 
@@ -932,6 +954,7 @@ fun NoteBlock.withBackgroundColor(colorName: String?, now: Long): NoteBlock = wh
     is BulletedListBlock -> copy(backgroundColorName = colorName, updatedAt = now)
     is NumberedListBlock -> copy(backgroundColorName = colorName, updatedAt = now)
     is ToggleBlock -> copy(backgroundColorName = colorName, updatedAt = now)
+    is CalloutBoxBlock -> copy(backgroundColorName = colorName, updatedAt = now)
     else -> this
 }
 
@@ -980,6 +1003,7 @@ fun NoteBlock.withPin(pinned: Boolean, now: Long): NoteBlock = when (this) {
     is NumberedListBlock -> copy(isPinned = pinned, updatedAt = now)
     is ToggleBlock -> copy(isPinned = pinned, updatedAt = now)
     is CalloutBlock -> copy(isPinned = pinned, updatedAt = now)
+    is CalloutBoxBlock -> copy(isPinned = pinned, updatedAt = now)
     is CodeBlock -> copy(isPinned = pinned, updatedAt = now)
     is BookmarkBlock -> copy(isPinned = pinned, updatedAt = now)
     is LinkedNoteBlock -> copy(isPinned = pinned, updatedAt = now)
@@ -1010,6 +1034,7 @@ fun NoteBlock.withUpdatedAt(now: Long): NoteBlock = when (this) {
     is NumberedListBlock -> copy(updatedAt = now)
     is ToggleBlock -> copy(updatedAt = now)
     is CalloutBlock -> copy(updatedAt = now)
+    is CalloutBoxBlock -> copy(updatedAt = now)
     is CodeBlock -> copy(updatedAt = now)
     is BookmarkBlock -> copy(updatedAt = now)
     is LinkedNoteBlock -> copy(updatedAt = now)
@@ -1040,6 +1065,7 @@ fun NoteBlock.withDeleted(deleted: Boolean, now: Long): NoteBlock = when (this) 
     is NumberedListBlock -> copy(isDeleted = deleted, updatedAt = now)
     is ToggleBlock -> copy(isDeleted = deleted, updatedAt = now)
     is CalloutBlock -> copy(isDeleted = deleted, updatedAt = now)
+    is CalloutBoxBlock -> copy(isDeleted = deleted, updatedAt = now)
     is CodeBlock -> copy(isDeleted = deleted, updatedAt = now)
     is BookmarkBlock -> copy(isDeleted = deleted, updatedAt = now)
     is LinkedNoteBlock -> copy(isDeleted = deleted, updatedAt = now)
@@ -1079,6 +1105,7 @@ fun NoteBlock.withIndentationLevel(level: Int): NoteBlock = when (this) {
     is NumberedListBlock -> copy(indentationLevel = level)
     is ToggleBlock -> copy(indentationLevel = level)
     is CalloutBlock -> copy(indentationLevel = level)
+    is CalloutBoxBlock -> copy(indentationLevel = level)
     is CodeBlock -> copy(indentationLevel = level)
     is BookmarkBlock -> copy(indentationLevel = level)
     is LinkedNoteBlock -> copy(indentationLevel = level)
@@ -1110,6 +1137,7 @@ fun NoteBlock.withId(newId: String): NoteBlock {
         is NumberedListBlock -> copy(id = newId)
         is ToggleBlock -> copy(id = newId)
         is CalloutBlock -> copy(id = newId)
+        is CalloutBoxBlock -> copy(id = newId)
         is CodeBlock -> copy(id = newId)
         is BookmarkBlock -> copy(id = newId)
         is LinkedNoteBlock -> copy(id = newId)

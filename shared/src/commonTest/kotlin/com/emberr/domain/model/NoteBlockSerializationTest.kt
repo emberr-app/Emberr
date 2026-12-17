@@ -1,3 +1,4 @@
+// Checks that every block type keeps the type name it is saved under.
 package com.emberr.domain.model
 
 import kotlinx.serialization.json.Json
@@ -22,6 +23,7 @@ class NoteBlockSerializationTest {
         "NumberedListBlock" to "number",
         "ToggleBlock" to "toggle",
         "CalloutBlock" to "callout",
+        "CalloutBoxBlock" to "callout_box",
         "CodeBlock" to "code",
         "BookmarkBlock" to "bookmark",
         "LinkedNoteBlock" to "linked_note",

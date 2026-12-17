@@ -1,3 +1,4 @@
+// Draws a slash or block menu's sections and rows, with keyboard selection and side menus.
 package com.emberr.presentation.shared.editor.slash
 
 import androidx.compose.foundation.background
@@ -44,6 +45,8 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
+import com.emberr.presentation.shared.icons.DesktopIconMenuContentWithoutUploads
+import com.emberr.presentation.shared.icons.DesktopIconMenuWidth
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -170,7 +173,15 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
                         }
                         val submenuSections = row.item.submenuSections
                         val customColorPick = row.item.customColorPick
-                        if (customColorPick != null) {
+                        val iconPick = row.item.iconPick
+                        if (iconPick != null) {
+                            SlashMenuIconPickItem(
+                                item = row.item,
+                                iconPick = iconPick,
+                                isSelected = row.flatIndex == selectedIndex,
+                                modifier = boundsModifier
+                            )
+                        } else if (customColorPick != null) {
                             SlashMenuCustomColorItem(
                                 item = row.item,
                                 customColorPick = customColorPick,
@@ -268,6 +279,34 @@ private fun SlashMenuCustomColorItem(
             )
         }
     )
+}
+
+/** A menu row that opens the icon picker in a menu beside it, without uploads, with Remove when an icon is set. */
+@Composable
+private fun SlashMenuIconPickItem(
+    item: SlashMenuItemData,
+    iconPick: SlashMenuIconPick,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    EmberrDesktopSubmenu(
+        modifier = modifier,
+        opensOnHover = false,
+        menuWidthEstimate = DesktopIconMenuWidth,
+        anchor = { openPicker, isPickerOpen ->
+            SlashMenuItem(
+                text = item.label,
+                icon = item.icon,
+                isSelected = isSelected || isPickerOpen,
+                onClick = openPicker,
+                showsSubmenuChevron = true
+            )
+        }
+    ) { isPickerOpen, closePicker ->
+        EmberrDesktopMenu(expanded = isPickerOpen, onDismissRequest = closePicker) {
+            DesktopIconMenuContentWithoutUploads(currentIcon = iconPick.currentIcon, onIconChange = iconPick.onIconChange, onDismiss = closePicker)
+        }
+    }
 }
 
 @Composable
