@@ -96,6 +96,7 @@ Use the same word for the same thing everywhere.
 | template | plantilla | modelo | modèle | modello |
 | toggle list | lista desplegable | lista expansível | liste dépliable | elenco a scomparsa |
 | callout | destacado | destaque | encadré | riquadro |
+| callout box (holds any blocks) | cuadro destacado | caixa de destaque | bloc encadré | riquadro contenitore |
 | bookmark (web) | marcador | marcador | signet | segnalibro |
 | Favorites / Add to Favorites | Favoritos | Favoritos | Favoris | Preferiti |
 | Pinned | Fijado(s) | Fixado(s) | Épinglé(s) | Fissato/i |
@@ -161,6 +162,7 @@ Use the same word for the same thing everywhere.
 | template | Vorlage | sjabloon | szablon | шаблон | шаблон |
 | toggle list | Aufklappliste | uitklaplijst | lista rozwijana | розгортний список | раскрывающийся список |
 | callout | Hinweisbox | opvalblok | wyróżnienie | виноска | выноска |
+| callout box (holds any blocks) | Inhaltsbox | opvalkader | ramka wyróżnienia | рамка виноски | рамка выноски |
 | bookmark (web) | Lesezeichen | bladwijzer | zakładka | закладка | закладка |
 | Favorites | Favoriten | Favorieten | Ulubione | Вибране | Избранное |
 | Pinned | Angeheftet | Vastgezet | Przypięte | Закріплені | Закреплённые |
@@ -226,6 +228,7 @@ Use the same word for the same thing everywhere.
 | template | şablon | templat | mẫu | टेम्पलेट |
 | toggle list | açılır liste | daftar lipat | danh sách thu gọn | टॉगल सूची |
 | callout | bilgi kutusu | sorotan | khung chú thích | कॉलआउट |
+| callout box (holds any blocks) | içerik kutusu | kotak sorotan | hộp chú thích | कॉलआउट बॉक्स |
 | bookmark (web) | yer işareti | penanda | dấu trang | बुकमार्क |
 | Favorites | Favoriler | Favorit | Yêu thích | पसंदीदा |
 | Pinned | Sabitlenmiş | Disematkan | Đã ghim | पिन किए गए |
@@ -291,6 +294,7 @@ Use the same word for the same thing everywhere.
 | template | テンプレート | 템플릿 | 模板 |
 | toggle list | トグルリスト | 토글 목록 | 折叠列表 |
 | callout | コールアウト | 콜아웃 | 标注 |
+| callout box (holds any blocks) | コールアウトボックス | 콜아웃 박스 | 标注框 |
 | bookmark (web) | ブックマーク | 북마크 | 书签 |
 | Favorites | お気に入り | 즐겨찾기 | 收藏 |
 | Pinned | ピン留め | 고정됨 | 已置顶 |
