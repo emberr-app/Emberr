@@ -1,3 +1,4 @@
+// Starts the desktop app: the main window, sticky note windows, the tray and the startup work.
 package com.emberr
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -35,6 +36,7 @@ import com.emberr.core.security.secrets.DesktopSecretStore
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.prefs.SyncConstants
 import com.emberr.data.local.room.entity.NoteKind
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.calendar.upgradeOldCalendarData
 import com.emberr.di.desktopModule
@@ -456,6 +458,8 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         val automaticLinksEnabled by settingsManager.automaticLinksEnabledFlow.collectAsState(
             initial = settingsManager.isAutomaticLinksEnabled()
         )
+        val pluginSettingsRepository = remember { GlobalContext.get().get<PluginSettingsRepository>() }
+        val enabledPlugins by pluginSettingsRepository.enabledPlugins.collectAsState()
 
         val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
             initial = SyncConstants.DEFAULT_THEME_PREFERENCE
@@ -484,6 +488,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             usesTwentyFourHourClock = usesTwentyFourHourClock,
             firstDayOfWeek = firstDayOfWeek,
             automaticLinksEnabled = automaticLinksEnabled,
+            enabledPlugins = enabledPlugins,
             interfaceScalePercent = interfaceScalePercent
         ) {
             MatchWindowsTitleBarToAppTheme(currentWindow)
@@ -623,6 +628,8 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 val automaticLinksEnabled by settingsManager.automaticLinksEnabledFlow.collectAsState(
                     initial = settingsManager.isAutomaticLinksEnabled()
                 )
+                val pluginSettingsRepository = remember { GlobalContext.get().get<PluginSettingsRepository>() }
+                val enabledPlugins by pluginSettingsRepository.enabledPlugins.collectAsState()
 
                 val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
                     initial = SyncConstants.DEFAULT_THEME_PREFERENCE
@@ -658,6 +665,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                     usesTwentyFourHourClock = usesTwentyFourHourClock,
                     firstDayOfWeek = firstDayOfWeek,
                     automaticLinksEnabled = automaticLinksEnabled,
+                    enabledPlugins = enabledPlugins,
                     interfaceScalePercent = interfaceScalePercent
                 ) {
                     MatchWindowsTitleBarToAppTheme(stickyWindow)

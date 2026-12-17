@@ -1,3 +1,4 @@
+// The Room database that holds all app data, with its tables and version.
 package com.emberr.data.local.room
 
 import androidx.room.AutoMigration
@@ -34,6 +35,7 @@ import com.emberr.data.local.room.dao.UnappliedSyncChangeDao
 import com.emberr.data.local.room.dao.UnusedMediaFileDao
 import com.emberr.data.local.room.dao.InboxItemStateDao
 import com.emberr.data.local.room.dao.BirthdayReminderSettingsDao
+import com.emberr.data.local.room.dao.PluginSettingDao
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -62,11 +64,13 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
+import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.data.local.room.entity.UnusedMediaFileEntity
 
 const val APP_DATABASE_VERSION = 11
 
+/** The app's Room database: every table and the DAO that reads each one. */
 @Database(
     entities = [
         SpaceEntity::class,
@@ -98,7 +102,8 @@ const val APP_DATABASE_VERSION = 11
         CalendarEventEntity::class,
         CalendarEventChangeEntity::class,
         InboxItemStateEntity::class,
-        BirthdayReminderSettingsEntity::class
+        BirthdayReminderSettingsEntity::class,
+        PluginSettingEntity::class
     ],
     version = APP_DATABASE_VERSION,
     exportSchema = true,
@@ -135,6 +140,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun calendarEventChangeDao(): CalendarEventChangeDao
     abstract fun inboxItemStateDao(): InboxItemStateDao
     abstract fun birthdayReminderSettingsDao(): BirthdayReminderSettingsDao
+    abstract fun pluginSettingDao(): PluginSettingDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")

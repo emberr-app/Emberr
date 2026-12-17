@@ -241,7 +241,7 @@ class TasksViewModel(
                                 val isRecentEdit = (currentTime - lastEdit) < RECENT_LOCAL_EDIT_MILLIS || dirtyBlocks.contains(block.id)
                                 val textToUse = if (isRecentEdit) (block as CheckboxBlock).text else dbTask.text
                                 (block as CheckboxBlock).withReminderFrom(dbTask, currentTime)
-                                    .copy(text = textToUse, isChecked = false, priorityName = dbTask.priority.name)
+                                    .copy(text = textToUse, isChecked = false, priorityName = dbTask.priority.name, isInProgress = dbTask.isInProgress)
                             } else if (completedTasksById.containsKey(block.id)) {
                                 null
                             } else {
@@ -312,7 +312,8 @@ class TasksViewModel(
         reminderTimestamp = reminderTimestamp,
         allDay = toAllDaySpan(),
         recurrenceRule = toRecurrenceRule(),
-        priorityName = priority.name
+        priorityName = priority.name,
+        isInProgress = isInProgress
     )
 
     fun toggleCompletedView() {
@@ -404,6 +405,7 @@ class TasksViewModel(
         }
     }
 
+    /** Moves a to-do between the open and done lists at once, then saves it in its note and moves it back if saving fails. */
     fun toggleCheckbox(blockId: String, isChecked: Boolean) {
         val loc = blockSourceMap[blockId] ?: return
         val repeatDay = if (isChecked) unfinishedRepeatDaysByBlockId.value[blockId] else finishedRepeatDaysByBlockId.value[blockId]
@@ -421,7 +423,7 @@ class TasksViewModel(
         if (isChecked) {
             _activeBlocks.update { list ->
                 val target = list.find { it.id == blockId } as? CheckboxBlock
-                if (target != null) movedBlock = target.copy(isChecked = true, completedAt = timestamp)
+                if (target != null) movedBlock = target.withChecked(true).copy(completedAt = timestamp)
                 list.filterNot { it.id == blockId }
             }
             if (movedBlock != null) _completedBlocks.update { list -> listOf(movedBlock) + list }
@@ -434,6 +436,7 @@ class TasksViewModel(
             if (movedBlock != null) _activeBlocks.update { list -> listOf(movedBlock) + list }
         }
 
+        // Saves the check in the to-do's note off the main thread, holding the sync lock so sync can't overwrite it.
         viewModelScope.launch(Dispatchers.IO) {
             var saved = false
             try {
@@ -442,7 +445,7 @@ class TasksViewModel(
                         val content = repository.getDailyNote(loc.noteId)
                         if (content != null) {
                             val updatedBlocks = updateBlockInList(content.blocks, blockId) {
-                                it.copy(isChecked = isChecked, completedAt = timestamp)
+                                it.withChecked(isChecked).copy(completedAt = timestamp)
                             }
                             val updatedContent = NoteContent(blocks = updatedBlocks)
                             repository.saveDailyNote(loc.noteId, updatedContent)
@@ -456,7 +459,7 @@ class TasksViewModel(
                         val content = if (meta != null) repository.getNoteContent(loc.noteId) else null
                         if (meta != null && content != null) {
                             val updatedBlocks = updateBlockInList(content.blocks, blockId) {
-                                it.copy(isChecked = isChecked, completedAt = timestamp)
+                                it.withChecked(isChecked).copy(completedAt = timestamp)
                             }
                             val updatedMeta = meta.copy(updatedAt = System.currentTimeMillis())
                             val updatedContent = NoteContent(blocks = updatedBlocks)
@@ -670,6 +673,35 @@ class TasksViewModel(
                 updateShownCheckbox(blockId) { it.copy(priorityName = previousPriority.name) }
             }
         }
+    }
+
+    /** Shows the to-do in progress or not started at once, saves it in its note, and puts the old state back if saving fails; a done to-do is unchecked first. */
+    fun updateInProgress(blockId: String, isInProgress: Boolean) {
+        val location = blockSourceMap[blockId] ?: return
+        val isDone = shownCheckbox(blockId)?.isChecked == true
+        if (isInProgress && isDone) toggleCheckbox(blockId, isChecked = false)
+        updateShownCheckbox(blockId) { it.copy(isInProgress = isInProgress) }
+
+        // Saves the in-progress mark into the to-do's note off the main thread.
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                SyncCoordinator.mutex.withLock { saveInProgress(location, blockId, isInProgress) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                updateShownCheckbox(blockId) { it.copy(isInProgress = !isInProgress) }
+            }
+        }
+    }
+
+    /** Saves the in-progress mark on the to-do in its note; does nothing when the note is gone. */
+    private suspend fun saveInProgress(location: BlockLocation, blockId: String, isInProgress: Boolean) {
+        val content = loadContent(location) ?: return
+        val updatedContent = NoteContent(
+            blocks = updateBlockInList(content.blocks, blockId) { it.withInProgress(isInProgress) }
+        )
+        saveContent(location, updatedContent)
     }
 
     /** Saves the priority on the to-do in its note; does nothing when the note is gone. */

@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">पूरा नहीं हुआ, उच्च प्राथमिकता</string>
     <string name="widget_not_done_medium_priority">पूरा नहीं हुआ, मध्यम प्राथमिकता</string>
     <string name="widget_not_done_low_priority">पूरा नहीं हुआ, निम्न प्राथमिकता</string>
+    <string name="widget_in_progress">जारी</string>
+    <string name="widget_in_progress_high_priority">जारी, उच्च प्राथमिकता</string>
+    <string name="widget_in_progress_medium_priority">जारी, मध्यम प्राथमिकता</string>
+    <string name="widget_in_progress_low_priority">जारी, निम्न प्राथमिकता</string>
     <string name="widget_untitled">बिना शीर्षक</string>
     <string name="widget_whats_on_your_mind">आपके मन में क्या है?</string>
     <string name="widget_jot_it_down">झट से लिखें</string>

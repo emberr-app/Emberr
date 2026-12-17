@@ -1,7 +1,9 @@
+// The file and folder paths Emberr uses on the user's WebDAV server.
 package com.emberr.domain.selfhost.webdav
 
 import io.ktor.http.decodeURLPart
 
+/** The paths of Emberr's files and folders on the WebDAV server; they are already on users' servers, so never rename one. */
 object WebDavSyncPaths {
     const val ROOT = "/emberr_sync"
     const val VAULT_FILE = "$ROOT/vault.txt"
@@ -27,6 +29,7 @@ object WebDavSyncPaths {
     const val CREDENTIAL_KEYS_FILE = "$ROOT/credential_keys.json"
     const val INBOX_ITEM_STATES_FILE = "$ROOT/inbox_item_states.json"
     const val BIRTHDAY_REMINDER_SETTINGS_FILE = "$ROOT/birthday_reminder_settings.json"
+    const val PLUGIN_SETTINGS_FILE = "$ROOT/plugin_settings.json"
 
     fun notePath(noteId: String) = "$NOTES_DIR/note_$noteId.enc"
     fun dailyPath(spaceId: String, dateString: String) = "$DAILY_DIR/daily_${spaceId}_$dateString.enc"

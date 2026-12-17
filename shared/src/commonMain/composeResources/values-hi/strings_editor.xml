@@ -325,6 +325,10 @@
     <string name="editor_priority_low">निम्न</string>
     <string name="editor_priority_none">कोई नहीं</string>
     <string name="editor_high_priority">उच्च प्राथमिकता</string>
+    <string name="editor_in_progress">जारी</string>
+    <string name="editor_in_progress_with_priority">जारी, %1$s</string>
+    <string name="editor_task_status_to_do">करना है</string>
+    <string name="editor_task_status_done">पूरा हुआ</string>
     <string name="editor_medium_priority">मध्यम प्राथमिकता</string>
     <string name="editor_low_priority">निम्न प्राथमिकता</string>
 </resources>

@@ -139,6 +139,13 @@
     <string name="settings_keyboard_toolbar">Thanh công cụ bàn phím</string>
     <string name="settings_automatic_links">Liên kết tự động</string>
     <string name="settings_automatic_links_footnote">Địa chỉ web, email và số điện thoại trong ghi chú của bạn sẽ thành liên kết.</string>
+    <string name="settings_section_plugins">Plugin</string>
+    <string name="settings_plugin_in_progress_todos">Việc cần làm đang thực hiện</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Nhấn giữ hoặc nhấp chuột phải vào hộp kiểm của việc cần làm để đánh dấu là đang thực hiện. Việc cần làm đang thực hiện có hộp kiểm được tô một nửa.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Mọi việc cần làm được đánh dấu đang thực hiện sẽ trở về chưa bắt đầu trên tất cả thiết bị của bạn. Không thể hoàn tác.</string>
+    <string name="settings_plugin_reset">Đặt lại</string>
+    <string name="settings_plugin_reset_dialog_title">Đặt lại %1$s?</string>
+    <string name="settings_plugin_reset_failed">Không đặt lại được plugin. Hãy thử lại.</string>
 
     <string name="settings_faq">Câu hỏi thường gặp</string>
     <string name="settings_send_feedback">Gửi phản hồi</string>

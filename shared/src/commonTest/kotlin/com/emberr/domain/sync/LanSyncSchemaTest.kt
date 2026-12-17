@@ -19,7 +19,7 @@ class LanSyncSchemaTest {
         "text" to "id, text, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "heading" to "id, text, level, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "quote" to "id, text, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
-        "checkbox" to "id, text, isChecked, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, reminderTimestamp, completedAt, categoryId, durationMinutes, url, description, location, locationCoordinates, recurrenceRule, allDay, personNoteIds, priorityName, isDeleted, isPinned, updatedAt",
+        "checkbox" to "id, text, isChecked, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, reminderTimestamp, completedAt, categoryId, durationMinutes, url, description, location, locationCoordinates, recurrenceRule, allDay, personNoteIds, priorityName, isInProgress, isDeleted, isPinned, updatedAt",
         "bullet" to "id, text, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "number" to "id, text, number, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
         "toggle" to "id, text, isExpanded, indentationLevel, textAlignment, inlineSpans, isBold, isItalic, isStrikeThrough, isUnderlined, isHighlighted, highlightColorName, backgroundColorName, textColorName, isDeleted, isPinned, updatedAt",
@@ -64,7 +64,7 @@ class LanSyncSchemaTest {
         val reviewedKinds =
             "NOTE, SPACE, DAILY_NOTE, FOLDER, CATEGORY, PROPERTY_TAG, CUSTOM_PROPERTY, EVENT_EXCEPTION, " +
                     "NOTE_TOMBSTONE, CHAT_SESSION, EXTERNAL_API_CONFIG, BOOKMARK_CATEGORY_ORDER, FAVORITE_NOTE_ORDER, CREDENTIAL_KEY, " +
-                    "EVENT, EVENT_CHANGE, INBOX_ITEM_STATE, BIRTHDAY_REMINDER_SETTINGS"
+                    "EVENT, EVENT_CHANGE, INBOX_ITEM_STATE, BIRTHDAY_REMINDER_SETTINGS, PLUGIN_SETTING"
 
         assertEquals(
             reviewedKinds,

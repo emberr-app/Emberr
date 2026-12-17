@@ -142,6 +142,13 @@
     <string name="settings_keyboard_toolbar">Панель інструментів клавіатури</string>
     <string name="settings_automatic_links">Автоматичні посилання</string>
     <string name="settings_automatic_links_footnote">Вебадреси, адреси пошти й номери телефонів у ваших нотатках стають посиланнями.</string>
+    <string name="settings_section_plugins">Плагіни</string>
+    <string name="settings_plugin_in_progress_todos">Завдання в роботі</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Утримуйте прапорець завдання або клацніть його правою кнопкою, щоб позначити завдання як у роботі. Завдання в роботі мають наполовину заповнений прапорець.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Усі завдання, позначені як у роботі, знову стануть не розпочатими на всіх ваших пристроях. Це не можна скасувати.</string>
+    <string name="settings_plugin_reset">Скинути</string>
+    <string name="settings_plugin_reset_dialog_title">Скинути «%1$s»?</string>
+    <string name="settings_plugin_reset_failed">Не вдалося скинути плагін. Спробуйте ще раз.</string>
 
     <string name="settings_faq">Часті запитання</string>
     <string name="settings_send_feedback">Надіслати відгук</string>

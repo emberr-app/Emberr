@@ -115,7 +115,7 @@ The calendar shows two kinds of item. An event lives only in the calendar. A to-
 
 `calendar_event_changes` stores changes to one day of a repeating event, keyed `(eventId, occurrenceDate)`: cancelled, moved, or a field changed for that day. It also has `isDeleted` and `updatedAt`. Only `CalendarEventRepository` writes it.
 
-`calendar_tasks` is a copy, not the original. Every checkbox in a daily page, and every checkbox with a date in a regular note, is flattened here so the calendar can search by date without opening every note. Only the note save path (`syncCalendarTasks`) writes it, and it is rebuilt on every save. `noteId` is the real note id, also for daily pages, and the day is in `targetDate`. The calendar shows only rows with a time. Undated daily checkboxes stay here for the Daily screen and the Tasks screen.
+`calendar_tasks` is a copy, not the original. Every checkbox in a daily page, and every checkbox with a date in a regular note, is flattened here so the calendar can search by date without opening every note. Only the note save path (`syncCalendarTasks`) writes it, and it is rebuilt on every save. `noteId` is the real note id, also for daily pages, and the day is in `targetDate`. The calendar shows only rows with a time. Undated daily checkboxes stay here for the Daily screen and the Tasks screen. `isInProgress` copies `CheckboxBlock.countsAsInProgress`, so it is only set while the to-do is marked in progress and not repeating. Checking a to-do clears its mark: every check-off goes through `CheckboxBlock.withChecked`, which also clears `completedAt` when it unchecks. Marking a done to-do in progress unchecks it through `CheckboxBlock.withInProgress`, the same way. Settings > Plugins > Reset clears every mark in place through `NoteRepository.clearInProgressMarks`, stamping each changed note so sync carries the reset.
 
 `task_occurrence_changes` stores changes to one day of a repeating to-do, keyed `(blockId, occurrenceDate)`. A repeating to-do is a single block with a rule, expanded when read, so future days have no rows. Ticking, moving or cancelling one day is saved here. Rows are soft-deleted with `isDeleted`, so sync can see the delete. Only `CalendarTaskRepository` writes it, plus incoming sync and backup restore.
 
@@ -129,6 +129,7 @@ The calendar shows two kinds of item. An event lives only in the calendar. A to-
 - `block_merge_bases` — the last copy of each text block that this device and the other sync side both had. Sync compares both sides against it to merge text edited on two devices. `noteId` has `ON DELETE CASCADE`.
 - `inbox_item_states` — read and archived marks for inbox items. The items themselves aren't stored; each device builds them from the calendar and birthdays. A row is dropped 60 days after its item's day.
 - `birthday_reminder_settings` — one row with the birthday reminder switch and time, so they sync.
+- `plugin_settings` — one row per plugin turned on or off in Settings > Plugins, keyed by the plugin's saved id, so the switches sync.
 
 ## Media files
 
@@ -160,7 +161,7 @@ The app has users, so every schema change needs a version bump and a migration, 
 
 - 1 to 9: `AutoMigration`s, some with a spec class in `DatabaseMigrations.kt`.
 - 9 to 10: `GiveBlocksPositionsMigration` gives every block a sortable `position`.
-- 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, and rewrites the daily rows of `calendar_tasks` from the date to the real note id. Daily rows that match no daily note are removed. It also creates `inbox_item_states` and `birthday_reminder_settings`.
+- 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, adds the `priority` and `isInProgress` columns to `calendar_tasks`, and rewrites its daily rows from the date to the real note id. Daily rows that match no daily note are removed. It also creates `inbox_item_states`, `birthday_reminder_settings` and `plugin_settings`.
 
 Manual migrations are added in `DatabaseBuilder.android.kt` and `DatabaseBuilder.desktop.kt`. `AppDatabaseMigrationTest` checks each upgrade.
 

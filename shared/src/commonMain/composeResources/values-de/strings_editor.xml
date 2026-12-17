@@ -325,6 +325,10 @@
     <string name="editor_priority_low">Niedrig</string>
     <string name="editor_priority_none">Keine</string>
     <string name="editor_high_priority">Hohe Priorität</string>
+    <string name="editor_in_progress">In Arbeit</string>
+    <string name="editor_in_progress_with_priority">In Arbeit, %1$s</string>
+    <string name="editor_task_status_to_do">Zu erledigen</string>
+    <string name="editor_task_status_done">Erledigt</string>
     <string name="editor_medium_priority">Mittlere Priorität</string>
     <string name="editor_low_priority">Niedrige Priorität</string>
 </resources>

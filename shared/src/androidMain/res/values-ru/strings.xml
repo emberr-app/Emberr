@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">Не выполнено, высокий приоритет</string>
     <string name="widget_not_done_medium_priority">Не выполнено, средний приоритет</string>
     <string name="widget_not_done_low_priority">Не выполнено, низкий приоритет</string>
+    <string name="widget_in_progress">В работе</string>
+    <string name="widget_in_progress_high_priority">В работе, высокий приоритет</string>
+    <string name="widget_in_progress_medium_priority">В работе, средний приоритет</string>
+    <string name="widget_in_progress_low_priority">В работе, низкий приоритет</string>
     <string name="widget_untitled">Без названия</string>
     <string name="widget_whats_on_your_mind">О чём вы думаете?</string>
     <string name="widget_jot_it_down">Быстрая запись</string>

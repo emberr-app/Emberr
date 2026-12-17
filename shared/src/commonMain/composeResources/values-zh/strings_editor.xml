@@ -321,6 +321,10 @@
     <string name="editor_priority_low">低</string>
     <string name="editor_priority_none">无</string>
     <string name="editor_high_priority">高优先级</string>
+    <string name="editor_in_progress">进行中</string>
+    <string name="editor_in_progress_with_priority">进行中，%1$s</string>
+    <string name="editor_task_status_to_do">待办</string>
+    <string name="editor_task_status_done">已完成</string>
     <string name="editor_medium_priority">中优先级</string>
     <string name="editor_low_priority">低优先级</string>
 </resources>

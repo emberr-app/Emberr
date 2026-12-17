@@ -82,6 +82,8 @@ abstract class ViewModelEditorActions(
     override fun onUpdateRepeat(id: String, rule: RecurrenceRule?) = editorViewModel.updateRepeat(id, rule)
     override val canSetPriority: Boolean get() = true
     override fun onUpdatePriority(id: String, priority: TaskPriority) = editorViewModel.updatePriority(id, priority)
+    override val canChangeTaskStatus: Boolean get() = true
+    override fun onUpdateInProgress(id: String, isInProgress: Boolean) = editorViewModel.updateInProgress(id, isInProgress)
     override val dailyPageDate: LocalDate? get() = editorViewModel.dailyPageDate
     override fun onUrlSubmit(id: String, url: String) = editorViewModel.handleUrlSubmit(id, url)
     override fun onImagePicked(id: String, uri: String) = editorViewModel.handleImagePicked(id, uri)

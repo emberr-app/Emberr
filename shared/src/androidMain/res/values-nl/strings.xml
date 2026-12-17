@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">Niet klaar, hoge prioriteit</string>
     <string name="widget_not_done_medium_priority">Niet klaar, gemiddelde prioriteit</string>
     <string name="widget_not_done_low_priority">Niet klaar, lage prioriteit</string>
+    <string name="widget_in_progress">In uitvoering</string>
+    <string name="widget_in_progress_high_priority">In uitvoering, hoge prioriteit</string>
+    <string name="widget_in_progress_medium_priority">In uitvoering, gemiddelde prioriteit</string>
+    <string name="widget_in_progress_low_priority">In uitvoering, lage prioriteit</string>
     <string name="widget_untitled">Naamloos</string>
     <string name="widget_whats_on_your_mind">Waar denk je aan?</string>
     <string name="widget_jot_it_down">Snel noteren</string>

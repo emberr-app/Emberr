@@ -316,6 +316,8 @@ fun TasksScreen(
                         override fun onUpdateRepeat(id: String, rule: RecurrenceRule?) = viewModel.updateRepeat(id, rule)
                         override val canSetPriority: Boolean get() = true
                         override fun onUpdatePriority(id: String, priority: TaskPriority) = viewModel.updatePriority(id, priority)
+                        override val canChangeTaskStatus: Boolean get() = true
+                        override fun onUpdateInProgress(id: String, isInProgress: Boolean) = viewModel.updateInProgress(id, isInProgress)
                         override val showsPriorityMarks: Boolean get() = !headingsShowPriority
                         override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
                             taskOptionsTargetBlockId = blockId

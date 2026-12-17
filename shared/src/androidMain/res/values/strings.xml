@@ -28,6 +28,10 @@
     <string name="widget_not_done_high_priority">Not done, high priority</string>
     <string name="widget_not_done_medium_priority">Not done, medium priority</string>
     <string name="widget_not_done_low_priority">Not done, low priority</string>
+    <string name="widget_in_progress">In progress</string>
+    <string name="widget_in_progress_high_priority">In progress, high priority</string>
+    <string name="widget_in_progress_medium_priority">In progress, medium priority</string>
+    <string name="widget_in_progress_low_priority">In progress, low priority</string>
     <string name="widget_untitled">Untitled</string>
     <string name="widget_whats_on_your_mind">What\'s on your mind?</string>
     <string name="widget_jot_it_down">Jot it down</string>

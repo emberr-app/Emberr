@@ -1,9 +1,11 @@
+// Merges lists of synced rows from two devices, keeping the newest copy of each row.
 package com.emberr.domain.selfhost.merge
 
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
+import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
@@ -13,45 +15,62 @@ import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
 import com.emberr.domain.selfhost.sync.ApiConfigSyncEntry
 
+/** Spaces from both devices, keeping the newest copy of each. */
 fun mergeSpaces(localSpaces: List<SpaceEntity>, remoteSpaces: List<SpaceEntity>): List<SpaceEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localSpaces, remoteSpaces, keyOf = { it.spaceId }, updatedAtOf = { it.updatedAt })
 
+/** Folders from both devices, keeping the newest copy of each. */
 fun mergeFolders(localFolders: List<FolderEntity>, remoteFolders: List<FolderEntity>): List<FolderEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localFolders, remoteFolders, keyOf = { it.folderId }, updatedAtOf = { it.updatedAt })
 
+/** Calendar categories from both devices, keeping the newest copy of each. */
 fun mergeCategories(localCategories: List<CategoryEntity>, remoteCategories: List<CategoryEntity>): List<CategoryEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localCategories, remoteCategories, keyOf = { it.categoryId }, updatedAtOf = { it.updatedAt })
 
+/** Property tags from both devices, keeping the newest copy of each. */
 fun mergePropertyTags(localTags: List<PropertyTagEntity>, remoteTags: List<PropertyTagEntity>): List<PropertyTagEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localTags, remoteTags, keyOf = { it.tagId }, updatedAtOf = { it.updatedAt })
 
+/** Custom properties from both devices, keeping the newest copy of each. */
 fun mergeCustomProperties(
     localProperties: List<CustomPropertyEntity>,
     remoteProperties: List<CustomPropertyEntity>
 ): List<CustomPropertyEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localProperties, remoteProperties, keyOf = { it.propertyId }, updatedAtOf = { it.updatedAt })
 
+/** Changes to single days of repeating to-dos from both devices, keeping the newest copy of each day. */
 fun mergeTaskOccurrenceChanges(
     localOccurrenceChanges: List<TaskOccurrenceChangeEntity>,
     remoteOccurrenceChanges: List<TaskOccurrenceChangeEntity>
 ): List<TaskOccurrenceChangeEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localOccurrenceChanges, remoteOccurrenceChanges, keyOf = ::occurrenceKeyOf, updatedAtOf = { it.updatedAt })
 
+/** Inbox read and archived marks from both devices, keeping the newest copy of each. */
 fun mergeInboxItemStates(
     localStates: List<InboxItemStateEntity>,
     remoteStates: List<InboxItemStateEntity>
 ): List<InboxItemStateEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localStates, remoteStates, keyOf = { it.itemKey }, updatedAtOf = { it.updatedAt })
 
+/** The birthday reminder settings from whichever device changed them last. */
 fun mergeBirthdayReminderSettings(
     localSettings: List<BirthdayReminderSettingsEntity>,
     remoteSettings: List<BirthdayReminderSettingsEntity>
 ): List<BirthdayReminderSettingsEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localSettings, remoteSettings, keyOf = { it.settingsId }, updatedAtOf = { it.updatedAt })
 
+/** Each plugin's switch from whichever device changed it last; a tie goes to the remote copy. */
+fun mergePluginSettings(
+    localSettings: List<PluginSettingEntity>,
+    remoteSettings: List<PluginSettingEntity>
+): List<PluginSettingEntity> =
+    mergeRowsNewestWinsTieGoesToRemote(localSettings, remoteSettings, keyOf = { it.pluginId }, updatedAtOf = { it.updatedAt })
+
+/** The key that names one day of one repeating to-do. */
 private fun occurrenceKeyOf(occurrenceChange: TaskOccurrenceChangeEntity): String =
     "${occurrenceChange.blockId}|${occurrenceChange.occurrenceDate}"
 
+/** Rows from both devices by key, keeping the copy with the newer updatedAt; a tie goes to the remote copy. */
 private fun <Row> mergeRowsNewestWinsTieGoesToRemote(
     localRows: List<Row>,
     remoteRows: List<Row>,

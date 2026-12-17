@@ -1,3 +1,4 @@
+// The daily timeline: a dialog listing past daily pages and their blocks, with search.
 package com.emberr.presentation.daily
 
 import androidx.compose.foundation.background
@@ -90,7 +91,8 @@ import com.emberr.domain.model.valueAsText
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.LocalImageOverlay
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.presentation.shared.components.tasks.TaskStatusCheckbox
+import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextFieldAction
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
@@ -523,6 +525,7 @@ private fun TimelineList(
     }
 }
 
+/** Draws one block in the timeline: its text with the marker, checkbox or style its type has. */
 @Composable
 private fun TimelineBlockContent(
     block: NoteBlock,
@@ -562,7 +565,14 @@ private fun TimelineBlockContent(
         }
 
         is CheckboxBlock -> Row(verticalAlignment = Alignment.CenterVertically) {
-            EmberrCheckbox(checked = block.isChecked, onCheckedChange = null)
+            TaskStatusCheckbox(
+                isChecked = block.isChecked,
+                isInProgress = showsInProgressMark(block.countsAsInProgress),
+                priority = block.priority,
+                canChangeStatus = false,
+                onCheckedChange = null,
+                onInProgressChange = null
+            )
             Spacer(modifier = Modifier.width(10.dp))
             TimelineText(
                 block = block,

@@ -264,6 +264,7 @@ private fun TaskRow(task: TasksWidgetRow.Task, appWidgetId: Int, context: Contex
             isChecked = task.isChecked,
             iconAlignment = Alignment.TopStart,
             priority = task.priority,
+            isInProgress = task.isInProgress,
             modifier = GlanceModifier
                 .width(checkboxTapWidth)
                 .fillMaxHeight()

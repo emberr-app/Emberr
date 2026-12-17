@@ -140,6 +140,13 @@
     <string name="settings_keyboard_toolbar">Toetsenbordwerkbalk</string>
     <string name="settings_automatic_links">Automatische links</string>
     <string name="settings_automatic_links_footnote">Webadressen, e-mailadressen en telefoonnummers in je notities worden links.</string>
+    <string name="settings_section_plugins">Plug-ins</string>
+    <string name="settings_plugin_in_progress_todos">Taken in uitvoering</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Houd het vakje van een taak ingedrukt of klik er met de rechtermuisknop op om de taak als in uitvoering te markeren. Taken in uitvoering tonen een half gevuld vakje.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Alle taken die als in uitvoering zijn gemarkeerd, gaan op al je apparaten terug naar niet begonnen. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_plugin_reset">Resetten</string>
+    <string name="settings_plugin_reset_dialog_title">%1$s resetten?</string>
+    <string name="settings_plugin_reset_failed">Kon de plug-in niet resetten. Probeer het opnieuw.</string>
 
     <string name="settings_faq">Veelgestelde vragen</string>
     <string name="settings_send_feedback">Feedback sturen</string>

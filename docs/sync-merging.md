@@ -116,6 +116,12 @@ Marks older than 60 days are dropped, and ignored when they arrive. The birthday
 
 LAN sends one envelope per changed row. Self-host uses `inbox_item_states.json` and `birthday_reminder_settings.json`. Cloud puts both in the account lists item. Restoring a backup doesn't bring either back.
 
+## Plugin switches
+
+Each plugin in Settings > Plugins is one row in `plugin_settings`, keyed by the plugin's saved id (`in_progress_todos`). The newest change wins, a tie goes to the remote copy. Rows with an id this version doesn't know are kept and sent on, so a newer device's plugins survive. Turning a plugin off only hides it; the data it saved in notes stays.
+
+LAN sends one `PLUGIN_SETTING` envelope per changed row. Self-host uses `plugin_settings.json`. Cloud puts the rows in the account lists item as `pluginSettings`. Restoring a backup doesn't bring them back.
+
 ## When the merge runs
 
 | Situation | What happens |

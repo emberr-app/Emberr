@@ -140,6 +140,13 @@
     <string name="settings_keyboard_toolbar">कीबोर्ड टूलबार</string>
     <string name="settings_automatic_links">स्वचालित लिंक</string>
     <string name="settings_automatic_links_footnote">आपके नोट में वेब पते, ईमेल और फ़ोन नंबर लिंक बन जाते हैं।</string>
+    <string name="settings_section_plugins">प्लगइन</string>
+    <string name="settings_plugin_in_progress_todos">जारी काम</string>
+    <string name="settings_plugin_in_progress_todos_footnote">किसी काम को जारी के रूप में चिह्नित करने के लिए उसके चेकबॉक्स को दबाकर रखें या उस पर राइट-क्लिक करें। जारी कामों का बॉक्स आधा भरा दिखता है।</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">जारी के रूप में चिह्नित हर काम आपके सभी डिवाइस पर फिर से शुरू नहीं हुआ हो जाएगा। इसे वापस नहीं किया जा सकता।</string>
+    <string name="settings_plugin_reset">रीसेट करें</string>
+    <string name="settings_plugin_reset_dialog_title">%1$s रीसेट करें?</string>
+    <string name="settings_plugin_reset_failed">प्लगइन रीसेट नहीं हो सका। फिर से कोशिश करें।</string>
 
     <string name="settings_faq">अक्सर पूछे जाने वाले सवाल</string>
     <string name="settings_send_feedback">फ़ीडबैक भेजें</string>

@@ -1,3 +1,4 @@
+// The Android app's single activity: it sets up the theme, the screens and what opening the app from outside does.
 package com.emberr
 
 import android.content.ActivityNotFoundException
@@ -336,6 +337,7 @@ class MainActivity : FragmentActivity() {
                 .firstDayOfWeek(systemFirstDayOfWeek)
 
             val automaticLinksEnabled by settingsViewModel.automaticLinksEnabled.collectAsState()
+            val enabledPlugins by settingsViewModel.enabledPlugins.collectAsState()
 
             val themePreferenceName by settingsViewModel.themePreference.collectAsState()
             val themePreference = runCatching { ThemePreference.valueOf(themePreferenceName) }
@@ -357,6 +359,7 @@ class MainActivity : FragmentActivity() {
                 usesTwentyFourHourClock = usesTwentyFourHourClock,
                 firstDayOfWeek = firstDayOfWeek,
                 automaticLinksEnabled = automaticLinksEnabled,
+                enabledPlugins = enabledPlugins,
                 interfaceScalePercent = interfaceScalePercent
             ) {
                 Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize()) {

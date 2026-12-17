@@ -14,7 +14,7 @@ data class TodayTasksWidgetContent(
     val totalCount: Int = 0
 )
 
-/** One of today's to-dos with its time or overdue label and its priority. */
+/** One of today's to-dos with its time or overdue label, its priority and whether it shows as in progress. */
 @Serializable
 data class TodayTaskRow(
     val blockId: String,
@@ -23,5 +23,6 @@ data class TodayTaskRow(
     val scheduleLabel: String?,
     val isOverdue: Boolean,
     val occurrenceDate: String? = null,
-    val priority: TaskPriority = TaskPriority.NONE
+    val priority: TaskPriority = TaskPriority.NONE,
+    val isInProgress: Boolean = false
 )

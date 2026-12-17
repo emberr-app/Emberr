@@ -1,3 +1,4 @@
+// Opens the event and to-do sheet and saves what the person changes in it through the calendar view model.
 package com.emberr.presentation.calendar
 
 import androidx.compose.runtime.Composable
@@ -12,6 +13,8 @@ import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.calendar.CalendarItemKind
 import com.emberr.domain.calendar.isTask
+import com.emberr.domain.calendar.withDone
+import com.emberr.domain.calendar.withInProgress
 import com.emberr.domain.model.RecurrenceEditScope
 import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Clock
@@ -89,6 +92,7 @@ fun ItemEditorSheetHost(
 
 private class LatestEditorState(var value: ItemEditorState?)
 
+/** The calendar sheet wired to the view model, so saving, deleting, checking and marking in progress are stored. */
 @Composable
 fun SavingItemEditorSheet(
     state: ItemEditorState?,
@@ -170,7 +174,13 @@ fun SavingItemEditorSheet(
         onDoneChange = state?.original?.takeIf { it.isTask }?.let { task ->
             { isDone: Boolean ->
                 calendarViewModel.setTaskDone(task, isDone)
-                changeState { copy(original = task.copy(isDone = isDone)) }
+                changeState { copy(original = task.withDone(isDone)) }
+            }
+        },
+        onInProgressChange = state?.original?.takeIf { it.isTask }?.let { task ->
+            { isInProgress: Boolean ->
+                calendarViewModel.setTaskInProgress(task, isInProgress)
+                changeState { copy(original = task.withInProgress(isInProgress)) }
             }
         },
         onConvertToEvent = state?.original?.takeIf { offersConvertToEvent && it.isTask }?.let { task ->

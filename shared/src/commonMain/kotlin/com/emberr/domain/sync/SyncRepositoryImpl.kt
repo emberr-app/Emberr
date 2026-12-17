@@ -1,3 +1,4 @@
+// Collects this device's changes for LAN sync and applies the changes that arrive from the other device.
 package com.emberr.domain.sync
 
 import com.emberr.core.security.SyncEncryptionManager
@@ -15,8 +16,10 @@ import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
+import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.domain.inbox.InboxItemStateStore
 import com.emberr.domain.people.BirthdayReminderSettingsRepository
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.data.local.room.entity.ChatSessionEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
@@ -82,6 +85,7 @@ import java.io.File
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+/** LAN sync data: builds this device's encrypted changes and saves the ones the other device sends. */
 class SyncRepositoryImpl(
     private val repository: NoteRepository,
     private val mediaStorageHelper: MediaStorageHelper,
@@ -107,7 +111,8 @@ class SyncRepositoryImpl(
     private val calendarTaskRepository: CalendarTaskRepository,
     private val propertyRepository: PropertyRepository,
     private val inboxItemStateStore: InboxItemStateStore,
-    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository
 ) : SyncRepository {
 
     private val database by lazyDatabase
@@ -273,6 +278,7 @@ class SyncRepositoryImpl(
         return remoteCanvas.liveImageFileNames()
     }
 
+    /** Decrypts and saves the changes the other device sent; says whether anything was saved. */
     override suspend fun applyRemoteChanges(changes: List<SyncEnvelope>): Boolean =
         withContext(Dispatchers.IO) {
             if (CloudSignInSignal.isSignedIn.value) {
@@ -658,6 +664,11 @@ class SyncRepositoryImpl(
                                 birthdayReminderSettingsRepository.saveIncomingSettings(listOf(remoteSettings))
                             }
 
+                            SyncType.PLUGIN_SETTING -> {
+                                val remoteSetting = json.decodeFromString<PluginSettingEntity>(decryptedMetaJson)
+                                pluginSettingsRepository.saveIncomingSettings(listOf(remoteSetting))
+                            }
+
                         }
                         RemoteChangeOutcome.APPLIED
                     } catch (e: SerializationException) {
@@ -848,6 +859,7 @@ class SyncRepositoryImpl(
             LanSyncLog.e("forgetChangesWaitingToRetry: could not clear changes waiting to retry: ${e.message}", e)
         }
 
+    /** Every change on this device since the given time, encrypted and ready to send. */
     override suspend fun collectLocalChanges(since: Long, uploadMedia: Boolean): List<SyncEnvelope> =
         withContext(Dispatchers.IO) {
             if (CloudSignInSignal.isSignedIn.value) {
@@ -1079,6 +1091,20 @@ class SyncRepositoryImpl(
                             entityId = settings.settingsId, entityType = SyncType.BIRTHDAY_REMINDER_SETTINGS,
                             metadataJson = encryptedSettings, contentJson = "",
                             updatedAt = settings.updatedAt, isDeleted = false
+                        )
+                    )
+                }
+
+            // Collects plugin switches modified since lastSyncTime.
+            pluginSettingsRepository.savedSettingsRows()
+                .filter { setting -> setting.updatedAt > lastSyncTime }
+                .forEach { setting ->
+                    val encryptedSetting = encryptionManager.encryptPayload(json.encodeToString(setting), syncKey)
+                    changes.add(
+                        SyncEnvelope(
+                            entityId = setting.pluginId, entityType = SyncType.PLUGIN_SETTING,
+                            metadataJson = encryptedSetting, contentJson = "",
+                            updatedAt = setting.updatedAt, isDeleted = false
                         )
                     )
                 }

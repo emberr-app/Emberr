@@ -29,6 +29,10 @@
     <string name="widget_not_done_high_priority">Bitmedi, yüksek öncelik</string>
     <string name="widget_not_done_medium_priority">Bitmedi, orta öncelik</string>
     <string name="widget_not_done_low_priority">Bitmedi, düşük öncelik</string>
+    <string name="widget_in_progress">Devam ediyor</string>
+    <string name="widget_in_progress_high_priority">Devam ediyor, yüksek öncelik</string>
+    <string name="widget_in_progress_medium_priority">Devam ediyor, orta öncelik</string>
+    <string name="widget_in_progress_low_priority">Devam ediyor, düşük öncelik</string>
     <string name="widget_untitled">Adsız</string>
     <string name="widget_whats_on_your_mind">Aklınızda ne var?</string>
     <string name="widget_jot_it_down">Hemen yaz</string>

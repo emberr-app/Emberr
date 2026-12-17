@@ -274,6 +274,14 @@ val sharedModule = module {
     }
 
     single {
+        com.emberr.domain.plugins.PluginSettingsRepository(
+            pluginSettingDao = get(),
+            appScope = get(named("AppScope"))
+        )
+    }
+    single { com.emberr.domain.plugins.PluginDataReset(noteRepository = get()) }
+
+    single {
         com.emberr.domain.inbox.InboxRepository(
             calendarItemsSource = get(),
             peopleRepository = get(),
@@ -448,7 +456,9 @@ val sharedModule = module {
             syncNetworkRule = get(),
             selfHostConnectionState = get(),
             selfHostSyncScheduler = get(),
-            cloudSyncScheduler = inject()
+            cloudSyncScheduler = inject(),
+            pluginSettingsRepository = get(),
+            pluginDataReset = get()
         )
     }
 
@@ -743,7 +753,8 @@ val sharedModule = module {
             calendarEventRepository = get(),
             taskToEventConverter = get(),
             inboxItemStateStore = get(),
-            birthdayReminderSettingsRepository = get()
+            birthdayReminderSettingsRepository = get(),
+            pluginSettingsRepository = get()
         )
     }
     single {
@@ -846,7 +857,8 @@ val sharedModule = module {
             favoriteNoteOrderStore = get(),
             spaceRepository = get(),
             inboxItemStateStore = get(),
-            birthdayReminderSettingsRepository = get()
+            birthdayReminderSettingsRepository = get(),
+            pluginSettingsRepository = get()
         )
     }
     single {
@@ -897,7 +909,8 @@ val sharedModule = module {
             blockDao = get(),
             calendarEventRepository = get(),
             inboxItemStateStore = get(),
-            birthdayReminderSettingsRepository = get()
+            birthdayReminderSettingsRepository = get(),
+            pluginSettingsRepository = get()
         )
     }
     single {

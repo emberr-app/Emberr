@@ -1,3 +1,4 @@
+// The app theme: colors, fonts and the app-wide values every screen can read.
 package com.emberr.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -9,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.emberr.data.local.prefs.SyncConstants
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrTextContextMenu
 import kotlinx.datetime.DayOfWeek
@@ -37,6 +39,8 @@ val LocalFirstDayOfWeek = staticCompositionLocalOf { DayOfWeek.SUNDAY }
 
 val LocalAutomaticLinksEnabled = staticCompositionLocalOf { true }
 
+val LocalEnabledPlugins = staticCompositionLocalOf { emptySet<Plugin>() }
+
 val highlightBackgroundColor: Color
     @Composable get() = if (LocalAppIsDark.current) HighlightLimeDark else HighlightLime
 
@@ -54,6 +58,7 @@ enum class ThemePreference {
     DARK
 }
 
+/** Wraps the app in its colors, fonts and app-wide settings such as the clock format and the plugins that are on. */
 @Composable
 fun EmberrTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -63,6 +68,7 @@ fun EmberrTheme(
     usesTwentyFourHourClock: Boolean = false,
     firstDayOfWeek: DayOfWeek = DayOfWeek.SUNDAY,
     automaticLinksEnabled: Boolean = true,
+    enabledPlugins: Set<Plugin> = emptySet(),
     interfaceScalePercent: Int = SyncConstants.DEFAULT_INTERFACE_SCALE_PERCENT,
     content: @Composable () -> Unit
 ) {
@@ -105,6 +111,7 @@ fun EmberrTheme(
             LocalUsesTwentyFourHourClock provides usesTwentyFourHourClock,
             LocalFirstDayOfWeek provides firstDayOfWeek,
             LocalAutomaticLinksEnabled provides automaticLinksEnabled,
+            LocalEnabledPlugins provides enabledPlugins,
             LocalPaperTextureStrength provides colorThemeSettings.paperTextureStrength,
             LocalPaperTextureAreas provides colorThemeSettings.paperTextureAreas
         ) {

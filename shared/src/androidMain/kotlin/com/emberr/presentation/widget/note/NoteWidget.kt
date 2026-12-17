@@ -75,8 +75,7 @@ import com.emberr.presentation.widget.previewNoteContent
 import com.emberr.presentation.widget.RedrawIfStateChangedAtStart
 import com.emberr.presentation.widget.readWidgetState
 import com.emberr.presentation.widget.widgetText
-import com.emberr.presentation.widget.uncheckedBoxColor
-import com.emberr.presentation.widget.uncheckedBoxDescription
+import com.emberr.presentation.widget.UncheckedWidgetBox
 import com.emberr.domain.model.TaskPriority
 
 private const val maximumIndentationLevels = 4
@@ -443,7 +442,7 @@ private fun MarkedTextLine(
             modifier = GlanceModifier.width(markerColumnWidth).padding(top = markerTopPaddingFor(marker)),
             contentAlignment = Alignment.TopStart
         ) {
-            LineMarker(marker = marker, checkboxPriority = line.checkboxPriority)
+            LineMarker(marker = marker, checkboxPriority = line.checkboxPriority, isInProgress = line.isInProgress)
         }
 
         Box(modifier = GlanceModifier.defaultWeight()) {
@@ -457,20 +456,20 @@ private fun MarkedTextLine(
     }
 }
 
-/** Draws a line's bullet or to-do box; an unchecked box takes the to-do's priority color. */
+/** Draws a line's bullet or to-do box; an unchecked box takes the to-do's priority color and is half filled when in progress. */
 @Composable
-private fun LineMarker(marker: WidgetLineMarker, checkboxPriority: TaskPriority) {
+private fun LineMarker(marker: WidgetLineMarker, checkboxPriority: TaskPriority, isInProgress: Boolean) {
     when (marker) {
         WidgetLineMarker.BULLET -> Text(
             text = "•",
             style = TextStyle(color = primaryTextColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         )
 
-        WidgetLineMarker.UNCHECKED_BOX -> Image(
-            provider = ImageProvider(R.drawable.ic_widget_checkbox_empty),
-            contentDescription = uncheckedBoxDescription(checkboxPriority),
-            colorFilter = ColorFilter.tint(uncheckedBoxColor(checkboxPriority, colorWithoutPriority = primaryTextColor)),
-            modifier = GlanceModifier.size(checklistBoxSize)
+        WidgetLineMarker.UNCHECKED_BOX -> UncheckedWidgetBox(
+            priority = checkboxPriority,
+            isInProgress = isInProgress,
+            colorWithoutPriority = primaryTextColor,
+            boxSize = checklistBoxSize
         )
 
         WidgetLineMarker.CHECKED_BOX -> Image(

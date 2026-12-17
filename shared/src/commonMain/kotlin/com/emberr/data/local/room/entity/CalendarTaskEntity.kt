@@ -23,6 +23,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 
+/** One to-do or event from a note, copied out of its block so the calendar, Tasks and widgets can query it. */
 @Serializable
 @Entity(
     tableName = "calendar_tasks",
@@ -56,7 +57,8 @@ data class CalendarTaskEntity(
     @ColumnInfo(defaultValue = "1") val allDayLengthInDays: Int = 1,
     @ColumnInfo(defaultValue = "1") val isAllDayReminderOn: Boolean = true,
     val personNoteIds: String? = null,
-    @ColumnInfo(defaultValue = "NONE") val priority: TaskPriority = TaskPriority.NONE
+    @ColumnInfo(defaultValue = "NONE") val priority: TaskPriority = TaskPriority.NONE,
+    @ColumnInfo(defaultValue = "0") val isInProgress: Boolean = false
 )
 
 fun CalendarTaskEntity.personNoteIdList(): List<String> = personNoteIdsFromColumn(personNoteIds)

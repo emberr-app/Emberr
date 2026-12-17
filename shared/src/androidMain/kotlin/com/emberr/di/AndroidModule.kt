@@ -1,3 +1,4 @@
+// Koin setup for the Android app: databases, platform services and Android-only classes.
 package com.emberr.di
 
 import android.content.Context
@@ -155,7 +156,8 @@ val androidModule = module {
         com.emberr.presentation.widget.note.WidgetContentReader(
             noteDao = get(),
             blockDao = get(),
-            noteRepository = get()
+            noteRepository = get(),
+            pluginSettingsRepository = get()
         )
     }
 
@@ -213,6 +215,7 @@ val androidModule = module {
     single {
         com.emberr.presentation.widget.todaytasks.TodayTasksWidgetContentReader(
             calendarTaskRepository = get(),
+            pluginSettingsRepository = get(),
             clockFormat = get()
         )
     }
@@ -280,6 +283,7 @@ val androidModule = module {
     single {
         com.emberr.presentation.widget.tasks.TasksWidgetContentReader(
             calendarTaskRepository = get(),
+            pluginSettingsRepository = get(),
             noteDao = get(),
             spaceDao = get(),
             clockFormat = get()
@@ -290,6 +294,13 @@ val androidModule = module {
         com.emberr.presentation.widget.tasks.TasksWidgetCoordinator(
             context = androidContext(),
             contentReader = get()
+        )
+    }
+
+    single {
+        com.emberr.presentation.widget.plugins.PluginSwitchWidgetCoordinator(
+            context = androidContext(),
+            pluginSettingsRepository = get()
         )
     }
 
@@ -307,6 +318,7 @@ val androidModule = module {
     single<com.emberr.data.local.room.dao.CalendarEventChangeDao> { get<AppDatabase>().calendarEventChangeDao() }
     single<com.emberr.data.local.room.dao.InboxItemStateDao> { get<AppDatabase>().inboxItemStateDao() }
     single<com.emberr.data.local.room.dao.BirthdayReminderSettingsDao> { get<AppDatabase>().birthdayReminderSettingsDao() }
+    single<com.emberr.data.local.room.dao.PluginSettingDao> { get<AppDatabase>().pluginSettingDao() }
     single<ImageBlockDao> { get<AppDatabase>().imageBlockDao() }
     single<DocumentBlockDao> { get<AppDatabase>().documentBlockDao() }
     single<BookmarkBlockDao> { get<AppDatabase>().bookmarkBlockDao() }
@@ -432,7 +444,8 @@ val androidModule = module {
             calendarTaskRepository = get(),
             propertyRepository = get(),
             inboxItemStateStore = get(),
-            birthdayReminderSettingsRepository = get()
+            birthdayReminderSettingsRepository = get(),
+            pluginSettingsRepository = get()
         )
     }
     single<com.emberr.domain.sync.LanSyncServerController> {

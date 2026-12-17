@@ -140,6 +140,13 @@
     <string name="settings_keyboard_toolbar">Barra de ferramentas do teclado</string>
     <string name="settings_automatic_links">Links automáticos</string>
     <string name="settings_automatic_links_footnote">Endereços web, e-mails e números de telefone nas suas notas viram links.</string>
+    <string name="settings_section_plugins">Plugins</string>
+    <string name="settings_plugin_in_progress_todos">Tarefas em andamento</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Toque e segure a caixa de uma tarefa ou clique nela com o botão direito para marcá-la como em andamento. Tarefas em andamento mostram uma caixa preenchida pela metade.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Todas as tarefas marcadas em andamento voltam a não iniciadas, em todos os seus dispositivos. Isso não pode ser desfeito.</string>
+    <string name="settings_plugin_reset">Redefinir</string>
+    <string name="settings_plugin_reset_dialog_title">Redefinir %1$s?</string>
+    <string name="settings_plugin_reset_failed">Não foi possível redefinir o plugin. Tente novamente.</string>
 
     <string name="settings_faq">Perguntas frequentes</string>
     <string name="settings_send_feedback">Enviar feedback</string>

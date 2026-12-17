@@ -140,6 +140,13 @@
     <string name="settings_keyboard_toolbar">Keyboard Toolbar</string>
     <string name="settings_automatic_links">Automatic Links</string>
     <string name="settings_automatic_links_footnote">Web addresses, emails and phone numbers in your notes become links.</string>
+    <string name="settings_section_plugins">Plugins</string>
+    <string name="settings_plugin_in_progress_todos">In-Progress To-dos</string>
+    <string name="settings_plugin_in_progress_todos_footnote">Long-press or right-click a to-do's checkbox to mark it in progress. In-progress to-dos show a half-filled box.</string>
+    <string name="settings_plugin_in_progress_todos_reset_message">Every to-do marked in progress goes back to not started, on all your devices. This can't be undone.</string>
+    <string name="settings_plugin_reset">Reset</string>
+    <string name="settings_plugin_reset_dialog_title">Reset %1$s?</string>
+    <string name="settings_plugin_reset_failed">Couldn't reset the plugin. Try again.</string>
 
     <string name="settings_faq">FAQ</string>
     <string name="settings_send_feedback">Send Feedback</string>

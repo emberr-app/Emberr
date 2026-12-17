@@ -173,6 +173,8 @@ import kotlinx.serialization.json.put
 
 private val EMPTY_DAILY_NOTE_CLEANUP_MAX_WAIT = 5.seconds
 
+private const val IN_PROGRESS_MARK_JSON = "\"isInProgress\":true"
+
 class NoteRepositoryImpl(
     private val activeSpaceStore: com.emberr.domain.space.ActiveSpaceStore,
     private val noteDao: NoteDao,
@@ -810,16 +812,9 @@ class NoteRepositoryImpl(
         }
 
         for (noteId in rewrittenNoteIds) {
-            val metadata = noteDao.getNoteById(noteId) ?: continue
-            val updatedMetadata = metadata.copy(updatedAt = now)
-            noteDao.insertOrUpdateMetadata(updatedMetadata)
-            val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(noteId).mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
-            refreshProjectionsForNote(updatedMetadata, blocks)
-            noteContentCache.update { it - noteId }
-            metadata.dateString?.takeIf { metadata.isDaily }?.let { dailyDateString ->
-                dailyNoteCache.update { it - dailyCacheKey(metadata.spaceId, dailyDateString) }
-                rewrittenDailyNoteDates.add(dailyDateString)
-            }
+            val metadata = refreshNoteAfterBlocksRewritten(noteId, now) ?: continue
+            val dailyDateString = metadata.dateString
+            if (metadata.isDaily && dailyDateString != null) rewrittenDailyNoteDates.add(dailyDateString)
         }
 
         val rewrittenOccurrenceChangeCount = taskOccurrenceChangeDao.replaceOverrideCategoryId(removedId, survivorId, now)
@@ -828,6 +823,53 @@ class NoteRepositoryImpl(
             rewroteAnything = rewrittenNoteIds.isNotEmpty() || rewrittenOccurrenceChangeCount > 0 || rewrittenEventRowCount > 0,
             dailyNoteDates = rewrittenDailyNoteDates
         )
+    }
+
+    /** Stamps a note whose blocks were rewritten in place, rebuilds its projections and drops it from the caches; null when the note is gone. */
+    private suspend fun refreshNoteAfterBlocksRewritten(noteId: String, now: Long): NoteMetadataEntity? {
+        val metadata = noteDao.getNoteById(noteId) ?: return null
+        val updatedMetadata = metadata.copy(updatedAt = now)
+        noteDao.insertOrUpdateMetadata(updatedMetadata)
+        val blocks = blockDao.getAllBlocksForNoteIncludingDeleted(noteId).mapNotNull { decodeStoredBlockOrNull(it.blockDataJson) }
+        refreshProjectionsForNote(updatedMetadata, blocks)
+        noteContentCache.update { it - noteId }
+        val dailyDateString = metadata.dateString
+        if (metadata.isDaily && dailyDateString != null) {
+            dailyNoteCache.update { it - dailyCacheKey(metadata.spaceId, dailyDateString) }
+        }
+        return updatedMetadata
+    }
+
+    /** Clears the in-progress mark from every to-do in every note, then asks sync to carry the change to the other devices. */
+    override suspend fun clearInProgressMarks() {
+        withContext(Dispatchers.IO) {
+            val clearedAny = SyncCoordinator.mutex.withLock { clearInProgressMarksWhileSyncLockHeld() }
+            if (clearedAny) AutoSyncTrigger.requestSync()
+        }
+    }
+
+    /** Saves every marked to-do as not in progress and tells open screens to reload its note; returns whether any mark was cleared. */
+    private suspend fun clearInProgressMarksWhileSyncLockHeld(): Boolean {
+        val now = System.currentTimeMillis()
+        val changedNoteIds = LinkedHashSet<String>()
+        for (entity in blockDao.findBlocksContainingIncludingDeleted(IN_PROGRESS_MARK_JSON)) {
+            if (entity.isDeleted) continue
+            val checkbox = decodeStoredBlockOrNull(entity.blockDataJson) as? CheckboxBlock ?: continue
+            if (!checkbox.isInProgress) continue
+            val clearedCheckbox = checkbox.copy(isInProgress = false, updatedAt = now)
+            blockDao.insertOrUpdateBlock(
+                entity.copy(blockDataJson = storedBlockJson.encodeToString(NoteBlockSerializer, clearedCheckbox), updatedAt = now)
+            )
+            changedNoteIds.add(entity.noteId)
+        }
+
+        for (noteId in changedNoteIds) {
+            val metadata = refreshNoteAfterBlocksRewritten(noteId, now) ?: continue
+            val dailyDateString = metadata.dateString
+            val changedNoteKey = if (metadata.isDaily && dailyDateString != null) dailyDateString else noteId
+            SyncEventBus.emitSyncCompleted(changedNoteKey, metadata.spaceId)
+        }
+        return changedNoteIds.isNotEmpty()
     }
 
     override suspend fun getDailyNoteMetadata(dateString: String): NoteMetadataEntity? =
@@ -2000,9 +2042,7 @@ class NoteRepositoryImpl(
     private fun extractActiveCheckboxes(blocks: List<NoteBlock>): List<CheckboxBlock> =
         blocks.filterIsInstance<CheckboxBlock>().filter { !it.isDeleted }
 
-    // Rebuilds the CalendarTaskEntity projection table for a given note on every save.
-    // TasksScreen and the calendar strip both read from this table, so they always
-    // reflect the latest checkbox state without scanning raw block JSON.
+    /** Rebuilds this note's rows in calendar_tasks on every save, so the calendar, Tasks and widgets read to-dos without parsing block JSON. */
     private suspend fun syncCalendarTasks(
         spaceId: String,
         noteId: String,
@@ -2053,7 +2093,8 @@ class NoteRepositoryImpl(
                 allDayLengthInDays = block.allDay?.lengthInDays ?: 1,
                 isAllDayReminderOn = block.allDay?.isReminderOn ?: true,
                 personNoteIds = block.personNoteIds.toPersonNoteIdsColumn(),
-                priority = block.priority
+                priority = block.priority,
+                isInProgress = block.countsAsInProgress
             )
         }
 

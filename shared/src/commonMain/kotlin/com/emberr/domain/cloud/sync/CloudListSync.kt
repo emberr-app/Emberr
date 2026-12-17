@@ -1,7 +1,9 @@
+// Sends and receives the encrypted list items of Emberr Cloud and merges them into this device.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.domain.inbox.InboxItemStateStore
 import com.emberr.domain.people.BirthdayReminderSettingsRepository
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.data.local.room.dao.BlockDao
 import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.dao.CategoryDao
@@ -42,6 +44,7 @@ internal class ListPass {
     var occurrenceChangesByStream: Map<String, List<TaskOccurrenceChangeEntity>>? = null
 }
 
+/** Sends this device's lists to Emberr Cloud and merges the lists it pulls back. */
 class CloudListSync(
     private val apiClient: CloudApiClient,
     private val itemKeyManager: CloudItemKeyManager,
@@ -58,7 +61,8 @@ class CloudListSync(
     private val favoriteNoteOrderStore: FavoriteNoteOrderStore,
     private val spaceRepository: SpaceRepository,
     private val inboxItemStateStore: InboxItemStateStore,
-    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
+    private val pluginSettingsRepository: PluginSettingsRepository
 ) {
 
     private val payloadJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -136,6 +140,7 @@ class CloudListSync(
         )
     }
 
+    /** Saves the pulled entries that are newer than this device's, and says whether any changed. */
     private suspend fun mergeIntoThisDevice(pulledList: CloudListsPayload): Boolean {
         val localCategories = categoryDao.getCategoriesModifiedSince(0L)
         val changedCategories = mergeCategories(localCategories, pulledList.categories) - localCategories.toSet()
@@ -161,10 +166,11 @@ class CloudListSync(
         val favoriteOrdersChanged = favoriteNoteOrderStore.applyRemoteOrders(pulledList.favoriteNoteOrders)
         val inboxItemStatesChanged = inboxItemStateStore.saveIncomingStates(pulledList.inboxItemStates)
         val birthdayReminderSettingsChanged = birthdayReminderSettingsRepository.saveIncomingSettings(pulledList.birthdayReminderSettings)
+        val pluginSettingsChanged = pluginSettingsRepository.saveIncomingSettings(pulledList.pluginSettings)
 
         return changedCategories.isNotEmpty() || changedTags.isNotEmpty() || changedProperties.isNotEmpty() ||
             changedOccurrenceChanges.isNotEmpty() || apiConfigsChanged || bookmarkOrdersChanged || favoriteOrdersChanged ||
-            inboxItemStatesChanged || birthdayReminderSettingsChanged
+            inboxItemStatesChanged || birthdayReminderSettingsChanged || pluginSettingsChanged
     }
 
     private suspend fun applyPulledApiConfigs(pulledEntries: List<ApiConfigSyncEntry>): Boolean {
@@ -292,6 +298,7 @@ class CloudListSync(
         }
     }
 
+    /** The lists to send for one Cloud space; only the account space carries the account-wide lists and settings. */
     private suspend fun buildListOf(
         stream: CloudStream,
         occurrenceChangesByStream: Map<String, List<TaskOccurrenceChangeEntity>>
@@ -315,7 +322,8 @@ class CloudListSync(
             bookmarkCategoryOrders = bookmarkCategoryOrderStore.getAllOrders(),
             favoriteNoteOrders = favoriteNoteOrderStore.getAllOrders(),
             inboxItemStates = inboxItemStateStore.allKeptStates(),
-            birthdayReminderSettings = birthdayReminderSettingsRepository.savedSettingsRows()
+            birthdayReminderSettings = birthdayReminderSettingsRepository.savedSettingsRows(),
+            pluginSettings = pluginSettingsRepository.savedSettingsRows()
         )
     }
 

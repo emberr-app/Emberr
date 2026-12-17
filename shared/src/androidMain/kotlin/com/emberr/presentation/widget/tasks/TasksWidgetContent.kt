@@ -25,7 +25,7 @@ sealed interface TasksWidgetRow {
         val label: String
     ) : TasksWidgetRow
 
-    /** One to-do with its time, repeat day and priority. */
+    /** One to-do with its time, repeat day, priority and whether it shows as in progress. */
     @Serializable
     @SerialName("task")
     data class Task(
@@ -36,6 +36,7 @@ sealed interface TasksWidgetRow {
         val timeLabel: String?,
         val occurrenceDate: String? = null,
         val dayLabel: String? = null,
-        val priority: TaskPriority = TaskPriority.NONE
+        val priority: TaskPriority = TaskPriority.NONE,
+        val isInProgress: Boolean = false
     ) : TasksWidgetRow
 }

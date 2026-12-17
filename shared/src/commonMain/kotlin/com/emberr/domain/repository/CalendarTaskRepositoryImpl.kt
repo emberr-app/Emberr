@@ -341,6 +341,7 @@ class CalendarTaskRepositoryImpl(
             }
         }
 
+    /** Checks or unchecks a to-do in its note, from outside the editor. */
     override suspend fun toggleTaskCompletion(blockId: String, isChecked: Boolean) =
         withContext(Dispatchers.IO) {
             noteRepository.waitUntilDailyNotesAreInAccount()
@@ -350,10 +351,31 @@ class CalendarTaskRepositoryImpl(
             }
         }
 
+    /** Marks a to-do in progress or not started in its note, from outside the editor; marking a done to-do in progress unchecks it. */
+    override suspend fun setTaskInProgress(blockId: String, isInProgress: Boolean) =
+        withContext(Dispatchers.IO) {
+            noteRepository.waitUntilDailyNotesAreInAccount()
+            SyncCoordinator.mutex.withLock {
+                val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
+                setTaskBlockInProgressWhileSyncLockHeld(task, isInProgress, currentTimeMillis())
+            }
+        }
+
+    /** Saves the to-do's block as in progress or not started; the caller holds the sync lock. */
+    private suspend fun setTaskBlockInProgressWhileSyncLockHeld(task: CalendarTaskEntity, isInProgress: Boolean, now: Long) {
+        val updated = loadOwnerBlocks(task).map { block ->
+            if (block.id == task.blockId && block is CheckboxBlock) {
+                block.withInProgress(isInProgress).copy(updatedAt = now)
+            } else block
+        }
+        saveOwnerBlocks(task, updated)
+    }
+
+    /** Saves the to-do's block as done or not done, with its completion time; the caller holds the sync lock. */
     private suspend fun setTaskBlockDoneWhileSyncLockHeld(task: CalendarTaskEntity, isChecked: Boolean, now: Long) {
         val updated = loadOwnerBlocks(task).map { block ->
             if (block.id == task.blockId && block is CheckboxBlock) {
-                block.copy(isChecked = isChecked, completedAt = if (isChecked) now else null, updatedAt = now)
+                block.withChecked(isChecked).copy(completedAt = if (isChecked) now else null, updatedAt = now)
             } else block
         }
         saveOwnerBlocks(task, updated)
@@ -362,6 +384,7 @@ class CalendarTaskRepositoryImpl(
     override suspend fun countPastTasksToMark(markAsDone: Boolean): Int =
         withContext(Dispatchers.IO) { pastTaskMarks(markAsDone).count }
 
+    /** Marks every past to-do done or not done at once, including single days of repeating to-dos; returns how many changed. */
     override suspend fun markPastTasks(markAsDone: Boolean): Int =
         withContext(Dispatchers.IO) {
             noteRepository.waitUntilDailyNotesAreInAccount()
@@ -371,7 +394,7 @@ class CalendarTaskRepositoryImpl(
                 val (firstDays, otherRepeatingDays) = marks.repeatingDays.partition { (task, date) -> isRepeatFirstDay(task, date.toString()) }
                 changeTaskBlocksInTheirNotes(marks.singleTasks + firstDays.map { (task, _) -> task }) { block ->
                     if (block is CheckboxBlock) {
-                        block.copy(isChecked = markAsDone, completedAt = if (markAsDone) now else null, updatedAt = now)
+                        block.withChecked(markAsDone).copy(completedAt = if (markAsDone) now else null, updatedAt = now)
                     } else block
                 }
                 if (marks.repeatingDays.isNotEmpty()) {

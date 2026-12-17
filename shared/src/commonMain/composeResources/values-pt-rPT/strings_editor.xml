@@ -52,4 +52,7 @@
     <string name="editor_code_placeholder">Escreve ou cola o código...</string>
     <string name="editor_drag_to_move">Arrasta para mover</string>
     <string name="editor_add_block_click_hint">**Clica** para adicionar abaixo</string>
+    <string name="editor_in_progress">Em curso</string>
+    <string name="editor_in_progress_with_priority">Em curso, %1$s</string>
+    <string name="editor_task_status_to_do">Por fazer</string>
 </resources>
