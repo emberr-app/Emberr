@@ -11,7 +11,7 @@
     <string name="editor_block_toggle_list">Раскрывающийся список</string>
     <string name="editor_block_quote">Цитата</string>
     <string name="editor_block_callout">Выноска</string>
-    <string name="editor_block_callout_2">Выноска 2</string>
+    <string name="editor_block_callout_2">Рамка выноски</string>
     <string name="editor_add_icon">Добавить значок</string>
     <string name="editor_block_code_block">Блок кода</string>
     <string name="editor_block_voice_note">Голосовая заметка</string>

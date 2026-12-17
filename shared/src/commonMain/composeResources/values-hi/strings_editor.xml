@@ -11,7 +11,7 @@
     <string name="editor_block_toggle_list">टॉगल सूची</string>
     <string name="editor_block_quote">उद्धरण</string>
     <string name="editor_block_callout">कॉलआउट</string>
-    <string name="editor_block_callout_2">कॉलआउट 2</string>
+    <string name="editor_block_callout_2">कॉलआउट बॉक्स</string>
     <string name="editor_add_icon">आइकन जोड़ें</string>
     <string name="editor_block_code_block">कोड ब्लॉक</string>
     <string name="editor_block_voice_note">वॉइस नोट</string>

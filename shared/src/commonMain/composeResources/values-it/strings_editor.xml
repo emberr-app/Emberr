@@ -11,7 +11,7 @@
     <string name="editor_block_toggle_list">Elenco a scomparsa</string>
     <string name="editor_block_quote">Citazione</string>
     <string name="editor_block_callout">Riquadro</string>
-    <string name="editor_block_callout_2">Riquadro 2</string>
+    <string name="editor_block_callout_2">Riquadro contenitore</string>
     <string name="editor_add_icon">Aggiungi icona</string>
     <string name="editor_block_code_block">Blocco di codice</string>
     <string name="editor_block_voice_note">Nota vocale</string>

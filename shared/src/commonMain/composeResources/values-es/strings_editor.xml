@@ -11,7 +11,7 @@
     <string name="editor_block_toggle_list">Lista desplegable</string>
     <string name="editor_block_quote">Cita</string>
     <string name="editor_block_callout">Destacado</string>
-    <string name="editor_block_callout_2">Destacado 2</string>
+    <string name="editor_block_callout_2">Cuadro destacado</string>
     <string name="editor_add_icon">Añadir icono</string>
     <string name="editor_block_code_block">Bloque de código</string>
     <string name="editor_block_voice_note">Nota de voz</string>

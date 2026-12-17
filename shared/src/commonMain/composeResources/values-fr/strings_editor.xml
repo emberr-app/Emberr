@@ -11,7 +11,7 @@
     <string name="editor_block_toggle_list">Liste dépliable</string>
     <string name="editor_block_quote">Citation</string>
     <string name="editor_block_callout">Encadré</string>
-    <string name="editor_block_callout_2">Encadré 2</string>
+    <string name="editor_block_callout_2">Bloc encadré</string>
     <string name="editor_add_icon">Ajouter une icône</string>
     <string name="editor_block_code_block">Bloc de code</string>
     <string name="editor_block_voice_note">Note vocale</string>

@@ -11,7 +11,7 @@
     <string name="editor_block_toggle_list">Lista rozwijana</string>
     <string name="editor_block_quote">Cytat</string>
     <string name="editor_block_callout">Wyróżnienie</string>
-    <string name="editor_block_callout_2">Wyróżnienie 2</string>
+    <string name="editor_block_callout_2">Ramka wyróżnienia</string>
     <string name="editor_add_icon">Dodaj ikonę</string>
     <string name="editor_block_code_block">Blok kodu</string>
     <string name="editor_block_voice_note">Notatka głosowa</string>
