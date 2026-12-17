@@ -1,3 +1,4 @@
+// The home screen's notes and folders, with its note cards, sort menu, new-note menus and templates menus.
 package com.emberr.presentation.home
 
 import androidx.compose.animation.*
@@ -1867,6 +1868,7 @@ fun TemplatesBottomSheet(
     }
 }
 
+/** The desktop menu that lists the templates, with a search field, to start a note from one. */
 @Composable
 fun TemplatesDesktopMenu(
     expanded: Boolean,
@@ -1880,22 +1882,20 @@ fun TemplatesDesktopMenu(
     onCreateNewTemplate: () -> Unit
 ) {
     EmberrDesktopMenu(expanded = expanded, onDismissRequest = onDismissRequest, modifier = Modifier.width(300.dp)) {
-        Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            Text(
-                stringResource(Res.string.home_templates), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-            )
-            TemplatesMenuContent(
-                templates = templates,
-                searchQuery = searchQuery,
-                onSearchQueryChange = onSearchQueryChange,
-                onTemplateClick = { id -> onDismissRequest(); onTemplateClick(id) },
-                onEditTemplate = { id -> onDismissRequest(); onEditTemplate(id) },
-                onDeleteTemplate = onDeleteTemplate,
-                onCreateNewTemplate = { onDismissRequest(); onCreateNewTemplate() },
-            )
-        }
+        Text(
+            stringResource(Res.string.home_templates), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+        )
+        TemplatesMenuContent(
+            templates = templates,
+            searchQuery = searchQuery,
+            onSearchQueryChange = onSearchQueryChange,
+            onTemplateClick = { id -> onDismissRequest(); onTemplateClick(id) },
+            onEditTemplate = { id -> onDismissRequest(); onEditTemplate(id) },
+            onDeleteTemplate = onDeleteTemplate,
+            onCreateNewTemplate = { onDismissRequest(); onCreateNewTemplate() },
+        )
     }
 }
 

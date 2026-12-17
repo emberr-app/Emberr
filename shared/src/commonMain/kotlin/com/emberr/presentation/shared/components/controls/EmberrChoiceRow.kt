@@ -1,3 +1,4 @@
+// Settings-style rows: a label with a value button that opens a choice menu, switch rows and space checkbox options.
 package com.emberr.presentation.shared.components.controls
 
 import androidx.compose.ui.platform.LocalViewConfiguration
@@ -62,7 +63,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private val ChoiceMenuMinWidth = 160.dp
 private val ChoiceMenuMaxWidth = 280.dp
-private val ChoiceMenuVerticalPadding = 6.dp
 private val ChoiceMenuGap = 6.dp
 private val ChoiceRowIconSize = 18.dp
 private val ValueButtonShape = RoundedCornerShape(8.dp)
@@ -191,6 +191,7 @@ fun EmberrChoiceValueMenu(
     )
 }
 
+/** Draws the anchor and, on desktop, opens the choices in a dropdown under it; phones open nothing here. */
 @Composable
 fun EmberrChoiceMenu(
     isMenuOpen: Boolean,
@@ -208,7 +209,7 @@ fun EmberrChoiceMenu(
                 offset = DpOffset(x = 0.dp, y = ChoiceMenuGap),
                 modifier = Modifier.widthIn(min = ChoiceMenuMinWidth, max = ChoiceMenuMaxWidth).heightIn(max = menuMaxHeight)
             ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(vertical = ChoiceMenuVerticalPadding)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     menuContent { action ->
                         action()
                         onMenuOpenChange(false)

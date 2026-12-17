@@ -389,7 +389,7 @@ private fun CanvasDesktopOptionsMenus(
     onMoveToTrash: () -> Unit
 ) {
     EmberrDesktopMenu(expanded = showOptionsMenu, onDismissRequest = onDismissOptions) {
-        Column(Modifier.width(240.dp).padding(vertical = 4.dp)) {
+        Column(Modifier.width(240.dp)) {
             EmberrDesktopMenuOption(
                 label = stringResource(Res.string.canvas_rename),
                 icon = { EmberrMenuIcon(Res.drawable.pen) },
@@ -1815,7 +1815,7 @@ fun CanvasContextMenu(
 ) {
     Box(Modifier.offset { IntOffset(anchorOnScreen.x.roundToInt(), anchorOnScreen.y.roundToInt()) }) {
         EmberrDesktopMenu(expanded = options.isNotEmpty(), onDismissRequest = onDismiss) {
-            Column(Modifier.width(200.dp).padding(vertical = 4.dp)) {
+            Column(Modifier.width(200.dp)) {
                 options.forEach { option ->
                     val optionColor = if (option.isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                     EmberrDesktopMenuOption(

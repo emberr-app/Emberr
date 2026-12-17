@@ -1,3 +1,4 @@
+// The AI chat, shown as a full screen or a side panel, with its messages, input bar and chat history menu.
 package com.emberr.presentation.ai
 
 import androidx.compose.animation.AnimatedVisibility
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -128,6 +128,7 @@ fun AiChatPanel(
     }
 }
 
+/** The chat itself, shared by the full screen and the side panel: messages, setup states, input bar and menus. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun AiChatContent(
@@ -325,7 +326,7 @@ private fun AiChatContent(
                                 expanded = showChatHistorySheet,
                                 onDismissRequest = { showChatHistorySheet = false }
                             ) {
-                                Column(modifier = Modifier.width(320.dp).padding(vertical = 8.dp)) {
+                                Column(modifier = Modifier.width(320.dp)) {
                                     ChatHistoryMenuContent(
                                         viewModel = viewModel,
                                         closeAnd = { action -> action(); showChatHistorySheet = false }

@@ -1,3 +1,4 @@
+// The desktop sidebar's rows, headers, hover actions and menus for folders and notes.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.animateColorAsState
@@ -217,6 +218,7 @@ private val NewNoteMenuWidth = 220.dp
 private val TemplatesMenuWidthEstimate = 300.dp
 private val NewNoteMenuIconSize = 20.dp
 
+/** The sidebar's new-note menu: one row per note kind and a row that opens the templates menu. */
 @Composable
 internal fun DesktopNewNoteMenu(
     expanded: Boolean,
@@ -230,38 +232,36 @@ internal fun DesktopNewNoteMenu(
         onDismissRequest = onDismissRequest,
         modifier = Modifier.width(NewNoteMenuWidth)
     ) {
-        Column(modifier = Modifier.padding(vertical = 4.dp)) {
-            EmberrDesktopMenuOption(
-                label = stringResource(Res.string.home_note),
-                icon = { NewNoteMenuIcon(Res.drawable.file_text) },
-                onClick = { onDismissRequest(); onCreateNote(NoteKind.NOTE) }
-            )
-            EmberrDesktopMenuOption(
-                label = stringResource(Res.string.home_canvas),
-                icon = { NewNoteMenuIcon(Res.drawable.group) },
-                onClick = { onDismissRequest(); onCreateNote(NoteKind.CANVAS) }
-            )
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-            )
-            EmberrDesktopSubmenu(
-                menuWidthEstimate = TemplatesMenuWidthEstimate,
-                anchor = { openTemplates, _ ->
-                    EmberrDesktopMenuOption(
-                        label = stringResource(Res.string.home_templates),
-                        icon = { NewNoteMenuIcon(Res.drawable.template) },
-                        onClick = openTemplates
-                    )
-                }
-            ) { isTemplatesOpen, closeTemplates ->
-                LaunchedEffect(isTemplatesOpen) {
-                    if (isTemplatesOpen) onTemplatesOpened()
-                }
-                templatesMenu(isTemplatesOpen) {
-                    closeTemplates()
-                    onDismissRequest()
-                }
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.home_note),
+            icon = { NewNoteMenuIcon(Res.drawable.file_text) },
+            onClick = { onDismissRequest(); onCreateNote(NoteKind.NOTE) }
+        )
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.home_canvas),
+            icon = { NewNoteMenuIcon(Res.drawable.group) },
+            onClick = { onDismissRequest(); onCreateNote(NoteKind.CANVAS) }
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
+        )
+        EmberrDesktopSubmenu(
+            menuWidthEstimate = TemplatesMenuWidthEstimate,
+            anchor = { openTemplates, _ ->
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.home_templates),
+                    icon = { NewNoteMenuIcon(Res.drawable.template) },
+                    onClick = openTemplates
+                )
+            }
+        ) { isTemplatesOpen, closeTemplates ->
+            LaunchedEffect(isTemplatesOpen) {
+                if (isTemplatesOpen) onTemplatesOpened()
+            }
+            templatesMenu(isTemplatesOpen) {
+                closeTemplates()
+                onDismissRequest()
             }
         }
     }
