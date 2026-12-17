@@ -32,6 +32,7 @@ import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.TextAlignment
+import com.emberr.domain.model.idsWithSubtasksInside
 import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -47,6 +48,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEd
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.FocusRequest
 import com.emberr.presentation.shared.editor.blockViews.checkbox.PriorityMarks
+import com.emberr.presentation.shared.editor.blockViews.checkbox.subtaskProgressByTaskId
 import dev.chrisbanes.haze.HazeState
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
@@ -110,12 +112,15 @@ fun TasksScreen(
 
     val selectedBlockIds: Set<String> by viewModel.selectedBlockIds.collectAsState()
     val isSelectionMode = selectedBlockIds.isNotEmpty()
-    val selectedBlocksList = blocks.filter { it.id in selectedBlockIds }
     val clipboardManager = LocalClipboardManager.current
     val focusRequest: FocusRequest? by viewModel.focusRequest.collectAsState()
     val allLinkableNotes by viewModel.allLinkableNotes.collectAsState(emptyList())
     val blockLocations by viewModel.blockLocations.collectAsState()
     val repeatDaysByBlockId by viewModel.visibleRepeatDaysByBlockId.collectAsState()
+    val taskNesting by viewModel.taskNesting.collectAsState()
+    val topTaskById = remember(blocks, taskNesting) { topTaskByTaskId(blocks, taskNesting.parentIdsBySubtaskId) }
+    val topTasks = remember(blocks, topTaskById) { blocks.filter { block -> topTaskById[block.id]?.id == block.id } }
+    val subtaskProgressById = remember(blocks, taskNesting) { subtaskProgressByTaskId(blocks, taskNesting.parentIdsBySubtaskId) }
 
     val noteTitleById by viewModel.noteTitlesById.collectAsState()
     val noteHeadingById by viewModel.noteHeadingsById.collectAsState()
@@ -145,9 +150,10 @@ fun TasksScreen(
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     val sectionLabelFor = remember(
         blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId, repeatingLabel, noteLabel, relativeDayLabels,
-        shownGrouping, priorityLabels, dueGroupLabels, today
+        shownGrouping, priorityLabels, dueGroupLabels, today, topTaskById
     ) {
-        { block: NoteBlock ->
+        { shownBlock: NoteBlock ->
+            val block = topTaskById[shownBlock.id] ?: shownBlock
             val location = blockLocations[block.id]
             when {
                 shownGrouping == TasksGrouping.PRIORITY -> priorityLabels[block.taskPriority()]
@@ -169,8 +175,8 @@ fun TasksScreen(
             if (repeatDay == null) null else relativeDayLabel(repeatDay, relativeDayLabels)
         }
     }
-    val blocksInNoteOrder = remember(blocks, blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId) {
-        val (repeatingBlocks, nonRepeatingBlocks) = blocks.partition { block -> block.id in repeatDaysByBlockId }
+    val blocksInNoteOrder = remember(topTasks, blockLocations, inboxNoteIds, noteHeadingById, repeatDaysByBlockId) {
+        val (repeatingBlocks, nonRepeatingBlocks) = topTasks.partition { block -> block.id in repeatDaysByBlockId }
         val sortedRepeatingBlocks = repeatingBlocks.sortedWith(
             compareBy(
                 { block -> repeatDaysByBlockId[block.id] },
@@ -194,13 +200,17 @@ fun TasksScreen(
             )
         rest + sortedRepeatingBlocks + dailyBlocks + noteBlocks
     }
-    val groupedBlocks = remember(blocksInNoteOrder, blockLocations, repeatDaysByBlockId, shownGrouping, today) {
+    val groupedBlocks = remember(blocksInNoteOrder, blocks, taskNesting, blockLocations, repeatDaysByBlockId, shownGrouping, today) {
         val dayOf = { block: NoteBlock -> taskDay(block, blockLocations[block.id], repeatDaysByBlockId[block.id]) }
-        when (shownGrouping) {
+        val topTasksInOrder = when (shownGrouping) {
             TasksGrouping.NOTE -> blocksInNoteOrder
             TasksGrouping.PRIORITY -> blocksInNoteOrder.sortedByPriority(dayOf)
             TasksGrouping.DUE_DATE -> blocksInNoteOrder.sortedByDueDate(today, dayOf)
         }
+        arrangedInFamilies(topTasksInOrder, blocks, taskNesting)
+    }
+    val selectedIdsWithSubtasks = remember(selectedBlockIds, taskNesting) {
+        taskNesting.parentIdsBySubtaskId.idsWithSubtasksInside(selectedBlockIds)
     }
 
     KmpBackHandler(enabled = isSelectionMode) {
@@ -214,6 +224,25 @@ fun TasksScreen(
     val hazeState = remember { HazeState() }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    /** Copies the selected to-dos with every line inside them from their notes; returns false when the notes can't be read. */
+    suspend fun copySelectionWithEverythingInside(): Boolean {
+        val blocksToCopy = viewModel.selectedBlocksWithEverythingInside()
+        if (blocksToCopy.isEmpty()) return false
+        clipboardManager.copyEmberrBlocks(blocksToCopy, allLinkableNotes)
+        return true
+    }
+    val copySelectedBlocks: () -> Unit = {
+        // Copies the selected to-dos and clears the selection; the selection stays when nothing could be copied.
+        scope.launch {
+            if (copySelectionWithEverythingInside()) viewModel.clearSelection()
+        }
+    }
+    val cutSelectedBlocks: () -> Unit = {
+        // Copies the selected to-dos, then deletes them; nothing is deleted when nothing could be copied.
+        scope.launch {
+            if (copySelectionWithEverythingInside()) viewModel.deleteSelectedBlocks()
+        }
+    }
     val density = LocalDensity.current
 
     var titleTopPx by remember { mutableFloatStateOf(Float.MAX_VALUE) }
@@ -304,6 +333,8 @@ fun TasksScreen(
                         override fun onClearFocusRequest() = viewModel.clearFocusRequest()
                         override fun onUpdateText(id: String, text: String) = viewModel.updateBlockText(id, text)
                         override fun onToggleCheckbox(id: String, checked: Boolean) = viewModel.toggleCheckbox(id, checked)
+                        override fun countOpenSubtasks(id: String): Int = viewModel.countOpenSubtasks(id)
+                        override fun onCheckTaskWithSubtasks(id: String) = viewModel.checkTaskWithSubtasks(id)
                         override fun onFocusBlock(id: String) = viewModel.setFocusedBlock(id)
                         override fun onEnterPressed(id: String, before: String, after: String) = viewModel.handleEnter(id, before, after)
                         override fun onBackspaceOnEmpty(id: String): TextCaret? {
@@ -380,20 +411,15 @@ fun TasksScreen(
                     actions = editorActions,
                     focusRequest = focusRequest,
                     selectedBlockIds = selectedBlockIds,
+                    highlightedBlockIds = selectedIdsWithSubtasks,
                     onClearSelection = { viewModel.clearSelection() },
                     onDeleteSelectedBlocks = { viewModel.deleteSelectedBlocks() },
                     selectionMenuContent = { closeMenu ->
                         BlockSelectionMenuContent(
                             selectedCount = selectedBlockIds.size,
                             onCloseMenu = closeMenu,
-                            onCopy = {
-                                clipboardManager.copyEmberrBlocks(selectedBlocksList, allLinkableNotes)
-                                viewModel.clearSelection()
-                            },
-                            onCut = {
-                                clipboardManager.copyEmberrBlocks(selectedBlocksList, allLinkableNotes)
-                                viewModel.deleteSelectedBlocks()
-                            },
+                            onCopy = copySelectedBlocks,
+                            onCut = cutSelectedBlocks,
                             onDelete = { viewModel.deleteSelectedBlocks() },
                             onSelectAll = { viewModel.selectAllBlocks() },
                             onClearSelection = { viewModel.clearSelection() }
@@ -404,6 +430,7 @@ fun TasksScreen(
                     sectionLabelFor = sectionLabelFor,
                     sectionLeadingContent = if (headingsShowPriority) priorityHeadingMarks else null,
                     trailingLabelFor = trailingLabelFor,
+                    subtaskProgressById = subtaskProgressById,
                     headerContent = {
                         ScreenTitle(
                             isShowingCompleted,
@@ -492,14 +519,8 @@ fun TasksScreen(
                 onClearSelection = { viewModel.clearSelection() },
                 onSelectAll = { viewModel.selectAllBlocks() },
                 hazeState = hazeState,
-                onCopy = {
-                    clipboardManager.copyEmberrBlocks(selectedBlocksList, allLinkableNotes)
-                    viewModel.clearSelection()
-                },
-                onCut = {
-                    clipboardManager.copyEmberrBlocks(selectedBlocksList, allLinkableNotes)
-                    viewModel.deleteSelectedBlocks()
-                },
+                onCopy = copySelectedBlocks,
+                onCut = cutSelectedBlocks,
                 onAddBlockAbove = {},
                 onAddBlockBelow = {},
                 onTogglePin = {},
