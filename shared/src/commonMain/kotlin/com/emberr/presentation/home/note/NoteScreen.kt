@@ -569,7 +569,8 @@ fun NoteScreen(
                                 onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                                 onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
                                     viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
-                                }
+                                },
+                                onSetCalloutBoxIcon = { boxId, icon -> viewModel.setCalloutBoxIcon(boxId, icon) }
                             )
                         },
                         mobileMenuState = mobileMenuState,
@@ -900,6 +901,7 @@ fun NoteScreen(
                         onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
                         onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
                         onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
+                        onSetCalloutBoxIcon = { boxId, icon -> viewModel.setCalloutBoxIcon(boxId, icon) },
                         hazeState = hazeState
                     )
                 }

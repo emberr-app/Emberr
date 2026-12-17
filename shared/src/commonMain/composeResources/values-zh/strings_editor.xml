@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">折叠列表</string>
     <string name="editor_block_quote">引用</string>
     <string name="editor_block_callout">标注</string>
+    <string name="editor_block_callout_2">标注 2</string>
+    <string name="editor_add_icon">添加图标</string>
     <string name="editor_block_code_block">代码块</string>
     <string name="editor_block_voice_note">语音笔记</string>
     <string name="editor_block_image">图片</string>

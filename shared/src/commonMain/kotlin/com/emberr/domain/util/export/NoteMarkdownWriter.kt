@@ -1,8 +1,11 @@
+// Turns a note's blocks into Markdown text for export.
 package com.emberr.domain.util.export
 
+import com.emberr.domain.icons.NoteIconValue
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
 import com.emberr.domain.model.DEFAULT_TASK_DURATION_MINUTES
@@ -55,6 +58,8 @@ private const val MAX_INDENT_LEVELS = 10
 private const val SECONDS_PER_MINUTE = 60
 private const val WIKI_LINK_ALIAS_SEPARATOR = "|"
 private const val TABLE_WIKI_LINK_ALIAS_SEPARATOR = "\\|"
+internal const val ASIDE_OPENING_TAG = "<aside>"
+internal const val ASIDE_CLOSING_TAG = "</aside>"
 
 data class VaultLinks(val linkTargetsById: Map<String, String>)
 
@@ -108,6 +113,7 @@ object NoteMarkdownWriter {
         }.trim()
     }
 
+    /** Renders blocks as Markdown, writing each callout together with the blocks inside it. */
     private fun renderBlocks(blocks: List<NoteBlock>, options: RenderOptions, indentationToIgnore: Int): String {
         val outerBlocks = mutableListOf<NoteBlock>()
         val calloutBodies = mutableMapOf<String, List<NoteBlock>>()
@@ -116,7 +122,7 @@ object NoteMarkdownWriter {
             val block = blocks[index]
             outerBlocks.add(block)
             index++
-            if (block is CalloutBlock) {
+            if (block is CalloutBlock || block is CalloutBoxBlock) {
                 val body = blocks.drop(index).takeWhile { it.indentationLevel > block.indentationLevel }
                 calloutBodies[block.id] = body
                 index += body.size
@@ -135,6 +141,7 @@ object NoteMarkdownWriter {
             }
             when {
                 block is CalloutBlock -> quoteCallout(block, rendered, calloutBodies.getValue(block.id), options, indent)
+                block is CalloutBoxBlock -> asideCalloutBox(block, rendered, calloutBodies.getValue(block.id), options, indent)
                 isListStyleBlock(block) -> rendered
                 else -> indentEveryLine(rendered, indent)
             }
@@ -160,6 +167,23 @@ object NoteMarkdownWriter {
         return calloutText
             .split('\n')
             .joinToString("\n") { line -> "$indent> $line".trimEnd() }
+    }
+
+    /** Writes a Callout 2 as an <aside> holding its icon line and the blocks inside it, like Notion's export. */
+    private fun asideCalloutBox(
+        box: CalloutBoxBlock,
+        renderedOpening: String,
+        body: List<NoteBlock>,
+        options: RenderOptions,
+        indent: String
+    ): String {
+        val renderedBody = renderBlocks(body, options, indentationToIgnore = box.indentationLevel + 1)
+        val asideText = if (renderedBody.isEmpty()) {
+            "$renderedOpening\n$ASIDE_CLOSING_TAG"
+        } else {
+            "$renderedOpening\n\n$renderedBody\n\n$ASIDE_CLOSING_TAG"
+        }
+        return indentEveryLine(asideText, indent)
     }
 
     private fun joinRenderedBlocks(
@@ -235,6 +259,7 @@ object NoteMarkdownWriter {
             is SolidDividerBlock -> SOLID_DIVIDER_LINE
             is ThreeDotDividerBlock -> DOT_DIVIDER_LINE
             is UnknownBlock -> ""
+            is CalloutBoxBlock -> renderCalloutBoxOpening(block)
             is ColumnsBlock, is ColumnBlock -> ""
         }
     }
@@ -258,6 +283,13 @@ object NoteMarkdownWriter {
         }
         val formattedTitle = formatText(block, flattenLineBreaks(block.text))
         return "[!${block.calloutTypeName.lowercase()}]$foldMarker $formattedTitle".trimEnd()
+    }
+
+    /** Writes the opening <aside> tag with the box's emoji icon under it; pack icons have no Markdown form and are left out. */
+    private fun renderCalloutBoxOpening(block: CalloutBoxBlock): String {
+        val icon = NoteIconValue.fromSaved(block.icon)
+        if (icon is NoteIconValue.Emoji) return "$ASIDE_OPENING_TAG\n${icon.emoji}"
+        return ASIDE_OPENING_TAG
     }
 
     private fun renderListItem(

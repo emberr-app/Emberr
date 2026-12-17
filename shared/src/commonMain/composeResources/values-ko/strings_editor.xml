@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">토글 목록</string>
     <string name="editor_block_quote">인용</string>
     <string name="editor_block_callout">콜아웃</string>
+    <string name="editor_block_callout_2">콜아웃 2</string>
+    <string name="editor_add_icon">아이콘 추가</string>
     <string name="editor_block_code_block">코드 블록</string>
     <string name="editor_block_voice_note">음성 메모</string>
     <string name="editor_block_image">이미지</string>

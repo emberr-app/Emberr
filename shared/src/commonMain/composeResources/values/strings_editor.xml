@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Toggle List</string>
     <string name="editor_block_quote">Quote</string>
     <string name="editor_block_callout">Callout</string>
+    <string name="editor_block_callout_2">Callout 2</string>
+    <string name="editor_add_icon">Add Icon</string>
     <string name="editor_block_code_block">Code Block</string>
     <string name="editor_block_voice_note">Voice Note</string>
     <string name="editor_block_image">Image</string>

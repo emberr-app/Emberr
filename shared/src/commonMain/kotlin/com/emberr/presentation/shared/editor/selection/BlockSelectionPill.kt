@@ -1,3 +1,4 @@
+// The floating bar shown while blocks are selected on phones, with pin, delete, color, style, copy and add actions.
 package com.emberr.presentation.shared.editor.selection
 
 import androidx.compose.ui.unit.Dp
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.NoteBlock
@@ -49,11 +51,14 @@ import com.emberr.presentation.shared.components.visuals.customEmberrShadow
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.editor.blockViews.LinkedNoteOptionsMenu
+import com.emberr.presentation.shared.editor.blockViews.callout.calloutBoxIconActionLabel
+import com.emberr.presentation.shared.icons.PhoneIconSheetWithoutUploads
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_up
 import emberr.shared.generated.resources.copy
+import emberr.shared.generated.resources.emoji_smile
 import emberr.shared.generated.resources.eye_open
 import emberr.shared.generated.resources.scissor2
 import emberr.shared.generated.resources.select_all
@@ -91,6 +96,7 @@ fun SelectionModeObserver(isSelectionMode: Boolean, onSelectionModeChange: (Bool
     LaunchedEffect(isSelectionMode) { onSelectionModeChange(isSelectionMode) }
 }
 
+/** Shows the selection bar for the selected blocks; an icon button that opens the icon sheet appears when the only selected block is a Callout 2. */
 @Composable
 fun BlockSelectionPill(
     modifier: Modifier = Modifier,
@@ -112,15 +118,19 @@ fun BlockSelectionPill(
     onToggleStyleBar: () -> Unit = {},
     onSetBackgroundColor: ((String?) -> Unit)? = null,
     onSetTextColor: ((String?) -> Unit)? = null,
+    onSetCalloutBoxIcon: ((boxId: String, icon: String?) -> Unit)? = null,
     hazeState: HazeState,
     onSelectionBarWidthChange: (Dp) -> Unit = {}
 ) {
     val selectedLinkedNoteBlock = selectedBlocks.singleOrNull() as? LinkedNoteBlock
+    val selectedCalloutBox = selectedBlocks.singleOrNull() as? CalloutBoxBlock
     var showLinkedNoteOptions by remember { mutableStateOf(false) }
     var selectionBarWidth by remember { mutableStateOf(Dp.Unspecified) }
     val density = LocalDensity.current
     var isChoosingColor by remember { mutableStateOf(false) }
+    var isChoosingIcon by remember { mutableStateOf(false) }
     val showsColorButton = onSetBackgroundColor != null && onSetTextColor != null && selectedBlocks.any { it.canHaveBlockColors() }
+    val showsIconButton = selectedCalloutBox != null && onSetCalloutBoxIcon != null
 
     val tint = MaterialTheme.colorScheme.primary
 
@@ -131,6 +141,14 @@ fun BlockSelectionPill(
         modifier = modifier.padding(horizontal = 24.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (showsIconButton) {
+                PhoneIconSheetWithoutUploads(
+                    expanded = isChoosingIcon,
+                    currentIcon = selectedCalloutBox.icon,
+                    onDismiss = { isChoosingIcon = false },
+                    onIconChange = { savedIcon -> onSetCalloutBoxIcon(selectedCalloutBox.id, savedIcon) }
+                )
+            }
             if (!isDesktopPlatform && showLinkedNoteOptions && selectedLinkedNoteBlock != null) {
                 FloatingLinkedNotePreviewOptions(
                     block = selectedLinkedNoteBlock,
@@ -240,6 +258,17 @@ fun BlockSelectionPill(
                         divider()
                     }
 
+                    if (showsIconButton) {
+                        val iconButtonLabel = calloutBoxIconActionLabel(selectedCalloutBox.icon)
+                        IconTooltip(text = iconButtonLabel, position = IconTooltipPosition.Above) {
+                            Icon(
+                                painterResource(Res.drawable.emoji_smile),
+                                iconButtonLabel,
+                                modifier = Modifier.clip(SmallRoundedCornerShape).clickable { isChoosingIcon = true }.padding(8.dp).size(iconSize),
+                                tint = tint
+                            )
+                        }
+                    }
                     if (showsColorButton) {
                         IconTooltip(text = stringResource(Res.string.editor_color), position = IconTooltipPosition.Above) {
                             Box(
@@ -268,7 +297,7 @@ fun BlockSelectionPill(
                             }
                         }
                     }
-                    if (showStyleButton || showsColorButton) {
+                    if (showStyleButton || showsColorButton || showsIconButton) {
                         divider()
                     }
 

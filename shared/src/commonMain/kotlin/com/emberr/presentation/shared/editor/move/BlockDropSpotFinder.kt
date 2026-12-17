@@ -1,3 +1,4 @@
+// Finds where a dragged block would land under the pointer and where its drop line is drawn.
 package com.emberr.presentation.shared.editor.move
 
 import androidx.compose.foundation.lazy.LazyListItemInfo
@@ -14,6 +15,8 @@ import com.emberr.presentation.shared.editor.EditorListItem
 import com.emberr.presentation.shared.editor.EditorListItems
 import com.emberr.presentation.shared.editor.ShownBlock
 import com.emberr.presentation.shared.editor.SingleBlockItem
+import com.emberr.presentation.shared.editor.blockViews.callout.CalloutBoxInsideDropLineOffset
+import com.emberr.presentation.shared.editor.blockViews.callout.isHiddenCalloutBoxRow
 import com.emberr.presentation.shared.editor.hidesItsChildren
 
 private const val CollapsedBlockEdgeZoneFraction = 0.25f
@@ -66,6 +69,8 @@ internal class BlockDropSpotFinder(
     private val draggedBlockIds: Set<String>,
     private val indentationLevelInNoteForDrop: (blockIds: Set<String>, target: BlockDropTarget) -> Int?
 ) {
+    private val calloutBoxInsideDropLineOffsetPx = with(density) { CalloutBoxInsideDropLineOffset.toPx() }
+
     fun blockIdAt(pointer: Offset): String? {
         val itemUnderPointer = listState.layoutInfo.itemAt(pointer) ?: return null
         return singleBlockOf(itemUnderPointer)?.id
@@ -110,22 +115,44 @@ internal class BlockDropSpotFinder(
         return y > top + edgeZone && y < top + height - edgeZone
     }
 
+    /** Finds the gap between rows nearest the pointer; above a Callout 2's first row, the box's top edge splits it into "above the box" and "first inside the box". */
     private fun dropSpotBetweenBlocksAt(pointerYInItems: Float, blockItems: List<LazyListItemInfo>, viewportStartOffset: Int): BlockDropSpot? {
         val gapIndex = blockItems.gapIndexAt(pointerYInItems) { (it.offset + it.size / 2).toFloat() }
         val itemBelowPointer = blockItems.getOrNull(gapIndex)
         val afterBlockId: String?
-        val lineYInItems: Int
+        val lineYInItems: Float
         if (itemBelowPointer != null) {
             val indexOfFirstBlockBelow = listItemOf(itemBelowPointer)?.shownBlocks?.first()?.index ?: return null
-            afterBlockId = shownBlocks.getOrNull(indexOfFirstBlockBelow - 1)?.id
-            lineYInItems = itemBelowPointer.offset
+            val boxesStartingBelow = calloutBoxCountStartingAt(indexOfFirstBlockBelow)
+            val isPointerPastTopEdge = pointerYInItems >= itemBelowPointer.offset
+            val boxToDropInto = calloutBoxDroppedInto(indexOfFirstBlockBelow, boxesStartingBelow, isPointerPastTopEdge)
+            if (boxToDropInto != null) {
+                afterBlockId = boxToDropInto.id
+                lineYInItems = itemBelowPointer.offset + calloutBoxInsideDropLineOffsetPx
+            } else {
+                afterBlockId = shownBlocks.getOrNull(indexOfFirstBlockBelow - boxesStartingBelow - 1)?.id
+                lineYInItems = itemBelowPointer.offset.toFloat()
+            }
         } else {
             val lastBlockItem = blockItems.last()
             afterBlockId = listItemOf(lastBlockItem)?.shownBlocks?.last()?.block?.id
-            lineYInItems = lastBlockItem.offset + lastBlockItem.size
+            lineYInItems = (lastBlockItem.offset + lastBlockItem.size).toFloat()
         }
-        val line = BlockDropLinePlace.AcrossNote(y = (lineYInItems - viewportStartOffset).toFloat())
+        val line = BlockDropLinePlace.AcrossNote(y = lineYInItems - viewportStartOffset)
         return dropSpotFor(BlockDropTarget.BetweenBlocks(afterBlockId), line)
+    }
+
+    /** Gives the innermost of the Callout 2 boxes starting at the shown block when the pointer is past their top edge, or null. */
+    private fun calloutBoxDroppedInto(indexInShownBlocks: Int, boxesStartingThere: Int, isPointerPastTopEdge: Boolean): NoteBlock? {
+        if (!isPointerPastTopEdge || boxesStartingThere == 0) return null
+        return shownBlocks[indexInShownBlocks - 1]
+    }
+
+    /** Counts the Callout 2 boxes whose first row is the shown block at this index; nested boxes can share one first row. */
+    private fun calloutBoxCountStartingAt(indexInShownBlocks: Int): Int {
+        var count = 0
+        while (indexInShownBlocks - count - 1 >= 0 && isHiddenCalloutBoxRow(shownBlocks, indexInShownBlocks - count - 1)) count++
+        return count
     }
 
     private fun dropSpotFor(target: BlockDropTarget, line: BlockDropLinePlace?): BlockDropSpot? {
@@ -214,10 +241,23 @@ internal class BlockDropSpotFinder(
     private fun blocksOnScreenOf(shownBlocks: List<ShownBlock>): List<BlockOnScreen> =
         shownBlocks.mapNotNull { shownBlock -> layoutRegistry.boundsOfBlockInList(shownBlock.block.id)?.let { BlockOnScreen(shownBlock, it) } }
 
+    /** Finds the gap in a column nearest the pointer; above a Callout 2's first row, the box's top edge splits it into "above the box" and "first inside the box". */
     private fun dropSpotInColumnAt(pointerY: Float, column: MeasuredColumn): BlockDropSpot? {
         val gapIndex = column.blocks.gapIndexAt(pointerY) { it.bounds.center.y }
-        val afterBlockId = column.blocks.getOrNull(gapIndex - 1)?.id
-        val lineY = column.blocks.getOrNull(gapIndex)?.bounds?.top ?: column.blocks.last().bounds.bottom
+        val blockAbove = column.blocks.getOrNull(gapIndex - 1)
+        val blockBelow = column.blocks.getOrNull(gapIndex)
+        var boxToDropInto: NoteBlock? = null
+        if (blockBelow != null) {
+            val indexBelow = blockBelow.shownBlock.index
+            val isPointerPastTopEdge = pointerY >= blockBelow.bounds.top
+            boxToDropInto = calloutBoxDroppedInto(indexBelow, calloutBoxCountStartingAt(indexBelow), isPointerPastTopEdge)
+        }
+        val afterBlockId = if (boxToDropInto != null) boxToDropInto.id else blockAbove?.id
+        val lineY = when {
+            blockBelow == null -> column.blocks.last().bounds.bottom
+            boxToDropInto != null -> blockBelow.bounds.top + calloutBoxInsideDropLineOffsetPx
+            else -> blockBelow.bounds.top
+        }
         val target = BlockDropTarget.IntoColumn(column.id, afterBlockId)
         val indentationLevelInNote = indentationLevelInNoteForDrop(draggedBlockIds, target) ?: return null
         val line = BlockDropLinePlace.AcrossColumn(lineY, column.left, column.right)

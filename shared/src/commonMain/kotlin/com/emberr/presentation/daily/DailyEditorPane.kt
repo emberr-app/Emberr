@@ -1,3 +1,4 @@
+// The daily page's block editor with its selection menu and selection pill.
 package com.emberr.presentation.daily
 
 import androidx.compose.animation.AnimatedVisibility
@@ -246,7 +247,8 @@ fun DailyEditorPane(
                     onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
                     onUpdateLinkedNoteOptions = { id, showIcon, showCoverImage ->
                         viewModel.updateLinkedNoteOptions(id, showIcon, showCoverImage)
-                    }
+                    },
+                    onSetCalloutBoxIcon = { boxId, icon -> viewModel.setCalloutBoxIcon(boxId, icon) }
                 )
             },
             mobileMenuState = mobileMenuState,
@@ -402,6 +404,7 @@ fun DailyEditorPane(
                 onToggleStyleBar = { showBlockStyleBar = !showBlockStyleBar },
                 onSetBackgroundColor = { viewModel.setSelectedBlocksBackgroundColor(it) },
                 onSetTextColor = { viewModel.setSelectedBlocksTextColor(it) },
+                onSetCalloutBoxIcon = { boxId, icon -> viewModel.setCalloutBoxIcon(boxId, icon) },
                 hazeState = hazeState
             )
         }

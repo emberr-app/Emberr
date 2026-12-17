@@ -1,3 +1,4 @@
+// Works out and draws the colored background behind a block's row.
 package com.emberr.presentation.shared.editor.text
 
 import androidx.compose.ui.Modifier
@@ -7,13 +8,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.BulletedListBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NumberedListBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.backgroundColorNameOrNull
-import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
-import com.emberr.ui.theme.HighlightColor
+import com.emberr.ui.theme.isShownNoteColorName
 import com.emberr.ui.theme.noteHighlightColorFor
 
 data class BlockBackground(
@@ -28,15 +29,21 @@ private val BlockBackgroundEndGap = 2.dp
 private val BlockBackgroundSideRoom = 2.dp
 private val BlockBackgroundEdgeRoom = 4.dp
 
+/** Lists the background behind each row, joining it with the rows above and below when they share the color. */
 fun blockBackgroundsByRow(blocks: List<NoteBlock>): List<BlockBackground?> =
     blocks.mapIndexed { index, block ->
-        val colorName = block.backgroundColorNameOrNull()?.takeIf { HighlightColor.namedOrNull(it) != null || savedCustomColorOrNull(it) != null } ?: return@mapIndexed null
+        val colorName = block.rowBackgroundColorName()
+        if (colorName == null || !isShownNoteColorName(colorName)) return@mapIndexed null
         BlockBackground(
             colorName = colorName,
-            joinsBlockAbove = blocks.getOrNull(index - 1)?.backgroundColorNameOrNull() == colorName,
-            joinsBlockBelow = blocks.getOrNull(index + 1)?.backgroundColorNameOrNull() == colorName
+            joinsBlockAbove = blocks.getOrNull(index - 1)?.rowBackgroundColorName() == colorName,
+            joinsBlockBelow = blocks.getOrNull(index + 1)?.rowBackgroundColorName() == colorName
         )
     }
+
+/** Gives the color painted behind a block's own row; a Callout 2 paints its color as its box instead. */
+private fun NoteBlock.rowBackgroundColorName(): String? =
+    if (this is CalloutBoxBlock) null else backgroundColorNameOrNull()
 
 fun Modifier.drawBlockBackground(background: BlockBackground?, isDarkTheme: Boolean, startInset: Dp, endInset: Dp): Modifier {
     if (background == null) return this

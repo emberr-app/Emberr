@@ -1,3 +1,4 @@
+// The buttons the phone keyboard toolbar can show, their default order, saved form and icons.
 package com.emberr.presentation.shared.editor.toolbar
 
 import androidx.compose.foundation.background
@@ -31,6 +32,7 @@ import emberr.shared.generated.resources.code
 import emberr.shared.generated.resources.database
 import emberr.shared.generated.resources.document_text_12
 import emberr.shared.generated.resources.ellipsis
+import emberr.shared.generated.resources.film
 import emberr.shared.generated.resources.format_bold
 import emberr.shared.generated.resources.group
 import emberr.shared.generated.resources.image
@@ -38,6 +40,8 @@ import emberr.shared.generated.resources.indent_left
 import emberr.shared.generated.resources.indent_right
 import emberr.shared.generated.resources.italic
 import emberr.shared.generated.resources.link
+import emberr.shared.generated.resources.lock_password
+import emberr.shared.generated.resources.message
 import emberr.shared.generated.resources.microphone
 import emberr.shared.generated.resources.minus
 import emberr.shared.generated.resources.mouse_square2
@@ -48,6 +52,7 @@ import emberr.shared.generated.resources.redo_circle
 import emberr.shared.generated.resources.table
 import emberr.shared.generated.resources.text_highlight
 import emberr.shared.generated.resources.text_x
+import emberr.shared.generated.resources.tv
 import emberr.shared.generated.resources.textalign_center2
 import emberr.shared.generated.resources.textalign_justifycenter2
 import emberr.shared.generated.resources.textalign_left2
@@ -63,9 +68,11 @@ import emberr.shared.generated.resources.editor_align_left
 import emberr.shared.generated.resources.editor_align_right
 import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
+import emberr.shared.generated.resources.editor_block_callout_2
 import emberr.shared.generated.resources.editor_block_canvas
 import emberr.shared.generated.resources.editor_block_checkbox
 import emberr.shared.generated.resources.editor_block_code
+import emberr.shared.generated.resources.editor_block_credentials
 import emberr.shared.generated.resources.editor_block_database
 import emberr.shared.generated.resources.editor_block_document_file
 import emberr.shared.generated.resources.editor_block_heading_1
@@ -76,12 +83,14 @@ import emberr.shared.generated.resources.editor_block_image
 import emberr.shared.generated.resources.editor_block_link_to_canvas
 import emberr.shared.generated.resources.editor_block_link_to_database
 import emberr.shared.generated.resources.editor_block_link_to_note
+import emberr.shared.generated.resources.editor_block_movie_or_show
 import emberr.shared.generated.resources.editor_block_numbered_list
 import emberr.shared.generated.resources.editor_block_quote
 import emberr.shared.generated.resources.editor_block_simple_table
 import emberr.shared.generated.resources.editor_block_text
 import emberr.shared.generated.resources.editor_block_toggle_list
 import emberr.shared.generated.resources.editor_block_voice_note
+import emberr.shared.generated.resources.editor_block_watchlist
 import emberr.shared.generated.resources.editor_block_web_bookmark
 import emberr.shared.generated.resources.editor_current_date
 import emberr.shared.generated.resources.editor_current_weekday
@@ -104,6 +113,7 @@ import emberr.shared.generated.resources.editor_toolbar_undo
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.StringResource
 
+/** One button the user can place on the keyboard toolbar, saved by its name. */
 enum class KeyboardToolbarItem(val titleResource: StringResource) {
     UNDO(Res.string.editor_toolbar_undo),
     REDO(Res.string.editor_toolbar_redo),
@@ -123,14 +133,18 @@ enum class KeyboardToolbarItem(val titleResource: StringResource) {
     TOGGLE_LIST(Res.string.editor_block_toggle_list),
     QUOTE(Res.string.editor_block_quote),
     CALLOUT(Res.string.editor_block_callout),
+    CALLOUT_2(Res.string.editor_block_callout_2),
     CODE(Res.string.editor_block_code),
     VOICE_NOTE(Res.string.editor_block_voice_note),
     IMAGE(Res.string.editor_block_image),
     DOCUMENT(Res.string.editor_block_document_file),
     WEB_BOOKMARK(Res.string.editor_block_web_bookmark),
+    MOVIE_OR_SHOW(Res.string.editor_block_movie_or_show),
+    WATCHLIST(Res.string.editor_block_watchlist),
     SIMPLE_TABLE(Res.string.editor_block_simple_table),
     DATABASE(Res.string.editor_block_database),
     CANVAS(Res.string.editor_block_canvas),
+    CREDENTIALS(Res.string.editor_block_credentials),
     LINKED_NOTE(Res.string.editor_block_link_to_note),
     LINKED_CANVAS(Res.string.editor_block_link_to_canvas),
     LINKED_DATABASE(Res.string.editor_block_link_to_database),
@@ -221,6 +235,7 @@ fun keyboardToolbarItemsToShow(items: List<KeyboardToolbarItem>, showHistory: Bo
     return itemsWithoutExtraDividers.dropLastWhile { it == KeyboardToolbarItem.DIVIDER }
 }
 
+/** Draws the icon a keyboard toolbar button shows. */
 @Composable
 internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
     when (item) {
@@ -242,14 +257,18 @@ internal fun KeyboardToolbarItemIcon(item: KeyboardToolbarItem, tint: Color) {
         KeyboardToolbarItem.TOGGLE_LIST -> ToolbarItemDrawable(Res.drawable.arrow_right2, item, tint, 18.dp)
         KeyboardToolbarItem.QUOTE -> ToolbarItemDrawable(Res.drawable.quote_down2, item, tint, 15.dp)
         KeyboardToolbarItem.CALLOUT -> ToolbarItemDrawable(Res.drawable.card_edit2, item, tint, 16.dp)
+        KeyboardToolbarItem.CALLOUT_2 -> ToolbarItemDrawable(Res.drawable.message, item, tint, 16.dp)
         KeyboardToolbarItem.CODE -> ToolbarItemDrawable(Res.drawable.code, item, tint, 18.dp)
         KeyboardToolbarItem.VOICE_NOTE -> ToolbarItemDrawable(Res.drawable.microphone, item, tint, 17.dp)
         KeyboardToolbarItem.IMAGE -> ToolbarItemDrawable(Res.drawable.image, item, tint, 17.dp)
         KeyboardToolbarItem.DOCUMENT -> ToolbarItemDrawable(Res.drawable.document_text_12, item, tint, 17.dp)
         KeyboardToolbarItem.WEB_BOOKMARK -> ToolbarItemDrawable(Res.drawable.bookmark, item, tint, 16.dp)
+        KeyboardToolbarItem.MOVIE_OR_SHOW -> ToolbarItemDrawable(Res.drawable.film, item, tint, 17.dp)
+        KeyboardToolbarItem.WATCHLIST -> ToolbarItemDrawable(Res.drawable.tv, item, tint, 17.dp)
         KeyboardToolbarItem.SIMPLE_TABLE -> ToolbarItemDrawable(Res.drawable.table, item, tint, 17.dp)
         KeyboardToolbarItem.DATABASE -> ToolbarItemDrawable(Res.drawable.database, item, tint, 17.dp)
         KeyboardToolbarItem.CANVAS -> ToolbarItemDrawable(Res.drawable.group, item, tint, 17.dp)
+        KeyboardToolbarItem.CREDENTIALS -> ToolbarItemDrawable(Res.drawable.lock_password, item, tint, 17.dp)
         KeyboardToolbarItem.LINKED_NOTE -> ToolbarItemDrawable(Res.drawable.link, item, tint, 17.dp)
         KeyboardToolbarItem.LINKED_CANVAS -> ToolbarItemDrawable(Res.drawable.group, item, tint, 17.dp)
         KeyboardToolbarItem.LINKED_DATABASE -> ToolbarItemDrawable(Res.drawable.database, item, tint, 17.dp)

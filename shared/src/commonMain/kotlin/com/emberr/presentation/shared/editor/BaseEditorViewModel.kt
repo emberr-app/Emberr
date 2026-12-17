@@ -25,6 +25,7 @@ import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
@@ -63,8 +64,14 @@ import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
+import com.emberr.domain.model.calloutBoxRightAbove
 import com.emberr.domain.model.defaultHighlightColorName
 import com.emberr.domain.model.descendantIndexRangeOf
+import com.emberr.domain.model.liveDescendantIndicesOf
+import com.emberr.domain.model.selectionIdOfBlock
+import com.emberr.domain.model.topRowBlockIdOfCalloutBox
+import com.emberr.domain.model.withBlocksWrappedInCalloutBoxes
+import com.emberr.domain.model.withTopRowsLeavingCalloutBoxesMovedAbove
 import com.emberr.domain.tasks.recurrenceRuleForReminderAt
 import com.emberr.domain.tasks.withRepeat
 import com.emberr.domain.model.editableTextOrNull
@@ -232,6 +239,9 @@ data class PendingRecurringDeletion(
 )
 
 private val InlineFormatNames = listOf("bold", "italic", "strike", "underline", "highlight")
+
+/** How long a deleted line waits after the cursor moves away, so the keyboard does not close in between. */
+private val DeleteAfterFocusMovesDelay = 50.milliseconds
 
 private data class FormatRequest(
     val name: String,
@@ -559,8 +569,9 @@ abstract class BaseEditorViewModel(
         scheduleAutosave()
     }
 
+    /** Aligns the text of the selected blocks; a selected Callout 2 aligns its top row. */
     fun setSelectedBlocksAlignment(alignment: TextAlignment) {
-        val ids = _selectedBlockIds.value
+        val ids = selectedIdsWithCalloutBoxesAsTheirTopRow()
         if (ids.isEmpty()) return
         val now = System.currentTimeMillis()
         modifyBlocks { list -> list.map { b -> if (b.id in ids) b.withTextAlignment(alignment, now) else b } }
@@ -571,8 +582,9 @@ abstract class BaseEditorViewModel(
         setBackgroundColorOfBlocks(_selectedBlockIds.value, colorName)
     }
 
+    /** Colors the text of the selected blocks; a selected Callout 2 colors its top row. */
     fun setSelectedBlocksTextColor(colorName: String?) {
-        val ids = _selectedBlockIds.value
+        val ids = selectedIdsWithCalloutBoxesAsTheirTopRow()
         if (ids.isEmpty()) return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
@@ -1294,10 +1306,9 @@ abstract class BaseEditorViewModel(
         else -> false
     }
 
-    // Mixed selections turn the format ON everywhere (Docs/Word convention) rather than toggling
-    // each block independently, which would otherwise leave the selection in an inconsistent state.
+    /** Turns a format on or off for the selected blocks, on everywhere when only some have it; a selected Callout 2 formats its top row. */
     fun toggleFormatForSelectedBlocks(format: String) {
-        val ids = _selectedBlockIds.value
+        val ids = selectedIdsWithCalloutBoxesAsTheirTopRow()
         if (ids.isEmpty()) return
         val request = parseFormatRequest(format)
         val now = System.currentTimeMillis()
@@ -1773,17 +1784,25 @@ abstract class BaseEditorViewModel(
 
     fun adjustIndentationForSelectedBlocks(increment: Boolean) = adjustIndentationOfBlocks(_selectedBlockIds.value, increment)
 
+    /** Indents or outdents blocks with everything inside them; outdenting a Callout 2's top row out of the box moves it above the box. */
     fun adjustIndentationOfBlocks(ids: Set<String>, increment: Boolean) {
         if (ids.isEmpty()) return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
-            list.withIndentationShiftedWithEverythingInside(ids, increment, list::lowestIndentationLevelFor, now)
+            val readyToShift = if (increment) list else list.withTopRowsLeavingCalloutBoxesMovedAbove(ids)
+            readyToShift.withIndentationShiftedWithEverythingInside(ids, increment, readyToShift::lowestIndentationLevelFor, now)
         }
         scheduleAutosave()
     }
 
+    /** Changes the focused block to the chosen type after removing its slash search text; Callout 2 puts the block inside a new box. */
     fun changeFocusedBlockType(type: String) {
         val id = currentlyFocusedBlockId ?: return
+        if (type == "callout_box") {
+            clearActiveSlashQuery()
+            wrapBlocksInCalloutBoxes(setOf(id))
+            return
+        }
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
             spliceAtBlock(list, id) { mutable, idx ->
@@ -1838,6 +1857,28 @@ abstract class BaseEditorViewModel(
                 }
             }
         }
+        scheduleAutosave()
+    }
+
+    /** Puts each given block, with everything inside it, into its own new Callout 2 box. */
+    private fun wrapBlocksInCalloutBoxes(blockIds: Set<String>) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list -> list.withBlocksWrappedInCalloutBoxes(blockIds, { UUID.randomUUID().toString() }, now) }
+        scheduleAutosave()
+    }
+
+    /** Adds an empty first line inside an empty Callout 2 box and puts the cursor on it. */
+    fun startTypingInCalloutBox(boxId: String) {
+        val newLineId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            spliceAtBlock(list, boxId) { mutable, boxIndex ->
+                val box = mutable[boxIndex]
+                val firstLine = TextBlock(id = newLineId, indentationLevel = box.indentationLevel + 1, isPinned = box.isPinned, updatedAt = now)
+                mutable.add(boxIndex + 1, firstLine)
+            }
+        }
+        _focusRequest.value = FocusRequest(id = newLineId)
         scheduleAutosave()
     }
 
@@ -1933,15 +1974,20 @@ abstract class BaseEditorViewModel(
         return spanBased.withInlineSpans(formattedSpans, now)
     }
 
-    // Bulk conversion for a multi-block selection.
+    /** Changes every selected text block to the chosen type, a selected Callout 2's top row included; Callout 2 puts each selected block inside its own new box. */
     fun changeBlockTypeForSelectedBlocks(type: String) {
         val ids = _selectedBlockIds.value
         if (ids.isEmpty()) return
+        if (type == "callout_box") {
+            wrapBlocksInCalloutBoxes(ids)
+            return
+        }
+        val idsToChange = selectedIdsWithCalloutBoxesAsTheirTopRow()
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
             list.map { b ->
                 val alignment = b.textAlignmentOrNull()
-                if (b.id !in ids || alignment == null) return@map b
+                if (b.id !in idsToChange || alignment == null) return@map b
                 val text = getBlockText(b)
                 val spans = b.inlineSpansOrEmpty()
                 val newBlock = when (type) {
@@ -2156,6 +2202,7 @@ abstract class BaseEditorViewModel(
         return splitBlocks to newBlockId
     }
 
+    /** Handles Backspace on an empty line: outdents it, turns it into text, or deletes it and moves the cursor. */
     fun handleBackspaceOnEmpty(id: String): TextCaret? {
         val currentBlocks = _blocks.value
         val idx = currentBlocks.indexOfFirst { it.id == id }
@@ -2164,9 +2211,7 @@ abstract class BaseEditorViewModel(
         val cur = currentBlocks[idx]
         val now = System.currentTimeMillis()
 
-        // Backspacing an empty recurring checkbox away from a CheckboxBlock is effectively
-        // deleting that occurrence/series - it needs the same four-way scope decision as an
-        // explicit delete instead of silently downgrading it to a plain TextBlock below.
+        // An empty recurring to-do asks which occurrences to delete instead of turning into text.
         if (cur is CheckboxBlock && (isVirtualOccurrence(id) || cur.recurrenceRule != null)) {
             val occurrenceDate = occurrenceDateFor(cur, id)
             if (occurrenceDate != null) {
@@ -2187,6 +2232,15 @@ abstract class BaseEditorViewModel(
             }
             announceDeletedBlocks(hiddenChildIds)
             scheduleAutosave()
+            return null
+        }
+
+        val calloutBoxAround = currentBlocks.calloutBoxRightAbove(id)
+        if (calloutBoxAround != null) {
+            val boxIndex = currentBlocks.indexOfFirst { it.id == calloutBoxAround.id }
+            val isOnlyLineInBox = currentBlocks.liveDescendantIndicesOf(boxIndex).size == 1
+            if (isOnlyLineInBox) return deleteCalloutBoxWithItsOnlyLine(calloutBoxAround.id, id)
+            deleteEmptyTopRowOfCalloutBox(id)
             return null
         }
 
@@ -2215,29 +2269,51 @@ abstract class BaseEditorViewModel(
                 announceDeletedBlocks(listOf(prevBlock.id))
                 scheduleAutosave()
             } else {
-                _focusRequest.value = FocusRequest(id = prevBlock.id, placeCursorAtEnd = true)
-                viewModelScope.launch {
-                    delay(50.milliseconds)
-                    modifyBlocks { list ->
-                        deleteBlockEverywhereById(list, id)
-                    }
-                    scheduleAutosave()
-                }
+                deleteAfterFocusMoves(FocusRequest(id = prevBlock.id, placeCursorAtEnd = true), listOf(id))
                 return TextCaret(BlockTextPosition(prevBlock.id, previousBlockText.length), previousBlockText)
             }
         } else if (nextBlock != null) {
-            _focusRequest.value = FocusRequest(id = nextBlock.id, placeCursorAtEnd = false)
-            viewModelScope.launch {
-                delay(50.milliseconds)
-                modifyBlocks { list ->
-                    deleteBlockEverywhereById(list, id)
-                }
-                scheduleAutosave()
-            }
+            deleteAfterFocusMoves(FocusRequest(id = nextBlock.id, placeCursorAtEnd = false), listOf(id))
         }
         return null
     }
 
+    /** Deletes an empty Callout 2 together with its only line, moving the cursor to the line above or below the box. */
+    private fun deleteCalloutBoxWithItsOnlyLine(boxId: String, lineId: String): TextCaret? {
+        val shownBlocks = visibleBlocks.value
+        val blockAbove = shownBlocks.getOrNull(shownBlocks.indexOfFirst { it.id == boxId } - 1)
+        val blockBelow = shownBlocks.getOrNull(shownBlocks.indexOfFirst { it.id == lineId } + 1)
+        val textAbove = blockAbove?.editableTextOrNull()
+        if (blockAbove != null && textAbove != null) {
+            deleteAfterFocusMoves(FocusRequest(id = blockAbove.id, placeCursorAtEnd = true), listOf(boxId, lineId))
+            return TextCaret(BlockTextPosition(blockAbove.id, textAbove.length), textAbove)
+        }
+        val focusOnBlockBelow = if (blockBelow != null) FocusRequest(id = blockBelow.id, placeCursorAtEnd = false) else null
+        deleteAfterFocusMoves(focusOnBlockBelow, listOf(boxId, lineId))
+        return null
+    }
+
+    /** Deletes the empty first line of a Callout 2 so the line below moves up beside the icon. */
+    private fun deleteEmptyTopRowOfCalloutBox(lineId: String) {
+        val shownBlocks = visibleBlocks.value
+        val lineBelow = shownBlocks.getOrNull(shownBlocks.indexOfFirst { it.id == lineId } + 1) ?: return
+        deleteAfterFocusMoves(FocusRequest(id = lineBelow.id, placeCursorAtEnd = false), listOf(lineId))
+    }
+
+    /** Moves the cursor first, then deletes the blocks a moment later so the deleted line is no longer focused. */
+    private fun deleteAfterFocusMoves(focusRequest: FocusRequest?, idsToDelete: List<String>) {
+        if (focusRequest != null) _focusRequest.value = focusRequest
+        // Waits for the focus to move before deleting the blocks.
+        viewModelScope.launch {
+            delay(DeleteAfterFocusMovesDelay)
+            modifyBlocks { list ->
+                idsToDelete.fold(list) { blocks, idToDelete -> deleteBlockEverywhereById(blocks, idToDelete) }
+            }
+            scheduleAutosave()
+        }
+    }
+
+    /** Handles Backspace at the start of a line: turns it into text, outdents it, or joins it to the line above. */
     fun handleBackspaceAtStartOfText(id: String): TextCaret? {
         if (touchesRecurringTask(listOf(id))) return null
         val block = _blocks.value.firstOrNull { it.id == id && !it.isDeleted } ?: return null
@@ -2253,7 +2329,9 @@ abstract class BaseEditorViewModel(
             return caretAtStart
         }
 
-        if (block.indentationLevel > _blocks.value.lowestIndentationLevelFor(id)) {
+        val calloutBoxAround = _blocks.value.calloutBoxRightAbove(id)
+        val isIndented = block.indentationLevel > _blocks.value.lowestIndentationLevelFor(id)
+        if (calloutBoxAround == null && isIndented) {
             modifyBlocks { list ->
                 mapBlockById(list, id) { b -> withIndentation(b, b.indentationLevel - 1, now) }
             }
@@ -2261,8 +2339,9 @@ abstract class BaseEditorViewModel(
             return caretAtStart
         }
 
+        val idToLookAbove = calloutBoxAround?.id ?: id
         val shownBlocks = visibleBlocks.value
-        val blockAbove = shownBlocks.getOrNull(shownBlocks.indexOfFirst { it.id == id } - 1) ?: return null
+        val blockAbove = shownBlocks.getOrNull(shownBlocks.indexOfFirst { it.id == idToLookAbove } - 1) ?: return null
         if (touchesRecurringTask(listOf(blockAbove.id))) return null
         if (blockAbove.editableTextOrNull().isNullOrEmpty()) {
             modifyBlocks { list -> deleteBlockEverywhereById(list, blockAbove.id) }
@@ -2300,12 +2379,14 @@ abstract class BaseEditorViewModel(
         return if (isEmpty) firstBlock is TextBlock else !turnsIntoTextBeforeMerging(firstBlock)
     }
 
+    /** Handles Delete at the end of a line: joins the line below onto it, or deletes the line or block below. */
     fun handleDeleteAtEndOfText(id: String): TextCaret? {
         val shownBlocks = visibleBlocks.value
         val index = shownBlocks.indexOfFirst { it.id == id }
         val block = shownBlocks.getOrNull(index) ?: return null
         val text = block.editableTextOrNull() ?: return null
-        val blockBelow = shownBlocks.getOrNull(index + 1) ?: return null
+        val nextShownBlock = shownBlocks.getOrNull(index + 1) ?: return null
+        val blockBelow = topRowBlockOfCalloutBoxOrItself(nextShownBlock)
         if (touchesRecurringTask(listOf(id, blockBelow.id))) return null
         val textBelow = blockBelow.editableTextOrNull()
 
@@ -2325,6 +2406,13 @@ abstract class BaseEditorViewModel(
 
         val joinPoint = CrossBlockTextRange(BlockTextPosition(id, text.length), BlockTextPosition(blockBelow.id, 0))
         return replaceTextAcrossBlocks(joinPoint, listOf(id, blockBelow.id), "")
+    }
+
+    /** Gives the block beside a Callout 2's icon when given a box that holds blocks, so Delete joins that line and keeps the box. */
+    private fun topRowBlockOfCalloutBoxOrItself(block: NoteBlock): NoteBlock {
+        val blocks = _blocks.value
+        val topRowBlockId = blocks.topRowBlockIdOfCalloutBox(block.id) ?: return block
+        return blocks.firstOrNull { it.id == topRowBlockId } ?: block
     }
 
     private fun turnsIntoTextBeforeMerging(block: NoteBlock): Boolean =
@@ -2394,9 +2482,26 @@ abstract class BaseEditorViewModel(
     }
 
     fun clearFocusRequest() { _focusRequest.value = null }
+    /** Selects or unselects a block; a Callout 2's top row stands for the whole box. */
     fun toggleSelection(id: String) {
-        if (isHighlightedOnlyBecauseItsParentIsSelected(id)) return
-        _selectedBlockIds.update { if (it.contains(id)) it - id else it + id }
+        val selectionId = _blocks.value.selectionIdOfBlock(id)
+        if (isHighlightedOnlyBecauseItsParentIsSelected(selectionId)) return
+        _selectedBlockIds.update { if (it.contains(selectionId)) it - selectionId else it + selectionId }
+    }
+
+    /** Gives the selected ids with each selected Callout 2 swapped for the block on its top row, which text actions change. */
+    private fun selectedIdsWithCalloutBoxesAsTheirTopRow(): Set<String> {
+        val blocks = _blocks.value
+        return _selectedBlockIds.value.mapTo(HashSet()) { id -> blocks.topRowBlockIdOfCalloutBox(id) ?: id }
+    }
+
+    /** Sets or removes a Callout 2's icon. */
+    fun setCalloutBoxIcon(boxId: String, icon: String?) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            mapBlockById(list, boxId) { block -> if (block is CalloutBoxBlock) block.copy(icon = icon, updatedAt = now) else block }
+        }
+        scheduleAutosave()
     }
 
     private fun isHighlightedOnlyBecauseItsParentIsSelected(blockId: String): Boolean {

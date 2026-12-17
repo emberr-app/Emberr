@@ -1,3 +1,4 @@
+// Keeps the blocks inside toggles and callouts pinned or unpinned like the block they sit in.
 package com.emberr.domain.model
 
 fun List<NoteBlock>.withChildrenPinnedLikeTheirToggleOrCallout(now: Long): List<NoteBlock> {
@@ -14,7 +15,8 @@ fun List<NoteBlock>.idsOfBlocksInsideAToggleOrCallout(): Set<String> {
     return filterIndexed { index, _ -> outermostParents[index] != null }.mapTo(HashSet()) { it.id }
 }
 
-private fun NoteBlock.holdsChildBlocks(): Boolean = this is ToggleBlock || this is CalloutBlock
+/** Whether the block's pin is shared by the blocks indented under it. */
+private fun NoteBlock.holdsChildBlocks(): Boolean = this is ToggleBlock || this is CalloutBlock || this is CalloutBoxBlock
 
 private fun List<NoteBlock>.outermostToggleOrCalloutAboveEachBlock(): List<NoteBlock?> {
     val openParents = ArrayDeque<NoteBlock>()

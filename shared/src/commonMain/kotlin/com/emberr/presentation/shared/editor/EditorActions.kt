@@ -38,6 +38,10 @@ interface EditorActions {
     fun onUpdateText(id: String, text: String)
     fun onToggleCheckbox(id: String, checked: Boolean)
     fun onToggleExpand(id: String)
+    /** Adds the first line inside an empty Callout 2 box and starts typing on it. */
+    fun onStartTypingInCalloutBox(boxId: String) {}
+    /** Sets a Callout 2's icon, or removes it when the icon is null. */
+    fun onSetCalloutBoxIcon(boxId: String, icon: String?) {}
     fun onFocusBlock(id: String)
     fun onChangeBlockType(type: String)
     fun onToggleFormat(format: String)

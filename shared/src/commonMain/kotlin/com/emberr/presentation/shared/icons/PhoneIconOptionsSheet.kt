@@ -24,7 +24,7 @@ import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The phone icon sheet with its emoji sheet, and a trash button when the note has an icon. */
+/** The phone icon sheet with its emoji sheet, a trash button when there is an icon, and no upload button when onUploadClick is null. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PhoneIconOptionsSheet(
@@ -32,7 +32,7 @@ internal fun PhoneIconOptionsSheet(
     onDismiss: () -> Unit,
     noteIcon: String?,
     onIconPicked: (savedIcon: String) -> Unit,
-    onUploadClick: () -> Unit,
+    onUploadClick: (() -> Unit)?,
     onRemoveIcon: () -> Unit
 ) {
     var showsEmojiSheet by remember { mutableStateOf(false) }
@@ -64,11 +64,16 @@ internal fun PhoneIconOptionsSheet(
         LocalIndication provides NoRippleIndicationNodeFactory,
         LocalRippleConfiguration provides null
       ) {
+        val closeAndUpload: (() -> Unit)? = if (onUploadClick != null) {
+            { closeAnd(onUploadClick) }
+        } else {
+            null
+        }
         PhoneIconSheetBody(
             currentIcon = noteIcon,
             onPackIconPicked = { savedIcon -> closeAnd { onIconPicked(savedIcon) } },
             onEmojiClick = { showsEmojiSheet = true },
-            onUploadClick = { closeAnd(onUploadClick) }
+            onUploadClick = closeAndUpload
         )
       }
     }

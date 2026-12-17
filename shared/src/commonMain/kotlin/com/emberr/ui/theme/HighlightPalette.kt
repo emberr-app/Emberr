@@ -1,3 +1,4 @@
+// The highlight colors notes can use and the shades they are drawn with.
 package com.emberr.ui.theme
 
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,10 @@ private const val NoteHighlightAlpha = 0.6f
 
 fun noteHighlightColorFor(storageName: String?, isDarkTheme: Boolean): Color =
     savedCustomColorOrNull(storageName) ?: highlightBackgroundFor(storageName, isDarkTheme).copy(alpha = NoteHighlightAlpha)
+
+/** Whether a saved color name is one a note can draw: a named highlight color or a custom "#RRGGBB" color. */
+fun isShownNoteColorName(storageName: String?): Boolean =
+    HighlightColor.namedOrNull(storageName) != null || savedCustomColorOrNull(storageName) != null
 
 fun HighlightColor.swatchColorOver(noteBackground: Color, isDarkTheme: Boolean): Color =
     backgroundFor(isDarkTheme).copy(alpha = NoteHighlightAlpha).compositeOver(noteBackground)

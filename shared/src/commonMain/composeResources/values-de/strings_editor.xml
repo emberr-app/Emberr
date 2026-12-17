@@ -11,6 +11,8 @@
     <string name="editor_block_toggle_list">Aufklappliste</string>
     <string name="editor_block_quote">Zitat</string>
     <string name="editor_block_callout">Hinweisbox</string>
+    <string name="editor_block_callout_2">Hinweisbox 2</string>
+    <string name="editor_add_icon">Symbol hinzufügen</string>
     <string name="editor_block_code_block">Codeblock</string>
     <string name="editor_block_voice_note">Sprachnotiz</string>
     <string name="editor_block_image">Bild</string>

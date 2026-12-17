@@ -5,12 +5,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Subject
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.textAlignmentOrNull
+import com.emberr.presentation.shared.editor.blockViews.callout.calloutBoxIconActionLabel
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
+import com.emberr.presentation.shared.editor.slash.SlashMenuIconPick
 import com.emberr.presentation.shared.editor.slash.SlashMenuItemData
 import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.SlashMenuSectionData
@@ -22,12 +25,14 @@ import emberr.shared.generated.resources.card_edit2
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.code
 import emberr.shared.generated.resources.copy
+import emberr.shared.generated.resources.emoji_smile
 import emberr.shared.generated.resources.eye_closed
 import emberr.shared.generated.resources.eye_open
 import emberr.shared.generated.resources.format_bold
 import emberr.shared.generated.resources.indent_left
 import emberr.shared.generated.resources.indent_right
 import emberr.shared.generated.resources.italic
+import emberr.shared.generated.resources.message
 import emberr.shared.generated.resources.mouse_square2
 import emberr.shared.generated.resources.ordered_list
 import emberr.shared.generated.resources.quote_down2
@@ -64,6 +69,7 @@ import emberr.shared.generated.resources.editor_align_left
 import emberr.shared.generated.resources.editor_align_right
 import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
+import emberr.shared.generated.resources.editor_block_callout_2
 import emberr.shared.generated.resources.editor_block_code_block
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
@@ -113,7 +119,8 @@ fun BlockSelectionMenuContent(
     onAdjustIndentation: ((Boolean) -> Unit)? = null,
     onSetBackgroundColor: ((String?) -> Unit)? = null,
     onSetTextColor: ((String?) -> Unit)? = null,
-    onUpdateLinkedNoteOptions: ((id: String, showIcon: Boolean, showCoverImage: Boolean) -> Unit)? = null
+    onUpdateLinkedNoteOptions: ((id: String, showIcon: Boolean, showCoverImage: Boolean) -> Unit)? = null,
+    onSetCalloutBoxIcon: ((boxId: String, icon: String?) -> Unit)? = null
 ) {
     fun closeThen(action: () -> Unit): () -> Unit = {
         onCloseMenu()
@@ -121,7 +128,9 @@ fun BlockSelectionMenuContent(
     }
 
     val selectedLinkedNote = selectedBlocks.singleOrNull() as? LinkedNoteBlock
-    val hasTextBlockSelected = selectedBlocks.any { it.textAlignmentOrNull() != null }
+    val hasTextBlockSelected = selectedBlocks.any { it.textAlignmentOrNull() != null || it is CalloutBoxBlock }
+    val hasCalloutBoxSelected = selectedBlocks.any { it is CalloutBoxBlock }
+    val selectedCalloutBox = selectedBlocks.singleOrNull() as? CalloutBoxBlock
 
     val addBlockItems = buildList {
         if (onAddBlockAbove != null) {
@@ -198,13 +207,33 @@ fun BlockSelectionMenuContent(
             )
         }
 
+        if (selectedCalloutBox != null && onSetCalloutBoxIcon != null) {
+            add(
+                SlashMenuSectionData(
+                    title = "",
+                    items = listOf(
+                        SlashMenuItemData(
+                            label = calloutBoxIconActionLabel(selectedCalloutBox.icon),
+                            icon = SlashMenuIcon.Drawable(Res.drawable.emoji_smile),
+                            action = {},
+                            submenuSections = null,
+                            iconPick = SlashMenuIconPick(currentIcon = selectedCalloutBox.icon) { savedIcon ->
+                                onCloseMenu()
+                                onSetCalloutBoxIcon(selectedCalloutBox.id, savedIcon)
+                            }
+                        )
+                    )
+                )
+            )
+        }
+
         val optionsThatOpenAnotherMenu = buildList {
             if (onChangeBlockType != null && hasTextBlockSelected) {
                 add(
                     optionThatOpensMenu(
                         label = stringResource(Res.string.editor_turn_into),
                         icon = SlashMenuIcon.Drawable(Res.drawable.refresh_cw),
-                        items = listOf(
+                        items = listOfNotNull(
                             SlashMenuItemData(stringResource(Res.string.editor_block_text), Icons.AutoMirrored.Filled.Subject, action = closeThen { onChangeBlockType("text") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_heading_1), SlashMenuIcon.Label("H1"), closeThen { onChangeBlockType("h1") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_heading_2), SlashMenuIcon.Label("H2"), closeThen { onChangeBlockType("h2") }),
@@ -216,6 +245,11 @@ fun BlockSelectionMenuContent(
                             SlashMenuItemData(stringResource(Res.string.editor_block_toggle_list), Res.drawable.arrow_right2, action = closeThen { onChangeBlockType("toggle") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_quote), Res.drawable.quote_down2, 14.dp, closeThen { onChangeBlockType("quote") }),
                             SlashMenuItemData(stringResource(Res.string.editor_block_callout), Res.drawable.card_edit2, action = closeThen { onChangeBlockType("callout") }),
+                            if (!hasCalloutBoxSelected) {
+                                SlashMenuItemData(stringResource(Res.string.editor_block_callout_2), Res.drawable.message, action = closeThen { onChangeBlockType("callout_box") })
+                            } else {
+                                null
+                            },
                             SlashMenuItemData(stringResource(Res.string.editor_block_code_block), Res.drawable.code, action = closeThen { onChangeBlockType("code") })
                         )
                     )

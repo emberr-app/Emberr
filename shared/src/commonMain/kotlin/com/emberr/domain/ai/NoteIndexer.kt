@@ -1,3 +1,4 @@
+// Splits notes into text chunks and saves their embeddings in the AI index used by chat.
 package com.emberr.domain.ai
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -282,7 +283,7 @@ class NoteIndexer(
         is CredentialsBlock -> listOf(block.serviceName, block.loginUrl).filter { it.isNotBlank() }.joinToString(" ").ifBlank { null }?.let { "Credentials: $it" }
         is PersonDetailBlock -> null
         is UnknownBlock -> null
-        is ColumnsBlock, is ColumnBlock -> null
+        is ColumnsBlock, is ColumnBlock, is CalloutBoxBlock -> null
     }
 
     fun deleteNoteFromIndex(noteId: String) {

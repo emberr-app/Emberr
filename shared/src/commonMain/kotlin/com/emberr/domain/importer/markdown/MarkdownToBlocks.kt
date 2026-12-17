@@ -1,9 +1,11 @@
+// Turns Markdown text into note blocks for import and paste.
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
 import com.emberr.domain.importer.ImportPaths
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
@@ -21,9 +23,7 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ThreeDotDividerBlock
 import com.emberr.domain.model.ToggleBlock
-import com.emberr.domain.util.export.CodeFenceTracker
 import com.emberr.domain.util.export.MarkdownEmptyLines
-import com.emberr.domain.util.export.codeFenceFor
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
@@ -105,6 +105,7 @@ internal class ConvertedMarkdown(
 
 internal object MarkdownToBlocks {
 
+    /** Converts Markdown into blocks, starting at baseIndentation, with the files and images it still needs to fetch. */
     fun convert(
         markdown: String,
         linkResolver: ImportLinkResolver,
@@ -113,7 +114,7 @@ internal object MarkdownToBlocks {
         baseIndentation: Int = 0,
         keepsEmberrNoteLinks: Boolean = false
     ): ConvertedMarkdown {
-        val markdownText: CharSequence = MarkdownEmptyLines.withExtraBlankLinesMarked(withBlockCommentsFenced(markdown))
+        val markdownText: CharSequence = MarkdownEmptyLines.withExtraBlankLinesMarked(withCalloutBoxAsidesFenced(withBlockCommentsFenced(markdown)))
         val parsed = try {
             val root = MarkdownParser(
                 flavour = GFMFlavourDescriptor(),
@@ -129,33 +130,9 @@ internal object MarkdownToBlocks {
         return MarkdownBlockBuilder(MarkdownDocument(markdownText, linkMap), linkResolver, now, newBlockId, keepsEmberrNoteLinks).build(root, baseIndentation)
     }
 
-    private fun withBlockCommentsFenced(markdown: String): String {
-        val lines = markdown.lines()
-        val output = mutableListOf<String>()
-        val codeFences = CodeFenceTracker()
-        var index = 0
-        while (index < lines.size) {
-            val line = lines[index]
-            val closingCommentIndex = if (!codeFences.isInsideCodeBlock && line.trim() == BLOCK_COMMENT_DELIMITER) {
-                (index + 1 until lines.size).firstOrNull { lines[it].trim() == BLOCK_COMMENT_DELIMITER }
-            } else {
-                null
-            }
-            if (closingCommentIndex != null) {
-                val commentLines = lines.subList(index + 1, closingCommentIndex)
-                val commentFence = codeFenceFor(commentLines.joinToString("\n"))
-                output += commentFence + BLOCK_COMMENT_FENCE_LANGUAGE
-                output += commentLines
-                output += commentFence
-                index = closingCommentIndex
-            } else {
-                output += line
-                codeFences.readLine(line)
-            }
-            index++
-        }
-        return output.joinToString("\n")
-    }
+    /** Wraps each %% … %% block comment in a code fence marked as a comment, so the parser keeps its inside for a separate pass. */
+    private fun withBlockCommentsFenced(markdown: String): String =
+        withRegionsFenced(markdown, BLOCK_COMMENT_FENCE_LANGUAGE, keepsOpeningIndent = false, ::closingBlockCommentIndexOf)
 }
 
 private class MarkdownBlockBuilder(
@@ -441,6 +418,7 @@ private class MarkdownBlockBuilder(
         }
     }
 
+    /** Adds a fenced code block, or the block comment or Callout 2 that an earlier pass wrapped in a fence. */
     private fun addCodeFence(fence: ASTNode, indentation: Int) {
         val language = fence.findChildOfType(MarkdownTokenTypes.FENCE_LANG)
             ?.let { document.textOf(it).trim().substringBefore(' ').lowercase() }
@@ -459,13 +437,14 @@ private class MarkdownBlockBuilder(
             .lines()
             .joinToString("\n") { line -> line.withoutLeadingSpaces(fenceIndent) }
             .trimEnd('\n')
-        if (language == BLOCK_COMMENT_FENCE_LANGUAGE) {
-            addBlockComment(code, indentation)
-        } else {
-            addCode(code, language.ifEmpty { DEFAULT_CODE_LANGUAGE }, indentation)
+        when (language) {
+            BLOCK_COMMENT_FENCE_LANGUAGE -> addBlockComment(code, indentation)
+            CALLOUT_BOX_FENCE_LANGUAGE -> addCalloutBox(code, indentation)
+            else -> addCode(code, language.ifEmpty { DEFAULT_CODE_LANGUAGE }, indentation)
         }
     }
 
+    /** Adds a block comment as a closed toggle with the comment's blocks inside it. */
     private fun addBlockComment(commentMarkdown: String, indentation: Int) {
         blocks += ToggleBlock(
             id = newBlockId(),
@@ -474,11 +453,24 @@ private class MarkdownBlockBuilder(
             indentationLevel = indentation,
             updatedAt = now
         )
-        val comment = MarkdownToBlocks.convert(commentMarkdown, linkResolver, now, newBlockId, baseIndentation = indentation + 1)
-        blocks += comment.blocks
-        pendingAttachments += comment.pendingAttachments
-        pendingWebImages += comment.pendingWebImages
-        inlineTags += comment.inlineTags
+        addInsideMarkdown(commentMarkdown, indentation + 1)
+    }
+
+    /** Adds an aside as a Callout 2 with its emoji icon and the aside's blocks inside it. */
+    private fun addCalloutBox(asideInside: String, indentation: Int) {
+        val aside = calloutBoxAsideOf(asideInside)
+        blocks += CalloutBoxBlock(id = newBlockId(), icon = aside.icon, indentationLevel = indentation, updatedAt = now)
+        addInsideMarkdown(aside.insideMarkdown, indentation + 1)
+    }
+
+    /** Converts Markdown that sits inside another block and adds its blocks at the given indentation. */
+    private fun addInsideMarkdown(markdown: String, indentation: Int) {
+        val inside = MarkdownToBlocks.convert(markdown, linkResolver, now, newBlockId, baseIndentation = indentation, keepsEmberrNoteLinks = keepsEmberrNoteLinks)
+        blocks += inside.blocks
+        pendingAttachments += inside.pendingAttachments
+        pendingWebImages += inside.pendingWebImages
+        inlineTags += inside.inlineTags
+        taskCategoryNamesByBlockId += inside.taskCategoryNamesByBlockId
     }
 
     private fun addIndentedCode(codeBlock: ASTNode, indentation: Int) {
@@ -624,4 +616,10 @@ private class MarkdownBlockBuilder(
 private sealed interface CalloutPart {
     class Words(val nodes: List<ASTNode>) : CalloutPart
     class Block(val node: ASTNode) : CalloutPart
+}
+
+/** Gives the line that closes the block comment opened at openingIndex, or null when the line opens none or it never closes. */
+private fun closingBlockCommentIndexOf(lines: List<String>, openingIndex: Int): Int? {
+    if (lines[openingIndex].trim() != BLOCK_COMMENT_DELIMITER) return null
+    return (openingIndex + 1 until lines.size).firstOrNull { lines[it].trim() == BLOCK_COMMENT_DELIMITER }
 }

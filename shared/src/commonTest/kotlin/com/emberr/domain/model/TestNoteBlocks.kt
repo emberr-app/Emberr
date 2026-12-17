@@ -1,3 +1,4 @@
+// Sample blocks for tests: one of every block type, with values that differ from the defaults.
 package com.emberr.domain.model
 
 import kotlinx.datetime.DayOfWeek
@@ -112,6 +113,14 @@ object TestNoteBlocks {
             highlightColorName = "blue",
             isPinned = true,
             updatedAt = 120L
+        ),
+        CalloutBoxBlock(
+            id = "callout-box-1",
+            icon = "💡",
+            backgroundColorName = "green",
+            indentationLevel = 1,
+            isPinned = true,
+            updatedAt = 121L
         ),
         CodeBlock(
             id = "code-1",

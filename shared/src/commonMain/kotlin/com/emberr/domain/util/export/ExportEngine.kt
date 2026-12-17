@@ -1,3 +1,4 @@
+// Turns a note's blocks into plain text or Markdown for export and sharing.
 package com.emberr.domain.util.export
 
 import com.emberr.domain.model.*
@@ -70,7 +71,7 @@ object ExportEngine {
                 is LinkedNoteBlock -> { /* Ignored - only linkedNoteId is available here, no title to render */ }
                 is PersonDetailBlock -> builder.appendLine("$indent${block.plainLine()}")
                 is UnknownBlock -> {}
-                is ColumnsBlock, is ColumnBlock -> {}
+                is ColumnsBlock, is ColumnBlock, is CalloutBoxBlock -> {}
             }
         }
     }

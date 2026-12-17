@@ -125,10 +125,13 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.editor.blockViews.callout.BlockWithCalloutBoxIcons
 import com.emberr.presentation.shared.editor.blockViews.callout.LocalIsInsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.blockButtonsContentStartOutsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPadding
 import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrames
+import com.emberr.presentation.shared.editor.blockViews.callout.idOfCalloutBoxWithTopRowIn
+import com.emberr.presentation.shared.editor.blockViews.callout.isHiddenCalloutBoxRow
 import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHost
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
@@ -182,6 +185,7 @@ import com.emberr.presentation.shared.editor.text.ClearanceAwareBringIntoViewSpe
 import com.emberr.presentation.shared.editor.toolbar.HeightWithoutKeyboard
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.toolbar.keepsHeightWhileKeyboardShows
+import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.editor_tasks_done
 import emberr.shared.generated.resources.editor_tasks_pending
 import emberr.shared.generated.resources.Res
@@ -752,7 +756,7 @@ fun EditorScreen(
     }
 
     val crossBlockSelection = remember { CrossBlockSelectionState() }
-    val blockIdsInOrder = remember(blocks) { blocks.map { it.id } }
+    val blockIdsInOrder = remember(blocks) { blocks.filterIndexed { index, _ -> !isHiddenCalloutBoxRow(blocks, index) }.map { it.id } }
     SideEffect { crossBlockSelection.blockIdsInOrder = blockIdsInOrder }
     SideEffect {
         blockDragState.updateShownBlocks(blocksAtTheirIndentOnScreen, listItems)
@@ -1092,6 +1096,7 @@ fun EditorScreen(
             blocksAtTheirIndentOnScreen.idsOfBlocksInsideAToggleOrCallout() + noteColumnLayout.idsOfBlocksWithoutPinIcon
         }
 
+        /** Draws one block row with its drag frame, callout boxes and Callout 2 icons; a Callout 2's top row selects and drags the whole box. */
         @Composable
         fun ShownBlockView(shownBlock: ShownBlock, modifier: Modifier, isInsideColumnRow: Boolean) {
             val block = shownBlock.block
@@ -1114,16 +1119,19 @@ fun EditorScreen(
                         drawRoundRect(wholeBlockSelectionTint, cornerRadius = CornerRadius(8.dp.toPx()))
                     }
                 }
+            val calloutBoxOfTopRow = idOfCalloutBoxWithTopRowIn(look.calloutFrames)
+            val rowSelectionId = calloutBoxOfTopRow ?: block.id
+            val isTopRowOfOutermostCalloutBox = calloutBoxOfTopRow != null && calloutBoxOfTopRow !in idsOfChildBlocks
             MovableBlockFrame(
                 blockId = block.id,
                 dragState = blockDragState,
-                canMove = { wrappedActions.canMoveBlock(block.id) },
-                selectedOrThisBlockIds = { if (block.id in latestSelectedBlockIds) latestSelectedBlockIds else setOf(block.id) },
+                canMove = { wrappedActions.canMoveBlock(rowSelectionId) },
+                selectedOrThisBlockIds = { if (rowSelectionId in latestSelectedBlockIds) latestSelectedBlockIds else setOf(rowSelectionId) },
                 onAddBlockBelow = { wrappedActions.onAddBlockBelow(block.id) },
                 onAddBlockAbove = { wrappedActions.onAddBlockAbove(block.id) },
                 onOpenBlockMenu = if (showsSelectionMenuOnRightClick) {
                     { pointInWindow ->
-                        if (block.id !in latestSelectedBlockIds) wrappedActions.onToggleSelection(block.id)
+                        if (rowSelectionId !in latestSelectedBlockIds) wrappedActions.onToggleSelection(rowSelectionId)
                         openSelectionMenuAt(pointInWindow)
                     }
                 } else {
@@ -1133,46 +1141,48 @@ fun EditorScreen(
                     .then(if (isInsideColumnRow) Modifier.scrollsIntoViewOnFocusRequest(targetedFocusRequest) else Modifier)
                     .blockDragAppearance(blockDragState, block.id)
                     .drawSelectionTintAcrossRow(isTinted = block.id in calloutSelectionTint.idsOfBlocksDrawingTheTint, tint = selectionTint)
-                    .drawCalloutFrames(look.calloutFrames, MaterialTheme.colorScheme.surface)
+                    .drawCalloutFrames(look.calloutFrames, MaterialTheme.colorScheme.surface, LocalAppIsDark.current)
                     .then(crossBlockSelectionModifier)
             ) { blockButtons ->
                 val isInsideCallout = LocalIsInsideCallout.current || look.calloutFrames.isNotEmpty()
                 CompositionLocalProvider(LocalIsInsideCallout provides isInsideCallout) {
-                    NoteBlockItem(
-                        block = block,
-                        displayedIndentationLevel = look.displayedIndentationLevel,
-                        showsPinIcon = block.isPinned && block.id !in idsOfChildBlocks,
-                        modifier = Modifier.calloutContentPadding(look.calloutFrames),
-                        background = look.background,
-                        allLinkableNotes = allLinkableNotes,
-                        customProperties = customProperties,
-                        actions = wrappedActions,
-                        focusRequest = targetedFocusRequest,
-                        selectedBlockIds = idsShownAsSelected,
-                        inSelectionMode = isSelectionMode,
-                        activeBlockId = activeBlockId,
-                        onFocus = onFocusBlock,
-                        showSlashMenu = showSlashMenu,
-                        slashQuery = slashQuery,
-                        onDismissSlashMenu = onDismissSlash,
-                        showNoteLinkMenu = showNoteLinkMenu,
-                        onDismissNoteLinkMenu = dismissNoteLinkMenu,
-                        showCanvasLinkMenu = showCanvasLinkMenu,
-                        onDismissCanvasLinkMenu = dismissCanvasLinkMenu,
-                        showDatabaseLinkMenu = showDatabaseLinkMenu,
-                        onDismissDatabaseLinkMenu = dismissDatabaseLinkMenu,
-                        onLinkMenuBack = if (isDesktopLinkMenuFromSlash) reopenSlashMenu else null,
-                        isFirstChildOfToggleOrCallout = look.isFirstChildOfToggleOrCallout,
-                        emptyNotePlaceholder = if (blocks.size == 1) emptyNotePlaceholder else "",
-                        selectionRequest = localSelectionRequest ?: selectionRequest,
-                        validNoteIds = validNoteIds,
-                        onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
-                        onShiftClick = selectBlockRangeTo,
-                        trailingLabel = trailingLabelFor?.invoke(block),
-                        blockButtons = blockButtons,
-                        blockButtonsContentStart = blockButtonsContentStartOutsideCallout(look.calloutFrames),
-                        selectionTintDrawnByCallout = block.id in calloutSelectionTint.idsOfBlocksInsideATintedCallout
-                    )
+                    BlockWithCalloutBoxIcons(look.calloutFrames, onIconChange = { boxId, icon -> wrappedActions.onSetCalloutBoxIcon(boxId, icon) }) {
+                        NoteBlockItem(
+                            block = block,
+                            displayedIndentationLevel = look.displayedIndentationLevel,
+                            showsPinIcon = block.isPinned && (block.id !in idsOfChildBlocks || isTopRowOfOutermostCalloutBox),
+                            modifier = Modifier.calloutContentPadding(look.calloutFrames),
+                            background = look.background,
+                            allLinkableNotes = allLinkableNotes,
+                            customProperties = customProperties,
+                            actions = wrappedActions,
+                            focusRequest = targetedFocusRequest,
+                            selectedBlockIds = idsShownAsSelected,
+                            inSelectionMode = isSelectionMode,
+                            activeBlockId = activeBlockId,
+                            onFocus = onFocusBlock,
+                            showSlashMenu = showSlashMenu,
+                            slashQuery = slashQuery,
+                            onDismissSlashMenu = onDismissSlash,
+                            showNoteLinkMenu = showNoteLinkMenu,
+                            onDismissNoteLinkMenu = dismissNoteLinkMenu,
+                            showCanvasLinkMenu = showCanvasLinkMenu,
+                            onDismissCanvasLinkMenu = dismissCanvasLinkMenu,
+                            showDatabaseLinkMenu = showDatabaseLinkMenu,
+                            onDismissDatabaseLinkMenu = dismissDatabaseLinkMenu,
+                            onLinkMenuBack = if (isDesktopLinkMenuFromSlash) reopenSlashMenu else null,
+                            isFirstChildOfToggleOrCallout = look.isFirstChildOfToggleOrCallout,
+                            emptyNotePlaceholder = if (blocks.size == 1) emptyNotePlaceholder else "",
+                            selectionRequest = localSelectionRequest ?: selectionRequest,
+                            validNoteIds = validNoteIds,
+                            onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
+                            onShiftClick = selectBlockRangeTo,
+                            trailingLabel = trailingLabelFor?.invoke(block),
+                            blockButtons = blockButtons,
+                            blockButtonsContentStart = blockButtonsContentStartOutsideCallout(look.calloutFrames),
+                            selectionTintDrawnByCallout = block.id in calloutSelectionTint.idsOfBlocksInsideATintedCallout
+                        )
+                    }
                 }
             }
         }
@@ -1345,18 +1355,20 @@ fun EditorScreen(
                                     isTinted = item.look.calloutFrames.any { it.calloutBlockId in idsShownAsSelected },
                                     tint = selectionTint
                                 )
-                                .drawCalloutFrames(item.look.calloutFrames, MaterialTheme.colorScheme.surface)
+                                .drawCalloutFrames(item.look.calloutFrames, MaterialTheme.colorScheme.surface, LocalAppIsDark.current)
                         ) {
-                            CompositionLocalProvider(LocalIsInsideCallout provides item.look.calloutFrames.isNotEmpty()) {
-                                ColumnRowView(
-                                    item = item,
-                                    dragState = blockDragState,
-                                    onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
-                                    modifier = Modifier
-                                        .calloutContentPadding(item.look.calloutFrames)
-                                        .padding(start = BlockIndentStep * item.look.displayedIndentationLevel)
-                                ) { shownBlock ->
-                                    ShownBlockView(shownBlock = shownBlock, modifier = Modifier.fillMaxWidth(), isInsideColumnRow = true)
+                            BlockWithCalloutBoxIcons(item.look.calloutFrames, onIconChange = { boxId, icon -> latestWrappedActions.onSetCalloutBoxIcon(boxId, icon) }) {
+                                CompositionLocalProvider(LocalIsInsideCallout provides item.look.calloutFrames.isNotEmpty()) {
+                                    ColumnRowView(
+                                        item = item,
+                                        dragState = blockDragState,
+                                        onWidthSharesChosen = { widthShares -> latestWrappedActions.onSetColumnWidthShares(widthShares) },
+                                        modifier = Modifier
+                                            .calloutContentPadding(item.look.calloutFrames)
+                                            .padding(start = BlockIndentStep * item.look.displayedIndentationLevel)
+                                    ) { shownBlock ->
+                                        ShownBlockView(shownBlock = shownBlock, modifier = Modifier.fillMaxWidth(), isInsideColumnRow = true)
+                                    }
                                 }
                             }
                         }

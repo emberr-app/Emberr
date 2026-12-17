@@ -1,3 +1,4 @@
+// Picks the view for each block that is not edited as text, such as images, tables and databases.
 package com.emberr.presentation.shared.editor
 
 import androidx.compose.runtime.Composable
@@ -7,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.CalloutBlock
+import com.emberr.domain.model.CalloutBoxBlock
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.CodeBlock
@@ -47,8 +49,10 @@ import com.emberr.presentation.shared.editor.blockViews.movie.WatchlistBlockView
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyBlockView
 import com.emberr.presentation.shared.editor.formatting.TextFormatContextMenu
 import com.emberr.presentation.shared.editor.blockViews.SolidDividerBlockView
+import com.emberr.presentation.shared.editor.blockViews.callout.EmptyCalloutBoxLine
 import com.emberr.presentation.shared.editor.blockViews.ThreeDotDividerBlockView
 
+/** Shows the view for a block that is not edited as text. */
 @Composable
 internal fun NonTextBlockContent(
     block: NoteBlock,
@@ -168,6 +172,11 @@ internal fun NonTextBlockContent(
             runAfterKeyboardCloses = afterKeyboardCloses
         )
         is PersonDetailBlock -> Unit
+        is CalloutBoxBlock -> EmptyCalloutBoxLine(
+            inSelectionMode = inSelectionMode,
+            onStartTyping = { actions.onStartTypingInCalloutBox(block.id) },
+            onToggleSelection = { actions.onToggleSelection(block.id) }
+        )
         is ColumnsBlock, is ColumnBlock -> Unit
         is UnknownBlock -> UnknownBlockView()
         is TextBlock, is HeadingBlock, is QuoteBlock, is CheckboxBlock, is BulletedListBlock,

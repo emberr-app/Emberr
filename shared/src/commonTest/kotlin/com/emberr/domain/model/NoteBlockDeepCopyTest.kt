@@ -1,3 +1,4 @@
+// Checks that copying a block gives it a new id and keeps everything else.
 package com.emberr.domain.model
 
 import kotlin.test.Test
@@ -30,6 +31,7 @@ class NoteBlockDeepCopyTest {
         is NumberedListBlock -> copy(id = other.id)
         is ToggleBlock -> copy(id = other.id)
         is CalloutBlock -> copy(id = other.id)
+        is CalloutBoxBlock -> copy(id = other.id)
         is CodeBlock -> copy(id = other.id)
         is BookmarkBlock -> copy(id = other.id)
         is LinkedNoteBlock -> copy(id = other.id)
