@@ -29,8 +29,11 @@ import com.emberr.domain.model.ScopedDeletePlan
 import com.emberr.domain.model.ScopedEditPlan
 import com.emberr.domain.model.ScopedMovePlan
 import com.emberr.domain.model.changesWithShiftedOnesFirst
+import com.emberr.domain.model.idsTickedWithSubtasks
 import com.emberr.domain.model.lastDate
 import com.emberr.domain.model.markDeleted
+import com.emberr.domain.model.openSubtasksInside
+import com.emberr.domain.model.parentTaskIdsBySubtaskId
 import com.emberr.domain.model.planScopedDelete
 import com.emberr.domain.model.planScopedEdit
 import com.emberr.domain.model.planScopedMove
@@ -371,10 +374,41 @@ class CalendarTaskRepositoryImpl(
         saveOwnerBlocks(task, updated)
     }
 
+    /** How many unchecked, non-repeating subtasks sit inside this to-do in its note. */
+    override suspend fun countOpenSubtasks(blockId: String): Int =
+        withContext(Dispatchers.IO) {
+            val task = calendarTaskDao.getTaskById(blockId) ?: return@withContext 0
+            val blocks = loadOwnerBlocks(task)
+            blocks.openSubtasksInside(blockId, blocks.parentTaskIdsBySubtaskId()).size
+        }
+
+    /** Checks a to-do and every open subtask inside it in its note, from outside the editor. */
+    override suspend fun checkTaskWithSubtasks(blockId: String) =
+        withContext(Dispatchers.IO) {
+            noteRepository.waitUntilDailyNotesAreInAccount()
+            SyncCoordinator.mutex.withLock {
+                val task = calendarTaskDao.getTaskById(blockId) ?: return@withLock
+                val blocks = loadOwnerBlocks(task)
+                val idsToCheck = blocks.idsTickedWithSubtasks(blockId, blocks.parentTaskIdsBySubtaskId())
+                setTaskBlocksDoneWhileSyncLockHeld(task, blocks, idsToCheck, isChecked = true, now = currentTimeMillis())
+            }
+        }
+
     /** Saves the to-do's block as done or not done, with its completion time; the caller holds the sync lock. */
     private suspend fun setTaskBlockDoneWhileSyncLockHeld(task: CalendarTaskEntity, isChecked: Boolean, now: Long) {
-        val updated = loadOwnerBlocks(task).map { block ->
-            if (block.id == task.blockId && block is CheckboxBlock) {
+        setTaskBlocksDoneWhileSyncLockHeld(task, loadOwnerBlocks(task), setOf(task.blockId), isChecked, now)
+    }
+
+    /** Saves these to-do blocks of the task's note as done or not done, with their completion time; the caller holds the sync lock. */
+    private suspend fun setTaskBlocksDoneWhileSyncLockHeld(
+        task: CalendarTaskEntity,
+        ownerBlocks: List<NoteBlock>,
+        blockIds: Set<String>,
+        isChecked: Boolean,
+        now: Long
+    ) {
+        val updated = ownerBlocks.map { block ->
+            if (block.id in blockIds && block is CheckboxBlock) {
                 block.withChecked(isChecked).copy(completedAt = if (isChecked) now else null, updatedAt = now)
             } else block
         }

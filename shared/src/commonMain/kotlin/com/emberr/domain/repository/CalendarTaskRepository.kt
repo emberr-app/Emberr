@@ -27,6 +27,12 @@ interface CalendarTaskRepository {
 
     suspend fun toggleTaskCompletion(blockId: String, isChecked: Boolean)
 
+    /** How many unchecked, non-repeating subtasks sit inside this to-do in its note. */
+    suspend fun countOpenSubtasks(blockId: String): Int
+
+    /** Checks a to-do and every open subtask inside it in its note, from outside the editor. */
+    suspend fun checkTaskWithSubtasks(blockId: String)
+
     /** Marks a to-do in progress or not started in its note, from outside the editor; marking a done to-do in progress unchecks it. */
     suspend fun setTaskInProgress(blockId: String, isInProgress: Boolean)
 
