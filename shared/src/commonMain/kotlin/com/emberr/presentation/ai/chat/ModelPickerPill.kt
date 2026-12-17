@@ -1,3 +1,4 @@
+// The pill in the AI chat that shows and changes which model answers: a local model or an external provider.
 package com.emberr.presentation.ai.chat
 
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
@@ -50,6 +51,7 @@ import emberr.shared.generated.resources.ai_model_local
 import emberr.shared.generated.resources.ai_model_unavailable
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the model that answers and opens a menu to switch to another installed local model or external provider. */
 @Composable
 internal fun ModelPickerPill(viewModel: RagViewModel) {
     val aiGenerationMode by viewModel.aiGenerationMode.collectAsState()
@@ -135,7 +137,7 @@ internal fun ModelPickerPill(viewModel: RagViewModel) {
                 expanded = showPicker,
                 onDismissRequest = { showPicker = false }
             ) {
-                Column(modifier = Modifier.width(240.dp).padding(vertical = 4.dp)) {
+                Column(modifier = Modifier.width(240.dp)) {
                     selectableLocalModels.forEach { model ->
                         EmberrDesktopMenuOption(
                             label = model.displayName,

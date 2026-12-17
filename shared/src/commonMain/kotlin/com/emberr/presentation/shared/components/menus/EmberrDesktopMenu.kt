@@ -1,3 +1,4 @@
+// The app's desktop dropdown menu: rounded, blurred or solid, opening at the click or beside a parent row as a submenu.
 package com.emberr.presentation.shared.components.menus
 
 import androidx.compose.foundation.BorderStroke
@@ -40,7 +41,9 @@ import com.emberr.presentation.shared.components.visuals.emberrSoftBorderColor
 
 private val DefaultMenuShape = RoundedCornerShape(18.dp)
 private val MenuHorizontalPadding = 6.dp
+private val MenuVerticalPadding = 4.dp
 
+/** Shows a desktop dropdown menu with the app's shape, blur and even padding on every side around its rows. */
 @Composable
 fun EmberrDesktopMenu(
     expanded: Boolean,
@@ -123,13 +126,13 @@ fun EmberrDesktopMenu(
                 .then(submenuModifier)
                 .then(placementModifier)
                 .emberrBlur(blurSource, EmberrBlur.DesktopMenu)
-                .padding(horizontal = MenuHorizontalPadding)
+                .padding(horizontal = MenuHorizontalPadding, vertical = MenuVerticalPadding)
         } else {
             modifier
                 .then(submenuModifier)
                 .then(placementModifier)
                 .background(color = surfaceColor, shape = DefaultMenuShape)
-                .padding(horizontal = MenuHorizontalPadding)
+                .padding(horizontal = MenuHorizontalPadding, vertical = MenuVerticalPadding)
         },
         content = menuContent
     )

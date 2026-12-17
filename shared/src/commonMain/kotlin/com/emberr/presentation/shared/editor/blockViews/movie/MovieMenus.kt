@@ -1,3 +1,4 @@
+// The movie block's menus: a desktop dropdown or phone sheet, with their shared rows, labels, dividers and buttons.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
@@ -50,13 +51,13 @@ import org.jetbrains.compose.resources.stringResource
 
 private val DesktopMenuMinWidth = 240.dp
 private val DesktopMenuMaxWidth = 300.dp
-private val DesktopMenuVerticalPadding = 4.dp
 private val MenuTextInset = 20.dp
 private val SheetActionRowShape = RoundedCornerShape(12.dp)
 private val SheetActionRowSpacing = 2.dp
 private val SheetActionRowIconGap = 12.dp
 private val MenuContentInset = if (isDesktopPlatform) 8.dp else 20.dp
 
+/** A movie block menu: a dropdown on desktop and a titled bottom sheet on phones. */
 @Composable
 internal fun MovieMenu(
     expanded: Boolean,
@@ -71,7 +72,7 @@ internal fun MovieMenu(
             onDismissRequest = onDismiss,
             modifier = Modifier.widthIn(min = DesktopMenuMinWidth, max = DesktopMenuMaxWidth)
         ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(vertical = DesktopMenuVerticalPadding)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 content { action ->
                     action()
                     onDismiss()

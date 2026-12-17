@@ -1,3 +1,4 @@
+// The database block's menus: a desktop dropdown or phone sheet, with their shared rows, labels, dividers and buttons.
 @file:OptIn(ExperimentalFoundationApi::class)
 
 package com.emberr.presentation.shared.editor.blockViews.database
@@ -65,7 +66,6 @@ import org.jetbrains.compose.resources.stringResource
 
 internal val DesktopDatabaseMenuMinWidth = 240.dp
 internal val DesktopDatabaseMenuMaxWidth = 300.dp
-private val DesktopMenuVerticalPadding = 4.dp
 private val SheetOptionVerticalPadding = 10.dp
 private val SheetActionRowShape = RoundedCornerShape(12.dp)
 private val SheetActionRowSpacing = 2.dp
@@ -82,6 +82,7 @@ internal fun DatabaseBlock.iconOf(column: DatabaseColumnTarget): DrawableResourc
     is DatabaseColumnTarget.CustomProperty -> (valueTypeOf(column) ?: PropertyValueType.TEXT).iconResource()
 }
 
+/** A database block menu: a dropdown on desktop and a titled bottom sheet on phones. */
 @Composable
 internal fun DatabaseMenu(
     expanded: Boolean,
@@ -104,7 +105,7 @@ internal fun DatabaseMenu(
             }
         ) {
             CompositionLocalProvider(LocalBringIntoViewSpec provides SheetBringIntoViewSpec) {
-                Column(modifier = Modifier.fillMaxWidth().padding(vertical = DesktopMenuVerticalPadding)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     content { action ->
                         action()
                         onDismiss()

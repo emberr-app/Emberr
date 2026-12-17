@@ -1,3 +1,4 @@
+// The repeat field of the calendar item editor: preset choices, their desktop and phone menus, and the custom repeat dialog.
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.emberr.presentation.calendar
@@ -198,35 +199,33 @@ internal fun RepeatDesktopMenu(
         onDismissRequest = onDismiss,
         modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
     ) {
-        Column(modifier = Modifier.padding(vertical = 4.dp)) {
-            if (showsNever) {
-                EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_never), onClick = { onConfirm(null) })
-            }
-            EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_daily), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.DAILY)) })
-            EmberrDesktopMenuOption(
-                label = stringResource(Res.string.calendar_repeat_weekly),
-                onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.WEEKLY, daysOfWeek = setOf(anchorDate.dayOfWeek))) }
-            )
-            EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_monthly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)) })
-            EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_yearly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.YEARLY)) })
-            EmberrDesktopSubmenu(
-                opensOnHover = false,
-                menuWidthEstimate = CustomRepeatMenuWidth,
-                anchor = { openCustom, _ -> EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_custom), onClick = openCustom) }
-            ) { isCustomOpen, closeCustom ->
-                EmberrDesktopMenu(
-                    expanded = isCustomOpen,
-                    onDismissRequest = closeCustom,
-                    modifier = Modifier.width(CustomRepeatMenuWidth)
-                ) {
-                    CustomRepeatForm(
-                        initialRule = initialRule,
-                        anchorDate = anchorDate,
-                        onCancel = closeCustom,
-                        onDone = onConfirm,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+        if (showsNever) {
+            EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_never), onClick = { onConfirm(null) })
+        }
+        EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_daily), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.DAILY)) })
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.calendar_repeat_weekly),
+            onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.WEEKLY, daysOfWeek = setOf(anchorDate.dayOfWeek))) }
+        )
+        EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_monthly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.MONTHLY)) })
+        EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_yearly), onClick = { onConfirm(RecurrenceRule(frequency = RecurrenceFrequency.YEARLY)) })
+        EmberrDesktopSubmenu(
+            opensOnHover = false,
+            menuWidthEstimate = CustomRepeatMenuWidth,
+            anchor = { openCustom, _ -> EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_custom), onClick = openCustom) }
+        ) { isCustomOpen, closeCustom ->
+            EmberrDesktopMenu(
+                expanded = isCustomOpen,
+                onDismissRequest = closeCustom,
+                modifier = Modifier.width(CustomRepeatMenuWidth)
+            ) {
+                CustomRepeatForm(
+                    initialRule = initialRule,
+                    anchorDate = anchorDate,
+                    onCancel = closeCustom,
+                    onDone = onConfirm,
+                    modifier = Modifier.padding(16.dp)
+                )
             }
         }
     }

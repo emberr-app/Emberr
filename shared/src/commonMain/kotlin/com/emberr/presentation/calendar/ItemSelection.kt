@@ -1,3 +1,4 @@
+// Box-selecting calendar items with the mouse, and the right-click menu and dialog that delete the selected items.
 package com.emberr.presentation.calendar
 
 import com.emberr.domain.calendar.CalendarItem
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -248,6 +248,7 @@ internal fun Modifier.clearsItemSelectionOnEscape(selection: ItemSelectionState)
         .focusable()
 }
 
+/** The desktop right-click menu for the selected calendar items, offering to delete them. */
 @Composable
 internal fun ItemSelectionMenu(selection: ItemSelectionState, anchor: MenuTapAnchor, onDeleteSelectedItems: () -> Unit) {
     if (!isDesktopPlatform) return
@@ -258,16 +259,14 @@ internal fun ItemSelectionMenu(selection: ItemSelectionState, anchor: MenuTapAnc
             onDismissRequest = { selection.isMenuOpen = false },
             modifier = Modifier.width(SelectionMenuWidth)
         ) {
-            Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                EmberrDesktopMenuOption(
-                    label = pluralStringResource(deleteSelectedItemsLabel(selection.selectedItems), selectedCount, selectedCount),
-                    labelColor = MaterialTheme.colorScheme.error,
-                    onClick = {
-                        selection.isMenuOpen = false
-                        onDeleteSelectedItems()
-                    }
-                )
-            }
+            EmberrDesktopMenuOption(
+                label = pluralStringResource(deleteSelectedItemsLabel(selection.selectedItems), selectedCount, selectedCount),
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = {
+                    selection.isMenuOpen = false
+                    onDeleteSelectedItems()
+                }
+            )
         }
     }
 }

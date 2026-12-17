@@ -962,7 +962,7 @@ fun NoteScreen(
 
 private val NoteTopBarSidePadding = if (isDesktopPlatform) 22.dp else 16.dp
 
-// Note header — cover image, icon, title
+/** The top of a note: its cover image, icon with its options menu, and title. */
 @Composable
 private fun NoteHeader(
     noteId: String,
@@ -1072,7 +1072,7 @@ private fun NoteHeader(
                             expanded = showIconOptions,
                             onDismissRequest = onDismissIconOptions
                         ) {
-                            Column(modifier = Modifier.width(DesktopIconMenuWidth).padding(vertical = 4.dp)) {
+                            Column(modifier = Modifier.width(DesktopIconMenuWidth)) {
                                 DesktopIconOptionsContent(
                                     noteIcon = noteIcon,
                                     onIconPicked = onIconChange,
