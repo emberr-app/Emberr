@@ -1,3 +1,4 @@
+// Checks which callout boxes are drawn behind each row of a note.
 package com.emberr.presentation.shared.editor.blockViews.callout
 
 import com.emberr.domain.model.CalloutBlock
@@ -8,6 +9,7 @@ import kotlin.test.assertEquals
 
 class CalloutFramesTest {
 
+    /** Checks that a callout inside a callout gets its own box one step deeper. */
     @Test
     fun aCalloutInsideACalloutIsShownOneLevelLessIndentedAndOneStepDeeper() {
         val blocks = listOf(
@@ -17,18 +19,20 @@ class CalloutFramesTest {
             TextBlock(id = "outer-child", indentationLevel = 1)
         )
 
+        val outer = CalloutFrameStyle.Typed(CalloutType.INFO)
+        val inner = CalloutFrameStyle.Typed(CalloutType.BUG)
         assertEquals(
             listOf(
-                listOf(CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = true, isLastRow = false)),
+                listOf(CalloutFrame("outer", outer, 0, 0, isFirstRow = true, isLastRow = false, isOnCalloutRow = true)),
                 listOf(
-                    CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = false),
-                    CalloutFrame("inner", CalloutType.BUG, 0, 1, isFirstRow = true, isLastRow = false)
+                    CalloutFrame("outer", outer, 0, 0, isFirstRow = false, isLastRow = false, isOnCalloutRow = false),
+                    CalloutFrame("inner", inner, 0, 1, isFirstRow = true, isLastRow = false, isOnCalloutRow = true)
                 ),
                 listOf(
-                    CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = false),
-                    CalloutFrame("inner", CalloutType.BUG, 0, 1, isFirstRow = false, isLastRow = true)
+                    CalloutFrame("outer", outer, 0, 0, isFirstRow = false, isLastRow = false, isOnCalloutRow = false),
+                    CalloutFrame("inner", inner, 0, 1, isFirstRow = false, isLastRow = true, isOnCalloutRow = false)
                 ),
-                listOf(CalloutFrame("outer", CalloutType.INFO, 0, 0, isFirstRow = false, isLastRow = true))
+                listOf(CalloutFrame("outer", outer, 0, 0, isFirstRow = false, isLastRow = true, isOnCalloutRow = false))
             ),
             calloutFramesByRow(blocks)
         )
