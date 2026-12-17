@@ -79,9 +79,12 @@ import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.backgroundColorNameOrNull
 import com.emberr.domain.model.canHaveBlockColors
 import com.emberr.domain.model.highlightColorNameOrNull
+import com.emberr.domain.model.idsTickedWithSubtasks
 import com.emberr.domain.model.idsWithEverythingInside
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.model.markDeleted
+import com.emberr.domain.model.openSubtasksInside
+import com.emberr.domain.model.parentTaskIdsBySubtaskId
 import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.model.WatchState
 import com.emberr.domain.model.titleKey
@@ -130,6 +133,8 @@ import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.voice.AudioRecorder
 import com.emberr.presentation.shared.components.colorpicker.savedCustomColorHexOrNull
 import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
+import com.emberr.presentation.shared.editor.blockViews.checkbox.SubtaskProgress
+import com.emberr.presentation.shared.editor.blockViews.checkbox.subtaskProgressByTaskId
 import com.emberr.presentation.shared.editor.blockViews.credentials.defaultLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.movie.MovieBlockEditor
@@ -354,6 +359,11 @@ abstract class BaseEditorViewModel(
             deduped.values.toList()
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     }
+
+    /** How many of each to-do's direct subtasks in this note are done, for to-dos that have any. */
+    val subtaskProgressById: StateFlow<Map<String, SubtaskProgress>> = _blocks
+        .map { allBlocks -> subtaskProgressByTaskId(allBlocks, allBlocks.parentTaskIdsBySubtaskId()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     val noteColumnLayout: StateFlow<NoteColumnLayout> = _blocks
         .map { allBlocks -> noteColumnLayoutOf(allBlocks, drawsRowsSideBySide = isDesktopPlatform) }
@@ -1113,6 +1123,27 @@ abstract class BaseEditorViewModel(
                     if (isChecked) reminderScheduler.cancel(blockId)
                     it.withChecked(isChecked).copy(updatedAt = now)
                 } else it
+            }
+        }
+        scheduleAutosave()
+    }
+
+    /** How many unchecked, non-repeating subtasks sit inside this to-do in this note. */
+    fun countOpenSubtasks(blockId: String): Int {
+        val blocks = _blocks.value
+        return blocks.openSubtasksInside(blockId, blocks.parentTaskIdsBySubtaskId()).size
+    }
+
+    /** Checks this to-do and every open subtask inside it in this note. */
+    fun checkTaskWithSubtasks(blockId: String) {
+        val now = System.currentTimeMillis()
+        modifyBlocks { list ->
+            val idsToCheck = list.idsTickedWithSubtasks(blockId, list.parentTaskIdsBySubtaskId())
+            list.map { block ->
+                if (block.id in idsToCheck && block is CheckboxBlock) {
+                    reminderScheduler.cancel(block.id)
+                    block.withChecked(true).copy(updatedAt = now)
+                } else block
             }
         }
         scheduleAutosave()
@@ -2145,6 +2176,7 @@ abstract class BaseEditorViewModel(
         scheduleAutosave()
     }
 
+    /** Splits a line at the cursor on Enter and returns the blocks with the new line placed below it, plus the new line's id. */
     private fun blocksWithBlockSplit(
         blocks: List<NoteBlock>,
         id: String,
@@ -2153,53 +2185,49 @@ abstract class BaseEditorViewModel(
         now: Long
     ): Pair<List<NoteBlock>, String?> {
         var newBlockId: String? = null
-        val splitBlocks = spliceAtBlock(blocks, id) { mutable, idx ->
-            val cur = mutable[idx]
+        val splitBlocks = spliceAtBlock(blocks, id) { mutable, blockIndex ->
+            val currentBlock = mutable[blockIndex]
             val newId = UUID.randomUUID().toString()
             newBlockId = newId
-            var insertIdx = idx + 1
+            val placeBelow = placeForNewBlockBelow(mutable, blockIndex)
+            val insertIndex = placeBelow.index
+            val newLevel = placeBelow.indentationLevel
 
-            val currentText = getBlockText(cur)
+            val currentText = getBlockText(currentBlock)
             val selectedTextWasRemoved = currentText.length >= textBefore.length + textAfter.length &&
                 currentText.startsWith(textBefore) &&
                 currentText.endsWith(textAfter)
             val afterStart = if (selectedTextWasRemoved) currentText.length - textAfter.length else textBefore.length
-            val spansBefore = spansMovedFrom(cur.inlineSpansOrEmpty(), 0, textBefore.length, newStart = 0)
-            val spansAfter = spansMovedFrom(cur.inlineSpansOrEmpty(), afterStart, currentText.length, newStart = 0)
-            val updatedCurrent = withText(cur, textBefore, now, spansBefore)
+            val spansBefore = spansMovedFrom(currentBlock.inlineSpansOrEmpty(), 0, textBefore.length, newStart = 0)
+            val spansAfter = spansMovedFrom(currentBlock.inlineSpansOrEmpty(), afterStart, currentText.length, newStart = 0)
+            val updatedCurrent = withText(currentBlock, textBefore, now, spansBefore)
 
-            val inheritedAlignment = cur.textAlignmentOrNull() ?: TextAlignment.LEFT
-            val newBlock = when (cur) {
-                is CheckboxBlock -> CheckboxBlock(newId, textAfter, false, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
-                is BulletedListBlock -> BulletedListBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
-                is NumberedListBlock -> NumberedListBlock(newId, textAfter, cur.number + 1, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
-                is HeadingBlock -> TextBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
-                is QuoteBlock -> QuoteBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
+            val inheritedAlignment = currentBlock.textAlignmentOrNull() ?: TextAlignment.LEFT
+            val newBlock = when (currentBlock) {
+                is CheckboxBlock -> CheckboxBlock(newId, textAfter, false, newLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
+                is BulletedListBlock -> BulletedListBlock(newId, textAfter, newLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
+                is NumberedListBlock -> NumberedListBlock(newId, textAfter, currentBlock.number + 1, newLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
+                is HeadingBlock -> TextBlock(newId, textAfter, newLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
+                is QuoteBlock -> QuoteBlock(newId, textAfter, newLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
                 is ToggleBlock -> {
-                    if (cur.isExpanded) {
-                        TextBlock(newId, textAfter, cur.indentationLevel + 1, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
+                    if (currentBlock.isExpanded) {
+                        TextBlock(newId, textAfter, currentBlock.indentationLevel + 1, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
                     } else {
-                        var i = idx + 1
-                        while (i < mutable.size && mutable[i].indentationLevel > cur.indentationLevel) i++
-                        insertIdx = i
-                        ToggleBlock(newId, textAfter, false, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
+                        ToggleBlock(newId, textAfter, false, currentBlock.indentationLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
                     }
                 }
                 is CalloutBlock -> {
-                    if (cur.showsBody) {
-                        TextBlock(newId, textAfter, cur.indentationLevel + 1, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
+                    if (currentBlock.showsBody) {
+                        TextBlock(newId, textAfter, currentBlock.indentationLevel + 1, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
                     } else {
-                        var i = idx + 1
-                        while (i < mutable.size && mutable[i].indentationLevel > cur.indentationLevel) i++
-                        insertIdx = i
-                        TextBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
+                        TextBlock(newId, textAfter, currentBlock.indentationLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
                     }
                 }
-                else -> TextBlock(newId, textAfter, cur.indentationLevel, inheritedAlignment, spansAfter, isPinned = cur.isPinned, updatedAt = now)
+                else -> TextBlock(newId, textAfter, newLevel, inheritedAlignment, spansAfter, isPinned = currentBlock.isPinned, updatedAt = now)
             }
 
-            mutable[idx] = updatedCurrent
-            mutable.add(insertIdx, newBlock)
+            mutable[blockIndex] = updatedCurrent
+            mutable.add(insertIndex, newBlock)
         }
         return splitBlocks to newBlockId
     }

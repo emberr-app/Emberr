@@ -9,11 +9,11 @@ import com.emberr.presentation.shared.components.tasks.inProgressTodosAreOn
 import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import com.emberr.presentation.shared.editor.EditorActions
 
-/** A to-do block's checkbox: half filled while in progress, and while the plugin is on a hold or right-click opens the status menu. */
+/** A to-do block's checkbox: half filled while in progress, a hold or right-click opens the status menu while the plugin is on, and ticking it asks about open subtasks. */
 @Composable
 internal fun TaskCheckbox(block: CheckboxBlock, actions: EditorActions) {
-    val canChangeStatus = inProgressTodosAreOn() && actions.canChangeTaskStatus &&
-        block.recurrenceRule == null && !block.isShownFromAnotherNote
+    val isOwnNonRepeatingTask = block.recurrenceRule == null && !block.isShownFromAnotherNote
+    val canChangeStatus = inProgressTodosAreOn() && actions.canChangeTaskStatus && isOwnNonRepeatingTask
     TaskStatusCheckbox(
         isChecked = block.isChecked,
         isInProgress = showsInProgressMark(block.countsAsInProgress),
@@ -23,6 +23,13 @@ internal fun TaskCheckbox(block: CheckboxBlock, actions: EditorActions) {
             triggerHapticFeedback()
             actions.onToggleCheckbox(block.id, isChecked)
         },
-        onInProgressChange = { isInProgress -> actions.onUpdateInProgress(block.id, isInProgress) }
+        onInProgressChange = { isInProgress -> actions.onUpdateInProgress(block.id, isInProgress) },
+        countOpenSubtasks = { actions.countOpenSubtasks(block.id) },
+        onCheckWithSubtasks = if (isOwnNonRepeatingTask) {
+            {
+                triggerHapticFeedback()
+                actions.onCheckTaskWithSubtasks(block.id)
+            }
+        } else null
     )
 }

@@ -80,6 +80,7 @@ fun DailyEditorPane(
 
     val loadedBlocks by viewModel.visibleBlocks.collectAsState()
     val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
+    val subtaskProgressById by viewModel.subtaskProgressById.collectAsState()
     val selectedDate by viewModel.selectedDate.collectAsState()
     val loadedDateString by viewModel.loadedDateString.collectAsState()
     val dayPreviews by viewModel.dayPreviews.collectAsState()
@@ -209,6 +210,7 @@ fun DailyEditorPane(
         EditorScreen(
             blocks = blocks,
             noteColumnLayout = shownDay.columnLayout,
+            subtaskProgressById = if (isSelectedDayLive) subtaskProgressById else emptyMap(),
             allLinkableNotes = allLinkableNotes,
             actions = actions,
             focusRequest = if (isSelectedDayLive) focusRequest else null,

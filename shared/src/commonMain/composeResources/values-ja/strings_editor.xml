@@ -327,4 +327,12 @@
     <string name="editor_task_status_done">完了</string>
     <string name="editor_medium_priority">優先度: 中</string>
     <string name="editor_low_priority">優先度: 低</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="other">すべてチェック (サブタスク%1$d件)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">これだけチェック</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="other">サブタスク%2$d件中%1$d件完了</item>
+    </plurals>
 </resources>

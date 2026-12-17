@@ -250,6 +250,7 @@ fun NoteScreen(
     val clipboardManager = LocalClipboardManager.current
     val blocks by viewModel.visibleBlocks.collectAsState()
     val noteColumnLayout by viewModel.noteColumnLayout.collectAsState()
+    val subtaskProgressById by viewModel.subtaskProgressById.collectAsState()
     val noteTitle by viewModel.noteTitle.collectAsState()
     val selectedBlockIds by viewModel.selectedBlockIds.collectAsState()
     val highlightedBlockIds by viewModel.selectedBlockIdsWithEverythingInside.collectAsState()
@@ -530,6 +531,7 @@ fun NoteScreen(
                     EditorScreen(
                         blocks = blocks,
                         noteColumnLayout = noteColumnLayout,
+                        subtaskProgressById = subtaskProgressById,
                         allLinkableNotes = allLinkableNotes,
                         actions = editorActions,
                         focusRequest = focusRequest,

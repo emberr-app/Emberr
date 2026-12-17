@@ -331,4 +331,14 @@
     <string name="editor_task_status_done">Terminé</string>
     <string name="editor_medium_priority">Priorité moyenne</string>
     <string name="editor_low_priority">Priorité basse</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Tout cocher (%1$d sous-tâche)</item>
+        <item quantity="other">Tout cocher (%1$d sous-tâches)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Cocher seulement celle-ci</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d sur %2$d sous-tâche terminée</item>
+        <item quantity="other">%1$d sur %2$d sous-tâches terminées</item>
+    </plurals>
 </resources>

@@ -327,4 +327,12 @@
     <string name="editor_task_status_done">완료</string>
     <string name="editor_medium_priority">보통 우선순위</string>
     <string name="editor_low_priority">낮은 우선순위</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="other">모두 체크 (하위 할 일 %1$d개)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">이것만 체크</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="other">하위 할 일 %2$d개 중 %1$d개 완료</item>
+    </plurals>
 </resources>

@@ -327,4 +327,12 @@
     <string name="editor_task_status_done">已完成</string>
     <string name="editor_medium_priority">中优先级</string>
     <string name="editor_low_priority">低优先级</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="other">全部勾选 (%1$d 个子待办)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">仅勾选这一项</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="other">已完成 %1$d/%2$d 个子待办</item>
+    </plurals>
 </resources>

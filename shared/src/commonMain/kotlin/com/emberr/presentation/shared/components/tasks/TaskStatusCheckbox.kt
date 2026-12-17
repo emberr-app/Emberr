@@ -1,10 +1,11 @@
-// The to-do checkbox with its in-progress look, and the menu that moves a to-do between to-do, in progress and done.
+// The to-do checkbox with its in-progress look, the menu that moves a to-do between to-do, in progress and done, and the menu that asks whether to tick its subtasks too.
 package com.emberr.presentation.shared.components.tasks
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,7 +36,10 @@ import emberr.shared.generated.resources.editor_in_progress
 import emberr.shared.generated.resources.editor_in_progress_with_priority
 import emberr.shared.generated.resources.editor_task_status_done
 import emberr.shared.generated.resources.editor_task_status_to_do
+import emberr.shared.generated.resources.editor_tick_only_this_task
+import emberr.shared.generated.resources.editor_tick_with_subtasks
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val TaskStatusMenuMinWidth = 200.dp
@@ -60,7 +64,7 @@ private fun taskCheckboxDescription(priority: TaskPriority, isInProgress: Boolea
     return stringResource(Res.string.editor_in_progress_with_priority, priorityName)
 }
 
-/** A to-do's checkbox drawn done, in progress or to do, bordered in its priority color; while canChangeStatus is on, a hold or right-click opens the status menu. */
+/** A to-do's checkbox in its state and priority color; a hold or right-click opens the status menu while canChangeStatus is on, and ticking one with open subtasks asks whether to tick them too. */
 @Composable
 internal fun TaskStatusCheckbox(
     isChecked: Boolean,
@@ -70,16 +74,29 @@ internal fun TaskStatusCheckbox(
     onCheckedChange: ((Boolean) -> Unit)?,
     onInProgressChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    checkboxSize: Dp = EmberrCheckboxDefaultSize
+    checkboxSize: Dp = EmberrCheckboxDefaultSize,
+    countOpenSubtasks: () -> Int = { 0 },
+    onCheckWithSubtasks: (() -> Unit)? = null
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
+    var openSubtaskCountInMenu by remember { mutableIntStateOf(0) }
     val menuAnchor = rememberMobileMenuAnchor()
     val currentStatus = taskStatusOf(isChecked, isInProgress)
+
+    /** Ticks or unticks the to-do, first asking about its subtasks when ticking one that still has open ones. */
+    fun changeChecked(isNowChecked: Boolean) {
+        val openSubtaskCount = if (isNowChecked && onCheckWithSubtasks != null) countOpenSubtasks() else 0
+        if (openSubtaskCount > 0) {
+            openSubtaskCountInMenu = openSubtaskCount
+        } else {
+            onCheckedChange?.invoke(isNowChecked)
+        }
+    }
 
     Box(modifier = modifier.mobileMenuArea(menuAnchor)) {
         EmberrCheckbox(
             checked = isChecked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = if (onCheckedChange == null) null else ({ isNowChecked -> changeChecked(isNowChecked) }),
             modifier = Modifier.opensStatusMenu(canChangeStatus, menuAnchor) { isMenuOpen = true },
             checkboxSize = checkboxSize,
             uncheckedBorderColor = priority.checkboxBorderColor(),
@@ -96,19 +113,28 @@ internal fun TaskStatusCheckbox(
                     moveTaskToStatus(
                         currentStatus = currentStatus,
                         chosenStatus = chosenStatus,
-                        setChecked = { checked -> onCheckedChange?.invoke(checked) },
+                        setChecked = { checked -> changeChecked(checked) },
                         setInProgress = { inProgress -> onInProgressChange?.invoke(inProgress) }
                     )
                 }
             )
         }
+        if (onCheckWithSubtasks != null) {
+            TickSubtasksMenu(
+                anchor = menuAnchor,
+                openSubtaskCount = openSubtaskCountInMenu,
+                onDismiss = { openSubtaskCountInMenu = 0 },
+                onTickWithSubtasks = onCheckWithSubtasks,
+                onTickOnlyThisTask = { onCheckedChange?.invoke(true) }
+            )
+        }
     }
 }
 
-/** Opens the status menu with a right-click on desktop or a hold on phones, only while the to-do's status can change. */
+/** Places phone menus at the box and opens the status menu with a right-click on desktop or a hold on phones, only while the to-do's status can change. */
 private fun Modifier.opensStatusMenu(canChangeStatus: Boolean, anchor: MobileMenuAnchor, onOpen: () -> Unit): Modifier {
     if (isDesktopPlatform) return opensMenuOnRightClick(isEnabled = canChangeStatus, onRightClick = onOpen)
-    if (!canChangeStatus) return this
+    if (!canChangeStatus) return mobileMenuTrigger(anchor)
     return mobileMenuTrigger(anchor).opensMobileMenuOnHold(anchor, onOpen = onOpen)
 }
 
@@ -170,6 +196,35 @@ private fun TaskStatusMenu(
                     }
                 )
             }
+        }
+    }
+}
+
+/** The menu shown while openSubtaskCount is above 0: tick the to-do with its open subtasks, or only the to-do. */
+@Composable
+private fun TickSubtasksMenu(
+    anchor: MobileMenuAnchor,
+    openSubtaskCount: Int,
+    onDismiss: () -> Unit,
+    onTickWithSubtasks: () -> Unit,
+    onTickOnlyThisTask: () -> Unit
+) {
+    val isExpanded = openSubtaskCount > 0
+    val tickWithSubtasksLabel = pluralStringResource(Res.plurals.editor_tick_with_subtasks, openSubtaskCount, openSubtaskCount)
+    val tickOnlyThisTaskLabel = stringResource(Res.string.editor_tick_only_this_task)
+    val closeMenuThen = { chosenAction: () -> Unit ->
+        onDismiss()
+        chosenAction()
+    }
+    if (isDesktopPlatform) {
+        EmberrDesktopMenu(expanded = isExpanded, onDismissRequest = onDismiss, modifier = Modifier.widthIn(min = TaskStatusMenuMinWidth)) {
+            EmberrDesktopMenuOption(label = tickWithSubtasksLabel, onClick = { closeMenuThen(onTickWithSubtasks) })
+            EmberrDesktopMenuOption(label = tickOnlyThisTaskLabel, onClick = { closeMenuThen(onTickOnlyThisTask) })
+        }
+    } else {
+        EmberrMobileMenu(anchor = anchor, expanded = isExpanded, onDismissRequest = onDismiss) {
+            EmberrMobileMenuOption(label = tickWithSubtasksLabel, onClick = { closeMenuThen(onTickWithSubtasks) })
+            EmberrMobileMenuOption(label = tickOnlyThisTaskLabel, onClick = { closeMenuThen(onTickOnlyThisTask) })
         }
     }
 }

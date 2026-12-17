@@ -339,4 +339,18 @@
     <string name="editor_task_status_done">Gotowe</string>
     <string name="editor_medium_priority">Średni priorytet</string>
     <string name="editor_low_priority">Niski priorytet</string>
+    <plurals name="editor_tick_with_subtasks">
+        <item quantity="one">Zaznacz wszystko (%1$d podzadanie)</item>
+        <item quantity="few">Zaznacz wszystko (%1$d podzadania)</item>
+        <item quantity="many">Zaznacz wszystko (%1$d podzadań)</item>
+        <item quantity="other">Zaznacz wszystko (%1$d podzadania)</item>
+    </plurals>
+    <string name="editor_tick_only_this_task">Zaznacz tylko to</string>
+    <string name="editor_subtask_count">%1$d/%2$d</string>
+    <plurals name="editor_subtasks_done">
+        <item quantity="one">%1$d z %2$d podzadania gotowe</item>
+        <item quantity="few">%1$d z %2$d podzadań gotowe</item>
+        <item quantity="many">%1$d z %2$d podzadań gotowe</item>
+        <item quantity="other">%1$d z %2$d podzadania gotowe</item>
+    </plurals>
 </resources>

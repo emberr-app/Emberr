@@ -132,6 +132,7 @@ import com.emberr.presentation.shared.editor.blockViews.callout.calloutContentPa
 import com.emberr.presentation.shared.editor.blockViews.callout.drawCalloutFrames
 import com.emberr.presentation.shared.editor.blockViews.callout.idOfCalloutBoxWithTopRowIn
 import com.emberr.presentation.shared.editor.blockViews.callout.isHiddenCalloutBoxRow
+import com.emberr.presentation.shared.editor.blockViews.checkbox.SubtaskProgress
 import com.emberr.presentation.shared.editor.formatting.NoteCustomColorPickerHost
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
@@ -218,6 +219,7 @@ fun EditorScreen(
     sectionLabelFor: ((NoteBlock) -> String?)? = null,
     sectionLeadingContent: (@Composable (NoteBlock) -> Unit)? = null,
     trailingLabelFor: ((NoteBlock) -> String?)? = null,
+    subtaskProgressById: Map<String, SubtaskProgress> = emptyMap(),
     emptyContent: (@Composable () -> Unit)? = null,
     emptyNotePlaceholder: String = "",
     singleTapStartsTyping: Boolean = false,
@@ -1175,6 +1177,7 @@ fun EditorScreen(
                             onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
                             onShiftClick = selectBlockRangeTo,
                             trailingLabel = trailingLabelFor?.invoke(block),
+                            subtaskProgress = subtaskProgressById[block.id],
                             blockButtons = blockButtons,
                             blockButtonsContentStart = blockButtonsContentStartOutsideCallout(look.calloutFrames),
                             selectionTintDrawnByCallout = block.id in calloutSelectionTint.idsOfBlocksInsideATintedCallout
