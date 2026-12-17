@@ -1,0 +1,70 @@
+name: Copy release to R2
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: copy-release-to-r2
+  cancel-in-progress: false
+
+jobs:
+  copy-release-to-r2:
+    name: Copy the latest release files to R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      R2_BUCKET: emberr-downloads
+
+    steps:
+      - name: Check that this release is the latest one
+        id: latest-check
+        run: |
+          latest_tag=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          if [ "$latest_tag" = "$RELEASE_TAG" ]; then
+            echo "is_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$RELEASE_TAG is not the latest release ($latest_tag is), so R2 stays as it is"
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download the release files
+        if: steps.latest-check.outputs.is_latest == 'true'
+        run: |
+          gh release download "$RELEASE_TAG" --dir release-files \
+            --pattern Emberr-x86_64.AppImage \
+            --pattern emberr-x86_64.tar.gz \
+            --pattern Emberr-Setup-x86_64.exe \
+            --pattern Emberr-android.apk \
+            --pattern latest.json \
+            --pattern latest.json.sig
+
+      - name: Check that the files match the update manifest
+        if: steps.latest-check.outputs.is_latest == 'true'
+        working-directory: release-files
+        run: |
+          manifest_version=$(jq -r .version latest.json)
+          if [ "$manifest_version" != "${RELEASE_TAG#v}" ]; then
+            echo "::error::latest.json says version $manifest_version, but the release is $RELEASE_TAG"
+            exit 1
+          fi
+          jq -r '[.appImage, .tarball, .windowsInstaller, .androidApk][] | "\(.sha256)  \(.url | split("/") | last)"' latest.json \
+            | sha256sum --check
+
+      - name: Upload the files to the version folder, then to the latest folder
+        if: steps.latest-check.outputs.is_latest == 'true'
+        working-directory: release-files
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_R2_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for folder in "$RELEASE_TAG" latest; do
+            for file in Emberr-x86_64.AppImage emberr-x86_64.tar.gz Emberr-Setup-x86_64.exe Emberr-android.apk latest.json.sig latest.json; do
+              npx --yes wrangler@4 r2 object put "$R2_BUCKET/$folder/$file" --file "$file" --remote
+            done
+          done
