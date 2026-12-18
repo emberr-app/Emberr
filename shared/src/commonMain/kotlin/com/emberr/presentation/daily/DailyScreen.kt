@@ -13,6 +13,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -150,6 +151,7 @@ fun DailyScreen(
     val canRedo by viewModel.canRedo.collectAsState()
     val pendingRecurringDeletion by viewModel.pendingRecurringDeletion.collectAsState()
 
+    val today by viewModel.today.collectAsStateWithLifecycle()
     val initialDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val initialPage = remember { Int.MAX_VALUE / 2 }
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { Int.MAX_VALUE })
@@ -575,7 +577,7 @@ fun DailyScreen(
                 Column(modifier = Modifier.onSizeChanged { headerWithStripHeightPx = it.height }) {
                     EmberrTopHeaderBar(
                         modifier = Modifier.pointerInput(Unit) { detectTapGestures {} },
-                        title = dailyHeaderTitle(selectedDate),
+                        title = dailyHeaderTitle(selectedDate, today),
                         titlePlacement = TopHeaderTitlePlacement.Start,
                         titleStyle = MaterialTheme.typography.titleLarge,
                         titleColor = MaterialTheme.colorScheme.onBackground,
@@ -666,6 +668,7 @@ fun DailyScreen(
                         DailyBottomWeekStrip(
                             modifier = Modifier.padding(bottom = 12.dp),
                             selectedDate = selectedDate,
+                            today = today,
                             onDateSelected = { viewModel.selectDate(it) },
                             hazeState = hazeState
                         )
@@ -685,7 +688,7 @@ fun DailyScreen(
                         days = timelineDays,
                         isLoading = isTimelineLoading,
                         anchorDate = selectedDate,
-                        today = initialDate,
+                        today = today,
                         editorActions = sharedEditorActions,
                         onDismiss = {
                             showTimelineDialog = false
@@ -702,11 +705,11 @@ fun DailyScreen(
                 if (showCalendarSheet) {
                     DailyCalendarSheet(
                         selectedDate = selectedDate,
-                        initialDate = initialDate,
+                        today = today,
                         calendarTaskMap = calendarTaskMap,
                         onDismiss = { showCalendarSheet = false },
                         onDateSelected = { viewModel.selectDate(it) },
-                        onGoToToday = { viewModel.selectDate(initialDate) }
+                        onGoToToday = { viewModel.selectDate(today) }
                     )
                 }
             }
@@ -716,18 +719,19 @@ fun DailyScreen(
     }
 }
 
+/** Reads "Today" when the shown day is today, otherwise the short weekday and day number. */
 @Composable
-private fun dailyHeaderTitle(selectedDate: LocalDate): String {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+private fun dailyHeaderTitle(selectedDate: LocalDate, today: LocalDate): String {
     if (selectedDate == today) return stringResource(Res.string.daily_today)
 
     return "${shortWeekdayName(selectedDate.dayOfWeek)} ${selectedDate.day}"
 }
 
+/** Shows the month calendar in a bottom sheet for jumping to another day. */
 @Composable
 private fun DailyCalendarSheet(
     selectedDate: LocalDate,
-    initialDate: LocalDate,
+    today: LocalDate,
     calendarTaskMap: Map<LocalDate, List<CalendarTaskEntity>>,
     onDismiss: () -> Unit,
     onDateSelected: (LocalDate) -> Unit,
@@ -742,7 +746,7 @@ private fun DailyCalendarSheet(
         Column(modifier = Modifier.fillMaxWidth()) {
             BottomSheetMonthCalendar(
                 selectedDate = selectedDate,
-                today = initialDate,
+                today = today,
                 taskMap = calendarTaskMap,
                 onDateSelected = {
                     onDateSelected(it)

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -37,7 +38,6 @@ import com.emberr.presentation.search.dailyDateToOpen
 import com.emberr.presentation.people.PersonView
 import com.emberr.domain.people.personNoteIdOfBirthdayReminder
 import dev.chrisbanes.haze.HazeState
-import kotlin.time.Clock
 import kotlinx.datetime.DateTimeUnit
 import com.emberr.domain.reminders.ReminderClickBus
 import kotlinx.coroutines.Dispatchers
@@ -46,9 +46,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
-import kotlinx.datetime.todayIn
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -127,6 +125,7 @@ private val DEFAULT_RAG_PANEL_WIDTH = 400.dp
 
 private const val NEARBY_DAILY_PREFETCH_RADIUS = 3
 
+/** Lays out the desktop window and routes sidebar actions to the panes they open. */
 @Composable
 fun DesktopMainScreen(
     homeViewModel: HomeViewModel = koinViewModel(),
@@ -180,7 +179,7 @@ fun DesktopMainScreen(
             hasLoadedWidth = true
         }
     }
-    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    val today by dailyViewModel.today.collectAsStateWithLifecycle()
 
     // Home data
     val isLoading by homeViewModel.isLoading.collectAsState()
@@ -425,6 +424,7 @@ fun DesktopMainScreen(
                             dragState = dragState,
                             hazeState = hazeState,
                             selectedDailyDate = selectedDate,
+                            today = today,
                             isDailyNotesEnabled = isDailyNotesEnabled,
                             isAiDisabled = isAiDisabled,
                             onToggleSidebar = onToggleSidebar,
