@@ -53,7 +53,6 @@ import emberr.shared.generated.resources.daily_previous_month
 import emberr.shared.generated.resources.daily_today_chip
 import kotlinx.coroutines.delay
 import kotlinx.datetime.*
-import kotlin.time.Clock
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.abs
 import kotlin.math.floor
@@ -65,9 +64,11 @@ import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.weekdayLetter
 
+/** Shows a row of day chips around the chosen day for the desktop sidebar. */
 @Composable
 fun CollapsedWeekStrip(
     selectedDate: LocalDate,
+    today: LocalDate,
     modifier: Modifier = Modifier,
     onDateSelected: (LocalDate) -> Unit,
     pagerState: PagerState? = null,
@@ -80,7 +81,6 @@ fun CollapsedWeekStrip(
     }
 
     val dates = remember(anchorDate) { (-15..15).map { anchorDate.plus(it, DateTimeUnit.DAY) } }
-    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val density = LocalDensity.current
     val leadingOffset = if (isDesktopPlatform) 1 else 2
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = 15 - leadingOffset)
@@ -134,10 +134,12 @@ fun CollapsedWeekStrip(
 
 private const val DAYS_AROUND_ANCHOR = 20
 
+/** Shows a row of day pills around the chosen day below the daily header. */
 @Composable
 fun DailyBottomWeekStrip(
     modifier: Modifier = Modifier,
     selectedDate: LocalDate,
+    today: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     hazeState: HazeState
 ) {
@@ -149,7 +151,6 @@ fun DailyBottomWeekStrip(
     val dates = remember(anchorDate) {
         (-DAYS_AROUND_ANCHOR..DAYS_AROUND_ANCHOR).map { anchorDate.plus(it, DateTimeUnit.DAY) }
     }
-    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = DAYS_AROUND_ANCHOR - 1
     )

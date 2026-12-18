@@ -28,6 +28,7 @@ import com.emberr.domain.util.sync.NoteSyncEvent
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.domain.util.time.currentDayFlow
 import com.emberr.domain.util.eventbus.VoiceTaskEventBus
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.reminders.scheduleTaskReminder
@@ -89,6 +90,21 @@ class DailyEditorViewModel(
     private val _selectedDate =
         MutableStateFlow(Clock.System.todayIn(TimeZone.currentSystemDefault()))
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
+    private var lastSeenToday = _selectedDate.value
+
+    /** Today's date, kept up to date while a screen collects it. */
+    val today: StateFlow<LocalDate> = currentDayFlow()
+        .onEach { newToday -> moveToNewDayIfShowingOldToday(newToday) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), lastSeenToday)
+
+    /** Opens the new day when midnight passes while the page is still showing the old today. */
+    private fun moveToNewDayIfShowingOldToday(newToday: LocalDate) {
+        val previousToday = lastSeenToday
+        lastSeenToday = newToday
+        if (newToday != previousToday && _selectedDate.value == previousToday) {
+            selectDate(newToday)
+        }
+    }
 
     private val _loadedDateString = MutableStateFlow<String?>(null)
     val loadedDateString: StateFlow<String?> = _loadedDateString.asStateFlow()

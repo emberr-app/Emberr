@@ -140,6 +140,7 @@ internal fun rememberDesktopSidebarState(): DesktopSidebarState {
     return remember(listState) { DesktopSidebarState(listState) }
 }
 
+/** Shows the sidebar: search, the daily week strip, spaces, notes and the app menu. */
 @Composable
 internal fun DesktopSidebarPanel(
     sidebarState: DesktopSidebarState,
@@ -150,6 +151,7 @@ internal fun DesktopSidebarPanel(
     dragState: DesktopListDragState,
     hazeState: HazeState,
     selectedDailyDate: LocalDate,
+    today: LocalDate,
     isDailyNotesEnabled: Boolean,
     isAiDisabled: Boolean,
     onToggleSidebar: () -> Unit,
@@ -429,6 +431,7 @@ internal fun DesktopSidebarPanel(
                 if (isDailyNotesEnabled) {
                     CollapsedWeekStrip(
                         selectedDate = selectedDailyDate,
+                        today = today,
                         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 20.dp, bottom = 12.dp),
                         onDateSelected = { navigation.openDaily(it) }
                     )
