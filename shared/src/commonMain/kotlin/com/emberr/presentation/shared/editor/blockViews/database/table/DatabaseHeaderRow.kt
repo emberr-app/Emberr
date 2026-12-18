@@ -112,8 +112,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionI
 import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
 import com.emberr.presentation.shared.editor.blockViews.database.MaximumColumnWidth
 import com.emberr.presentation.shared.editor.blockViews.database.MinimumColumnWidth
-import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
-import com.emberr.presentation.shared.editor.blockViews.database.databaseGutterLines
+import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomLine
 import com.emberr.presentation.shared.editor.blockViews.database.databaseInlineIconTint
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import com.emberr.presentation.shared.editor.blockViews.database.doesNotWidenMenu
@@ -189,6 +188,7 @@ internal fun DatabaseHeaderRow(
                 isChecked = allShownRowsAreSelected,
                 enabled = !inSelectionMode,
                 onToggle = { if (allShownRowsAreSelected) rowSelection.unselectAll() else rowSelection.selectAll(shownRowIds) },
+                isInHeader = true,
                 modifier = Modifier.staysInPlaceWhileScrolling(frozenColumns.isNotEmpty(), tableScrollState, frozenBackground)
             )
         }
@@ -275,7 +275,7 @@ private fun DatabaseColumnHeader(
             modifier = Modifier
                 .fillMaxSize()
                 .followsColumnDrag(dragState, column, draggedColumnBackground())
-                .databaseCellLines(lineColor),
+                .databaseBottomLine(lineColor),
             contentAlignment = Alignment.CenterStart
         ) {
             Row(
@@ -552,7 +552,7 @@ private fun DatabaseAddColumnButton(
             .width(DatabaseGutterWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseGutterLines(lineColor)
+            .databaseBottomLine(lineColor)
             .clickable(enabled = !inSelectionMode) { runAfterKeyboardCloses { showPicker = true } },
         contentAlignment = Alignment.Center
     ) {
