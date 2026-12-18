@@ -215,14 +215,14 @@ private val AddRowButtonIconGap = 7.dp
 internal fun defaultColumnWidth(target: DatabaseColumnTarget): Int =
     if (target == DatabaseColumnTarget.NotesTitle) NotesColumnDefaultWidth else PropertyColumnDefaultWidth
 
-/** Draws a table cell's line on its right, and below it unless it is in the table's last row. */
-internal fun Modifier.databaseCellLines(color: Color, drawsBottomLine: Boolean = true): Modifier = drawBehind {
-    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), right = true, bottom = drawsBottomLine)
+/** Draws a table cell's lines on its right and below it. */
+internal fun Modifier.databaseCellLines(color: Color): Modifier = drawBehind {
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), right = true, bottom = true)
 }
 
-/** Draws the line below a cell of the gutter column, unless it is in the table's last row. */
-internal fun Modifier.databaseGutterLines(color: Color, drawsBottomLine: Boolean = true): Modifier = drawBehind {
-    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), bottom = drawsBottomLine)
+/** Draws only the line below a cell, for header cells and the gutter column. */
+internal fun Modifier.databaseBottomLine(color: Color): Modifier = drawBehind {
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), bottom = true)
 }
 
 /** Shows a database block: its view tabs, header buttons, search, and the rows in the active view. */
@@ -676,11 +676,10 @@ private fun DatabaseBlockContent(
                                     editor = editor,
                                     runAfterKeyboardCloses = runAfterKeyboardCloses
                                 )
-                                loadedTableRows.forEachIndexed { rowIndex, row ->
+                                loadedTableRows.forEach { row ->
                                     key(row.noteId) {
                                         DatabaseRowItem(
                                             row = row,
-                                            drawsBottomLine = rowIndex < loadedTableRows.lastIndex,
                                             database = block,
                                             shownRowIds = shownRowIds,
                                             rowCount = rows.size,

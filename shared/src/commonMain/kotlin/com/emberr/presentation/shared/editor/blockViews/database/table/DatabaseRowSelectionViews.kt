@@ -62,6 +62,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOpt
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomLine
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import com.emberr.presentation.shared.editor.blockViews.database.iconOf
@@ -120,15 +121,16 @@ internal fun DatabaseRowCheckboxCell(
     enabled: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    drawsBottomLine: Boolean = true
+    isInHeader: Boolean = false
 ) {
     val lineColor = tableGridLineColor
+    val cellLines = if (isInHeader) Modifier.databaseBottomLine(lineColor) else Modifier.databaseCellLines(lineColor)
     Box(
         modifier = modifier
             .width(DatabaseSelectionColumnWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseCellLines(lineColor, drawsBottomLine)
+            .then(cellLines)
             .clickable(enabled = enabled, onClick = onToggle),
         contentAlignment = Alignment.Center
     ) {

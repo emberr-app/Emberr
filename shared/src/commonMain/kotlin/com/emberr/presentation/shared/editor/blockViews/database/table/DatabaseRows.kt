@@ -94,7 +94,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionI
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowIcon
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellTextColor
-import com.emberr.presentation.shared.editor.blockViews.database.databaseGutterLines
+import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomLine
 import com.emberr.presentation.shared.editor.blockViews.database.draggedColumnBackground
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
@@ -127,7 +127,6 @@ private val RowOptionsIconSize = 16.dp
 @Composable
 internal fun DatabaseRowItem(
     row: DatabaseRow,
-    drawsBottomLine: Boolean,
     database: DatabaseBlock,
     shownRowIds: List<String>,
     rowCount: Int,
@@ -159,7 +158,6 @@ internal fun DatabaseRowItem(
                 isChecked = rowSelection.isSelected(row.noteId),
                 enabled = !inSelectionMode,
                 onToggle = { rowSelection.toggle(row.noteId) },
-                drawsBottomLine = drawsBottomLine,
                 modifier = Modifier.staysInPlaceWhileScrolling(frozenColumns.isNotEmpty(), tableScrollState, frozenBackground)
             )
         }
@@ -199,7 +197,6 @@ internal fun DatabaseRowItem(
                                 textColor = databaseCellTextColor(cellStyle),
                                 alignment = cellStyle.alignment,
                                 wrapsText = wrapsText(column),
-                                drawsBottomLine = drawsBottomLine,
                                 inSelectionMode = blocksEdits,
                                 canOpen = !inSelectionMode,
                                 shouldTakeFocus = shouldTakeFocus,
@@ -217,7 +214,6 @@ internal fun DatabaseRowItem(
                             style = cellStyle,
                             width = columnWidth(column),
                             wrapsText = wrapsText(column),
-                            drawsBottomLine = drawsBottomLine,
                             inSelectionMode = blocksEdits,
                             historyStepsApplied = historyStepsApplied,
                             editor = editor,
@@ -228,7 +224,6 @@ internal fun DatabaseRowItem(
             }
         }
         DatabaseRowMenuButton(
-            drawsBottomLine = drawsBottomLine,
             inSelectionMode = inSelectionMode,
             isLocked = isLocked,
             onOpen = { editor.openRow(row.noteId, onOpenRow) },
@@ -250,7 +245,6 @@ private fun DatabaseTitleCell(
     textColor: Color?,
     alignment: TextAlignment?,
     wrapsText: Boolean,
-    drawsBottomLine: Boolean,
     inSelectionMode: Boolean,
     canOpen: Boolean,
     shouldTakeFocus: Boolean,
@@ -307,7 +301,7 @@ private fun DatabaseTitleCell(
             .width(width.dp)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseCellLines(lineColor, drawsBottomLine)
+            .databaseCellLines(lineColor)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = DatabaseCellHorizontalPadding, end = TitleCellEndPadding),
@@ -407,7 +401,6 @@ private fun DatabasePropertyCell(
     style: DatabaseCellStyle,
     width: Int,
     wrapsText: Boolean,
-    drawsBottomLine: Boolean,
     inSelectionMode: Boolean,
     historyStepsApplied: Int,
     editor: DatabaseBlockEditor,
@@ -426,7 +419,7 @@ private fun DatabasePropertyCell(
             .width(width.dp)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseCellLines(lineColor, drawsBottomLine)
+            .databaseCellLines(lineColor)
             .onFocusChanged { focusState ->
                 if (hadFocus && !focusState.hasFocus) editor.finishTyping()
                 hadFocus = focusState.hasFocus
@@ -508,7 +501,6 @@ private fun DatabasePropertyCell(
 /** Shows the row's menu button at the end of the row, with open, duplicate, select and delete. */
 @Composable
 private fun DatabaseRowMenuButton(
-    drawsBottomLine: Boolean,
     inSelectionMode: Boolean,
     isLocked: Boolean,
     onOpen: () -> Unit,
@@ -527,7 +519,7 @@ private fun DatabaseRowMenuButton(
             .width(DatabaseGutterWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseGutterLines(lineColor, drawsBottomLine),
+            .databaseBottomLine(lineColor),
         contentAlignment = Alignment.Center
     ) {
         if (!inSelectionMode) {
