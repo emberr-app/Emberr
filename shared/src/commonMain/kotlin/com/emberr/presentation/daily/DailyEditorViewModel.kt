@@ -1,9 +1,11 @@
+// View model for the daily page editor: loads, saves and shows one day's blocks plus repeating daily to-dos.
 package com.emberr.presentation.daily
 
 import androidx.lifecycle.viewModelScope
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CalendarTaskEntity
+import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.data.local.room.entity.datesShownOn
 import com.emberr.data.local.room.entity.locationCoordinates
 import com.emberr.data.local.room.entity.personNoteIdList
@@ -715,16 +717,16 @@ class DailyEditorViewModel(
         isShownFromAnotherNote = true
     )
 
-    // Surfaces recurring checkboxes whose literal storage is a different day (or a NOTE) as real,
-    // independently-completable checkboxes on every day their series expands into - reactive off
-    // the same repository.getCalendarTasksForDate Calendar uses, so a completion/edit made from
-    // Calendar (or another virtual occurrence) shows up here without any extra plumbing.
+    /** Shows repeats of daily to-dos saved on another day as tickable checkboxes; to-dos from regular notes stay in the Inbox. */
     override val extraVisibleBlocks: StateFlow<List<NoteBlock>> = _currentDateString
         .filterNotNull()
         .flatMapLatest { date ->
             calendarTaskRepository.getCalendarTasksForDate(date).map { tasks ->
                 val noteIdOfThisPage = repository.getDailyNoteMetadata(date)?.noteId
-                tasks.filter { it.noteId != noteIdOfThisPage || it.targetDate != date }.distinctBy { it.blockId }
+                tasks
+                    .filter { it.sourceType == TaskSource.DAILY }
+                    .filter { it.noteId != noteIdOfThisPage || it.targetDate != date }
+                    .distinctBy { it.blockId }
             }
         }
         .onEach { tasks ->
@@ -783,6 +785,7 @@ class DailyEditorViewModel(
 
     private val _visibleCalendarMonth = MutableStateFlow(Clock.System.todayIn(TimeZone.currentSystemDefault()))
 
+    /** Daily-page to-dos per day of the month, used for the dots in the date picker sheet. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val calendarTaskMap: StateFlow<Map<LocalDate, List<CalendarTaskEntity>>> = _visibleCalendarMonth
         .flatMapLatest { date ->
@@ -792,6 +795,7 @@ class DailyEditorViewModel(
         }
         .map { tasks ->
             tasks
+                .filter { task -> task.sourceType == TaskSource.DAILY }
                 .flatMap { task -> task.datesShownOn().map { date -> date to task } }
                 .groupBy({ (date, _) -> date }, { (_, task) -> task })
         }
