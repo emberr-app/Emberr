@@ -60,7 +60,7 @@ import com.emberr.domain.movie.takeLoaded
 import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
 import com.emberr.presentation.shared.components.buttons.LoadMoreButton
-import com.emberr.presentation.shared.components.drag.boardDragGesture
+import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.drag.scrollWhenPointerNearEdges
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import kotlin.math.roundToInt
@@ -329,7 +329,7 @@ private fun DraggableBoardCard(
         modifier = Modifier
             .alpha(if (isThisCardDragged()) 0.4f else 1f)
             .onGloballyPositioned { gestureCoordinates.coordinates = it }
-            .boardDragGesture(
+            .dragGesture(
                 key = title.id,
                 isEnabled = true,
                 gestureCoordinates = gestureCoordinates,

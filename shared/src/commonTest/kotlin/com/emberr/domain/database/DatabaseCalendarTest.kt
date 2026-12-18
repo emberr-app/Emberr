@@ -35,9 +35,9 @@ class DatabaseCalendarTest {
         val secondWeek = calendarBarsInWeek(listOf(trip), dateColumn, nextSundayWeekStart).single()
 
         assertEquals(listOf(3, 6, 0), listOf(firstWeek.firstDayIndex, firstWeek.lastDayIndex, firstWeek.lane))
-        assertEquals(listOf(false, true), listOf(firstWeek.startsBeforeWeek, firstWeek.endsAfterWeek))
+        assertEquals(listOf(false, true), listOf(firstWeek.startsBeforeShownDays, firstWeek.endsAfterShownDays))
         assertEquals(listOf(0, 2), listOf(secondWeek.firstDayIndex, secondWeek.lastDayIndex))
-        assertEquals(listOf(true, false), listOf(secondWeek.startsBeforeWeek, secondWeek.endsAfterWeek))
+        assertEquals(listOf(true, false), listOf(secondWeek.startsBeforeShownDays, secondWeek.endsAfterShownDays))
     }
 
     /** Longer bars go on top, rows outside the week are left out, and a later bar reuses the first free lane. */

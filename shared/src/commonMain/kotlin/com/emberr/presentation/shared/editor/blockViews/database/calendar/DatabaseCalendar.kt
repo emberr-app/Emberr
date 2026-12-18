@@ -1,52 +1,39 @@
 // The Calendar view of a database block: the month header, the rows placed on days, and dragging rows to other days.
 package com.emberr.presentation.shared.editor.blockViews.database.calendar
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.domain.database.DatabaseBoardGroupValue
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.calendarDateColumn
-import com.emberr.domain.database.calendarDateValueTypes
 import com.emberr.domain.database.calendarDays
+import com.emberr.domain.database.coveringDay
 import com.emberr.domain.database.dayAfterMove
 import com.emberr.domain.database.rowWithId
 import com.emberr.domain.database.todayInThisTimeZone
+import com.emberr.domain.database.withCellMovedBetweenGroups
+import com.emberr.domain.database.withRowShownAs
 import com.emberr.domain.database.withoutDateIn
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
@@ -56,89 +43,32 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.monthGridDates
-import com.emberr.presentation.shared.components.text.shownNoteTitle
-import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
-import com.emberr.presentation.shared.components.visuals.highContrastBorder
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseGroupColumnChoices
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowIcon
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewDesktopButtons
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewHeader
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewMessage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowChip
+import com.emberr.presentation.shared.editor.blockViews.database.DateViewRowChipShape
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemShadowElevation
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemZIndex
-import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.ForgetPendingDropWhenSaved
 import com.emberr.presentation.shared.editor.blockViews.database.rememberVerticalDragAutoScroll
 import com.emberr.presentation.shared.editor.blockViews.database.verticalDragAutoScroll
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.calendar_day
-import emberr.shared.generated.resources.chevron_left
-import emberr.shared.generated.resources.chevron_right
-import emberr.shared.generated.resources.database_calendar_by_date_property
-import emberr.shared.generated.resources.database_calendar_date_property
 import emberr.shared.generated.resources.database_calendar_needs_date_column
 import emberr.shared.generated.resources.database_calendar_next_month
 import emberr.shared.generated.resources.database_calendar_previous_month
-import emberr.shared.generated.resources.database_calendar_rows_without_date
-import emberr.shared.generated.resources.database_calendar_today
-import emberr.shared.generated.resources.database_calendar_without_date_title
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-private val CalendarButtonShape = RoundedCornerShape(8.dp)
-private val CalendarArrowButtonSize = if (isDesktopPlatform) 32.dp else 40.dp
-private val CalendarArrowIconSize = 18.dp
 private val CalendarHeaderBottomGap = 8.dp
-private val CalendarRowCornerRadius = 6.dp
-internal val CalendarRowChipShape = RoundedCornerShape(CalendarRowCornerRadius)
-private val CalendarDateButtonIconSize = 16.dp
-private val CalendarHeaderButtonGap = 6.dp
-private val CalendarRowChipHorizontalPadding = 6.dp
-private val CalendarRowChipIconGap = 4.dp
-private val CalendarMessagePadding = 12.dp
-private val CalendarMonthToArrowsGap = 4.dp
-private val CalendarDateButtonIconGap = 6.dp
-private val CalendarTextButtonHorizontalPadding = 8.dp
-private val CalendarTextButtonVerticalPadding = 6.dp
-
-/** Follows a row being dragged onto another day of the calendar. */
-@Stable
-internal class CalendarDragState {
-    var draggedRowNoteId by mutableStateOf<String?>(null)
-    var grabbedDay by mutableStateOf<LocalDate?>(null)
-    var pointerInRoot by mutableStateOf(Offset.Zero)
-    var grabOffset by mutableStateOf(Offset.Zero)
-    var draggedItemSize by mutableStateOf(IntSize.Zero)
-    val dayBoundsInRoot = HashMap<LocalDate, Rect>()
-
-    val isDragging: Boolean get() = draggedRowNoteId != null
-
-    /** Starts dragging a row that was picked up on [dayItWasOn]. */
-    fun startDrag(rowNoteId: String, dayItWasOn: LocalDate?, pointer: Offset, grabOffsetInItem: Offset, itemSize: IntSize) {
-        draggedRowNoteId = rowNoteId
-        grabbedDay = dayItWasOn
-        pointerInRoot = pointer
-        grabOffset = grabOffsetInItem
-        draggedItemSize = itemSize
-    }
-
-    /** Returns the day whose cell is under [point], or null when the point is outside the month grid. */
-    fun dayAt(point: Offset): LocalDate? =
-        dayBoundsInRoot.entries.firstOrNull { (_, bounds) -> bounds.contains(point) }?.key
-
-    /** Ends the drag without moving anything. */
-    fun reset() {
-        draggedRowNoteId = null
-        grabbedDay = null
-    }
-}
 
 /** Shows a month of the calendar with each row on the days its date covers. */
 @Composable
@@ -155,12 +85,7 @@ internal fun DatabaseCalendar(
 ) {
     val dateColumn = block.calendarDateColumn(view)
     if (dateColumn == null) {
-        Text(
-            text = stringResource(Res.string.database_calendar_needs_date_column),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.outline,
-            modifier = modifier.padding(vertical = CalendarMessagePadding)
-        )
+        DatabaseDateViewMessage(text = stringResource(Res.string.database_calendar_needs_date_column), modifier = modifier)
         return
     }
 
@@ -170,11 +95,22 @@ internal fun DatabaseCalendar(
     val firstDayOfWeek = LocalFirstDayOfWeek.current
     val gridDays = remember(shownMonthStart, firstDayOfWeek) { monthGridDates(shownMonthStart, firstDayOfWeek) }
     val rowsWithoutDate = remember(rows, dateColumn) { rows.withoutDateIn(dateColumn) }
+    var pendingMovedRow by remember(view.id) { mutableStateOf<DatabaseRow?>(null) }
+    var leavingRow by remember(view.id) { mutableStateOf<LeavingRow?>(null) }
+    val shownRows = remember(rows, pendingMovedRow) { rows.withRowShownAs(pendingMovedRow) }
     val dragState = remember { CalendarDragState() }
+    val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
     var calendarOriginInRoot by remember { mutableStateOf(Offset.Zero) }
     val autoScroll = rememberVerticalDragAutoScroll(isDragging = dragState.isDragging, pointerInRoot = { dragState.pointerInRoot })
-    val dropPreviewDays = dragState.previewDays(rows, dateColumn)
+    val dropPreviewDays = dragState.previewDays(shownRows, dateColumn)
+
+    ForgetPendingDropWhenSaved(
+        pendingMovedRow,
+        rows,
+        isSaved = { movedRow -> savedCalendarShows(movedRow, rows, dateColumn) },
+        onForget = { pendingMovedRow = null }
+    )
 
     /** Shows the month starting on [monthStart] and selects today in it, or else its first day. */
     fun showMonth(monthStart: LocalDate) {
@@ -182,22 +118,44 @@ internal fun DatabaseCalendar(
         selectedDay = if (firstDayOfMonth(today) == monthStart) today else monthStart
     }
 
-    /** Moves the dragged row by as many days as it was dragged, keeping how many days it lasts. */
+    /** Glides the dropped [row] from [startBounds] onto [droppedDay]; on phones a row leaving the selected day folds out of the list. */
+    fun settleDroppedRow(row: DatabaseRow, droppedDay: LocalDate, startBounds: Rect, movedRow: DatabaseRow) {
+        val staysInDayList = movedRow.calendarDays(dateColumn)?.contains(selectedDay) == true
+        val fadesIntoDay = !isDesktopPlatform && !staysInDayList
+        leavingRow = if (fadesIntoDay) {
+            LeavingRow(row = row, listIndex = shownRows.coveringDay(selectedDay, dateColumn).indexOf(row))
+        } else {
+            null
+        }
+        // Starts right away so the copy is still under the pointer on the next frame, then glides in the view's own scope.
+        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            dragState.settle(row.noteId, droppedDay, startBounds, fadesIntoDay)
+            leavingRow = null
+        }
+    }
+
+    /** Moves the dragged row by the days it was dragged, keeping its length, and shows it there before the save; a drop outside goes back. */
     fun dropDraggedRow() {
-        val rowNoteId = dragState.draggedRowNoteId
+        val row = shownRows.rowWithId(dragState.draggedRowNoteId)
         val grabbedDay = dragState.grabbedDay
-        val droppedDay = dragState.dayAt(dragState.pointerInRoot)
+        val droppedDay = dragState.dayAt(dragState.pointerInRoot) ?: grabbedDay
+        val startBounds = dragState.liftedBoundsInRoot()
         dragState.reset()
-        if (rowNoteId == null || grabbedDay == null || droppedDay == null || grabbedDay == droppedDay) return
-        val row = rows.rowWithId(rowNoteId) ?: return
+        if (row == null || grabbedDay == null || droppedDay == null) return
         val start = row.calendarDays(dateColumn)?.start ?: return
+        val from = DatabaseBoardGroupValue.DatePeriod(start, DatabaseDateGrouping.DAY)
+        val to = DatabaseBoardGroupValue.DatePeriod(dayAfterMove(start, grabbedDay, droppedDay), DatabaseDateGrouping.DAY)
+        val movedRow = row.withCellMovedBetweenGroups(dateColumn, from, to)
+        settleDroppedRow(row, droppedDay, startBounds, movedRow)
+        if (from == to) return
+        pendingMovedRow = movedRow
         editor.moveCard(
             blockId = block.id,
             viewId = view.id,
-            rowNoteId = rowNoteId,
+            rowNoteId = row.noteId,
             column = dateColumn,
-            from = DatabaseBoardGroupValue.DatePeriod(start, DatabaseDateGrouping.DAY),
-            to = DatabaseBoardGroupValue.DatePeriod(dayAfterMove(start, grabbedDay, droppedDay), DatabaseDateGrouping.DAY),
+            from = from,
+            to = to,
             newManualRowOrder = null
         )
     }
@@ -214,24 +172,28 @@ internal fun DatabaseCalendar(
             .onGloballyPositioned { calendarOriginInRoot = it.positionInRoot() }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            DatabaseCalendarHeader(
-                monthStart = shownMonthStart,
+            DatabaseDateViewHeader(
+                title = formatDate(shownMonthStart, DateTextStyle.MONTH_YEAR),
+                previousDescription = stringResource(Res.string.database_calendar_previous_month),
+                nextDescription = stringResource(Res.string.database_calendar_next_month),
                 inSelectionMode = inSelectionMode,
-                onPreviousMonth = { showMonth(shownMonthStart.minus(1, DateTimeUnit.MONTH)) },
-                onNextMonth = { showMonth(shownMonthStart.plus(1, DateTimeUnit.MONTH)) },
+                onPrevious = { showMonth(shownMonthStart.minus(1, DateTimeUnit.MONTH)) },
+                onNext = { showMonth(shownMonthStart.plus(1, DateTimeUnit.MONTH)) },
                 onToday = { showMonth(firstDayOfMonth(today)) },
                 modifier = Modifier.padding(bottom = CalendarHeaderBottomGap),
-                desktopButtons = {
-                    DatabaseCalendarDesktopButtons(
-                        block = block,
-                        view = view,
-                        editor = editor,
-                        dateColumn = dateColumn,
-                        rowsWithoutDate = rowsWithoutDate,
-                        inSelectionMode = inSelectionMode,
-                        onOpenRow = onOpenRow,
-                        runAfterKeyboardCloses = runAfterKeyboardCloses
-                    )
+                endButtons = {
+                    if (isDesktopPlatform) {
+                        DatabaseDateViewDesktopButtons(
+                            block = block,
+                            view = view,
+                            editor = editor,
+                            dateColumn = dateColumn,
+                            rowsWithoutDate = rowsWithoutDate,
+                            inSelectionMode = inSelectionMode,
+                            onOpenRow = onOpenRow,
+                            runAfterKeyboardCloses = runAfterKeyboardCloses
+                        )
+                    }
                 }
             )
             if (isDesktopPlatform) {
@@ -240,7 +202,7 @@ internal fun DatabaseCalendar(
                     gridDays = gridDays,
                     shownMonth = shownMonthStart,
                     today = today,
-                    rows = rows,
+                    rows = shownRows,
                     dateColumn = dateColumn,
                     inSelectionMode = inSelectionMode,
                     blocksEdits = blocksEdits,
@@ -257,7 +219,8 @@ internal fun DatabaseCalendar(
                     shownMonth = shownMonthStart,
                     today = today,
                     selectedDay = selectedDay,
-                    rows = rows,
+                    rows = shownRows,
+                    leavingRow = leavingRow,
                     dateColumn = dateColumn,
                     inSelectionMode = inSelectionMode,
                     blocksEdits = blocksEdits,
@@ -271,21 +234,29 @@ internal fun DatabaseCalendar(
             }
         }
 
-        val draggedRow = rows.rowWithId(dragState.draggedRowNoteId)
-        if (draggedRow != null) {
-            val itemOffset = dragState.pointerInRoot - calendarOriginInRoot - dragState.grabOffset
-            DatabaseCalendarRowChip(
-                row = draggedRow,
+        val liftedRow = shownRows.rowWithId(dragState.draggedRowNoteId ?: dragState.settlingRowNoteId)
+        if (liftedRow != null) {
+            val liftedBounds = if (dragState.isDragging) dragState.liftedBoundsInRoot() else dragState.glide.boundsInRoot
+            val itemOffset = liftedBounds.topLeft - calendarOriginInRoot
+            DatabaseRowChip(
+                row = liftedRow,
                 showsIcon = view.showsIcon,
-                shape = CalendarRowChipShape,
+                shape = DateViewRowChipShape,
                 modifier = Modifier
                     .zIndex(DraggedItemZIndex)
                     .offset { IntOffset(itemOffset.x.roundToInt(), itemOffset.y.roundToInt()) }
-                    .size(with(density) { dragState.draggedItemSize.width.toDp() }, with(density) { dragState.draggedItemSize.height.toDp() })
-                    .shadow(elevation = DraggedItemShadowElevation, shape = CalendarRowChipShape)
+                    .size(with(density) { liftedBounds.width.toDp() }, with(density) { liftedBounds.height.toDp() })
+                    .alpha(if (dragState.isDragging) 1f else dragState.glide.alpha)
+                    .shadow(elevation = DraggedItemShadowElevation, shape = DateViewRowChipShape)
             )
         }
     }
+}
+
+/** Returns whether the saved [rows] already show [movedRow] on its new days, or no longer hold it at all. */
+private fun savedCalendarShows(movedRow: DatabaseRow, rows: List<DatabaseRow>, dateColumn: DatabaseColumnTarget): Boolean {
+    val savedRow = rows.rowWithId(movedRow.noteId) ?: return true
+    return savedRow.calendarDays(dateColumn) == movedRow.calendarDays(dateColumn)
 }
 
 /** Returns the first day of the month [day] is in. */
@@ -301,242 +272,4 @@ private fun CalendarDragState.previewDays(rows: List<DatabaseRow>, dateColumn: D
     val previewStart = dayAfterMove(days.start, dayItWasOn, dayUnderPointer)
     val previewEnd = dayAfterMove(days.endInclusive, dayItWasOn, dayUnderPointer)
     return previewStart..previewEnd
-}
-
-/** Shows the month name and arrows, the Today button (at the right end on phones), and [desktopButtons] at the right end on desktop. */
-@Composable
-private fun DatabaseCalendarHeader(
-    monthStart: LocalDate,
-    inSelectionMode: Boolean,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onToday: () -> Unit,
-    modifier: Modifier = Modifier,
-    desktopButtons: @Composable () -> Unit
-) {
-    val todayButton: @Composable () -> Unit = {
-        DatabaseCalendarTextButton(text = stringResource(Res.string.database_calendar_today), enabled = !inSelectionMode, onClick = onToday)
-    }
-
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = formatDate(monthStart, DateTextStyle.MONTH_YEAR),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-            Spacer(modifier = Modifier.width(CalendarMonthToArrowsGap))
-            DatabaseCalendarArrowButton(
-                icon = Res.drawable.chevron_left,
-                description = stringResource(Res.string.database_calendar_previous_month),
-                enabled = !inSelectionMode,
-                onClick = onPreviousMonth
-            )
-            DatabaseCalendarArrowButton(
-                icon = Res.drawable.chevron_right,
-                description = stringResource(Res.string.database_calendar_next_month),
-                enabled = !inSelectionMode,
-                onClick = onNextMonth
-            )
-            if (isDesktopPlatform) {
-                todayButton()
-            }
-        }
-        if (isDesktopPlatform) {
-            desktopButtons()
-        } else {
-            todayButton()
-        }
-    }
-}
-
-/** Shows the desktop header's buttons on the right: the rows without a date, and the date property picker unless the database is locked. */
-@Composable
-private fun DatabaseCalendarDesktopButtons(
-    block: DatabaseBlock,
-    view: DatabaseView,
-    editor: DatabaseBlockEditor,
-    dateColumn: DatabaseColumnTarget,
-    rowsWithoutDate: List<DatabaseRow>,
-    inSelectionMode: Boolean,
-    onOpenRow: (String) -> Unit,
-    runAfterKeyboardCloses: (() -> Unit) -> Unit
-) {
-    if (rowsWithoutDate.isNotEmpty()) {
-        DatabaseRowsWithoutDateButton(
-            rowsWithoutDate = rowsWithoutDate,
-            view = view,
-            inSelectionMode = inSelectionMode,
-            onOpenRow = onOpenRow,
-            runAfterKeyboardCloses = runAfterKeyboardCloses
-        )
-    }
-    if (!block.isLocked) {
-        Spacer(modifier = Modifier.width(CalendarHeaderButtonGap))
-        DatabaseCalendarDateButton(
-            block = block,
-            view = view,
-            editor = editor,
-            dateColumn = dateColumn,
-            enabled = !inSelectionMode,
-            runAfterKeyboardCloses = runAfterKeyboardCloses
-        )
-    }
-}
-
-/** Shows which date property places rows on the calendar on a filled button, and opens a menu to pick another one or add one. */
-@Composable
-private fun DatabaseCalendarDateButton(
-    block: DatabaseBlock,
-    view: DatabaseView,
-    editor: DatabaseBlockEditor,
-    dateColumn: DatabaseColumnTarget,
-    enabled: Boolean,
-    runAfterKeyboardCloses: (() -> Unit) -> Unit
-) {
-    var showsMenu by remember { mutableStateOf(false) }
-    val style = MaterialTheme.typography.bodyLarge
-    Box {
-        Row(
-            modifier = Modifier
-                .clip(CalendarButtonShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .highContrastBorder(CalendarButtonShape)
-                .clickable(enabled = enabled, onClick = { runAfterKeyboardCloses { showsMenu = true } })
-                .padding(horizontal = CalendarTextButtonHorizontalPadding, vertical = CalendarTextButtonVerticalPadding),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.calendar_day),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(CalendarDateButtonIconSize)
-            )
-            Spacer(modifier = Modifier.width(CalendarDateButtonIconGap))
-            Text(
-                text = stringResource(Res.string.database_calendar_by_date_property, block.displayLabelOf(dateColumn)),
-                style = style,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                autoSize = shrinkToFitOneLine(style)
-            )
-        }
-        DatabaseMenu(
-            expanded = showsMenu,
-            title = stringResource(Res.string.database_calendar_date_property),
-            onDismiss = { showsMenu = false }
-        ) { closeAnd ->
-            DatabaseGroupColumnChoices(
-                block = block,
-                view = view,
-                editor = editor,
-                chosenColumn = dateColumn,
-                allowedValueTypes = calendarDateValueTypes,
-                offersNoGrouping = false,
-                closeAnd = closeAnd
-            )
-        }
-    }
-}
-
-/** Shows how many rows have no date, and opens a menu that lists them so they can be opened. */
-@Composable
-private fun DatabaseRowsWithoutDateButton(
-    rowsWithoutDate: List<DatabaseRow>,
-    view: DatabaseView,
-    inSelectionMode: Boolean,
-    onOpenRow: (String) -> Unit,
-    runAfterKeyboardCloses: (() -> Unit) -> Unit
-) {
-    var showsMenu by remember { mutableStateOf(false) }
-    Box {
-        DatabaseCalendarTextButton(
-            text = pluralStringResource(Res.plurals.database_calendar_rows_without_date, rowsWithoutDate.size, rowsWithoutDate.size),
-            enabled = !inSelectionMode,
-            onClick = { runAfterKeyboardCloses { showsMenu = true } }
-        )
-        DatabaseMenu(
-            expanded = showsMenu,
-            title = stringResource(Res.string.database_calendar_without_date_title),
-            onDismiss = { showsMenu = false }
-        ) { closeAnd ->
-            rowsWithoutDate.forEach { row ->
-                key(row.noteId) {
-                    DatabaseMenuOption(
-                        label = shownNoteTitle(row.title),
-                        icon = if (view.showsIcon) {
-                            { DatabaseRowIcon(icon = row.icon, emojiStyle = MaterialTheme.typography.bodyLarge) }
-                        } else {
-                            null
-                        },
-                        onClick = { closeAnd { onOpenRow(row.noteId) } }
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Shows a small arrow button that moves the calendar one month back or forward. */
-@Composable
-private fun DatabaseCalendarArrowButton(icon: DrawableResource, description: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(CalendarArrowButtonSize)
-            .clip(CalendarButtonShape)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = description,
-            tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(CalendarArrowIconSize)
-        )
-    }
-}
-
-/** Shows a one-line text button in the calendar header's quiet grey. */
-@Composable
-private fun DatabaseCalendarTextButton(text: String, enabled: Boolean, onClick: () -> Unit) {
-    val style = if (isDesktopPlatform) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.labelSmall
-    Text(
-        text = text,
-        style = style,
-        color = MaterialTheme.colorScheme.outline,
-        maxLines = 1,
-        autoSize = shrinkToFitOneLine(style),
-        modifier = Modifier
-            .clip(CalendarButtonShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = CalendarTextButtonHorizontalPadding, vertical = CalendarTextButtonVerticalPadding)
-    )
-}
-
-/** Shows a row as a small rounded chip with its title, and its own icon when [showsIcon] is on and it has one, as calendar bars and the dragged row look. */
-@Composable
-internal fun DatabaseCalendarRowChip(row: DatabaseRow, showsIcon: Boolean, shape: Shape, modifier: Modifier = Modifier) {
-    val chosenIcon = row.icon
-    Row(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(horizontal = CalendarRowChipHorizontalPadding),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (showsIcon && chosenIcon != null) {
-            DatabaseRowIcon(icon = chosenIcon, emojiStyle = MaterialTheme.typography.labelSmall)
-            Spacer(modifier = Modifier.width(CalendarRowChipIconGap))
-        }
-        Text(
-            text = shownNoteTitle(row.title),
-            style = MaterialTheme.typography.labelSmall,
-            color = if (row.title.isBlank()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
 }

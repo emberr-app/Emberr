@@ -135,6 +135,12 @@ fun List<DatabaseBoardGroup>.shownIn(view: DatabaseView): List<DatabaseBoardGrou
 fun List<DatabaseBoardGroup>.hiddenIn(view: DatabaseView): List<DatabaseBoardGroup> =
     filter { group -> group.key in view.hiddenGroupKeys }
 
+/** Returns this row with its cell in [column] moved [from] one group [to] another, the same way saving the move changes it, so a drop can show before its save comes back. */
+fun DatabaseRow.withCellMovedBetweenGroups(column: DatabaseColumnTarget, from: DatabaseBoardGroupValue, to: DatabaseBoardGroupValue): DatabaseRow {
+    val cell = cell(column) ?: return this
+    return copy(cellsByColumn = cellsByColumn + (column to cell.movedBetweenGroups(from, to)))
+}
+
 fun PropertyBlock.movedBetweenGroups(from: DatabaseBoardGroupValue, to: DatabaseBoardGroupValue): PropertyBlock = when {
     valueType.holdsTags -> {
         val tagsWithoutOldGroup = if (from is DatabaseBoardGroupValue.Option) {

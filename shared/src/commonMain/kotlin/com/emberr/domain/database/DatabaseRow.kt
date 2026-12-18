@@ -34,6 +34,19 @@ fun List<DatabaseRow>.rowWithId(noteId: String?): DatabaseRow? {
     return firstOrNull { row -> row.noteId == noteId }
 }
 
+/** Returns these rows with [shownRow] in place of the row with the same note id, or unchanged when [shownRow] is null. */
+fun List<DatabaseRow>.withRowShownAs(shownRow: DatabaseRow?): List<DatabaseRow> {
+    if (shownRow == null) return this
+    return map { row -> if (row.noteId == shownRow.noteId) shownRow else row }
+}
+
+/** Returns these rows with [row] placed at [index], taken out of its old place first if it was in the list. */
+fun List<DatabaseRow>.withRowAt(row: DatabaseRow, index: Int): List<DatabaseRow> {
+    val otherRows = filter { other -> other.noteId != row.noteId }.toMutableList()
+    otherRows.add(index.coerceIn(0, otherRows.size), row)
+    return otherRows
+}
+
 fun buildDatabaseRow(
     noteId: String,
     title: String,

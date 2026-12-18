@@ -55,7 +55,7 @@ import com.emberr.domain.model.tagPoolKey
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
-import com.emberr.presentation.shared.components.drag.boardDragGesture
+import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBoardGroupLabel
@@ -250,7 +250,7 @@ private fun DatabaseDraggableListRow(
                 dragState.rowBoundsInRoot[row.noteId] = coordinates.boundsInRoot()
             }
             .alpha(if (dragState.draggedRowNoteId == row.noteId) DraggedItemSourceAlpha else 1f),
-        gestureModifier = Modifier.boardDragGesture(
+        gestureModifier = Modifier.dragGesture(
             key = row.noteId,
             isEnabled = canReorder,
             gestureCoordinates = gestureCoordinates,

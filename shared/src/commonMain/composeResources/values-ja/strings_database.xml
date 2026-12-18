@@ -56,6 +56,7 @@
     <string name="database_view_type_board">ボード</string>
     <string name="database_view_type_list">リスト</string>
     <string name="database_view_type_calendar">カレンダー</string>
+    <string name="database_view_type_timeline">タイムライン</string>
     <string name="database_date_grouping_day">日</string>
     <string name="database_date_grouping_week">週</string>
     <string name="database_date_grouping_month">月</string>
@@ -282,4 +283,7 @@
     <plurals name="database_calendar_rows_without_date">
         <item quantity="other">日付なし %1$d 件</item>
     </plurals>
+    <string name="database_timeline_needs_date_column">このタイムラインに行を表示するには、日付の列を追加してください。</string>
+    <string name="database_timeline_previous_week">前の週</string>
+    <string name="database_timeline_next_week">次の週</string>
 </resources>

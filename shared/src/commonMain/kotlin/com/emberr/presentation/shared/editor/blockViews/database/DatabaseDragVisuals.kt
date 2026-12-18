@@ -1,4 +1,4 @@
-// How database rows, cards and columns look while dragged: the faded source, the lifted copy and the drop line.
+// How database rows, cards and columns look while dragged: the faded source, the lifted copy, the drop line and the glide after a drop.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.background
@@ -22,6 +22,8 @@ internal const val DraggedItemSourceAlpha = 0.35f
 internal val DraggedItemShadowElevation = 8.dp
 internal const val DraggedItemZIndex = 1f
 internal val DropIndicatorThickness = 2.dp
+internal const val DropSettleMillis = 200
+internal const val DropSaveWaitMillis = 3000L
 private const val DraggedColumnTintAlpha = 0.06f
 private const val DropIndicatorZIndex = 1f
 private val DropIndicatorCornerRadius = 1.dp
@@ -30,6 +32,13 @@ private val DropIndicatorCornerRadius = 1.dp
 @Composable
 internal fun draggedColumnBackground(): Color =
     MaterialTheme.colorScheme.primary.copy(alpha = DraggedColumnTintAlpha).compositeOver(MaterialTheme.colorScheme.background)
+
+/** Returns how visible a dragged row's own place is: faded while it is dragged, hidden while its dropped copy glides onto it. */
+internal fun draggedSourceAlpha(isBeingDragged: Boolean, isSettling: Boolean): Float = when {
+    isSettling -> 0f
+    isBeingDragged -> DraggedItemSourceAlpha
+    else -> 1f
+}
 
 /** Draws the thin primary-colored line that shows where a dragged item will land. */
 @Composable

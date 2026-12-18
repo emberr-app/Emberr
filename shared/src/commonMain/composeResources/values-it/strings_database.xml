@@ -56,6 +56,7 @@
     <string name="database_view_type_board">Bacheca</string>
     <string name="database_view_type_list">Elenco</string>
     <string name="database_view_type_calendar">Calendario</string>
+    <string name="database_view_type_timeline">Cronologia</string>
     <string name="database_date_grouping_day">Giorno</string>
     <string name="database_date_grouping_week">Settimana</string>
     <string name="database_date_grouping_month">Mese</string>
@@ -291,4 +292,7 @@
         <item quantity="one">%1$d senza data</item>
         <item quantity="other">%1$d senza data</item>
     </plurals>
+    <string name="database_timeline_needs_date_column">Aggiungi una colonna data per mostrare le righe in questa cronologia.</string>
+    <string name="database_timeline_previous_week">Settimana precedente</string>
+    <string name="database_timeline_next_week">Settimana successiva</string>
 </resources>

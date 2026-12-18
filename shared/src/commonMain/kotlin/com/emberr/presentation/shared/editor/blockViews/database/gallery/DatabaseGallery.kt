@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
-import com.emberr.presentation.shared.components.drag.boardDragGesture
+import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardDimensions
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardShape
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDropIndicator
@@ -171,7 +171,7 @@ private fun DatabaseGalleryCard(
                 dragState.rowBoundsInRoot[row.noteId] = coordinates.boundsInRoot()
             }
             .alpha(if (dragState.draggedRowNoteId == row.noteId) DraggedItemSourceAlpha else 1f),
-        gestureModifier = Modifier.boardDragGesture(
+        gestureModifier = Modifier.dragGesture(
             key = row.noteId,
             isEnabled = canReorder,
             gestureCoordinates = gestureCoordinates,

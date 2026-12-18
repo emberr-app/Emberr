@@ -1,6 +1,11 @@
 // The desktop month grid of the database Calendar view: day cells, and rows drawn as bars across the days they cover.
 package com.emberr.presentation.shared.editor.blockViews.database.calendar
 
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,6 +46,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.CalendarBar
 import com.emberr.domain.database.DatabaseRow
@@ -50,16 +56,20 @@ import com.emberr.domain.util.time.DAYS_IN_WEEK
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
-import com.emberr.presentation.shared.components.drag.boardDragGesture
+import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowChip
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseTableBorderWidth
-import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemSourceAlpha
+import com.emberr.presentation.shared.editor.blockViews.database.DropSettleMillis
+import com.emberr.presentation.shared.editor.blockViews.database.WEEKEND_DAY_ALPHA
+import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
+import com.emberr.presentation.shared.editor.blockViews.database.isWeekend
+import com.emberr.presentation.shared.editor.blockViews.database.shape
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.database_new_row
 import emberr.shared.generated.resources.plus
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import org.jetbrains.compose.resources.painterResource
@@ -67,14 +77,12 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private const val DROP_PREVIEW_ALPHA = 0.16f
-private const val WEEKEND_DAY_ALPHA = 0.08f
 private val DayNumberRowHeight = 32.dp
 private val DayNumberSize = 22.dp
 private val DayCellPadding = 4.dp
 private val AddRowButtonSize = 22.dp
 private val AddRowButtonShape = RoundedCornerShape(6.dp)
 private val WeekdayNameVerticalPadding = 6.dp
-private val BarCornerRadius = 6.dp
 private val AddRowIconSize = 14.dp
 private val BarHeight = 28.dp
 private val LaneHeight = 33.dp
@@ -164,12 +172,13 @@ private fun DatabaseCalendarWeek(
     val bars = remember(rows, dateColumn, week.first()) { calendarBarsInWeek(rows, dateColumn, week.first()) }
     val laneCount = if (bars.isEmpty()) 0 else bars.maxOf { it.lane } + 1
     val weekHeight = maxOf(MinimumWeekHeight, DayNumberRowHeight + LaneHeight * laneCount + WeekBottomPadding)
+    val shownWeekHeight by animateDpAsState(targetValue = weekHeight, animationSpec = tween(DropSettleMillis))
     var hoveredDayIndex by remember { mutableStateOf<Int?>(null) }
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(weekHeight)
+            .height(shownWeekHeight)
             .drawBehind { drawWeekLines(lineColor, wholePixelLineWidth(DatabaseTableBorderWidth)) }
             .trackHoveredDay { dayIndex -> hoveredDayIndex = dayIndex }
     ) {
@@ -180,7 +189,7 @@ private fun DatabaseCalendarWeek(
                     day = day,
                     isInShownMonth = day.month == shownMonth,
                     isToday = day == today,
-                    isWeekend = day.dayOfWeek == DayOfWeek.SATURDAY || day.dayOfWeek == DayOfWeek.SUNDAY,
+                    isWeekend = isWeekend(day),
                     isDropPreview = dropPreviewDays?.contains(day) == true,
                     showsAddButton = hoveredDayIndex == dayIndex && !blocksEdits && !dragState.isDragging,
                     dragState = dragState,
@@ -192,16 +201,29 @@ private fun DatabaseCalendarWeek(
         bars.forEach { bar ->
             key(bar.row.noteId) {
                 val spanDays = bar.lastDayIndex - bar.firstDayIndex + 1
+                val isSettling = bar.row.noteId == dragState.settlingRowNoteId
+                val barMotion: AnimationSpec<Float> = if (isSettling) snap() else tween(DropSettleMillis)
+                val shownFirstDayIndex by animateFloatAsState(targetValue = bar.firstDayIndex.toFloat(), animationSpec = barMotion)
+                val shownLane by animateFloatAsState(targetValue = bar.lane.toFloat(), animationSpec = barMotion)
+                val landingDay = dragState.landingDay
+                val holdsLandingDay = isSettling && landingDay != null && landingDay in week[bar.firstDayIndex]..week[bar.lastDayIndex]
                 DatabaseCalendarBar(
                     bar = bar,
                     showsIcon = showsIcon,
                     canOpen = !inSelectionMode,
                     canDrag = !blocksEdits,
+                    isSettling = isSettling,
+                    reportsLandingBounds = holdsLandingDay,
                     dragState = dragState,
                     onOpen = { onOpenRow(bar.row.noteId) },
                     onDrop = onDrop,
                     modifier = Modifier
-                        .offset(x = dayWidth * bar.firstDayIndex + BarSideInset, y = DayNumberRowHeight + LaneHeight * bar.lane)
+                        .offset {
+                            IntOffset(
+                                x = (dayWidth * shownFirstDayIndex + BarSideInset).roundToPx(),
+                                y = (DayNumberRowHeight + LaneHeight * shownLane).roundToPx()
+                            )
+                        }
                         .width(dayWidth * spanDays - BarSideInset * 2)
                         .height(BarHeight)
                 )
@@ -301,13 +323,15 @@ private fun DatabaseCalendarDayCell(
     }
 }
 
-/** Shows one row's bar in a week line, square on the sides where it carries on into the week before or after. */
+/** Shows one row's bar in a week line, square where it carries on into another week, hidden while its dropped copy glides onto it. */
 @Composable
 private fun DatabaseCalendarBar(
     bar: CalendarBar,
     showsIcon: Boolean,
     canOpen: Boolean,
     canDrag: Boolean,
+    isSettling: Boolean,
+    reportsLandingBounds: Boolean,
     dragState: CalendarDragState,
     onOpen: () -> Unit,
     onDrop: () -> Unit,
@@ -315,21 +339,22 @@ private fun DatabaseCalendarBar(
 ) {
     val gestureCoordinates = remember { GestureCoordinates() }
     val latestOnDrop by rememberUpdatedState(onDrop)
-    val startRadius = if (bar.startsBeforeWeek) 0.dp else BarCornerRadius
-    val endRadius = if (bar.endsAfterWeek) 0.dp else BarCornerRadius
-    val shape = RoundedCornerShape(topStart = startRadius, bottomStart = startRadius, topEnd = endRadius, bottomEnd = endRadius)
+    val shape = bar.shape()
     val isBeingDragged = dragState.draggedRowNoteId == bar.row.noteId
 
-    DatabaseCalendarRowChip(
+    DatabaseRowChip(
         row = bar.row,
         showsIcon = showsIcon,
         shape = shape,
         modifier = modifier
-            .onGloballyPositioned { gestureCoordinates.coordinates = it }
-            .alpha(if (isBeingDragged) DraggedItemSourceAlpha else 1f)
+            .onGloballyPositioned { coordinates ->
+                gestureCoordinates.coordinates = coordinates
+                if (reportsLandingBounds) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
+            }
+            .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
             .clip(shape)
             .clickable(enabled = canOpen, onClick = onOpen)
-            .boardDragGesture(
+            .dragGesture(
                 key = bar.row.noteId,
                 isEnabled = canDrag,
                 gestureCoordinates = gestureCoordinates,

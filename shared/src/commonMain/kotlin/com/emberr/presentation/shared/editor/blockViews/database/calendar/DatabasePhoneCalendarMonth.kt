@@ -1,6 +1,10 @@
 // The phone layout of the database Calendar view: a small month grid with dots, and the rows of the chosen day below it.
 package com.emberr.presentation.shared.editor.blockViews.database.calendar
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,20 +41,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.coveringDay
+import com.emberr.domain.database.withRowAt
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseView
-import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.DAYS_IN_WEEK
+import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.weekdayLetter
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
-import com.emberr.presentation.shared.components.drag.boardDragGesture
+import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAddRowButton
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDividerLine
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowIcon
-import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemSourceAlpha
+import com.emberr.presentation.shared.editor.blockViews.database.DropSettleMillis
+import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -79,6 +85,7 @@ internal fun DatabasePhoneCalendarMonth(
     today: LocalDate,
     selectedDay: LocalDate,
     rows: List<DatabaseRow>,
+    leavingRow: LeavingRow?,
     dateColumn: DatabaseColumnTarget,
     inSelectionMode: Boolean,
     blocksEdits: Boolean,
@@ -93,6 +100,7 @@ internal fun DatabasePhoneCalendarMonth(
         gridDays.associateWith { day -> rows.coveringDay(day, dateColumn).size }
     }
     val selectedDayRows = remember(rows, dateColumn, selectedDay) { rows.coveringDay(selectedDay, dateColumn) }
+    val listedRows = remember(selectedDayRows, leavingRow) { dayRowsWithLeavingRow(selectedDayRows, leavingRow) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth().padding(bottom = WeekdayLettersGap)) {
@@ -135,18 +143,27 @@ internal fun DatabasePhoneCalendarMonth(
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier.padding(top = DayListTopGap, bottom = DayHeadingBottomGap)
         )
-        selectedDayRows.forEach { row ->
+        listedRows.forEach { row ->
             key(row.noteId) {
-                DatabasePhoneCalendarRow(
-                    view = view,
-                    row = row,
-                    selectedDay = selectedDay,
-                    canOpen = !inSelectionMode,
-                    canDrag = !blocksEdits,
-                    dragState = dragState,
-                    onOpen = { onOpenRow(row.noteId) },
-                    onDrop = onDrop
-                )
+                val isLeaving = row.noteId == leavingRow?.row?.noteId
+                val isSettling = row.noteId == dragState.settlingRowNoteId
+                AnimatedVisibility(
+                    visible = !isLeaving,
+                    exit = shrinkVertically(tween(DropSettleMillis)) + fadeOut(tween(DropSettleMillis))
+                ) {
+                    DatabasePhoneCalendarRow(
+                        view = view,
+                        row = row,
+                        selectedDay = selectedDay,
+                        canOpen = !inSelectionMode,
+                        canDrag = !blocksEdits,
+                        isSettling = isSettling,
+                        reportsLandingBounds = isSettling && !isLeaving,
+                        dragState = dragState,
+                        onOpen = { onOpenRow(row.noteId) },
+                        onDrop = onDrop
+                    )
+                }
             }
         }
         if (!blocksEdits) {
@@ -215,7 +232,7 @@ private fun DatabasePhoneCalendarDay(
     }
 }
 
-/** Shows one row of the selected day; tapping opens it and a long press picks it up to drop on another day. */
+/** Shows one row of the selected day that opens on tap and picks up on long press; it hides while its dropped copy glides onto it. */
 @Composable
 private fun DatabasePhoneCalendarRow(
     view: DatabaseView,
@@ -223,6 +240,8 @@ private fun DatabasePhoneCalendarRow(
     selectedDay: LocalDate,
     canOpen: Boolean,
     canDrag: Boolean,
+    isSettling: Boolean,
+    reportsLandingBounds: Boolean,
     dragState: CalendarDragState,
     onOpen: () -> Unit,
     onDrop: () -> Unit
@@ -236,11 +255,14 @@ private fun DatabasePhoneCalendarRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = DayRowMinHeight)
-            .onGloballyPositioned { gestureCoordinates.coordinates = it }
-            .alpha(if (isBeingDragged) DraggedItemSourceAlpha else 1f)
+            .onGloballyPositioned { coordinates ->
+                gestureCoordinates.coordinates = coordinates
+                if (reportsLandingBounds) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
+            }
+            .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
             .clip(DayRowShape)
             .clickable(enabled = canOpen, onClick = onOpen)
-            .boardDragGesture(
+            .dragGesture(
                 key = row.noteId,
                 isEnabled = canDrag,
                 gestureCoordinates = gestureCoordinates,
@@ -266,4 +288,10 @@ private fun DatabasePhoneCalendarRow(
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+/** Returns the selected day's [dayRows] with [leavingRow] kept at its old place while it folds out of the list. */
+private fun dayRowsWithLeavingRow(dayRows: List<DatabaseRow>, leavingRow: LeavingRow?): List<DatabaseRow> {
+    if (leavingRow == null || dayRows.any { row -> row.noteId == leavingRow.row.noteId }) return dayRows
+    return dayRows.withRowAt(leavingRow.row, leavingRow.listIndex)
 }

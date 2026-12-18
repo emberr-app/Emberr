@@ -22,12 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -62,7 +62,9 @@ import com.emberr.domain.database.loadedRows
 import com.emberr.domain.database.manualRowOrderAfterDrop
 import com.emberr.domain.database.rowWithId
 import com.emberr.domain.database.shownIn
+import com.emberr.domain.database.withCellMovedBetweenGroups
 import com.emberr.domain.database.withItemMovedBefore
+import com.emberr.domain.database.withRowShownAs
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColumnTarget
@@ -70,25 +72,26 @@ import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.model.cleanPropertyTagName
 import com.emberr.domain.model.tagPoolKey
 import com.emberr.domain.model.valueTypeOf
-import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
+import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.components.buttons.LoadMoreButton
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
-import com.emberr.presentation.shared.components.buttons.LoadMoreButton
+import com.emberr.presentation.shared.components.drag.dragGesture
+import com.emberr.presentation.shared.components.drag.scrollWhenPointerNearEdges
+import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.menus.MenuAtTap
+import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
-import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.drag.boardDragGesture
-import com.emberr.presentation.shared.components.visuals.customEmberrShadow
-import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
-import com.emberr.presentation.shared.components.drag.scrollWhenPointerNearEdges
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardDimensions
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardShape
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.visuals.customEmberrShadow
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActionsMenu
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAddRowButton
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBoardGroupLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardDimensions
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardShape
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDropIndicator
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuButtons
@@ -102,8 +105,10 @@ import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemShad
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemSourceAlpha
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemZIndex
 import com.emberr.presentation.shared.editor.blockViews.database.DropIndicatorThickness
+import com.emberr.presentation.shared.editor.blockViews.database.ForgetPendingDropWhenSaved
 import com.emberr.presentation.shared.editor.blockViews.database.dimensions
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
 import com.emberr.presentation.shared.editor.blockViews.database.labelText
 import com.emberr.presentation.shared.editor.blockViews.database.rememberGroupCalculationLabel
 import com.emberr.presentation.shared.editor.blockViews.database.rememberRowGroups
@@ -112,14 +117,9 @@ import com.emberr.presentation.shared.editor.blockViews.database.verticalDragAut
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagColorChoices
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColor
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColorName
+import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_right
-import emberr.shared.generated.resources.eye_closed
-import emberr.shared.generated.resources.minimize_2
-import emberr.shared.generated.resources.palette
-import emberr.shared.generated.resources.plus
-import org.jetbrains.compose.resources.painterResource
-import kotlin.math.roundToInt
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.database_add
 import emberr.shared.generated.resources.database_add_a_group
@@ -132,9 +132,15 @@ import emberr.shared.generated.resources.database_group_name_taken
 import emberr.shared.generated.resources.database_hidden_groups
 import emberr.shared.generated.resources.database_hide_group
 import emberr.shared.generated.resources.database_new_group
+import emberr.shared.generated.resources.eye_closed
+import emberr.shared.generated.resources.minimize_2
+import emberr.shared.generated.resources.palette
+import emberr.shared.generated.resources.plus
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.ui.theme.paperGrainIgnoresScrollInside
+import kotlin.math.roundToInt
 
 private val BoardColumnGap = 12.dp
 private val BoardColumnPadding = 6.dp
@@ -175,66 +181,12 @@ private fun DatabaseCardSize.boardColumnWidth(): Dp = when (this) {
     DatabaseCardSize.LARGE -> 320.dp
 }
 
-/** Holds the card or group column being dragged, where the pointer is, and where each column and card sits. */
-@Stable
-private class BoardDragState {
-    var draggedRowNoteId by mutableStateOf<String?>(null)
-    var draggedFromGroupKey by mutableStateOf<String?>(null)
-    var draggedColumnKey by mutableStateOf<String?>(null)
-    var pointerInRoot by mutableStateOf(Offset.Zero)
-    var grabOffset by mutableStateOf(Offset.Zero)
-    var draggedItemSize by mutableStateOf(IntSize.Zero)
-    val columnBoundsInRoot = mutableStateMapOf<String, Rect>()
-    val cardBoundsInRoot = HashMap<String, Rect>()
-
-    val isDraggingCard: Boolean get() = draggedRowNoteId != null
-    val isDraggingColumn: Boolean get() = draggedColumnKey != null
-    val isDragging: Boolean get() = isDraggingCard || isDraggingColumn
-
-    /** Returns the key of the group column under the pointer, or null when it is between columns. */
-    fun columnUnderPointer(): String? =
-        columnBoundsInRoot.entries.firstOrNull { (_, bounds) -> pointerInRoot.x in bounds.left..bounds.right }?.key
-
-    /** Starts dragging a card out of the group with [groupKey], remembering where it was grabbed. */
-    fun startCardDrag(rowNoteId: String, groupKey: String, pointer: Offset, grabOffsetInCard: Offset, cardSize: IntSize) {
-        draggedRowNoteId = rowNoteId
-        draggedFromGroupKey = groupKey
-        pointerInRoot = pointer
-        grabOffset = grabOffsetInCard
-        draggedItemSize = cardSize
-    }
-
-    /** Starts dragging the group column with [groupKey] by its header, remembering where it was grabbed. */
-    fun startColumnDrag(groupKey: String, pointer: Offset, grabOffsetInHeader: Offset, headerSize: IntSize) {
-        draggedColumnKey = groupKey
-        pointerInRoot = pointer
-        grabOffset = grabOffsetInHeader
-        draggedItemSize = headerSize
-    }
-
-    /** Ends any drag without moving anything. */
-    fun reset() {
-        draggedRowNoteId = null
-        draggedFromGroupKey = null
-        draggedColumnKey = null
-    }
-
-    /** Returns where the card of [rowNoteId] in the group with [groupKey] sits on screen, or null when there is none. */
-    fun cardBoundsOf(groupKey: String, rowNoteId: String?): Rect? {
-        if (rowNoteId == null) return null
-        return cardBoundsInRoot[cardBoundsKey(groupKey, rowNoteId)]
-    }
-}
-
 /** Returns the option name of an option group, or null for no group or any other kind of group. */
 private fun optionNameOf(group: DatabaseBoardGroup?): String? {
     if (group == null) return null
     val value = group.value
     return if (value is DatabaseBoardGroupValue.Option) value.name else null
 }
-
-/** Returns the key a card's bounds are saved under, unique even when a row sits in two groups. */
-private fun cardBoundsKey(groupKey: String, rowNoteId: String): String = "$groupKey/$rowNoteId"
 
 /** Where a dragged card would land: its group, the row it goes before, and the group's last other row for dropping at the end. */
 private data class CardDropSpot(
@@ -272,8 +224,11 @@ internal fun DatabaseBoard(
 
     val tagPoolKey = groupColumn.tagPoolKey
     val usesManualOrder = view.sorts.isEmpty()
-    val orderedRows = remember(rows, usesManualOrder, view.manualRowOrder) {
-        if (usesManualOrder) rows.inManualOrder(view.manualRowOrder) else rows
+    var pendingDrop by remember(view.id) { mutableStateOf<PendingBoardDrop?>(null) }
+    val shownRows = remember(rows, pendingDrop) { rows.withRowShownAs(pendingDrop?.movedRow) }
+    val shownManualRowOrder = pendingDrop?.manualRowOrder ?: view.manualRowOrder
+    val orderedRows = remember(shownRows, usesManualOrder, shownManualRowOrder) {
+        if (usesManualOrder) shownRows.inManualOrder(shownManualRowOrder) else shownRows
     }
     val groups = rememberRowGroups(orderedRows, groupColumn, valueType, view.dateGrouping, editor)
     val groupsByKey = groups.associateBy { it.key }
@@ -288,6 +243,7 @@ internal fun DatabaseBoard(
     val loadedCardCounts = remember(view.id, view.loadLimit) { mutableStateMapOf<String, Int>() }
 
     val dragState = remember { BoardDragState() }
+    val coroutineScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
     var boardOriginInRoot by remember { mutableStateOf(Offset.Zero) }
@@ -302,6 +258,14 @@ internal fun DatabaseBoard(
     val latestTagPoolKey by rememberUpdatedState(tagPoolKey)
     val latestUsesManualOrder by rememberUpdatedState(usesManualOrder)
     val latestNewRowIds by rememberUpdatedState(newRowIds)
+
+    ForgetPendingDropWhenSaved(
+        pendingDrop,
+        rows,
+        view.manualRowOrder,
+        isSaved = { drop -> savedBoardShows(drop, rows, view.manualRowOrder, groupColumn) },
+        onForget = { pendingDrop = null }
+    )
 
     /** Returns the cards of a group that are loaded so far, plus rows that were just added. */
     fun loadedCardsOf(group: DatabaseBoardGroup): List<DatabaseRow> =
@@ -331,11 +295,28 @@ internal fun DatabaseBoard(
         }?.key
     }
 
-    /** Moves the dragged card into the group it was dropped on, and to its new place when the board uses manual order. */
+    /** Shows the card of [rowNoteId] in [toGroup] and in [newManualRowOrder] at once, before the save of its drop comes back. */
+    fun showDropBeforeSave(rowNoteId: String, fromGroup: DatabaseBoardGroup, toGroup: DatabaseBoardGroup, newManualRowOrder: List<String>?) {
+        val movesGroup = fromGroup.value != toGroup.value
+        if (!movesGroup && newManualRowOrder == null) return
+        val row = latestOrderedRows.rowWithId(rowNoteId)
+        val movedRow = if (row != null && movesGroup) row.withCellMovedBetweenGroups(latestGroupColumn, fromGroup.value, toGroup.value) else null
+        pendingDrop = PendingBoardDrop(movedRow = movedRow, manualRowOrder = newManualRowOrder)
+    }
+
+    /** Glides the lifted copy of the dropped card of [rowNoteId] from [startBounds] into the group with [groupKey]. */
+    fun settleDroppedCard(rowNoteId: String, groupKey: String, startBounds: Rect) {
+        val collapsedColumnBounds = if (groupKey in latestView.collapsedGroupKeys) dragState.columnBoundsInRoot[groupKey] else null
+        // Starts right away so the copy is still under the pointer on the next frame, then glides in the board's own scope.
+        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) { dragState.settle(rowNoteId, groupKey, startBounds, collapsedColumnBounds) }
+    }
+
+    /** Moves the dragged card to the group and place it was dropped on and shows it there before the save; a drop outside the groups goes back. */
     fun dropDraggedCard() {
         val rowNoteId = dragState.draggedRowNoteId
         val fromGroup = latestGroupWithKey(dragState.draggedFromGroupKey)
         val spot = cardDropSpot()
+        val startBounds = dragState.liftedBoundsInRoot()
         if (rowNoteId != null && fromGroup != null && spot != null) {
             val currentView = latestView
             val newManualRowOrder = if (latestUsesManualOrder) {
@@ -347,7 +328,11 @@ internal fun DatabaseBoard(
             } else {
                 null
             }
+            showDropBeforeSave(rowNoteId, fromGroup, spot.group, newManualRowOrder)
+            settleDroppedCard(rowNoteId, spot.group.key, startBounds)
             editor.moveCard(block.id, currentView.id, rowNoteId, latestGroupColumn, fromGroup.value, spot.group.value, newManualRowOrder)
+        } else if (rowNoteId != null && fromGroup != null) {
+            settleDroppedCard(rowNoteId, fromGroup.key, startBounds)
         }
         dragState.reset()
     }
@@ -432,8 +417,8 @@ internal fun DatabaseBoard(
                                 dragState = dragState,
                                 editor = editor,
                                 onOpenRow = onOpenRow,
-                                onDropCard = ::dropDraggedCard,
-                                onDropColumn = ::dropDraggedColumn,
+                                onDropCard = { dropDraggedCard() },
+                                onDropColumn = { dropDraggedColumn() },
                                 onLoadMore = {
                                     loadedCardCounts[group.key] = (loadedCardCounts[group.key] ?: view.loadLimit) + view.loadLimit
                                 },
@@ -514,20 +499,22 @@ internal fun DatabaseBoard(
             }
         }
 
-        val draggedRow = orderedRows.rowWithId(dragState.draggedRowNoteId)
-        if (draggedRow != null) {
-            val cardOffset = dragState.pointerInRoot - boardOriginInRoot - dragState.grabOffset
+        val liftedRow = orderedRows.rowWithId(dragState.draggedRowNoteId ?: dragState.glide.rowNoteId)
+        if (liftedRow != null) {
+            val liftedBounds = if (dragState.isDraggingCard) dragState.liftedBoundsInRoot() else dragState.glide.boundsInRoot
+            val cardOffset = liftedBounds.topLeft - boardOriginInRoot
             DatabaseRowCard(
                 block = block,
                 view = view,
-                row = draggedRow,
+                row = liftedRow,
                 dimensions = cardDimensions,
                 inSelectionMode = true,
                 onOpen = {},
                 modifier = Modifier
                     .zIndex(DraggedItemZIndex)
                     .offset { IntOffset(cardOffset.x.roundToInt(), cardOffset.y.roundToInt()) }
-                    .width(with(density) { dragState.draggedItemSize.width.toDp() })
+                    .width(with(density) { liftedBounds.width.toDp() })
+                    .alpha(if (dragState.isDraggingCard) 1f else dragState.glide.alpha)
                     .shadow(elevation = DraggedItemShadowElevation, shape = DatabaseCardShape)
             )
         }
@@ -640,7 +627,7 @@ private fun DatabaseBoardColumn(
     }
 }
 
-/** Shows one row card in a group column that reports where it sits and can be dragged to another place. */
+/** Shows one draggable row card that slides when cards around it move and hides while its dropped copy glides onto it. */
 @Composable
 private fun DatabaseBoardCard(
     block: DatabaseBlock,
@@ -658,6 +645,7 @@ private fun DatabaseBoardCard(
     val latestOnDrop by rememberUpdatedState(onDrop)
     val boundsKey = cardBoundsKey(group.key, row.noteId)
     val isBeingDragged = dragState.draggedRowNoteId == row.noteId && dragState.draggedFromGroupKey == group.key
+    val isSettling = dragState.glide.rowNoteId == row.noteId && dragState.landingCardKey == boundsKey
 
     // Forgets this card's place when it leaves the column, so a drop never lands next to a card that is gone.
     DisposableEffect(boundsKey) {
@@ -672,14 +660,16 @@ private fun DatabaseBoardCard(
         inSelectionMode = !canOpen,
         onOpen = onOpen,
         modifier = Modifier
+            .slidesToNewPlace()
             .fillMaxWidth()
             .onGloballyPositioned { coordinates ->
                 gestureCoordinates.coordinates = coordinates
                 dragState.cardBoundsInRoot[boundsKey] = coordinates.boundsInRoot()
+                if (isSettling) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
             }
-            .alpha(if (isBeingDragged) DraggedItemSourceAlpha else 1f)
+            .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
             .customEmberrShadow(DatabaseCardShape),
-        gestureModifier = Modifier.boardDragGesture(
+        gestureModifier = Modifier.dragGesture(
             key = boundsKey,
             isEnabled = !inSelectionMode,
             gestureCoordinates = gestureCoordinates,
@@ -726,7 +716,7 @@ private fun DatabaseBoardColumnHeader(
                 .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor))
                 .clip(BoardItemShape)
                 .clickable(enabled = !inSelectionMode) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
-                .boardDragGesture(
+                .dragGesture(
                     key = group.key,
                     isEnabled = canBeDragged,
                     gestureCoordinates = gestureCoordinates,

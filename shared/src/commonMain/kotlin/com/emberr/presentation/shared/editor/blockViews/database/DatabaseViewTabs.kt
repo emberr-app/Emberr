@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.layout.horizontalScrollFromBackAndForwardButtons
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
@@ -84,6 +85,10 @@ import emberr.shared.generated.resources.database_rename_view
 import emberr.shared.generated.resources.database_view_name
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
+import emberr.shared.generated.resources.timeline
+
+private val ViewPillHorizontalPadding = 12.dp
+private val ViewPillVerticalPadding = 6.dp
 
 /** Returns the icon shown beside a view of this type in the view tabs and menus. */
 internal fun DatabaseViewType.iconResource(): DrawableResource = when (this) {
@@ -92,6 +97,7 @@ internal fun DatabaseViewType.iconResource(): DrawableResource = when (this) {
     DatabaseViewType.BOARD -> Res.drawable.kanban
     DatabaseViewType.LIST -> Res.drawable.unordered_list
     DatabaseViewType.CALENDAR -> Res.drawable.calendar
+    DatabaseViewType.TIMELINE -> Res.drawable.timeline
 }
 
 @Composable
@@ -138,6 +144,7 @@ internal fun DatabaseViewTabs(
     Row(
         modifier = modifier
             .onSizeChanged { viewportWidth = it.width }
+            .horizontalScrollFromBackAndForwardButtons(scrollState, movesPaperGrain = false)
             .paperGrainIgnoresScrollInside()
             .horizontalScroll(scrollState)
             .viewDropLine(dragState, viewIds, dropLineColor),
@@ -251,7 +258,7 @@ private fun DatabaseViewTab(
                 .clickable(enabled = enabled) {
                     if (!isActive) editor.showView(block.id, view.id) else openMenu()
                 }
-                .padding(horizontal = HeaderButtonInnerPadding, vertical = 6.dp),
+                .padding(horizontal = ViewPillHorizontalPadding, vertical = ViewPillVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(painter = painterResource(view.type.iconResource()), contentDescription = null, tint = databaseInlineIconTint(mobileTint = color), modifier = Modifier.size(DatabaseInlineIconSize))
