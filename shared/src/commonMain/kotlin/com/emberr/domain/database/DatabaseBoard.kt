@@ -1,3 +1,4 @@
+// Groups database rows for Board and List views and moves rows between groups.
 package com.emberr.domain.database
 
 import com.emberr.domain.model.DatabaseBlock
@@ -34,7 +35,8 @@ data class DatabaseBoardGroup(
     val rows: List<DatabaseRow>
 )
 
-val valueTypesThatCanGroupABoard: List<PropertyValueType> = listOf(
+/** The property types whose values Board and List views can sort rows into groups by. */
+val valueTypesThatCanGroupRows: List<PropertyValueType> = listOf(
     PropertyValueType.SINGLE_CHOICE,
     PropertyValueType.TAGS,
     PropertyValueType.PERSON,
@@ -42,7 +44,8 @@ val valueTypesThatCanGroupABoard: List<PropertyValueType> = listOf(
     PropertyValueType.DATE
 )
 
-fun canGroupBy(valueType: PropertyValueType): Boolean = valueType in valueTypesThatCanGroupABoard
+/** Tells whether rows can be grouped by a property of [valueType]. */
+fun canGroupBy(valueType: PropertyValueType): Boolean = valueType in valueTypesThatCanGroupRows
 
 fun DatabaseView.groupedBy(columnKey: String): DatabaseView =
     copy(groupByColumnKey = columnKey, hiddenGroupKeys = emptyList(), collapsedGroupKeys = emptyList())
@@ -52,6 +55,14 @@ fun DatabaseBlock.withViewGroupedBy(viewId: String, columnKey: String): Database
 
 fun DatabaseBlock.groupableColumns(): List<DatabaseColumnTarget> =
     columns.filter { column -> valueTypeOf(column)?.let(::canGroupBy) == true }
+
+/** Returns the column a List view groups its rows by, or null when the list is not grouped. */
+fun DatabaseBlock.listGroupColumn(view: DatabaseView): DatabaseColumnTarget? =
+    groupableColumns().firstOrNull { it.columnKey == view.groupByColumnKey }
+
+/** Returns the view with no Group by column and no hidden or collapsed groups. */
+fun DatabaseView.withoutGrouping(): DatabaseView =
+    copy(groupByColumnKey = null, hiddenGroupKeys = emptyList(), collapsedGroupKeys = emptyList())
 
 fun DatabaseBlock.groupByColumn(view: DatabaseView): DatabaseColumnTarget? {
     val groupableColumns = groupableColumns()

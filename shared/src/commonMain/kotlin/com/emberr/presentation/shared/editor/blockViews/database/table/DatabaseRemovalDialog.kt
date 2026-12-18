@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The dialog that asks before removing a database column or property, and says how many filled-in values go with it.
+package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,8 @@ import com.emberr.domain.model.DatabaseCustomProperty
 import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
 import com.emberr.presentation.shared.components.buttons.EmberrButtonDanger
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_delete
@@ -30,11 +33,19 @@ import emberr.shared.generated.resources.editor_remove
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val DialogMessageAlpha = 0.75f
+private val DialogMessageButtonsGap = 20.dp
+private val DialogButtonGap = 8.dp
+
+/** What the user asked to remove: a column from this database, or a property itself. */
 internal sealed interface DatabaseRemoval {
+    /** Removes [column] from this database only. */
     data class Column(val column: DatabaseColumnTarget) : DatabaseRemoval
+    /** Deletes [property], from every database when [isShared]. */
     data class Property(val property: DatabaseCustomProperty, val isShared: Boolean) : DatabaseRemoval
 }
 
+/** Asks before removing a column or deleting a property, saying how many rows hold a value, then does it. */
 @Composable
 internal fun DatabaseRemovalDialog(
     removal: DatabaseRemoval,
@@ -81,6 +92,7 @@ internal fun DatabaseRemovalDialog(
     }
 }
 
+/** Shows a dialog with a title, a message, Cancel and a red confirm button. */
 @Composable
 private fun DatabaseConfirmDialog(
     title: String,
@@ -93,12 +105,12 @@ private fun DatabaseConfirmDialog(
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = DialogMessageAlpha)
         )
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(DialogMessageButtonsGap))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(DialogButtonGap)
         ) {
             EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
             EmberrButtonDanger(text = confirmText, onClick = onConfirm, modifier = Modifier.weight(1f))

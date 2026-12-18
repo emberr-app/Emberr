@@ -54,6 +54,8 @@
     <string name="database_view_type_table">표</string>
     <string name="database_view_type_gallery">갤러리</string>
     <string name="database_view_type_board">보드</string>
+    <string name="database_view_type_list">목록</string>
+    <string name="database_view_type_calendar">캘린더</string>
     <string name="database_date_grouping_day">일</string>
     <string name="database_date_grouping_week">주</string>
     <string name="database_date_grouping_month">월</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">계산</string>
     <string name="database_remove_calculation">계산 제거</string>
     <string name="database_calculation_none">없음</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="other">%1$d일</item>
     </plurals>
@@ -268,4 +271,15 @@
         <item quantity="other">%2$d행 중 %1$d행</item>
     </plurals>
     <string name="database_new">새로 만들기</string>
+    <string name="database_group_by_none">없음</string>
+    <string name="database_calendar_date_property">날짜 속성</string>
+    <string name="database_calendar_by_date_property">%1$s 기준</string>
+    <string name="database_calendar_needs_date_column">이 캘린더에 행을 표시하려면 날짜 열을 추가하세요.</string>
+    <string name="database_calendar_today">오늘</string>
+    <string name="database_calendar_previous_month">이전 달</string>
+    <string name="database_calendar_next_month">다음 달</string>
+    <string name="database_calendar_without_date_title">날짜 없음</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="other">날짜 없음 %1$d개</item>
+    </plurals>
 </resources>

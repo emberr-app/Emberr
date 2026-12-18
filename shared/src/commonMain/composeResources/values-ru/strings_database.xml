@@ -54,6 +54,8 @@
     <string name="database_view_type_table">Таблица</string>
     <string name="database_view_type_gallery">Галерея</string>
     <string name="database_view_type_board">Доска</string>
+    <string name="database_view_type_list">Список</string>
+    <string name="database_view_type_calendar">Календарь</string>
     <string name="database_date_grouping_day">День</string>
     <string name="database_date_grouping_week">Неделя</string>
     <string name="database_date_grouping_month">Месяц</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">Вычислить</string>
     <string name="database_remove_calculation">Убрать вычисление</string>
     <string name="database_calculation_none">Нет</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>
@@ -292,4 +295,18 @@
         <item quantity="other">%1$d из %2$d строки</item>
     </plurals>
     <string name="database_new">Создать</string>
+    <string name="database_group_by_none">Нет</string>
+    <string name="database_calendar_date_property">Свойство даты</string>
+    <string name="database_calendar_by_date_property">Дата: %1$s</string>
+    <string name="database_calendar_needs_date_column">Добавьте столбец с датой, чтобы показать строки в этом календаре.</string>
+    <string name="database_calendar_today">Сегодня</string>
+    <string name="database_calendar_previous_month">Предыдущий месяц</string>
+    <string name="database_calendar_next_month">Следующий месяц</string>
+    <string name="database_calendar_without_date_title">Без даты</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="one">%1$d без даты</item>
+        <item quantity="few">%1$d без даты</item>
+        <item quantity="many">%1$d без даты</item>
+        <item quantity="other">%1$d без даты</item>
+    </plurals>
 </resources>

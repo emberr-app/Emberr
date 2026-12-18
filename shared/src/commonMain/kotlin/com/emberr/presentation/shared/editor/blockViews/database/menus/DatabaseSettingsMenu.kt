@@ -1,20 +1,18 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The database Settings menu: options for the active view and for the whole database.
+package com.emberr.presentation.shared.editor.blockViews.database.menus
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import com.emberr.domain.database.activeView
-import com.emberr.domain.database.builtInPropertiesNotYetAdded
+import com.emberr.domain.database.calendarDateColumn
+import com.emberr.domain.database.calendarDateValueTypes
 import com.emberr.domain.database.calculationsFor
-import com.emberr.domain.database.canGroupBy
 import com.emberr.domain.database.columnWithKey
-import com.emberr.domain.database.customPropertiesNotShown
 import com.emberr.domain.database.groupByColumn
-import com.emberr.domain.database.groupableColumns
-import com.emberr.domain.database.groupedBy
-import com.emberr.domain.database.sharedPropertiesNotYetAdded
-import com.emberr.domain.database.valueTypesThatCanGroupABoard
+import com.emberr.domain.database.listGroupColumn
+import com.emberr.domain.database.valueTypesThatCanGroupRows
 import com.emberr.domain.database.withTextWrapInEveryColumn
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCardSize
@@ -28,8 +26,22 @@ import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.presentation.shared.components.controls.EmberrSwitch
-import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseGroupColumnChoices
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuMessage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.displayName
+import com.emberr.presentation.shared.editor.blockViews.database.shortDisplayName
+import com.emberr.presentation.shared.editor.blockViews.database.iconOf
+import com.emberr.presentation.shared.editor.blockViews.database.rowCountText
+import com.emberr.presentation.shared.editor.blockViews.database.shownName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.calendar_day
@@ -42,19 +54,19 @@ import emberr.shared.generated.resources.kanban
 import emberr.shared.generated.resources.lock
 import emberr.shared.generated.resources.maximize_2
 import emberr.shared.generated.resources.pin_tack
-import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.sigma
 import emberr.shared.generated.resources.textalign_justifycenter2
 import emberr.shared.generated.resources.trash
+import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.koinInject
-import com.emberr.presentation.shared.editor.blockViews.property.displayName
-import emberr.shared.generated.resources.database_add_a_property
 import emberr.shared.generated.resources.database_all_views
 import emberr.shared.generated.resources.database_card_size
 import emberr.shared.generated.resources.database_count_only
 import emberr.shared.generated.resources.database_delete_database
 import emberr.shared.generated.resources.database_freeze_title_column
+import emberr.shared.generated.resources.database_calendar_date_property
 import emberr.shared.generated.resources.database_group_by
+import emberr.shared.generated.resources.database_group_by_none
 import emberr.shared.generated.resources.database_group_calculation
 import emberr.shared.generated.resources.database_group_dates_by
 import emberr.shared.generated.resources.database_hidden_column_count
@@ -62,7 +74,6 @@ import emberr.shared.generated.resources.database_hide_empty_groups
 import emberr.shared.generated.resources.database_load_limit
 import emberr.shared.generated.resources.database_lock_database
 import emberr.shared.generated.resources.database_named_view
-import emberr.shared.generated.resources.database_new_property
 import emberr.shared.generated.resources.database_no_columns_to_show_or_hide
 import emberr.shared.generated.resources.database_row_count_setting
 import emberr.shared.generated.resources.database_settings_title
@@ -73,6 +84,7 @@ import emberr.shared.generated.resources.editor_show_icon
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the Settings menu: the active view's options first, then the options for the whole database. */
 @Composable
 internal fun DatabaseSettingsMenu(
     expanded: Boolean,
@@ -85,6 +97,8 @@ internal fun DatabaseSettingsMenu(
     val hiddenColumnCount = block.columns.count { it.columnKey in activeView.hiddenColumnKeys }
     val tableLayoutStore = koinInject<DeviceTableLayoutStore>()
     val freezesTitleColumn = rememberDeviceTableLayout(block.id).freezesTitleColumn(activeView)
+    val showsCards = activeView.type == DatabaseViewType.GALLERY || activeView.type == DatabaseViewType.BOARD
+    val showsColumnSettings = activeView.type != DatabaseViewType.CALENDAR
 
     DatabaseMenu(expanded = expanded, title = stringResource(Res.string.database_settings_title), onDismiss = onDismiss) { closeAnd ->
         DatabaseMenuSectionLabel(text = stringResource(Res.string.database_named_view, activeView.shownName()))
@@ -108,7 +122,7 @@ internal fun DatabaseSettingsMenu(
                 onClick = { editor.changeView(block.id, activeView.id) { it.withTextWrapInEveryColumn(!it.wrapsCellText) } }
             )
         }
-        if (activeView.type != DatabaseViewType.TABLE) {
+        if (showsCards) {
             DatabaseMenuOption(
                 label = stringResource(Res.string.editor_show_cover_image_sentence_case),
                 icon = { DatabaseOptionIcon(Res.drawable.image) },
@@ -119,7 +133,13 @@ internal fun DatabaseSettingsMenu(
         if (activeView.type == DatabaseViewType.BOARD) {
             DatabaseBoardGroupingOptions(block = block, view = activeView, editor = editor)
         }
-        if (activeView.type != DatabaseViewType.TABLE) {
+        if (activeView.type == DatabaseViewType.LIST) {
+            DatabaseListGroupingOptions(block = block, view = activeView, editor = editor)
+        }
+        if (activeView.type == DatabaseViewType.CALENDAR) {
+            DatabaseCalendarDateOption(block = block, view = activeView, editor = editor)
+        }
+        if (showsCards) {
             DatabaseMenuLayer(
                 title = stringResource(Res.string.database_card_size),
                 anchor = { openLayer ->
@@ -148,60 +168,8 @@ internal fun DatabaseSettingsMenu(
             }
         }
 
-        DatabaseMenuLayer(
-            title = stringResource(Res.string.database_load_limit),
-            anchor = { openLayer ->
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_load_limit),
-                    icon = { DatabaseOptionIcon(Res.drawable.arrow_down) },
-                    trailing = { DatabaseSettingValueText(text = rowCountText(activeView.loadLimit)) },
-                    onClick = openLayer
-                )
-            }
-        ) { closeLayerAnd ->
-            DatabaseLoadLimitChoices.forEach { loadLimit ->
-                DatabaseMenuOption(
-                    label = rowCountText(loadLimit),
-                    isSelected = loadLimit == activeView.loadLimit,
-                    onClick = { closeLayerAnd { editor.changeView(block.id, activeView.id) { it.copy(loadLimit = loadLimit) } } }
-                )
-            }
-        }
-
-        DatabaseMenuLayer(
-            title = stringResource(Res.string.database_show_hide_columns),
-            anchor = { openLayer ->
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_show_hide_columns),
-                    icon = { DatabaseOptionIcon(Res.drawable.eye_open) },
-                    trailing = if (hiddenColumnCount == 0) null else {
-                        {
-                            Text(
-                                text = pluralStringResource(Res.plurals.database_hidden_column_count, hiddenColumnCount, hiddenColumnCount),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline,
-                                maxLines = 1
-                            )
-                        }
-                    },
-                    onClick = openLayer
-                )
-            }
-        ) { _ ->
-            if (block.columns.isEmpty()) {
-                DatabaseMenuMessage(text = stringResource(Res.string.database_no_columns_to_show_or_hide), color = MaterialTheme.colorScheme.outline)
-            }
-            block.columns.forEach { column ->
-                key(column.columnKey) {
-                    val isShown = column.columnKey !in activeView.hiddenColumnKeys
-                    DatabaseMenuOption(
-                        label = block.displayLabelOf(column),
-                        icon = { DatabaseOptionIcon(block.iconOf(column)) },
-                        trailing = { EmberrSwitch(isOn = isShown) },
-                        onClick = { editor.setColumnShown(block.id, activeView.id, column, !isShown) }
-                    )
-                }
-            }
+        if (showsColumnSettings) {
+            DatabaseLoadLimitAndColumnOptions(block = block, view = activeView, editor = editor, hiddenColumnCount = hiddenColumnCount)
         }
 
         DatabaseMenuSectionDivider()
@@ -228,93 +196,169 @@ internal fun DatabaseSettingsMenu(
     }
 }
 
+/** Shows how many rows the view loads at first and which columns it shows. */
 @Composable
-private fun DatabaseBoardGroupingOptions(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
-    val groupColumn = block.groupByColumn(view)
-    val groupValueType = groupColumn?.let { block.valueTypeOf(it) }
-
+private fun DatabaseLoadLimitAndColumnOptions(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor, hiddenColumnCount: Int) {
     DatabaseMenuLayer(
-        title = stringResource(Res.string.database_group_by),
+        title = stringResource(Res.string.database_load_limit),
         anchor = { openLayer ->
             DatabaseMenuOption(
-                label = stringResource(Res.string.database_group_by),
-                icon = { DatabaseOptionIcon(Res.drawable.kanban) },
-                trailing = if (groupColumn == null) null else { { DatabaseSettingValueText(text = block.displayLabelOf(groupColumn)) } },
+                label = stringResource(Res.string.database_load_limit),
+                icon = { DatabaseOptionIcon(Res.drawable.arrow_down) },
+                trailing = { DatabaseSettingValueText(text = rowCountText(view.loadLimit)) },
                 onClick = openLayer
             )
         }
     ) { closeLayerAnd ->
-        block.groupableColumns().forEach { column ->
-            key(column.columnKey) {
-                DatabaseMenuOption(
-                    label = block.displayLabelOf(column),
-                    icon = { DatabaseOptionIcon(block.iconOf(column)) },
-                    isSelected = column == groupColumn,
-                    onClick = { closeLayerAnd { editor.changeView(block.id, view.id) { it.groupedBy(column.columnKey) } } }
-                )
-            }
-        }
-
-        val builtInPropertiesToAdd = block.builtInPropertiesNotYetAdded().filter { canGroupBy(it.valueType) }
-        val customPropertiesToShow = block.customPropertiesNotShown().filter { canGroupBy(it.valueType) }
-        val sharedPropertiesToAdd = block.sharedPropertiesNotYetAdded(rememberSharedProperties()).filter { canGroupBy(it.valueType) }
-        if (builtInPropertiesToAdd.isNotEmpty() || customPropertiesToShow.isNotEmpty() || sharedPropertiesToAdd.isNotEmpty()) {
-            if (block.groupableColumns().isNotEmpty()) {
-                DatabaseMenuSectionDivider()
-            }
-            DatabaseMenuSectionLabel(text = stringResource(Res.string.database_add_a_property))
-        }
-        builtInPropertiesToAdd.forEach { propertyType ->
+        DatabaseLoadLimitChoices.forEach { loadLimit ->
             DatabaseMenuOption(
-                label = propertyType.displayName(),
-                icon = { DatabaseOptionIcon(propertyType.iconResource()) },
-                onClick = {
-                    closeLayerAnd { editor.addColumn(block.id, DatabaseColumnTarget.Property(propertyType), viewIdToGroupByIt = view.id) }
-                }
-            )
-        }
-        customPropertiesToShow.forEach { property ->
-            key(property.id) {
-                DatabaseMenuOption(
-                    label = property.name,
-                    icon = { DatabaseOptionIcon(property.valueType.iconResource()) },
-                    onClick = {
-                        closeLayerAnd { editor.addColumn(block.id, DatabaseColumnTarget.CustomProperty(property.id), viewIdToGroupByIt = view.id) }
-                    }
-                )
-            }
-        }
-        sharedPropertiesToAdd.forEach { property ->
-            key(property.id) {
-                DatabaseMenuOption(
-                    label = property.name,
-                    icon = { DatabaseOptionIcon(property.valueType.iconResource()) },
-                    onClick = { closeLayerAnd { editor.addSharedProperty(block.id, property, viewIdToGroupByIt = view.id) } }
-                )
-            }
-        }
-
-        DatabaseMenuLayer(
-            title = stringResource(Res.string.database_new_property),
-            showsCloseButton = false,
-            anchor = { openNewProperty ->
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_new_property),
-                    icon = { DatabaseOptionIcon(Res.drawable.plus) },
-                    onClick = openNewProperty
-                )
-            }
-        ) { closeNewPropertyAnd ->
-            DatabaseNewPropertyPage(
-                block = block,
-                editor = editor,
-                onCancel = { closeNewPropertyAnd { } },
-                closeAnd = { action -> closeNewPropertyAnd { closeLayerAnd(action) } },
-                allowedValueTypes = valueTypesThatCanGroupABoard,
-                viewIdToGroupByIt = view.id
+                label = rowCountText(loadLimit),
+                isSelected = loadLimit == view.loadLimit,
+                onClick = { closeLayerAnd { editor.changeView(block.id, view.id) { it.copy(loadLimit = loadLimit) } } }
             )
         }
     }
+
+    DatabaseMenuLayer(
+        title = stringResource(Res.string.database_show_hide_columns),
+        anchor = { openLayer ->
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_show_hide_columns),
+                icon = { DatabaseOptionIcon(Res.drawable.eye_open) },
+                trailing = if (hiddenColumnCount == 0) null else {
+                    {
+                        Text(
+                            text = pluralStringResource(Res.plurals.database_hidden_column_count, hiddenColumnCount, hiddenColumnCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline,
+                            maxLines = 1
+                        )
+                    }
+                },
+                onClick = openLayer
+            )
+        }
+    ) { _ ->
+        if (block.columns.isEmpty()) {
+            DatabaseMenuMessage(text = stringResource(Res.string.database_no_columns_to_show_or_hide), color = MaterialTheme.colorScheme.outline)
+        }
+        block.columns.forEach { column ->
+            key(column.columnKey) {
+                val isShown = column.columnKey !in view.hiddenColumnKeys
+                DatabaseMenuOption(
+                    label = block.displayLabelOf(column),
+                    icon = { DatabaseOptionIcon(block.iconOf(column)) },
+                    trailing = { EmberrSwitch(isOn = isShown) },
+                    onClick = { editor.setColumnShown(block.id, view.id, column, !isShown) }
+                )
+            }
+        }
+    }
+}
+
+/** Shows the Board view's Group by picker and the options for its groups. */
+@Composable
+private fun DatabaseBoardGroupingOptions(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
+    val groupColumn = block.groupByColumn(view)
+    DatabaseGroupColumnPicker(
+        block = block,
+        view = view,
+        editor = editor,
+        title = stringResource(Res.string.database_group_by),
+        icon = Res.drawable.kanban,
+        chosenColumn = groupColumn,
+        allowedValueTypes = valueTypesThatCanGroupRows,
+        offersNoGrouping = false
+    )
+    DatabaseGroupDisplayOptions(block = block, view = view, editor = editor, groupColumn = groupColumn, offersHidingEmptyGroups = true)
+}
+
+/** Shows the List view's Group by picker, with None first, and the group options once the list is grouped. */
+@Composable
+private fun DatabaseListGroupingOptions(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
+    val groupColumn = block.listGroupColumn(view)
+    DatabaseGroupColumnPicker(
+        block = block,
+        view = view,
+        editor = editor,
+        title = stringResource(Res.string.database_group_by),
+        icon = Res.drawable.kanban,
+        chosenColumn = groupColumn,
+        allowedValueTypes = valueTypesThatCanGroupRows,
+        offersNoGrouping = true
+    )
+    if (groupColumn != null) {
+        DatabaseGroupDisplayOptions(block = block, view = view, editor = editor, groupColumn = groupColumn, offersHidingEmptyGroups = false)
+    }
+}
+
+/** Shows the Calendar view's picker for the date property that places rows on days. */
+@Composable
+private fun DatabaseCalendarDateOption(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
+    DatabaseGroupColumnPicker(
+        block = block,
+        view = view,
+        editor = editor,
+        title = stringResource(Res.string.database_calendar_date_property),
+        icon = Res.drawable.calendar_day,
+        chosenColumn = block.calendarDateColumn(view),
+        allowedValueTypes = calendarDateValueTypes,
+        offersNoGrouping = false
+    )
+}
+
+/** Shows a menu row that opens the list of columns of [allowedValueTypes] the view can group by, or add as a new property. */
+@Composable
+private fun DatabaseGroupColumnPicker(
+    block: DatabaseBlock,
+    view: DatabaseView,
+    editor: DatabaseBlockEditor,
+    title: String,
+    icon: DrawableResource,
+    chosenColumn: DatabaseColumnTarget?,
+    allowedValueTypes: List<PropertyValueType>,
+    offersNoGrouping: Boolean
+) {
+    val noGroupingLabel = stringResource(Res.string.database_group_by_none)
+    val chosenText = when {
+        chosenColumn != null -> block.displayLabelOf(chosenColumn)
+        offersNoGrouping -> noGroupingLabel
+        else -> null
+    }
+
+    DatabaseMenuLayer(
+        title = title,
+        anchor = { openLayer ->
+            DatabaseMenuOption(
+                label = title,
+                icon = { DatabaseOptionIcon(icon) },
+                trailing = if (chosenText == null) null else { { DatabaseSettingValueText(text = chosenText) } },
+                onClick = openLayer
+            )
+        }
+    ) { closeLayerAnd ->
+        DatabaseGroupColumnChoices(
+            block = block,
+            view = view,
+            editor = editor,
+            chosenColumn = chosenColumn,
+            allowedValueTypes = allowedValueTypes,
+            offersNoGrouping = offersNoGrouping,
+            closeAnd = closeLayerAnd
+        )
+    }
+}
+
+/** Shows how a grouped view's groups look: date grouping, hiding empty groups when offered, and the group calculation. */
+@Composable
+private fun DatabaseGroupDisplayOptions(
+    block: DatabaseBlock,
+    view: DatabaseView,
+    editor: DatabaseBlockEditor,
+    groupColumn: DatabaseColumnTarget?,
+    offersHidingEmptyGroups: Boolean
+) {
+    val groupValueType = if (groupColumn == null) null else block.valueTypeOf(groupColumn)
 
     if (groupValueType?.holdsDate == true) {
         DatabaseMenuLayer(
@@ -344,16 +388,19 @@ private fun DatabaseBoardGroupingOptions(block: DatabaseBlock, view: DatabaseVie
         }
     }
 
-    DatabaseMenuOption(
-        label = stringResource(Res.string.database_hide_empty_groups),
-        icon = { DatabaseOptionIcon(Res.drawable.eye_closed) },
-        trailing = { EmberrSwitch(isOn = view.hidesEmptyGroups) },
-        onClick = { editor.changeView(block.id, view.id) { it.copy(hidesEmptyGroups = !it.hidesEmptyGroups) } }
-    )
+    if (offersHidingEmptyGroups) {
+        DatabaseMenuOption(
+            label = stringResource(Res.string.database_hide_empty_groups),
+            icon = { DatabaseOptionIcon(Res.drawable.eye_closed) },
+            trailing = { EmberrSwitch(isOn = view.hidesEmptyGroups) },
+            onClick = { editor.changeView(block.id, view.id) { it.copy(hidesEmptyGroups = !it.hidesEmptyGroups) } }
+        )
+    }
 
     DatabaseGroupCalculationOption(block = block, view = view, editor = editor)
 }
 
+/** Shows the Group calculation row, with its calculation and column on the right, and opens its picker. */
 @Composable
 private fun DatabaseGroupCalculationOption(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
     val calculationColumn = block.columnWithKey(view.groupCalculationColumnKey)
@@ -417,6 +464,7 @@ private fun DatabaseGroupCalculationOption(block: DatabaseBlock, view: DatabaseV
     }
 }
 
+/** Shows a setting's current value in small grey text at the end of its row. */
 @Composable
 private fun DatabaseSettingValueText(text: String) {
     Text(

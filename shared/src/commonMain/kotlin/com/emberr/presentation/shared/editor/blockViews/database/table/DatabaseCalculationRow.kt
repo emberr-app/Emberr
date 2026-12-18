@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The calculation row under the database table, and the Calculate menu that picks a column's calculation.
+package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
@@ -18,25 +19,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.emberr.domain.database.DatabaseCalculationResult
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.calculate
 import com.emberr.domain.database.calculationOf
 import com.emberr.domain.database.calculationsFor
-import com.emberr.domain.database.formatCalculatedNumber
-import com.emberr.domain.database.textFor
 import com.emberr.domain.database.visibleColumnsInTableOrder
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
 import com.emberr.domain.model.DatabaseCalculationGroup
 import com.emberr.domain.model.DatabaseColumnTarget
-import com.emberr.domain.model.DatabaseNumberFormat
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetAction
-import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellHorizontalPadding
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.displayName
+import com.emberr.presentation.shared.editor.blockViews.database.displayTextIn
+import com.emberr.presentation.shared.editor.blockViews.database.draggedColumnBackground
+import com.emberr.presentation.shared.editor.blockViews.database.shortDisplayName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.chevron_right
@@ -45,13 +50,14 @@ import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.database_calculate
 import emberr.shared.generated.resources.database_remove_calculation
-import emberr.shared.generated.resources.database_calculation_none
-import emberr.shared.generated.resources.database_day_count
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val CalculationCellMinHeight = 36.dp
+private val CalculationCellVerticalPadding = 8.dp
+private val CalculationNameGap = 6.dp
+private val CalculationGroupArrowSize = 16.dp
 
+/** Shows the row under the table with each column's calculation, following frozen columns and column drags. */
 @Composable
 internal fun DatabaseCalculationRow(
     block: DatabaseBlock,
@@ -93,6 +99,7 @@ internal fun DatabaseCalculationRow(
     }
 }
 
+/** Shows one column's calculation, such as "Sum 12", at the right of its cell, or nothing when it has none. */
 @Composable
 private fun DatabaseCalculationCell(
     block: DatabaseBlock,
@@ -104,14 +111,14 @@ private fun DatabaseCalculationCell(
     val calculation = block.calculationOf(column)
     val valueType = block.valueTypeOf(column) ?: PropertyValueType.TEXT
     val result = remember(rows, column, valueType, calculation) {
-        calculation?.let { calculate(rows, column, valueType, it) }
+        if (calculation == null) null else calculate(rows, column, valueType, calculation)
     }
 
     Box(
         modifier = modifier
             .width(width.dp)
             .defaultMinSize(minHeight = CalculationCellMinHeight)
-            .padding(horizontal = DatabaseCellHorizontalPadding, vertical = 8.dp),
+            .padding(horizontal = DatabaseCellHorizontalPadding, vertical = CalculationCellVerticalPadding),
         contentAlignment = Alignment.CenterEnd
     ) {
         if (calculation != null && result != null) {
@@ -122,7 +129,7 @@ private fun DatabaseCalculationCell(
                     color = MaterialTheme.colorScheme.outline,
                     maxLines = 1
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(CalculationNameGap))
                 Text(
                     text = result.displayTextIn(block.numberFormats[column.columnKey]),
                     style = MaterialTheme.typography.labelSmall,
@@ -135,6 +142,7 @@ private fun DatabaseCalculationCell(
     }
 }
 
+/** Shows the Calculate row of a column menu and opens the calculation picker, with a remove button on phones. */
 @Composable
 internal fun DatabaseCalculateOption(
     block: DatabaseBlock,
@@ -165,6 +173,7 @@ internal fun DatabaseCalculateOption(
     }
 }
 
+/** Shows the Calculate menu row, with the column's calculation name on the right when it has one. */
 @Composable
 internal fun DatabaseCalculateMenuRow(block: DatabaseBlock, column: DatabaseColumnTarget, onClick: () -> Unit) {
     val calculation = block.calculationOf(column)
@@ -185,9 +194,11 @@ internal fun DatabaseCalculateMenuRow(block: DatabaseBlock, column: DatabaseColu
     )
 }
 
+/** Returns the calculations that fit the column's type, grouped as Count, Percent and More options. */
 private fun DatabaseBlock.calculationGroupsFor(column: DatabaseColumnTarget): Map<DatabaseCalculationGroup, List<DatabaseCalculation>> =
     calculationsFor(valueTypeOf(column) ?: PropertyValueType.TEXT).groupBy { it.group }
 
+/** Lists the calculation groups, each opening its calculations, then Remove calculation on desktop. */
 @Composable
 internal fun DatabaseCalculateChoices(
     block: DatabaseBlock,
@@ -211,7 +222,7 @@ internal fun DatabaseCalculateChoices(
                                     painter = painterResource(Res.drawable.chevron_right),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.outline,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(CalculationGroupArrowSize)
                                 )
                             }
                         },
@@ -240,24 +251,4 @@ internal fun DatabaseCalculateChoices(
             onClick = { closeAnd { editor.setCalculation(block.id, column, null) } }
         )
     }
-}
-
-@Composable
-internal fun DatabaseCalculationResult.displayTextIn(numberFormat: DatabaseNumberFormat?): String {
-    val number = (this as? DatabaseCalculationResult.NumberValue)?.number
-    return if (number != null && numberFormat != null) numberFormat.textFor(number) else displayText()
-}
-
-@Composable
-internal fun DatabaseCalculationResult.displayText(): String = when (this) {
-    is DatabaseCalculationResult.Count -> value.toString()
-    is DatabaseCalculationResult.Percent -> {
-        val wholePercent = tenthsOfAPercent / 10
-        val tenths = tenthsOfAPercent % 10
-        if (tenths == 0) "$wholePercent%" else "$wholePercent.$tenths%"
-    }
-    is DatabaseCalculationResult.NumberValue -> number?.let { formatCalculatedNumber(it) } ?: stringResource(Res.string.database_calculation_none)
-    is DatabaseCalculationResult.DateValue -> date?.let { formatPropertyDate(it) } ?: stringResource(Res.string.database_calculation_none)
-    is DatabaseCalculationResult.DayCount -> days?.let { pluralStringResource(Res.plurals.database_day_count, it, it) }
-        ?: stringResource(Res.string.database_calculation_none)
 }

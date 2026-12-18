@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The database Templates menu: searching templates, adding a row from one, and each template's options such as default, repeat and delete.
+package com.emberr.presentation.shared.editor.blockViews.database.menus
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,13 @@ import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.text.NoteTitleNames
 import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuContent
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuMessage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_delete
 import emberr.shared.generated.resources.common_off
@@ -59,6 +67,14 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+private val TemplateSearchVerticalPadding = 6.dp
+private val TemplateMarkGap = 10.dp
+private val RepeatMarkSize = 14.dp
+private const val OptionsIconAlpha = 0.5f
+private val OptionsIconPadding = 4.dp
+private val OptionsIconSize = 16.dp
+
+/** Shows the Templates menu: search, the saved templates with their options, and New template. */
 @Composable
 internal fun DatabaseTemplateMenu(
     expanded: Boolean,
@@ -68,7 +84,9 @@ internal fun DatabaseTemplateMenu(
     onDismiss: () -> Unit
 ) {
     val templates by remember(editor) { editor.databaseTemplates }.collectAsState(initial = emptyList())
-    val defaultTemplateId = block.defaultTemplateId?.takeIf { templateId -> templates.any { it.noteId == templateId } }
+    val savedDefaultTemplateId = block.defaultTemplateId
+    val defaultTemplateStillExists = templates.any { it.noteId == savedDefaultTemplateId }
+    val defaultTemplateId = if (defaultTemplateStillExists) savedDefaultTemplateId else null
     var searchQuery by remember(expanded) { mutableStateOf("") }
     val noteTitleNames = rememberNoteTitleNames()
     val matchingTemplates = templates.filter { templateLabel(it, noteTitleNames).contains(searchQuery.trim(), ignoreCase = true) }
@@ -120,7 +138,7 @@ internal fun DatabaseTemplateMenu(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = stringResource(Res.string.database_search_templates_with_dots),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                    modifier = Modifier.fillMaxWidth().padding(vertical = TemplateSearchVerticalPadding)
                 )
             }
             templateChoices()
@@ -136,8 +154,10 @@ internal fun DatabaseTemplateMenu(
     }
 }
 
+/** Returns a template's title as shown, translating a saved default name. */
 private fun templateLabel(template: NoteMetadataEntity, noteTitleNames: NoteTitleNames): String = noteTitleNames.shown(template.title)
 
+/** Shows one template row with its repeat and default marks, and opens its actions: use, set default, repeat, edit and delete. */
 @Composable
 private fun DatabaseTemplateOption(
     label: String,
@@ -163,7 +183,7 @@ private fun DatabaseTemplateOption(
                                 painter = painterResource(Res.drawable.refresh_cw),
                                 contentDescription = repeat.summary(LocalUsesTwentyFourHourClock.current),
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(end = 10.dp).size(14.dp)
+                                modifier = Modifier.padding(end = TemplateMarkGap).size(RepeatMarkSize)
                             )
                         }
                         if (isDefault) {
@@ -171,19 +191,19 @@ private fun DatabaseTemplateOption(
                                 text = stringResource(Res.string.database_template_default),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(end = 10.dp)
+                                modifier = Modifier.padding(end = TemplateMarkGap)
                             )
                         }
                         IconTooltip(text = stringResource(Res.string.database_template_options)) {
                             Icon(
                                 painter = painterResource(Res.drawable.ellipsis),
                                 contentDescription = stringResource(Res.string.database_named_template_options, label),
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = OptionsIconAlpha),
                                 modifier = Modifier
                                     .clip(CircleShape)
                                     .clickable(onClick = openLayer)
-                                    .padding(4.dp)
-                                    .size(16.dp)
+                                    .padding(OptionsIconPadding)
+                                    .size(OptionsIconSize)
                             )
                         }
                     }
@@ -207,7 +227,7 @@ private fun DatabaseTemplateOption(
                         icon = { DatabaseOptionIcon(Res.drawable.refresh_cw) },
                         trailing = {
                             Text(
-                                text = repeat?.summary(LocalUsesTwentyFourHourClock.current) ?: stringResource(Res.string.common_off),
+                                text = if (repeat == null) stringResource(Res.string.common_off) else repeat.summary(LocalUsesTwentyFourHourClock.current),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.outline,
                                 maxLines = 1

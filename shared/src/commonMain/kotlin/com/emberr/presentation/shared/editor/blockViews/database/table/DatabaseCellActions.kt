@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// A database table cell's actions menu, opened by right-click or long-press: insert, move and style, and the Insert column option.
+package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,6 +50,18 @@ import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import com.emberr.presentation.shared.components.drag.waitForReleaseOrMove
 import com.emberr.presentation.shared.editor.blockViews.opensMenuOnRightClick
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseStyleChoices
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseStyleOptions
+import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
+import com.emberr.presentation.shared.editor.blockViews.database.MaximumColumnWidth
+import com.emberr.presentation.shared.editor.blockViews.database.MinimumColumnWidth
+import com.emberr.presentation.shared.editor.blockViews.database.databaseBackgroundColorFor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_left
@@ -88,6 +101,9 @@ import emberr.shared.generated.resources.editor_table_style
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.StringResource
 
+private val ColumnWidthSliderHorizontalPadding = 16.dp
+
+/** Wraps a table cell so a long press or right-click opens its row and column actions in a menu. */
 @Composable
 internal fun DatabaseCellWithActions(
     block: DatabaseBlock,
@@ -200,19 +216,24 @@ internal fun DatabaseCellWithActions(
     }
 }
 
+/** A bottom sheet a phone cell menu can open after it closes. */
 private sealed interface DatabaseCellSheet {
+    /** The add-column picker, inserting before [beforeColumn], or at the end when it is null. */
     class AddColumn(val beforeColumn: DatabaseColumnTarget?) : DatabaseCellSheet
+    /** The style picker for the cell, row or column in [target]. */
     class Style(val target: DatabaseStyleTarget) : DatabaseCellSheet
 }
 
+/** The submenus of the phone cell menu: Insert, Move and Style. */
 private enum class DatabaseCellSubmenu { INSERT, MOVE, STYLE }
 
+/** Works out a cell's neighbors: the rows above and below and the columns to each side, for insert and move actions. */
 private class DatabaseCellPlaces(block: DatabaseBlock, rowNoteId: String, column: DatabaseColumnTarget, shownRowIds: List<String>) {
     val view = block.activeView()
     val canPlaceRows = view.sorts.isEmpty()
     private val rowPosition = shownRowIds.indexOf(rowNoteId)
-    val rowAbove = shownRowIds.getOrNull(rowPosition - 1).takeIf { canPlaceRows }
-    val rowBelow = shownRowIds.getOrNull(rowPosition + 1).takeIf { canPlaceRows }
+    val rowAbove = if (canPlaceRows) shownRowIds.getOrNull(rowPosition - 1) else null
+    val rowBelow = if (canPlaceRows) shownRowIds.getOrNull(rowPosition + 1) else null
     val isPropertyColumn = column != DatabaseColumnTarget.NotesTitle
     private val visibleColumns = block.visibleColumnsInTableOrder()
     private val columnPosition = visibleColumns.indexOf(column)
@@ -222,6 +243,7 @@ private class DatabaseCellPlaces(block: DatabaseBlock, rowNoteId: String, column
     val canMoveSomething = rowAbove != null || rowBelow != null || columnToTheLeft != null || columnToTheRight != null
 }
 
+/** Shows the phone cell menu: select row, Insert, Move and Style submenus, column width, duplicate and delete. */
 @Composable
 private fun DatabaseCellActionsMobileMenu(
     anchor: MobileMenuAnchor,
@@ -240,6 +262,7 @@ private fun DatabaseCellActionsMobileMenu(
     onDismiss: () -> Unit
 ) {
     var openSubmenu by remember(expanded) { mutableStateOf<DatabaseCellSubmenu?>(null) }
+    /** Closes the menu, then runs [action]. */
     fun closeMenuAnd(action: () -> Unit) {
         onDismiss()
         action()
@@ -343,7 +366,7 @@ private fun DatabaseCellActionsMobileMenu(
             widthRange = MinimumColumnWidth..MaximumColumnWidth,
             onWidthDragged = onWidthDragged,
             onWidthChosen = onWidthChosen,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = ColumnWidthSliderHorizontalPadding)
         )
         EmberrMobileMenuDivider()
         DatabaseMenuOption(
@@ -374,6 +397,7 @@ private fun DatabaseCellActionsMobileMenu(
     }
 }
 
+/** Shows the sheet a phone cell menu opened: the add-column picker or a style picker. */
 @Composable
 private fun DatabaseCellActionSheet(
     sheet: DatabaseCellSheet,
@@ -414,12 +438,14 @@ private fun DatabaseCellActionSheet(
     }
 }
 
+/** Returns the sheet title for styling a cell, a row or a column. */
 private fun DatabaseStyleTarget.label(): StringResource = when (this) {
     DatabaseStyleTarget.CELL -> Res.string.database_style_cell
     DatabaseStyleTarget.ROW -> Res.string.database_style_row
     DatabaseStyleTarget.COLUMN -> Res.string.database_style_column
 }
 
+/** Calls [onLongPress] when a cell is held still, skipping right-clicks and touches while typing in the cell. */
 private suspend fun PointerInputScope.detectCellLongPress(isTypingInCell: () -> Boolean, onLongPress: () -> Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -441,6 +467,7 @@ private suspend fun PointerInputScope.detectCellLongPress(isTypingInCell: () -> 
     }
 }
 
+/** Shows the desktop cell menu: select row, insert and move rows and columns, duplicate, delete row and remove column. */
 @Composable
 private fun DatabaseCellActionsMenu(
     expanded: Boolean,
@@ -550,6 +577,7 @@ private fun DatabaseCellActionsMenu(
     }
 }
 
+/** Shows an insert-column row that opens the add-column picker, placing the new column before [beforeColumn]. */
 @Composable
 internal fun DatabaseInsertColumnOption(
     label: String,

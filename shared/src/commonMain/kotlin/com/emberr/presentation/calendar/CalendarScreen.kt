@@ -154,7 +154,6 @@ import kotlinx.datetime.DayOfWeek
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 import kotlinx.datetime.toLocalDateTime
@@ -167,7 +166,7 @@ import com.emberr.domain.util.time.formatHourLabel
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import com.emberr.domain.util.time.daysOfWeekStartingFrom
-import com.emberr.domain.util.time.daysSinceStartOfWeek
+import com.emberr.domain.util.time.monthGridDates
 import com.emberr.domain.util.time.startOfWeek
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
@@ -1705,16 +1704,6 @@ private fun MultiDayGridContent(
     }
 }
 
-private fun buildMonthGridDates(anchorMonth: LocalDate, firstDayOfWeek: DayOfWeek): List<LocalDate> {
-    val firstOfMonth = LocalDate(anchorMonth.year, anchorMonth.month, 1)
-    val leadingBlanks = daysSinceStartOfWeek(firstOfMonth.dayOfWeek, firstDayOfWeek)
-    val gridStart = firstOfMonth.startOfWeek(firstDayOfWeek)
-    val nextMonthFirst = firstOfMonth.plus(1, DateTimeUnit.MONTH)
-    val daysInMonth = firstOfMonth.daysUntil(nextMonthFirst)
-    val totalCells = ((leadingBlanks + daysInMonth + 6) / 7) * 7
-    return (0 until totalCells).map { offset -> gridStart.plus(offset.toLong(), DateTimeUnit.DAY) }
-}
-
 @Composable
 private fun MonthView(
     selectedDate: LocalDate,
@@ -1833,6 +1822,7 @@ private fun MonthGrid(
 
 private fun monthKey(date: LocalDate): String = "${date.year}-${date.month.number}"
 
+/** Shows the month view's grid of days with the events and to-dos on each day. */
 @Composable
 private fun MonthGridContent(
     selectedDate: LocalDate,
@@ -1843,7 +1833,7 @@ private fun MonthGridContent(
     val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val firstDayOfWeek = LocalFirstDayOfWeek.current
     val gridDates = remember(selectedDate.year, selectedDate.month, firstDayOfWeek) {
-        buildMonthGridDates(selectedDate, firstDayOfWeek)
+        monthGridDates(selectedDate, firstDayOfWeek)
     }
     val yearMonth = remember(selectedDate.year, selectedDate.month) {
         "${selectedDate.year}-${selectedDate.month.number.toString().padStart(2, '0')}"

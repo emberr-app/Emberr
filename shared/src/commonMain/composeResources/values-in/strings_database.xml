@@ -54,6 +54,8 @@
     <string name="database_view_type_table">Tabel</string>
     <string name="database_view_type_gallery">Galeri</string>
     <string name="database_view_type_board">Papan</string>
+    <string name="database_view_type_list">Daftar</string>
+    <string name="database_view_type_calendar">Kalender</string>
     <string name="database_date_grouping_day">Hari</string>
     <string name="database_date_grouping_week">Minggu</string>
     <string name="database_date_grouping_month">Bulan</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">Hitung</string>
     <string name="database_remove_calculation">Hapus perhitungan</string>
     <string name="database_calculation_none">Tidak ada</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="other">%1$d hari</item>
     </plurals>
@@ -268,4 +271,15 @@
         <item quantity="other">%1$d dari %2$d baris</item>
     </plurals>
     <string name="database_new">Baru</string>
+    <string name="database_group_by_none">Tidak ada</string>
+    <string name="database_calendar_date_property">Properti tanggal</string>
+    <string name="database_calendar_by_date_property">Menurut %1$s</string>
+    <string name="database_calendar_needs_date_column">Tambahkan kolom tanggal untuk menempatkan baris di kalender ini.</string>
+    <string name="database_calendar_today">Hari ini</string>
+    <string name="database_calendar_previous_month">Bulan sebelumnya</string>
+    <string name="database_calendar_next_month">Bulan berikutnya</string>
+    <string name="database_calendar_without_date_title">Tanpa tanggal</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="other">%1$d tanpa tanggal</item>
+    </plurals>
 </resources>
