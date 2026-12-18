@@ -1,3 +1,4 @@
+// Translated names for database option values: view types, filters, dates, calculations and card sizes, and the row count.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.runtime.Composable
@@ -99,11 +100,16 @@ import emberr.shared.generated.resources.database_repeat_frequency_daily
 import emberr.shared.generated.resources.database_repeat_frequency_monthly
 import emberr.shared.generated.resources.database_repeat_frequency_weekdays
 import emberr.shared.generated.resources.database_repeat_frequency_weekly
+import emberr.shared.generated.resources.database_row_count
 import emberr.shared.generated.resources.database_view_type_board
+import emberr.shared.generated.resources.database_view_type_calendar
+import emberr.shared.generated.resources.database_view_type_list
 import emberr.shared.generated.resources.database_view_type_gallery
 import emberr.shared.generated.resources.database_view_type_table
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Returns the translated name of a filter condition, such as "contains". */
 @Composable
 fun DatabaseFilterCondition.displayName(): String = stringResource(
     when (this) {
@@ -125,6 +131,7 @@ fun DatabaseFilterCondition.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of a date relative to today, such as "Tomorrow". */
 @Composable
 fun DatabaseRelativeDate.displayName(): String = stringResource(
     when (this) {
@@ -138,6 +145,7 @@ fun DatabaseRelativeDate.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of a date range, such as "This week". */
 @Composable
 fun DatabaseDateRange.displayName(): String = stringResource(
     when (this) {
@@ -151,15 +159,19 @@ fun DatabaseDateRange.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of a view type, as shown in menus and for views with a saved default name. */
 @Composable
 fun DatabaseViewType.displayName(): String = stringResource(
     when (this) {
         DatabaseViewType.TABLE -> Res.string.database_view_type_table
         DatabaseViewType.GALLERY -> Res.string.database_view_type_gallery
         DatabaseViewType.BOARD -> Res.string.database_view_type_board
+        DatabaseViewType.LIST -> Res.string.database_view_type_list
+        DatabaseViewType.CALENDAR -> Res.string.database_view_type_calendar
     }
 )
 
+/** Returns the translated name of a date grouping step: day, week, month or year. */
 @Composable
 fun DatabaseDateGrouping.displayName(): String = stringResource(
     when (this) {
@@ -170,6 +182,7 @@ fun DatabaseDateGrouping.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of a card size: small, medium or large. */
 @Composable
 fun DatabaseCardSize.displayName(): String = stringResource(
     when (this) {
@@ -179,6 +192,7 @@ fun DatabaseCardSize.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated heading of a group in the calculation menu: Count, Percent or More options. */
 @Composable
 fun DatabaseCalculationGroup.displayName(): String = stringResource(
     when (this) {
@@ -188,6 +202,7 @@ fun DatabaseCalculationGroup.displayName(): String = stringResource(
     }
 )
 
+/** Returns the full translated name of a calculation, as listed in the calculation menu. */
 @Composable
 fun DatabaseCalculation.displayName(): String = stringResource(
     when (this) {
@@ -211,6 +226,7 @@ fun DatabaseCalculation.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of what a color rule paints: the whole row or one cell. */
 @Composable
 fun DatabaseColorRuleTarget.displayName(): String = stringResource(
     when (this) {
@@ -219,6 +235,7 @@ fun DatabaseColorRuleTarget.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of how often a template repeats, such as "Every weekday". */
 @Composable
 fun DatabaseRepeatFrequency.displayName(): String = stringResource(
     when (this) {
@@ -229,6 +246,7 @@ fun DatabaseRepeatFrequency.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of a number style, such as plain, percent or a currency. */
 @Composable
 fun DatabaseNumberStyle.displayName(): String = stringResource(
     when (this) {
@@ -243,6 +261,7 @@ fun DatabaseNumberStyle.displayName(): String = stringResource(
     }
 )
 
+/** Returns the translated name of how a number is drawn: as text, a bar or a ring. */
 @Composable
 fun DatabaseNumberDisplay.displayName(): String = stringResource(
     when (this) {
@@ -252,6 +271,7 @@ fun DatabaseNumberDisplay.displayName(): String = stringResource(
     }
 )
 
+/** Returns the short translated name of a calculation, shown before its result, such as "Sum". */
 @Composable
 fun DatabaseCalculation.shortDisplayName(): String = stringResource(
     when (this) {
@@ -275,6 +295,7 @@ fun DatabaseCalculation.shortDisplayName(): String = stringResource(
     }
 )
 
+/** Returns the name shown for a column: "Notes" for the title column, or the property's translated or custom name. */
 @Composable
 fun DatabaseBlock.displayLabelOf(column: DatabaseColumnTarget): String = when (column) {
     DatabaseColumnTarget.NotesTitle -> stringResource(Res.string.database_column_notes)
@@ -282,6 +303,11 @@ fun DatabaseBlock.displayLabelOf(column: DatabaseColumnTarget): String = when (c
     is DatabaseColumnTarget.CustomProperty -> labelOf(column)
 }
 
+/** Returns "N rows" in the user's language, with the plural form for [rowCount]. */
+@Composable
+internal fun rowCountText(rowCount: Int): String = pluralStringResource(Res.plurals.database_row_count, rowCount, rowCount)
+
+/** Returns the view's name as shown, translating a saved default name and falling back to its view type. */
 @Composable
 fun DatabaseView.shownName(): String =
     if (name.isBlank()) type.displayName() else shownViewName(name, DatabaseViewType.entries.associate { it.label to it.displayName() })

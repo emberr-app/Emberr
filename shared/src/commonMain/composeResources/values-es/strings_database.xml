@@ -54,6 +54,8 @@
     <string name="database_view_type_table">Tabla</string>
     <string name="database_view_type_gallery">Galería</string>
     <string name="database_view_type_board">Tablero</string>
+    <string name="database_view_type_list">Lista</string>
+    <string name="database_view_type_calendar">Calendario</string>
     <string name="database_date_grouping_day">Día</string>
     <string name="database_date_grouping_week">Semana</string>
     <string name="database_date_grouping_month">Mes</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">Calcular</string>
     <string name="database_remove_calculation">Quitar cálculo</string>
     <string name="database_calculation_none">Ninguno</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>
@@ -276,4 +279,16 @@
         <item quantity="other">%1$d de %2$d filas</item>
     </plurals>
     <string name="database_new">Nuevo</string>
+    <string name="database_group_by_none">Ninguno</string>
+    <string name="database_calendar_date_property">Propiedad de fecha</string>
+    <string name="database_calendar_by_date_property">Por %1$s</string>
+    <string name="database_calendar_needs_date_column">Añade una columna de fecha para mostrar las filas en este calendario.</string>
+    <string name="database_calendar_today">Hoy</string>
+    <string name="database_calendar_previous_month">Mes anterior</string>
+    <string name="database_calendar_next_month">Mes siguiente</string>
+    <string name="database_calendar_without_date_title">Sin fecha</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="one">%1$d sin fecha</item>
+        <item quantity="other">%1$d sin fecha</item>
+    </plurals>
 </resources>

@@ -54,6 +54,8 @@
     <string name="database_view_type_table">Tablo</string>
     <string name="database_view_type_gallery">Galeri</string>
     <string name="database_view_type_board">Pano</string>
+    <string name="database_view_type_list">Liste</string>
+    <string name="database_view_type_calendar">Takvim</string>
     <string name="database_date_grouping_day">Gün</string>
     <string name="database_date_grouping_week">Hafta</string>
     <string name="database_date_grouping_month">Ay</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">Hesapla</string>
     <string name="database_remove_calculation">Hesaplamayı kaldır</string>
     <string name="database_calculation_none">Yok</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>
@@ -276,4 +279,16 @@
         <item quantity="other">%1$d / %2$d satır</item>
     </plurals>
     <string name="database_new">Yeni</string>
+    <string name="database_group_by_none">Yok</string>
+    <string name="database_calendar_date_property">Tarih özelliği</string>
+    <string name="database_calendar_by_date_property">Tarih: %1$s</string>
+    <string name="database_calendar_needs_date_column">Satırları bu takvimde göstermek için bir tarih sütunu ekleyin.</string>
+    <string name="database_calendar_today">Bugün</string>
+    <string name="database_calendar_previous_month">Önceki ay</string>
+    <string name="database_calendar_next_month">Sonraki ay</string>
+    <string name="database_calendar_without_date_title">Tarihsiz</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="one">%1$d tarihsiz</item>
+        <item quantity="other">%1$d tarihsiz</item>
+    </plurals>
 </resources>

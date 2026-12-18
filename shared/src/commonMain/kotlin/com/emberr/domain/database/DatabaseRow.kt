@@ -1,3 +1,4 @@
+// One row of a database block as views show it: its note, title, cells and formula results.
 package com.emberr.domain.database
 
 import androidx.compose.runtime.Immutable
@@ -25,6 +26,12 @@ data class DatabaseRow(
         cell(column)?.personNoteIds.orEmpty().filter { it in personNamesById }
 
     fun formulaResult(column: DatabaseColumnTarget): FormulaValue? = formulaResults[column]
+}
+
+/** Returns the row whose note id is [noteId], or null when there is no id or no such row. */
+fun List<DatabaseRow>.rowWithId(noteId: String?): DatabaseRow? {
+    if (noteId == null) return null
+    return firstOrNull { row -> row.noteId == noteId }
 }
 
 fun buildDatabaseRow(

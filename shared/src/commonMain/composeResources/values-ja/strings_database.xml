@@ -54,6 +54,8 @@
     <string name="database_view_type_table">表</string>
     <string name="database_view_type_gallery">ギャラリー</string>
     <string name="database_view_type_board">ボード</string>
+    <string name="database_view_type_list">リスト</string>
+    <string name="database_view_type_calendar">カレンダー</string>
     <string name="database_date_grouping_day">日</string>
     <string name="database_date_grouping_week">週</string>
     <string name="database_date_grouping_month">月</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">計算</string>
     <string name="database_remove_calculation">計算を削除</string>
     <string name="database_calculation_none">なし</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="other">%1$d日</item>
     </plurals>
@@ -268,4 +271,15 @@
         <item quantity="other">%1$d / %2$d行</item>
     </plurals>
     <string name="database_new">新規</string>
+    <string name="database_group_by_none">なし</string>
+    <string name="database_calendar_date_property">日付プロパティ</string>
+    <string name="database_calendar_by_date_property">%1$s 基準</string>
+    <string name="database_calendar_needs_date_column">このカレンダーに行を表示するには、日付の列を追加してください。</string>
+    <string name="database_calendar_today">今日</string>
+    <string name="database_calendar_previous_month">前の月</string>
+    <string name="database_calendar_next_month">次の月</string>
+    <string name="database_calendar_without_date_title">日付なし</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="other">日付なし %1$d 件</item>
+    </plurals>
 </resources>

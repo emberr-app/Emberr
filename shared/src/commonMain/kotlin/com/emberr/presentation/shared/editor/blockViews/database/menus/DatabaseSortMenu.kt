@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The database Sort menu: the active view's sorts and their directions, and the column list that Sort and Filter pick from.
+package com.emberr.presentation.shared.editor.blockViews.database.menus
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,16 @@ import com.emberr.domain.database.activeView
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseSort
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuRowInset
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.iconOf
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_up
@@ -37,6 +48,13 @@ import emberr.shared.generated.resources.database_sort_descending
 import emberr.shared.generated.resources.database_sort_order
 import org.jetbrains.compose.resources.stringResource
 
+private val SortEditorVerticalPadding = 6.dp
+private val SortPickerGap = 8.dp
+private const val RemoveIconAlpha = 0.6f
+private val RemoveIconPadding = 4.dp
+private val RemoveIconSize = 14.dp
+
+/** Shows the Sort menu: a column list to start the first sort, or the active view's sorts with ways to add and clear them. */
 @Composable
 internal fun DatabaseSortMenu(
     expanded: Boolean,
@@ -49,6 +67,7 @@ internal fun DatabaseSortMenu(
     val columnTargets = listOf<DatabaseColumnTarget>(DatabaseColumnTarget.NotesTitle) + block.columns
     val unsortedColumns = columnTargets.filter { target -> sorts.none { it.target == target } }
 
+    /** Saves [newSorts] as the active view's sorts. */
     fun setSorts(newSorts: List<DatabaseSort>) = editor.setSorts(block.id, view.id, newSorts)
 
     DatabaseMenu(expanded = expanded, title = stringResource(Res.string.database_sort), onDismiss = onDismiss) { _ ->
@@ -72,6 +91,7 @@ internal fun DatabaseSortMenu(
     }
 }
 
+/** Lists the view's sorts, each editable and removable, then Add sort and Remove all sorts. */
 @Composable
 private fun DatabaseActiveSorts(
     block: DatabaseBlock,
@@ -118,6 +138,7 @@ private fun DatabaseActiveSorts(
     )
 }
 
+/** Shows one sort: its column picker, its direction picker and a remove button. */
 @Composable
 private fun DatabaseSortEditor(
     block: DatabaseBlock,
@@ -127,7 +148,7 @@ private fun DatabaseSortEditor(
     onRemove: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuRowInset, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuRowInset, vertical = SortEditorVerticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DatabaseMenuLayer(
@@ -142,7 +163,7 @@ private fun DatabaseSortEditor(
                 onPick = { target -> closeLayerAnd { onChange(sort.copy(target = target)) } }
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(SortPickerGap))
         DatabaseMenuLayer(
             title = stringResource(Res.string.database_sort_order),
             anchor = { openLayer ->
@@ -171,17 +192,18 @@ private fun DatabaseSortEditor(
             Icon(
                 painter = painterResource(Res.drawable.x),
                 contentDescription = stringResource(Res.string.database_remove_sort),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = RemoveIconAlpha),
                 modifier = Modifier
                     .clip(CircleShape)
                     .clickable(onClick = onRemove)
-                    .padding(4.dp)
-                    .size(14.dp)
+                    .padding(RemoveIconPadding)
+                    .size(RemoveIconSize)
             )
         }
     }
 }
 
+/** Lists [columns] with their icons, ticking [selectedColumn] when one is given. */
 @Composable
 internal fun DatabaseColumnChoices(
     block: DatabaseBlock,
@@ -192,7 +214,7 @@ internal fun DatabaseColumnChoices(
     columns.forEach { target ->
         DatabaseMenuOption(
             label = block.displayLabelOf(target),
-            isSelected = selectedColumn?.let { target == it },
+            isSelected = if (selectedColumn == null) null else target == selectedColumn,
             icon = { DatabaseOptionIcon(block.iconOf(target)) },
             onClick = { onPick(target) }
         )

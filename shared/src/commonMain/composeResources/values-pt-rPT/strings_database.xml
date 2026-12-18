@@ -48,4 +48,5 @@
     <string name="database_missing">Esta base de dados foi eliminada ou ainda não foi sincronizada com este dispositivo.</string>
     <string name="database_settings">Definições</string>
     <string name="database_search_this_database">Pesquisar nesta base de dados</string>
+    <string name="database_calendar_needs_date_column">Adiciona uma coluna de data para mostrar as linhas neste calendário.</string>
 </resources>

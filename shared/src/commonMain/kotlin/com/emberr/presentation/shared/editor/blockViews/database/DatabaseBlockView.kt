@@ -1,3 +1,4 @@
+// The database block in the editor: its view tabs, header, search and the active Table, Gallery, Board, List or Calendar view.
 @file:OptIn(ExperimentalFoundationApi::class)
 
 package com.emberr.presentation.shared.editor.blockViews.database
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,7 +31,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -53,10 +54,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.emberr.presentation.shared.components.visuals.drawEdgesInside
-import com.emberr.presentation.shared.components.visuals.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
+import com.emberr.presentation.shared.components.visuals.wholePixelWidth
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -87,6 +87,7 @@ import com.emberr.domain.database.activeView
 import com.emberr.domain.database.applyFiltersAndSort
 import com.emberr.domain.database.frozenColumns
 import com.emberr.domain.database.inManualOrder
+import com.emberr.domain.database.listGroupColumn
 import com.emberr.domain.database.loadedRows
 import com.emberr.domain.database.matchingSearch
 import com.emberr.domain.database.visibleColumns
@@ -104,6 +105,22 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.layout.horizontalScrollFromBackAndForwardButtons
 import com.emberr.presentation.shared.editor.GlobalEditorState
+import com.emberr.presentation.shared.editor.blockViews.database.board.DatabaseBoard
+import com.emberr.presentation.shared.editor.blockViews.database.calendar.DatabaseCalendar
+import com.emberr.presentation.shared.editor.blockViews.database.list.DatabaseList
+import com.emberr.presentation.shared.editor.blockViews.database.gallery.DatabaseGallery
+import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseFilterMenu
+import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseSettingsMenu
+import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseSortMenu
+import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseTemplateMenu
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseCalculationRow
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseColumnDragState
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseHeaderRow
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseRowItem
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseRowSelection
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseSelectionBar
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseSelectionColumnWidth
+import com.emberr.presentation.shared.editor.blockViews.database.table.columnDropLine
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
 import com.emberr.ui.theme.LocalEmberrFontStyle
@@ -146,6 +163,7 @@ internal val DatabaseCellMinHeight = 44.dp
 internal val DatabaseGutterWidth = 44.dp
 internal val DatabaseCellHorizontalPadding = 12.dp
 internal val DatabaseCellVerticalPadding = 9.dp
+internal val DatabaseTableBorderWidth = 0.8.dp
 private val DatabaseOutlineRoomOnDesktop = 1.dp
 internal val DatabaseSidePadding = if (isDesktopPlatform) DatabaseOutlineRoomOnDesktop else 18.dp
 internal val DatabaseVerticalPadding = 12.dp
@@ -156,24 +174,57 @@ private val HeaderButtonGap = 6.dp
 internal val HeaderButtonInnerPadding = 8.dp
 private const val NotesColumnDefaultWidth = 240
 private const val PropertyColumnDefaultWidth = 180
+private val DatabaseTitleFontSize = if (isDesktopPlatform) 24.sp else 20.sp
+private val SmallButtonShape = RoundedCornerShape(8.dp)
+private val TitleRowBottomGap = 12.dp
+private val ViewTabsBottomGap = 12.dp
+private val HeaderButtonsBottomGap = 16.dp
+private val SearchFieldBottomGap = 16.dp
+private val SelectionBarBottomGap = 8.dp
+private val LoadMoreVerticalPadding = 2.dp
+private val TableScrollbarTopPadding = 4.dp
+private val SearchFieldCornerRadius = 12.dp
+private val SearchFieldHorizontalPadding = 10.dp
+private val SearchFieldVerticalPadding = 6.dp
+private val SearchIconSize = 16.dp
+private val SearchIconGap = 8.dp
+private const val SearchCloseIconAlpha = 0.6f
+private val SearchCloseIconPadding = 4.dp
+private val SearchCloseIconSize = 14.dp
+private val HeaderButtonVerticalPadding = 6.dp
+private val HeaderButtonLabelGap = 6.dp
+private val MobileHeaderIconSize = 18.dp
+private val NewButtonPlusHorizontalPadding = 7.dp
+private val NewButtonPlusVerticalPadding = 5.dp
+private val NewButtonPlusIconSize = 18.dp
+private val NewButtonArrowStartPadding = 5.dp
+private val NewButtonArrowEndPadding = 4.dp
+private val NewButtonArrowTopPadding = 6.dp
+private val NewButtonArrowIconSize = 22.dp
+private val LoadMoreTopPadding = 6.dp
+private val RowCountTopPadding = 6.dp
+private val RowCountEndPadding = 8.dp
+private val AddRowButtonTopPadding = 6.dp
+private val AddRowButtonHorizontalPadding = 8.dp
+private val AddRowButtonVerticalPadding = 7.dp
+private val AddRowButtonIconSize = 16.dp
+private val AddRowButtonIconGap = 7.dp
 
+/** Returns a new column's starting width: wider for the Notes title column than for property columns. */
 internal fun defaultColumnWidth(target: DatabaseColumnTarget): Int =
     if (target == DatabaseColumnTarget.NotesTitle) NotesColumnDefaultWidth else PropertyColumnDefaultWidth
 
-internal fun Modifier.databaseCellLines(color: Color): Modifier = drawBehind {
-    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), right = true, bottom = true)
+/** Draws a table cell's line on its right, and below it unless it is in the table's last row. */
+internal fun Modifier.databaseCellLines(color: Color, drawsBottomLine: Boolean = true): Modifier = drawBehind {
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), right = true, bottom = drawsBottomLine)
 }
 
-internal fun Modifier.databaseGutterLines(color: Color): Modifier = drawBehind {
-    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), bottom = true)
+/** Draws the line below a cell of the gutter column, unless it is in the table's last row. */
+internal fun Modifier.databaseGutterLines(color: Color, drawsBottomLine: Boolean = true): Modifier = drawBehind {
+    drawEdgesInside(color, wholePixelLineWidth(DatabaseTableBorderWidth), bottom = drawsBottomLine)
 }
 
-private fun Modifier.databaseTableOutline(color: Color, drawsBottomLine: Boolean): Modifier = drawBehind {
-    val lineWidth = wholePixelLineWidth(DatabaseTableBorderWidth)
-    drawTopAndSidesOutside(color, lineWidth)
-    drawEdgesInside(color, lineWidth, bottom = drawsBottomLine)
-}
-
+/** Shows a database block: its view tabs, header buttons, search, and the rows in the active view. */
 @Composable
 fun DatabaseBlockView(
     block: DatabaseBlock,
@@ -189,6 +240,7 @@ fun DatabaseBlockView(
     val savedRows by remember(block.databaseId) { editor.rowsOf(block.databaseId) }.collectAsState()
     val pinnableContainer = LocalPinnableContainer.current
 
+    // Keeps the block composed while it scrolls off screen, so its state survives, and lets go when it leaves.
     DisposableEffect(pinnableContainer) {
         val keepComposedWhileOffScreen = pinnableContainer?.pin()
         onDispose { keepComposedWhileOffScreen?.release() }
@@ -225,6 +277,7 @@ fun DatabaseBlockView(
     }
 }
 
+/** Shows a loaded database block: its title, header buttons, search and the active view's rows. */
 @Composable
 private fun DatabaseBlockContent(
     block: DatabaseBlock,
@@ -250,7 +303,6 @@ private fun DatabaseBlockContent(
     val columnDragState = remember { DatabaseColumnDragState() }
     var tableViewportWidth by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
-    val tableBorderColor = tableGridLineColor
     val tableLayoutStore = koinInject<DeviceTableLayoutStore>()
     val deviceLayout = rememberDeviceTableLayout(block.id)
     val liveColumnWidths = remember(block.columnWidths, deviceLayout.columnWidths) { mutableStateMapOf<String, Int>() }
@@ -263,14 +315,22 @@ private fun DatabaseBlockContent(
     KmpBackHandler(enabled = rowSelection.isSelecting) { rowSelection.stopSelecting() }
     val newRowIds = remember(block.databaseId) { mutableStateListOf<String>() }
 
+    /** Returns a column's saved width: this device's own width first, then the note's on desktop, then the default. */
     fun savedColumnWidth(target: DatabaseColumnTarget): Int {
         val widthSavedInTheNote = if (isDesktopPlatform) block.columnWidths[target.columnKey] else null
-        return deviceLayout.columnWidths[target.columnKey] ?: widthSavedInTheNote ?: defaultColumnWidth(target)
+        val widthSavedOnThisDevice = deviceLayout.columnWidths[target.columnKey]
+        return when {
+            widthSavedOnThisDevice != null -> widthSavedOnThisDevice
+            widthSavedInTheNote != null -> widthSavedInTheNote
+            else -> defaultColumnWidth(target)
+        }
     }
 
+    /** Returns a column's width, using the width it is being dragged to while a resize is in progress. */
     fun columnWidth(target: DatabaseColumnTarget): Int =
         liveColumnWidths[target.columnKey] ?: savedColumnWidth(target)
 
+    /** Saves the width a column was resized to on this device, or drops the live width when it did not change. */
     fun chooseColumnWidth(target: DatabaseColumnTarget, width: Int) {
         if (width == savedColumnWidth(target)) {
             liveColumnWidths.remove(target.columnKey)
@@ -287,6 +347,7 @@ private fun DatabaseBlockContent(
     val blocksEdits = inSelectionMode || block.isLocked
     val rowCountCaption = if (block.showsRowCount) rowCountLabel(shownRowCount = visibleRows.size, totalRowCount = rows.size) else null
 
+    // Scrolls the table sideways while a dragged column is near its left or right edge.
     LaunchedEffect(columnDragState.isDragging) {
         if (!columnDragState.isDragging) return@LaunchedEffect
         val tableStartPx = with(density) { DatabaseSidePadding.toPx() }
@@ -295,15 +356,17 @@ private fun DatabaseBlockContent(
         while (true) {
             withFrameNanos { }
             val pointerInViewport = columnDragState.pointerX + tableStartPx - scrollState.value
-            val step = columnAutoScrollStep(pointerInViewport, tableViewportWidth.toFloat(), edgeWidthPx, maxStepPx)
+            val step = edgeAutoScrollStep(pointerInViewport, tableViewportWidth.toFloat(), edgeWidthPx, maxStepPx)
             if (step != 0f) columnDragState.pointerX += scrollState.scrollBy(step)
         }
     }
 
+    // Stops selecting rows when the view changes or the database is locked.
     LaunchedEffect(activeView.id, block.isLocked) {
         rowSelection.stopSelecting()
     }
 
+    // Clears the search and keeps a newly added row shown, even when the filters would hide it.
     LaunchedEffect(rowToFocus) {
         val newRowNoteId = rowToFocus ?: return@LaunchedEffect
         isSearchOpen = false
@@ -312,12 +375,14 @@ private fun DatabaseBlockContent(
         rowIdsShownDespiteFilters += newRowNoteId
     }
 
+    // Lets the filters hide new rows again once the user taps outside them.
     LaunchedEffect(block.databaseId, activeView.id, activeView.filters) {
         snapshotFlow { GlobalEditorState.tapsOutsideNewDatabaseRows }
             .drop(1)
             .collect { rowIdsShownDespiteFilters = emptySet() }
     }
 
+    // Opens a newly added row in every view except Table, where its title is typed in place.
     LaunchedEffect(rowToFocus, activeView.type) {
         val newRowNoteId = rowToFocus ?: return@LaunchedEffect
         if (activeView.type == DatabaseViewType.TABLE) return@LaunchedEffect
@@ -330,7 +395,7 @@ private fun DatabaseBlockContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = 12.dp),
+                    .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = TitleRowBottomGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DatabaseTitleField(
@@ -350,14 +415,14 @@ private fun DatabaseBlockContent(
                     runAfterKeyboardCloses = runAfterKeyboardCloses,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = 12.dp)
+                        .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = ViewTabsBottomGap)
                 )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = 16.dp),
+                    .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = HeaderButtonsBottomGap),
                 horizontalArrangement = Arrangement.spacedBy(HeaderButtonGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -462,7 +527,7 @@ private fun DatabaseBlockContent(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = 16.dp)
+                        .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = SearchFieldBottomGap)
                 )
             }
 
@@ -485,18 +550,50 @@ private fun DatabaseBlockContent(
                         },
                         modifier = Modifier.padding(horizontal = DatabaseSidePadding)
                     )
-                    if (galleryRows.size < orderedRows.size) {
-                        LoadMoreButton(
-                            onClick = { loadedRowCount += activeView.loadLimit },
-                            modifier = Modifier.padding(start = DatabaseSidePadding, top = 6.dp)
-                        )
-                    }
-                    DatabaseNewRowLine(
+                    DatabaseLoadMoreAndNewRowLine(
+                        hasMoreRows = galleryRows.size < orderedRows.size,
                         showsNewButton = !blocksEdits,
                         rowCountCaption = rowCountCaption,
-                        onNewRow = { editor.addRow(block.id) },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseSidePadding)
+                        onLoadMore = { loadedRowCount += activeView.loadLimit },
+                        onNewRow = { editor.addRow(block.id) }
                     )
+                }
+                DatabaseViewType.LIST -> {
+                    val listRows = orderedRows.loadedRows(loadedRowCount, newRowIds)
+                    DatabaseList(
+                        block = block,
+                        view = activeView,
+                        rows = listRows,
+                        inSelectionMode = inSelectionMode,
+                        canReorder = activeView.sorts.isEmpty() && !blocksEdits && block.listGroupColumn(activeView) == null,
+                        editor = editor,
+                        onOpenRow = { rowNoteId -> editor.openRow(rowNoteId, onOpenRow) },
+                        onMoveRow = { rowNoteId, nextToRowId, isAfter ->
+                            editor.moveRow(block.id, activeView.id, orderedRows.map { it.noteId }, rowNoteId, nextToRowId, isAfter)
+                        },
+                        modifier = Modifier.padding(horizontal = DatabaseSidePadding)
+                    )
+                    DatabaseLoadMoreAndNewRowLine(
+                        hasMoreRows = listRows.size < orderedRows.size,
+                        showsNewButton = !blocksEdits,
+                        rowCountCaption = rowCountCaption,
+                        onLoadMore = { loadedRowCount += activeView.loadLimit },
+                        onNewRow = { editor.addRow(block.id) }
+                    )
+                }
+                DatabaseViewType.CALENDAR -> {
+                    DatabaseCalendar(
+                        block = block,
+                        view = activeView,
+                        rows = orderedRows,
+                        inSelectionMode = inSelectionMode,
+                        blocksEdits = blocksEdits,
+                        editor = editor,
+                        onOpenRow = { rowNoteId -> editor.openRow(rowNoteId, onOpenRow) },
+                        runAfterKeyboardCloses = runAfterKeyboardCloses,
+                        modifier = Modifier.padding(horizontal = DatabaseSidePadding)
+                    )
+                    DatabaseRowCountLine(rowCountCaption = rowCountCaption)
                 }
                 DatabaseViewType.BOARD -> {
                     DatabaseBoard(
@@ -511,18 +608,12 @@ private fun DatabaseBlockContent(
                         runAfterKeyboardCloses = runAfterKeyboardCloses,
                         modifier = Modifier.padding(horizontal = (DatabaseSidePadding - BoardSidePaddingInset).coerceAtLeast(0.dp))
                     )
-                    if (rowCountCaption != null) {
-                        DatabaseNewRowLine(
-                            showsNewButton = false,
-                            rowCountCaption = rowCountCaption,
-                            onNewRow = {},
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseSidePadding)
-                        )
-                    }
+                    DatabaseRowCountLine(rowCountCaption = rowCountCaption)
                 }
                 DatabaseViewType.TABLE -> {
                     val loadedTableRows = orderedRows.loadedRows(loadedRowCount, newRowIds)
                     val shownRowIds = remember(orderedRows) { orderedRows.map { it.noteId } }
+                    // Drops rows from the selection once they are no longer shown.
                     LaunchedEffect(shownRowIds) {
                         rowSelection.keepOnly(shownRowIds)
                     }
@@ -536,7 +627,7 @@ private fun DatabaseBlockContent(
                             runAfterKeyboardCloses = runAfterKeyboardCloses,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = 8.dp)
+                                .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = SelectionBarBottomGap)
                         )
                     }
                     Box(
@@ -548,73 +639,65 @@ private fun DatabaseBlockContent(
                             .horizontalScroll(scrollState)
                     ) {
                         Column(modifier = Modifier.padding(horizontal = DatabaseSidePadding)) {
-                            Surface(
-                                shape = RectangleShape,
-                                color = Color.Transparent,
-                                modifier = Modifier.databaseTableOutline(
-                                    color = tableBorderColor,
-                                    drawsBottomLine = loadedTableRows.size < orderedRows.size
+                            Column(
+                                modifier = Modifier.columnDropLine(
+                                    dragState = columnDragState,
+                                    columns = block.visibleColumnsInTableOrder(),
+                                    lineColor = MaterialTheme.colorScheme.primary
                                 )
                             ) {
-                                Column(
-                                    modifier = Modifier.columnDropLine(
-                                        dragState = columnDragState,
-                                        columns = block.visibleColumnsInTableOrder(),
-                                        lineColor = MaterialTheme.colorScheme.primary
-                                    )
-                                ) {
-                                    DatabaseHeaderRow(
-                                        block = block,
-                                        rowCount = rows.size,
-                                        inSelectionMode = blocksEdits,
-                                        columnWidth = ::columnWidth,
-                                        onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
-                                        onColumnWidthChosen = ::chooseColumnWidth,
-                                        dragState = columnDragState,
-                                        frozenColumns = frozenColumns,
-                                        tableScrollState = scrollState,
-                                        rowSelection = rowSelection,
-                                        shownRowIds = shownRowIds,
-                                        editor = editor,
-                                        runAfterKeyboardCloses = runAfterKeyboardCloses
-                                    )
-                                    loadedTableRows.forEach { row ->
-                                        key(row.noteId) {
-                                            DatabaseRowItem(
-                                                row = row,
-                                                database = block,
-                                                shownRowIds = shownRowIds,
-                                                rowCount = rows.size,
-                                                columnWidth = ::columnWidth,
-                                                onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
-                                                onColumnWidthChosen = ::chooseColumnWidth,
-                                                showsIcon = activeView.showsIcon,
-                                                wrapsText = activeView::wrapsTextIn,
-                                                frozenColumns = frozenColumns,
-                                                tableScrollState = scrollState,
-                                                rowSelection = rowSelection,
-                                                inSelectionMode = inSelectionMode,
-                                                isLocked = block.isLocked,
-                                                shouldTakeFocus = rowToFocus == row.noteId,
-                                                historyStepsApplied = historyStepsApplied,
-                                                columnDragState = columnDragState,
-                                                editor = editor,
-                                                onOpenRow = onOpenRow,
-                                                runAfterKeyboardCloses = runAfterKeyboardCloses,
-                                                modifier = if (row.noteId in rowIdsShownDespiteFilters) {
-                                                    Modifier.marksPressesAsOnNewRow()
-                                                } else {
-                                                    Modifier
-                                                }
-                                            )
-                                        }
-                                    }
-                                    if (loadedTableRows.size < orderedRows.size) {
-                                        LoadMoreButton(
-                                            onClick = { loadedRowCount += activeView.loadLimit },
-                                            modifier = Modifier.padding(vertical = 2.dp)
+                                DatabaseHeaderRow(
+                                    block = block,
+                                    rowCount = rows.size,
+                                    inSelectionMode = blocksEdits,
+                                    columnWidth = ::columnWidth,
+                                    onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
+                                    onColumnWidthChosen = ::chooseColumnWidth,
+                                    dragState = columnDragState,
+                                    frozenColumns = frozenColumns,
+                                    tableScrollState = scrollState,
+                                    rowSelection = rowSelection,
+                                    shownRowIds = shownRowIds,
+                                    editor = editor,
+                                    runAfterKeyboardCloses = runAfterKeyboardCloses
+                                )
+                                loadedTableRows.forEachIndexed { rowIndex, row ->
+                                    key(row.noteId) {
+                                        DatabaseRowItem(
+                                            row = row,
+                                            drawsBottomLine = rowIndex < loadedTableRows.lastIndex,
+                                            database = block,
+                                            shownRowIds = shownRowIds,
+                                            rowCount = rows.size,
+                                            columnWidth = ::columnWidth,
+                                            onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
+                                            onColumnWidthChosen = ::chooseColumnWidth,
+                                            showsIcon = activeView.showsIcon,
+                                            wrapsText = activeView::wrapsTextIn,
+                                            frozenColumns = frozenColumns,
+                                            tableScrollState = scrollState,
+                                            rowSelection = rowSelection,
+                                            inSelectionMode = inSelectionMode,
+                                            isLocked = block.isLocked,
+                                            shouldTakeFocus = rowToFocus == row.noteId,
+                                            historyStepsApplied = historyStepsApplied,
+                                            columnDragState = columnDragState,
+                                            editor = editor,
+                                            onOpenRow = onOpenRow,
+                                            runAfterKeyboardCloses = runAfterKeyboardCloses,
+                                            modifier = if (row.noteId in rowIdsShownDespiteFilters) {
+                                                Modifier.marksPressesAsOnNewRow()
+                                            } else {
+                                                Modifier
+                                            }
                                         )
                                     }
+                                }
+                                if (loadedTableRows.size < orderedRows.size) {
+                                    LoadMoreButton(
+                                        onClick = { loadedRowCount += activeView.loadLimit },
+                                        modifier = Modifier.padding(vertical = LoadMoreVerticalPadding)
+                                    )
                                 }
                             }
 
@@ -642,7 +725,7 @@ private fun DatabaseBlockContent(
 
                     EmberrHorizontalScrollbar(
                         scrollState = scrollState,
-                        modifier = Modifier.fillMaxWidth().padding(start = DatabaseSidePadding, end = DatabaseSidePadding, top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = DatabaseSidePadding, end = DatabaseSidePadding, top = TableScrollbarTopPadding),
                         showsWhenScrollbarsAreOff = true
                     )
                 }
@@ -663,6 +746,7 @@ private fun DatabaseBlockContent(
     }
 }
 
+/** Notes that a press began on a newly added row, so the editor doesn't count it as a tap outside the new rows. */
 private fun Modifier.marksPressesAsOnNewRow(): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -670,6 +754,7 @@ private fun Modifier.marksPressesAsOnNewRow(): Modifier = pointerInput(Unit) {
     }
 }
 
+/** Shows the database's one-line title field, with "Untitled" as a placeholder and Enter closing the keyboard. */
 @Composable
 private fun DatabaseTitleField(
     title: String,
@@ -680,13 +765,14 @@ private fun DatabaseTitleField(
     val focusManager = LocalFocusManager.current
     var fieldValue by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
 
+    // Copies a title changed from outside the field, such as by undo or sync, into it with the cursor at the end.
     LaunchedEffect(title) {
         if (fieldValue.text != title) fieldValue = TextFieldValue(title, TextRange(title.length))
     }
 
     val titleStyle = TextStyle(
         fontFamily = fontFamilyFor(LocalEmberrFontStyle.current),
-        fontSize = if (isDesktopPlatform) 24.sp else 20.sp,
+        fontSize = DatabaseTitleFontSize,
         lineHeight = DatabaseTitleLineHeight,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground
@@ -721,6 +807,7 @@ private fun DatabaseTitleField(
     )
 }
 
+/** Shows the rounded search box that filters rows by text and takes focus as soon as it opens. */
 @Composable
 private fun DatabaseSearchField(
     searchText: String,
@@ -732,6 +819,7 @@ private fun DatabaseSearchField(
     val focusRequester = remember { FocusRequester() }
     val textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
 
+    // Waits one frame so the field is placed, then focuses it so typing starts right away.
     LaunchedEffect(Unit) {
         withFrameNanos { }
         runCatching { focusRequester.requestFocus() }
@@ -739,18 +827,18 @@ private fun DatabaseSearchField(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(SearchFieldCornerRadius))
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = SearchFieldHorizontalPadding, vertical = SearchFieldVerticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(Res.drawable.search),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(SearchIconSize)
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(SearchIconGap))
         BasicTextField(
             value = searchText,
             onValueChange = onSearchTextChange,
@@ -780,17 +868,18 @@ private fun DatabaseSearchField(
             Icon(
                 painter = painterResource(Res.drawable.x),
                 contentDescription = stringResource(Res.string.database_close_search),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = SearchCloseIconAlpha),
                 modifier = Modifier
                     .clip(CircleShape)
                     .clickable(interactionSource = null, indication = null, onClick = onClose)
-                    .padding(4.dp)
-                    .size(14.dp)
+                    .padding(SearchCloseIconPadding)
+                    .size(SearchCloseIconSize)
             )
         }
     }
 }
 
+/** Shows a header button such as Filter or Sort: icon and label on desktop, icon only on phones, colored when active. */
 @Composable
 private fun DatabaseHeaderButton(
     label: String,
@@ -805,9 +894,9 @@ private fun DatabaseHeaderButton(
         IconTooltip(text = if (isDesktopPlatform) null else label) {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(SmallButtonShape)
                     .clickable(enabled = enabled, onClick = onClick)
-                    .padding(horizontal = HeaderButtonInnerPadding, vertical = 6.dp),
+                    .padding(horizontal = HeaderButtonInnerPadding, vertical = HeaderButtonVerticalPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (isDesktopPlatform) {
@@ -817,10 +906,10 @@ private fun DatabaseHeaderButton(
                         tint = if (isActive) color else databaseInlineIconTint(mobileTint = color),
                         modifier = Modifier.size(DatabaseInlineIconSize)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(HeaderButtonLabelGap))
                     Text(text = label, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1)
                 } else {
-                    Icon(painter = painterResource(icon), contentDescription = label, tint = color, modifier = Modifier.size(18.dp))
+                    Icon(painter = painterResource(icon), contentDescription = label, tint = color, modifier = Modifier.size(MobileHeaderIconSize))
                 }
             }
         }
@@ -828,6 +917,7 @@ private fun DatabaseHeaderButton(
     }
 }
 
+/** Shows the colored New button: the plus adds a row and the arrow opens the templates menu. */
 @Composable
 private fun DatabaseNewRowButton(
     enabled: Boolean,
@@ -838,7 +928,7 @@ private fun DatabaseNewRowButton(
     Box(modifier = Modifier.padding(start = HeaderButtonInnerPadding)) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(SmallButtonShape)
                 .background(NewItemButtonColor),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -849,8 +939,8 @@ private fun DatabaseNewRowButton(
                     tint = Color.White,
                     modifier = Modifier
                         .clickable(enabled = enabled, onClick = onNewRow)
-                        .padding(horizontal = 7.dp, vertical = 5.dp)
-                        .size(18.dp)
+                        .padding(horizontal = NewButtonPlusHorizontalPadding, vertical = NewButtonPlusVerticalPadding)
+                        .size(NewButtonPlusIconSize)
                 )
             }
             IconTooltip(text = stringResource(Res.string.database_templates)) {
@@ -860,8 +950,8 @@ private fun DatabaseNewRowButton(
                     tint = Color.White,
                     modifier = Modifier
                         .clickable(enabled = enabled, onClick = onOpenTemplates)
-                        .padding(start = 5.dp, end = 4.dp, top = 6.dp)
-                        .size(22.dp)
+                        .padding(start = NewButtonArrowStartPadding, end = NewButtonArrowEndPadding, top = NewButtonArrowTopPadding)
+                        .size(NewButtonArrowIconSize)
                 )
             }
         }
@@ -869,6 +959,42 @@ private fun DatabaseNewRowButton(
     }
 }
 
+/** Shows the Load more button when rows are left to load, then the line with the New button and the row count. */
+@Composable
+private fun DatabaseLoadMoreAndNewRowLine(
+    hasMoreRows: Boolean,
+    showsNewButton: Boolean,
+    rowCountCaption: String?,
+    onLoadMore: () -> Unit,
+    onNewRow: () -> Unit
+) {
+    if (hasMoreRows) {
+        LoadMoreButton(
+            onClick = onLoadMore,
+            modifier = Modifier.padding(start = DatabaseSidePadding, top = LoadMoreTopPadding)
+        )
+    }
+    DatabaseNewRowLine(
+        showsNewButton = showsNewButton,
+        rowCountCaption = rowCountCaption,
+        onNewRow = onNewRow,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseSidePadding)
+    )
+}
+
+/** Shows only the row count under a view that has no New button of its own, or nothing when the count is hidden. */
+@Composable
+private fun DatabaseRowCountLine(rowCountCaption: String?) {
+    if (rowCountCaption == null) return
+    DatabaseNewRowLine(
+        showsNewButton = false,
+        rowCountCaption = rowCountCaption,
+        onNewRow = {},
+        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseSidePadding)
+    )
+}
+
+/** Shows the line under the rows with the New button on the left and the row count on the right. */
 @Composable
 private fun DatabaseNewRowLine(
     showsNewButton: Boolean,
@@ -886,12 +1012,13 @@ private fun DatabaseNewRowLine(
                 text = rowCountCaption,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(top = 6.dp, end = 8.dp)
+                modifier = Modifier.padding(top = RowCountTopPadding, end = RowCountEndPadding)
             )
         }
     }
 }
 
+/** Returns the row count caption: "N rows", or "N of M rows" when a filter or search hides some. */
 @Composable
 private fun rowCountLabel(shownRowCount: Int, totalRowCount: Int): String =
     if (shownRowCount == totalRowCount) {
@@ -900,23 +1027,30 @@ private fun rowCountLabel(shownRowCount: Int, totalRowCount: Int): String =
         pluralStringResource(Res.plurals.database_shown_of_total_rows, totalRowCount, shownRowCount, totalRowCount)
     }
 
+/** Shows a thin full-width line in the table's line color and thickness, between list rows or calendar sections. */
+@Composable
+internal fun DatabaseDividerLine(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth().height(wholePixelWidth(DatabaseTableBorderWidth)).background(tableGridLineColor))
+}
+
+/** Shows the plain "+ New" button that adds a row under a view. */
 @Composable
 internal fun DatabaseAddRowButton(onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .padding(top = 6.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .padding(top = AddRowButtonTopPadding)
+            .clip(SmallButtonShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = AddRowButtonHorizontalPadding, vertical = AddRowButtonVerticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(Res.drawable.plus),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(AddRowButtonIconSize)
         )
-        Spacer(modifier = Modifier.width(7.dp))
+        Spacer(modifier = Modifier.width(AddRowButtonIconGap))
         Text(text = stringResource(Res.string.database_new), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }

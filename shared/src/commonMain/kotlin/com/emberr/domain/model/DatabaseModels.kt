@@ -1,3 +1,4 @@
+// Saved settings of a database block: columns, views, filters, sorts and calculations.
 package com.emberr.domain.model
 
 import androidx.compose.runtime.Immutable
@@ -108,11 +109,14 @@ enum class DatabaseDateRange(val label: String) {
     NEXT_30_DAYS("The next 30 days")
 }
 
+/** The kinds of view a database block can show its rows in; the names are saved, so never rename one. */
 @Serializable
 enum class DatabaseViewType(val label: String) {
     TABLE("Table"),
     GALLERY("Gallery"),
-    BOARD("Board")
+    BOARD("Board"),
+    LIST("List"),
+    CALENDAR("Calendar")
 }
 
 @Serializable

@@ -54,6 +54,8 @@
     <string name="database_view_type_table">Tabel</string>
     <string name="database_view_type_gallery">Galerij</string>
     <string name="database_view_type_board">Bord</string>
+    <string name="database_view_type_list">Lijst</string>
+    <string name="database_view_type_calendar">Kalender</string>
     <string name="database_date_grouping_day">Dag</string>
     <string name="database_date_grouping_week">Week</string>
     <string name="database_date_grouping_month">Maand</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">Berekenen</string>
     <string name="database_remove_calculation">Berekening verwijderen</string>
     <string name="database_calculation_none">Geen</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="one">%1$d dag</item>
         <item quantity="other">%1$d dagen</item>
@@ -276,4 +279,16 @@
         <item quantity="other">%1$d van %2$d rijen</item>
     </plurals>
     <string name="database_new">Nieuw</string>
+    <string name="database_group_by_none">Geen</string>
+    <string name="database_calendar_date_property">Datumeigenschap</string>
+    <string name="database_calendar_by_date_property">Op %1$s</string>
+    <string name="database_calendar_needs_date_column">Voeg een datumkolom toe om rijen in deze kalender te plaatsen.</string>
+    <string name="database_calendar_today">Vandaag</string>
+    <string name="database_calendar_previous_month">Vorige maand</string>
+    <string name="database_calendar_next_month">Volgende maand</string>
+    <string name="database_calendar_without_date_title">Zonder datum</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="one">%1$d zonder datum</item>
+        <item quantity="other">%1$d zonder datum</item>
+    </plurals>
 </resources>

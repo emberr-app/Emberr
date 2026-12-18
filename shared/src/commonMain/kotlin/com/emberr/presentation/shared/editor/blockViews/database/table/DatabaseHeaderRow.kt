@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The header row of the database Table view: column names, their menus, resizing, moving and adding columns.
+package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
@@ -69,9 +70,7 @@ import com.emberr.domain.model.valueTypeOf
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.properties.PropertyEditor
 import com.emberr.presentation.properties.PropertyEditorState
-import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetAction
-import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.controls.EmberrSwitch
 import com.emberr.presentation.shared.components.sheets.EmberrSearchSheetBody
 import com.emberr.presentation.shared.components.controls.EmberrTextField
@@ -79,7 +78,6 @@ import com.emberr.presentation.shared.components.menus.MenuAtTap
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
-import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
@@ -94,8 +92,35 @@ import emberr.shared.generated.resources.textalign_justifycenter2
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.blockViews.property.displayName
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellHorizontalPadding
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellMinHeight
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellVerticalPadding
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseEditFormulaOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseFilterEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseGutterWidth
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseInlineIconSize
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuContent
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseNewPropertyPage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseNumberFormatOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
+import com.emberr.presentation.shared.editor.blockViews.database.MaximumColumnWidth
+import com.emberr.presentation.shared.editor.blockViews.database.MinimumColumnWidth
+import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
+import com.emberr.presentation.shared.editor.blockViews.database.databaseGutterLines
+import com.emberr.presentation.shared.editor.blockViews.database.databaseInlineIconTint
+import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.doesNotWidenMenu
+import com.emberr.presentation.shared.editor.blockViews.database.draggedColumnBackground
+import com.emberr.presentation.shared.editor.blockViews.database.iconOf
+import com.emberr.presentation.shared.editor.blockViews.database.rememberSharedProperties
 import emberr.shared.generated.resources.database_add_property
-import emberr.shared.generated.resources.database_add_to_properties
 import emberr.shared.generated.resources.database_column_width
 import emberr.shared.generated.resources.database_edit_named
 import emberr.shared.generated.resources.database_edit_property
@@ -107,18 +132,25 @@ import emberr.shared.generated.resources.database_insert_column_left
 import emberr.shared.generated.resources.database_insert_column_right
 import emberr.shared.generated.resources.database_new_property
 import emberr.shared.generated.resources.database_remove_column
-import emberr.shared.generated.resources.database_row_count
 import emberr.shared.generated.resources.database_search_properties
 import emberr.shared.generated.resources.database_sort
 import emberr.shared.generated.resources.database_sort_ascending
 import emberr.shared.generated.resources.database_sort_descending
 import emberr.shared.generated.resources.database_wrap_cell_text
 import emberr.shared.generated.resources.editor_table_add_column
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+private val HeaderIconGap = 8.dp
+private val FilteredMarkGap = 6.dp
+private val FilteredMarkSize = 12.dp
+private val AddColumnIconSize = 17.dp
+private const val EditPropertyIconAlpha = 0.5f
+private val EditPropertyIconPadding = 4.dp
+private val EditPropertyIconSize = 16.dp
+
+/** Shows the Table view's header row: the select-all box while selecting, one header per column, and the add-column button. */
 @Composable
 internal fun DatabaseHeaderRow(
     block: DatabaseBlock,
@@ -137,11 +169,10 @@ internal fun DatabaseHeaderRow(
 ) {
     val headerColumns = block.visibleColumnsInTableOrder()
     val frozenBackground = MaterialTheme.colorScheme.background
-    val tableBorderColor = tableGridLineColor
-    val firstFrozenColumn = frozenColumns.firstOrNull().takeUnless { rowSelection.isSelecting }
     val allShownRowsAreSelected = shownRowIds.isNotEmpty() && shownRowIds.all { rowSelection.isSelected(it) }
     val latestHeaderColumns by rememberUpdatedState(headerColumns)
 
+    /** Moves the dragged column before the column it was dropped on, when that changes its place. */
     fun dropDraggedColumn() {
         val draggedColumn = dragState.draggedColumn ?: return
         val columnsNow = latestHeaderColumns
@@ -158,7 +189,7 @@ internal fun DatabaseHeaderRow(
                 isChecked = allShownRowsAreSelected,
                 enabled = !inSelectionMode,
                 onToggle = { if (allShownRowsAreSelected) rowSelection.unselectAll() else rowSelection.selectAll(shownRowIds) },
-                modifier = Modifier.staysInPlaceWhileScrolling(frozenColumns.isNotEmpty(), tableScrollState, frozenBackground, tableBorderColor)
+                modifier = Modifier.staysInPlaceWhileScrolling(frozenColumns.isNotEmpty(), tableScrollState, frozenBackground)
             )
         }
         headerColumns.forEach { column ->
@@ -167,7 +198,6 @@ internal fun DatabaseHeaderRow(
                     block = block,
                     column = column,
                     isFrozen = column in frozenColumns,
-                    drawsTableLeftBorder = column == firstFrozenColumn,
                     tableScrollState = tableScrollState,
                     frozenBackground = frozenBackground,
                     width = columnWidth(column),
@@ -192,12 +222,12 @@ internal fun DatabaseHeaderRow(
     }
 }
 
+/** Shows one column's header: its name and icon, its menu, and dragging to resize or move the column. */
 @Composable
 private fun DatabaseColumnHeader(
     block: DatabaseBlock,
     column: DatabaseColumnTarget,
     isFrozen: Boolean,
-    drawsTableLeftBorder: Boolean,
     tableScrollState: ScrollState,
     frozenBackground: Color,
     width: Int,
@@ -224,7 +254,7 @@ private fun DatabaseColumnHeader(
                 val span = HeaderSpan(left = headerLeft, right = headerLeft + coordinates.size.width)
                 if (dragState.headerSpans[column] != span) dragState.headerSpans[column] = span
             }
-            .staysInPlaceWhileScrolling(isFrozen, tableScrollState, frozenBackground, lineColor.takeIf { drawsTableLeftBorder })
+            .staysInPlaceWhileScrolling(isFrozen, tableScrollState, frozenBackground)
             .raisedWhileColumnDragged(dragState, column)
             .menuTapAnchor(tapAnchor)
             .opensMenuOnRightClick(isEnabled = canOpenMenu) { runAfterKeyboardCloses { showMenu = true } }
@@ -258,7 +288,7 @@ private fun DatabaseColumnHeader(
                     tint = databaseInlineIconTint(mobileTint = MaterialTheme.colorScheme.outline),
                     modifier = Modifier.size(DatabaseInlineIconSize)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(HeaderIconGap))
                 Text(
                     text = block.displayLabelOf(column),
                     style = MaterialTheme.typography.bodyLarge,
@@ -268,12 +298,12 @@ private fun DatabaseColumnHeader(
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 if (block.activeView().filters.any { it.target == column }) {
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(FilteredMarkGap))
                     Icon(
                         painter = painterResource(Res.drawable.funnel),
                         contentDescription = stringResource(Res.string.database_filtered),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(FilteredMarkSize)
                     )
                 }
             }
@@ -313,6 +343,7 @@ private fun DatabaseColumnHeader(
     }
 }
 
+/** Shows a column's menu: sort, filter, calculate, number format or formula, width, edit property and remove column. */
 @Composable
 private fun DatabaseColumnMenu(
     expanded: Boolean,
@@ -402,6 +433,7 @@ private fun DatabaseColumnMenu(
         ) { closeLayerAnd ->
             val ascendingSort = DatabaseSort(target = column, isDescending = false)
             val descendingSort = DatabaseSort(target = column, isDescending = true)
+            /** Closes both menus and sorts the view by [sort] alone. */
             fun sortBy(sort: DatabaseSort) = closeLayerAnd { closeMenuAnd { editor.setSorts(block.id, view.id, listOf(sort)) } }
 
             DatabaseMenuOption(
@@ -456,6 +488,7 @@ private fun DatabaseColumnMenu(
     }
 }
 
+/** Shows the Filter row of a column menu and opens that column's filters, starting a new one when it has none. */
 @OptIn(ExperimentalUuidApi::class)
 @Composable
 private fun DatabaseColumnFilterOption(
@@ -492,15 +525,16 @@ private fun DatabaseColumnFilterOption(
     }
 }
 
-@Composable
-internal fun rowCountText(rowCount: Int): String = pluralStringResource(Res.plurals.database_row_count, rowCount, rowCount)
-
-private fun DatabaseBlock.customPropertyOf(column: DatabaseColumnTarget): DatabaseCustomProperty? =
-    (column as? DatabaseColumnTarget.CustomProperty)?.let { customPropertyWithId(it.propertyId) }
+/** Returns the custom property behind [column], or null for a built-in column. */
+private fun DatabaseBlock.customPropertyOf(column: DatabaseColumnTarget): DatabaseCustomProperty? {
+    if (column !is DatabaseColumnTarget.CustomProperty) return null
+    return customPropertyWithId(column.propertyId)
+}
 
 private val PropertyChoicesMaxHeight = 420.dp
-private val NewPropertyValueTypesMaxHeight = 280.dp
+private val PropertySearchVerticalPadding = 6.dp
 
+/** Shows the plus at the end of the header row that opens the add-column picker. */
 @Composable
 private fun DatabaseAddColumnButton(
     block: DatabaseBlock,
@@ -528,7 +562,7 @@ private fun DatabaseAddColumnButton(
                     painter = painterResource(Res.drawable.plus),
                     contentDescription = stringResource(Res.string.editor_table_add_column),
                     tint = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(17.dp)
+                    modifier = Modifier.size(AddColumnIconSize)
                 )
             }
         }
@@ -547,6 +581,7 @@ private fun DatabaseAddColumnButton(
     }
 }
 
+/** Lists the properties to add as a column, searchable, from this database and from the shared Properties list, then New property. */
 @Composable
 internal fun DatabaseAddColumnChoices(
     block: DatabaseBlock,
@@ -556,6 +591,7 @@ internal fun DatabaseAddColumnChoices(
     beforeColumn: DatabaseColumnTarget? = null
 ) {
     var searchText by remember { mutableStateOf("") }
+    /** Returns true when [name] contains the typed search text, ignoring case. */
     fun matchesSearch(name: String) = name.contains(searchText.trim(), ignoreCase = true)
 
     val propertyChoices = @Composable {
@@ -602,12 +638,12 @@ internal fun DatabaseAddColumnChoices(
                                             Icon(
                                                 painter = painterResource(Res.drawable.pen),
                                                 contentDescription = stringResource(Res.string.database_edit_named, property.name),
-                                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = EditPropertyIconAlpha),
                                                 modifier = Modifier
                                                     .clip(CircleShape)
                                                     .clickable(onClick = openLayer)
-                                                    .padding(4.dp)
-                                                    .size(16.dp)
+                                                    .padding(EditPropertyIconPadding)
+                                                    .size(EditPropertyIconSize)
                                             )
                                         }
                                     },
@@ -676,7 +712,7 @@ internal fun DatabaseAddColumnChoices(
                 value = searchText,
                 onValueChange = { searchText = it },
                 placeholder = stringResource(Res.string.database_search_properties),
-                modifier = Modifier.doesNotWidenMenu().fillMaxWidth().padding(vertical = 6.dp)
+                modifier = Modifier.doesNotWidenMenu().fillMaxWidth().padding(vertical = PropertySearchVerticalPadding)
             )
         }
         propertyChoices()
@@ -691,76 +727,7 @@ internal fun DatabaseAddColumnChoices(
     }
 }
 
-@Composable
-internal fun DatabaseNewPropertyPage(
-    block: DatabaseBlock,
-    editor: DatabaseBlockEditor,
-    onCancel: () -> Unit,
-    closeAnd: (() -> Unit) -> Unit,
-    allowedValueTypes: List<PropertyValueType> = PropertyValueType.entries,
-    viewIdToGroupByIt: String? = null,
-    beforeColumn: DatabaseColumnTarget? = null
-) {
-    var state by remember {
-        mutableStateOf(PropertyEditorState(propertyId = null, originalName = "", name = "", valueType = allowedValueTypes.first()))
-    }
-    var addsToProperties by remember { mutableStateOf(false) }
-    val canAddToProperties = !state.valueType.isOnlyForDatabases
-    val sharedProperties = rememberSharedProperties()
-    val isNameTaken = block.isPropertyNameTaken(state.name, ignoringPropertyId = null) ||
-        (addsToProperties && canAddToProperties && sharedProperties.any { it.name.equals(state.name.trim(), ignoreCase = true) })
-
-    DatabaseMenuContent {
-        PropertyEditor(
-            state = state,
-            isNameTaken = isNameTaken,
-            onNameChange = { state = state.copy(name = it) },
-            onValueTypeChange = { state = state.copy(valueType = it) },
-            onDeleteRequest = {},
-            onDeleteCancel = {},
-            onDeleteConfirm = {},
-            onCancel = onCancel,
-            onSave = {
-                if (state.name.isNotBlank() && !isNameTaken) {
-                    val name = state.name
-                    val valueType = state.valueType
-                    val addsItToProperties = addsToProperties && canAddToProperties
-                    closeAnd { editor.createProperty(block.id, name, valueType, viewIdToGroupByIt, beforeColumn, addsItToProperties) }
-                }
-            },
-            allowedValueTypes = allowedValueTypes,
-            valueTypesMaxHeight = if (isDesktopPlatform) NewPropertyValueTypesMaxHeight else null,
-            extraOptions = {
-                if (canAddToProperties) {
-                    DatabaseAddToPropertiesOption(isOn = addsToProperties, onToggle = { addsToProperties = !addsToProperties })
-                }
-            }
-        )
-    }
-}
-
-@Composable
-private fun DatabaseAddToPropertiesOption(isOn: Boolean, onToggle: () -> Unit) {
-    val label = stringResource(Res.string.database_add_to_properties)
-    if (isDesktopPlatform) {
-        EmberrDesktopMenuOption(
-            label = label,
-            onClick = onToggle,
-            trailing = { EmberrSwitch(isOn = isOn) },
-            modifier = Modifier.padding(top = 8.dp),
-            outerHorizontalPadding = 0.dp
-        )
-    } else {
-        EmberrBottomSheetOption(
-            label = label,
-            onClick = onToggle,
-            trailing = { EmberrSwitch(isOn = isOn) },
-            modifier = Modifier.padding(top = 8.dp),
-            outerHorizontalPadding = 0.dp
-        )
-    }
-}
-
+/** Shows the rename page for a custom property, with a delete button that asks first. */
 @Composable
 private fun DatabaseEditPropertyPage(
     block: DatabaseBlock,
@@ -806,13 +773,5 @@ private fun DatabaseEditPropertyPage(
                 }
             }
         )
-    }
-}
-
-@Composable
-internal fun rememberSharedProperties(): List<DatabaseCustomProperty> {
-    val customProperties = rememberCustomProperties()
-    return remember(customProperties) {
-        customProperties.map { DatabaseCustomProperty(id = it.propertyId, name = it.name, valueType = it.valueType) }
     }
 }

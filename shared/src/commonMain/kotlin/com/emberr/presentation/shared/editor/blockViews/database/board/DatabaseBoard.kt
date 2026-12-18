@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The Board view of a database block: group columns, cards and dragging cards between groups.
+package com.emberr.presentation.shared.editor.blockViews.database.board
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -55,29 +55,21 @@ import androidx.compose.ui.zIndex
 import com.emberr.domain.database.DatabaseBoardGroup
 import com.emberr.domain.database.DatabaseBoardGroupValue
 import com.emberr.domain.database.DatabaseRow
-import com.emberr.domain.database.boardGroups
-import com.emberr.domain.database.calculate
-import com.emberr.domain.database.calculationsFor
-import com.emberr.domain.database.columnWithKey
 import com.emberr.domain.database.groupByColumn
 import com.emberr.domain.database.hiddenIn
 import com.emberr.domain.database.inManualOrder
 import com.emberr.domain.database.loadedRows
 import com.emberr.domain.database.manualRowOrderAfterDrop
+import com.emberr.domain.database.rowWithId
 import com.emberr.domain.database.shownIn
 import com.emberr.domain.database.withItemMovedBefore
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColumnTarget
-import com.emberr.domain.model.DatabaseDateGrouping
 import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.model.cleanPropertyTagName
-import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.tagPoolKey
 import com.emberr.domain.model.valueTypeOf
-import com.emberr.presentation.shared.components.controls.EmberrCheckbox
-import com.emberr.presentation.shared.components.people.PersonAvatar
-import com.emberr.presentation.shared.components.people.rememberPeopleToPick
 import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
@@ -91,9 +83,33 @@ import com.emberr.presentation.shared.components.visuals.customEmberrShadow
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import com.emberr.presentation.shared.components.drag.scrollWhenPointerNearEdges
-import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagChip
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardDimensions
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardShape
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActionsMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAddRowButton
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBoardGroupLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDropIndicator
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuButtons
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuContent
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowCard
+import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
+import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemShadowElevation
+import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemSourceAlpha
+import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemZIndex
+import com.emberr.presentation.shared.editor.blockViews.database.DropIndicatorThickness
+import com.emberr.presentation.shared.editor.blockViews.database.dimensions
+import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.labelText
+import com.emberr.presentation.shared.editor.blockViews.database.rememberGroupCalculationLabel
+import com.emberr.presentation.shared.editor.blockViews.database.rememberRowGroups
+import com.emberr.presentation.shared.editor.blockViews.database.rememberVerticalDragAutoScroll
+import com.emberr.presentation.shared.editor.blockViews.database.verticalDragAutoScroll
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagColorChoices
-import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColor
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColorName
 import emberr.shared.generated.resources.Res
@@ -102,15 +118,12 @@ import emberr.shared.generated.resources.eye_closed
 import emberr.shared.generated.resources.minimize_2
 import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.plus
-import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.database_add
 import emberr.shared.generated.resources.database_add_a_group
 import emberr.shared.generated.resources.database_board_needs_group_column
-import emberr.shared.generated.resources.database_calculation_with_value
-import emberr.shared.generated.resources.database_checked
 import emberr.shared.generated.resources.database_collapse_group
 import emberr.shared.generated.resources.database_color
 import emberr.shared.generated.resources.database_expand_group
@@ -119,13 +132,8 @@ import emberr.shared.generated.resources.database_group_name_taken
 import emberr.shared.generated.resources.database_hidden_groups
 import emberr.shared.generated.resources.database_hide_group
 import emberr.shared.generated.resources.database_new_group
-import emberr.shared.generated.resources.database_no_column_value
-import emberr.shared.generated.resources.database_unchecked
-import emberr.shared.generated.resources.database_week_of_date
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.domain.util.time.formatDate
-import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 private val BoardColumnGap = 12.dp
@@ -134,19 +142,40 @@ private val CollapsedColumnWidth = 48.dp
 private val BoardEdgeScrollZone = 56.dp
 private val VerticalLabelMaxLength = 240.dp
 private val BoardColumnShape = RoundedCornerShape(10.dp)
-internal const val DraggedItemSourceAlpha = 0.35f
 private val BoardCardGap = 8.dp
-internal val DropIndicatorThickness = 2.dp
 private const val OptionGroupBackgroundAlpha = 0.18f
 private const val NeutralGroupBackgroundAlpha = 0.04f
 private const val DropTargetShadeAlpha = 0.08f
+private val BoardItemShape = RoundedCornerShape(8.dp)
+private val MissingGroupColumnVerticalPadding = 12.dp
+private val ScrollbarTopPadding = 4.dp
+private val GroupHeaderHorizontalPadding = 6.dp
+private val GroupHeaderVerticalPadding = 4.dp
+private val GroupHeaderItemGap = 8.dp
+private val ColorChoicesVerticalPadding = 8.dp
+private val CollapsedColumnVerticalPadding = 10.dp
+private val CollapsedColumnItemGap = 10.dp
+private val ExpandIconSize = 14.dp
+private const val QuarterTurnDegrees = 90f
+private val HiddenGroupsGap = 4.dp
+private val HiddenGroupsTitleHorizontalPadding = 6.dp
+private val HiddenGroupsTitleVerticalPadding = 4.dp
+private val HiddenGroupRowPadding = 6.dp
+private val AddGroupButtonHorizontalPadding = 8.dp
+private val AddGroupButtonVerticalPadding = 6.dp
+private val AddGroupIconSize = 16.dp
+private val AddGroupIconGap = 6.dp
+private val NewGroupFieldVerticalPadding = 6.dp
+private val NameTakenMessagePadding = 4.dp
 
+/** Returns how wide a board column is for this card size. */
 private fun DatabaseCardSize.boardColumnWidth(): Dp = when (this) {
     DatabaseCardSize.SMALL -> 200.dp
     DatabaseCardSize.MEDIUM -> 260.dp
     DatabaseCardSize.LARGE -> 320.dp
 }
 
+/** Holds the card or group column being dragged, where the pointer is, and where each column and card sits. */
 @Stable
 private class BoardDragState {
     var draggedRowNoteId by mutableStateOf<String?>(null)
@@ -162,9 +191,11 @@ private class BoardDragState {
     val isDraggingColumn: Boolean get() = draggedColumnKey != null
     val isDragging: Boolean get() = isDraggingCard || isDraggingColumn
 
+    /** Returns the key of the group column under the pointer, or null when it is between columns. */
     fun columnUnderPointer(): String? =
         columnBoundsInRoot.entries.firstOrNull { (_, bounds) -> pointerInRoot.x in bounds.left..bounds.right }?.key
 
+    /** Starts dragging a card out of the group with [groupKey], remembering where it was grabbed. */
     fun startCardDrag(rowNoteId: String, groupKey: String, pointer: Offset, grabOffsetInCard: Offset, cardSize: IntSize) {
         draggedRowNoteId = rowNoteId
         draggedFromGroupKey = groupKey
@@ -173,6 +204,7 @@ private class BoardDragState {
         draggedItemSize = cardSize
     }
 
+    /** Starts dragging the group column with [groupKey] by its header, remembering where it was grabbed. */
     fun startColumnDrag(groupKey: String, pointer: Offset, grabOffsetInHeader: Offset, headerSize: IntSize) {
         draggedColumnKey = groupKey
         pointerInRoot = pointer
@@ -180,21 +212,38 @@ private class BoardDragState {
         draggedItemSize = headerSize
     }
 
+    /** Ends any drag without moving anything. */
     fun reset() {
         draggedRowNoteId = null
         draggedFromGroupKey = null
         draggedColumnKey = null
     }
+
+    /** Returns where the card of [rowNoteId] in the group with [groupKey] sits on screen, or null when there is none. */
+    fun cardBoundsOf(groupKey: String, rowNoteId: String?): Rect? {
+        if (rowNoteId == null) return null
+        return cardBoundsInRoot[cardBoundsKey(groupKey, rowNoteId)]
+    }
 }
 
+/** Returns the option name of an option group, or null for no group or any other kind of group. */
+private fun optionNameOf(group: DatabaseBoardGroup?): String? {
+    if (group == null) return null
+    val value = group.value
+    return if (value is DatabaseBoardGroupValue.Option) value.name else null
+}
+
+/** Returns the key a card's bounds are saved under, unique even when a row sits in two groups. */
 private fun cardBoundsKey(groupKey: String, rowNoteId: String): String = "$groupKey/$rowNoteId"
 
+/** Where a dragged card would land: its group, the row it goes before, and the group's last other row for dropping at the end. */
 private data class CardDropSpot(
     val group: DatabaseBoardGroup,
     val beforeRowId: String?,
     val lastOtherRowId: String?
 )
 
+/** Shows the rows as cards in one column per group, which can be dragged between groups and reordered. */
 @Composable
 internal fun DatabaseBoard(
     block: DatabaseBlock,
@@ -210,28 +259,23 @@ internal fun DatabaseBoard(
 ) {
     val blocksEdits = inSelectionMode || isLocked
     val groupColumn = block.groupByColumn(view)
-    val valueType = groupColumn?.let { block.valueTypeOf(it) }
+    val valueType = if (groupColumn == null) null else block.valueTypeOf(groupColumn)
     if (groupColumn == null || valueType == null) {
         Text(
             text = stringResource(Res.string.database_board_needs_group_column),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.outline,
-            modifier = modifier.padding(vertical = 12.dp)
+            modifier = modifier.padding(vertical = MissingGroupColumnVerticalPadding)
         )
         return
     }
 
     val tagPoolKey = groupColumn.tagPoolKey
-    val savedOptions by remember(tagPoolKey, valueType) {
-        if (valueType.holdsTags && tagPoolKey != null) editor.savedTagsOf(tagPoolKey) else flowOf(emptyList())
-    }.collectAsState(initial = emptyList())
     val usesManualOrder = view.sorts.isEmpty()
     val orderedRows = remember(rows, usesManualOrder, view.manualRowOrder) {
         if (usesManualOrder) rows.inManualOrder(view.manualRowOrder) else rows
     }
-    val groups = remember(orderedRows, groupColumn, valueType, savedOptions, view.dateGrouping) {
-        boardGroups(orderedRows, groupColumn, valueType, savedOptions.map { it.name }, view.dateGrouping)
-    }
+    val groups = rememberRowGroups(orderedRows, groupColumn, valueType, view.dateGrouping, editor)
     val groupsByKey = groups.associateBy { it.key }
     val shownGroups = groups.shownIn(view)
     val hiddenGroups = groups.hiddenIn(view)
@@ -259,11 +303,14 @@ internal fun DatabaseBoard(
     val latestUsesManualOrder by rememberUpdatedState(usesManualOrder)
     val latestNewRowIds by rememberUpdatedState(newRowIds)
 
+    /** Returns the cards of a group that are loaded so far, plus rows that were just added. */
     fun loadedCardsOf(group: DatabaseBoardGroup): List<DatabaseRow> =
         group.rows.loadedRows(loadedCardCounts[group.key] ?: latestView.loadLimit, latestNewRowIds)
 
+    /** Returns the group with [groupKey] from the newest groups, or null when it is gone. */
     fun latestGroupWithKey(groupKey: String?): DatabaseBoardGroup? = latestGroups.firstOrNull { it.key == groupKey }
 
+    /** Returns the group under the pointer and the card the dragged card would land before, or null when not over a group. */
     fun cardDropSpot(): CardDropSpot? {
         val draggedRowId = dragState.draggedRowNoteId ?: return null
         val targetGroup = latestGroupWithKey(dragState.columnUnderPointer()) ?: return null
@@ -275,6 +322,7 @@ internal fun DatabaseBoard(
         return CardDropSpot(group = targetGroup, beforeRowId = beforeRow?.noteId, lastOtherRowId = otherRows.lastOrNull()?.noteId)
     }
 
+    /** Returns the key of the option column the dragged column would land before, or null for the end. */
     fun columnDropBeforeKey(): String? {
         val draggedKey = dragState.draggedColumnKey
         return latestShownOptionGroups.filter { it.key != draggedKey }.firstOrNull { group ->
@@ -283,6 +331,7 @@ internal fun DatabaseBoard(
         }?.key
     }
 
+    /** Moves the dragged card into the group it was dropped on, and to its new place when the board uses manual order. */
     fun dropDraggedCard() {
         val rowNoteId = dragState.draggedRowNoteId
         val fromGroup = latestGroupWithKey(dragState.draggedFromGroupKey)
@@ -293,8 +342,8 @@ internal fun DatabaseBoard(
                 val shownRowIds = latestOrderedRows.map { it.noteId }
                 val shownRowIdSet = shownRowIds.toSet()
                 val currentOrder = shownRowIds + currentView.manualRowOrder.filterNot { it in shownRowIdSet }
-                manualRowOrderAfterDrop(shownRowIds, currentView.manualRowOrder, rowNoteId, spot.beforeRowId, spot.lastOtherRowId)
-                    .takeIf { it != currentOrder }
+                val orderAfterDrop = manualRowOrderAfterDrop(shownRowIds, currentView.manualRowOrder, rowNoteId, spot.beforeRowId, spot.lastOtherRowId)
+                if (orderAfterDrop != currentOrder) orderAfterDrop else null
             } else {
                 null
             }
@@ -303,17 +352,20 @@ internal fun DatabaseBoard(
         dragState.reset()
     }
 
+    /** Saves the new order of the option columns after one is dragged to another place. */
     fun dropDraggedColumn() {
         val draggedKey = dragState.draggedColumnKey
-        val draggedName = (latestGroupWithKey(draggedKey)?.value as? DatabaseBoardGroupValue.Option)?.name
+        val draggedName = optionNameOf(latestGroupWithKey(draggedKey))
         val currentTagPoolKey = latestTagPoolKey
         if (draggedName != null && currentTagPoolKey != null) {
-            val optionNames = latestGroups.mapNotNull { (it.value as? DatabaseBoardGroupValue.Option)?.name }
-            val beforeName = (latestGroupWithKey(columnDropBeforeKey())?.value as? DatabaseBoardGroupValue.Option)?.name
-            val anchorName = beforeName ?: run {
-                val lastShownName = (latestShownOptionGroups.lastOrNull { it.key != draggedKey }?.value as? DatabaseBoardGroupValue.Option)?.name
-                val namesWithoutDragged = optionNames - draggedName
-                lastShownName?.let { namesWithoutDragged.getOrNull(namesWithoutDragged.indexOf(it) + 1) }
+            val optionNames = latestGroups.mapNotNull { optionNameOf(it) }
+            val beforeName = optionNameOf(latestGroupWithKey(columnDropBeforeKey()))
+            val lastShownName = optionNameOf(latestShownOptionGroups.lastOrNull { it.key != draggedKey })
+            val namesWithoutDragged = optionNames - draggedName
+            val anchorName = when {
+                beforeName != null -> beforeName
+                lastShownName != null -> namesWithoutDragged.getOrNull(namesWithoutDragged.indexOf(lastShownName) + 1)
+                else -> null
             }
             val newOrder = optionNames.withItemMovedBefore(draggedName, anchorName)
             if (newOrder != optionNames) editor.reorderGroupOptions(currentTagPoolKey, newOrder)
@@ -321,6 +373,7 @@ internal fun DatabaseBoard(
         dragState.reset()
     }
 
+    // Scrolls the board sideways while a dragged card is near its left or right edge.
     LaunchedEffect(dragState.isDragging) {
         val edgeZonePx = with(density) { BoardEdgeScrollZone.toPx() }
         while (dragState.isDragging) {
@@ -392,7 +445,7 @@ internal fun DatabaseBoard(
 
                 if (valueType.holdsTags && tagPoolKey != null && !blocksEdits) {
                     DatabaseAddGroupButton(
-                        existingNames = groups.mapNotNull { (it.value as? DatabaseBoardGroupValue.Option)?.name },
+                        existingNames = groups.mapNotNull { optionNameOf(it) },
                         onAdd = { name -> editor.addGroupOption(tagPoolKey, name) },
                         runAfterKeyboardCloses = runAfterKeyboardCloses
                     )
@@ -413,7 +466,7 @@ internal fun DatabaseBoard(
             }
             EmberrHorizontalScrollbar(
                 scrollState = scrollState,
-                modifier = Modifier.fillMaxWidth().padding(start = BoardColumnPadding, end = BoardColumnPadding, top = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = BoardColumnPadding, end = BoardColumnPadding, top = ScrollbarTopPadding),
                 showsWhenScrollbarsAreOff = true
             )
         }
@@ -423,10 +476,14 @@ internal fun DatabaseBoard(
             val movesToAnotherColumn = spot != null && spot.group.key != dragState.draggedFromGroupKey
             if (spot != null && (usesManualOrder || movesToAnotherColumn) && spot.group.key !in view.collapsedGroupKeys) {
                 val columnBounds = dragState.columnBoundsInRoot[spot.group.key]
-                val beforeBounds = spot.beforeRowId?.let { dragState.cardBoundsInRoot[cardBoundsKey(spot.group.key, it)] }
-                val lastBounds = spot.lastOtherRowId?.let { dragState.cardBoundsInRoot[cardBoundsKey(spot.group.key, it)] }
+                val beforeBounds = dragState.cardBoundsOf(spot.group.key, spot.beforeRowId)
+                val lastBounds = dragState.cardBoundsOf(spot.group.key, spot.lastOtherRowId)
                 val halfGapPx = with(density) { (BoardCardGap / 2).toPx() }
-                val lineY = beforeBounds?.let { it.top - halfGapPx } ?: lastBounds?.let { it.bottom + halfGapPx }
+                val lineY = when {
+                    beforeBounds != null -> beforeBounds.top - halfGapPx
+                    lastBounds != null -> lastBounds.bottom + halfGapPx
+                    else -> null
+                }
                 if (columnBounds != null && lineY != null) {
                     DatabaseDropIndicator(
                         offset = Offset(columnBounds.left, lineY) - boardOriginInRoot,
@@ -438,11 +495,16 @@ internal fun DatabaseBoard(
         }
 
         if (dragState.isDraggingColumn) {
-            val beforeBounds = columnDropBeforeKey()?.let { dragState.columnBoundsInRoot[it] }
-            val lastBounds = shownOptionGroups.lastOrNull { it.key != dragState.draggedColumnKey }
-                ?.let { dragState.columnBoundsInRoot[it.key] }
+            val dropBeforeKey = columnDropBeforeKey()
+            val lastOtherGroup = shownOptionGroups.lastOrNull { it.key != dragState.draggedColumnKey }
+            val beforeBounds = if (dropBeforeKey == null) null else dragState.columnBoundsInRoot[dropBeforeKey]
+            val lastBounds = if (lastOtherGroup == null) null else dragState.columnBoundsInRoot[lastOtherGroup.key]
             val halfGapPx = with(density) { (BoardColumnGap / 2).toPx() }
-            val lineX = beforeBounds?.let { it.left - halfGapPx } ?: lastBounds?.let { it.right + halfGapPx }
+            val lineX = when {
+                beforeBounds != null -> beforeBounds.left - halfGapPx
+                lastBounds != null -> lastBounds.right + halfGapPx
+                else -> null
+            }
             if (lineX != null) {
                 DatabaseDropIndicator(
                     offset = Offset(lineX, boardOriginInRoot.y) - boardOriginInRoot,
@@ -452,7 +514,7 @@ internal fun DatabaseBoard(
             }
         }
 
-        val draggedRow = dragState.draggedRowNoteId?.let { rowNoteId -> orderedRows.firstOrNull { it.noteId == rowNoteId } }
+        val draggedRow = orderedRows.rowWithId(dragState.draggedRowNoteId)
         if (draggedRow != null) {
             val cardOffset = dragState.pointerInRoot - boardOriginInRoot - dragState.grabOffset
             DatabaseRowCard(
@@ -463,24 +525,25 @@ internal fun DatabaseBoard(
                 inSelectionMode = true,
                 onOpen = {},
                 modifier = Modifier
-                    .zIndex(1f)
+                    .zIndex(DraggedItemZIndex)
                     .offset { IntOffset(cardOffset.x.roundToInt(), cardOffset.y.roundToInt()) }
                     .width(with(density) { dragState.draggedItemSize.width.toDp() })
-                    .shadow(elevation = 8.dp, shape = RoundedCornerShape(10.dp))
+                    .shadow(elevation = DraggedItemShadowElevation, shape = DatabaseCardShape)
             )
         }
 
-        val draggedColumnGroup = dragState.draggedColumnKey?.let(groupsByKey::get)
+        val draggedColumnKey = dragState.draggedColumnKey
+        val draggedColumnGroup = if (draggedColumnKey == null) null else groupsByKey[draggedColumnKey]
         if (draggedColumnGroup != null) {
             val headerOffset = dragState.pointerInRoot - boardOriginInRoot - dragState.grabOffset
             Box(
                 modifier = Modifier
-                    .zIndex(1f)
+                    .zIndex(DraggedItemZIndex)
                     .offset { IntOffset(headerOffset.x.roundToInt(), headerOffset.y.roundToInt()) }
                     .width(with(density) { dragState.draggedItemSize.width.toDp() })
-                    .shadow(elevation = 8.dp, shape = RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 6.dp, vertical = 4.dp)
+                    .shadow(elevation = DraggedItemShadowElevation, shape = BoardItemShape)
+                    .background(MaterialTheme.colorScheme.surface, BoardItemShape)
+                    .padding(horizontal = GroupHeaderHorizontalPadding, vertical = GroupHeaderVerticalPadding)
             ) {
                 DatabaseBoardGroupLabel(value = draggedColumnGroup.value, columnLabel = columnLabel, tagPoolKey = tagPoolKey)
             }
@@ -488,6 +551,7 @@ internal fun DatabaseBoard(
     }
 }
 
+/** Returns a group column's background: a light tint of the option's color, or a neutral grey for other groups. */
 @Composable
 private fun rememberBoardGroupBackground(value: DatabaseBoardGroupValue, tagPoolKey: String?): Color =
     if (value is DatabaseBoardGroupValue.Option) {
@@ -496,42 +560,7 @@ private fun rememberBoardGroupBackground(value: DatabaseBoardGroupValue, tagPool
         MaterialTheme.colorScheme.onSurface.copy(alpha = NeutralGroupBackgroundAlpha)
     }
 
-@Composable
-internal fun DatabaseDropIndicator(offset: Offset, width: Dp, height: Dp) {
-    Box(
-        modifier = Modifier
-            .zIndex(1f)
-            .offset { IntOffset(offset.x.roundToInt(), offset.y.roundToInt()) }
-            .size(width = width, height = height)
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(1.dp))
-    )
-}
-
-@Composable
-private fun rememberGroupCalculationLabel(block: DatabaseBlock, view: DatabaseView): @Composable (List<DatabaseRow>) -> String? {
-    val calculationColumn = block.columnWithKey(view.groupCalculationColumnKey)
-    val calculationValueType = calculationColumn?.let { block.valueTypeOf(it) }
-    val calculation = view.groupCalculation?.takeIf { calculationValueType != null && it in calculationsFor(calculationValueType) }
-    val numberFormat = calculationColumn?.let { block.numberFormats[it.columnKey] }
-    val calculateForRows = remember(calculationColumn, calculationValueType, calculation) {
-        { groupRows: List<DatabaseRow> ->
-            if (calculationColumn == null || calculationValueType == null || calculation == null) {
-                null
-            } else {
-                calculate(groupRows, calculationColumn, calculationValueType, calculation)
-            }
-        }
-    }
-    return { groupRows ->
-        val result = calculateForRows(groupRows)
-        if (calculation == null || result == null) {
-            null
-        } else {
-            stringResource(Res.string.database_calculation_with_value, calculation.shortDisplayName(), result.displayTextIn(numberFormat))
-        }
-    }
-}
-
+/** Shows one group column: its header, its cards, Load more and the New button. */
 @Composable
 private fun DatabaseBoardColumn(
     block: DatabaseBlock,
@@ -541,7 +570,7 @@ private fun DatabaseBoardColumn(
     columnLabel: String,
     tagPoolKey: String?,
     width: Dp,
-    cardDimensions: CardDimensions,
+    cardDimensions: DatabaseCardDimensions,
     loadedCards: List<DatabaseRow>,
     calculationLabel: String?,
     isDropTarget: Boolean,
@@ -556,6 +585,7 @@ private fun DatabaseBoardColumn(
     onLoadMore: () -> Unit,
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
+    // Forgets this group column's place when it leaves the board, so a drop never targets a column that is gone.
     DisposableEffect(group.key) {
         onDispose { dragState.columnBoundsInRoot.remove(group.key) }
     }
@@ -581,7 +611,7 @@ private fun DatabaseBoardColumn(
             dragState = dragState,
             onCollapse = { editor.changeView(block.id, view.id) { it.copy(collapsedGroupKeys = it.collapsedGroupKeys + group.key) } },
             onHide = { editor.changeView(block.id, view.id) { it.copy(hiddenGroupKeys = it.hiddenGroupKeys + group.key) } },
-            onColorChosen = { optionName, colorName -> tagPoolKey?.let { editor.setGroupOptionColor(it, optionName, colorName) } },
+            onColorChosen = { optionName, colorName -> if (tagPoolKey != null) editor.setGroupOptionColor(tagPoolKey, optionName, colorName) },
             onDrop = onDropColumn,
             runAfterKeyboardCloses = runAfterKeyboardCloses
         )
@@ -610,13 +640,14 @@ private fun DatabaseBoardColumn(
     }
 }
 
+/** Shows one row card in a group column that reports where it sits and can be dragged to another place. */
 @Composable
 private fun DatabaseBoardCard(
     block: DatabaseBlock,
     view: DatabaseView,
     row: DatabaseRow,
     group: DatabaseBoardGroup,
-    cardDimensions: CardDimensions,
+    cardDimensions: DatabaseCardDimensions,
     inSelectionMode: Boolean,
     canOpen: Boolean,
     dragState: BoardDragState,
@@ -628,6 +659,7 @@ private fun DatabaseBoardCard(
     val boundsKey = cardBoundsKey(group.key, row.noteId)
     val isBeingDragged = dragState.draggedRowNoteId == row.noteId && dragState.draggedFromGroupKey == group.key
 
+    // Forgets this card's place when it leaves the column, so a drop never lands next to a card that is gone.
     DisposableEffect(boundsKey) {
         onDispose { dragState.cardBoundsInRoot.remove(boundsKey) }
     }
@@ -646,7 +678,7 @@ private fun DatabaseBoardCard(
                 dragState.cardBoundsInRoot[boundsKey] = coordinates.boundsInRoot()
             }
             .alpha(if (isBeingDragged) DraggedItemSourceAlpha else 1f)
-            .customEmberrShadow(RoundedCornerShape(10.dp)),
+            .customEmberrShadow(DatabaseCardShape),
         gestureModifier = Modifier.boardDragGesture(
             key = boundsKey,
             isEnabled = !inSelectionMode,
@@ -661,6 +693,7 @@ private fun DatabaseBoardCard(
     )
 }
 
+/** Shows a group column's label, row count and calculation, with a menu to collapse, hide or color the group. */
 @Composable
 private fun DatabaseBoardColumnHeader(
     group: DatabaseBoardGroup,
@@ -680,7 +713,7 @@ private fun DatabaseBoardColumnHeader(
     val labelText = group.value.labelText(columnLabel)
     val gestureCoordinates = remember { GestureCoordinates() }
     val latestOnDrop by rememberUpdatedState(onDrop)
-    val optionName = (group.value as? DatabaseBoardGroupValue.Option)?.name
+    val optionName = optionNameOf(group)
     val tapAnchor = rememberMenuTapAnchor()
     val menuAnchor = rememberMobileMenuAnchor()
     var showsColorSheet by remember { mutableStateOf(false) }
@@ -691,7 +724,7 @@ private fun DatabaseBoardColumnHeader(
                 .fillMaxWidth()
                 .onGloballyPositioned { gestureCoordinates.coordinates = it }
                 .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor))
-                .clip(RoundedCornerShape(8.dp))
+                .clip(BoardItemShape)
                 .clickable(enabled = !inSelectionMode) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
                 .boardDragGesture(
                     key = group.key,
@@ -704,20 +737,20 @@ private fun DatabaseBoardColumnHeader(
                     onDrop = { latestOnDrop() },
                     onCancel = { dragState.reset() }
                 )
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(horizontal = GroupHeaderHorizontalPadding, vertical = GroupHeaderVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier.weight(1f, fill = false)) {
                 DatabaseBoardGroupLabel(value = group.value, columnLabel = columnLabel, tagPoolKey = tagPoolKey)
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(GroupHeaderItemGap))
             Text(
                 text = group.rows.size.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline
             )
             if (calculationLabel != null) {
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(GroupHeaderItemGap))
                 Text(
                     text = calculationLabel,
                     style = MaterialTheme.typography.labelSmall,
@@ -795,6 +828,7 @@ private fun DatabaseBoardColumnHeader(
     }
 }
 
+/** Lists the colors for an option group and saves the chosen one for that option. */
 @Composable
 private fun DatabaseGroupColorChoices(
     optionName: String,
@@ -806,46 +840,12 @@ private fun DatabaseGroupColorChoices(
             tagName = optionName,
             selectedColorName = rememberPropertyTagColorName(tagPoolKey, optionName),
             onColorChosen = { colorName -> onColorChosen(optionName, colorName) },
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier.padding(vertical = ColorChoicesVerticalPadding)
         )
     }
 }
 
-@Composable
-private fun DatabaseBoardGroupLabel(value: DatabaseBoardGroupValue, columnLabel: String, tagPoolKey: String?) {
-    when (value) {
-        is DatabaseBoardGroupValue.Option -> PropertyTagChip(
-            tagName = value.name,
-            tagPoolKey = tagPoolKey,
-            textStyle = MaterialTheme.typography.labelSmall
-        )
-        is DatabaseBoardGroupValue.Person -> Row(verticalAlignment = Alignment.CenterVertically) {
-            val person = rememberPeopleToPick()?.firstOrNull { it.id == value.personNoteId }
-            PersonAvatar(personNoteId = value.personNoteId, name = value.name, icon = person?.icon, photoPath = person?.photoPath, size = 20.dp)
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = value.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        is DatabaseBoardGroupValue.Checkbox -> Row(verticalAlignment = Alignment.CenterVertically) {
-            EmberrCheckbox(checked = value.isChecked, onCheckedChange = null)
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = value.labelText(columnLabel), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        }
-        else -> Text(
-            text = value.labelText(columnLabel),
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (value is DatabaseBoardGroupValue.NoValue) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
+/** Shows a collapsed group as a narrow column with its label written sideways, which expands when clicked. */
 @Composable
 private fun DatabaseCollapsedBoardColumn(
     group: DatabaseBoardGroup,
@@ -856,6 +856,7 @@ private fun DatabaseCollapsedBoardColumn(
     dragState: BoardDragState,
     onExpand: () -> Unit
 ) {
+    // Forgets this group column's place when it leaves the board, so a drop never targets a column that is gone.
     DisposableEffect(group.key) {
         onDispose { dragState.columnBoundsInRoot.remove(group.key) }
     }
@@ -868,15 +869,15 @@ private fun DatabaseCollapsedBoardColumn(
             .background(rememberBoardGroupBackground(group.value, tagPoolKey))
             .background(if (isDropTarget) MaterialTheme.colorScheme.onSurface.copy(alpha = DropTargetShadeAlpha) else Color.Transparent)
             .clickable(enabled = !inSelectionMode, onClick = onExpand)
-            .padding(vertical = 10.dp),
+            .padding(vertical = CollapsedColumnVerticalPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(CollapsedColumnItemGap)
     ) {
         Icon(
             painter = painterResource(Res.drawable.chevron_right),
             contentDescription = stringResource(Res.string.database_expand_group),
             tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(14.dp)
+            modifier = Modifier.size(ExpandIconSize)
         )
         Text(
             text = group.rows.size.toString(),
@@ -894,6 +895,7 @@ private fun DatabaseCollapsedBoardColumn(
     }
 }
 
+/** Turns text a quarter turn and swaps its width and height so it fits in a narrow column. */
 private fun Modifier.verticalText(): Modifier = this
     .layout { measurable, _ ->
         val placeable = measurable.measure(Constraints(maxWidth = VerticalLabelMaxLength.roundToPx()))
@@ -904,8 +906,9 @@ private fun Modifier.verticalText(): Modifier = this
             )
         }
     }
-    .rotate(90f)
+    .rotate(QuarterTurnDegrees)
 
+/** Shows the hidden groups in a column at the end, each with a way to show it again. */
 @Composable
 private fun DatabaseHiddenGroupsColumn(
     hiddenGroups: List<DatabaseBoardGroup>,
@@ -917,28 +920,28 @@ private fun DatabaseHiddenGroupsColumn(
 ) {
     Column(
         modifier = Modifier.width(width).padding(BoardColumnPadding),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(HiddenGroupsGap)
     ) {
         Text(
             text = stringResource(Res.string.database_hidden_groups),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = HiddenGroupsTitleHorizontalPadding, vertical = HiddenGroupsTitleVerticalPadding)
         )
         hiddenGroups.forEach { group ->
             key(group.key) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(BoardItemShape)
                         .clickable(enabled = !inSelectionMode) { onShowGroup(group.key) }
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                        .padding(HiddenGroupRowPadding),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(modifier = Modifier.weight(1f, fill = false)) {
                         DatabaseBoardGroupLabel(value = group.value, columnLabel = columnLabel, tagPoolKey = tagPoolKey)
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(GroupHeaderItemGap))
                     Text(
                         text = group.rows.size.toString(),
                         style = MaterialTheme.typography.labelSmall,
@@ -950,6 +953,7 @@ private fun DatabaseHiddenGroupsColumn(
     }
 }
 
+/** Shows the Add group button at the end of the board that opens the new group page. */
 @Composable
 private fun DatabaseAddGroupButton(
     existingNames: List<String>,
@@ -962,18 +966,18 @@ private fun DatabaseAddGroupButton(
         Row(
             modifier = Modifier
                 .padding(top = BoardColumnPadding)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(BoardItemShape)
                 .clickable { runAfterKeyboardCloses { showMenu = true } }
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = AddGroupButtonHorizontalPadding, vertical = AddGroupButtonVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 painter = painterResource(Res.drawable.plus),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(AddGroupIconSize)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(AddGroupIconGap))
             Text(text = stringResource(Res.string.database_add_a_group), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.outline, maxLines = 1)
         }
 
@@ -987,6 +991,7 @@ private fun DatabaseAddGroupButton(
     }
 }
 
+/** Shows the name field for a new group, warning when the name is taken, and adds it on Add or Enter. */
 @Composable
 private fun DatabaseNewGroupPage(existingNames: List<String>, onCancel: () -> Unit, onAdd: (String) -> Unit) {
     var name by remember { mutableStateOf("") }
@@ -999,7 +1004,7 @@ private fun DatabaseNewGroupPage(existingNames: List<String>, onCancel: () -> Un
             value = name,
             onValueChange = { name = it },
             placeholder = stringResource(Res.string.database_group_name),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = NewGroupFieldVerticalPadding),
             onSubmit = addGroup
         )
         if (isNameTaken) {
@@ -1007,7 +1012,7 @@ private fun DatabaseNewGroupPage(existingNames: List<String>, onCancel: () -> Un
                 text = stringResource(Res.string.database_group_name_taken),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+                modifier = Modifier.padding(start = NameTakenMessagePadding, bottom = NameTakenMessagePadding)
             )
         }
     }
@@ -1017,18 +1022,4 @@ private fun DatabaseNewGroupPage(existingNames: List<String>, onCancel: () -> Un
         confirmText = stringResource(Res.string.database_add),
         onConfirm = addGroup
     )
-}
-
-@Composable
-internal fun DatabaseBoardGroupValue.labelText(columnLabel: String): String = when (this) {
-    is DatabaseBoardGroupValue.Option -> name
-    is DatabaseBoardGroupValue.Person -> name
-    is DatabaseBoardGroupValue.Checkbox -> stringResource(if (isChecked) Res.string.database_checked else Res.string.database_unchecked)
-    is DatabaseBoardGroupValue.DatePeriod -> when (grouping) {
-        DatabaseDateGrouping.DAY -> formatPropertyDate(start)
-        DatabaseDateGrouping.WEEK -> stringResource(Res.string.database_week_of_date, formatPropertyDate(start))
-        DatabaseDateGrouping.MONTH -> formatDate(start, DateTextStyle.MONTH_YEAR)
-        DatabaseDateGrouping.YEAR -> start.year.toString()
-    }
-    DatabaseBoardGroupValue.NoValue -> stringResource(Res.string.database_no_column_value, columnLabel)
 }

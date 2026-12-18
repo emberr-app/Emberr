@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The rows of the database Table view: title cells, property cells and each row's menu.
+package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.LocalIndication
@@ -46,12 +47,10 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
@@ -81,12 +80,25 @@ import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagsVal
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTextValue
 import com.emberr.presentation.shared.editor.blockViews.property.toTextAlign
 import com.emberr.presentation.shared.editor.text.TapToCursorPosition
-import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.tableGridLineColor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActionsMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellHorizontalPadding
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellMinHeight
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellVerticalPadding
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseFormattedNumberCell
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseFormulaValue
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseGutterWidth
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowIcon
+import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
+import com.emberr.presentation.shared.editor.blockViews.database.databaseCellTextColor
+import com.emberr.presentation.shared.editor.blockViews.database.databaseGutterLines
+import com.emberr.presentation.shared.editor.blockViews.database.draggedColumnBackground
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.ellipsis
-import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.square_arrow_out_up_right
 import emberr.shared.generated.resources.square_check
 import emberr.shared.generated.resources.trash
@@ -102,9 +114,20 @@ import emberr.shared.generated.resources.database_select_row
 import emberr.shared.generated.resources.editor_open_note
 import org.jetbrains.compose.resources.stringResource
 
+private val TitleCellEndPadding = 6.dp
+private val TitleIconGap = 6.dp
+private const val OpenRowIconAlpha = 0.6f
+private val OpenRowIconGap = 4.dp
+private val OpenRowIconPadding = 4.dp
+private val OpenRowIconSize = 16.dp
+private val RowOptionsIconPadding = 6.dp
+private val RowOptionsIconSize = 16.dp
+
+/** Shows one row of the Table view: its selection box while selecting, a cell per column, and the row menu button. */
 @Composable
 internal fun DatabaseRowItem(
     row: DatabaseRow,
+    drawsBottomLine: Boolean,
     database: DatabaseBlock,
     shownRowIds: List<String>,
     rowCount: Int,
@@ -128,8 +151,6 @@ internal fun DatabaseRowItem(
 ) {
     val draggedBackground = draggedColumnBackground()
     val frozenBackground = MaterialTheme.colorScheme.background
-    val tableBorderColor = tableGridLineColor
-    val firstFrozenColumn = frozenColumns.firstOrNull().takeUnless { rowSelection.isSelecting }
     val blocksEdits = inSelectionMode || isLocked
     val today = todayInThisTimeZone()
     Row(modifier = modifier.height(IntrinsicSize.Max).defaultMinSize(minHeight = DatabaseCellMinHeight)) {
@@ -138,7 +159,8 @@ internal fun DatabaseRowItem(
                 isChecked = rowSelection.isSelected(row.noteId),
                 enabled = !inSelectionMode,
                 onToggle = { rowSelection.toggle(row.noteId) },
-                modifier = Modifier.staysInPlaceWhileScrolling(frozenColumns.isNotEmpty(), tableScrollState, frozenBackground, tableBorderColor)
+                drawsBottomLine = drawsBottomLine,
+                modifier = Modifier.staysInPlaceWhileScrolling(frozenColumns.isNotEmpty(), tableScrollState, frozenBackground)
             )
         }
         database.visibleColumnsInTableOrder().forEach { column ->
@@ -162,8 +184,7 @@ internal fun DatabaseRowItem(
                         .staysInPlaceWhileScrolling(
                             isFrozen = column in frozenColumns,
                             scrollState = tableScrollState,
-                            background = frozenBackground,
-                            leftBorderColor = tableBorderColor.takeIf { column == firstFrozenColumn }
+                            background = frozenBackground
                         )
                         .raisedWhileColumnDragged(columnDragState, column)
                         .followsColumnDrag(columnDragState, column, draggedBackground)
@@ -178,6 +199,7 @@ internal fun DatabaseRowItem(
                                 textColor = databaseCellTextColor(cellStyle),
                                 alignment = cellStyle.alignment,
                                 wrapsText = wrapsText(column),
+                                drawsBottomLine = drawsBottomLine,
                                 inSelectionMode = blocksEdits,
                                 canOpen = !inSelectionMode,
                                 shouldTakeFocus = shouldTakeFocus,
@@ -195,6 +217,7 @@ internal fun DatabaseRowItem(
                             style = cellStyle,
                             width = columnWidth(column),
                             wrapsText = wrapsText(column),
+                            drawsBottomLine = drawsBottomLine,
                             inSelectionMode = blocksEdits,
                             historyStepsApplied = historyStepsApplied,
                             editor = editor,
@@ -205,6 +228,7 @@ internal fun DatabaseRowItem(
             }
         }
         DatabaseRowMenuButton(
+            drawsBottomLine = drawsBottomLine,
             inSelectionMode = inSelectionMode,
             isLocked = isLocked,
             onOpen = { editor.openRow(row.noteId, onOpenRow) },
@@ -216,23 +240,7 @@ internal fun DatabaseRowItem(
     }
 }
 
-@Composable
-internal fun DatabaseRowIcon(icon: String?, emojiStyle: TextStyle, modifier: Modifier = Modifier) {
-    if (icon != null) {
-        val customIconSize = with(LocalDensity.current) { emojiStyle.fontSize.toDp() }
-        NoteIconView(savedIcon = icon, iconSize = customIconSize, modifier = modifier) { emoji ->
-            Text(text = emoji, style = emojiStyle)
-        }
-    } else {
-        Icon(
-            painter = painterResource(Res.drawable.file_text),
-            contentDescription = null,
-            tint = databaseInlineIconTint(mobileTint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)),
-            modifier = modifier.size(DatabaseInlineIconSize)
-        )
-    }
-}
-
+/** Shows a row's title cell, typed into in place, with its icon and a button to open the row. */
 @Composable
 private fun DatabaseTitleCell(
     title: String,
@@ -242,6 +250,7 @@ private fun DatabaseTitleCell(
     textColor: Color?,
     alignment: TextAlignment?,
     wrapsText: Boolean,
+    drawsBottomLine: Boolean,
     inSelectionMode: Boolean,
     canOpen: Boolean,
     shouldTakeFocus: Boolean,
@@ -265,6 +274,7 @@ private fun DatabaseTitleCell(
         textAlign = alignment.toTextAlign()
     )
 
+    // Shows a title changed elsewhere, but ignores the echo of text this cell just typed.
     LaunchedEffect(title) {
         if (fieldValue.text == title) {
             textsSentButNotYetEchoed.clear()
@@ -275,6 +285,7 @@ private fun DatabaseTitleCell(
         fieldValue = TextFieldValue(title, TextRange(title.length))
     }
 
+    // Focuses the title and opens the keyboard when this row was just added.
     LaunchedEffect(shouldTakeFocus) {
         if (!shouldTakeFocus) return@LaunchedEffect
         withFrameNanos { }
@@ -283,6 +294,7 @@ private fun DatabaseTitleCell(
         onFocusTaken()
     }
 
+    // Focuses the title and opens the keyboard after a tap asked for it.
     LaunchedEffect(isFocusRequestedByTap) {
         if (!isFocusRequestedByTap) return@LaunchedEffect
         runCatching { focusRequester.requestFocus() }
@@ -295,14 +307,14 @@ private fun DatabaseTitleCell(
             .width(width.dp)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseCellLines(lineColor)
+            .databaseCellLines(lineColor, drawsBottomLine)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = DatabaseCellHorizontalPadding, end = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = DatabaseCellHorizontalPadding, end = TitleCellEndPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showsIcon) {
-                DatabaseRowIcon(icon = icon, emojiStyle = textStyle, modifier = Modifier.padding(end = 6.dp))
+                DatabaseRowIcon(icon = icon, emojiStyle = textStyle, modifier = Modifier.padding(end = TitleIconGap))
             }
             Box(modifier = Modifier.weight(1f)) {
                 BasicTextField(
@@ -356,7 +368,8 @@ private fun DatabaseTitleCell(
                             .onPlaced { tapToCursor.tapAreaCoordinates = it }
                             .pointerInput(wrapsText, textStyle) {
                                 detectTapGestures(onTap = { tapPosition ->
-                                    tapToCursor.cursorOffsetAt(tapPosition, AnnotatedString(fieldValue.text), textStyle, wrapsText, textMeasurer)?.let { cursorOffset ->
+                                    val cursorOffset = tapToCursor.cursorOffsetAt(tapPosition, AnnotatedString(fieldValue.text), textStyle, wrapsText, textMeasurer)
+                                    if (cursorOffset != null) {
                                         fieldValue = fieldValue.copy(selection = TextRange(cursorOffset))
                                     }
                                     isFocusRequestedByTap = true
@@ -371,13 +384,13 @@ private fun DatabaseTitleCell(
                     Icon(
                         painter = painterResource(Res.drawable.square_arrow_out_up_right),
                         contentDescription = stringResource(Res.string.database_open_row),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = OpenRowIconAlpha),
                         modifier = Modifier
-                            .padding(start = 4.dp)
+                            .padding(start = OpenRowIconGap)
                             .clip(CircleShape)
                             .clickable(onClick = onOpen)
-                            .padding(4.dp)
-                            .size(16.dp)
+                            .padding(OpenRowIconPadding)
+                            .size(OpenRowIconSize)
                     )
                 }
             }
@@ -385,6 +398,7 @@ private fun DatabaseTitleCell(
     }
 }
 
+/** Shows one property cell of a row and lets its value be edited in place. */
 @Composable
 private fun DatabasePropertyCell(
     row: DatabaseRow,
@@ -393,6 +407,7 @@ private fun DatabasePropertyCell(
     style: DatabaseCellStyle,
     width: Int,
     wrapsText: Boolean,
+    drawsBottomLine: Boolean,
     inSelectionMode: Boolean,
     historyStepsApplied: Int,
     editor: DatabaseBlockEditor,
@@ -411,7 +426,7 @@ private fun DatabasePropertyCell(
             .width(width.dp)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseCellLines(lineColor)
+            .databaseCellLines(lineColor, drawsBottomLine)
             .onFocusChanged { focusState ->
                 if (hadFocus && !focusState.hasFocus) editor.finishTyping()
                 hadFocus = focusState.hasFocus
@@ -490,8 +505,10 @@ private fun DatabasePropertyCell(
     }
 }
 
+/** Shows the row's menu button at the end of the row, with open, duplicate, select and delete. */
 @Composable
 private fun DatabaseRowMenuButton(
+    drawsBottomLine: Boolean,
     inSelectionMode: Boolean,
     isLocked: Boolean,
     onOpen: () -> Unit,
@@ -510,7 +527,7 @@ private fun DatabaseRowMenuButton(
             .width(DatabaseGutterWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseGutterLines(lineColor),
+            .databaseGutterLines(lineColor, drawsBottomLine),
         contentAlignment = Alignment.Center
     ) {
         if (!inSelectionMode) {
@@ -534,8 +551,8 @@ private fun DatabaseRowMenuButton(
                             interactionSource = null,
                             indication = if (isDesktopPlatform) LocalIndication.current else null
                         ) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
-                        .padding(6.dp)
-                        .size(16.dp)
+                        .padding(RowOptionsIconPadding)
+                        .size(RowOptionsIconSize)
                 )
             }
         }

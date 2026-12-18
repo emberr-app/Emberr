@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// Selecting database rows: the checkbox column, and the bar with actions for the selected rows.
+package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,6 +52,19 @@ import com.emberr.presentation.shared.components.people.displayName
 import com.emberr.presentation.shared.components.people.rememberPeopleToPick
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColor
 import com.emberr.ui.theme.tableGridLineColor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellMinHeight
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuContent
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuMessage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
+import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
+import com.emberr.presentation.shared.editor.blockViews.database.iconOf
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.pen
@@ -82,12 +96,31 @@ import emberr.shared.generated.resources.editor_clear_selection_sentence_case
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+private val SelectionCornerRadius = 8.dp
+private const val SelectionBarTintAlpha = 0.08f
+private val SelectionBarHorizontalPadding = 10.dp
+private val SelectionBarVerticalPadding = 4.dp
+private val SelectionBarButtonGap = 4.dp
+private const val ClearSelectionIconAlpha = 0.6f
+private val ClearSelectionIconPadding = 6.dp
+private val ClearSelectionIconSize = 14.dp
+private const val DisabledButtonAlpha = 0.38f
+private val SelectionButtonHorizontalPadding = 8.dp
+private val SelectionButtonVerticalPadding = 6.dp
+private val SelectionButtonIconSize = 16.dp
+private val SelectionButtonLabelGap = 6.dp
+private val OptionColorDotSize = 12.dp
+private val PersonChoiceAvatarSize = 16.dp
+private val BulkTextFieldVerticalPadding = 4.dp
+
+/** Shows the box that selects one row, or all shown rows in the header, while rows are being selected. */
 @Composable
 internal fun DatabaseRowCheckboxCell(
     isChecked: Boolean,
     enabled: Boolean,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    drawsBottomLine: Boolean = true
 ) {
     val lineColor = tableGridLineColor
     Box(
@@ -95,7 +128,7 @@ internal fun DatabaseRowCheckboxCell(
             .width(DatabaseSelectionColumnWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
-            .databaseCellLines(lineColor)
+            .databaseCellLines(lineColor, drawsBottomLine)
             .clickable(enabled = enabled, onClick = onToggle),
         contentAlignment = Alignment.Center
     ) {
@@ -103,6 +136,7 @@ internal fun DatabaseRowCheckboxCell(
     }
 }
 
+/** Shows the bar for selected rows: Edit, Duplicate, Delete and a button that clears the selection. */
 @Composable
 internal fun DatabaseSelectionBar(
     block: DatabaseBlock,
@@ -118,10 +152,10 @@ internal fun DatabaseSelectionBar(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .clip(RoundedCornerShape(SelectionCornerRadius))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = SelectionBarTintAlpha))
+            .padding(horizontal = SelectionBarHorizontalPadding, vertical = SelectionBarVerticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(SelectionBarButtonGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -166,17 +200,18 @@ internal fun DatabaseSelectionBar(
             Icon(
                 painter = painterResource(Res.drawable.x),
                 contentDescription = stringResource(Res.string.editor_clear_selection_sentence_case),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = ClearSelectionIconAlpha),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(SelectionCornerRadius))
                     .clickable(onClick = onClearSelection)
-                    .padding(6.dp)
-                    .size(14.dp)
+                    .padding(ClearSelectionIconPadding)
+                    .size(ClearSelectionIconSize)
             )
         }
     }
 }
 
+/** Shows one icon-and-label button of the selection bar, in red when [isDestructive] and faded when disabled. */
 @Composable
 private fun DatabaseSelectionBarButton(
     label: String,
@@ -186,22 +221,23 @@ private fun DatabaseSelectionBarButton(
     enabled: Boolean = true
 ) {
     val fullColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val color = if (enabled) fullColor else fullColor.copy(alpha = 0.38f)
+    val color = if (enabled) fullColor else fullColor.copy(alpha = DisabledButtonAlpha)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(SelectionCornerRadius))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = SelectionButtonHorizontalPadding, vertical = SelectionButtonVerticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painter = painterResource(icon), contentDescription = if (isDesktopPlatform) null else label, tint = color, modifier = Modifier.size(16.dp))
+        Icon(painter = painterResource(icon), contentDescription = if (isDesktopPlatform) null else label, tint = color, modifier = Modifier.size(SelectionButtonIconSize))
         if (isDesktopPlatform) {
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(SelectionButtonLabelGap))
             Text(text = label, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1)
         }
     }
 }
 
+/** Lists the columns that can be set for every selected row at once, each opening its value choices. */
 @Composable
 private fun DatabaseBulkEditChoices(
     block: DatabaseBlock,
@@ -218,6 +254,7 @@ private fun DatabaseBulkEditChoices(
     editableColumns.forEach { column ->
         key(column) {
             val label = block.displayLabelOf(column)
+            /** Applies [change] to this column's cell in every selected row. */
             fun setEveryCell(change: (PropertyBlock) -> PropertyBlock) = editor.updateCells(block.id, selectedRowIds, column, change)
 
             DatabaseMenuLayer(
@@ -241,6 +278,7 @@ private fun DatabaseBulkEditChoices(
     }
 }
 
+/** Shows the value choices that fit the column's type: options, checked or unchecked, a date, a person or typed text. */
 @Composable
 private fun DatabaseBulkValueChoices(
     block: DatabaseBlock,
@@ -261,6 +299,7 @@ private fun DatabaseBulkValueChoices(
     }
 }
 
+/** Lists the column's saved options to set on every selected row, then Clear. */
 @Composable
 private fun DatabaseBulkOptionChoices(
     column: DatabaseColumnTarget,
@@ -282,7 +321,7 @@ private fun DatabaseBulkOptionChoices(
             icon = {
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
+                        .size(OptionColorDotSize)
                         .clip(CircleShape)
                         .background(rememberPropertyTagColor(tagPoolKey, tag.name))
                 )
@@ -294,6 +333,7 @@ private fun DatabaseBulkOptionChoices(
     DatabaseBulkClearOption(onClear = { onSet { it.copy(tags = emptyList()) } })
 }
 
+/** Lists the people to set on every selected row, then Clear. */
 @Composable
 private fun DatabaseBulkPeopleChoices(onSet: ((PropertyBlock) -> PropertyBlock) -> Unit) {
     val people = rememberPeopleToPick().orEmpty()
@@ -305,7 +345,7 @@ private fun DatabaseBulkPeopleChoices(onSet: ((PropertyBlock) -> PropertyBlock) 
         DatabaseMenuOption(
             label = person.displayName(),
             isSelected = false,
-            icon = { PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = 16.dp) },
+            icon = { PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = PersonChoiceAvatarSize) },
             onClick = { onSet { it.copy(personNoteIds = listOf(person.id)) } }
         )
     }
@@ -313,6 +353,7 @@ private fun DatabaseBulkPeopleChoices(onSet: ((PropertyBlock) -> PropertyBlock) 
     DatabaseBulkClearOption(onClear = { onSet { it.copy(personNoteIds = emptyList()) } })
 }
 
+/** Offers a date picker to set one date on every selected row, then Clear. */
 @Composable
 private fun DatabaseBulkDateChoices(onSet: ((PropertyBlock) -> PropertyBlock) -> Unit) {
     var showsDatePicker by remember { mutableStateOf(false) }
@@ -335,6 +376,7 @@ private fun DatabaseBulkDateChoices(onSet: ((PropertyBlock) -> PropertyBlock) ->
     }
 }
 
+/** Shows a field whose text, or number when [holdsNumber], is set on every selected row on submit, then Clear. */
 @Composable
 private fun DatabaseBulkTextChoices(holdsNumber: Boolean, onSet: ((PropertyBlock) -> PropertyBlock) -> Unit) {
     var typedText by remember { mutableStateOf("") }
@@ -344,7 +386,7 @@ private fun DatabaseBulkTextChoices(holdsNumber: Boolean, onSet: ((PropertyBlock
             value = typedText,
             onValueChange = { text -> if (!holdsNumber || isNumberBeingTyped(text)) typedText = text.replace('\n', ' ') },
             placeholder = stringResource(if (holdsNumber) Res.string.database_type_a_number else Res.string.database_type_a_value),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = BulkTextFieldVerticalPadding),
             keyboardOptions = if (holdsNumber) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
             onSubmit = { onSet { it.copy(text = typedText) } }
         )
@@ -354,6 +396,7 @@ private fun DatabaseBulkTextChoices(holdsNumber: Boolean, onSet: ((PropertyBlock
     DatabaseBulkClearOption(onClear = { onSet { it.copy(text = "") } })
 }
 
+/** Shows the red Clear option that empties the column in every selected row. */
 @Composable
 private fun DatabaseBulkClearOption(onClear: () -> Unit) {
     DatabaseMenuOption(

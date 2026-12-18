@@ -1,3 +1,4 @@
+// The database block's view tabs: switching, renaming, reordering, deleting and adding views.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.background
@@ -64,11 +65,13 @@ import com.emberr.presentation.shared.components.drag.viewPillDragGesture
 import com.emberr.presentation.shared.components.drag.viewToDropBefore
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.kanban
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.table
 import emberr.shared.generated.resources.trash
+import emberr.shared.generated.resources.unordered_list
 import emberr.shared.generated.resources.widget
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -82,10 +85,13 @@ import emberr.shared.generated.resources.database_view_name
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
+/** Returns the icon shown beside a view of this type in the view tabs and menus. */
 internal fun DatabaseViewType.iconResource(): DrawableResource = when (this) {
     DatabaseViewType.TABLE -> Res.drawable.table
     DatabaseViewType.GALLERY -> Res.drawable.widget
     DatabaseViewType.BOARD -> Res.drawable.kanban
+    DatabaseViewType.LIST -> Res.drawable.unordered_list
+    DatabaseViewType.CALENDAR -> Res.drawable.calendar
 }
 
 @Composable
@@ -114,7 +120,7 @@ internal fun DatabaseViewTabs(
         while (true) {
             withFrameNanos { }
             val pointerInViewport = dragState.pointerX - scrollState.value
-            val step = columnAutoScrollStep(pointerInViewport, viewportWidth.toFloat(), edgeWidthPx, maxStepPx)
+            val step = edgeAutoScrollStep(pointerInViewport, viewportWidth.toFloat(), edgeWidthPx, maxStepPx)
             if (step != 0f) dragState.shiftPointerBy(scrollState.scrollBy(step))
         }
     }
@@ -160,6 +166,7 @@ internal fun DatabaseViewTabs(
     }
 }
 
+/** Shows one view's tab: tapping switches to it, and the active tab opens its menu to rename or delete it, or it can be dragged to reorder. */
 @Composable
 private fun DatabaseViewTab(
     block: DatabaseBlock,
@@ -188,10 +195,11 @@ private fun DatabaseViewTab(
     val isDragged = dragState.draggedViewId == view.id
     val pillBackground = when {
         isDragged -> draggedColumnBackground()
-        isActive -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+        isActive -> MaterialTheme.colorScheme.surface
         else -> Color.Transparent
     }
 
+    // Clears the pointer-over-tab flag when this tab leaves or is disabled, so it never stays stuck on.
     DisposableEffect(enabled) {
         onDispose { GlobalEditorState.isPointerOverDatabaseViewPill = false }
     }

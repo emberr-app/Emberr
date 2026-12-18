@@ -1,4 +1,5 @@
-package com.emberr.presentation.shared.editor.blockViews.database
+// The repeat options of a database template: how often it adds a row on its own, on which days and at what time.
+package com.emberr.presentation.shared.editor.blockViews.database.menus
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,15 +50,26 @@ import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.domain.util.time.weekdayLetter
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuMessage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuTextInset
+import com.emberr.presentation.shared.editor.blockViews.database.displayName
 
 private val RepeatDayButtonSize = 34.dp
+private val RepeatDayRowVerticalPadding = 6.dp
+private val RepeatDayButtonGap = 6.dp
+private const val UnselectedDayTintAlpha = 0.06f
 
+/** Returns the repeat as one line, such as "Every week on Mon, Thu at 9:00". */
 @Composable
 internal fun DatabaseTemplateRepeat.summary(usesTwentyFourHourClock: Boolean): String {
     val frequencyName = frequency.displayName()
     val daysText = when (frequency) {
         DatabaseRepeatFrequency.WEEKLY -> {
-            val dayNames = isoDaysOfWeek.sorted().mapNotNull { isoDayNumberToDayOfWeek(it)?.let(::shortWeekdayName) }
+            val repeatDays = isoDaysOfWeek.sorted().mapNotNull { isoDayNumberToDayOfWeek(it) }
+            val dayNames = repeatDays.map { shortWeekdayName(it) }
             if (dayNames.isEmpty()) frequencyName else stringResource(Res.string.database_repeat_on_days, frequencyName, dayNames.joinToString(", "))
         }
         DatabaseRepeatFrequency.MONTHLY -> stringResource(Res.string.database_repeat_on_day_of_month, frequencyName, startsOn.day)
@@ -67,6 +79,7 @@ internal fun DatabaseTemplateRepeat.summary(usesTwentyFourHourClock: Boolean): S
     return stringResource(Res.string.database_repeat_at_time, daysText, formatPropertyTime(repeatTime, usesTwentyFourHourClock))
 }
 
+/** Lists Don't repeat and the repeat frequencies, with weekday buttons for weekly and an optional set time. */
 @Composable
 internal fun DatabaseTemplateRepeatChoices(
     repeat: DatabaseTemplateRepeat?,
@@ -107,9 +120,14 @@ internal fun DatabaseTemplateRepeatChoices(
             isSelected = repeat.time == null,
             onClick = { onRepeatChange(repeat.withTime(null, localNow())) }
         )
+        val chosenTime = repeat.time
+        val setTimeLabel = if (chosenTime == null) {
+            stringResource(Res.string.database_repeat_at_a_set_time)
+        } else {
+            stringResource(Res.string.database_repeat_at_chosen_time, formatPropertyTime(chosenTime, LocalUsesTwentyFourHourClock.current))
+        }
         DatabaseMenuOption(
-            label = repeat.time?.let { stringResource(Res.string.database_repeat_at_chosen_time, formatPropertyTime(it, LocalUsesTwentyFourHourClock.current)) }
-                ?: stringResource(Res.string.database_repeat_at_a_set_time),
+            label = setTimeLabel,
             isSelected = repeat.time != null,
             onClick = { showsTimePicker = true }
         )
@@ -129,20 +147,22 @@ internal fun DatabaseTemplateRepeatChoices(
     }
 }
 
+/** Shows one round letter button per weekday, filled for the days the template repeats on. */
 @Composable
 private fun DatabaseRepeatDayButtons(selectedIsoDays: List<Int>, onSelectedIsoDaysChange: (List<Int>) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuTextInset, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuTextInset, vertical = RepeatDayRowVerticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(RepeatDayButtonGap)
     ) {
         (1..7).forEach { isoDay ->
             val isSelected = isoDay in selectedIsoDays
-            val dayLetter = isoDayNumberToDayOfWeek(isoDay)?.let(::weekdayLetter).orEmpty()
+            val dayOfWeek = isoDayNumberToDayOfWeek(isoDay)
+            val dayLetter = if (dayOfWeek == null) "" else weekdayLetter(dayOfWeek)
             Box(
                 modifier = Modifier
                     .size(RepeatDayButtonSize)
                     .clip(CircleShape)
-                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = UnselectedDayTintAlpha))
                     .clickable {
                         val updatedDays = if (isSelected) selectedIsoDays - isoDay else selectedIsoDays + isoDay
                         if (updatedDays.isNotEmpty()) onSelectedIsoDaysChange(updatedDays.sorted())

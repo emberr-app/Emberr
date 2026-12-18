@@ -1,3 +1,4 @@
+// One database filter's editor, used by the Filter menu, color rules and the table header: its condition and value pickers.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.background
@@ -6,22 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,11 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.input.IconTooltip
-import com.emberr.domain.database.activeView
 import com.emberr.domain.database.filterConditionsFor
 import com.emberr.domain.model.DatabaseBlock
-import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseDateRange
 import com.emberr.domain.model.DatabaseFilter
 import com.emberr.domain.model.DatabaseFilterCondition
@@ -42,31 +38,19 @@ import com.emberr.domain.model.DatabaseRelativeDate
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.tagPoolKey
 import com.emberr.domain.model.valueTypeOf
-import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.buttons.MenuChoiceButton
-import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
+import com.emberr.presentation.shared.components.controls.EmberrTextField
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.people.PersonAvatar
 import com.emberr.presentation.shared.components.people.displayName
 import com.emberr.presentation.shared.components.people.rememberPeopleToPick
+import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagChip
 import com.emberr.presentation.shared.editor.blockViews.property.formatPropertyDate
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColor
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.plus
-import emberr.shared.generated.resources.x
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.painterResource
-import kotlin.time.Instant
-import emberr.shared.generated.resources.database_add_filter
 import emberr.shared.generated.resources.database_exact_date
 import emberr.shared.generated.resources.database_exact_date_value
-import emberr.shared.generated.resources.database_filter
-import emberr.shared.generated.resources.database_filter_by
 import emberr.shared.generated.resources.database_no_options_saved_yet
 import emberr.shared.generated.resources.database_no_people_added_yet
 import emberr.shared.generated.resources.database_pick_a_date
@@ -76,69 +60,31 @@ import emberr.shared.generated.resources.database_pick_an_option
 import emberr.shared.generated.resources.database_remove_filter
 import emberr.shared.generated.resources.database_type_a_number
 import emberr.shared.generated.resources.database_type_a_value
+import emberr.shared.generated.resources.x
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-@Composable
-internal fun DatabaseFilterMenu(
-    expanded: Boolean,
-    block: DatabaseBlock,
-    editor: DatabaseBlockEditor,
-    onDismiss: () -> Unit
-) {
-    val view = block.activeView()
-    val columnTargets = listOf<DatabaseColumnTarget>(DatabaseColumnTarget.NotesTitle) + block.columns
+private val FilterEditorVerticalPadding = 8.dp
+private val FilterValueTopGap = 8.dp
+private const val RemoveIconAlpha = 0.6f
+private val RemoveIconPadding = 4.dp
+private val RemoveIconSize = 14.dp
+private val PersonValueAvatarSize = 20.dp
+private val PersonValueAvatarGap = 8.dp
+private val PersonChoiceAvatarSize = 16.dp
+private val ValueBoxCornerRadius = 12.dp
+private const val ValueBoxTintAlpha = 0.06f
+private val ValueBoxHorizontalPadding = 12.dp
+private val ValueBoxVerticalPadding = 10.dp
+private val OptionColorDotSize = 12.dp
 
-    DatabaseMenu(expanded = expanded, title = stringResource(Res.string.database_filter), onDismiss = onDismiss) { _ ->
-        if (view.filters.isEmpty()) {
-            DatabaseMenuSectionLabel(text = stringResource(Res.string.database_filter_by))
-            DatabaseColumnChoices(
-                block = block,
-                columns = columnTargets,
-                selectedColumn = null,
-                onPick = { target -> editor.addFilter(block.id, view.id, target) }
-            )
-        } else {
-            view.filters.forEachIndexed { index, filter ->
-                key(filter.id) {
-                    if (index > 0) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = DatabaseMenuRowInset, vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                        )
-                    }
-                    DatabaseMenuSectionLabel(text = block.displayLabelOf(filter.target))
-                    DatabaseFilterEditor(
-                        block = block,
-                        filter = filter,
-                        editor = editor,
-                        onChange = { change -> editor.changeFilter(block.id, view.id, filter.id, change) },
-                        onRemove = { editor.removeFilter(block.id, view.id, filter.id) }
-                    )
-                }
-            }
-
-            DatabaseMenuSectionDivider()
-            DatabaseMenuLayer(
-                title = stringResource(Res.string.database_add_filter),
-                anchor = { openLayer ->
-                    DatabaseMenuOption(
-                        label = stringResource(Res.string.database_add_filter),
-                        icon = { DatabaseOptionIcon(Res.drawable.plus) },
-                        onClick = openLayer
-                    )
-                }
-            ) { closeLayerAnd ->
-                DatabaseColumnChoices(
-                    block = block,
-                    columns = columnTargets,
-                    selectedColumn = null,
-                    onPick = { target -> closeLayerAnd { editor.addFilter(block.id, view.id, target) } }
-                )
-            }
-        }
-    }
-}
-
+/** Shows one filter: its condition picker, a remove button, and the value field that fits the column's type. */
 @Composable
 internal fun DatabaseFilterEditor(
     block: DatabaseBlock,
@@ -151,7 +97,7 @@ internal fun DatabaseFilterEditor(
     val valueType = block.valueTypeOf(filter.target) ?: PropertyValueType.TEXT
     val columnLabel = block.displayLabelOf(filter.target)
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuRowInset, vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseMenuRowInset, vertical = FilterEditorVerticalPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DatabaseMenuLayer(
                 title = columnLabel,
@@ -171,18 +117,18 @@ internal fun DatabaseFilterEditor(
                 Icon(
                     painter = painterResource(Res.drawable.x),
                     contentDescription = removeLabel,
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = RemoveIconAlpha),
                     modifier = Modifier
                         .clip(CircleShape)
                         .clickable(onClick = onRemove)
-                        .padding(4.dp)
-                        .size(14.dp)
+                        .padding(RemoveIconPadding)
+                        .size(RemoveIconSize)
                 )
             }
         }
 
         if (filter.condition.needsValue) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(FilterValueTopGap))
             when {
                 valueType.holdsDate && filter.condition == DatabaseFilterCondition.IS_WITHIN -> DatabaseFilterDateRangeValue(
                     title = columnLabel,
@@ -229,6 +175,7 @@ internal fun DatabaseFilterEditor(
     }
 }
 
+/** Shows the date a filter compares with, picked from relative dates or an exact date in a date picker. */
 @Composable
 private fun DatabaseFilterDateValue(
     title: String,
@@ -239,7 +186,11 @@ private fun DatabaseFilterDateValue(
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     val timeZone = TimeZone.currentSystemDefault()
-    val shownValue = relativeDate?.displayName() ?: date?.let { formatPropertyDate(it) }
+    val shownValue = when {
+        relativeDate != null -> relativeDate.displayName()
+        date != null -> formatPropertyDate(date)
+        else -> null
+    }
 
     DatabaseMenuLayer(
         title = title,
@@ -258,9 +209,13 @@ private fun DatabaseFilterDateValue(
             )
         }
         DatabaseMenuSectionDivider()
+        val exactDateLabel = if (date == null) {
+            stringResource(Res.string.database_exact_date)
+        } else {
+            stringResource(Res.string.database_exact_date_value, formatPropertyDate(date))
+        }
         DatabaseMenuOption(
-            label = date?.let { stringResource(Res.string.database_exact_date_value, formatPropertyDate(it)) }
-                ?: stringResource(Res.string.database_exact_date),
+            label = exactDateLabel,
             isSelected = relativeDate == null && date != null,
             onClick = { closeLayerAnd { showDatePicker = true } }
         )
@@ -278,6 +233,7 @@ private fun DatabaseFilterDateValue(
     }
 }
 
+/** Shows the date range a filter uses, picked from a list of ranges such as this week. */
 @Composable
 private fun DatabaseFilterDateRangeValue(
     title: String,
@@ -303,6 +259,7 @@ private fun DatabaseFilterDateRangeValue(
     }
 }
 
+/** Shows a filter value's text, in grey when it is only a placeholder. */
 @Composable
 private fun DatabaseFilterValueText(text: String, isPlaceholder: Boolean) {
     Text(
@@ -312,6 +269,7 @@ private fun DatabaseFilterValueText(text: String, isPlaceholder: Boolean) {
     )
 }
 
+/** Shows the option a filter looks for as a chip, or a prompt to pick one. */
 @Composable
 private fun DatabaseFilterOptionValue(tagName: String?, tagPoolKey: String?, onClick: () -> Unit) {
     DatabaseFilterValueBox(onClick = onClick) {
@@ -323,6 +281,7 @@ private fun DatabaseFilterOptionValue(tagName: String?, tagPoolKey: String?, onC
     }
 }
 
+/** Shows the person a filter looks for with their avatar, or a prompt to pick one. */
 @Composable
 private fun DatabaseFilterPersonValue(personNoteId: String?, onClick: () -> Unit) {
     val person = rememberPeopleToPick()?.firstOrNull { it.id == personNoteId }
@@ -331,14 +290,15 @@ private fun DatabaseFilterPersonValue(personNoteId: String?, onClick: () -> Unit
             DatabaseFilterValueText(text = stringResource(Res.string.database_pick_a_person), isPlaceholder = true)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = 20.dp)
-                Spacer(modifier = Modifier.width(8.dp))
+                PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = PersonValueAvatarSize)
+                Spacer(modifier = Modifier.width(PersonValueAvatarGap))
                 DatabaseFilterValueText(text = person.displayName(), isPlaceholder = false)
             }
         }
     }
 }
 
+/** Lists the people that can be picked for a filter, ticking the chosen one. */
 @Composable
 private fun DatabaseFilterPersonChoices(selectedPersonNoteId: String?, onPick: (String) -> Unit) {
     val people = rememberPeopleToPick().orEmpty()
@@ -349,26 +309,28 @@ private fun DatabaseFilterPersonChoices(selectedPersonNoteId: String?, onPick: (
         DatabaseMenuOption(
             label = person.displayName(),
             isSelected = person.id == selectedPersonNoteId,
-            icon = { PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = 16.dp) },
+            icon = { PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = PersonChoiceAvatarSize) },
             onClick = { onPick(person.id) }
         )
     }
 }
 
+/** Shows a filter value in a rounded, lightly filled box that opens its picker when clicked. */
 @Composable
 private fun DatabaseFilterValueBox(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+            .clip(RoundedCornerShape(ValueBoxCornerRadius))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = ValueBoxTintAlpha))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = ValueBoxHorizontalPadding, vertical = ValueBoxVerticalPadding)
     ) {
         content()
     }
 }
 
+/** Lists the filter conditions that fit [valueType], ticking the chosen one. */
 @Composable
 private fun DatabaseConditionChoices(
     valueType: PropertyValueType,
@@ -384,6 +346,7 @@ private fun DatabaseConditionChoices(
     }
 }
 
+/** Lists the saved options of the filter's column with their colors, ticking the chosen one. */
 @Composable
 private fun DatabaseOptionChoices(
     filter: DatabaseFilter,
@@ -406,7 +369,7 @@ private fun DatabaseOptionChoices(
             icon = {
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
+                        .size(OptionColorDotSize)
                         .clip(CircleShape)
                         .background(rememberPropertyTagColor(tagPoolKey, tagName))
                 )

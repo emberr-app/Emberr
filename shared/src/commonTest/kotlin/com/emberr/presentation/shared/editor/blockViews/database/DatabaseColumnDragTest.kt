@@ -1,7 +1,10 @@
+// Tests for dragging database table columns: where a dropped column lands, and how fast the view scrolls near an edge.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.PropertyType
+import com.emberr.presentation.shared.editor.blockViews.database.table.HeaderSpan
+import com.emberr.presentation.shared.editor.blockViews.database.table.columnToDropBefore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -36,8 +39,8 @@ class DatabaseColumnDragTest {
 
     @Test
     fun autoScrollOnlyHappensNearAnEdgeAndSpeedsUpTowardsIt() {
-        assertEquals(0f, columnAutoScrollStep(pointerInViewport = 500f, viewportWidth = 1000f, edgeWidth = 50f, maxStep = 10f))
-        assertEquals(-5f, columnAutoScrollStep(pointerInViewport = 25f, viewportWidth = 1000f, edgeWidth = 50f, maxStep = 10f))
-        assertEquals(5f, columnAutoScrollStep(pointerInViewport = 975f, viewportWidth = 1000f, edgeWidth = 50f, maxStep = 10f))
+        assertEquals(0f, edgeAutoScrollStep(pointerInViewport = 500f, viewportWidth = 1000f, edgeWidth = 50f, maxStep = 10f))
+        assertEquals(-5f, edgeAutoScrollStep(pointerInViewport = 25f, viewportWidth = 1000f, edgeWidth = 50f, maxStep = 10f))
+        assertEquals(5f, edgeAutoScrollStep(pointerInViewport = 975f, viewportWidth = 1000f, edgeWidth = 50f, maxStep = 10f))
     }
 }

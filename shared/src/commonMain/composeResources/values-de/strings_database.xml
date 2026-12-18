@@ -54,6 +54,8 @@
     <string name="database_view_type_table">Tabelle</string>
     <string name="database_view_type_gallery">Galerie</string>
     <string name="database_view_type_board">Board</string>
+    <string name="database_view_type_list">Liste</string>
+    <string name="database_view_type_calendar">Kalender</string>
     <string name="database_date_grouping_day">Tag</string>
     <string name="database_date_grouping_week">Woche</string>
     <string name="database_date_grouping_month">Monat</string>
@@ -107,6 +109,7 @@
     <string name="database_calculate">Berechnen</string>
     <string name="database_remove_calculation">Berechnung entfernen</string>
     <string name="database_calculation_none">Keine</string>
+    <string name="database_percent_value">%1$s%</string>
     <plurals name="database_day_count">
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
@@ -276,4 +279,16 @@
         <item quantity="other">%1$d von %2$d Zeilen</item>
     </plurals>
     <string name="database_new">Neu</string>
+    <string name="database_group_by_none">Keine</string>
+    <string name="database_calendar_date_property">Datumseigenschaft</string>
+    <string name="database_calendar_by_date_property">Nach %1$s</string>
+    <string name="database_calendar_needs_date_column">Füge eine Datumsspalte hinzu, um Zeilen in diesem Kalender anzuzeigen.</string>
+    <string name="database_calendar_today">Heute</string>
+    <string name="database_calendar_previous_month">Vorheriger Monat</string>
+    <string name="database_calendar_next_month">Nächster Monat</string>
+    <string name="database_calendar_without_date_title">Ohne Datum</string>
+    <plurals name="database_calendar_rows_without_date">
+        <item quantity="one">%1$d ohne Datum</item>
+        <item quantity="other">%1$d ohne Datum</item>
+    </plurals>
 </resources>
