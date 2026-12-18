@@ -121,6 +121,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseR
 import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseSelectionBar
 import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseSelectionColumnWidth
 import com.emberr.presentation.shared.editor.blockViews.database.table.columnDropLine
+import com.emberr.presentation.shared.editor.blockViews.database.timeline.DatabaseTimeline
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
 import com.emberr.ui.theme.LocalEmberrFontStyle
@@ -455,7 +456,8 @@ private fun DatabaseBlockContent(
                         icon = Res.drawable.lock,
                         isActive = true,
                         enabled = !inSelectionMode,
-                        onClick = { editor.setLocked(block.id, false) }
+                        onClick = { editor.setLocked(block.id, false) },
+                        showsLabelOnDesktop = true
                     ) {}
                 } else {
                     DatabaseHeaderButton(
@@ -594,6 +596,19 @@ private fun DatabaseBlockContent(
                         modifier = Modifier.padding(horizontal = DatabaseSidePadding)
                     )
                     DatabaseRowCountLine(rowCountCaption = rowCountCaption)
+                }
+                DatabaseViewType.TIMELINE -> {
+                    DatabaseTimeline(
+                        block = block,
+                        view = activeView,
+                        rows = orderedRows,
+                        inSelectionMode = inSelectionMode,
+                        blocksEdits = blocksEdits,
+                        rowCountCaption = rowCountCaption,
+                        editor = editor,
+                        onOpenRow = { rowNoteId -> editor.openRow(rowNoteId, onOpenRow) },
+                        runAfterKeyboardCloses = runAfterKeyboardCloses
+                    )
                 }
                 DatabaseViewType.BOARD -> {
                     DatabaseBoard(
@@ -879,7 +894,7 @@ private fun DatabaseSearchField(
     }
 }
 
-/** Shows a header button such as Filter or Sort: icon and label on desktop, icon only on phones, colored when active. */
+/** Shows a header button such as Filter or Sort as an icon with its name in a tooltip, colored when active; [showsLabelOnDesktop] writes the name beside it. */
 @Composable
 private fun DatabaseHeaderButton(
     label: String,
@@ -887,11 +902,13 @@ private fun DatabaseHeaderButton(
     isActive: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
+    showsLabelOnDesktop: Boolean = false,
     menu: @Composable () -> Unit
 ) {
     val color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val showsLabel = isDesktopPlatform && showsLabelOnDesktop
     Box {
-        IconTooltip(text = if (isDesktopPlatform) null else label) {
+        IconTooltip(text = if (showsLabel) null else label) {
             Row(
                 modifier = Modifier
                     .clip(SmallButtonShape)
@@ -902,12 +919,14 @@ private fun DatabaseHeaderButton(
                 if (isDesktopPlatform) {
                     Icon(
                         painter = painterResource(icon),
-                        contentDescription = null,
+                        contentDescription = if (showsLabel) null else label,
                         tint = if (isActive) color else databaseInlineIconTint(mobileTint = color),
                         modifier = Modifier.size(DatabaseInlineIconSize)
                     )
-                    Spacer(modifier = Modifier.width(HeaderButtonLabelGap))
-                    Text(text = label, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1)
+                    if (showsLabel) {
+                        Spacer(modifier = Modifier.width(HeaderButtonLabelGap))
+                        Text(text = label, style = MaterialTheme.typography.bodyLarge, color = color, maxLines = 1)
+                    }
                 } else {
                     Icon(painter = painterResource(icon), contentDescription = label, tint = color, modifier = Modifier.size(MobileHeaderIconSize))
                 }
@@ -994,26 +1013,32 @@ private fun DatabaseRowCountLine(rowCountCaption: String?) {
     )
 }
 
-/** Shows the line under the rows with the New button on the left and the row count on the right. */
+/** Shows the line under the rows with the New button on the left, and the row count and [endContent] on the right. */
 @Composable
-private fun DatabaseNewRowLine(
+internal fun DatabaseNewRowLine(
     showsNewButton: Boolean,
     rowCountCaption: String?,
     onNewRow: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    endContent: (@Composable () -> Unit)? = null
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         if (showsNewButton) {
             DatabaseAddRowButton(onClick = onNewRow)
         }
-        if (rowCountCaption != null) {
+        if (rowCountCaption != null || endContent != null) {
             Spacer(modifier = Modifier.weight(1f))
+        }
+        if (rowCountCaption != null) {
             Text(
                 text = rowCountCaption,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(top = RowCountTopPadding, end = RowCountEndPadding)
             )
+        }
+        if (endContent != null) {
+            endContent()
         }
     }
 }

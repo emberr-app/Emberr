@@ -106,6 +106,7 @@ import emberr.shared.generated.resources.database_view_type_calendar
 import emberr.shared.generated.resources.database_view_type_list
 import emberr.shared.generated.resources.database_view_type_gallery
 import emberr.shared.generated.resources.database_view_type_table
+import emberr.shared.generated.resources.database_view_type_timeline
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -168,6 +169,7 @@ fun DatabaseViewType.displayName(): String = stringResource(
         DatabaseViewType.BOARD -> Res.string.database_view_type_board
         DatabaseViewType.LIST -> Res.string.database_view_type_list
         DatabaseViewType.CALENDAR -> Res.string.database_view_type_calendar
+        DatabaseViewType.TIMELINE -> Res.string.database_view_type_timeline
     }
 )
 

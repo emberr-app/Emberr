@@ -98,7 +98,7 @@ internal fun DatabaseSettingsMenu(
     val tableLayoutStore = koinInject<DeviceTableLayoutStore>()
     val freezesTitleColumn = rememberDeviceTableLayout(block.id).freezesTitleColumn(activeView)
     val showsCards = activeView.type == DatabaseViewType.GALLERY || activeView.type == DatabaseViewType.BOARD
-    val showsColumnSettings = activeView.type != DatabaseViewType.CALENDAR
+    val placesRowsByDate = activeView.type == DatabaseViewType.CALENDAR || activeView.type == DatabaseViewType.TIMELINE
 
     DatabaseMenu(expanded = expanded, title = stringResource(Res.string.database_settings_title), onDismiss = onDismiss) { closeAnd ->
         DatabaseMenuSectionLabel(text = stringResource(Res.string.database_named_view, activeView.shownName()))
@@ -136,8 +136,8 @@ internal fun DatabaseSettingsMenu(
         if (activeView.type == DatabaseViewType.LIST) {
             DatabaseListGroupingOptions(block = block, view = activeView, editor = editor)
         }
-        if (activeView.type == DatabaseViewType.CALENDAR) {
-            DatabaseCalendarDateOption(block = block, view = activeView, editor = editor)
+        if (placesRowsByDate) {
+            DatabaseDatePropertyOption(block = block, view = activeView, editor = editor)
         }
         if (showsCards) {
             DatabaseMenuLayer(
@@ -168,7 +168,7 @@ internal fun DatabaseSettingsMenu(
             }
         }
 
-        if (showsColumnSettings) {
+        if (!placesRowsByDate) {
             DatabaseLoadLimitAndColumnOptions(block = block, view = activeView, editor = editor, hiddenColumnCount = hiddenColumnCount)
         }
 
@@ -292,9 +292,9 @@ private fun DatabaseListGroupingOptions(block: DatabaseBlock, view: DatabaseView
     }
 }
 
-/** Shows the Calendar view's picker for the date property that places rows on days. */
+/** Shows the Calendar and Timeline views' picker for the date property that places rows on days. */
 @Composable
-private fun DatabaseCalendarDateOption(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
+private fun DatabaseDatePropertyOption(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
     DatabaseGroupColumnPicker(
         block = block,
         view = view,

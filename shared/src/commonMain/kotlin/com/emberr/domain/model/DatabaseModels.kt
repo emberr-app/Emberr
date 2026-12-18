@@ -116,7 +116,8 @@ enum class DatabaseViewType(val label: String) {
     GALLERY("Gallery"),
     BOARD("Board"),
     LIST("List"),
-    CALENDAR("Calendar")
+    CALENDAR("Calendar"),
+    TIMELINE("Timeline")
 }
 
 @Serializable

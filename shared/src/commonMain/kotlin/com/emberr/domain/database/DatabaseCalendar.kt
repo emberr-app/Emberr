@@ -4,6 +4,7 @@ package com.emberr.domain.database
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseView
+import com.emberr.domain.model.PropertyDateRange
 import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.columnKey
 import com.emberr.domain.model.valueTypeOf
@@ -13,14 +14,14 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 
-/** One row drawn across one week line, from its first to its last day in that week (0 = first day of the week). */
+/** One row drawn across the days a view shows, from its first to its last shown day (0 = first shown day). */
 data class CalendarBar(
     val row: DatabaseRow,
     val firstDayIndex: Int,
     val lastDayIndex: Int,
     val lane: Int,
-    val startsBeforeWeek: Boolean,
-    val endsAfterWeek: Boolean
+    val startsBeforeShownDays: Boolean,
+    val endsAfterShownDays: Boolean
 )
 
 /** The property types a Calendar view can place rows by. */
@@ -40,12 +41,14 @@ fun DatabaseBlock.calendarDateColumn(view: DatabaseView): DatabaseColumnTarget? 
 }
 
 /** Returns the days a row covers in [column], from its start date to its end date, or null when it has no date. */
-fun DatabaseRow.calendarDays(column: DatabaseColumnTarget): ClosedRange<LocalDate>? {
-    val cell = cell(column) ?: return null
-    val start = cell.date ?: return null
-    val end = cell.endDate
-    if (end == null || end < start) return start..start
-    return start..end
+fun DatabaseRow.calendarDays(column: DatabaseColumnTarget): ClosedRange<LocalDate>? = cell(column)?.dateRange?.coveredDays()
+
+/** Returns the days from the start date to the end date, only the start day when there is no end after it, or null without a start. */
+fun PropertyDateRange.coveredDays(): ClosedRange<LocalDate>? {
+    val startDay = start ?: return null
+    val endDay = end
+    if (endDay == null || endDay < startDay) return startDay..startDay
+    return startDay..endDay
 }
 
 /** Returns the rows whose dates in [column] cover [day]. */
@@ -60,20 +63,25 @@ fun List<DatabaseRow>.withoutDateIn(column: DatabaseColumnTarget): List<Database
 fun dayAfterMove(day: LocalDate, grabbedDay: LocalDate, droppedDay: LocalDate): LocalDate =
     day.plus(grabbedDay.daysUntil(droppedDay), DateTimeUnit.DAY)
 
+/** Returns the part of [days] from [firstShownDay] to [lastShownDay] as [row]'s bar in lane 0, or null when none of them is shown. */
+fun calendarBarBetween(row: DatabaseRow, days: ClosedRange<LocalDate>, firstShownDay: LocalDate, lastShownDay: LocalDate): CalendarBar? {
+    if (days.endInclusive < firstShownDay || days.start > lastShownDay) return null
+    return CalendarBar(
+        row = row,
+        firstDayIndex = firstShownDay.daysUntil(maxOf(days.start, firstShownDay)),
+        lastDayIndex = firstShownDay.daysUntil(minOf(days.endInclusive, lastShownDay)),
+        lane = 0,
+        startsBeforeShownDays = days.start < firstShownDay,
+        endsAfterShownDays = days.endInclusive > lastShownDay
+    )
+}
+
 /** Returns the bars of the week starting on [weekStart], each in the lowest lane that is free on all of its days. */
 fun calendarBarsInWeek(rows: List<DatabaseRow>, column: DatabaseColumnTarget, weekStart: LocalDate): List<CalendarBar> {
     val weekEnd = weekStart.plus(DAYS_IN_WEEK - 1, DateTimeUnit.DAY)
     val barsInWeek = rows.mapNotNull { row ->
         val days = row.calendarDays(column) ?: return@mapNotNull null
-        if (days.endInclusive < weekStart || days.start > weekEnd) return@mapNotNull null
-        CalendarBar(
-            row = row,
-            firstDayIndex = weekStart.daysUntil(maxOf(days.start, weekStart)),
-            lastDayIndex = weekStart.daysUntil(minOf(days.endInclusive, weekEnd)),
-            lane = 0,
-            startsBeforeWeek = days.start < weekStart,
-            endsAfterWeek = days.endInclusive > weekEnd
-        )
+        calendarBarBetween(row, days, weekStart, weekEnd)
     }
     val earliestFirst = barsInWeek.sortedWith(
         compareBy<CalendarBar> { it.firstDayIndex }.thenByDescending { it.lastDayIndex - it.firstDayIndex }
