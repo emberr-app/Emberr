@@ -1,4 +1,4 @@
-// A database table cell's actions menu, opened by right-click or long-press: insert, move and style, and the Insert column option.
+// A database table cell's actions menu, opened by right-click or long-press: insert, move and style, and on desktop the edge that resizes its column.
 package com.emberr.presentation.shared.editor.blockViews.database.table
 
 import androidx.compose.foundation.background
@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -34,6 +35,7 @@ import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.visuals.wholePixelWidth
 import com.emberr.presentation.shared.components.controls.ColumnWidthSlider
+import com.emberr.presentation.shared.components.layout.WidthResizeHandle
 import com.emberr.presentation.shared.components.visuals.SelectedCellOutlineWidth
 import com.emberr.presentation.shared.components.visuals.SelectedCellShape
 import com.emberr.presentation.shared.components.sheets.rememberSheetSlot
@@ -103,7 +105,7 @@ import org.jetbrains.compose.resources.StringResource
 
 private val ColumnWidthSliderHorizontalPadding = 16.dp
 
-/** Wraps a table cell so a long press or right-click opens its row and column actions in a menu. */
+/** Wraps a table cell so a long press or right-click opens its row and column actions, and on desktop its right edge resizes the column. */
 @Composable
 internal fun DatabaseCellWithActions(
     block: DatabaseBlock,
@@ -178,6 +180,15 @@ internal fun DatabaseCellWithActions(
                     editor = editor,
                     askToRemove = { removalToConfirm = it },
                     onDismiss = { showsActions = false }
+                )
+            }
+            if (!inSelectionMode) {
+                WidthResizeHandle(
+                    widthInDp = width,
+                    widthRangeInDp = MinimumColumnWidth..MaximumColumnWidth,
+                    onWidthDragged = onWidthDragged,
+                    onWidthChosen = onWidthChosen,
+                    modifier = Modifier.align(Alignment.CenterEnd)
                 )
             }
         } else {
