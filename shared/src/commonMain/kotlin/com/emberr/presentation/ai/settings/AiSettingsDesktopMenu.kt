@@ -1,11 +1,8 @@
+// The AI settings menu on desktop: model choice, knowledge source and a fine-tuning page.
 package com.emberr.presentation.ai.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,9 +14,10 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.ai.AiGenerationMode
 import com.emberr.domain.ai.KnowledgeMode
 import com.emberr.presentation.ai.RagViewModel
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.ai_back_to_options
@@ -34,6 +32,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private enum class AiSettingsMenuLevel { MAIN, FINE_TUNING }
 
+private val AiSettingsMenuWidth = 260.dp
+
+/** Shows the AI settings rows inside a desktop menu, switching between the main page and the fine-tuning page. */
 @Composable
 internal fun AiSettingsMenuContent(
     viewModel: RagViewModel,
@@ -47,7 +48,7 @@ internal fun AiSettingsMenuContent(
     val selectedMaxOutputTokens by viewModel.maxOutputTokens.collectAsState()
     var currentMenu by remember { mutableStateOf(AiSettingsMenuLevel.MAIN) }
 
-    Column(modifier = Modifier.width(260.dp).padding(vertical = 4.dp)) {
+    Column(modifier = Modifier.width(AiSettingsMenuWidth)) {
         when (currentMenu) {
             AiSettingsMenuLevel.MAIN -> {
                 EmberrDesktopMenuOption(
@@ -76,16 +77,8 @@ internal fun AiSettingsMenuContent(
                     label = stringResource(Res.string.ai_back_to_options),
                     onClick = { currentMenu = AiSettingsMenuLevel.MAIN }
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                )
-                Text(
-                    text = stringResource(Res.string.ai_knowledge_source),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
+                EmberrDesktopMenuDivider()
+                EmberrDesktopMenuSectionHeading(stringResource(Res.string.ai_knowledge_source))
                 EmberrDesktopMenuOption(
                     label = KnowledgeMode.DEFAULT.label(),
                     isSelected = knowledgeMode == KnowledgeMode.DEFAULT,
@@ -101,16 +94,8 @@ internal fun AiSettingsMenuContent(
                     isSelected = knowledgeMode == KnowledgeMode.WORLD_ONLY,
                     onClick = { onDismiss(); viewModel.selectKnowledgeMode(KnowledgeMode.WORLD_ONLY) }
                 )
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                )
-                Text(
-                    text = stringResource(Res.string.ai_response_length),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                )
+                EmberrDesktopMenuDivider()
+                EmberrDesktopMenuSectionHeading(stringResource(Res.string.ai_response_length))
                 responseLengthOptions.forEach { option ->
                     EmberrDesktopMenuOption(
                         label = stringResource(option.label),

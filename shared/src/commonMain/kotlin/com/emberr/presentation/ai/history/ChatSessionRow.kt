@@ -1,3 +1,4 @@
+// One chat in the AI chat history list, with its rename and delete menu, rename menu or sheet, and delete dialog.
 package com.emberr.presentation.ai.history
 
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,12 +39,13 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.ai.components.clickableWithoutMobileRipple
 import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
-import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
+import com.emberr.presentation.shared.components.sheets.NameBottomSheet
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
-import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.text.shownChatTitle
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.ai_chat_name
@@ -54,9 +56,9 @@ import emberr.shared.generated.resources.ai_rename
 import emberr.shared.generated.resources.ai_rename_chat
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.common_save
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows one past chat with its title, opening it on click and offering rename and delete from its menu. */
 @Composable
 internal fun ChatSessionRow(
     session: ChatSession,
@@ -67,7 +69,7 @@ internal fun ChatSessionRow(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
-    var showRenameDialog by remember { mutableStateOf(false) }
+    var isRenaming by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val chatOptionsButton: @Composable () -> Unit = {
@@ -97,19 +99,32 @@ internal fun ChatSessionRow(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.ai_rename)) },
+                    EmberrDesktopMenuOption(
+                        label = stringResource(Res.string.ai_rename),
                         onClick = {
                             showMenu = false
-                            showRenameDialog = true
+                            isRenaming = true
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.common_delete)) },
+                    EmberrDesktopMenuOption(
+                        label = stringResource(Res.string.common_delete),
                         onClick = {
                             showMenu = false
                             showDeleteConfirm = true
                         }
+                    )
+                }
+                EmberrDesktopMenu(
+                    expanded = isRenaming,
+                    onDismissRequest = { isRenaming = false },
+                    modifier = Modifier.width(EmberrDesktopNameMenuWidth)
+                ) {
+                    EmberrDesktopNameMenuContent(
+                        title = stringResource(Res.string.ai_rename_chat),
+                        initialName = shownChatTitle(session.title),
+                        placeholder = stringResource(Res.string.ai_chat_name),
+                        onNameSave = onRename,
+                        onDone = { isRenaming = false }
                     )
                 }
             } else {
@@ -117,7 +132,7 @@ internal fun ChatSessionRow(
                     anchor = optionsMenuAnchor,
                     expanded = showMenu,
                     onDismiss = { showMenu = false },
-                    onRenameClick = { showRenameDialog = true },
+                    onRenameClick = { isRenaming = true },
                     onDeleteClick = { showDeleteConfirm = true }
                 )
             }
@@ -145,38 +160,15 @@ internal fun ChatSessionRow(
         )
     }
 
-    if (showRenameDialog) {
-        val shownTitle = shownChatTitle(session.title)
-        var titleInput by remember { mutableStateOf(shownTitle) }
-        EmberrAlertDialog(
-            onDismissRequest = { showRenameDialog = false },
-            title = stringResource(Res.string.ai_rename_chat)
-        ) {
-            EmberrTextField(
-                value = titleInput,
-                onValueChange = { titleInput = it },
-                placeholder = stringResource(Res.string.ai_chat_name),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                onSubmit = { onRename(titleInput); showRenameDialog = false }
-            )
-            Spacer(Modifier.height(20.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = { showRenameDialog = false },
-                    modifier = Modifier.weight(1f)
-                )
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_save),
-                    onClick = { onRename(titleInput); showRenameDialog = false },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+    if (!isDesktopPlatform) {
+        NameBottomSheet(
+            expanded = isRenaming,
+            currentName = shownChatTitle(session.title),
+            onDismiss = { isRenaming = false },
+            onConfirm = onRename,
+            title = stringResource(Res.string.ai_rename_chat),
+            placeholder = stringResource(Res.string.ai_chat_name)
+        )
     }
 
     if (showDeleteConfirm) {
@@ -216,6 +208,7 @@ internal fun ChatSessionRow(
     }
 }
 
+/** Shows the phone menu with rename and delete for one chat. */
 @Composable
 private fun ChatSessionOptionsMenu(
     anchor: MobileMenuAnchor,

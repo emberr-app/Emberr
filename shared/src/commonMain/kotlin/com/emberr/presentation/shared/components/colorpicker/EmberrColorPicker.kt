@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerTickHapticFeedback
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
@@ -82,7 +83,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 private val ColorPickerMenuWidth = 300.dp
-private val ColorPickerMenuPadding = 16.dp
 private val PreviewCardHeight = 56.dp
 private val PreviewCardShape = RoundedCornerShape(12.dp)
 private val PickerLabelInset = 4.dp
@@ -321,7 +321,7 @@ fun EmberrColorPickerPopup(
     }
 }
 
-/** A desktop menu row that opens the color grid beside it and calls onColorPicked for every finished pick, keeping the grid open. */
+/** A desktop menu row that opens the color grid beside it on hover or click and calls onColorPicked for every finished pick, keeping the grid open. */
 @Composable
 fun EmberrDesktopColorPickerSubmenu(
     startColorHex: String,
@@ -331,7 +331,6 @@ fun EmberrDesktopColorPickerSubmenu(
 ) {
     EmberrDesktopSubmenu(
         modifier = modifier,
-        opensOnHover = false,
         menuWidthEstimate = ColorPickerMenuWidth,
         anchor = anchor
     ) { isOpen, closePicker ->
@@ -362,7 +361,7 @@ private fun ColorPickerMenu(
         EmberrColorPicker(
             colorHex = colorHex,
             onColorChange = onColorChange,
-            modifier = Modifier.padding(ColorPickerMenuPadding)
+            modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)
         )
     }
 }

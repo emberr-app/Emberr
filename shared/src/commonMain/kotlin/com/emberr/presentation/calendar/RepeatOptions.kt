@@ -31,9 +31,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.domain.model.monthlyRepeatKindsFor
 import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
@@ -183,8 +186,9 @@ private fun RepeatChoiceChip(
 }
 
 private val CustomRepeatMenuWidth = 340.dp
+private val CustomRepeatButtonGap = 12.dp
 
-/** The desktop menu for choosing how an event or task repeats, including the custom repeat form, with "Never" only when showsNever is true. */
+/** The desktop repeat menu: a preset goes to onConfirm, and each change in the custom form goes to onRuleChange. */
 @Composable
 internal fun RepeatDesktopMenu(
     initialRule: RecurrenceRule?,
@@ -192,6 +196,7 @@ internal fun RepeatDesktopMenu(
     showsNever: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (RecurrenceRule?) -> Unit,
+    onRuleChange: (RecurrenceRule) -> Unit,
     expanded: Boolean = true
 ) {
     EmberrDesktopMenu(
@@ -222,16 +227,16 @@ internal fun RepeatDesktopMenu(
                 CustomRepeatForm(
                     initialRule = initialRule,
                     anchorDate = anchorDate,
-                    onCancel = closeCustom,
-                    onDone = onConfirm,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(EmberrDesktopMenuFieldPadding),
+                    onChange = onRuleChange,
+                    showsCancelAndSave = false
                 )
             }
         }
     }
 }
 
-/** The repeat options under a repeat chip or button, shown as a desktop menu or a phone menu, with "Never" only when showsNever is true. */
+/** The repeat options under a repeat chip or button, as a desktop menu or a phone menu, with "Never" only when showsNever is true. */
 @Composable
 internal fun BoxScope.RepeatOptionsMenu(
     anchor: MobileMenuAnchor,
@@ -240,6 +245,7 @@ internal fun BoxScope.RepeatOptionsMenu(
     anchorDate: LocalDate,
     onDismiss: () -> Unit,
     onConfirm: (RecurrenceRule?) -> Unit,
+    onRuleChange: (RecurrenceRule) -> Unit,
     showsNever: Boolean = true
 ) {
     if (isDesktopPlatform) {
@@ -249,7 +255,8 @@ internal fun BoxScope.RepeatOptionsMenu(
                 anchorDate = anchorDate,
                 showsNever = showsNever,
                 onDismiss = onDismiss,
-                onConfirm = onConfirm
+                onConfirm = onConfirm,
+                onRuleChange = onRuleChange
             )
         }
         return
@@ -376,14 +383,16 @@ private fun CustomRepeatDialog(
     }
 }
 
-/** The custom repeat form: how often, every how many, which days, and when the repeat ends. */
+/** The custom repeat form: how often, every how many, which days and when it ends; onChange, when given, gets each change right away. */
 @Composable
 private fun CustomRepeatForm(
     initialRule: RecurrenceRule?,
     anchorDate: LocalDate,
-    onCancel: () -> Unit,
-    onDone: (RecurrenceRule) -> Unit,
-    modifier: Modifier = Modifier
+    onCancel: () -> Unit = {},
+    onDone: (RecurrenceRule) -> Unit = {},
+    modifier: Modifier = Modifier,
+    onChange: ((RecurrenceRule) -> Unit)? = null,
+    showsCancelAndSave: Boolean = true
 ) {
     var frequency by remember { mutableStateOf(initialRule?.frequency ?: RecurrenceFrequency.WEEKLY) }
     var interval by remember { mutableIntStateOf(initialRule?.interval ?: 1) }
@@ -398,6 +407,26 @@ private fun CustomRepeatForm(
     var untilDateString by remember { mutableStateOf(initialRule?.untilDateString) }
     var showEndDatePicker by remember { mutableStateOf(false) }
     val weekdayOrder = daysOfWeekStartingFrom(LocalFirstDayOfWeek.current)
+    val latestOnChange by rememberUpdatedState(onChange)
+
+    /** The rule built from the form's fields, keeping only the fields its frequency uses. */
+    fun currentRule() = RecurrenceRule(
+        frequency = frequency,
+        interval = interval,
+        daysOfWeek = if (frequency == RecurrenceFrequency.WEEKLY) daysOfWeek else emptySet(),
+        untilDateString = if (hasEndDate) untilDateString else null,
+        monthlyKind = if (frequency == RecurrenceFrequency.MONTHLY) monthlyKind else MonthlyRepeatKind.DAY_OF_MONTH
+    )
+    val shownRule = currentRule()
+    var lastAppliedRule by remember { mutableStateOf(shownRule) }
+
+    // Applies the rule on desktop each time something in the form changes, keeping the form open.
+    LaunchedEffect(shownRule) {
+        val applyChange = latestOnChange ?: return@LaunchedEffect
+        if (shownRule == lastAppliedRule) return@LaunchedEffect
+        lastAppliedRule = shownRule
+        applyChange(shownRule)
+    }
 
     val summary = buildRepeatSummary(
         frequency = frequency,
@@ -606,23 +635,15 @@ private fun CustomRepeatForm(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.calendar_done),
-                    onClick = {
-                        onDone(
-                            RecurrenceRule(
-                                frequency = frequency,
-                                interval = interval,
-                                daysOfWeek = if (frequency == RecurrenceFrequency.WEEKLY) daysOfWeek else emptySet(),
-                                untilDateString = if (hasEndDate) untilDateString else null,
-                                monthlyKind = if (frequency == RecurrenceFrequency.MONTHLY) monthlyKind else MonthlyRepeatKind.DAY_OF_MONTH
-                            )
-                        )
-                    },
-                    modifier = Modifier.weight(1f)
-                )
+            if (showsCancelAndSave) {
+                Row(horizontalArrangement = Arrangement.spacedBy(CustomRepeatButtonGap)) {
+                    EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
+                    EmberrButtonPrimary(
+                        text = stringResource(Res.string.calendar_done),
+                        onClick = { onDone(currentRule()) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }

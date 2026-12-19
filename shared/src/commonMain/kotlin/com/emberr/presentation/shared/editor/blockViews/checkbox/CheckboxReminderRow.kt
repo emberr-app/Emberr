@@ -310,14 +310,13 @@ private fun BoxScope.TaskDateMenus(
         label = stringResource(Res.string.editor_time),
         icon = Res.drawable.clock_circle,
         value = reminderTimeText(block),
-        desktopSubmenu = ReminderMenuDesktopSubmenu(widthEstimate = DesktopTimePickerMenuWidth) { isOpen, closeSubmenu, closeAllMenus ->
+        desktopSubmenu = ReminderMenuDesktopSubmenu(widthEstimate = DesktopTimePickerMenuWidth) { isOpen, closeSubmenu, _ ->
             MinimalTimePickerDialog(
                 expanded = isOpen,
                 initialTimestamp = block.reminderTimestamp,
                 onDismiss = closeSubmenu,
                 onConfirm = { hour, minute ->
                     actions.onUpdateReminder(block.id, block.reminderTimestampAtTime(actions.dailyPageDate, hour, minute), null)
-                    closeAllMenus()
                 }
             )
         },
@@ -346,7 +345,8 @@ private fun BoxScope.TaskDateMenus(
                 onConfirm = { rule ->
                     actions.onUpdateRepeat(block.id, rule)
                     closeAllMenus()
-                }
+                },
+                onRuleChange = { rule -> actions.onUpdateRepeat(block.id, rule) }
             )
         },
         onClick = { pickerState.showRepeatMenu = true }
@@ -380,6 +380,7 @@ private fun BoxScope.TaskDateMenus(
                 actions.onUpdateRepeat(block.id, rule)
                 pickerState.showRepeatMenu = false
             },
+            onRuleChange = { rule -> actions.onUpdateRepeat(block.id, rule) },
             showsNever = repeatRule != null
         )
     }
@@ -528,7 +529,6 @@ internal fun CheckboxReminderPickerDialogs(block: CheckboxBlock, actions: Editor
             onDismiss = { pickerState.showTimePicker = false },
             onConfirm = { hour, minute ->
                 actions.onUpdateReminder(block.id, block.reminderTimestampAtTime(actions.dailyPageDate, hour, minute), null)
-                pickerState.showTimePicker = false
             }
         )
     }

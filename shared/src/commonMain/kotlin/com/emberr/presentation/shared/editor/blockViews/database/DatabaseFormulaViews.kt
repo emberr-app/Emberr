@@ -1,3 +1,4 @@
+// The database formula column: the formula editor with its insertable pieces, and how a formula's result shows in a cell.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.background
@@ -19,9 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -124,6 +127,7 @@ private fun FormulaMessage.text(): String {
     }
 }
 
+/** The Edit formula row that opens the formula editor; on desktop the formula saves when the editor closes. */
 @Composable
 internal fun DatabaseEditFormulaOption(
     block: DatabaseBlock,
@@ -148,11 +152,19 @@ internal fun DatabaseEditFormulaOption(
             column = column,
             savedFormula = block.formulaOf(column),
             onCancel = { closeLayerAnd { } },
-            onSave = { formula -> closeLayerAnd { closeMenuAnd { editor.setFormula(block.id, column, formula) } } }
+            onSave = { formula ->
+                if (isDesktopPlatform) {
+                    editor.setFormula(block.id, column, formula)
+                } else {
+                    closeLayerAnd { closeMenuAnd { editor.setFormula(block.id, column, formula) } }
+                }
+            },
+            showsCancelAndSave = !isDesktopPlatform
         )
     }
 }
 
+/** The formula field with its problem or hint and the pieces to insert; without Cancel and Save it saves a changed formula when it closes. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DatabaseFormulaPage(
@@ -160,9 +172,19 @@ private fun DatabaseFormulaPage(
     column: DatabaseColumnTarget,
     savedFormula: String,
     onCancel: () -> Unit,
-    onSave: (String) -> Unit
+    onSave: (String) -> Unit,
+    showsCancelAndSave: Boolean = true
 ) {
     var formula by remember(savedFormula) { mutableStateOf(TextFieldValue(savedFormula, TextRange(savedFormula.length))) }
+    val latestSavedFormula by rememberUpdatedState(savedFormula)
+    val latestOnSave by rememberUpdatedState(onSave)
+
+    // Saves a changed formula when an editor without a Save button closes.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (!showsCancelAndSave && formula.text != latestSavedFormula) latestOnSave(formula.text)
+        }
+    }
     val problem = remember(formula.text, block) { block.formulaProblem(formula.text) }
     val propertyColumns = remember(block, column) {
         (listOf(DatabaseColumnTarget.NotesTitle) + block.columns).filter { it != column && block.labelOf(it).isNotBlank() }
@@ -215,12 +237,14 @@ private fun DatabaseFormulaPage(
             }
         }
     }
-    DatabaseMenuButtons(
-        cancelText = stringResource(Res.string.common_cancel),
-        onCancel = onCancel,
-        confirmText = stringResource(Res.string.common_save),
-        onConfirm = { onSave(formula.text) }
-    )
+    if (showsCancelAndSave) {
+        DatabaseMenuButtons(
+            cancelText = stringResource(Res.string.common_cancel),
+            onCancel = onCancel,
+            confirmText = stringResource(Res.string.common_save),
+            onConfirm = { onSave(formula.text) }
+        )
+    }
 }
 
 @Composable

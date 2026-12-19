@@ -123,6 +123,7 @@ import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.controls.EmberrTextField
@@ -787,7 +788,8 @@ private fun RepeatChip(state: ItemEditorState, isEnabled: Boolean, onRecurrenceC
             onConfirm = { rule ->
                 onRecurrenceChange(rule)
                 showRepeatMenu = false
-            }
+            },
+            onRuleChange = { rule -> onRecurrenceChange(rule) }
         )
     }
 }
@@ -999,7 +1001,7 @@ private fun BoxScope.EditorChoiceMenu(
                     )
                 }
                 if (customTime != null) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp))
+                    EmberrDesktopMenuDivider()
                     EmberrDesktopSubmenu(
                         menuWidthEstimate = DesktopTimePickerMenuWidth,
                         anchor = { openPicker, _ ->
@@ -1010,10 +1012,7 @@ private fun BoxScope.EditorChoiceMenu(
                             expanded = isPickerOpen,
                             initialTimestamp = customTime.initialTimestamp,
                             onDismiss = closePicker,
-                            onConfirm = { hour, minute ->
-                                customTime.onTimeChosen(hour, minute)
-                                onDismiss()
-                            }
+                            onConfirm = { hour, minute -> customTime.onTimeChosen(hour, minute) }
                         )
                     }
                 }

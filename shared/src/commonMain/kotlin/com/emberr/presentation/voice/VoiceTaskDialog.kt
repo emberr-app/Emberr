@@ -1,3 +1,4 @@
+// The voice to-do dialog: the mic button, the heard to-dos with their editable text and reminders, and Add.
 package com.emberr.presentation.voice
 
 import androidx.compose.animation.animateContentSize
@@ -266,6 +267,7 @@ fun VoiceTaskDialog(
     }
 }
 
+/** One heard to-do: its text to edit and its reminder chips with the date and time menus. */
 @Composable
 private fun EditableVoiceTaskRow(
     text: String,
@@ -281,6 +283,7 @@ private fun EditableVoiceTaskRow(
     val focusManager = LocalFocusManager.current
     var isFocused by remember { mutableStateOf(false) }
     var draftText by remember { mutableStateOf(text) }
+    // Takes the latest heard text into the field whenever the user isn't typing in it.
     LaunchedEffect(text, isFocused) {
         if (!isFocused) draftText = text
     }
@@ -396,10 +399,7 @@ private fun EditableVoiceTaskRow(
         MinimalTimePickerDialog(
             initialTimestamp = reminder,
             onDismiss = { isCustomTimePickerOpen = false },
-            onConfirm = { hour, minute ->
-                onReminderChange(reminderMovedToTime(reminder, hour, minute, today, timeZone))
-                isCustomTimePickerOpen = false
-            }
+            onConfirm = { hour, minute -> onReminderChange(reminderMovedToTime(reminder, hour, minute, today, timeZone)) }
         )
     }
 }

@@ -112,6 +112,7 @@ import emberr.shared.generated.resources.settings_unpair_dialog_title
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.TopBarFadeStyle
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.LanguageChangeTransition
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -173,6 +174,8 @@ private val SettingsDesktopPageStartPadding = 56.dp
 private val SettingsDesktopPageEndPadding = 64.dp
 private val SettingsSidebarLayoutMinWidth = 840.dp
 private val SettingsSidebarBottomPadding = 36.dp
+private val PhoneDayWheelPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)
+private val DesktopDayPickerWidth = 280.dp
 
 private const val SUB_PAGE_FADE_MILLIS = 150
 
@@ -187,6 +190,7 @@ private val FontSizeOptions = listOf(
     FontSizePreference.EXTRA_LARGE.name to Res.string.settings_font_size_extra_large
 )
 
+/** The settings screen: the list of settings pages and the open page, plus the backup time and day pickers. */
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
@@ -820,13 +824,17 @@ fun SettingsScreen(
 
         val wheelContent = @Composable {
             Column(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                modifier = Modifier.padding(if (isDesktopPlatform) PaddingValues(0.dp) else PhoneDayWheelPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 com.emberr.presentation.shared.components.reminders.WheelPicker(
                     items = days.map(::backupDayLabel),
                     selectedIndex = selectedIndex,
-                    onItemSelected = { selectedIndex = it },
+                    onItemSelected = { dayIndex ->
+                        val isNewDay = dayIndex != selectedIndex
+                        selectedIndex = dayIndex
+                        if (isDesktopPlatform && isNewDay) viewModel.saveBackupSchedule(backupFrequency, backupTime, days[dayIndex])
+                    },
                     itemHeight = if (isDesktopPlatform) 40.dp else 44.dp
                 )
             }
@@ -837,19 +845,8 @@ fun SettingsScreen(
                 expanded = showDayPicker,
                 onDismissRequest = { showDayPicker = false }
             ) {
-                Column(modifier = Modifier.width(280.dp).wrapContentHeight()) {
+                Column(modifier = Modifier.width(DesktopDayPickerWidth).wrapContentHeight().padding(EmberrDesktopMenuFieldPadding)) {
                     wheelContent()
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f).orHighContrastLine()
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = { showDayPicker = false }, modifier = Modifier.weight(1f))
-                        EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = { viewModel.saveBackupSchedule(backupFrequency, backupTime, days[selectedIndex]); showDayPicker = false }, modifier = Modifier.weight(1f))
-                    }
                 }
             }
         } else {

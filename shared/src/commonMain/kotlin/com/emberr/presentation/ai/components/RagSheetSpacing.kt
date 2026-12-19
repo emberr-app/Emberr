@@ -1,10 +1,9 @@
+// Shared spacing and shapes for the option rows in the AI sheets.
 package com.emberr.presentation.ai.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
-
-internal val DesktopMenuRowHorizontalPadding = 12.dp
 
 internal val OptionRowVerticalSpacing = 2.dp
 

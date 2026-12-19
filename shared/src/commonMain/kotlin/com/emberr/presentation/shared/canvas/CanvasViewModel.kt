@@ -1,3 +1,4 @@
+// The canvas view model: loads and saves the open canvas, its title, favorite and trash state, and its AI search index.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.ui.geometry.Offset
@@ -139,14 +140,27 @@ class CanvasViewModel(
     /** Saves a new title for the open canvas note in the background and refreshes its AI search index. */
     fun renameCanvas(newTitle: String) {
         val targetNoteId = noteId ?: return
+        // Saves the title and re-indexes the canvas in the app scope, so both finish even if the canvas closes.
         appScope.launch(Dispatchers.IO) {
-            SyncCoordinator.mutex.withLock {
-                val metadata = noteRepository.getNoteById(targetNoteId) ?: return@withLock
-                val content = noteRepository.getNoteContent(targetNoteId) ?: NoteContent(blocks = emptyList())
-                noteRepository.saveNote(metadata.copy(title = newTitle, titleUpdatedAt = System.currentTimeMillis()), content)
-            }
+            writeCanvasTitle(targetNoteId, newTitle)
             noteRepository.indexCanvas(targetNoteId, _canvas.value)
             lastIndexedSignature = indexSignatureOf(_canvas.value)
+        }
+    }
+
+    /** Saves a new title for the open canvas note in the background without re-indexing, for a title still being typed. */
+    fun saveCanvasTitle(newTitle: String) {
+        val targetNoteId = noteId ?: return
+        // Writes the title in the app scope, so it finishes even if the canvas closes.
+        appScope.launch(Dispatchers.IO) { writeCanvasTitle(targetNoteId, newTitle) }
+    }
+
+    /** Writes the canvas note's new title and keeps its content as it is. */
+    private suspend fun writeCanvasTitle(targetNoteId: String, newTitle: String) {
+        SyncCoordinator.mutex.withLock {
+            val metadata = noteRepository.getNoteById(targetNoteId) ?: return@withLock
+            val content = noteRepository.getNoteContent(targetNoteId) ?: NoteContent(blocks = emptyList())
+            noteRepository.saveNote(metadata.copy(title = newTitle, titleUpdatedAt = System.currentTimeMillis()), content)
         }
     }
 

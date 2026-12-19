@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,9 +41,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.domain.model.TextAlignment
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.colorpicker.EmberrDesktopColorPickerSubmenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.menus.desktopMenuTextPadding
 import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.editor.text.LocalIsEditingTemplate
 import com.emberr.presentation.shared.icons.DesktopIconMenuContentWithoutUploads
@@ -109,6 +116,7 @@ fun DesktopSlashMenuContent(
     SlashMenuList(sections = filteredSections, selectedIndex = selectedIndex)
 }
 
+/** Shows menu sections with their titles, dividers and rows, scrolling past maxHeight and keeping the keyboard-selected row in view. */
 @Composable
 fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1, maxHeight: Dp = 320.dp, bottomPadding: Dp = 0.dp) {
     val rows = remember(sections) {
@@ -130,10 +138,12 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
         }
     }
 
+    val listEdgePadding = if (isDesktopPlatform) 0.dp else PhoneSlashListEdgePadding
     val scrollState = rememberScrollState()
     var viewportHeightPx by remember { mutableFloatStateOf(0f) }
     val itemBoundsByFlatIndex = remember(sections) { mutableStateMapOf<Int, ClosedFloatingPointRange<Float>>() }
 
+    // Scrolls just enough to show the keyboard-selected row when it moves out of view.
     LaunchedEffect(selectedIndex, sections) {
         val bounds = itemBoundsByFlatIndex[selectedIndex] ?: return@LaunchedEffect
         val viewportStart = scrollState.value.toFloat()
@@ -152,14 +162,18 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
             .heightIn(max = maxHeight)
             .onGloballyPositioned { viewportHeightPx = it.size.height.toFloat() }
             .verticalScroll(scrollState)
-            .padding(top = 4.dp, bottom = 4.dp + bottomPadding)
+            .padding(top = listEdgePadding, bottom = listEdgePadding + bottomPadding)
     ) {
         if (sections.isEmpty()) {
             Text(
                 text = stringResource(Res.string.editor_no_results_found),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(16.dp)
+                modifier = if (isDesktopPlatform) {
+                    Modifier.desktopMenuTextPadding()
+                } else {
+                    Modifier.padding(PhoneNoResultsPadding)
+                }
             )
         } else {
             rows.forEach { row ->
@@ -208,10 +222,7 @@ fun SlashMenuList(sections: List<SlashMenuSectionData>, selectedIndex: Int = -1,
                         }
                     }
                     SlashMenuRow.SectionSpacer -> Spacer(modifier = Modifier.height(12.dp))
-                    SlashMenuRow.SectionDivider -> HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-                    )
+                    SlashMenuRow.SectionDivider -> SlashMenuDivider()
                 }
             }
         }
@@ -226,6 +237,12 @@ private sealed interface SlashMenuRow {
 }
 
 private val SlashSubmenuWidth = 260.dp
+private val PhoneSlashRowOuterPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+private val PhoneSlashRowInnerPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp)
+private val PhoneSlashListEdgePadding = 4.dp
+private val PhoneNoResultsPadding = 16.dp
+private val PhoneDividerPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)
+private const val PhoneDividerAlpha = 0.15f
 
 @Composable
 private fun SlashMenuItemWithSubmenu(
@@ -309,6 +326,7 @@ private fun SlashMenuIconPickItem(
     }
 }
 
+/** Shows one slash menu row: icon, label, an optional shortcut hint and an optional submenu arrow. */
 @Composable
 private fun SlashMenuItem(
     text: String,
@@ -322,11 +340,11 @@ private fun SlashMenuItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowOuterPadding else PhoneSlashRowOuterPadding)
             .clip(RoundedCornerShape(10.dp))
             .background(if (isSelected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f) else Color.Transparent)
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowInnerPadding else PhoneSlashRowInnerPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -395,8 +413,26 @@ private fun SlashMenuItem(
     }
 }
 
+/** The line between untitled sections: the shared desktop menu divider, or the phone's own line. */
+@Composable
+private fun SlashMenuDivider() {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuDivider()
+        return
+    }
+    HorizontalDivider(
+        modifier = Modifier.padding(PhoneDividerPadding),
+        color = MaterialTheme.colorScheme.outline.copy(alpha = PhoneDividerAlpha).orHighContrastLine()
+    )
+}
+
+/** A section's title: the shared desktop menu heading, or the phone's own bold faded title. */
 @Composable
 private fun SlashMenuHeader(title: String) {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuSectionHeading(title)
+        return
+    }
     Text(
         text = title,
         style = MaterialTheme.typography.labelSmall,

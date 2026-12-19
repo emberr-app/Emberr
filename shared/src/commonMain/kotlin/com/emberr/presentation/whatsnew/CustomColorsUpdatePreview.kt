@@ -1,3 +1,4 @@
+// The What's New preview that plays the custom text color pick on desktop and phone.
 package com.emberr.presentation.whatsnew
 
 import androidx.compose.animation.AnimatedVisibility
@@ -86,6 +87,7 @@ private val PickedColorHexSteps = listOf("#0097D2", "#009FAC", "#00A388")
 private const val DEFAULT_TEXT_COLOR_ROW_COUNT = 1
 private const val NO_MENU_ROW_SELECTED = -1
 
+/** Loops the custom color steps: select a line, open the Color submenu, pick a custom color. */
 @Composable
 internal fun CustomColorsUpdatePreview() {
     val isDarkTheme = LocalAppIsDark.current
@@ -107,10 +109,12 @@ internal fun CustomColorsUpdatePreview() {
         SlashMenuSectionData(title = stringResource(Res.string.editor_formatting), items = formattingItems + colorItem)
     )
     val colorItemIndex = formattingItems.size
-    val customColorRowIndex = DEFAULT_TEXT_COLOR_ROW_COUNT + HighlightColor.entries.size
+    val customColorRowIndex = DEFAULT_TEXT_COLOR_ROW_COUNT + HighlightColor.suggestedColors.size
     val colorSubmenuSections = colorItem.submenuSections.orEmpty()
 
+    // Replays the preview steps forever while the preview is on screen.
     LaunchedEffect(startColorHex) {
+        /** Moves the custom picker through a few colors, one step at a time. */
         suspend fun stepThroughPickedColors() {
             PickedColorHexSteps.forEach { colorHex ->
                 pickedColorHex = colorHex
@@ -255,6 +259,7 @@ internal fun CustomColorsUpdatePreview() {
     }
 }
 
+/** Places the preview menus at the right-click point under the line, without taking up layout space. */
 @Composable
 private fun RightClickMenusBelowLineTop(menus: @Composable () -> Unit) {
     Box(
@@ -269,6 +274,7 @@ private fun RightClickMenusBelowLineTop(menus: @Composable () -> Unit) {
     }
 }
 
+/** The phone toolbar: the keyboard toolbar, or the text formatting bar while text is selected. */
 @Composable
 private fun CustomColorsMobileToolbar(isTextSelected: Boolean, modifier: Modifier = Modifier) {
     val tint = MaterialTheme.colorScheme.primary

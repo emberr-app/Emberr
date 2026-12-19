@@ -1,3 +1,4 @@
+// The desktop space bar (a dot per space, drag to reorder, a + to create one) and the sidebar header that renames or deletes the open space.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.animateColorAsState
@@ -6,7 +7,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.hoverable
@@ -15,7 +15,6 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,8 +29,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -56,8 +52,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
+import com.emberr.presentation.shared.components.buttons.EmberrButtonDanger
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
 import com.emberr.presentation.shared.components.text.shownSpaceName
@@ -67,9 +65,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.desktop_add_space
 import emberr.shared.generated.resources.desktop_create_space
 import emberr.shared.generated.resources.desktop_space_options
@@ -81,6 +77,7 @@ import emberr.shared.generated.resources.space_name_placeholder
 import emberr.shared.generated.resources.space_new_space
 import emberr.shared.generated.resources.space_rename_space
 import org.jetbrains.compose.resources.stringResource
+import java.util.UUID
 
 private val BAR_HEIGHT = 44.dp
 private val DOT_SIZE = 8.dp
@@ -104,12 +101,13 @@ private val HeaderAlphaSpec = tween<Float>(durationMillis = 140, easing = FastOu
 
 val DESKTOP_SPACE_BAR_HEIGHT = BAR_HEIGHT
 
+/** The sidebar bar of space dots, with a + menu that creates and opens a space as you type its name. */
 @Composable
 fun DesktopSpaceBar(
     spaces: List<SpaceEntity>,
     activeSpaceId: String,
     onOpenSpace: (String) -> Unit,
-    onCreateSpace: (String) -> Unit,
+    onNewSpaceNameSave: (spaceId: String, name: String) -> Unit,
     onReorderSpaces: (List<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -134,8 +132,8 @@ fun DesktopSpaceBar(
                 expanded = showAddMenu,
                 onDismissRequest = { showAddMenu = false }
             ) {
-                SpaceMenuItems {
-                    SpaceMenuItem(text = stringResource(Res.string.space_create_space), icon = Icons.Default.Add) {
+                SidebarMenuItems {
+                    SidebarMenuItem(text = stringResource(Res.string.space_create_space), icon = Icons.Default.Add) {
                         showAddMenu = false
                         showCreatePopup = true
                     }
@@ -145,14 +143,14 @@ fun DesktopSpaceBar(
             EmberrDesktopMenu(
                 expanded = showCreatePopup,
                 onDismissRequest = { showCreatePopup = false },
-                modifier = Modifier.width(280.dp)
+                modifier = Modifier.width(EmberrDesktopNameMenuWidth)
             ) {
+                val newSpaceId = remember { UUID.randomUUID().toString() }
                 DesktopNamePopup(
                     title = stringResource(Res.string.space_new_space),
                     initialValue = "",
-                    confirmLabel = stringResource(Res.string.common_create),
-                    onConfirm = { name -> onCreateSpace(name); showCreatePopup = false },
-                    onDismiss = { showCreatePopup = false },
+                    onNameSave = { name -> onNewSpaceNameSave(newSpaceId, name) },
+                    onDone = { showCreatePopup = false },
                     placeholder = stringResource(Res.string.space_name_placeholder)
                 )
             }
@@ -304,6 +302,7 @@ private fun AddSpaceButton(onClick: () -> Unit) {
     }
 }
 
+/** The open space's name in the sidebar, with a hover menu to rename it as you type or delete it. */
 @Composable
 fun SidebarSpaceHeader(
     displayName: String,
@@ -351,12 +350,12 @@ fun SidebarSpaceHeader(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false }
             ) {
-                SpaceMenuItems {
-                    SpaceMenuItem(text = stringResource(Res.string.space_rename_space), icon = Icons.Default.Edit) {
+                SidebarMenuItems {
+                    SidebarMenuItem(text = stringResource(Res.string.space_rename_space), icon = Icons.Default.Edit) {
                         showMenu = false
                         showRenamePopup = true
                     }
-                    SpaceMenuItem(
+                    SidebarMenuItem(
                         text = stringResource(Res.string.space_delete_space),
                         icon = Icons.Default.Delete,
                         isDestructive = true,
@@ -371,14 +370,13 @@ fun SidebarSpaceHeader(
             EmberrDesktopMenu(
                 expanded = showRenamePopup,
                 onDismissRequest = { showRenamePopup = false },
-                modifier = Modifier.width(280.dp)
+                modifier = Modifier.width(EmberrDesktopNameMenuWidth)
             ) {
                 DesktopNamePopup(
                     title = stringResource(Res.string.space_rename_space),
                     initialValue = displayName,
-                    confirmLabel = stringResource(Res.string.common_save),
-                    onConfirm = { name -> onRename(name); showRenamePopup = false },
-                    onDismiss = { showRenamePopup = false },
+                    onNameSave = onRename,
+                    onDone = { showRenamePopup = false },
                     placeholder = stringResource(Res.string.space_name_placeholder)
                 )
             }
@@ -426,13 +424,14 @@ private fun SpaceMenuButton(alpha: Float, onClick: () -> Unit) {
     }
 }
 
+/** The menu form that asks before deleting a space, with Cancel and a red Delete. */
 @Composable
 private fun DeleteSpaceConfirmation(
     displayName: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)) {
         Text(
             text = stringResource(Res.string.space_delete_space_question, displayName),
             style = MaterialTheme.typography.bodyLarge,
@@ -448,59 +447,7 @@ private fun DeleteSpaceConfirmation(
         Spacer(Modifier.height(12.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-            Button(
-                onClick = onConfirm,
-                modifier = Modifier.weight(1f).height(46.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = EmberrShadowElevation.None)
-            ) {
-                Text(text = stringResource(Res.string.common_delete), style = MaterialTheme.typography.bodyLarge)
-            }
+            EmberrButtonDanger(text = stringResource(Res.string.common_delete), onClick = onConfirm, modifier = Modifier.weight(1f))
         }
-    }
-}
-
-private val SpaceMenuWidth = 220.dp
-
-@Composable
-private fun SpaceMenuItems(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier.width(SpaceMenuWidth).padding(vertical = 4.dp),
-        content = content
-    )
-}
-
-@Composable
-private fun SpaceMenuItem(
-    text: String,
-    icon: ImageVector,
-    isDestructive: Boolean = false,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    val baseColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val contentColor = if (enabled) baseColor else baseColor.copy(alpha = 0.38f)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = contentColor)
     }
 }

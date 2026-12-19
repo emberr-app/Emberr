@@ -1,3 +1,4 @@
+// The desktop sidebar search: its search bar and the note, calendar item and people results with their menus.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.animateColorAsState
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.calendar.isTask
@@ -69,7 +71,6 @@ import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.app_shell_search_anything
 import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.desktop_open_in_split_view
 import emberr.shared.generated.resources.desktop_rename_note
 import emberr.shared.generated.resources.desktop_search_no_match
@@ -126,6 +127,7 @@ internal fun SidebarSearchBar(
     )
 }
 
+/** Shows the sidebar search results in sections: notes, calendar items and people. */
 @Composable
 internal fun SidebarSearchResults(
     query: String,
@@ -137,6 +139,7 @@ internal fun SidebarSearchResults(
     onPersonClick: (personNoteId: String) -> Unit,
     openInSplitViewActionFor: (NoteSearchResult) -> (() -> Unit)?,
     onRenameNote: (noteId: String, newTitle: String) -> Unit,
+    onRenameNoteDone: (noteId: String, finalTitle: String) -> Unit,
     onSetNoteFavorite: (noteId: String, isFavorite: Boolean) -> Unit,
     onTrashNote: (noteId: String) -> Unit,
     dragState: DesktopListDragState,
@@ -270,6 +273,7 @@ internal fun SidebarSearchResults(
                             onClick = { onResultClick(result) },
                             onOpenInSplitView = openInSplitViewActionFor(result),
                             onRename = { newTitle -> onRenameNote(result.note.noteId, newTitle) },
+                            onRenameDone = { finalTitle -> onRenameNoteDone(result.note.noteId, finalTitle) },
                             onSetFavorite = { isFavorite -> onSetNoteFavorite(result.note.noteId, isFavorite) },
                             onDelete = { onTrashNote(result.note.noteId) }
                         )
@@ -486,6 +490,7 @@ private fun SidebarCalendarItemSearchResultRow(
     }
 }
 
+/** Shows one note search result with its matching text, and a right-click menu to open, rename as you type, favorite or delete it. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SidebarSearchResultRow(
@@ -494,6 +499,7 @@ private fun SidebarSearchResultRow(
     onClick: () -> Unit,
     onOpenInSplitView: (() -> Unit)?,
     onRename: (String) -> Unit,
+    onRenameDone: (String) -> Unit,
     onSetFavorite: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
@@ -504,8 +510,9 @@ private fun SidebarSearchResultRow(
     val density = LocalDensity.current
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
+    val hasOpenMenu = showContextMenu || showRenamePopup
     val rowBackground by animateColorAsState(
-        sidebarRowBackground(isActive = false, isSelected = false, isHovered = isHovered),
+        sidebarRowBackground(isActive = false, isSelected = false, isHovered = isHovered || hasOpenMenu),
         tween(180, easing = FastOutSlowInEasing),
         label = "search_result_bg"
     )
@@ -603,17 +610,14 @@ private fun SidebarSearchResultRow(
                 EmberrDesktopMenu(
                     expanded = showRenamePopup,
                     onDismissRequest = { showRenamePopup = false },
-                    modifier = Modifier.width(280.dp)
+                    modifier = Modifier.width(EmberrDesktopNameMenuWidth)
                 ) {
                     DesktopNamePopup(
                         title = stringResource(Res.string.desktop_rename_note),
                         initialValue = result.note.title,
-                        confirmLabel = stringResource(Res.string.common_save),
-                        onConfirm = { newTitle ->
-                            onRename(newTitle)
-                            showRenamePopup = false
-                        },
-                        onDismiss = { showRenamePopup = false }
+                        onNameSave = onRename,
+                        onDone = { showRenamePopup = false },
+                        onClose = onRenameDone
                     )
                 }
             }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -38,10 +39,17 @@ import com.emberr.presentation.shared.components.visuals.LocalEmberrBlurSource
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorderWidth
 import com.emberr.presentation.shared.components.visuals.emberrSoftBorderColor
+import kotlin.time.Duration.Companion.milliseconds
 
 private val DefaultMenuShape = RoundedCornerShape(18.dp)
 private val MenuHorizontalPadding = 6.dp
-private val MenuVerticalPadding = 4.dp
+private val MenuVerticalPadding = 5.dp
+
+/** True inside a desktop menu, where text fields draw compact and content uses the menu's even padding. */
+val LocalIsInsideDesktopMenu = staticCompositionLocalOf { false }
+
+/** How long a desktop menu form waits after the last change before saving, so a typed word is one save instead of one per letter. */
+val EmberrDesktopMenuSaveDelay = 500.milliseconds
 
 /** Shows a desktop dropdown menu with the app's shape, blur and even padding on every side around its rows. */
 @Composable
@@ -106,7 +114,8 @@ fun EmberrDesktopMenu(
             LocalMenuCascadeDirection provides (submenuPlacement?.direction ?: atTapPlacement?.direction ?: MenuCascadeDirection.RIGHT),
             LocalMenuAtTapPlacement provides null,
             LocalDesktopSubmenuPlacement provides null,
-            LocalDesktopSubmenuCoordinator provides submenuCoordinator
+            LocalDesktopSubmenuCoordinator provides submenuCoordinator,
+            LocalIsInsideDesktopMenu provides true
         ) {
             content()
         }

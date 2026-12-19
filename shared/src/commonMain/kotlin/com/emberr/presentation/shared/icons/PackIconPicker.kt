@@ -62,6 +62,7 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.input.IconTooltip
@@ -99,8 +100,8 @@ private val FloatingIconButtonSize = 50.dp
 private val DesktopIconGridWidth = 384.dp
 private val DesktopIconPanelSidePadding = 8.dp
 internal val DesktopIconMenuWidth = DesktopIconGridWidth + DesktopIconPanelSidePadding * 2
-private val DesktopEmojiPickerWidth = 340.dp
-private val DesktopEmojiPickerHeight = 380.dp
+internal val DesktopEmojiPickerWidth = 340.dp
+internal val DesktopEmojiPickerHeight = 380.dp
 private val DesktopIconGridHeight = 300.dp
 private val IconCellShape = RoundedCornerShape(8.dp)
 
@@ -232,7 +233,7 @@ internal fun DesktopIconOptionsContent(
         currentIcon = noteIcon,
         onIconPicked = { savedIcon -> onDismiss(); onIconPicked(savedIcon) },
         onUploadClick = closeAndUpload,
-        modifier = Modifier.padding(horizontal = DesktopIconPanelSidePadding, vertical = 6.dp)
+        modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)
     )
     if (noteIcon != null) {
         EmberrDesktopMenuOption(
@@ -433,7 +434,7 @@ private fun DesktopEmojiSubmenuButton(onEmojiPicked: (emoji: String) -> Unit) {
         }
     ) { isOpen, onDismissRequest ->
         EmberrDesktopMenu(expanded = isOpen, onDismissRequest = onDismissRequest) {
-            Box(modifier = Modifier.size(width = DesktopEmojiPickerWidth, height = DesktopEmojiPickerHeight).padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Box(modifier = Modifier.size(width = DesktopEmojiPickerWidth, height = DesktopEmojiPickerHeight).padding(EmberrDesktopMenuFieldPadding)) {
                 CategorizedEmojiPicker(
                     onEmojiSelected = { emoji -> onDismissRequest(); onEmojiPicked(emoji) },
                     modifier = Modifier.fillMaxSize()

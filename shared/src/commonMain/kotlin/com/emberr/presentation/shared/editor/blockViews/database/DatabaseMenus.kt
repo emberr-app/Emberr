@@ -48,7 +48,9 @@ import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
@@ -279,8 +281,13 @@ internal fun DatabaseOptionIcon(icon: DrawableResource, tint: Color = MaterialTh
     )
 }
 
+/** A small faded title above a group of menu rows: the shared desktop menu heading, or the phone's own. */
 @Composable
 internal fun DatabaseMenuSectionLabel(text: String) {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuSectionHeading(text)
+        return
+    }
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
@@ -289,8 +296,13 @@ internal fun DatabaseMenuSectionLabel(text: String) {
     )
 }
 
+/** A line between groups of menu rows: the shared desktop menu divider, or the phone's own. */
 @Composable
 internal fun DatabaseMenuSectionDivider() {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuDivider()
+        return
+    }
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = DatabaseMenuTextInset, vertical = 8.dp),
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()

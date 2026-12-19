@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">例：プライベート、仕事...</string>
     <string name="home_new_note">新規メモ</string>
     <string name="home_new_note_tooltip">新規メモ</string>
-    <string name="home_new_note_in_folder">%1$sに新規メモ</string>
-    <string name="home_note_title_placeholder">メモのタイトル...</string>
     <string name="home_templates">テンプレート</string>
     <string name="home_switch_space">スペースを切り替え</string>
     <string name="home_toggle_sidebar">サイドバーを切り替え</string>

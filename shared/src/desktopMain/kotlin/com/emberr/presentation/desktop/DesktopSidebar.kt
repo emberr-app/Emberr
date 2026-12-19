@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,15 +68,16 @@ import com.emberr.presentation.home.SINGLE_ITEM_TREE_MENU
 import com.emberr.presentation.home.TreeGuideLines
 import com.emberr.presentation.home.TreeSelectionMenu
 import com.emberr.presentation.shared.components.visuals.AnimatedFolderIcon
-import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
-import com.emberr.presentation.shared.components.controls.EmberrTextField
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.text.PhrasePart
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.presentation.shared.components.text.phraseParts
 import com.emberr.presentation.shared.components.text.shownFolderName
 import com.emberr.presentation.shared.components.text.shownNoteTitle
@@ -93,9 +93,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.deleteLabel
 import com.emberr.presentation.home.favoriteLabel
-import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_create
-import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.desktop_add_subfolder
 import emberr.shared.generated.resources.desktop_empty_space
 import emberr.shared.generated.resources.desktop_empty_space_a_note
@@ -115,6 +112,7 @@ import emberr.shared.generated.resources.home_rename
 import emberr.shared.generated.resources.home_selected
 import emberr.shared.generated.resources.home_templates
 import org.jetbrains.compose.resources.stringResource
+import java.util.UUID
 
 private val INDENT_STEP          = 32.dp
 private val SIDEBAR_BASE_START   = 8.dp
@@ -187,31 +185,33 @@ fun Modifier.sidebarNoRippleClickable(onClick: () -> Unit): Modifier =
         detectTapGestures(onTap = { onClick() })
     }
 
+/** A desktop menu form that names something as you type, and tells onOpenChange while it is open so the sidebar can hold its rows in place. */
 @Composable
 internal fun DesktopNamePopup(
     title: String,
     initialValue: String,
-    confirmLabel: String,
-    onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit,
-    placeholder: String = stringResource(Res.string.home_name_placeholder)
+    onNameSave: (String) -> Unit,
+    onDone: () -> Unit,
+    placeholder: String = stringResource(Res.string.home_name_placeholder),
+    onOpenChange: (isOpen: Boolean) -> Unit = {},
+    onClose: ((finalName: String) -> Unit)? = null
 ) {
-    var input by remember(initialValue) { mutableStateOf(initialValue) }
-    val onSubmit: () -> Unit = { if (input.isNotBlank()) onConfirm(input.trim()) }
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 18.dp)
-        )
-        EmberrTextField(value = input, onValueChange = { input = it }, placeholder = placeholder, modifier = Modifier.fillMaxWidth(), onSubmit = onSubmit)
-        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-            EmberrButtonPrimary(text = confirmLabel, onClick = onSubmit, modifier = Modifier.weight(1f))
-        }
+    val latestOnOpenChange by rememberUpdatedState(onOpenChange)
+
+    // Reports the form open while it shows, and closed when its menu goes away.
+    DisposableEffect(Unit) {
+        latestOnOpenChange(true)
+        onDispose { latestOnOpenChange(false) }
     }
+
+    EmberrDesktopNameMenuContent(
+        title = title,
+        initialName = initialValue,
+        placeholder = placeholder,
+        onNameSave = onNameSave,
+        onDone = onDone,
+        onClose = onClose
+    )
 }
 
 private val NewNoteMenuWidth = 220.dp
@@ -242,10 +242,7 @@ internal fun DesktopNewNoteMenu(
             icon = { NewNoteMenuIcon(Res.drawable.group) },
             onClick = { onDismissRequest(); onCreateNote(NoteKind.CANVAS) }
         )
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
+        EmberrDesktopMenuDivider()
         EmberrDesktopSubmenu(
             menuWidthEstimate = TemplatesMenuWidthEstimate,
             anchor = { openTemplates, _ ->
@@ -279,6 +276,7 @@ private fun NewNoteMenuIcon(icon: DrawableResource) {
 
 // Row composables
 
+/** Shows one folder row in the sidebar tree, with its hover new-note button, right-click menu and its name menus. */
 @Composable
 fun SidebarFolderRow(
     folder: FolderEntity,
@@ -293,10 +291,11 @@ fun SidebarFolderRow(
     onAddNote: (NoteKind) -> Unit,
     onOpenTemplates: () -> Unit,
     templatesMenu: @Composable (isExpanded: Boolean, onDismiss: () -> Unit) -> Unit,
-    onAddSubfolder: (String) -> Unit,
+    onSubfolderNameSave: (subfolderId: String, name: String) -> Unit,
     onRename: (String) -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNameMenuOpenChange: (isOpen: Boolean) -> Unit = {}
 ) {
     val rowId = HomeItemKey.forFolder(folder.folderId)
     val currentOnClick by rememberUpdatedState(onClick)
@@ -325,9 +324,10 @@ fun SidebarFolderRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
 
+    val hasOpenMenu = showContextMenu || showAddNotePopup || showRenamePopup || showAddSubfolderPopup
     val bgTarget: Color =
         if (isIntoTarget) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        else sidebarRowBackground(isActive = false, isSelected = isSelected, isHovered = isHovered)
+        else sidebarRowBackground(isActive = false, isSelected = isSelected, isHovered = isHovered || hasOpenMenu)
     val bgColor by animateColorAsState(bgTarget, RowColorSpec, label = "fbg_${folder.folderId}")
 
     val borderAlpha by animateFloatAsState(if (isIntoTarget) 1f else 0f, RowFloatSpec, label = "fborder_${folder.folderId}")
@@ -446,22 +446,23 @@ fun SidebarFolderRow(
                     onTemplatesOpened = onOpenTemplates,
                     templatesMenu = templatesMenu
                 )
-                EmberrDesktopMenu(expanded = showAddSubfolderPopup, onDismissRequest = { showAddSubfolderPopup = false }, modifier = Modifier.width(280.dp)) {
+                EmberrDesktopMenu(expanded = showAddSubfolderPopup, onDismissRequest = { showAddSubfolderPopup = false }, modifier = Modifier.width(EmberrDesktopNameMenuWidth)) {
+                    val newSubfolderId = remember { UUID.randomUUID().toString() }
                     DesktopNamePopup(
                         title = stringResource(Res.string.home_new_subfolder),
                         initialValue = "",
-                        confirmLabel = stringResource(Res.string.common_create),
-                        onConfirm = { name -> onAddSubfolder(name); showAddSubfolderPopup = false },
-                        onDismiss = { showAddSubfolderPopup = false }
+                        onNameSave = { name -> onSubfolderNameSave(newSubfolderId, name) },
+                        onDone = { showAddSubfolderPopup = false },
+                        onOpenChange = onNameMenuOpenChange
                     )
                 }
-                EmberrDesktopMenu(expanded = showRenamePopup, onDismissRequest = { showRenamePopup = false }, modifier = Modifier.width(280.dp)) {
+                EmberrDesktopMenu(expanded = showRenamePopup, onDismissRequest = { showRenamePopup = false }, modifier = Modifier.width(EmberrDesktopNameMenuWidth)) {
                     DesktopNamePopup(
                         title = stringResource(Res.string.desktop_rename_folder),
                         initialValue = shownFolderName(folder.name),
-                        confirmLabel = stringResource(Res.string.common_save),
-                        onConfirm = { name -> onRename(name); showRenamePopup = false },
-                        onDismiss = { showRenamePopup = false }
+                        onNameSave = onRename,
+                        onDone = { showRenamePopup = false },
+                        onOpenChange = onNameMenuOpenChange
                     )
                 }
             }
@@ -501,6 +502,7 @@ fun SidebarFolderRow(
     }
 }
 
+/** Shows one note row in the sidebar, with its favorite star, right-click menu and rename menu. */
 @Composable
 fun SidebarNoteRow(
     modifier: Modifier = Modifier,
@@ -516,7 +518,8 @@ fun SidebarNoteRow(
     onToggleFavorite: () -> Unit = {},
     onRename: (String) -> Unit = {},
     onDelete: () -> Unit = {},
-    rowKey: String = HomeItemKey.forNote(note.noteId)
+    rowKey: String = HomeItemKey.forNote(note.noteId),
+    onNameMenuOpenChange: (isOpen: Boolean) -> Unit = {}
 ) {
     val currentOnClick by rememberUpdatedState(onClick)
 
@@ -537,7 +540,8 @@ fun SidebarNoteRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
 
-    val bgTarget = sidebarRowBackground(isActive = isActive, isSelected = isSelected, isHovered = isHovered)
+    val hasOpenMenu = showContextMenu || showRenamePopup
+    val bgTarget = sidebarRowBackground(isActive = isActive, isSelected = isSelected, isHovered = isHovered || hasOpenMenu)
     val bgColor by animateColorAsState(bgTarget, RowColorSpec, label = "nbg_${note.noteId}")
 
     val beforeAlpha by animateFloatAsState(if (isInsertBefore) 1f else 0f, tween(150, easing = FastOutSlowInEasing), label = "nbefore_${note.noteId}")
@@ -647,13 +651,13 @@ fun SidebarNoteRow(
             }
 
             Box {
-                EmberrDesktopMenu(expanded = showRenamePopup, onDismissRequest = { showRenamePopup = false }, modifier = Modifier.width(280.dp)) {
+                EmberrDesktopMenu(expanded = showRenamePopup, onDismissRequest = { showRenamePopup = false }, modifier = Modifier.width(EmberrDesktopNameMenuWidth)) {
                     DesktopNamePopup(
                         title = stringResource(Res.string.desktop_rename_note),
                         initialValue = note.title,
-                        confirmLabel = stringResource(Res.string.common_save),
-                        onConfirm = { name -> onRename(name); showRenamePopup = false },
-                        onDismiss = { showRenamePopup = false }
+                        onNameSave = onRename,
+                        onDone = { showRenamePopup = false },
+                        onOpenChange = onNameMenuOpenChange
                     )
                 }
             }
@@ -845,14 +849,16 @@ private fun SidebarTrailingCheck() {
 
 private val SidebarMenuWidth = 220.dp
 
+/** Holds a sidebar right-click menu's rows at the sidebar menu width. */
 @Composable
 internal fun SidebarMenuItems(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier = Modifier.width(SidebarMenuWidth).padding(vertical = 4.dp),
+        modifier = Modifier.width(SidebarMenuWidth),
         content = content
     )
 }
 
+/** One sidebar menu row with an icon, in red when destructive and faded when disabled, sized like the shared desktop menu rows. */
 @Composable
 internal fun SidebarMenuItem(
     text: String,
@@ -867,10 +873,10 @@ internal fun SidebarMenuItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(EmberrDesktopMenuRowOuterPadding)
             .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(EmberrDesktopMenuRowInnerPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

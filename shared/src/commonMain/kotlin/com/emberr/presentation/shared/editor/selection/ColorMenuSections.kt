@@ -26,7 +26,7 @@ import emberr.shared.generated.resources.palette
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.stringResource
 
-/** The Color menu row with text color and background submenus; the custom color pickers send each pick to onPickCustomTextColor and onPickCustomBackgroundColor, so the menu can stay open. */
+/** The Color menu row with text color and background submenus of the suggested colors; the custom color pickers send each pick to onPickCustomTextColor and onPickCustomBackgroundColor, so the menu can stay open. */
 @Composable
 internal fun colorMenuItem(
     onSetTextColor: (String?) -> Unit,
@@ -45,7 +45,7 @@ internal fun colorMenuItem(
                 title = stringResource(Res.string.editor_text_color),
                 items = listOf(
                     SlashMenuItemData(stringResource(Res.string.editor_default_text_color), Res.drawable.x, 14.dp) { onSetTextColor(null) }
-                ) + HighlightColor.entries.map { color ->
+                ) + HighlightColor.suggestedColors.map { color ->
                     SlashMenuItemData(color.label(), SlashMenuIcon.ColorDot(color.textColorFor(isDarkTheme))) {
                         onSetTextColor(color.storageName)
                     }
@@ -59,7 +59,7 @@ internal fun colorMenuItem(
                     title = stringResource(Res.string.editor_block_background),
                     items = listOf(
                         SlashMenuItemData(stringResource(Res.string.editor_no_background), Res.drawable.x, 14.dp) { setBackgroundColor(null) }
-                    ) + HighlightColor.entries.map { color ->
+                    ) + HighlightColor.suggestedColors.map { color ->
                         SlashMenuItemData(
                             color.label(),
                             SlashMenuIcon.ColorDot(color.swatchColorOver(noteBackgroundColor, isDarkTheme))

@@ -1,18 +1,11 @@
+// The right-click menu on a link in a note: open, send or call, and copy, for web, note, email and phone links.
 package com.emberr.presentation.shared.editor.links
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.emberr.data.local.room.entity.NoteMetadataEntity
-import com.emberr.presentation.shared.components.menus.EmberrPopupMenuRow
-import com.emberr.presentation.shared.components.menus.EmberrPopupMenuSurface
-import com.emberr.presentation.shared.components.menus.MenuAtClickPositionProvider
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuAtPosition
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import emberr.shared.generated.resources.editor_call_number
 import emberr.shared.generated.resources.editor_copy_email
 import emberr.shared.generated.resources.editor_copy_link_sentence_case
@@ -24,6 +17,7 @@ import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.common_untitled
 
+/** Shows the right-clicked link's actions in the shared desktop menu, opened where the click happened. */
 @Composable
 fun LinkContextMenu(
     hoverState: LinkHoverState,
@@ -32,66 +26,51 @@ fun LinkContextMenu(
 ) {
     val link = hoverState.rightClickedLink ?: return
     val webLinkActions = rememberWebLinkActions()
-    val positionProvider = remember(hoverState.rightClickPosition) {
-        MenuAtClickPositionProvider(
-            IntOffset(
-                hoverState.rightClickPosition.x.toInt(),
-                hoverState.rightClickPosition.y.toInt()
-            )
-        )
-    }
+    val clickPosition = IntOffset(hoverState.rightClickPosition.x.toInt(), hoverState.rightClickPosition.y.toInt())
 
-    Box(modifier = Modifier.size(1.dp)) {
-        Popup(
-            popupPositionProvider = positionProvider,
-            onDismissRequest = { hoverState.closeMenu() },
-            properties = PopupProperties(focusable = true)
-        ) {
-            EmberrPopupMenuSurface {
-                when (link) {
-                    is HoveredLink.Web -> {
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_open_link)) {
-                            hoverState.closeMenu()
-                            webLinkActions.openLink(link.url)
-                        }
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_copy_link_sentence_case)) {
-                            hoverState.closeMenu()
-                            webLinkActions.copyLink(link.url)
-                        }
-                    }
-                    is HoveredLink.Note -> {
-                        val untitledLabel = stringResource(Res.string.common_untitled)
-                        val noteTitle = findNote(link.noteId)?.title?.ifBlank { untitledLabel } ?: untitledLabel
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_open_note)) {
-                            hoverState.closeMenu()
-                            onOpenNoteLink(link.noteId)
-                        }
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_copy_link_sentence_case)) {
-                            hoverState.closeMenu()
-                            webLinkActions.copyLink("[$noteTitle](emberr://note/${link.noteId})")
-                        }
-                    }
-                    is HoveredLink.Email -> {
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_send_email)) {
-                            hoverState.closeMenu()
-                            webLinkActions.openEmail(link.email)
-                        }
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_copy_email)) {
-                            hoverState.closeMenu()
-                            webLinkActions.copyLink(link.email)
-                        }
-                    }
-                    is HoveredLink.Phone -> {
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_call_number)) {
-                            hoverState.closeMenu()
-                            webLinkActions.openPhone(link.phone)
-                        }
-                        EmberrPopupMenuRow(stringResource(Res.string.editor_copy_number)) {
-                            hoverState.closeMenu()
-                            webLinkActions.copyLink(link.phone)
-                        }
-                    }
-                }
+    EmberrDesktopMenuAtPosition(position = clickPosition, onDismissRequest = { hoverState.closeMenu() }) {
+        when (link) {
+            is HoveredLink.Web -> {
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_open_link), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.openLink(link.url)
+                })
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_copy_link_sentence_case), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.copyLink(link.url)
+                })
+            }
+            is HoveredLink.Note -> {
+                val untitledLabel = stringResource(Res.string.common_untitled)
+                val noteTitle = findNote(link.noteId)?.title?.ifBlank { untitledLabel } ?: untitledLabel
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_open_note), onClick = {
+                    hoverState.closeMenu()
+                    onOpenNoteLink(link.noteId)
+                })
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_copy_link_sentence_case), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.copyLink("[$noteTitle](emberr://note/${link.noteId})")
+                })
+            }
+            is HoveredLink.Email -> {
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_send_email), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.openEmail(link.email)
+                })
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_copy_email), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.copyLink(link.email)
+                })
+            }
+            is HoveredLink.Phone -> {
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_call_number), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.openPhone(link.phone)
+                })
+                EmberrDesktopMenuOption(label = stringResource(Res.string.editor_copy_number), onClick = {
+                    hoverState.closeMenu()
+                    webLinkActions.copyLink(link.phone)
+                })
             }
         }
     }

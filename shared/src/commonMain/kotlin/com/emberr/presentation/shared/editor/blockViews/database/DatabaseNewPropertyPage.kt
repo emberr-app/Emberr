@@ -3,9 +3,11 @@ package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 private val NewPropertyValueTypesMaxHeight = 280.dp
 private val AddToPropertiesOptionTopPadding = 8.dp
 
-/** Shows the name and type fields for a new property, and creates it in the database on Save. */
+/** Shows the name and type fields for a new property, and creates it in the database on Save, or on desktop on Enter or close. */
 @Composable
 internal fun DatabaseNewPropertyPage(
     block: DatabaseBlock,
@@ -48,6 +50,20 @@ internal fun DatabaseNewPropertyPage(
     val sharedProperties = rememberSharedProperties()
     val isNameTaken = block.isPropertyNameTaken(state.name, ignoringPropertyId = null) ||
         (willAddToProperties && sharedProperties.any { it.name.equals(state.name.trim(), ignoreCase = true) })
+    val canCreate = state.name.isNotBlank() && !isNameTaken
+    var isFinished by remember { mutableStateOf(false) }
+    val latestCreateOnClose by rememberUpdatedState({
+        if (canCreate && !isFinished) {
+            editor.createProperty(block.id, state.name, state.valueType, viewIdToGroupByIt, beforeColumn, willAddToProperties)
+        }
+    })
+
+    // Adds the property when the desktop menu closes, if its name is filled in and free.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (isDesktopPlatform) latestCreateOnClose()
+        }
+    }
 
     DatabaseMenuContent {
         PropertyEditor(
@@ -60,7 +76,8 @@ internal fun DatabaseNewPropertyPage(
             onDeleteConfirm = {},
             onCancel = onCancel,
             onSave = {
-                if (state.name.isNotBlank() && !isNameTaken) {
+                if (canCreate) {
+                    isFinished = true
                     val name = state.name
                     val valueType = state.valueType
                     closeAnd { editor.createProperty(block.id, name, valueType, viewIdToGroupByIt, beforeColumn, willAddToProperties) }
@@ -72,7 +89,8 @@ internal fun DatabaseNewPropertyPage(
                 if (canAddToProperties) {
                     DatabaseAddToPropertiesOption(isOn = addsToProperties, onToggle = { addsToProperties = !addsToProperties })
                 }
-            }
+            },
+            showsCancelAndSave = !isDesktopPlatform
         )
     }
 }

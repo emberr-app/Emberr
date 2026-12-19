@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">例如：个人、工作...</string>
     <string name="home_new_note">新建笔记</string>
     <string name="home_new_note_tooltip">新建笔记</string>
-    <string name="home_new_note_in_folder">在 %1$s 中新建笔记</string>
-    <string name="home_note_title_placeholder">笔记标题...</string>
     <string name="home_templates">模板</string>
     <string name="home_switch_space">切换空间</string>
     <string name="home_toggle_sidebar">切换侧边栏</string>

@@ -1,3 +1,4 @@
+// The app's main filled button, in the primary color.
 package com.emberr.presentation.shared.components.buttons
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +18,7 @@ import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.visuals.WavingDots
 import com.emberr.presentation.shared.components.visuals.highContrastBorderStroke
 
+/** The main action button: primary color, rounded, one line of text that shrinks to fit, with optional waving dots. */
 @Composable
 fun EmberrButtonPrimary(
     text: String,

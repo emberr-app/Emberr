@@ -45,8 +45,9 @@ import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
 import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.ui.theme.LocalEmberrFontStyle
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
@@ -100,10 +101,14 @@ import com.emberr.domain.util.time.monthName
 import com.emberr.domain.util.time.dayPeriodName
 
 private val DesktopMenuWidth = 240.dp
+private val DesktopPickerButtonsGap = 12.dp
+private val PhoneWheelPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)
+private val PhonePickerRowPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+private val PhonePickerBottomPadding = 16.dp
 internal val DesktopDatePickerMenuWidth = 312.dp
 internal val DesktopTimePickerMenuWidth = 292.dp
-private val DesktopMenuDividerVerticalPadding = 4.dp
-private val DesktopMenuDividerHorizontalPadding = 12.dp
+private val DesktopDatePickerContentWidth = 300.dp
+private val DesktopTimePickerContentWidth = 280.dp
 private const val MenuValueAlpha = 0.6f
 
 /** An extra row in the date menu with its current value on the right, optionally below a line; it opens desktopSubmenu on desktop, else closes the menu and runs onClick. */
@@ -145,7 +150,7 @@ fun ReminderPresetMenu(
         ) {
             if (detailsOption != null) {
                 ReminderMenuExtraOptionRow(option = detailsOption, onDismiss = onDismiss)
-                DesktopMenuDivider()
+                EmberrDesktopMenuDivider()
             }
             EmberrDesktopMenuOption(
                 label = stringResource(Res.string.components_reminder_later_today),
@@ -185,11 +190,11 @@ fun ReminderPresetMenu(
                 )
             }
             if (extraOptions.isNotEmpty()) {
-                DesktopMenuDivider()
+                EmberrDesktopMenuDivider()
                 extraOptions.forEach { option -> ReminderMenuExtraOptionRow(option = option, onDismiss = onDismiss) }
             }
             if (onRemove != null) {
-                DesktopMenuDivider()
+                EmberrDesktopMenuDivider()
                 EmberrDesktopMenuOption(
                     label = stringResource(Res.string.components_reminder_remove),
                     icon = { EmberrMenuIcon(Res.drawable.bell_off2, tint = MaterialTheme.colorScheme.error) },
@@ -246,18 +251,12 @@ fun ReminderPresetMenu(
     }
 }
 
-/** A thin line between groups of rows in a desktop menu. */
-@Composable
-private fun DesktopMenuDivider() {
-    HorizontalDivider(modifier = Modifier.padding(vertical = DesktopMenuDividerVerticalPadding, horizontal = DesktopMenuDividerHorizontalPadding))
-}
-
 /** Shows one extra date menu row as a desktop option, a desktop submenu row, or a phone option. */
 @Composable
 private fun ReminderMenuExtraOptionRow(option: ReminderMenuExtraOption, onDismiss: () -> Unit) {
     if (option.hasDividerAbove) {
         if (isDesktopPlatform) {
-            DesktopMenuDivider()
+            EmberrDesktopMenuDivider()
         } else {
             EmberrMobileMenuDivider()
         }
@@ -324,7 +323,7 @@ fun TimePresetMenu(
                     icon = { EmberrMenuIcon(Res.drawable.calendar_day) },
                     onClick = { onAllDaySelected(); onDismiss() }
                 )
-                DesktopMenuDivider()
+                EmberrDesktopMenuDivider()
             }
             if (showsTimesFromNow) {
                 EmberrDesktopMenuOption(
@@ -347,7 +346,7 @@ fun TimePresetMenu(
                     icon = { EmberrMenuIcon(Res.drawable.moon_cloud) },
                     onClick = { onPresetSelected(getTimePreset(TimePresetType.THIS_EVENING)); onDismiss() }
                 )
-                DesktopMenuDivider()
+                EmberrDesktopMenuDivider()
             }
             EmberrDesktopSubmenu(
                 menuWidthEstimate = DesktopTimePickerMenuWidth,
@@ -363,7 +362,7 @@ fun TimePresetMenu(
                     expanded = isPickerOpen,
                     initialTimestamp = customTimeInitialTimestamp,
                     onDismiss = closePicker,
-                    onConfirm = { hour, minute -> onCustomTimeChosen(hour, minute); onDismiss() }
+                    onConfirm = { hour, minute -> onCustomTimeChosen(hour, minute) }
                 )
             }
         }
@@ -610,29 +609,35 @@ private fun CustomCalendarGrid(
     }
 }
 
+/** The month and year wheels with Back, and Save unless showsSave is off; onChange, when given, gets each wheel stop. */
 @Composable
 private fun MonthYearPickerContent(
     initialMonth: Int,
     initialYear: Int,
     onBack: () -> Unit,
-    onConfirm: (month: Int, year: Int) -> Unit
+    onConfirm: (month: Int, year: Int) -> Unit = { _, _ -> },
+    onChange: ((month: Int, year: Int) -> Unit)? = null,
+    showsSave: Boolean = true
 ) {
     var selectedMonth by remember { mutableIntStateOf(initialMonth) }
     var selectedYear by remember { mutableIntStateOf(initialYear) }
     val years = remember { ((initialYear - 100)..(initialYear + 100)).map { it.toString() } }
     val pickerItemHeight = if (isDesktopPlatform) 40.dp else 44.dp
 
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = if (isDesktopPlatform) 0.dp else PhonePickerBottomPadding)) {
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(if (isDesktopPlatform) PaddingValues(0.dp) else PhonePickerRowPadding),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             WheelPicker(
                 items = Month.entries.map { month -> monthName(month) },
                 selectedIndex = selectedMonth,
-                onItemSelected = { selectedMonth = it },
+                onItemSelected = { month ->
+                    selectedMonth = month
+                    onChange?.invoke(selectedMonth, selectedYear)
+                },
                 itemHeight = pickerItemHeight,
                 itemWidth = if (isDesktopPlatform) 108.dp else 124.dp,
                 selectedSize = 18f,
@@ -642,25 +647,31 @@ private fun MonthYearPickerContent(
             WheelPicker(
                 items = years,
                 selectedIndex = years.indexOf(selectedYear.toString()).coerceAtLeast(0),
-                onItemSelected = { selectedYear = years[it].toInt() },
+                onItemSelected = { yearIndex ->
+                    selectedYear = years[yearIndex].toInt()
+                    onChange?.invoke(selectedMonth, selectedYear)
+                },
                 itemHeight = pickerItemHeight
             )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(if (isDesktopPlatform) PaddingValues(top = DesktopPickerButtonsGap) else PhonePickerRowPadding),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             EmberrButtonSecondary(text = stringResource(Res.string.common_back), onClick = onBack, modifier = Modifier.weight(1f))
-            EmberrButtonPrimary(
-                text = stringResource(Res.string.common_save),
-                onClick = { onConfirm(selectedMonth, selectedYear) },
-                modifier = Modifier.weight(1f)
-            )
+            if (showsSave) {
+                EmberrButtonPrimary(
+                    text = stringResource(Res.string.common_save),
+                    onClick = { onConfirm(selectedMonth, selectedYear) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
 
+/** Picks a date: a desktop menu where clicking a day picks it, or a phone sheet with Save, plus a month and year picker. */
 @Composable
 fun MinimalDatePickerDialog(
     expanded: Boolean = true,
@@ -690,7 +701,13 @@ fun MinimalDatePickerDialog(
                 viewYear = pickerState.viewYear,
                 viewMonth = pickerState.viewMonth,
                 selectedDate = pickerState.selectedDate,
-                onDaySelected = { day -> pickerState.selectDay(day) }
+                onDaySelected = { day ->
+                    pickerState.selectDay(day)
+                    if (isDesktopPlatform) {
+                        onConfirm(pickerState.selectedMillis)
+                        onDismiss()
+                    }
+                }
             )
         }
     }
@@ -700,38 +717,17 @@ fun MinimalDatePickerDialog(
             expanded = expanded,
             onDismissRequest = onDismiss
         ) {
-            Column(modifier = Modifier.width(300.dp).wrapContentHeight().padding(bottom = 12.dp)) {
+            Column(modifier = Modifier.width(DesktopDatePickerContentWidth).wrapContentHeight().padding(EmberrDesktopMenuFieldPadding)) {
                 if (showMonthYearPicker) {
                     MonthYearPickerContent(
                         initialMonth = pickerState.viewMonth,
                         initialYear = pickerState.viewYear,
                         onBack = { showMonthYearPicker = false },
-                        onConfirm = { month, year ->
-                            pickerState.setMonthYear(month, year)
-                            showMonthYearPicker = false
-                        }
+                        onChange = { month, year -> pickerState.setMonthYear(month, year) },
+                        showsSave = false
                     )
                 } else {
                     calendarContent()
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f).orHighContrastLine()
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-                        EmberrButtonPrimary(
-                            text = stringResource(Res.string.common_save),
-                            onClick = { onConfirm(pickerState.selectedMillis); onDismiss() },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
                 }
             }
         }
@@ -786,6 +782,7 @@ fun MinimalDatePickerDialog(
     }
 }
 
+/** Picks a time on hour and minute wheels: a desktop menu that applies each new time, or a phone sheet with Save. */
 @Composable
 fun MinimalTimePickerDialog(
     expanded: Boolean = true,
@@ -803,7 +800,7 @@ fun MinimalTimePickerDialog(
 
     val content = @Composable {
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+            modifier = Modifier.padding(if (isDesktopPlatform) PaddingValues(0.dp) else PhoneWheelPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -856,23 +853,19 @@ fun MinimalTimePickerDialog(
             expanded = expanded,
             onDismissRequest = onDismiss
         ) {
-            Column(modifier = Modifier.width(280.dp).wrapContentHeight()) {
+            var lastAppliedTime by remember { mutableStateOf(hourOfDay to minute) }
+            val latestOnConfirm by rememberUpdatedState(onConfirm)
+
+            // Applies the time each time a wheel stops on a new value, keeping the menu open.
+            LaunchedEffect(hourOfDay, minute) {
+                val shownTime = hourOfDay to minute
+                if (shownTime == lastAppliedTime) return@LaunchedEffect
+                lastAppliedTime = shownTime
+                latestOnConfirm(hourOfDay, minute)
+            }
+
+            Column(modifier = Modifier.width(DesktopTimePickerContentWidth).wrapContentHeight().padding(EmberrDesktopMenuFieldPadding)) {
                 content()
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f).orHighContrastLine()
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-                    EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = { onConfirm(hourOfDay, minute); onDismiss() }, modifier = Modifier.weight(1f))
-                }
             }
         }
     } else {

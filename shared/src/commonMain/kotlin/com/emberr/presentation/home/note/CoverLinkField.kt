@@ -1,6 +1,6 @@
+// The paste-a-link field for a note cover: the compact field in the desktop cover menu and the floating bar on the phone.
 package com.emberr.presentation.home.note
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.media.webImageAddressOrNull
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
+import com.emberr.presentation.shared.components.controls.compactFieldBox
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.editor.ImageLinkFetch
 import dev.chrisbanes.haze.HazeState
@@ -49,8 +49,6 @@ import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.editor_could_not_load_image_from_link
 import emberr.shared.generated.resources.note_paste_image_link
 import org.jetbrains.compose.resources.stringResource
-
-private val CoverLinkFieldShape = RoundedCornerShape(12.dp)
 
 private class CoverLinkInput(startingText: String) {
     var linkText by mutableStateOf(startingText)
@@ -86,6 +84,7 @@ private fun rememberCoverLinkInput(coverLinkFetch: ImageLinkFetch?, onCoverLinkA
     return input
 }
 
+/** Shows the compact paste-link field of the desktop cover menu, fetching the cover on paste or Enter. */
 @Composable
 internal fun CoverLinkField(
     coverLinkFetch: ImageLinkFetch?,
@@ -103,9 +102,7 @@ internal fun CoverLinkField(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(CoverLinkFieldShape)
-                .background(hintColor.copy(alpha = 0.1f))
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .compactFieldBox()
         ) {
             Icon(painterResource(Res.drawable.link), contentDescription = null, tint = hintColor, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))

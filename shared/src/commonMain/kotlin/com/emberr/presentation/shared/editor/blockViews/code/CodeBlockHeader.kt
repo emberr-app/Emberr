@@ -1,3 +1,4 @@
+// The code block header: language label, copy button and the language and line option menus.
 package com.emberr.presentation.shared.editor.blockViews.code
 
 import androidx.compose.foundation.shape.CircleShape
@@ -61,6 +62,7 @@ import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.sheets.EmberrSearchSheetBody
 import com.emberr.presentation.shared.components.controls.EmberrSwitch
 import com.emberr.presentation.shared.components.controls.EmberrTextField
@@ -208,6 +210,7 @@ private fun codeLanguageLabel(savedLanguage: String): String = when {
     else -> codeLanguageFor(savedLanguage)?.displayName ?: savedLanguage
 }
 
+/** Shows the searchable language list as a desktop menu or a phone sheet, with arrow keys and Enter on desktop. */
 @Composable
 private fun CodeLanguageMenu(
     expanded: Boolean,
@@ -239,6 +242,7 @@ private fun CodeLanguageMenu(
                 chooseLanguage(languageId)
                 onDismiss()
             }
+            // Puts the cursor in the search field when the menu opens.
             LaunchedEffect(Unit) { searchFocusRequester.requestFocus() }
 
             EmberrTextField(
@@ -247,7 +251,7 @@ private fun CodeLanguageMenu(
                 placeholder = stringResource(Res.string.editor_code_search_languages_with_dots),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(EmberrDesktopMenuFieldPadding)
                     .focusRequester(searchFocusRequester)
                     .onPreviewKeyEvent { event ->
                         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -277,6 +281,7 @@ private fun CodeLanguageMenu(
             matchingChoices.forEachIndexed { index, (languageId, languageName) ->
                 val isHighlighted = index == highlightedIndex
                 val rowRevealer = remember { BringIntoViewRequester() }
+                // Scrolls the highlighted language into view as the arrow keys move.
                 LaunchedEffect(isHighlighted) {
                     if (isHighlighted) rowRevealer.bringIntoView()
                 }

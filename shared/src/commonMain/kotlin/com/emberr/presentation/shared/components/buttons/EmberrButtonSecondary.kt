@@ -1,3 +1,4 @@
+// The app's secondary filled button, on the control color.
 package com.emberr.presentation.shared.components.buttons
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +22,7 @@ import com.emberr.presentation.shared.components.visuals.highContrastBorderStrok
 
 val EmberrButtonSecondaryShape = RoundedCornerShape(12.dp)
 
+/** The secondary action button, like Cancel: control color, rounded, one line of text that shrinks to fit. */
 @Composable
 fun EmberrButtonSecondary(
     text: String,

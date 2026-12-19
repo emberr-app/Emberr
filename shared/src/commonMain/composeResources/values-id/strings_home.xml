@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">mis. Pribadi, Kerja...</string>
     <string name="home_new_note">Catatan baru</string>
     <string name="home_new_note_tooltip">Catatan baru</string>
-    <string name="home_new_note_in_folder">Catatan baru di %1$s</string>
-    <string name="home_note_title_placeholder">Judul catatan...</string>
     <string name="home_templates">Templat</string>
     <string name="home_switch_space">Ganti ruang</string>
     <string name="home_toggle_sidebar">Tampilkan/sembunyikan bilah sisi</string>

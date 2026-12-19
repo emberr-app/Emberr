@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">ör. Kişisel, İş...</string>
     <string name="home_new_note">Yeni not</string>
     <string name="home_new_note_tooltip">Yeni not</string>
-    <string name="home_new_note_in_folder">%1$s içinde yeni not</string>
-    <string name="home_note_title_placeholder">Not başlığı...</string>
     <string name="home_templates">Şablonlar</string>
     <string name="home_switch_space">Alan değiştir</string>
     <string name="home_toggle_sidebar">Kenar çubuğunu aç/kapat</string>

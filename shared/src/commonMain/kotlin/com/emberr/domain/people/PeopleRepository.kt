@@ -1,3 +1,4 @@
+// Reading and changing people: their notes, details, contact imports and trash.
 package com.emberr.domain.people
 
 import com.emberr.data.local.room.entity.NoteMetadataEntity
@@ -21,7 +22,8 @@ interface PeopleRepository {
         onContactHandled: (handledCount: Int) -> Unit
     ): ContactImportResult
     suspend fun renamePerson(personNoteId: String, newName: String)
-    suspend fun addDetail(personNoteId: String, kind: PersonDetailKind, label: String?, value: String): PersonDetailBlock?
+    /** Adds a detail under detailId after the person's last detail, returning it, or null when the person is gone. */
+    suspend fun addDetail(personNoteId: String, kind: PersonDetailKind, label: String?, value: String, detailId: String): PersonDetailBlock?
     suspend fun updateDetail(personNoteId: String, detail: PersonDetailBlock)
     suspend fun removeDetail(personNoteId: String, detailId: String)
     suspend fun moveToTrash(personNoteId: String)

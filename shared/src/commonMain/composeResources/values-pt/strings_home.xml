@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">ex.: Pessoal, Trabalho...</string>
     <string name="home_new_note">Nova nota</string>
     <string name="home_new_note_tooltip">Nova nota</string>
-    <string name="home_new_note_in_folder">Nova nota em %1$s</string>
-    <string name="home_note_title_placeholder">Título da nota...</string>
     <string name="home_templates">Modelos</string>
     <string name="home_switch_space">Trocar de espaço</string>
     <string name="home_toggle_sidebar">Alternar barra lateral</string>

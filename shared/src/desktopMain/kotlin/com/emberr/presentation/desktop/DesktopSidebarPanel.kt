@@ -31,12 +31,10 @@ import com.emberr.domain.model.NoteContent
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.text.shownSpaceName
 import com.emberr.presentation.shared.UserSettings
-import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
 import com.emberr.presentation.shared.components.visuals.EmberrPillShadowAmbientColor
 import com.emberr.presentation.shared.components.visuals.EmberrPillShadowSpotColor
-import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.visuals.flippedHorizontally
 import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
@@ -91,8 +89,6 @@ import emberr.shared.generated.resources.folder_plus
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.app_shell_ask_ai
-import emberr.shared.generated.resources.common_cancel
-import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.daily_open_timeline
 import emberr.shared.generated.resources.daily_timeline
 import emberr.shared.generated.resources.desktop_collapse_sidebar
@@ -116,9 +112,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.lazy.LazyListState
 import com.emberr.presentation.space.SpaceViewModel
+import java.util.UUID
 
 private val SIDEBAR_HORIZONTAL_PADDING = 5.dp
 
+/** The sidebar state that outlives a recomposition: scroll position, open sections and menus, the selection anchor, and the row order held while a name menu is open. */
 @Stable
 internal class DesktopSidebarState(val listState: LazyListState) {
     val searchFieldFocusRequester = FocusRequester()
@@ -130,8 +128,8 @@ internal class DesktopSidebarState(val listState: LazyListState) {
     var showSortMenu by mutableStateOf(false)
     var showAddNotePopup by mutableStateOf(false)
     var showAddFolderPopup by mutableStateOf(false)
-    var addFolderInput by mutableStateOf("")
     var selectionAnchorKey by mutableStateOf<String?>(null)
+    var heldRowOrder by mutableStateOf<SidebarRowOrder?>(null)
 }
 
 @Composable
@@ -163,8 +161,11 @@ internal fun DesktopSidebarPanel(
     onToggleInbox: () -> Unit,
     inboxViewModel: InboxViewModel = koinViewModel()
 ) {
-    val favoriteNotes by homeViewModel.favoriteNotes.collectAsState()
-    val recentNotes by homeViewModel.recentNotes.collectAsState()
+    val heldRowOrder = sidebarState.heldRowOrder
+    val storedFavoriteNotes by homeViewModel.favoriteNotes.collectAsState()
+    val storedRecentNotes by homeViewModel.recentNotes.collectAsState()
+    val favoriteNotes = storedFavoriteNotes.inHeldOrder(heldRowOrder?.favoriteNoteIds) { it.noteId }
+    val recentNotes = storedRecentNotes.inHeldOrder(heldRowOrder?.recentNoteIds) { it.noteId }
     val selectedNoteIds by homeViewModel.selectedNoteIds.collectAsState()
     val selectedFolderIds by homeViewModel.selectedFolderIds.collectAsState()
     val foldersByParent by homeViewModel.foldersByParent.collectAsState()
@@ -201,14 +202,12 @@ internal fun DesktopSidebarPanel(
     var showSortMenu by sidebarState::showSortMenu
     var showAddNotePopup by sidebarState::showAddNotePopup
     var showAddFolderPopup by sidebarState::showAddFolderPopup
-    var addFolderInput by sidebarState::addFolderInput
     var selectionAnchorKey by sidebarState::selectionAnchorKey
     val rowHeightPx = with(LocalDensity.current) { SIDEBAR_ROW_HEIGHT.toPx() }
 
     val handleCreateNote = { kind: NoteKind ->
         homeViewModel.createNewNote(title = "", forceHomeFolder = false, kind = kind) { newId -> navigation.openNote(newId) }
     }
-    val handleCreateFolder = { name: String -> homeViewModel.createNewFolder(name) }
 
     val handleTemplateClick = { templateId: String ->
         homeViewModel.createNoteFromTemplate(templateId) { newId -> navigation.openNote(newId) }
@@ -230,11 +229,24 @@ internal fun DesktopSidebarPanel(
         )
     }
 
-    val treeRows = if (isNotesExpanded) flattenFolderTree(
+    val sortedTreeRows = if (isNotesExpanded) flattenFolderTree(
         null, 0, foldersByParent, notesByFolder, expandedFolderIds,
         sortType = currentSortType,
         sortOrder = currentSortOrder
     ) else emptyList()
+    val treeRows = sortedTreeRows.inHeldOrder(heldRowOrder?.treeRowKeys) { it.key }
+
+    val onNameMenuOpenChange: (Boolean) -> Unit = { isNameMenuOpen ->
+        sidebarState.heldRowOrder = if (isNameMenuOpen) {
+            SidebarRowOrder(
+                treeRowKeys = treeRows.map { it.key },
+                favoriteNoteIds = favoriteNotes.map { it.noteId },
+                recentNoteIds = recentNotes.map { it.noteId }
+            )
+        } else {
+            null
+        }
+    }
 
     val treeGuideLines = remember(treeRows) { treeRows.buildTreeGuideLines() }
 
@@ -415,8 +427,9 @@ internal fun DesktopSidebarPanel(
                     },
                     onPersonClick = onOpenPerson,
                     openInSplitViewActionFor = { result -> navigation.openInSplitViewAction(paneForSearchResult(result)) },
-                    onRenameNote = { noteId, newTitle ->
-                        homeViewModel.renameNote(noteId, newTitle, onDone = searchViewModel::refreshResults)
+                    onRenameNote = { noteId, newTitle -> homeViewModel.renameNote(noteId, newTitle) },
+                    onRenameNoteDone = { noteId, finalTitle ->
+                        homeViewModel.renameNote(noteId, finalTitle, onDone = searchViewModel::refreshResults)
                     },
                     onSetNoteFavorite = { noteId, isFavorite ->
                         homeViewModel.setNotesFavorite(setOf(noteId), isFavorite, onDone = searchViewModel::refreshResults)
@@ -591,7 +604,8 @@ internal fun DesktopSidebarPanel(
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
                                                 else homeViewModel.trashNote(note.noteId)
                                             },
-                                            rowKey = "$FAVORITE_ROW_PREFIX${note.noteId}"
+                                            rowKey = "$FAVORITE_ROW_PREFIX${note.noteId}",
+                                            onNameMenuOpenChange = onNameMenuOpenChange
                                         )
                                     }
                                 }
@@ -623,7 +637,7 @@ internal fun DesktopSidebarPanel(
                                                     TopBarIconButtonItem(
                                                         icon = painterResource(Res.drawable.folder_plus),
                                                         contentDescription = stringResource(Res.string.home_new_folder_tooltip),
-                                                        onClick = { addFolderInput = ""; showAddFolderPopup = true },
+                                                        onClick = { showAddFolderPopup = true },
                                                         tooltip = stringResource(Res.string.home_new_folder_tooltip),
                                                         modifier = Modifier.focusProperties { canFocus = false }
                                                     ),
@@ -672,60 +686,17 @@ internal fun DesktopSidebarPanel(
                                             EmberrDesktopMenu(
                                                 expanded = showAddFolderPopup,
                                                 onDismissRequest = { showAddFolderPopup = false },
-                                                modifier = Modifier.width(280.dp)
+                                                modifier = Modifier.width(EmberrDesktopNameMenuWidth)
                                             ) {
-                                                Column(
-                                                    Modifier.padding(
-                                                        horizontal = 16.dp,
-                                                        vertical = 12.dp
-                                                    )
-                                                ) {
-                                                    Text(
-                                                        stringResource(Res.string.home_new_folder),
-                                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                                            fontWeight = FontWeight.Bold
-                                                        ),
-                                                        color = MaterialTheme.colorScheme.onSurface,
-                                                        modifier = Modifier.padding(bottom = 18.dp)
-                                                    )
-                                                    EmberrTextField(
-                                                        value = addFolderInput,
-                                                        onValueChange = { addFolderInput = it },
-                                                        placeholder = stringResource(Res.string.home_folder_name_placeholder),
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        onSubmit = {
-                                                            if (addFolderInput.isNotBlank()) {
-                                                                handleCreateFolder(addFolderInput.trim())
-                                                                showAddFolderPopup = false
-                                                            }
-                                                        }
-                                                    )
-                                                    Row(
-                                                        Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                                                        horizontalArrangement = Arrangement.spacedBy(
-                                                            8.dp
-                                                        )
-                                                    ) {
-                                                        EmberrButtonSecondary(
-                                                            text = stringResource(Res.string.common_cancel),
-                                                            onClick = {
-                                                                showAddFolderPopup = false
-                                                            },
-                                                            modifier = Modifier.weight(1f)
-                                                        )
-                                                        EmberrButtonPrimary(
-                                                            text = stringResource(Res.string.common_create),
-                                                            onClick = {
-                                                                if (addFolderInput.isNotBlank()) {
-                                                                    handleCreateFolder(
-                                                                        addFolderInput.trim()
-                                                                    ); showAddFolderPopup = false
-                                                                }
-                                                            },
-                                                            modifier = Modifier.weight(1f)
-                                                        )
-                                                    }
-                                                }
+                                                val newFolderId = remember { UUID.randomUUID().toString() }
+                                                DesktopNamePopup(
+                                                    title = stringResource(Res.string.home_new_folder),
+                                                    initialValue = "",
+                                                    onNameSave = { name -> homeViewModel.saveNewFolderNameInSelectedFolder(newFolderId, name) },
+                                                    onDone = { showAddFolderPopup = false },
+                                                    placeholder = stringResource(Res.string.home_folder_name_placeholder),
+                                                    onOpenChange = onNameMenuOpenChange
+                                                )
                                             }
                                         }
                                     }
@@ -736,7 +707,7 @@ internal fun DesktopSidebarPanel(
                                 item(key = "sidebar_empty_notes") {
                                     SidebarEmptyNotesHint(
                                         onCreateNote = { showAddNotePopup = true },
-                                        onCreateFolder = { addFolderInput = ""; showAddFolderPopup = true }
+                                        onCreateFolder = { showAddFolderPopup = true }
                                     )
                                 }
                             }
@@ -781,12 +752,15 @@ internal fun DesktopSidebarPanel(
                                                     onCreateNewTemplate = { onDismiss(); handleCreateNewTemplate() }
                                                 )
                                             },
-                                            onAddSubfolder = { name -> homeViewModel.createFolderInParent(row.folder.folderId, name = name, autoExpand = true) },
+                                            onSubfolderNameSave = { subfolderId, name ->
+                                                homeViewModel.saveNewFolderName(subfolderId, name, parentFolderId = row.folder.folderId, autoExpandsParent = true)
+                                            },
                                             onRename = { newName -> homeViewModel.renameFolder(row.folder.folderId, newName) },
                                             onDelete = {
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
                                                 else homeViewModel.trashFolder(row.folder.folderId)
-                                            }
+                                            },
+                                            onNameMenuOpenChange = onNameMenuOpenChange
                                         )
                                         is HomeItem.Note -> SidebarNoteRow(
                                             modifier = Modifier.animateItem(
@@ -812,7 +786,8 @@ internal fun DesktopSidebarPanel(
                                             onDelete = {
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
                                                 else homeViewModel.trashNote(row.note.noteId)
-                                            }
+                                            },
+                                            onNameMenuOpenChange = onNameMenuOpenChange
                                         )
                                     }
                                 }
@@ -843,7 +818,8 @@ internal fun DesktopSidebarPanel(
                                             onOpenInSplitView = navigation.openInSplitViewAction(DetailPane.Note(note.noteId)),
                                             onRename = { newTitle -> homeViewModel.renameNote(note.noteId, newTitle) },
                                             onDelete = { homeViewModel.trashNote(note.noteId) },
-                                            rowKey = "$RECENT_ROW_PREFIX${note.noteId}"
+                                            rowKey = "$RECENT_ROW_PREFIX${note.noteId}",
+                                            onNameMenuOpenChange = onNameMenuOpenChange
                                         )
                                     }
                                 }
@@ -875,7 +851,7 @@ internal fun DesktopSidebarPanel(
                 spaces = spaces,
                 activeSpaceId = activeSpaceId,
                 onOpenSpace = { spaceId -> spaceViewModel.openSpace(spaceId) },
-                onCreateSpace = { name -> spaceViewModel.createSpaceAndOpenIt(name) },
+                onNewSpaceNameSave = { spaceId, name -> spaceViewModel.saveNewSpaceName(spaceId, name) },
                 onReorderSpaces = { orderedIds -> spaceViewModel.reorderSpaces(orderedIds) }
             )
         }

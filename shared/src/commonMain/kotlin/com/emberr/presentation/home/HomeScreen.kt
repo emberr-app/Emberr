@@ -77,8 +77,12 @@ import com.emberr.presentation.shared.components.controls.SelectionPillAction
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.EmberrSearchSheetBody
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
@@ -92,6 +96,7 @@ import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.input.noRippleClickable
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.desktopMenuTextPadding
 import com.emberr.presentation.shared.canvas.CanvasPreview
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.layout.TopHeaderTitlePlacement
@@ -111,11 +116,8 @@ import com.emberr.presentation.inbox.InboxDot
 import com.emberr.presentation.inbox.InboxViewModel
 import com.emberr.presentation.inbox.openInboxDescription
 import com.emberr.presentation.inbox.syncDotColor
-import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.space.SpaceOptionsSheets
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.presentation.shared.components.visuals.highContrastBorder
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_up_down
@@ -135,7 +137,6 @@ import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
-import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_create
 import emberr.shared.generated.resources.home_breadcrumb_home
 import emberr.shared.generated.resources.home_calendar
@@ -157,14 +158,12 @@ import emberr.shared.generated.resources.home_nesting_inside_folder
 import emberr.shared.generated.resources.home_new_folder
 import emberr.shared.generated.resources.home_new_folder_tooltip
 import emberr.shared.generated.resources.home_new_note
-import emberr.shared.generated.resources.home_new_note_in_folder
 import emberr.shared.generated.resources.home_new_note_tooltip
 import emberr.shared.generated.resources.home_new_subfolder
 import emberr.shared.generated.resources.home_new_template
 import emberr.shared.generated.resources.home_no_templates_match
 import emberr.shared.generated.resources.home_no_templates_yet
 import emberr.shared.generated.resources.home_note
-import emberr.shared.generated.resources.home_note_title_placeholder
 import emberr.shared.generated.resources.home_notes
 import emberr.shared.generated.resources.home_open_calendar
 import emberr.shared.generated.resources.home_organize_your_notes
@@ -200,6 +199,9 @@ private val HORIZONTAL_PADDING = 16.dp
 private val SECTION_HEADER_START_PADDING = HORIZONTAL_PADDING + 4.dp
 private val DefaultCornerShape = RoundedCornerShape(12.dp)
 private val TemplatesSheetSidePadding = 20.dp
+private val PhoneTemplateRowOuterPadding = PaddingValues(vertical = 2.dp)
+private val PhoneTemplateRowInnerPadding = PaddingValues(vertical = 12.dp)
+private val DesktopSortMenuWidth = 200.dp
 
 @Composable
 private fun SectionToggleIcon(isExpanded: Boolean, contentDescription: String) {
@@ -245,6 +247,7 @@ private fun Modifier.borderWithoutBottom(width: Dp, color: Color, cornerRadius: 
         drawPath(outline, color, style = Stroke(width = strokeWidth))
     }
 
+/** The home screen: notes and folders with sorting, selection, and the new note, folder and template menus. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
@@ -399,32 +402,22 @@ fun HomeScreen(
     var showAddFolderSheet by remember { mutableStateOf(false) }
     var addFolderParentId by remember { mutableStateOf<String?>(null) }
 
-    var showAddNotePopup by remember { mutableStateOf(false) }
-    var showAddFolderPopup by remember { mutableStateOf(false) }
-    var addNoteInput by remember { mutableStateOf("") }
     var addNoteTargetFolderId by remember { mutableStateOf<String?>(null) }
-    var addNoteMenuFolderId by remember { mutableStateOf<String?>(null) }
-    var addFolderInput by remember { mutableStateOf("") }
 
-    // Mobile sheet + desktop popup toggles for the Templates menu opened from the New Note flow.
+    // Opens the Templates sheet from the New Note flow.
     var showTemplatesSheet by remember { mutableStateOf(false) }
-    var showTemplatesMenu by remember { mutableStateOf(false) }
 
     val newNoteMenuAnchor = rememberMobileMenuAnchor()
     var rootWidthPx by remember { mutableIntStateOf(0) }
     val widgetMenuEdgePx = with(LocalDensity.current) { 24.dp.toPx() }
     val widgetMenuTopPx = with(LocalDensity.current) { 96.dp.toPx() }
 
+    // Opens the new note menu near the top right when the home screen widget asked for a new note.
     LaunchedEffect(Unit) {
         if (WidgetComposeRequestBus.consume(WidgetComposeRequest.NEW_NOTE)) {
-            if (isDesktopPlatform) {
-                addNoteInput = ""
-                showAddNotePopup = true
-            } else {
-                snapshotFlow { rootWidthPx }.first { it > 0 }
-                newNoteMenuAnchor.triggerBounds = Rect(Offset(rootWidthPx - widgetMenuEdgePx, widgetMenuTopPx), Size.Zero)
-                showAddNoteDialog = true
-            }
+            snapshotFlow { rootWidthPx }.first { it > 0 }
+            newNoteMenuAnchor.triggerBounds = Rect(Offset(rootWidthPx - widgetMenuEdgePx, widgetMenuTopPx), Size.Zero)
+            showAddNoteDialog = true
         }
     }
 
@@ -493,7 +486,7 @@ fun HomeScreen(
     val handleOpenTemplates = {
         viewModel.onTemplatesMenuOpened()
         showAddNoteDialog = false
-        if (isDesktopPlatform) showTemplatesMenu = true else showTemplatesSheet = true
+        showTemplatesSheet = true
     }
     val handleTemplateClick = { templateId: String ->
         viewModel.createNoteFromTemplate(templateId) { newNoteId -> onNavigateToEditor(newNoteId) }
@@ -679,186 +672,6 @@ fun HomeScreen(
                                     )
                                     SectionToggleIcon(isNotesExpanded, stringResource(Res.string.home_toggle_notes))
                                 }
-                                if (!isSelectionMode && isDesktopPlatform) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Box {
-                                            Icon(
-                                                painterResource(Res.drawable.arrow_up_down),
-                                                stringResource(Res.string.home_sort),
-                                                modifier = Modifier.size(20.dp).clip(CircleShape)
-                                                    .noRippleClickable { showSortMenu = true },
-                                                tint = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            if (isDesktopPlatform) {
-                                                EmberrDesktopMenu(
-                                                    expanded = showSortMenu,
-                                                    onDismissRequest = { showSortMenu = false }) {
-                                                    DesktopSortMenu(
-                                                        currentSortType = currentSortType,
-                                                        currentSortOrder = currentSortOrder,
-                                                        onDismiss = { showSortMenu = false },
-                                                        onSortChanged = { type, order ->
-                                                            viewModel.updateSort(
-                                                                type,
-                                                                order
-                                                            ); showSortMenu = false
-                                                        })
-                                                }
-                                            }
-                                        }
-                                        Box {
-                                            Icon(
-                                                painterResource(Res.drawable.folder_plus),
-                                                stringResource(Res.string.home_new_folder),
-                                                modifier = Modifier.size(20.dp)
-                                                    .noRippleClickable {
-                                                        addFolderParentId = null
-                                                        if (isDesktopPlatform) {
-                                                            addFolderInput = ""; showAddFolderPopup = true
-                                                        } else showAddFolderSheet = true
-                                                    },
-                                                tint = MaterialTheme.colorScheme.onSurface
-                                            )
-                                            if (isDesktopPlatform) {
-                                                EmberrDesktopMenu(
-                                                    expanded = showAddFolderPopup,
-                                                    onDismissRequest = { showAddFolderPopup = false },
-                                                    modifier = Modifier.width(280.dp)
-                                                ) {
-                                                    Column(
-                                                        modifier = Modifier.padding(
-                                                            horizontal = 16.dp,
-                                                            vertical = 12.dp
-                                                        )
-                                                    ) {
-                                                        Text(
-                                                            stringResource(Res.string.home_new_folder),
-                                                            style = MaterialTheme.typography.bodyLarge,
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = MaterialTheme.colorScheme.onSurface,
-                                                            modifier = Modifier.padding(bottom = 10.dp)
-                                                        )
-                                                        EmberrTextField(
-                                                            value = addFolderInput,
-                                                            onValueChange = { addFolderInput = it },
-                                                            placeholder = stringResource(Res.string.home_folder_name_placeholder),
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            onSubmit = {
-                                                                if (addFolderInput.isNotBlank()) {
-                                                                    handleCreateFolder(addFolderInput.trim())
-                                                                    showAddFolderPopup = false
-                                                                }
-                                                            }
-                                                        )
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                                        ) {
-                                                            EmberrButtonSecondary(
-                                                                text = stringResource(Res.string.common_cancel),
-                                                                onClick = { showAddFolderPopup = false },
-                                                                modifier = Modifier.weight(1f)
-                                                            )
-                                                            EmberrButtonPrimary(
-                                                                text = stringResource(Res.string.common_create),
-                                                                onClick = {
-                                                                    if (addFolderInput.isNotBlank()) {
-                                                                        handleCreateFolder(addFolderInput.trim())
-                                                                        showAddFolderPopup = false
-                                                                    }
-                                                                },
-                                                                modifier = Modifier.weight(1f)
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        Box {
-                                            Icon(painterResource(Res.drawable.pen_square), stringResource(Res.string.home_new_note), modifier = Modifier.size(22.dp).noRippleClickable { addNoteTargetFolderId = null; if (isDesktopPlatform) { addNoteInput = ""; showAddNotePopup = true } else showAddNoteDialog = true }, tint = MaterialTheme.colorScheme.onSurface)
-                                            if (isDesktopPlatform) {
-                                                EmberrDesktopMenu(expanded = showAddNotePopup, onDismissRequest = { showAddNotePopup = false }, modifier = Modifier.width(280.dp)) {
-                                                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth()
-                                                                .padding(bottom = 10.dp),
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                            horizontalArrangement = Arrangement.SpaceBetween
-                                                        ) {
-                                                            Text(
-                                                                stringResource(Res.string.home_new_note),
-                                                                style = MaterialTheme.typography.bodyLarge,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = MaterialTheme.colorScheme.onSurface
-                                                            )
-                                                            IconTooltip(text = stringResource(Res.string.home_templates)) {
-                                                                Icon(
-                                                                    painter = painterResource(Res.drawable.template),
-                                                                    contentDescription = stringResource(Res.string.home_templates),
-                                                                    tint = MaterialTheme.colorScheme.onSurface,
-                                                                    modifier = Modifier.size(24.dp)
-                                                                        .noRippleClickable {
-                                                                            showAddNotePopup = false
-                                                                            handleOpenTemplates()
-                                                                        }
-                                                                )
-                                                            }
-                                                        }
-                                                        EmberrTextField(
-                                                            value = addNoteInput,
-                                                            onValueChange = { addNoteInput = it },
-                                                            placeholder = stringResource(Res.string.home_note_title_placeholder),
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            onSubmit = {
-                                                                if (addNoteInput.isNotBlank()) {
-                                                                    handleCreateNote(addNoteInput.trim(), NoteKind.NOTE)
-                                                                    showAddNotePopup = false
-                                                                }
-                                                            }
-                                                        )
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth(),
-                                                            horizontalArrangement = Arrangement.spacedBy(
-                                                                8.dp
-                                                            )
-                                                        ) {
-                                                            EmberrButtonSecondary(
-                                                                text = stringResource(Res.string.common_cancel),
-                                                                onClick = {
-                                                                    showAddNotePopup = false
-                                                                },
-                                                                modifier = Modifier.weight(1f)
-                                                            )
-                                                            EmberrButtonPrimary(
-                                                                text = stringResource(Res.string.common_create),
-                                                                onClick = {
-                                                                    if (addNoteInput.isNotBlank()) {
-                                                                        handleCreateNote(
-                                                                            addNoteInput.trim(),
-                                                                            NoteKind.NOTE
-                                                                        ); showAddNotePopup = false
-                                                                    }
-                                                                },
-                                                                modifier = Modifier.weight(1f)
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            TemplatesDesktopMenu(
-                                                expanded = showTemplatesMenu,
-                                                templates = templates,
-                                                searchQuery = templateSearchQuery,
-                                                onSearchQueryChange = { viewModel.updateTemplateSearchQuery(it) },
-                                                onDismissRequest = { showTemplatesMenu = false },
-                                                onTemplateClick = { id -> showTemplatesMenu = false; handleTemplateClick(id) },
-                                                onEditTemplate = { id -> showTemplatesMenu = false; handleEditTemplate(id) },
-                                                onDeleteTemplate = { id -> viewModel.deleteTemplate(id) },
-                                                onCreateNewTemplate = { showTemplatesMenu = false; handleCreateNewTemplate() }
-                                            )
-                                        }
-                                    }
-                                }
                                 if (!isSelectionMode && !isDesktopPlatform) {
                                     Box(modifier = Modifier.mobileMenuTrigger(newNoteMenuAnchor)) {
                                         TopBarIconButtonGroup(
@@ -978,31 +791,11 @@ fun HomeScreen(
                                             addNoteActionModifier = Modifier.mobileMenuTrigger(newNoteMenuAnchor),
                                             onAddNote = {
                                                 addNoteTargetFolderId = row.folder.folderId
-                                                if (isDesktopPlatform) {
-                                                    addNoteInput = ""
-                                                    addNoteMenuFolderId = row.folder.folderId
-                                                } else {
-                                                    showAddNoteDialog = true
-                                                }
+                                                showAddNoteDialog = true
                                             },
-                                            showAddSubfolderAction = !isDesktopPlatform &&
-                                                    !isSelectionMode && !treeDragState.isDragging,
+                                            showAddSubfolderAction = !isSelectionMode && !treeDragState.isDragging,
                                             onAddSubfolder = { openAddFolderSheet(row.folder.folderId) }
                                         )
-
-                                        if (isDesktopPlatform) {
-                                            NewNoteInFolderMenu(
-                                                expanded = addNoteMenuFolderId == row.folder.folderId,
-                                                folderName = shownFolderName(row.folder.name),
-                                                input = addNoteInput,
-                                                onInputChange = { addNoteInput = it },
-                                                onDismiss = { addNoteMenuFolderId = null },
-                                                onCreate = { title ->
-                                                    addNoteMenuFolderId = null
-                                                    handleCreateNote(title, NoteKind.NOTE)
-                                                }
-                                            )
-                                        }
                                     }
 
                                     is HomeItem.Note -> MobileTreeNoteRow(
@@ -1326,9 +1119,10 @@ fun HomeScreen(
     }
 }
 
+/** Shows the desktop sort menu: what to sort notes by and in which order. */
 @Composable
 fun DesktopSortMenu(currentSortType: SortType, currentSortOrder: SortOrder, onDismiss: () -> Unit, onSortChanged: (SortType, SortOrder) -> Unit) {
-    Column(modifier = Modifier.width(200.dp).padding(vertical = 4.dp)) {
+    Column(modifier = Modifier.width(DesktopSortMenuWidth)) {
         EmberrDesktopMenuOption(
             label = stringResource(Res.string.home_sort_last_edited),
             isSelected = currentSortType == SortType.LAST_EDITED,
@@ -1354,10 +1148,7 @@ fun DesktopSortMenu(currentSortType: SortType, currentSortOrder: SortOrder, onDi
             isSelected = currentSortType == SortType.MANUAL,
             onClick = { onDismiss(); onSortChanged(SortType.MANUAL, currentSortOrder) }
         )
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 12.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-        )
+        EmberrDesktopMenuDivider()
         EmberrDesktopMenuOption(
             label = stringResource(Res.string.home_sort_ascending),
             isSelected = currentSortOrder == SortOrder.ASCENDING,
@@ -1652,56 +1443,7 @@ private fun NewNoteMobileMenu(
     }
 }
 
-@Composable
-private fun NewNoteInFolderMenu(
-    expanded: Boolean,
-    folderName: String,
-    input: String,
-    onInputChange: (String) -> Unit,
-    onDismiss: () -> Unit,
-    onCreate: (String) -> Unit
-) {
-    EmberrDesktopMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        modifier = Modifier.width(280.dp)
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(
-                text = stringResource(Res.string.home_new_note_in_folder, folderName),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(bottom = 10.dp)
-            )
-            EmberrTextField(
-                value = input,
-                onValueChange = onInputChange,
-                placeholder = stringResource(Res.string.home_note_title_placeholder),
-                modifier = Modifier.fillMaxWidth(),
-                onSubmit = { if (input.isNotBlank()) onCreate(input.trim()) }
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                EmberrButtonSecondary(
-                    text = stringResource(Res.string.common_cancel),
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f)
-                )
-                EmberrButtonPrimary(
-                    text = stringResource(Res.string.common_create),
-                    onClick = { if (input.isNotBlank()) onCreate(input.trim()) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
+/** Shows the template list with a search field on desktop and a New template row at the end. */
 @Composable
 fun TemplatesMenuContent(
     modifier: Modifier = Modifier,
@@ -1719,7 +1461,7 @@ fun TemplatesMenuContent(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
                 placeholder = stringResource(Res.string.home_search_templates_placeholder),
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp).padding(horizontal = 12.dp, vertical = 12.dp)
+                modifier = Modifier.fillMaxWidth().padding(EmberrDesktopMenuFieldPadding)
             )
         }
 
@@ -1746,16 +1488,17 @@ fun TemplatesMenuContent(
     }
 }
 
+/** Shows the row that starts a new template. */
 @Composable
 private fun NewTemplateRow(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = if (isDesktopPlatform) 8.dp else 0.dp, vertical = 2.dp)
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowOuterPadding else PhoneTemplateRowOuterPadding)
             .then(if (!isDesktopPlatform) Modifier.heightIn(min = 48.dp) else Modifier)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = if (isDesktopPlatform) 12.dp else 0.dp, vertical = 12.dp),
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowInnerPadding else PhoneTemplateRowInnerPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -1769,6 +1512,7 @@ private fun NewTemplateRow(onClick: () -> Unit) {
     }
 }
 
+/** Shows one template with its icon and title, plus edit and delete buttons. */
 @Composable
 private fun TemplateRow(
     template: NoteMetadataEntity,
@@ -1779,11 +1523,11 @@ private fun TemplateRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(if (isDesktopPlatform) 8.dp else 0.dp, vertical = 2.dp)
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowOuterPadding else PhoneTemplateRowOuterPadding)
             .then(if (!isDesktopPlatform) Modifier.heightIn(min = 48.dp) else Modifier)
             .clip(RoundedCornerShape(12.dp))
-            .clickable {(onClick())}
-            .padding(horizontal = if (isDesktopPlatform) 12.dp else 0.dp, vertical = 12.dp),
+            .clickable(onClick = onClick)
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowInnerPadding else PhoneTemplateRowInnerPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -1885,7 +1629,7 @@ fun TemplatesDesktopMenu(
         Text(
             stringResource(Res.string.home_templates), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            modifier = Modifier.desktopMenuTextPadding()
         )
         TemplatesMenuContent(
             templates = templates,

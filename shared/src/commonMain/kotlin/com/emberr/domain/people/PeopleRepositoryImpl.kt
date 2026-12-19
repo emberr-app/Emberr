@@ -1,3 +1,4 @@
+// Reads and changes people in the notes database: details, contact imports, renames and trash.
 package com.emberr.domain.people
 
 import com.emberr.data.local.room.dao.BlockDao
@@ -190,14 +191,16 @@ class PeopleRepositoryImpl(
         }
     }
 
+    /** Inserts the detail after the person's last detail and returns it, or null when the person couldn't be changed. */
     override suspend fun addDetail(
         personNoteId: String,
         kind: PersonDetailKind,
         label: String?,
-        value: String
+        value: String,
+        detailId: String
     ): PersonDetailBlock? {
         val detail = PersonDetailBlock(
-            id = Uuid.random().toString(),
+            id = detailId,
             kind = kind,
             label = label?.trim()?.takeIf { it.isNotEmpty() },
             value = value.trim(),

@@ -25,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +79,7 @@ import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.menus.MenuAtTap
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSaveDelay
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
@@ -140,6 +143,7 @@ import emberr.shared.generated.resources.editor_table_add_column
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.delay
 
 private val HeaderIconGap = 8.dp
 private val FilteredMarkGap = 6.dp
@@ -727,7 +731,7 @@ internal fun DatabaseAddColumnChoices(
     }
 }
 
-/** Shows the rename page for a custom property, with a delete button that asks first. */
+/** Shows the rename page for a custom property, with a delete button that asks first; on desktop the name saves once typing pauses, on Enter and on close. */
 @Composable
 private fun DatabaseEditPropertyPage(
     block: DatabaseBlock,
@@ -751,6 +755,32 @@ private fun DatabaseEditPropertyPage(
     val isShared = sharedProperties.any { it.id == property.id }
     val isNameTaken = block.isPropertyNameTaken(state.name, ignoringPropertyId = property.id) ||
         (isShared && sharedProperties.any { it.id != property.id && it.name.equals(state.name.trim(), ignoreCase = true) })
+    val canSave = state.name.isNotBlank() && !isNameTaken
+    var isFinished by remember(property.id) { mutableStateOf(false) }
+
+    /** Renames the property, everywhere when it is shared, if the name changed. */
+    fun renameIfChanged(newName: String) {
+        if (newName.trim() == property.name) return
+        if (isShared) editor.renameSharedProperty(property.id, newName) else editor.renameProperty(block.id, property.id, newName)
+    }
+
+    val latestRenameOnClose by rememberUpdatedState({
+        if (canSave && !isFinished) renameIfChanged(state.name)
+    })
+
+    // Saves the name on desktop once typing pauses, so a word is one rename instead of one per letter.
+    LaunchedEffect(state.name) {
+        if (!isDesktopPlatform) return@LaunchedEffect
+        delay(EmberrDesktopMenuSaveDelay)
+        if (canSave && !isFinished) renameIfChanged(state.name)
+    }
+
+    // Saves the name when the desktop menu closes, if it is filled in, free and changed.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (isDesktopPlatform) latestRenameOnClose()
+        }
+    }
 
     DatabaseMenuContent {
         PropertyEditor(
@@ -758,20 +788,21 @@ private fun DatabaseEditPropertyPage(
             isNameTaken = isNameTaken,
             onNameChange = { state = state.copy(name = it) },
             onValueTypeChange = {},
-            onDeleteRequest = { closeAnd { askToRemove(DatabaseRemoval.Property(property, isShared)) } },
+            onDeleteRequest = {
+                isFinished = true
+                closeAnd { askToRemove(DatabaseRemoval.Property(property, isShared)) }
+            },
             onDeleteCancel = {},
             onDeleteConfirm = {},
             onCancel = onCancel,
             onSave = {
-                if (state.name.isNotBlank() && !isNameTaken) {
+                if (canSave) {
+                    isFinished = true
                     val newName = state.name
-                    closeAnd {
-                        if (newName.trim() != property.name) {
-                            if (isShared) editor.renameSharedProperty(property.id, newName) else editor.renameProperty(block.id, property.id, newName)
-                        }
-                    }
+                    closeAnd { renameIfChanged(newName) }
                 }
-            }
+            },
+            showsCancelAndSave = !isDesktopPlatform
         )
     }
 }

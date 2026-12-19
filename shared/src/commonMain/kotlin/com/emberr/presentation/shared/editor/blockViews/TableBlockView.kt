@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -104,7 +103,9 @@ import com.emberr.presentation.shared.components.visuals.drawTopAndSidesOutside
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
 import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnPick
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
 import com.emberr.presentation.shared.components.colorpicker.savedCustomColorOrNull
 import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
@@ -141,7 +142,6 @@ import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalAutomaticLinksEnabled
 import com.emberr.ui.theme.tableGridLineColor
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_left
@@ -218,7 +218,6 @@ private val MenuMinWidth = 240.dp
 private val MenuMaxWidth = 300.dp
 private val TableLineWidth = 0.8.dp
 
-private val MenuTextInset = 20.dp
 
 
 private fun Modifier.tableOutline(color: Color): Modifier = drawBehind {
@@ -227,6 +226,7 @@ private fun Modifier.tableOutline(color: Color): Modifier = drawBehind {
 
 private enum class TableStyleScope { CELL, ROW, COLUMN }
 
+/** Shows a table block: its cells with editing, resizing and selection, and the cell menus on desktop and phone. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TableBlockView(
@@ -430,7 +430,7 @@ fun TableBlockView(
                 onClick = { insertColumnAt(colIndex + 1); closeMenu() }
             )
 
-            TableMenuDivider()
+            EmberrDesktopMenuDivider()
 
             if (rowIndex > 0) {
                 EmberrDesktopMenuOption(
@@ -461,7 +461,7 @@ fun TableBlockView(
                 )
             }
 
-            TableMenuDivider()
+            EmberrDesktopMenuDivider()
 
             listOf(
                 stringResource(Res.string.editor_table_style_cell) to TableStyleScope.CELL,
@@ -476,7 +476,7 @@ fun TableBlockView(
                 )
             }
 
-            TableMenuDivider()
+            EmberrDesktopMenuDivider()
 
             EmberrDesktopMenuOption(
                 label = stringResource(Res.string.editor_table_delete_row),
@@ -846,17 +846,12 @@ private fun TableCellMobileMenu(
 
 private enum class TableCellSubmenu { INSERT, MOVE, STYLE }
 
+/** The desktop cell menu's content under a section heading, kept between the menu's narrowest and widest sizes. */
 @Composable
 private fun TableMenuPopupContent(title: String, content: @Composable () -> Unit) {
-    Box(modifier = Modifier.widthIn(min = MenuMinWidth, max = MenuMaxWidth).padding(vertical = 4.dp)) {
+    Box(modifier = Modifier.widthIn(min = MenuMinWidth, max = MenuMaxWidth)) {
         Column {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 10.dp, top = 4.dp).padding(horizontal = MenuTextInset)
-            )
+            EmberrDesktopMenuSectionHeading(title)
             content()
         }
     }
@@ -1192,11 +1187,3 @@ private fun customCellColorHexOrNull(hex: String?): String? = hex?.takeIf { high
 private fun colorChoiceNameFor(hex: String?): String? = hex?.let { highlightColorForHex(it)?.storageName ?: it }
 
 private fun cellHexFor(colorName: String?): String? = colorName?.let { HighlightColor.named(it).cellBackgroundHex }
-
-@Composable
-private fun TableMenuDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = MenuTextInset, vertical = 8.dp),
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()
-    )
-}

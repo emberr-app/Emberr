@@ -1,3 +1,4 @@
+// The watchlist Filter menu: each filter's picks, dates and numbers, and the chips that show active filters.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -44,7 +45,9 @@ import com.emberr.domain.movie.isUsable
 import com.emberr.domain.movie.newWatchlistFilter
 import com.emberr.domain.movie.withCondition
 import com.emberr.domain.util.format.decimalText
+import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrTextField
+import com.emberr.presentation.shared.components.controls.compactFieldBox
 import com.emberr.presentation.shared.components.buttons.MenuChoiceButton
 import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
@@ -101,8 +104,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
 
 private val FilterValueShape = RoundedCornerShape(12.dp)
+private val PhoneFilterValueHorizontalPadding = 12.dp
+private val PhoneFilterValueVerticalPadding = 10.dp
 private const val TMDB_HIGHEST_RATING = 10.0
 
+/** The watchlist view's Filter menu: pick a first filter, or edit each filter with Add filter below. */
 @OptIn(ExperimentalUuidApi::class)
 @Composable
 internal fun WatchlistFilterMenu(
@@ -113,9 +119,11 @@ internal fun WatchlistFilterMenu(
     editor: WatchlistBlockEditor,
     onDismiss: () -> Unit
 ) {
+    /** Saves the open view with its filters changed. */
     fun changeFilters(change: (List<WatchlistFilter>) -> List<WatchlistFilter>) {
         editor.changeView(block.id, openView.id) { view -> view.copy(filters = change(view.filters)) }
     }
+    /** Adds an empty filter for the field. */
     fun addFilter(field: WatchlistFilterField) {
         changeFilters { filters -> filters + newWatchlistFilter(Uuid.random().toString(), field) }
     }
@@ -150,6 +158,7 @@ internal fun WatchlistFilterMenu(
     }
 }
 
+/** One row for each field a filter can use. */
 @Composable
 private fun WatchlistFilterFieldChoices(onPick: (WatchlistFilterField) -> Unit) {
     WatchlistFilterField.entries.forEach { field ->
@@ -157,6 +166,7 @@ private fun WatchlistFilterFieldChoices(onPick: (WatchlistFilterField) -> Unit) 
     }
 }
 
+/** One filter: its condition (a choice button when there are several), a remove button, and its value below. */
 @Composable
 private fun WatchlistFilterEditor(
     filter: WatchlistFilter,
@@ -195,6 +205,7 @@ private fun WatchlistFilterEditor(
     }
 }
 
+/** The value part of a filter that fits its condition: picks, one or two dates, a number, or stars. */
 @Composable
 private fun WatchlistFilterValue(
     filter: WatchlistFilter,
@@ -274,6 +285,7 @@ private fun WatchlistFilterValue(
     }
 }
 
+/** The choices for a picks filter, plus any saved picks that aren't among them. */
 private fun pickChoicesOf(filter: WatchlistFilter, titles: List<MovieBlock>): List<String> {
     val choices = when (filter.field) {
         WatchlistFilterField.TYPE -> MovieKind.entries.map { it.name }
@@ -284,6 +296,7 @@ private fun pickChoicesOf(filter: WatchlistFilter, titles: List<MovieBlock>): Li
     return choices + filter.picks.filter { it !in choices }
 }
 
+/** The shown name of a pick: the translated type or status, or the genre as saved. */
 @Composable
 private fun pickLabelOf(field: WatchlistFilterField, pick: String): String = when (field) {
     WatchlistFilterField.TYPE -> MovieKind.entries.firstOrNull { it.name == pick }?.pluralDisplayName() ?: pick
@@ -291,6 +304,7 @@ private fun pickLabelOf(field: WatchlistFilterField, pick: String): String = whe
     else -> pick
 }
 
+/** A box with the picked options that opens a menu of choices, closing after one pick when only one is allowed. */
 @Composable
 private fun WatchlistFilterPicksValue(
     filter: WatchlistFilter,
@@ -337,6 +351,7 @@ private fun WatchlistFilterPicksValue(
     }
 }
 
+/** A box with the chosen date that opens the date picker. */
 @Composable
 private fun WatchlistFilterDateValue(date: LocalDate?, placeholder: String, onDateChosen: (LocalDate) -> Unit) {
     var showsDatePicker by remember { mutableStateOf(false) }
@@ -358,6 +373,7 @@ private fun WatchlistFilterDateValue(date: LocalDate?, placeholder: String, onDa
     }
 }
 
+/** A number field with its unit; only zero or more, up to highestNumber when given, is saved. */
 @Composable
 private fun WatchlistFilterNumberValue(
     number: Double?,
@@ -383,20 +399,30 @@ private fun WatchlistFilterNumberValue(
     )
 }
 
+/** A box showing a filter's value that opens its picker; on desktop it matches the compact number fields beside it. */
 @Composable
 private fun WatchlistFilterValueBox(onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(FilterValueShape)
-            .background(subtleFillColor())
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+        modifier = if (isDesktopPlatform) {
+            Modifier
+                .fillMaxWidth()
+                .clip(FilterValueShape)
+                .clickable(onClick = onClick)
+                .compactFieldBox()
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .clip(FilterValueShape)
+                .background(subtleFillColor())
+                .clickable(onClick = onClick)
+                .padding(horizontal = PhoneFilterValueHorizontalPadding, vertical = PhoneFilterValueVerticalPadding)
+        }
     ) {
         content()
     }
 }
 
+/** The text in a value box, faded while it shows the placeholder. */
 @Composable
 private fun WatchlistFilterValueText(text: String, isPlaceholder: Boolean) {
     Text(
@@ -406,6 +432,7 @@ private fun WatchlistFilterValueText(text: String, isPlaceholder: Boolean) {
     )
 }
 
+/** The wrapping row of chips for the view's filters; tapping one removes it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WatchlistFilterChips(
@@ -429,6 +456,7 @@ internal fun WatchlistFilterChips(
     }
 }
 
+/** One filter chip with a small cross. */
 @Composable
 private fun WatchlistFilterChip(label: String, isEnabled: Boolean, onRemove: () -> Unit) {
     Row(
@@ -450,6 +478,7 @@ private fun WatchlistFilterChip(label: String, isEnabled: Boolean, onRemove: () 
     }
 }
 
+/** The chip's short sentence for the filter, or just the field's name until the filter is filled in. */
 @Composable
 private fun WatchlistFilter.chipLabel(): String {
     if (!isUsable()) return field.displayName()
@@ -495,12 +524,15 @@ private fun WatchlistFilter.chipLabel(): String {
     }
 }
 
+/** The date as release dates are shown, or empty when there is none. */
 private fun dateChipText(date: LocalDate?): String = date?.let(::releaseDateText).orEmpty()
 
+/** Just the year when the date is the start (Jan 1) or end (Dec 31) of a whole year, else the full date. */
 private fun yearOrDateText(date: LocalDate?, isRangeEnd: Boolean): String {
     if (date == null) return ""
     val isWholeYearEdge = if (isRangeEnd) date.month == Month.DECEMBER && date.day == 31 else date.month == Month.JANUARY && date.day == 1
     return if (isWholeYearEdge) date.year.toString() else releaseDateText(date)
 }
 
+/** The number in the current language with up to two decimals. */
 private fun numberText(number: Double): String = decimalText(number, minimumFractionDigits = 0, maximumFractionDigits = 2)

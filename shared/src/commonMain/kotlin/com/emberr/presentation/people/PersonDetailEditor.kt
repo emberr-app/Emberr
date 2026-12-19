@@ -1,3 +1,4 @@
+// Adding and editing one detail of a person, such as a phone, email or birthday: the kind menu, the editor popup on desktop and the sheet on the phone.
 package com.emberr.presentation.people
 
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +22,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +51,7 @@ import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSaveDelay
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
@@ -73,11 +77,14 @@ import emberr.shared.generated.resources.people_custom_label
 import emberr.shared.generated.resources.people_custom_label_placeholder
 import emberr.shared.generated.resources.people_label_optional
 import emberr.shared.generated.resources.people_remove
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.shortMonthName
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 internal const val ADD_DETAIL_ANCHOR = "add-detail"
 private const val DAYS_SHOWN_BEFORE_CHOSEN_DAY = 3
@@ -93,6 +100,10 @@ private val DayChipGap = 6.dp
 private val FieldShape = RoundedCornerShape(12.dp)
 private val SheetRowInset = 8.dp
 private val SheetSidePadding = 20.dp
+private val PhoneButtonsTopPadding = 20.dp
+private val PhoneButtonGap = 8.dp
+private val DesktopEditorHeaderPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 1.dp, bottom = 12.dp)
+private val DesktopEditorFieldsPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 1.dp)
 
 internal fun detailAnchor(detailId: String): String = "detail-$detailId"
 
@@ -118,9 +129,20 @@ internal class PersonDetailEditing(
     val today: LocalDate,
     val onPopupChange: (PersonDetailPopup?) -> Unit,
     val onBack: () -> Unit,
-    val onSave: (kind: PersonDetailKind, editedDetail: PersonDetailBlock?, label: String?, value: String) -> Unit,
+    val onSave: (kind: PersonDetailKind, editedDetail: PersonDetailBlock?, label: String?, value: String, newDetailId: String) -> Unit,
     val onRemove: (PersonDetailBlock) -> Unit
 )
+
+/** A detail ready to save: its label, or null for none, and its value. */
+private data class DetailToSave(val label: String?, val value: String) {
+    /** Whether this has the same value and label as the other, counting no label and an empty one as the same. */
+    fun isSameAs(other: DetailToSave?): Boolean =
+        other != null && value == other.value && label.orEmpty() == other.label.orEmpty()
+}
+
+/** Makes the id for a detail added from the editor, so its first save adds it and later saves update it. */
+@OptIn(ExperimentalUuidApi::class)
+private fun newDetailId(): String = Uuid.random().toString()
 
 internal class PersonDetailActions(
     val openLink: (String) -> Unit,
@@ -131,6 +153,7 @@ internal class PersonDetailActions(
 private fun editorTitle(popup: PersonDetailPopup.Editing): String =
     if (popup.detail == null) popup.kind.addDetailTitle() else popup.kind.editDetailTitle()
 
+/** Shows the desktop popup that belongs at this anchor: the kind menu with an editor beside each kind, or the editor for one detail. */
 @Composable
 internal fun PersonDetailPopupAt(anchor: String, editing: PersonDetailEditing) {
     if (!isDesktopPlatform) return
@@ -146,8 +169,9 @@ internal fun PersonDetailPopupAt(anchor: String, editing: PersonDetailEditing) {
             onDismissRequest = closeAll,
             modifier = Modifier.widthIn(min = KindMenuMinWidth, max = KindMenuMaxWidth)
         ) {
+            val hadBirthdayWhenOpened = remember { editing.hasBirthday }
             PersonDetailKind.entries.forEach { kind ->
-                if (kind == PersonDetailKind.BIRTHDAY && editing.hasBirthday) {
+                if (kind == PersonDetailKind.BIRTHDAY && hadBirthdayWhenOpened) {
                     EmberrDesktopMenuOption(
                         label = kind.displayName(),
                         subtitle = stringResource(Res.string.people_already_added),
@@ -168,7 +192,7 @@ internal fun PersonDetailPopupAt(anchor: String, editing: PersonDetailEditing) {
                                     popup = PersonDetailPopup.Editing(kind, null, anchor),
                                     editing = editing,
                                     finish = finishAndCloseAll,
-                                    cancel = closeEditor
+                                    showsCancelAndSave = false
                                 )
                             }
                         }
@@ -180,7 +204,7 @@ internal fun PersonDetailPopupAt(anchor: String, editing: PersonDetailEditing) {
     EmberrDesktopMenu(expanded = popup is PersonDetailPopup.Editing, onDismissRequest = closeAll) {
         if (popup is PersonDetailPopup.Editing) {
             Column(modifier = Modifier.width(DesktopEditorWidth)) {
-                DetailEditorContent(popup = popup, editing = editing, finish = finishAndCloseAll, cancel = closeAll)
+                DetailEditorContent(popup = popup, editing = editing, finish = finishAndCloseAll, showsCancelAndSave = false)
             }
         }
     }
@@ -260,13 +284,15 @@ internal fun PersonDetailSheet(editing: PersonDetailEditing) {
     }
 }
 
+/** The detail editor: label choices and the value or birthday fields; on desktop it saves as you type, on phones it shows Cancel and Save. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailEditorContent(
     popup: PersonDetailPopup.Editing,
     editing: PersonDetailEditing,
     finish: (() -> Unit) -> Unit,
-    cancel: () -> Unit
+    cancel: () -> Unit = {},
+    showsCancelAndSave: Boolean = true
 ) {
     val kind = popup.kind
     val isBirthday = kind == PersonDetailKind.BIRTHDAY
@@ -283,36 +309,111 @@ private fun DetailEditorContent(
     var value by remember(popup) { mutableStateOf(if (isBirthday) "" else popup.detail?.value.orEmpty()) }
     var birthday by remember(popup) { mutableStateOf(birthdayChoiceFrom(popup.detail?.value.orEmpty())) }
     var showsMistakes by remember(popup) { mutableStateOf(false) }
+    var isFinished by remember(popup) { mutableStateOf(false) }
+    val openedDetail = popup.detail
+    var lastSavedDetail by remember(popup) {
+        mutableStateOf<DetailToSave?>(if (openedDetail == null) null else DetailToSave(label = openedDetail.label, value = openedDetail.value))
+    }
+    val newDetailId = remember(popup) { newDetailId() }
+    var isNewDetailAdded by remember(popup) { mutableStateOf(false) }
     val valueFocusRequester = remember { FocusRequester() }
 
+    // Puts the cursor in the value field when the desktop editor opens.
     LaunchedEffect(popup) {
         if (isDesktopPlatform && !isBirthday) runCatching { valueFocusRequester.requestFocus() }
     }
 
+    // Puts the cursor in the typed label field after the custom label chip is turned on.
     LaunchedEffect(shouldFocusTypedLabel) {
         if (!shouldFocusTypedLabel) return@LaunchedEffect
         runCatching { typedLabelFocusRequester.requestFocus() }
         shouldFocusTypedLabel = false
     }
 
+    /** The typed label, else the chosen label chip, else null; a typed label that shows the saved one keeps the saved text. */
+    fun labelToSave(): String? {
+        val trimmedTypedLabel = typedLabel.trim()
+        val typedLabelToSave = if (trimmedTypedLabel == shownSavedLabel.trim()) savedLabel.trim() else trimmedTypedLabel
+        val label = typedLabelToSave.ifEmpty { chosenLabel.orEmpty() }
+        if (label.isEmpty()) return null
+        return label
+    }
+
+    /** The label and value as they would be saved, or null when the value is missing or the birthday isn't a real date. */
+    fun detailToSave(): DetailToSave? {
+        if (isBirthday) {
+            val birthdayText = birthday.toIsoText(thisYear) ?: return null
+            return DetailToSave(label = null, value = birthdayText)
+        }
+        val trimmedValue = value.trim()
+        if (trimmedValue.isEmpty()) return null
+        return DetailToSave(label = labelToSave(), value = trimmedValue)
+    }
+
+    /** The saved detail this editor changes: the opened one, the one it already added, or null before a new one is added. */
+    fun detailBeingEdited(): PersonDetailBlock? {
+        if (popup.detail != null) return popup.detail
+        if (isNewDetailAdded) return PersonDetailBlock(id = newDetailId, kind = kind)
+        return null
+    }
+
+    /** Saves the detail, or shows what is wrong when the value is missing. */
     fun save() {
-        val valueToSave = if (isBirthday) birthday.toIsoText(thisYear) else value.trim().takeIf { it.isNotEmpty() }
-        if (valueToSave == null) {
+        val detail = detailToSave()
+        if (detail == null) {
             showsMistakes = true
             return
         }
-        val typedLabelToSave = typedLabel.trim().let { if (it == shownSavedLabel.trim()) savedLabel.trim() else it }
-        val label = if (isBirthday) null else typedLabelToSave.ifEmpty { chosenLabel.orEmpty() }.takeIf { it.isNotEmpty() }
-        finish { editing.onSave(kind, popup.detail, label, valueToSave) }
+        isFinished = true
+        val editedDetail = detailBeingEdited()
+        finish { editing.onSave(kind, editedDetail, detail.label, detail.value, newDetailId) }
+    }
+
+    /** Saves the detail when it is valid and differs from what was last saved, adding a new one on its first save. */
+    fun saveIfChanged() {
+        val detail = detailToSave() ?: return
+        if (detail.isSameAs(lastSavedDetail)) return
+        editing.onSave(kind, detailBeingEdited(), detail.label, detail.value, newDetailId)
+        isNewDetailAdded = true
+        lastSavedDetail = detail
+    }
+
+    /** On desktop close, saves a valid detail that is new or was changed, unless it was already saved or removed. */
+    fun saveOnClose() {
+        if (isFinished) return
+        saveIfChanged()
+    }
+
+    // Saves the detail on desktop once typing or picking pauses; a new detail is added on the first save and updated after.
+    LaunchedEffect(value, typedLabel, chosenLabel, birthday) {
+        if (!isDesktopPlatform) return@LaunchedEffect
+        delay(EmberrDesktopMenuSaveDelay)
+        saveIfChanged()
+    }
+
+    val latestSaveOnClose by rememberUpdatedState({ saveOnClose() })
+
+    // Saves the detail when the desktop editor closes by Esc or a click outside.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (isDesktopPlatform) latestSaveOnClose()
+        }
     }
 
     if (isDesktopPlatform) {
-        DesktopEditorHeader(popup = popup, personName = editing.personName, onRemove = { detail -> finish { editing.onRemove(detail) } })
+        DesktopEditorHeader(
+            popup = popup,
+            personName = editing.personName,
+            onRemove = { detail ->
+                isFinished = true
+                finish { editing.onRemove(detail) }
+            }
+        )
         EditorDivider()
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(if (isDesktopPlatform) 12.dp else 0.dp),
+        modifier = Modifier.fillMaxWidth().padding(if (isDesktopPlatform) DesktopEditorFieldsPadding else PaddingValues(0.dp)),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (!isBirthday) {
@@ -325,7 +426,7 @@ private fun DetailEditorContent(
                     },
                     placeholder = valuePlaceholder(kind),
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardTypeFor(kind), imeAction = ImeAction.Done),
-                    onSubmit = ::save,
+                    onSubmit = { save() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(valueFocusRequester)
@@ -373,7 +474,7 @@ private fun DetailEditorContent(
                         onValueChange = { text -> typedLabel = text },
                         placeholder = stringResource(if (choices.isNotEmpty()) Res.string.people_custom_label_placeholder else Res.string.people_label_optional),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        onSubmit = ::save,
+                        onSubmit = { save() },
                         modifier = Modifier.fillMaxWidth().focusRequester(typedLabelFocusRequester)
                     )
                 }
@@ -385,19 +486,21 @@ private fun DetailEditorContent(
                 today = editing.today,
                 showsMistakes = showsMistakes,
                 onBirthdayChange = { changed -> birthday = changed },
-                onSubmit = ::save
+                onSubmit = { save() }
             )
         }
     }
 
-    if (isDesktopPlatform) EditorDivider()
-    Row(modifier = Modifier.fillMaxWidth().padding(if (isDesktopPlatform) PaddingValues(12.dp) else PaddingValues(top = 20.dp))) {
-        EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = cancel, modifier = Modifier.weight(1f))
-        Spacer(modifier = Modifier.width(8.dp))
-        EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = ::save, modifier = Modifier.weight(1f))
+    if (showsCancelAndSave) {
+        Row(modifier = Modifier.fillMaxWidth().padding(top = PhoneButtonsTopPadding)) {
+            EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = cancel, modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(PhoneButtonGap))
+            EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = { save() }, modifier = Modifier.weight(1f))
+        }
     }
 }
 
+/** The desktop editor's header: the kind tile, the title and person's name, and a remove button for a saved detail. */
 @Composable
 private fun DesktopEditorHeader(
     popup: PersonDetailPopup.Editing,
@@ -405,7 +508,7 @@ private fun DesktopEditorHeader(
     onRemove: (PersonDetailBlock) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(DesktopEditorHeaderPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         KindTile(kind = popup.kind)

@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">VD: Cá nhân, Công việc...</string>
     <string name="home_new_note">Ghi chú mới</string>
     <string name="home_new_note_tooltip">Ghi chú mới</string>
-    <string name="home_new_note_in_folder">Ghi chú mới trong %1$s</string>
-    <string name="home_note_title_placeholder">Tiêu đề ghi chú...</string>
     <string name="home_templates">Mẫu</string>
     <string name="home_switch_space">Chuyển không gian</string>
     <string name="home_toggle_sidebar">Bật/tắt thanh bên</string>

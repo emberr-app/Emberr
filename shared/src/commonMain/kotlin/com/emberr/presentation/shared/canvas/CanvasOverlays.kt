@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
 import com.emberr.data.local.room.entity.CanvasNodeShape
 import com.emberr.data.local.room.entity.CanvasStrokeTool
 import com.emberr.domain.canvas.CanvasLineStyle
@@ -92,17 +93,16 @@ import com.emberr.presentation.shared.components.colorpicker.EmberrColorPickerPo
 import com.emberr.presentation.shared.components.colorpicker.ColorSwatchGap
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatch
 import com.emberr.presentation.shared.components.buttons.NoRippleIndicationNodeFactory
-import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
-import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.controls.EmberrSlider
-import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
 import com.emberr.presentation.shared.components.menus.SquareFrameMenuIconSize
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.buttons.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.buttons.TopBarIconButtonItem
@@ -209,12 +209,10 @@ import emberr.shared.generated.resources.canvas_zoom_in
 import emberr.shared.generated.resources.canvas_zoom_out
 import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.common_back
-import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_color_blue
 import emberr.shared.generated.resources.common_color_green
 import emberr.shared.generated.resources.common_color_orange
 import emberr.shared.generated.resources.common_color_red
-import emberr.shared.generated.resources.common_save
 import emberr.shared.generated.resources.dot_grid
 import emberr.shared.generated.resources.dot_grid_off
 import emberr.shared.generated.resources.ellipsis
@@ -262,7 +260,6 @@ private val SelectionPillGap = 8.dp
 private val SelectionPillPadding = 4.dp
 private val MenuBelowPillOffset = DpOffset(x = 0.dp, y = SelectionPillPadding + SelectionPillGap)
 private const val PALETTE_SWATCHES_PER_ROW = 6
-private val ColorPaletteMenuPadding = 8.dp
 private val SelectionBarShape = RoundedCornerShape(12.dp)
 private val TitlePillShape = RoundedCornerShape(50)
 private const val SHAPE_PICKER_COLUMNS = 4
@@ -327,6 +324,7 @@ fun CanvasOptionsButton(
     showMoveToTrashOption: Boolean,
     isFavorite: Boolean,
     loadCurrentTitle: suspend () -> String,
+    onTitleSave: (String) -> Unit,
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
@@ -362,6 +360,7 @@ fun CanvasOptionsButton(
             },
             onDismissOptions = { showOptionsMenu = false },
             onDismissRename = { showRenameUi = false },
+            onTitleSave = onTitleSave,
             onRename = onRename,
             onToggleFavorite = onToggleFavorite,
             onOpenAsStickyNote = onOpenAsStickyNote,
@@ -383,6 +382,7 @@ private fun CanvasDesktopOptionsMenus(
     onOpenRename: () -> Unit,
     onDismissOptions: () -> Unit,
     onDismissRename: () -> Unit,
+    onTitleSave: (String) -> Unit,
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
@@ -431,15 +431,13 @@ private fun CanvasDesktopOptionsMenus(
     EmberrDesktopMenu(
         expanded = showRenamePopup,
         onDismissRequest = onDismissRename,
-        modifier = Modifier.width(280.dp)
+        modifier = Modifier.width(EmberrDesktopNameMenuWidth)
     ) {
         CanvasRenamePopup(
             loadCurrentTitle = loadCurrentTitle,
-            onConfirm = { newTitle ->
-                onRename(newTitle)
-                onDismissRename()
-            },
-            onDismiss = onDismissRename
+            onTitleSave = onTitleSave,
+            onRename = onRename,
+            onDone = onDismissRename
         )
     }
 }
@@ -1452,37 +1450,27 @@ fun CanvasFullScreenButton(hazeState: HazeState, isFullScreen: Boolean, onToggle
     )
 }
 
-/** Shows the desktop rename form with a text field prefilled with the current title, plus Cancel and Save. */
+/** Shows the desktop rename form once the canvas title has loaded, saving while typing and renaming once on close. */
 @Composable
 private fun CanvasRenamePopup(
     loadCurrentTitle: suspend () -> String,
-    onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit
+    onTitleSave: (String) -> Unit,
+    onRename: (String) -> Unit,
+    onDone: () -> Unit
 ) {
-    var titleInput by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { titleInput = loadCurrentTitle() }
-    val submit = { if (titleInput.isNotBlank()) onConfirm(titleInput.trim()) }
+    var currentTitle by remember { mutableStateOf<String?>(null) }
+    // Loads the canvas's current title once the form opens.
+    LaunchedEffect(Unit) { currentTitle = loadCurrentTitle() }
+    val loadedTitle = currentTitle ?: return
 
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(
-            text = stringResource(Res.string.canvas_rename_canvas),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 18.dp)
-        )
-        EmberrTextField(
-            value = titleInput,
-            onValueChange = { titleInput = it },
-            placeholder = stringResource(Res.string.canvas_title_placeholder),
-            modifier = Modifier.fillMaxWidth(),
-            onSubmit = submit
-        )
-        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-            EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = submit, modifier = Modifier.weight(1f))
-        }
-    }
+    EmberrDesktopNameMenuContent(
+        title = stringResource(Res.string.canvas_rename_canvas),
+        initialName = loadedTitle,
+        placeholder = stringResource(Res.string.canvas_title_placeholder),
+        onNameSave = onTitleSave,
+        onDone = onDone,
+        onClose = onRename
+    )
 }
 
 /** Shows a small pill above a selected box with a delete button and, optionally, a box color picker. */
@@ -1585,7 +1573,7 @@ fun CanvasEdgeSelectionPill(
         Box {
             SelectionPillButton(painterResource(Res.drawable.line_tool), stringResource(Res.string.canvas_line_style)) { showsLinePatterns = true }
             EmberrDesktopMenu(expanded = showsLinePatterns, onDismissRequest = { showsLinePatterns = false }, offset = MenuBelowPillOffset) {
-                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.padding(EmberrDesktopMenuFieldPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ArrowLinePatterns.forEach { linePattern ->
                         ToolPanelOptionButton(
                             label = arrowLinePatternLabel(linePattern),
@@ -1776,7 +1764,7 @@ private fun CanvasColorPalette(
         maxItemsInEachRow = PALETTE_SWATCHES_PER_ROW,
         horizontalArrangement = Arrangement.spacedBy(ColorSwatchGap),
         verticalArrangement = Arrangement.spacedBy(ColorSwatchGap),
-        modifier = Modifier.padding(ColorPaletteMenuPadding)
+        modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)
     ) {
         if (noColorLabel != null) {
             ToolPanelColorSwatch(color = null, label = noColorLabel, isSelected = currentColorName == null, onClick = { onColorSelected(null) })

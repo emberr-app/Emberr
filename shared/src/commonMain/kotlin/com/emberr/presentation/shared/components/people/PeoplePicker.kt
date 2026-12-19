@@ -1,3 +1,4 @@
+// The people picker (a desktop menu or a phone sheet with search and Create) and the person pills it adds.
 package com.emberr.presentation.shared.components.people
 
 import androidx.compose.foundation.LocalIndication
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -56,6 +56,9 @@ import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.desktopMenuTextPadding
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.LocalEmberrSheetHeaderSpace
 import com.emberr.presentation.shared.components.sheets.ReportSheetContentScrolled
@@ -90,10 +93,15 @@ private val PeoplePickerListMaxHeight = 460.dp
 private val PeoplePickerListMinHeight = 280.dp
 private val PhoneSearchFieldSpace = 78.dp
 private val PeoplePickerRowShape = RoundedCornerShape(10.dp)
-private val PeoplePickerRowSidePadding = if (isDesktopPlatform) 8.dp else 0.dp
 private val PeoplePickerAvatarSize = 24.dp
 private val PersonPillAvatarSize = 20.dp
+private val PhonePickerRowMinHeight = 48.dp
+private val PhonePickerRowVerticalPadding = 8.dp
+private val PhoneHintVerticalPadding = 10.dp
+private val PickerSmallIconSize = 16.dp
+private val PickedCheckStartGap = 8.dp
 
+/** A person the picker can show: their note id, name, icon and photo. */
 data class PersonOption(
     val id: String,
     val name: String,
@@ -101,10 +109,12 @@ data class PersonOption(
     val photoPath: String? = null
 )
 
+/** The person's trimmed name, or "Untitled" when it is blank. */
 fun PersonOption.displayName(): String = personDisplayName(name)
 
 private val LocalPeopleToPick = staticCompositionLocalOf<State<List<PersonOption>?>?> { null }
 
+/** Watches the saved people and turns them into picker options; null until the first load. */
 @Composable
 private fun collectPeopleToPick(): State<List<PersonOption>?> {
     val peopleRepository = koinInject<PeopleRepository>()
@@ -115,11 +125,13 @@ private fun collectPeopleToPick(): State<List<PersonOption>?> {
     }.collectAsState(initial = null)
 }
 
+/** Loads the people once for everything inside, so many pickers don't each watch the database. */
 @Composable
 fun ProvidePeopleToPick(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalPeopleToPick provides collectPeopleToPick(), content = content)
 }
 
+/** The people to pick from, taken from ProvidePeopleToPick when there is one, else loaded here. */
 @Composable
 fun rememberPeopleToPick(): List<PersonOption>? {
     val providedPeople = LocalPeopleToPick.current
@@ -127,12 +139,14 @@ fun rememberPeopleToPick(): List<PersonOption>? {
     return collectPeopleToPick().value
 }
 
+/** A function that saves a new person by name and hands back their note id, with a toast if saving fails. */
 @Composable
 fun rememberPersonCreator(): (name: String, onCreated: (personNoteId: String) -> Unit) -> Unit {
     val peopleRepository = koinInject<PeopleRepository>()
     val coroutineScope = rememberCoroutineScope()
     return remember(peopleRepository, coroutineScope) {
         { name, onCreated ->
+            // Saves the new person off the main thread and reports back when done.
             coroutineScope.launch {
                 try {
                     onCreated(peopleRepository.createPerson(name))
@@ -147,6 +161,7 @@ fun rememberPersonCreator(): (name: String, onCreated: (personNoteId: String) ->
     }
 }
 
+/** Picks people for an item: a desktop menu or a phone sheet with search, check marks and Create from the typed name. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeoplePicker(
@@ -161,16 +176,19 @@ fun PeoplePicker(
     val matchingPeople = people.filter { person -> query.isEmpty() || person.name.contains(query, ignoreCase = true) }
     val canCreatePerson = query.isNotEmpty() && people.none { person -> person.name.trim().equals(query, ignoreCase = true) }
 
+    /** Adds or removes the person and clears the search. */
     fun togglePerson(personNoteId: String) {
         onPeopleChange(if (personNoteId in personNoteIds) personNoteIds - personNoteId else personNoteIds + personNoteId)
         searchText = ""
     }
 
+    /** Makes a new person from the typed name and clears the search. */
     fun createPersonFromSearch() {
         onCreatePerson(query)
         searchText = ""
     }
 
+    /** On Enter: creates the typed person if they're new, else picks the first match. */
     fun submitSearch() {
         when {
             canCreatePerson -> createPersonFromSearch()
@@ -196,7 +214,11 @@ fun PeoplePicker(
                 text = stringResource(Res.string.components_people_type_name_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = PeoplePickerRowSidePadding, vertical = 10.dp)
+                modifier = if (isDesktopPlatform) {
+                    Modifier.desktopMenuTextPadding()
+                } else {
+                    Modifier.padding(vertical = PhoneHintVerticalPadding)
+                }
             )
         }
     }
@@ -208,17 +230,15 @@ fun PeoplePicker(
             modifier = Modifier.width(PeoplePickerDesktopWidth)
         ) {
             val searchFocusRequester = remember { FocusRequester() }
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-                EmberrTextField(
-                    value = searchText,
-                    onValueChange = { searchText = it },
-                    placeholder = stringResource(Res.string.components_people_search_placeholder),
-                    modifier = Modifier.focusRequester(searchFocusRequester).fillMaxWidth(),
-                    onSubmit = { submitSearch() }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                peopleRows()
-            }
+            EmberrTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                placeholder = stringResource(Res.string.components_people_search_placeholder),
+                modifier = Modifier.padding(EmberrDesktopMenuFieldPadding).focusRequester(searchFocusRequester).fillMaxWidth(),
+                onSubmit = { submitSearch() }
+            )
+            peopleRows()
+            // Puts the cursor in the search field when the menu opens.
             LaunchedEffect(Unit) {
                 runCatching { searchFocusRequester.requestFocus() }
             }
@@ -278,18 +298,28 @@ fun PeoplePicker(
     }
 }
 
+/** One person to pick, with a check when picked: the shared desktop menu row, or the phone's own row. */
 @Composable
 private fun PeoplePickerRow(person: PersonOption, isSelected: Boolean, onClick: () -> Unit) {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuOption(
+            label = person.displayName(),
+            onClick = onClick,
+            icon = { PeoplePickerAvatar(person) },
+            trailing = if (isSelected) ({ PickedPersonCheck() }) else null
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (!isDesktopPlatform) Modifier.heightIn(min = 48.dp) else Modifier)
+            .heightIn(min = PhonePickerRowMinHeight)
             .clip(PeoplePickerRowShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = PeoplePickerRowSidePadding, vertical = 8.dp),
+            .padding(vertical = PhonePickerRowVerticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = PeoplePickerAvatarSize)
+        PeoplePickerAvatar(person)
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = person.displayName(),
@@ -300,38 +330,49 @@ private fun PeoplePickerRow(person: PersonOption, isSelected: Boolean, onClick: 
             modifier = Modifier.weight(1f)
         )
         if (isSelected) {
-            Icon(
-                painter = painterResource(Res.drawable.check),
-                contentDescription = stringResource(Res.string.components_people_selected),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 8.dp).size(16.dp)
-            )
+            PickedPersonCheck(modifier = Modifier.padding(start = PickedCheckStartGap))
         }
     }
 }
 
+/** The person's avatar at the picker's row size. */
+@Composable
+private fun PeoplePickerAvatar(person: PersonOption) {
+    PersonAvatar(personNoteId = person.id, name = person.name, icon = person.icon, photoPath = person.photoPath, size = PeoplePickerAvatarSize)
+}
+
+/** The check at the end of a picked person's row. */
+@Composable
+private fun PickedPersonCheck(modifier: Modifier = Modifier) {
+    Icon(
+        painter = painterResource(Res.drawable.check),
+        contentDescription = stringResource(Res.string.components_people_selected),
+        tint = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.size(PickerSmallIconSize)
+    )
+}
+
+/** The row that makes a new person from the typed name: the shared desktop menu row, or the phone's own row. */
 @Composable
 private fun CreatePersonRow(name: String, onClick: () -> Unit) {
+    val label = stringResource(Res.string.components_people_create_named, name)
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuOption(label = label, onClick = onClick, icon = { CreatePersonIcon() })
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (!isDesktopPlatform) Modifier.heightIn(min = 48.dp) else Modifier)
+            .heightIn(min = PhonePickerRowMinHeight)
             .clip(PeoplePickerRowShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = PeoplePickerRowSidePadding, vertical = 8.dp),
+            .padding(vertical = PhonePickerRowVerticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(PeoplePickerAvatarSize), contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(Res.drawable.plus),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(16.dp)
-            )
-        }
+        CreatePersonIcon()
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = stringResource(Res.string.components_people_create_named, name),
+            text = label,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -341,6 +382,20 @@ private fun CreatePersonRow(name: String, onClick: () -> Unit) {
     }
 }
 
+/** A plus in a box the size of an avatar, so it lines up with the people above it. */
+@Composable
+private fun CreatePersonIcon() {
+    Box(modifier = Modifier.size(PeoplePickerAvatarSize), contentAlignment = Alignment.Center) {
+        Icon(
+            painter = painterResource(Res.drawable.plus),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(PickerSmallIconSize)
+        )
+    }
+}
+
+/** A round chip with the person's avatar and name that opens them, plus an optional remove button. */
 @Composable
 fun PersonPill(person: PersonOption, onOpen: () -> Unit, onRemove: (() -> Unit)?) {
     Row(
