@@ -146,6 +146,9 @@
     <string name="settings_plugin_in_progress_todos">Завдання в роботі</string>
     <string name="settings_plugin_in_progress_todos_footnote">Утримуйте прапорець завдання або клацніть його правою кнопкою, щоб позначити завдання як у роботі. Завдання в роботі мають наполовину заповнений прапорець.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Усі завдання, позначені як у роботі, знову стануть не розпочатими на всіх ваших пристроях. Це не можна скасувати.</string>
+    <string name="settings_plugin_width_per_note">Ширина для кожної нотатки</string>
+    <string name="settings_plugin_width_per_note_footnote">Кожна нотатка зберігає свою ширину, задану в пункті «Ширина нотатки» в меню нотатки. Якщо це вимкнено, нотатки зберігають ширину, доки ви не зміните її в одній з них. Тоді всі нотатки отримають цю ширину.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Усі нотатки на цьому пристрої знову матимуть однакову ширину. Це не можна скасувати.</string>
     <string name="settings_plugin_reset">Скинути</string>
     <string name="settings_plugin_reset_dialog_title">Скинути «%1$s»?</string>
     <string name="settings_plugin_reset_failed">Не вдалося скинути плагін. Спробуйте ще раз.</string>

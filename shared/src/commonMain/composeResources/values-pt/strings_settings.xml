@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Tarefas em andamento</string>
     <string name="settings_plugin_in_progress_todos_footnote">Toque e segure a caixa de uma tarefa ou clique nela com o botão direito para marcá-la como em andamento. Tarefas em andamento mostram uma caixa preenchida pela metade.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Todas as tarefas marcadas em andamento voltam a não iniciadas, em todos os seus dispositivos. Isso não pode ser desfeito.</string>
+    <string name="settings_plugin_width_per_note">Largura por nota</string>
+    <string name="settings_plugin_width_per_note_footnote">Cada nota mantém a própria largura, definida em Largura da nota, no menu da nota. Quando isto está desativado, as notas mantêm a largura até você mudar uma delas; aí todas as notas passam a usar essa largura.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Todas as notas voltam à mesma largura neste dispositivo. Isso não pode ser desfeito.</string>
     <string name="settings_plugin_reset">Redefinir</string>
     <string name="settings_plugin_reset_dialog_title">Redefinir %1$s?</string>
     <string name="settings_plugin_reset_failed">Não foi possível redefinir o plugin. Tente novamente.</string>

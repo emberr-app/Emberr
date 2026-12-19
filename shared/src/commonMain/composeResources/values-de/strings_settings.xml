@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Aufgaben in Arbeit</string>
     <string name="settings_plugin_in_progress_todos_footnote">Halte das Kästchen einer Aufgabe gedrückt oder klicke mit der rechten Maustaste darauf, um sie als in Arbeit zu markieren. Aufgaben in Arbeit zeigen ein halb gefülltes Kästchen.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Alle Aufgaben, die als in Arbeit markiert sind, werden auf allen deinen Geräten wieder auf nicht begonnen gesetzt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_plugin_width_per_note">Breite pro Notiz</string>
+    <string name="settings_plugin_width_per_note_footnote">Jede Notiz behält ihre eigene Breite, die du im Menü der Notiz unter Notizbreite einstellst. Ist das aus, behalten Notizen ihre Breite, bis du eine änderst. Dann nutzen alle Notizen diese Breite.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Alle Notizen auf diesem Gerät haben wieder dieselbe Breite. Das kann nicht rückgängig gemacht werden.</string>
     <string name="settings_plugin_reset">Zurücksetzen</string>
     <string name="settings_plugin_reset_dialog_title">„%1$s“ zurücksetzen?</string>
     <string name="settings_plugin_reset_failed">Das Plugin konnte nicht zurückgesetzt werden. Versuche es noch einmal.</string>

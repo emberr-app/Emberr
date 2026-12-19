@@ -28,6 +28,9 @@ import emberr.shared.generated.resources.settings_plugin_in_progress_todos_footn
 import emberr.shared.generated.resources.settings_plugin_in_progress_todos_reset_message
 import emberr.shared.generated.resources.settings_plugin_reset
 import emberr.shared.generated.resources.settings_plugin_reset_dialog_title
+import emberr.shared.generated.resources.settings_plugin_width_per_note
+import emberr.shared.generated.resources.settings_plugin_width_per_note_footnote
+import emberr.shared.generated.resources.settings_plugin_width_per_note_reset_message
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,7 +49,7 @@ internal fun PluginSettingsSection(
 ) {
     var pluginToReset by remember { mutableStateOf<Plugin?>(null) }
 
-    for (plugin in Plugin.entries) {
+    for (plugin in Plugin.shownOnThisDevice()) {
         PluginCard(
             plugin = plugin,
             isEnabled = plugin in enabledPlugins,
@@ -96,7 +99,7 @@ private fun PluginCard(
     }
 }
 
-/** Asks before clearing what the plugin saved, saying what goes away on every device. */
+/** Asks before clearing what the plugin saved, saying what goes away. */
 @Composable
 private fun ResetPluginDialog(plugin: Plugin, onDismiss: () -> Unit, onReset: () -> Unit) {
     EmberrAlertDialog(
@@ -128,16 +131,19 @@ private fun ResetPluginDialog(plugin: Plugin, onDismiss: () -> Unit, onReset: ()
 internal val Plugin.titleResource: StringResource
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos
+        Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note
     }
 
 /** The text in the plugin's card that says what it does and how to use it. */
 private val Plugin.explanationResource: StringResource
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_footnote
+        Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note_footnote
     }
 
 /** What the reset dialog says the plugin's reset clears. */
 private val Plugin.resetMessageResource: StringResource
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_reset_message
+        Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note_reset_message
     }

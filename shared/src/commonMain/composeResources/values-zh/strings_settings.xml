@@ -143,6 +143,9 @@
     <string name="settings_plugin_in_progress_todos">进行中的待办</string>
     <string name="settings_plugin_in_progress_todos_footnote">长按或右键点击待办的复选框，即可将其标记为进行中。进行中的待办会显示半填充的方框。</string>
     <string name="settings_plugin_in_progress_todos_reset_message">所有标记为进行中的待办都会在你的所有设备上恢复为未开始。此操作无法撤销。</string>
+    <string name="settings_plugin_width_per_note">每条笔记独立宽度</string>
+    <string name="settings_plugin_width_per_note_footnote">每条笔记保留自己的宽度，可在笔记菜单的“笔记宽度”中设置。关闭后，各笔记会保持当前宽度，直到你更改其中一条，之后所有笔记都使用该宽度。</string>
+    <string name="settings_plugin_width_per_note_reset_message">此设备上的所有笔记都会恢复为相同宽度。此操作无法撤销。</string>
     <string name="settings_plugin_reset">重置</string>
     <string name="settings_plugin_reset_dialog_title">重置%1$s？</string>
     <string name="settings_plugin_reset_failed">无法重置插件。请重试。</string>

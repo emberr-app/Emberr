@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">In-Progress To-dos</string>
     <string name="settings_plugin_in_progress_todos_footnote">Long-press or right-click a to-do's checkbox to mark it in progress. In-progress to-dos show a half-filled box.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Every to-do marked in progress goes back to not started, on all your devices. This can't be undone.</string>
+    <string name="settings_plugin_width_per_note">Width per Note</string>
+    <string name="settings_plugin_width_per_note_footnote">Each note keeps its own width, set from Note width in the note's menu. When this is off, notes keep their widths until you change one, then every note uses that width.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Every note goes back to the same width on this device. This can't be undone.</string>
     <string name="settings_plugin_reset">Reset</string>
     <string name="settings_plugin_reset_dialog_title">Reset %1$s?</string>
     <string name="settings_plugin_reset_failed">Couldn't reset the plugin. Try again.</string>

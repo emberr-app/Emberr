@@ -279,7 +279,9 @@ val sharedModule = module {
             appScope = get(named("AppScope"))
         )
     }
-    single { com.emberr.domain.plugins.PluginDataReset(noteRepository = get()) }
+    single { com.emberr.domain.notewidth.OwnNoteWidthCleaner(noteRepository = get(), settingsManager = get()) }
+    single { com.emberr.domain.notewidth.NoteWidthSaver(settingsManager = get()) }
+    single { com.emberr.domain.plugins.PluginDataReset(noteRepository = get(), settingsManager = get()) }
 
     single {
         com.emberr.domain.inbox.InboxRepository(
@@ -484,6 +486,7 @@ val sharedModule = module {
             sampleNotesSeeder = get(),
             localMediaGarbageCollector = get(),
             embeddedCanvasCleaner = get(),
+            ownNoteWidthCleaner = get(),
             watchlistCleaner = get(),
             databaseRowCleaner = get(),
             repeatingTemplateRowCreator = get(),

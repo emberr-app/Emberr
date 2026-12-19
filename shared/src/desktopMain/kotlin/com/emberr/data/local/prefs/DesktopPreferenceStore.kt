@@ -1,3 +1,4 @@
+// Reads and writes the desktop settings file, saving every change to disk at once.
 package com.emberr.data.local.prefs
 
 import com.emberr.core.security.OwnerOnlyFilePermissions
@@ -58,6 +59,14 @@ class DesktopPreferenceStore(storageDirectory: File) {
 
     fun remove(key: String) {
         values.remove(key)
+        persist()
+    }
+
+    /** Removes every setting whose key starts with prefix, saving the file once instead of once per key. */
+    fun removeKeysStartingWith(prefix: String) {
+        val keysToRemove = values.stringPropertyNames().filter { key -> key.startsWith(prefix) }
+        if (keysToRemove.isEmpty()) return
+        keysToRemove.forEach { key -> values.remove(key) }
         persist()
     }
 

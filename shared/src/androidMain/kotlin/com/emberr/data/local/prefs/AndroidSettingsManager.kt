@@ -581,6 +581,11 @@ class AndroidSettingsManager(
     override val desktopNoteWidthFlow: Flow<Float> = MutableStateFlow(SyncConstants.FULL_DESKTOP_NOTE_WIDTH)
     override fun getDesktopNoteWidth(): Float = SyncConstants.FULL_DESKTOP_NOTE_WIDTH
     override fun saveDesktopNoteWidth(width: Float) { }
+    override val ownNoteWidthsFlow: Flow<Map<String, Float>> = MutableStateFlow(emptyMap())
+    override fun getOwnNoteWidths(): Map<String, Float> = emptyMap()
+    override fun saveOwnNoteWidth(noteId: String, width: Float) { }
+    override fun removeOwnNoteWidth(noteId: String) { }
+    override fun clearOwnNoteWidths() { }
 
     private val _showScrollbar = MutableStateFlow(
         sharedPreferences.getBoolean(SyncConstants.KEY_SHOW_SCROLLBAR, SyncConstants.DEFAULT_SHOW_SCROLLBAR)

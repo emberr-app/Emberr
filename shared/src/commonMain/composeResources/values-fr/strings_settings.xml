@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Tâches en cours</string>
     <string name="settings_plugin_in_progress_todos_footnote">Appuyez longuement sur la case d'une tâche ou faites un clic droit dessus pour la marquer comme en cours. Les tâches en cours affichent une case à moitié remplie.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Toutes les tâches marquées en cours redeviennent non commencées, sur tous vos appareils. Action irréversible.</string>
+    <string name="settings_plugin_width_per_note">Largeur par note</string>
+    <string name="settings_plugin_width_per_note_footnote">Chaque note garde sa propre largeur, réglée dans Largeur de la note, dans le menu de la note. Désactivé, les notes gardent leur largeur jusqu'à ce que vous en modifiiez une ; toutes les notes prennent alors cette largeur.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Toutes les notes reprennent la même largeur sur cet appareil. Action irréversible.</string>
     <string name="settings_plugin_reset">Réinitialiser</string>
     <string name="settings_plugin_reset_dialog_title">Réinitialiser « %1$s » ?</string>
     <string name="settings_plugin_reset_failed">Impossible de réinitialiser l'extension. Réessayez.</string>
