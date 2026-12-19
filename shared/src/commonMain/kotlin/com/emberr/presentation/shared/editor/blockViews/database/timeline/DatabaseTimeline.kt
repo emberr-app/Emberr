@@ -1,16 +1,11 @@
-// The Timeline view of a database block: an endless strip of days with the month header, one line per row with a bar across its dates, and saving dragged bars.
+// The Timeline view of a database block: an endless strip of days with the month header and zoom menu, one line per row with a bar across its dates, and saving dragged bars.
 package com.emberr.presentation.shared.editor.blockViews.database.timeline
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -20,16 +15,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.DatabaseBoardGroupValue
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.TimelineBarPart
+import com.emberr.domain.database.TimelineZoom
 import com.emberr.domain.database.afterTimelineDrag
 import com.emberr.domain.database.calendarDateColumn
 import com.emberr.domain.database.calendarDays
@@ -38,7 +30,6 @@ import com.emberr.domain.database.manualRowOrderWithRowPlaced
 import com.emberr.domain.database.rowWithId
 import com.emberr.domain.database.timelineDayMovedBy
 import com.emberr.domain.database.timelineDayShiftKeptInView
-import com.emberr.domain.database.timelineZooms
 import com.emberr.domain.database.todayInThisTimeZone
 import com.emberr.domain.database.withRowAt
 import com.emberr.domain.database.withoutDateIn
@@ -51,42 +42,53 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.DAYS_IN_WEEK
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
-import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewDesktopButtons
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewHeader
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewMenuButton
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewMessage
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActionsMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseNewRowLine
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseSidePadding
-import com.emberr.presentation.shared.editor.blockViews.database.DateViewTextButtonHorizontalPadding
-import com.emberr.presentation.shared.editor.blockViews.database.DateViewTextButtonVerticalPadding
 import com.emberr.presentation.shared.editor.blockViews.database.ForgetPendingDropWhenSaved
 import com.emberr.presentation.shared.editor.blockViews.database.displayName
+import com.emberr.presentation.shared.editor.blockViews.database.openActionsMenu
 import com.emberr.presentation.shared.editor.blockViews.database.rememberVerticalDragAutoScroll
 import com.emberr.presentation.shared.editor.blockViews.database.verticalDragAutoScroll
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.chevron_down
 import emberr.shared.generated.resources.database_calendar_next_month
 import emberr.shared.generated.resources.database_calendar_previous_month
 import emberr.shared.generated.resources.database_timeline_needs_date_column
+import emberr.shared.generated.resources.database_timeline_next_quarter
 import emberr.shared.generated.resources.database_timeline_next_week
+import emberr.shared.generated.resources.database_timeline_next_year
+import emberr.shared.generated.resources.database_timeline_previous_quarter
 import emberr.shared.generated.resources.database_timeline_previous_week
+import emberr.shared.generated.resources.database_timeline_previous_year
+import emberr.shared.generated.resources.database_timeline_zoom
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
 
-private const val ZOOM_SWITCH_BACKGROUND_ALPHA = 0.06f
 private const val DAYS_IN_LONGEST_MONTH = 31
+private const val DAYS_IN_LONGEST_QUARTER = 92
+private const val DAYS_IN_YEAR = 365
 private val TimelineHeaderBottomGap = 8.dp
-private val MinimumMonthDayWidth = 48.dp
 private val MinimumWeekDayWidth = 64.dp
-private val ZoomSwitchInset = 2.dp
-private val ZoomSwitchShape = RoundedCornerShape(8.dp)
-private val ZoomOptionShape = RoundedCornerShape(6.dp)
+private val MinimumMonthDayWidth = 48.dp
+private val MinimumQuarterDayWidth = 10.dp
+private val MinimumYearDayWidth = 3.dp
 
-/** Shows an endless strip of days, a week or about a month wide, with one line per row that has dates and a bar across those dates. */
+/** Shows an endless strip of days, from a week to a year wide, with one line per row that has dates and a bar across those dates. */
 @Composable
 internal fun DatabaseTimeline(
     block: DatabaseBlock,
@@ -115,7 +117,7 @@ internal fun DatabaseTimeline(
     }
 
     val today = remember { todayInThisTimeZone() }
-    var zoom by remember(view.id) { mutableStateOf(if (isDesktopPlatform) DatabaseDateGrouping.MONTH else DatabaseDateGrouping.WEEK) }
+    var zoom by remember(view.id) { mutableStateOf(if (isDesktopPlatform) TimelineZoom.MONTH else TimelineZoom.WEEK) }
     val scroll = remember(view.id) { TimelineScroll(today) }
     val rowsWithoutDate = remember(rows, dateColumn) { rows.withoutDateIn(dateColumn) }
     val datedRows = remember(rows, dateColumn) { rows.filter { row -> row.calendarDays(dateColumn) != null } }
@@ -143,6 +145,13 @@ internal fun DatabaseTimeline(
             derivedStateOf { scroll.shownDayIndices(dayWidthPixels, viewportWidthPixels) }
         }
         val shownDays = remember(shownDayIndices) { shownDayIndices.map { dayIndex -> scroll.dayAt(dayIndex) } }
+        val hiddenLeftDayCount = ceil(viewportWidthPixels / dayWidthPixels).toInt()
+
+        /** Returns the day, counted from today, where the strip starts: a view's width of days before the first day in view. */
+        fun firstStripDayIndex(): Int = shownDayIndices.first - hiddenLeftDayCount
+
+        val stripDayIndices = firstStripDayIndex()..shownDayIndices.last
+        val stripDays = remember(stripDayIndices) { stripDayIndices.map { dayIndex -> scroll.dayAt(dayIndex) } }
         val firstDay = shownDays.first()
         val lastDay = shownDays.last()
         val middleDay = shownDays[shownDays.size / 2]
@@ -217,8 +226,13 @@ internal fun DatabaseTimeline(
             editor.addRowInGroup(block.id, dateColumn, DatabaseBoardGroupValue.DatePeriod(day, DatabaseDateGrouping.DAY))
         }
 
-        val zoomSwitch: @Composable () -> Unit = {
-            DatabaseTimelineZoomSwitch(zoom = zoom, enabled = !inSelectionMode, onZoomChosen = { newZoom -> zoom = newZoom })
+        val zoomButton: @Composable () -> Unit = {
+            DatabaseTimelineZoomButton(
+                zoom = zoom,
+                enabled = !inSelectionMode,
+                runAfterKeyboardCloses = runAfterKeyboardCloses,
+                onZoomChosen = { newZoom -> zoom = newZoom }
+            )
         }
 
         Column(modifier = Modifier.fillMaxWidth().verticalDragAutoScroll(autoScroll)) {
@@ -243,7 +257,7 @@ internal fun DatabaseTimeline(
                                 inSelectionMode = inSelectionMode,
                                 onOpenRow = onOpenRow,
                                 runAfterKeyboardCloses = runAfterKeyboardCloses,
-                                besideDatePropertyButton = zoomSwitch
+                                besideDatePropertyButton = zoomButton
                             )
                         }
                     }
@@ -251,10 +265,10 @@ internal fun DatabaseTimeline(
                 DatabaseTimelineGrid(
                     rows = shownRows,
                     canReorder = canReorder,
-                    shownDays = shownDays,
-                    firstShownDayIndex = shownDayIndices.first,
+                    stripDays = stripDays,
+                    firstStripDayIndex = firstStripDayIndex(),
                     dayWidth = dayWidth,
-                    trackOffsetPixels = { shownDayIndices.first * dayWidthPixels - scroll.leftEdgePixels(dayWidthPixels, viewportWidthPixels) },
+                    trackOffsetPixels = { firstStripDayIndex() * dayWidthPixels - scroll.leftEdgePixels(dayWidthPixels, viewportWidthPixels) },
                     scroll = scroll,
                     zoom = zoom,
                     today = today,
@@ -274,16 +288,18 @@ internal fun DatabaseTimeline(
                 rowCountCaption = rowCountCaption,
                 onNewRow = { addRowOn(dayInView) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseSidePadding),
-                endContent = if (isDesktopPlatform) null else zoomSwitch
+                endContent = if (isDesktopPlatform) null else zoomButton
             )
         }
     }
 }
 
-/** Returns each day's width: a seventh of [viewportWidth] in the week zoom and a 31st in the month zoom, but never under that zoom's minimum. */
-private fun timelineDayWidth(viewportWidth: Dp, zoom: DatabaseDateGrouping): Dp {
-    if (zoom == DatabaseDateGrouping.WEEK) return maxOf(viewportWidth / DAYS_IN_WEEK, MinimumWeekDayWidth)
-    return maxOf(viewportWidth / DAYS_IN_LONGEST_MONTH, MinimumMonthDayWidth)
+/** Returns each day's width: [viewportWidth] split into the days of [zoom]'s longest period, but never under that zoom's minimum. */
+private fun timelineDayWidth(viewportWidth: Dp, zoom: TimelineZoom): Dp = when (zoom) {
+    TimelineZoom.WEEK -> maxOf(viewportWidth / DAYS_IN_WEEK, MinimumWeekDayWidth)
+    TimelineZoom.MONTH -> maxOf(viewportWidth / DAYS_IN_LONGEST_MONTH, MinimumMonthDayWidth)
+    TimelineZoom.QUARTER -> maxOf(viewportWidth / DAYS_IN_LONGEST_QUARTER, MinimumQuarterDayWidth)
+    TimelineZoom.YEAR -> maxOf(viewportWidth / DAYS_IN_YEAR, MinimumYearDayWidth)
 }
 
 /** Returns the dates the dragged bar of [row] would get if dropped at the pointer, kept so the bar stays in view, or null without a start date. */
@@ -366,39 +382,54 @@ private fun savedRowsShow(drop: PendingTimelineDrop, datedRows: List<DatabaseRow
     return isOnItsLine && datedRows[lineIndex].calendarDays(dateColumn) == drop.days
 }
 
-/** Returns the spoken name of the back arrow: previous week or previous month. */
-private fun timelinePreviousDescription(zoom: DatabaseDateGrouping): StringResource =
-    if (zoom == DatabaseDateGrouping.WEEK) Res.string.database_timeline_previous_week else Res.string.database_calendar_previous_month
+/** Returns the spoken name of the back arrow: the previous week, month, quarter or year. */
+private fun timelinePreviousDescription(zoom: TimelineZoom): StringResource = when (zoom) {
+    TimelineZoom.WEEK -> Res.string.database_timeline_previous_week
+    TimelineZoom.MONTH -> Res.string.database_calendar_previous_month
+    TimelineZoom.QUARTER -> Res.string.database_timeline_previous_quarter
+    TimelineZoom.YEAR -> Res.string.database_timeline_previous_year
+}
 
-/** Returns the spoken name of the forward arrow: next week or next month. */
-private fun timelineNextDescription(zoom: DatabaseDateGrouping): StringResource =
-    if (zoom == DatabaseDateGrouping.WEEK) Res.string.database_timeline_next_week else Res.string.database_calendar_next_month
+/** Returns the spoken name of the forward arrow: the next week, month, quarter or year. */
+private fun timelineNextDescription(zoom: TimelineZoom): StringResource = when (zoom) {
+    TimelineZoom.WEEK -> Res.string.database_timeline_next_week
+    TimelineZoom.MONTH -> Res.string.database_calendar_next_month
+    TimelineZoom.QUARTER -> Res.string.database_timeline_next_quarter
+    TimelineZoom.YEAR -> Res.string.database_timeline_next_year
+}
 
-/** Shows Week and Month side by side in a grey pill, with the chosen one filled. */
+/** Shows the chosen zoom on a button that opens a menu of every zoom, with the chosen one ticked, as a small popup menu on phones. */
 @Composable
-private fun DatabaseTimelineZoomSwitch(zoom: DatabaseDateGrouping, enabled: Boolean, onZoomChosen: (DatabaseDateGrouping) -> Unit) {
-    val style = if (isDesktopPlatform) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.labelSmall
-    Row(
-        modifier = Modifier
-            .clip(ZoomSwitchShape)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = ZOOM_SWITCH_BACKGROUND_ALPHA))
-            .padding(ZoomSwitchInset)
-    ) {
-        timelineZooms.forEach { zoomChoice ->
-            val isChosen = zoomChoice == zoom
-            Text(
-                text = zoomChoice.displayName(),
-                style = style,
-                fontWeight = if (isChosen) FontWeight.Medium else FontWeight.Normal,
-                color = if (isChosen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                maxLines = 1,
-                autoSize = shrinkToFitOneLine(style),
-                modifier = Modifier
-                    .clip(ZoomOptionShape)
-                    .background(if (isChosen) MaterialTheme.colorScheme.surface else Color.Transparent)
-                    .selectable(selected = isChosen, enabled = enabled, role = Role.Tab, onClick = { onZoomChosen(zoomChoice) })
-                    .padding(horizontal = DateViewTextButtonHorizontalPadding, vertical = DateViewTextButtonVerticalPadding - ZoomSwitchInset)
-            )
+private fun DatabaseTimelineZoomButton(
+    zoom: TimelineZoom,
+    enabled: Boolean,
+    runAfterKeyboardCloses: (() -> Unit) -> Unit,
+    onZoomChosen: (TimelineZoom) -> Unit
+) {
+    var showsMenu by remember { mutableStateOf(false) }
+    val menuAnchor = rememberMobileMenuAnchor()
+    Box(modifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor)) {
+        DatabaseDateViewMenuButton(
+            text = zoom.displayName(),
+            enabled = enabled,
+            onClick = { openActionsMenu(runAfterKeyboardCloses) { showsMenu = true } },
+            isMenuOpen = showsMenu,
+            modifier = if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor),
+            trailingIcon = Res.drawable.chevron_down
+        )
+        DatabaseActionsMenu(
+            anchor = menuAnchor,
+            expanded = showsMenu,
+            title = stringResource(Res.string.database_timeline_zoom),
+            onDismiss = { showsMenu = false }
+        ) { closeAnd ->
+            TimelineZoom.entries.forEach { zoomChoice ->
+                DatabaseMenuOption(
+                    label = zoomChoice.displayName(),
+                    isSelected = zoomChoice == zoom,
+                    onClick = { closeAnd { onZoomChosen(zoomChoice) } }
+                )
+            }
         }
     }
 }

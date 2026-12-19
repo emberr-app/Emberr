@@ -286,4 +286,10 @@
     <string name="database_timeline_needs_date_column">Tambahkan kolom tanggal untuk menempatkan baris di linimasa ini.</string>
     <string name="database_timeline_previous_week">Minggu sebelumnya</string>
     <string name="database_timeline_next_week">Minggu berikutnya</string>
+    <string name="database_timeline_zoom">Zoom</string>
+    <string name="database_timeline_zoom_quarter">Kuartal</string>
+    <string name="database_timeline_previous_quarter">Kuartal sebelumnya</string>
+    <string name="database_timeline_next_quarter">Kuartal berikutnya</string>
+    <string name="database_timeline_previous_year">Tahun sebelumnya</string>
+    <string name="database_timeline_next_year">Tahun berikutnya</string>
 </resources>

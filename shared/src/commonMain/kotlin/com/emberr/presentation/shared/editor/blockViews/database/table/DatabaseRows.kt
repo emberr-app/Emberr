@@ -96,6 +96,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLin
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellTextColor
 import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomLine
 import com.emberr.presentation.shared.editor.blockViews.database.draggedColumnBackground
+import com.emberr.presentation.shared.editor.blockViews.database.openActionsMenu
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.ellipsis
@@ -542,7 +543,7 @@ private fun DatabaseRowMenuButton(
                         .clickable(
                             interactionSource = null,
                             indication = if (isDesktopPlatform) LocalIndication.current else null
-                        ) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
+                        ) { openActionsMenu(runAfterKeyboardCloses) { showMenu = true } }
                         .padding(RowOptionsIconPadding)
                         .size(RowOptionsIconSize)
                 )

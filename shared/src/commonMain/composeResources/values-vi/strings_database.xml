@@ -286,4 +286,10 @@
     <string name="database_timeline_needs_date_column">Thêm cột ngày để hiển thị các hàng trên dòng thời gian này.</string>
     <string name="database_timeline_previous_week">Tuần trước</string>
     <string name="database_timeline_next_week">Tuần sau</string>
+    <string name="database_timeline_zoom">Thu phóng</string>
+    <string name="database_timeline_zoom_quarter">Quý</string>
+    <string name="database_timeline_previous_quarter">Quý trước</string>
+    <string name="database_timeline_next_quarter">Quý sau</string>
+    <string name="database_timeline_previous_year">Năm trước</string>
+    <string name="database_timeline_next_year">Năm sau</string>
 </resources>

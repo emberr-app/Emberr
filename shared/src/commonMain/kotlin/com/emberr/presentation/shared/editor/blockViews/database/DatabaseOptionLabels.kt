@@ -1,7 +1,8 @@
-// Translated names for database option values: view types, filters, dates, calculations and card sizes, and the row count.
+// Translated names for database option values: view types, filters, dates, Timeline zooms, calculations and card sizes, and the row count.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.runtime.Composable
+import com.emberr.domain.database.TimelineZoom
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
 import com.emberr.domain.model.DatabaseCalculationGroup
@@ -101,6 +102,7 @@ import emberr.shared.generated.resources.database_repeat_frequency_monthly
 import emberr.shared.generated.resources.database_repeat_frequency_weekdays
 import emberr.shared.generated.resources.database_repeat_frequency_weekly
 import emberr.shared.generated.resources.database_row_count
+import emberr.shared.generated.resources.database_timeline_zoom_quarter
 import emberr.shared.generated.resources.database_view_type_board
 import emberr.shared.generated.resources.database_view_type_calendar
 import emberr.shared.generated.resources.database_view_type_list
@@ -181,6 +183,17 @@ fun DatabaseDateGrouping.displayName(): String = stringResource(
         DatabaseDateGrouping.WEEK -> Res.string.database_date_grouping_week
         DatabaseDateGrouping.MONTH -> Res.string.database_date_grouping_month
         DatabaseDateGrouping.YEAR -> Res.string.database_date_grouping_year
+    }
+)
+
+/** Returns the translated name of a Timeline zoom: week, month, quarter or year. */
+@Composable
+fun TimelineZoom.displayName(): String = stringResource(
+    when (this) {
+        TimelineZoom.WEEK -> Res.string.database_date_grouping_week
+        TimelineZoom.MONTH -> Res.string.database_date_grouping_month
+        TimelineZoom.QUARTER -> Res.string.database_timeline_zoom_quarter
+        TimelineZoom.YEAR -> Res.string.database_date_grouping_year
     }
 )
 

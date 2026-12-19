@@ -295,4 +295,10 @@
     <string name="database_timeline_needs_date_column">Adicione uma coluna de data para mostrar as linhas nesta linha do tempo.</string>
     <string name="database_timeline_previous_week">Semana anterior</string>
     <string name="database_timeline_next_week">Próxima semana</string>
+    <string name="database_timeline_zoom">Zoom</string>
+    <string name="database_timeline_zoom_quarter">Trimestre</string>
+    <string name="database_timeline_previous_quarter">Trimestre anterior</string>
+    <string name="database_timeline_next_quarter">Próximo trimestre</string>
+    <string name="database_timeline_previous_year">Ano anterior</string>
+    <string name="database_timeline_next_year">Próximo ano</string>
 </resources>

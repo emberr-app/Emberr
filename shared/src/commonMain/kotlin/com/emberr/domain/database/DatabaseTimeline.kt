@@ -1,22 +1,26 @@
-// Moves the Timeline view by weeks or months and works out a row's new dates after its bar is dragged.
+// Moves the Timeline view by its zoom's period and works out a row's new dates after its bar is dragged.
 package com.emberr.domain.database
 
-import com.emberr.domain.model.DatabaseDateGrouping
 import com.emberr.domain.model.PropertyDateRange
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 
-/** The zoom steps a Timeline view offers: about a week or about a month in view. */
-val timelineZooms: List<DatabaseDateGrouping> = listOf(DatabaseDateGrouping.WEEK, DatabaseDateGrouping.MONTH)
+/** How much time a Timeline view fits in, which its arrows move by; only kept while the view is open, never saved. */
+enum class TimelineZoom { WEEK, MONTH, QUARTER, YEAR }
 
 /** Which part of a timeline bar is dragged: the whole bar, or only its start or end. */
 enum class TimelineBarPart { WHOLE, START, END }
 
-/** Returns [day] moved [steps] weeks or months, for the arrows that slide the Timeline. */
-fun timelineDayMovedBy(day: LocalDate, zoom: DatabaseDateGrouping, steps: Int): LocalDate {
-    val stepUnit = if (zoom == DatabaseDateGrouping.WEEK) DateTimeUnit.WEEK else DateTimeUnit.MONTH
+/** Returns [day] moved [steps] periods of [zoom], for the arrows that slide the Timeline. */
+fun timelineDayMovedBy(day: LocalDate, zoom: TimelineZoom, steps: Int): LocalDate {
+    val stepUnit = when (zoom) {
+        TimelineZoom.WEEK -> DateTimeUnit.WEEK
+        TimelineZoom.MONTH -> DateTimeUnit.MONTH
+        TimelineZoom.QUARTER -> DateTimeUnit.QUARTER
+        TimelineZoom.YEAR -> DateTimeUnit.YEAR
+    }
     return day.plus(steps, stepUnit)
 }
 

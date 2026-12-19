@@ -295,4 +295,10 @@
     <string name="database_timeline_needs_date_column">Satırları bu zaman çizelgesinde göstermek için bir tarih sütunu ekleyin.</string>
     <string name="database_timeline_previous_week">Önceki hafta</string>
     <string name="database_timeline_next_week">Sonraki hafta</string>
+    <string name="database_timeline_zoom">Yakınlaştırma</string>
+    <string name="database_timeline_zoom_quarter">Çeyrek</string>
+    <string name="database_timeline_previous_quarter">Önceki çeyrek</string>
+    <string name="database_timeline_next_quarter">Sonraki çeyrek</string>
+    <string name="database_timeline_previous_year">Önceki yıl</string>
+    <string name="database_timeline_next_year">Sonraki yıl</string>
 </resources>

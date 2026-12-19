@@ -295,4 +295,10 @@
     <string name="database_timeline_needs_date_column">Füge eine Datumsspalte hinzu, um Zeilen in dieser Zeitleiste anzuzeigen.</string>
     <string name="database_timeline_previous_week">Vorherige Woche</string>
     <string name="database_timeline_next_week">Nächste Woche</string>
+    <string name="database_timeline_zoom">Zoom</string>
+    <string name="database_timeline_zoom_quarter">Quartal</string>
+    <string name="database_timeline_previous_quarter">Vorheriges Quartal</string>
+    <string name="database_timeline_next_quarter">Nächstes Quartal</string>
+    <string name="database_timeline_previous_year">Vorheriges Jahr</string>
+    <string name="database_timeline_next_year">Nächstes Jahr</string>
 </resources>

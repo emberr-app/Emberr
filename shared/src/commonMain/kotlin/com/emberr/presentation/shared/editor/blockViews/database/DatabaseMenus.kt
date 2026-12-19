@@ -144,6 +144,15 @@ internal fun DatabaseMenu(
     }
 }
 
+/** Opens an actions menu with [openMenu]: on desktop once the keyboard has closed, on phones straight away. */
+internal fun openActionsMenu(runAfterKeyboardCloses: (() -> Unit) -> Unit, openMenu: () -> Unit) {
+    if (isDesktopPlatform) {
+        runAfterKeyboardCloses(openMenu)
+    } else {
+        openMenu()
+    }
+}
+
 @Composable
 internal fun DatabaseActionsMenu(
     anchor: MobileMenuAnchor,

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,9 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.CalendarBar
 import com.emberr.domain.database.DatabaseRow
@@ -36,7 +41,6 @@ import com.emberr.domain.model.DatabaseView
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
-import com.emberr.presentation.shared.components.visuals.highContrastBorder
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_day
 import emberr.shared.generated.resources.chevron_left
@@ -54,20 +58,23 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 internal const val WEEKEND_DAY_ALPHA = 0.06f
+private const val MENU_OPEN_HIGHLIGHT_ALPHA = 0.08f
 private val DateViewButtonShape = RoundedCornerShape(8.dp)
 private val DateViewArrowButtonSize = if (isDesktopPlatform) 32.dp else 40.dp
 private val DateViewArrowIconSize = 18.dp
 private val DateViewRowChipCornerRadius = 6.dp
 internal val DateViewRowChipShape = RoundedCornerShape(DateViewRowChipCornerRadius)
-private val DatePropertyButtonIconSize = 16.dp
+private val DateViewButtonIconSize = 16.dp
 private val DateViewHeaderButtonGap = 6.dp
 private val DateViewRowChipHorizontalPadding = 6.dp
 private val DateViewRowChipIconGap = 4.dp
 private val DateViewMessagePadding = 12.dp
 private val DateViewTitleToArrowsGap = 4.dp
-private val DatePropertyButtonIconGap = 6.dp
-internal val DateViewTextButtonHorizontalPadding = 12.dp
-internal val DateViewTextButtonVerticalPadding = 6.dp
+private val DateViewButtonIconGap = 10.dp
+private val DateViewButtonTrailingIconDrop = 2.dp
+private val DateViewButtonTrailingIconEndPadding = 6.dp
+private val DateViewTextButtonHorizontalPadding = 12.dp
+private val DateViewTextButtonVerticalPadding = 6.dp
 
 /** Returns whether [day] is a Saturday or Sunday, the days date views tint. */
 internal fun isWeekend(day: LocalDate): Boolean = day.dayOfWeek == DayOfWeek.SATURDAY || day.dayOfWeek == DayOfWeek.SUNDAY
@@ -174,7 +181,7 @@ internal fun DatabaseDateViewDesktopButtons(
     }
 }
 
-/** Shows which date property places rows on a filled button, and opens a menu to pick another one or add one. */
+/** Shows which date property places rows on a button, and opens a menu to pick another one or add one. */
 @Composable
 private fun DatabaseDatePropertyButton(
     block: DatabaseBlock,
@@ -185,32 +192,14 @@ private fun DatabaseDatePropertyButton(
     runAfterKeyboardCloses: (() -> Unit) -> Unit
 ) {
     var showsMenu by remember { mutableStateOf(false) }
-    val style = MaterialTheme.typography.bodyLarge
     Box {
-        Row(
-            modifier = Modifier
-                .clip(DateViewButtonShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .highContrastBorder(DateViewButtonShape)
-                .clickable(enabled = enabled, onClick = { runAfterKeyboardCloses { showsMenu = true } })
-                .padding(horizontal = DateViewTextButtonHorizontalPadding, vertical = DateViewTextButtonVerticalPadding),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.calendar_day),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.size(DatePropertyButtonIconSize)
-            )
-            Spacer(modifier = Modifier.width(DatePropertyButtonIconGap))
-            Text(
-                text = stringResource(Res.string.database_calendar_by_date_property, block.displayLabelOf(dateColumn)),
-                style = style,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                autoSize = shrinkToFitOneLine(style)
-            )
-        }
+        DatabaseDateViewMenuButton(
+            text = stringResource(Res.string.database_calendar_by_date_property, block.displayLabelOf(dateColumn)),
+            enabled = enabled,
+            onClick = { runAfterKeyboardCloses { showsMenu = true } },
+            isMenuOpen = showsMenu,
+            leadingIcon = Res.drawable.calendar_day
+        )
         DatabaseMenu(
             expanded = showsMenu,
             title = stringResource(Res.string.database_calendar_date_property),
@@ -227,6 +216,62 @@ private fun DatabaseDatePropertyButton(
             )
         }
     }
+}
+
+/** Shows a one-line button that opens a menu, highlighted only on hover, press or while [isMenuOpen], with an optional grey icon before and after its text. */
+@Composable
+internal fun DatabaseDateViewMenuButton(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    isMenuOpen: Boolean,
+    modifier: Modifier = Modifier,
+    leadingIcon: DrawableResource? = null,
+    trailingIcon: DrawableResource? = null
+) {
+    val style = if (isDesktopPlatform) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.labelSmall
+    val endPadding = if (trailingIcon != null) DateViewButtonTrailingIconEndPadding else DateViewTextButtonHorizontalPadding
+    val backgroundColor = if (isMenuOpen) MaterialTheme.colorScheme.onSurface.copy(alpha = MENU_OPEN_HIGHLIGHT_ALPHA) else Color.Transparent
+    Row(
+        modifier = modifier
+            .clip(DateViewButtonShape)
+            .background(backgroundColor)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(
+                start = DateViewTextButtonHorizontalPadding,
+                end = endPadding,
+                top = DateViewTextButtonVerticalPadding,
+                bottom = DateViewTextButtonVerticalPadding
+            ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (leadingIcon != null) {
+            DateViewButtonIcon(leadingIcon)
+            Spacer(modifier = Modifier.width(DateViewButtonIconGap))
+        }
+        Text(
+            text = text,
+            style = style,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            autoSize = shrinkToFitOneLine(style)
+        )
+        if (trailingIcon != null) {
+            Spacer(modifier = Modifier.width(DateViewButtonIconGap))
+            DateViewButtonIcon(icon = trailingIcon, modifier = Modifier.offset(y = DateViewButtonTrailingIconDrop))
+        }
+    }
+}
+
+/** Shows a small grey icon inside a date view menu button. */
+@Composable
+private fun DateViewButtonIcon(icon: DrawableResource, modifier: Modifier = Modifier) {
+    Icon(
+        painter = painterResource(icon),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.outline,
+        modifier = modifier.size(DateViewButtonIconSize)
+    )
 }
 
 /** Shows how many rows have no date, and opens a menu that lists them so they can be opened. */
@@ -310,14 +355,21 @@ internal fun CalendarBar.shape(): Shape {
     return RoundedCornerShape(topStart = startRadius, bottomStart = startRadius, topEnd = endRadius, bottomEnd = endRadius)
 }
 
-/** Shows a row as a small rounded chip with its title, and its own icon when [showsIcon] is on and it has one, as date view bars and the dragged row look. */
+/** Shows a row as a small rounded chip with its title, its icon when [showsIcon] is on, and the title moved [contentShiftPixels] right inside the chip. */
 @Composable
-internal fun DatabaseRowChip(row: DatabaseRow, showsIcon: Boolean, shape: Shape, modifier: Modifier = Modifier) {
+internal fun DatabaseRowChip(
+    row: DatabaseRow,
+    showsIcon: Boolean,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    contentShiftPixels: Density.() -> Int = { 0 }
+) {
     val chosenIcon = row.icon
     Row(
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(horizontal = DateViewRowChipHorizontalPadding),
+            .padding(horizontal = DateViewRowChipHorizontalPadding)
+            .contentShiftedRight(contentShiftPixels),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showsIcon && chosenIcon != null) {
@@ -331,5 +383,18 @@ internal fun DatabaseRowChip(row: DatabaseRow, showsIcon: Boolean, shape: Shape,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/** Moves the content [shiftPixels] right and narrows it as much, so a long title ends in "…" at the right edge instead of running past it. */
+private fun Modifier.contentShiftedRight(shiftPixels: Density.() -> Int): Modifier = layout { measurable, constraints ->
+    val shift = if (constraints.hasBoundedWidth) shiftPixels().coerceIn(0, constraints.maxWidth) else 0
+    val narrowedConstraints = constraints.copy(
+        minWidth = (constraints.minWidth - shift).coerceAtLeast(0),
+        maxWidth = constraints.maxWidth - shift
+    )
+    val placeable = measurable.measure(narrowedConstraints)
+    layout(constraints.constrainWidth(placeable.width + shift), placeable.height) {
+        placeable.place(shift, 0)
     }
 }

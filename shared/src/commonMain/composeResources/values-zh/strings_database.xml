@@ -286,4 +286,10 @@
     <string name="database_timeline_needs_date_column">添加一个日期列，即可在此时间线中显示各行。</string>
     <string name="database_timeline_previous_week">上一周</string>
     <string name="database_timeline_next_week">下一周</string>
+    <string name="database_timeline_zoom">缩放</string>
+    <string name="database_timeline_zoom_quarter">季度</string>
+    <string name="database_timeline_previous_quarter">上一季度</string>
+    <string name="database_timeline_next_quarter">下一季度</string>
+    <string name="database_timeline_previous_year">上一年</string>
+    <string name="database_timeline_next_year">下一年</string>
 </resources>

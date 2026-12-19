@@ -1012,7 +1012,7 @@ private fun DatabaseRowCountLine(rowCountCaption: String?) {
     )
 }
 
-/** Shows the line under the rows with the New button on the left, and the row count and [endContent] on the right. */
+/** Shows the line under the rows with the New button on the left, and the row count and [endContent] on the right, [endContent]'s text on the New button's baseline. */
 @Composable
 internal fun DatabaseNewRowLine(
     showsNewButton: Boolean,
@@ -1022,8 +1022,9 @@ internal fun DatabaseNewRowLine(
     endContent: (@Composable () -> Unit)? = null
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        val sharesNewButtonBaseline = if (endContent != null) Modifier.alignByBaseline() else Modifier
         if (showsNewButton) {
-            DatabaseAddRowButton(onClick = onNewRow)
+            DatabaseAddRowButton(onClick = onNewRow, modifier = sharesNewButtonBaseline)
         }
         if (rowCountCaption != null || endContent != null) {
             Spacer(modifier = Modifier.weight(1f))
@@ -1037,7 +1038,9 @@ internal fun DatabaseNewRowLine(
             )
         }
         if (endContent != null) {
-            endContent()
+            Box(modifier = Modifier.alignByBaseline()) {
+                endContent()
+            }
         }
     }
 }
@@ -1059,9 +1062,9 @@ internal fun DatabaseDividerLine(modifier: Modifier = Modifier) {
 
 /** Shows the plain "+ New" button that adds a row under a view. */
 @Composable
-internal fun DatabaseAddRowButton(onClick: () -> Unit) {
+internal fun DatabaseAddRowButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .padding(top = AddRowButtonTopPadding)
             .clip(SmallButtonShape)
             .clickable(onClick = onClick)

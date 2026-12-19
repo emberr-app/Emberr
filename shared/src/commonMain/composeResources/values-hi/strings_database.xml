@@ -295,4 +295,10 @@
     <string name="database_timeline_needs_date_column">इस टाइमलाइन पर पंक्तियाँ दिखाने के लिए तारीख का कॉलम जोड़ें।</string>
     <string name="database_timeline_previous_week">पिछला हफ़्ता</string>
     <string name="database_timeline_next_week">अगला हफ़्ता</string>
+    <string name="database_timeline_zoom">ज़ूम</string>
+    <string name="database_timeline_zoom_quarter">तिमाही</string>
+    <string name="database_timeline_previous_quarter">पिछली तिमाही</string>
+    <string name="database_timeline_next_quarter">अगली तिमाही</string>
+    <string name="database_timeline_previous_year">पिछला साल</string>
+    <string name="database_timeline_next_year">अगला साल</string>
 </resources>

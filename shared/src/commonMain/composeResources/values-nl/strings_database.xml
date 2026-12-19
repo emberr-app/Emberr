@@ -295,4 +295,10 @@
     <string name="database_timeline_needs_date_column">Voeg een datumkolom toe om rijen op deze tijdlijn te plaatsen.</string>
     <string name="database_timeline_previous_week">Vorige week</string>
     <string name="database_timeline_next_week">Volgende week</string>
+    <string name="database_timeline_zoom">Zoom</string>
+    <string name="database_timeline_zoom_quarter">Kwartaal</string>
+    <string name="database_timeline_previous_quarter">Vorig kwartaal</string>
+    <string name="database_timeline_next_quarter">Volgend kwartaal</string>
+    <string name="database_timeline_previous_year">Vorig jaar</string>
+    <string name="database_timeline_next_year">Volgend jaar</string>
 </resources>
