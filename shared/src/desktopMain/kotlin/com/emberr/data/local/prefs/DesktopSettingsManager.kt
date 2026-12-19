@@ -10,6 +10,7 @@ import com.emberr.domain.sync.defaultSyncPortFor
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : SettingsManager {
     // Standard unencrypted preferences for basic app state, stored alongside the
@@ -512,6 +513,41 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
     override fun saveDesktopNoteWidth(width: Float) {
         prefs.putFloat(SyncConstants.KEY_DESKTOP_NOTE_WIDTH, width)
         _desktopNoteWidth.value = width
+    }
+
+    private val _ownNoteWidths = MutableStateFlow(readOwnNoteWidths())
+    override val ownNoteWidthsFlow: Flow<Map<String, Float>> = _ownNoteWidths
+    /** The own widths read at launch plus every change since, without reading the file again. */
+    override fun getOwnNoteWidths(): Map<String, Float> = _ownNoteWidths.value
+
+    /** Writes the note's width to the settings file and adds it to the list screens watch. */
+    override fun saveOwnNoteWidth(noteId: String, width: Float) {
+        prefs.putFloat(SyncConstants.KEY_OWN_NOTE_WIDTH_PREFIX + noteId, width)
+        _ownNoteWidths.update { ownNoteWidths -> ownNoteWidths + (noteId to width) }
+    }
+
+    /** Deletes the note's width from the settings file and from the list screens watch. */
+    override fun removeOwnNoteWidth(noteId: String) {
+        prefs.remove(SyncConstants.KEY_OWN_NOTE_WIDTH_PREFIX + noteId)
+        _ownNoteWidths.update { ownNoteWidths -> ownNoteWidths - noteId }
+    }
+
+    /** Deletes every note's own width in one write to the settings file. */
+    override fun clearOwnNoteWidths() {
+        prefs.removeKeysStartingWith(SyncConstants.KEY_OWN_NOTE_WIDTH_PREFIX)
+        _ownNoteWidths.value = emptyMap()
+    }
+
+    /** Reads every note's own width from the settings file, skipping values that aren't numbers. */
+    private fun readOwnNoteWidths(): Map<String, Float> {
+        val ownNoteWidths = mutableMapOf<String, Float>()
+        for (key in prefs.keys()) {
+            if (!key.startsWith(SyncConstants.KEY_OWN_NOTE_WIDTH_PREFIX)) continue
+            val savedText = prefs.getOrNull(key) ?: continue
+            val width = savedText.toFloatOrNull() ?: continue
+            ownNoteWidths[key.removePrefix(SyncConstants.KEY_OWN_NOTE_WIDTH_PREFIX)] = width
+        }
+        return ownNoteWidths
     }
 
     private val _showScrollbar = MutableStateFlow(

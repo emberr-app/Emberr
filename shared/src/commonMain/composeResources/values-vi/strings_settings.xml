@@ -143,6 +143,9 @@
     <string name="settings_plugin_in_progress_todos">Việc cần làm đang thực hiện</string>
     <string name="settings_plugin_in_progress_todos_footnote">Nhấn giữ hoặc nhấp chuột phải vào hộp kiểm của việc cần làm để đánh dấu là đang thực hiện. Việc cần làm đang thực hiện có hộp kiểm được tô một nửa.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Mọi việc cần làm được đánh dấu đang thực hiện sẽ trở về chưa bắt đầu trên tất cả thiết bị của bạn. Không thể hoàn tác.</string>
+    <string name="settings_plugin_width_per_note">Độ rộng riêng cho từng ghi chú</string>
+    <string name="settings_plugin_width_per_note_footnote">Mỗi ghi chú giữ độ rộng riêng, đặt từ Độ rộng ghi chú trong menu của ghi chú. Khi tắt, các ghi chú giữ độ rộng cho đến khi bạn đổi độ rộng của một ghi chú, sau đó mọi ghi chú dùng độ rộng đó.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Mọi ghi chú trên thiết bị này sẽ trở về cùng một độ rộng. Không thể hoàn tác.</string>
     <string name="settings_plugin_reset">Đặt lại</string>
     <string name="settings_plugin_reset_dialog_title">Đặt lại %1$s?</string>
     <string name="settings_plugin_reset_failed">Không đặt lại được plugin. Hãy thử lại.</string>

@@ -143,6 +143,9 @@
     <string name="settings_plugin_in_progress_todos">進行中のタスク</string>
     <string name="settings_plugin_in_progress_todos_footnote">タスクのチェックボックスを長押しまたは右クリックすると、進行中にできます。進行中のタスクは半分塗りつぶされたボックスで表示されます。</string>
     <string name="settings_plugin_in_progress_todos_reset_message">進行中にしたタスクはすべて、すべてのデバイスで未着手に戻ります。この操作は元に戻せません。</string>
+    <string name="settings_plugin_width_per_note">メモごとの幅</string>
+    <string name="settings_plugin_width_per_note_footnote">各メモは、メモのメニューの「メモの幅」で設定した幅をそれぞれ保ちます。オフにすると、どれか1つの幅を変えるまで各メモは今の幅のままで、変えるとすべてのメモがその幅になります。</string>
+    <string name="settings_plugin_width_per_note_reset_message">このデバイスのすべてのメモが同じ幅に戻ります。この操作は元に戻せません。</string>
     <string name="settings_plugin_reset">リセット</string>
     <string name="settings_plugin_reset_dialog_title">%1$sをリセットしますか？</string>
     <string name="settings_plugin_reset_failed">プラグインをリセットできませんでした。もう一度お試しください。</string>

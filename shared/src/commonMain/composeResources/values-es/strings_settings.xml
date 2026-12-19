@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Tareas en curso</string>
     <string name="settings_plugin_in_progress_todos_footnote">Mantén presionada la casilla de una tarea o haz clic derecho en ella para marcarla como en curso. Las tareas en curso muestran una casilla medio llena.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Todas las tareas marcadas en curso vuelven a estar sin empezar, en todos tus dispositivos. No se puede deshacer.</string>
+    <string name="settings_plugin_width_per_note">Ancho por nota</string>
+    <string name="settings_plugin_width_per_note_footnote">Cada nota mantiene su propio ancho, que ajustas en Ancho de la nota, en el menú de la nota. Si lo desactivas, las notas conservan su ancho hasta que cambies uno; entonces todas las notas usan ese ancho.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Todas las notas vuelven a tener el mismo ancho en este dispositivo. No se puede deshacer.</string>
     <string name="settings_plugin_reset">Restablecer</string>
     <string name="settings_plugin_reset_dialog_title">¿Restablecer %1$s?</string>
     <string name="settings_plugin_reset_failed">No se pudo restablecer el complemento. Inténtalo de nuevo.</string>

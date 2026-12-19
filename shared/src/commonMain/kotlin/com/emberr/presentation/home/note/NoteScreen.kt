@@ -92,6 +92,8 @@ import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
 import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
+import com.emberr.domain.notewidth.NoteWidthSaver
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetAction
@@ -118,6 +120,7 @@ import com.emberr.presentation.shared.editor.slash.SlashMenuList
 import com.emberr.presentation.shared.editor.slash.dateAndTimeSlashMenuSection
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuLabels
 import com.emberr.presentation.shared.editor.slash.matchesSlashQuery
+import com.emberr.ui.theme.LocalEnabledPlugins
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.PopupProperties
@@ -324,9 +327,16 @@ fun NoteScreen(
     val desktopNoteWidth by settingsManager.desktopNoteWidthFlow.collectAsState(
         initial = settingsManager.getDesktopNoteWidth()
     )
-    var noteWidthBeingDragged by remember { mutableStateOf<Float?>(null) }
-    LaunchedEffect(desktopNoteWidth) { noteWidthBeingDragged = null }
-    val shownNoteWidth = noteWidthBeingDragged ?: desktopNoteWidth
+    val ownNoteWidths by settingsManager.ownNoteWidthsFlow.collectAsState(
+        initial = settingsManager.getOwnNoteWidths()
+    )
+    val noteWidthSaver: NoteWidthSaver = org.koin.compose.koinInject()
+    val eachNoteHasOwnWidth = Plugin.WIDTH_PER_NOTE in LocalEnabledPlugins.current
+    val savedNoteWidth = ownNoteWidths[noteId] ?: desktopNoteWidth
+    var noteWidthBeingDragged by remember(noteId) { mutableStateOf<Float?>(null) }
+    // Drops the dragged width once the saved width has caught up, so the slider never jumps back
+    LaunchedEffect(savedNoteWidth) { noteWidthBeingDragged = null }
+    val shownNoteWidth = noteWidthBeingDragged ?: savedNoteWidth
     val usesNoteWidthSetting = customHeader == null && isDesktopPlatform
     val noteSidePadding =
         if (usesNoteWidthSetting) maxOf(extraBlockSidePadding, DesktopDragHandleGutter) else extraBlockSidePadding
@@ -813,7 +823,10 @@ fun NoteScreen(
                                         noteWidth = shownNoteWidth,
                                         onNoteWidthChange = { noteWidthBeingDragged = it },
                                         onNoteWidthChangeFinished = {
-                                            noteWidthBeingDragged?.let(settingsManager::saveDesktopNoteWidth)
+                                            val newNoteWidth = noteWidthBeingDragged
+                                            if (newNoteWidth != null) {
+                                                noteWidthSaver.save(noteId, newNoteWidth, eachNoteHasOwnWidth)
+                                            }
                                         },
                                         onSetAlignment = handleSetAlignment,
                                         onMoveToTrash = handleMoveToTrash,

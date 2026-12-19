@@ -146,6 +146,9 @@
     <string name="settings_plugin_in_progress_todos">Задачи в работе</string>
     <string name="settings_plugin_in_progress_todos_footnote">Удерживайте флажок задачи или нажмите на него правой кнопкой, чтобы отметить задачу как в работе. У задач в работе флажок заполнен наполовину.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Все задачи, отмеченные как в работе, снова станут не начатыми на всех ваших устройствах. Это нельзя отменить.</string>
+    <string name="settings_plugin_width_per_note">Ширина для каждой заметки</string>
+    <string name="settings_plugin_width_per_note_footnote">Каждая заметка сохраняет свою ширину, заданную в пункте «Ширина заметки» в меню заметки. Если это выключено, заметки сохраняют ширину, пока вы не измените её у одной из них. Тогда все заметки получат эту ширину.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Все заметки на этом устройстве снова получат одинаковую ширину. Это нельзя отменить.</string>
     <string name="settings_plugin_reset">Сбросить</string>
     <string name="settings_plugin_reset_dialog_title">Сбросить «%1$s»?</string>
     <string name="settings_plugin_reset_failed">Не удалось сбросить плагин. Попробуйте ещё раз.</string>

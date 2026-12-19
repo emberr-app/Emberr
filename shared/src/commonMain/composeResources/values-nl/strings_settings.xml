@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Taken in uitvoering</string>
     <string name="settings_plugin_in_progress_todos_footnote">Houd het vakje van een taak ingedrukt of klik er met de rechtermuisknop op om de taak als in uitvoering te markeren. Taken in uitvoering tonen een half gevuld vakje.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Alle taken die als in uitvoering zijn gemarkeerd, gaan op al je apparaten terug naar niet begonnen. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_plugin_width_per_note">Breedte per notitie</string>
+    <string name="settings_plugin_width_per_note_footnote">Elke notitie houdt haar eigen breedte, ingesteld via Notitiebreedte in het menu van de notitie. Staat dit uit, dan houden notities hun breedte tot je er één wijzigt; daarna gebruiken alle notities die breedte.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Alle notities krijgen op dit apparaat weer dezelfde breedte. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_plugin_reset">Resetten</string>
     <string name="settings_plugin_reset_dialog_title">%1$s resetten?</string>
     <string name="settings_plugin_reset_failed">Kon de plug-in niet resetten. Probeer het opnieuw.</string>

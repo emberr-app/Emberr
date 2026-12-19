@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Devam eden görevler</string>
     <string name="settings_plugin_in_progress_todos_footnote">Bir görevi devam ediyor olarak işaretlemek için onay kutusuna basılı tutun veya sağ tıklayın. Devam eden görevlerin kutusu yarıya kadar dolu görünür.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Devam ediyor olarak işaretlenen tüm görevler, tüm cihazlarınızda başlanmadı durumuna döner. Bu işlem geri alınamaz.</string>
+    <string name="settings_plugin_width_per_note">Not başına genişlik</string>
+    <string name="settings_plugin_width_per_note_footnote">Her not, notun menüsündeki Not genişliği ile ayarlanan kendi genişliğini korur. Bu kapalıyken notlar, birini değiştirene kadar genişliklerini korur; değiştirdiğinizde tüm notlar o genişliği kullanır.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Bu cihazdaki tüm notlar yeniden aynı genişliğe döner. Bu işlem geri alınamaz.</string>
     <string name="settings_plugin_reset">Sıfırla</string>
     <string name="settings_plugin_reset_dialog_title">%1$s sıfırlansın mı?</string>
     <string name="settings_plugin_reset_failed">Eklenti sıfırlanamadı. Tekrar deneyin.</string>

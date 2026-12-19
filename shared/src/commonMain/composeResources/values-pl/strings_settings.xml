@@ -146,6 +146,9 @@
     <string name="settings_plugin_in_progress_todos">Zadania w toku</string>
     <string name="settings_plugin_in_progress_todos_footnote">Przytrzymaj pole zadania lub kliknij je prawym przyciskiem, aby oznaczyć je jako w toku. Zadania w toku mają pole wypełnione do połowy.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Wszystkie zadania oznaczone jako w toku wrócą do stanu nierozpoczętych na wszystkich Twoich urządzeniach. Tego nie można cofnąć.</string>
+    <string name="settings_plugin_width_per_note">Szerokość dla każdej notatki</string>
+    <string name="settings_plugin_width_per_note_footnote">Każda notatka ma własną szerokość, ustawianą w menu notatki w opcji Szerokość notatki. Gdy to jest wyłączone, notatki zachowują swoją szerokość, dopóki nie zmienisz jednej z nich. Wtedy wszystkie notatki przyjmą tę szerokość.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Wszystkie notatki na tym urządzeniu wrócą do tej samej szerokości. Tego nie można cofnąć.</string>
     <string name="settings_plugin_reset">Resetuj</string>
     <string name="settings_plugin_reset_dialog_title">Zresetować „%1$s”?</string>
     <string name="settings_plugin_reset_failed">Nie udało się zresetować wtyczki. Spróbuj ponownie.</string>

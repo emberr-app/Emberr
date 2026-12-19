@@ -183,6 +183,17 @@ interface SettingsManager {
     fun getDesktopNoteWidth(): Float
     fun saveDesktopNoteWidth(width: Float)
 
+    /** The widths that single notes keep for themselves on Desktop, by note id. */
+    val ownNoteWidthsFlow: Flow<Map<String, Float>>
+    /** The widths that single notes keep for themselves right now, by note id. */
+    fun getOwnNoteWidths(): Map<String, Float>
+    /** Saves a width that only this note uses. */
+    fun saveOwnNoteWidth(noteId: String, width: Float)
+    /** Removes one note's own width, for a note that was deleted for good. */
+    fun removeOwnNoteWidth(noteId: String)
+    /** Removes every note's own width so all notes use the shared note width. */
+    fun clearOwnNoteWidths()
+
     val showScrollbarFlow: Flow<Boolean>
     fun isShowScrollbarEnabled(): Boolean
     fun saveShowScrollbar(enabled: Boolean)

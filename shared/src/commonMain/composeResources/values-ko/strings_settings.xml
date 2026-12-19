@@ -143,6 +143,9 @@
     <string name="settings_plugin_in_progress_todos">진행 중인 할 일</string>
     <string name="settings_plugin_in_progress_todos_footnote">할 일의 체크박스를 길게 누르거나 오른쪽 클릭하면 진행 중으로 표시할 수 있어요. 진행 중인 할 일은 반쯤 채워진 상자로 보여요.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">진행 중으로 표시한 모든 할 일이 모든 기기에서 시작 전으로 돌아가요. 되돌릴 수 없어요.</string>
+    <string name="settings_plugin_width_per_note">노트별 너비</string>
+    <string name="settings_plugin_width_per_note_footnote">노트마다 노트 메뉴의 노트 너비에서 정한 너비를 따로 유지해요. 끄면 노트 하나의 너비를 바꿀 때까지 각 노트가 지금 너비를 유지하고, 바꾸면 모든 노트가 그 너비를 써요.</string>
+    <string name="settings_plugin_width_per_note_reset_message">이 기기의 모든 노트가 같은 너비로 돌아가요. 되돌릴 수 없어요.</string>
     <string name="settings_plugin_reset">초기화</string>
     <string name="settings_plugin_reset_dialog_title">%1$s을(를) 초기화할까요?</string>
     <string name="settings_plugin_reset_failed">플러그인을 초기화하지 못했어요. 다시 시도해 주세요.</string>

@@ -144,6 +144,9 @@
     <string name="settings_plugin_in_progress_todos">Attività in corso</string>
     <string name="settings_plugin_in_progress_todos_footnote">Tieni premuta la casella di un'attività o fai clic destro su di essa per segnarla come in corso. Le attività in corso mostrano una casella piena a metà.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Tutte le attività segnate in corso tornano non iniziate, su tutti i tuoi dispositivi. L'operazione non può essere annullata.</string>
+    <string name="settings_plugin_width_per_note">Larghezza per nota</string>
+    <string name="settings_plugin_width_per_note_footnote">Ogni nota mantiene la sua larghezza, impostata da Larghezza nota nel menu della nota. Quando è disattivato, le note mantengono la loro larghezza finché non ne cambi una; da quel momento tutte le note usano quella larghezza.</string>
+    <string name="settings_plugin_width_per_note_reset_message">Tutte le note tornano alla stessa larghezza su questo dispositivo. L'operazione non può essere annullata.</string>
     <string name="settings_plugin_reset">Ripristina</string>
     <string name="settings_plugin_reset_dialog_title">Ripristinare %1$s?</string>
     <string name="settings_plugin_reset_failed">Impossibile ripristinare il plugin. Riprova.</string>

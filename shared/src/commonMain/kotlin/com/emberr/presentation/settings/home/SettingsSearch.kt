@@ -109,7 +109,7 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.EDITOR, Res.string.settings_automatic_links)
     addEntries(SettingsSection.HOME_AND_LAYOUT, Res.string.settings_daily_notes, Res.string.settings_daily_quote, Res.string.settings_group_overview)
     OverviewSection.entries.forEach { overviewSection -> addEntries(SettingsSection.HOME_AND_LAYOUT, overviewSection.titleResource) }
-    Plugin.entries.forEach { plugin -> addEntries(SettingsSection.PLUGINS, plugin.titleResource) }
+    Plugin.shownOnThisDevice().forEach { plugin -> addEntries(SettingsSection.PLUGINS, plugin.titleResource) }
     add(SettingsSearchEntry(Res.string.settings_self_host, SettingsSection.SYNC, Res.drawable.server))
     add(SettingsSearchEntry(Res.string.settings_group_lan_sync, SettingsSection.SYNC, Res.drawable.router2))
     if (isDebugBuild) addEntries(SettingsSection.SYNC, Res.string.settings_emberr_cloud)

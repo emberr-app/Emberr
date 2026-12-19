@@ -9,6 +9,7 @@ import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.canvas.EmbeddedCanvasCleaner
+import com.emberr.domain.notewidth.OwnNoteWidthCleaner
 import com.emberr.domain.movie.WatchlistCleaner
 import com.emberr.domain.database.DatabaseRowCleaner
 import com.emberr.domain.database.RepeatingTemplateRowCreator
@@ -63,6 +64,7 @@ class HomeViewModel(
     private val sampleNotesSeeder: SampleNotesSeeder,
     private val localMediaGarbageCollector: LocalMediaGarbageCollector,
     private val embeddedCanvasCleaner: EmbeddedCanvasCleaner,
+    private val ownNoteWidthCleaner: OwnNoteWidthCleaner,
     private val watchlistCleaner: WatchlistCleaner,
     private val databaseRowCleaner: DatabaseRowCleaner,
     private val repeatingTemplateRowCreator: RepeatingTemplateRowCreator,
@@ -505,6 +507,7 @@ class HomeViewModel(
         timeStartupStep("Unused media cleanup") { localMediaGarbageCollector.collectAndDeleteOrphanedMedia() }
         timeStartupStep("Removed canvas cleanup") { embeddedCanvasCleaner.deleteCanvasesOfRemovedBlocks() }
         timeStartupStep("Canvas view position cleanup") { embeddedCanvasCleaner.forgetViewPositionsOfDeletedCanvases() }
+        timeStartupStep("Note width cleanup") { ownNoteWidthCleaner.forgetWidthsOfDeletedNotes() }
         timeStartupStep("Removed watchlist cleanup") { watchlistCleaner.deleteWatchlistsOfRemovedBlocks() }
         timeStartupStep("Removed database row cleanup") { databaseRowCleaner.deleteRowsOfRemovedDatabases() }
         timeStartupStep("Pending AI model deletion") { com.emberr.domain.ai.models.cleanupPendingModelDeletions() }
