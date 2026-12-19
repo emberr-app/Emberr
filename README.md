@@ -1,4 +1,7 @@
-<img src=".github/assets/emberr_icon.png" width="128" alt="Emberr icon" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/emberr-logo-light.svg" />
+  <img src=".github/assets/emberr-logo-dark.svg" width="96" alt="Emberr logo" />
+</picture>
 
 # Emberr: Private Workspace
 
@@ -6,7 +9,10 @@ Emberr is a 100% open-source, offline-first, privacy-focused notes and productiv
 
 > **Beta:** Emberr is still in beta. Expect some rough edges and occasional bugs.
 
-<img src=".github/assets/screenshots.png" width="100%" alt="Emberr screenshots" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-preview-dark.png" />
+  <img src=".github/assets/readme-preview-light.png" width="100%" alt="Emberr on a laptop and a phone" />
+</picture>
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522com.emberr%2522%252C%2522url%2522%253A%2522https%253A%252F%252Femberr.app%252Fdownload%2522%252C%2522author%2522%253A%2522Emberr%2522%252C%2522name%2522%253A%2522Emberr%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522customLinkFilterRegex%255C%2522%253A%255C%2522Emberr-android%255C%255C%255C%255C.apk%2524%255C%2522%252C%255C%2522versionExtractWholePage%255C%2522%253Atrue%252C%255C%2522versionExtractionRegEx%255C%2522%253A%255C%2522Version%2520(%255C%255C%255C%255Cd%252B%255C%255C%255C%255C.%255C%255C%255C%255Cd%252B%255C%255C%255C%255C.%255C%255C%255C%255Cd%252B)%255C%2522%252C%255C%2522matchGroupToUse%255C%2522%253A%255C%25221%255C%2522%252C%255C%2522versionDetection%255C%2522%253Atrue%257D%2522%257D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" /></a>
 
