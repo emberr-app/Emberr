@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">np. Osobiste, Praca...</string>
     <string name="home_new_note">Nowa notatka</string>
     <string name="home_new_note_tooltip">Nowa notatka</string>
-    <string name="home_new_note_in_folder">Nowa notatka w: %1$s</string>
-    <string name="home_note_title_placeholder">Tytuł notatki...</string>
     <string name="home_templates">Szablony</string>
     <string name="home_switch_space">Zmień przestrzeń</string>
     <string name="home_toggle_sidebar">Przełącz pasek boczny</string>

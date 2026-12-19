@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">예: 개인, 업무...</string>
     <string name="home_new_note">새 노트</string>
     <string name="home_new_note_tooltip">새 노트</string>
-    <string name="home_new_note_in_folder">%1$s에 새 노트</string>
-    <string name="home_note_title_placeholder">노트 제목...</string>
     <string name="home_templates">템플릿</string>
     <string name="home_switch_space">스페이스 전환</string>
     <string name="home_toggle_sidebar">사이드바 열기/닫기</string>

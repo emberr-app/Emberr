@@ -1,3 +1,4 @@
+// The home view model: the notes and folders tree, sorting, selection, favorites and recents, and creating, renaming and trashing notes and folders.
 package com.emberr.presentation.home
 
 import androidx.lifecycle.ViewModel
@@ -520,18 +521,40 @@ class HomeViewModel(
         createFolderInParent(parentFolderId = _selectedFolderId.value, name = name, autoExpand = false)
     }
 
-    // Used by the sidebar tree's per-folder "+" action. autoExpand opens the parent so the new child is visible.
-    fun createFolderInParent(parentFolderId: String?, name: String, autoExpand: Boolean = true) {
-        if (autoExpand) parentFolderId?.let { fid -> updateExpandedFolderIds { it + fid } }
+    /** Creates a folder inside parentFolderId; autoExpand opens the parent so the new folder is visible. */
+    fun createFolderInParent(
+        parentFolderId: String?,
+        name: String,
+        autoExpand: Boolean = true,
+        folderId: String = UUID.randomUUID().toString()
+    ) {
+        if (autoExpand && parentFolderId != null) {
+            updateExpandedFolderIds { expandedIds -> expandedIds + parentFolderId }
+        }
         viewModelScope.launch(Dispatchers.IO) {
             repository.insertFolder(
                 FolderEntity(
-                    folderId = UUID.randomUUID().toString(),
+                    folderId = folderId,
                     name = name,
                     parentFolderId = parentFolderId,
                     createdAt = System.currentTimeMillis()
                 )
             )
+        }
+    }
+
+    /** Saves the name typed for a new folder in the selected folder: the first save creates it, later saves rename it. */
+    fun saveNewFolderNameInSelectedFolder(folderId: String, name: String) {
+        saveNewFolderName(folderId, name, parentFolderId = _selectedFolderId.value, autoExpandsParent = false)
+    }
+
+    /** Saves the name typed for a new folder: the first save creates the folder, later saves rename it. */
+    fun saveNewFolderName(folderId: String, name: String, parentFolderId: String?, autoExpandsParent: Boolean) {
+        val folderExists = _allFolders.value.any { it.folderId == folderId }
+        if (folderExists) {
+            renameFolder(folderId, name)
+        } else {
+            createFolderInParent(parentFolderId, name, autoExpand = autoExpandsParent, folderId = folderId)
         }
     }
 

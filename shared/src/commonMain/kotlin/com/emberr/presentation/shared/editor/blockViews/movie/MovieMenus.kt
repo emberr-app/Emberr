@@ -35,7 +35,9 @@ import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import emberr.shared.generated.resources.Res
@@ -52,6 +54,8 @@ import org.jetbrains.compose.resources.stringResource
 private val DesktopMenuMinWidth = 240.dp
 private val DesktopMenuMaxWidth = 300.dp
 private val MenuTextInset = 20.dp
+private val PhoneSectionLabelTopPadding = 8.dp
+private val PhoneSectionLabelBottomPadding = 10.dp
 private val SheetActionRowShape = RoundedCornerShape(12.dp)
 private val SheetActionRowSpacing = 2.dp
 private val SheetActionRowIconGap = 12.dp
@@ -278,18 +282,28 @@ private fun MovieSheetActionRow(
     }
 }
 
+/** A small faded title above a group of menu rows: the shared desktop menu heading, or the phone's own. */
 @Composable
 internal fun MovieMenuSectionLabel(text: String) {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuSectionHeading(text)
+        return
+    }
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-        modifier = Modifier.padding(start = MenuTextInset, end = MenuTextInset, top = 8.dp, bottom = if (isDesktopPlatform) 4.dp else 10.dp)
+        modifier = Modifier.padding(start = MenuTextInset, end = MenuTextInset, top = PhoneSectionLabelTopPadding, bottom = PhoneSectionLabelBottomPadding)
     )
 }
 
+/** A line between groups of menu rows: the shared desktop menu divider, or the phone's own. */
 @Composable
 internal fun MovieMenuDivider() {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuDivider()
+        return
+    }
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = MenuTextInset, vertical = 8.dp),
         thickness = 0.5.dp,

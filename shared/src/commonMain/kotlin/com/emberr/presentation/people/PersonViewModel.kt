@@ -1,3 +1,4 @@
+// One person's page: their details, birthday categories and the changes made to them.
 package com.emberr.presentation.people
 
 import androidx.lifecycle.ViewModel
@@ -48,10 +49,11 @@ class PersonViewModel(
     val categories: StateFlow<List<CategoryEntity>> = noteRepository.getAllCategories()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_LISTENING_AFTER_MILLIS), emptyList())
 
-    fun saveDetail(kind: PersonDetailKind, editedDetail: PersonDetailBlock?, label: String?, value: String) {
+    /** Updates editedDetail, or adds a new detail under newDetailId when there is none yet. */
+    fun saveDetail(kind: PersonDetailKind, editedDetail: PersonDetailBlock?, label: String?, value: String, newDetailId: String) {
         changeDetails(Res.string.people_could_not_save_detail) {
             if (editedDetail == null) {
-                peopleRepository.addDetail(personNoteId, kind, label, value)
+                peopleRepository.addDetail(personNoteId, kind, label, value, newDetailId)
             } else {
                 peopleRepository.updateDetail(personNoteId, editedDetail.copy(label = label, value = value))
             }

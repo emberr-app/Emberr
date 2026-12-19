@@ -1,3 +1,4 @@
+// The watchlist block's toolbar: view tabs, sorting, search and the add-title button.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -39,6 +40,7 @@ import com.emberr.domain.model.WatchlistViewSettings
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
 import com.emberr.presentation.shared.components.buttons.NewItemButtonColor
 import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.drag.ViewPillDragState
@@ -291,6 +293,7 @@ private fun WatchlistSortMenu(
     }
 }
 
+/** Shows one watchlist view's tab: tapping switches to it, and the active tab opens its menu to rename, duplicate or delete it. */
 @Composable
 private fun WatchlistViewTab(
     view: WatchlistViewSettings,
@@ -355,11 +358,21 @@ private fun WatchlistViewTab(
                 showsCloseButton = false,
                 anchor = { openLayer -> MovieMenuOption(label = stringResource(Res.string.movie_watchlist_rename), icon = Res.drawable.pen, onClick = openLayer) }
             ) { closeLayerAnd ->
-                WatchlistRenameViewPage(
-                    currentName = view.shownName(),
-                    onCancel = { closeLayerAnd { } },
-                    onRename = { name -> closeLayerAnd { closeAnd { onRename(name) } } }
-                )
+                if (isDesktopPlatform) {
+                    EmberrDesktopNameMenuContent(
+                        title = stringResource(Res.string.movie_watchlist_rename_view),
+                        initialName = view.shownName(),
+                        placeholder = stringResource(Res.string.movie_watchlist_view_name),
+                        onNameSave = onRename,
+                        onDone = { closeLayerAnd { closeAnd { } } }
+                    )
+                } else {
+                    WatchlistRenameViewPage(
+                        currentName = view.shownName(),
+                        onCancel = { closeLayerAnd { } },
+                        onRename = { name -> closeLayerAnd { closeAnd { onRename(name) } } }
+                    )
+                }
             }
             MovieMenuOption(label = stringResource(Res.string.movie_watchlist_duplicate), icon = Res.drawable.copy, onClick = { closeAnd(onDuplicate) })
             if (canDelete) {

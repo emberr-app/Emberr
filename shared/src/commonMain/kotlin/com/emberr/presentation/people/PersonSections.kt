@@ -1,3 +1,4 @@
+// The sections of a person's page: details with their pills, upcoming and past calendar items, and the shared card pieces.
 package com.emberr.presentation.people
 
 import androidx.compose.foundation.background
@@ -168,6 +169,7 @@ private fun CardEmptyLine(text: String) {
     )
 }
 
+/** Shows the person's details as cards, then pills for suggested kinds they don't have yet, and a pill for more kinds. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PersonDetailsSection(
@@ -176,7 +178,11 @@ internal fun PersonDetailsSection(
     editing: PersonDetailEditing,
     actions: PersonDetailActions
 ) {
-    val missingSuggestedKinds = suggestedDetailKinds.filter { kind -> details.none { it.kind == kind } }
+    val openPopupAnchor = editing.popup?.anchor
+    val missingSuggestedKinds = suggestedDetailKinds.filter { kind ->
+        val isEditorOpenOnPill = suggestionAnchor(kind) == openPopupAnchor
+        details.none { it.kind == kind } || isEditorOpenOnPill
+    }
     Column {
         PersonSectionHeader(title = stringResource(Res.string.people_details), count = details.size.takeIf { it > 0 })
         Column(verticalArrangement = Arrangement.spacedBy(DetailCardGap)) {

@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">जैसे निजी, काम...</string>
     <string name="home_new_note">नया नोट</string>
     <string name="home_new_note_tooltip">नया नोट</string>
-    <string name="home_new_note_in_folder">%1$s में नया नोट</string>
-    <string name="home_note_title_placeholder">नोट का शीर्षक...</string>
     <string name="home_templates">टेम्पलेट</string>
     <string name="home_switch_space">स्पेस बदलें</string>
     <string name="home_toggle_sidebar">साइडबार खोलें/बंद करें</string>

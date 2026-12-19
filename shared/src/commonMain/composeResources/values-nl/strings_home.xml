@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">bijv. Persoonlijk, Werk...</string>
     <string name="home_new_note">Nieuwe notitie</string>
     <string name="home_new_note_tooltip">Nieuwe notitie</string>
-    <string name="home_new_note_in_folder">Nieuwe notitie in %1$s</string>
-    <string name="home_note_title_placeholder">Titel van notitie...</string>
     <string name="home_templates">Sjablonen</string>
     <string name="home_switch_space">Wissel van ruimte</string>
     <string name="home_toggle_sidebar">Zijbalk tonen/verbergen</string>

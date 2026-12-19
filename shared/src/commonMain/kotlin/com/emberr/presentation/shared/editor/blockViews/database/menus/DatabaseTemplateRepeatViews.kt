@@ -139,10 +139,7 @@ internal fun DatabaseTemplateRepeatChoices(
         MinimalTimePickerDialog(
             initialTimestamp = LocalDateTime(repeat.startsOn, shownTime).toInstant(timeZone).toEpochMilliseconds(),
             onDismiss = { showsTimePicker = false },
-            onConfirm = { hour, minute ->
-                showsTimePicker = false
-                onRepeatChange(repeat.withTime(LocalTime(hour, minute), localNow()))
-            }
+            onConfirm = { hour, minute -> onRepeatChange(repeat.withTime(LocalTime(hour, minute), localNow())) }
         )
     }
 }

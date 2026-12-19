@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.colorpicker.ColorSwatchSize
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
+import com.emberr.presentation.shared.components.menus.LocalIsInsideDesktopMenu
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatch
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatchFlowRow
 import com.emberr.presentation.shared.components.colorpicker.EmberrCustomColorSwatchSavedOnPick
@@ -54,6 +56,8 @@ import org.jetbrains.compose.resources.stringResource
 private val ColorCirclesHeadingPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp)
 private val ColorCirclesCloseIconSize = 14.dp
 private val ColorCircleRowPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+private val MenuCircleRowPadding = PaddingValues(top = 8.dp)
+private val MenuLaterHeadingPadding = PaddingValues(top = 14.dp)
 
 internal enum class NoteColorKind { HIGHLIGHT, TEXT, BACKGROUND }
 
@@ -62,13 +66,14 @@ internal enum class NoteColorKind { HIGHLIGHT, TEXT, BACKGROUND }
 fun HighlightColorCircles(onColorChosen: (String) -> Unit, onClose: () -> Unit, onCustomColorChosen: (String) -> Unit = onColorChosen) {
     NoteColorCircleRow(
         kind = NoteColorKind.HIGHLIGHT,
+        padding = if (LocalIsInsideDesktopMenu.current) EmberrDesktopMenuFieldPadding else ColorCircleRowPadding,
         onColorNameChosen = { colorName -> onColorChosen(formatWithColor(HighlightFormatName, colorName)) },
         onClose = onClose,
         onCustomColorNameChosen = { colorHex -> onCustomColorChosen(formatWithColor(HighlightFormatName, colorHex)) }
     )
 }
 
-/** The text color and block background circles; onCustomColorChosen gets each custom color pick, so a menu can close on a circle but stay open while picking. */
+/** The text color and block background circles, evenly inset inside a desktop menu; onCustomColorChosen gets each custom color pick, so a menu can close on a circle but stay open while picking. */
 @Composable
 fun TextAndBackgroundColorCircles(
     onColorChosen: (String) -> Unit,
@@ -76,17 +81,24 @@ fun TextAndBackgroundColorCircles(
     showsBlockBackground: Boolean = true,
     onCustomColorChosen: (String) -> Unit = onColorChosen
 ) {
-    Column(modifier = Modifier.width(IntrinsicSize.Max)) {
-        ColorSectionHeading(stringResource(Res.string.editor_text_color), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize, onClose = onClose)
+    val isInsideDesktopMenu = LocalIsInsideDesktopMenu.current
+    val outerPadding = if (isInsideDesktopMenu) EmberrDesktopMenuFieldPadding else PaddingValues(0.dp)
+    val firstHeadingPadding = if (isInsideDesktopMenu) PaddingValues(0.dp) else ColorCirclesHeadingPadding
+    val laterHeadingPadding = if (isInsideDesktopMenu) MenuLaterHeadingPadding else ColorCirclesHeadingPadding
+    val rowPadding = if (isInsideDesktopMenu) MenuCircleRowPadding else ColorCircleRowPadding
+    Column(modifier = Modifier.width(IntrinsicSize.Max).padding(outerPadding)) {
+        ColorSectionHeading(stringResource(Res.string.editor_text_color), firstHeadingPadding, ColorCirclesCloseIconSize, onClose = onClose)
         NoteColorCircleRow(
             kind = NoteColorKind.TEXT,
+            padding = rowPadding,
             onColorNameChosen = { colorName -> onColorChosen(formatWithColor(TextColorFormatName, colorName)) },
             onCustomColorNameChosen = { colorHex -> onCustomColorChosen(formatWithColor(TextColorFormatName, colorHex)) }
         )
         if (showsBlockBackground) {
-            ColorSectionHeading(stringResource(Res.string.editor_block_background), ColorCirclesHeadingPadding, ColorCirclesCloseIconSize)
+            ColorSectionHeading(stringResource(Res.string.editor_block_background), laterHeadingPadding, ColorCirclesCloseIconSize)
             NoteColorCircleRow(
                 kind = NoteColorKind.BACKGROUND,
+                padding = rowPadding,
                 onColorNameChosen = { colorName -> onColorChosen(formatWithColor(BackgroundFormatName, colorName)) },
                 onCustomColorNameChosen = { colorHex -> onCustomColorChosen(formatWithColor(BackgroundFormatName, colorHex)) }
             )
@@ -126,7 +138,8 @@ internal fun NoteColorCircleRow(
     kind: NoteColorKind,
     onColorNameChosen: (String?) -> Unit,
     onClose: (() -> Unit)? = null,
-    onCustomColorNameChosen: (String) -> Unit = onColorNameChosen
+    onCustomColorNameChosen: (String) -> Unit = onColorNameChosen,
+    padding: PaddingValues = ColorCircleRowPadding
 ) {
     val isDarkTheme = LocalAppIsDark.current
     val noteBackgroundColor = MaterialTheme.colorScheme.background
@@ -139,7 +152,7 @@ internal fun NoteColorCircleRow(
     val noColorCircleCount = 1
     val customColorCircleCount = 1
     val circleCount = closeButtonCount + noColorCircleCount + HighlightColor.suggestedColors.size + customColorCircleCount
-    EmberrColorSwatchFlowRow(circleCount = circleCount, modifier = Modifier.padding(ColorCircleRowPadding)) {
+    EmberrColorSwatchFlowRow(circleCount = circleCount, modifier = Modifier.padding(padding)) {
         if (onClose != null) CloseColorsButton(onClose)
         EmberrColorSwatch(color = null, label = noColorLabelOf(kind), isSelected = false, onClick = { onColorNameChosen(null) })
         HighlightColor.suggestedColors.forEach { highlightColor ->

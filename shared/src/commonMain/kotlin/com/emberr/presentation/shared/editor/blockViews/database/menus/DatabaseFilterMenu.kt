@@ -1,23 +1,16 @@
 // The database Filter menu: the active view's filters, each in its own editor, and the option to add one.
 package com.emberr.presentation.shared.editor.blockViews.database.menus
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.activeView
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
-import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseFilterEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuRowInset
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
@@ -28,9 +21,6 @@ import emberr.shared.generated.resources.database_add_filter
 import emberr.shared.generated.resources.database_filter
 import emberr.shared.generated.resources.database_filter_by
 import org.jetbrains.compose.resources.stringResource
-
-private val FilterDividerVerticalPadding = 8.dp
-private const val FilterDividerAlpha = 0.15f
 
 /** Shows the Filter menu: a column list to start the first filter, or the active view's filters with Add filter. */
 @Composable
@@ -56,10 +46,7 @@ internal fun DatabaseFilterMenu(
             view.filters.forEachIndexed { index, filter ->
                 key(filter.id) {
                     if (index > 0) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = DatabaseMenuRowInset, vertical = FilterDividerVerticalPadding),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = FilterDividerAlpha).orHighContrastLine()
-                        )
+                        DatabaseMenuSectionDivider()
                     }
                     DatabaseMenuSectionLabel(text = block.displayLabelOf(filter.target))
                     DatabaseFilterEditor(

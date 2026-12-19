@@ -1,3 +1,4 @@
+// The desktop canvas controls drawn over the canvas: options and zoom buttons, back button, title, tool cards and toolbar.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -73,6 +74,7 @@ internal fun BoxScope.CanvasDesktopLayer(
                 showMoveToTrashOption = !isEmbedded,
                 isFavorite = isFavorite,
                 loadCurrentTitle = { viewModel.currentTitle() },
+                onTitleSave = { newTitle -> viewModel.saveCanvasTitle(newTitle) },
                 onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
                 onToggleFavorite = { viewModel.toggleFavorite() },
                 onOpenAsStickyNote = { StickyNoteWindowBus.open(noteId) },

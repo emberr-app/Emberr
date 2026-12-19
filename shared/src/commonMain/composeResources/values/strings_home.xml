@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">e.g. Personal, Work...</string>
     <string name="home_new_note">New Note</string>
     <string name="home_new_note_tooltip">New note</string>
-    <string name="home_new_note_in_folder">New Note in %1$s</string>
-    <string name="home_note_title_placeholder">Note title...</string>
     <string name="home_templates">Templates</string>
     <string name="home_switch_space">Switch space</string>
     <string name="home_toggle_sidebar">Toggle sidebar</string>

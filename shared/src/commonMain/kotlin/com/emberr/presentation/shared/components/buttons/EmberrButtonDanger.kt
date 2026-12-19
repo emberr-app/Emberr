@@ -1,3 +1,4 @@
+// The app's red button for actions that delete or remove.
 package com.emberr.presentation.shared.components.buttons
 
 import androidx.compose.foundation.layout.height
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 
+/** The red button for delete and remove actions, with one line of text that shrinks to fit. */
 @Composable
 fun EmberrButtonDanger(
     text: String,

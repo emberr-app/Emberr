@@ -1,3 +1,4 @@
+// Menus for picking a note, canvas or database to link, on desktop and inside the phone toolbar.
 package com.emberr.presentation.shared.editor.links
 
 import androidx.compose.foundation.background
@@ -45,6 +46,8 @@ import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.controls.emberrControlContainerColor
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.controls.EmberrTextField
+import com.emberr.presentation.shared.components.controls.CompactTextFieldHeight
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import dev.chrisbanes.haze.HazeState
@@ -78,7 +81,7 @@ import org.jetbrains.compose.resources.stringResource
 private val LinkPanelHeight = 300.dp
 
 private val DesktopLinkListMaxHeight = 280.dp
-private val DesktopLinkBackButtonSize = 56.dp
+private val DesktopLinkBackButtonSize = CompactTextFieldHeight
 private val DesktopLinkBackButtonShape = RoundedCornerShape(12.dp)
 
 private val LinkSearchBarPadding = 8.dp
@@ -288,6 +291,7 @@ fun DatabaseLinkMenuContent(
     )
 }
 
+/** Shows a search field above a list of links: a floating search bar on phones, a menu field with arrow keys on desktop. */
 @Composable
 private fun SearchableLinkList(
     query: String,
@@ -340,12 +344,13 @@ private fun SearchableLinkList(
     } else {
         var selectedIndex by remember(query) { mutableIntStateOf(0) }
         val searchFocusRequester = remember { FocusRequester() }
+        // Puts the cursor in the search field when the menu asks for it.
         LaunchedEffect(autoFocusSearch) {
             if (autoFocusSearch) searchFocusRequester.requestFocus()
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(EmberrDesktopMenuFieldPadding),
             horizontalArrangement = Arrangement.spacedBy(LinkSearchBarPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.people.CalendarItemsWithPerson
 import com.emberr.domain.people.PersonWithDetails
@@ -137,6 +138,8 @@ import com.emberr.presentation.LocalFileOpener
 import com.emberr.presentation.LocalNoteOpener
 import com.emberr.presentation.LocalPhotoTaker
 import com.emberr.presentation.shared.icons.CategorizedEmojiPicker
+import com.emberr.presentation.shared.icons.DesktopEmojiPickerHeight
+import com.emberr.presentation.shared.icons.DesktopEmojiPickerWidth
 import com.emberr.presentation.shared.icons.EmojiPickerSheetContent
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.dialogs.desktopDialogSize
@@ -519,6 +522,7 @@ private fun PersonCalendarItemSections(page: PersonPage) {
     )
 }
 
+/** The large avatar at the top of a person's page, with the desktop emoji menu that changes it. */
 @Composable
 private fun PersonHeroAvatar(page: PersonPage, size: Dp) {
     val glow = personGlowColors(page.personNoteId)
@@ -557,7 +561,7 @@ private fun PersonHeroAvatar(page: PersonPage, size: Dp) {
         }
         if (isDesktopPlatform) {
             EmberrDesktopMenu(expanded = page.showsIconPicker, onDismissRequest = { page.onShowsIconPickerChange(false) }) {
-                Box(modifier = Modifier.size(width = 340.dp, height = 380.dp).padding(horizontal = 8.dp, vertical = 6.dp)) {
+                Box(modifier = Modifier.size(width = DesktopEmojiPickerWidth, height = DesktopEmojiPickerHeight).padding(EmberrDesktopMenuFieldPadding)) {
                     CategorizedEmojiPicker(
                         onEmojiSelected = { emoji ->
                             page.onIconChange(emoji)

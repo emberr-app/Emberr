@@ -79,6 +79,7 @@ import com.emberr.presentation.shared.components.drag.GestureCoordinates
 import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.drag.scrollWhenPointerNearEdges
 import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
 import com.emberr.presentation.shared.components.menus.MenuAtTap
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
@@ -972,13 +973,39 @@ private fun DatabaseAddGroupButton(
         }
 
         DatabaseMenu(expanded = showMenu, title = stringResource(Res.string.database_new_group), onDismiss = { showMenu = false }, showsCloseButton = false) { closeAnd ->
-            DatabaseNewGroupPage(
-                existingNames = existingNames,
-                onCancel = { closeAnd { } },
-                onAdd = { name -> closeAnd { onAdd(name) } }
-            )
+            if (isDesktopPlatform) {
+                DesktopNewGroupContent(existingNames = existingNames, onAdd = onAdd, onDone = { closeAnd { } })
+            } else {
+                DatabaseNewGroupPage(
+                    existingNames = existingNames,
+                    onCancel = { closeAnd { } },
+                    onAdd = { name -> closeAnd { onAdd(name) } }
+                )
+            }
         }
     }
+}
+
+/** Shows the desktop new group form with no buttons: the group is added when the menu closes, unless the name is blank or taken. */
+@Composable
+private fun DesktopNewGroupContent(existingNames: List<String>, onAdd: (String) -> Unit, onDone: () -> Unit) {
+    val nameTakenMessage = stringResource(Res.string.database_group_name_taken)
+
+    EmberrDesktopNameMenuContent(
+        title = stringResource(Res.string.database_new_group),
+        initialName = "",
+        placeholder = stringResource(Res.string.database_group_name),
+        onNameSave = { name ->
+            val cleanedName = cleanPropertyTagName(name)
+            if (cleanedName.isNotEmpty()) onAdd(cleanedName)
+        },
+        onDone = onDone,
+        savesWhileTyping = false,
+        problemWith = { name ->
+            val cleanedName = cleanPropertyTagName(name)
+            if (existingNames.any { it.equals(cleanedName, ignoreCase = true) }) nameTakenMessage else null
+        }
+    )
 }
 
 /** Shows the name field for a new group, warning when the name is taken, and adds it on Add or Enter. */

@@ -57,6 +57,7 @@ import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.people.shownPersonName
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
@@ -441,8 +442,13 @@ private fun LazyListScope.remindersByDay(
     }
 }
 
+/** The line above the menu's actions: the shared desktop menu divider, or the phone's own. */
 @Composable
 private fun InboxMenuDivider() {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuDivider()
+        return
+    }
     HorizontalDivider(
         modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp),
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f).orHighContrastLine()

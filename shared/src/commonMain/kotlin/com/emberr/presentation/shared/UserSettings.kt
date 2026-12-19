@@ -1,17 +1,13 @@
+// The account menu that opens People, Properties, Settings and Trash: a desktop menu or a phone menu.
 package com.emberr.presentation.shared
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
@@ -30,6 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val MenuWidth = 220.dp
 
+/** Shows the account menu as a desktop menu or a phone menu, depending on the platform. */
 @Composable
 fun UserSettings(
     mobileMenuAnchor: MobileMenuAnchor,
@@ -43,7 +40,8 @@ fun UserSettings(
     if (isDesktopPlatform) {
         EmberrDesktopMenu(
             expanded = expanded,
-            onDismissRequest = onDismiss
+            onDismissRequest = onDismiss,
+            modifier = Modifier.width(MenuWidth)
         ) {
             UserSettingsDesktopMenu(
                 onDismiss = onDismiss,
@@ -66,7 +64,7 @@ fun UserSettings(
     }
 }
 
-// Desktop Popup Menu
+/** Shows the account menu's rows inside the desktop menu. */
 @Composable
 private fun UserSettingsDesktopMenu(
     onDismiss: () -> Unit,
@@ -75,76 +73,41 @@ private fun UserSettingsDesktopMenu(
     onNavigateToProperties: () -> Unit,
     onNavigateToTrash: () -> Unit,
 ) {
-    Column(modifier = Modifier.width(MenuWidth).padding(vertical = 4.dp)) {
-
-        UserSettingsMenuRow(
-            text = stringResource(Res.string.people_title),
-            icon = painterResource(Res.drawable.people2),
-            onClick = {
-                onDismiss()
-                onNavigateToPeople()
-            }
-        )
-
-        UserSettingsMenuRow(
-            text = stringResource(Res.string.properties_title),
-            icon = painterResource(Res.drawable.sliders_horizontal),
-            onClick = {
-                onDismiss()
-                onNavigateToProperties()
-            }
-        )
-
-        UserSettingsMenuRow(
-            text = stringResource(Res.string.settings_title),
-            icon = painterResource(Res.drawable.cog),
-            onClick = {
-                onDismiss()
-                onNavigateToSettings()
-            }
-        )
-
-        UserSettingsMenuRow(
-            text = stringResource(Res.string.trash_title),
-            icon = painterResource(Res.drawable.trash),
-            onClick = {
-                onDismiss()
-                onNavigateToTrash()
-            }
-        )
-    }
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.people_title),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.people2)) },
+        onClick = {
+            onDismiss()
+            onNavigateToPeople()
+        }
+    )
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.properties_title),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.sliders_horizontal)) },
+        onClick = {
+            onDismiss()
+            onNavigateToProperties()
+        }
+    )
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.settings_title),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.cog)) },
+        onClick = {
+            onDismiss()
+            onNavigateToSettings()
+        }
+    )
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.trash_title),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.trash)) },
+        onClick = {
+            onDismiss()
+            onNavigateToTrash()
+        }
+    )
 }
 
-@Composable
-private fun UserSettingsMenuRow(
-    text: String,
-    icon: Painter,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
+/** Shows the account menu's rows as a phone menu at the anchor. */
 @Composable
 private fun UserSettingsMobileMenu(
     anchor: MobileMenuAnchor,
@@ -190,4 +153,3 @@ private fun UserSettingsMobileMenu(
         )
     }
 }
-

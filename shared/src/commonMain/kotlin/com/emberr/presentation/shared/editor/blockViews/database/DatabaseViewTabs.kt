@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.layout.horizontalScrollFromBackAndForwardButtons
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
@@ -285,10 +286,12 @@ private fun DatabaseViewTab(
                         DatabaseMenuOption(label = stringResource(Res.string.database_rename), icon = { DatabaseOptionIcon(Res.drawable.pen) }, onClick = openLayer)
                     }
                 ) { closeLayerAnd ->
-                    DatabaseRenameViewPage(
-                        currentName = viewName,
-                        onCancel = { closeLayerAnd { } },
-                        onRename = { name -> closeLayerAnd { closeAnd { editor.renameView(block.id, view.id, name) } } }
+                    EmberrDesktopNameMenuContent(
+                        title = stringResource(Res.string.database_rename_view),
+                        initialName = viewName,
+                        placeholder = stringResource(Res.string.database_view_name),
+                        onNameSave = { name -> editor.renameView(block.id, view.id, name) },
+                        onDone = { closeLayerAnd { closeAnd { } } }
                     )
                 }
             } else {

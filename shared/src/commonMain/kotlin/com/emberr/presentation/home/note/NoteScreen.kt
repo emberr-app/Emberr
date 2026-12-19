@@ -100,6 +100,7 @@ import com.emberr.presentation.shared.icons.DesktopIconMenuWidth
 import com.emberr.presentation.shared.icons.DesktopIconOptionsContent
 import com.emberr.presentation.shared.icons.PhoneIconOptionsSheet
 import com.emberr.presentation.shared.components.menus.DesktopSubmenuItem
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.SquareFrameMenuIconSize
@@ -209,6 +210,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val WordCountPillShape = RoundedCornerShape(20.dp)
+private val NoteOptionsMenuWidth = 240.dp
 
 private object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}
@@ -1343,6 +1345,7 @@ private fun EditingTemplatePill(hazeState: HazeState?, modifier: Modifier = Modi
 }
 
 // Options menus (BottomSheet & Desktop Popup)
+/** Shows the note's ⋯ menu rows on desktop: icon, cover, export, sticky note and the other note actions. */
 @Composable
 fun NoteOptionsDesktopMenu(
     isFavorite: Boolean,
@@ -1374,7 +1377,7 @@ fun NoteOptionsDesktopMenu(
     showStickyNoteOption: Boolean = true,
     onOpenAsStickyNote: () -> Unit = {}
 ) {
-    Column(modifier = Modifier.width(240.dp).padding(vertical = 4.dp)) {
+    Column(modifier = Modifier.width(NoteOptionsMenuWidth)) {
         DesktopSubmenuItem(painterResource(Res.drawable.ghost_smile), stringResource(Res.string.note_choose_icon), menuWidth = DesktopIconMenuWidth) {
             DesktopIconOptionsContent(
                 noteIcon = noteIcon,
@@ -1394,7 +1397,7 @@ fun NoteOptionsDesktopMenu(
                 coverLinkFetch = coverLinkFetch,
                 onCoverLinkSubmitted = onCoverLinkSubmitted,
                 onCoverLinkApplied = onDismiss,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)
             )
             EmberrDesktopMenuOption(
                 label = stringResource(Res.string.note_upload_cover),

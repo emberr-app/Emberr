@@ -14,8 +14,6 @@
     <string name="home_folder_name_placeholder">Например, Личное, Работа...</string>
     <string name="home_new_note">Новая заметка</string>
     <string name="home_new_note_tooltip">Новая заметка</string>
-    <string name="home_new_note_in_folder">Новая заметка в «%1$s»</string>
-    <string name="home_note_title_placeholder">Название заметки...</string>
     <string name="home_templates">Шаблоны</string>
     <string name="home_switch_space">Сменить пространство</string>
     <string name="home_toggle_sidebar">Показать или скрыть боковую панель</string>

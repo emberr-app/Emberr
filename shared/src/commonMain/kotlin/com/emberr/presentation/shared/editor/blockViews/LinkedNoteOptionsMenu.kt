@@ -1,3 +1,4 @@
+// Options for a linked note preview: the desktop menu and the floating phone card with switches for icon and cover image.
 package com.emberr.presentation.shared.editor.blockViews
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,10 +26,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.emberr.domain.model.LinkedNoteBlock
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import emberr.shared.generated.resources.editor_show_cover_image_sentence_case
 import emberr.shared.generated.resources.editor_show_icon
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+/** Shows the desktop menu with switches for the linked note preview's icon and cover image. */
 @Composable
 fun LinkedNoteOptionsMenu(
     expanded: Boolean,
@@ -37,48 +39,26 @@ fun LinkedNoteOptionsMenu(
     block: LinkedNoteBlock,
     onUpdateOptions: (showIcon: Boolean, showCoverImage: Boolean) -> Unit
 ) {
-    val content: @Composable () -> Unit = {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(Res.string.editor_show_icon),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Switch(
-                checked = block.showIcon,
-                onCheckedChange = { showIcon -> onUpdateOptions(showIcon, block.showCoverImage) }
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(Res.string.editor_show_cover_image_sentence_case),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Switch(
-                checked = block.showCoverImage,
-                onCheckedChange = { showCover -> onUpdateOptions(block.showIcon, showCover) }
-            )
-        }
-    }
     EmberrDesktopMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
         modifier = Modifier.width(260.dp)
     ) {
-        content()
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.editor_show_icon),
+            onClick = { onUpdateOptions(!block.showIcon, block.showCoverImage) },
+            trailing = { EmberrSwitch(isOn = block.showIcon) }
+        )
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.editor_show_cover_image_sentence_case),
+            onClick = { onUpdateOptions(block.showIcon, !block.showCoverImage) },
+            trailing = { EmberrSwitch(isOn = block.showCoverImage) }
+        )
     }
 }
 
+/** Shows the floating card with the linked note preview switches above the phone keyboard toolbar. */
 @Composable
 fun FloatingLinkedNotePreviewOptions(
     block: LinkedNoteBlock,
@@ -111,6 +91,7 @@ fun FloatingLinkedNotePreviewOptions(
     }
 }
 
+/** Shows one switch row in the floating linked note card. */
 @Composable
 private fun LinkedNotePreviewSwitchRow(label: String, isOn: Boolean, onClick: () -> Unit) {
     Row(

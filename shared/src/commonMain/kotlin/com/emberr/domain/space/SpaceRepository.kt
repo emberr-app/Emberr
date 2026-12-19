@@ -1,3 +1,4 @@
+// Reads and changes spaces: creating, renaming, reordering and deleting them, and keeping the active space valid.
 package com.emberr.domain.space
 
 import com.emberr.data.local.room.dao.SpaceDao
@@ -47,12 +48,12 @@ class SpaceRepository(
         }
     }
 
-    suspend fun createSpace(displayName: String): String {
+    /** Creates a space with the given name, last in the space order, and returns its id. */
+    suspend fun createSpace(displayName: String, newSpaceId: String = UUID.randomUUID().toString()): String {
         val cleanedName = displayName.trim()
         require(cleanedName.isNotEmpty()) { "A space needs a name." }
 
         val now = System.currentTimeMillis()
-        val newSpaceId = UUID.randomUUID().toString()
         spaceDao.insertOrUpdateSpace(
             SpaceEntity(
                 spaceId = newSpaceId,

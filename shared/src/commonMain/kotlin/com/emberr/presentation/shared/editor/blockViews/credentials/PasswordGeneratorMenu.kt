@@ -1,3 +1,4 @@
+// The password generator for a credentials block: length, character sets, minimum counts and look-alike characters, in a desktop menu or a phone sheet.
 package com.emberr.presentation.shared.editor.blockViews.credentials
 
 import androidx.compose.foundation.background
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +40,7 @@ import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.controls.EmberrSwitch
 import com.emberr.presentation.shared.components.controls.LocalSitsOnCard
 import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
@@ -66,8 +69,7 @@ import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
 private val DesktopMenuWidth = 300.dp
-private val DesktopContentPadding = 14.dp
-private val SheetContentPadding = 20.dp
+private val SheetContentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp)
 private val ChipHeight = 40.dp
 private val SectionGap = 28.dp
 private val ButtonTopGap = 12.dp
@@ -138,6 +140,7 @@ internal fun PasswordGeneratorMenu(
     }
 }
 
+/** The generator's controls: the password with a regenerate button, the length slider, character set chips, counts and the Use password button. */
 @Composable
 private fun PasswordGeneratorContent(
     options: PasswordGeneratorOptions,
@@ -148,8 +151,9 @@ private fun PasswordGeneratorContent(
     onUse: () -> Unit,
     onCancel: (() -> Unit)?
 ) {
-    val contentPadding = if (isDesktopPlatform) DesktopContentPadding else SheetContentPadding
+    val contentPadding = if (isDesktopPlatform) EmberrDesktopMenuFieldPadding else SheetContentPadding
 
+    /** Turns a character set on or off, keeping at least one set on. */
     fun toggleSet(isOn: Boolean, change: (Boolean) -> PasswordGeneratorOptions) {
         if (isOn && options.enabledCharacterSetCount == 1) return
         onOptionsChange(change(!isOn), true)
@@ -157,12 +161,7 @@ private fun PasswordGeneratorContent(
 
     CompositionLocalProvider(LocalSitsOnCard provides false) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(
-                start = contentPadding,
-                end = contentPadding,
-                top = 12.dp,
-                bottom = if (isDesktopPlatform) 8.dp else 0.dp
-            )
+            modifier = Modifier.fillMaxWidth().padding(contentPadding)
         ) {
             Row(
                 modifier = Modifier

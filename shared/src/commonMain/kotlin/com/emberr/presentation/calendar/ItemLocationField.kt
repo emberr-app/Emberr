@@ -1,3 +1,4 @@
+// The event location field: typed text, map links, and the place search menu on desktop or sheet on phone.
 package com.emberr.presentation.calendar
 
 import androidx.compose.foundation.background
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -60,7 +62,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.location.CalendarLocationSuggestions
 import com.emberr.domain.location.LocationChoice
@@ -70,6 +71,10 @@ import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.controls.EmberrTextField
@@ -115,8 +120,10 @@ private val PhoneResultsMinHeight = 280.dp
 private val PhoneResultsMaxHeight = 460.dp
 private val PhoneSearchFieldSpace = 78.dp
 private val ResultRowShape = RoundedCornerShape(8.dp)
+private val PhoneResultRowPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
 private val SkeletonLineShape = RoundedCornerShape(4.dp)
 
+/** The location row: a text field that also reads pasted map links, with a place search button when online search is on. */
 @Composable
 internal fun ItemLocationField(
     value: String,
@@ -130,6 +137,7 @@ internal fun ItemLocationField(
     var isSearchOpen by remember { mutableStateOf(false) }
     var typedText by remember { mutableStateOf<String?>(null) }
 
+    // After typing pauses, turns a pasted map link into a place with its name and coordinates.
     LaunchedEffect(typedText) {
         val text = typedText ?: return@LaunchedEffect
         if (MapLinkReader.read(text) == null) return@LaunchedEffect
@@ -137,6 +145,7 @@ internal fun ItemLocationField(
         locationSuggestions.choiceFromMapLink(text)?.let { choice -> latestOnChoicePicked(choice.text, choice.coordinates) }
     }
 
+    /** Closes the phone search and saves the picked place. */
     fun pick(choice: LocationChoice) {
         isSearchOpen = false
         latestOnChoicePicked(choice.text, choice.coordinates)
@@ -190,6 +199,7 @@ internal fun ItemLocationField(
     }
 }
 
+/** The small search icon at the end of the field that opens the place search. */
 @Composable
 private fun LocationSearchButton(onClick: () -> Unit) {
     val label = stringResource(Res.string.calendar_search_places)
@@ -207,6 +217,7 @@ private fun LocationSearchButton(onClick: () -> Unit) {
     }
 }
 
+/** What the place search shows: the choices, whether it is loading, and whether online results came back or failed. */
 @Stable
 internal class LocationSearchState {
     var choices by mutableStateOf<List<LocationChoice>?>(null)
@@ -215,9 +226,11 @@ internal class LocationSearchState {
     var couldNotSearchOnline by mutableStateOf(false)
 }
 
+/** Searches recent places, and online places for longer queries after typing pauses, as the query changes. */
 @Composable
 private fun rememberLocationSearch(query: String, locationSuggestions: CalendarLocationSuggestions): LocationSearchState {
     val state = remember { LocationSearchState() }
+    // Reruns the search for each new query, cancelling the one still waiting or loading.
     LaunchedEffect(query) {
         val trimmedQuery = query.trim()
         if (trimmedQuery.length < SHORTEST_ONLINE_PLACE_SEARCH) {
@@ -241,6 +254,7 @@ private fun rememberLocationSearch(query: String, locationSuggestions: CalendarL
     return state
 }
 
+/** The desktop place search menu: a search field with arrow-key and Enter picking, above a fixed-height results list. */
 @Composable
 private fun DesktopLocationSearch(
     locationSuggestions: CalendarLocationSuggestions,
@@ -253,15 +267,18 @@ private fun DesktopLocationSearch(
     val searchState = rememberLocationSearch(query, locationSuggestions)
     val visibleChoices = if (searchState.isLoading) emptyList() else searchState.choices.orEmpty()
 
+    // Puts the cursor in the search field when the menu opens.
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    // Moves the keyboard highlight back to the first result whenever the results change.
     LaunchedEffect(searchState.choices) { highlightedIndex = 0 }
 
-    Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
+    Column {
         EmberrTextField(
             value = query,
             onValueChange = { query = it },
             placeholder = stringResource(Res.string.calendar_search_places_placeholder),
             modifier = Modifier
+                .padding(EmberrDesktopMenuFieldPadding)
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
                 .onPreviewKeyEvent { event ->
@@ -289,7 +306,6 @@ private fun DesktopLocationSearch(
                     }
                 }
         )
-        Spacer(modifier = Modifier.height(6.dp))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -302,13 +318,13 @@ private fun DesktopLocationSearch(
                 searchState = searchState,
                 highlightedIndex = highlightedIndex,
                 onHighlight = { highlightedIndex = it },
-                onPick = onPick,
-                rowVerticalPadding = 6.dp
+                onPick = onPick
             )
         }
     }
 }
 
+/** The phone place search sheet: results above a search field that sits over the keyboard. */
 @Composable
 private fun PhoneLocationSearchSheet(
     expanded: Boolean,
@@ -331,9 +347,11 @@ private fun PhoneLocationSearchSheet(
         val searchState = rememberLocationSearch(query, locationSuggestions)
         var hasPicked by remember { mutableStateOf(false) }
 
+        /** Picks the place once, after hiding the keyboard, so the sheet closes without jumping. */
         fun pickAfterKeyboardCloses(choice: LocationChoice) {
             if (hasPicked) return
             hasPicked = true
+            // Waits briefly for the keyboard to finish closing, then closes the sheet and picks.
             coroutineScope.launch {
                 focusManager.clearFocus()
                 keyboardController?.hide()
@@ -371,8 +389,7 @@ private fun PhoneLocationSearchSheet(
                     searchState = searchState,
                     highlightedIndex = -1,
                     onHighlight = {},
-                    onPick = ::pickAfterKeyboardCloses,
-                    rowVerticalPadding = 12.dp
+                    onPick = ::pickAfterKeyboardCloses
                 )
             }
             EmberrSearchTextField(
@@ -392,14 +409,14 @@ private fun PhoneLocationSearchSheet(
     }
 }
 
+/** The results area: loading rows, a message when there is nothing, or the titled list of places. */
 @Composable
 internal fun LocationSearchResults(
     query: String,
     searchState: LocationSearchState,
     highlightedIndex: Int,
     onHighlight: (Int) -> Unit,
-    onPick: (LocationChoice) -> Unit,
-    rowVerticalPadding: Dp
+    onPick: (LocationChoice) -> Unit
 ) {
     val trimmedQuery = query.trim()
     val isOnlineSearch = trimmedQuery.length >= SHORTEST_ONLINE_PLACE_SEARCH
@@ -407,7 +424,7 @@ internal fun LocationSearchResults(
     when {
         searchState.isLoading -> {
             LocationSearchHeader(stringResource(Res.string.calendar_place_results))
-            LocationSearchSkeleton(rowVerticalPadding)
+            LocationSearchSkeleton()
         }
         choices.isNullOrEmpty() -> LocationSearchMessage(
             if (searchState.couldNotSearchOnline) {
@@ -427,8 +444,7 @@ internal fun LocationSearchResults(
                     choice = choice,
                     isHighlighted = index == highlightedIndex,
                     onHover = { onHighlight(index) },
-                    onClick = { onPick(choice) },
-                    verticalPadding = rowVerticalPadding
+                    onClick = { onPick(choice) }
                 )
             }
             if (searchState.hasOnlineChoices) OpenStreetMapAttribution()
@@ -436,6 +452,7 @@ internal fun LocationSearchResults(
     }
 }
 
+/** The OpenStreetMap credit under online results, which opens its copyright page. */
 @Composable
 private fun OpenStreetMapAttribution() {
     val uriHandler = LocalUriHandler.current
@@ -461,8 +478,13 @@ private fun OpenStreetMapAttribution() {
     }
 }
 
+/** The small title above the results: the shared desktop menu heading, or the phone's own. */
 @Composable
 private fun LocationSearchHeader(text: String) {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenuSectionHeading(text)
+        return
+    }
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
@@ -471,6 +493,7 @@ private fun LocationSearchHeader(text: String) {
     )
 }
 
+/** A centered faded line: the search hint, no matches, or could not search. */
 @Composable
 private fun LocationSearchMessage(text: String) {
     Text(
@@ -482,26 +505,28 @@ private fun LocationSearchMessage(text: String) {
     )
 }
 
+/** One place: a clock for recent places or a pin for found ones, with its name and address. */
 @Composable
 private fun LocationResultRow(
     choice: LocationChoice,
     isHighlighted: Boolean,
     onHover: () -> Unit,
-    onClick: () -> Unit,
-    verticalPadding: Dp
+    onClick: () -> Unit
 ) {
     val hoverSource = remember { MutableInteractionSource() }
     val isHovered by hoverSource.collectIsHoveredAsState()
+    // Moves the keyboard highlight to the row the mouse is over.
     LaunchedEffect(isHovered) { if (isHovered) onHover() }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (isDesktopPlatform) Modifier.padding(EmberrDesktopMenuRowOuterPadding) else Modifier)
             .clip(ResultRowShape)
             .background(if (isHighlighted) SelectedOptionBackground else Color.Transparent)
             .hoverable(hoverSource)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = verticalPadding),
+            .padding(resultRowInnerPadding()),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -532,14 +557,18 @@ private fun LocationResultRow(
     }
 }
 
+/** Shimmering stand-in rows while the search loads. */
 @Composable
-private fun LocationSearchSkeleton(rowVerticalPadding: Dp) {
+private fun LocationSearchSkeleton() {
     val progress = rememberShimmerProgress()
     val textColor = MaterialTheme.colorScheme.onSurface
     val shimmerColors = shimmerColorsOf(textColor.copy(alpha = 0.06f), textColor)
     repeat(SKELETON_ROWS) { index ->
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = rowVerticalPadding),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (isDesktopPlatform) Modifier.padding(EmberrDesktopMenuRowOuterPadding) else Modifier)
+                .padding(resultRowInnerPadding()),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -568,3 +597,7 @@ private fun LocationSearchSkeleton(rowVerticalPadding: Dp) {
         }
     }
 }
+
+/** The space inside a result row: the shared desktop menu row padding, or the phone's roomier padding. */
+private fun resultRowInnerPadding(): PaddingValues =
+    if (isDesktopPlatform) EmberrDesktopMenuRowInnerPadding else PhoneResultRowPadding

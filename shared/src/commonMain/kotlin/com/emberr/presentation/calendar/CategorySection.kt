@@ -1,3 +1,4 @@
+// The calendar's category list: show or hide dots, and the menus or sheets that add, edit and delete categories.
 package com.emberr.presentation.calendar
 
 import androidx.compose.foundation.background
@@ -19,12 +20,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,10 +52,12 @@ import com.emberr.presentation.shared.components.buttons.EmberrButtonDanger
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.colorpicker.EmberrColorSwatchRow
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.MenuAtTap
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSaveDelay
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.text.shownCategoryName
 import com.emberr.presentation.shared.components.text.shownSpaceName
@@ -97,21 +104,29 @@ import emberr.shared.generated.resources.eraser
 import androidx.compose.ui.draw.clip
 
 private val CategoryMenuWidth = 320.dp
-private val CategoryMenuHorizontalPadding = 14.dp
-private val CategoryMenuVerticalPadding = 12.dp
 private val CategoryMenuHeaderHeight = 32.dp
 private val CategoryMenuContentInset = 6.dp
 private val CategoryEditorSectionSpacing = 16.dp
 private val CategoryEditorLabelSpacing = 8.dp
 private val CategoryEditorButtonsSpacing = 24.dp
 private val CategoryEditorStackedButtonsSpacing = 10.dp
+private val CategoryEditorButtonGap = 12.dp
 private val SuggestedCategoryColorHexes = listOf("#FFADAD", "#FDFFB6", "#CAFFBF", "#A0C4FF", "#BDB2FF")
 
+/** The category menu's typed values: categoryId is null for a new category, which on desktop is saved under newCategoryId. */
 private data class CategoryEditorState(
     val categoryId: String?,
     val name: String,
-    val colorHex: String
-)
+    val colorHex: String,
+    val newCategoryId: String? = null
+) {
+    /** The id to save under: the edited category's, or the new one's on desktop; null for a new category on the phone. */
+    val idToSave: String? get() = categoryId ?: newCategoryId
+}
+
+/** Makes the id for a category created from the desktop Add menu. */
+@OptIn(ExperimentalUuidApi::class)
+private fun newCategoryId(): String = Uuid.random().toString()
 
 /** The calendar settings section that lists categories, tasks and spaces, lets you show or hide them, add, edit or delete categories, and turn a category's tasks into events. */
 @Composable
@@ -179,23 +194,37 @@ fun CategorySection(
     /** Returns true when another category already has the typed name, ignoring capitals and spaces at the ends. */
     fun isNameTakenByAnotherCategory(state: CategoryEditorState?): Boolean =
         state != null && categories.any { category ->
-            category.id != state.categoryId && category.name.trim().lowercase() == state.name.trim().lowercase()
+            category.id != state.idToSave && category.name.trim().lowercase() == state.name.trim().lowercase()
         }
 
-    /** Saves the category being edited: adds it if new, or updates its name and color. */
+    /** Saves the category being edited: adds it if new, or creates or updates it under its id when the name or color changed. */
     fun performSave() {
         val state = editorState
         val trimmedName = state?.name?.trim() ?: return
         if (trimmedName.isNotEmpty() && !isNameTakenByAnotherCategory(state)) {
-            val id = state.categoryId
+            val id = state.idToSave
             if (id == null) {
                 onAddCategory(trimmedName, state.colorHex)
             } else {
-                val savedName = categories.firstOrNull { it.id == id }?.name
-                val nameToSave = if (savedName != null && trimmedName == shownNamesById[id]) savedName else trimmedName
-                onUpdateCategory(id, nameToSave, state.colorHex)
+                val savedCategory = categories.firstOrNull { it.id == id }
+                val nameToSave = if (savedCategory != null && trimmedName == shownNamesById[id]) savedCategory.name else trimmedName
+                val isUnchanged = savedCategory != null && nameToSave == savedCategory.name && state.colorHex == savedCategory.colorHex
+                if (!isUnchanged) onUpdateCategory(id, nameToSave, state.colorHex)
             }
         }
+    }
+
+    /** Saves the category in the desktop menu and closes the menu. */
+    fun saveAndCloseDesktopEditor() {
+        performSave()
+        editorState = null
+    }
+
+    // Saves the category on desktop once typing or picking a color pauses, creating a new one on its first save.
+    LaunchedEffect(editorState) {
+        if (!isDesktopPlatform || editorState?.idToSave == null) return@LaunchedEffect
+        delay(EmberrDesktopMenuSaveDelay)
+        performSave()
     }
 
     SettingsGroup(title = stringResource(Res.string.calendar_categories), cardColor = cardColor) {
@@ -215,14 +244,13 @@ fun CategorySection(
                         colorHex = category.colorHex
                     )
                 },
-                onDismissEditor = { editorState = null },
+                onDismissEditor = { saveAndCloseDesktopEditor() },
                 onNameChange = { editorState = editorState?.copy(name = it) },
                 onColorChange = { editorState = editorState?.copy(colorHex = it) },
-                onCancel = { editorState = null },
-                onSave = { performSave(); editorState = null },
+                onSave = { saveAndCloseDesktopEditor() },
                 onDelete = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToDelete(category.id); editorState = null } },
-                onClearItems = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToClearItems(category.id); editorState = null } },
-                onConvertTasks = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { askToConvertTasks(category.id); editorState = null } }
+                onClearItems = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { saveAndCloseDesktopEditor(); askToClearItems(category.id) } },
+                onConvertTasks = if (category.id == BIRTHDAYS_CATEGORY_ID) null else { { saveAndCloseDesktopEditor(); askToConvertTasks(category.id) } }
             )
             SettingsDivider()
         }
@@ -244,14 +272,14 @@ fun CategorySection(
                 editorState = CategoryEditorState(
                     categoryId = null,
                     name = "",
-                    colorHex = CategoryPastelPalette.first()
+                    colorHex = CategoryPastelPalette.first(),
+                    newCategoryId = if (isDesktopPlatform) newCategoryId() else null
                 )
             },
-            onDismissEditor = { editorState = null },
+            onDismissEditor = { saveAndCloseDesktopEditor() },
             onNameChange = { editorState = editorState?.copy(name = it) },
             onColorChange = { editorState = editorState?.copy(colorHex = it) },
-            onCancel = { editorState = null },
-            onSave = { performSave(); editorState = null }
+            onSave = { saveAndCloseDesktopEditor() }
         )
     }
 
@@ -376,7 +404,7 @@ private fun keepShowingWhileClosing(editorState: CategoryEditorState?): Category
     return editorState ?: lastOpenEditorState[0]
 }
 
-/** One category in the list: its show or hide dot, its name, and its edit menu on desktop. */
+/** One category in the list: its show or hide dot, its name, and on desktop its edit menu, which closes on Enter or onDismissEditor. */
 @Composable
 private fun CategoryRow(
     category: CalendarCategory,
@@ -389,7 +417,6 @@ private fun CategoryRow(
     onDismissEditor: () -> Unit,
     onNameChange: (String) -> Unit,
     onColorChange: (String) -> Unit,
-    onCancel: () -> Unit,
     onSave: () -> Unit,
     onDelete: (() -> Unit)?,
     onClearItems: (() -> Unit)?,
@@ -437,10 +464,7 @@ private fun CategoryRow(
             ) {
                 if (shownEditorState != null) {
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = CategoryMenuHorizontalPadding,
-                            vertical = CategoryMenuVerticalPadding
-                        )
+                        modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)
                     ) {
                         CategoryMenuHeader(title = stringResource(Res.string.calendar_edit_category), onDelete = onDelete)
                         CategoryEditor(
@@ -449,10 +473,10 @@ private fun CategoryRow(
                             isNameTaken = isNameTaken,
                             onNameChange = onNameChange,
                             onColorChange = onColorChange,
-                            onCancel = onCancel,
                             onSave = onSave,
                             onClearItems = onClearItems,
-                            onConvertTasks = onConvertTasks
+                            onConvertTasks = onConvertTasks,
+                            showsCancelAndSave = false
                         )
                     }
                 }
@@ -549,7 +573,7 @@ internal fun CategoryVisibilityMark(color: Color, isShown: Boolean) {
     )
 }
 
-/** The "Add category" row, with its menu for creating a category on desktop. */
+/** The "Add category" row, with its desktop menu that creates the category at the first pause in typing and keeps updating it. */
 @Composable
 private fun AddCategoryRow(
     isEditorOpen: Boolean,
@@ -559,7 +583,6 @@ private fun AddCategoryRow(
     onDismissEditor: () -> Unit,
     onNameChange: (String) -> Unit,
     onColorChange: (String) -> Unit,
-    onCancel: () -> Unit,
     onSave: () -> Unit
 ) {
     val tapAnchor = rememberMenuTapAnchor()
@@ -580,10 +603,7 @@ private fun AddCategoryRow(
             ) {
                 if (shownEditorState != null) {
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = CategoryMenuHorizontalPadding,
-                            vertical = CategoryMenuVerticalPadding
-                        )
+                        modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)
                     ) {
                         CategoryMenuHeader(title = stringResource(Res.string.calendar_add_category), onDelete = null)
                         CategoryEditor(
@@ -592,8 +612,8 @@ private fun AddCategoryRow(
                             isNameTaken = isNameTaken,
                             onNameChange = onNameChange,
                             onColorChange = onColorChange,
-                            onCancel = onCancel,
-                            onSave = onSave
+                            onSave = onSave,
+                            showsCancelAndSave = false
                         )
                     }
                 }
@@ -647,7 +667,7 @@ private fun CategoryMenuHeader(
     Spacer(modifier = Modifier.height(CategoryEditorSectionSpacing))
 }
 
-/** The fields for a category: its name, its color, its clear and convert buttons, and the Cancel and Save buttons. */
+/** The fields for a category: its name, its color, its clear and convert buttons, and the Cancel and Save buttons unless showsCancelAndSave is off. */
 @Composable
 private fun CategoryEditor(
     state: CategoryEditorState,
@@ -655,10 +675,11 @@ private fun CategoryEditor(
     isNameTaken: Boolean,
     onNameChange: (String) -> Unit,
     onColorChange: (String) -> Unit,
-    onCancel: () -> Unit,
     onSave: () -> Unit,
+    onCancel: () -> Unit = {},
     onClearItems: (() -> Unit)? = null,
-    onConvertTasks: (() -> Unit)? = null
+    onConvertTasks: (() -> Unit)? = null,
+    showsCancelAndSave: Boolean = true
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         EmberrTextField(
@@ -712,23 +733,25 @@ private fun CategoryEditor(
             )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = CategoryEditorButtonsSpacing),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            EmberrButtonSecondary(
-                text = stringResource(Res.string.common_cancel),
-                onClick = onCancel,
-                modifier = Modifier.weight(1f)
-            )
-            EmberrButtonPrimary(
-                text = if (isNew) stringResource(Res.string.calendar_add) else stringResource(Res.string.common_save),
-                onClick = onSave,
-                modifier = Modifier.weight(1f),
-                enabled = !isNameTaken
-            )
+        if (showsCancelAndSave) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = CategoryEditorButtonsSpacing),
+                horizontalArrangement = Arrangement.spacedBy(CategoryEditorButtonGap)
+            ) {
+                EmberrButtonSecondary(
+                    text = stringResource(Res.string.common_cancel),
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f)
+                )
+                EmberrButtonPrimary(
+                    text = if (isNew) stringResource(Res.string.calendar_add) else stringResource(Res.string.common_save),
+                    onClick = onSave,
+                    modifier = Modifier.weight(1f),
+                    enabled = !isNameTaken
+                )
+            }
         }
     }
 }

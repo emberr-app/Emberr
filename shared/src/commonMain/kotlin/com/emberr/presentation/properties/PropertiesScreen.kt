@@ -1,3 +1,4 @@
+// The Properties screen: the list of saved properties, with a menu or sheet to rename, retype or delete each one.
 @file:OptIn(ExperimentalFoundationApi::class)
 
 package com.emberr.presentation.properties
@@ -60,7 +61,9 @@ import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetOption
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSaveDelay
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
@@ -95,10 +98,14 @@ import emberr.shared.generated.resources.properties_title
 import emberr.shared.generated.resources.properties_value_type
 import emberr.shared.generated.resources.properties_value_type_locked
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
 
 private val PropertiesPaneMaxWidth = 760.dp
 private val PropertyEditorMenuWidth = 300.dp
+private val PropertyEditorButtonsTopPadding = 12.dp
+private val PropertyEditorButtonGap = 12.dp
 
+/** What the property editor is showing: the property (null when new), its saved and typed names, its value type and whether delete is being confirmed. */
 internal data class PropertyEditorState(
     val propertyId: String?,
     val originalName: String,
@@ -107,6 +114,7 @@ internal data class PropertyEditorState(
     val isConfirmingDelete: Boolean = false
 )
 
+/** The Properties screen: built-in properties to read, and custom ones to add, rename or delete in a desktop menu or phone sheet. */
 @Composable
 fun PropertiesScreen(
     onNavigateBack: () -> Unit,
@@ -123,6 +131,7 @@ fun PropertiesScreen(
     val scrollState = rememberScrollState()
     val topEdgeFadeAlpha by remember { derivedStateOf { if (scrollState.value > 0) 1f else 0f } }
 
+    /** Adds the new property or renames the edited one, then closes the editor; a blank or taken name keeps it open. */
     fun saveEditor() {
         val state = editorState ?: return
         val cleanedName = state.name.trim()
@@ -136,6 +145,30 @@ fun PropertiesScreen(
         editorState = null
     }
 
+    /** Saves the desktop editor when its name can be saved, and closes it either way. */
+    fun saveAndCloseDesktopEditor() {
+        saveEditor()
+        editorState = null
+    }
+
+    /** Renames the edited property when its typed name is filled in, free and changed, keeping the editor open. */
+    fun renameEditedProperty() {
+        val state = editorState ?: return
+        val propertyId = state.propertyId ?: return
+        val cleanedName = state.name.trim()
+        if (cleanedName.isEmpty() || cleanedName == state.originalName || viewModel.isNameTaken(cleanedName, propertyId)) return
+        viewModel.renameProperty(propertyId, cleanedName)
+        editorState = state.copy(originalName = cleanedName)
+    }
+
+    // Renames an existing property on desktop once typing pauses; a new one is added when its menu closes.
+    LaunchedEffect(editorState?.propertyId, editorState?.name) {
+        if (!isDesktopPlatform) return@LaunchedEffect
+        delay(EmberrDesktopMenuSaveDelay)
+        renameEditedProperty()
+    }
+
+    /** Deletes the edited property from every note and closes the editor. */
     fun deleteEditedProperty() {
         val propertyId = editorState?.propertyId ?: return
         viewModel.deleteProperty(propertyId)
@@ -152,7 +185,8 @@ fun PropertiesScreen(
             onDeleteCancel = { editorState = state.copy(isConfirmingDelete = false) },
             onDeleteConfirm = { deleteEditedProperty() },
             onCancel = { editorState = null },
-            onSave = { saveEditor() }
+            onSave = { saveEditor() },
+            showsCancelAndSave = !isDesktopPlatform
         )
     }
 
@@ -207,7 +241,7 @@ fun PropertiesScreen(
                             )
                             val state = editorState
                             if (isDesktopPlatform && state != null && state.propertyId == property.propertyId) {
-                                PropertyEditorMenu(onDismiss = { editorState = null }) { editorContent(state) }
+                                PropertyEditorMenu(onDismiss = { saveAndCloseDesktopEditor() }) { editorContent(state) }
                             }
                         }
                         SettingsDivider()
@@ -227,7 +261,7 @@ fun PropertiesScreen(
                         )
                         val state = editorState
                         if (isDesktopPlatform && state != null && state.propertyId == null) {
-                            PropertyEditorMenu(onDismiss = { editorState = null }) { editorContent(state) }
+                            PropertyEditorMenu(onDismiss = { saveAndCloseDesktopEditor() }) { editorContent(state) }
                         }
                     }
                 }
@@ -313,6 +347,7 @@ private fun PropertyRow(
     }
 }
 
+/** The desktop menu that holds a property's editor form. */
 @Composable
 private fun PropertyEditorMenu(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     EmberrDesktopMenu(
@@ -321,13 +356,14 @@ private fun PropertyEditorMenu(onDismiss: () -> Unit, content: @Composable () ->
         modifier = Modifier.width(PropertyEditorMenuWidth)
     ) {
         CompositionLocalProvider(LocalBringIntoViewSpec provides SheetBringIntoViewSpec) {
-            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Column(modifier = Modifier.padding(EmberrDesktopMenuFieldPadding)) {
                 content()
             }
         }
     }
 }
 
+/** The property form: name, value type (picked when new, locked after), delete when editing, extra options, and Cancel and Save unless showsCancelAndSave is off. */
 @Composable
 internal fun PropertyEditor(
     state: PropertyEditorState,
@@ -341,7 +377,8 @@ internal fun PropertyEditor(
     onSave: () -> Unit,
     allowedValueTypes: List<PropertyValueType> = PropertyValueType.entries.filterNot { it.isOnlyForDatabases },
     valueTypesMaxHeight: Dp? = null,
-    extraOptions: @Composable () -> Unit = {}
+    extraOptions: @Composable () -> Unit = {},
+    showsCancelAndSave: Boolean = true
 ) {
     val isNew = state.propertyId == null
 
@@ -471,20 +508,23 @@ internal fun PropertyEditor(
 
             extraOptions()
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
-                EmberrButtonPrimary(
-                    text = stringResource(if (isNew) Res.string.properties_add else Res.string.common_save),
-                    onClick = onSave,
-                    modifier = Modifier.weight(1f),
-                    enabled = state.name.isNotBlank() && !isNameTaken
-                )
+            if (showsCancelAndSave) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = PropertyEditorButtonsTopPadding),
+                    horizontalArrangement = Arrangement.spacedBy(PropertyEditorButtonGap)
+                ) {
+                    EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
+                    EmberrButtonPrimary(
+                        text = stringResource(if (isNew) Res.string.properties_add else Res.string.common_save),
+                        onClick = onSave,
+                        modifier = Modifier.weight(1f),
+                        enabled = state.name.isNotBlank() && !isNameTaken
+                    )
+                }
             }
         }
 
+        // Puts the cursor in the name field when the editor opens on desktop.
         LaunchedEffect(Unit) {
             if (isDesktopPlatform) runCatching { nameFocusRequester.requestFocus() }
         }

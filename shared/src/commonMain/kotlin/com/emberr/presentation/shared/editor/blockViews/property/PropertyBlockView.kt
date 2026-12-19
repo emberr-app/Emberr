@@ -1,3 +1,4 @@
+// The property block in a note: its label and its text, date, tags or checkbox value, plus the date and value formatting it uses.
 package com.emberr.presentation.shared.editor.blockViews.property
 
 import androidx.compose.foundation.background
@@ -384,6 +385,7 @@ internal fun PropertyTextValue(
     }
 }
 
+/** Shows a date property's value and opens the date editor and its date or time pickers when tapped. */
 @Composable
 internal fun PropertyDateValue(
     block: PropertyBlock,
@@ -461,10 +463,7 @@ internal fun PropertyDateValue(
             PropertyDatePartPicker(
                 part = part,
                 range = range,
-                onPicked = { pickedRange ->
-                    onUpdateDate(pickedRange)
-                    partBeingPicked = null
-                },
+                onPicked = { pickedRange -> onUpdateDate(pickedRange) },
                 onDismiss = { partBeingPicked = null }
             )
         }

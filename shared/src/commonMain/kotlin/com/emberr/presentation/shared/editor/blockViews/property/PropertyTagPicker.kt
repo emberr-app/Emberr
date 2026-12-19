@@ -1,3 +1,4 @@
+// The tag picker for tag properties: search, pick, create, reorder, rename, recolor and delete tags, as a desktop menu or phone sheet.
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
 package com.emberr.presentation.shared.editor.blockViews.property
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,12 +32,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,7 +60,9 @@ import com.emberr.presentation.shared.components.sheets.EmberrBottomSheetAction
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenuPlacement
 import com.emberr.presentation.shared.components.sheets.EmberrSearchSheetBody
@@ -101,13 +107,22 @@ import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 
 private val DesktopTagMenuWidth = 260.dp
+private val DesktopTagMenuSidePadding = 8.dp
 private val TagSheetSidePadding = 20.dp
-private val TagRowHeight get() = if (isDesktopPlatform) 40.dp else 48.dp
+private val TagRowHeight get() = if (isDesktopPlatform) 38.dp else 48.dp
+private val PhoneTagRowInnerPadding = PaddingValues(8.dp)
 private val TagHandleZoneWidth get() = if (isDesktopPlatform) 32.dp else 40.dp
 private val TagHandleIconSize = 20.dp
 private const val MovingTagRowAlpha = 0.08f
 private val AndroidTagEditorSectionSpacing = 28.dp
+private val TagEditorButtonGap = 12.dp
+private val PhoneTagHintHorizontalPadding = 8.dp
+private val PhoneTagHintVerticalPadding = 10.dp
 
+/** A tag rename typed in the desktop editor that is still being saved. */
+private data class TagRenameBeingSaved(val oldName: String, val newName: String)
+
+/** The tag's background: its custom color, its chosen palette color, or a palette color picked from its name. */
 fun propertyTagColor(tagName: String, isDarkTheme: Boolean, colorName: String? = null): Color {
     val customColor = savedCustomColorOrNull(colorName)
     if (customColor != null) return customColor
@@ -116,18 +131,20 @@ fun propertyTagColor(tagName: String, isDarkTheme: Boolean, colorName: String? =
     return (chosenColor ?: colors[tagName.lowercase().hashCode().mod(colors.size)]).backgroundFor(isDarkTheme)
 }
 
+/** A small rounded chip with the tag's name, or shownName in its place, on the tag's color. */
 @Composable
 fun PropertyTagChip(
     tagName: String,
     modifier: Modifier = Modifier,
     tagPoolKey: String? = null,
-    textStyle: TextStyle = MaterialTheme.typography.labelSmall
+    textStyle: TextStyle = MaterialTheme.typography.labelSmall,
+    shownName: String = tagName
 ) {
     val colorName = rememberPropertyTagColorName(tagPoolKey, tagName)
     val backgroundColor = propertyTagColor(tagName, LocalAppIsDark.current, colorName)
     val hasCustomColor = savedCustomColorOrNull(colorName) != null
     Text(
-        text = tagName,
+        text = shownName,
         style = textStyle,
         color = if (hasCustomColor) readableTextColorOn(backgroundColor) else MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
@@ -139,6 +156,7 @@ fun PropertyTagChip(
     )
 }
 
+/** Picks one or many tags from the property's tag pool, with search, create, reorder and a tag editor beside each row. */
 @Composable
 fun PropertyTagPicker(
     tagPoolKey: String,
@@ -156,6 +174,7 @@ fun PropertyTagPicker(
     var tagBeingEdited by remember { mutableStateOf<String?>(null) }
     var editedTagName by remember { mutableStateOf("") }
     var isConfirmingTagDelete by remember { mutableStateOf(false) }
+    var renameBeingSaved by remember { mutableStateOf<TagRenameBeingSaved?>(null) }
     var savedOrderOverride by remember { mutableStateOf<List<String>?>(null) }
     val reorder = rememberRowReorderState(estimatedRowHeight = TagRowHeight)
 
@@ -167,12 +186,16 @@ fun PropertyTagPicker(
     val displayedTagNames = reorder.displayedOrder(matchingTagNames)
     val canCreateTag = cleanedSearch.isNotEmpty() && allTagNames.none { it.equals(cleanedSearch, ignoreCase = true) }
 
+    /** Whether another tag than oldName already uses newName, ignoring capitals. */
+    fun isTagNameTakenByAnother(oldName: String, newName: String): Boolean =
+        allTagNames.any { !it.equals(oldName, ignoreCase = true) && it.equals(newName, ignoreCase = true) }
+
     val cleanedEditedName = cleanPropertyTagName(editedTagName)
-    val editedNameIsTaken = tagBeingEdited?.let { oldName ->
-        allTagNames.any { !it.equals(oldName, ignoreCase = true) && it.equals(cleanedEditedName, ignoreCase = true) }
-    } ?: false
+    val tagNameBeingEdited = tagBeingEdited
+    val editedNameIsTaken = tagNameBeingEdited != null && isTagNameTakenByAnother(tagNameBeingEdited, cleanedEditedName)
     val canSaveRename = cleanedEditedName.isNotEmpty() && !editedNameIsTaken
 
+    // Drops the dragged order once the saved tags catch up with it, or when tags were added or removed.
     LaunchedEffect(savedTags) {
         val pendingOrder = savedOrderOverride?.map { it.lowercase() } ?: return@LaunchedEffect
         val currentOrder = allTagNames.map { it.lowercase() }
@@ -181,10 +204,27 @@ fun PropertyTagPicker(
         }
     }
 
+    // Stops showing a rename in its row once the saved tags have the new name.
+    LaunchedEffect(savedTags) {
+        val rename = renameBeingSaved ?: return@LaunchedEffect
+        if (savedTags.any { it.name == rename.newName }) renameBeingSaved = null
+    }
+
+    /** The name a tag row shows: on desktop the name typed in its editor, then the new name until the rename is saved. */
+    fun shownNameOf(tagName: String): String {
+        if (isDesktopPlatform && tagName == tagBeingEdited && canSaveRename) return cleanedEditedName
+        val rename = renameBeingSaved
+        if (rename != null && rename.oldName == tagName) return rename.newName
+        return tagName
+    }
+
+    /** Whether the tag is picked, ignoring letter case. */
     fun isSelected(tagName: String) = selectedTags.any { it.equals(tagName, ignoreCase = true) }
 
+    /** Shows the dropped order at once and saves it. */
     fun saveTagOrder(orderedNames: List<String>) {
         savedOrderOverride = orderedNames
+        // Saves the order in the app scope, so it finishes even if the menu closes.
         appScope.launch {
             try {
                 propertyRepository.reorderPropertyTags(tagPoolKey, orderedNames)
@@ -194,6 +234,7 @@ fun PropertyTagPicker(
         }
     }
 
+    /** Picks or unpicks the tag; with only one tag allowed, it replaces the pick and closes the picker. */
     fun toggleTag(tagName: String) {
         if (allowsManyTags) {
             val updatedTags = if (isSelected(tagName)) {
@@ -208,8 +249,10 @@ fun PropertyTagPicker(
         }
     }
 
+    /** Saves the typed tag, picks it and clears the search. */
     fun createTagFromSearch() {
         val newTagName = cleanedSearch
+        // Saves the tag in the app scope, so it finishes even if the menu closes.
         appScope.launch {
             try {
                 propertyRepository.createPropertyTag(tagPoolKey, newTagName)
@@ -221,21 +264,25 @@ fun PropertyTagPicker(
         toggleTag(newTagName)
     }
 
+    /** Opens the editor for the tag with its name filled in. */
     fun openTagEditor(tagName: String) {
         tagBeingEdited = tagName
         editedTagName = tagName
         isConfirmingTagDelete = false
     }
 
+    /** Closes the tag editor and its delete confirmation. */
     fun closeTagEditor() {
         tagBeingEdited = null
         isConfirmingTagDelete = false
     }
 
+    /** Renames the tag, or removes it when newName is null, in open notes first and then in the saved notes. */
     fun changeTagInEveryNote(oldName: String, newName: String?) {
         ActiveEditorRegistry.rewriteBlocksInOpenEditors { block, now ->
             block.withPropertyTagReplaced(tagPoolKey, oldName, newName, now)
         }
+        // Saves open notes first, then renames or deletes the tag everywhere, on the main thread the editors use.
         appScope.launch(Dispatchers.Main) {
             try {
                 ActiveEditorRegistry.flushAllPending()
@@ -250,7 +297,9 @@ fun PropertyTagPicker(
         }
     }
 
+    /** Saves the tag's color; null goes back to the color picked from its name. */
     fun chooseTagColor(tagName: String, colorName: String?) {
+        // Saves the color in the app scope, so it finishes even if the menu closes.
         appScope.launch {
             try {
                 propertyRepository.setPropertyTagColor(tagPoolKey, tagName, colorName)
@@ -260,6 +309,7 @@ fun PropertyTagPicker(
         }
     }
 
+    /** Closes the editor and renames the tag everywhere when the new name is valid and different. */
     fun saveRename(closeEditorAnd: (() -> Unit) -> Unit) {
         val oldName = tagBeingEdited ?: return
         if (!canSaveRename) return
@@ -269,11 +319,22 @@ fun PropertyTagPicker(
         }
     }
 
+    /** Renames the tag everywhere when the name typed in its editor is filled in, different and not taken. */
+    fun renameTagOnClose(oldName: String) {
+        val newName = cleanPropertyTagName(editedTagName)
+        if (newName.isEmpty() || isTagNameTakenByAnother(oldName, newName) || newName == oldName) return
+        renameBeingSaved = TagRenameBeingSaved(oldName = oldName, newName = newName)
+        changeTagInEveryNote(oldName, newName)
+    }
+
+    /** Closes the editor and removes the tag from every note, dropping any name typed in the editor. */
     fun deleteEditedTag(closeEditorAnd: (() -> Unit) -> Unit) {
         val tagName = tagBeingEdited ?: return
+        editedTagName = tagName
         closeEditorAnd { changeTagInEveryNote(tagName, null) }
     }
 
+    /** On Enter: creates the typed tag if it's new, else picks the first match and clears the search. */
     fun submitSearch() {
         when {
             canCreateTag -> createTagFromSearch()
@@ -307,6 +368,7 @@ fun PropertyTagPicker(
                             anchor = {
                                 PropertyTagOptionRow(
                                     tagName = tagName,
+                                    shownName = shownNameOf(tagName),
                                     tagPoolKey = tagPoolKey,
                                     isSelected = isSelected(tagName),
                                     showsReorderHandle = canReorderTags,
@@ -340,9 +402,17 @@ fun PropertyTagPicker(
                                         onTagNameChange = { editedTagName = it },
                                         isNameTaken = editedNameIsTaken,
                                         canSave = canSaveRename,
-                                        onSave = { saveRename(closeEditorAnd) },
+                                        onSave = {
+                                            if (!isDesktopPlatform) {
+                                                saveRename(closeEditorAnd)
+                                            } else if (!editedNameIsTaken) {
+                                                closeEditorAnd { }
+                                            }
+                                        },
                                         onCancel = { closeEditorAnd { } },
-                                        onDeleteConfirmed = { deleteEditedTag(closeEditorAnd) }
+                                        onDeleteConfirmed = { deleteEditedTag(closeEditorAnd) },
+                                        onDesktopClose = { renameTagOnClose(oldName = tagName) },
+                                        showsCancelAndSave = !isDesktopPlatform
                                     )
                                     if (!isDesktopPlatform && isConfirmingTagDelete) {
                                         DeleteTagConfirmationLayer(
@@ -368,7 +438,11 @@ fun PropertyTagPicker(
                 text = stringResource(Res.string.property_tag_create_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
+                modifier = if (isDesktopPlatform) {
+                    Modifier.padding(EmberrDesktopMenuRowInnerPadding)
+                } else {
+                    Modifier.padding(horizontal = PhoneTagHintHorizontalPadding, vertical = PhoneTagHintVerticalPadding)
+                }
             )
         }
     }
@@ -381,12 +455,15 @@ fun PropertyTagPicker(
                     value = searchText,
                     onValueChange = { searchText = it },
                     placeholder = stringResource(Res.string.property_tag_search_or_create_ellipsis),
-                    modifier = Modifier.focusRequester(searchFocusRequester).fillMaxWidth(),
+                    modifier = Modifier
+                        .padding(vertical = EmberrDesktopMenuFieldPadding.calculateTopPadding())
+                        .focusRequester(searchFocusRequester)
+                        .fillMaxWidth(),
                     onSubmit = { submitSearch() }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
                 tagRows()
             }
+            // Puts the cursor in the search field when the menu opens.
             LaunchedEffect(Unit) {
                 runCatching { searchFocusRequester.requestFocus() }
             }
@@ -409,6 +486,7 @@ fun PropertyTagPicker(
     }
 }
 
+/** One layer of the picker: a desktop menu or a phone sheet with the title and optional header button. */
 @Composable
 private fun PropertyTagLayer(
     title: String,
@@ -424,7 +502,7 @@ private fun PropertyTagLayer(
             modifier = Modifier.width(DesktopTagMenuWidth)
         ) {
             CompositionLocalProvider(LocalBringIntoViewSpec provides SheetBringIntoViewSpec) {
-                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Column(modifier = Modifier.padding(horizontal = DesktopTagMenuSidePadding)) {
                     content { action ->
                         action()
                         onDismiss()
@@ -452,9 +530,11 @@ private fun PropertyTagLayer(
     }
 }
 
+/** One tag row: an optional drag handle, the chip, a check when picked and the edit pencil. */
 @Composable
 private fun PropertyTagOptionRow(
     tagName: String,
+    shownName: String,
     tagPoolKey: String,
     isSelected: Boolean,
     showsReorderHandle: Boolean,
@@ -496,11 +576,11 @@ private fun PropertyTagOptionRow(
                 .heightIn(min = TagRowHeight)
                 .clip(RoundedCornerShape(10.dp))
                 .clickable(onClick = onClick)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(if (isDesktopPlatform) EmberrDesktopMenuRowInnerPadding else PhoneTagRowInnerPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier.weight(1f)) {
-                PropertyTagChip(tagName = tagName, tagPoolKey = tagPoolKey)
+                PropertyTagChip(tagName = tagName, tagPoolKey = tagPoolKey, shownName = shownName)
             }
             if (isSelected) {
                 Icon(
@@ -527,6 +607,7 @@ private fun PropertyTagOptionRow(
     }
 }
 
+/** The tag editor: name and color, plus a Delete row on desktop and Cancel and Save unless showsCancelAndSave is off. */
 @Composable
 private fun EditTagContent(
     originalTagName: String,
@@ -538,9 +619,12 @@ private fun EditTagContent(
     canSave: Boolean,
     onSave: () -> Unit,
     onCancel: () -> Unit,
-    onDeleteConfirmed: () -> Unit
+    onDeleteConfirmed: () -> Unit,
+    onDesktopClose: () -> Unit,
+    showsCancelAndSave: Boolean = true
 ) {
     val nameFocusRequester = remember { FocusRequester() }
+    val latestOnDesktopClose by rememberUpdatedState(onDesktopClose)
     val colorSectionSidePadding = 4.dp
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -586,20 +670,31 @@ private fun EditTagContent(
                 }
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = if (isDesktopPlatform) 4.dp else AndroidTagEditorSectionSpacing),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
-            EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = onSave, modifier = Modifier.weight(1f), enabled = canSave)
+        if (showsCancelAndSave) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = AndroidTagEditorSectionSpacing),
+                horizontalArrangement = Arrangement.spacedBy(TagEditorButtonGap)
+            ) {
+                EmberrButtonSecondary(text = stringResource(Res.string.common_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
+                EmberrButtonPrimary(text = stringResource(Res.string.common_save), onClick = onSave, modifier = Modifier.weight(1f), enabled = canSave)
+            }
         }
     }
 
+    // Saves the typed name when the desktop editor closes, whether by Enter, Esc or a click outside.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (isDesktopPlatform) latestOnDesktopClose()
+        }
+    }
+
+    // Puts the cursor in the name field when the editor opens on desktop.
     LaunchedEffect(Unit) {
         if (isDesktopPlatform) runCatching { nameFocusRequester.requestFocus() }
     }
 }
 
+/** The red Delete tag row that opens the delete confirmation on desktop. */
 @Composable
 private fun DeleteTagOption(onClick: () -> Unit) {
     EmberrDesktopMenuOption(
@@ -618,6 +713,7 @@ private fun DeleteTagOption(onClick: () -> Unit) {
     )
 }
 
+/** The layer that asks before deleting the tag. */
 @Composable
 private fun DeleteTagConfirmationLayer(tagName: String, onDismiss: () -> Unit, onDeleteConfirmed: () -> Unit) {
     PropertyTagLayer(
@@ -632,6 +728,7 @@ private fun DeleteTagConfirmationLayer(tagName: String, onDismiss: () -> Unit, o
     }
 }
 
+/** The delete question with Cancel and Delete buttons. */
 @Composable
 private fun DeleteTagConfirmation(tagName: String, onCancel: () -> Unit, onDelete: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -651,15 +748,16 @@ private fun DeleteTagConfirmation(tagName: String, onCancel: () -> Unit, onDelet
     }
 }
 
+/** The row that creates the typed tag, showing it as a chip. */
 @Composable
 private fun CreatePropertyTagRow(tagName: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (!isDesktopPlatform) Modifier.heightIn(min = 48.dp) else Modifier)
+            .heightIn(min = TagRowHeight)
             .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(if (isDesktopPlatform) EmberrDesktopMenuRowInnerPadding else PhoneTagRowInnerPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
