@@ -1,4 +1,4 @@
-// One row's bar in the database Timeline view: its title, its drag and resize grips, and the faint spot it lands on while dragged.
+// One row's bar in the database Timeline view: its title that stays in view, its drag and resize grips, and the faint spot it lands on while dragged.
 package com.emberr.presentation.shared.editor.blockViews.database.timeline
 
 import androidx.compose.animation.core.AnimationSpec
@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -52,22 +53,26 @@ import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import kotlin.math.roundToInt
 
 internal val BarHeight = 28.dp
-internal val BarSideInset = 2.dp
+private val BarSideInset = 2.dp
+private const val BAR_SIDE_INSET_LARGEST_DAY_SHARE = 0.25f
+private val MinimumBarWidth = 6.dp
 private val MinimumBarWidthForTitle = 64.dp
 private val OutsideTitleGap = 6.dp
 private val ResizeHandleWidth = 8.dp
+private val MinimumBarWidthForResizeHandles = 24.dp
 private val ResizeGripWidth = 4.dp
 private val ResizeGripHeight = 14.dp
 private const val LANDING_SPOT_ALPHA = 0.06f
 private const val BAR_MOTION_MILLIS = 120
 private val LandingSpotBorderWidth = 1.dp
 
-/** Shows one row's bar, which follows the pointer while dragged, glides into place after a drop, and has a drag grip on each end on desktop. */
+/** Shows one row's bar, [barDayCount] days long in all, with its title kept at the view's left edge, following the pointer while dragged and with a drag grip on each end on desktop. */
 @Composable
 internal fun DatabaseTimelineBar(
     bar: CalendarBar,
+    barDayCount: Int,
     barRangeStartIndex: Int,
-    firstShownDayIndex: Int,
+    firstStripDayIndex: Int,
     dayWidth: Dp,
     dayWidthPixels: Float,
     lineHeightPixels: Float,
@@ -75,6 +80,7 @@ internal fun DatabaseTimelineBar(
     isSettling: Boolean,
     canMoveUpAndDown: Boolean,
     trackWidth: Dp,
+    trackOffsetPixels: () -> Float,
     showsIcon: Boolean,
     canOpen: Boolean,
     canDrag: Boolean,
@@ -85,10 +91,14 @@ internal fun DatabaseTimelineBar(
     val rowNoteId = bar.row.noteId
     val isBeingDragged = dragState.draggedRowNoteId == rowNoteId
     val sizeMotion: AnimationSpec<Dp> = if (isBeingDragged) tween(BAR_MOTION_MILLIS) else snap()
-    val barStart by animateDpAsState(targetValue = barStartOf(bar, barRangeStartIndex, dayWidth), animationSpec = sizeMotion)
-    val firstShownDayStart = dayWidth * firstShownDayIndex
-    val barWidth by animateDpAsState(targetValue = barWidthOf(bar, dayWidth), animationSpec = sizeMotion)
-    val showsTitleInside = barWidthOf(bar, dayWidth) >= MinimumBarWidthForTitle
+    val placedBarStart = barStartOf(bar, barRangeStartIndex, dayWidth)
+    val placedBarWidth = barWidthOf(bar, dayWidth)
+    val slidingBarStart by animateDpAsState(targetValue = placedBarStart, animationSpec = sizeMotion)
+    val slidingBarWidth by animateDpAsState(targetValue = placedBarWidth, animationSpec = sizeMotion)
+    val barStart = if (isBeingDragged) slidingBarStart else placedBarStart
+    val barWidth = if (isBeingDragged) slidingBarWidth else placedBarWidth
+    val firstStripDayStart = dayWidth * firstStripDayIndex
+    val showsTitleInside = barWidthOfDays(barDayCount, dayWidth) >= MinimumBarWidthForTitle
     val shape = bar.shape()
     val gestureCoordinates = remember { GestureCoordinates() }
     val latestOnDrop by rememberUpdatedState(onDrop)
@@ -96,24 +106,30 @@ internal fun DatabaseTimelineBar(
     val latestLineHeightPixels by rememberUpdatedState(lineHeightPixels)
     val hoverSource = remember { MutableInteractionSource() }
     val isHovered by hoverSource.collectIsHoveredAsState()
-    val canResize = isDesktopPlatform && canDrag
+    val isResizing = isBeingDragged && dragState.draggedPart != TimelineBarPart.WHOLE
+    val hasResizeHandles = isDesktopPlatform && canDrag && (placedBarWidth >= MinimumBarWidthForResizeHandles || isResizing)
 
     /** Returns whether the grip on [part] shows: while the mouse is over the bar or that end is being dragged. */
     fun showsGrip(part: TimelineBarPart): Boolean = isHovered || (isBeingDragged && dragState.draggedPart == part)
 
-    Box(
-        modifier = Modifier.fillMaxSize().offset {
-            when {
-                followsPointer -> barMovement(dragState.pointerMovement(), canMoveUpAndDown)
-                isSettling -> dragState.settleOffset.round()
-                else -> IntOffset.Zero
-            }
-        }
-    ) {
+    /** Returns how far the whole bar is moved from its own spot: with the pointer while dragged, or gliding in after a drop. */
+    fun dragMovement(): IntOffset = when {
+        followsPointer -> barMovement(dragState.pointerMovement(), canMoveUpAndDown)
+        isSettling -> dragState.settleOffset.round()
+        else -> IntOffset.Zero
+    }
+
+    /** Returns how far right the title moves inside the bar, so it stays at the view's left edge while the bar starts before that edge. */
+    fun Density.titleShiftPixels(): Int {
+        val barLeftInView = (barStart - firstStripDayStart).toPx() + dragMovement().x + trackOffsetPixels()
+        return (-barLeftInView).roundToInt().coerceAtLeast(0)
+    }
+
+    Box(modifier = Modifier.fillMaxSize().offset { dragMovement() }) {
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .offset { IntOffset((barStart - firstShownDayStart).roundToPx(), 0) }
+                .offset { IntOffset((barStart - firstStripDayStart).roundToPx(), 0) }
                 .width(barWidth)
                 .height(BarHeight)
                 .onGloballyPositioned { gestureCoordinates.coordinates = it }
@@ -134,11 +150,17 @@ internal fun DatabaseTimelineBar(
                 )
         ) {
             if (showsTitleInside) {
-                DatabaseRowChip(row = bar.row, showsIcon = showsIcon, shape = shape, modifier = Modifier.fillMaxSize())
+                DatabaseRowChip(
+                    row = bar.row,
+                    showsIcon = showsIcon,
+                    shape = shape,
+                    modifier = Modifier.fillMaxSize(),
+                    contentShiftPixels = { titleShiftPixels() }
+                )
             } else {
                 Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface, shape))
             }
-            if (canResize && !bar.startsBeforeShownDays) {
+            if (hasResizeHandles && !bar.startsBeforeShownDays) {
                 DatabaseTimelineResizeHandle(
                     rowNoteId = rowNoteId,
                     part = TimelineBarPart.START,
@@ -150,7 +172,7 @@ internal fun DatabaseTimelineBar(
                     modifier = Modifier.align(Alignment.CenterStart)
                 )
             }
-            if (canResize && !bar.endsAfterShownDays) {
+            if (hasResizeHandles && !bar.endsAfterShownDays) {
                 DatabaseTimelineResizeHandle(
                     rowNoteId = rowNoteId,
                     part = TimelineBarPart.END,
@@ -164,7 +186,7 @@ internal fun DatabaseTimelineBar(
             }
         }
         if (!showsTitleInside) {
-            val titleStart = barStartOf(bar, barRangeStartIndex, dayWidth) - firstShownDayStart + barWidthOf(bar, dayWidth) + OutsideTitleGap
+            val titleStart = placedBarStart - firstStripDayStart + placedBarWidth + OutsideTitleGap
             Text(
                 text = shownNoteTitle(bar.row.title),
                 style = MaterialTheme.typography.labelSmall,
@@ -180,11 +202,18 @@ internal fun DatabaseTimelineBar(
     }
 }
 
+/** Returns the gap on each side of a bar inside its days, at most a quarter of a day so bars on narrow days keep some width. */
+internal fun barSideInset(dayWidth: Dp): Dp = minOf(BarSideInset, dayWidth * BAR_SIDE_INSET_LARGEST_DAY_SHARE)
+
 /** Returns how far from the start of today [bar] starts, its day indices counted from the day [countedFromIndex] days after today. */
-private fun barStartOf(bar: CalendarBar, countedFromIndex: Int, dayWidth: Dp): Dp = dayWidth * (countedFromIndex + bar.firstDayIndex) + BarSideInset
+private fun barStartOf(bar: CalendarBar, countedFromIndex: Int, dayWidth: Dp): Dp =
+    dayWidth * (countedFromIndex + bar.firstDayIndex) + barSideInset(dayWidth)
 
 /** Returns how wide [bar] is across its shown days. */
-private fun barWidthOf(bar: CalendarBar, dayWidth: Dp): Dp = dayWidth * (bar.lastDayIndex - bar.firstDayIndex + 1) - BarSideInset * 2
+private fun barWidthOf(bar: CalendarBar, dayWidth: Dp): Dp = barWidthOfDays(bar.lastDayIndex - bar.firstDayIndex + 1, dayWidth)
+
+/** Returns how wide a bar across [dayCount] days is, never so thin that it can't be seen or grabbed. */
+private fun barWidthOfDays(dayCount: Int, dayWidth: Dp): Dp = maxOf(dayWidth * dayCount - barSideInset(dayWidth) * 2, MinimumBarWidth)
 
 /** Returns how far a dragged bar moves with the pointer, in whole pixels: sideways only when it can't move to another line. */
 private fun barMovement(pointerMovement: Offset, canMoveUpAndDown: Boolean): IntOffset {
@@ -194,10 +223,10 @@ private fun barMovement(pointerMovement: Offset, canMoveUpAndDown: Boolean): Int
 
 /** Shows a faint outlined spot where a dragged bar lands, [linesMoved] lines below its own, sliding smoothly to each new spot. */
 @Composable
-internal fun DatabaseTimelineLandingSpot(bar: CalendarBar, firstShownDayIndex: Int, dayWidth: Dp, linesMoved: Int, lineHeightPixels: Float) {
+internal fun DatabaseTimelineLandingSpot(bar: CalendarBar, firstStripDayIndex: Int, dayWidth: Dp, linesMoved: Int, lineHeightPixels: Float) {
     val landingMotion = tween<Dp>(BAR_MOTION_MILLIS)
-    val landingStart by animateDpAsState(targetValue = barStartOf(bar, firstShownDayIndex, dayWidth), animationSpec = landingMotion)
-    val firstShownDayStart = dayWidth * firstShownDayIndex
+    val landingStart by animateDpAsState(targetValue = barStartOf(bar, firstStripDayIndex, dayWidth), animationSpec = landingMotion)
+    val firstStripDayStart = dayWidth * firstStripDayIndex
     val landingWidth by animateDpAsState(targetValue = barWidthOf(bar, dayWidth), animationSpec = landingMotion)
     val landingLineOffset by animateFloatAsState(targetValue = linesMoved * lineHeightPixels, animationSpec = tween(BAR_MOTION_MILLIS))
     val shape = bar.shape()
@@ -205,7 +234,7 @@ internal fun DatabaseTimelineLandingSpot(bar: CalendarBar, firstShownDayIndex: I
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .offset { IntOffset((landingStart - firstShownDayStart).roundToPx(), landingLineOffset.roundToInt()) }
+                .offset { IntOffset((landingStart - firstStripDayStart).roundToPx(), landingLineOffset.roundToInt()) }
                 .width(landingWidth)
                 .height(BarHeight)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = LANDING_SPOT_ALPHA), shape)

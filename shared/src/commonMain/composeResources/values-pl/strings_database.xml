@@ -313,4 +313,10 @@
     <string name="database_timeline_needs_date_column">Dodaj kolumnę daty, aby umieścić wiersze na tej osi czasu.</string>
     <string name="database_timeline_previous_week">Poprzedni tydzień</string>
     <string name="database_timeline_next_week">Następny tydzień</string>
+    <string name="database_timeline_zoom">Powiększenie</string>
+    <string name="database_timeline_zoom_quarter">Kwartał</string>
+    <string name="database_timeline_previous_quarter">Poprzedni kwartał</string>
+    <string name="database_timeline_next_quarter">Następny kwartał</string>
+    <string name="database_timeline_previous_year">Poprzedni rok</string>
+    <string name="database_timeline_next_year">Następny rok</string>
 </resources>

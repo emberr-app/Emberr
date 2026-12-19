@@ -295,4 +295,10 @@
     <string name="database_timeline_needs_date_column">Ajoutez une colonne de date pour placer les lignes dans cette chronologie.</string>
     <string name="database_timeline_previous_week">Semaine précédente</string>
     <string name="database_timeline_next_week">Semaine suivante</string>
+    <string name="database_timeline_zoom">Zoom</string>
+    <string name="database_timeline_zoom_quarter">Trimestre</string>
+    <string name="database_timeline_previous_quarter">Trimestre précédent</string>
+    <string name="database_timeline_next_quarter">Trimestre suivant</string>
+    <string name="database_timeline_previous_year">Année précédente</string>
+    <string name="database_timeline_next_year">Année suivante</string>
 </resources>

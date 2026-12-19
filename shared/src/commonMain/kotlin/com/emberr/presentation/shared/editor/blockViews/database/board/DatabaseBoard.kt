@@ -111,6 +111,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.dimensions
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
 import com.emberr.presentation.shared.editor.blockViews.database.labelText
+import com.emberr.presentation.shared.editor.blockViews.database.openActionsMenu
 import com.emberr.presentation.shared.editor.blockViews.database.rememberGroupCalculationLabel
 import com.emberr.presentation.shared.editor.blockViews.database.rememberRowGroups
 import com.emberr.presentation.shared.editor.blockViews.database.rememberVerticalDragAutoScroll
@@ -716,7 +717,7 @@ private fun DatabaseBoardColumnHeader(
                 .onGloballyPositioned { gestureCoordinates.coordinates = it }
                 .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuTrigger(menuAnchor))
                 .clip(BoardItemShape)
-                .clickable(enabled = !inSelectionMode) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
+                .clickable(enabled = !inSelectionMode) { openActionsMenu(runAfterKeyboardCloses) { showMenu = true } }
                 .dragGesture(
                     key = group.key,
                     isEnabled = canBeDragged,

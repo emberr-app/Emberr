@@ -313,4 +313,10 @@
     <string name="database_timeline_needs_date_column">Добавьте столбец с датой, чтобы показать строки в этой хронологии.</string>
     <string name="database_timeline_previous_week">Предыдущая неделя</string>
     <string name="database_timeline_next_week">Следующая неделя</string>
+    <string name="database_timeline_zoom">Масштаб</string>
+    <string name="database_timeline_zoom_quarter">Квартал</string>
+    <string name="database_timeline_previous_quarter">Предыдущий квартал</string>
+    <string name="database_timeline_next_quarter">Следующий квартал</string>
+    <string name="database_timeline_previous_year">Предыдущий год</string>
+    <string name="database_timeline_next_year">Следующий год</string>
 </resources>

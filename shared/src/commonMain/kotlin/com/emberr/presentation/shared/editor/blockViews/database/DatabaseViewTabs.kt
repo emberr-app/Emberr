@@ -195,7 +195,7 @@ private fun DatabaseViewTab(
     val color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
     val openMenu = {
         if (canEdit) {
-            if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true
+            openActionsMenu(runAfterKeyboardCloses) { showMenu = true }
         }
     }
     val latestOpenMenu by rememberUpdatedState(openMenu)
@@ -381,7 +381,7 @@ private fun DatabaseAddViewButton(
                         enabled = enabled,
                         interactionSource = null,
                         indication = if (isDesktopPlatform) LocalIndication.current else null
-                    ) { if (isDesktopPlatform) runAfterKeyboardCloses { showMenu = true } else showMenu = true }
+                    ) { openActionsMenu(runAfterKeyboardCloses) { showMenu = true } }
                     .padding(6.dp)
                     .size(16.dp)
             )

@@ -313,4 +313,10 @@
     <string name="database_timeline_needs_date_column">Додайте стовпець із датою, щоб показати рядки в цій хронології.</string>
     <string name="database_timeline_previous_week">Попередній тиждень</string>
     <string name="database_timeline_next_week">Наступний тиждень</string>
+    <string name="database_timeline_zoom">Масштаб</string>
+    <string name="database_timeline_zoom_quarter">Квартал</string>
+    <string name="database_timeline_previous_quarter">Попередній квартал</string>
+    <string name="database_timeline_next_quarter">Наступний квартал</string>
+    <string name="database_timeline_previous_year">Попередній рік</string>
+    <string name="database_timeline_next_year">Наступний рік</string>
 </resources>
