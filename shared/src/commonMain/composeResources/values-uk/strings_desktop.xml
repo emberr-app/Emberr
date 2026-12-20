@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">Перейменувати папку</string>
     <string name="desktop_add_subfolder">Додати підпапку</string>
     <string name="desktop_rename_note">Перейменувати нотатку</string>
-    <string name="desktop_open_in_split_view">Відкрити в поділі екрана</string>
+    <string name="desktop_split_view">Поділ екрана</string>
     <string name="desktop_toggle_section">Згорнути або розгорнути: %1$s</string>
     <string name="desktop_empty_space">Цей простір порожній.</string>
     <string name="desktop_empty_space_start_with_note_or_folder">Почніть із %1$s або %2$s</string>

@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">Klasörü yeniden adlandır</string>
     <string name="desktop_add_subfolder">Alt klasör ekle</string>
     <string name="desktop_rename_note">Notu yeniden adlandır</string>
-    <string name="desktop_open_in_split_view">Bölünmüş görünümde aç</string>
+    <string name="desktop_split_view">Bölünmüş görünüm</string>
     <string name="desktop_toggle_section">Aç/kapat: %1$s</string>
     <string name="desktop_empty_space">Bu alan boş.</string>
     <string name="desktop_empty_space_start_with_note_or_folder">Başlamak için %1$s veya %2$s ekleyin</string>

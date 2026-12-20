@@ -127,6 +127,8 @@ import emberr.shared.generated.resources.canvas_box_color
 import emberr.shared.generated.resources.canvas_clear
 import emberr.shared.generated.resources.canvas_color
 import emberr.shared.generated.resources.components_custom_color
+import emberr.shared.generated.resources.canvas_duplicate
+import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.canvas_default_ink
 import emberr.shared.generated.resources.canvas_delete_arrow
 import emberr.shared.generated.resources.canvas_delete_box
@@ -321,12 +323,14 @@ fun CanvasOptionsButton(
     hazeState: HazeState,
     showStickyNoteOption: Boolean,
     showFavoriteOption: Boolean,
+    showDuplicateOption: Boolean,
     showMoveToTrashOption: Boolean,
     isFavorite: Boolean,
     loadCurrentTitle: suspend () -> String,
     onTitleSave: (String) -> Unit,
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
+    onDuplicate: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit,
     modifier: Modifier = Modifier
@@ -351,6 +355,7 @@ fun CanvasOptionsButton(
             showRenamePopup = showRenameUi,
             showStickyNoteOption = showStickyNoteOption,
             showFavoriteOption = showFavoriteOption,
+            showDuplicateOption = showDuplicateOption,
             showMoveToTrashOption = showMoveToTrashOption,
             isFavorite = isFavorite,
             loadCurrentTitle = loadCurrentTitle,
@@ -363,19 +368,21 @@ fun CanvasOptionsButton(
             onTitleSave = onTitleSave,
             onRename = onRename,
             onToggleFavorite = onToggleFavorite,
+            onDuplicate = onDuplicate,
             onOpenAsStickyNote = onOpenAsStickyNote,
             onMoveToTrash = onMoveToTrash
         )
     }
 }
 
-/** Shows the desktop canvas options menu (rename, favorite, sticky note, trash) and the rename popup menu. */
+/** Shows the desktop canvas options menu (rename, favorite, duplicate, sticky note, trash) and the rename popup menu. */
 @Composable
 private fun CanvasDesktopOptionsMenus(
     showOptionsMenu: Boolean,
     showRenamePopup: Boolean,
     showStickyNoteOption: Boolean,
     showFavoriteOption: Boolean,
+    showDuplicateOption: Boolean,
     showMoveToTrashOption: Boolean,
     isFavorite: Boolean,
     loadCurrentTitle: suspend () -> String,
@@ -385,6 +392,7 @@ private fun CanvasDesktopOptionsMenus(
     onTitleSave: (String) -> Unit,
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
+    onDuplicate: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit
 ) {
@@ -402,6 +410,16 @@ private fun CanvasDesktopOptionsMenus(
                     onClick = {
                         onDismissOptions()
                         onToggleFavorite()
+                    }
+                )
+            }
+            if (showDuplicateOption) {
+                EmberrDesktopMenuOption(
+                    label = stringResource(Res.string.canvas_duplicate),
+                    icon = { EmberrMenuIcon(Res.drawable.copy) },
+                    onClick = {
+                        onDismissOptions()
+                        onDuplicate()
                     }
                 )
             }

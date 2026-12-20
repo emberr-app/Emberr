@@ -40,6 +40,7 @@ internal fun BoxScope.CanvasDesktopLayer(
     onNavigateBack: () -> Unit,
     isFavorite: Boolean,
     canBeFavorited: Boolean,
+    canBeDuplicated: Boolean,
     areControlsVisible: Boolean,
     areControlsHidden: Boolean,
     drawingFadeModifier: Modifier,
@@ -72,12 +73,14 @@ internal fun BoxScope.CanvasDesktopLayer(
                 hazeState = hazeState,
                 showStickyNoteOption = !isStickyNote,
                 showFavoriteOption = !isEmbedded && canBeFavorited,
+                showDuplicateOption = !isEmbedded && canBeDuplicated,
                 showMoveToTrashOption = !isEmbedded,
                 isFavorite = isFavorite,
                 loadCurrentTitle = { viewModel.currentTitle() },
                 onTitleSave = { newTitle -> viewModel.saveCanvasTitle(newTitle) },
                 onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
                 onToggleFavorite = { viewModel.toggleFavorite() },
+                onDuplicate = { viewModel.duplicateCanvas() },
                 onOpenAsStickyNote = { StickyNoteWindowBus.open(noteId) },
                 onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
             )

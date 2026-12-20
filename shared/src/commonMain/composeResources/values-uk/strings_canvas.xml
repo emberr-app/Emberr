@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Розгрупувати</string>
     <string name="canvas_create_group">Створити групу</string>
     <string name="canvas_duplicate">Дублювати</string>
+    <string name="canvas_duplicated">Полотно продубльовано</string>
+    <string name="canvas_could_not_duplicate">Не вдалося продублювати полотно</string>
 
     <string name="canvas_image">Зображення полотна</string>
     <string name="canvas_image_failed_to_download">Не вдалося завантажити зображення</string>

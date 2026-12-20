@@ -1,3 +1,4 @@
+// The What's New preview of the canvas tools: a small working canvas with sample cards on desktop and phone.
 package com.emberr.presentation.whatsnew
 
 import androidx.compose.animation.AnimatedVisibility
@@ -643,12 +644,14 @@ private fun BoxScope.PhonePreviewTopBar(
             onToggleDotGrid = {},
             onHideControls = {},
             showFavoriteOption = true,
+            showDuplicateOption = true,
             showMoveToTrashOption = true,
             isFavorite = false,
             notificationPin = null,
             loadCurrentTitle = { "" },
             onRename = {},
             onToggleFavorite = {},
+            onDuplicate = {},
             onMoveToTrash = {}
         )
     }

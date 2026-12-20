@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Gruppierung aufheben</string>
     <string name="canvas_create_group">Gruppe erstellen</string>
     <string name="canvas_duplicate">Duplizieren</string>
+    <string name="canvas_duplicated">Leinwand dupliziert</string>
+    <string name="canvas_could_not_duplicate">Duplizieren der Leinwand fehlgeschlagen</string>
 
     <string name="canvas_image">Leinwandbild</string>
     <string name="canvas_image_failed_to_download">Bild konnte nicht heruntergeladen werden</string>

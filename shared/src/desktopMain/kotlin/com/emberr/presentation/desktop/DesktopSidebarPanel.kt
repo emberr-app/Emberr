@@ -599,6 +599,7 @@ internal fun DesktopSidebarPanel(
                                             onToggleFavorite = {
                                                 homeViewModel.setNotesFavorite(rowMenuTarget.noteIds, rowMenuTarget.menu.makeFavorite)
                                             },
+                                            onDuplicate = { homeViewModel.duplicateNotes(rowMenuTarget.noteIds) },
                                             onRename = { newTitle -> homeViewModel.renameNote(note.noteId, newTitle) },
                                             onDelete = {
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
@@ -782,6 +783,7 @@ internal fun DesktopSidebarPanel(
                                             onToggleFavorite = {
                                                 homeViewModel.setNotesFavorite(rowMenuTarget.noteIds, rowMenuTarget.menu.makeFavorite)
                                             },
+                                            onDuplicate = { homeViewModel.duplicateNotes(rowMenuTarget.noteIds) },
                                             onRename = { newTitle -> homeViewModel.renameNote(row.note.noteId, newTitle) },
                                             onDelete = {
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
@@ -816,6 +818,7 @@ internal fun DesktopSidebarPanel(
                                             dragState = dragState,
                                             onClick = { navigation.openNote(note.noteId) },
                                             onOpenInSplitView = navigation.openInSplitViewAction(DetailPane.Note(note.noteId)),
+                                            onDuplicate = { homeViewModel.duplicateNotes(setOf(note.noteId)) },
                                             onRename = { newTitle -> homeViewModel.renameNote(note.noteId, newTitle) },
                                             onDelete = { homeViewModel.trashNote(note.noteId) },
                                             rowKey = "$RECENT_ROW_PREFIX${note.noteId}",

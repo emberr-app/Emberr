@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Grubu çöz</string>
     <string name="canvas_create_group">Grup oluştur</string>
     <string name="canvas_duplicate">Çoğalt</string>
+    <string name="canvas_duplicated">Tuval çoğaltıldı</string>
+    <string name="canvas_could_not_duplicate">Tuval çoğaltılamadı</string>
 
     <string name="canvas_image">Tuval görseli</string>
     <string name="canvas_image_failed_to_download">Görsel indirilemedi</string>

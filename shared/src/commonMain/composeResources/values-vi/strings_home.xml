@@ -43,6 +43,11 @@
     <string name="home_note">Ghi chú</string>
     <string name="home_empty_note">Ghi chú trống...</string>
     <string name="home_favorite">Yêu thích</string>
+    <string name="home_duplicate">Nhân bản</string>
+    <string name="home_menu_favorite">Yêu thích</string>
+    <string name="home_menu_unfavorite">Bỏ yêu thích</string>
+    <string name="home_last_edited_at">Sửa lần cuối\n%2$s, %1$s</string>
+    <string name="home_created_at">Tạo lúc\n%2$s, %1$s</string>
     <string name="home_selected">Đã chọn</string>
     <string name="home_rename_subtitle">Chọn tên mới.</string>
     <string name="home_name_placeholder">Tên...</string>

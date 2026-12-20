@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">グループ解除</string>
     <string name="canvas_create_group">グループを作成</string>
     <string name="canvas_duplicate">複製</string>
+    <string name="canvas_duplicated">キャンバスを複製しました</string>
+    <string name="canvas_could_not_duplicate">キャンバスを複製できませんでした</string>
 
     <string name="canvas_image">キャンバスの画像</string>
     <string name="canvas_image_failed_to_download">画像をダウンロードできませんでした</string>

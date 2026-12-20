@@ -75,6 +75,8 @@ import com.emberr.domain.database.titleMatchingFilters
 import com.emberr.domain.database.todayInThisTimeZone
 import com.emberr.domain.database.withDatabaseColumnShown
 import com.emberr.domain.database.withRowIdsReplaced
+import com.emberr.domain.duplicate.canBeDuplicated
+import com.emberr.domain.duplicate.duplicateNoteTitle
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.people.personNamesById
 import com.emberr.domain.people.personNamesLinkedIn
@@ -2372,11 +2374,7 @@ class NoteRepositoryImpl(
         val source = noteDao.getNoteById(sourceCanvasNoteId)?.takeIf { it.isEmbeddedCanvas } ?: return null
         val copyNoteId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
-        val copiedCanvas = CanvasContent(
-            nodes = canvasDao.getAllNodesForNoteIncludingDeleted(sourceCanvasNoteId),
-            edges = canvasDao.getAllEdgesForNoteIncludingDeleted(sourceCanvasNoteId),
-            strokes = canvasDao.getAllStrokesForNoteIncludingDeleted(sourceCanvasNoteId)
-        ).copiedForNote(copyNoteId, now) { UUID.randomUUID().toString() }
+        val copiedCanvas = canvasCopiedTo(sourceCanvasNoteId, copyNoteId, now)
         val copyMetadata = NoteMetadataEntity(
             noteId = copyNoteId,
             title = source.title,
@@ -2391,11 +2389,75 @@ class NoteRepositoryImpl(
         )
         SyncCoordinator.mutex.withLock {
             saveNoteResolvingSpace(copyMetadata, NoteContent(blocks = emptyList()), stampUpdatedAt = true, requestedSpaceId = spaceId)
-            canvasDao.upsertNodes(copiedCanvas.nodes)
-            canvasDao.upsertEdges(copiedCanvas.edges)
-            canvasDao.upsertStrokes(copiedCanvas.strokes)
+            saveCanvas(copiedCanvas)
         }
         return copyNoteId
+    }
+
+    /** Reads a canvas's live cards, links and drawings with fresh ids that belong to copyNoteId. */
+    private suspend fun canvasCopiedTo(sourceCanvasNoteId: String, copyNoteId: String, now: Long): CanvasContent =
+        CanvasContent(
+            nodes = canvasDao.getAllNodesForNoteIncludingDeleted(sourceCanvasNoteId),
+            edges = canvasDao.getAllEdgesForNoteIncludingDeleted(sourceCanvasNoteId),
+            strokes = canvasDao.getAllStrokesForNoteIncludingDeleted(sourceCanvasNoteId)
+        ).copiedForNote(copyNoteId, now) { UUID.randomUUID().toString() }
+
+    /** Writes a canvas's cards, links and drawings to the database. */
+    private suspend fun saveCanvas(canvas: CanvasContent) {
+        canvasDao.upsertNodes(canvas.nodes)
+        canvasDao.upsertEdges(canvas.edges)
+        canvasDao.upsertStrokes(canvas.strokes)
+    }
+
+    override suspend fun duplicateNote(noteId: String): String? =
+        withContext(Dispatchers.IO) {
+            val source = noteDao.getNoteById(noteId) ?: return@withContext null
+            if (!source.canBeDuplicated()) return@withContext null
+            val copyNoteId = UUID.randomUUID().toString()
+            val now = System.currentTimeMillis()
+            val copyMetadata = metadataForCopy(source, copyNoteId, now)
+            val copiedContent = copiedLiveBlocksOf(source)
+            val copiedCanvas = if (source.kind == NoteKind.CANVAS) canvasCopiedTo(source.noteId, copyNoteId, now) else null
+            SyncCoordinator.mutex.withLock {
+                saveNoteResolvingSpace(copyMetadata, copiedContent, stampUpdatedAt = true, requestedSpaceId = source.spaceId)
+                if (copiedCanvas != null) saveCanvas(copiedCanvas)
+            }
+            if (copiedCanvas != null) indexStoredCanvas(copyNoteId) else indexNote(copyMetadata, copiedContent)
+            copyNoteId
+        }
+
+    /** Builds the copy's details: the source's look and folder, a numbered title, and a place right below the source. */
+    private suspend fun metadataForCopy(source: NoteMetadataEntity, copyNoteId: String, now: Long): NoteMetadataEntity {
+        val titlesInSameFolder = noteDao.getAllNotes(source.spaceId).first()
+            .filter { note -> note.folderId == source.folderId }
+            .mapTo(HashSet()) { note -> note.title }
+        return NoteMetadataEntity(
+            noteId = copyNoteId,
+            title = duplicateNoteTitle(source.title, titlesInSameFolder),
+            icon = source.icon,
+            folderId = source.folderId,
+            isDaily = false,
+            dateString = null,
+            createdAt = now,
+            updatedAt = now,
+            filePath = "",
+            snippet = source.snippet,
+            coverImagePath = source.coverImagePath,
+            showWordCount = source.showWordCount,
+            sortOrder = sortOrderRightBelow(source),
+            spaceId = source.spaceId,
+            kind = source.kind
+        )
+    }
+
+    /** Places the copy right below the source in a hand-sorted list; 0 stays 0, meaning "never placed by hand". */
+    private fun sortOrderRightBelow(source: NoteMetadataEntity): Int =
+        if (source.sortOrder == 0) 0 else source.sortOrder + 1
+
+    /** Copies the note's live blocks with fresh ids, giving its tables, embedded canvases and watchlists copies of their own. */
+    private suspend fun copiedLiveBlocksOf(source: NoteMetadataEntity): NoteContent {
+        val liveBlocks = getNoteContent(source.noteId)?.blocks.orEmpty().filterNot { block -> block.isDeleted }
+        return copySubNotesIn(NoteContent(blocks = liveBlocks).deepCopyWithNewIds(), source.spaceId)
     }
 
     override suspend fun copyDatabasesIn(content: NoteContent): NoteContent = withContext(Dispatchers.IO) {

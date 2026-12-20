@@ -34,6 +34,9 @@
     <string name="note_note_width">Lebar catatan</string>
     <string name="note_unfavorite">Hapus dari Favorit</string>
     <string name="note_favorite">Favoritkan</string>
+    <string name="note_duplicate">Duplikat</string>
+    <string name="note_duplicated">Catatan diduplikat</string>
+    <string name="note_could_not_duplicate">Tidak dapat menduplikasi catatan</string>
     <string name="note_pin_notification">Sematkan Notifikasi</string>
     <string name="note_unpin_notification">Lepas Notifikasi</string>
     <string name="note_open_as_sticky_note">Buka sebagai catatan tempel</string>

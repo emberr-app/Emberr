@@ -1,4 +1,4 @@
-// The home view model: the notes and folders tree, sorting, selection, favorites and recents, and creating, renaming and trashing notes and folders.
+// The home view model: the notes and folders tree, sorting, selection, favorites and recents, creating, renaming and trashing notes and folders, and duplicating notes.
 package com.emberr.presentation.home
 
 import androidx.lifecycle.ViewModel
@@ -16,6 +16,7 @@ import com.emberr.domain.database.RepeatingTemplateRowCreator
 import com.emberr.domain.database.RepeatingTemplateSchedule
 import com.emberr.domain.database.localNow
 import com.emberr.domain.database.millisecondsUntil
+import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.media.LocalMediaGarbageCollector
 import com.emberr.domain.model.*
 import com.emberr.domain.repository.CalendarTaskRepository
@@ -70,7 +71,8 @@ class HomeViewModel(
     private val repeatingTemplateRowCreator: RepeatingTemplateRowCreator,
     private val favoriteNoteOrderStore: FavoriteNoteOrderStore,
     private val activeSpaceStore: ActiveSpaceStore,
-    private val templatePlaceholderValuesProvider: TemplatePlaceholderValuesProvider
+    private val templatePlaceholderValuesProvider: TemplatePlaceholderValuesProvider,
+    private val noteDuplicator: NoteDuplicator
 ) : ViewModel() {
 
     private enum class HomeList { FOLDERS, NOTES, FAVORITES, RECENTS }
@@ -633,6 +635,7 @@ class HomeViewModel(
         _selectedFolderIds.update { it + folderIds }
     }
 
+    /** Adds the notes to Favorites, or removes them and moves them back to the root, then calls onDone on the main thread. */
     fun setNotesFavorite(noteIds: Collection<String>, isFavorite: Boolean, onDone: () -> Unit = {}) {
         if (noteIds.isEmpty()) return
         clearSelection()
@@ -649,6 +652,21 @@ class HomeViewModel(
         }
     }
 
+    /** Saves a numbered copy of each note right below it, with its reminders scheduled. */
+    fun duplicateNotes(noteIds: Collection<String>) {
+        if (noteIds.isEmpty()) return
+        clearSelection()
+        // Copies the notes while the home screen stays usable
+        viewModelScope.launch {
+            try {
+                noteDuplicator.duplicate(noteIds)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    /** Unselects every selected note and folder. */
     fun clearSelection() {
         _selectedNoteIds.value = emptySet()
         _selectedFolderIds.value = emptySet()

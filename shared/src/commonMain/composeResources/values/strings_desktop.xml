@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">Rename Folder</string>
     <string name="desktop_add_subfolder">Add Subfolder</string>
     <string name="desktop_rename_note">Rename Note</string>
-    <string name="desktop_open_in_split_view">Open in split view</string>
+    <string name="desktop_split_view">Split view</string>
     <string name="desktop_toggle_section">Toggle %1$s</string>
     <string name="desktop_empty_space">This space is empty.</string>
     <string name="desktop_empty_space_start_with_note_or_folder">Start with %1$s or %2$s</string>

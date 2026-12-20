@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">그룹 해제</string>
     <string name="canvas_create_group">그룹 만들기</string>
     <string name="canvas_duplicate">복제</string>
+    <string name="canvas_duplicated">캔버스를 복제했어요</string>
+    <string name="canvas_could_not_duplicate">캔버스를 복제할 수 없어요</string>
 
     <string name="canvas_image">캔버스 이미지</string>
     <string name="canvas_image_failed_to_download">이미지를 다운로드하지 못했어요</string>

@@ -34,6 +34,9 @@
     <string name="note_note_width">Notitiebreedte</string>
     <string name="note_unfavorite">Geen favoriet meer</string>
     <string name="note_favorite">Favoriet</string>
+    <string name="note_duplicate">Dupliceren</string>
+    <string name="note_duplicated">Notitie gedupliceerd</string>
+    <string name="note_could_not_duplicate">Kon notitie niet dupliceren</string>
     <string name="note_pin_notification">Melding vastzetten</string>
     <string name="note_unpin_notification">Melding losmaken</string>
     <string name="note_open_as_sticky_note">Openen als plaknotitie</string>

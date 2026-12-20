@@ -52,6 +52,7 @@ internal fun BoxScope.CanvasPhoneLayer(
     onNavigateBack: () -> Unit,
     isFavorite: Boolean,
     canBeFavorited: Boolean,
+    canBeDuplicated: Boolean,
     areControlsVisible: Boolean,
     areControlsHidden: Boolean,
     onHideControls: () -> Unit,
@@ -111,12 +112,14 @@ internal fun BoxScope.CanvasPhoneLayer(
             onToggleDotGrid = onToggleDotGrid,
             onHideControls = onHideControls,
             showFavoriteOption = !isEmbedded && canBeFavorited,
+            showDuplicateOption = !isEmbedded && canBeDuplicated,
             showMoveToTrashOption = !isEmbedded,
             isFavorite = isFavorite,
             notificationPin = if (isEmbedded) null else notificationPinFor(noteId, canvasTitle),
             loadCurrentTitle = { viewModel.currentTitle() },
             onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
             onToggleFavorite = { viewModel.toggleFavorite() },
+            onDuplicate = { viewModel.duplicateCanvas() },
             onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
         )
     }

@@ -1,3 +1,4 @@
+// The phone canvas controls: the top bar with its options menu, the zoom stepper, the tool pill and tool list, and the show-controls button.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -70,6 +71,8 @@ import emberr.shared.generated.resources.canvas_undo
 import emberr.shared.generated.resources.canvas_zoom
 import emberr.shared.generated.resources.canvas_zoom_in
 import emberr.shared.generated.resources.canvas_zoom_out
+import emberr.shared.generated.resources.canvas_duplicate
+import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.common_percent_value
 import emberr.shared.generated.resources.dot_grid
 import emberr.shared.generated.resources.dot_grid_off
@@ -108,12 +111,14 @@ fun CanvasMobileTopBar(
     onToggleDotGrid: () -> Unit,
     onHideControls: () -> Unit,
     showFavoriteOption: Boolean,
+    showDuplicateOption: Boolean,
     showMoveToTrashOption: Boolean,
     isFavorite: Boolean,
     notificationPin: NotificationPin?,
     loadCurrentTitle: suspend () -> String,
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
+    onDuplicate: () -> Unit,
     onMoveToTrash: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -189,6 +194,13 @@ fun CanvasMobileTopBar(
                         label = favoriteLabelFor(isFavorite),
                         icon = { EmberrMenuIcon(favoriteIconFor(isFavorite)) },
                         onClick = { closeMenuThen(onToggleFavorite) }
+                    )
+                }
+                if (showDuplicateOption) {
+                    EmberrMobileMenuOption(
+                        label = stringResource(Res.string.canvas_duplicate),
+                        icon = { EmberrMenuIcon(Res.drawable.copy) },
+                        onClick = { closeMenuThen(onDuplicate) }
                     )
                 }
                 notificationPin?.let { pin ->

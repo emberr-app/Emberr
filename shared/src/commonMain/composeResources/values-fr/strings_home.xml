@@ -43,6 +43,11 @@
     <string name="home_note">Note</string>
     <string name="home_empty_note">Note vide...</string>
     <string name="home_favorite">Favori</string>
+    <string name="home_duplicate">Dupliquer</string>
+    <string name="home_menu_favorite">Favori</string>
+    <string name="home_menu_unfavorite">Retirer des favoris</string>
+    <string name="home_last_edited_at">Modifié le\n%1$s à %2$s</string>
+    <string name="home_created_at">Créé le\n%1$s à %2$s</string>
     <string name="home_selected">Sélectionné</string>
     <string name="home_rename_subtitle">Choisissez un nouveau nom.</string>
     <string name="home_name_placeholder">Nom...</string>

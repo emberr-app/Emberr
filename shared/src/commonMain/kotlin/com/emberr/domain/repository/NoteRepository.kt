@@ -78,6 +78,9 @@ interface NoteRepository {
     /** Creates and saves an empty sub-note for a mention or link block, in spaceId or in the open space when it is null. */
     suspend fun createLinkedSubNote(noteId: String, title: String, spaceId: String?): NoteMetadataEntity
 
+    /** Saves a copy of a note in its folder with its own tables, canvases and watchlists, and returns the copy's id, or null when the note can't be duplicated. */
+    suspend fun duplicateNote(noteId: String): String?
+
     suspend fun saveNoteInSpace(
         spaceId: String,
         metadata: NoteMetadataEntity,

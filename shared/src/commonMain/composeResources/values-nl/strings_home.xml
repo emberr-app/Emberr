@@ -43,6 +43,11 @@
     <string name="home_note">Notitie</string>
     <string name="home_empty_note">Lege notitie...</string>
     <string name="home_favorite">Favoriet</string>
+    <string name="home_duplicate">Dupliceren</string>
+    <string name="home_menu_favorite">Favoriet</string>
+    <string name="home_menu_unfavorite">Geen favoriet meer</string>
+    <string name="home_last_edited_at">Laatst bewerkt op\n%1$s om %2$s</string>
+    <string name="home_created_at">Gemaakt op\n%1$s om %2$s</string>
     <string name="home_selected">Geselecteerd</string>
     <string name="home_rename_subtitle">Kies een nieuwe naam.</string>
     <string name="home_name_placeholder">Naam...</string>

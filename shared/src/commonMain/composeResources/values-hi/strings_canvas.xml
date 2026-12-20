@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">ग्रुप तोड़ें</string>
     <string name="canvas_create_group">ग्रुप बनाएँ</string>
     <string name="canvas_duplicate">कॉपी बनाएँ</string>
+    <string name="canvas_duplicated">कैनवास की कॉपी बन गई</string>
+    <string name="canvas_could_not_duplicate">कैनवास की कॉपी नहीं बन सकी</string>
 
     <string name="canvas_image">कैनवास इमेज</string>
     <string name="canvas_image_failed_to_download">इमेज डाउनलोड नहीं हो सकी</string>
