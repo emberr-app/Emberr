@@ -34,6 +34,9 @@
     <string name="note_note_width">노트 너비</string>
     <string name="note_unfavorite">즐겨찾기 해제</string>
     <string name="note_favorite">즐겨찾기</string>
+    <string name="note_duplicate">복제</string>
+    <string name="note_duplicated">노트를 복제했어요</string>
+    <string name="note_could_not_duplicate">노트를 복제할 수 없어요</string>
     <string name="note_pin_notification">알림 고정</string>
     <string name="note_unpin_notification">알림 고정 해제</string>
     <string name="note_open_as_sticky_note">스티커 메모로 열기</string>

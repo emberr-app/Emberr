@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Rozgrupuj</string>
     <string name="canvas_create_group">Utwórz grupę</string>
     <string name="canvas_duplicate">Duplikuj</string>
+    <string name="canvas_duplicated">Zduplikowano płótno</string>
+    <string name="canvas_could_not_duplicate">Nie udało się zduplikować płótna</string>
 
     <string name="canvas_image">Obraz płótna</string>
     <string name="canvas_image_failed_to_download">Nie udało się pobrać obrazu</string>

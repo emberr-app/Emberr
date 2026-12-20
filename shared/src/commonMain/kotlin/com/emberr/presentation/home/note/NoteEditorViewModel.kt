@@ -14,6 +14,8 @@ import com.emberr.domain.movie.withWatchlistsExpanded
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.PropertyRepository
+import com.emberr.domain.duplicate.NoteDuplicator
+import com.emberr.domain.duplicate.canBeDuplicated
 import com.emberr.domain.favorites.canBeFavorited
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.export.MarkdownAttachment
@@ -59,6 +61,7 @@ class NoteEditorViewModel(
     movieTitleSource: MovieTitleSource,
     peopleRepository: PeopleRepository,
     private val canvasRepository: CanvasRepository,
+    private val noteDuplicator: NoteDuplicator,
     preloadedNote: PreloadedNote? = null
 ) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
 
@@ -83,6 +86,9 @@ class NoteEditorViewModel(
 
     private val _canBeFavorited = MutableStateFlow(true)
     val canBeFavorited: StateFlow<Boolean> = _canBeFavorited.asStateFlow()
+
+    private val _canBeDuplicated = MutableStateFlow(false)
+    val canBeDuplicated: StateFlow<Boolean> = _canBeDuplicated.asStateFlow()
 
     private val _coverImagePath = MutableStateFlow<String?>(null)
     val coverImagePath: StateFlow<String?> = _coverImagePath.asStateFlow()
@@ -166,6 +172,7 @@ class NoteEditorViewModel(
         _noteIcon.value = metadata.icon
         _isFavorite.value = metadata.isFavorite
         _canBeFavorited.value = metadata.canBeFavorited()
+        _canBeDuplicated.value = metadata.canBeDuplicated()
         _coverImagePath.value = metadata.coverImagePath
         _showWordCount.value = metadata.showWordCount
         _noteUpdatedAt.value = metadata.updatedAt
@@ -190,6 +197,7 @@ class NoteEditorViewModel(
         if (_noteIcon.value == knownMetadata.icon) _noteIcon.value = storedMetadata.icon
         if (_isFavorite.value == knownMetadata.isFavorite) _isFavorite.value = storedMetadata.isFavorite
         _canBeFavorited.value = storedMetadata.canBeFavorited()
+        _canBeDuplicated.value = storedMetadata.canBeDuplicated()
         if (_coverImagePath.value == knownMetadata.coverImagePath) _coverImagePath.value = storedMetadata.coverImagePath
         if (_showWordCount.value == knownMetadata.showWordCount) _showWordCount.value = storedMetadata.showWordCount
         _isTemplate.value = storedMetadata.isTemplate
@@ -207,6 +215,7 @@ class NoteEditorViewModel(
             _noteIcon.value = updatedMeta.icon
             _isFavorite.value = updatedMeta.isFavorite
             _canBeFavorited.value = updatedMeta.canBeFavorited()
+            _canBeDuplicated.value = updatedMeta.canBeDuplicated()
             _coverImagePath.value = updatedMeta.coverImagePath
             _showWordCount.value = updatedMeta.showWordCount
             _noteUpdatedAt.value = updatedMeta.updatedAt
@@ -455,6 +464,17 @@ class NoteEditorViewModel(
         val previous = _coverImagePath.value
         _coverImagePath.value = null
         viewModelScope.launch { if (!performSave()) _coverImagePath.value = previous }
+    }
+
+    /** Saves the editor's unsaved changes, then a numbered copy of the note with its reminders scheduled, and reports whether the copy was made. */
+    fun duplicateNote(onDone: (isDuplicated: Boolean) -> Unit) {
+        val noteId = currentMetadata?.noteId ?: return
+        // Copies on the app scope so closing the note can't stop the copy halfway
+        appScope.launch(Dispatchers.Main) {
+            flushPendingSave()
+            val isDuplicated = noteDuplicator.duplicateOne(noteId)
+            onDone(isDuplicated)
+        }
     }
 
     fun moveToTrash(onMoved: () -> Unit) {

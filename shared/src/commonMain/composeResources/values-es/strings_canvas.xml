@@ -93,6 +93,8 @@
     <string name="canvas_ungroup">Desagrupar</string>
     <string name="canvas_create_group">Crear grupo</string>
     <string name="canvas_duplicate">Duplicar</string>
+    <string name="canvas_duplicated">Lienzo duplicado</string>
+    <string name="canvas_could_not_duplicate">No se pudo duplicar el lienzo</string>
     <string name="canvas_image">Imagen del lienzo</string>
     <string name="canvas_image_failed_to_download">No se pudo descargar la imagen</string>
     <string name="canvas_downloading_image">Descargando imagen...</string>

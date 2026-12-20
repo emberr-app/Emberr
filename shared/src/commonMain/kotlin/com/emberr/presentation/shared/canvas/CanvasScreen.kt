@@ -190,6 +190,7 @@ fun CanvasScreen(
     val isAddingImage by viewModel.isAddingImage.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
     val canBeFavorited by viewModel.canBeFavorited.collectAsState()
+    val canBeDuplicated by viewModel.canBeDuplicated.collectAsState()
     val board = rememberCanvasBoardState(noteId, viewModel)
     var isDotGridVisible by remember(noteId) { mutableStateOf(viewModel.isDotGridVisible(noteId)) }
     var isToolListOpen by remember(noteId) { mutableStateOf(false) }
@@ -945,6 +946,7 @@ fun CanvasScreen(
                     onNavigateBack = onNavigateBack,
                     isFavorite = isFavorite,
                     canBeFavorited = canBeFavorited,
+                    canBeDuplicated = canBeDuplicated,
                     areControlsVisible = areControlsVisible,
                     areControlsHidden = areControlsHidden,
                     drawingFadeModifier = drawingFadeModifier,
@@ -975,6 +977,7 @@ fun CanvasScreen(
                     onNavigateBack = onNavigateBack,
                     isFavorite = isFavorite,
                     canBeFavorited = canBeFavorited,
+                    canBeDuplicated = canBeDuplicated,
                     areControlsVisible = areControlsVisible,
                     areControlsHidden = areControlsHidden,
                     onHideControls = { areControlsHidden = true },

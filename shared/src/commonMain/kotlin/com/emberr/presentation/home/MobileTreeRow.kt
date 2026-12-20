@@ -1,3 +1,4 @@
+// The phone home tree's folder and note rows, with their icons, guide lines, counts, actions and selection tick.
 package com.emberr.presentation.home
 
 import androidx.compose.animation.animateColorAsState
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.emberr.data.local.room.entity.FolderEntity
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.presentation.shared.components.visuals.AnimatedFolderIcon
@@ -79,6 +79,7 @@ private val TREE_GUIDE_CORNER       = 6.dp
 private val TreeColorSpec   = tween<Color>(durationMillis = 180, easing = FastOutSlowInEasing)
 private val TreeFloatSpec   = tween<Float>(durationMillis = 160, easing = FastOutSlowInEasing)
 
+/** Shows one folder row in the phone home tree, with its guide lines, note count, add note and add subfolder actions, and drop targets. */
 @Composable
 fun MobileTreeFolderRow(
     folder: FolderEntity,
@@ -155,6 +156,7 @@ fun MobileTreeFolderRow(
     }
 }
 
+/** Shows one note row in the phone home tree, with its guide lines, icon and drag handling. */
 @Composable
 fun MobileTreeNoteRow(
     note: NoteMetadataEntity,
@@ -356,21 +358,13 @@ private fun MobileTreeRowAction(painter: Painter, description: String, onClick: 
     }
 }
 
+/** Shows the ticked rounded checkbox at the end of a selected row, like selected database cards. */
 @Composable
 private fun MobileTreeTrailingCheck() {
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 7.dp)
-            .size(20.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Check,
-            contentDescription = stringResource(Res.string.home_selected),
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(13.dp)
-        )
-    }
+    EmberrCheckbox(
+        checked = true,
+        onCheckedChange = null,
+        contentDescription = stringResource(Res.string.home_selected),
+        modifier = Modifier.padding(horizontal = 5.dp)
+    )
 }

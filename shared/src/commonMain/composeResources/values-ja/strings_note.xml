@@ -34,6 +34,9 @@
     <string name="note_note_width">メモの幅</string>
     <string name="note_unfavorite">お気に入りから削除</string>
     <string name="note_favorite">お気に入り</string>
+    <string name="note_duplicate">複製</string>
+    <string name="note_duplicated">メモを複製しました</string>
+    <string name="note_could_not_duplicate">メモを複製できませんでした</string>
     <string name="note_pin_notification">通知にピン留め</string>
     <string name="note_unpin_notification">通知のピン留めを解除</string>
     <string name="note_open_as_sticky_note">付箋として開く</string>

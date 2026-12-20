@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">重命名文件夹</string>
     <string name="desktop_add_subfolder">添加子文件夹</string>
     <string name="desktop_rename_note">重命名笔记</string>
-    <string name="desktop_open_in_split_view">在分屏中打开</string>
+    <string name="desktop_split_view">分屏</string>
     <string name="desktop_toggle_section">展开/收起 %1$s</string>
     <string name="desktop_empty_space">此空间为空。</string>
     <string name="desktop_empty_space_start_with_note_or_folder">先创建%1$s或%2$s</string>

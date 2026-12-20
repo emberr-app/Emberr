@@ -43,6 +43,11 @@
     <string name="home_note">Нотатка</string>
     <string name="home_empty_note">Порожня нотатка...</string>
     <string name="home_favorite">Вибране</string>
+    <string name="home_duplicate">Дублювати</string>
+    <string name="home_menu_favorite">Додати у вибране</string>
+    <string name="home_menu_unfavorite">Прибрати з вибраного</string>
+    <string name="home_last_edited_at">Змінено\n%1$s о %2$s</string>
+    <string name="home_created_at">Створено\n%1$s о %2$s</string>
     <string name="home_selected">Вибрано</string>
     <string name="home_rename_subtitle">Виберіть нову назву.</string>
     <string name="home_name_placeholder">Назва...</string>

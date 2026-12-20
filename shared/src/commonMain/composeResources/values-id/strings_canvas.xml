@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Pisahkan grup</string>
     <string name="canvas_create_group">Buat grup</string>
     <string name="canvas_duplicate">Duplikat</string>
+    <string name="canvas_duplicated">Kanvas diduplikat</string>
+    <string name="canvas_could_not_duplicate">Tidak dapat menduplikasi kanvas</string>
 
     <string name="canvas_image">Gambar kanvas</string>
     <string name="canvas_image_failed_to_download">Gambar gagal diunduh</string>

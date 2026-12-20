@@ -34,6 +34,9 @@
     <string name="note_note_width">Notizbreite</string>
     <string name="note_unfavorite">Aus Favoriten entfernen</string>
     <string name="note_favorite">Favorit</string>
+    <string name="note_duplicate">Duplizieren</string>
+    <string name="note_duplicated">Notiz dupliziert</string>
+    <string name="note_could_not_duplicate">Duplizieren der Notiz fehlgeschlagen</string>
     <string name="note_pin_notification">Benachrichtigung anheften</string>
     <string name="note_unpin_notification">Benachrichtigung lösen</string>
     <string name="note_open_as_sticky_note">Als Haftnotiz öffnen</string>

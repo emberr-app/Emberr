@@ -43,6 +43,11 @@
     <string name="home_note">नोट</string>
     <string name="home_empty_note">खाली नोट...</string>
     <string name="home_favorite">पसंदीदा</string>
+    <string name="home_duplicate">कॉपी बनाएँ</string>
+    <string name="home_menu_favorite">पसंदीदा</string>
+    <string name="home_menu_unfavorite">पसंदीदा से हटाएँ</string>
+    <string name="home_last_edited_at">आख़िरी बदलाव\n%1$s, %2$s बजे</string>
+    <string name="home_created_at">बनाया गया\n%1$s, %2$s बजे</string>
     <string name="home_selected">चुने गए</string>
     <string name="home_rename_subtitle">नया नाम चुनें।</string>
     <string name="home_name_placeholder">नाम...</string>

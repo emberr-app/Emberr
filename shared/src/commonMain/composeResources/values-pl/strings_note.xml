@@ -34,6 +34,9 @@
     <string name="note_note_width">Szerokość notatki</string>
     <string name="note_unfavorite">Usuń z ulubionych</string>
     <string name="note_favorite">Dodaj do ulubionych</string>
+    <string name="note_duplicate">Duplikuj</string>
+    <string name="note_duplicated">Zduplikowano notatkę</string>
+    <string name="note_could_not_duplicate">Nie udało się zduplikować notatki</string>
     <string name="note_pin_notification">Przypnij powiadomienie</string>
     <string name="note_unpin_notification">Odepnij powiadomienie</string>
     <string name="note_open_as_sticky_note">Otwórz jako karteczkę</string>

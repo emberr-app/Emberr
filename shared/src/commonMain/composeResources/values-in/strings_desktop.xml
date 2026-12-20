@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">Ganti nama folder</string>
     <string name="desktop_add_subfolder">Tambah subfolder</string>
     <string name="desktop_rename_note">Ganti nama catatan</string>
-    <string name="desktop_open_in_split_view">Buka di tampilan terpisah</string>
+    <string name="desktop_split_view">Tampilan terpisah</string>
     <string name="desktop_toggle_section">Ciutkan/bentangkan %1$s</string>
     <string name="desktop_empty_space">Ruang ini kosong.</string>
     <string name="desktop_empty_space_start_with_note_or_folder">Mulai dengan %1$s atau %2$s</string>

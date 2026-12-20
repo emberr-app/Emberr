@@ -7,7 +7,7 @@
     <string name="desktop_update_available_message">O Emberr %1$s está disponível. Estás a usar a %2$s. A transferência é feita em segundo plano enquanto continuas a trabalhar.</string>
     <string name="desktop_update_download">Transferir</string>
     <string name="desktop_update_ready_message">Reinicia o Emberr para começares a usar a versão %1$s. Se escolheres Depois, a atualização será usada da próxima vez que abrires o Emberr.</string>
-    <string name="desktop_open_in_split_view">Abrir em ecrã dividido</string>
+    <string name="desktop_split_view">Ecrã dividido</string>
     <string name="desktop_empty_space_start_with_note_or_folder">Começa com %1$s ou %2$s</string>
     <string name="desktop_close_this_screen">Fechar este ecrã</string>
     <string name="desktop_drag_to_swap_screens">Arrasta para trocar os ecrãs</string>

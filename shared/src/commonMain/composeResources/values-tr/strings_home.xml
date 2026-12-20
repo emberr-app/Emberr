@@ -43,6 +43,11 @@
     <string name="home_note">Not</string>
     <string name="home_empty_note">Boş not...</string>
     <string name="home_favorite">Favori</string>
+    <string name="home_duplicate">Çoğalt</string>
+    <string name="home_menu_favorite">Favorilere ekle</string>
+    <string name="home_menu_unfavorite">Favorilerden çıkar</string>
+    <string name="home_last_edited_at">Son düzenleme\n%1$s %2$s</string>
+    <string name="home_created_at">Oluşturulma\n%1$s %2$s</string>
     <string name="home_selected">Seçili</string>
     <string name="home_rename_subtitle">Yeni bir ad seçin.</string>
     <string name="home_name_placeholder">Ad...</string>

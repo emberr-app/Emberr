@@ -187,8 +187,11 @@ import emberr.shared.generated.resources.note_copied_to_clipboard
 import emberr.shared.generated.resources.note_copy_as_markdown
 import emberr.shared.generated.resources.note_copy_text
 import emberr.shared.generated.resources.note_cover_options
+import emberr.shared.generated.resources.note_could_not_duplicate
 import emberr.shared.generated.resources.note_download_markdown
 import emberr.shared.generated.resources.note_download_pdf
+import emberr.shared.generated.resources.note_duplicate
+import emberr.shared.generated.resources.note_duplicated
 import emberr.shared.generated.resources.editor_template_placeholder_hint
 import emberr.shared.generated.resources.note_editing_template
 import emberr.shared.generated.resources.note_empty_note_placeholder
@@ -264,6 +267,7 @@ fun NoteScreen(
     val noteIcon by viewModel.noteIcon.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
     val canBeFavorited by viewModel.canBeFavorited.collectAsState()
+    val canBeDuplicated by viewModel.canBeDuplicated.collectAsState()
     val coverImagePath by viewModel.coverImagePath.collectAsState()
     val coverLinkFetch by viewModel.coverLinkFetch.collectAsState()
     val isEditingTemplate by viewModel.isTemplate.collectAsState()
@@ -414,6 +418,16 @@ fun NoteScreen(
     val handleRemoveCover: () -> Unit = {
         showOptionsMenu = false
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.removeCoverImage() }
+    }
+    val handleDuplicate: () -> Unit = {
+        showOptionsMenu = false
+        viewModel.duplicateNote { isDuplicated ->
+            // Tells the person whether the copy was made
+            scope.launch {
+                val message = if (isDuplicated) Res.string.note_duplicated else Res.string.note_could_not_duplicate
+                showFeedback(getString(message))
+            }
+        }
     }
     val handleMoveToTrash: () -> Unit = {
         showOptionsMenu = false
@@ -814,6 +828,7 @@ fun NoteScreen(
                                         blockAlignment = blockAlignment,
                                         onDismiss = { showOptionsMenu = false },
                                         onToggleFavorite = handleToggleFavorite,
+                                        onDuplicate = if (canBeDuplicated) handleDuplicate else null,
                                         onRemoveIcon = handleRemoveIcon,
                                         onIconPicked = viewModel::updateIcon,
                                         onUploadIcon = handleUploadIcon,
@@ -858,6 +873,7 @@ fun NoteScreen(
                                     blockAlignment = blockAlignment,
                                     onDismiss = { showOptionsMenu = false },
                                     onToggleFavorite = handleToggleFavorite,
+                                    onDuplicate = if (canBeDuplicated) handleDuplicate else null,
                                     onRemoveIcon = handleRemoveIcon,
                                     onIconPicked = viewModel::updateIcon,
                                     onUploadIcon = handleUploadIcon,
@@ -1374,6 +1390,7 @@ fun NoteOptionsDesktopMenu(
     blockAlignment: TextAlignment?,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onDuplicate: (() -> Unit)?,
     onRemoveIcon: () -> Unit,
     onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
@@ -1478,6 +1495,14 @@ fun NoteOptionsDesktopMenu(
                 label = favText,
                 icon = { EmberrMenuIcon(favIcon) },
                 onClick = onToggleFavorite
+            )
+        }
+
+        if (onDuplicate != null) {
+            EmberrDesktopMenuOption(
+                label = stringResource(Res.string.note_duplicate),
+                icon = { EmberrMenuIcon(Res.drawable.copy) },
+                onClick = onDuplicate
             )
         }
 
@@ -1594,6 +1619,7 @@ fun NoteOptionsMobileMenu(
     blockAlignment: TextAlignment?,
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onDuplicate: (() -> Unit)?,
     onRemoveIcon: () -> Unit,
     onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
@@ -1664,6 +1690,13 @@ fun NoteOptionsMobileMenu(
                     label = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite),
                     icon = { EmberrMenuIcon(if (isFavorite) Res.drawable.star else Res.drawable.star_outline) },
                     onClick = { closeMenuAnd(onToggleFavorite) }
+                )
+            }
+            if (onDuplicate != null) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.note_duplicate),
+                    icon = { EmberrMenuIcon(Res.drawable.copy) },
+                    onClick = { closeMenuAnd(onDuplicate) }
                 )
             }
             NotificationPinMenuOption(notificationPin, onClick = { closeMenuAnd(notificationPin.toggle) })

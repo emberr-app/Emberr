@@ -15,11 +15,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,12 +62,17 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.sidebar
+import emberr.shared.generated.resources.pen
+import emberr.shared.generated.resources.star
+import emberr.shared.generated.resources.star_outline
+import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.refresh_cw
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
 import emberr.shared.generated.resources.app_shell_search_anything
 import emberr.shared.generated.resources.common_delete
-import emberr.shared.generated.resources.desktop_open_in_split_view
+import emberr.shared.generated.resources.desktop_split_view
 import emberr.shared.generated.resources.desktop_rename_note
 import emberr.shared.generated.resources.desktop_search_no_match
 import emberr.shared.generated.resources.search_daily
@@ -585,25 +585,26 @@ private fun SidebarSearchResultRow(
                 ) {
                     SidebarMenuItems {
                         if (onOpenInSplitView != null) {
-                            SidebarMenuItem(stringResource(Res.string.desktop_open_in_split_view), Icons.Default.VerticalSplit) {
+                            SidebarMenuItem(stringResource(Res.string.desktop_split_view), Res.drawable.sidebar) {
                                 showContextMenu = false
                                 onOpenInSplitView()
                             }
                         }
                         if (result.canBeRenamed) {
-                            SidebarMenuItem(stringResource(Res.string.search_rename), Icons.Default.Edit) {
+                            SidebarMenuItem(stringResource(Res.string.search_rename), Res.drawable.pen) {
                                 showContextMenu = false
                                 showRenamePopup = true
                             }
                         }
                         if (result.canBeTrashed) {
                             if (result.canBeFavorited) {
-                                SidebarMenuItem(result.favoriteOptionLabel, Icons.Default.Star) {
+                                val favoriteIcon = if (result.note.isFavorite) Res.drawable.star else Res.drawable.star_outline
+                                SidebarMenuItem(result.favoriteOptionLabel, favoriteIcon) {
                                     showContextMenu = false
                                     onSetFavorite(!result.note.isFavorite)
                                 }
                             }
-                            SidebarMenuItem(stringResource(Res.string.common_delete), Icons.Default.Delete, isDestructive = true) {
+                            SidebarMenuItem(stringResource(Res.string.common_delete), Res.drawable.trash, isDestructive = true) {
                                 showContextMenu = false
                                 onDelete()
                             }

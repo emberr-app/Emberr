@@ -108,6 +108,7 @@ data class TreeSelectionMenu(
     val showRename: Boolean,
     val showFavorite: Boolean,
     val makeFavorite: Boolean,
+    val showDuplicate: Boolean,
     val selectedCount: Int
 )
 
@@ -115,6 +116,7 @@ val SINGLE_ITEM_TREE_MENU = TreeSelectionMenu(
     showRename = true,
     showFavorite = false,
     makeFavorite = true,
+    showDuplicate = true,
     selectedCount = 1
 )
 
@@ -131,6 +133,7 @@ fun treeSelectionMenu(
         showRename = selectedCount == 1,
         showFavorite = holdsOnlyNotes,
         makeFavorite = !everySelectedNoteIsFavorite,
+        showDuplicate = holdsOnlyNotes,
         selectedCount = selectedCount
     )
 }

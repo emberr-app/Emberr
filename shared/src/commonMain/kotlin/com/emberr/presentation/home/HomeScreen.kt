@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -33,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.components.text.PhrasePart
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
@@ -128,6 +128,7 @@ import emberr.shared.generated.resources.arrow_up_down
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.chevron_down
 import emberr.shared.generated.resources.chevron_right
+import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.file_text
@@ -152,6 +153,7 @@ import emberr.shared.generated.resources.home_empty_note
 import emberr.shared.generated.resources.home_empty_space_a_folder
 import emberr.shared.generated.resources.home_empty_space_a_new_note
 import emberr.shared.generated.resources.home_empty_space_start_with
+import emberr.shared.generated.resources.home_duplicate
 import emberr.shared.generated.resources.home_favorite
 import emberr.shared.generated.resources.home_favorites
 import emberr.shared.generated.resources.home_folder_name_placeholder
@@ -1058,6 +1060,11 @@ fun HomeScreen(
                             viewModel.setNotesFavorite(selectedNoteIds, selectionMenu.makeFavorite)
                         })
                     }
+                    if (selectionMenu.showDuplicate) {
+                        add(SelectionPillAction(Res.drawable.copy, stringResource(Res.string.home_duplicate)) {
+                            viewModel.duplicateNotes(selectedNoteIds)
+                        })
+                    }
                     add(SelectionPillAction(Res.drawable.trash, stringResource(Res.string.home_move_to_trash)) { viewModel.deleteSelectedItems() })
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -1427,18 +1434,12 @@ fun NoteCard(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(14.dp)
         )
-        if (isSelected) Box(
-            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp)
-                .background(MaterialTheme.colorScheme.onPrimary, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Default.Check,
-                stringResource(Res.string.home_selected),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp)
-            )
-        }
+        if (isSelected) EmberrCheckbox(
+            checked = true,
+            onCheckedChange = null,
+            contentDescription = stringResource(Res.string.home_selected),
+            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+        )
     }
 }
 

@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -61,18 +60,23 @@ import androidx.compose.ui.zIndex
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.duplicate.canBeDuplicated
+import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.presentation.home.DropInsertPosition
 import com.emberr.presentation.home.HomeItemKey
 import com.emberr.presentation.home.ROOT_TREE_GUIDE_LINES
 import com.emberr.presentation.home.SINGLE_ITEM_TREE_MENU
 import com.emberr.presentation.home.TreeGuideLines
 import com.emberr.presentation.home.TreeSelectionMenu
+import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.components.visuals.AnimatedFolderIcon
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
+import com.emberr.presentation.shared.components.text.dateAndTimePhrase
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
@@ -84,6 +88,13 @@ import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.SELECTED_ROW_TINT_ALPHA
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.folder_plus
+import emberr.shared.generated.resources.pen
+import emberr.shared.generated.resources.trash
+import emberr.shared.generated.resources.star_outline
+import emberr.shared.generated.resources.copy
+import emberr.shared.generated.resources.sidebar
+import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import emberr.shared.generated.resources.desktop_empty_space_start_with_note_or_folder
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.group
@@ -93,18 +104,21 @@ import emberr.shared.generated.resources.template
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.deleteLabel
-import com.emberr.presentation.home.favoriteLabel
+import com.emberr.presentation.home.shortFavoriteLabel
 import emberr.shared.generated.resources.desktop_add_subfolder
 import emberr.shared.generated.resources.desktop_empty_space
 import emberr.shared.generated.resources.desktop_empty_space_a_note
 import emberr.shared.generated.resources.desktop_new_note_here
 import emberr.shared.generated.resources.desktop_new_note_in_folder
-import emberr.shared.generated.resources.desktop_open_in_split_view
+import emberr.shared.generated.resources.desktop_split_view
 import emberr.shared.generated.resources.desktop_rename_folder
 import emberr.shared.generated.resources.desktop_rename_note
 import emberr.shared.generated.resources.desktop_toggle_section
 import emberr.shared.generated.resources.home_canvas
 import emberr.shared.generated.resources.home_empty_space_a_folder
+import emberr.shared.generated.resources.home_created_at
+import emberr.shared.generated.resources.home_duplicate
+import emberr.shared.generated.resources.home_last_edited_at
 import emberr.shared.generated.resources.home_favorite
 import emberr.shared.generated.resources.home_name_placeholder
 import emberr.shared.generated.resources.home_new_subfolder
@@ -477,10 +491,10 @@ fun SidebarFolderRow(
             ) {
                 SidebarMenuItems {
                     if (menu.showRename) {
-                        SidebarMenuItem(stringResource(Res.string.desktop_add_subfolder), Icons.Default.CreateNewFolder) { showContextMenu = false; showAddSubfolderPopup = true }
-                        SidebarMenuItem(stringResource(Res.string.home_rename), Icons.Default.Edit) { showContextMenu = false; showRenamePopup = true }
+                        SidebarMenuItem(stringResource(Res.string.desktop_add_subfolder), Res.drawable.folder_plus) { showContextMenu = false; showAddSubfolderPopup = true }
+                        SidebarMenuItem(stringResource(Res.string.home_rename), Res.drawable.pen) { showContextMenu = false; showRenamePopup = true }
                     }
-                    SidebarMenuItem(menu.deleteLabel(), Icons.Default.Delete, isDestructive = true) { showContextMenu = false; onDelete() }
+                    SidebarMenuItem(menu.deleteLabel(), Res.drawable.trash, isDestructive = true) { showContextMenu = false; onDelete() }
                 }
             }
         }
@@ -516,6 +530,7 @@ fun SidebarNoteRow(
     onClick: (SidebarClickModifiers) -> Unit,
     onOpenInSplitView: (() -> Unit)? = null,
     onToggleFavorite: () -> Unit = {},
+    onDuplicate: () -> Unit = {},
     onRename: (String) -> Unit = {},
     onDelete: () -> Unit = {},
     rowKey: String = HomeItemKey.forNote(note.noteId),
@@ -671,16 +686,30 @@ fun SidebarNoteRow(
                 offset = DpOffset.Zero
             ) {
                 SidebarMenuItems {
+                    val showsDuplicate = menu.showDuplicate && note.canBeDuplicated()
+                    val showsNoteActions = menu.showRename || menu.showFavorite || showsDuplicate
+                    val hasItemsAboveDelete = onOpenInSplitView != null || showsNoteActions
                     if (onOpenInSplitView != null) {
-                        SidebarMenuItem(stringResource(Res.string.desktop_open_in_split_view), Icons.Default.VerticalSplit) { showContextMenu = false; onOpenInSplitView() }
+                        SidebarMenuItem(stringResource(Res.string.desktop_split_view), Res.drawable.sidebar) { showContextMenu = false; onOpenInSplitView() }
+                        if (showsNoteActions) EmberrDesktopMenuDivider()
                     }
                     if (menu.showRename) {
-                        SidebarMenuItem(stringResource(Res.string.home_rename), Icons.Default.Edit) { showContextMenu = false; showRenamePopup = true }
+                        SidebarMenuItem(stringResource(Res.string.home_rename), Res.drawable.pen) { showContextMenu = false; showRenamePopup = true }
                     }
                     if (menu.showFavorite) {
-                        SidebarMenuItem(menu.favoriteLabel(), Icons.Default.Star) { showContextMenu = false; onToggleFavorite() }
+                        val favoriteIcon = if (menu.makeFavorite) Res.drawable.star_outline else Res.drawable.star
+                        SidebarMenuItem(menu.shortFavoriteLabel(), favoriteIcon) { showContextMenu = false; onToggleFavorite() }
                     }
-                    SidebarMenuItem(menu.deleteLabel(), Icons.Default.Delete, isDestructive = true) { showContextMenu = false; onDelete() }
+                    if (showsDuplicate) {
+                        SidebarMenuItem(stringResource(Res.string.home_duplicate), Res.drawable.copy) { showContextMenu = false; onDuplicate() }
+                    }
+                    if (hasItemsAboveDelete) EmberrDesktopMenuDivider()
+                    SidebarMenuItem(menu.deleteLabel(), Res.drawable.trash, isDestructive = true) { showContextMenu = false; onDelete() }
+                    if (menu.selectedCount == 1) {
+                        EmberrDesktopMenuDivider()
+                        EmberrDesktopMenuSectionHeading(dateAndTimePhrase(Res.string.home_last_edited_at, note.lastEditedAtForDisplay()))
+                        EmberrDesktopMenuSectionHeading(dateAndTimePhrase(Res.string.home_created_at, note.createdAt))
+                    }
                 }
             }
         }
@@ -828,23 +857,15 @@ private fun SidebarHoverAction(painter: Painter, description: String, onClick: (
     }
 }
 
+/** Shows the ticked rounded checkbox at the end of a selected sidebar row, like selected database cards. */
 @Composable
 private fun SidebarTrailingCheck() {
-    Box(
-        modifier = Modifier
-            .padding(end = 4.dp)
-            .size(20.dp)
-            .clip(RoundedCornerShape(50))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Check,
-            contentDescription = stringResource(Res.string.home_selected),
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(13.dp)
-        )
-    }
+    EmberrCheckbox(
+        checked = true,
+        onCheckedChange = null,
+        contentDescription = stringResource(Res.string.home_selected),
+        modifier = Modifier.padding(end = 2.dp)
+    )
 }
 
 private val SidebarMenuWidth = 220.dp
@@ -862,7 +883,7 @@ internal fun SidebarMenuItems(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun SidebarMenuItem(
     text: String,
-    icon: ImageVector,
+    icon: DrawableResource,
     isDestructive: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit
@@ -879,12 +900,7 @@ internal fun SidebarMenuItem(
             .padding(EmberrDesktopMenuRowInnerPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
+        EmberrMenuIcon(icon, tint = contentColor)
         Spacer(modifier = Modifier.width(12.dp))
         Text(text = text, style = MaterialTheme.typography.bodyLarge, color = contentColor)
     }

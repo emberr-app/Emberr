@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Groep opheffen</string>
     <string name="canvas_create_group">Groep maken</string>
     <string name="canvas_duplicate">Dupliceren</string>
+    <string name="canvas_duplicated">Canvas gedupliceerd</string>
+    <string name="canvas_could_not_duplicate">Kon canvas niet dupliceren</string>
 
     <string name="canvas_image">Canvasafbeelding</string>
     <string name="canvas_image_failed_to_download">Afbeelding downloaden mislukt</string>

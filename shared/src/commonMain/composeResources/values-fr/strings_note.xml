@@ -34,6 +34,9 @@
     <string name="note_note_width">Largeur de la note</string>
     <string name="note_unfavorite">Retirer des favoris</string>
     <string name="note_favorite">Favori</string>
+    <string name="note_duplicate">Dupliquer</string>
+    <string name="note_duplicated">Note dupliquée</string>
+    <string name="note_could_not_duplicate">Impossible de dupliquer la note</string>
     <string name="note_pin_notification">Épingler en notification</string>
     <string name="note_unpin_notification">Retirer la notification</string>
     <string name="note_open_as_sticky_note">Ouvrir en note adhésive</string>

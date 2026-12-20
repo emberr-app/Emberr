@@ -43,6 +43,11 @@
     <string name="home_note">笔记</string>
     <string name="home_empty_note">空笔记...</string>
     <string name="home_favorite">收藏</string>
+    <string name="home_duplicate">创建副本</string>
+    <string name="home_menu_favorite">收藏</string>
+    <string name="home_menu_unfavorite">取消收藏</string>
+    <string name="home_last_edited_at">最后编辑于\n%1$s %2$s</string>
+    <string name="home_created_at">创建于\n%1$s %2$s</string>
     <string name="home_selected">已选择</string>
     <string name="home_rename_subtitle">起一个新名称。</string>
     <string name="home_name_placeholder">名称...</string>

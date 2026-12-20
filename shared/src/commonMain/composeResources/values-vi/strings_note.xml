@@ -34,6 +34,9 @@
     <string name="note_note_width">Độ rộng ghi chú</string>
     <string name="note_unfavorite">Bỏ yêu thích</string>
     <string name="note_favorite">Yêu thích</string>
+    <string name="note_duplicate">Nhân bản</string>
+    <string name="note_duplicated">Đã nhân bản ghi chú</string>
+    <string name="note_could_not_duplicate">Không thể nhân bản ghi chú</string>
     <string name="note_pin_notification">Ghim thông báo</string>
     <string name="note_unpin_notification">Bỏ ghim thông báo</string>
     <string name="note_open_as_sticky_note">Mở dạng ghi chú dán</string>

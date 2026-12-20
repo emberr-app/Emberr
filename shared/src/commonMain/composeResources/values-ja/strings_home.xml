@@ -43,6 +43,11 @@
     <string name="home_note">メモ</string>
     <string name="home_empty_note">空のメモ...</string>
     <string name="home_favorite">お気に入り</string>
+    <string name="home_duplicate">複製</string>
+    <string name="home_menu_favorite">お気に入り</string>
+    <string name="home_menu_unfavorite">お気に入りから削除</string>
+    <string name="home_last_edited_at">最終編集\n%1$s %2$s</string>
+    <string name="home_created_at">作成\n%1$s %2$s</string>
     <string name="home_selected">選択中</string>
     <string name="home_rename_subtitle">新しい名前を入力してください。</string>
     <string name="home_name_placeholder">名前...</string>

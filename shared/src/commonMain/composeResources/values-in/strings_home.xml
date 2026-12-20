@@ -43,6 +43,11 @@
     <string name="home_note">Catatan</string>
     <string name="home_empty_note">Catatan kosong...</string>
     <string name="home_favorite">Favorit</string>
+    <string name="home_duplicate">Duplikat</string>
+    <string name="home_menu_favorite">Favoritkan</string>
+    <string name="home_menu_unfavorite">Hapus dari Favorit</string>
+    <string name="home_last_edited_at">Terakhir diedit\n%1$s pukul %2$s</string>
+    <string name="home_created_at">Dibuat\n%1$s pukul %2$s</string>
     <string name="home_selected">Dipilih</string>
     <string name="home_rename_subtitle">Pilih nama baru.</string>
     <string name="home_name_placeholder">Nama...</string>

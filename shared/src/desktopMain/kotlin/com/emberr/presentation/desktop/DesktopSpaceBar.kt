@@ -25,9 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +57,8 @@ import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
 import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.pen
+import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.plus
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -133,7 +132,7 @@ fun DesktopSpaceBar(
                 onDismissRequest = { showAddMenu = false }
             ) {
                 SidebarMenuItems {
-                    SidebarMenuItem(text = stringResource(Res.string.space_create_space), icon = Icons.Default.Add) {
+                    SidebarMenuItem(text = stringResource(Res.string.space_create_space), icon = Res.drawable.plus) {
                         showAddMenu = false
                         showCreatePopup = true
                     }
@@ -351,13 +350,13 @@ fun SidebarSpaceHeader(
                 onDismissRequest = { showMenu = false }
             ) {
                 SidebarMenuItems {
-                    SidebarMenuItem(text = stringResource(Res.string.space_rename_space), icon = Icons.Default.Edit) {
+                    SidebarMenuItem(text = stringResource(Res.string.space_rename_space), icon = Res.drawable.pen) {
                         showMenu = false
                         showRenamePopup = true
                     }
                     SidebarMenuItem(
                         text = stringResource(Res.string.space_delete_space),
-                        icon = Icons.Default.Delete,
+                        icon = Res.drawable.trash,
                         isDestructive = true,
                         enabled = canDelete
                     ) {

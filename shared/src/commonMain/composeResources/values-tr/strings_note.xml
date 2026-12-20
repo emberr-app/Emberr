@@ -34,6 +34,9 @@
     <string name="note_note_width">Not genişliği</string>
     <string name="note_unfavorite">Favorilerden çıkar</string>
     <string name="note_favorite">Favorilere ekle</string>
+    <string name="note_duplicate">Çoğalt</string>
+    <string name="note_duplicated">Not çoğaltıldı</string>
+    <string name="note_could_not_duplicate">Not çoğaltılamadı</string>
     <string name="note_pin_notification">Bildirim sabitle</string>
     <string name="note_unpin_notification">Bildirimi kaldır</string>
     <string name="note_open_as_sticky_note">Yapışkan not olarak aç</string>

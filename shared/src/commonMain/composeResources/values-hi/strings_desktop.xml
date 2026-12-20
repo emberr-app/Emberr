@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">फ़ोल्डर का नाम बदलें</string>
     <string name="desktop_add_subfolder">सबफ़ोल्डर जोड़ें</string>
     <string name="desktop_rename_note">नोट का नाम बदलें</string>
-    <string name="desktop_open_in_split_view">स्प्लिट व्यू में खोलें</string>
+    <string name="desktop_split_view">स्प्लिट व्यू</string>
     <string name="desktop_toggle_section">%1$s खोलें/बंद करें</string>
     <string name="desktop_empty_space">यह स्पेस खाली है।</string>
     <string name="desktop_empty_space_start_with_note_or_folder">%1$s या %2$s से शुरू करें</string>

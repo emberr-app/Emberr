@@ -2,11 +2,16 @@
 package com.emberr.presentation.home.note
 
 import com.emberr.data.local.prefs.SettingsManager
+import com.emberr.data.local.room.dao.CalendarEventChangeDao
+import com.emberr.data.local.room.dao.CalendarEventDao
+import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.NoteDao
+import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.canvas.CanvasRepository
+import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.ColumnBlock
 import com.emberr.domain.model.ColumnsBlock
@@ -16,6 +21,8 @@ import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.people.PeopleRepository
+import com.emberr.domain.reminders.EventReminderScheduler
+import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
@@ -304,7 +311,24 @@ class NoteEditorViewModelTest {
         movieTitleSource = neverCalledStub<MovieTitleSource>(),
         peopleRepository = peopleRepositoryWithNobody(),
         canvasRepository = CanvasRepository(neverCalledStub<CanvasDao>(), neverCalledStub<NoteDao>()),
+        noteDuplicator = noteDuplicatorNeverUsed(),
         preloadedNote = preloadedNote
+    )
+
+    /** Builds a NoteDuplicator whose parts fail the test if these tests ever duplicate a note. */
+    private fun noteDuplicatorNeverUsed() = NoteDuplicator(
+        noteRepository = neverCalledStub<NoteRepository>(),
+        reminderRescheduler = ReminderRescheduler(
+            calendarTaskDao = neverCalledStub<CalendarTaskDao>(),
+            taskOccurrenceChangeDao = neverCalledStub<TaskOccurrenceChangeDao>(),
+            noteDao = neverCalledStub<NoteDao>(),
+            reminderScheduler = neverCalledStub<ReminderScheduler>(),
+            eventReminderScheduler = EventReminderScheduler(
+                calendarEventDao = neverCalledStub<CalendarEventDao>(),
+                calendarEventChangeDao = neverCalledStub<CalendarEventChangeDao>(),
+                reminderScheduler = neverCalledStub<ReminderScheduler>()
+            )
+        )
     )
 
     private suspend fun openedNote(): NoteEditorViewModel {

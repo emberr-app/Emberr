@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Desagrupar</string>
     <string name="canvas_create_group">Criar grupo</string>
     <string name="canvas_duplicate">Duplicar</string>
+    <string name="canvas_duplicated">Canvas duplicado</string>
+    <string name="canvas_could_not_duplicate">Não foi possível duplicar o canvas</string>
 
     <string name="canvas_image">Imagem do canvas</string>
     <string name="canvas_image_failed_to_download">Falha ao baixar a imagem</string>

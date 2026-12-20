@@ -1,3 +1,4 @@
+// Checks database tables and their rows: cells, copies, repeated rows, search, cleanup, and duplicating a note with a table.
 package com.emberr.domain.repository
 
 import androidx.room.Room
@@ -395,6 +396,22 @@ class NoteRepositoryDatabaseRowsTest {
         assertEquals(copiedView.databaseId, copiedLink.databaseId)
         assertEquals(listOf("Monday"), rowsOf(copiedView.databaseId).map { it.title })
         assertEquals("Days", settingsOf(copiedView.databaseId)?.title)
+    }
+
+    /** A duplicated note gets a numbered title and its own table, so editing the copy's rows leaves the original's alone. */
+    @Test
+    fun aDuplicatedNoteGetsItsOwnTableSoEditingTheCopyLeavesTheOriginalAlone() = runTest {
+        saveNote(note("week", "Week"), days)
+        saveRow("monday", "days", title = "Monday", name = "Gym")
+
+        val copyNoteId = repository.duplicateNote("week")!!
+        val copiedTable = repository.getNoteContent(copyNoteId)!!.blocks.filterIsInstance<DatabaseBlock>().single()
+        val copiedRowId = rowsOf(copiedTable.databaseId).single().noteId
+        repository.updateDatabaseCell(days.copy(databaseId = copiedTable.databaseId), copiedRowId, nameColumn) { it.copy(text = "Swim") }
+
+        assertEquals("Week (1)", repository.getNoteById(copyNoteId)?.title)
+        assertNotEquals("days", copiedTable.databaseId)
+        assertEquals("Gym", rowsOf("days").single().cell(nameColumn)?.text)
     }
 
     @Test

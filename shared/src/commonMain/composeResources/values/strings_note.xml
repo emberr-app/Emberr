@@ -34,6 +34,9 @@
     <string name="note_note_width">Note Width</string>
     <string name="note_unfavorite">Unfavorite</string>
     <string name="note_favorite">Favorite</string>
+    <string name="note_duplicate">Duplicate</string>
+    <string name="note_duplicated">Note duplicated</string>
+    <string name="note_could_not_duplicate">Couldn't duplicate the note</string>
     <string name="note_pin_notification">Pin Notification</string>
     <string name="note_unpin_notification">Unpin Notification</string>
     <string name="note_open_as_sticky_note">Open as Sticky Note</string>

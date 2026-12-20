@@ -34,6 +34,9 @@
     <string name="note_note_width">नोट की चौड़ाई</string>
     <string name="note_unfavorite">पसंदीदा से हटाएँ</string>
     <string name="note_favorite">पसंदीदा</string>
+    <string name="note_duplicate">कॉपी बनाएँ</string>
+    <string name="note_duplicated">नोट की कॉपी बन गई</string>
+    <string name="note_could_not_duplicate">नोट की कॉपी नहीं बन सकी</string>
     <string name="note_pin_notification">सूचना में पिन करें</string>
     <string name="note_unpin_notification">सूचना से अनपिन करें</string>
     <string name="note_open_as_sticky_note">स्टिकी नोट के रूप में खोलें</string>

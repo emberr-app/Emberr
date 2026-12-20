@@ -101,6 +101,8 @@
     <string name="canvas_ungroup">Bỏ nhóm</string>
     <string name="canvas_create_group">Tạo nhóm</string>
     <string name="canvas_duplicate">Nhân bản</string>
+    <string name="canvas_duplicated">Đã nhân bản bảng vẽ</string>
+    <string name="canvas_could_not_duplicate">Không thể nhân bản bảng vẽ</string>
 
     <string name="canvas_image">Ảnh bảng vẽ</string>
     <string name="canvas_image_failed_to_download">Không thể tải ảnh xuống</string>

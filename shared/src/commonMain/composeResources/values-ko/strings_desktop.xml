@@ -26,7 +26,7 @@
     <string name="desktop_rename_folder">폴더 이름 변경</string>
     <string name="desktop_add_subfolder">하위 폴더 추가</string>
     <string name="desktop_rename_note">노트 이름 변경</string>
-    <string name="desktop_open_in_split_view">분할 보기로 열기</string>
+    <string name="desktop_split_view">분할 보기</string>
     <string name="desktop_toggle_section">%1$s 펼치기/접기</string>
     <string name="desktop_empty_space">이 스페이스는 비어 있어요.</string>
     <string name="desktop_empty_space_start_with_note_or_folder">%1$s 또는 %2$s로 시작해 보세요</string>
