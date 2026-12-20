@@ -165,6 +165,7 @@
     <string name="editor_copy_number">नंबर कॉपी करें</string>
     <string name="editor_edited_on_date">%1$s को बदला गया</string>
     <string name="editor_note_not_found">नोट नहीं मिला</string>
+    <string name="editor_note_in_trash">ट्रैश में</string>
     <string name="editor_could_not_open_link">लिंक नहीं खुल सका</string>
     <string name="editor_could_not_open_email">ईमेल नहीं खुल सका</string>
     <string name="editor_could_not_open_phone">फ़ोन नहीं खुल सका</string>

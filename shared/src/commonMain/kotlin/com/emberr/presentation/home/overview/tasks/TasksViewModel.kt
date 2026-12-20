@@ -129,7 +129,10 @@ class TasksViewModel(
     private val dirtyBlocks = mutableSetOf<String>()
     private var focusedBlockId: String? = null
 
-    val allLinkableNotes = repository.getAllLinkableNotes()
+    val allLinkableNotes = repository.getLinkableNotesWithDailyPageNotes()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val notesInEverySpace = repository.getNotesInEverySpaceForMentions()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -156,33 +159,19 @@ class TasksViewModel(
             .catch { cause -> cause.printStackTrace() }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
 
+    /** Creates the sub-note a to-do's mention or link block points at, in the same space as that to-do's page. */
     fun createLinkedNote(title: String): String {
         val newNoteId = UUID.randomUUID().toString()
-
-        val metadata = NoteMetadataEntity(
-            noteId = newNoteId,
-            title = title,
-            icon = null,
-            folderId = null,
-            isDaily = false,
-            dateString = null,
-            isSubNote = true,
-            createdAt = System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis(),
-            filePath = "note_$newNoteId.json",
-            snippet = ""
-        )
-
         val focusedTaskLocation = focusedBlockId?.let { blockSourceMap[it] }
+        // Saves and indexes the new note in the background while the mention already shows its link.
         viewModelScope.launch(Dispatchers.IO) {
-            val content = NoteContent(blocks = emptyList())
             val parentSpaceId = when {
                 focusedTaskLocation == null -> null
                 focusedTaskLocation.isDaily -> ACCOUNT_SPACE_ID
                 else -> repository.getNoteById(focusedTaskLocation.noteId)?.spaceId
             }
-            if (parentSpaceId == null) repository.saveNote(metadata, content) else repository.saveNoteInSpace(parentSpaceId, metadata, content)
-            repository.indexNote(metadata, content)
+            val metadata = repository.createLinkedSubNote(newNoteId, title, parentSpaceId)
+            repository.indexNote(metadata, NoteContent(blocks = emptyList()))
         }
 
         return newNoteId

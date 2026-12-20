@@ -167,6 +167,7 @@
     <string name="editor_copy_number">Копіювати номер</string>
     <string name="editor_edited_on_date">Змінено %1$s</string>
     <string name="editor_note_not_found">Нотатку не знайдено</string>
+    <string name="editor_note_in_trash">У кошику</string>
     <string name="editor_could_not_open_link">не вдалося відкрити посилання</string>
     <string name="editor_could_not_open_email">не вдалося відкрити пошту</string>
     <string name="editor_could_not_open_phone">не вдалося відкрити телефон</string>

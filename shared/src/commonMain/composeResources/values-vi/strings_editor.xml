@@ -164,6 +164,7 @@
     <string name="editor_copy_number">Sao chép số</string>
     <string name="editor_edited_on_date">Đã sửa %1$s</string>
     <string name="editor_note_not_found">Không tìm thấy ghi chú</string>
+    <string name="editor_note_in_trash">Trong thùng rác</string>
     <string name="editor_could_not_open_link">không thể mở liên kết</string>
     <string name="editor_could_not_open_email">không thể mở email</string>
     <string name="editor_could_not_open_phone">không thể mở điện thoại</string>

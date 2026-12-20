@@ -1,3 +1,4 @@
+// The link block that points at another note: its icon, title and optional cover.
 package com.emberr.presentation.shared.editor.blockViews
 
 import androidx.compose.animation.AnimatedVisibility
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -56,6 +58,7 @@ import emberr.shared.generated.resources.editor_note_not_found
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.editor_cover_image
 
+/** Shows a link block to another note with its icon, title and cover; a gone or trashed note is greyed out and doesn't open. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LinkedNoteBlockView(
@@ -63,11 +66,13 @@ fun LinkedNoteBlockView(
     inSelectionMode: Boolean,
     onToggleSelection: () -> Unit,
     onOpenNote: () -> Unit,
-    getNoteMetadata: suspend (String) -> NoteMetadataEntity?
+    getNoteMetadata: suspend (String) -> NoteMetadataEntity?,
+    tapsOnlyWhenNoteIsLive: Boolean = true
 ) {
     var metadata by remember(block.linkedNoteId) { mutableStateOf<NoteMetadataEntity?>(null) }
     var isLoading by remember(block.linkedNoteId) { mutableStateOf(true) }
 
+    // Loads the linked note's details whenever the block points at a different note.
     LaunchedEffect(block.linkedNoteId) {
         isLoading = true
         metadata = getNoteMetadata(block.linkedNoteId)
@@ -76,6 +81,10 @@ fun LinkedNoteBlockView(
 
     val mediaStorageHelper: MediaStorageHelper = koinInject()
     val coverImagePath = metadata?.coverImagePath
+    val isMissing = !isLoading && metadata == null
+    val isTrashed = metadata?.trashedAt != null
+    val isNoteLive = !isLoading && !isMissing && !isTrashed
+    val canTap = isNoteLive || !tapsOnlyWhenNoteIsLive
 
     Column(
         modifier = Modifier
@@ -83,11 +92,12 @@ fun LinkedNoteBlockView(
             .padding(vertical = 4.dp)
             .clip(DefaultBlockShape)
             .background(MaterialTheme.colorScheme.surface)
-//            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), DefaultBlockShape)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { if (inSelectionMode) onToggleSelection() else onOpenNote() },
+                onClick = {
+                    if (inSelectionMode) onToggleSelection() else if (canTap) onOpenNote()
+                },
                 onLongClick = if (isDesktopPlatform) null else onToggleSelection
             )
     ) {
@@ -143,13 +153,12 @@ fun LinkedNoteBlockView(
                 metadata == null -> stringResource(Res.string.editor_note_not_found)
                 else -> shownNoteTitle(metadata?.title.orEmpty())
             }
-            val isMissing = !isLoading && metadata == null
-
             Text(
                 text = titleText,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = if (isMissing) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+                color = if (isMissing || isTrashed) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (isTrashed) TextDecoration.LineThrough else TextDecoration.None,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

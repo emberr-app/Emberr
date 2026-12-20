@@ -1,3 +1,4 @@
+// The canvas note screen: the board, its gestures and dialogs, and the desktop or phone controls on top.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -188,6 +189,7 @@ fun CanvasScreen(
 
     val isAddingImage by viewModel.isAddingImage.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
+    val canBeFavorited by viewModel.canBeFavorited.collectAsState()
     val board = rememberCanvasBoardState(noteId, viewModel)
     var isDotGridVisible by remember(noteId) { mutableStateOf(viewModel.isDotGridVisible(noteId)) }
     var isToolListOpen by remember(noteId) { mutableStateOf(false) }
@@ -942,6 +944,7 @@ fun CanvasScreen(
                     onToggleFullScreen = onToggleFullScreen,
                     onNavigateBack = onNavigateBack,
                     isFavorite = isFavorite,
+                    canBeFavorited = canBeFavorited,
                     areControlsVisible = areControlsVisible,
                     areControlsHidden = areControlsHidden,
                     drawingFadeModifier = drawingFadeModifier,
@@ -971,6 +974,7 @@ fun CanvasScreen(
                     onToggleFullScreen = onToggleFullScreen,
                     onNavigateBack = onNavigateBack,
                     isFavorite = isFavorite,
+                    canBeFavorited = canBeFavorited,
                     areControlsVisible = areControlsVisible,
                     areControlsHidden = areControlsHidden,
                     onHideControls = { areControlsHidden = true },

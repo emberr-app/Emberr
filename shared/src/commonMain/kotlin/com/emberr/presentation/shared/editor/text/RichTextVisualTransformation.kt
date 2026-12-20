@@ -1,3 +1,4 @@
+// Draws a text block's mentions as "@Title" links and its colored spans, keeping the cursor on the saved text.
 package com.emberr.presentation.shared.editor.text
 
 import androidx.compose.foundation.background
@@ -18,7 +19,8 @@ import com.emberr.ui.theme.noteHighlightColorFor
 import com.emberr.ui.theme.noteTextColorFor
 import kotlinx.coroutines.flow.first
 
-private const val NOTE_LINK_MARKER = "](emberr://note/"
+internal const val NOTE_LINK_ADDRESS = "emberr://note/"
+private const val NOTE_LINK_MARKER = "]($NOTE_LINK_ADDRESS"
 internal val NoteLinkRegex = """\[([^\]]+)\]\(emberr://note/([^)]+)\)""".toRegex()
 
 data class RichTextVisualTransformation(

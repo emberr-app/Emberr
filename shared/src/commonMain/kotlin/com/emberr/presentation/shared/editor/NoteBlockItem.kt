@@ -111,7 +111,6 @@ import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.inlineSpansOrEmpty
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
-import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
 import com.emberr.presentation.shared.editor.blockViews.callout.displayName
 import com.emberr.presentation.shared.editor.blockViews.code.CodeBlockHeader
@@ -206,6 +205,8 @@ fun NoteBlockItem(
     showSlashMenu: Boolean = false,
     slashQuery: String = "",
     allLinkableNotes: List<NoteMetadataEntity> = emptyList(),
+    mentionedNotesById: Map<String, NoteMetadataEntity> = emptyMap(),
+    noteTitlesById: Map<String, String> = emptyMap(),
     customProperties: List<CustomPropertyEntity> = emptyList(),
     onDismissSlashMenu: () -> Unit = {},
     showNoteLinkMenu: Boolean = false,
@@ -219,6 +220,7 @@ fun NoteBlockItem(
     emptyNotePlaceholder: String = "",
     selectionRequest: SelectionRequest? = null,
     validNoteIds: Set<String> = emptySet(),
+    hoverableNoteIds: Set<String> = emptySet(),
     onRightClick: ((Offset) -> Unit)? = null,
     onShiftClick: ((String) -> Unit)? = null,
     trailingLabel: String? = null,
@@ -449,8 +451,6 @@ fun NoteBlockItem(
             val linkColor = MaterialTheme.colorScheme.primary
             val fadedLinkColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
             val inlineSpans = block.inlineSpansOrEmpty()
-            val noteTitleNames = rememberNoteTitleNames()
-            val noteTitlesById = remember(allLinkableNotes, noteTitleNames) { allLinkableNotes.associate { it.noteId to noteTitleNames.shown(it.title) } }
             val untitledNoteTitle = stringResource(Res.string.common_untitled)
             val codeHighlighting = if (block is CodeBlock) rememberCodeHighlighting(block.language) else null
             val automaticLinksEnabled = LocalAutomaticLinksEnabled.current
@@ -476,7 +476,7 @@ fun NoteBlockItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(if (block is CodeBlock) codeBlockLinesModifier(block, textLayoutResult, textStyle) else Modifier)
-                            .linkHover(linkHoverState, validNoteIds) { textLayoutResult }
+                            .linkHover(linkHoverState, hoverableNoteIds) { textLayoutResult }
                             .openLinksOnPress(
                                 validNoteIds = validNoteIds,
                                 onOpenWebLink = { webLinkActions.openLink(it) },
@@ -639,7 +639,7 @@ fun NoteBlockItem(
                         LinkHoverCard(
                             hoverState = linkHoverState,
                             onOpenNoteLink = { actions.onNoteLinkClick(it) },
-                            findNote = { noteId -> allLinkableNotes.find { it.noteId == noteId } }
+                            findNote = { noteId -> mentionedNotesById[noteId] }
                         )
 
                         LinkContextMenu(

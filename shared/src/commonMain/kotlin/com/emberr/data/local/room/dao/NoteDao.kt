@@ -1,8 +1,10 @@
+// Room queries for note metadata: lists, search, favorites, trash, sync marks and database rows.
 package com.emberr.data.local.room.dao
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import com.emberr.data.local.room.entity.ACCOUNT_TASKS_INBOX_NOTE_ID
 import com.emberr.data.local.room.entity.FolderNoteCount
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import kotlinx.coroutines.flow.Flow
@@ -97,6 +99,10 @@ interface NoteDao {
     @Query("SELECT * FROM notes_metadata WHERE spaceId IN (:spaceIds) AND trashedAt IS NOT NULL AND isTemplate = 0 ORDER BY trashedAt DESC")
     fun getTrashedNotes(spaceIds: List<String>): Flow<List<NoteMetadataEntity>>
 
+    /** Lists every note in every space, trashed ones too, leaving out daily pages and templates. */
+    @Query("SELECT * FROM notes_metadata WHERE isDaily = 0 AND isTemplate = 0")
+    fun getNotesInEverySpace(): Flow<List<NoteMetadataEntity>>
+
     @Query("DELETE FROM notes_metadata WHERE noteId = :noteId")
     suspend fun deleteNoteMetadata(noteId: String)
 
@@ -165,8 +171,9 @@ interface NoteDao {
     @Query("UPDATE notes_metadata SET updatedAt = :updatedAt WHERE noteId = :noteId")
     suspend fun updateNoteUpdatedAt(noteId: String, updatedAt: Long)
 
-    @Query("SELECT * FROM notes_metadata WHERE spaceId = :spaceId AND isDaily = 0 AND trashedAt IS NULL AND isTemplate = 0 AND NOT (isSubNote = 1 AND kind = 'CANVAS') AND kind != 'DATABASE' AND kind != 'PERSON' AND databaseId IS NULL")
-    fun getAllLinkableNotes(spaceId: String): Flow<List<NoteMetadataEntity>>
+    /** Lists the notes that can be linked to from any of these spaces, leaving out the hidden account tasks inbox. */
+    @Query("SELECT * FROM notes_metadata WHERE spaceId IN (:spaceIds) AND noteId != '$ACCOUNT_TASKS_INBOX_NOTE_ID' AND isDaily = 0 AND trashedAt IS NULL AND isTemplate = 0 AND NOT (isSubNote = 1 AND kind = 'CANVAS') AND kind != 'DATABASE' AND kind != 'PERSON' AND databaseId IS NULL")
+    fun getLinkableNotesInSpaces(spaceIds: List<String>): Flow<List<NoteMetadataEntity>>
 
     @Query(
         """

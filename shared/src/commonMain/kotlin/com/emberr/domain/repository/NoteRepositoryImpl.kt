@@ -1201,6 +1201,29 @@ class NoteRepositoryImpl(
         placesFromSync: Map<String, BlockPlace>?
     ) = saveNoteResolvingSpace(metadata, content, stampUpdatedAt, requestedSpaceId = spaceId, placesFromSync = placesFromSync)
 
+    /** Builds an empty sub-note with no folder and saves it where its mention or link block lives. */
+    override suspend fun createLinkedSubNote(noteId: String, title: String, spaceId: String?): NoteMetadataEntity {
+        val now = System.currentTimeMillis()
+        val metadata = NoteMetadataEntity(
+            noteId = noteId,
+            title = title,
+            folderId = null,
+            isDaily = false,
+            dateString = null,
+            createdAt = now,
+            updatedAt = now,
+            filePath = "note_$noteId.json",
+            isSubNote = true
+        )
+        val emptyContent = NoteContent(blocks = emptyList())
+        if (spaceId == null) {
+            saveNote(metadata, emptyContent)
+        } else {
+            saveNoteInSpace(spaceId, metadata, emptyContent)
+        }
+        return metadata
+    }
+
     private suspend fun saveNoteResolvingSpace(
         metadata: NoteMetadataEntity,
         content: NoteContent,
@@ -2251,9 +2274,29 @@ class NoteRepositoryImpl(
     override fun getBookmarksCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { bookmarkBlockDao.getBookmarksCount(it) }
 
     override fun getAllLinkableNotes(): Flow<List<NoteMetadataEntity>> =
-        activeSpaceStore.inActiveSpace { noteDao.getAllLinkableNotes(it) }
+        activeSpaceStore.inActiveSpace { noteDao.getLinkableNotesInSpaces(listOf(it)) }
             .map { notes -> notes.withoutWatchlistPages() }
             .flowOn(Dispatchers.IO)
+
+    /** Reads the open space's linkable notes together with the account space's, where daily-page notes live. */
+    override fun getLinkableNotesWithDailyPageNotes(): Flow<List<NoteMetadataEntity>> =
+        activeSpaceStore.inActiveSpaceAndAccount { noteDao.getLinkableNotesInSpaces(it) }
+            .map { notes -> notes.withoutWatchlistPages() }
+            .flowOn(Dispatchers.IO)
+
+    /** Reads every space's notes for mention titles, skipping updates that change nothing a mention shows. */
+    override fun getNotesInEverySpaceForMentions(): Flow<List<NoteMetadataEntity>> =
+        noteDao.getNotesInEverySpace()
+            .distinctUntilChanged { old, new -> old.mentionDetails() == new.mentionDetails() }
+            .flowOn(Dispatchers.IO)
+
+    /** Turns the every-space note list into an id-to-title map for mention previews. */
+    override fun getNoteTitlesInEverySpace(): Flow<Map<String, String>> =
+        getNotesInEverySpaceForMentions().map { notes -> notes.associate { note -> note.noteId to note.title } }
+
+    /** The parts of each note a mention shows: its id, title and whether it is in the Trash. */
+    private fun List<NoteMetadataEntity>.mentionDetails(): List<MentionDetails> =
+        map { note -> MentionDetails(noteId = note.noteId, title = note.title, isTrashed = note.trashedAt != null) }
 
     private suspend fun List<NoteMetadataEntity>.withoutWatchlistPages(): List<NoteMetadataEntity> {
         if (none { it.isSubNote && it.title.isEmpty() }) return this
@@ -2470,3 +2513,6 @@ class NoteRepositoryImpl(
         dailyNoteCache.value = emptyMap()
     }
 }
+
+/** What a mention shows of a note, compared to skip updates that change nothing visible. */
+private data class MentionDetails(val noteId: String, val title: String, val isTrashed: Boolean)

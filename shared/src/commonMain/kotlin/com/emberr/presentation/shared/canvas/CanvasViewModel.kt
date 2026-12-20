@@ -31,6 +31,7 @@ import com.emberr.domain.canvas.withGroupMembers
 import com.emberr.domain.canvas.withTextStyle
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.favorites.canBeFavorited
 import com.emberr.domain.util.media.ClipboardImage
 import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.media.MediaInfo
@@ -103,6 +104,10 @@ class CanvasViewModel(
     val isFavorite: StateFlow<Boolean> = loadedMetadata
         .map { it?.isFavorite == true }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val canBeFavorited: StateFlow<Boolean> = loadedMetadata
+        .map { metadata -> metadata == null || metadata.canBeFavorited() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     private val unsavedNodes = LinkedHashMap<String, CanvasNodeEntity>()
     private val unsavedEdges = LinkedHashMap<String, CanvasEdgeEntity>()
     private val unsavedStrokes = LinkedHashMap<String, CanvasStrokeEntity>()

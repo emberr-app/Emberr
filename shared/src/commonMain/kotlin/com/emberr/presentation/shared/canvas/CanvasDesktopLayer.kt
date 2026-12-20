@@ -39,6 +39,7 @@ internal fun BoxScope.CanvasDesktopLayer(
     onToggleFullScreen: (() -> Unit)?,
     onNavigateBack: () -> Unit,
     isFavorite: Boolean,
+    canBeFavorited: Boolean,
     areControlsVisible: Boolean,
     areControlsHidden: Boolean,
     drawingFadeModifier: Modifier,
@@ -70,7 +71,7 @@ internal fun BoxScope.CanvasDesktopLayer(
             CanvasOptionsButton(
                 hazeState = hazeState,
                 showStickyNoteOption = !isStickyNote,
-                showFavoriteOption = !isEmbedded,
+                showFavoriteOption = !isEmbedded && canBeFavorited,
                 showMoveToTrashOption = !isEmbedded,
                 isFavorite = isFavorite,
                 loadCurrentTitle = { viewModel.currentTitle() },

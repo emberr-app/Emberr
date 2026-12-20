@@ -43,6 +43,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.emberr.MainActivity
 import com.emberr.R
+import com.emberr.presentation.shared.editor.text.mentionsShownAsSavedTitles
 import com.emberr.presentation.widget.WidgetColorTheme
 import com.emberr.presentation.widget.WidgetNoteIconImage
 import com.emberr.presentation.widget.WidgetTopFade
@@ -257,6 +258,7 @@ private fun DeletedSpaceNoteList(context: Context, appWidgetId: Int) {
     )
 }
 
+/** Draws one note row in the widget: its icon, title and first line, with mentions shown as "@Title". */
 @Composable
 private fun NoteRow(context: Context, note: NoteListWidgetRow) {
     Column(modifier = GlanceModifier.fillMaxWidth().padding(end = widgetSidePadding, bottom = 6.dp)) {
@@ -286,7 +288,7 @@ private fun NoteRow(context: Context, note: NoteListWidgetRow) {
 
                 if (note.snippet.isNotBlank()) {
                     Text(
-                        text = note.snippet,
+                        text = mentionsShownAsSavedTitles(note.snippet),
                         maxLines = 1,
                         style = TextStyle(color = secondaryTextColor, fontSize = 12.sp)
                     )

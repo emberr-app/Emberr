@@ -642,7 +642,8 @@ private fun TimelineBlockContent(
             // Tapping this card normally opens the linked note itself, but here it should behave
             // like every other block in the timeline and just jump to this block's own day.
             onOpenNote = onNavigate,
-            getNoteMetadata = { editorActions.getNoteMetadata(it) }
+            getNoteMetadata = { editorActions.getNoteMetadata(it) },
+            tapsOnlyWhenNoteIsLive = false
         )
 
         is ImageBlock -> ImageBlockView(

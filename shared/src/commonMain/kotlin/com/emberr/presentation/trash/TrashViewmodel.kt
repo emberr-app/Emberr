@@ -1,3 +1,4 @@
+// The Trash screen's view model: lists trashed notes and restores or deletes them for good.
 package com.emberr.presentation.trash
 
 import androidx.lifecycle.ViewModel
@@ -25,6 +26,9 @@ class TrashViewModel constructor(
 
     val trashedNotes = repository.getTrashedNotes()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val noteTitlesInEverySpace = repository.getNoteTitlesInEverySpace()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
 
     val parentTitlesByNoteId = trashedNotes
         .map { notes -> noteSearchRepository.parentTitlesOfSubNotes(notes) }

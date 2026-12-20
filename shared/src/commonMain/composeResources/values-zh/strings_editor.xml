@@ -164,6 +164,7 @@
     <string name="editor_copy_number">复制号码</string>
     <string name="editor_edited_on_date">编辑于 %1$s</string>
     <string name="editor_note_not_found">找不到笔记</string>
+    <string name="editor_note_in_trash">在废纸篓中</string>
     <string name="editor_could_not_open_link">无法打开链接</string>
     <string name="editor_could_not_open_email">无法打开电子邮件</string>
     <string name="editor_could_not_open_phone">无法打开电话</string>

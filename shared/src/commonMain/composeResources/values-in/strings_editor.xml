@@ -164,6 +164,7 @@
     <string name="editor_copy_number">Salin nomor</string>
     <string name="editor_edited_on_date">Diedit %1$s</string>
     <string name="editor_note_not_found">Catatan tidak ditemukan</string>
+    <string name="editor_note_in_trash">Di Sampah</string>
     <string name="editor_could_not_open_link">tidak dapat membuka tautan</string>
     <string name="editor_could_not_open_email">tidak dapat membuka email</string>
     <string name="editor_could_not_open_phone">tidak dapat membuka telepon</string>

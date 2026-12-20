@@ -316,6 +316,9 @@ class HomeViewModel(
         .marksHomeListLoaded(HomeList.RECENTS)
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+    val noteTitlesInEverySpace = repository.getNoteTitlesInEverySpace()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
+
     val favoriteNotes = combine(
         repository.getFavoriteNotes(),
         favoriteNoteOrderStore.orderedNoteIdsFlow

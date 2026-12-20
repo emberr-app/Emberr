@@ -161,6 +161,7 @@
     <string name="editor_copy_number">Копировать номер</string>
     <string name="editor_edited_on_date">Изменено %1$s</string>
     <string name="editor_note_not_found">Заметка не найдена</string>
+    <string name="editor_note_in_trash">В корзине</string>
     <string name="editor_could_not_open_link">не удалось открыть ссылку</string>
     <string name="editor_could_not_open_email">не удалось открыть почту</string>
     <string name="editor_could_not_open_phone">не удалось открыть телефон</string>

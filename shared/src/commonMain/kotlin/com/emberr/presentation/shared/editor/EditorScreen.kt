@@ -125,6 +125,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.input.KmpBackHandler
+import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.presentation.shared.editor.blockViews.callout.BlockWithCalloutBoxIcons
 import com.emberr.presentation.shared.editor.blockViews.callout.LocalIsInsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.blockButtonsContentStartOutsideCallout
@@ -236,6 +237,7 @@ fun EditorScreen(
     onDismissDatabaseLinkMenu: () -> Unit = {},
     onMentionQueryChange: (String?) -> Unit = {},
     allLinkableNotes: List<NoteMetadataEntity> = emptyList(),
+    notesInEverySpace: List<NoteMetadataEntity> = emptyList(),
     isCurrentActivePage: Boolean = true,
     onScrollStateChange: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -715,6 +717,17 @@ fun EditorScreen(
     val calloutSelectionTint = remember(listItems, idsShownAsSelected) { calloutSelectionTintOf(listItems, idsShownAsSelected) }
     val selectionTint = blockSelectionTint()
     val validNoteIds = remember(allLinkableNotes) { allLinkableNotes.mapTo(HashSet()) { it.noteId } }
+    val hoverableNoteIds = remember(validNoteIds, notesInEverySpace) {
+        validNoteIds + notesInEverySpace.filter { it.trashedAt != null }.map { it.noteId }
+    }
+    // Notes listed later win, so a note the editor can link to replaces its every-space copy.
+    val mentionedNotesById = remember(allLinkableNotes, notesInEverySpace) {
+        (notesInEverySpace + allLinkableNotes).associateBy { it.noteId }
+    }
+    val noteTitleNames = rememberNoteTitleNames()
+    val noteTitlesById = remember(mentionedNotesById, noteTitleNames) {
+        mentionedNotesById.mapValues { (_, note) -> noteTitleNames.shown(note.title) }
+    }
 
     val onFocusBlock: (String) -> Unit = remember(wrappedActions) {
         { focusedId ->
@@ -1154,6 +1167,8 @@ fun EditorScreen(
                             modifier = Modifier.calloutContentPadding(look.calloutFrames),
                             background = look.background,
                             allLinkableNotes = allLinkableNotes,
+                            mentionedNotesById = mentionedNotesById,
+                            noteTitlesById = noteTitlesById,
                             customProperties = customProperties,
                             actions = wrappedActions,
                             focusRequest = targetedFocusRequest,
@@ -1175,6 +1190,7 @@ fun EditorScreen(
                             emptyNotePlaceholder = if (blocks.size == 1) emptyNotePlaceholder else "",
                             selectionRequest = localSelectionRequest ?: selectionRequest,
                             validNoteIds = validNoteIds,
+                            hoverableNoteIds = hoverableNoteIds,
                             onRightClick = if (showsSelectionMenuOnRightClick) openSelectionMenuAt else null,
                             onShiftClick = selectBlockRangeTo,
                             trailingLabel = trailingLabelFor?.invoke(block),

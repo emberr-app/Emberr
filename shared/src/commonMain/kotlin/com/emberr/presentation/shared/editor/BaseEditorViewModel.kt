@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emberr.domain.people.PeopleRepository
+import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
@@ -460,9 +461,12 @@ abstract class BaseEditorViewModel(
     protected abstract suspend fun spaceIdOfThisNote(): String?
 
     val allLinkableNotes: StateFlow<List<NoteMetadataEntity>> = combine(
-        repository.getAllLinkableNotes(),
+        repository.getLinkableNotesWithDailyPageNotes(),
         peopleRepository.observePeople()
     ) { notes, people -> notes + people }
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val notesInEverySpace: StateFlow<List<NoteMetadataEntity>> = repository.getNotesInEverySpaceForMentions()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     private val customProperties: StateFlow<List<CustomPropertyEntity>> = propertyRepository.getCustomProperties()
@@ -3617,16 +3621,21 @@ abstract class BaseEditorViewModel(
         return PlaceForNewBlock(blockIndex + 1, firstShownChild?.indentationLevel ?: block.indentationLevel)
     }
 
+    /** Creates the note a mention or link block points at: a sub-note in the account space on daily pages, otherwise a note in the Others folder. */
     fun createLinkedNote(title: String): String {
         val newNoteId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
 
+        // Saves the new note in the background while the mention or link block already shows it.
         viewModelScope.launch(Dispatchers.IO) {
-            val othersFolderId = getOrCreateOthersFolder()
+            if (spaceIdOfThisNote() == ACCOUNT_SPACE_ID) {
+                repository.createLinkedSubNote(newNoteId, title, ACCOUNT_SPACE_ID)
+                return@launch
+            }
             val newMeta = NoteMetadataEntity(
                 noteId = newNoteId,
                 title = title,
-                folderId = othersFolderId,
+                folderId = getOrCreateOthersFolder(),
                 isDaily = false,
                 dateString = null,
                 createdAt = now,

@@ -76,6 +76,7 @@ fun DailyEditorPane(
     onSelectionModeChange: (Boolean) -> Unit = {}
 ) {
     val allLinkableNotes by viewModel.allLinkableNotes.collectAsState()
+    val notesInEverySpace by viewModel.notesInEverySpace.collectAsState()
     val clipboardManager = LocalClipboardManager.current
 
     val loadedBlocks by viewModel.visibleBlocks.collectAsState()
@@ -212,6 +213,7 @@ fun DailyEditorPane(
             noteColumnLayout = shownDay.columnLayout,
             subtaskProgressById = if (isSelectedDayLive) subtaskProgressById else emptyMap(),
             allLinkableNotes = allLinkableNotes,
+            notesInEverySpace = notesInEverySpace,
             actions = actions,
             focusRequest = if (isSelectedDayLive) focusRequest else null,
             selectionRequest = if (isSelectedDayLive) selectionRequest else null,
