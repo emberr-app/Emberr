@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Klein</string>
     <string name="database_card_size_medium">Mittel</string>
     <string name="database_card_size_large">Groß</string>
+    <string name="database_card_preview">Kartenvorschau</string>
+    <string name="database_card_preview_first_image">Erstes Bild</string>
+    <string name="database_card_preview_cover_image">Titelbild</string>
+    <string name="database_card_preview_none">Keine</string>
+    <string name="database_rename_row">Zeile umbenennen</string>
+    <string name="database_row_icon">Symbol</string>
+    <string name="database_move_to_trash">In den Papierkorb</string>
+    <string name="database_last_edited_at">Zuletzt bearbeitet am\n%1$s um %2$s</string>
+    <string name="database_created_at">Erstellt am\n%1$s um %2$s</string>
     <string name="database_calculation_group_count">Anzahl</string>
     <string name="database_calculation_group_percent">Prozent</string>
     <string name="database_calculation_group_more">Weitere Optionen</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">Spalte rechts einfügen</string>
     <string name="database_move_row_up">Zeile nach oben</string>
     <string name="database_move_row_down">Zeile nach unten</string>
+    <string name="database_move_row">Zeile verschieben</string>
+    <string name="database_add_row_shift_click_hint">**Shift-Klick**, um eine Zeile darüber hinzuzufügen</string>
     <string name="database_move_column_left">Spalte nach links</string>
     <string name="database_move_column_right">Spalte nach rechts</string>
     <string name="database_duplicate_row">Zeile duplizieren</string>
     <string name="database_select_row">Zeile auswählen</string>
-    <string name="database_delete_row">Zeile löschen</string>
     <string name="database_remove_column">Spalte entfernen</string>
     <string name="database_add_property">Eigenschaft hinzufügen</string>
     <string name="database_filtered">Gefiltert</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">Leeren</string>
     <string name="database_open_row">Zeile öffnen</string>
     <string name="database_row_options">Zeilenoptionen</string>
-    <string name="database_row">Zeile</string>
     <string name="database_open">Öffnen</string>
     <string name="database_rename_view">Ansicht umbenennen</string>
     <string name="database_rename">Umbenennen</string>

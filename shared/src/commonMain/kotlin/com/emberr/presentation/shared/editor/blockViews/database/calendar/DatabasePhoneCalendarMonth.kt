@@ -1,4 +1,4 @@
-// The phone layout of the database Calendar view: a small month grid with dots, and the rows of the chosen day below it.
+// The phone layout of the database Calendar view: a small month grid with dots, and the rows of the chosen day below it, each with a row menu opened by a long press.
 package com.emberr.presentation.shared.editor.blockViews.database.calendar
 
 import androidx.compose.animation.AnimatedVisibility
@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.coveringDay
@@ -55,8 +56,12 @@ import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAddRowButton
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDividerLine
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowIcon
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuAtPlace
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
 import com.emberr.presentation.shared.editor.blockViews.database.DropSettleMillis
 import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
+import com.emberr.presentation.shared.editor.blockViews.database.rows.phoneRowMenuArea
+import com.emberr.presentation.shared.editor.blockViews.database.rows.rememberDatabaseRowMenuState
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -76,7 +81,7 @@ private val DayRowIconGap = 8.dp
 private val DayHeadingBottomGap = 2.dp
 private val DayRowHorizontalPadding = 4.dp
 
-/** Shows the month as a small grid with a dot per row on each day, then the rows of the selected day. */
+/** Shows the month as a small grid with a dot per row on each day, then the rows of the selected day, each opening [rowMenu] when a long press ends without dragging. */
 @Composable
 internal fun DatabasePhoneCalendarMonth(
     view: DatabaseView,
@@ -94,7 +99,8 @@ internal fun DatabasePhoneCalendarMonth(
     onSelectDay: (LocalDate) -> Unit,
     onOpenRow: (String) -> Unit,
     onAddRowOn: (LocalDate) -> Unit,
-    onDrop: () -> Unit
+    onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val rowCountByDay = remember(rows, dateColumn, gridDays) {
         gridDays.associateWith { day -> rows.coveringDay(day, dateColumn).size }
@@ -161,7 +167,8 @@ internal fun DatabasePhoneCalendarMonth(
                         reportsLandingBounds = isSettling && !isLeaving,
                         dragState = dragState,
                         onOpen = { onOpenRow(row.noteId) },
-                        onDrop = onDrop
+                        onDrop = onDrop,
+                        rowMenu = rowMenu
                     )
                 }
             }
@@ -232,7 +239,7 @@ private fun DatabasePhoneCalendarDay(
     }
 }
 
-/** Shows one row of the selected day that opens on tap and picks up on long press; it hides while its dropped copy glides onto it. */
+/** Shows one row of the selected day that opens on tap, picks up on long press and opens [rowMenu] over itself when a long press ends without moving; it hides while its dropped copy glides onto it. */
 @Composable
 private fun DatabasePhoneCalendarRow(
     view: DatabaseView,
@@ -244,49 +251,57 @@ private fun DatabasePhoneCalendarRow(
     reportsLandingBounds: Boolean,
     dragState: CalendarDragState,
     onOpen: () -> Unit,
-    onDrop: () -> Unit
+    onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val gestureCoordinates = remember { GestureCoordinates() }
     val latestOnDrop by rememberUpdatedState(onDrop)
     val latestSelectedDay by rememberUpdatedState(selectedDay)
     val isBeingDragged = dragState.draggedRowNoteId == row.noteId
+    val menuState = rememberDatabaseRowMenuState()
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = DayRowMinHeight)
-            .onGloballyPositioned { coordinates ->
-                gestureCoordinates.coordinates = coordinates
-                if (reportsLandingBounds) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
+    Box(modifier = Modifier.fillMaxWidth().phoneRowMenuArea(menuState)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = DayRowMinHeight)
+                .onGloballyPositioned { coordinates ->
+                    gestureCoordinates.coordinates = coordinates
+                    if (reportsLandingBounds) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
+                }
+                .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
+                .clip(DayRowShape)
+                .clickable(enabled = canOpen, onClick = onOpen)
+                .dragGesture(
+                    key = row.noteId,
+                    isEnabled = canDrag,
+                    gestureCoordinates = gestureCoordinates,
+                    onStart = { pointerInRoot, pointerInRow, rowSize ->
+                        dragState.startDrag(row.noteId, latestSelectedDay, pointerInRoot, pointerInRow, rowSize)
+                    },
+                    onMove = { dragState.pointerInRoot = it },
+                    onDrop = { latestOnDrop() },
+                    onCancel = { dragState.reset() },
+                    onLongPressWithoutDrag = if (canOpen) ({ menuState.showsMenu = true }) else null
+                )
+                .padding(horizontal = DayRowHorizontalPadding),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (view.showsIcon) {
+                DatabaseRowIcon(icon = row.icon, emojiStyle = MaterialTheme.typography.bodyLarge)
+                Spacer(modifier = Modifier.width(DayRowIconGap))
             }
-            .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
-            .clip(DayRowShape)
-            .clickable(enabled = canOpen, onClick = onOpen)
-            .dragGesture(
-                key = row.noteId,
-                isEnabled = canDrag,
-                gestureCoordinates = gestureCoordinates,
-                onStart = { pointerInRoot, pointerInRow, rowSize ->
-                    dragState.startDrag(row.noteId, latestSelectedDay, pointerInRoot, pointerInRow, rowSize)
-                },
-                onMove = { dragState.pointerInRoot = it },
-                onDrop = { latestOnDrop() },
-                onCancel = { dragState.reset() }
+            Text(
+                text = shownNoteTitle(row.title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (row.title.isBlank()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            .padding(horizontal = DayRowHorizontalPadding),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (view.showsIcon) {
-            DatabaseRowIcon(icon = row.icon, emojiStyle = MaterialTheme.typography.bodyLarge)
-            Spacer(modifier = Modifier.width(DayRowIconGap))
         }
-        Text(
-            text = shownNoteTitle(row.title),
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (row.title.isBlank()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        DatabaseRowMenuAtPlace(place = IntOffset.Zero) {
+            rowMenu(row, menuState)
+        }
     }
 }
 

@@ -137,6 +137,17 @@ class AndroidSettingsManager(
         sharedPreferences.edit { putFloat(SyncConstants.coverImagePositionKey(noteId, coverImagePath), position) }
     }
 
+    /** Reads how far sideways a cover image is moved, or null when it never was. */
+    override fun getCoverImageHorizontalPosition(noteId: String, coverImagePath: String): Float? {
+        val key = SyncConstants.coverImageHorizontalPositionKey(noteId, coverImagePath)
+        return if (sharedPreferences.contains(key)) sharedPreferences.getFloat(key, 0f) else null
+    }
+
+    /** Saves how far sideways a cover image is moved. */
+    override fun saveCoverImageHorizontalPosition(noteId: String, coverImagePath: String, position: Float) {
+        sharedPreferences.edit { putFloat(SyncConstants.coverImageHorizontalPositionKey(noteId, coverImagePath), position) }
+    }
+
     override fun getCanvasViewPositionJson(canvasNoteId: String): String? =
         sharedPreferences.getString(SyncConstants.KEY_CANVAS_VIEW_POSITION_PREFIX + canvasNoteId, null)
 

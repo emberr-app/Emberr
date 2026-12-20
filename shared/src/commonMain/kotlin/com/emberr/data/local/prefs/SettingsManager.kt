@@ -30,6 +30,10 @@ interface SettingsManager {
 
     fun getCoverImagePosition(noteId: String, coverImagePath: String): Float?
     fun saveCoverImagePosition(noteId: String, coverImagePath: String, position: Float)
+    /** Returns how far left (0) or right (1) a cover image is moved, or null when it was never moved sideways. */
+    fun getCoverImageHorizontalPosition(noteId: String, coverImagePath: String): Float?
+    /** Saves how far left (0) or right (1) a cover image is moved. */
+    fun saveCoverImageHorizontalPosition(noteId: String, coverImagePath: String, position: Float)
 
     fun getCanvasViewPositionJson(canvasNoteId: String): String?
     fun saveCanvasViewPositionJson(canvasNoteId: String, json: String)

@@ -1,3 +1,4 @@
+// Turns database block actions from the menus and views into changes to the block, its rows and its settings.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.runtime.Stable
@@ -23,6 +24,7 @@ import com.emberr.domain.database.newerSettings
 import com.emberr.domain.database.removedColumnsEditedAfterRemoval
 import com.emberr.domain.database.repeatedRowsDueAt
 import com.emberr.domain.database.sharedPropertiesNotYetAdded
+import com.emberr.domain.database.withCardPreview
 import com.emberr.domain.database.withColumnAdded
 import com.emberr.domain.database.withColumnMovedBefore
 import com.emberr.domain.database.withColumnRemoved
@@ -44,6 +46,7 @@ import com.emberr.domain.database.withViewGroupedBy
 import com.emberr.domain.database.withViewMovedBefore
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
+import com.emberr.domain.model.DatabaseCardPreview
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseCellStyle
 import com.emberr.domain.model.DatabaseColorRule
@@ -271,10 +274,16 @@ class DatabaseBlockEditor(
         host.showDatabaseView(blockId, viewId)
     }
 
+    /** Adds a view of [type] whose cards show each row's first image, and shows it. */
     @OptIn(ExperimentalUuidApi::class)
     fun addView(blockId: String, type: DatabaseViewType) {
         val databaseBlock = host.findDatabaseBlock(blockId) ?: return
-        val view = DatabaseView(id = Uuid.random().toString(), name = databaseBlock.newViewName(type), type = type)
+        val view = DatabaseView(
+            id = Uuid.random().toString(),
+            name = databaseBlock.newViewName(type),
+            type = type,
+            cardPreview = DatabaseCardPreview.FIRST_IMAGE
+        )
         host.changeDatabaseBlock(blockId) { databaseBlockNow ->
             databaseBlockNow.withViewAdded(view).copy(activeViewId = databaseBlockNow.activeViewId)
         }
@@ -301,10 +310,9 @@ class DatabaseBlockEditor(
         host.changeDatabaseBlock(blockId) { databaseBlock -> databaseBlock.withViewChanged(viewId) { it.copy(showsIcon = showsIcon) } }
     }
 
-    fun setViewShowsCoverImage(blockId: String, viewId: String, showsCoverImage: Boolean) {
-        host.changeDatabaseBlock(blockId) { databaseBlock ->
-            databaseBlock.withViewChanged(viewId) { it.copy(showsCoverImage = showsCoverImage) }
-        }
+    /** Sets which picture the view's cards show at their top. */
+    fun setViewCardPreview(blockId: String, viewId: String, preview: DatabaseCardPreview) {
+        host.changeDatabaseBlock(blockId) { databaseBlock -> databaseBlock.withViewChanged(viewId) { it.withCardPreview(preview) } }
     }
 
     fun setViewCardSize(blockId: String, viewId: String, cardSize: DatabaseCardSize) {
@@ -517,6 +525,11 @@ class DatabaseBlockEditor(
     fun finishTyping() {
         writeTextEditsNow()
         writeInOrder { host.endDatabaseTypingStep() }
+    }
+
+    /** Saves a new icon for a row, or removes it when [icon] is null. */
+    fun setRowIcon(rowNoteId: String, icon: String?) {
+        writeInOrder { repository.setDatabaseRowIcon(rowNoteId, icon) }
     }
 
     fun deleteRow(rowNoteId: String) {

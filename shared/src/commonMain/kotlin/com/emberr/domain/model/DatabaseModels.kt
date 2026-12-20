@@ -135,6 +135,14 @@ enum class DatabaseCardSize(val label: String) {
     LARGE("Large")
 }
 
+/** Which picture a Gallery or Board card shows at its top; the names are saved, so never rename one. */
+@Serializable
+enum class DatabaseCardPreview {
+    FIRST_IMAGE,
+    COVER_IMAGE,
+    NONE
+}
+
 @Immutable
 @Serializable
 data class DatabaseView(
@@ -143,6 +151,7 @@ data class DatabaseView(
     val type: DatabaseViewType,
     val showsIcon: Boolean = true,
     val showsCoverImage: Boolean = true,
+    val cardPreview: DatabaseCardPreview? = null,
     val cardSize: DatabaseCardSize = DatabaseCardSize.MEDIUM,
     val hiddenColumnKeys: List<String> = emptyList(),
     val groupByColumnKey: String? = null,

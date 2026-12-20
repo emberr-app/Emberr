@@ -63,6 +63,8 @@ import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.presentation.shared.components.drag.scrollWhenPointerNearEdges
 import com.emberr.presentation.shared.components.layout.horizontalScrollFromBackAndForwardButtons
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseSidePadding
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseTableBorderWidth
 import com.emberr.presentation.shared.editor.blockViews.database.DateViewRowChipShape
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemZIndex
@@ -96,7 +98,7 @@ private val TodayLineWidth = 2.dp
 private val AddRowIconSize = 14.dp
 private const val ADD_ROW_GHOST_ALPHA = 0.06f
 
-/** Shows the day header, one line per row and at least one empty line to add rows on, across [stripDays], which reach a view's width past the left edge so labels and titles slide out of view instead of vanishing. */
+/** Shows the day header, one line per row and empty lines to add rows on, from edge to edge, with the days in view starting [DatabaseSidePadding] in, where [trackOffsetPixels] is measured from. */
 @Composable
 internal fun DatabaseTimelineGrid(
     rows: List<DatabaseRow>,
@@ -116,7 +118,8 @@ internal fun DatabaseTimelineGrid(
     landingDaysOf: (DatabaseRow) -> ClosedRange<LocalDate>?,
     onOpenRow: (String) -> Unit,
     onDrop: () -> Unit,
-    onAddRowOn: (LocalDate) -> Unit
+    onAddRowOn: (LocalDate) -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val lineColor = tableGridLineColor
     val weekendColor = MaterialTheme.colorScheme.onSurface.copy(alpha = WEEKEND_DAY_ALPHA)
@@ -161,7 +164,7 @@ internal fun DatabaseTimelineGrid(
             modifier = Modifier
                 .wrapContentWidth(Alignment.Start, unbounded = true)
                 .width(trackWidth)
-                .offset { IntOffset(trackOffsetPixels().roundToInt(), 0) }
+                .offset { IntOffset((DatabaseSidePadding.toPx() + trackOffsetPixels()).roundToInt(), 0) }
                 .drawBehind {
                     if (zoom.marksMonths()) drawMonthStarts(stripDays, dayWidthPixels, lineColor) else drawWeekends(stripDays, dayWidthPixels, weekendColor)
                     drawToday(stripDays, dayWidthPixels, today, todayColor, TodayLineWidth.toPx())
@@ -203,7 +206,8 @@ internal fun DatabaseTimelineGrid(
                         dragState = dragState,
                         dateColumn = dateColumn,
                         onOpen = { onOpenRow(row.noteId) },
-                        onDrop = onDrop
+                        onDrop = onDrop,
+                        rowMenu = rowMenu
                     )
                 }
             }
@@ -243,7 +247,8 @@ private fun DatabaseTimelineLine(
     dragState: TimelineDragState,
     dateColumn: DatabaseColumnTarget,
     onOpen: () -> Unit,
-    onDrop: () -> Unit
+    onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val isDraggedRow = row.noteId == dragState.draggedRowNoteId
     val isMovingWholeBar = isDraggedRow && dragState.draggedPart == TimelineBarPart.WHOLE
@@ -298,7 +303,8 @@ private fun DatabaseTimelineLine(
                 canDrag = canDrag,
                 dragState = dragState,
                 onOpen = onOpen,
-                onDrop = onDrop
+                onDrop = onDrop,
+                rowMenu = rowMenu
             )
         }
     }

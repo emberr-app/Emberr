@@ -64,6 +64,15 @@
     <string name="database_card_size_small">छोटा</string>
     <string name="database_card_size_medium">मध्यम</string>
     <string name="database_card_size_large">बड़ा</string>
+    <string name="database_card_preview">कार्ड प्रीव्यू</string>
+    <string name="database_card_preview_first_image">पहली इमेज</string>
+    <string name="database_card_preview_cover_image">कवर इमेज</string>
+    <string name="database_card_preview_none">कोई नहीं</string>
+    <string name="database_rename_row">पंक्ति का नाम बदलें</string>
+    <string name="database_row_icon">आइकन</string>
+    <string name="database_move_to_trash">ट्रैश में ले जाएँ</string>
+    <string name="database_last_edited_at">आख़िरी बदलाव\n%1$s, %2$s बजे</string>
+    <string name="database_created_at">बनाया गया\n%1$s, %2$s बजे</string>
     <string name="database_calculation_group_count">गिनती</string>
     <string name="database_calculation_group_percent">प्रतिशत</string>
     <string name="database_calculation_group_more">और विकल्प</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">दाएँ कॉलम जोड़ें</string>
     <string name="database_move_row_up">पंक्ति ऊपर ले जाएँ</string>
     <string name="database_move_row_down">पंक्ति नीचे ले जाएँ</string>
+    <string name="database_move_row">पंक्ति ले जाएँ</string>
+    <string name="database_add_row_shift_click_hint">ऊपर पंक्ति जोड़ने के लिए **Shift+क्लिक करें**</string>
     <string name="database_move_column_left">कॉलम बाएँ ले जाएँ</string>
     <string name="database_move_column_right">कॉलम दाएँ ले जाएँ</string>
     <string name="database_duplicate_row">पंक्ति की कॉपी बनाएँ</string>
     <string name="database_select_row">पंक्ति चुनें</string>
-    <string name="database_delete_row">पंक्ति मिटाएँ</string>
     <string name="database_remove_column">कॉलम हटाएँ</string>
     <string name="database_add_property">प्रॉपर्टी जोड़ें</string>
     <string name="database_filtered">फ़िल्टर किया गया</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">हटाएँ</string>
     <string name="database_open_row">पंक्ति खोलें</string>
     <string name="database_row_options">पंक्ति के विकल्प</string>
-    <string name="database_row">पंक्ति</string>
     <string name="database_open">खोलें</string>
     <string name="database_rename_view">व्यू का नाम बदलें</string>
     <string name="database_rename">नाम बदलें</string>

@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Petite</string>
     <string name="database_card_size_medium">Moyenne</string>
     <string name="database_card_size_large">Grande</string>
+    <string name="database_card_preview">Aperçu des cartes</string>
+    <string name="database_card_preview_first_image">Première image</string>
+    <string name="database_card_preview_cover_image">Image de couverture</string>
+    <string name="database_card_preview_none">Aucun</string>
+    <string name="database_rename_row">Renommer la ligne</string>
+    <string name="database_row_icon">Icône</string>
+    <string name="database_move_to_trash">Placer dans la corbeille</string>
+    <string name="database_last_edited_at">Modifié le\n%1$s à %2$s</string>
+    <string name="database_created_at">Créé le\n%1$s à %2$s</string>
     <string name="database_calculation_group_count">Compter</string>
     <string name="database_calculation_group_percent">Pourcentage</string>
     <string name="database_calculation_group_more">Plus d'options</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">Insérer une colonne à droite</string>
     <string name="database_move_row_up">Monter la ligne</string>
     <string name="database_move_row_down">Descendre la ligne</string>
+    <string name="database_move_row">Déplacer la ligne</string>
+    <string name="database_add_row_shift_click_hint">**Maj+clic** pour ajouter une ligne au-dessus</string>
     <string name="database_move_column_left">Déplacer la colonne à gauche</string>
     <string name="database_move_column_right">Déplacer la colonne à droite</string>
     <string name="database_duplicate_row">Dupliquer la ligne</string>
     <string name="database_select_row">Sélectionner la ligne</string>
-    <string name="database_delete_row">Supprimer la ligne</string>
     <string name="database_remove_column">Retirer la colonne</string>
     <string name="database_add_property">Ajouter une propriété</string>
     <string name="database_filtered">Filtré</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">Effacer</string>
     <string name="database_open_row">Ouvrir la ligne</string>
     <string name="database_row_options">Options de la ligne</string>
-    <string name="database_row">Ligne</string>
     <string name="database_open">Ouvrir</string>
     <string name="database_rename_view">Renommer la vue</string>
     <string name="database_rename">Renommer</string>

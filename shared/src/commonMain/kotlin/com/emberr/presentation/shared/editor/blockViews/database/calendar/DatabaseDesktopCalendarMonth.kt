@@ -1,4 +1,4 @@
-// The desktop month grid of the database Calendar view: day cells, and rows drawn as bars across the days they cover.
+// The desktop month grid of the database Calendar view: day cells, and rows drawn as bars across the days they cover, with a row menu on right-click.
 package com.emberr.presentation.shared.editor.blockViews.database.calendar
 
 import androidx.compose.animation.core.AnimationSpec
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -58,12 +59,17 @@ import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
 import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
+import com.emberr.presentation.shared.editor.blockViews.opensMenuOnRightClick
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowChip
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuAtPlace
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseTableBorderWidth
 import com.emberr.presentation.shared.editor.blockViews.database.DropSettleMillis
 import com.emberr.presentation.shared.editor.blockViews.database.WEEKEND_DAY_ALPHA
 import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
 import com.emberr.presentation.shared.editor.blockViews.database.isWeekend
+import com.emberr.presentation.shared.editor.blockViews.database.rows.rememberDatabaseRowMenuState
+import com.emberr.presentation.shared.editor.blockViews.database.rows.reportsPressPlace
 import com.emberr.presentation.shared.editor.blockViews.database.shape
 import com.emberr.ui.theme.LocalFirstDayOfWeek
 import com.emberr.ui.theme.tableGridLineColor
@@ -90,7 +96,7 @@ private val BarSideInset = 3.dp
 private val WeekBottomPadding = 8.dp
 private val MinimumWeekHeight = 112.dp
 
-/** Shows the weekday names and one line per week, with rows drawn as bars across their days. */
+/** Shows the weekday names and one line per week, with rows drawn as bars across their days that open [rowMenu] on right-click. */
 @Composable
 internal fun DatabaseDesktopCalendarMonth(
     showsIcon: Boolean,
@@ -105,7 +111,8 @@ internal fun DatabaseDesktopCalendarMonth(
     dropPreviewDays: ClosedRange<LocalDate>?,
     onOpenRow: (String) -> Unit,
     onAddRowOn: (LocalDate) -> Unit,
-    onDrop: () -> Unit
+    onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val lineColor = tableGridLineColor
     Column(
@@ -144,7 +151,8 @@ internal fun DatabaseDesktopCalendarMonth(
                     lineColor = lineColor,
                     onOpenRow = onOpenRow,
                     onAddRowOn = onAddRowOn,
-                    onDrop = onDrop
+                    onDrop = onDrop,
+                    rowMenu = rowMenu
                 )
             }
         }
@@ -167,7 +175,8 @@ private fun DatabaseCalendarWeek(
     lineColor: Color,
     onOpenRow: (String) -> Unit,
     onAddRowOn: (LocalDate) -> Unit,
-    onDrop: () -> Unit
+    onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val bars = remember(rows, dateColumn, week.first()) { calendarBarsInWeek(rows, dateColumn, week.first()) }
     val laneCount = if (bars.isEmpty()) 0 else bars.maxOf { it.lane } + 1
@@ -217,6 +226,7 @@ private fun DatabaseCalendarWeek(
                     dragState = dragState,
                     onOpen = { onOpenRow(bar.row.noteId) },
                     onDrop = onDrop,
+                    rowMenu = rowMenu,
                     modifier = Modifier
                         .offset {
                             IntOffset(
@@ -323,7 +333,7 @@ private fun DatabaseCalendarDayCell(
     }
 }
 
-/** Shows one row's bar in a week line, square where it carries on into another week, hidden while its dropped copy glides onto it. */
+/** Shows one row's bar in a week line, square where it carries on into another week, hidden while its dropped copy glides onto it, opening [rowMenu] where it is right-clicked. */
 @Composable
 private fun DatabaseCalendarBar(
     bar: CalendarBar,
@@ -335,35 +345,46 @@ private fun DatabaseCalendarBar(
     dragState: CalendarDragState,
     onOpen: () -> Unit,
     onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val gestureCoordinates = remember { GestureCoordinates() }
     val latestOnDrop by rememberUpdatedState(onDrop)
     val shape = bar.shape()
     val isBeingDragged = dragState.draggedRowNoteId == bar.row.noteId
+    val menuState = rememberDatabaseRowMenuState()
+    var menuPlace by remember { mutableStateOf(IntOffset.Zero) }
 
-    DatabaseRowChip(
-        row = bar.row,
-        showsIcon = showsIcon,
-        shape = shape,
-        modifier = modifier
-            .onGloballyPositioned { coordinates ->
-                gestureCoordinates.coordinates = coordinates
-                if (reportsLandingBounds) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
-            }
-            .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
-            .clip(shape)
-            .clickable(enabled = canOpen, onClick = onOpen)
-            .dragGesture(
-                key = bar.row.noteId,
-                isEnabled = canDrag,
-                gestureCoordinates = gestureCoordinates,
-                onStart = { pointerInRoot, pointerInBar, barSize ->
-                    dragState.startDrag(bar.row.noteId, dragState.dayAt(pointerInRoot), pointerInRoot, pointerInBar, barSize)
-                },
-                onMove = { dragState.pointerInRoot = it },
-                onDrop = { latestOnDrop() },
-                onCancel = { dragState.reset() }
-            )
-    )
+    Box(modifier = modifier) {
+        DatabaseRowChip(
+            row = bar.row,
+            showsIcon = showsIcon,
+            shape = shape,
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { coordinates ->
+                    gestureCoordinates.coordinates = coordinates
+                    if (reportsLandingBounds) dragState.glide.landingBoundsInRoot = coordinates.boundsInRoot()
+                }
+                .alpha(draggedSourceAlpha(isBeingDragged, isSettling))
+                .clip(shape)
+                .reportsPressPlace { pressPlace -> menuPlace = pressPlace }
+                .opensMenuOnRightClick(isEnabled = canOpen) { menuState.showsMenu = true }
+                .clickable(enabled = canOpen, onClick = onOpen)
+                .dragGesture(
+                    key = bar.row.noteId,
+                    isEnabled = canDrag,
+                    gestureCoordinates = gestureCoordinates,
+                    onStart = { pointerInRoot, pointerInBar, barSize ->
+                        dragState.startDrag(bar.row.noteId, dragState.dayAt(pointerInRoot), pointerInRoot, pointerInBar, barSize)
+                    },
+                    onMove = { dragState.pointerInRoot = it },
+                    onDrop = { latestOnDrop() },
+                    onCancel = { dragState.reset() }
+                )
+        )
+        DatabaseRowMenuAtPlace(place = menuPlace) {
+            rowMenu(bar.row, menuState)
+        }
+    }
 }

@@ -82,6 +82,7 @@ import com.emberr.presentation.shared.components.text.phraseParts
 import com.emberr.presentation.shared.components.text.shownFolderName
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.icons.NoteIconView
+import com.emberr.ui.theme.SELECTED_ROW_TINT_ALPHA
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_empty_space_start_with_note_or_folder
 import emberr.shared.generated.resources.file_text
@@ -133,7 +134,6 @@ private val GUIDE_CORNER         = 6.dp
 val SIDEBAR_ROW_HEIGHT = ROW_MIN_HEIGHT + ROW_VERTICAL_PADDING * 2
 
 const val SIDEBAR_HOVER_ALPHA    = 0.055f
-const val SIDEBAR_SELECTED_ALPHA = 0.11f
 
 private val RowColorSpec = tween<Color>(durationMillis = 180, easing = FastOutSlowInEasing)
 private val RowFloatSpec = tween<Float>(durationMillis = 180, easing = FastOutSlowInEasing)
@@ -144,7 +144,7 @@ val sidebarRowTextStyle: TextStyle
 
 @Composable
 fun sidebarRowBackground(isActive: Boolean, isSelected: Boolean, isHovered: Boolean): Color = when {
-    isActive || isSelected -> MaterialTheme.colorScheme.onSurface.copy(alpha = SIDEBAR_SELECTED_ALPHA)
+    isActive || isSelected -> MaterialTheme.colorScheme.onSurface.copy(alpha = SELECTED_ROW_TINT_ALPHA)
     isHovered              -> MaterialTheme.colorScheme.onSurface.copy(alpha = SIDEBAR_HOVER_ALPHA)
     else                   -> Color.Transparent
 }

@@ -170,4 +170,10 @@ object SyncConstants {
 
     fun coverImagePositionKey(noteId: String, coverImagePath: String): String =
         KEY_COVER_IMAGE_POSITION_PREFIX + noteId + "_" + coverImagePath
+
+    const val KEY_COVER_IMAGE_HORIZONTAL_POSITION_PREFIX = "cover_image_horizontal_position_"
+
+    /** Returns the settings key that holds how far left or right a note's cover image is moved. */
+    fun coverImageHorizontalPositionKey(noteId: String, coverImagePath: String): String =
+        KEY_COVER_IMAGE_HORIZONTAL_POSITION_PREFIX + noteId + "_" + coverImagePath
 }

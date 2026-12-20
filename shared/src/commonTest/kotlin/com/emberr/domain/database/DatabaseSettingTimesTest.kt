@@ -3,6 +3,7 @@ package com.emberr.domain.database
 import com.emberr.domain.model.DEFAULT_VIEW_ID
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
+import com.emberr.domain.model.DatabaseCardPreview
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseDateGrouping
@@ -253,6 +254,15 @@ class DatabaseSettingTimesTest {
     }
 
     @Test
+    fun aViewSavedBeforeCardPreviewExistedKeepsShowingWhatItsCoverSwitchSaid() {
+        val coverShown = Json.decodeFromString<DatabaseView>("""{"id":"gallery-id","name":"Gallery","type":"GALLERY"}""")
+        val coverHidden = Json.decodeFromString<DatabaseView>("""{"id":"board-id","name":"Board","type":"BOARD","showsCoverImage":false}""")
+
+        assertEquals(DatabaseCardPreview.COVER_IMAGE, coverShown.shownCardPreview())
+        assertEquals(DatabaseCardPreview.NONE, coverHidden.shownCardPreview())
+    }
+
+    @Test
     fun aViewSavedBeforeWrapPerColumnExistedWrapsEveryColumnTheWayItsSwitchSays() {
         val view = Json.decodeFromString<DatabaseView>("""{"id":"table-id","name":"Table","type":"TABLE","wrapsCellText":false}""")
 
@@ -312,6 +322,7 @@ class DatabaseSettingTimesTest {
             type = DatabaseViewType.GALLERY,
             showsIcon = false,
             showsCoverImage = false,
+            cardPreview = DatabaseCardPreview.NONE,
             cardSize = DatabaseCardSize.LARGE,
             freezesTitleColumn = true,
             wrapsCellText = false,

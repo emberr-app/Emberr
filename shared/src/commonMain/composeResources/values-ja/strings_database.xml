@@ -64,6 +64,15 @@
     <string name="database_card_size_small">小</string>
     <string name="database_card_size_medium">中</string>
     <string name="database_card_size_large">大</string>
+    <string name="database_card_preview">カードのプレビュー</string>
+    <string name="database_card_preview_first_image">最初の画像</string>
+    <string name="database_card_preview_cover_image">カバー画像</string>
+    <string name="database_card_preview_none">なし</string>
+    <string name="database_rename_row">行の名前を変更</string>
+    <string name="database_row_icon">アイコン</string>
+    <string name="database_move_to_trash">ゴミ箱に移動</string>
+    <string name="database_last_edited_at">最終編集\n%1$s %2$s</string>
+    <string name="database_created_at">作成\n%1$s %2$s</string>
     <string name="database_calculation_group_count">カウント</string>
     <string name="database_calculation_group_percent">パーセント</string>
     <string name="database_calculation_group_more">その他のオプション</string>
@@ -175,11 +184,12 @@
     <string name="database_insert_column_right">右に列を挿入</string>
     <string name="database_move_row_up">行を上に移動</string>
     <string name="database_move_row_down">行を下に移動</string>
+    <string name="database_move_row">行を移動</string>
+    <string name="database_add_row_shift_click_hint">**Shift+クリック**で上に行を追加</string>
     <string name="database_move_column_left">列を左に移動</string>
     <string name="database_move_column_right">列を右に移動</string>
     <string name="database_duplicate_row">行を複製</string>
     <string name="database_select_row">行を選択</string>
-    <string name="database_delete_row">行を削除</string>
     <string name="database_remove_column">列を削除</string>
     <string name="database_add_property">プロパティを追加</string>
     <string name="database_filtered">フィルター適用中</string>
@@ -253,7 +263,6 @@
     <string name="database_clear">クリア</string>
     <string name="database_open_row">行を開く</string>
     <string name="database_row_options">行のオプション</string>
-    <string name="database_row">行</string>
     <string name="database_open">開く</string>
     <string name="database_rename_view">ビューの名前を変更</string>
     <string name="database_rename">名前を変更</string>

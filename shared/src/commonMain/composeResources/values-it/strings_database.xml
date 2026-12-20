@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Piccola</string>
     <string name="database_card_size_medium">Media</string>
     <string name="database_card_size_large">Grande</string>
+    <string name="database_card_preview">Anteprima schede</string>
+    <string name="database_card_preview_first_image">Prima immagine</string>
+    <string name="database_card_preview_cover_image">Copertina</string>
+    <string name="database_card_preview_none">Nessuna</string>
+    <string name="database_rename_row">Rinomina riga</string>
+    <string name="database_row_icon">Icona</string>
+    <string name="database_move_to_trash">Sposta nel cestino</string>
+    <string name="database_last_edited_at">Ultima modifica\n%1$s alle %2$s</string>
+    <string name="database_created_at">Creato il\n%1$s alle %2$s</string>
     <string name="database_calculation_group_count">Conteggio</string>
     <string name="database_calculation_group_percent">Percentuale</string>
     <string name="database_calculation_group_more">Altre opzioni</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">Inserisci colonna a destra</string>
     <string name="database_move_row_up">Sposta riga su</string>
     <string name="database_move_row_down">Sposta riga giù</string>
+    <string name="database_move_row">Sposta riga</string>
+    <string name="database_add_row_shift_click_hint">**Maiusc+clic** per aggiungere una riga sopra</string>
     <string name="database_move_column_left">Sposta colonna a sinistra</string>
     <string name="database_move_column_right">Sposta colonna a destra</string>
     <string name="database_duplicate_row">Duplica riga</string>
     <string name="database_select_row">Seleziona riga</string>
-    <string name="database_delete_row">Elimina riga</string>
     <string name="database_remove_column">Rimuovi colonna</string>
     <string name="database_add_property">Aggiungi proprietà</string>
     <string name="database_filtered">Filtrato</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">Cancella</string>
     <string name="database_open_row">Apri riga</string>
     <string name="database_row_options">Opzioni riga</string>
-    <string name="database_row">Riga</string>
     <string name="database_open">Apri</string>
     <string name="database_rename_view">Rinomina vista</string>
     <string name="database_rename">Rinomina</string>

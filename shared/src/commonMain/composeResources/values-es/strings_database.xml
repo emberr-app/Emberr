@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Pequeño</string>
     <string name="database_card_size_medium">Mediano</string>
     <string name="database_card_size_large">Grande</string>
+    <string name="database_card_preview">Vista previa de la tarjeta</string>
+    <string name="database_card_preview_first_image">Primera imagen</string>
+    <string name="database_card_preview_cover_image">Imagen de portada</string>
+    <string name="database_card_preview_none">Ninguna</string>
+    <string name="database_rename_row">Renombrar fila</string>
+    <string name="database_row_icon">Icono</string>
+    <string name="database_move_to_trash">Mover a la papelera</string>
+    <string name="database_last_edited_at">Última edición\n%1$s a las %2$s</string>
+    <string name="database_created_at">Creado el\n%1$s a las %2$s</string>
     <string name="database_calculation_group_count">Contar</string>
     <string name="database_calculation_group_percent">Porcentaje</string>
     <string name="database_calculation_group_more">Más opciones</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">Insertar columna a la derecha</string>
     <string name="database_move_row_up">Subir fila</string>
     <string name="database_move_row_down">Bajar fila</string>
+    <string name="database_move_row">Mover fila</string>
+    <string name="database_add_row_shift_click_hint">**Mayús+clic** para añadir una fila arriba</string>
     <string name="database_move_column_left">Mover columna a la izquierda</string>
     <string name="database_move_column_right">Mover columna a la derecha</string>
     <string name="database_duplicate_row">Duplicar fila</string>
     <string name="database_select_row">Seleccionar fila</string>
-    <string name="database_delete_row">Eliminar fila</string>
     <string name="database_remove_column">Quitar columna</string>
     <string name="database_add_property">Añadir propiedad</string>
     <string name="database_filtered">Filtrado</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">Borrar</string>
     <string name="database_open_row">Abrir fila</string>
     <string name="database_row_options">Opciones de fila</string>
-    <string name="database_row">Fila</string>
     <string name="database_open">Abrir</string>
     <string name="database_rename_view">Renombrar vista</string>
     <string name="database_rename">Renombrar</string>

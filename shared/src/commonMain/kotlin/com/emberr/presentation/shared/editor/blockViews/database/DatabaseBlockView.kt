@@ -1,4 +1,4 @@
-// The database block in the editor: its view tabs, header, search and the active Table, Gallery, Board, List or Calendar view.
+// The database block in the editor: its view tabs, header, search and the active Table, Gallery, Board, List, Calendar or Timeline view.
 @file:OptIn(ExperimentalFoundationApi::class)
 
 package com.emberr.presentation.shared.editor.blockViews.database
@@ -7,10 +7,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,11 +34,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -63,12 +59,11 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LocalPinnableContainer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -85,45 +80,39 @@ import com.emberr.presentation.shared.components.buttons.NewItemButtonColor
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.activeView
 import com.emberr.domain.database.applyFiltersAndSort
-import com.emberr.domain.database.frozenColumns
 import com.emberr.domain.database.inManualOrder
 import com.emberr.domain.database.listGroupColumn
 import com.emberr.domain.database.loadedRows
 import com.emberr.domain.database.matchingSearch
-import com.emberr.domain.database.visibleColumns
-import com.emberr.domain.database.visibleColumnsInTableOrder
+import com.emberr.domain.database.rowWithId
 import com.emberr.domain.database.withFormulaResults
 import com.emberr.domain.database.withSharedSettingsFrom
-import com.emberr.domain.database.wrapsTextIn
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseViewType
-import com.emberr.domain.model.columnKey
-import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.table.withActiveViewOf
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.layout.EmberrHorizontalScrollbar
-import com.emberr.presentation.shared.components.layout.horizontalScrollFromBackAndForwardButtons
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.blockViews.database.board.DatabaseBoard
 import com.emberr.presentation.shared.editor.blockViews.database.calendar.DatabaseCalendar
 import com.emberr.presentation.shared.editor.blockViews.database.list.DatabaseList
+import com.emberr.presentation.shared.editor.blockViews.database.list.ListRowMinHeight
 import com.emberr.presentation.shared.editor.blockViews.database.gallery.DatabaseGallery
 import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseFilterMenu
 import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseSettingsMenu
 import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseSortMenu
 import com.emberr.presentation.shared.editor.blockViews.database.menus.DatabaseTemplateMenu
-import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseCalculationRow
-import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseColumnDragState
-import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseHeaderRow
-import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseRowItem
-import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseRowSelection
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowGutterButtons
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowGutterHoverArea
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenu
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowSelection
+import com.emberr.presentation.shared.editor.blockViews.database.rows.rememberRowGutterState
 import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseSelectionBar
-import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseSelectionColumnWidth
-import com.emberr.presentation.shared.editor.blockViews.database.table.columnDropLine
+import com.emberr.presentation.shared.editor.blockViews.database.table.DatabaseTableView
 import com.emberr.presentation.shared.editor.blockViews.database.timeline.DatabaseTimeline
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
+import com.emberr.presentation.shared.editor.text.reportsFirstTextLineCenter
 import com.emberr.ui.theme.LocalEmberrFontStyle
 import com.emberr.ui.theme.fontFamilyFor
 import com.emberr.ui.theme.tableGridLineColor
@@ -136,10 +125,11 @@ import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.search
 import emberr.shared.generated.resources.sliders_horizontal
 import emberr.shared.generated.resources.x
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
 import emberr.shared.generated.resources.common_untitled
 import emberr.shared.generated.resources.database_close_search
 import emberr.shared.generated.resources.database_filter
@@ -156,7 +146,6 @@ import emberr.shared.generated.resources.database_sort
 import emberr.shared.generated.resources.database_templates
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 internal const val MinimumColumnWidth = 40
 internal const val MaximumColumnWidth = 600
@@ -169,8 +158,6 @@ private val DatabaseOutlineRoomOnDesktop = 1.dp
 internal val DatabaseSidePadding = if (isDesktopPlatform) DatabaseOutlineRoomOnDesktop else 18.dp
 internal val DatabaseVerticalPadding = 12.dp
 internal val DatabaseTitleLineHeight = if (isDesktopPlatform) 32.sp else 26.sp
-private val HeaderEndPadding = 10.dp
-private val BoardSidePaddingInset = 6.dp
 private val HeaderButtonGap = 6.dp
 internal val HeaderButtonInnerPadding = 8.dp
 private const val NotesColumnDefaultWidth = 240
@@ -182,8 +169,6 @@ private val ViewTabsBottomGap = 12.dp
 private val HeaderButtonsBottomGap = 16.dp
 private val SearchFieldBottomGap = 16.dp
 private val SelectionBarBottomGap = 8.dp
-private val LoadMoreVerticalPadding = 2.dp
-private val TableScrollbarTopPadding = 4.dp
 private val SearchFieldCornerRadius = 12.dp
 private val SearchFieldHorizontalPadding = 10.dp
 private val SearchFieldVerticalPadding = 6.dp
@@ -298,69 +283,24 @@ private fun DatabaseBlockContent(
     val visibleRows = remember(rows, block, searchText, rowIdsShownDespiteFilters) {
         applyFiltersAndSort(rows, block, rowIdsShownDespiteFilters = rowIdsShownDespiteFilters).matchingSearch(searchText, block)
     }
-    val historyStepsApplied by editor.historyStepsApplied.collectAsState()
     val rowToFocus by editor.rowToFocus.collectAsState()
     val scrollState = rememberScrollState()
-    val columnDragState = remember { DatabaseColumnDragState() }
-    var tableViewportWidth by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-    val tableLayoutStore = koinInject<DeviceTableLayoutStore>()
-    val deviceLayout = rememberDeviceTableLayout(block.id)
-    val liveColumnWidths = remember(block.columnWidths, deviceLayout.columnWidths) { mutableStateMapOf<String, Int>() }
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
     var showFilterMenu by remember { mutableStateOf(false) }
     var showTemplateMenu by remember { mutableStateOf(false) }
     val rowSelection = remember(block.databaseId) { DatabaseRowSelection() }
+    val rowDragState = remember(activeView.id) { RowReorderDragState(placesByHeight = true) }
+    val rowGutterState = rememberRowGutterState(rowDragState)
+    var viewTopInRoot by remember { mutableFloatStateOf(0f) }
+    val coroutineScope = rememberCoroutineScope()
 
     KmpBackHandler(enabled = rowSelection.isSelecting) { rowSelection.stopSelecting() }
     val newRowIds = remember(block.databaseId) { mutableStateListOf<String>() }
 
-    /** Returns a column's saved width: this device's own width first, then the note's on desktop, then the default. */
-    fun savedColumnWidth(target: DatabaseColumnTarget): Int {
-        val widthSavedInTheNote = if (isDesktopPlatform) block.columnWidths[target.columnKey] else null
-        val widthSavedOnThisDevice = deviceLayout.columnWidths[target.columnKey]
-        return when {
-            widthSavedOnThisDevice != null -> widthSavedOnThisDevice
-            widthSavedInTheNote != null -> widthSavedInTheNote
-            else -> defaultColumnWidth(target)
-        }
-    }
-
-    /** Returns a column's width, using the width it is being dragged to while a resize is in progress. */
-    fun columnWidth(target: DatabaseColumnTarget): Int =
-        liveColumnWidths[target.columnKey] ?: savedColumnWidth(target)
-
-    /** Saves the width a column was resized to on this device, or drops the live width when it did not change. */
-    fun chooseColumnWidth(target: DatabaseColumnTarget, width: Int) {
-        if (width == savedColumnWidth(target)) {
-            liveColumnWidths.remove(target.columnKey)
-            return
-        }
-        tableLayoutStore.setColumnWidth(block.id, target.columnKey, width)
-    }
-
-    val selectionColumnWidth = if (rowSelection.isSelecting) DatabaseSelectionColumnWidth else 0.dp
-    val tableWidth = (columnWidth(DatabaseColumnTarget.NotesTitle) + block.visibleColumns().sumOf { columnWidth(it) }).dp +
-        DatabaseGutterWidth + selectionColumnWidth
     var loadedRowCount by remember(block.databaseId, activeView.id, activeView.loadLimit) { mutableIntStateOf(activeView.loadLimit) }
-    val frozenColumns = block.frozenColumns(deviceLayout.freezesTitleColumn(activeView))
     val blocksEdits = inSelectionMode || block.isLocked
     val rowCountCaption = if (block.showsRowCount) rowCountLabel(shownRowCount = visibleRows.size, totalRowCount = rows.size) else null
-
-    // Scrolls the table sideways while a dragged column is near its left or right edge.
-    LaunchedEffect(columnDragState.isDragging) {
-        if (!columnDragState.isDragging) return@LaunchedEffect
-        val tableStartPx = with(density) { DatabaseSidePadding.toPx() }
-        val edgeWidthPx = with(density) { ColumnAutoScrollEdgeWidth.toPx() }
-        val maxStepPx = with(density) { ColumnAutoScrollMaxStep.toPx() }
-        while (true) {
-            withFrameNanos { }
-            val pointerInViewport = columnDragState.pointerX + tableStartPx - scrollState.value
-            val step = edgeAutoScrollStep(pointerInViewport, tableViewportWidth.toFloat(), edgeWidthPx, maxStepPx)
-            if (step != 0f) columnDragState.pointerX += scrollState.scrollBy(step)
-        }
-    }
 
     // Stops selecting rows when the view changes or the database is locked.
     LaunchedEffect(activeView.id, block.isLocked) {
@@ -391,12 +331,47 @@ private fun DatabaseBlockContent(
         editor.openRow(newRowNoteId, onOpenRow)
     }
 
-    Box {
+    val orderedRows = remember(visibleRows, activeView.sorts, activeView.manualRowOrder) {
+        if (activeView.sorts.isEmpty()) visibleRows.inManualOrder(activeView.manualRowOrder) else visibleRows
+    }
+    val orderedRowIds = remember(orderedRows) { orderedRows.map { it.noteId } }
+    val loadedOrderedRows = orderedRows.loadedRows(loadedRowCount, newRowIds)
+    val canReorderTableOrListRows = !blocksEdits && activeView.sorts.isEmpty() && when (activeView.type) {
+        DatabaseViewType.TABLE -> true
+        DatabaseViewType.LIST -> block.listGroupColumn(activeView) == null
+        else -> false
+    }
+    val shownOrderedRows = remember(loadedOrderedRows, rowDragState.pendingRowOrder) { loadedOrderedRows.inOrderOf(rowDragState.pendingRowOrder) }
+
+    // Drops rows from the selection once they are no longer shown.
+    LaunchedEffect(orderedRowIds) {
+        rowSelection.keepOnly(orderedRowIds)
+    }
+
+    ForgetPendingDropWhenSaved(
+        rowDragState.pendingRowOrder,
+        loadedOrderedRows,
+        isSaved = { rowOrder -> loadedOrderedRows.map { it.noteId } == rowOrder },
+        onForget = { rowDragState.pendingRowOrder = null }
+    )
+
+    /** Drops the dragged Table or List row next to the row under the pointer and glides it into its new place. */
+    fun dropDraggedRow() {
+        val shownRowIds = shownOrderedRows.map { it.noteId }
+        // Starts right away so the copy is still under the pointer on the next frame, then glides in the view's own scope.
+        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            rowDragState.drop(shownRowIds) { rowNoteId, nextToRowId, isAfter ->
+                editor.moveRow(block.id, activeView.id, orderedRowIds, rowNoteId, nextToRowId, isAfter)
+            }
+        }
+    }
+
+    Box(modifier = Modifier.onGloballyPositioned { viewTopInRoot = it.positionInRoot().y }) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = DatabaseVerticalPadding)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = TitleRowBottomGap),
+                    .padding(start = DatabaseSidePadding, end = DatabaseSidePadding, bottom = TitleRowBottomGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DatabaseTitleField(
@@ -416,14 +391,14 @@ private fun DatabaseBlockContent(
                     runAfterKeyboardCloses = runAfterKeyboardCloses,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = ViewTabsBottomGap)
+                        .padding(start = DatabaseSidePadding, end = DatabaseSidePadding, bottom = ViewTabsBottomGap)
                 )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = HeaderButtonsBottomGap),
+                    .padding(start = DatabaseSidePadding, end = DatabaseSidePadding, bottom = HeaderButtonsBottomGap),
                 horizontalArrangement = Arrangement.spacedBy(HeaderButtonGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -529,12 +504,22 @@ private fun DatabaseBlockContent(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = SearchFieldBottomGap)
+                        .padding(start = DatabaseSidePadding, end = DatabaseSidePadding, bottom = SearchFieldBottomGap)
                 )
             }
 
-            val orderedRows = remember(visibleRows, activeView.sorts, activeView.manualRowOrder) {
-                if (activeView.sorts.isEmpty()) visibleRows.inManualOrder(activeView.manualRowOrder) else visibleRows
+            if (rowSelection.isSelecting) {
+                DatabaseSelectionBar(
+                    block = block,
+                    selectedRowIds = orderedRowIds.filter { rowSelection.isSelected(it) },
+                    shownRowIds = orderedRowIds,
+                    editor = editor,
+                    onClearSelection = rowSelection::stopSelecting,
+                    runAfterKeyboardCloses = runAfterKeyboardCloses,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = DatabaseSidePadding, end = DatabaseSidePadding, bottom = SelectionBarBottomGap)
+                )
             }
 
             when (activeView.type) {
@@ -546,6 +531,8 @@ private fun DatabaseBlockContent(
                         rows = galleryRows,
                         inSelectionMode = inSelectionMode,
                         canReorder = activeView.sorts.isEmpty() && !blocksEdits,
+                        editor = editor,
+                        rowSelection = rowSelection,
                         onOpenRow = { rowNoteId -> editor.openRow(rowNoteId, onOpenRow) },
                         onMoveRow = { rowNoteId, nextToRowId, isAfter ->
                             editor.moveRow(block.id, activeView.id, orderedRows.map { it.noteId }, rowNoteId, nextToRowId, isAfter)
@@ -561,22 +548,22 @@ private fun DatabaseBlockContent(
                     )
                 }
                 DatabaseViewType.LIST -> {
-                    val listRows = orderedRows.loadedRows(loadedRowCount, newRowIds)
                     DatabaseList(
                         block = block,
                         view = activeView,
-                        rows = listRows,
+                        rows = shownOrderedRows,
                         inSelectionMode = inSelectionMode,
-                        canReorder = activeView.sorts.isEmpty() && !blocksEdits && block.listGroupColumn(activeView) == null,
+                        canReorder = canReorderTableOrListRows,
+                        dragState = rowDragState,
+                        gutterState = rowGutterState,
                         editor = editor,
+                        rowSelection = rowSelection,
                         onOpenRow = { rowNoteId -> editor.openRow(rowNoteId, onOpenRow) },
-                        onMoveRow = { rowNoteId, nextToRowId, isAfter ->
-                            editor.moveRow(block.id, activeView.id, orderedRows.map { it.noteId }, rowNoteId, nextToRowId, isAfter)
-                        },
+                        onDrop = { dropDraggedRow() },
                         modifier = Modifier.padding(horizontal = DatabaseSidePadding)
                     )
                     DatabaseLoadMoreAndNewRowLine(
-                        hasMoreRows = listRows.size < orderedRows.size,
+                        hasMoreRows = loadedOrderedRows.size < orderedRows.size,
                         showsNewButton = !blocksEdits,
                         rowCountCaption = rowCountCaption,
                         onLoadMore = { loadedRowCount += activeView.loadLimit },
@@ -619,131 +606,69 @@ private fun DatabaseBlockContent(
                         inSelectionMode = inSelectionMode,
                         isLocked = block.isLocked,
                         editor = editor,
+                        rowSelection = rowSelection,
                         onOpenRow = onOpenRow,
-                        runAfterKeyboardCloses = runAfterKeyboardCloses,
-                        modifier = Modifier.padding(horizontal = (DatabaseSidePadding - BoardSidePaddingInset).coerceAtLeast(0.dp))
+                        runAfterKeyboardCloses = runAfterKeyboardCloses
                     )
                     DatabaseRowCountLine(rowCountCaption = rowCountCaption)
                 }
                 DatabaseViewType.TABLE -> {
-                    val loadedTableRows = orderedRows.loadedRows(loadedRowCount, newRowIds)
-                    val shownRowIds = remember(orderedRows) { orderedRows.map { it.noteId } }
-                    // Drops rows from the selection once they are no longer shown.
-                    LaunchedEffect(shownRowIds) {
-                        rowSelection.keepOnly(shownRowIds)
-                    }
-                    if (rowSelection.isSelecting) {
-                        DatabaseSelectionBar(
-                            block = block,
-                            selectedRowIds = shownRowIds.filter { rowSelection.isSelected(it) },
-                            shownRowIds = shownRowIds,
-                            editor = editor,
-                            onClearSelection = rowSelection::stopSelecting,
-                            runAfterKeyboardCloses = runAfterKeyboardCloses,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = DatabaseSidePadding, end = HeaderEndPadding, bottom = SelectionBarBottomGap)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .onSizeChanged { tableViewportWidth = it.width }
-                            .horizontalScrollFromBackAndForwardButtons(scrollState, movesPaperGrain = false)
-                            .paperGrainIgnoresScrollInside()
-                            .horizontalScroll(scrollState)
-                    ) {
-                        Column(modifier = Modifier.padding(horizontal = DatabaseSidePadding)) {
-                            Column(
-                                modifier = Modifier.columnDropLine(
-                                    dragState = columnDragState,
-                                    columns = block.visibleColumnsInTableOrder(),
-                                    lineColor = MaterialTheme.colorScheme.primary
-                                )
-                            ) {
-                                DatabaseHeaderRow(
-                                    block = block,
-                                    rowCount = rows.size,
-                                    inSelectionMode = blocksEdits,
-                                    columnWidth = ::columnWidth,
-                                    onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
-                                    onColumnWidthChosen = ::chooseColumnWidth,
-                                    dragState = columnDragState,
-                                    frozenColumns = frozenColumns,
-                                    tableScrollState = scrollState,
-                                    rowSelection = rowSelection,
-                                    shownRowIds = shownRowIds,
-                                    editor = editor,
-                                    runAfterKeyboardCloses = runAfterKeyboardCloses
-                                )
-                                loadedTableRows.forEach { row ->
-                                    key(row.noteId) {
-                                        DatabaseRowItem(
-                                            row = row,
-                                            database = block,
-                                            shownRowIds = shownRowIds,
-                                            rowCount = rows.size,
-                                            columnWidth = ::columnWidth,
-                                            onColumnWidthDragged = { target, width -> liveColumnWidths[target.columnKey] = width },
-                                            onColumnWidthChosen = ::chooseColumnWidth,
-                                            showsIcon = activeView.showsIcon,
-                                            wrapsText = activeView::wrapsTextIn,
-                                            frozenColumns = frozenColumns,
-                                            tableScrollState = scrollState,
-                                            rowSelection = rowSelection,
-                                            inSelectionMode = inSelectionMode,
-                                            isLocked = block.isLocked,
-                                            shouldTakeFocus = rowToFocus == row.noteId,
-                                            historyStepsApplied = historyStepsApplied,
-                                            columnDragState = columnDragState,
-                                            editor = editor,
-                                            onOpenRow = onOpenRow,
-                                            runAfterKeyboardCloses = runAfterKeyboardCloses,
-                                            modifier = if (row.noteId in rowIdsShownDespiteFilters) {
-                                                Modifier.marksPressesAsOnNewRow()
-                                            } else {
-                                                Modifier
-                                            }
-                                        )
-                                    }
-                                }
-                                if (loadedTableRows.size < orderedRows.size) {
-                                    LoadMoreButton(
-                                        onClick = { loadedRowCount += activeView.loadLimit },
-                                        modifier = Modifier.padding(vertical = LoadMoreVerticalPadding)
-                                    )
-                                }
-                            }
-
-                            DatabaseCalculationRow(
-                                block = block,
-                                rows = visibleRows,
-                                columnWidth = ::columnWidth,
-                                columnDragState = columnDragState,
-                                frozenColumns = frozenColumns,
-                                tableScrollState = scrollState,
-                                showsSelectionColumn = rowSelection.isSelecting
-                            )
-                        }
-                    }
-
-                    DatabaseNewRowLine(
-                        showsNewButton = !blocksEdits,
+                    DatabaseTableView(
+                        block = block,
+                        rows = rows,
+                        visibleRows = visibleRows,
+                        shownRows = shownOrderedRows,
+                        shownRowIds = orderedRowIds,
+                        hasMoreRows = loadedOrderedRows.size < orderedRows.size,
+                        rowIdsShownDespiteFilters = rowIdsShownDespiteFilters,
+                        inSelectionMode = inSelectionMode,
+                        blocksEdits = blocksEdits,
+                        rowSelection = rowSelection,
+                        rowDragState = rowDragState,
+                        rowGutterState = rowGutterState,
+                        rowToFocus = rowToFocus,
                         rowCountCaption = rowCountCaption,
-                        onNewRow = { editor.addRow(block.id) },
-                        modifier = Modifier
-                            .padding(horizontal = DatabaseSidePadding)
-                            .widthIn(max = tableWidth)
-                            .fillMaxWidth()
-                    )
-
-                    EmberrHorizontalScrollbar(
                         scrollState = scrollState,
-                        modifier = Modifier.fillMaxWidth().padding(start = DatabaseSidePadding, end = DatabaseSidePadding, top = TableScrollbarTopPadding),
-                        showsWhenScrollbarsAreOff = true
+                        editor = editor,
+                        onLoadMore = { loadedRowCount += activeView.loadLimit },
+                        onOpenRow = onOpenRow,
+                        runAfterKeyboardCloses = runAfterKeyboardCloses
                     )
                 }
             }
+        }
+
+        if (canReorderTableOrListRows) {
+            DatabaseRowGutterHoverArea(
+                gutterState = rowGutterState,
+                dragState = rowDragState,
+                modifier = Modifier.matchParentSize()
+            )
+            DatabaseRowGutterButtons(
+                gutterState = rowGutterState,
+                dragState = rowDragState,
+                viewTopInRoot = viewTopInRoot,
+                firstLineHeight = if (activeView.type == DatabaseViewType.TABLE) DatabaseCellMinHeight else ListRowMinHeight,
+                onAddRow = { nextToRowId, isAfter ->
+                    editor.insertRow(block.id, activeView.id, orderedRowIds, nextToRowId, isAfter)
+                },
+                onDrop = { dropDraggedRow() },
+                rowMenu = { rowNoteId, menuState ->
+                    val row = orderedRows.rowWithId(rowNoteId)
+                    if (row != null) {
+                        DatabaseRowMenu(
+                            block = block,
+                            row = row,
+                            editor = editor,
+                            menuState = menuState,
+                            shownRowIds = orderedRowIds,
+                            onOpen = { editor.openRow(rowNoteId, onOpenRow) },
+                            onSelect = { rowSelection.select(rowNoteId) },
+                            canRename = activeView.type != DatabaseViewType.TABLE
+                        )
+                    }
+                }
+            )
         }
 
         if (inSelectionMode) {
@@ -760,15 +685,7 @@ private fun DatabaseBlockContent(
     }
 }
 
-/** Notes that a press began on a newly added row, so the editor doesn't count it as a tap outside the new rows. */
-private fun Modifier.marksPressesAsOnNewRow(): Modifier = pointerInput(Unit) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        GlobalEditorState.pressStartedOnNewDatabaseRow = true
-    }
-}
-
-/** Shows the database's one-line title field, with "Untitled" as a placeholder and Enter closing the keyboard. */
+/** Shows the database's one-line title field, with "Untitled" as a placeholder and Enter closing the keyboard, and tells a Callout box icon where its line is. */
 @Composable
 private fun DatabaseTitleField(
     title: String,
@@ -778,6 +695,7 @@ private fun DatabaseTitleField(
 ) {
     val focusManager = LocalFocusManager.current
     var fieldValue by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
+    var titleLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     // Copies a title changed from outside the field, such as by undo or sync, into it with the cursor at the end.
     LaunchedEffect(title) {
@@ -805,11 +723,14 @@ private fun DatabaseTitleField(
         cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        modifier = modifier.onPreviewKeyEvent { event ->
-            val isEnterPress = event.key == Key.Enter && event.type == KeyEventType.KeyDown
-            if (isEnterPress) focusManager.clearFocus()
-            isEnterPress
-        },
+        onTextLayout = { layout -> titleLayout = layout },
+        modifier = modifier
+            .reportsFirstTextLineCenter { titleLayout }
+            .onPreviewKeyEvent { event ->
+                val isEnterPress = event.key == Key.Enter && event.type == KeyEventType.KeyDown
+                if (isEnterPress) focusManager.clearFocus()
+                isEnterPress
+            },
         decorationBox = { innerTextField ->
             Box {
                 if (fieldValue.text.isEmpty()) {

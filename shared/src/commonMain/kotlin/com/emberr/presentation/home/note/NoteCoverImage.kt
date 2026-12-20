@@ -1,8 +1,8 @@
+// The note's cover image at the top of the editor, with Reposition, Save position and Cancel pills and a move icon while dragging.
 package com.emberr.presentation.home.note
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,30 +19,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.emberr.domain.cover.CoverPosition
 import com.emberr.domain.cover.DeviceCoverPositionStore
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.visuals.EmberrBlur
-import com.emberr.presentation.shared.components.visuals.customEmberrShadow
-import com.emberr.presentation.shared.components.visuals.emberrBlur
-import com.emberr.presentation.shared.components.visuals.emberrBorder
-import com.emberr.presentation.shared.components.text.shrinkToFitOneLine
+import com.emberr.presentation.shared.cover.CoverDragHint
+import com.emberr.presentation.shared.cover.CoverPill
+import com.emberr.presentation.shared.cover.canRepositionCover
 import com.emberr.presentation.shared.cover.coverAlignmentFor
+import com.emberr.presentation.shared.cover.draggedCoverPosition
+import com.emberr.presentation.shared.cover.hiddenCoverSize
 import com.emberr.presentation.shared.cover.rememberSavedCoverPosition
 import com.emberr.presentation.shared.editor.blockViews.media.AnimatedGifLayer
 import dev.chrisbanes.haze.HazeState
@@ -55,11 +50,11 @@ import java.io.File
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.note_cover_image
-import emberr.shared.generated.resources.note_drag_image_to_reposition
 import emberr.shared.generated.resources.note_reposition
 import emberr.shared.generated.resources.note_save_position
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the note's cover cropped at its saved position, with pills to drag it to a new position and save it. */
 @Composable
 internal fun NoteCoverImage(
     noteId: String,
@@ -81,7 +76,7 @@ internal fun NoteCoverImage(
     }
 
     val savedPosition by rememberSavedCoverPosition(noteId, coverImagePath)
-    var draftPosition by remember(noteId, coverImagePath) { mutableStateOf<Float?>(null) }
+    var draftPosition by remember(noteId, coverImagePath) { mutableStateOf<CoverPosition?>(null) }
     var imageSize by remember(absolutePath) { mutableStateOf(IntSize.Zero) }
     var coverSize by remember { mutableStateOf(IntSize.Zero) }
     var wasTapped by remember { mutableStateOf(false) }
@@ -90,16 +85,18 @@ internal fun NoteCoverImage(
     val coverHazeState = remember { HazeState() }
     val focusManager = LocalFocusManager.current
 
+    // Hides the tapped-open pills when the user starts typing in the note.
     LaunchedEffect(isEditorFocused) {
         if (isEditorFocused) wasTapped = false
     }
 
     val isRepositioning = draftPosition != null
-    val hiddenHeight = hiddenCoverHeight(imageSize, coverSize)
-    val canReposition = hiddenHeight > 1f
+    val hiddenSize = hiddenCoverSize(imageSize, coverSize)
+    val canReposition = canRepositionCover(hiddenSize)
     val showsActions = isRepositioning || (canReposition && (if (isDesktopPlatform) isHovered else wasTapped))
     val alignment = coverAlignmentFor(draftPosition ?: savedPosition)
 
+    /** Drops the unsaved position and hides the pills. */
     fun closeActions() {
         draftPosition = null
         wasTapped = false
@@ -110,12 +107,12 @@ internal fun NoteCoverImage(
             .onSizeChanged { coverSize = it }
             .hoverable(hoverSource)
             .then(if (isRepositioning) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-            .pointerInput(isRepositioning, hiddenHeight) {
+            .pointerInput(isRepositioning, hiddenSize) {
                 if (isRepositioning) {
-                    detectVerticalDragGestures { change, dragAmount ->
+                    detectDragGestures { change, dragAmount ->
                         change.consume()
                         val currentPosition = draftPosition ?: savedPosition
-                        draftPosition = (currentPosition - dragAmount / hiddenHeight).coerceIn(0f, 1f)
+                        draftPosition = draggedCoverPosition(currentPosition, dragAmount, hiddenSize)
                     }
                 } else if (!isDesktopPlatform) {
                     detectTapGestures {
@@ -141,11 +138,7 @@ internal fun NoteCoverImage(
         }
 
         if (isRepositioning) {
-            CoverPill(
-                text = stringResource(Res.string.note_drag_image_to_reposition),
-                hazeState = coverHazeState,
-                modifier = Modifier.align(Alignment.Center)
-            )
+            CoverDragHint(modifier = Modifier.align(Alignment.Center))
         }
 
         if (showsActions) {
@@ -158,7 +151,7 @@ internal fun NoteCoverImage(
                         draftPosition?.let { position -> coverPositionStore.savePosition(noteId, coverImagePath, position) }
                         closeActions()
                     })
-                    CoverPill(text = stringResource(Res.string.common_cancel), hazeState = coverHazeState, onClick = ::closeActions)
+                    CoverPill(text = stringResource(Res.string.common_cancel), hazeState = coverHazeState, onClick = { closeActions() })
                 } else {
                     CoverPill(text = stringResource(Res.string.note_reposition), hazeState = coverHazeState, onClick = {
                         draftPosition = savedPosition
@@ -170,36 +163,3 @@ internal fun NoteCoverImage(
     }
 }
 
-@Composable
-private fun CoverPill(
-    text: String,
-    hazeState: HazeState,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        autoSize = shrinkToFitOneLine(MaterialTheme.typography.labelSmall),
-        modifier = modifier
-            .emberrBorder(CircleShape)
-            .customEmberrShadow(CircleShape)
-            .clip(CircleShape)
-            .emberrBlur(hazeState, EmberrBlur.Regular)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    )
-}
-
-private fun hiddenCoverHeight(imageSize: IntSize, coverSize: IntSize): Float {
-    if (imageSize.width <= 0 || imageSize.height <= 0 || coverSize.width <= 0 || coverSize.height <= 0) return 0f
-    val cropScale = maxOf(
-        coverSize.width.toFloat() / imageSize.width,
-        coverSize.height.toFloat() / imageSize.height
-    )
-    return imageSize.height * cropScale - coverSize.height
-}

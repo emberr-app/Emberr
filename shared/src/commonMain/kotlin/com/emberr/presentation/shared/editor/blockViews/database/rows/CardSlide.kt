@@ -1,5 +1,5 @@
-// Slides a board card to its new place in its column, so cards make room smoothly when one is dropped, removed or added.
-package com.emberr.presentation.shared.editor.blockViews.database.board
+// Slides a database card or row to its new place, so cards and rows make room smoothly when one is dropped, removed or added.
+package com.emberr.presentation.shared.editor.blockViews.database.rows
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
@@ -20,21 +20,21 @@ import androidx.compose.ui.unit.round
 import com.emberr.presentation.shared.editor.blockViews.database.DropSettleMillis
 import kotlinx.coroutines.launch
 
-/** Slides this card from its last laid-out place to its current place in the column, instead of jumping there. */
+/** Slides this card or row from its last laid-out place to its current place in its list, column or grid, instead of jumping there. */
 @Composable
 internal fun Modifier.slidesToNewPlace(): Modifier {
     val coroutineScope = rememberCoroutineScope()
-    var placeInColumn by remember { mutableStateOf(IntOffset.Zero) }
+    var placeInParent by remember { mutableStateOf(IntOffset.Zero) }
     var slide by remember { mutableStateOf<Animatable<IntOffset, AnimationVector2D>?>(null) }
     return this
-        .onPlaced { coordinates -> placeInColumn = coordinates.positionInParent().round() }
+        .onPlaced { coordinates -> placeInParent = coordinates.positionInParent().round() }
         .offset {
-            if (slide == null) slide = Animatable(placeInColumn, IntOffset.VectorConverter)
+            if (slide == null) slide = Animatable(placeInParent, IntOffset.VectorConverter)
             val currentSlide = slide ?: return@offset IntOffset.Zero
-            if (currentSlide.targetValue != placeInColumn) {
+            if (currentSlide.targetValue != placeInParent) {
                 // Slides toward the new place; a newer place stops this slide and starts another from where the card is.
-                coroutineScope.launch { currentSlide.animateTo(placeInColumn, tween(DropSettleMillis)) }
+                coroutineScope.launch { currentSlide.animateTo(placeInParent, tween(DropSettleMillis)) }
             }
-            currentSlide.value - placeInColumn
+            currentSlide.value - placeInParent
         }
 }

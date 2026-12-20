@@ -155,6 +155,7 @@ interface NoteRepository {
         update: (PropertyBlock) -> PropertyBlock
     ): DatabaseRowChange.Cell?
     suspend fun renameDatabaseRow(rowNoteId: String, title: String): DatabaseRowChange.Title?
+    suspend fun setDatabaseRowIcon(rowNoteId: String, icon: String?)
     suspend fun trashDatabaseRow(rowNoteId: String): DatabaseRowChange.RowPresence?
     suspend fun duplicateDatabaseRow(rowNoteId: String): DatabaseRowChange.RowPresence?
     suspend fun createRepeatedDatabaseRow(database: DatabaseBlock, rowToCreate: RepeatedRowToCreate): Boolean

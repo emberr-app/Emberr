@@ -1,3 +1,4 @@
+// Sizes, paddings and text styles that blocks in the editor share.
 package com.emberr.presentation.shared.editor.text
 
 import androidx.compose.foundation.background
@@ -129,6 +130,9 @@ internal fun blockStartPadding(block: NoteBlock, displayedIndentationLevel: Int,
 internal fun blockEndPadding(block: NoteBlock, desktopExtraPadding: Dp): Dp =
     (if ((block is TableBlock || block is DatabaseBlock) && !isDesktopPlatform) 0.dp else 16.dp) + desktopExtraPadding
 
+internal val BlockContentSidePadding = 4.dp
+
+/** Returns the modifier around a block's content: its side padding, plus the box of a code block or the accent line of a quote. */
 @Composable
 internal fun RowScope.blockContentModifier(block: NoteBlock): Modifier {
     val quoteAccentColor = Color(0xFFFFD54F)
@@ -144,6 +148,6 @@ internal fun RowScope.blockContentModifier(block: NoteBlock): Modifier {
     } else if (block is TableBlock) {
         Modifier.weight(1f)
     } else {
-        Modifier.weight(1f).padding(horizontal = 4.dp)
+        Modifier.weight(1f).padding(horizontal = BlockContentSidePadding)
     }
 }

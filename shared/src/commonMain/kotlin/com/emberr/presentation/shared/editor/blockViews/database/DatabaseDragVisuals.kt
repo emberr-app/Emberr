@@ -12,10 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.emberr.domain.database.DatabaseRow
+import com.emberr.domain.database.dropMovesRow
+import com.emberr.domain.database.rowWithId
 import kotlin.math.roundToInt
 
 internal const val DraggedItemSourceAlpha = 0.35f
@@ -38,6 +42,22 @@ internal fun draggedSourceAlpha(isBeingDragged: Boolean, isSettling: Boolean): F
     isSettling -> 0f
     isBeingDragged -> DraggedItemSourceAlpha
     else -> 1f
+}
+
+/** Shows the line where the dragged one of [rows] would land, placed from [originInRoot], unless dropping there leaves the row where it is. */
+@Composable
+internal fun DatabaseRowDropLine(rows: List<DatabaseRow>, dragState: RowReorderDragState, originInRoot: Offset) {
+    val draggedRow = rows.rowWithId(dragState.draggedRowNoteId) ?: return
+    val spot = dragState.dropSpot() ?: return
+    val spotBounds = dragState.rowBoundsInRoot[spot.nextToRowId] ?: return
+    val shownRowIds = rows.map { it.noteId }
+    if (!dropMovesRow(shownRowIds, draggedRow.noteId, spot.nextToRowId, spot.isAfter)) return
+    val lineY = if (spot.isAfter) spotBounds.bottom else spotBounds.top
+    DatabaseDropIndicator(
+        offset = Offset(0f, lineY - originInRoot.y),
+        width = with(LocalDensity.current) { spotBounds.width.toDp() },
+        height = DropIndicatorThickness
+    )
 }
 
 /** Draws the thin primary-colored line that shows where a dragged item will land. */

@@ -1,11 +1,15 @@
 // Remembers where blocks, their + and drag buttons and column dividers sit, for dragging blocks and skipping text selection.
 package com.emberr.presentation.shared.editor.move
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
+
+/** The editor's registry of block buttons, so buttons drawn inside a block, like a table row's, can mark where text and box selection must not start. */
+internal val LocalBlockLayoutRegistry = staticCompositionLocalOf<BlockLayoutRegistry?> { null }
 
 /** Remembers the on-screen places of blocks, their buttons and column dividers for one editor. */
 internal class BlockLayoutRegistry {
