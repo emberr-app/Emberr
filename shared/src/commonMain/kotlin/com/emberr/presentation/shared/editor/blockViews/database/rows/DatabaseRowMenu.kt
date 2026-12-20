@@ -22,9 +22,6 @@ import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.activeView
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.domain.util.time.DateTextStyle
-import com.emberr.domain.util.time.formatDate
-import com.emberr.domain.util.time.formatTimeOfDay
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
 import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
@@ -38,11 +35,11 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEd
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLastLabelBottomPadding
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
 import com.emberr.presentation.shared.icons.DesktopIconMenuContentWithoutUploads
 import com.emberr.presentation.shared.icons.PhoneIconSheetWithoutUploads
-import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.database_created_at
@@ -62,11 +59,8 @@ import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.square_arrow_out_up_right
 import emberr.shared.generated.resources.square_check
 import emberr.shared.generated.resources.trash
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
+import com.emberr.presentation.shared.components.text.dateAndTimePhrase
 
 /** Which of a row's menus is open: the actions menu, the phone rename sheet or the icon picker, with the phone menu's anchor. */
 @Stable
@@ -155,8 +149,11 @@ internal fun DatabaseRowMenu(
             )
         }
         DatabaseMenuSectionDivider()
-        DatabaseMenuSectionLabel(text = rowTimeText(Res.string.database_last_edited_at, row.lastEditedAt))
-        DatabaseMenuSectionLabel(text = rowTimeText(Res.string.database_created_at, row.createdAt))
+        DatabaseMenuSectionLabel(text = dateAndTimePhrase(Res.string.database_last_edited_at, row.lastEditedAt))
+        DatabaseMenuSectionLabel(
+            text = dateAndTimePhrase(Res.string.database_created_at, row.createdAt),
+            phoneBottomPadding = DatabaseMenuLastLabelBottomPadding
+        )
     }
 
     DatabaseRowIconPicker(
@@ -253,13 +250,4 @@ private fun DatabaseRowIconPicker(expanded: Boolean, currentIcon: String?, onDis
     } else {
         PhoneIconSheetWithoutUploads(expanded = expanded, currentIcon = currentIcon, onDismiss = onDismiss, onIconChange = onIconChange)
     }
-}
-
-/** Returns a phrase like "Last edited" over "Dec 2, 2026 at 3:04 PM" on the next line for [timeMillis], in the device's time zone and clock style. */
-@Composable
-private fun rowTimeText(phrase: StringResource, timeMillis: Long): String {
-    val dateTime = Instant.fromEpochMilliseconds(timeMillis).toLocalDateTime(TimeZone.currentSystemDefault())
-    val dateText = formatDate(dateTime.date, DateTextStyle.SHORT_MONTH_DAY_YEAR)
-    val timeText = formatTimeOfDay(dateTime.hour, dateTime.minute, LocalUsesTwentyFourHourClock.current)
-    return stringResource(phrase, dateText, timeText)
 }
