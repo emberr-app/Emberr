@@ -1,3 +1,4 @@
+// The card that appears when the mouse rests on a web link or note mention, with a preview of what it points at.
 package com.emberr.presentation.shared.editor.links
 
 import androidx.compose.animation.AnimatedVisibility
@@ -39,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -55,10 +58,11 @@ import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.util.network.HtmlMetadataFetcher
 import com.emberr.domain.util.network.UrlMetadata
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
-import com.emberr.presentation.shared.components.text.shownNoteTitle
+import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.presentation.shared.editor.components.DesktopCursor
 import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.icons.NoteIconView
+import com.emberr.presentation.shared.editor.text.mentionsShownAsTitles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,6 +73,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import emberr.shared.generated.resources.editor_edited_on_date
+import emberr.shared.generated.resources.editor_note_in_trash
 import emberr.shared.generated.resources.editor_note_not_found
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -135,6 +140,7 @@ private fun lastEditedLabel(updatedAt: Long): String {
     return stringResource(Res.string.editor_edited_on_date, formatDate(editedOn.date, DateTextStyle.SHORT_MONTH_DAY))
 }
 
+/** Shows the hover card for the link under the mouse; a trashed note's card says so and doesn't open it. */
 @Composable
 fun LinkHoverCard(
     hoverState: LinkHoverState,
@@ -173,6 +179,7 @@ fun LinkHoverCard(
 
     val cardVisibility = remember(link) { MutableTransitionState(false) }
     cardVisibility.targetState = isCardVisible
+    val isTrashedNote = link is HoveredLink.Note && findNote(link.noteId)?.trashedAt != null
 
     Box(
         modifier = Modifier
@@ -214,11 +221,12 @@ fun LinkHoverCard(
                             RoundedCornerShape(10.dp)
                         )
                         .hoverable(cardInteractionSource)
-                        .desktopPointerCursor(DesktopCursor.HAND)
+                        .desktopPointerCursor(if (isTrashedNote) DesktopCursor.DEFAULT else DesktopCursor.HAND)
                         .clickable(
                             interactionSource = cardInteractionSource,
                             indication = null
                         ) {
+                            if (isTrashedNote) return@clickable
                             hoverState.clear()
                             when (link) {
                                 is HoveredLink.Web -> webLinkActions.openLink(link.url)
@@ -229,7 +237,7 @@ fun LinkHoverCard(
                 ) {
                     when (link) {
                         is HoveredLink.Web -> WebLinkCardContent(link.url)
-                        is HoveredLink.Note -> NoteLinkCardContent(findNote(link.noteId))
+                        is HoveredLink.Note -> NoteLinkCardContent(findNote(link.noteId), isTrashedNote, findNote)
                         is HoveredLink.Email, is HoveredLink.Phone -> {}
                     }
                 }
@@ -275,12 +283,14 @@ private fun WebLinkCardContent(url: String) {
     }
 }
 
+/** Shows a note's icon, title, snippet with mentions as "@Title", and when it was edited or that it is in the Trash. */
 @Composable
-private fun NoteLinkCardContent(note: NoteMetadataEntity?) {
+private fun NoteLinkCardContent(note: NoteMetadataEntity?, isTrashed: Boolean, findNote: (String) -> NoteMetadataEntity?) {
     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        val noteTitleNames = rememberNoteTitleNames()
         val icon = note?.icon
         val emoji = emojiIconOrNull(icon)
-        val title = note?.title?.let { shownNoteTitle(it) } ?: stringResource(Res.string.editor_note_not_found)
+        val title = note?.title?.let { noteTitleNames.shown(it) } ?: stringResource(Res.string.editor_note_not_found)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null && emoji == null) {
@@ -292,6 +302,7 @@ private fun NoteLinkCardContent(note: NoteMetadataEntity?) {
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (isTrashed) TextDecoration.LineThrough else TextDecoration.None,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -299,9 +310,13 @@ private fun NoteLinkCardContent(note: NoteMetadataEntity?) {
 
         val snippet = note?.snippet?.trim()
         if (!snippet.isNullOrEmpty()) {
+            val mentionStyle = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            val shownSnippet = mentionsShownAsTitles(snippet, mentionStyle) { noteId ->
+                findNote(noteId)?.title?.let { title -> noteTitleNames.shown(title) }
+            }
             Spacer(Modifier.height(4.dp))
             Text(
-                text = snippet,
+                text = shownSnippet,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 maxLines = 3,
@@ -312,7 +327,7 @@ private fun NoteLinkCardContent(note: NoteMetadataEntity?) {
         if (note != null) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = lastEditedLabel(note.lastEditedAtForDisplay()),
+                text = if (isTrashed) stringResource(Res.string.editor_note_in_trash) else lastEditedLabel(note.lastEditedAtForDisplay()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                 maxLines = 1

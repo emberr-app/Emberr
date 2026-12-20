@@ -135,6 +135,7 @@ fun DailyScreen(
     val hazeState = remember { HazeState() }
 
     val allLinkableNotes by viewModel.allLinkableNotes.collectAsState()
+    val notesInEverySpace by viewModel.notesInEverySpace.collectAsState()
 
     val clipboardManager = LocalClipboardManager.current
     val blocks by viewModel.visibleBlocks.collectAsState()
@@ -439,6 +440,7 @@ fun DailyScreen(
                             noteColumnLayout = shownDay.columnLayout,
                             subtaskProgressById = if (isCurrentActivePage) subtaskProgressById else emptyMap(),
                             allLinkableNotes = allLinkableNotes,
+                            notesInEverySpace = notesInEverySpace,
                             actions = sharedEditorActions,
                             focusRequest = if (isCurrentActivePage) focusRequest else null,
                             selectionRequest = if (isCurrentActivePage) selectionRequest else null,

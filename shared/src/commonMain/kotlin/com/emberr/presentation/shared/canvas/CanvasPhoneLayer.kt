@@ -1,3 +1,4 @@
+// The phone canvas controls drawn over the canvas: top bar, back button, scrim, tool list, tool pill and selection bar.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -50,6 +51,7 @@ internal fun BoxScope.CanvasPhoneLayer(
     onToggleFullScreen: (() -> Unit)?,
     onNavigateBack: () -> Unit,
     isFavorite: Boolean,
+    canBeFavorited: Boolean,
     areControlsVisible: Boolean,
     areControlsHidden: Boolean,
     onHideControls: () -> Unit,
@@ -108,7 +110,7 @@ internal fun BoxScope.CanvasPhoneLayer(
             isDotGridVisible = isDotGridVisible,
             onToggleDotGrid = onToggleDotGrid,
             onHideControls = onHideControls,
-            showFavoriteOption = !isEmbedded,
+            showFavoriteOption = !isEmbedded && canBeFavorited,
             showMoveToTrashOption = !isEmbedded,
             isFavorite = isFavorite,
             notificationPin = if (isEmbedded) null else notificationPinFor(noteId, canvasTitle),

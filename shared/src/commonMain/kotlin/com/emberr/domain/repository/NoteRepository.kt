@@ -75,6 +75,9 @@ interface NoteRepository {
         placesFromSync: Map<String, BlockPlace>? = null
     )
 
+    /** Creates and saves an empty sub-note for a mention or link block, in spaceId or in the open space when it is null. */
+    suspend fun createLinkedSubNote(noteId: String, title: String, spaceId: String?): NoteMetadataEntity
+
     suspend fun saveNoteInSpace(
         spaceId: String,
         metadata: NoteMetadataEntity,
@@ -195,6 +198,15 @@ interface NoteRepository {
     fun getBookmarksCount(): Flow<Int>
 
     fun getAllLinkableNotes(): Flow<List<NoteMetadataEntity>>
+
+    /** Lists the notes an editor can link to: the open space's notes plus the notes that belong to daily pages. */
+    fun getLinkableNotesWithDailyPageNotes(): Flow<List<NoteMetadataEntity>>
+
+    /** Lists the notes of every space, trashed ones too, updating only when a note's id, title or trash state changes. */
+    fun getNotesInEverySpaceForMentions(): Flow<List<NoteMetadataEntity>>
+
+    /** Maps each note id in every space, trashed ones too, to its saved title, for showing mentions in previews. */
+    fun getNoteTitlesInEverySpace(): Flow<Map<String, String>>
 
     suspend fun getLinkableCanvases(): List<NoteMetadataEntity>
 

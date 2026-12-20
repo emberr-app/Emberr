@@ -164,6 +164,7 @@
     <string name="editor_copy_number">번호 복사</string>
     <string name="editor_edited_on_date">%1$s 수정됨</string>
     <string name="editor_note_not_found">노트를 찾을 수 없음</string>
+    <string name="editor_note_in_trash">휴지통에 있음</string>
     <string name="editor_could_not_open_link">링크를 열 수 없음</string>
     <string name="editor_could_not_open_email">이메일을 열 수 없음</string>
     <string name="editor_could_not_open_phone">전화를 열 수 없음</string>

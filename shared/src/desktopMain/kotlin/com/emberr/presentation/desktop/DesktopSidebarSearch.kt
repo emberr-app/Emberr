@@ -47,7 +47,8 @@ import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.presentation.home.HomeItemKey
 import com.emberr.domain.model.NoteSearchResult
-import com.emberr.presentation.search.canBeFavoritedOrTrashed
+import com.emberr.presentation.search.canBeFavorited
+import com.emberr.presentation.search.canBeTrashed
 import com.emberr.presentation.search.canBeRenamed
 import com.emberr.presentation.search.isPinnedBlocks
 import com.emberr.presentation.search.favoriteOptionLabel
@@ -503,7 +504,7 @@ private fun SidebarSearchResultRow(
     onSetFavorite: (Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
-    val hasContextMenu = onOpenInSplitView != null || result.canBeRenamed || result.canBeFavoritedOrTrashed
+    val hasContextMenu = onOpenInSplitView != null || result.canBeRenamed || result.canBeTrashed
     var showContextMenu by remember { mutableStateOf(false) }
     var showRenamePopup by remember { mutableStateOf(false) }
     var contextMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
@@ -595,10 +596,12 @@ private fun SidebarSearchResultRow(
                                 showRenamePopup = true
                             }
                         }
-                        if (result.canBeFavoritedOrTrashed) {
-                            SidebarMenuItem(result.favoriteOptionLabel, Icons.Default.Star) {
-                                showContextMenu = false
-                                onSetFavorite(!result.note.isFavorite)
+                        if (result.canBeTrashed) {
+                            if (result.canBeFavorited) {
+                                SidebarMenuItem(result.favoriteOptionLabel, Icons.Default.Star) {
+                                    showContextMenu = false
+                                    onSetFavorite(!result.note.isFavorite)
+                                }
                             }
                             SidebarMenuItem(stringResource(Res.string.common_delete), Icons.Default.Delete, isDestructive = true) {
                                 showContextMenu = false

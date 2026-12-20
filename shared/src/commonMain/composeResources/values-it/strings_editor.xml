@@ -159,6 +159,7 @@
     <string name="editor_copy_number">Copia numero</string>
     <string name="editor_edited_on_date">Modificato %1$s</string>
     <string name="editor_note_not_found">Nota non trovata</string>
+    <string name="editor_note_in_trash">Nel cestino</string>
     <string name="editor_could_not_open_link">impossibile aprire il link</string>
     <string name="editor_could_not_open_email">impossibile aprire l'email</string>
     <string name="editor_could_not_open_phone">impossibile aprire il telefono</string>

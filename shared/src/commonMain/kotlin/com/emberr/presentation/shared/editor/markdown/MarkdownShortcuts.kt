@@ -1,5 +1,7 @@
+// Turns Markdown typed into a block, such as "# " or "**bold**", into a block type or inline format.
 package com.emberr.presentation.shared.editor.markdown
 
+import com.emberr.presentation.shared.editor.text.NOTE_LINK_ADDRESS
 sealed interface MarkdownShortcut {
     val convertedText: String
     val cursorAfter: Int
@@ -24,7 +26,6 @@ sealed interface MarkdownShortcut {
 }
 
 private const val DIVIDER_MARKER = "---"
-private const val NOTE_LINK_ADDRESS = "emberr://note/"
 
 private val blockTypesByMarker = mapOf(
     "# " to "h1",

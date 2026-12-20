@@ -115,6 +115,7 @@ fun TasksScreen(
     val clipboardManager = LocalClipboardManager.current
     val focusRequest: FocusRequest? by viewModel.focusRequest.collectAsState()
     val allLinkableNotes by viewModel.allLinkableNotes.collectAsState(emptyList())
+    val notesInEverySpace by viewModel.notesInEverySpace.collectAsState()
     val blockLocations by viewModel.blockLocations.collectAsState()
     val repeatDaysByBlockId by viewModel.visibleRepeatDaysByBlockId.collectAsState()
     val taskNesting by viewModel.taskNesting.collectAsState()
@@ -427,6 +428,7 @@ fun TasksScreen(
                     },
                     topContentPadding = topPadding,
                     allLinkableNotes = allLinkableNotes,
+                    notesInEverySpace = notesInEverySpace,
                     sectionLabelFor = sectionLabelFor,
                     sectionLeadingContent = if (headingsShowPriority) priorityHeadingMarks else null,
                     trailingLabelFor = trailingLabelFor,

@@ -38,6 +38,7 @@ import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.text.phraseParts
 import com.emberr.presentation.shared.components.text.shownFolderName
+import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.components.text.shownSpaceName
 import com.emberr.presentation.shared.icons.NoteIconView
@@ -48,12 +49,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
 import com.emberr.presentation.shared.editor.blockViews.media.AnimatedGifLayer
+import com.emberr.presentation.shared.editor.text.mentionsShownAsTitles
 import com.emberr.presentation.shared.cover.coverAlignmentFor
 import com.emberr.presentation.shared.cover.rememberSavedCoverPosition
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -289,6 +293,7 @@ fun HomeScreen(
     val selectedNoteIds by viewModel.selectedNoteIds.collectAsState()
     val selectedFolderIds by viewModel.selectedFolderIds.collectAsState()
     val favoriteNotes by viewModel.favoriteNotes.collectAsState()
+    val noteTitlesInEverySpace by viewModel.noteTitlesInEverySpace.collectAsState()
 
     val noteCountsByFolder by viewModel.noteCountsByFolder.collectAsState()
 
@@ -441,6 +446,9 @@ fun HomeScreen(
     }
 
     val favoriteNoteIds = remember(favoriteNotes) { favoriteNotes.map { it.noteId }.toSet() }
+    val homeNotesById = remember(notesByFolder, favoriteNotes, recentNotes) {
+        (notesByFolder.values.flatten() + favoriteNotes + recentNotes).associateBy { it.noteId }
+    }
     val selectionMenu = remember(selectedNoteIds, selectedFolderIds, favoriteNoteIds) {
         treeSelectionMenu(selectedNoteIds, selectedFolderIds) { noteId -> noteId in favoriteNoteIds }
     }
@@ -450,8 +458,7 @@ fun HomeScreen(
     val renameTargetFolderId = if (selectedNoteIds.isEmpty()) selectedFolderIds.singleOrNull() else null
     val renameCurrentName = when {
         renameTargetNoteId != null ->
-            (notesByFolder.values.flatten() + favoriteNotes + recentNotes)
-                .find { it.noteId == renameTargetNoteId }?.title.orEmpty().let { if (it.isBlank()) it else shownNoteTitle(it) }
+            homeNotesById[renameTargetNoteId]?.title.orEmpty().let { if (it.isBlank()) it else shownNoteTitle(it) }
 
         renameTargetFolderId != null ->
             shownFolderName(foldersByParent.values.flatten().find { it.folderId == renameTargetFolderId }?.name.orEmpty())
@@ -642,7 +649,8 @@ fun HomeScreen(
                                                     isSelected = selectedNoteIds.contains(note.noteId),
                                                     onClick = {},
                                                     onLongClick = {},
-                                                    handlesGestures = false
+                                                    handlesGestures = false,
+                                                    currentNoteTitleOf = { noteId -> noteTitlesInEverySpace[noteId] }
                                                 )
                                             }
                                             MobileFavoriteInsertLine(
@@ -1270,6 +1278,24 @@ fun BreadcrumbTrail(selectedFolderId: String?, breadcrumbs: List<FolderEntity>, 
     }
 }
 
+/** Gives a note card's preview text: its snippet with mentions as bold "@Title", or a placeholder when it is empty. */
+@Composable
+private fun noteCardSnippet(
+    note: NoteMetadataEntity,
+    isCanvas: Boolean,
+    currentNoteTitleOf: (noteId: String) -> String?
+): AnnotatedString {
+    val noteTitleNames = rememberNoteTitleNames()
+    return when {
+        note.snippet.isNotBlank() -> mentionsShownAsTitles(note.snippet, SpanStyle(fontWeight = FontWeight.SemiBold)) { noteId ->
+            currentNoteTitleOf(noteId)?.let { title -> noteTitleNames.shown(title) }
+        }
+        isCanvas -> AnnotatedString(stringResource(Res.string.home_canvas))
+        else -> AnnotatedString(stringResource(Res.string.home_empty_note))
+    }
+}
+
+/** Shows a note as a card with its cover, icon, title and snippet; mentions in the snippet read "@Title". */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NoteCard(
@@ -1279,6 +1305,7 @@ fun NoteCard(
     onLongClick: () -> Unit,
     handlesGestures: Boolean = true,
     parentTitle: String? = null,
+    currentNoteTitleOf: (noteId: String) -> String? = { null },
     modifier: Modifier = Modifier
 ) {
     val mediaStorageHelper: com.emberr.domain.util.media.MediaStorageHelper = koinInject()
@@ -1371,7 +1398,7 @@ fun NoteCard(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(text = note.snippet.takeIf { it.isNotBlank() } ?: if (isCanvas) stringResource(Res.string.home_canvas) else stringResource(Res.string.home_empty_note),
+                Text(text = noteCardSnippet(note, isCanvas, currentNoteTitleOf),
                     style = MaterialTheme.typography.labelSmall,
                     color = mutedColor,
                     maxLines = 3,

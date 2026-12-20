@@ -263,6 +263,7 @@ fun NoteScreen(
     val selectionRequest by viewModel.selectionRequest.collectAsState()
     val noteIcon by viewModel.noteIcon.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
+    val canBeFavorited by viewModel.canBeFavorited.collectAsState()
     val coverImagePath by viewModel.coverImagePath.collectAsState()
     val coverLinkFetch by viewModel.coverLinkFetch.collectAsState()
     val isEditingTemplate by viewModel.isTemplate.collectAsState()
@@ -289,6 +290,7 @@ fun NoteScreen(
     }
 
     val allLinkableNotes by viewModel.allLinkableNotes.collectAsState()
+    val notesInEverySpace by viewModel.notesInEverySpace.collectAsState()
 
     LaunchedEffect(noteId) { viewModel.loadNote(noteId) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -545,6 +547,7 @@ fun NoteScreen(
                         noteColumnLayout = noteColumnLayout,
                         subtaskProgressById = subtaskProgressById,
                         allLinkableNotes = allLinkableNotes,
+                        notesInEverySpace = notesInEverySpace,
                         actions = editorActions,
                         focusRequest = focusRequest,
                         selectionRequest = selectionRequest,
@@ -804,6 +807,7 @@ fun NoteScreen(
                                 ) {
                                     NoteOptionsDesktopMenu(
                                         isFavorite = isFavorite,
+                                        canBeFavorited = canBeFavorited,
                                         noteIcon = noteIcon,
                                         hasCover = coverImagePath != null,
                                         showWordCount = showWordCount,
@@ -846,6 +850,7 @@ fun NoteScreen(
                                     anchor = optionsMenuAnchor,
                                     expanded = showOptionsMenu,
                                     isFavorite = isFavorite,
+                                    canBeFavorited = canBeFavorited,
                                     notificationPin = notificationPinFor(noteId, noteTitle),
                                     noteIcon = noteIcon,
                                     hasCover = coverImagePath != null,
@@ -1362,6 +1367,7 @@ private fun EditingTemplatePill(hazeState: HazeState?, modifier: Modifier = Modi
 @Composable
 fun NoteOptionsDesktopMenu(
     isFavorite: Boolean,
+    canBeFavorited: Boolean,
     noteIcon: String?,
     hasCover: Boolean,
     showWordCount: Boolean,
@@ -1467,7 +1473,7 @@ fun NoteOptionsDesktopMenu(
         val favText =
             if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite)
 
-        if (!isEditingTemplate) {
+        if (!isEditingTemplate && canBeFavorited) {
             EmberrDesktopMenuOption(
                 label = favText,
                 icon = { EmberrMenuIcon(favIcon) },
@@ -1573,12 +1579,14 @@ private enum class NoteOptionsSubmenu { EXPORT, ALIGNMENT }
 
 private enum class NoteOptionsSheet { ICON, COVER }
 
+/** Shows the note's ⋯ menu rows on phones: icon, cover, favorite, export and the other note actions. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteOptionsMobileMenu(
     anchor: MobileMenuAnchor,
     expanded: Boolean,
     isFavorite: Boolean,
+    canBeFavorited: Boolean,
     notificationPin: NotificationPin,
     noteIcon: String?,
     hasCover: Boolean,
@@ -1651,11 +1659,13 @@ fun NoteOptionsMobileMenu(
         }
         if (!isEditingTemplate) {
             EmberrMobileMenuDivider()
-            EmberrMobileMenuOption(
-                label = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite),
-                icon = { EmberrMenuIcon(if (isFavorite) Res.drawable.star else Res.drawable.star_outline) },
-                onClick = { closeMenuAnd(onToggleFavorite) }
-            )
+            if (canBeFavorited) {
+                EmberrMobileMenuOption(
+                    label = if (isFavorite) stringResource(Res.string.note_unfavorite) else stringResource(Res.string.note_favorite),
+                    icon = { EmberrMenuIcon(if (isFavorite) Res.drawable.star else Res.drawable.star_outline) },
+                    onClick = { closeMenuAnd(onToggleFavorite) }
+                )
+            }
             NotificationPinMenuOption(notificationPin, onClick = { closeMenuAnd(notificationPin.toggle) })
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.note_export_note),

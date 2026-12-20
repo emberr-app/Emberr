@@ -1,3 +1,4 @@
+// The search results list: note, calendar item and people results with their hold menus.
 package com.emberr.presentation.search
 
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
@@ -216,7 +217,7 @@ fun SearchResultsList(
                             }
                         },
                         modifier = Modifier.mobileMenuTrigger(optionsMenuAnchor).then(
-                            if (result.canBeRenamed || result.canBeFavoritedOrTrashed) {
+                            if (result.canBeRenamed || result.canBeTrashed) {
                                 Modifier.opensMobileMenuOnHold(optionsMenuAnchor, holdMillis = longPressMillis) {
                                     resultWithOptions = result
                                     showOptionsMenu = true
@@ -252,6 +253,7 @@ fun SearchResultsList(
     }
 }
 
+/** Shows a note result's hold menu: rename, favorite and move to trash. */
 @Composable
 private fun SearchResultOptionsMenu(
     anchor: MobileMenuAnchor,
@@ -280,17 +282,19 @@ private fun SearchResultOptionsMenu(
                 onClick = { closeMenuAnd(onOpenRename) }
             )
         }
-        if (result.canBeFavoritedOrTrashed) {
-            EmberrMobileMenuOption(
-                label = result.favoriteOptionLabel,
-                icon = {
-                    EmberrMenuIcon(
-                        rememberVectorPainter(if (result.note.isFavorite) Icons.Default.Star else Icons.Default.StarBorder),
-                        MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                onClick = { closeMenuAnd(onToggleFavorite) }
-            )
+        if (result.canBeTrashed) {
+            if (result.canBeFavorited) {
+                EmberrMobileMenuOption(
+                    label = result.favoriteOptionLabel,
+                    icon = {
+                        EmberrMenuIcon(
+                            rememberVectorPainter(if (result.note.isFavorite) Icons.Default.Star else Icons.Default.StarBorder),
+                            MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    onClick = { closeMenuAnd(onToggleFavorite) }
+                )
+            }
             EmberrMobileMenuDivider()
             EmberrMobileMenuOption(
                 label = stringResource(Res.string.search_move_to_trash),

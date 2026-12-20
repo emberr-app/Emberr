@@ -164,6 +164,7 @@
     <string name="editor_copy_number">電話番号をコピー</string>
     <string name="editor_edited_on_date">%1$sに編集</string>
     <string name="editor_note_not_found">メモが見つかりません</string>
+    <string name="editor_note_in_trash">ゴミ箱内</string>
     <string name="editor_could_not_open_link">リンクを開けませんでした</string>
     <string name="editor_could_not_open_email">メールを開けませんでした</string>
     <string name="editor_could_not_open_phone">電話を開けませんでした</string>

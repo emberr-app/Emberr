@@ -1,3 +1,4 @@
+// The Trash screen: trashed notes as cards with restore and delete-for-good menus.
 package com.emberr.presentation.trash
 
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
@@ -71,6 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val HORIZONTAL_PADDING = 16.dp
 
+/** Shows the Trash: every trashed note as a card, with restore, delete for good and Empty Trash. */
 @Composable
 fun TrashScreen(
     onNavigateBack: () -> Unit,
@@ -78,6 +80,7 @@ fun TrashScreen(
 ) {
     val trashedNotes by viewModel.trashedNotes.collectAsState()
     val parentTitlesByNoteId by viewModel.parentTitlesByNoteId.collectAsState()
+    val noteTitlesInEverySpace by viewModel.noteTitlesInEverySpace.collectAsState()
     var noteToManage by remember { mutableStateOf<NoteMetadataEntity?>(null) }
     var isManageMenuOpen by remember { mutableStateOf(false) }
     val manageMenuAnchor = rememberMobileMenuAnchor()
@@ -140,6 +143,7 @@ fun TrashScreen(
                         DesktopTrashNoteCard(
                             note = note,
                             parentTitle = parentTitlesByNoteId[note.noteId],
+                            currentNoteTitleOf = { noteId -> noteTitlesInEverySpace[noteId] },
                             onRestore = { viewModel.restoreNote(note.noteId) },
                             onPermanentlyDelete = { viewModel.permanentlyDelete(note.noteId, note.filePath) }
                         )
@@ -150,6 +154,7 @@ fun TrashScreen(
                             onClick = { openManageMenu(note) },
                             onLongClick = { openManageMenu(note) },
                             parentTitle = parentTitlesByNoteId[note.noteId],
+                            currentNoteTitleOf = { noteId -> noteTitlesInEverySpace[noteId] },
                             modifier = Modifier
                                 .mobileMenuTrigger(manageMenuAnchor)
                                 .opensMobileMenuOnHold(manageMenuAnchor, holdMillis = longPressMillis) { openManageMenu(note) }
@@ -219,10 +224,12 @@ fun TrashScreen(
     }
 }
 
+/** Shows a trashed note's card on desktop, with a click or right-click menu to restore or delete it for good. */
 @Composable
 private fun DesktopTrashNoteCard(
     note: NoteMetadataEntity,
     parentTitle: String?,
+    currentNoteTitleOf: (noteId: String) -> String?,
     onRestore: () -> Unit,
     onPermanentlyDelete: () -> Unit
 ) {
@@ -250,7 +257,8 @@ private fun DesktopTrashNoteCard(
             onClick = {},
             onLongClick = {},
             handlesGestures = false,
-            parentTitle = parentTitle
+            parentTitle = parentTitle,
+            currentNoteTitleOf = currentNoteTitleOf
         )
 
         Box(modifier = Modifier.offset(x = menuOffset.x, y = menuOffset.y)) {

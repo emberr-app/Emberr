@@ -1,3 +1,4 @@
+// The note editor's view model: loads, shows and saves one note with its title, icon, cover and favorite state.
 package com.emberr.presentation.home.note
 
 import androidx.lifecycle.viewModelScope
@@ -13,6 +14,7 @@ import com.emberr.domain.movie.withWatchlistsExpanded
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.PropertyRepository
+import com.emberr.domain.favorites.canBeFavorited
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.export.MarkdownAttachment
 import com.emberr.domain.util.export.ExportedCanvas
@@ -42,6 +44,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.notifications_note
 import org.jetbrains.compose.resources.getString
 
+/** Holds the open note's blocks and details for NoteScreen and saves them. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NoteEditorViewModel(
     repository: NoteRepository,
@@ -77,6 +80,9 @@ class NoteEditorViewModel(
 
     private val _isFavorite = MutableStateFlow(false)
     val isFavorite: StateFlow<Boolean> = _isFavorite.asStateFlow()
+
+    private val _canBeFavorited = MutableStateFlow(true)
+    val canBeFavorited: StateFlow<Boolean> = _canBeFavorited.asStateFlow()
 
     private val _coverImagePath = MutableStateFlow<String?>(null)
     val coverImagePath: StateFlow<String?> = _coverImagePath.asStateFlow()
@@ -153,11 +159,13 @@ class NoteEditorViewModel(
         _isLoading.value = false
     }
 
+    /** Puts a freshly loaded note's details and blocks on screen. */
     private fun showLoadedNote(metadata: NoteMetadataEntity, content: NoteContent?) {
         currentMetadata = metadata
         _noteTitle.value = metadata.title
         _noteIcon.value = metadata.icon
         _isFavorite.value = metadata.isFavorite
+        _canBeFavorited.value = metadata.canBeFavorited()
         _coverImagePath.value = metadata.coverImagePath
         _showWordCount.value = metadata.showWordCount
         _noteUpdatedAt.value = metadata.updatedAt
@@ -172,6 +180,7 @@ class NoteEditorViewModel(
                 ?: TextBlock(id = java.util.UUID.randomUUID().toString(), text = "")
         )
 
+    /** Takes details another screen or sync saved, keeping any the user changed here and hasn't saved yet. */
     private fun adoptMetadataChangedOutsideEditor(storedMetadata: NoteMetadataEntity) {
         val knownMetadata = currentMetadata ?: return
         if (storedMetadata.noteId != knownMetadata.noteId) return
@@ -180,6 +189,7 @@ class NoteEditorViewModel(
         if (_noteTitle.value == knownMetadata.title) _noteTitle.value = storedMetadata.title
         if (_noteIcon.value == knownMetadata.icon) _noteIcon.value = storedMetadata.icon
         if (_isFavorite.value == knownMetadata.isFavorite) _isFavorite.value = storedMetadata.isFavorite
+        _canBeFavorited.value = storedMetadata.canBeFavorited()
         if (_coverImagePath.value == knownMetadata.coverImagePath) _coverImagePath.value = storedMetadata.coverImagePath
         if (_showWordCount.value == knownMetadata.showWordCount) _showWordCount.value = storedMetadata.showWordCount
         _isTemplate.value = storedMetadata.isTemplate
@@ -187,6 +197,7 @@ class NoteEditorViewModel(
         currentMetadata = storedMetadata
     }
 
+    /** Reads the open note again from the database after it changed elsewhere. */
     private suspend fun reloadNoteFromDisk(noteId: String) {
         if (currentMetadata?.noteId != noteId) return
         val updatedMeta = withContext(Dispatchers.IO) { repository.getNoteById(noteId) }
@@ -195,6 +206,7 @@ class NoteEditorViewModel(
             _noteTitle.value = updatedMeta.title
             _noteIcon.value = updatedMeta.icon
             _isFavorite.value = updatedMeta.isFavorite
+            _canBeFavorited.value = updatedMeta.canBeFavorited()
             _coverImagePath.value = updatedMeta.coverImagePath
             _showWordCount.value = updatedMeta.showWordCount
             _noteUpdatedAt.value = updatedMeta.updatedAt
