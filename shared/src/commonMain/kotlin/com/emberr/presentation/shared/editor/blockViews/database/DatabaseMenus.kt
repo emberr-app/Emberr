@@ -77,6 +77,8 @@ internal val DatabaseMenuRowInset: Dp
     get() = if (isDesktopPlatform) 8.dp else 20.dp
 
 internal val DatabaseMenuTextInset: Dp = 20.dp
+private val DatabaseMenuLabelBottomPadding: Dp = 4.dp
+internal val DatabaseMenuLastLabelBottomPadding: Dp = 14.dp
 
 internal fun DatabaseBlock.iconOf(column: DatabaseColumnTarget): DrawableResource = when (column) {
     DatabaseColumnTarget.NotesTitle -> Res.drawable.file_text
@@ -290,9 +292,9 @@ internal fun DatabaseOptionIcon(icon: DrawableResource, tint: Color = MaterialTh
     )
 }
 
-/** A small faded title above a group of menu rows: the shared desktop menu heading, or the phone's own. */
+/** A small faded title above a group of menu rows: the shared desktop menu heading, or the phone's own with [phoneBottomPadding] below it. */
 @Composable
-internal fun DatabaseMenuSectionLabel(text: String) {
+internal fun DatabaseMenuSectionLabel(text: String, phoneBottomPadding: Dp = DatabaseMenuLabelBottomPadding) {
     if (isDesktopPlatform) {
         EmberrDesktopMenuSectionHeading(text)
         return
@@ -301,7 +303,7 @@ internal fun DatabaseMenuSectionLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-        modifier = Modifier.padding(start = DatabaseMenuTextInset, end = DatabaseMenuTextInset, top = 8.dp, bottom = 4.dp)
+        modifier = Modifier.padding(start = DatabaseMenuTextInset, end = DatabaseMenuTextInset, top = 8.dp, bottom = phoneBottomPadding)
     )
 }
 
