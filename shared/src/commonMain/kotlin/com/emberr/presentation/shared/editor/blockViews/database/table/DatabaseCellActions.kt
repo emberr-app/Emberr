@@ -82,7 +82,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import emberr.shared.generated.resources.database_add_property
 import emberr.shared.generated.resources.database_column_width
 import emberr.shared.generated.resources.database_cell_actions
-import emberr.shared.generated.resources.database_delete_row
+import emberr.shared.generated.resources.database_move_to_trash
 import emberr.shared.generated.resources.database_duplicate_row
 import emberr.shared.generated.resources.database_insert_column_left
 import emberr.shared.generated.resources.database_insert_column_right
@@ -392,7 +392,7 @@ private fun DatabaseCellActionsMobileMenu(
         )
         EmberrMobileMenuDivider()
         DatabaseMenuOption(
-            label = stringResource(Res.string.database_delete_row),
+            label = stringResource(Res.string.database_move_to_trash),
             icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeMenuAnd { editor.deleteRow(rowNoteId) } }
@@ -572,7 +572,7 @@ private fun DatabaseCellActionsMenu(
             onClick = { closeAnd(onSelectRow) }
         )
         DatabaseMenuOption(
-            label = stringResource(Res.string.database_delete_row),
+            label = stringResource(Res.string.database_move_to_trash),
             icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeAnd { editor.deleteRow(rowNoteId) } }

@@ -48,6 +48,8 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateVie
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewHeader
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewMessage
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowChip
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenu
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
 import com.emberr.presentation.shared.editor.blockViews.database.DateViewRowChipShape
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemShadowElevation
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemZIndex
@@ -90,6 +92,17 @@ internal fun DatabaseCalendar(
     }
 
     val today = remember { todayInThisTimeZone() }
+    val rowIds = remember(rows) { rows.map { it.noteId } }
+    val rowMenu: @Composable (DatabaseRow, DatabaseRowMenuState) -> Unit = { row, menuState ->
+        DatabaseRowMenu(
+            block = block,
+            row = row,
+            editor = editor,
+            menuState = menuState,
+            shownRowIds = rowIds,
+            onOpen = { onOpenRow(row.noteId) }
+        )
+    }
     var shownMonthStart by remember(view.id) { mutableStateOf(firstDayOfMonth(today)) }
     var selectedDay by remember(view.id) { mutableStateOf(today) }
     val firstDayOfWeek = LocalFirstDayOfWeek.current
@@ -210,7 +223,8 @@ internal fun DatabaseCalendar(
                     dropPreviewDays = dropPreviewDays,
                     onOpenRow = onOpenRow,
                     onAddRowOn = { day -> addRowOn(day) },
-                    onDrop = { dropDraggedRow() }
+                    onDrop = { dropDraggedRow() },
+                    rowMenu = rowMenu
                 )
             } else {
                 DatabasePhoneCalendarMonth(
@@ -229,7 +243,8 @@ internal fun DatabaseCalendar(
                     onSelectDay = { day -> selectedDay = day },
                     onOpenRow = onOpenRow,
                     onAddRowOn = { day -> addRowOn(day) },
-                    onDrop = { dropDraggedRow() }
+                    onDrop = { dropDraggedRow() },
+                    rowMenu = rowMenu
                 )
             }
         }

@@ -60,10 +60,8 @@ import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.database.DatabaseRow
-import com.emberr.domain.database.activeView
 import com.emberr.domain.database.effectiveStyleOf
 import com.emberr.domain.database.emptyCell
 import com.emberr.domain.database.todayInThisTimeZone
@@ -81,7 +79,11 @@ import com.emberr.presentation.shared.editor.blockViews.property.PropertyTextVal
 import com.emberr.presentation.shared.editor.blockViews.property.toTextAlign
 import com.emberr.presentation.shared.editor.text.TapToCursorPosition
 import com.emberr.ui.theme.tableGridLineColor
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActionsMenu
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowSelection
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenu
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
+import com.emberr.presentation.shared.editor.blockViews.database.rows.rememberDatabaseRowMenuState
+import com.emberr.presentation.shared.editor.blockViews.database.rows.selectedRowHighlight
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellHorizontalPadding
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellMinHeight
@@ -89,8 +91,6 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellVer
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseFormattedNumberCell
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseFormulaValue
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseGutterWidth
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowIcon
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellTextColor
@@ -98,20 +98,12 @@ import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomL
 import com.emberr.presentation.shared.editor.blockViews.database.draggedColumnBackground
 import com.emberr.presentation.shared.editor.blockViews.database.openActionsMenu
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.square_arrow_out_up_right
-import emberr.shared.generated.resources.square_check
-import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_untitled
-import emberr.shared.generated.resources.database_delete_row
-import emberr.shared.generated.resources.database_duplicate_row
-import emberr.shared.generated.resources.database_open
 import emberr.shared.generated.resources.database_open_row
-import emberr.shared.generated.resources.database_row
 import emberr.shared.generated.resources.database_row_options
-import emberr.shared.generated.resources.database_select_row
 import emberr.shared.generated.resources.editor_open_note
 import org.jetbrains.compose.resources.stringResource
 
@@ -153,7 +145,12 @@ internal fun DatabaseRowItem(
     val frozenBackground = MaterialTheme.colorScheme.background
     val blocksEdits = inSelectionMode || isLocked
     val today = todayInThisTimeZone()
-    Row(modifier = modifier.height(IntrinsicSize.Max).defaultMinSize(minHeight = DatabaseCellMinHeight)) {
+    Row(
+        modifier = modifier
+            .height(IntrinsicSize.Max)
+            .defaultMinSize(minHeight = DatabaseCellMinHeight)
+            .selectedRowHighlight(rowSelection.isSelected(row.noteId))
+    ) {
         if (rowSelection.isSelecting) {
             DatabaseRowCheckboxCell(
                 isChecked = rowSelection.isSelected(row.noteId),
@@ -226,13 +223,19 @@ internal fun DatabaseRowItem(
         }
         DatabaseRowMenuButton(
             inSelectionMode = inSelectionMode,
-            isLocked = isLocked,
-            onOpen = { editor.openRow(row.noteId, onOpenRow) },
-            onDuplicate = { editor.duplicateRow(database.id, database.activeView().id, shownRowIds, row.noteId) },
-            onSelect = { rowSelection.select(row.noteId) },
-            onDelete = { editor.deleteRow(row.noteId) },
             runAfterKeyboardCloses = runAfterKeyboardCloses
-        )
+        ) { menuState ->
+            DatabaseRowMenu(
+                block = database,
+                row = row,
+                editor = editor,
+                menuState = menuState,
+                shownRowIds = shownRowIds,
+                onOpen = { editor.openRow(row.noteId, onOpenRow) },
+                onSelect = { rowSelection.select(row.noteId) },
+                canRename = false
+            )
+        }
     }
 }
 
@@ -499,24 +502,19 @@ private fun DatabasePropertyCell(
     }
 }
 
-/** Shows the row's menu button at the end of the row, with open, duplicate, select and delete. */
+/** Shows the row's menu button at the end of the row, which opens [rowMenu]. */
 @Composable
 private fun DatabaseRowMenuButton(
     inSelectionMode: Boolean,
-    isLocked: Boolean,
-    onOpen: () -> Unit,
-    onDuplicate: () -> Unit,
-    onSelect: () -> Unit,
-    onDelete: () -> Unit,
-    runAfterKeyboardCloses: (() -> Unit) -> Unit
+    runAfterKeyboardCloses: (() -> Unit) -> Unit,
+    rowMenu: @Composable (menuState: DatabaseRowMenuState) -> Unit
 ) {
-    var showMenu by remember { mutableStateOf(false) }
+    val menuState = rememberDatabaseRowMenuState()
     val lineColor = tableGridLineColor
-    val menuAnchor = rememberMobileMenuAnchor()
 
     Box(
         modifier = Modifier
-            .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuAnchor))
+            .then(if (isDesktopPlatform) Modifier else Modifier.mobileMenuArea(menuState.anchor))
             .width(DatabaseGutterWidth)
             .fillMaxHeight()
             .defaultMinSize(minHeight = DatabaseCellMinHeight)
@@ -535,15 +533,15 @@ private fun DatabaseRowMenuButton(
                                 Modifier
                             } else {
                                 Modifier
-                                    .mobileMenuTrigger(menuAnchor)
-                                    .opensMobileMenuOnHold(menuAnchor) { showMenu = true }
+                                    .mobileMenuTrigger(menuState.anchor)
+                                    .opensMobileMenuOnHold(menuState.anchor) { menuState.showsMenu = true }
                             }
                         )
                         .clip(CircleShape)
                         .clickable(
                             interactionSource = null,
                             indication = if (isDesktopPlatform) LocalIndication.current else null
-                        ) { openActionsMenu(runAfterKeyboardCloses) { showMenu = true } }
+                        ) { openActionsMenu(runAfterKeyboardCloses) { menuState.showsMenu = true } }
                         .padding(RowOptionsIconPadding)
                         .size(RowOptionsIconSize)
                 )
@@ -551,36 +549,7 @@ private fun DatabaseRowMenuButton(
         }
 
         Box(modifier = Modifier.matchParentSize()) {
-            DatabaseActionsMenu(
-                anchor = menuAnchor,
-                expanded = showMenu,
-                title = stringResource(Res.string.database_row),
-                onDismiss = { showMenu = false }
-            ) { closeAnd ->
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.database_open),
-                    icon = { DatabaseOptionIcon(Res.drawable.square_arrow_out_up_right) },
-                    onClick = { closeAnd(onOpen) }
-                )
-                if (!isLocked) {
-                    DatabaseMenuOption(
-                        label = stringResource(Res.string.database_duplicate_row),
-                        icon = { DatabaseOptionIcon(Res.drawable.copy) },
-                        onClick = { closeAnd(onDuplicate) }
-                    )
-                    DatabaseMenuOption(
-                        label = stringResource(Res.string.database_select_row),
-                        icon = { DatabaseOptionIcon(Res.drawable.square_check) },
-                        onClick = { closeAnd(onSelect) }
-                    )
-                    DatabaseMenuOption(
-                        label = stringResource(Res.string.database_delete_row),
-                        icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
-                        labelColor = MaterialTheme.colorScheme.error,
-                        onClick = { closeAnd(onDelete) }
-                    )
-                }
-            }
+            rowMenu(menuState)
         }
     }
 }

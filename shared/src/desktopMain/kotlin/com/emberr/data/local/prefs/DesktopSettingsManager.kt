@@ -98,6 +98,15 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         prefs.putFloat(SyncConstants.coverImagePositionKey(noteId, coverImagePath), position)
     }
 
+    /** Reads how far sideways a cover image is moved, or null when it never was. */
+    override fun getCoverImageHorizontalPosition(noteId: String, coverImagePath: String): Float? =
+        prefs.getOrNull(SyncConstants.coverImageHorizontalPositionKey(noteId, coverImagePath))?.toFloatOrNull()
+
+    /** Saves how far sideways a cover image is moved. */
+    override fun saveCoverImageHorizontalPosition(noteId: String, coverImagePath: String, position: Float) {
+        prefs.putFloat(SyncConstants.coverImageHorizontalPositionKey(noteId, coverImagePath), position)
+    }
+
     override fun getCanvasViewPositionJson(canvasNoteId: String): String? =
         prefs.getOrNull(SyncConstants.KEY_CANVAS_VIEW_POSITION_PREFIX + canvasNoteId)
 

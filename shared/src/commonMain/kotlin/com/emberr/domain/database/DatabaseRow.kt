@@ -7,14 +7,17 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.valueAsText
 
+/** One row of a database: its note's title, times, icon, cover and first image, and its cells. */
 @Immutable
 data class DatabaseRow(
     val noteId: String,
     val title: String,
     val createdAt: Long,
     val cellsByColumn: Map<DatabaseColumnTarget, PropertyBlock>,
+    val lastEditedAt: Long = createdAt,
     val icon: String? = null,
     val coverImagePath: String? = null,
+    val firstImagePath: String? = null,
     val formulaResults: Map<DatabaseColumnTarget, FormulaValue> = emptyMap(),
     val personNamesById: Map<String, String> = emptyMap()
 ) {
@@ -47,13 +50,16 @@ fun List<DatabaseRow>.withRowAt(row: DatabaseRow, index: Int): List<DatabaseRow>
     return otherRows
 }
 
+/** Builds a row from its note's details and blocks, keeping only the live cells of the database's columns. */
 fun buildDatabaseRow(
     noteId: String,
     title: String,
     createdAt: Long,
     blocks: List<NoteBlock>,
+    lastEditedAt: Long = createdAt,
     icon: String? = null,
     coverImagePath: String? = null,
+    firstImagePath: String? = null,
     personNamesById: Map<String, String> = emptyMap()
 ): DatabaseRow {
     val liveCellsByColumn = blocks.mapNotNull { block ->
@@ -68,8 +74,10 @@ fun buildDatabaseRow(
         title = title,
         createdAt = createdAt,
         cellsByColumn = liveCellsByColumn,
+        lastEditedAt = lastEditedAt,
         icon = icon,
         coverImagePath = coverImagePath,
+        firstImagePath = firstImagePath,
         personNamesById = personNamesById
     )
 }

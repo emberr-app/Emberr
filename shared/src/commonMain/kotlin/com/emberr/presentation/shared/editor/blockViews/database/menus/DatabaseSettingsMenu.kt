@@ -12,9 +12,11 @@ import com.emberr.domain.database.calculationsFor
 import com.emberr.domain.database.columnWithKey
 import com.emberr.domain.database.groupByColumn
 import com.emberr.domain.database.listGroupColumn
+import com.emberr.domain.database.shownCardPreview
 import com.emberr.domain.database.valueTypesThatCanGroupRows
 import com.emberr.domain.database.withTextWrapInEveryColumn
 import com.emberr.domain.model.DatabaseBlock
+import com.emberr.domain.model.DatabaseCardPreview
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.DatabaseDateGrouping
@@ -60,6 +62,7 @@ import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.DrawableResource
 import org.koin.compose.koinInject
 import emberr.shared.generated.resources.database_all_views
+import emberr.shared.generated.resources.database_card_preview
 import emberr.shared.generated.resources.database_card_size
 import emberr.shared.generated.resources.database_count_only
 import emberr.shared.generated.resources.database_delete_database
@@ -79,7 +82,6 @@ import emberr.shared.generated.resources.database_row_count_setting
 import emberr.shared.generated.resources.database_settings_title
 import emberr.shared.generated.resources.database_show_hide_columns
 import emberr.shared.generated.resources.database_wrap_cell_text
-import emberr.shared.generated.resources.editor_show_cover_image_sentence_case
 import emberr.shared.generated.resources.editor_show_icon
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -123,12 +125,7 @@ internal fun DatabaseSettingsMenu(
             )
         }
         if (showsCards) {
-            DatabaseMenuOption(
-                label = stringResource(Res.string.editor_show_cover_image_sentence_case),
-                icon = { DatabaseOptionIcon(Res.drawable.image) },
-                trailing = { EmberrSwitch(isOn = activeView.showsCoverImage) },
-                onClick = { editor.setViewShowsCoverImage(block.id, activeView.id, !activeView.showsCoverImage) }
-            )
+            DatabaseCardPreviewOption(block = block, view = activeView, editor = editor)
         }
         if (activeView.type == DatabaseViewType.BOARD) {
             DatabaseBoardGroupingOptions(block = block, view = activeView, editor = editor)
@@ -193,6 +190,38 @@ internal fun DatabaseSettingsMenu(
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeAnd(onDelete) }
         )
+    }
+}
+
+/** Shows the Card preview option, which opens a list to pick the first image, the cover image or no picture. */
+@Composable
+private fun DatabaseCardPreviewOption(block: DatabaseBlock, view: DatabaseView, editor: DatabaseBlockEditor) {
+    val shownPreview = view.shownCardPreview()
+    DatabaseMenuLayer(
+        title = stringResource(Res.string.database_card_preview),
+        anchor = { openLayer ->
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_card_preview),
+                icon = { DatabaseOptionIcon(Res.drawable.image) },
+                trailing = {
+                    Text(
+                        text = shownPreview.displayName(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline,
+                        maxLines = 1
+                    )
+                },
+                onClick = openLayer
+            )
+        }
+    ) { closeLayerAnd ->
+        DatabaseCardPreview.entries.forEach { preview ->
+            DatabaseMenuOption(
+                label = preview.displayName(),
+                isSelected = preview == shownPreview,
+                onClick = { closeLayerAnd { editor.setViewCardPreview(block.id, view.id, preview) } }
+            )
+        }
     }
 }
 

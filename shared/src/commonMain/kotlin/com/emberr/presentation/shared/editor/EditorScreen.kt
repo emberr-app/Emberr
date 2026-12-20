@@ -143,6 +143,7 @@ import com.emberr.presentation.shared.editor.move.BlockDragState
 import com.emberr.presentation.shared.editor.move.BlockDraggedCopy
 import com.emberr.presentation.shared.editor.move.BlockIndentStep
 import com.emberr.presentation.shared.editor.move.BlockDropLine
+import com.emberr.presentation.shared.editor.move.LocalBlockLayoutRegistry
 import com.emberr.presentation.shared.editor.move.blockDragAppearance
 import com.emberr.presentation.shared.editor.move.blockMoveDirectionForShortcut
 import com.emberr.presentation.shared.editor.move.hidesDragHandleWhileTyping
@@ -1270,7 +1271,8 @@ fun EditorScreen(
         }
         CompositionLocalProvider(
             LocalBringIntoViewSpec provides bringIntoViewSpec,
-            LocalCrossBlockSelection provides crossBlockSelection
+            LocalCrossBlockSelection provides crossBlockSelection,
+            LocalBlockLayoutRegistry provides blockDragState.layoutRegistry
         ) {
         LazyColumn(
                 state = listState,

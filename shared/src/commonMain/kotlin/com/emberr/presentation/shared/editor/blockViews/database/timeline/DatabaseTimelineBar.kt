@@ -1,4 +1,4 @@
-// One row's bar in the database Timeline view: its title that stays in view, its drag and resize grips, and the faint spot it lands on while dragged.
+// One row's bar in the database Timeline view: its title that stays in view, its drag and resize grips, its row menu opened by a right-click on desktop or a long press on phones, and the faint spot it lands on while dragged.
 package com.emberr.presentation.shared.editor.blockViews.database.timeline
 
 import androidx.compose.animation.core.AnimationSpec
@@ -25,8 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,12 +42,19 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.emberr.domain.database.CalendarBar
+import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.TimelineBarPart
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.drag.GestureCoordinates
 import com.emberr.presentation.shared.components.drag.dragGesture
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowChip
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuAtPlace
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
+import com.emberr.presentation.shared.editor.blockViews.database.rows.rememberDatabaseRowMenuState
+import com.emberr.presentation.shared.editor.blockViews.database.rows.phoneRowMenuArea
+import com.emberr.presentation.shared.editor.blockViews.database.rows.reportsPressPlace
+import com.emberr.presentation.shared.editor.blockViews.opensMenuOnRightClick
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemShadowElevation
 import com.emberr.presentation.shared.editor.blockViews.database.shape
 import com.emberr.presentation.shared.editor.components.DesktopCursor
@@ -66,7 +75,7 @@ private const val LANDING_SPOT_ALPHA = 0.06f
 private const val BAR_MOTION_MILLIS = 120
 private val LandingSpotBorderWidth = 1.dp
 
-/** Shows one row's bar, [barDayCount] days long in all, with its title kept at the view's left edge, following the pointer while dragged and with a drag grip on each end on desktop. */
+/** Shows one row's bar, [barDayCount] days long in all, with its title kept at the view's left edge, following the pointer while dragged and with a drag grip on each end and [rowMenu] where it is right-clicked on desktop, or over the bar when a phone long press ends without dragging. */
 @Composable
 internal fun DatabaseTimelineBar(
     bar: CalendarBar,
@@ -86,7 +95,8 @@ internal fun DatabaseTimelineBar(
     canDrag: Boolean,
     dragState: TimelineDragState,
     onOpen: () -> Unit,
-    onDrop: () -> Unit
+    onDrop: () -> Unit,
+    rowMenu: @Composable (row: DatabaseRow, menuState: DatabaseRowMenuState) -> Unit
 ) {
     val rowNoteId = bar.row.noteId
     val isBeingDragged = dragState.draggedRowNoteId == rowNoteId
@@ -108,6 +118,8 @@ internal fun DatabaseTimelineBar(
     val isHovered by hoverSource.collectIsHoveredAsState()
     val isResizing = isBeingDragged && dragState.draggedPart != TimelineBarPart.WHOLE
     val hasResizeHandles = isDesktopPlatform && canDrag && (placedBarWidth >= MinimumBarWidthForResizeHandles || isResizing)
+    val menuState = rememberDatabaseRowMenuState()
+    var menuPlace by remember { mutableStateOf(IntOffset.Zero) }
 
     /** Returns whether the grip on [part] shows: while the mouse is over the bar or that end is being dragged. */
     fun showsGrip(part: TimelineBarPart): Boolean = isHovered || (isBeingDragged && dragState.draggedPart == part)
@@ -133,9 +145,12 @@ internal fun DatabaseTimelineBar(
                 .width(barWidth)
                 .height(BarHeight)
                 .onGloballyPositioned { gestureCoordinates.coordinates = it }
+                .phoneRowMenuArea(menuState)
                 .hoverable(hoverSource)
                 .shadow(elevation = if (isBeingDragged || isSettling) DraggedItemShadowElevation else 0.dp, shape = shape)
                 .clip(shape)
+                .reportsPressPlace { pressPlace -> menuPlace = pressPlace }
+                .opensMenuOnRightClick(isEnabled = canOpen) { menuState.showsMenu = true }
                 .clickable(enabled = canOpen, onClick = onOpen)
                 .dragGesture(
                     key = rowNoteId,
@@ -146,7 +161,8 @@ internal fun DatabaseTimelineBar(
                     },
                     onMove = { pointerInRoot -> dragState.pointerInRoot = pointerInRoot },
                     onDrop = { latestOnDrop() },
-                    onCancel = { dragState.reset() }
+                    onCancel = { dragState.reset() },
+                    onLongPressWithoutDrag = if (canOpen) ({ menuState.showsMenu = true }) else null
                 )
         ) {
             if (showsTitleInside) {
@@ -183,6 +199,9 @@ internal fun DatabaseTimelineBar(
                     onDrop = { latestOnDrop() },
                     modifier = Modifier.align(Alignment.CenterEnd)
                 )
+            }
+            DatabaseRowMenuAtPlace(place = if (isDesktopPlatform) menuPlace else IntOffset.Zero) {
+                rowMenu(bar.row, menuState)
             }
         }
         if (!showsTitleInside) {

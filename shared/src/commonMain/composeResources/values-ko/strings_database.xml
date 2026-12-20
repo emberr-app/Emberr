@@ -64,6 +64,15 @@
     <string name="database_card_size_small">작게</string>
     <string name="database_card_size_medium">보통</string>
     <string name="database_card_size_large">크게</string>
+    <string name="database_card_preview">카드 미리보기</string>
+    <string name="database_card_preview_first_image">첫 번째 이미지</string>
+    <string name="database_card_preview_cover_image">커버 이미지</string>
+    <string name="database_card_preview_none">없음</string>
+    <string name="database_rename_row">행 이름 변경</string>
+    <string name="database_row_icon">아이콘</string>
+    <string name="database_move_to_trash">휴지통으로 이동</string>
+    <string name="database_last_edited_at">마지막 수정\n%1$s %2$s</string>
+    <string name="database_created_at">생성\n%1$s %2$s</string>
     <string name="database_calculation_group_count">개수</string>
     <string name="database_calculation_group_percent">비율</string>
     <string name="database_calculation_group_more">옵션 더 보기</string>
@@ -175,11 +184,12 @@
     <string name="database_insert_column_right">오른쪽에 열 삽입</string>
     <string name="database_move_row_up">행 위로 이동</string>
     <string name="database_move_row_down">행 아래로 이동</string>
+    <string name="database_move_row">행 이동</string>
+    <string name="database_add_row_shift_click_hint">**Shift+클릭**하면 위에 행 추가</string>
     <string name="database_move_column_left">열 왼쪽으로 이동</string>
     <string name="database_move_column_right">열 오른쪽으로 이동</string>
     <string name="database_duplicate_row">행 복제</string>
     <string name="database_select_row">행 선택</string>
-    <string name="database_delete_row">행 삭제</string>
     <string name="database_remove_column">열 제거</string>
     <string name="database_add_property">속성 추가</string>
     <string name="database_filtered">필터 적용됨</string>
@@ -253,7 +263,6 @@
     <string name="database_clear">지우기</string>
     <string name="database_open_row">행 열기</string>
     <string name="database_row_options">행 옵션</string>
-    <string name="database_row">행</string>
     <string name="database_open">열기</string>
     <string name="database_rename_view">보기 이름 변경</string>
     <string name="database_rename">이름 변경</string>

@@ -95,6 +95,7 @@ import emberr.shared.generated.resources.textalign_justifycenter2
 import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.blockViews.property.displayName
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowSelection
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellHorizontalPadding
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCellMinHeight

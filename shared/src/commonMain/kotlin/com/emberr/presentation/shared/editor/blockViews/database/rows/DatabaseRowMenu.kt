@@ -1,0 +1,265 @@
+// The row menu every database view shares (Open, Select, Rename, Icon, Reposition, Duplicate, Move to trash, edited and created times), opened from a card's dots, a row's drag handle or dots, a right-click at the pointer, or a phone long press.
+package com.emberr.presentation.shared.editor.blockViews.database.rows
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import com.emberr.domain.database.DatabaseRow
+import com.emberr.domain.database.activeView
+import com.emberr.domain.model.DatabaseBlock
+import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.domain.util.time.DateTextStyle
+import com.emberr.domain.util.time.formatDate
+import com.emberr.domain.util.time.formatTimeOfDay
+import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
+import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
+import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
+import com.emberr.presentation.shared.components.menus.mobileMenuArea
+import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
+import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.sheets.NameBottomSheet
+import com.emberr.presentation.shared.components.text.shownNoteTitle
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActionsMenu
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionDivider
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSectionLabel
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
+import com.emberr.presentation.shared.icons.DesktopIconMenuContentWithoutUploads
+import com.emberr.presentation.shared.icons.PhoneIconSheetWithoutUploads
+import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.copy
+import emberr.shared.generated.resources.database_created_at
+import emberr.shared.generated.resources.database_duplicate_row
+import emberr.shared.generated.resources.database_last_edited_at
+import emberr.shared.generated.resources.database_move_to_trash
+import emberr.shared.generated.resources.database_open
+import emberr.shared.generated.resources.database_rename
+import emberr.shared.generated.resources.database_rename_row
+import emberr.shared.generated.resources.database_row_icon
+import emberr.shared.generated.resources.database_select_row
+import emberr.shared.generated.resources.emoji_smile
+import emberr.shared.generated.resources.home_name_placeholder
+import emberr.shared.generated.resources.move
+import emberr.shared.generated.resources.note_reposition
+import emberr.shared.generated.resources.pen
+import emberr.shared.generated.resources.square_arrow_out_up_right
+import emberr.shared.generated.resources.square_check
+import emberr.shared.generated.resources.trash
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
+
+/** Which of a row's menus is open: the actions menu, the phone rename sheet or the icon picker, with the phone menu's anchor. */
+@Stable
+internal class DatabaseRowMenuState(val anchor: MobileMenuAnchor) {
+    var showsMenu by mutableStateOf(false)
+    var showsRenameSheet by mutableStateOf(false)
+    var showsIconPicker by mutableStateOf(false)
+
+    /** Returns whether the actions menu or the icon picker is showing. */
+    fun isOpen(): Boolean = showsMenu || showsIconPicker
+}
+
+/** Remembers which of a row's menus is open, with its own phone menu anchor. */
+@Composable
+internal fun rememberDatabaseRowMenuState(): DatabaseRowMenuState {
+    val anchor = rememberMobileMenuAnchor()
+    return remember { DatabaseRowMenuState(anchor) }
+}
+
+/** Shows the row menu in groups split by lines; a locked database keeps only Open and the times, and a duplicate lands after the row among [shownRowIds]. */
+@Composable
+internal fun DatabaseRowMenu(
+    block: DatabaseBlock,
+    row: DatabaseRow,
+    editor: DatabaseBlockEditor,
+    menuState: DatabaseRowMenuState,
+    shownRowIds: List<String>,
+    onOpen: () -> Unit,
+    onSelect: (() -> Unit)? = null,
+    canRename: Boolean = true,
+    canReposition: Boolean = false,
+    onReposition: () -> Unit = {}
+) {
+    DatabaseActionsMenu(
+        anchor = menuState.anchor,
+        expanded = menuState.showsMenu,
+        title = shownNoteTitle(row.title),
+        onDismiss = { menuState.showsMenu = false }
+    ) { closeAnd ->
+        DatabaseMenuOption(
+            label = stringResource(Res.string.database_open),
+            icon = { DatabaseOptionIcon(Res.drawable.square_arrow_out_up_right) },
+            onClick = { closeAnd(onOpen) }
+        )
+        if (!block.isLocked && onSelect != null) {
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_select_row),
+                icon = { DatabaseOptionIcon(Res.drawable.square_check) },
+                onClick = { closeAnd(onSelect) }
+            )
+        }
+        if (!block.isLocked) {
+            DatabaseMenuSectionDivider()
+            if (canRename) {
+                DatabaseRowRenameOption(
+                    block = block,
+                    row = row,
+                    editor = editor,
+                    closeMenuAnd = closeAnd,
+                    onOpenRenameSheet = { menuState.showsRenameSheet = true }
+                )
+            }
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_row_icon),
+                icon = { DatabaseOptionIcon(Res.drawable.emoji_smile) },
+                onClick = { closeAnd { menuState.showsIconPicker = true } }
+            )
+            if (canReposition) {
+                DatabaseMenuOption(
+                    label = stringResource(Res.string.note_reposition),
+                    icon = { DatabaseOptionIcon(Res.drawable.move) },
+                    onClick = { closeAnd(onReposition) }
+                )
+            }
+            DatabaseMenuSectionDivider()
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_duplicate_row),
+                icon = { DatabaseOptionIcon(Res.drawable.copy) },
+                onClick = { closeAnd { editor.duplicateRow(block.id, block.activeView().id, shownRowIds, row.noteId) } }
+            )
+            DatabaseMenuOption(
+                label = stringResource(Res.string.database_move_to_trash),
+                icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
+                labelColor = MaterialTheme.colorScheme.error,
+                onClick = { closeAnd { editor.deleteRow(row.noteId) } }
+            )
+        }
+        DatabaseMenuSectionDivider()
+        DatabaseMenuSectionLabel(text = rowTimeText(Res.string.database_last_edited_at, row.lastEditedAt))
+        DatabaseMenuSectionLabel(text = rowTimeText(Res.string.database_created_at, row.createdAt))
+    }
+
+    DatabaseRowIconPicker(
+        expanded = menuState.showsIconPicker,
+        currentIcon = row.icon,
+        onDismiss = { menuState.showsIconPicker = false },
+        onIconChange = { icon -> editor.setRowIcon(row.noteId, icon) }
+    )
+
+    if (!isDesktopPlatform) {
+        NameBottomSheet(
+            expanded = menuState.showsRenameSheet,
+            currentName = row.title,
+            onDismiss = { menuState.showsRenameSheet = false },
+            onConfirm = { name ->
+                editor.renameRow(block.id, row.noteId, name)
+                editor.finishTyping()
+            },
+            title = stringResource(Res.string.database_rename_row)
+        )
+    }
+}
+
+/** Holds [menu] at [place] in its parent, so a desktop menu opens there, such as where the row was right-clicked, instead of at the parent's corner. */
+@Composable
+internal fun DatabaseRowMenuAtPlace(place: IntOffset, menu: @Composable () -> Unit) {
+    Box(modifier = Modifier.offset { place }.size(0.dp)) {
+        menu()
+    }
+}
+
+/** On phones, makes this element the place [menuState]'s menu opens over and is measured from; does nothing on desktop. */
+internal fun Modifier.phoneRowMenuArea(menuState: DatabaseRowMenuState): Modifier {
+    if (isDesktopPlatform) return this
+    return mobileMenuArea(menuState.anchor).mobileMenuTrigger(menuState.anchor)
+}
+
+/** Tells [onPress] where in this element each mouse press lands, without taking the press from anything else. */
+internal fun Modifier.reportsPressPlace(onPress: (IntOffset) -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type != PointerEventType.Press) continue
+            val press = event.changes.firstOrNull() ?: continue
+            onPress(press.position.round())
+        }
+    }
+}
+
+/** Shows the Rename row: on desktop a side menu that saves the name as it is typed, on phones a row that opens the rename sheet. */
+@Composable
+private fun DatabaseRowRenameOption(
+    block: DatabaseBlock,
+    row: DatabaseRow,
+    editor: DatabaseBlockEditor,
+    closeMenuAnd: (() -> Unit) -> Unit,
+    onOpenRenameSheet: () -> Unit
+) {
+    if (!isDesktopPlatform) {
+        DatabaseMenuOption(
+            label = stringResource(Res.string.database_rename),
+            icon = { DatabaseOptionIcon(Res.drawable.pen) },
+            onClick = { closeMenuAnd(onOpenRenameSheet) }
+        )
+        return
+    }
+    DatabaseMenuLayer(
+        title = stringResource(Res.string.database_rename_row),
+        showsCloseButton = false,
+        anchor = { openLayer ->
+            DatabaseMenuOption(label = stringResource(Res.string.database_rename), icon = { DatabaseOptionIcon(Res.drawable.pen) }, onClick = openLayer)
+        }
+    ) { closeLayerAnd ->
+        EmberrDesktopNameMenuContent(
+            title = stringResource(Res.string.database_rename_row),
+            initialName = row.title,
+            placeholder = stringResource(Res.string.home_name_placeholder),
+            onNameSave = { name -> editor.renameRow(block.id, row.noteId, name) },
+            onDone = {
+                editor.finishTyping()
+                closeLayerAnd { closeMenuAnd { } }
+            }
+        )
+    }
+}
+
+/** Shows the icon picker for a row: a menu where the row's menu opened on desktop and a bottom sheet on phones, without uploads. */
+@Composable
+private fun DatabaseRowIconPicker(expanded: Boolean, currentIcon: String?, onDismiss: () -> Unit, onIconChange: (String?) -> Unit) {
+    if (isDesktopPlatform) {
+        EmberrDesktopMenu(expanded = expanded, onDismissRequest = onDismiss) {
+            DesktopIconMenuContentWithoutUploads(currentIcon = currentIcon, onIconChange = onIconChange, onDismiss = onDismiss)
+        }
+    } else {
+        PhoneIconSheetWithoutUploads(expanded = expanded, currentIcon = currentIcon, onDismiss = onDismiss, onIconChange = onIconChange)
+    }
+}
+
+/** Returns a phrase like "Last edited" over "Dec 2, 2026 at 3:04 PM" on the next line for [timeMillis], in the device's time zone and clock style. */
+@Composable
+private fun rowTimeText(phrase: StringResource, timeMillis: Long): String {
+    val dateTime = Instant.fromEpochMilliseconds(timeMillis).toLocalDateTime(TimeZone.currentSystemDefault())
+    val dateText = formatDate(dateTime.date, DateTextStyle.SHORT_MONTH_DAY_YEAR)
+    val timeText = formatTimeOfDay(dateTime.hour, dateTime.minute, LocalUsesTwentyFourHourClock.current)
+    return stringResource(phrase, dateText, timeText)
+}

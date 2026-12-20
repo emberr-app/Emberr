@@ -16,6 +16,7 @@ import com.emberr.presentation.shared.components.menus.EmberrTextContextMenu
 import kotlinx.datetime.DayOfWeek
 
 private const val TEXT_SELECTION_BACKGROUND_ALPHA = 0.4f
+const val SELECTED_ROW_TINT_ALPHA = 0.11f
 
 // Base color palette
 

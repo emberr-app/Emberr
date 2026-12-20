@@ -1,4 +1,4 @@
-// Translated names for database option values: view types, filters, dates, Timeline zooms, calculations and card sizes, and the row count.
+// Translated names for database option values: view types, filters, dates, Timeline zooms, calculations, card sizes and card previews, and the row count.
 package com.emberr.presentation.shared.editor.blockViews.database
 
 import androidx.compose.runtime.Composable
@@ -6,6 +6,7 @@ import com.emberr.domain.database.TimelineZoom
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
 import com.emberr.domain.model.DatabaseCalculationGroup
+import com.emberr.domain.model.DatabaseCardPreview
 import com.emberr.domain.model.DatabaseCardSize
 import com.emberr.domain.model.DatabaseColorRuleTarget
 import com.emberr.domain.model.DatabaseColumnTarget
@@ -47,6 +48,9 @@ import emberr.shared.generated.resources.database_calculation_short_unique
 import emberr.shared.generated.resources.database_calculation_short_values
 import emberr.shared.generated.resources.database_calculation_sum
 import emberr.shared.generated.resources.database_calculation_unchecked
+import emberr.shared.generated.resources.database_card_preview_cover_image
+import emberr.shared.generated.resources.database_card_preview_first_image
+import emberr.shared.generated.resources.database_card_preview_none
 import emberr.shared.generated.resources.database_card_size_large
 import emberr.shared.generated.resources.database_card_size_medium
 import emberr.shared.generated.resources.database_card_size_small
@@ -204,6 +208,16 @@ fun DatabaseCardSize.displayName(): String = stringResource(
         DatabaseCardSize.SMALL -> Res.string.database_card_size_small
         DatabaseCardSize.MEDIUM -> Res.string.database_card_size_medium
         DatabaseCardSize.LARGE -> Res.string.database_card_size_large
+    }
+)
+
+/** Returns the translated name of a card preview: first image, cover image or none. */
+@Composable
+fun DatabaseCardPreview.displayName(): String = stringResource(
+    when (this) {
+        DatabaseCardPreview.FIRST_IMAGE -> Res.string.database_card_preview_first_image
+        DatabaseCardPreview.COVER_IMAGE -> Res.string.database_card_preview_cover_image
+        DatabaseCardPreview.NONE -> Res.string.database_card_preview_none
     }
 )
 

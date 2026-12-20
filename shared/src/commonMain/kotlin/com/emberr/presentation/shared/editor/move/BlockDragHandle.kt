@@ -1,3 +1,4 @@
+// The + and drag handle in the gutter beside a block on desktop, which add a block next to it or drag it to a new place.
 package com.emberr.presentation.shared.editor.move
 
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -54,20 +55,22 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.compose.resources.stringResource
 
 val DesktopDragHandleGutter = 44.dp
-private val BlockDragHandleWidth = 24.dp
+internal val BlockDragHandleWidth = 24.dp
 internal val AddBlockButtonWidth = 24.dp
 private val AddIconEmptyEdgeWidth = 6.dp
-private val BlockDragHandleHeight = 24.dp
-private val BlockDragHandleGapBeforeContent = 4.dp
+internal val BlockDragHandleHeight = 24.dp
+internal val BlockDragHandleGapBeforeContent = 4.dp
 internal val VisibleGutterButtonsWidth =
     AddBlockButtonWidth - AddIconEmptyEdgeWidth + BlockDragHandleWidth + BlockDragHandleGapBeforeContent
-private val BlockDragHandleIconSize = 22.dp
+internal val BlockDragHandleIconSize = 22.dp
 private const val TypingPauseBeforeHandleShowsMillis = 1000L
 private const val DragHandleIconAlpha = 0.4f
 
+/** Returns the faint color of the gutter's + and drag handle icons. */
 @Composable
 internal fun dragHandleIconColor(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = DragHandleIconAlpha)
 
+/** Hides the gutter buttons while keys are pressed and shows them again after a short typing pause. */
 @Composable
 fun Modifier.hidesDragHandleWhileTyping(state: BlockDragState): Modifier {
     val keyPresses = remember { Channel<Unit>(Channel.CONFLATED) }
@@ -86,11 +89,13 @@ fun Modifier.hidesDragHandleWhileTyping(state: BlockDragState): Modifier {
     }
 }
 
+/** Places the gutter buttons just before [contentStart], centred on the first line that starts [firstLineTop] down. */
 fun Modifier.inBlockGutter(contentStart: Dp, firstLineTop: Dp, firstLineHeight: Dp?): Modifier = offset(
     x = contentStart - BlockDragHandleWidth - BlockDragHandleGapBeforeContent - AddBlockButtonWidth,
     y = firstLineTop + ((firstLineHeight ?: BlockDragHandleHeight) - BlockDragHandleHeight) / 2
 )
 
+/** Shows the + that adds a block below on click, or above on Shift-click. */
 @Composable
 fun AddBlockButton(
     blockId: String,
@@ -144,6 +149,7 @@ fun AddBlockButton(
     }
 }
 
+/** Shows the handle that drags the block, or the selected blocks, and opens the block menu on click or right-click. */
 @Composable
 fun BlockDragHandle(
     blockId: String,

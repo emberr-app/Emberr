@@ -91,8 +91,8 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseActions
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseAddRowButton
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBoardGroupLabel
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardDimensions
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseCardShape
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseCardDimensions
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseCardShape
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDropIndicator
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenu
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuButtons
@@ -100,14 +100,17 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuCon
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuLayer
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuOption
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
-import com.emberr.presentation.shared.editor.blockViews.database.DatabaseRowCard
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowCard
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowSelection
+import com.emberr.presentation.shared.editor.blockViews.database.DatabaseSidePadding
+import com.emberr.presentation.shared.editor.blockViews.database.rows.rememberDatabaseRowMenuState
 import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemShadowElevation
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemSourceAlpha
 import com.emberr.presentation.shared.editor.blockViews.database.DraggedItemZIndex
 import com.emberr.presentation.shared.editor.blockViews.database.DropIndicatorThickness
 import com.emberr.presentation.shared.editor.blockViews.database.ForgetPendingDropWhenSaved
-import com.emberr.presentation.shared.editor.blockViews.database.dimensions
+import com.emberr.presentation.shared.editor.blockViews.database.rows.dimensions
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import com.emberr.presentation.shared.editor.blockViews.database.draggedSourceAlpha
 import com.emberr.presentation.shared.editor.blockViews.database.labelText
@@ -115,6 +118,7 @@ import com.emberr.presentation.shared.editor.blockViews.database.openActionsMenu
 import com.emberr.presentation.shared.editor.blockViews.database.rememberGroupCalculationLabel
 import com.emberr.presentation.shared.editor.blockViews.database.rememberRowGroups
 import com.emberr.presentation.shared.editor.blockViews.database.rememberVerticalDragAutoScroll
+import com.emberr.presentation.shared.editor.blockViews.database.rows.slidesToNewPlace
 import com.emberr.presentation.shared.editor.blockViews.database.verticalDragAutoScroll
 import com.emberr.presentation.shared.editor.blockViews.property.PropertyTagColorChoices
 import com.emberr.presentation.shared.editor.blockViews.property.rememberPropertyTagColor
@@ -197,7 +201,7 @@ private data class CardDropSpot(
     val lastOtherRowId: String?
 )
 
-/** Shows the rows as cards in one column per group, which can be dragged between groups and reordered. */
+/** Shows the rows as cards in one column per group, which can be dragged between groups and reordered; the columns scroll sideways to the block's edges and rest in line with its title. */
 @Composable
 internal fun DatabaseBoard(
     block: DatabaseBlock,
@@ -207,6 +211,7 @@ internal fun DatabaseBoard(
     inSelectionMode: Boolean,
     isLocked: Boolean,
     editor: DatabaseBlockEditor,
+    rowSelection: DatabaseRowSelection,
     onOpenRow: (String) -> Unit,
     runAfterKeyboardCloses: (() -> Unit) -> Unit,
     modifier: Modifier = Modifier
@@ -219,7 +224,7 @@ internal fun DatabaseBoard(
             text = stringResource(Res.string.database_board_needs_group_column),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.outline,
-            modifier = modifier.padding(vertical = MissingGroupColumnVerticalPadding)
+            modifier = modifier.padding(horizontal = DatabaseSidePadding, vertical = MissingGroupColumnVerticalPadding)
         )
         return
     }
@@ -255,6 +260,7 @@ internal fun DatabaseBoard(
     val latestGroups by rememberUpdatedState(groups)
     val latestShownOptionGroups by rememberUpdatedState(shownOptionGroups)
     val latestOrderedRows by rememberUpdatedState(orderedRows)
+    val orderedRowIds = remember(orderedRows) { orderedRows.map { it.noteId } }
     val latestView by rememberUpdatedState(view)
     val latestGroupColumn by rememberUpdatedState(groupColumn)
     val latestTagPoolKey by rememberUpdatedState(tagPoolKey)
@@ -381,7 +387,7 @@ internal fun DatabaseBoard(
     ) {
         Column {
             Row(
-                modifier = Modifier.paperGrainIgnoresScrollInside().horizontalScroll(scrollState),
+                modifier = Modifier.paperGrainIgnoresScrollInside().horizontalScroll(scrollState).padding(horizontal = DatabaseSidePadding),
                 horizontalArrangement = Arrangement.spacedBy(BoardColumnGap),
                 verticalAlignment = Alignment.Top
             ) {
@@ -418,6 +424,8 @@ internal fun DatabaseBoard(
                                 canOpenCards = !inSelectionMode,
                                 dragState = dragState,
                                 editor = editor,
+                                shownRowIds = orderedRowIds,
+                                rowSelection = rowSelection,
                                 onOpenRow = onOpenRow,
                                 onDropCard = { dropDraggedCard() },
                                 onDropColumn = { dropDraggedColumn() },
@@ -453,7 +461,7 @@ internal fun DatabaseBoard(
             }
             EmberrHorizontalScrollbar(
                 scrollState = scrollState,
-                modifier = Modifier.fillMaxWidth().padding(start = BoardColumnPadding, end = BoardColumnPadding, top = ScrollbarTopPadding),
+                modifier = Modifier.fillMaxWidth().padding(start = DatabaseSidePadding, end = DatabaseSidePadding, top = ScrollbarTopPadding),
                 showsWhenScrollbarsAreOff = true
             )
         }
@@ -568,6 +576,8 @@ private fun DatabaseBoardColumn(
     canOpenCards: Boolean,
     dragState: BoardDragState,
     editor: DatabaseBlockEditor,
+    shownRowIds: List<String>,
+    rowSelection: DatabaseRowSelection,
     onOpenRow: (String) -> Unit,
     onDropCard: () -> Unit,
     onDropColumn: () -> Unit,
@@ -615,6 +625,9 @@ private fun DatabaseBoardColumn(
                     inSelectionMode = inSelectionMode,
                     canOpen = canOpenCards,
                     dragState = dragState,
+                    editor = editor,
+                    shownRowIds = shownRowIds,
+                    rowSelection = rowSelection,
                     onOpen = { editor.openRow(row.noteId, onOpenRow) },
                     onDrop = onDropCard
                 )
@@ -629,7 +642,7 @@ private fun DatabaseBoardColumn(
     }
 }
 
-/** Shows one draggable row card that slides when cards around it move and hides while its dropped copy glides onto it. */
+/** Shows one draggable row card with its three-dot menu, also opened when a phone long press ends without dragging, which slides when cards around it move and hides while its dropped copy glides onto it. */
 @Composable
 private fun DatabaseBoardCard(
     block: DatabaseBlock,
@@ -640,6 +653,9 @@ private fun DatabaseBoardCard(
     inSelectionMode: Boolean,
     canOpen: Boolean,
     dragState: BoardDragState,
+    editor: DatabaseBlockEditor,
+    shownRowIds: List<String>,
+    rowSelection: DatabaseRowSelection,
     onOpen: () -> Unit,
     onDrop: () -> Unit
 ) {
@@ -648,6 +664,7 @@ private fun DatabaseBoardCard(
     val boundsKey = cardBoundsKey(group.key, row.noteId)
     val isBeingDragged = dragState.draggedRowNoteId == row.noteId && dragState.draggedFromGroupKey == group.key
     val isSettling = dragState.glide.rowNoteId == row.noteId && dragState.landingCardKey == boundsKey
+    val rowMenuState = rememberDatabaseRowMenuState()
 
     // Forgets this card's place when it leaves the column, so a drop never lands next to a card that is gone.
     DisposableEffect(boundsKey) {
@@ -680,8 +697,13 @@ private fun DatabaseBoardCard(
             },
             onMove = { dragState.pointerInRoot = it },
             onDrop = { latestOnDrop() },
-            onCancel = { dragState.reset() }
-        )
+            onCancel = { dragState.reset() },
+            onLongPressWithoutDrag = if (canOpen && !rowSelection.isSelecting) ({ rowMenuState.showsMenu = true }) else null
+        ),
+        rowMenuEditor = editor,
+        shownRowIds = shownRowIds,
+        rowSelection = rowSelection,
+        rowMenuState = rowMenuState
     )
 }
 

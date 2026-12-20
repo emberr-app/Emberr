@@ -194,6 +194,7 @@ private fun DatabaseView.withPartFrom(other: DatabaseView, part: ViewPart): Data
         type = other.type,
         showsIcon = other.showsIcon,
         showsCoverImage = other.showsCoverImage,
+        cardPreview = other.cardPreview,
         cardSize = other.cardSize,
         freezesTitleColumn = other.freezesTitleColumn,
         wrapsCellText = other.wrapsCellText,

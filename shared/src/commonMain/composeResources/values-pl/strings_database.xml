@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Mały</string>
     <string name="database_card_size_medium">Średni</string>
     <string name="database_card_size_large">Duży</string>
+    <string name="database_card_preview">Podgląd karty</string>
+    <string name="database_card_preview_first_image">Pierwszy obraz</string>
+    <string name="database_card_preview_cover_image">Okładka</string>
+    <string name="database_card_preview_none">Brak</string>
+    <string name="database_rename_row">Zmień nazwę wiersza</string>
+    <string name="database_row_icon">Ikona</string>
+    <string name="database_move_to_trash">Przenieś do kosza</string>
+    <string name="database_last_edited_at">Ostatnia edycja\n%1$s, %2$s</string>
+    <string name="database_created_at">Utworzono\n%1$s, %2$s</string>
     <string name="database_calculation_group_count">Liczba</string>
     <string name="database_calculation_group_percent">Procent</string>
     <string name="database_calculation_group_more">Więcej opcji</string>
@@ -178,11 +187,12 @@
     <string name="database_insert_column_right">Wstaw kolumnę z prawej</string>
     <string name="database_move_row_up">Przenieś wiersz w górę</string>
     <string name="database_move_row_down">Przenieś wiersz w dół</string>
+    <string name="database_move_row">Przenieś wiersz</string>
+    <string name="database_add_row_shift_click_hint">**Shift+klik**, aby dodać wiersz powyżej</string>
     <string name="database_move_column_left">Przenieś kolumnę w lewo</string>
     <string name="database_move_column_right">Przenieś kolumnę w prawo</string>
     <string name="database_duplicate_row">Duplikuj wiersz</string>
     <string name="database_select_row">Zaznacz wiersz</string>
-    <string name="database_delete_row">Usuń wiersz</string>
     <string name="database_remove_column">Usuń kolumnę</string>
     <string name="database_add_property">Dodaj właściwość</string>
     <string name="database_filtered">Przefiltrowano</string>
@@ -274,7 +284,6 @@
     <string name="database_clear">Wyczyść</string>
     <string name="database_open_row">Otwórz wiersz</string>
     <string name="database_row_options">Opcje wiersza</string>
-    <string name="database_row">Wiersz</string>
     <string name="database_open">Otwórz</string>
     <string name="database_rename_view">Zmień nazwę widoku</string>
     <string name="database_rename">Zmień nazwę</string>

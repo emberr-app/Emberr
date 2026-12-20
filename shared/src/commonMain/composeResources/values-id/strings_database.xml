@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Kecil</string>
     <string name="database_card_size_medium">Sedang</string>
     <string name="database_card_size_large">Besar</string>
+    <string name="database_card_preview">Pratinjau kartu</string>
+    <string name="database_card_preview_first_image">Gambar pertama</string>
+    <string name="database_card_preview_cover_image">Gambar sampul</string>
+    <string name="database_card_preview_none">Tidak ada</string>
+    <string name="database_rename_row">Ganti nama baris</string>
+    <string name="database_row_icon">Ikon</string>
+    <string name="database_move_to_trash">Pindahkan ke Sampah</string>
+    <string name="database_last_edited_at">Terakhir diedit\n%1$s pukul %2$s</string>
+    <string name="database_created_at">Dibuat\n%1$s pukul %2$s</string>
     <string name="database_calculation_group_count">Hitung</string>
     <string name="database_calculation_group_percent">Persen</string>
     <string name="database_calculation_group_more">Opsi lainnya</string>
@@ -175,11 +184,12 @@
     <string name="database_insert_column_right">Sisipkan kolom di kanan</string>
     <string name="database_move_row_up">Pindahkan baris ke atas</string>
     <string name="database_move_row_down">Pindahkan baris ke bawah</string>
+    <string name="database_move_row">Pindahkan baris</string>
+    <string name="database_add_row_shift_click_hint">**Shift+klik** untuk menambah baris di atas</string>
     <string name="database_move_column_left">Pindahkan kolom ke kiri</string>
     <string name="database_move_column_right">Pindahkan kolom ke kanan</string>
     <string name="database_duplicate_row">Duplikat baris</string>
     <string name="database_select_row">Pilih baris</string>
-    <string name="database_delete_row">Hapus baris</string>
     <string name="database_remove_column">Hapus kolom</string>
     <string name="database_add_property">Tambah properti</string>
     <string name="database_filtered">Difilter</string>
@@ -253,7 +263,6 @@
     <string name="database_clear">Kosongkan</string>
     <string name="database_open_row">Buka baris</string>
     <string name="database_row_options">Opsi baris</string>
-    <string name="database_row">Baris</string>
     <string name="database_open">Buka</string>
     <string name="database_rename_view">Ganti nama tampilan</string>
     <string name="database_rename">Ganti nama</string>

@@ -46,6 +46,8 @@ import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenu
+import com.emberr.presentation.shared.editor.blockViews.database.rows.DatabaseRowMenuState
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewDesktopButtons
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewHeader
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseDateViewMenuButton
@@ -117,6 +119,17 @@ internal fun DatabaseTimeline(
     }
 
     val today = remember { todayInThisTimeZone() }
+    val rowIds = remember(rows) { rows.map { it.noteId } }
+    val rowMenu: @Composable (DatabaseRow, DatabaseRowMenuState) -> Unit = { row, menuState ->
+        DatabaseRowMenu(
+            block = block,
+            row = row,
+            editor = editor,
+            menuState = menuState,
+            shownRowIds = rowIds,
+            onOpen = { onOpenRow(row.noteId) }
+        )
+    }
     var zoom by remember(view.id) { mutableStateOf(if (isDesktopPlatform) TimelineZoom.MONTH else TimelineZoom.WEEK) }
     val scroll = remember(view.id) { TimelineScroll(today) }
     val rowsWithoutDate = remember(rows, dateColumn) { rows.withoutDateIn(dateColumn) }
@@ -146,11 +159,13 @@ internal fun DatabaseTimeline(
         }
         val shownDays = remember(shownDayIndices) { shownDayIndices.map { dayIndex -> scroll.dayAt(dayIndex) } }
         val hiddenLeftDayCount = ceil(viewportWidthPixels / dayWidthPixels).toInt()
+        val sidePaddingPixels = with(density) { DatabaseSidePadding.toPx() }
+        val sidePaddingDayCount = ceil(sidePaddingPixels / dayWidthPixels).toInt()
 
         /** Returns the day, counted from today, where the strip starts: a view's width of days before the first day in view. */
         fun firstStripDayIndex(): Int = shownDayIndices.first - hiddenLeftDayCount
 
-        val stripDayIndices = firstStripDayIndex()..shownDayIndices.last
+        val stripDayIndices = firstStripDayIndex()..(shownDayIndices.last + sidePaddingDayCount)
         val stripDays = remember(stripDayIndices) { stripDayIndices.map { dayIndex -> scroll.dayAt(dayIndex) } }
         val firstDay = shownDays.first()
         val lastDay = shownDays.last()
@@ -236,53 +251,52 @@ internal fun DatabaseTimeline(
         }
 
         Column(modifier = Modifier.fillMaxWidth().verticalDragAutoScroll(autoScroll)) {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DatabaseSidePadding)) {
-                DatabaseDateViewHeader(
-                    title = formatDate(middleDay, DateTextStyle.MONTH_YEAR),
-                    previousDescription = stringResource(timelinePreviousDescription(zoom)),
-                    nextDescription = stringResource(timelineNextDescription(zoom)),
-                    inSelectionMode = inSelectionMode,
-                    onPrevious = { glideTo(timelineDayMovedBy(middleDay, zoom, -1)) },
-                    onNext = { glideTo(timelineDayMovedBy(middleDay, zoom, 1)) },
-                    onToday = { glideTo(today) },
-                    modifier = Modifier.padding(bottom = TimelineHeaderBottomGap),
-                    endButtons = {
-                        if (isDesktopPlatform) {
-                            DatabaseDateViewDesktopButtons(
-                                block = block,
-                                view = view,
-                                editor = editor,
-                                dateColumn = dateColumn,
-                                rowsWithoutDate = rowsWithoutDate,
-                                inSelectionMode = inSelectionMode,
-                                onOpenRow = onOpenRow,
-                                runAfterKeyboardCloses = runAfterKeyboardCloses,
-                                besideDatePropertyButton = zoomButton
-                            )
-                        }
+            DatabaseDateViewHeader(
+                title = formatDate(middleDay, DateTextStyle.MONTH_YEAR),
+                previousDescription = stringResource(timelinePreviousDescription(zoom)),
+                nextDescription = stringResource(timelineNextDescription(zoom)),
+                inSelectionMode = inSelectionMode,
+                onPrevious = { glideTo(timelineDayMovedBy(middleDay, zoom, -1)) },
+                onNext = { glideTo(timelineDayMovedBy(middleDay, zoom, 1)) },
+                onToday = { glideTo(today) },
+                modifier = Modifier.padding(start = DatabaseSidePadding, end = DatabaseSidePadding, bottom = TimelineHeaderBottomGap),
+                endButtons = {
+                    if (isDesktopPlatform) {
+                        DatabaseDateViewDesktopButtons(
+                            block = block,
+                            view = view,
+                            editor = editor,
+                            dateColumn = dateColumn,
+                            rowsWithoutDate = rowsWithoutDate,
+                            inSelectionMode = inSelectionMode,
+                            onOpenRow = onOpenRow,
+                            runAfterKeyboardCloses = runAfterKeyboardCloses,
+                            besideDatePropertyButton = zoomButton
+                        )
                     }
-                )
-                DatabaseTimelineGrid(
-                    rows = shownRows,
-                    canReorder = canReorder,
-                    stripDays = stripDays,
-                    firstStripDayIndex = firstStripDayIndex(),
-                    dayWidth = dayWidth,
-                    trackOffsetPixels = { firstStripDayIndex() * dayWidthPixels - scroll.leftEdgePixels(dayWidthPixels, viewportWidthPixels) },
-                    scroll = scroll,
-                    zoom = zoom,
-                    today = today,
-                    showsIcon = view.showsIcon,
-                    canOpen = !inSelectionMode,
-                    canDrag = !blocksEdits,
-                    dragState = dragState,
-                    dateColumn = dateColumn,
-                    landingDaysOf = { row -> landingDaysOf(row) },
-                    onOpenRow = onOpenRow,
-                    onDrop = { dropDraggedBar() },
-                    onAddRowOn = { day -> addRowOn(day) }
-                )
-            }
+                }
+            )
+            DatabaseTimelineGrid(
+                rows = shownRows,
+                canReorder = canReorder,
+                stripDays = stripDays,
+                firstStripDayIndex = firstStripDayIndex(),
+                dayWidth = dayWidth,
+                trackOffsetPixels = { firstStripDayIndex() * dayWidthPixels - scroll.leftEdgePixels(dayWidthPixels, viewportWidthPixels) },
+                scroll = scroll,
+                zoom = zoom,
+                today = today,
+                showsIcon = view.showsIcon,
+                canOpen = !inSelectionMode,
+                canDrag = !blocksEdits,
+                dragState = dragState,
+                dateColumn = dateColumn,
+                landingDaysOf = { row -> landingDaysOf(row) },
+                onOpenRow = onOpenRow,
+                onDrop = { dropDraggedBar() },
+                onAddRowOn = { day -> addRowOn(day) },
+                rowMenu = rowMenu
+            )
             DatabaseNewRowLine(
                 showsNewButton = !blocksEdits,
                 rowCountCaption = rowCountCaption,

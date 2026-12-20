@@ -26,6 +26,7 @@ import com.emberr.data.local.room.entity.ImageBlockEntity
 import com.emberr.data.local.room.entity.MediaReferenceEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteKind
+import com.emberr.data.local.room.entity.NoteImagePath
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedNoteEntity
 import com.emberr.data.local.room.entity.TaskSource
@@ -1519,13 +1520,16 @@ class NoteRepositoryImpl(
             }
         }
 
+    /** Watches the rows of a database with their cells, times, cover, first image and the names of people they mention. */
     override fun observeDatabaseRows(databaseId: String): Flow<List<DatabaseRow>> =
         combine(
             noteDao.observeRowNotesInTable(databaseId),
             blockDao.observeLivePropertyBlocksOfRowsInTable(databaseId),
-            noteDao.observePeople(ACCOUNT_SPACE_ID)
-        ) { rowNotes, propertyBlockEntities, people ->
+            noteDao.observePeople(ACCOUNT_SPACE_ID),
+            imageBlockDao.observeImagesOfRowsInTable(databaseId)
+        ) { rowNotes, propertyBlockEntities, people, rowImages ->
             val personNamesById = people.personNamesById()
+            val firstImagePathByNoteId = rowImages.firstImagePathByNoteId()
             val blocksByRowNoteId = propertyBlockEntities.groupBy(
                 keySelector = { it.noteId },
                 valueTransform = { decodeStoredBlockOrNull(it.blockDataJson) }
@@ -1536,14 +1540,20 @@ class NoteRepositoryImpl(
                     title = rowNote.title,
                     createdAt = rowNote.createdAt,
                     blocks = blocksByRowNoteId[rowNote.noteId].orEmpty().filterNotNull(),
+                    lastEditedAt = rowNote.lastEditedAtForDisplay(),
                     icon = rowNote.icon,
                     coverImagePath = rowNote.coverImagePath,
+                    firstImagePath = firstImagePathByNoteId[rowNote.noteId],
                     personNamesById = personNamesById
                 )
             }
         }
             .distinctUntilChanged()
             .flowOn(Dispatchers.Default)
+
+    /** Returns each note's first image path, from images already listed note by note in the order they appear. */
+    private fun List<NoteImagePath>.firstImagePathByNoteId(): Map<String, String> =
+        distinctBy { it.noteId }.associate { it.noteId to it.localFilePath }
 
     override suspend fun createDatabaseRow(
         database: DatabaseBlock,
@@ -1661,6 +1671,17 @@ class NoteRepositoryImpl(
 
                 saveRowNoteKeepingItsBlocks(rowNote.copy(title = title, titleUpdatedAt = System.currentTimeMillis()))
                 DatabaseRowChange.Title(rowNoteId, before = rowNote.title, after = title)
+            }
+        }
+
+    /** Saves a new icon for a row's note, or removes it when [icon] is null. */
+    override suspend fun setDatabaseRowIcon(rowNoteId: String, icon: String?) =
+        withContext(Dispatchers.IO) {
+            SyncCoordinator.mutex.withLock {
+                val rowNote = noteDao.getNoteById(rowNoteId) ?: return@withLock
+                if (rowNote.icon == icon) return@withLock
+
+                saveRowNoteKeepingItsBlocks(rowNote.copy(icon = icon, iconUpdatedAt = System.currentTimeMillis()))
             }
         }
 

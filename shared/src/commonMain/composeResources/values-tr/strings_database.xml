@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Küçük</string>
     <string name="database_card_size_medium">Orta</string>
     <string name="database_card_size_large">Büyük</string>
+    <string name="database_card_preview">Kart önizlemesi</string>
+    <string name="database_card_preview_first_image">İlk görsel</string>
+    <string name="database_card_preview_cover_image">Kapak görseli</string>
+    <string name="database_card_preview_none">Yok</string>
+    <string name="database_rename_row">Satırı yeniden adlandır</string>
+    <string name="database_row_icon">Simge</string>
+    <string name="database_move_to_trash">Çöp Kutusuna taşı</string>
+    <string name="database_last_edited_at">Son düzenleme\n%1$s %2$s</string>
+    <string name="database_created_at">Oluşturulma\n%1$s %2$s</string>
     <string name="database_calculation_group_count">Sayı</string>
     <string name="database_calculation_group_percent">Yüzde</string>
     <string name="database_calculation_group_more">Diğer seçenekler</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">Sağa sütun ekle</string>
     <string name="database_move_row_up">Satırı yukarı taşı</string>
     <string name="database_move_row_down">Satırı aşağı taşı</string>
+    <string name="database_move_row">Satırı taşı</string>
+    <string name="database_add_row_shift_click_hint">Üste satır eklemek için **Shift ile tıklayın**</string>
     <string name="database_move_column_left">Sütunu sola taşı</string>
     <string name="database_move_column_right">Sütunu sağa taşı</string>
     <string name="database_duplicate_row">Satırı çoğalt</string>
     <string name="database_select_row">Satırı seç</string>
-    <string name="database_delete_row">Satırı sil</string>
     <string name="database_remove_column">Sütunu kaldır</string>
     <string name="database_add_property">Özellik ekle</string>
     <string name="database_filtered">Filtrelendi</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">Temizle</string>
     <string name="database_open_row">Satırı aç</string>
     <string name="database_row_options">Satır seçenekleri</string>
-    <string name="database_row">Satır</string>
     <string name="database_open">Aç</string>
     <string name="database_rename_view">Görünümü yeniden adlandır</string>
     <string name="database_rename">Yeniden adlandır</string>

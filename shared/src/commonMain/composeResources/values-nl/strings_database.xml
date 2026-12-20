@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Klein</string>
     <string name="database_card_size_medium">Middel</string>
     <string name="database_card_size_large">Groot</string>
+    <string name="database_card_preview">Kaartvoorbeeld</string>
+    <string name="database_card_preview_first_image">Eerste afbeelding</string>
+    <string name="database_card_preview_cover_image">Omslagafbeelding</string>
+    <string name="database_card_preview_none">Geen</string>
+    <string name="database_rename_row">Rij hernoemen</string>
+    <string name="database_row_icon">Pictogram</string>
+    <string name="database_move_to_trash">Naar prullenbak</string>
+    <string name="database_last_edited_at">Laatst bewerkt op\n%1$s om %2$s</string>
+    <string name="database_created_at">Gemaakt op\n%1$s om %2$s</string>
     <string name="database_calculation_group_count">Aantal</string>
     <string name="database_calculation_group_percent">Percentage</string>
     <string name="database_calculation_group_more">Meer opties</string>
@@ -176,11 +185,12 @@
     <string name="database_insert_column_right">Kolom rechts invoegen</string>
     <string name="database_move_row_up">Rij omhoog</string>
     <string name="database_move_row_down">Rij omlaag</string>
+    <string name="database_move_row">Rij verplaatsen</string>
+    <string name="database_add_row_shift_click_hint">**Shift-klik** om erboven een rij toe te voegen</string>
     <string name="database_move_column_left">Kolom naar links</string>
     <string name="database_move_column_right">Kolom naar rechts</string>
     <string name="database_duplicate_row">Rij dupliceren</string>
     <string name="database_select_row">Rij selecteren</string>
-    <string name="database_delete_row">Rij verwijderen</string>
     <string name="database_remove_column">Kolom verwijderen</string>
     <string name="database_add_property">Eigenschap toevoegen</string>
     <string name="database_filtered">Gefilterd</string>
@@ -260,7 +270,6 @@
     <string name="database_clear">Wissen</string>
     <string name="database_open_row">Rij openen</string>
     <string name="database_row_options">Rijopties</string>
-    <string name="database_row">Rij</string>
     <string name="database_open">Openen</string>
     <string name="database_rename_view">Naam van weergave wijzigen</string>
     <string name="database_rename">Naam wijzigen</string>

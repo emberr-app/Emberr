@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Маленький</string>
     <string name="database_card_size_medium">Средний</string>
     <string name="database_card_size_large">Большой</string>
+    <string name="database_card_preview">Предпросмотр карточек</string>
+    <string name="database_card_preview_first_image">Первое изображение</string>
+    <string name="database_card_preview_cover_image">Обложка</string>
+    <string name="database_card_preview_none">Нет</string>
+    <string name="database_rename_row">Переименовать строку</string>
+    <string name="database_row_icon">Значок</string>
+    <string name="database_move_to_trash">Переместить в корзину</string>
+    <string name="database_last_edited_at">Изменено\n%1$s в %2$s</string>
+    <string name="database_created_at">Создано\n%1$s в %2$s</string>
     <string name="database_calculation_group_count">Количество</string>
     <string name="database_calculation_group_percent">Процент</string>
     <string name="database_calculation_group_more">Другие варианты</string>
@@ -178,11 +187,12 @@
     <string name="database_insert_column_right">Вставить столбец справа</string>
     <string name="database_move_row_up">Переместить строку вверх</string>
     <string name="database_move_row_down">Переместить строку вниз</string>
+    <string name="database_move_row">Переместить строку</string>
+    <string name="database_add_row_shift_click_hint">**Нажмите с Shift**, чтобы добавить строку выше</string>
     <string name="database_move_column_left">Переместить столбец влево</string>
     <string name="database_move_column_right">Переместить столбец вправо</string>
     <string name="database_duplicate_row">Дублировать строку</string>
     <string name="database_select_row">Выбрать строку</string>
-    <string name="database_delete_row">Удалить строку</string>
     <string name="database_remove_column">Убрать столбец</string>
     <string name="database_add_property">Добавить свойство</string>
     <string name="database_filtered">С фильтром</string>
@@ -274,7 +284,6 @@
     <string name="database_clear">Очистить</string>
     <string name="database_open_row">Открыть строку</string>
     <string name="database_row_options">Параметры строки</string>
-    <string name="database_row">Строка</string>
     <string name="database_open">Открыть</string>
     <string name="database_rename_view">Переименовать представление</string>
     <string name="database_rename">Переименовать</string>

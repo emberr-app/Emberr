@@ -64,6 +64,15 @@
     <string name="database_card_size_small">Nhỏ</string>
     <string name="database_card_size_medium">Vừa</string>
     <string name="database_card_size_large">Lớn</string>
+    <string name="database_card_preview">Xem trước thẻ</string>
+    <string name="database_card_preview_first_image">Ảnh đầu tiên</string>
+    <string name="database_card_preview_cover_image">Ảnh bìa</string>
+    <string name="database_card_preview_none">Không</string>
+    <string name="database_rename_row">Đổi tên hàng</string>
+    <string name="database_row_icon">Biểu tượng</string>
+    <string name="database_move_to_trash">Chuyển vào thùng rác</string>
+    <string name="database_last_edited_at">Sửa lần cuối\n%2$s, %1$s</string>
+    <string name="database_created_at">Tạo lúc\n%2$s, %1$s</string>
     <string name="database_calculation_group_count">Đếm</string>
     <string name="database_calculation_group_percent">Phần trăm</string>
     <string name="database_calculation_group_more">Tùy chọn khác</string>
@@ -175,11 +184,12 @@
     <string name="database_insert_column_right">Chèn cột bên phải</string>
     <string name="database_move_row_up">Di chuyển hàng lên</string>
     <string name="database_move_row_down">Di chuyển hàng xuống</string>
+    <string name="database_move_row">Di chuyển hàng</string>
+    <string name="database_add_row_shift_click_hint">**Shift+nhấp** để thêm hàng phía trên</string>
     <string name="database_move_column_left">Di chuyển cột sang trái</string>
     <string name="database_move_column_right">Di chuyển cột sang phải</string>
     <string name="database_duplicate_row">Nhân bản hàng</string>
     <string name="database_select_row">Chọn hàng</string>
-    <string name="database_delete_row">Xóa hàng</string>
     <string name="database_remove_column">Xóa cột</string>
     <string name="database_add_property">Thêm thuộc tính</string>
     <string name="database_filtered">Đã lọc</string>
@@ -253,7 +263,6 @@
     <string name="database_clear">Xóa trắng</string>
     <string name="database_open_row">Mở hàng</string>
     <string name="database_row_options">Tùy chọn hàng</string>
-    <string name="database_row">Hàng</string>
     <string name="database_open">Mở</string>
     <string name="database_rename_view">Đổi tên chế độ xem</string>
     <string name="database_rename">Đổi tên</string>
