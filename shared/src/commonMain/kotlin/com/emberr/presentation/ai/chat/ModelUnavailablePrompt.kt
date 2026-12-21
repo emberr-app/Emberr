@@ -1,3 +1,4 @@
+// The AI chat prompt shown when no model is ready: download a local model or add an API key.
 package com.emberr.presentation.ai.chat
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,8 @@ import com.emberr.domain.ai.models.ModelDownloadProgress
 import com.emberr.presentation.ai.components.ModelOptionCard
 import com.emberr.presentation.ai.components.UnsupportedHardwareNotice
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.astroid
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_connect_cloud_provider
 import emberr.shared.generated.resources.ai_connect_cloud_provider_subtitle
 import emberr.shared.generated.resources.ai_download_stopped_tap_to_retry
@@ -35,6 +36,7 @@ import emberr.shared.generated.resources.ai_run_on_this_device
 import emberr.shared.generated.resources.ai_setting_up_your_ai
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the choice to download a local model or use an API key, with download progress while it runs. */
 @Composable
 internal fun ModelUnavailablePrompt(
     sidePadding: Dp,
@@ -53,7 +55,7 @@ internal fun ModelUnavailablePrompt(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            Icons.Default.AutoAwesome,
+            painterResource(Res.drawable.astroid),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
             modifier = Modifier.size(40.dp)

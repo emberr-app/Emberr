@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -67,6 +63,9 @@ import com.emberr.presentation.shared.rememberStableStatusBarsPadding
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.astroid
+import emberr.shared.generated.resources.history2
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_ask_emberr
 import emberr.shared.generated.resources.ai_chat_history
 import emberr.shared.generated.resources.common_back
@@ -292,7 +291,7 @@ private fun AiChatContent(
             titleLeadingIcon = if (isChatReady) {
                 {
                     Icon(
-                        Icons.Default.AutoAwesome,
+                        painterResource(Res.drawable.astroid),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -311,7 +310,7 @@ private fun AiChatContent(
                 if (isChatReady) {
                     Box {
                         TopBarIconButton(
-                            icon = rememberVectorPainter(Icons.Default.Menu),
+                            icon = painterResource(Res.drawable.history2),
                             contentDescription = stringResource(Res.string.ai_chat_history),
                             bgColor = Color.Transparent,
                             tint = MaterialTheme.colorScheme.primary,

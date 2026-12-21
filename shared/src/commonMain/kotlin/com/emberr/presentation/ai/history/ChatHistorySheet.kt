@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +30,8 @@ import com.emberr.presentation.shared.components.menus.desktopMenuTextPadding
 import com.emberr.presentation.shared.components.sheets.EmberrSearchSheetBody
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.plus
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_chat_history_title
 import emberr.shared.generated.resources.ai_new_chat
 import emberr.shared.generated.resources.ai_no_chats_match
@@ -119,7 +119,7 @@ internal fun ChatHistoryMenuContent(
 
         val newChatIcon = @Composable {
             Icon(
-                Icons.Default.Add,
+                painterResource(Res.drawable.plus),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(20.dp)

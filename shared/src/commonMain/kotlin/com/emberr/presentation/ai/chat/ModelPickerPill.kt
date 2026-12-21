@@ -12,13 +12,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,10 +45,18 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.chevron_down
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_choose_ai_model
 import emberr.shared.generated.resources.ai_model_local
 import emberr.shared.generated.resources.ai_model_unavailable
 import org.jetbrains.compose.resources.stringResource
+
+private val PillStartPadding = 14.dp
+private val PillEndPadding = 7.dp
+private val PillChevronGap = 10.dp
+private val PillChevronDrop = 2.dp
+private val PillChevronSize = 16.dp
 
 /** Shows the model that answers and opens a menu to switch to another installed local model or external provider. */
 @Composable
@@ -111,9 +118,9 @@ internal fun ModelPickerPill(viewModel: RagViewModel) {
                 .clickable { showPicker = true }
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.padding(start = PillStartPadding, end = PillEndPadding, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(PillChevronGap)
             ) {
                 Text(
                     text = label,
@@ -124,10 +131,10 @@ internal fun ModelPickerPill(viewModel: RagViewModel) {
                     modifier = Modifier.widthIn(max = 110.dp)
                 )
                 Icon(
-                    Icons.Default.ArrowDropDown,
+                    painterResource(Res.drawable.chevron_down),
                     contentDescription = stringResource(Res.string.ai_choose_ai_model),
                     tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.offset(y = PillChevronDrop).size(PillChevronSize)
                 )
             }
         }

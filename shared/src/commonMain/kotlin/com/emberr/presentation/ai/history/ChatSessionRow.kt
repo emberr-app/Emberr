@@ -17,10 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -48,6 +44,10 @@ import com.emberr.presentation.shared.components.sheets.NameBottomSheet
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.text.shownChatTitle
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.ellipsis
+import emberr.shared.generated.resources.pen
+import emberr.shared.generated.resources.trash
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_chat_name
 import emberr.shared.generated.resources.ai_chat_options
 import emberr.shared.generated.resources.ai_delete_this_chat
@@ -85,7 +85,7 @@ internal fun ChatSessionRow(
         ) {
             IconTooltip(text = stringResource(Res.string.ai_chat_options)) {
                 Icon(
-                    Icons.Default.MoreVert,
+                    painterResource(Res.drawable.ellipsis),
                     contentDescription = stringResource(Res.string.ai_chat_options),
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier
@@ -220,7 +220,7 @@ private fun ChatSessionOptionsMenu(
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismiss) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.ai_rename),
-            icon = { Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(painterResource(Res.drawable.pen), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
             onClick = {
                 onDismiss()
                 onRenameClick()
@@ -228,7 +228,7 @@ private fun ChatSessionOptionsMenu(
         )
         EmberrMobileMenuOption(
             label = stringResource(Res.string.common_delete),
-            icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp)) },
+            icon = { Icon(painterResource(Res.drawable.trash), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp)) },
             labelColor = MaterialTheme.colorScheme.error,
             onClick = {
                 onDismiss()

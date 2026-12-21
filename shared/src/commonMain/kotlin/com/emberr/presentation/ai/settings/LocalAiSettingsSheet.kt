@@ -1,3 +1,4 @@
+// The local AI settings sheet: downloading, uploading, choosing and removing on-device models, and the context length.
 package com.emberr.presentation.ai.settings
 
 import androidx.compose.foundation.clickable
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +42,9 @@ import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.trash
+import emberr.shared.generated.resources.undo_circle
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_context_length
 import emberr.shared.generated.resources.ai_context_length_hint
 import emberr.shared.generated.resources.ai_copying_model_file
@@ -71,6 +72,7 @@ import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_close
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the on-device model settings in a sheet, loading the installed models each time it opens. */
 @Composable
 internal fun LocalAiSettingsSheet(
     expanded: Boolean,
@@ -253,7 +255,7 @@ internal fun LocalAiSettingsSheet(
                                 Spacer(Modifier.width(6.dp))
                                 IconTooltip(text = stringResource(Res.string.ai_restore_model)) {
                                     Icon(
-                                        Icons.Default.Restore,
+                                        painterResource(Res.drawable.undo_circle),
                                         contentDescription = stringResource(Res.string.ai_restore_model),
                                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                         modifier = Modifier
@@ -266,7 +268,7 @@ internal fun LocalAiSettingsSheet(
                                 Spacer(Modifier.width(6.dp))
                                 IconTooltip(text = stringResource(Res.string.ai_delete_model)) {
                                     Icon(
-                                        Icons.Default.Delete,
+                                        painterResource(Res.drawable.trash),
                                         contentDescription = stringResource(Res.string.ai_delete_model),
                                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                         modifier = Modifier
