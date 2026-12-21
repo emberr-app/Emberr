@@ -1,3 +1,4 @@
+// Desktop submenus: a row that opens its own menu beside the parent menu on hover or click, and where that menu is placed.
 package com.emberr.presentation.shared.components.menus
 
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ private val DefaultSubmenuWidthEstimate = 280.dp
 private const val SubmenuSwitchDelayMillis = 100L
 private const val SubmenuCloseDelayMillis = 250L
 
+/** Tracks which row of one desktop menu is hovered and which row's submenu is open. */
 internal class DesktopSubmenuCoordinator {
     private val rowBoundsInWindow = mutableMapOf<Any, Rect>()
     var menuCoordinates: LayoutCoordinates? = null
@@ -52,6 +54,12 @@ internal class DesktopSubmenuCoordinator {
 
     fun close(rowId: Any) {
         if (openRowId == rowId) openRowId = null
+    }
+
+    /** Closes the open submenu and forgets the hovered row, so the submenu fades out together with a closing parent menu. */
+    fun closeOpenSubmenu() {
+        hoveredRowId = null
+        openRowId = null
     }
 
     fun reset() {

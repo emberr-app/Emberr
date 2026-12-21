@@ -69,6 +69,7 @@ fun EmberrDesktopMenu(
     val submenuPlacement = LocalDesktopSubmenuPlacement.current
     val latestSubmenuPlacement by rememberUpdatedState(submenuPlacement)
     val submenuCoordinator = remember { DesktopSubmenuCoordinator() }
+    val latestExpanded by rememberUpdatedState(expanded)
     val density = LocalDensity.current
     var measuredMenuWidth by remember { mutableStateOf<Dp?>(null) }
     val placementModifier = if (atTapPlacement == null) {
@@ -85,6 +86,7 @@ fun EmberrDesktopMenu(
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (!latestExpanded) continue
                     when (event.type) {
                         PointerEventType.Move, PointerEventType.Enter -> {
                             latestSubmenuPlacement?.onPointerInside?.invoke()
@@ -102,6 +104,10 @@ fun EmberrDesktopMenu(
     }
     val menuProperties = submenuPlacement?.properties ?: properties
     val dialogWindowTitleBar = LocalDialogWindowTitleBar.current
+    // Closes the open submenu as soon as this menu starts closing, so both fade out together.
+    LaunchedEffect(expanded) {
+        if (!expanded) submenuCoordinator.closeOpenSubmenu()
+    }
     val menuContent: @Composable ColumnScope.() -> Unit = {
         if (menuProperties.focusable) dialogWindowTitleBar?.invoke()
         DisposableEffect(submenuCoordinator) {
