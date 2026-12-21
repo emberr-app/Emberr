@@ -29,12 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
@@ -72,9 +67,11 @@ private val TREE_ICON_SIZE          = 24.dp
 private val TREE_INSERT_LINE_HEIGHT = 2.dp
 private val TREE_ROW_INNER_PADDING  = 8.dp
 private val TREE_GUIDE_COLUMN_START = 12.dp
-private val TREE_GUIDE_WIDTH        = 1.5.dp
-private val TREE_GUIDE_END_GAP      = 3.dp
-private val TREE_GUIDE_CORNER       = 6.dp
+private val TREE_GUIDE_LINE_SIZES   = TreeGuideLineSizes(
+    indentStep = TREE_INDENT_STEP,
+    guideColumnStart = TREE_GUIDE_COLUMN_START,
+    rowContentStart = 0.dp
+)
 
 private val TreeColorSpec   = tween<Color>(durationMillis = 180, easing = FastOutSlowInEasing)
 private val TreeFloatSpec   = tween<Float>(durationMillis = 160, easing = FastOutSlowInEasing)
@@ -85,6 +82,7 @@ fun MobileTreeFolderRow(
     folder: FolderEntity,
     level: Int,
     guideLines: TreeGuideLines = ROOT_TREE_GUIDE_LINES,
+    rowPositions: TreeRowPositions? = null,
     isExpanded: Boolean,
     isSelected: Boolean,
     noteCount: Int,
@@ -100,8 +98,10 @@ fun MobileTreeFolderRow(
     val isIntoTarget = dragState.isIntoTarget(rowKey)
 
     MobileTreeRowFrame(
+        rowKey = rowKey,
         level = level,
         guideLines = guideLines,
+        rowPositions = rowPositions,
         isDragged = dragState.isDragged(rowKey),
         isSelected = isSelected,
         isIntoTarget = isIntoTarget,
@@ -162,6 +162,7 @@ fun MobileTreeNoteRow(
     note: NoteMetadataEntity,
     level: Int,
     guideLines: TreeGuideLines = ROOT_TREE_GUIDE_LINES,
+    rowPositions: TreeRowPositions? = null,
     isSelected: Boolean,
     dragState: MobileTreeDragState,
     modifier: Modifier = Modifier
@@ -169,8 +170,10 @@ fun MobileTreeNoteRow(
     val rowKey = HomeItemKey.forNote(note.noteId)
 
     MobileTreeRowFrame(
+        rowKey = rowKey,
         level = level,
         guideLines = guideLines,
+        rowPositions = rowPositions,
         isDragged = dragState.isDragged(rowKey),
         isSelected = isSelected,
         isIntoTarget = false,
@@ -213,10 +216,13 @@ fun MobileTreeNoteRow(
     }
 }
 
+/** Lays out a phone tree row's indent, guide lines, selection and drop highlights around its content. */
 @Composable
 private fun MobileTreeRowFrame(
+    rowKey: String,
     level: Int,
     guideLines: TreeGuideLines,
+    rowPositions: TreeRowPositions?,
     isDragged: Boolean,
     isSelected: Boolean,
     isIntoTarget: Boolean,
@@ -239,12 +245,14 @@ private fun MobileTreeRowFrame(
     val afterAlpha by animateFloatAsState(if (isInsertAfter) 1f else 0f, TreeFloatSpec, label = "tree_row_insert_after")
     val contentAlpha by animateFloatAsState(if (isDragged) 0f else 1f, TreeFloatSpec, label = "tree_row_content")
     val guideColor = MaterialTheme.colorScheme.outline
+    val gapAbove by rememberTreeRowGapAbove(rowPositions, rowKey, guideLines.hangsFromKey)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .recordTreeRowPosition(rowPositions, rowKey)
             .graphicsLayer { alpha = contentAlpha }
-            .drawBehind { drawTreeGuideLines(level, guideLines, guideColor) }
+            .drawBehind { drawTreeGuideLines(level, guideLines, gapAbove, TREE_GUIDE_LINE_SIZES, guideColor) }
     ) {
         if (beforeAlpha > 0f) {
             MobileTreeInsertLine(
@@ -281,50 +289,6 @@ private fun MobileTreeRowFrame(
             )
         }
     }
-}
-
-private fun DrawScope.drawTreeGuideLines(level: Int, guideLines: TreeGuideLines, color: Color) {
-    if (level == 0) return
-
-    val indentStep = TREE_INDENT_STEP.toPx()
-    val guideColumnStart = TREE_GUIDE_COLUMN_START.toPx()
-    val lineWidth = TREE_GUIDE_WIDTH.toPx()
-
-    guideLines.ancestorVerticalLines.forEachIndexed { depth, isVisible ->
-        if (!isVisible) return@forEachIndexed
-        val x = depth * indentStep + guideColumnStart
-        drawLine(
-            color = color,
-            start = Offset(x, 0f),
-            end = Offset(x, size.height),
-            strokeWidth = lineWidth,
-            cap = StrokeCap.Round
-        )
-    }
-
-    val elbowX = (level - 1) * indentStep + guideColumnStart
-    val middleY = size.height / 2f
-    val rowBackgroundStartX = level * indentStep - TREE_GUIDE_END_GAP.toPx()
-    val cornerRadius = minOf(TREE_GUIDE_CORNER.toPx(), middleY, rowBackgroundStartX - elbowX)
-
-    if (!guideLines.isLastChildOfParent) {
-        drawLine(
-            color = color,
-            start = Offset(elbowX, 0f),
-            end = Offset(elbowX, size.height),
-            strokeWidth = lineWidth,
-            cap = StrokeCap.Round
-        )
-    }
-
-    val elbowStartY = if (guideLines.isLastChildOfParent) 0f else middleY - cornerRadius
-    val elbow = Path().apply {
-        moveTo(elbowX, elbowStartY)
-        lineTo(elbowX, middleY - cornerRadius)
-        quadraticTo(elbowX, middleY, elbowX + cornerRadius, middleY)
-        lineTo(rowBackgroundStartX, middleY)
-    }
-    drawPath(path = elbow, color = color, style = Stroke(width = lineWidth, cap = StrokeCap.Round))
 }
 
 @Composable

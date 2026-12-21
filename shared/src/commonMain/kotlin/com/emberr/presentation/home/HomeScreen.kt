@@ -342,6 +342,7 @@ fun HomeScreen(
     }
 
     val treeGuideLines = remember(treeRows) { treeRows.buildTreeGuideLines() }
+    val treeRowPositions = remember { TreeRowPositions() }
 
     val favListState = rememberLazyListState()
     val topEdgeFadeAlpha by remember {
@@ -683,7 +684,7 @@ fun HomeScreen(
                         item(span = StaggeredGridItemSpan.FullLine, key = "home_notes_header") {
                             val hasContentAboveNotes = visibleOverviewSections.isNotEmpty() || favoriteNotes.isNotEmpty()
                             Row(modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = rowPlacementSpec).fillMaxWidth().padding(start = SECTION_HEADER_START_PADDING, end = HORIZONTAL_PADDING, top = if (hasContentAboveNotes) 26.dp else 0.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                Row(modifier = Modifier.clip(RoundedCornerShape(4.dp)).noRippleClickable { viewModel.toggleHomeSection(SyncConstants.HOME_SECTION_NOTES) }.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(modifier = Modifier.clip(RoundedCornerShape(4.dp)).noRippleClickable { viewModel.toggleNotesSection() }.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         stringResource(Res.string.home_notes),
                                         style = MaterialTheme.typography.labelSmall,
@@ -802,6 +803,7 @@ fun HomeScreen(
                                             folder = row.folder,
                                             level = row.level,
                                             guideLines = treeGuideLines.getOrElse(index) { ROOT_TREE_GUIDE_LINES },
+                                            rowPositions = treeRowPositions,
                                             isExpanded = expandedFolderIds.contains(row.folder.folderId),
                                             isSelected = selectedFolderIds.contains(row.folder.folderId),
                                             noteCount = noteCountsByFolder[row.folder.folderId] ?: 0,
@@ -821,6 +823,7 @@ fun HomeScreen(
                                         note = row.note,
                                         level = row.level,
                                         guideLines = treeGuideLines.getOrElse(index) { ROOT_TREE_GUIDE_LINES },
+                                        rowPositions = treeRowPositions,
                                         isSelected = selectedNoteIds.contains(row.note.noteId),
                                         dragState = treeDragState
                                     )

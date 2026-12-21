@@ -53,6 +53,7 @@ import com.emberr.presentation.home.ROOT_TREE_GUIDE_LINES
 import com.emberr.presentation.home.TreeRowFadeInSpec
 import com.emberr.presentation.home.TreeRowFadeOutSpec
 import com.emberr.presentation.home.TreeRowPlacementSpec
+import com.emberr.presentation.home.TreeRowPositions
 import com.emberr.presentation.home.TreeSelectionMenu
 import com.emberr.presentation.home.buildTreeGuideLines
 import com.emberr.presentation.home.flattenFolderTree
@@ -251,6 +252,7 @@ internal fun DesktopSidebarPanel(
     }
 
     val treeGuideLines = remember(treeRows) { treeRows.buildTreeGuideLines() }
+    val treeRowPositions = remember { TreeRowPositions() }
 
     val favoriteNoteIds = remember(favoriteNotes) { favoriteNotes.map { it.noteId }.toSet() }
 
@@ -624,7 +626,10 @@ internal fun DesktopSidebarPanel(
                             item(key = "sb_notes_header") {
                                 SidebarSectionHeader(
                                     title = stringResource(Res.string.home_notes), isExpanded = isNotesExpanded,
-                                    onToggle = { isNotesExpanded = !isNotesExpanded },
+                                    onToggle = {
+                                        if (isNotesExpanded) homeViewModel.closeAllFolders()
+                                        isNotesExpanded = !isNotesExpanded
+                                    },
                                     modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = TreeRowPlacementSpec),
                                     trailing = {
                                         Box {
@@ -735,6 +740,7 @@ internal fun DesktopSidebarPanel(
                                             folder = row.folder,
                                             level = row.level,
                                             guideLines = treeGuideLines.getOrElse(index) { ROOT_TREE_GUIDE_LINES },
+                                            rowPositions = treeRowPositions,
                                             isExpanded = expandedFolderIds.contains(row.folder.folderId),
                                             isSelected = selectedFolderIds.contains(row.folder.folderId),
                                             dragState = dragState,
@@ -781,6 +787,7 @@ internal fun DesktopSidebarPanel(
                                             note = row.note,
                                             level = row.level,
                                             guideLines = treeGuideLines.getOrElse(index) { ROOT_TREE_GUIDE_LINES },
+                                            rowPositions = treeRowPositions,
                                             isActive = splitState.isShowing(DetailPane.Note(row.note.noteId)),
                                             isSelected = selectedNoteIds.contains(row.note.noteId),
                                             dragState = dragState,

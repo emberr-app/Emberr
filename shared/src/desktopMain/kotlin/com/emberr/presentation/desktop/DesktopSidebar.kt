@@ -32,10 +32,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -71,8 +67,13 @@ import com.emberr.presentation.home.DropInsertPosition
 import com.emberr.presentation.home.HomeItemKey
 import com.emberr.presentation.home.ROOT_TREE_GUIDE_LINES
 import com.emberr.presentation.home.SINGLE_ITEM_TREE_MENU
+import com.emberr.presentation.home.TreeGuideLineSizes
 import com.emberr.presentation.home.TreeGuideLines
+import com.emberr.presentation.home.TreeRowPositions
 import com.emberr.presentation.home.TreeSelectionMenu
+import com.emberr.presentation.home.drawTreeGuideLines
+import com.emberr.presentation.home.recordTreeRowPosition
+import com.emberr.presentation.home.rememberTreeRowGapAbove
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.components.visuals.AnimatedFolderIcon
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
@@ -149,9 +150,11 @@ internal val ROW_ICON_START      = SIDEBAR_BASE_START + ROW_INNER_PADDING + ROW_
 private val ROW_LABEL_GAP        = 10.dp
 private val ROW_SHAPE            = RoundedCornerShape(12.dp)
 private val GUIDE_COLUMN_START   = ROW_ICON_START + 4.dp
-private val GUIDE_WIDTH          = 1.5.dp
-private val GUIDE_END_GAP        = 3.dp
-private val GUIDE_CORNER         = 6.dp
+private val GUIDE_LINE_SIZES     = TreeGuideLineSizes(
+    indentStep = INDENT_STEP,
+    guideColumnStart = GUIDE_COLUMN_START,
+    rowContentStart = SIDEBAR_BASE_START
+)
 
 val SIDEBAR_ROW_HEIGHT = ROW_MIN_HEIGHT + ROW_VERTICAL_PADDING * 2
 
@@ -304,6 +307,7 @@ fun SidebarFolderRow(
     folder: FolderEntity,
     level: Int,
     guideLines: TreeGuideLines = ROOT_TREE_GUIDE_LINES,
+    rowPositions: TreeRowPositions? = null,
     isExpanded: Boolean,
     isSelected: Boolean,
     dragState: DesktopListDragState,
@@ -359,11 +363,13 @@ fun SidebarFolderRow(
     val shape = ROW_SHAPE
 
     val guideColor = MaterialTheme.colorScheme.outline
+    val gapAbove by rememberTreeRowGapAbove(rowPositions, rowId, guideLines.hangsFromKey)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind { drawSidebarGuideLines(level, guideLines, guideColor) }
+            .recordTreeRowPosition(rowPositions, rowId)
+            .drawBehind { drawTreeGuideLines(level, guideLines, gapAbove, GUIDE_LINE_SIZES, guideColor) }
     ) {
         // Insert line above row
         if (beforeAlpha > 0f) {
@@ -531,6 +537,7 @@ fun SidebarNoteRow(
     note: NoteMetadataEntity,
     level: Int,
     guideLines: TreeGuideLines = ROOT_TREE_GUIDE_LINES,
+    rowPositions: TreeRowPositions? = null,
     isActive: Boolean,
     isSelected: Boolean,
     dragState: DesktopListDragState,
@@ -591,11 +598,13 @@ fun SidebarNoteRow(
     val afterAlpha  by animateFloatAsState(if (isInsertAfter)  1f else 0f, tween(150, easing = FastOutSlowInEasing), label = "nafter_${note.noteId}")
 
     val guideColor = MaterialTheme.colorScheme.outline
+    val gapAbove by rememberTreeRowGapAbove(rowPositions, rowKey, guideLines.hangsFromKey)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind { drawSidebarGuideLines(level, guideLines, guideColor) }
+            .recordTreeRowPosition(rowPositions, rowKey)
+            .drawBehind { drawTreeGuideLines(level, guideLines, gapAbove, GUIDE_LINE_SIZES, guideColor) }
     ) {
         if (beforeAlpha > 0f) {
             Box(
@@ -762,50 +771,6 @@ fun SidebarNoteRow(
             )
         }
     }
-}
-
-private fun DrawScope.drawSidebarGuideLines(level: Int, guideLines: TreeGuideLines, color: Color) {
-    if (level == 0) return
-
-    val indentStep = INDENT_STEP.toPx()
-    val guideColumnStart = GUIDE_COLUMN_START.toPx()
-    val lineWidth = GUIDE_WIDTH.toPx()
-
-    guideLines.ancestorVerticalLines.forEachIndexed { depth, isVisible ->
-        if (!isVisible) return@forEachIndexed
-        val x = depth * indentStep + guideColumnStart
-        drawLine(
-            color = color,
-            start = Offset(x, 0f),
-            end = Offset(x, size.height),
-            strokeWidth = lineWidth,
-            cap = StrokeCap.Round
-        )
-    }
-
-    val elbowX = (level - 1) * indentStep + guideColumnStart
-    val middleY = size.height / 2f
-    val rowBackgroundStartX = level * indentStep + SIDEBAR_BASE_START.toPx() - GUIDE_END_GAP.toPx()
-    val cornerRadius = minOf(GUIDE_CORNER.toPx(), middleY, rowBackgroundStartX - elbowX)
-
-    if (!guideLines.isLastChildOfParent) {
-        drawLine(
-            color = color,
-            start = Offset(elbowX, 0f),
-            end = Offset(elbowX, size.height),
-            strokeWidth = lineWidth,
-            cap = StrokeCap.Round
-        )
-    }
-
-    val elbowStartY = if (guideLines.isLastChildOfParent) 0f else middleY - cornerRadius
-    val elbow = Path().apply {
-        moveTo(elbowX, elbowStartY)
-        lineTo(elbowX, middleY - cornerRadius)
-        quadraticTo(elbowX, middleY, elbowX + cornerRadius, middleY)
-        lineTo(rowBackgroundStartX, middleY)
-    }
-    drawPath(path = elbow, color = color, style = Stroke(width = lineWidth, cap = StrokeCap.Round))
 }
 
 @Composable

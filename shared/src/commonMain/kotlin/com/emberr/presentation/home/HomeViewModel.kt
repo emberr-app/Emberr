@@ -160,8 +160,29 @@ class HomeViewModel(
         }
     }
 
+    /** Opens a closed folder, or closes an open one together with every subfolder inside it. */
     fun toggleFolderExpansion(folderId: String) {
-        updateExpandedFolderIds { if (it.contains(folderId)) it - folderId else it + folderId }
+        updateExpandedFolderIds { expandedIds ->
+            if (expandedIds.contains(folderId)) withoutFolderAndSubfolders(expandedIds, folderId)
+            else expandedIds + folderId
+        }
+    }
+
+    /** Removes the folder and every folder inside it, at any depth, from the open folders. */
+    private fun withoutFolderAndSubfolders(expandedIds: Set<String>, folderId: String): Set<String> =
+        expandedIds.filterNot { expandedId -> isFolderDescendantOf(expandedId, folderId) }.toSet()
+
+    /** Closes every folder of the current space, so the notes tree opens again fully folded. */
+    fun closeAllFolders() {
+        val currentSpaceFolderIds = _allFolders.value.map { it.folderId }.toSet()
+        updateExpandedFolderIds { expandedIds -> expandedIds - currentSpaceFolderIds }
+    }
+
+    /** Opens or closes the phone's Notes section; closing it also closes every folder inside. */
+    fun toggleNotesSection() {
+        val isClosing = settingsManager.isHomeSectionExpanded(SyncConstants.HOME_SECTION_NOTES)
+        if (isClosing) closeAllFolders()
+        toggleHomeSection(SyncConstants.HOME_SECTION_NOTES)
     }
 
     private fun readStoredExpandedFolderIds(): Set<String> {
@@ -194,11 +215,14 @@ class HomeViewModel(
         else -> null
     }
 
+    /** Tells whether the candidate is the ancestor folder itself or sits anywhere inside it; stops on a parent loop from bad synced data. */
     private fun isFolderDescendantOf(candidateId: String?, ancestorId: String): Boolean {
-        var curr = candidateId
-        while (curr != null) {
-            if (curr == ancestorId) return true
-            curr = _allFolders.value.find { it.folderId == curr }?.parentFolderId
+        val visitedIds = mutableSetOf<String>()
+        var currentId = candidateId
+        while (currentId != null) {
+            if (currentId == ancestorId) return true
+            if (!visitedIds.add(currentId)) return false
+            currentId = _allFolders.value.find { it.folderId == currentId }?.parentFolderId
         }
         return false
     }
