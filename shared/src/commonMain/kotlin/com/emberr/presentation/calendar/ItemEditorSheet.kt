@@ -29,9 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalRippleConfiguration
@@ -138,6 +135,8 @@ import com.emberr.presentation.shared.components.buttons.PlainIconButton
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.minus
+import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.bell
 import emberr.shared.generated.resources.bell_off2
 import emberr.shared.generated.resources.calendar
@@ -874,7 +873,7 @@ private fun DetailsTogglePill(showsDetails: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = if (showsDetails) Icons.Default.Remove else Icons.Default.Add,
+            painter = painterResource(if (showsDetails) Res.drawable.minus else Res.drawable.plus),
             contentDescription = if (showsDetails) stringResource(Res.string.calendar_fewer_details) else stringResource(Res.string.calendar_add_details),
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             modifier = Modifier.size(14.dp)

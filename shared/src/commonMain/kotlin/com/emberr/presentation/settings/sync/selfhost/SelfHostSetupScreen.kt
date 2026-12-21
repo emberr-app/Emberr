@@ -1,3 +1,4 @@
+// The self-hosted WebDAV sync screen: the setup form, the connected dashboard with sync progress, and the passphrase cards.
 package com.emberr.presentation.settings.sync.selfhost
 
 import androidx.compose.foundation.background
@@ -22,11 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
@@ -145,6 +141,9 @@ import emberr.shared.generated.resources.selfhost_unlock_and_sync
 import emberr.shared.generated.resources.selfhost_unlock_prompt_description
 import emberr.shared.generated.resources.selfhost_unlock_prompt_title
 import emberr.shared.generated.resources.selfhost_username
+import emberr.shared.generated.resources.check
+import emberr.shared.generated.resources.circle_x
+import emberr.shared.generated.resources.triangle_alert
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.StringResource
@@ -329,6 +328,7 @@ private fun SetupForm(
     }
 }
 
+/** Shows the connected vault: sync status and progress, Sync now, the server address, the recovery passphrase and Disconnect. */
 @Composable
 private fun ConnectedDashboard(
     state: SelfHostConnectedState,
@@ -562,7 +562,7 @@ private fun ConnectedDashboard(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.LinkOff,
+                        painter = painterResource(Res.drawable.circle_x),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(20.dp)
@@ -725,6 +725,7 @@ private fun formatMegabytes(bytes: Long): String {
     return decimalText(tenthsOfMegabyte / 10.0, minimumFractionDigits = 1, maximumFractionDigits = 1)
 }
 
+/** Shows the server address, username and password fields with the connection test result. */
 @Composable
 private fun ServerDetailsCard(form: SelfHostSetupFormState, viewModel: SelfHostSetupViewModel) {
     var isPasswordVisible by remember { mutableStateOf(false) }
@@ -814,7 +815,7 @@ private fun ServerDetailsCard(form: SelfHostSetupFormState, viewModel: SelfHostS
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (isSuccess) Icons.Default.CheckCircle else Icons.Default.Error,
+                    painter = painterResource(if (isSuccess) Res.drawable.check else Res.drawable.triangle_alert),
                     contentDescription = null,
                     tint = tint,
                     modifier = Modifier.size(16.dp)
@@ -882,6 +883,7 @@ private fun PassphraseField(value: String, onValueChange: (String) -> Unit, onSu
     )
 }
 
+/** Shows a freshly made passphrase with a save-it-now warning, a regenerate button and the I saved it tick. */
 @Composable
 private fun NewPassphraseCard(
     passphrase: String,
@@ -895,7 +897,7 @@ private fun NewPassphraseCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Default.WarningAmber,
+                painter = painterResource(Res.drawable.triangle_alert),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp)
@@ -1053,6 +1055,7 @@ private fun SettingsHint(text: String) {
     )
 }
 
+/** Shows an error message in a red-tinted card. */
 @Composable
 private fun ErrorMessageCard(message: String) {
     Row(
@@ -1064,7 +1067,7 @@ private fun ErrorMessageCard(message: String) {
             .padding(14.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.Error,
+            painter = painterResource(Res.drawable.triangle_alert),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier.size(20.dp)
