@@ -1,7 +1,6 @@
+// The @ mention menu's labels and sections: notes, people, New note and Load more.
 package com.emberr.presentation.shared.editor.mention
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.people.personDisplayName
@@ -10,6 +9,7 @@ import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.doc_text
 import emberr.shared.generated.resources.doc_text_plus
+import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.user2
 import androidx.compose.runtime.Composable
 import com.emberr.presentation.shared.editor.slash.SlashMenuIcon
@@ -33,6 +33,7 @@ data class MentionMenuLabels(
     val loadMore: String
 )
 
+/** Reads the @ mention menu's phrases for the current language. */
 @Composable
 fun mentionMenuLabels(query: String): MentionMenuLabels = MentionMenuLabels(
     createNewNote = stringResource(Res.string.editor_create_new_note),
@@ -43,6 +44,7 @@ fun mentionMenuLabels(query: String): MentionMenuLabels = MentionMenuLabels(
     loadMore = stringResource(Res.string.editor_load_more)
 )
 
+/** Builds the Notes and People sections for a mention query, with New note and Load more rows where they apply. */
 fun mentionMenuSections(
     labels: MentionMenuLabels,
     query: String,
@@ -67,7 +69,7 @@ fun mentionMenuSections(
         }
         if (notes.size > shownNoteCount) add(loadMoreEntry(labels.loadMore, onShowMoreNotes))
         if (query.isNotBlank()) {
-            add(SlashMenuItemData(labels.newNoteForQuery, SlashMenuIcon.Vector(Icons.Default.Add)) { onCreateNote(query) })
+            add(SlashMenuItemData(labels.newNoteForQuery, SlashMenuIcon.Drawable(Res.drawable.plus)) { onCreateNote(query) })
         }
     }
 
@@ -85,5 +87,6 @@ fun mentionMenuSections(
     )
 }
 
+/** Builds the Load more row that shows the next batch of results. */
 private fun loadMoreEntry(label: String, onShowMore: () -> Unit): SlashMenuItemData =
-    SlashMenuItemData(label, SlashMenuIcon.Vector(Icons.Default.Add), onShowMore)
+    SlashMenuItemData(label, SlashMenuIcon.Drawable(Res.drawable.plus), onShowMore)
