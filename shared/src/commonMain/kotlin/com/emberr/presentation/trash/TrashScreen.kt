@@ -11,7 +11,6 @@ import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.clickable
@@ -21,16 +20,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -68,6 +62,10 @@ import emberr.shared.generated.resources.trash_empty_trash_tooltip
 import emberr.shared.generated.resources.trash_is_empty
 import emberr.shared.generated.resources.trash_restore_note
 import emberr.shared.generated.resources.trash_title
+import emberr.shared.generated.resources.trash
+import emberr.shared.generated.resources.undo_circle
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val HORIZONTAL_PADDING = 16.dp
@@ -189,7 +187,7 @@ fun TrashScreen(
                 actions = {
                     if (trashedNotes.isNotEmpty()) {
                         TopBarIconButton(
-                            icon = Icons.Default.DeleteSweep,
+                            icon = painterResource(Res.drawable.trash),
                             contentDescription = stringResource(Res.string.trash_empty_trash),
                             bgColor = Color.Transparent,
                             tint = MaterialTheme.colorScheme.error,
@@ -268,7 +266,7 @@ private fun DesktopTrashNoteCard(
             ) {
                 EmberrDesktopMenuOption(
                     label = stringResource(Res.string.trash_restore_note),
-                    icon = { Icon(Icons.Default.Restore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) },
+                    icon = { EmberrMenuIcon(Res.drawable.undo_circle, MaterialTheme.colorScheme.onSurface) },
                     onClick = {
                         isMenuOpen = false
                         onRestore()
@@ -276,7 +274,7 @@ private fun DesktopTrashNoteCard(
                 )
                 EmberrDesktopMenuOption(
                     label = stringResource(Res.string.trash_delete_permanently),
-                    icon = { Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp)) },
+                    icon = { EmberrMenuIcon(Res.drawable.trash, MaterialTheme.colorScheme.error) },
                     labelColor = MaterialTheme.colorScheme.error,
                     onClick = {
                         isMenuOpen = false
@@ -288,6 +286,7 @@ private fun DesktopTrashNoteCard(
     }
 }
 
+/** Shows the phone menu to restore a trashed note or delete it for good. */
 @Composable
 private fun TrashNoteMobileMenu(
     anchor: MobileMenuAnchor,
@@ -308,19 +307,20 @@ private fun TrashNoteMobileMenu(
     ) {
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_restore_note),
-            icon = { EmberrMenuIcon(rememberVectorPainter(Icons.Default.Restore), MaterialTheme.colorScheme.onSurface) },
+            icon = { EmberrMenuIcon(Res.drawable.undo_circle, MaterialTheme.colorScheme.onSurface) },
             onClick = { closeMenuAnd(onRestore) }
         )
         EmberrMobileMenuDivider()
         EmberrMobileMenuOption(
             label = stringResource(Res.string.trash_delete_permanently),
-            icon = { EmberrMenuIcon(rememberVectorPainter(Icons.Default.DeleteForever), MaterialTheme.colorScheme.error) },
+            icon = { EmberrMenuIcon(Res.drawable.trash, MaterialTheme.colorScheme.error) },
             labelColor = MaterialTheme.colorScheme.error,
             onClick = { closeMenuAnd(onPermanentlyDelete) }
         )
     }
 }
 
+/** Shows the sheet that asks before emptying the trash. */
 @Composable
 fun EmptyTrashBottomSheet(
     expanded: Boolean,
@@ -337,7 +337,7 @@ fun EmptyTrashBottomSheet(
     ) { closeAnd ->
 
         Column(modifier = Modifier.fillMaxWidth()) {
-            BottomSheetActionItem(Icons.Default.DeleteSweep, stringResource(Res.string.trash_empty_trash), isDestructive = true) {
+            BottomSheetActionItem(Res.drawable.trash, stringResource(Res.string.trash_empty_trash), isDestructive = true) {
                 closeAnd {
                     scope.launch { delay(250.milliseconds); onConfirmEmpty() }
                 }
@@ -352,15 +352,16 @@ fun EmptyTrashBottomSheet(
     }
 }
 
+/** Shows one tappable icon-and-label row in a bottom sheet, red when it destroys data. */
 @Composable
-private fun BottomSheetActionItem(icon: ImageVector, text: String, isDestructive: Boolean = false, onClick: () -> Unit) {
+private fun BottomSheetActionItem(icon: DrawableResource, text: String, isDestructive: Boolean = false, onClick: () -> Unit) {
     val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val iconColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onClick() }.padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(20.dp))
+        Icon(painterResource(icon), contentDescription = null, tint = iconColor, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(12.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge, color = textColor)
     }

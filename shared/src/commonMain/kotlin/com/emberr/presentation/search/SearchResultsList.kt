@@ -32,9 +32,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -47,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,6 +85,8 @@ import emberr.shared.generated.resources.search_show_all_calendar_items
 import emberr.shared.generated.resources.search_tasks
 import emberr.shared.generated.resources.search_show_all_people
 import emberr.shared.generated.resources.search_start_typing
+import emberr.shared.generated.resources.star
+import emberr.shared.generated.resources.star_outline
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -288,7 +286,7 @@ private fun SearchResultOptionsMenu(
                     label = result.favoriteOptionLabel,
                     icon = {
                         EmberrMenuIcon(
-                            rememberVectorPainter(if (result.note.isFavorite) Icons.Default.Star else Icons.Default.StarBorder),
+                            if (result.note.isFavorite) Res.drawable.star else Res.drawable.star_outline,
                             MaterialTheme.colorScheme.onSurface
                         )
                     },

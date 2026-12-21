@@ -36,7 +36,7 @@ import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.circle_plus
+import emberr.shared.generated.resources.plus
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.overview_images_add_image
@@ -50,6 +50,7 @@ private val DesktopImageCardHeight = 220.dp
 private val MobileImageCardHeight = 220.dp
 
 
+/** Shows every image from all notes, grouped by month, with a button to add one. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImagesScreen(
@@ -214,7 +215,7 @@ fun ImagesScreen(
                 actions = {
                     if (!isSelectionMode) {
                         TopBarIconButton(
-                            icon = painterResource(Res.drawable.circle_plus),
+                            icon = painterResource(Res.drawable.plus),
                             contentDescription = stringResource(Res.string.overview_images_add_image_description),
                             bgColor = Color.Transparent,
                             tint = MaterialTheme.colorScheme.primary,

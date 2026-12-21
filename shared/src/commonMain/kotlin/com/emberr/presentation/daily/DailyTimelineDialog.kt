@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -138,6 +136,7 @@ import emberr.shared.generated.resources.daily_timeline
 import emberr.shared.generated.resources.daily_today
 import emberr.shared.generated.resources.daily_tomorrow
 import emberr.shared.generated.resources.daily_yesterday
+import emberr.shared.generated.resources.x
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -299,6 +298,7 @@ fun DailyTimelineDialog(
     }
 }
 
+/** Shows the timeline's blurred header with its title and close button. */
 @Composable
 private fun TimelineHeader(
     hazeState: HazeState,
@@ -336,7 +336,7 @@ private fun TimelineHeader(
                     .clip(CircleShape)
             ) {
                 TopBarIconButton(
-                    icon = Icons.Default.Close,
+                    icon = painterResource(Res.drawable.x),
                     contentDescription = stringResource(Res.string.daily_close_timeline),
                     bgColor = Color.Transparent,
                     tint = MaterialTheme.colorScheme.onSurface,

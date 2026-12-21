@@ -59,7 +59,7 @@ import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check_square
-import emberr.shared.generated.resources.circle_plus
+import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.list_sort_descending
 import emberr.shared.generated.resources.editor_high_priority
 import emberr.shared.generated.resources.editor_low_priority
@@ -501,7 +501,7 @@ fun TasksScreen(
                             )
 
                             TopBarIconButton(
-                                icon = painterResource(Res.drawable.circle_plus),
+                                icon = painterResource(Res.drawable.plus),
                                 contentDescription = stringResource(Res.string.overview_tasks_add_task_description),
                                 bgColor = Color.Transparent,
                                 tint = MaterialTheme.colorScheme.primary,
