@@ -9,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.isBackPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.presentation.settings.SettingsScreen
@@ -37,7 +36,7 @@ internal fun DesktopSettingsDialog(
             Modifier
                 .fillMaxSize()
                 .onPointerEvent(PointerEventType.Press) { event ->
-                    if (event.buttons.isBackPressed) navigation.goBackFromSettingsSubPage()
+                    if (event.isMouseBackButtonPress) navigation.goBackFromSettingsSubPage()
                 }
         ) {
             val cardColor = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surfaceVariant else null
