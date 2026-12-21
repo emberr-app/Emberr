@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import com.emberr.presentation.shared.editor.text.EditorTypingHintAlpha
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.editor_type_something
@@ -34,5 +35,6 @@ fun EmptyCalloutBoxLine(
                 onClick = { if (inSelectionMode) onToggleSelection() else onStartTyping() },
                 onLongClick = if (isDesktopPlatform) null else onToggleSelection
             )
+            .marksBlockGutterLine()
     )
 }

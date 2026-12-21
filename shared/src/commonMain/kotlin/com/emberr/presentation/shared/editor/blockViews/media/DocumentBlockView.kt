@@ -1,3 +1,4 @@
+// The document block: an attached file shown as a card with its name, size and download state.
 package com.emberr.presentation.shared.editor.blockViews.media
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -31,6 +32,8 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
+import com.emberr.presentation.shared.editor.text.BlockCardContentPadding
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.circle_x
 import emberr.shared.generated.resources.document_text_12
@@ -64,6 +67,7 @@ private fun documentFormatLabel(fileName: String, mimeType: String?): String {
     }
 }
 
+/** Shows an attach-a-file prompt when empty, otherwise a card with the file's name, size and type that opens it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DocumentBlockView(
@@ -96,7 +100,7 @@ fun DocumentBlockView(
                 ),
             contentAlignment = Alignment.CenterStart
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(BlockCardContentPadding).marksBlockGutterLine()) {
                 Icon(painterResource(Res.drawable.document_text_12), contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(Res.string.editor_attach_a_file), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.outline)
@@ -145,7 +149,8 @@ fun DocumentBlockView(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.marksBlockGutterLine()
                 )
                 when (availability) {
                     MediaAvailability.Failed -> Text(

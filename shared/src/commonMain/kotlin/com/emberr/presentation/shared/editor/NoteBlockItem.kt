@@ -76,6 +76,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.CustomPropertyEntity
@@ -133,6 +134,8 @@ import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
 import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 import com.emberr.presentation.shared.editor.markdown.copyEmberrMarkdown
 import com.emberr.presentation.shared.editor.markdown.inlineMarkdownOf
+import com.emberr.presentation.shared.editor.move.BlockGutterLine
+import com.emberr.presentation.shared.editor.move.LocalBlockGutterLine
 import com.emberr.presentation.shared.editor.move.inBlockGutter
 import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
@@ -188,6 +191,7 @@ private val TrailingInfoTopPadding = 4.dp
 private val PinIconClearance = 20.dp
 private val SubtaskCountEndPadding = 6.dp
 
+/** Shows one block of a note: its marker, text or block view, menus, selection tint and desktop gutter buttons. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NoteBlockItem(
@@ -277,6 +281,7 @@ fun NoteBlockItem(
             reminderPickerState.isReminderPickerOpening = true
             focusManager.clearFocus()
             keyboardController?.hide()
+            // Waits until the keyboard has closed, or a short timeout, before running the action.
             scope.launch {
                 withTimeoutOrNull(600.milliseconds) {
                     snapshotFlow { imeInsets.getBottom(density) }.first { it == 0 }
@@ -289,6 +294,7 @@ fun NoteBlockItem(
     }
 
     val isTextBased = block !is BookmarkBlock && block !is ImageBlock && block !is DocumentBlock && block !is TableBlock && block !is VoiceBlock && block !is SolidDividerBlock && block !is ThreeDotDividerBlock && block !is LinkedNoteBlock && block !is CanvasBlock && block !is PropertyBlock && block !is DatabaseBlock && block !is MovieBlock && block !is WatchlistBlock && block !is CredentialsBlock && block !is UnknownBlock && block !is ColumnsBlock && block !is ColumnBlock && block !is CalloutBoxBlock
+    // Moves focus into this block's text when the editor asks for it, opening the keyboard if needed.
     LaunchedEffect(focusRequest?.nonce) {
         if (focusRequest == null || focusRequest.id != block.id) return@LaunchedEffect
 
@@ -348,6 +354,7 @@ fun NoteBlockItem(
     }
     val latestRightClickHandler by rememberUpdatedState(handleRightClick)
     var blockButtonsBounds by remember { mutableStateOf<Rect?>(null) }
+    val gutterLine = remember { BlockGutterLine() }
     val latestShowsBlockButtons by rememberUpdatedState(blockButtons != null)
     val latestShiftClickHandler by rememberUpdatedState(onShiftClick)
     val latestInSelectionMode by rememberUpdatedState(inSelectionMode)
@@ -418,6 +425,7 @@ fun NoteBlockItem(
                     { if (!GlobalEditorState.pressStartedOnViewPill) actions.onToggleSelection(block.id) }
                 }
             )
+            .then(if (isDesktopPlatform) Modifier.onPlaced { coordinates -> gutterLine.rememberBlock(coordinates) } else Modifier)
     ) {
         Row(
             modifier = Modifier
@@ -660,13 +668,15 @@ fun NoteBlockItem(
                     }
                 } else {
                     key(block.id) {
-                        NonTextBlockContent(
-                            block = block,
-                            actions = actions,
-                            inSelectionMode = inSelectionMode,
-                            focusRequest = focusRequest,
-                            afterKeyboardCloses = afterKeyboardCloses
-                        )
+                        CompositionLocalProvider(LocalBlockGutterLine provides if (isDesktopPlatform) gutterLine else null) {
+                            NonTextBlockContent(
+                                block = block,
+                                actions = actions,
+                                inSelectionMode = inSelectionMode,
+                                focusRequest = focusRequest,
+                                afterKeyboardCloses = afterKeyboardCloses
+                            )
+                        }
                     }
                 }
             }
@@ -738,22 +748,52 @@ fun NoteBlockItem(
         )
 
         if (blockButtons != null) {
-            val firstTextLineHeight = textLayoutResult
-                ?.takeIf { isTextBased && block !is CodeBlock && it.lineCount > 0 }
-                ?.let { with(density) { it.getLineBottom(0).toDp() } }
-            val isDatabase = block is DatabaseBlock
+            val firstLine = gutterFirstLine(
+                block = block,
+                isTextBased = isTextBased,
+                markedFirstLine = gutterLine.boundsInBlock,
+                textLayoutResult = textLayoutResult,
+                contentTop = internalVerticalPadding + blockBackgroundTopRoom(background),
+                density = density
+            )
             blockButtons(
                 Modifier
                     .inBlockGutter(
                         contentStart = blockButtonsContentStart ?: (startPadding + blockBackgroundSideRoom(background)),
-                        firstLineTop = internalVerticalPadding + blockBackgroundTopRoom(background) +
-                            if (isDatabase) DatabaseVerticalPadding else 0.dp,
-                        firstLineHeight = if (isDatabase) with(density) { DatabaseTitleLineHeight.toDp() } else firstTextLineHeight
+                        firstLineTop = firstLine.top,
+                        firstLineHeight = firstLine.height
                     )
                     .onPlaced { coordinates -> blockButtonsBounds = coordinates.boundsInParent() }
             )
         }
     }
+}
+
+/** The top and height of the row a block's gutter buttons centre on; a null height lines them up with the block's top. */
+private class GutterFirstLine(val top: Dp, val height: Dp?)
+
+/** Picks the row the gutter buttons centre on: a row the block view marked, a database title or the first text line. */
+private fun gutterFirstLine(
+    block: NoteBlock,
+    isTextBased: Boolean,
+    markedFirstLine: Rect?,
+    textLayoutResult: TextLayoutResult?,
+    contentTop: Dp,
+    density: Density
+): GutterFirstLine {
+    if (markedFirstLine != null) {
+        val top = with(density) { markedFirstLine.top.toDp() }
+        val height = with(density) { markedFirstLine.height.toDp() }
+        return GutterFirstLine(top, height)
+    }
+    if (block is DatabaseBlock) {
+        val titleHeight = with(density) { DatabaseTitleLineHeight.toDp() }
+        return GutterFirstLine(contentTop + DatabaseVerticalPadding, titleHeight)
+    }
+    val textLayout = if (isTextBased && block !is CodeBlock) textLayoutResult else null
+    if (textLayout == null || textLayout.lineCount == 0) return GutterFirstLine(contentTop, null)
+    val textLineHeight = with(density) { textLayout.getLineBottom(0).toDp() }
+    return GutterFirstLine(contentTop, textLineHeight)
 }
 
 private fun storedWordAt(

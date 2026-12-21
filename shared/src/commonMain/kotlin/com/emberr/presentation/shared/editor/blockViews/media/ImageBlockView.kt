@@ -1,3 +1,4 @@
+// The image block: its empty card, download state and the shown image.
 package com.emberr.presentation.shared.editor.blockViews.media
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -73,6 +74,8 @@ import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.ImageLinkFetch
 import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
+import com.emberr.presentation.shared.editor.text.BlockCardContentPadding
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.camera
 import emberr.shared.generated.resources.circle_x
@@ -348,6 +351,8 @@ fun ImageBlockView(
         }
     }
 }
+
+/** Shows the empty image card with a link field and buttons to upload, take a photo or paste. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EmptyImageBlock(
@@ -362,6 +367,7 @@ private fun EmptyImageBlock(
     var linkText by remember { mutableStateOf(imageLinkFetch?.address.orEmpty()) }
     val isWindowFocused = LocalWindowInfo.current.isWindowFocused
     var clipboardHoldsImage by remember { mutableStateOf(false) }
+    // Checks for an image on the clipboard whenever the window gets focus, to show the paste button.
     LaunchedEffect(isWindowFocused, onPasteFromClipboard != null) {
         clipboardHoldsImage = onPasteFromClipboard != null && ImageClipboard.hasImage()
     }
@@ -370,11 +376,13 @@ private fun EmptyImageBlock(
     val hasFetchFailed = imageLinkFetch?.hasFailed == true && !hasEditedLinkSinceLastTry
     val hintColor = MaterialTheme.colorScheme.outline
 
+    /** Downloads the image at a web address into the block. */
     fun fetchImage(address: String) {
         hasEditedLinkSinceLastTry = false
         onImageLinkSubmitted(address)
     }
 
+    /** Downloads the image from the typed link when it is a usable web address. */
     fun fetchTypedLink() {
         webImageAddressOrNull(linkText)?.let { address -> fetchImage(address) }
     }
@@ -399,7 +407,8 @@ private fun EmptyImageBlock(
                         onClick = { if (inSelectionMode) onToggleSelection() },
                         onLongClick = if (isDesktopPlatform) null else onToggleSelection
                     )
-                    .padding(horizontal = 14.dp, vertical = 14.dp)
+                    .padding(BlockCardContentPadding)
+                    .marksBlockGutterLine()
             ) {
                 Icon(painterResource(Res.drawable.image), contentDescription = null, tint = hintColor, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))

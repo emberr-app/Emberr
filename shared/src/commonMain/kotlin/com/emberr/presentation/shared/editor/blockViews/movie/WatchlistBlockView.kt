@@ -1,3 +1,4 @@
+// The watchlist block: a named list of movies and shows with views, filters and search.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.animation.AnimatedVisibility
@@ -60,8 +61,12 @@ import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.buttons.LoadMoreButton
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.MovieTicketCard
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.MovieTicketLoading
 import com.emberr.presentation.shared.editor.blockViews.rememberDeviceTableLayout
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
+import com.emberr.presentation.shared.editor.move.WithoutBlockGutterLine
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import kotlinx.coroutines.delay
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -82,6 +87,7 @@ private const val TITLE_FADE_MILLIS = 220
 private const val TITLE_FADE_DELAY_MILLIS = 80
 private const val ALL_TITLES_GROUP = "all"
 
+/** Shows a watchlist block: its title, toolbar, filters, title search and the titles in the open view. */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
 @Composable
 fun WatchlistBlockView(
@@ -95,6 +101,7 @@ fun WatchlistBlockView(
     if (editor == null) return
 
     val pinnableContainer = LocalPinnableContainer.current
+    // Keeps the watchlist composed while scrolled off screen, and lets it go when it leaves the note.
     DisposableEffect(pinnableContainer) {
         val keepComposedWhileOffScreen = pinnableContainer?.pin()
         onDispose { keepComposedWhileOffScreen?.release() }
@@ -119,12 +126,15 @@ fun WatchlistBlockView(
     val titleIdsAddedHere = remember(block.watchlistNoteId) { mutableStateListOf<String>() }
     val loadedTitleCounts = remember(openView.id, openView.loadLimit) { mutableStateMapOf<String, Int>() }
 
+    /** Returns how many titles a group shows before its Load more button. */
     fun loadedTitleCountOf(groupKey: String): Int = loadedTitleCounts[groupKey] ?: openView.loadLimit
 
+    /** Shows one more page of titles in a group. */
     fun loadMoreTitles(groupKey: String) {
         loadedTitleCounts[groupKey] = loadedTitleCountOf(groupKey) + openView.loadLimit
     }
 
+    /** Hides the search field and clears what was typed. */
     fun closeSearch() {
         isSearchOpen = false
         searchText = ""
@@ -132,20 +142,24 @@ fun WatchlistBlockView(
 
     KmpBackHandler(enabled = titleSelection.isSelecting) { titleSelection.stop() }
 
+    // Ends title selection on the board view or when the note's block selection starts.
     LaunchedEffect(openView.layout, inSelectionMode) {
         if (openView.layout == WatchlistView.BOARD || inSelectionMode) titleSelection.stop()
     }
 
+    // Unselects titles that the open view or the search no longer shows.
     LaunchedEffect(titles, openView, searchText) {
         titleSelection.keepOnly(titles.orEmpty().shownIn(openView, searchText).map { it.id })
     }
 
+    // Puts the cursor in the search field one frame after it opens.
     LaunchedEffect(isSearchOpen) {
         if (!isSearchOpen) return@LaunchedEffect
         withFrameNanos { }
         runCatching { searchFocusRequester.requestFocus() }
     }
 
+    /** Opens the title search: inline on desktop, as a sheet on phones; while selecting blocks it selects this one. */
     fun startAddingTitle() {
         if (inSelectionMode) {
             onToggleSelection()
@@ -160,6 +174,7 @@ fun WatchlistBlockView(
         }
     }
 
+    // Keeps a just-added title in view and ends its highlight after a moment.
     LaunchedEffect(lastAddedBlockId) {
         val addedTitleId = lastAddedBlockId ?: return@LaunchedEffect
         if (addedTitleId !in titleIdsAddedHere) titleIdsAddedHere += addedTitleId
@@ -201,7 +216,7 @@ fun WatchlistBlockView(
             MovieSearchField(
                 query = searchText,
                 onQueryChange = { searchText = it },
-                onClose = ::closeSearch,
+                onClose = { closeSearch() },
                 onSearchAction = {},
                 placeholder = stringResource(Res.string.movie_watchlist_search_placeholder),
                 fieldModifier = Modifier
@@ -269,25 +284,27 @@ fun WatchlistBlockView(
             )
         }
         CompositionLocalProvider(LocalWatchlistAdder provides watchlistAdder) {
-            WatchlistTitles(
-                block = block,
-                openView = openView,
-                titles = titles,
-                searchText = searchText,
-                isAddingTitle = isAddingTitle || isLoadingNewTitle,
-                editor = editor,
-                movieEditor = movieEditor,
-                titleSelection = titleSelection,
-                lastAddedBlockId = lastAddedBlockId,
-                titleIdsAddedHere = titleIdsAddedHere,
-                inSelectionMode = inSelectionMode,
-                onToggleSelection = onToggleSelection,
-                loadedCountOf = ::loadedTitleCountOf,
-                onLoadMore = ::loadMoreTitles,
-                onAddTitle = ::startAddingTitle,
-                onClearSearch = ::closeSearch,
-                runAfterKeyboardCloses = runAfterKeyboardCloses
-            )
+            WithoutBlockGutterLine {
+                WatchlistTitles(
+                    block = block,
+                    openView = openView,
+                    titles = titles,
+                    searchText = searchText,
+                    isAddingTitle = isAddingTitle || isLoadingNewTitle,
+                    editor = editor,
+                    movieEditor = movieEditor,
+                    titleSelection = titleSelection,
+                    lastAddedBlockId = lastAddedBlockId,
+                    titleIdsAddedHere = titleIdsAddedHere,
+                    inSelectionMode = inSelectionMode,
+                    onToggleSelection = onToggleSelection,
+                    loadedCountOf = { groupKey -> loadedTitleCountOf(groupKey) },
+                    onLoadMore = { groupKey -> loadMoreTitles(groupKey) },
+                    onAddTitle = { startAddingTitle() },
+                    onClearSearch = { closeSearch() },
+                    runAfterKeyboardCloses = runAfterKeyboardCloses
+                )
+            }
         }
     }
 }
@@ -372,6 +389,7 @@ private fun WatchlistTitles(
     }
 }
 
+/** Shows the watchlist's editable title. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WatchlistHeader(
@@ -382,6 +400,7 @@ private fun WatchlistHeader(
 ) {
     var titleText by remember(block.id) { mutableStateOf(block.title) }
 
+    // Shows the watchlist name when it changes elsewhere, such as by sync.
     LaunchedEffect(block.title) {
         if (block.title != titleText) titleText = block.title
     }
@@ -402,7 +421,8 @@ private fun WatchlistHeader(
                 onClick = { if (inSelectionMode) onToggleSelection() },
                 onLongClick = if (isDesktopPlatform) null else onToggleSelection
             )
-            .hidesEditorToolbarWhileFocused(),
+            .hidesEditorToolbarWhileFocused()
+            .marksBlockGutterLine(),
         decorationBox = { innerTextField ->
             if (titleText.isEmpty()) {
                 Text(

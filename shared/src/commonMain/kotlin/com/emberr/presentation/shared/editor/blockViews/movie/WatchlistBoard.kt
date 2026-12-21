@@ -1,3 +1,4 @@
+// The watchlist board view: columns per watch status with cards dragged between them.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -67,6 +68,8 @@ import kotlin.math.roundToInt
 import emberr.shared.generated.resources.movie_watchlist_drop_titles_here
 import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.BoardTicketCard
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.boardTicketShape
 import com.emberr.ui.theme.paperGrainIgnoresScrollInside
 
 private val BoardColumnMinWidth = 250.dp

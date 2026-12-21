@@ -1,3 +1,4 @@
+// The inline form that edits a credentials block's service, login address and fields.
 package com.emberr.presentation.shared.editor.blockViews.credentials
 
 import androidx.compose.foundation.background
@@ -93,6 +94,7 @@ import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import com.emberr.presentation.shared.components.buttons.subtleFillColor
 import com.emberr.presentation.shared.editor.GlobalEditorState
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.common_close
@@ -140,6 +142,9 @@ private val RemoveButtonStartPadding = 14.dp
 private val RemoveButtonEndPadding = 2.dp
 private val AndroidLabelPullTowardIcon = 6.dp
 internal val SheetRowInset = 8.dp
+private val EditorHeaderPadding = 16.dp
+private val EditorTileToFieldsGap = 12.dp
+private val EditorHeaderFieldGap = 8.dp
 private val SheetButtonHorizontalPadding = 20.dp
 
 internal class CredentialsEditStart(val blockAtStart: CredentialsBlock, val decryptedSecretsByFieldId: Map<String, String>)
@@ -368,6 +373,7 @@ private suspend fun lockedField(draft: CredentialFieldDraft, credentialVault: Cr
     }
 }
 
+/** Shows the service icon beside the service name and login address fields. */
 @Composable
 private fun CredentialsEditorHeader(
     serviceName: String,
@@ -377,7 +383,7 @@ private fun CredentialsEditorHeader(
     iconUrl: String?
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(EditorHeaderPadding),
         verticalAlignment = Alignment.Top
     ) {
         CredentialServiceTile(
@@ -385,15 +391,15 @@ private fun CredentialsEditorHeader(
             iconUrl = iconUrl,
             modifier = Modifier.padding(top = (TextFieldHeight - CredentialTileSize) / 2)
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(EditorTileToFieldsGap))
         Column(modifier = Modifier.weight(1f)) {
             EmberrTextField(
                 value = serviceName,
                 onValueChange = onServiceNameChange,
                 placeholder = stringResource(Res.string.credentials_service_name),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().marksBlockGutterLine()
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(EditorHeaderFieldGap))
             EmberrTextField(
                 value = loginUrl,
                 onValueChange = onLoginUrlChange,
