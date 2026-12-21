@@ -226,6 +226,8 @@
     <string name="settings_footer_support_us">応援はこちらから</string>
     <string name="settings_section_donate">寄付する</string>
     <string name="settings_donate_intro">Emberr を、ノートや予定のための落ち着いたプライベートな場所にするために力を注いでいます。気に入っていただけたら、ぜひ応援をご検討ください。</string>
+    <string name="settings_donate_github_name">GitHub Sponsors</string>
+    <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">GitHub アカウントで、毎月または一度だけスポンサーになれます。</string>
     <string name="settings_donate_github_link">GitHub でスポンサーになる</string>
     <string name="settings_donate_kofi_description">PayPal やカードで、毎月または一度だけ寄付できます。</string>

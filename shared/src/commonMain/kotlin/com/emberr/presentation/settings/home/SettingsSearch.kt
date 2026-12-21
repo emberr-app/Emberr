@@ -149,7 +149,7 @@ private val appUpdateSearchEntries: List<SettingsSearchEntry> = buildList {
 
 @Composable
 internal fun settingsSearchResults(query: String): List<SettingsSearchResult> {
-    val donateSections = if (showsDonatePage) listOf(SettingsSection.DONATE) else emptyList()
+    val donateSections = if (showsDonatePage()) listOf(SettingsSection.DONATE) else emptyList()
     val sectionResults = (settingsSectionGroups.flatten() + donateSections).map { section ->
         SettingsSearchResult(
             title = stringResource(section.titleResource),

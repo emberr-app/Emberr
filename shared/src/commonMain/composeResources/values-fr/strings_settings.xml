@@ -227,6 +227,8 @@
     <string name="settings_footer_support_us">Soutenez-nous sur</string>
     <string name="settings_section_donate">Faire un don</string>
     <string name="settings_donate_intro">Nous travaillons dur pour faire d'Emberr un espace calme et privé pour vos notes et vos projets. Si vous aimez ce que nous faisons, pensez à nous soutenir.</string>
+    <string name="settings_donate_github_name">GitHub Sponsors</string>
+    <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Parrainez-nous chaque mois ou une seule fois, avec votre compte GitHub.</string>
     <string name="settings_donate_github_link">Parrainer sur GitHub</string>
     <string name="settings_donate_kofi_description">Faites un don chaque mois ou une seule fois, avec PayPal ou une carte.</string>

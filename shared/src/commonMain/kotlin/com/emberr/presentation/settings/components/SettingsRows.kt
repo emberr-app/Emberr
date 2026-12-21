@@ -46,6 +46,9 @@ private val SettingsCardShape = RoundedCornerShape(SettingsCardCornerRadius)
 private val SegmentedOptionsPadding = 6.dp
 internal val SettingsRowMinHeight = 60.dp
 private val SettingsRowSidePadding = 16.dp
+internal val SettingsGroupSidePadding = 16.dp
+internal val SettingsGroupTopPadding = 22.dp
+internal val SettingsGroupTitleStartPadding = 6.dp
 
 /** Card color a screen sets for the settings cards inside it; null falls back to the surface color. */
 val LocalSettingsCardColor = staticCompositionLocalOf<Color?> { null }
@@ -62,18 +65,19 @@ internal fun SettingsDivider() {
     )
 }
 
+/** A rounded settings card with an optional small title above it and an optional footnote below it. */
 @Composable
 fun SettingsGroup(
     title: String?,
     cardColor: Color = settingsCardColor(),
-    topPadding: Dp = 22.dp,
+    topPadding: Dp = SettingsGroupTopPadding,
     footnote: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = SettingsGroupSidePadding)
             .padding(top = topPadding)
     ) {
         if (title != null) {
@@ -102,6 +106,7 @@ fun SettingsGroup(
     }
 }
 
+/** The small faded title above a settings card. */
 @Composable
 internal fun SettingsGroupTitle(title: String) {
     Text(
@@ -109,7 +114,7 @@ internal fun SettingsGroupTitle(title: String) {
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-        modifier = Modifier.padding(start = 6.dp, bottom = 10.dp)
+        modifier = Modifier.padding(start = SettingsGroupTitleStartPadding, bottom = 10.dp)
     )
 }
 
