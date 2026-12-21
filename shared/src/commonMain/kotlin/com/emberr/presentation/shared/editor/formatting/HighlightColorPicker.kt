@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,12 +43,14 @@ import com.emberr.ui.theme.LocalAppIsDark
 import emberr.shared.generated.resources.components_custom_color
 import emberr.shared.generated.resources.editor_close_colours
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.x
 import emberr.shared.generated.resources.editor_block_background
 import emberr.shared.generated.resources.editor_default_text_color
 import emberr.shared.generated.resources.editor_format_highlight
 import emberr.shared.generated.resources.editor_no_background
 import emberr.shared.generated.resources.editor_no_highlight
 import emberr.shared.generated.resources.editor_text_color
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ColorCirclesHeadingPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp)
@@ -106,6 +106,7 @@ fun TextAndBackgroundColorCircles(
     }
 }
 
+/** Shows a color section's small heading, with a close ✕ at its end when it can close the colors. */
 @Composable
 internal fun ColorSectionHeading(title: String, padding: PaddingValues, closeIconSize: Dp, onClose: (() -> Unit)? = null) {
     Row(
@@ -121,7 +122,7 @@ internal fun ColorSectionHeading(title: String, padding: PaddingValues, closeIco
         )
         if (onClose != null) {
             Icon(
-                Icons.Default.Close,
+                painterResource(Res.drawable.x),
                 stringResource(Res.string.editor_close_colours),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier
@@ -203,6 +204,7 @@ private fun NoteCustomColorCircle(pickerTitle: String, pickerStartColor: Color, 
     )
 }
 
+/** Shows a swatch-sized round ✕ at the end of the color circles that closes them. */
 @Composable
 private fun CloseColorsButton(onClose: () -> Unit) {
     Box(
@@ -213,7 +215,7 @@ private fun CloseColorsButton(onClose: () -> Unit) {
             .clickable(onClick = onClose)
     ) {
         Icon(
-            Icons.Default.Close,
+            painterResource(Res.drawable.x),
             stringResource(Res.string.editor_close_colours),
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(ColorSwatchSize / 2)

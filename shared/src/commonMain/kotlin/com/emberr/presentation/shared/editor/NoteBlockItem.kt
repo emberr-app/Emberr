@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -182,6 +179,9 @@ import emberr.shared.generated.resources.editor_type_something
 import emberr.shared.generated.resources.editor_unfold_callout
 import emberr.shared.generated.resources.editor_untitled_task
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.caret_right
+import emberr.shared.generated.resources.thumbtack
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 val DefaultBlockShape = RoundedCornerShape(12.dp)
@@ -190,6 +190,7 @@ private val TrailingInfoStartPadding = 8.dp
 private val TrailingInfoTopPadding = 4.dp
 private val PinIconClearance = 20.dp
 private val SubtaskCountEndPadding = 6.dp
+private val CalloutFoldCaretInset = 2.dp
 
 /** Shows one block of a note: its marker, text or block view, menus, selection tint and desktop gutter buttons. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -688,7 +689,7 @@ fun NoteBlockItem(
                     label = "calloutFoldRotation"
                 )
                 Icon(
-                    Icons.Default.ChevronRight, if (block.isExpanded) stringResource(Res.string.editor_fold_callout) else stringResource(Res.string.editor_unfold_callout),
+                    painterResource(Res.drawable.caret_right), if (block.isExpanded) stringResource(Res.string.editor_fold_callout) else stringResource(Res.string.editor_unfold_callout),
                     tint = block.calloutType.accentColor(),
                     modifier = Modifier
                         .padding(end = if (showsPinIcon) 20.dp else 0.dp)
@@ -698,6 +699,7 @@ fun NoteBlockItem(
                             indication = null
                         ) { actions.onToggleExpand(block.id) }
                         .rotate(foldRotation)
+                        .padding(CalloutFoldCaretInset)
                 )
             }
 
@@ -726,7 +728,7 @@ fun NoteBlockItem(
 
         if (showsPinIcon) {
             Icon(
-                Icons.Default.PushPin, stringResource(Res.string.editor_pinned),
+                painterResource(Res.drawable.thumbtack), stringResource(Res.string.editor_pinned),
                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                 modifier = Modifier
                     .align(Alignment.TopEnd)

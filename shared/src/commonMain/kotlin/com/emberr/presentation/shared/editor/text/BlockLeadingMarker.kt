@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,7 +46,10 @@ import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.shared.editor.EditorActions
 import emberr.shared.generated.resources.editor_callout_options
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.caret_right
 import org.jetbrains.compose.resources.stringResource
+
+private val ToggleCaretInset = 2.dp
 
 /** Draws the checkbox, bullet, number, toggle arrow or callout icon that starts a block, or nothing for other blocks. */
 @Composable
@@ -79,9 +80,13 @@ internal fun BlockLeadingMarker(
                 is ToggleBlock -> {
                     val rotation by animateFloatAsState(if (block.isExpanded) 90f else 0f, label = "toggleRotation")
                     Icon(
-                        Icons.Default.ChevronRight, null,
+                        painterResource(Res.drawable.caret_right), null,
                         tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(32.dp).rotate(rotation).clickable { actions.onToggleExpand(block.id) }
+                        modifier = Modifier
+                            .size(24.dp)
+                            .rotate(rotation)
+                            .clickable { actions.onToggleExpand(block.id) }
+                            .padding(ToggleCaretInset)
                     )
                 }
                 is CalloutBlock -> {
