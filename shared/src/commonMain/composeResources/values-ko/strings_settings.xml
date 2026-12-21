@@ -224,6 +224,12 @@
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0에 따라 라이선스가 부여돼요. 어떠한 보증도 없이 제공돼요.</string>
     <string name="settings_footer_support_us">여기에서 응원해 주세요</string>
+    <string name="settings_section_donate">후원하기</string>
+    <string name="settings_donate_intro">Emberr를 메모와 계획을 위한 차분하고 프라이빗한 공간으로 만들기 위해 열심히 일하고 있어요. 저희가 하는 일이 마음에 드신다면 후원을 고려해 주세요.</string>
+    <string name="settings_donate_github_description">GitHub 계정으로 매달 또는 한 번만 후원할 수 있어요.</string>
+    <string name="settings_donate_github_link">GitHub에서 후원하기</string>
+    <string name="settings_donate_kofi_description">PayPal이나 카드로 매달 또는 한 번만 후원할 수 있어요.</string>
+    <string name="settings_donate_kofi_link">Ko-fi에서 후원하기</string>
 
     <string name="settings_third_party_group_movies_shows">영화 및 시리즈</string>
     <string name="settings_third_party_visit_tmdb">TMDB 방문</string>

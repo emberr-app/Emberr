@@ -225,6 +225,12 @@
     <string name="settings_about_copyright">Telif hakkı © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0 lisansı altındadır. Hiçbir garanti olmadan sunulur.</string>
     <string name="settings_footer_support_us">Bizi destekleyin</string>
+    <string name="settings_section_donate">Bağış yap</string>
+    <string name="settings_donate_intro">Emberr'ı notlarınız ve planlarınız için sakin ve gizli bir yer yapmak için çok çalışıyoruz. Yaptıklarımızı beğendiyseniz bizi desteklemeyi düşünün.</string>
+    <string name="settings_donate_github_description">GitHub hesabınızla her ay ya da yalnızca bir kez sponsor olun.</string>
+    <string name="settings_donate_github_link">GitHub'da sponsor ol</string>
+    <string name="settings_donate_kofi_description">PayPal ya da kartla her ay ya da yalnızca bir kez bağış yapın.</string>
+    <string name="settings_donate_kofi_link">Ko-fi'de bağış yap</string>
 
     <string name="settings_third_party_group_movies_shows">Filmler ve diziler</string>
     <string name="settings_third_party_visit_tmdb">TMDB'yi ziyaret et</string>

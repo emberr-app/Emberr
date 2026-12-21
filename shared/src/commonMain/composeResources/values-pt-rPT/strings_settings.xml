@@ -71,6 +71,9 @@
     <string name="settings_export_backup_subtitle">Escolhe o que guardar.</string>
     <string name="settings_export_format_vault_subtitle">Notas como ficheiros Markdown para o Obsidian e outras aplicações</string>
     <string name="settings_footer_support_us">Apoia-nos em</string>
+    <string name="settings_donate_intro">Estamos a trabalhar arduamente para fazer do Emberr um lugar calmo e privado para as tuas notas e planos. Se gostas do que fazemos, considera apoiar-nos.</string>
+    <string name="settings_donate_github_description">Patrocina todos os meses ou só uma vez, com a tua conta do GitHub.</string>
+    <string name="settings_donate_kofi_description">Doa todos os meses ou só uma vez, com PayPal ou cartão.</string>
     <string name="settings_ai_features">Funcionalidades de IA</string>
     <string name="settings_daily_notes_off_footnote">As notas diárias estão ocultas. As tuas notas existentes são mantidas.</string>
     <string name="settings_automatic_links_footnote">Endereços web, e-mails e números de telefone nas tuas notas tornam-se links.</string>

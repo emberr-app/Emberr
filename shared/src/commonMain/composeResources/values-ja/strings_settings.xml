@@ -224,6 +224,12 @@
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">GNU AGPL v3.0の下でライセンスされています。いかなる保証もなく提供されます。</string>
     <string name="settings_footer_support_us">応援はこちらから</string>
+    <string name="settings_section_donate">寄付する</string>
+    <string name="settings_donate_intro">Emberr を、ノートや予定のための落ち着いたプライベートな場所にするために力を注いでいます。気に入っていただけたら、ぜひ応援をご検討ください。</string>
+    <string name="settings_donate_github_description">GitHub アカウントで、毎月または一度だけスポンサーになれます。</string>
+    <string name="settings_donate_github_link">GitHub でスポンサーになる</string>
+    <string name="settings_donate_kofi_description">PayPal やカードで、毎月または一度だけ寄付できます。</string>
+    <string name="settings_donate_kofi_link">Ko-fi で寄付する</string>
 
     <string name="settings_third_party_group_movies_shows">映画と番組</string>
     <string name="settings_third_party_visit_tmdb">TMDBにアクセス</string>

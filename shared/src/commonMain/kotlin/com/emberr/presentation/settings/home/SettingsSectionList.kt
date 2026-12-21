@@ -143,3 +143,26 @@ internal fun SettingsSidebarRow(
         )
     }
 }
+
+/** The Donate row above the help links in the wide sidebar, which opens the Donate page. */
+@Composable
+internal fun SettingsSidebarDonateRow(isSelected: Boolean, onClick: () -> Unit) {
+    SettingsSidebarRow(
+        icon = painterResource(SettingsSection.DONATE.icon),
+        title = stringResource(SettingsSection.DONATE.titleResource),
+        isSelected = isSelected,
+        onClick = onClick
+    )
+}
+
+/** The Donate card above the help card on the Settings list, which opens the Donate page. */
+@Composable
+internal fun SettingsDonateCard(onClick: () -> Unit) {
+    SettingsGroup(title = null) {
+        SettingsActionRow(
+            icon = painterResource(SettingsSection.DONATE.icon),
+            title = stringResource(SettingsSection.DONATE.titleResource),
+            onClick = onClick
+        )
+    }
+}

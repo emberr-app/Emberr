@@ -225,6 +225,12 @@
     <string name="settings_about_copyright">Copyright © 2026 Benny</string>
     <string name="settings_about_license_notice">Lizenziert unter der GNU AGPL v3.0. Ohne jede Gewährleistung.</string>
     <string name="settings_footer_support_us">Unterstütze uns auf</string>
+    <string name="settings_section_donate">Spenden</string>
+    <string name="settings_donate_intro">Wir arbeiten hart daran, Emberr zu einem ruhigen, privaten Zuhause für deine Notizen und Pläne zu machen. Wenn dir gefällt, was wir tun, unterstütze uns gern.</string>
+    <string name="settings_donate_github_description">Sponsere monatlich oder einmalig, mit deinem GitHub-Konto.</string>
+    <string name="settings_donate_github_link">Auf GitHub sponsern</string>
+    <string name="settings_donate_kofi_description">Spende monatlich oder einmalig, mit PayPal oder Karte.</string>
+    <string name="settings_donate_kofi_link">Auf Ko-fi spenden</string>
 
     <string name="settings_third_party_group_movies_shows">Filme &amp; Serien</string>
     <string name="settings_third_party_visit_tmdb">TMDB besuchen</string>

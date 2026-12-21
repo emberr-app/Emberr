@@ -227,6 +227,12 @@
     <string name="settings_about_copyright">Авторское право © 2026 Benny</string>
     <string name="settings_about_license_notice">Распространяется по лицензии GNU AGPL v3.0. Предоставляется без каких-либо гарантий.</string>
     <string name="settings_footer_support_us">Поддержите нас в</string>
+    <string name="settings_section_donate">Пожертвовать</string>
+    <string name="settings_donate_intro">Мы усердно работаем, чтобы Emberr был спокойным и приватным местом для ваших заметок и планов. Если вам нравится то, что мы делаем, пожалуйста, поддержите нас.</string>
+    <string name="settings_donate_github_description">Станьте спонсором ежемесячно или один раз через свой аккаунт GitHub.</string>
+    <string name="settings_donate_github_link">Спонсировать на GitHub</string>
+    <string name="settings_donate_kofi_description">Пожертвуйте ежемесячно или один раз через PayPal или картой.</string>
+    <string name="settings_donate_kofi_link">Пожертвовать на Ko-fi</string>
 
     <string name="settings_third_party_group_movies_shows">Фильмы и сериалы</string>
     <string name="settings_third_party_visit_tmdb">Открыть TMDB</string>
