@@ -139,7 +139,7 @@ import emberr.shared.generated.resources.home_templates
 import org.jetbrains.compose.resources.stringResource
 import java.util.UUID
 
-private val INDENT_STEP          = 32.dp
+private val INDENT_STEP          = 24.dp
 private val SIDEBAR_BASE_START   = 8.dp
 private val ROW_ICON_SLOT        = 26.dp
 private val ROW_ICON_SIZE        = 24.dp
@@ -150,7 +150,7 @@ private val ROW_ICON_LEADING_GAP = 8.dp
 internal val ROW_ICON_START      = SIDEBAR_BASE_START + ROW_INNER_PADDING + ROW_ICON_LEADING_GAP
 private val ROW_LABEL_GAP        = 10.dp
 private val ROW_SHAPE            = RoundedCornerShape(12.dp)
-private val GUIDE_COLUMN_START   = ROW_ICON_START + 4.dp
+private val GUIDE_COLUMN_START   = ROW_ICON_START
 private val GUIDE_LINE_SIZES     = TreeGuideLineSizes(
     indentStep = INDENT_STEP,
     guideColumnStart = GUIDE_COLUMN_START,
