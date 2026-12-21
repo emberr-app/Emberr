@@ -65,8 +65,8 @@ import com.emberr.presentation.search.dailyDateToOpen
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
-import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
+import com.emberr.presentation.shared.components.buttons.PlainIconButton
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.buttons.TopBarIconButtonGroup
 import com.emberr.presentation.shared.components.buttons.TopBarIconButtonItem
@@ -76,7 +76,7 @@ import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.visuals.orHighContrastLine
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.arrow_up_down
+import emberr.shared.generated.resources.list_sort_descending
 import emberr.shared.generated.resources.astroid
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.inbox
@@ -342,16 +342,14 @@ internal fun DesktopSidebarPanel(
                 modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconTooltip(text = stringResource(Res.string.desktop_hide_sidebar)) {
-                    IconButton(onClick = onToggleSidebar) {
-                        val sidebarIcon = painterResource(Res.drawable.sidebar)
-                        Icon(
-                            remember(sidebarIcon) { sidebarIcon.flippedHorizontally() },
-                            stringResource(Res.string.desktop_collapse_sidebar),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                val sidebarIcon = painterResource(Res.drawable.sidebar)
+                PlainIconButton(
+                    icon = remember(sidebarIcon) { sidebarIcon.flippedHorizontally() },
+                    contentDescription = stringResource(Res.string.desktop_collapse_sidebar),
+                    tint = MaterialTheme.colorScheme.primary,
+                    tooltip = stringResource(Res.string.desktop_hide_sidebar),
+                    onClick = onToggleSidebar
+                )
                 Spacer(Modifier.weight(1f))
                 if (isDailyNotesEnabled) {
                     Box(modifier = Modifier.padding(end = 8.dp)) {
@@ -643,7 +641,7 @@ internal fun DesktopSidebarPanel(
                                                 shadowAmbientColor = EmberrPillShadowAmbientColor,
                                                 items = listOf(
                                                     TopBarIconButtonItem(
-                                                        icon = painterResource(Res.drawable.arrow_up_down),
+                                                        icon = painterResource(Res.drawable.list_sort_descending),
                                                         contentDescription = stringResource(Res.string.home_sort),
                                                         onClick = { showSortMenu = true },
                                                         tooltip = stringResource(Res.string.home_sort_notes),

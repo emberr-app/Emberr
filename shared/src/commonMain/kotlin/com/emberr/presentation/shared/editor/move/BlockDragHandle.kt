@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +47,8 @@ import emberr.shared.generated.resources.editor_add_block_click_hint
 import emberr.shared.generated.resources.editor_add_block_shift_click_hint
 import emberr.shared.generated.resources.editor_drag_to_move
 import emberr.shared.generated.resources.editor_move_block
+import emberr.shared.generated.resources.plus
+import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -63,6 +64,7 @@ internal val BlockDragHandleGapBeforeContent = 4.dp
 internal val VisibleGutterButtonsWidth =
     AddBlockButtonWidth - AddIconEmptyEdgeWidth + BlockDragHandleWidth + BlockDragHandleGapBeforeContent
 internal val BlockDragHandleIconSize = 22.dp
+internal val BlockAddIconSize = 18.dp
 private const val TypingPauseBeforeHandleShowsMillis = 1000L
 private const val DragHandleIconAlpha = 0.4f
 
@@ -140,10 +142,10 @@ fun AddBlockButton(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Add,
+                painter = painterResource(Res.drawable.plus),
                 contentDescription = stringResource(Res.string.editor_add_block_below_sentence_case),
                 tint = dragHandleIconColor(),
-                modifier = Modifier.size(BlockDragHandleIconSize)
+                modifier = Modifier.size(BlockAddIconSize)
             )
         }
     }

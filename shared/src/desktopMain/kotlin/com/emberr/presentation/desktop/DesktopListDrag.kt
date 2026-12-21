@@ -1,3 +1,4 @@
+// Dragging notes and folders in desktop lists: the chip under the mouse, edge auto-scroll and where a drop lands.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.AnimatedVisibility
@@ -15,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.file_text
+import emberr.shared.generated.resources.folder
+import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -100,6 +102,7 @@ fun rememberDesktopListDragState() = remember { DesktopListDragState() }
 
 // Drag chip
 
+/** Shows the chip with the dragged item's icon and name that follows the mouse. */
 @Composable
 fun DesktopListDragChip(
     dragState: DesktopListDragState,
@@ -134,7 +137,7 @@ fun DesktopListDragChip(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                imageVector = if (isFolder) Icons.Default.Folder else Icons.Default.Description,
+                painter = painterResource(if (isFolder) Res.drawable.folder else Res.drawable.file_text),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)

@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,6 +51,7 @@ import com.emberr.ui.theme.LocalFirstDayOfWeek
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import com.emberr.ui.theme.fontFamilyFor
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.chevron_down
 import emberr.shared.generated.resources.bell_off2
 import emberr.shared.generated.resources.calendar_add3
 import emberr.shared.generated.resources.calendar_day
@@ -109,6 +108,9 @@ internal val DesktopDatePickerMenuWidth = 312.dp
 internal val DesktopTimePickerMenuWidth = 292.dp
 private val DesktopDatePickerContentWidth = 300.dp
 private val DesktopTimePickerContentWidth = 280.dp
+private val MonthChevronGap = 10.dp
+private val MonthChevronDrop = 2.dp
+private val MonthChevronSize = 16.dp
 private const val MenuValueAlpha = 0.6f
 
 /** An extra row in the date menu with its current value on the right, optionally below a line; it opens desktopSubmenu on desktop, else closes the menu and runs onClick. */
@@ -478,6 +480,7 @@ private fun rememberCustomDatePickerState(initialTimestamp: Long?): CustomDatePi
     return remember { CustomDatePickerState(initialTimestamp) }
 }
 
+/** Shows the month and year with a chevron that opens the month and year picker, and the previous and next month buttons. */
 @Composable
 private fun CustomCalendarHeader(
     viewYear: Int,
@@ -504,11 +507,12 @@ private fun CustomCalendarHeader(
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.width(2.dp))
+            Spacer(modifier = Modifier.width(MonthChevronGap))
             Icon(
-                imageVector = Icons.Default.ArrowDropDown,
+                painter = painterResource(Res.drawable.chevron_down),
                 contentDescription = stringResource(Res.string.components_choose_month_or_year),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.offset(y = MonthChevronDrop).size(MonthChevronSize)
             )
         }
         Spacer(modifier = Modifier.weight(1f).padding(end = 2.dp))
