@@ -36,7 +36,7 @@ import com.emberr.presentation.shared.editor.blockViews.media.DocumentBlockView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.circle_plus
+import emberr.shared.generated.resources.plus
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.overview_documents_add_document
@@ -47,6 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val SelectionHighlightShape = RoundedCornerShape(12.dp)
 
+/** Shows every document attached in notes, grouped by month, with a button to add one. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DocumentsScreen(
@@ -211,7 +212,7 @@ fun DocumentsScreen(
                 actions = {
                     if (!isSelectionMode) {
                         TopBarIconButton(
-                            icon = painterResource(Res.drawable.circle_plus),
+                            icon = painterResource(Res.drawable.plus),
                             contentDescription = stringResource(Res.string.overview_documents_add_document_description),
                             bgColor = Color.Transparent,
                             tint = MaterialTheme.colorScheme.primary,

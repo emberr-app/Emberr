@@ -25,8 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -70,7 +68,7 @@ import com.emberr.presentation.shared.editor.blockViews.media.BookmarkBlockView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.circle_plus
+import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.x
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -86,6 +84,7 @@ import emberr.shared.generated.resources.overview_bookmarks_clear_link
 import emberr.shared.generated.resources.overview_bookmarks_empty
 import emberr.shared.generated.resources.overview_bookmarks_others
 import emberr.shared.generated.resources.overview_bookmarks_paste_link
+import emberr.shared.generated.resources.link
 import emberr.shared.generated.resources.overview_section_bookmarks
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,6 +98,7 @@ private val PillSettleAnimationSpec = spring<Float>(
     stiffness = Spring.StiffnessMediumLow
 )
 
+/** Shows every saved link from all notes, grouped by month, with category filters and a field to add a link. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookmarksScreen(
@@ -318,7 +318,7 @@ fun BookmarksScreen(
                 actions = {
                     if (!isSelectionMode) {
                         TopBarIconButton(
-                            icon = painterResource(Res.drawable.circle_plus),
+                            icon = painterResource(Res.drawable.plus),
                             contentDescription = stringResource(Res.string.overview_bookmarks_add_bookmark_description),
                             bgColor = Color.Transparent,
                             tint = MaterialTheme.colorScheme.primary,
@@ -365,7 +365,7 @@ fun BookmarksScreen(
                             modifier = Modifier.padding(start = 16.dp, end = 8.dp)
                         ) {
                             Icon(
-                                Icons.Default.Link,
+                                painterResource(Res.drawable.link),
                                 contentDescription = stringResource(Res.string.overview_bookmarks_add_link),
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
