@@ -4,4 +4,6 @@
     <string name="components_people_search_placeholder">Pesquisa ou adiciona uma pessoa</string>
     <string name="components_people_type_name_hint">Escreve um nome para adicionar uma pessoa</string>
     <string name="components_hex_code_invalid">Usa 6 caracteres, como #E4002B</string>
+    <string name="components_databases">Bases de dados</string>
+    <string name="components_copy_to_other_space_message">Não é possível mover notas entre espaços, por isso o Emberr cria uma cópia em %1$s. O original fica onde está.</string>
 </resources>

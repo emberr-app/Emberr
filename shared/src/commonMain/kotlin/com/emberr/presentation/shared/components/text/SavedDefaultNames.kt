@@ -1,3 +1,4 @@
+// Turns default names saved in English, such as Untitled, Inbox and Personal, into the reader's language for display.
 package com.emberr.presentation.shared.components.text
 
 import androidx.compose.runtime.Composable
@@ -62,6 +63,10 @@ fun shownSpaceName(storedName: String): String =
 
 suspend fun loadShownSpaceName(storedName: String): String =
     if (storedName == DEFAULT_SPACE_NAME) getString(Res.string.saved_name_personal_space) else storedName
+
+/** Returns the folder's name in the reader's language, outside a composable. */
+suspend fun loadShownFolderName(storedName: String): String =
+    if (storedName == OTHERS_FOLDER_NAME) getString(Res.string.saved_name_others_folder) else storedName
 
 @Composable
 fun shownCategoryName(storedName: String): String =

@@ -66,7 +66,9 @@ import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomL
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import com.emberr.presentation.shared.editor.blockViews.database.iconOf
+import com.emberr.presentation.shared.move.NoteDestinationPicker
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.components_move_to
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.trash
@@ -94,6 +96,7 @@ import emberr.shared.generated.resources.database_type_a_number
 import emberr.shared.generated.resources.database_type_a_value
 import emberr.shared.generated.resources.database_unchecked
 import emberr.shared.generated.resources.editor_clear_selection_sentence_case
+import emberr.shared.generated.resources.folder_input
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -138,7 +141,7 @@ internal fun DatabaseRowCheckboxCell(
     }
 }
 
-/** Shows the bar for selected rows: Edit, Duplicate, Delete and a button that clears the selection. */
+/** Shows the bar for selected rows: Edit, Duplicate, Move to where the note's space has folders, Delete and a button that clears the selection. */
 @Composable
 internal fun DatabaseSelectionBar(
     block: DatabaseBlock,
@@ -150,6 +153,8 @@ internal fun DatabaseSelectionBar(
     modifier: Modifier = Modifier
 ) {
     var showsEditMenu by remember { mutableStateOf(false) }
+    var showsMovePicker by remember { mutableStateOf(false) }
+    val pageChoices by editor.pageDestinationChoices.collectAsState()
     val viewId = block.activeView().id
 
     Row(
@@ -188,6 +193,37 @@ internal fun DatabaseSelectionBar(
                 onClearSelection()
             }
         )
+        if (pageChoices.moveDestinations.isNotEmpty()) {
+            Box {
+                DatabaseSelectionBarButton(
+                    label = stringResource(Res.string.components_move_to),
+                    icon = Res.drawable.folder_input,
+                    enabled = hasSelectedRows,
+                    onClick = { runAfterKeyboardCloses { showsMovePicker = true } }
+                )
+                NoteDestinationPicker(
+                    expanded = showsMovePicker,
+                    ownSpaceDestinations = pageChoices.moveDestinations,
+                    otherSpaceDestinations = pageChoices.otherSpaceDestinations,
+                    currentDestination = pageChoices.currentDestination,
+                    onDismiss = { showsMovePicker = false },
+                    onPick = { destination ->
+                        editor.turnRowsIntoPages(selectedRowIds, destination)
+                        onClearSelection()
+                    },
+                    onCopyToSpace = { destination ->
+                        editor.copyRowsToSpace(selectedRowIds, destination)
+                        onClearSelection()
+                    },
+                    loadPlaces = { editor.movePlaces(selectedRowIds) },
+                    loadTables = { editor.tablesToMoveRowsTo(selectedRowIds) },
+                    onPickTable = { table ->
+                        editor.moveRowsToTable(selectedRowIds, table)
+                        onClearSelection()
+                    }
+                )
+            }
+        }
         DatabaseSelectionBarButton(
             label = stringResource(Res.string.common_delete),
             icon = Res.drawable.trash,

@@ -1,7 +1,9 @@
+// Reads and changes property tags and custom properties in the open space.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
+import com.emberr.domain.database.TagPoolCopy
 import com.emberr.domain.model.PropertyValueType
 import kotlinx.coroutines.flow.Flow
 
@@ -26,4 +28,9 @@ interface PropertyRepository {
     suspend fun getCustomPropertiesModifiedSince(timestamp: Long): List<CustomPropertyEntity>
     suspend fun applyRemoteCustomProperty(property: CustomPropertyEntity)
     suspend fun deleteSavedTagsOf(propertyKey: String)
+
+    /** Adds to toSpaceId the tags the note's properties and tables use that toSpaceId lacks, with their colors; tags it already has stay as they are. */
+    suspend fun copyMissingTagsToSpace(noteId: String, toSpaceId: String)
+    /** Copies each moved value's tags from its old tag pool of the space into its new one where they are missing, keeping their colors. */
+    suspend fun copyTagsToPools(spaceId: String, tagPoolCopies: List<TagPoolCopy>)
 }

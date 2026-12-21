@@ -1,4 +1,4 @@
-// The home view model: the notes and folders tree, sorting, selection, favorites and recents, creating, renaming and trashing notes and folders, and duplicating notes.
+// The home view model: the notes and folders tree, sorting, selection, favorites and recents, creating, renaming and trashing notes and folders, and duplicating notes, moving them to folders or tables, and copying them to other spaces.
 package com.emberr.presentation.home
 
 import androidx.lifecycle.ViewModel
@@ -18,10 +18,18 @@ import com.emberr.domain.database.localNow
 import com.emberr.domain.database.millisecondsUntil
 import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.media.LocalMediaGarbageCollector
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NotePlaces
+import com.emberr.domain.move.NoteDestinationLister
+import com.emberr.domain.move.TableDestination
+import com.emberr.domain.move.moveNotesTo
+import com.emberr.domain.move.moveNotesToTable
+import com.emberr.domain.move.tablesToMoveNotesTo
 import com.emberr.domain.model.*
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.FavoriteNoteOrderStore
 import com.emberr.domain.repository.NoteRepository
+import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.sample.SampleNotesSeeder
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.template.DefaultTemplateSeeder
@@ -37,6 +45,9 @@ import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.home.overview.visibleOverviewSections
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.LaunchAnimationSignal
+import com.emberr.presentation.shared.move.copiedToSpaceMessage
+import com.emberr.presentation.shared.move.movedToMessage
+import com.emberr.presentation.shared.move.movedToTableMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -72,7 +83,9 @@ class HomeViewModel(
     private val favoriteNoteOrderStore: FavoriteNoteOrderStore,
     private val activeSpaceStore: ActiveSpaceStore,
     private val templatePlaceholderValuesProvider: TemplatePlaceholderValuesProvider,
-    private val noteDuplicator: NoteDuplicator
+    private val noteDuplicator: NoteDuplicator,
+    private val noteDestinationLister: NoteDestinationLister,
+    private val propertyRepository: PropertyRepository
 ) : ViewModel() {
 
     private enum class HomeList { FOLDERS, NOTES, FAVORITES, RECENTS }
@@ -652,6 +665,18 @@ class HomeViewModel(
         }
     }
 
+    /** The open space's top level and folders: where the selected notes can move to. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val moveDestinations: StateFlow<List<NoteDestination>> = activeSpaceStore.activeSpaceId
+        .flatMapLatest { spaceId -> noteDestinationLister.observeDestinationsIn(spaceId) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The other spaces' top levels and folders: where the selected notes can be copied to. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val otherSpaceDestinations: StateFlow<List<NoteDestination>> = activeSpaceStore.activeSpaceId
+        .flatMapLatest { spaceId -> noteDestinationLister.observeDestinationsOutside(spaceId) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     /** Saves a numbered copy of each note right below it, with its reminders scheduled. */
     fun duplicateNotes(noteIds: Collection<String>) {
         if (noteIds.isEmpty()) return
@@ -663,6 +688,45 @@ class HomeViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    /** Moves the notes into the destination folder of the open space, its top level, or a note as pages, saying where they went when they left the list. */
+    fun moveNotes(noteIds: Collection<String>, destination: NoteDestination) {
+        if (noteIds.isEmpty()) return
+        clearSelection()
+        // Moves the notes while the home screen stays usable
+        viewModelScope.launch {
+            val everyMoveWorked = repository.moveNotesTo(noteIds, destination)
+            if (everyMoveWorked && destination.noteId != null) showNativeToast(movedToMessage(destination))
+        }
+    }
+
+    /** Lists the places in every space, the notes' own first, with the notes they can go into and a few recent places to suggest, leaving out the notes themselves. */
+    suspend fun movePlaces(noteIds: Collection<String>): NotePlaces =
+        noteDestinationLister.loadMovePlaces(noteIds)
+
+    /** Lists the tables of the notes' space they can move into, leaving out tables shown inside them. */
+    suspend fun tablesToMoveNotesTo(noteIds: Collection<String>): List<TableDestination> = repository.tablesToMoveNotesTo(noteIds)
+
+    /** Moves the notes into the table as rows, leaving canvases where they are, and says where they went. */
+    fun moveNotesToTable(noteIds: Collection<String>, table: TableDestination) {
+        if (noteIds.isEmpty()) return
+        clearSelection()
+        // Moves the notes while the home screen stays usable, then shows where they went
+        viewModelScope.launch {
+            if (repository.moveNotesToTable(noteIds, table, propertyRepository) > 0) showNativeToast(movedToTableMessage(table))
+        }
+    }
+
+    /** Copies the notes into another space's folder, or its top level, and says how many were copied there. */
+    fun copyNotesToSpace(noteIds: Collection<String>, destination: NoteDestination) {
+        if (noteIds.isEmpty()) return
+        clearSelection()
+        // Copies the notes while the home screen stays usable, then shows the result
+        viewModelScope.launch {
+            val copyCount = noteDuplicator.copyToSpace(noteIds, destination)
+            showNativeToast(copiedToSpaceMessage(copyCount, destination.spaceName))
         }
     }
 
@@ -862,15 +926,12 @@ class HomeViewModel(
         }
     }
 
+    /** Moves one dragged note into a folder of the open space, or to its top level. */
     fun moveNote(noteId: String, targetFolderId: String?) {
+        // Saves the move off the main thread
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                SyncCoordinator.mutex.withLock {
-                    val meta = repository.getNoteById(noteId) ?: return@withLock
-                    val content = repository.getNoteContent(noteId) ?: NoteContent(blocks = emptyList())
-                    val now = System.currentTimeMillis()
-                    repository.saveNote(meta.copy(folderId = targetFolderId, folderUpdatedAt = now, updatedAt = now), content)
-                }
+                repository.moveNoteToFolder(noteId, targetFolderId)
             } catch (e: Exception) {
                 e.printStackTrace()
             }

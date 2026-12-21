@@ -165,4 +165,12 @@
     <string name="message_formula_kind_date">дата</string>
     <string name="message_formula_kind_nothing">ничего</string>
     <string name="message_formula_kind_error">ошибка</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="one">%1$d заметка скопирована в %2$s</item>
+        <item quantity="few">%1$d заметки скопированы в %2$s</item>
+        <item quantity="many">%1$d заметок скопировано в %2$s</item>
+        <item quantity="other">%1$d заметки скопировано в %2$s</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">Не удалось скопировать в %1$s</string>
+    <string name="message_moved_to">Перемещено в %1$s</string>
 </resources>

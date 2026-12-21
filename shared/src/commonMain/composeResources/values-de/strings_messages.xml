@@ -157,4 +157,10 @@
     <string name="message_formula_kind_date">ein Datum</string>
     <string name="message_formula_kind_nothing">nichts</string>
     <string name="message_formula_kind_error">ein Fehler</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="one">%1$d Notiz nach %2$s kopiert</item>
+        <item quantity="other">%1$d Notizen nach %2$s kopiert</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">Kopieren nach %1$s fehlgeschlagen</string>
+    <string name="message_moved_to">Nach %1$s verschoben</string>
 </resources>

@@ -53,4 +53,14 @@
     <string name="components_hex_code_invalid">#E4002B のように6文字で入力してください</string>
     <string name="components_done">完了</string>
     <string name="components_custom_color">カスタムの色</string>
+    <string name="components_move_to">移動先</string>
+    <string name="components_search_places">検索...</string>
+    <string name="components_nothing_matches">「%1$s」に一致する項目はありません</string>
+    <string name="components_move_to_option">移動...</string>
+    <string name="components_databases">データベース</string>
+    <string name="components_suggested">候補</string>
+    <string name="components_other_spaces">ほかのスペース</string>
+    <string name="components_copy_to_other_space_title">%1$sにコピーしますか？</string>
+    <string name="components_copy_to_other_space_message">メモはスペース間で移動できないため、Emberr は%1$sにコピーを作成します。元のメモはそのまま残ります。</string>
+    <string name="components_copy">コピー</string>
 </resources>

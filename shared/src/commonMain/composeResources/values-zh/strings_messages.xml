@@ -153,4 +153,9 @@
     <string name="message_formula_kind_date">日期</string>
     <string name="message_formula_kind_nothing">空值</string>
     <string name="message_formula_kind_error">错误</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="other">已将 %1$d 篇笔记复制到 %2$s</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">无法复制到 %1$s</string>
+    <string name="message_moved_to">已移至 %1$s</string>
 </resources>

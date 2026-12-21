@@ -1,4 +1,4 @@
-// The note editor's view model: loads, shows and saves one note with its title, icon, cover and favorite state.
+// The note editor's view model: loads, shows and saves one note with its title, icon, cover and favorite state, and duplicates it, moves it to a folder or table, or copies it to another space.
 package com.emberr.presentation.home.note
 
 import androidx.lifecycle.viewModelScope
@@ -16,7 +16,18 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.duplicate.canBeDuplicated
+import com.emberr.domain.duplicate.canBeMoved
+import com.emberr.domain.duplicate.isLiveTableRow
 import com.emberr.domain.favorites.canBeFavorited
+import com.emberr.domain.move.NO_NOTE_DESTINATION_CHOICES
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NotePlaces
+import com.emberr.domain.move.NoteDestinationChoices
+import com.emberr.domain.move.NoteDestinationLister
+import com.emberr.domain.move.TableDestination
+import com.emberr.domain.move.moveNotesTo
+import com.emberr.domain.move.moveNotesToTable
+import com.emberr.domain.move.tablesToMoveNotesTo
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.util.export.MarkdownAttachment
 import com.emberr.domain.util.export.ExportedCanvas
@@ -34,6 +45,9 @@ import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.shared.editor.BaseEditorViewModel
 import com.emberr.presentation.shared.editor.ImageLinkFetch
+import com.emberr.presentation.shared.move.copiedToSpaceMessage
+import com.emberr.presentation.shared.move.movedToMessage
+import com.emberr.presentation.shared.move.movedToTableMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +65,7 @@ import org.jetbrains.compose.resources.getString
 class NoteEditorViewModel(
     repository: NoteRepository,
     calendarTaskRepository: CalendarTaskRepository,
-    propertyRepository: PropertyRepository,
+    private val propertyRepository: PropertyRepository,
     mediaStorageHelper: MediaStorageHelper,
     webImageFetcher: WebImageFetcher,
     reminderScheduler: ReminderScheduler,
@@ -62,6 +76,7 @@ class NoteEditorViewModel(
     peopleRepository: PeopleRepository,
     private val canvasRepository: CanvasRepository,
     private val noteDuplicator: NoteDuplicator,
+    private val noteDestinationLister: NoteDestinationLister,
     preloadedNote: PreloadedNote? = null
 ) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
 
@@ -111,6 +126,19 @@ class NoteEditorViewModel(
 
     private val _showWordCount = MutableStateFlow(false)
     val showWordCount: StateFlow<Boolean> = _showWordCount.asStateFlow()
+
+    private val loadedMetadata = _currentlyLoadedNoteId
+        .flatMapLatest { noteId -> if (noteId == null) flowOf(null) else repository.observeNoteMetadata(noteId) }
+
+    /** Whether the open note offers Move to: notes Move to accepts, and rows whose table isn't locked. */
+    val canBeMoved: StateFlow<Boolean> = loadedMetadata
+        .flatMapLatest { metadata -> observeCanBeMoved(metadata) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Where the open note can be moved to in its space, and copied to in the other spaces. */
+    override val destinationChoices: StateFlow<NoteDestinationChoices> = noteDestinationLister
+        .observeChoicesFor(loadedMetadata)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NO_NOTE_DESTINATION_CHOICES)
 
     init {
         viewModelScope.launch {
@@ -163,6 +191,20 @@ class NoteEditorViewModel(
         com.emberr.domain.util.eventbus.AiEventBus.activeNoteId = note.metadata.noteId
         showLoadedNote(note.metadata, note.content)
         _isLoading.value = false
+    }
+
+    /** Watches whether the note offers Move to: a table row only while its table is unlocked, any other note by the Move to rule. */
+    private fun observeCanBeMoved(metadata: NoteMetadataEntity?): Flow<Boolean> {
+        if (metadata == null) return flowOf(false)
+        if (!metadata.isLiveTableRow()) return flowOf(metadata.canBeMoved())
+        val databaseId = metadata.databaseId ?: return flowOf(false)
+        return repository.observeDatabaseSettings(databaseId).map { settings -> isUnlocked(settings) }
+    }
+
+    /** True unless the table's saved settings say it is locked; a table with no saved settings counts as unlocked. */
+    private fun isUnlocked(settings: DatabaseBlock?): Boolean {
+        if (settings == null) return true
+        return !settings.isLocked
     }
 
     /** Puts a freshly loaded note's details and blocks on screen. */
@@ -476,6 +518,54 @@ class NoteEditorViewModel(
             onDone(isDuplicated)
         }
     }
+
+    /** Saves the editor's unsaved changes, then moves the note into the destination folder of its space, its top level, or a note as a page, and says where it went. */
+    fun moveNote(destination: NoteDestination) {
+        val noteId = currentMetadata?.noteId ?: return
+        // Moves on the app scope so closing the note can't stop the move halfway
+        appScope.launch(Dispatchers.Main) {
+            flushPendingSave()
+            if (repository.moveNotesTo(listOf(noteId), destination)) showNativeToast(movedToMessage(destination))
+        }
+    }
+
+    /** Lists the places in every space, the note's own first, with the notes it can go into and a few recent places to suggest, leaving out the note itself. */
+    suspend fun movePlaces(): NotePlaces = loadMovePlaces(listOfNotNull(currentMetadata?.noteId))
+
+    /** Lists the places in every space and a few recent ones to suggest, for this note or its table rows. */
+    override suspend fun loadMovePlaces(noteIds: List<String>): NotePlaces =
+        noteDestinationLister.loadMovePlaces(noteIds)
+
+    /** Lists the tables of the note's space it can move into, leaving out tables shown inside it. */
+    suspend fun tablesToMoveNoteTo(): List<TableDestination> {
+        val noteId = currentMetadata?.noteId ?: return emptyList()
+        return repository.tablesToMoveNotesTo(listOf(noteId))
+    }
+
+    /** Saves the editor's unsaved changes, then moves the note into the table as a row and says where it went. */
+    fun moveNoteToTable(table: TableDestination) {
+        val noteId = currentMetadata?.noteId ?: return
+        // Moves on the app scope so closing the note can't stop the move halfway
+        appScope.launch(Dispatchers.Main) {
+            flushPendingSave()
+            if (repository.moveNotesToTable(listOf(noteId), table, propertyRepository) > 0) showNativeToast(movedToTableMessage(table))
+        }
+    }
+
+    /** Saves the editor's unsaved changes, then copies the note into another space and says whether it worked. */
+    fun copyNoteToSpace(destination: NoteDestination) {
+        val noteId = currentMetadata?.noteId ?: return
+        // Copies on the app scope so closing the note can't stop the copy halfway
+        appScope.launch(Dispatchers.Main) {
+            flushPendingSave()
+            val copyCount = copyNotesToSpace(listOf(noteId), destination)
+            showNativeToast(copiedToSpaceMessage(copyCount, destination.spaceName))
+        }
+    }
+
+    /** Copies the notes, or this note's table rows as pages, into another space's folder with the tags they use, and returns how many copies were made. */
+    override suspend fun copyNotesToSpace(noteIds: List<String>, destination: NoteDestination): Int =
+        noteDuplicator.copyToSpace(noteIds, destination)
 
     fun moveToTrash(onMoved: () -> Unit) {
         val editedMeta = (currentMetadata ?: return).withDetailsFromEditor()

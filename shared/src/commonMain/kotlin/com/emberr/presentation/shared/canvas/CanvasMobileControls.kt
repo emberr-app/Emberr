@@ -51,6 +51,9 @@ import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.move.NoteMoveMobileMenuOption
+import com.emberr.presentation.shared.move.NoteMoveOptions
+import com.emberr.presentation.shared.move.NoteMovePicker
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.canvas_choose_tool
@@ -97,7 +100,7 @@ private val PillToolIconSize = 20.dp
 private val ZoomStepButtonSize = 36.dp
 private val ZoomPercentWidth = 48.dp
 
-/** Shows the phone canvas top-right controls: a more-options menu (zoom, dots, rename, favorite, notification pin, trash) and a full-screen button. */
+/** Shows the phone canvas top-right controls: a more-options menu (zoom, dots, rename, favorite, duplicate, move, notification pin, trash) and a full-screen button. */
 @Composable
 fun CanvasMobileTopBar(
     hazeState: HazeState,
@@ -119,11 +122,13 @@ fun CanvasMobileTopBar(
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onDuplicate: () -> Unit,
+    moveOptions: NoteMoveOptions?,
     onMoveToTrash: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenameSheet by remember { mutableStateOf(false) }
+    var showsMovePicker by remember { mutableStateOf(false) }
     var currentTitle by remember { mutableStateOf("") }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
     val moreOptionsLabel = stringResource(Res.string.canvas_more_options)
@@ -203,6 +208,9 @@ fun CanvasMobileTopBar(
                         onClick = { closeMenuThen(onDuplicate) }
                     )
                 }
+                if (moveOptions != null) {
+                    NoteMoveMobileMenuOption { closeMenuThen { showsMovePicker = true } }
+                }
                 notificationPin?.let { pin ->
                     NotificationPinMenuOption(pin, onClick = { closeMenuThen(pin.toggle) })
                 }
@@ -230,6 +238,9 @@ fun CanvasMobileTopBar(
         title = stringResource(Res.string.canvas_rename_canvas),
         placeholder = stringResource(Res.string.canvas_title_placeholder)
     )
+    if (moveOptions != null) {
+        NoteMovePicker(moveOptions, showsMovePicker, onDismiss = { showsMovePicker = false })
+    }
 }
 
 /** Shows a minus button, the current zoom percent and a plus button in a row, used in the phone options menu. */

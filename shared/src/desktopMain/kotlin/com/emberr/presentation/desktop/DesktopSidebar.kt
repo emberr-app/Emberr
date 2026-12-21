@@ -61,6 +61,10 @@ import com.emberr.data.local.room.entity.FolderEntity
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.duplicate.canBeDuplicated
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NotePlaces
+import com.emberr.domain.move.TableDestination
+import com.emberr.domain.move.currentPlaceOf
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.presentation.home.DropInsertPosition
 import com.emberr.presentation.home.HomeItemKey
@@ -77,6 +81,7 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuCont
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.text.dateAndTimePhrase
+import com.emberr.presentation.shared.move.NoteDestinationPicker
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
@@ -88,6 +93,7 @@ import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.SELECTED_ROW_TINT_ALPHA
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.folder_input
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.trash
@@ -118,6 +124,7 @@ import emberr.shared.generated.resources.home_canvas
 import emberr.shared.generated.resources.home_empty_space_a_folder
 import emberr.shared.generated.resources.home_created_at
 import emberr.shared.generated.resources.home_duplicate
+import emberr.shared.generated.resources.components_move_to_option
 import emberr.shared.generated.resources.home_last_edited_at
 import emberr.shared.generated.resources.home_favorite
 import emberr.shared.generated.resources.home_name_placeholder
@@ -516,7 +523,7 @@ fun SidebarFolderRow(
     }
 }
 
-/** Shows one note row in the sidebar, with its favorite star, right-click menu and rename menu. */
+/** Shows one note row in the sidebar, with its favorite star, right-click menu, rename menu and Move to picker. */
 @Composable
 fun SidebarNoteRow(
     modifier: Modifier = Modifier,
@@ -531,6 +538,13 @@ fun SidebarNoteRow(
     onOpenInSplitView: (() -> Unit)? = null,
     onToggleFavorite: () -> Unit = {},
     onDuplicate: () -> Unit = {},
+    moveDestinations: List<NoteDestination>,
+    otherSpaceDestinations: List<NoteDestination>,
+    onMoveTo: (NoteDestination) -> Unit,
+    loadMovePlaces: suspend () -> NotePlaces,
+    loadMoveTables: (suspend () -> List<TableDestination>)? = null,
+    onMoveToTable: (TableDestination) -> Unit = {},
+    onCopyToSpace: (NoteDestination) -> Unit,
     onRename: (String) -> Unit = {},
     onDelete: () -> Unit = {},
     rowKey: String = HomeItemKey.forNote(note.noteId),
@@ -555,7 +569,8 @@ fun SidebarNoteRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
 
-    val hasOpenMenu = showContextMenu || showRenamePopup
+    var showMovePicker by remember { mutableStateOf(false) }
+    val hasOpenMenu = showContextMenu || showRenamePopup || showMovePicker
     val bgTarget = sidebarRowBackground(isActive = isActive, isSelected = isSelected, isHovered = isHovered || hasOpenMenu)
     val bgColor by animateColorAsState(bgTarget, RowColorSpec, label = "nbg_${note.noteId}")
 
@@ -686,8 +701,8 @@ fun SidebarNoteRow(
                 offset = DpOffset.Zero
             ) {
                 SidebarMenuItems {
-                    val showsDuplicate = menu.showDuplicate && note.canBeDuplicated()
-                    val showsNoteActions = menu.showRename || menu.showFavorite || showsDuplicate
+                    val showsNoteOnlyActions = menu.showNoteOnlyActions && note.canBeDuplicated()
+                    val showsNoteActions = menu.showRename || menu.showFavorite || showsNoteOnlyActions
                     val hasItemsAboveDelete = onOpenInSplitView != null || showsNoteActions
                     if (onOpenInSplitView != null) {
                         SidebarMenuItem(stringResource(Res.string.desktop_split_view), Res.drawable.sidebar) { showContextMenu = false; onOpenInSplitView() }
@@ -700,8 +715,9 @@ fun SidebarNoteRow(
                         val favoriteIcon = if (menu.makeFavorite) Res.drawable.star_outline else Res.drawable.star
                         SidebarMenuItem(menu.shortFavoriteLabel(), favoriteIcon) { showContextMenu = false; onToggleFavorite() }
                     }
-                    if (showsDuplicate) {
+                    if (showsNoteOnlyActions) {
                         SidebarMenuItem(stringResource(Res.string.home_duplicate), Res.drawable.copy) { showContextMenu = false; onDuplicate() }
+                        SidebarMenuItem(stringResource(Res.string.components_move_to_option), Res.drawable.folder_input) { showContextMenu = false; showMovePicker = true }
                     }
                     if (hasItemsAboveDelete) EmberrDesktopMenuDivider()
                     SidebarMenuItem(menu.deleteLabel(), Res.drawable.trash, isDestructive = true) { showContextMenu = false; onDelete() }
@@ -712,6 +728,18 @@ fun SidebarNoteRow(
                     }
                 }
             }
+            NoteDestinationPicker(
+                expanded = showMovePicker,
+                ownSpaceDestinations = moveDestinations,
+                otherSpaceDestinations = otherSpaceDestinations,
+                currentDestination = if (menu.selectedCount == 1) moveDestinations.currentPlaceOf(listOf(note)) else null,
+                onDismiss = { showMovePicker = false },
+                onPick = onMoveTo,
+                onCopyToSpace = onCopyToSpace,
+                loadPlaces = loadMovePlaces,
+                loadTables = loadMoveTables,
+                onPickTable = onMoveToTable
+            )
         }
 
         if (afterAlpha > 0f) {

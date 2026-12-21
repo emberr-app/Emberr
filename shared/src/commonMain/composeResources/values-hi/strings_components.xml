@@ -55,4 +55,14 @@
     <string name="components_hex_code_invalid">6 अक्षर लिखें, जैसे #E4002B</string>
     <string name="components_done">हो गया</string>
     <string name="components_custom_color">अपनी पसंद का रंग</string>
+    <string name="components_move_to">यहाँ ले जाएँ</string>
+    <string name="components_search_places">खोजें...</string>
+    <string name="components_nothing_matches">"%1$s" से कुछ भी मेल नहीं खाता</string>
+    <string name="components_move_to_option">यहाँ ले जाएँ...</string>
+    <string name="components_databases">डेटाबेस</string>
+    <string name="components_suggested">सुझाव</string>
+    <string name="components_other_spaces">अन्य स्पेस</string>
+    <string name="components_copy_to_other_space_title">%1$s में कॉपी करें?</string>
+    <string name="components_copy_to_other_space_message">नोट्स को एक स्पेस से दूसरे स्पेस में नहीं ले जाया जा सकता, इसलिए Emberr %1$s में एक कॉपी बनाता है। मूल नोट अपनी जगह पर ही रहता है।</string>
+    <string name="components_copy">कॉपी करें</string>
 </resources>

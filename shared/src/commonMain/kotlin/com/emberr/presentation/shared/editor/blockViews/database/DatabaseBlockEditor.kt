@@ -44,6 +44,13 @@ import com.emberr.domain.database.withViewChanged
 import com.emberr.domain.database.withViewDeleted
 import com.emberr.domain.database.withViewGroupedBy
 import com.emberr.domain.database.withViewMovedBefore
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NotePlaces
+import com.emberr.domain.move.NoteDestinationChoices
+import com.emberr.domain.move.TableDestination
+import com.emberr.domain.move.moveNotesTo
+import com.emberr.domain.move.moveNotesToTable
+import com.emberr.domain.move.tablesToMoveNotesTo
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseCalculation
 import com.emberr.domain.model.DatabaseCardPreview
@@ -70,7 +77,11 @@ import com.emberr.domain.model.withDateRange
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.PropertyRepository
 import com.emberr.domain.util.sync.SyncEventBus
+import com.emberr.domain.util.system.showNativeToast
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
+import com.emberr.presentation.shared.move.movedToMessage
+import com.emberr.presentation.shared.move.copiedToSpaceMessage
+import com.emberr.presentation.shared.move.movedToTableMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -100,9 +111,17 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+/** The editor screen that holds a note's tables: its blocks, undo history, where its rows can become pages and how they are copied to other spaces. */
 interface DatabaseBlockHost {
     val historyGeneration: Int
     val blocks: StateFlow<List<NoteBlock>>
+    val pageDestinationChoices: StateFlow<NoteDestinationChoices>
+
+    /** Copies the notes into another space's folder and returns how many copies were made. */
+    suspend fun copyNotesToSpace(noteIds: List<String>, destination: NoteDestination): Int
+
+    /** Loads the places in every space, the notes' own first, and a few recent ones to suggest. */
+    suspend fun loadMovePlaces(noteIds: List<String>): NotePlaces
     fun findDatabaseBlock(blockId: String): DatabaseBlock?
     fun changeDatabaseBlock(blockId: String, change: (DatabaseBlock) -> DatabaseBlock)
     fun showDatabaseView(blockId: String, viewId: String)
@@ -170,6 +189,10 @@ class DatabaseBlockEditor(
         }
 
     val databaseTemplates: Flow<List<NoteMetadataEntity>> = repository.getAllDatabaseTemplates()
+
+    /** The folders of the space this table's note is in, where its rows can become pages; empty where they can't. */
+    val pageDestinationChoices: StateFlow<NoteDestinationChoices>
+        get() = host.pageDestinationChoices
 
     private val shownDatabaseIds: Flow<Set<String>> = host.blocks.map { it.idsOfShownDatabases() }.distinctUntilChanged()
 
@@ -578,6 +601,41 @@ class DatabaseBlockEditor(
             val changes = rowNoteIds.mapNotNull { repository.trashDatabaseRow(it) }
             changes.forEach { rememberRowWasWritten(it.rowNoteId) }
             host.recordDatabaseRowStep(changes, typingKey = null, historyGeneration = historyGeneration)
+        }
+    }
+
+    /** Takes the rows out of their table and makes them pages in the destination folder, or inside the destination note, then says where they went. */
+    fun turnRowsIntoPages(rowNoteIds: List<String>, destination: NoteDestination) {
+        if (rowNoteIds.isEmpty()) return
+        writeTextEditsNow()
+        writeInOrder {
+            if (repository.moveNotesTo(rowNoteIds, destination)) showNativeToast(movedToMessage(destination))
+        }
+    }
+
+    /** Lists the places in every space, the rows' own first, and a few recent ones to suggest. */
+    suspend fun movePlaces(rowNoteIds: List<String>): NotePlaces = host.loadMovePlaces(rowNoteIds)
+
+    /** Copies the rows into another space's folder as pages, leaving them in their table, then says how many were copied. */
+    fun copyRowsToSpace(rowNoteIds: List<String>, destination: NoteDestination) {
+        if (rowNoteIds.isEmpty()) return
+        writeTextEditsNow()
+        writeInOrder {
+            val copyCount = host.copyNotesToSpace(rowNoteIds, destination)
+            showNativeToast(copiedToSpaceMessage(copyCount, destination.spaceName))
+        }
+    }
+
+    /** Lists the other unlocked tables of the rows' space, where they can move, or none when they can't be read. */
+    suspend fun tablesToMoveRowsTo(rowNoteIds: List<String>): List<TableDestination> = repository.tablesToMoveNotesTo(rowNoteIds)
+
+    /** Moves the rows into another table, adding the columns their values need and the tags those columns lack, then says where they went. */
+    fun moveRowsToTable(rowNoteIds: List<String>, table: TableDestination) {
+        if (rowNoteIds.isEmpty()) return
+        writeTextEditsNow()
+        writeInOrder {
+            val movedCount = repository.moveNotesToTable(rowNoteIds, table, propertyRepository)
+            if (movedCount > 0) showNativeToast(movedToTableMessage(table))
         }
     }
 

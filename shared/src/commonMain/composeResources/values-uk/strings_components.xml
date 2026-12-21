@@ -59,4 +59,14 @@
     <string name="components_hex_code_invalid">Введіть 6 символів, наприклад #E4002B</string>
     <string name="components_done">Готово</string>
     <string name="components_custom_color">Власний колір</string>
+    <string name="components_move_to">Перемістити до</string>
+    <string name="components_search_places">Пошук...</string>
+    <string name="components_nothing_matches">Нічого не знайдено за запитом «%1$s»</string>
+    <string name="components_move_to_option">Перемістити до...</string>
+    <string name="components_databases">Бази даних</string>
+    <string name="components_suggested">Пропозиції</string>
+    <string name="components_other_spaces">Інші простори</string>
+    <string name="components_copy_to_other_space_title">Скопіювати до %1$s?</string>
+    <string name="components_copy_to_other_space_message">Нотатки не можна переміщувати між просторами, тому Emberr створює копію в %1$s. Оригінал залишається на місці.</string>
+    <string name="components_copy">Копіювати</string>
 </resources>

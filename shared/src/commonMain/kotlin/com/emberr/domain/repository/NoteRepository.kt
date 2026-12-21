@@ -17,6 +17,9 @@ import com.emberr.domain.database.DatabaseRowChange
 import com.emberr.domain.database.RepeatedRowToCreate
 import com.emberr.domain.database.HistoryDirection
 import com.emberr.domain.database.LinkableDatabase
+import com.emberr.domain.database.TagPoolCopy
+import com.emberr.domain.move.NoteTarget
+import com.emberr.domain.move.TableDestination
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
 import com.emberr.domain.model.NoteBlock
@@ -81,6 +84,18 @@ interface NoteRepository {
     /** Saves a copy of a note in its folder with its own tables, canvases and watchlists, and returns the copy's id, or null when the note can't be duplicated. */
     suspend fun duplicateNote(noteId: String): String?
 
+    /** Saves a copy of a note, or of a table row as a page, with the same title in another space's folder, at its top level when folderId is null, or as a page linked at the end of parentNoteId; returns the copy's id, or null when it can't be copied. */
+    suspend fun copyNoteToSpace(noteId: String, spaceId: String, folderId: String?, parentNoteId: String? = null): String?
+
+    /** Moves a note into a folder of its own space, or to the space's top level when folderId is null, taking a page out of the note it was inside. */
+    suspend fun moveNoteToFolder(noteId: String, folderId: String?)
+
+    /** Makes a note or table row a page inside parentNoteId of the same space, linked at its end, and takes it out of the note it was inside; false when it can't go there or is a row of a locked table. */
+    suspend fun moveNoteIntoNote(noteId: String, parentNoteId: String): Boolean
+
+    /** Lists the notes of spaceIds that others can be moved or copied into: notes in the notes list, and pages inside them with the note they are inside. */
+    suspend fun getNoteTargetsIn(spaceIds: Collection<String>): List<NoteTarget>
+
     suspend fun saveNoteInSpace(
         spaceId: String,
         metadata: NoteMetadataEntity,
@@ -129,6 +144,9 @@ interface NoteRepository {
     // Folder management
     fun getAllFolders(): Flow<List<FolderEntity>>
     suspend fun getAllFoldersAcrossSpaces(): List<FolderEntity>
+
+    /** Watches the folders of every space, deleted ones included. */
+    fun observeFoldersInEverySpace(): Flow<List<FolderEntity>>
     suspend fun insertFolder(folder: FolderEntity, stampUpdatedAt: Boolean = true)
     suspend fun insertFolderInSpace(spaceId: String, folder: FolderEntity)
     suspend fun deleteFolder(folderId: String)
@@ -164,6 +182,12 @@ interface NoteRepository {
     suspend fun setDatabaseRowIcon(rowNoteId: String, icon: String?)
     suspend fun trashDatabaseRow(rowNoteId: String): DatabaseRowChange.RowPresence?
     suspend fun duplicateDatabaseRow(rowNoteId: String): DatabaseRowChange.RowPresence?
+    /** Takes a live row out of its table and makes it a page in folderId of spaceId, cells kept as properties; false when it isn't a live row of that space or its table is locked. */
+    suspend fun turnDatabaseRowIntoPage(rowNoteId: String, spaceId: String, folderId: String?): Boolean
+    /** Moves a live row of an unlocked table, or a plain note, into another unlocked table of its space, adding the columns its values need; returns the tags to copy into new pools, or null when it can't move. */
+    suspend fun moveNoteToTable(noteId: String, targetDatabaseId: String): List<TagPoolCopy>?
+    /** Lists the unlocked tables in live, non-template notes of the notes' space, leaving out the notes' own tables and tables shown inside them. */
+    suspend fun getTablesToMoveInto(noteIds: Collection<String>): List<TableDestination>
     suspend fun createRepeatedDatabaseRow(database: DatabaseBlock, rowToCreate: RepeatedRowToCreate): Boolean
     suspend fun addDatabaseColumnToRows(database: DatabaseBlock, column: DatabaseColumnTarget): List<DatabaseRowChange.Cell>
     suspend fun removeDatabaseColumnFromRows(databaseId: String, column: DatabaseColumnTarget): List<DatabaseRowChange.Cell>

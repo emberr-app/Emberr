@@ -7,10 +7,12 @@ import com.emberr.data.local.room.dao.CalendarEventDao
 import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CanvasDao
 import com.emberr.data.local.room.dao.NoteDao
+import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.canvas.CanvasRepository
+import com.emberr.domain.ai.chat.ChatSessionRepository
 import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.ColumnBlock
@@ -19,11 +21,14 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.model.ToggleBlock
+import com.emberr.domain.move.NoteDestinationLister
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderScheduler
+import com.emberr.domain.space.ActiveSpaceStore
+import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.repository.PropertyRepository
@@ -312,12 +317,37 @@ class NoteEditorViewModelTest {
         peopleRepository = peopleRepositoryWithNobody(),
         canvasRepository = CanvasRepository(neverCalledStub<CanvasDao>(), neverCalledStub<NoteDao>()),
         noteDuplicator = noteDuplicatorNeverUsed(),
+        noteDestinationLister = noteDestinationListerNeverUsed(),
         preloadedNote = preloadedNote
     )
+
+    /** Builds a NoteDestinationLister whose parts fail the test if these tests ever list the places a note can go. */
+    private fun noteDestinationListerNeverUsed() = NoteDestinationLister(
+        spaceRepository = SpaceRepository(
+            spaceDao = neverCalledStub<SpaceDao>(),
+            activeSpaceStore = ActiveSpaceStore(settingsWithNoActiveSpace()),
+            noteRepository = neverCalledStub<NoteRepository>(),
+            chatSessionRepository = neverCalledStub<ChatSessionRepository>()
+        ),
+        noteRepository = neverCalledStub<NoteRepository>()
+    )
+
+    /** Builds settings that answer only the active space flow, which ActiveSpaceStore reads as soon as it is made. */
+    private fun settingsWithNoActiveSpace(): SettingsManager =
+        Proxy.newProxyInstance(SettingsManager::class.java.classLoader, arrayOf(SettingsManager::class.java)) { stub, method, arguments ->
+            when (method.name) {
+                "getActiveSpaceIdFlow" -> emptyFlow<String>()
+                "toString" -> "stub of SettingsManager"
+                "hashCode" -> System.identityHashCode(stub)
+                "equals" -> stub === arguments?.firstOrNull()
+                else -> error("These tests do not expect SettingsManager.${method.name} to be called")
+            }
+        } as SettingsManager
 
     /** Builds a NoteDuplicator whose parts fail the test if these tests ever duplicate a note. */
     private fun noteDuplicatorNeverUsed() = NoteDuplicator(
         noteRepository = neverCalledStub<NoteRepository>(),
+        propertyRepository = neverCalledStub<PropertyRepository>(),
         reminderRescheduler = ReminderRescheduler(
             calendarTaskDao = neverCalledStub<CalendarTaskDao>(),
             taskOccurrenceChangeDao = neverCalledStub<TaskOccurrenceChangeDao>(),

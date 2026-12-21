@@ -157,4 +157,10 @@
     <string name="message_formula_kind_date">तारीख</string>
     <string name="message_formula_kind_nothing">कुछ नहीं</string>
     <string name="message_formula_kind_error">एरर</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="one">%1$d नोट %2$s में कॉपी किया गया</item>
+        <item quantity="other">%1$d नोट %2$s में कॉपी किए गए</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">%1$s में कॉपी नहीं हो सका</string>
+    <string name="message_moved_to">%1$s में ले जाया गया</string>
 </resources>

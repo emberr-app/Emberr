@@ -157,4 +157,10 @@
     <string name="message_formula_kind_date">tarih</string>
     <string name="message_formula_kind_nothing">boş</string>
     <string name="message_formula_kind_error">hata</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="one">%1$d not %2$s alanına kopyalandı</item>
+        <item quantity="other">%1$d not %2$s alanına kopyalandı</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">%1$s alanına kopyalanamadı</string>
+    <string name="message_moved_to">%1$s konumuna taşındı</string>
 </resources>

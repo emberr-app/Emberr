@@ -59,4 +59,14 @@
     <string name="components_hex_code_invalid">Введите 6 символов, например #E4002B</string>
     <string name="components_done">Готово</string>
     <string name="components_custom_color">Свой цвет</string>
+    <string name="components_move_to">Переместить в</string>
+    <string name="components_search_places">Поиск...</string>
+    <string name="components_nothing_matches">Ничего не найдено по запросу «%1$s»</string>
+    <string name="components_move_to_option">Переместить в...</string>
+    <string name="components_databases">Базы данных</string>
+    <string name="components_suggested">Предложения</string>
+    <string name="components_other_spaces">Другие пространства</string>
+    <string name="components_copy_to_other_space_title">Скопировать в %1$s?</string>
+    <string name="components_copy_to_other_space_message">Заметки нельзя перемещать между пространствами, поэтому Emberr создаёт копию в %1$s. Оригинал остаётся на месте.</string>
+    <string name="components_copy">Копировать</string>
 </resources>

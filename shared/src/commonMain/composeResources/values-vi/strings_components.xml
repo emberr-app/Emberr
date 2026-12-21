@@ -53,4 +53,14 @@
     <string name="components_hex_code_invalid">Nhập 6 ký tự, ví dụ #E4002B</string>
     <string name="components_done">Xong</string>
     <string name="components_custom_color">Màu tùy chỉnh</string>
+    <string name="components_move_to">Di chuyển đến</string>
+    <string name="components_search_places">Tìm kiếm...</string>
+    <string name="components_nothing_matches">Không có kết quả nào khớp với "%1$s"</string>
+    <string name="components_move_to_option">Di chuyển đến...</string>
+    <string name="components_databases">Cơ sở dữ liệu</string>
+    <string name="components_suggested">Gợi ý</string>
+    <string name="components_other_spaces">Không gian khác</string>
+    <string name="components_copy_to_other_space_title">Sao chép sang %1$s?</string>
+    <string name="components_copy_to_other_space_message">Không thể chuyển ghi chú giữa các không gian, nên Emberr sẽ tạo một bản sao trong %1$s. Bản gốc vẫn ở nguyên chỗ cũ.</string>
+    <string name="components_copy">Sao chép</string>
 </resources>

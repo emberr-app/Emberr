@@ -1,3 +1,4 @@
+// The sheet shown when something is shared into Emberr: a preview of it and where to save it, such as today's daily note, the inbox, or a note.
 package com.emberr.presentation.share
 
 import com.emberr.presentation.shared.components.controls.EmberrChoiceOption
@@ -41,9 +42,9 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.daily
 import emberr.shared.generated.resources.download3
 import emberr.shared.generated.resources.floppy
-import emberr.shared.generated.resources.folder
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.common_close
+import emberr.shared.generated.resources.planet
 import emberr.shared.generated.resources.share_files_selected
 import emberr.shared.generated.resources.share_images_selected
 import emberr.shared.generated.resources.share_save_shared_content
@@ -57,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val ShareSheetSidePadding = 20.dp
 
+/** Shows the shared item with the places to save it, and the note picker when the person saves it to a note; canvases are left out for documents. */
 @Composable
 fun ShareReceiverSheet(
     share: PendingShare?,
@@ -75,6 +77,7 @@ fun ShareReceiverSheet(
     var lastShare by remember { mutableStateOf<PendingShare?>(null) }
     var showNotePicker by remember { mutableStateOf(false) }
 
+    // Keeps the last share for the closing sheet to show, and closes the note picker once the share is handled
     LaunchedEffect(share) {
         if (share != null) lastShare = share else showNotePicker = false
     }
@@ -137,7 +140,7 @@ fun ShareReceiverSheet(
                 EmberrChoiceRow(
                     label = stringResource(Res.string.share_space),
                     value = shownSpaceName(spaces.firstOrNull { it.spaceId == activeSpaceId }?.displayName.orEmpty()),
-                    icon = Res.drawable.folder,
+                    icon = Res.drawable.planet,
                     outerHorizontalPadding = 0.dp,
                     innerHorizontalPadding = ShareSheetSidePadding
                 ) { closeMenuAnd ->
@@ -158,12 +161,14 @@ fun ShareReceiverSheet(
     )
 }
 
+/** True when the share is a document or a group with at least one document in it. */
 private fun PendingShare.containsDocument(): Boolean = when (this) {
     is PendingShare.Document -> true
     is PendingShare.Multiple -> items.any { it is PendingShare.Document }
     else -> false
 }
 
+/** Shows a small preview of the shared link, text, image, document or group of files. */
 @Composable
 private fun SharePreviewRow(share: PendingShare) {
     Row(
@@ -261,6 +266,7 @@ private fun SharePreviewRow(share: PendingShare) {
     }
 }
 
+/** Shows one place to save the share, with its icon. */
 @Composable
 private fun ShareTargetRow(
     icon: Painter,
@@ -283,6 +289,7 @@ private fun ShareTargetRow(
     )
 }
 
+/** Shows one space in the space menu, marked when it is the active one. */
 @Composable
 private fun SpaceMenuOption(label: String, isSelected: Boolean, onClick: () -> Unit) {
     EmberrChoiceOption(label = label, isSelected = isSelected, onClick = onClick)

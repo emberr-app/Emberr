@@ -55,4 +55,14 @@
     <string name="components_hex_code_invalid">Usa 6 caratteri, ad esempio #E4002B</string>
     <string name="components_done">Fine</string>
     <string name="components_custom_color">Colore personalizzato</string>
+    <string name="components_move_to">Sposta in</string>
+    <string name="components_search_places">Cerca...</string>
+    <string name="components_nothing_matches">Nessun risultato per "%1$s"</string>
+    <string name="components_move_to_option">Sposta in...</string>
+    <string name="components_databases">Database</string>
+    <string name="components_suggested">Suggerimenti</string>
+    <string name="components_other_spaces">Altri spazi</string>
+    <string name="components_copy_to_other_space_title">Copiare in %1$s?</string>
+    <string name="components_copy_to_other_space_message">Le note non possono passare da uno spazio all'altro, quindi Emberr ne crea una copia in %1$s. L'originale resta dov'è.</string>
+    <string name="components_copy">Copia</string>
 </resources>

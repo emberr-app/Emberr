@@ -1,4 +1,4 @@
-// Checks database tables and their rows: cells, copies, repeated rows, search, cleanup, and duplicating a note with a table.
+// Checks database tables and their rows: cells, copies, repeated rows, search, cleanup, turning a row into a page, keeping a locked table's rows, moving a row or note into a table, copying a row to another space, and duplicating or copying a note with a table to another space.
 package com.emberr.domain.repository
 
 import androidx.room.Room
@@ -9,6 +9,7 @@ import com.emberr.data.local.room.AppDatabase
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.database.EmberrDatabase
 import com.emberr.domain.ai.LocalAiEngine
 import com.emberr.domain.ai.NoteIndexer
@@ -21,6 +22,8 @@ import com.emberr.domain.database.databaseSettingsBlockId
 import com.emberr.domain.database.RepeatedRowToCreate
 import com.emberr.domain.database.databaseCellBlockId
 import com.emberr.domain.database.repeatedRowNoteId
+import com.emberr.domain.database.sharedSettingsMovedOut
+import com.emberr.domain.database.withoutSharedSettings
 import com.emberr.domain.model.CanvasBlock
 import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.DatabaseColumnTarget
@@ -38,9 +41,12 @@ import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.moveNotesTo
 
 class NoteRepositoryDatabaseRowsTest {
 
@@ -415,6 +421,119 @@ class NoteRepositoryDatabaseRowsTest {
     }
 
     @Test
+    fun aNoteCopiedToAnotherSpaceBringsItsTableRowsThereAndLeavesTheOriginalAlone() = runTest {
+        saveNote(note("week", "Week"), days)
+        saveRow("monday", "days", title = "Monday", name = "Gym")
+
+        val copyNoteId = repository.copyNoteToSpace("week", "work", folderId = null)!!
+        val copiedTable = repository.getNoteContent(copyNoteId)!!.blocks.filterIsInstance<DatabaseBlock>().single()
+        val copiedRowId = rowsOf(copiedTable.databaseId).single().noteId
+
+        assertEquals("Week", repository.getNoteById(copyNoteId)?.title)
+        assertEquals("work", repository.getNoteById(copyNoteId)?.spaceId)
+        assertEquals("work", repository.getNoteById(copiedRowId)?.spaceId)
+        assertEquals(DEFAULT_SPACE_ID, repository.getNoteById("monday")?.spaceId)
+    }
+
+    @Test
+    fun aRowCopiedToAnotherSpaceArrivesAsAPageInTheChosenFolderWithItsCellsAndStaysInItsTable() = runTest {
+        saveNote(note("week", "Week"), days)
+        saveRow("monday", "days", title = "Monday", name = "Gym")
+
+        val copyNoteId = repository.copyNoteToSpace("monday", "work", folderId = "errands")!!
+        val copy = repository.getNoteById(copyNoteId)
+        val copiedCells = repository.getNoteContent(copyNoteId)!!.blocks.filterIsInstance<PropertyBlock>()
+
+        assertEquals("work", copy?.spaceId)
+        assertEquals("errands", copy?.folderId)
+        assertNull(copy?.databaseId)
+        assertEquals(false, copy?.isSubNote)
+        assertEquals(listOf("Gym"), copiedCells.map { cell -> cell.text })
+        assertEquals(listOf("monday"), rowsOf("days").map { row -> row.noteId })
+    }
+
+    @Test
+    fun copyingToAnotherSpaceAddsTheTagsItLacksWithTheirColorsAndKeepsItsOwnColors() = runTest {
+        saveNote(note("week", "Week"), daysWithStatus.withoutSharedSettings())
+        saveNote(tableSettingsNote("days"), daysWithStatus.sharedSettingsMovedOut())
+        appDatabase.propertyTagDao().insertOrUpdateTag(statusTag("done-here", "Done", DEFAULT_SPACE_ID, colorName = "green"))
+        appDatabase.propertyTagDao().insertOrUpdateTag(statusTag("doing-here", "Doing", DEFAULT_SPACE_ID, colorName = "blue"))
+        appDatabase.propertyTagDao().insertOrUpdateTag(statusTag("done-there", "Done", "work", colorName = "red"))
+
+        propertyRepository.copyMissingTagsToSpace("week", "work")
+
+        val colorsInWork = appDatabase.propertyTagDao().getAllTagsOnce("work").associate { tag -> tag.name to tag.colorName }
+        assertEquals(mapOf("Done" to "red", "Doing" to "blue"), colorsInWork)
+    }
+
+    /** A row moved to a folder becomes a page there, leaving its table and keeping its cells as the page's properties. */
+    @Test
+    fun aRowTurnedIntoAPageLeavesItsTableAndKeepsItsCellsInTheChosenFolder() = runTest {
+        saveNote(note("week", "Week"), days)
+        saveRow("monday", "days", title = "Monday", name = "Gym")
+
+        val errands = NoteDestination(DEFAULT_SPACE_ID, spaceName = "Personal", folderId = "errands", folderName = "Errands")
+        val isTurned = repository.moveNotesTo(listOf("monday"), errands)
+        val page = repository.getNoteById("monday")
+        val pageCells = repository.getNoteContent("monday")!!.blocks.filterIsInstance<PropertyBlock>()
+
+        assertTrue(isTurned)
+        assertTrue(rowsOf("days").isEmpty())
+        assertEquals("errands", page?.folderId)
+        assertNull(page?.databaseId)
+        assertEquals(false, page?.isSubNote)
+        assertEquals(listOf("Gym"), pageCells.map { cell -> cell.text })
+    }
+
+    @Test
+    fun aRowOfALockedTableStaysInItsTable() = runTest {
+        saveNote(note("week", "Week"), days)
+        saveRow("monday", "days", title = "Monday", name = "Gym")
+        repository.createMissingDatabaseNotes()
+        repository.changeDatabaseSettings("days") { it.copy(isLocked = true, updatedAt = 5L) }
+
+        val errands = NoteDestination(DEFAULT_SPACE_ID, spaceName = "Personal", folderId = "errands", folderName = "Errands")
+        val isMoved = repository.moveNotesTo(listOf("monday"), errands)
+
+        assertFalse(isMoved)
+        assertEquals("days", repository.getNoteById("monday")?.databaseId)
+    }
+
+    @Test
+    fun aRowMovedToAnotherTableLeavesItsTableAndKeepsItsValueInAColumnAddedToTheTarget() = runTest {
+        val tasks = DatabaseBlock(id = "tasks-block", databaseId = "tasks", title = "Tasks", columns = listOf(statusColumn), updatedAt = 1L)
+        saveNote(note("week", "Week"), days)
+        saveNote(note("work", "Work"), tasks)
+        saveRow("monday", "days", title = "Monday", name = "Gym")
+        repository.createMissingDatabaseNotes()
+
+        val tagPoolCopies = repository.moveNoteToTable("monday", "tasks")
+
+        assertEquals(emptyList(), tagPoolCopies)
+        assertTrue(rowsOf("days").isEmpty())
+        assertEquals("Gym", rowsOf("tasks").single().cellsByColumn[nameColumn]?.text)
+        assertTrue(settingsOf("tasks")?.columns.orEmpty().contains(nameColumn))
+    }
+
+    @Test
+    fun aNoteMovedIntoATableBecomesARowThatKeepsItsPropertyValue() = runTest {
+        val phone = PropertyBlock(id = "phone-property", propertyType = PropertyType.PHONE, text = "555", updatedAt = 1L)
+        saveNote(note("week", "Week"), days)
+        saveNote(note("plumber", "Plumber").copy(folderId = "errands"), phone)
+        repository.createMissingDatabaseNotes()
+
+        repository.moveNoteToTable("plumber", "days")
+        val row = repository.getNoteById("plumber")
+        val phoneColumn = DatabaseColumnTarget.Property(PropertyType.PHONE)
+
+        assertEquals("days", row?.databaseId)
+        assertEquals(true, row?.isSubNote)
+        assertNull(row?.folderId)
+        assertEquals("555", rowsOf("days").single().cellsByColumn[phoneColumn]?.text)
+        assertTrue(settingsOf("days")?.columns.orEmpty().contains(phoneColumn))
+    }
+
+    @Test
     fun deletingTheNoteOfTheFirstViewKeepsTheDatabaseWhileALinkStillShowsIt() = runTest {
         saveNote(note("week-plan", "Week plan"), days)
         saveNote(note("dashboard", "Dashboard"), linkedDays)
@@ -451,6 +570,21 @@ class NoteRepositoryDatabaseRowsTest {
 
         assertEquals(emptyList(), repository.getLinkableDatabases())
     }
+
+    /** Builds the hidden note that holds a table's shared settings, such as its columns. */
+    private fun tableSettingsNote(databaseId: String) =
+        note(databaseNoteId(databaseId), "").copy(isSubNote = true, kind = NoteKind.DATABASE)
+
+    /** Builds a saved Status tag with a color in one space. */
+    private fun statusTag(tagId: String, name: String, spaceId: String, colorName: String) = PropertyTagEntity(
+        tagId = tagId,
+        propertyKey = PropertyType.STATUS.name,
+        name = name,
+        createdAt = 1L,
+        updatedAt = 1L,
+        spaceId = spaceId,
+        colorName = colorName
+    )
 
     private fun embeddedCanvasNote(canvasNoteId: String) = note(canvasNoteId, "").copy(isSubNote = true, kind = NoteKind.CANVAS)
 
