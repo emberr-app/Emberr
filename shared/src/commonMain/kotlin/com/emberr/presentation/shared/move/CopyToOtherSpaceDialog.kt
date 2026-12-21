@@ -10,9 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.move.NoteDestination
 import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.buttons.EmberrButtonSecondary
 import com.emberr.presentation.shared.components.dialogs.EmberrAlertDialog
+import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.common_cancel
 import emberr.shared.generated.resources.components_copy
@@ -24,9 +26,11 @@ private val MessageBottomSpace = 24.dp
 private val ButtonGap = 10.dp
 private const val MESSAGE_ALPHA = 0.75f
 
-/** Asks whether to copy the notes into spaceName, since they can't move there; Copy calls onCopy and Cancel calls onDismiss. */
+/** While place is set, asks whether to copy the notes into its space, since they can't move there; Copy closes the prompt with onDismiss and calls onCopy, Cancel only calls onDismiss. */
 @Composable
-internal fun CopyToOtherSpaceDialog(spaceName: String, onDismiss: () -> Unit, onCopy: () -> Unit) {
+internal fun CopyToOtherSpaceDialog(place: NoteDestination?, onDismiss: () -> Unit, onCopy: (NoteDestination) -> Unit) {
+    if (place == null) return
+    val spaceName = shownSpaceName(place.spaceName)
     EmberrAlertDialog(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.components_copy_to_other_space_title, spaceName)
@@ -45,7 +49,10 @@ internal fun CopyToOtherSpaceDialog(spaceName: String, onDismiss: () -> Unit, on
             )
             EmberrButtonPrimary(
                 text = stringResource(Res.string.components_copy),
-                onClick = onCopy,
+                onClick = {
+                    onDismiss()
+                    onCopy(place)
+                },
                 modifier = Modifier.weight(1f)
             )
         }

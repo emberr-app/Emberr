@@ -66,7 +66,8 @@ import com.emberr.presentation.shared.editor.blockViews.database.databaseBottomL
 import com.emberr.presentation.shared.editor.blockViews.database.databaseCellLines
 import com.emberr.presentation.shared.editor.blockViews.database.displayLabelOf
 import com.emberr.presentation.shared.editor.blockViews.database.iconOf
-import com.emberr.presentation.shared.move.NoteDestinationPicker
+import com.emberr.presentation.shared.move.NoteMoveOptions
+import com.emberr.presentation.shared.move.NoteMovePicker
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.components_move_to
 import emberr.shared.generated.resources.copy
@@ -96,7 +97,7 @@ import emberr.shared.generated.resources.database_type_a_number
 import emberr.shared.generated.resources.database_type_a_value
 import emberr.shared.generated.resources.database_unchecked
 import emberr.shared.generated.resources.editor_clear_selection_sentence_case
-import emberr.shared.generated.resources.folder_input
+import emberr.shared.generated.resources.forward2
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -197,17 +198,13 @@ internal fun DatabaseSelectionBar(
             Box {
                 DatabaseSelectionBarButton(
                     label = stringResource(Res.string.components_move_to),
-                    icon = Res.drawable.folder_input,
+                    icon = Res.drawable.forward2,
                     enabled = hasSelectedRows,
                     onClick = { runAfterKeyboardCloses { showsMovePicker = true } }
                 )
-                NoteDestinationPicker(
-                    expanded = showsMovePicker,
-                    ownSpaceDestinations = pageChoices.moveDestinations,
-                    otherSpaceDestinations = pageChoices.otherSpaceDestinations,
-                    currentDestination = pageChoices.currentDestination,
-                    onDismiss = { showsMovePicker = false },
-                    onPick = { destination ->
+                val moveOptions = NoteMoveOptions(
+                    choices = pageChoices,
+                    onMoveTo = { destination ->
                         editor.turnRowsIntoPages(selectedRowIds, destination)
                         onClearSelection()
                     },
@@ -215,13 +212,14 @@ internal fun DatabaseSelectionBar(
                         editor.copyRowsToSpace(selectedRowIds, destination)
                         onClearSelection()
                     },
-                    loadPlaces = { editor.movePlaces(selectedRowIds) },
+                    loadMovePlaces = { editor.movePlaces(selectedRowIds) },
                     loadTables = { editor.tablesToMoveRowsTo(selectedRowIds) },
-                    onPickTable = { table ->
+                    onMoveToTable = { table ->
                         editor.moveRowsToTable(selectedRowIds, table)
                         onClearSelection()
                     }
                 )
+                NoteMovePicker(moveOptions, expanded = showsMovePicker, onDismiss = { showsMovePicker = false })
             }
         }
         DatabaseSelectionBarButton(

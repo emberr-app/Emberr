@@ -111,10 +111,11 @@ import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.components.colorpicker.hexOfColor
 import com.emberr.presentation.shared.components.colorpicker.label
+import com.emberr.domain.move.NoteDestination
 import com.emberr.domain.move.NoteDestinationChoices
-import com.emberr.presentation.shared.move.NoteMoveDesktopMenuOption
+import com.emberr.presentation.shared.move.CopyToOtherSpaceDialog
+import com.emberr.presentation.shared.move.NoteMoveDesktopSubmenu
 import com.emberr.presentation.shared.move.NoteMoveOptions
-import com.emberr.presentation.shared.move.NoteMovePicker
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
@@ -330,7 +331,7 @@ internal fun canvasMoveOptions(viewModel: CanvasViewModel, destinationChoices: N
         loadMovePlaces = { viewModel.movePlaces() }
     )
 
-/** Shows the desktop three-dot canvas button that opens the options menu, the rename popup and the Move to picker. */
+/** Shows the desktop three-dot canvas button that opens the options menu, the rename popup and the prompt for copying into another space. */
 @Composable
 fun CanvasOptionsButton(
     hazeState: HazeState,
@@ -351,7 +352,7 @@ fun CanvasOptionsButton(
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenameUi by remember { mutableStateOf(false) }
-    var showsMovePicker by remember { mutableStateOf(false) }
+    var placeToCopyTo by remember { mutableStateOf<NoteDestination?>(null) }
 
     Box(modifier = modifier) {
         TopBarIconButton(
@@ -385,15 +386,12 @@ fun CanvasOptionsButton(
             onToggleFavorite = onToggleFavorite,
             onDuplicate = onDuplicate,
             moveOptions = moveOptions,
-            onOpenMovePicker = {
-                showOptionsMenu = false
-                showsMovePicker = true
-            },
+            onPickMovePlaceInOtherSpace = { destination -> placeToCopyTo = destination },
             onOpenAsStickyNote = onOpenAsStickyNote,
             onMoveToTrash = onMoveToTrash
         )
         if (moveOptions != null) {
-            NoteMovePicker(moveOptions, showsMovePicker, onDismiss = { showsMovePicker = false })
+            CopyToOtherSpaceDialog(place = placeToCopyTo, onDismiss = { placeToCopyTo = null }, onCopy = moveOptions.onCopyToSpace)
         }
     }
 }
@@ -417,7 +415,7 @@ private fun CanvasDesktopOptionsMenus(
     onToggleFavorite: () -> Unit,
     onDuplicate: () -> Unit,
     moveOptions: NoteMoveOptions?,
-    onOpenMovePicker: () -> Unit,
+    onPickMovePlaceInOtherSpace: (NoteDestination) -> Unit,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit
 ) {
@@ -448,7 +446,7 @@ private fun CanvasDesktopOptionsMenus(
                     }
                 )
             }
-            if (moveOptions != null) NoteMoveDesktopMenuOption(onOpenMovePicker)
+            if (moveOptions != null) NoteMoveDesktopSubmenu(moveOptions, onCloseMenu = onDismissOptions, onPickInOtherSpace = onPickMovePlaceInOtherSpace)
             if (showStickyNoteOption) {
                 EmberrDesktopMenuOption(
                     label = stringResource(Res.string.canvas_open_as_sticky_note),

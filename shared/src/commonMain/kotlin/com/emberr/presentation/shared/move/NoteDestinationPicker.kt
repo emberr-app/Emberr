@@ -1,4 +1,4 @@
-// The Move to picker: the notes' space, a few suggested places and the other spaces, with every folder, note and table found by searching, and a copy prompt for other spaces.
+// The Move to picker: the notes' space, a few suggested places and the other spaces, with every folder, note and table found by searching.
 package com.emberr.presentation.shared.move
 
 import androidx.compose.foundation.layout.Spacer
@@ -53,7 +53,7 @@ import emberr.shared.generated.resources.folder
 import emberr.shared.generated.resources.planet
 import org.jetbrains.compose.resources.stringResource
 
-private val DestinationPickerWidth = 320.dp
+internal val NoteDestinationPickerWidth = 320.dp
 private val DestinationPickerMaxHeight = 420.dp
 private val SearchFieldBottomSpace = 6.dp
 private val DestinationMessageHorizontalPadding = 20.dp
@@ -68,26 +68,26 @@ private class ShownDestination(val destination: NoteDestination, val name: Strin
 /** A table with the name it shows. */
 private class ShownTable(val table: TableDestination, val name: String)
 
-/** Shows the notes' space, the places loadPlaces suggests and the other spaces, or while searching every place it loads and the tables loadTables finds; a place in the notes' space calls onPick, one in another space asks first and calls onCopyToSpace. */
+/** Shows the notes' space, the places loadPlaces suggests and the other spaces, or while searching every place it loads and the tables loadTables finds; a place in the notes' space calls onPick, one in another space calls onPickInOtherSpace so the caller can ask before copying; showsDesktopTitle is false in a submenu, whose row already says Move to. */
 @Composable
-fun NoteDestinationPicker(
+internal fun NoteDestinationPicker(
     expanded: Boolean,
     ownSpaceDestinations: List<NoteDestination>,
     otherSpaceDestinations: List<NoteDestination>,
     currentDestination: NoteDestination?,
     onDismiss: () -> Unit,
     onPick: (NoteDestination) -> Unit,
-    onCopyToSpace: (NoteDestination) -> Unit,
+    onPickInOtherSpace: (NoteDestination) -> Unit,
     loadPlaces: suspend () -> NotePlaces,
     loadTables: (suspend () -> List<TableDestination>)? = null,
-    onPickTable: (TableDestination) -> Unit = {}
+    onPickTable: (TableDestination) -> Unit = {},
+    showsDesktopTitle: Boolean = true
 ) {
     val loadedPlaces = rememberLoadedWhileOpen(expanded, loadPlaces)
     val everyPlace = everyPlaceOf(loadedPlaces, ownSpaceDestinations + otherSpaceDestinations)
     val ownSpaceId = ownSpaceIdOf(loadedPlaces, ownSpaceDestinations)
     val tables = rememberLoadedWhileOpen(expanded, loadTables).orEmpty()
     var searchText by remember(expanded) { mutableStateOf("") }
-    var placeToCopyTo by remember { mutableStateOf<NoteDestination?>(null) }
     val searchedText = searchText.trim()
     val isSearching = searchedText.isNotEmpty()
     val spaceTopLevels = everyPlace.filter { it.isSpaceTopLevel }
@@ -107,12 +107,12 @@ fun NoteDestinationPicker(
     val noMatchMessage = stringResource(Res.string.components_nothing_matches, searchedText)
     val searchPlaceholder = stringResource(Res.string.components_search_places)
 
-    /** Calls onPick for a place in the notes' own space, or asks before copying to a place in another space. */
+    /** Calls onPick for a place in the notes' own space, or onPickInOtherSpace for a place in another space. */
     fun pick(destination: NoteDestination) {
         if (destination.spaceId == ownSpaceId) {
             onPick(destination)
         } else {
-            placeToCopyTo = destination
+            onPickInOtherSpace(destination)
         }
     }
 
@@ -120,7 +120,7 @@ fun NoteDestinationPicker(
         EmberrDesktopMenu(
             expanded = expanded,
             onDismissRequest = onDismiss,
-            modifier = Modifier.width(DestinationPickerWidth).heightIn(max = DestinationPickerMaxHeight)
+            modifier = Modifier.width(NoteDestinationPickerWidth).heightIn(max = DestinationPickerMaxHeight)
         ) {
             val searchFocusRequester = remember { FocusRequester() }
             // Puts the cursor in the search field when the menu opens
@@ -140,7 +140,7 @@ fun NoteDestinationPicker(
                 )
             }
 
-            EmberrDesktopMenuSectionHeading(title)
+            if (showsDesktopTitle) EmberrDesktopMenuSectionHeading(title)
             EmberrTextField(
                 value = searchText,
                 onValueChange = { searchText = it },
@@ -211,18 +211,6 @@ fun NoteDestinationPicker(
                 }
             }
         }
-    }
-
-    val askedPlace = placeToCopyTo
-    if (askedPlace != null) {
-        CopyToOtherSpaceDialog(
-            spaceName = shownSpaceName(askedPlace.spaceName),
-            onDismiss = { placeToCopyTo = null },
-            onCopy = {
-                placeToCopyTo = null
-                onCopyToSpace(askedPlace)
-            }
-        )
     }
 }
 

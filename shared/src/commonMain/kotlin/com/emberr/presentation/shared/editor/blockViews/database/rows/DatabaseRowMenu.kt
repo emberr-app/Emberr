@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.round
 import com.emberr.domain.database.DatabaseRow
 import com.emberr.domain.database.activeView
 import com.emberr.domain.model.DatabaseBlock
+import com.emberr.domain.move.NoteDestination
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuContent
@@ -41,7 +42,10 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSec
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
 import com.emberr.presentation.shared.icons.DesktopIconMenuContentWithoutUploads
 import com.emberr.presentation.shared.icons.PhoneIconSheetWithoutUploads
-import com.emberr.presentation.shared.move.NoteDestinationPicker
+import com.emberr.presentation.shared.move.CopyToOtherSpaceDialog
+import com.emberr.presentation.shared.move.NoteMoveDesktopSubmenu
+import com.emberr.presentation.shared.move.NoteMoveOptions
+import com.emberr.presentation.shared.move.NoteMovePicker
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.components_move_to_option
 import emberr.shared.generated.resources.copy
@@ -55,7 +59,7 @@ import emberr.shared.generated.resources.database_rename_row
 import emberr.shared.generated.resources.database_row_icon
 import emberr.shared.generated.resources.database_select_row
 import emberr.shared.generated.resources.emoji_smile
-import emberr.shared.generated.resources.folder_input
+import emberr.shared.generated.resources.forward2
 import emberr.shared.generated.resources.home_name_placeholder
 import emberr.shared.generated.resources.move
 import emberr.shared.generated.resources.note_reposition
@@ -66,16 +70,17 @@ import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.components.text.dateAndTimePhrase
 
-/** Which of a row's menus is open: the actions menu, the phone rename sheet, the icon picker or the Move to picker, with the phone menu's anchor. */
+/** Which of a row's menus is open: the actions menu, the phone rename sheet, the icon picker, the phone Move to picker or the desktop copy prompt, with the phone menu's anchor. */
 @Stable
 internal class DatabaseRowMenuState(val anchor: MobileMenuAnchor) {
     var showsMenu by mutableStateOf(false)
     var showsRenameSheet by mutableStateOf(false)
     var showsIconPicker by mutableStateOf(false)
     var showsMovePicker by mutableStateOf(false)
+    var placeToCopyTo by mutableStateOf<NoteDestination?>(null)
 
-    /** Returns whether the actions menu, the icon picker or the Move to picker is showing. */
-    fun isOpen(): Boolean = showsMenu || showsIconPicker || showsMovePicker
+    /** Returns whether the actions menu, the icon picker, the Move to picker or the copy prompt is showing. */
+    fun isOpen(): Boolean = showsMenu || showsIconPicker || showsMovePicker || placeToCopyTo != null
 }
 
 /** Remembers which of a row's menus is open, with its own phone menu anchor. */
@@ -101,6 +106,14 @@ internal fun DatabaseRowMenu(
 ) {
     val pageChoices by editor.pageDestinationChoices.collectAsState()
     val canMoveRow = pageChoices.moveDestinations.isNotEmpty()
+    val moveOptions = NoteMoveOptions(
+        choices = pageChoices,
+        onMoveTo = { destination -> editor.turnRowsIntoPages(listOf(row.noteId), destination) },
+        onCopyToSpace = { destination -> editor.copyRowsToSpace(listOf(row.noteId), destination) },
+        loadMovePlaces = { editor.movePlaces(listOf(row.noteId)) },
+        loadTables = { editor.tablesToMoveRowsTo(listOf(row.noteId)) },
+        onMoveToTable = { table -> editor.moveRowsToTable(listOf(row.noteId), table) }
+    )
 
     DatabaseActionsMenu(
         anchor = menuState.anchor,
@@ -150,11 +163,20 @@ internal fun DatabaseRowMenu(
                 onClick = { closeAnd { editor.duplicateRow(block.id, block.activeView().id, shownRowIds, row.noteId) } }
             )
             if (canMoveRow) {
-                DatabaseMenuOption(
-                    label = stringResource(Res.string.components_move_to_option),
-                    icon = { DatabaseOptionIcon(Res.drawable.folder_input) },
-                    onClick = { closeAnd { menuState.showsMovePicker = true } }
-                )
+                if (isDesktopPlatform) {
+                    NoteMoveDesktopSubmenu(
+                        moveOptions,
+                        onCloseMenu = { menuState.showsMenu = false },
+                        onPickInOtherSpace = { destination -> menuState.placeToCopyTo = destination },
+                        icon = { DatabaseOptionIcon(Res.drawable.forward2) }
+                    )
+                } else {
+                    DatabaseMenuOption(
+                        label = stringResource(Res.string.components_move_to_option),
+                        icon = { DatabaseOptionIcon(Res.drawable.forward2) },
+                        onClick = { closeAnd { menuState.showsMovePicker = true } }
+                    )
+                }
             }
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_to_trash),
@@ -178,18 +200,8 @@ internal fun DatabaseRowMenu(
         onIconChange = { icon -> editor.setRowIcon(row.noteId, icon) }
     )
 
-    NoteDestinationPicker(
-        expanded = menuState.showsMovePicker,
-        ownSpaceDestinations = pageChoices.moveDestinations,
-        otherSpaceDestinations = pageChoices.otherSpaceDestinations,
-        currentDestination = pageChoices.currentDestination,
-        onDismiss = { menuState.showsMovePicker = false },
-        onPick = { destination -> editor.turnRowsIntoPages(listOf(row.noteId), destination) },
-        onCopyToSpace = { destination -> editor.copyRowsToSpace(listOf(row.noteId), destination) },
-        loadPlaces = { editor.movePlaces(listOf(row.noteId)) },
-        loadTables = { editor.tablesToMoveRowsTo(listOf(row.noteId)) },
-        onPickTable = { table -> editor.moveRowsToTable(listOf(row.noteId), table) }
-    )
+    NoteMovePicker(moveOptions, menuState.showsMovePicker, onDismiss = { menuState.showsMovePicker = false })
+    CopyToOtherSpaceDialog(place = menuState.placeToCopyTo, onDismiss = { menuState.placeToCopyTo = null }, onCopy = moveOptions.onCopyToSpace)
 
     if (!isDesktopPlatform) {
         NameBottomSheet(
