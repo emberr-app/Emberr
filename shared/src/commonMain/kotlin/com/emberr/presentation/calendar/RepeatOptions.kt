@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalRippleConfiguration
@@ -44,7 +41,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
+import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -100,6 +97,8 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.buttons.NoRippleIndicationNodeFactory
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.minus
+import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.calendar
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -310,7 +309,7 @@ private fun SectionLabel(text: String) {
 /** A small round plus or minus button that changes a number by one. */
 @Composable
 private fun StepperButton(
-    icon: ImageVector,
+    icon: DrawableResource,
     contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit
@@ -325,7 +324,7 @@ private fun StepperButton(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = icon,
+                painter = painterResource(icon),
                 contentDescription = contentDescription,
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.3f),
                 modifier = Modifier.size(16.dp)
@@ -474,7 +473,7 @@ private fun CustomRepeatForm(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     StepperButton(
-                        icon = Icons.Default.Remove,
+                        icon = Res.drawable.minus,
                         contentDescription = stringResource(Res.string.calendar_decrease),
                         enabled = interval > 1
                     ) { interval = (interval - 1).coerceAtLeast(1) }
@@ -486,7 +485,7 @@ private fun CustomRepeatForm(
                         modifier = Modifier.widthIn(min = 36.dp)
                     )
                     StepperButton(
-                        icon = Icons.Default.Add,
+                        icon = Res.drawable.plus,
                         contentDescription = stringResource(Res.string.calendar_increase),
                         enabled = interval < 99
                     ) { interval = (interval + 1).coerceAtMost(99) }
