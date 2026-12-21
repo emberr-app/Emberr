@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.isBackPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -50,6 +49,7 @@ import emberr.shared.generated.resources.desktop_select_a_note
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Shows the screen for one right-side pane, picked by its pane type. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun DesktopDetailPane(
@@ -170,7 +170,7 @@ internal fun DesktopDetailPane(
                 Modifier
                     .fillMaxSize()
                     .onPointerEvent(PointerEventType.Press) { event ->
-                        if (event.buttons.isBackPressed) navigation.closeWhatsNew()
+                        if (event.isMouseBackButtonPress) navigation.closeWhatsNew()
                     }
             ) {
                 WhatsNewScreen(onClose = navigation::closeWhatsNew)
