@@ -231,6 +231,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Patrocina cada mes o solo una vez, con tu cuenta de GitHub.</string>
     <string name="settings_donate_github_link">Patrocinar en GitHub</string>
+    <string name="settings_donate_unavailable">No disponible por ahora</string>
     <string name="settings_donate_kofi_description">Dona cada mes o solo una vez, con PayPal o tarjeta.</string>
     <string name="settings_donate_kofi_link">Donar en Ko-fi</string>
 

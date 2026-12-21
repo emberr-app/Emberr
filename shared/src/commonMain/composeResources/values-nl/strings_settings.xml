@@ -231,6 +231,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Sponsor maandelijks of één keer, met je GitHub-account.</string>
     <string name="settings_donate_github_link">Sponsoren op GitHub</string>
+    <string name="settings_donate_unavailable">Momenteel niet beschikbaar</string>
     <string name="settings_donate_kofi_description">Doneer maandelijks of één keer, met PayPal of een kaart.</string>
     <string name="settings_donate_kofi_link">Doneren op Ko-fi</string>
 

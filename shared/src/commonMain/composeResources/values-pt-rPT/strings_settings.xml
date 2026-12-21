@@ -86,4 +86,5 @@
     <string name="settings_plugin_reset_dialog_title">Repor %1$s?</string>
     <string name="settings_plugin_reset_failed">Não foi possível repor o plugin. Tenta novamente.</string>
     <string name="settings_unrestricted_background_footnote">Faz os lembretes chegarem a horas, mesmo com o Emberr em segundo plano.</string>
+    <string name="settings_donate_unavailable">De momento indisponível</string>
 </resources>

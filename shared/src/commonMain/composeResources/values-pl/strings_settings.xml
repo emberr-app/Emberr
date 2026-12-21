@@ -233,6 +233,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Wspieraj co miesiąc lub jednorazowo, przez swoje konto GitHub.</string>
     <string name="settings_donate_github_link">Wesprzyj na GitHub</string>
+    <string name="settings_donate_unavailable">Obecnie niedostępne</string>
     <string name="settings_donate_kofi_description">Wpłać co miesiąc lub jednorazowo, przez PayPal lub kartą.</string>
     <string name="settings_donate_kofi_link">Wpłać na Ko-fi</string>
 

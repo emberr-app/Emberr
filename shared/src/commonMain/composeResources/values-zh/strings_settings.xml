@@ -230,6 +230,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">使用你的 GitHub 账号，按月或一次性赞助。</string>
     <string name="settings_donate_github_link">在 GitHub 上赞助</string>
+    <string name="settings_donate_unavailable">暂不可用</string>
     <string name="settings_donate_kofi_description">使用 PayPal 或银行卡，按月或一次性捐赠。</string>
     <string name="settings_donate_kofi_link">在 Ko-fi 上捐赠</string>
 

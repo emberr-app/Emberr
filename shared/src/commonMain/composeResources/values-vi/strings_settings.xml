@@ -230,6 +230,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Tài trợ hằng tháng hoặc chỉ một lần, bằng tài khoản GitHub của bạn.</string>
     <string name="settings_donate_github_link">Tài trợ trên GitHub</string>
+    <string name="settings_donate_unavailable">Hiện không khả dụng</string>
     <string name="settings_donate_kofi_description">Quyên góp hằng tháng hoặc chỉ một lần, bằng PayPal hoặc thẻ.</string>
     <string name="settings_donate_kofi_link">Quyên góp trên Ko-fi</string>
 
