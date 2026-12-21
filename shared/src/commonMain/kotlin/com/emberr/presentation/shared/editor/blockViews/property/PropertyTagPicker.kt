@@ -50,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.shared.editor.components.DesktopCursor
+import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.domain.model.cleanPropertyTagName
 import com.emberr.domain.model.withPropertyTagReplaced
@@ -559,7 +561,10 @@ private fun PropertyTagOptionRow(
     ) {
         if (showsReorderHandle) {
             Box(
-                modifier = Modifier.width(TagHandleZoneWidth).height(TagRowHeight),
+                modifier = Modifier
+                    .width(TagHandleZoneWidth)
+                    .height(TagRowHeight)
+                    .desktopPointerCursor(DesktopCursor.HAND),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
