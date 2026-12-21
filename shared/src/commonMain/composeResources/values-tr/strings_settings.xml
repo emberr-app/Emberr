@@ -227,6 +227,8 @@
     <string name="settings_footer_support_us">Bizi destekleyin</string>
     <string name="settings_section_donate">Bağış yap</string>
     <string name="settings_donate_intro">Emberr'ı notlarınız ve planlarınız için sakin ve gizli bir yer yapmak için çok çalışıyoruz. Yaptıklarımızı beğendiyseniz bizi desteklemeyi düşünün.</string>
+    <string name="settings_donate_github_name">GitHub Sponsors</string>
+    <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">GitHub hesabınızla her ay ya da yalnızca bir kez sponsor olun.</string>
     <string name="settings_donate_github_link">GitHub'da sponsor ol</string>
     <string name="settings_donate_kofi_description">PayPal ya da kartla her ay ya da yalnızca bir kez bağış yapın.</string>

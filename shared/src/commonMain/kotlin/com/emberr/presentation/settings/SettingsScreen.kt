@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
@@ -121,6 +122,8 @@ import com.emberr.presentation.home.overview.label
 import com.emberr.presentation.settings.appearance.AppearanceSettingsSection
 import com.emberr.presentation.settings.appearance.ColorThemeSettingsScreen
 import com.emberr.presentation.settings.components.SettingsChoice
+import com.emberr.presentation.settings.components.SettingsGroupSidePadding
+import com.emberr.presentation.settings.components.SettingsGroupTitleStartPadding
 import com.emberr.presentation.settings.components.SettingsMenuToggle
 import com.emberr.presentation.settings.components.label
 import com.emberr.presentation.settings.components.nameInCurrentLanguage
@@ -129,6 +132,9 @@ import com.emberr.presentation.settings.data.DataSettingsSection
 import com.emberr.presentation.settings.data.EraseCloudDataDialog
 import com.emberr.presentation.settings.data.ExportSpacesSheet
 import com.emberr.presentation.settings.data.backupDayLabel
+import com.emberr.presentation.settings.donate.DonateSettingsSection
+import com.emberr.presentation.settings.donate.SettingsDonateCard
+import com.emberr.presentation.settings.donate.SettingsSidebarDonateRow
 import com.emberr.presentation.settings.editor.EditorSettingsSection
 import com.emberr.presentation.settings.plugins.PluginSettingsSection
 import com.emberr.presentation.settings.general.AppUpdateSettingsSection
@@ -143,9 +149,8 @@ import com.emberr.presentation.settings.home.SettingsSearchResultsCard
 import com.emberr.presentation.settings.home.SettingsSearchTarget
 import com.emberr.presentation.settings.home.SettingsSection
 import com.emberr.presentation.settings.home.SettingsSectionCards
-import com.emberr.presentation.settings.home.SettingsDonateCard
-import com.emberr.presentation.settings.home.SettingsSidebarDonateRow
 import com.emberr.presentation.settings.home.SettingsSidebarFooter
+import com.emberr.presentation.settings.home.SettingsSidebarGroupGap
 import com.emberr.presentation.settings.home.SettingsSidebarSearchResults
 import com.emberr.presentation.settings.home.SettingsSidebarSections
 import com.emberr.presentation.settings.home.SettingsSubPage
@@ -153,7 +158,6 @@ import com.emberr.presentation.settings.home.settingsSearchBarReservedHeight
 import com.emberr.presentation.settings.home.settingsSearchResults
 import com.emberr.presentation.settings.home.settingsSectionNamed
 import com.emberr.presentation.settings.home.showsDonatePage
-import com.emberr.presentation.settings.donate.DonateSettingsSection
 import com.emberr.presentation.settings.layout.HomeLayoutSettingsSection
 import com.emberr.presentation.settings.layout.WindowSettingsSection
 import com.emberr.presentation.settings.privacy.AiSettingsSection
@@ -178,7 +182,8 @@ private val SettingsDesktopPageStartPadding = 56.dp
 private val SettingsDesktopPageEndPadding = 64.dp
 private val SettingsSidebarLayoutMinWidth = 840.dp
 private val SettingsSidebarBottomPadding = 36.dp
-private val SettingsSidebarGroupGap = 20.dp
+private val SettingsPageHeadingStartPadding = SettingsGroupSidePadding + SettingsGroupTitleStartPadding
+private val SettingsPageHeadingBottomPadding = 20.dp
 private val PhoneDayWheelPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)
 private val DesktopDayPickerWidth = 280.dp
 
@@ -694,7 +699,7 @@ fun SettingsScreen(
                             SettingsSidebarSearchResults(results = searchResults, onResultClick = openSearchResult)
                         } else {
                             SettingsSidebarSections(selectedSection = shownSection, onSectionClick = openSection)
-                            if (showsDonatePage) {
+                            if (showsDonatePage()) {
                                 Spacer(modifier = Modifier.height(SettingsSidebarGroupGap))
                                 SettingsSidebarDonateRow(
                                     isSelected = shownSection == SettingsSection.DONATE,
@@ -736,7 +741,12 @@ fun SettingsScreen(
                                 text = stringResource(page.titleResource),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.padding(start = 6.dp, bottom = 20.dp)
+                                textAlign = if (page.isHeadingCentered) TextAlign.Center else TextAlign.Start,
+                                modifier = if (page.isHeadingCentered) {
+                                    Modifier.fillMaxWidth().padding(bottom = SettingsPageHeadingBottomPadding)
+                                } else {
+                                    Modifier.padding(start = SettingsPageHeadingStartPadding, bottom = SettingsPageHeadingBottomPadding)
+                                }
                             )
                             sectionContent(page)
                         }
@@ -786,7 +796,7 @@ fun SettingsScreen(
                         SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
                     } else {
                         SettingsSectionCards(onSectionClick = openSection)
-                        if (showsDonatePage) {
+                        if (showsDonatePage()) {
                             SettingsDonateCard(onClick = { openSection(SettingsSection.DONATE) })
                         }
                         HelpSettingsSection(onRowClick = openHomeRow)

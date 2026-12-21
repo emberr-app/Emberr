@@ -227,6 +227,8 @@
     <string name="settings_footer_support_us">Steun ons op</string>
     <string name="settings_section_donate">Doneren</string>
     <string name="settings_donate_intro">We werken hard om van Emberr een rustige, privé plek te maken voor je notities en plannen. Vind je goed wat we doen, overweeg dan om ons te steunen.</string>
+    <string name="settings_donate_github_name">GitHub Sponsors</string>
+    <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Sponsor maandelijks of één keer, met je GitHub-account.</string>
     <string name="settings_donate_github_link">Sponsoren op GitHub</string>
     <string name="settings_donate_kofi_description">Doneer maandelijks of één keer, met PayPal of een kaart.</string>

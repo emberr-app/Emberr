@@ -1,7 +1,9 @@
 // The pages and help rows listed on the settings home screen, and how they are grouped.
 package com.emberr.presentation.settings.home
 
+import androidx.compose.runtime.Composable
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.settings.general.showsAppUpdateSettings
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.badge_question_mark
 import emberr.shared.generated.resources.doc_text
@@ -36,8 +38,12 @@ import emberr.shared.generated.resources.widget2
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-/** A settings page listed on the settings home screen, with its title and icon. */
-enum class SettingsSection(val titleResource: StringResource, val icon: DrawableResource) {
+/** A settings page listed on the settings home screen, with its title, icon and whether its desktop heading is centered. */
+enum class SettingsSection(
+    val titleResource: StringResource,
+    val icon: DrawableResource,
+    val isHeadingCentered: Boolean = false
+) {
     GENERAL(Res.string.settings_section_general, Res.drawable.sliders_horizontal),
     APPEARANCE(Res.string.settings_group_appearance, Res.drawable.palette),
     EDITOR(Res.string.settings_group_editor, Res.drawable.text_type),
@@ -47,11 +53,12 @@ enum class SettingsSection(val titleResource: StringResource, val icon: Drawable
     SYNC(Res.string.settings_section_sync, Res.drawable.refresh_cw),
     DATA(Res.string.settings_group_data_storage, Res.drawable.folder_sync),
     PRIVACY_AND_SECURITY(Res.string.settings_section_privacy_security, Res.drawable.lock),
-    DONATE(Res.string.settings_section_donate, Res.drawable.heart)
+    DONATE(Res.string.settings_section_donate, Res.drawable.heart, isHeadingCentered = true)
 }
 
-/** Whether Settings lists the Donate page, above the help rows. */
-internal val showsDonatePage: Boolean = isDesktopPlatform
+/** Whether Settings lists the Donate page: on desktop and Android installs outside Google Play, which doesn't allow outside payment links. */
+@Composable
+internal fun showsDonatePage(): Boolean = showsAppUpdateSettings()
 
 /** A help or info row under the settings pages, such as FAQ or About Emberr. */
 internal enum class SettingsHomeRow(val titleResource: StringResource, val icon: DrawableResource) {

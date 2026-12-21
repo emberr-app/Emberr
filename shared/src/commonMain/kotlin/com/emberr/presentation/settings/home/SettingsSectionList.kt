@@ -32,6 +32,7 @@ import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.components.settingsCardColor
 
 private val SidebarRowShape = RoundedCornerShape(SettingsCardCornerRadius)
+internal val SettingsSidebarGroupGap = 20.dp
 
 @Composable
 internal fun SettingsSectionCards(onSectionClick: (SettingsSection) -> Unit) {
@@ -49,6 +50,7 @@ internal fun SettingsSectionCards(onSectionClick: (SettingsSection) -> Unit) {
     }
 }
 
+/** The settings sections in the wide sidebar, in their groups, with the open one highlighted. */
 @Composable
 internal fun SettingsSidebarSections(
     selectedSection: SettingsSection?,
@@ -56,7 +58,7 @@ internal fun SettingsSidebarSections(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         settingsSectionGroups.forEachIndexed { groupIndex, sections ->
-            if (groupIndex > 0) Spacer(modifier = Modifier.height(20.dp))
+            if (groupIndex > 0) Spacer(modifier = Modifier.height(SettingsSidebarGroupGap))
             sections.forEach { section ->
                 SettingsSidebarRow(
                     icon = painterResource(section.icon),
@@ -140,29 +142,6 @@ internal fun SettingsSidebarRow(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-/** The Donate row above the help links in the wide sidebar, which opens the Donate page. */
-@Composable
-internal fun SettingsSidebarDonateRow(isSelected: Boolean, onClick: () -> Unit) {
-    SettingsSidebarRow(
-        icon = painterResource(SettingsSection.DONATE.icon),
-        title = stringResource(SettingsSection.DONATE.titleResource),
-        isSelected = isSelected,
-        onClick = onClick
-    )
-}
-
-/** The Donate card above the help card on the Settings list, which opens the Donate page. */
-@Composable
-internal fun SettingsDonateCard(onClick: () -> Unit) {
-    SettingsGroup(title = null) {
-        SettingsActionRow(
-            icon = painterResource(SettingsSection.DONATE.icon),
-            title = stringResource(SettingsSection.DONATE.titleResource),
-            onClick = onClick
         )
     }
 }
