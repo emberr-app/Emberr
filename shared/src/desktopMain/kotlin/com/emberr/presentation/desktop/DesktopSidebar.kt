@@ -74,6 +74,7 @@ import com.emberr.presentation.home.TreeSelectionMenu
 import com.emberr.presentation.home.drawTreeGuideLines
 import com.emberr.presentation.home.recordTreeRowPosition
 import com.emberr.presentation.home.rememberTreeRowGapAbove
+import com.emberr.presentation.home.treeGuideLineColor
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.components.visuals.AnimatedFolderIcon
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
@@ -362,7 +363,7 @@ fun SidebarFolderRow(
 
     val shape = ROW_SHAPE
 
-    val guideColor = MaterialTheme.colorScheme.outline
+    val guideColor = treeGuideLineColor(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.surface)
     val gapAbove by rememberTreeRowGapAbove(rowPositions, rowId, guideLines.hangsFromKey)
 
     Box(
@@ -597,7 +598,7 @@ fun SidebarNoteRow(
     val beforeAlpha by animateFloatAsState(if (isInsertBefore) 1f else 0f, tween(150, easing = FastOutSlowInEasing), label = "nbefore_${note.noteId}")
     val afterAlpha  by animateFloatAsState(if (isInsertAfter)  1f else 0f, tween(150, easing = FastOutSlowInEasing), label = "nafter_${note.noteId}")
 
-    val guideColor = MaterialTheme.colorScheme.outline
+    val guideColor = treeGuideLineColor(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.surface)
     val gapAbove by rememberTreeRowGapAbove(rowPositions, rowKey, guideLines.hangsFromKey)
 
     Box(

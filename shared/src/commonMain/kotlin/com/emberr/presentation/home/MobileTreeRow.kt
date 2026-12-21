@@ -60,13 +60,13 @@ import emberr.shared.generated.resources.home_new_subfolder_in_folder
 import emberr.shared.generated.resources.home_selected
 import org.jetbrains.compose.resources.stringResource
 
-private val TREE_INDENT_STEP        = 32.dp
+private val TREE_INDENT_STEP        = 20.dp
 private val TREE_ROW_MIN_HEIGHT     = 42.dp
 private val TREE_ROW_SPACING        = 2.dp
 private val TREE_ICON_SIZE          = 24.dp
 private val TREE_INSERT_LINE_HEIGHT = 2.dp
 private val TREE_ROW_INNER_PADDING  = 8.dp
-private val TREE_GUIDE_COLUMN_START = 12.dp
+private val TREE_GUIDE_COLUMN_START = 10.dp
 private val TREE_GUIDE_LINE_SIZES   = TreeGuideLineSizes(
     indentStep = TREE_INDENT_STEP,
     guideColumnStart = TREE_GUIDE_COLUMN_START,
@@ -244,7 +244,7 @@ private fun MobileTreeRowFrame(
     val beforeAlpha by animateFloatAsState(if (isInsertBefore) 1f else 0f, TreeFloatSpec, label = "tree_row_insert_before")
     val afterAlpha by animateFloatAsState(if (isInsertAfter) 1f else 0f, TreeFloatSpec, label = "tree_row_insert_after")
     val contentAlpha by animateFloatAsState(if (isDragged) 0f else 1f, TreeFloatSpec, label = "tree_row_content")
-    val guideColor = MaterialTheme.colorScheme.outline
+    val guideColor = treeGuideLineColor(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.background)
     val gapAbove by rememberTreeRowGapAbove(rowPositions, rowKey, guideLines.hangsFromKey)
 
     Box(
