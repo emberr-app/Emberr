@@ -141,18 +141,20 @@ fun treeSelectionMenu(
     )
 }
 
-/** Which guide lines a tree row draws: one per ancestor that still has rows below, and whether it is its parent's last child. */
+/** Which guide lines a tree row draws: one per ancestor that still has rows below, whether it is its parent's last child, and the row its line comes down from. */
 data class TreeGuideLines(
     val ancestorVerticalLines: List<Boolean>,
-    val isLastChildOfParent: Boolean
+    val isLastChildOfParent: Boolean,
+    val hangsFromKey: String?
 )
 
-val ROOT_TREE_GUIDE_LINES = TreeGuideLines(ancestorVerticalLines = emptyList(), isLastChildOfParent = true)
+val ROOT_TREE_GUIDE_LINES = TreeGuideLines(ancestorVerticalLines = emptyList(), isLastChildOfParent = true, hangsFromKey = null)
 
 /** Works out the guide lines of the tree's rows, top to bottom. */
 fun List<HomeItem>.buildTreeGuideLines(): List<TreeGuideLines> {
     if (isEmpty()) return emptyList()
 
+    val hangsFromKeys = findHangsFromKeys()
     val deepestLevel = maxOf { it.level }
     val hasRowBelowAtLevel = BooleanArray(deepestLevel + 2)
     val guidesFromBottom = ArrayList<TreeGuideLines>(size)
@@ -165,7 +167,8 @@ fun List<HomeItem>.buildTreeGuideLines(): List<TreeGuideLines> {
 
         guidesFromBottom += TreeGuideLines(
             ancestorVerticalLines = ancestorVerticalLines,
-            isLastChildOfParent = !hasRowBelowAtLevel[level]
+            isLastChildOfParent = !hasRowBelowAtLevel[level],
+            hangsFromKey = hangsFromKeys[index]
         )
 
         hasRowBelowAtLevel[level] = true
@@ -174,6 +177,22 @@ fun List<HomeItem>.buildTreeGuideLines(): List<TreeGuideLines> {
 
     guidesFromBottom.reverse()
     return guidesFromBottom
+}
+
+/** Finds, for each row, the key of the row its guide line comes down from: its previous sibling, or its parent when it is the first child. */
+private fun List<HomeItem>.findHangsFromKeys(): List<String?> {
+    val latestKeyAtLevel = arrayOfNulls<String>(maxOf { it.level } + 1)
+
+    return map { row ->
+        val level = row.level
+        val previousSiblingKey = latestKeyAtLevel[level]
+        val parentKey = if (level > 0) latestKeyAtLevel[level - 1] else null
+
+        latestKeyAtLevel[level] = row.key
+        for (deeperLevel in level + 1 until latestKeyAtLevel.size) latestKeyAtLevel[deeperLevel] = null
+
+        previousSiblingKey ?: parentKey
+    }
 }
 
 fun List<HomeItem>.rowsBetween(firstKey: String, secondKey: String): List<HomeItem> {
