@@ -33,9 +33,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.domain.move.currentPlaceOf
 import com.emberr.presentation.shared.components.text.PhrasePart
-import com.emberr.presentation.shared.move.NoteDestinationPicker
+import com.emberr.presentation.shared.move.NoteMoveOptions
+import com.emberr.presentation.shared.move.NoteMovePicker
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.text.phraseParts
@@ -137,7 +139,7 @@ import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.pen_square
 import emberr.shared.generated.resources.star
-import emberr.shared.generated.resources.folder_input
+import emberr.shared.generated.resources.forward2
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.group
 import emberr.shared.generated.resources.template
@@ -1071,7 +1073,7 @@ fun HomeScreen(
                         add(SelectionPillAction(Res.drawable.copy, stringResource(Res.string.home_duplicate)) {
                             viewModel.duplicateNotes(selectedNoteIds)
                         })
-                        add(SelectionPillAction(Res.drawable.folder_input, stringResource(Res.string.components_move_to_option)) { showMovePicker = true })
+                        add(SelectionPillAction(Res.drawable.forward2, stringResource(Res.string.components_move_to_option)) { showMovePicker = true })
                     }
                     add(SelectionPillAction(Res.drawable.trash, stringResource(Res.string.home_move_to_trash)) { viewModel.deleteSelectedItems() })
                 },
@@ -1080,17 +1082,15 @@ fun HomeScreen(
             )
 
             Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                NoteDestinationPicker(
-                    expanded = showMovePicker,
-                    ownSpaceDestinations = moveDestinations,
-                    otherSpaceDestinations = otherSpaceDestinations,
+                val moveChoices = NoteDestinationChoices(
+                    moveDestinations = moveDestinations,
                     currentDestination = moveDestinations.currentPlaceOf(selectedNoteIds.mapNotNull { homeNotesById[it] }),
-                    onDismiss = { showMovePicker = false },
-                    onPick = { destination -> viewModel.moveNotes(selectedNoteIds, destination) },
-                    onCopyToSpace = { destination -> viewModel.copyNotesToSpace(selectedNoteIds, destination) },
-                    loadPlaces = { viewModel.movePlaces(selectedNoteIds) },
-                    loadTables = { viewModel.tablesToMoveNotesTo(selectedNoteIds) },
-                    onPickTable = { table -> viewModel.moveNotesToTable(selectedNoteIds, table) }
+                    otherSpaceDestinations = otherSpaceDestinations
+                )
+                NoteMovePicker(
+                    options = selectedNotesMoveOptions(viewModel, selectedNoteIds, moveChoices),
+                    expanded = showMovePicker,
+                    onDismiss = { showMovePicker = false }
                 )
             }
 
@@ -1743,3 +1743,13 @@ private fun SortMobileMenu(
     }
 }
 
+/** Builds Move to's options for the notes selected on Home, from where they can go. */
+private fun selectedNotesMoveOptions(viewModel: HomeViewModel, noteIds: Collection<String>, choices: NoteDestinationChoices): NoteMoveOptions =
+    NoteMoveOptions(
+        choices = choices,
+        onMoveTo = { destination -> viewModel.moveNotes(noteIds, destination) },
+        onCopyToSpace = { destination -> viewModel.copyNotesToSpace(noteIds, destination) },
+        loadMovePlaces = { viewModel.movePlaces(noteIds) },
+        loadTables = { viewModel.tablesToMoveNotesTo(noteIds) },
+        onMoveToTable = { table -> viewModel.moveNotesToTable(noteIds, table) }
+    )

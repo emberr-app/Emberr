@@ -62,6 +62,7 @@ import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.duplicate.canBeDuplicated
 import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.domain.move.NotePlaces
 import com.emberr.domain.move.TableDestination
 import com.emberr.domain.move.currentPlaceOf
@@ -81,7 +82,9 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuCont
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.text.dateAndTimePhrase
-import com.emberr.presentation.shared.move.NoteDestinationPicker
+import com.emberr.presentation.shared.move.CopyToOtherSpaceDialog
+import com.emberr.presentation.shared.move.NoteMoveDesktopSubmenu
+import com.emberr.presentation.shared.move.NoteMoveOptions
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopNameMenuWidth
@@ -93,7 +96,6 @@ import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.SELECTED_ROW_TINT_ALPHA
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.folder_input
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.trash
@@ -124,7 +126,6 @@ import emberr.shared.generated.resources.home_canvas
 import emberr.shared.generated.resources.home_empty_space_a_folder
 import emberr.shared.generated.resources.home_created_at
 import emberr.shared.generated.resources.home_duplicate
-import emberr.shared.generated.resources.components_move_to_option
 import emberr.shared.generated.resources.home_last_edited_at
 import emberr.shared.generated.resources.home_favorite
 import emberr.shared.generated.resources.home_name_placeholder
@@ -523,7 +524,7 @@ fun SidebarFolderRow(
     }
 }
 
-/** Shows one note row in the sidebar, with its favorite star, right-click menu, rename menu and Move to picker. */
+/** Shows one note row in the sidebar, with its favorite star, right-click menu with its Move to submenu, rename menu and copy prompt. */
 @Composable
 fun SidebarNoteRow(
     modifier: Modifier = Modifier,
@@ -569,8 +570,20 @@ fun SidebarNoteRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
 
-    var showMovePicker by remember { mutableStateOf(false) }
-    val hasOpenMenu = showContextMenu || showRenamePopup || showMovePicker
+    var placeToCopyTo by remember { mutableStateOf<NoteDestination?>(null) }
+    val moveOptions = NoteMoveOptions(
+        choices = NoteDestinationChoices(
+            moveDestinations = moveDestinations,
+            currentDestination = if (menu.selectedCount == 1) moveDestinations.currentPlaceOf(listOf(note)) else null,
+            otherSpaceDestinations = otherSpaceDestinations
+        ),
+        onMoveTo = onMoveTo,
+        onCopyToSpace = onCopyToSpace,
+        loadMovePlaces = loadMovePlaces,
+        loadTables = loadMoveTables,
+        onMoveToTable = onMoveToTable
+    )
+    val hasOpenMenu = showContextMenu || showRenamePopup || placeToCopyTo != null
     val bgTarget = sidebarRowBackground(isActive = isActive, isSelected = isSelected, isHovered = isHovered || hasOpenMenu)
     val bgColor by animateColorAsState(bgTarget, RowColorSpec, label = "nbg_${note.noteId}")
 
@@ -717,7 +730,11 @@ fun SidebarNoteRow(
                     }
                     if (showsNoteOnlyActions) {
                         SidebarMenuItem(stringResource(Res.string.home_duplicate), Res.drawable.copy) { showContextMenu = false; onDuplicate() }
-                        SidebarMenuItem(stringResource(Res.string.components_move_to_option), Res.drawable.folder_input) { showContextMenu = false; showMovePicker = true }
+                        NoteMoveDesktopSubmenu(
+                            moveOptions,
+                            onCloseMenu = { showContextMenu = false },
+                            onPickInOtherSpace = { destination -> placeToCopyTo = destination }
+                        )
                     }
                     if (hasItemsAboveDelete) EmberrDesktopMenuDivider()
                     SidebarMenuItem(menu.deleteLabel(), Res.drawable.trash, isDestructive = true) { showContextMenu = false; onDelete() }
@@ -728,18 +745,7 @@ fun SidebarNoteRow(
                     }
                 }
             }
-            NoteDestinationPicker(
-                expanded = showMovePicker,
-                ownSpaceDestinations = moveDestinations,
-                otherSpaceDestinations = otherSpaceDestinations,
-                currentDestination = if (menu.selectedCount == 1) moveDestinations.currentPlaceOf(listOf(note)) else null,
-                onDismiss = { showMovePicker = false },
-                onPick = onMoveTo,
-                onCopyToSpace = onCopyToSpace,
-                loadPlaces = loadMovePlaces,
-                loadTables = loadMoveTables,
-                onPickTable = onMoveToTable
-            )
+            CopyToOtherSpaceDialog(place = placeToCopyTo, onDismiss = { placeToCopyTo = null }, onCopy = moveOptions.onCopyToSpace)
         }
 
         if (afterAlpha > 0f) {

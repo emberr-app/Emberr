@@ -92,6 +92,7 @@ import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
 import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
+import com.emberr.domain.move.NoteDestination
 import com.emberr.domain.notewidth.NoteWidthSaver
 import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.system.isDesktopPlatform
@@ -152,7 +153,8 @@ import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.controls.EmberrSlider
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
-import com.emberr.presentation.shared.move.NoteMoveDesktopMenuOption
+import com.emberr.presentation.shared.move.CopyToOtherSpaceDialog
+import com.emberr.presentation.shared.move.NoteMoveDesktopSubmenu
 import com.emberr.presentation.shared.move.NoteMoveMobileMenuOption
 import com.emberr.presentation.shared.move.NoteMoveOptions
 import com.emberr.presentation.shared.move.NoteMovePicker
@@ -328,6 +330,7 @@ fun NoteScreen(
 
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showsMovePicker by remember { mutableStateOf(false) }
+    var placeToCopyTo by remember { mutableStateOf<NoteDestination?>(null) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
     var subNotePanelId by remember { mutableStateOf<String?>(null) }
     var linkedPersonNoteId by remember { mutableStateOf<String?>(null) }
@@ -853,7 +856,7 @@ fun NoteScreen(
                                         onToggleFavorite = handleToggleFavorite,
                                         onDuplicate = if (canBeDuplicated) handleDuplicate else null,
                                         moveOptions = moveOptions,
-                                        onOpenMovePicker = handleOpenMovePicker,
+                                        onPickMovePlaceInOtherSpace = { destination -> placeToCopyTo = destination },
                                         onRemoveIcon = handleRemoveIcon,
                                         onIconPicked = viewModel::updateIcon,
                                         onUploadIcon = handleUploadIcon,
@@ -921,6 +924,7 @@ fun NoteScreen(
                             }
                             if (moveOptions != null) {
                                 NoteMovePicker(moveOptions, showsMovePicker, onDismiss = { showsMovePicker = false })
+                                CopyToOtherSpaceDialog(place = placeToCopyTo, onDismiss = { placeToCopyTo = null }, onCopy = moveOptions.onCopyToSpace)
                             }
                         }
                     }
@@ -1422,7 +1426,7 @@ fun NoteOptionsDesktopMenu(
     onToggleFavorite: () -> Unit,
     onDuplicate: (() -> Unit)?,
     moveOptions: NoteMoveOptions?,
-    onOpenMovePicker: () -> Unit,
+    onPickMovePlaceInOtherSpace: (NoteDestination) -> Unit,
     onRemoveIcon: () -> Unit,
     onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
@@ -1538,7 +1542,7 @@ fun NoteOptionsDesktopMenu(
             )
         }
 
-        if (moveOptions != null) NoteMoveDesktopMenuOption(onOpenMovePicker)
+        if (moveOptions != null) NoteMoveDesktopSubmenu(moveOptions, onCloseMenu = onDismiss, onPickInOtherSpace = onPickMovePlaceInOtherSpace)
 
         if (showStickyNoteOption) {
             EmberrDesktopMenuOption(
