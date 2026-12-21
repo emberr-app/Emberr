@@ -1,3 +1,4 @@
+// The AI chat's input bar: the message field, the send or stop button and the AI settings menu.
 package com.emberr.presentation.ai.chat
 
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -26,9 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,6 +59,8 @@ import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.arrow_right
+import emberr.shared.generated.resources.pause
 import emberr.shared.generated.resources.cog
 import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_ask_anything
@@ -69,6 +69,7 @@ import emberr.shared.generated.resources.ai_settings
 import emberr.shared.generated.resources.ai_stop_generating
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the message field with a send button that turns into stop while an answer is being written. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun ChatInputBar(
@@ -259,7 +260,7 @@ internal fun ChatInputBar(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (isGenerating) Icons.Default.Pause else Icons.AutoMirrored.Filled.ArrowForward,
+                            painter = painterResource(if (isGenerating) Res.drawable.pause else Res.drawable.arrow_right),
                             contentDescription = stringResource(if (isGenerating) Res.string.ai_stop_generating else Res.string.ai_send),
                             tint = if (isGenerating || canSend) MaterialTheme.colorScheme.onPrimary
                             else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),

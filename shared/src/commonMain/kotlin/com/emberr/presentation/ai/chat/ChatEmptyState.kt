@@ -1,3 +1,4 @@
+// The AI chat's empty state: a greeting with suggested questions to tap.
 package com.emberr.presentation.ai.chat
 
 import androidx.compose.animation.core.animateDpAsState
@@ -13,8 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -36,6 +35,8 @@ import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.astroid
+import org.jetbrains.compose.resources.painterResource
 import emberr.shared.generated.resources.ai_runs_privately
 import emberr.shared.generated.resources.ai_suggestion_deadlines
 import emberr.shared.generated.resources.ai_suggestion_pending_tasks
@@ -43,6 +44,7 @@ import emberr.shared.generated.resources.ai_suggestion_summarize
 import emberr.shared.generated.resources.ai_whats_on_your_mind
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the greeting and suggested questions before the first message, sending a tapped suggestion. */
 @Composable
 internal fun ChatEmptyState(
     sidePadding: Dp,
@@ -62,7 +64,7 @@ internal fun ChatEmptyState(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            Icons.Default.AutoAwesome,
+            painterResource(Res.drawable.astroid),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
             modifier = Modifier.size(40.dp)
