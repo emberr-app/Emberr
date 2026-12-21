@@ -157,4 +157,10 @@
     <string name="message_formula_kind_date">een datum</string>
     <string name="message_formula_kind_nothing">niets</string>
     <string name="message_formula_kind_error">een fout</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="one">%1$d notitie gekopieerd naar %2$s</item>
+        <item quantity="other">%1$d notities gekopieerd naar %2$s</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">Kon niet kopiëren naar %1$s</string>
+    <string name="message_moved_to">Verplaatst naar %1$s</string>
 </resources>

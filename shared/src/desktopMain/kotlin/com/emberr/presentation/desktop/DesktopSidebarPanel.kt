@@ -180,6 +180,8 @@ internal fun DesktopSidebarPanel(
     val visibleOverviewSections by homeViewModel.visibleOverviewSections.collectAsState()
     val templates by homeViewModel.filteredTemplates.collectAsState()
     val templateSearchQuery by homeViewModel.templateSearchQuery.collectAsState()
+    val moveDestinations by homeViewModel.moveDestinations.collectAsState()
+    val otherSpaceDestinations by homeViewModel.otherSpaceDestinations.collectAsState()
     val isSelectionMode = selectedNoteIds.isNotEmpty() || selectedFolderIds.isNotEmpty()
 
     val searchQuery by searchViewModel.query.collectAsState()
@@ -600,6 +602,13 @@ internal fun DesktopSidebarPanel(
                                                 homeViewModel.setNotesFavorite(rowMenuTarget.noteIds, rowMenuTarget.menu.makeFavorite)
                                             },
                                             onDuplicate = { homeViewModel.duplicateNotes(rowMenuTarget.noteIds) },
+                                            moveDestinations = moveDestinations,
+                                            otherSpaceDestinations = otherSpaceDestinations,
+                                            onMoveTo = { destination -> homeViewModel.moveNotes(rowMenuTarget.noteIds, destination) },
+                                            loadMovePlaces = { homeViewModel.movePlaces(rowMenuTarget.noteIds) },
+                                            loadMoveTables = { homeViewModel.tablesToMoveNotesTo(rowMenuTarget.noteIds) },
+                                            onMoveToTable = { table -> homeViewModel.moveNotesToTable(rowMenuTarget.noteIds, table) },
+                                            onCopyToSpace = { destination -> homeViewModel.copyNotesToSpace(rowMenuTarget.noteIds, destination) },
                                             onRename = { newTitle -> homeViewModel.renameNote(note.noteId, newTitle) },
                                             onDelete = {
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
@@ -784,6 +793,13 @@ internal fun DesktopSidebarPanel(
                                                 homeViewModel.setNotesFavorite(rowMenuTarget.noteIds, rowMenuTarget.menu.makeFavorite)
                                             },
                                             onDuplicate = { homeViewModel.duplicateNotes(rowMenuTarget.noteIds) },
+                                            moveDestinations = moveDestinations,
+                                            otherSpaceDestinations = otherSpaceDestinations,
+                                            onMoveTo = { destination -> homeViewModel.moveNotes(rowMenuTarget.noteIds, destination) },
+                                            loadMovePlaces = { homeViewModel.movePlaces(rowMenuTarget.noteIds) },
+                                            loadMoveTables = { homeViewModel.tablesToMoveNotesTo(rowMenuTarget.noteIds) },
+                                            onMoveToTable = { table -> homeViewModel.moveNotesToTable(rowMenuTarget.noteIds, table) },
+                                            onCopyToSpace = { destination -> homeViewModel.copyNotesToSpace(rowMenuTarget.noteIds, destination) },
                                             onRename = { newTitle -> homeViewModel.renameNote(row.note.noteId, newTitle) },
                                             onDelete = {
                                                 if (rowMenuTarget.usesSelection) homeViewModel.deleteSelectedItems()
@@ -819,6 +835,13 @@ internal fun DesktopSidebarPanel(
                                             onClick = { navigation.openNote(note.noteId) },
                                             onOpenInSplitView = navigation.openInSplitViewAction(DetailPane.Note(note.noteId)),
                                             onDuplicate = { homeViewModel.duplicateNotes(setOf(note.noteId)) },
+                                            moveDestinations = moveDestinations,
+                                            otherSpaceDestinations = otherSpaceDestinations,
+                                            onMoveTo = { destination -> homeViewModel.moveNotes(setOf(note.noteId), destination) },
+                                            loadMovePlaces = { homeViewModel.movePlaces(setOf(note.noteId)) },
+                                            loadMoveTables = { homeViewModel.tablesToMoveNotesTo(setOf(note.noteId)) },
+                                            onMoveToTable = { table -> homeViewModel.moveNotesToTable(setOf(note.noteId), table) },
+                                            onCopyToSpace = { destination -> homeViewModel.copyNotesToSpace(setOf(note.noteId), destination) },
                                             onRename = { newTitle -> homeViewModel.renameNote(note.noteId, newTitle) },
                                             onDelete = { homeViewModel.trashNote(note.noteId) },
                                             rowKey = "$RECENT_ROW_PREFIX${note.noteId}",

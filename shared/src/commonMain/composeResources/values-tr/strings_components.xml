@@ -55,4 +55,14 @@
     <string name="components_hex_code_invalid">#E4002B gibi 6 karakter girin</string>
     <string name="components_done">Bitti</string>
     <string name="components_custom_color">Özel renk</string>
+    <string name="components_move_to">Şuraya taşı</string>
+    <string name="components_search_places">Ara...</string>
+    <string name="components_nothing_matches">"%1$s" ile eşleşen sonuç yok</string>
+    <string name="components_move_to_option">Taşı...</string>
+    <string name="components_databases">Veritabanları</string>
+    <string name="components_suggested">Öneriler</string>
+    <string name="components_other_spaces">Diğer alanlar</string>
+    <string name="components_copy_to_other_space_title">%1$s alanına kopyalansın mı?</string>
+    <string name="components_copy_to_other_space_message">Notlar alanlar arasında taşınamaz, bu yüzden Emberr %1$s alanında bir kopya oluşturur. Orijinal olduğu yerde kalır.</string>
+    <string name="components_copy">Kopyala</string>
 </resources>

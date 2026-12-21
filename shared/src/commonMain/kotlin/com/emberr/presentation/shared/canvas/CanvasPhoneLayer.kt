@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.presentation.shared.components.buttons.notificationPinFor
 import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
@@ -53,6 +54,7 @@ internal fun BoxScope.CanvasPhoneLayer(
     isFavorite: Boolean,
     canBeFavorited: Boolean,
     canBeDuplicated: Boolean,
+    destinationChoices: NoteDestinationChoices,
     areControlsVisible: Boolean,
     areControlsHidden: Boolean,
     onHideControls: () -> Unit,
@@ -120,6 +122,7 @@ internal fun BoxScope.CanvasPhoneLayer(
             onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
             onToggleFavorite = { viewModel.toggleFavorite() },
             onDuplicate = { viewModel.duplicateCanvas() },
+            moveOptions = if (!isEmbedded && canBeDuplicated) canvasMoveOptions(viewModel, destinationChoices) else null,
             onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
         )
     }

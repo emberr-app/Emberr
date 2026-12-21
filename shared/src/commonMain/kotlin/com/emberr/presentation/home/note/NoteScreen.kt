@@ -152,6 +152,10 @@ import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.controls.EmberrSlider
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
+import com.emberr.presentation.shared.move.NoteMoveDesktopMenuOption
+import com.emberr.presentation.shared.move.NoteMoveMobileMenuOption
+import com.emberr.presentation.shared.move.NoteMoveOptions
+import com.emberr.presentation.shared.move.NoteMovePicker
 import com.emberr.ui.theme.NotePaperTextureBox
 import com.emberr.ui.theme.PaperTextureArea
 import dev.chrisbanes.haze.hazeSource
@@ -268,6 +272,8 @@ fun NoteScreen(
     val isFavorite by viewModel.isFavorite.collectAsState()
     val canBeFavorited by viewModel.canBeFavorited.collectAsState()
     val canBeDuplicated by viewModel.canBeDuplicated.collectAsState()
+    val canBeMoved by viewModel.canBeMoved.collectAsState()
+    val destinationChoices by viewModel.destinationChoices.collectAsState()
     val coverImagePath by viewModel.coverImagePath.collectAsState()
     val coverLinkFetch by viewModel.coverLinkFetch.collectAsState()
     val isEditingTemplate by viewModel.isTemplate.collectAsState()
@@ -321,6 +327,7 @@ fun NoteScreen(
     }
 
     var showOptionsMenu by remember { mutableStateOf(false) }
+    var showsMovePicker by remember { mutableStateOf(false) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
     var subNotePanelId by remember { mutableStateOf<String?>(null) }
     var linkedPersonNoteId by remember { mutableStateOf<String?>(null) }
@@ -428,6 +435,22 @@ fun NoteScreen(
                 showFeedback(getString(message))
             }
         }
+    }
+    val moveOptions = if (canBeMoved) {
+        NoteMoveOptions(
+            choices = destinationChoices,
+            onMoveTo = viewModel::moveNote,
+            onCopyToSpace = viewModel::copyNoteToSpace,
+            loadMovePlaces = viewModel::movePlaces,
+            loadTables = viewModel::tablesToMoveNoteTo,
+            onMoveToTable = viewModel::moveNoteToTable
+        )
+    } else {
+        null
+    }
+    val handleOpenMovePicker: () -> Unit = {
+        showOptionsMenu = false
+        showsMovePicker = true
     }
     val handleMoveToTrash: () -> Unit = {
         showOptionsMenu = false
@@ -829,6 +852,8 @@ fun NoteScreen(
                                         onDismiss = { showOptionsMenu = false },
                                         onToggleFavorite = handleToggleFavorite,
                                         onDuplicate = if (canBeDuplicated) handleDuplicate else null,
+                                        moveOptions = moveOptions,
+                                        onOpenMovePicker = handleOpenMovePicker,
                                         onRemoveIcon = handleRemoveIcon,
                                         onIconPicked = viewModel::updateIcon,
                                         onUploadIcon = handleUploadIcon,
@@ -874,6 +899,8 @@ fun NoteScreen(
                                     onDismiss = { showOptionsMenu = false },
                                     onToggleFavorite = handleToggleFavorite,
                                     onDuplicate = if (canBeDuplicated) handleDuplicate else null,
+                                    moveOptions = moveOptions,
+                                    onOpenMovePicker = handleOpenMovePicker,
                                     onRemoveIcon = handleRemoveIcon,
                                     onIconPicked = viewModel::updateIcon,
                                     onUploadIcon = handleUploadIcon,
@@ -891,6 +918,9 @@ fun NoteScreen(
                                     onDownloadMarkdown = handleDownloadMarkdown,
                                     onDownloadPdf = handleDownloadPdf
                                 )
+                            }
+                            if (moveOptions != null) {
+                                NoteMovePicker(moveOptions, showsMovePicker, onDismiss = { showsMovePicker = false })
                             }
                         }
                     }
@@ -1391,6 +1421,8 @@ fun NoteOptionsDesktopMenu(
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDuplicate: (() -> Unit)?,
+    moveOptions: NoteMoveOptions?,
+    onOpenMovePicker: () -> Unit,
     onRemoveIcon: () -> Unit,
     onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
@@ -1506,6 +1538,8 @@ fun NoteOptionsDesktopMenu(
             )
         }
 
+        if (moveOptions != null) NoteMoveDesktopMenuOption(onOpenMovePicker)
+
         if (showStickyNoteOption) {
             EmberrDesktopMenuOption(
                 label = stringResource(Res.string.note_open_as_sticky_note),
@@ -1620,6 +1654,8 @@ fun NoteOptionsMobileMenu(
     onDismiss: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDuplicate: (() -> Unit)?,
+    moveOptions: NoteMoveOptions?,
+    onOpenMovePicker: () -> Unit,
     onRemoveIcon: () -> Unit,
     onIconPicked: (savedIcon: String) -> Unit,
     onUploadIcon: () -> Unit,
@@ -1699,6 +1735,7 @@ fun NoteOptionsMobileMenu(
                     onClick = { closeMenuAnd(onDuplicate) }
                 )
             }
+            if (moveOptions != null) NoteMoveMobileMenuOption(onOpenMovePicker)
             NotificationPinMenuOption(notificationPin, onClick = { closeMenuAnd(notificationPin.toggle) })
             EmberrMobileSubmenuOption(
                 label = stringResource(Res.string.note_export_note),

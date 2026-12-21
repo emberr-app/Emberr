@@ -1,3 +1,4 @@
+// Saves property tags and custom properties per space, and rewrites the property blocks that use them.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.dao.BlockDao
@@ -7,9 +8,15 @@ import com.emberr.data.local.room.dao.PropertyTagDao
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
+import com.emberr.domain.database.TagPoolCopy
+import com.emberr.domain.database.databaseNoteId
+import com.emberr.domain.database.holdsSharedSettings
+import com.emberr.domain.model.DatabaseBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
+import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.PropertyValueType
+import com.emberr.domain.model.tagPoolKey
 import com.emberr.domain.model.withCustomPropertyRemoved
 import com.emberr.domain.model.withCustomPropertyRenamed
 import com.emberr.domain.model.withPropertyTagReplaced
@@ -295,4 +302,88 @@ class PropertyRepositoryImpl(
                 .forEach { propertyTagDao.insertOrUpdateTag(it.copy(isDeleted = true, updatedAt = now)) }
             AutoSyncTrigger.requestSync()
         }
+
+    override suspend fun copyMissingTagsToSpace(noteId: String, toSpaceId: String) =
+        withContext(Dispatchers.IO) {
+            val note = noteDao.getNoteById(noteId) ?: return@withContext
+            if (note.spaceId == toSpaceId) return@withContext
+            val propertyKeys = tagPoolKeysUsedIn(noteId)
+            val tagsToCopy = propertyTagDao.getAllTagsOnce(note.spaceId).filter { it.propertyKey in propertyKeys }
+            val tagsInTargetSpace = propertyTagDao.getAllTagsOnce(toSpaceId)
+            var copiedCount = 0
+            for ((propertyKey, tagsOfProperty) in tagsToCopy.groupBy { it.propertyKey }) {
+                val targetTagsOfProperty = tagsInTargetSpace.filter { it.propertyKey == propertyKey }
+                copiedCount += insertTagsMissingFrom(targetTagsOfProperty, tagsOfProperty, toSpaceId, propertyKey)
+            }
+            if (copiedCount > 0) AutoSyncTrigger.requestSync()
+        }
+
+    override suspend fun copyTagsToPools(spaceId: String, tagPoolCopies: List<TagPoolCopy>) =
+        withContext(Dispatchers.IO) {
+            var copiedCount = 0
+            for (tagPoolCopy in tagPoolCopies) {
+                val tagsInSpace = propertyTagDao.getAllTagsOnce(spaceId)
+                val tagsToCopy = tagsInSpace.filter { tag ->
+                    tag.propertyKey == tagPoolCopy.fromPoolKey && tagPoolCopy.tagNames.any { name -> name.equals(tag.name, ignoreCase = true) }
+                }
+                val targetTags = tagsInSpace.filter { it.propertyKey == tagPoolCopy.toPoolKey }
+                copiedCount += insertTagsMissingFrom(targetTags, tagsToCopy, spaceId, tagPoolCopy.toPoolKey)
+            }
+            if (copiedCount > 0) AutoSyncTrigger.requestSync()
+        }
+
+    /** Saves copies of the tags whose names targetTags lacks into the pool propertyKey of spaceId, after its last tag, and returns how many it saved. */
+    private suspend fun insertTagsMissingFrom(
+        targetTags: List<PropertyTagEntity>,
+        tagsToCopy: List<PropertyTagEntity>,
+        spaceId: String,
+        propertyKey: String
+    ): Int {
+        val now = System.currentTimeMillis()
+        var nextSortOrder = (targetTags.maxOfOrNull { it.sortOrder } ?: -1) + 1
+        var copiedCount = 0
+        for (tag in tagsToCopy.sortedBy { it.sortOrder }) {
+            if (targetTags.any { it.name.equals(tag.name, ignoreCase = true) }) continue
+            val copiedTag = tag.copy(
+                tagId = UUID.randomUUID().toString(),
+                createdAt = now,
+                updatedAt = now,
+                spaceId = spaceId,
+                propertyKey = propertyKey,
+                sortOrder = nextSortOrder
+            )
+            propertyTagDao.insertOrUpdateTag(copiedTag)
+            nextSortOrder++
+            copiedCount++
+        }
+        return copiedCount
+    }
+
+    /** Collects the tag pool keys of the note's properties and of the tables it shows. */
+    private suspend fun tagPoolKeysUsedIn(noteId: String): Set<String> {
+        val propertyKeys = HashSet<String>()
+        for (block in liveBlocksOf(noteId)) {
+            if (block is PropertyBlock) propertyKeys += block.tagPoolKey
+            if (block is DatabaseBlock && !block.holdsSharedSettings) propertyKeys += tagPoolKeysOfTable(block)
+        }
+        propertyKeys.remove("")
+        return propertyKeys
+    }
+
+    /** Collects the tag pool keys of a table's columns, from the view and the table's own settings note, and of the property cells in its rows. */
+    private suspend fun tagPoolKeysOfTable(view: DatabaseBlock): Set<String> {
+        val propertyKeys = HashSet<String>()
+        val tableSettings = liveBlocksOf(databaseNoteId(view.databaseId)).filterIsInstance<DatabaseBlock>()
+        for (table in tableSettings + view) {
+            table.columns.mapNotNullTo(propertyKeys) { column -> column.tagPoolKey }
+        }
+        for (row in noteDao.getAllRowNotesIncludingTrashed(view.databaseId)) {
+            liveBlocksOf(row.noteId).filterIsInstance<PropertyBlock>().mapTo(propertyKeys) { cell -> cell.tagPoolKey }
+        }
+        return propertyKeys
+    }
+
+    /** Reads a note's live blocks from the database, skipping any block that no longer reads. */
+    private suspend fun liveBlocksOf(noteId: String): List<NoteBlock> =
+        blockDao.getBlocksForNote(noteId).mapNotNull { entity -> decodeStoredBlockOrNull(entity.blockDataJson) }
 }

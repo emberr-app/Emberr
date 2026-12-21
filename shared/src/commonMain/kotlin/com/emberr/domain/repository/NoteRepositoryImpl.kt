@@ -52,6 +52,17 @@ import com.emberr.domain.database.RepeatedRowToCreate
 import com.emberr.domain.database.repeatedRowTitle
 import com.emberr.domain.database.HistoryDirection
 import com.emberr.domain.database.LinkableDatabase
+import com.emberr.domain.database.TagPoolCopy
+import com.emberr.domain.database.RowMoveToTable
+import com.emberr.domain.database.noteMovedIntoTable
+import com.emberr.domain.database.rowMovedToTable
+import com.emberr.domain.database.withSettingTimesStamped
+import com.emberr.domain.move.NoteTarget
+import com.emberr.domain.move.TableDestination
+import com.emberr.domain.duplicate.canBeMoved
+import com.emberr.domain.duplicate.canHoldMovedNotes
+import com.emberr.domain.duplicate.canMoveIntoTableOrNote
+import com.emberr.domain.duplicate.isPageInsideNote
 import com.emberr.domain.database.databaseNoteId
 import com.emberr.domain.database.databaseSettingsBlockId
 import com.emberr.domain.database.holdsSharedSettings
@@ -1446,6 +1457,8 @@ class NoteRepositoryImpl(
 
     override suspend fun getAllFoldersAcrossSpaces(): List<FolderEntity> = folderDao.getAllFoldersAcrossSpaces().first()
 
+    override fun observeFoldersInEverySpace(): Flow<List<FolderEntity>> = folderDao.getAllFoldersAcrossSpaces()
+
     override suspend fun getFoldersModifiedSince(timestamp: Long): List<FolderEntity> =
         folderDao.getFoldersModifiedSince(timestamp)
 
@@ -1721,6 +1734,61 @@ class NoteRepositoryImpl(
             }
         }
 
+    override suspend fun turnDatabaseRowIntoPage(rowNoteId: String, spaceId: String, folderId: String?): Boolean =
+        withContext(Dispatchers.IO) {
+            SyncCoordinator.mutex.withLock {
+                val rowNote = noteDao.getNoteById(rowNoteId) ?: return@withLock false
+                if (rowNote.databaseId == null || rowNote.trashedAt != null || rowNote.spaceId != spaceId) return@withLock false
+                if (isRowOfLockedTable(rowNote)) return@withLock false
+
+                val now = System.currentTimeMillis()
+                saveRowNoteKeepingItsBlocks(
+                    rowNote.copy(databaseId = null, isSubNote = false, folderId = folderId, folderUpdatedAt = now, updatedAt = now)
+                )
+                true
+            }
+        }
+
+    override suspend fun moveNoteToTable(noteId: String, targetDatabaseId: String): List<TagPoolCopy>? =
+        withContext(Dispatchers.IO) {
+            SyncCoordinator.mutex.withLock {
+                val note = noteDao.getNoteById(noteId) ?: return@withLock null
+                if (!note.canMoveIntoTableOrNote() || note.databaseId == targetDatabaseId) return@withLock null
+                if (isRowOfLockedTable(note)) return@withLock null
+                if (spaceIdOfDatabase(targetDatabaseId) != note.spaceId) return@withLock null
+                val target = storedDatabaseSettings(targetDatabaseId) ?: return@withLock null
+                if (target.isLocked) return@withLock null
+
+                val now = System.currentTimeMillis()
+                val noteBlocks = getNoteContent(noteId)?.blocks.orEmpty()
+                val move = fittedIntoTable(note, noteBlocks, target, now) ?: return@withLock null
+                takePageOutOfItsNotes(note, now)
+                if (move.targetSettings != target) {
+                    changeDatabaseSettingsWhileLocked(targetDatabaseId) { storedTarget ->
+                        move.targetSettings.copy(updatedAt = now).withSettingTimesStamped(before = storedTarget, now)
+                    }
+                }
+                saveNote(
+                    note.copy(databaseId = targetDatabaseId, isSubNote = true, folderId = null, folderUpdatedAt = now, updatedAt = now),
+                    NoteContent(blocks = move.rowBlocks)
+                )
+                move.tagPoolCopies
+            }
+        }
+
+    /** Fits a row's cells, or a note's properties, into the target table; null when the row's table is gone or the note itself shows the target. */
+    private suspend fun fittedIntoTable(note: NoteMetadataEntity, noteBlocks: List<NoteBlock>, target: DatabaseBlock, now: Long): RowMoveToTable? {
+        val newPropertyId = { UUID.randomUUID().toString() }
+        val sourceDatabaseId = note.databaseId
+        if (sourceDatabaseId != null) {
+            val source = storedDatabaseSettings(sourceDatabaseId) ?: return null
+            return rowMovedToTable(note.noteId, noteBlocks, source, target, now, newPropertyId)
+        }
+        val showsTarget = noteBlocks.any { block -> block is DatabaseBlock && !block.isDeleted && block.databaseId == target.databaseId }
+        if (showsTarget) return null
+        return noteMovedIntoTable(note.noteId, noteBlocks, target, now, newPropertyId)
+    }
+
     override suspend fun duplicateDatabaseRow(rowNoteId: String): DatabaseRowChange.RowPresence? =
         withContext(Dispatchers.IO) {
             val sourceRow = noteDao.getNoteById(rowNoteId)?.takeIf { it.trashedAt == null } ?: return@withContext null
@@ -1840,20 +1908,38 @@ class NoteRepositoryImpl(
 
     override suspend fun changeDatabaseSettings(databaseId: String, change: (DatabaseBlock) -> DatabaseBlock?): Boolean =
         withContext(Dispatchers.IO) {
-            SyncCoordinator.mutex.withLock {
-                val note = noteDao.getNoteById(databaseNoteId(databaseId)) ?: return@withLock false
-                val blocks = getNoteContent(note.noteId)?.blocks.orEmpty()
-                val settings = blocks.firstOrNull { it.id == databaseSettingsBlockId(databaseId) } as? DatabaseBlock ?: return@withLock false
-                val changedSettings = change(settings) ?: return@withLock false
-                if (changedSettings == settings) return@withLock false
-
-                val renamedNote = if (note.title == changedSettings.title) note else {
-                    note.copy(title = changedSettings.title, titleUpdatedAt = System.currentTimeMillis())
-                }
-                saveNote(renamedNote, NoteContent(blocks = blocks.map { if (it.id == settings.id) changedSettings else it }))
-                true
-            }
+            SyncCoordinator.mutex.withLock { changeDatabaseSettingsWhileLocked(databaseId, change) }
         }
+
+    /** Saves the table's changed settings, renaming its settings note to match; the caller must hold the sync lock. */
+    private suspend fun changeDatabaseSettingsWhileLocked(databaseId: String, change: (DatabaseBlock) -> DatabaseBlock?): Boolean {
+        val note = noteDao.getNoteById(databaseNoteId(databaseId)) ?: return false
+        val blocks = getNoteContent(note.noteId)?.blocks.orEmpty()
+        val settings = blocks.settingsBlockOf(databaseId) ?: return false
+        val changedSettings = change(settings) ?: return false
+        if (changedSettings == settings) return false
+
+        val renamedNote = if (note.title == changedSettings.title) note else {
+            note.copy(title = changedSettings.title, titleUpdatedAt = System.currentTimeMillis())
+        }
+        saveNote(renamedNote, NoteContent(blocks = blocks.map { if (it.id == settings.id) changedSettings else it }))
+        return true
+    }
+
+    /** True when the note is a row of a locked table, which keeps its rows; the caller must hold the sync lock. */
+    private suspend fun isRowOfLockedTable(note: NoteMetadataEntity): Boolean {
+        val databaseId = note.databaseId ?: return false
+        val settings = storedDatabaseSettings(databaseId) ?: return false
+        return settings.isLocked
+    }
+
+    /** Reads the table's shared settings from its settings note, or null when it has none. */
+    private suspend fun storedDatabaseSettings(databaseId: String): DatabaseBlock? =
+        getNoteContent(databaseNoteId(databaseId))?.blocks.orEmpty().settingsBlockOf(databaseId)
+
+    /** Finds the block holding the table's shared settings among a settings note's blocks. */
+    private fun List<NoteBlock>.settingsBlockOf(databaseId: String): DatabaseBlock? =
+        firstOrNull { it.id == databaseSettingsBlockId(databaseId) } as? DatabaseBlock
 
     override suspend fun createDatabase(databaseId: String, spaceId: String?) =
         withContext(Dispatchers.IO) {
@@ -1928,28 +2014,49 @@ class NoteRepositoryImpl(
 
     override suspend fun getLinkableDatabases(): List<LinkableDatabase> =
         withContext(Dispatchers.IO) {
-            val databaseBlocksWithNoteIds = blockDao.findBlocksContainingIncludingDeleted(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER)
-                .filter { !it.isDeleted }
-                .mapNotNull { entity ->
-                    val databaseBlock = decodeStoredBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
-                    if (databaseBlock.isDeleted) return@mapNotNull null
-                    entity.noteId to databaseBlock
-                }
-            val titlesByDatabaseId = databaseBlocksWithNoteIds
-                .filter { (_, databaseBlock) -> databaseBlock.holdsSharedSettings }
-                .associate { (_, settings) -> settings.databaseId to settings.title }
-            val views = databaseBlocksWithNoteIds.filterNot { (_, databaseBlock) -> databaseBlock.holdsSharedSettings }
-            if (views.isEmpty()) return@withContext emptyList()
-            val spaceIds = activeSpaceStore.activeSpaceAndAccountIds()
-            val notesById = noteDao.getNotesByIds(views.map { (noteId, _) -> noteId }.distinct())
-                .filter { it.trashedAt == null && it.spaceId in spaceIds }
-                .associateBy { it.noteId }
-            views
-                .mapNotNull { (noteId, view) -> notesById[noteId]?.let { note -> note to view } }
-                .sortedByDescending { (note, _) -> note.updatedAt }
-                .map { (note, view) -> LinkableDatabase(view.databaseId, titlesByDatabaseId[view.databaseId] ?: view.title, note.title) }
+            shownTablesIn(activeSpaceStore.activeSpaceAndAccountIds())
+                .map { shown -> LinkableDatabase(shown.view.databaseId, shown.settings?.title ?: shown.view.title, shown.note.title) }
                 .distinctBy { it.databaseId }
         }
+
+    override suspend fun getTablesToMoveInto(noteIds: Collection<String>): List<TableDestination> =
+        withContext(Dispatchers.IO) {
+            val notes = noteDao.getNotesByIds(noteIds.toList()).filter { note -> note.canMoveIntoTableOrNote() }
+            val spaceId = notes.firstOrNull()?.spaceId ?: return@withContext emptyList()
+            val shownTables = shownTablesIn(listOf(spaceId))
+            val tablesOfTheNotes = notes.mapNotNull { note -> note.databaseId }
+            val tablesShownInTheNotes = shownTables.filter { shown -> shown.note.noteId in noteIds }.map { shown -> shown.view.databaseId }
+            val leftOutTables = (tablesOfTheNotes + tablesShownInTheNotes).toSet()
+            shownTables
+                .filter { shown -> shown.view.databaseId !in leftOutTables && !shown.note.isTemplate && shown.settings?.isLocked == false }
+                .map { shown -> TableDestination(shown.view.databaseId, spaceId, shown.settings?.title.orEmpty()) }
+                .distinctBy { it.databaseId }
+        }
+
+    /** A table view in a live note, with the table's shared settings when they were found. */
+    private data class ShownTable(val note: NoteMetadataEntity, val view: DatabaseBlock, val settings: DatabaseBlock?)
+
+    /** Finds every table view in a live note of spaceIds, newest note first. */
+    private suspend fun shownTablesIn(spaceIds: Collection<String>): List<ShownTable> {
+        val databaseBlocksWithNoteIds = blockDao.findBlocksContainingIncludingDeleted(DatabaseRowCleanup.DATABASE_BLOCK_JSON_MARKER)
+            .filter { !it.isDeleted }
+            .mapNotNull { entity ->
+                val databaseBlock = decodeStoredBlockOrNull(entity.blockDataJson) as? DatabaseBlock ?: return@mapNotNull null
+                if (databaseBlock.isDeleted) return@mapNotNull null
+                entity.noteId to databaseBlock
+            }
+        val settingsByDatabaseId = databaseBlocksWithNoteIds
+            .filter { (_, databaseBlock) -> databaseBlock.holdsSharedSettings }
+            .associate { (_, settings) -> settings.databaseId to settings }
+        val views = databaseBlocksWithNoteIds.filterNot { (_, databaseBlock) -> databaseBlock.holdsSharedSettings }
+        if (views.isEmpty()) return emptyList()
+        val notesById = noteDao.getNotesByIds(views.map { (noteId, _) -> noteId }.distinct())
+            .filter { it.trashedAt == null && it.spaceId in spaceIds }
+            .associateBy { it.noteId }
+        return views
+            .mapNotNull { (noteId, view) -> notesById[noteId]?.let { note -> ShownTable(note, view, settingsByDatabaseId[view.databaseId]) } }
+            .sortedByDescending { shown -> shown.note.updatedAt }
+    }
 
     private suspend fun saveRowNoteKeepingItsBlocks(rowNote: NoteMetadataEntity) {
         saveNote(rowNote, getNoteContent(rowNote.noteId) ?: NoteContent(blocks = emptyList()))
@@ -2413,27 +2520,35 @@ class NoteRepositoryImpl(
         withContext(Dispatchers.IO) {
             val source = noteDao.getNoteById(noteId) ?: return@withContext null
             if (!source.canBeDuplicated()) return@withContext null
-            val copyNoteId = UUID.randomUUID().toString()
-            val now = System.currentTimeMillis()
-            val copyMetadata = metadataForCopy(source, copyNoteId, now)
-            val copiedContent = copiedLiveBlocksOf(source)
-            val copiedCanvas = if (source.kind == NoteKind.CANVAS) canvasCopiedTo(source.noteId, copyNoteId, now) else null
-            SyncCoordinator.mutex.withLock {
-                saveNoteResolvingSpace(copyMetadata, copiedContent, stampUpdatedAt = true, requestedSpaceId = source.spaceId)
-                if (copiedCanvas != null) saveCanvas(copiedCanvas)
-            }
-            if (copiedCanvas != null) indexStoredCanvas(copyNoteId) else indexNote(copyMetadata, copiedContent)
+            val titlesInSameFolder = noteDao.getAllNotes(source.spaceId).first()
+                .filter { note -> note.folderId == source.folderId }
+                .mapTo(HashSet()) { note -> note.title }
+            val copyMetadata = metadataForCopy(source).copy(
+                title = duplicateNoteTitle(source.title, titlesInSameFolder),
+                sortOrder = sortOrderRightBelow(source)
+            )
+            saveCopyOf(source, copyMetadata)
+        }
+
+    override suspend fun copyNoteToSpace(noteId: String, spaceId: String, folderId: String?, parentNoteId: String?): String? =
+        withContext(Dispatchers.IO) {
+            val source = noteDao.getNoteById(noteId) ?: return@withContext null
+            if (!source.canBeMoved()) return@withContext null
+            if (parentNoteId == null) return@withContext saveCopyOf(source, metadataForCopy(source).copy(spaceId = spaceId, folderId = folderId))
+
+            val parent = noteDao.getNoteById(parentNoteId) ?: return@withContext null
+            if (!source.canMoveIntoTableOrNote() || !parent.canHoldMovedNotes() || parent.spaceId != spaceId) return@withContext null
+            val copyNoteId = saveCopyOf(source, metadataForCopy(source).copy(spaceId = spaceId, folderId = null, isSubNote = true))
+            SyncCoordinator.mutex.withLock { linkPageAtEndOf(parentNoteId, copyNoteId, System.currentTimeMillis()) }
             copyNoteId
         }
 
-    /** Builds the copy's details: the source's look and folder, a numbered title, and a place right below the source. */
-    private suspend fun metadataForCopy(source: NoteMetadataEntity, copyNoteId: String, now: Long): NoteMetadataEntity {
-        val titlesInSameFolder = noteDao.getAllNotes(source.spaceId).first()
-            .filter { note -> note.folderId == source.folderId }
-            .mapTo(HashSet()) { note -> note.title }
+    /** Builds a copy's details with a fresh id: the source's title, look, kind, folder and space, not placed by hand. */
+    private fun metadataForCopy(source: NoteMetadataEntity): NoteMetadataEntity {
+        val now = System.currentTimeMillis()
         return NoteMetadataEntity(
-            noteId = copyNoteId,
-            title = duplicateNoteTitle(source.title, titlesInSameFolder),
+            noteId = UUID.randomUUID().toString(),
+            title = source.title,
             icon = source.icon,
             folderId = source.folderId,
             isDaily = false,
@@ -2444,7 +2559,6 @@ class NoteRepositoryImpl(
             snippet = source.snippet,
             coverImagePath = source.coverImagePath,
             showWordCount = source.showWordCount,
-            sortOrder = sortOrderRightBelow(source),
             spaceId = source.spaceId,
             kind = source.kind
         )
@@ -2454,10 +2568,117 @@ class NoteRepositoryImpl(
     private fun sortOrderRightBelow(source: NoteMetadataEntity): Int =
         if (source.sortOrder == 0) 0 else source.sortOrder + 1
 
-    /** Copies the note's live blocks with fresh ids, giving its tables, embedded canvases and watchlists copies of their own. */
-    private suspend fun copiedLiveBlocksOf(source: NoteMetadataEntity): NoteContent {
+    /** Saves the source's blocks, or its canvas, as the note copyMetadata describes, indexes it for search and returns its id. */
+    private suspend fun saveCopyOf(source: NoteMetadataEntity, copyMetadata: NoteMetadataEntity): String {
+        val copyNoteId = copyMetadata.noteId
+        val copiedContent = copiedLiveBlocksOf(source, copyMetadata.spaceId)
+        val copiedCanvas = if (source.kind == NoteKind.CANVAS) canvasCopiedTo(source.noteId, copyNoteId, copyMetadata.createdAt) else null
+        SyncCoordinator.mutex.withLock {
+            saveNoteResolvingSpace(copyMetadata, copiedContent, stampUpdatedAt = true, requestedSpaceId = copyMetadata.spaceId)
+            if (copiedCanvas != null) saveCanvas(copiedCanvas)
+        }
+        if (copiedCanvas != null) indexStoredCanvas(copyNoteId) else indexNote(copyMetadata, copiedContent)
+        return copyNoteId
+    }
+
+    /** Copies the note's live blocks with fresh ids, giving its tables, embedded canvases and watchlists copies of their own in spaceId. */
+    private suspend fun copiedLiveBlocksOf(source: NoteMetadataEntity, spaceId: String): NoteContent {
         val liveBlocks = getNoteContent(source.noteId)?.blocks.orEmpty().filterNot { block -> block.isDeleted }
-        return copySubNotesIn(NoteContent(blocks = liveBlocks).deepCopyWithNewIds(), source.spaceId)
+        return copySubNotesIn(NoteContent(blocks = liveBlocks).deepCopyWithNewIds(), spaceId)
+    }
+
+    override suspend fun moveNoteToFolder(noteId: String, folderId: String?) {
+        withContext(Dispatchers.IO) {
+            SyncCoordinator.mutex.withLock {
+                val note = noteDao.getNoteById(noteId) ?: return@withLock
+                val isPage = note.isPageInsideNote()
+                if (!isPage && note.folderId == folderId) return@withLock
+                val content = getNoteContent(noteId) ?: NoteContent(blocks = emptyList())
+                val now = System.currentTimeMillis()
+                takePageOutOfItsNotes(note, now)
+                val isSubNote = if (isPage) false else note.isSubNote
+                saveNote(note.copy(folderId = folderId, isSubNote = isSubNote, folderUpdatedAt = now, updatedAt = now), content)
+            }
+        }
+    }
+
+    override suspend fun moveNoteIntoNote(noteId: String, parentNoteId: String): Boolean =
+        withContext(Dispatchers.IO) {
+            SyncCoordinator.mutex.withLock {
+                val note = noteDao.getNoteById(noteId) ?: return@withLock false
+                val parent = noteDao.getNoteById(parentNoteId) ?: return@withLock false
+                if (!note.canMoveIntoTableOrNote() || !parent.canHoldMovedNotes()) return@withLock false
+                if (note.spaceId != parent.spaceId || isSameOrPageInside(parentNoteId, noteId, note.spaceId)) return@withLock false
+                if (isRowOfLockedTable(note)) return@withLock false
+
+                val now = System.currentTimeMillis()
+                takePageOutOfItsNotes(note, now)
+                val content = getNoteContent(noteId) ?: NoteContent(blocks = emptyList())
+                saveNote(note.copy(isSubNote = true, databaseId = null, folderId = null, folderUpdatedAt = now, updatedAt = now), content)
+                linkPageAtEndOf(parentNoteId, noteId, now)
+                true
+            }
+        }
+
+    override suspend fun getNoteTargetsIn(spaceIds: Collection<String>): List<NoteTarget> =
+        withContext(Dispatchers.IO) {
+            val notes = noteDao.getLinkableNotesInSpaces(spaceIds.toList()).first().filter { note -> note.canHoldMovedNotes() }
+            val parentIdsByPageId = linkingNoteIdsByLinkedNoteId(spaceIds)
+            notes.mapNotNull { note ->
+                if (!note.isSubNote) return@mapNotNull NoteTarget(note.noteId, note.spaceId, note.title, note.folderId, parentNoteId = null, updatedAt = note.updatedAt)
+                val parentNoteId = parentIdsByPageId[note.noteId] ?: return@mapNotNull null
+                NoteTarget(note.noteId, note.spaceId, note.title, folderId = null, parentNoteId = parentNoteId, updatedAt = note.updatedAt)
+            }
+        }
+
+    /** Adds a link block to the page as the parent note's last block. */
+    private suspend fun linkPageAtEndOf(parentNoteId: String, pageNoteId: String, now: Long) {
+        val parent = noteDao.getNoteById(parentNoteId) ?: return
+        val blocks = getNoteContent(parentNoteId)?.blocks.orEmpty()
+        val link = LinkedNoteBlock(id = UUID.randomUUID().toString(), linkedNoteId = pageNoteId, updatedAt = now)
+        saveNote(parent.copy(updatedAt = now), NoteContent(blocks = blocks + link))
+    }
+
+    /** Takes a page out of the notes it is inside by deleting their link blocks to it; notes that aren't pages keep every link to them. */
+    private suspend fun takePageOutOfItsNotes(note: NoteMetadataEntity, now: Long) {
+        if (!note.isPageInsideNote()) return
+        for (parentNoteId in noteIdsLinkingTo(note.noteId, note.spaceId)) {
+            val parent = noteDao.getNoteById(parentNoteId) ?: continue
+            val blocks = getNoteContent(parentNoteId)?.blocks.orEmpty().map { block ->
+                if (block is LinkedNoteBlock && block.linkedNoteId == note.noteId && !block.isDeleted) block.copy(isDeleted = true, updatedAt = now) else block
+            }
+            saveNote(parent.copy(updatedAt = now), NoteContent(blocks = blocks))
+        }
+    }
+
+    /** Finds the notes of spaceId that hold a live link block to noteId. */
+    private suspend fun noteIdsLinkingTo(noteId: String, spaceId: String): List<String> =
+        blockDao.findLiveBlocksInSpaceContaining(spaceId, noteId)
+            .filter { entity -> (decodeStoredBlockOrNull(entity.blockDataJson) as? LinkedNoteBlock)?.linkedNoteId == noteId }
+            .map { entity -> entity.noteId }
+            .distinct()
+
+    /** Maps each note linked from a live link block in spaceIds to the note holding that link, taking the newest link when there are several. */
+    private suspend fun linkingNoteIdsByLinkedNoteId(spaceIds: Collection<String>): Map<String, String> =
+        spaceIds.flatMap { spaceId -> blockDao.findLiveBlocksInSpaceContaining(spaceId, LINKED_NOTE_BLOCK_JSON_MARKER) }
+            .mapNotNull { entity ->
+                val link = decodeStoredBlockOrNull(entity.blockDataJson) as? LinkedNoteBlock ?: return@mapNotNull null
+                link to entity.noteId
+            }
+            .groupBy { (link, _) -> link.linkedNoteId }
+            .mapValues { (_, links) -> links.maxBy { (link, _) -> link.updatedAt }.second }
+
+    /** True when noteId is ancestorNoteId itself or a page somewhere inside it, following the notes each page is linked inside. */
+    private suspend fun isSameOrPageInside(noteId: String, ancestorNoteId: String, spaceId: String): Boolean {
+        val parentIdsByPageId = linkingNoteIdsByLinkedNoteId(listOf(spaceId))
+        val visitedNoteIds = HashSet<String>()
+        var currentNoteId: String? = noteId
+        while (currentNoteId != null && visitedNoteIds.add(currentNoteId)) {
+            if (currentNoteId == ancestorNoteId) return true
+            val current = noteDao.getNoteById(currentNoteId) ?: return false
+            currentNoteId = if (current.isPageInsideNote()) parentIdsByPageId[currentNoteId] else null
+        }
+        return false
     }
 
     override suspend fun copyDatabasesIn(content: NoteContent): NoteContent = withContext(Dispatchers.IO) {

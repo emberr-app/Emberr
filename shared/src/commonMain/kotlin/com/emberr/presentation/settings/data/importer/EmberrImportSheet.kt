@@ -1,3 +1,4 @@
+// The Emberr backup import sheet: pick a backup file, choose what to bring in, and follow the import until it finishes.
 package com.emberr.presentation.settings.data.importer
 
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,6 @@ import com.emberr.presentation.shared.components.controls.checkedSpacesLabel
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.daily
-import emberr.shared.generated.resources.folder
 import emberr.shared.generated.resources.import_emberr_added_calendar
 import emberr.shared.generated.resources.import_emberr_added_daily_notes
 import emberr.shared.generated.resources.import_emberr_added_daily_notes_and_calendar
@@ -46,9 +46,11 @@ import emberr.shared.generated.resources.import_nothing_added
 import emberr.shared.generated.resources.import_space_count
 import emberr.shared.generated.resources.import_stopped
 import emberr.shared.generated.resources.import_stopping
+import emberr.shared.generated.resources.planet
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Shows the backup choices before the import, its progress while it runs, and how it ended; it can't be closed mid-import. */
 @Composable
 fun EmberrImportSheet(
     pickedBackupState: PickedBackupState,
@@ -113,6 +115,7 @@ fun EmberrImportSheet(
     }
 }
 
+/** Shows the backup file picker, the spaces, daily notes and calendar to bring in, and the Import and Close buttons. */
 @Composable
 private fun BackupChoices(
     pickedBackupState: PickedBackupState,
@@ -158,7 +161,7 @@ private fun BackupChoices(
         EmberrChoiceRow(
             label = stringResource(Res.string.import_emberr_spaces_to_import),
             value = checkedSpacesLabel(spaces, checkedSpaceIds),
-            icon = Res.drawable.folder
+            icon = Res.drawable.planet
         ) {
             if (spaces.isEmpty()) {
                 ImportMenuOption(label = stringResource(Res.string.import_emberr_choose_backup_first), isSelected = false, isAvailable = false, onClick = {})
@@ -195,6 +198,7 @@ private fun BackupChoices(
     )
 }
 
+/** Shows which spaces and extras the backup added, and how many media files it couldn't find. */
 @Composable
 private fun ImportFinishedMessage(result: EmberrImportResult, onDoneClick: () -> Unit) {
     val addedLine = when {

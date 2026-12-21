@@ -1,7 +1,9 @@
+// Merges two copies of a note's details, taking each detail from the copy that changed it last.
 package com.emberr.domain.sync
 
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 
+/** Returns this copy with each detail the other copy changed later; the note's place (folder, table, sub-note) moves together on its folder time. */
 fun NoteMetadataEntity.withNewerDetailsFrom(otherCopy: NoteMetadataEntity?): NoteMetadataEntity {
     if (otherCopy == null) return this
     val titleSource = if (otherCopy.titleUpdatedAt > titleUpdatedAt) otherCopy else this
@@ -15,6 +17,8 @@ fun NoteMetadataEntity.withNewerDetailsFrom(otherCopy: NoteMetadataEntity?): Not
         titleUpdatedAt = titleSource.titleUpdatedAt,
         folderId = folderSource.folderId,
         folderUpdatedAt = folderSource.folderUpdatedAt,
+        databaseId = folderSource.databaseId,
+        isSubNote = folderSource.isSubNote,
         icon = iconSource.icon,
         iconUpdatedAt = iconSource.iconUpdatedAt,
         isFavorite = favoriteSource.isFavorite,

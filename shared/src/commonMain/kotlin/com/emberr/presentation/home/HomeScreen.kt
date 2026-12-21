@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
+import com.emberr.domain.move.currentPlaceOf
 import com.emberr.presentation.shared.components.text.PhrasePart
+import com.emberr.presentation.shared.move.NoteDestinationPicker
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.text.phraseParts
@@ -135,6 +137,7 @@ import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.pen_square
 import emberr.shared.generated.resources.star
+import emberr.shared.generated.resources.folder_input
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.group
 import emberr.shared.generated.resources.template
@@ -159,6 +162,7 @@ import emberr.shared.generated.resources.home_favorites
 import emberr.shared.generated.resources.home_folder_name_placeholder
 import emberr.shared.generated.resources.home_in_parent
 import emberr.shared.generated.resources.home_more_settings
+import emberr.shared.generated.resources.components_move_to_option
 import emberr.shared.generated.resources.home_move_to_trash
 import emberr.shared.generated.resources.home_nesting_inside_folder
 import emberr.shared.generated.resources.home_new_folder
@@ -296,6 +300,8 @@ fun HomeScreen(
     val selectedFolderIds by viewModel.selectedFolderIds.collectAsState()
     val favoriteNotes by viewModel.favoriteNotes.collectAsState()
     val noteTitlesInEverySpace by viewModel.noteTitlesInEverySpace.collectAsState()
+    val moveDestinations by viewModel.moveDestinations.collectAsState()
+    val otherSpaceDestinations by viewModel.otherSpaceDestinations.collectAsState()
 
     val noteCountsByFolder by viewModel.noteCountsByFolder.collectAsState()
 
@@ -456,6 +462,7 @@ fun HomeScreen(
     }
 
     var showRenameSheet by remember { mutableStateOf(false) }
+    var showMovePicker by remember { mutableStateOf(false) }
     val renameTargetNoteId = if (selectedFolderIds.isEmpty()) selectedNoteIds.singleOrNull() else null
     val renameTargetFolderId = if (selectedNoteIds.isEmpty()) selectedFolderIds.singleOrNull() else null
     val renameCurrentName = when {
@@ -1060,16 +1067,32 @@ fun HomeScreen(
                             viewModel.setNotesFavorite(selectedNoteIds, selectionMenu.makeFavorite)
                         })
                     }
-                    if (selectionMenu.showDuplicate) {
+                    if (selectionMenu.showNoteOnlyActions) {
                         add(SelectionPillAction(Res.drawable.copy, stringResource(Res.string.home_duplicate)) {
                             viewModel.duplicateNotes(selectedNoteIds)
                         })
+                        add(SelectionPillAction(Res.drawable.folder_input, stringResource(Res.string.components_move_to_option)) { showMovePicker = true })
                     }
                     add(SelectionPillAction(Res.drawable.trash, stringResource(Res.string.home_move_to_trash)) { viewModel.deleteSelectedItems() })
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
                 hazeState = hazeState
             )
+
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                NoteDestinationPicker(
+                    expanded = showMovePicker,
+                    ownSpaceDestinations = moveDestinations,
+                    otherSpaceDestinations = otherSpaceDestinations,
+                    currentDestination = moveDestinations.currentPlaceOf(selectedNoteIds.mapNotNull { homeNotesById[it] }),
+                    onDismiss = { showMovePicker = false },
+                    onPick = { destination -> viewModel.moveNotes(selectedNoteIds, destination) },
+                    onCopyToSpace = { destination -> viewModel.copyNotesToSpace(selectedNoteIds, destination) },
+                    loadPlaces = { viewModel.movePlaces(selectedNoteIds) },
+                    loadTables = { viewModel.tablesToMoveNotesTo(selectedNoteIds) },
+                    onPickTable = { table -> viewModel.moveNotesToTable(selectedNoteIds, table) }
+                )
+            }
 
             if (!isDesktopPlatform) {
                 val addFolderParentName = addFolderParentId?.let { folderId ->

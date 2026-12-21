@@ -153,4 +153,9 @@
     <string name="message_formula_kind_date">날짜</string>
     <string name="message_formula_kind_nothing">없음</string>
     <string name="message_formula_kind_error">오류</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="other">노트 %1$d개를 %2$s에 복사했어요</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">%1$s에 복사할 수 없어요</string>
+    <string name="message_moved_to">%1$s(으)로 옮겼어요</string>
 </resources>

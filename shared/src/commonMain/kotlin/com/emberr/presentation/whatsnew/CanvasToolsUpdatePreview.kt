@@ -652,6 +652,7 @@ private fun BoxScope.PhonePreviewTopBar(
             onRename = {},
             onToggleFavorite = {},
             onDuplicate = {},
+            moveOptions = null,
             onMoveToTrash = {}
         )
     }

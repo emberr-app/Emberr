@@ -53,4 +53,14 @@
     <string name="components_hex_code_invalid">#E4002B처럼 6자로 입력하세요</string>
     <string name="components_done">완료</string>
     <string name="components_custom_color">사용자 지정 색상</string>
+    <string name="components_move_to">이동할 위치</string>
+    <string name="components_search_places">검색...</string>
+    <string name="components_nothing_matches">"%1$s"와(과) 일치하는 항목 없음</string>
+    <string name="components_move_to_option">이동...</string>
+    <string name="components_databases">데이터베이스</string>
+    <string name="components_suggested">추천</string>
+    <string name="components_other_spaces">다른 스페이스</string>
+    <string name="components_copy_to_other_space_title">%1$s에 복사할까요?</string>
+    <string name="components_copy_to_other_space_message">노트는 스페이스 사이에서 옮길 수 없어서 Emberr가 %1$s에 사본을 만들어요. 원본은 그대로 남아요.</string>
+    <string name="components_copy">복사</string>
 </resources>

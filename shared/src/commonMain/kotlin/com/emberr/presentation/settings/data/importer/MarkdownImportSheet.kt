@@ -1,3 +1,4 @@
+// The text and Markdown import sheet: pick files or a folder and a space, then follow the import until it finishes.
 package com.emberr.presentation.settings.data.importer
 
 import androidx.compose.foundation.clickable
@@ -23,7 +24,6 @@ import com.emberr.presentation.shared.components.controls.EmberrChoiceRow
 import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.file_text
-import emberr.shared.generated.resources.folder
 import emberr.shared.generated.resources.import_attachment_count
 import emberr.shared.generated.resources.import_folder_count
 import emberr.shared.generated.resources.import_markdown_choose_different_files
@@ -52,11 +52,13 @@ import emberr.shared.generated.resources.import_stopped
 import emberr.shared.generated.resources.import_stopping
 import emberr.shared.generated.resources.import_text_and_markdown
 import emberr.shared.generated.resources.message_import_stopped_early
+import emberr.shared.generated.resources.planet
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ChooseFolderButtonHeight = 46.dp
 
+/** Shows the file and space choices before the import, its progress while it runs, and how it ended; it can't be closed mid-import. */
 @Composable
 fun MarkdownImportSheet(
     spaces: List<SpaceEntity>,
@@ -123,6 +125,7 @@ fun MarkdownImportSheet(
     }
 }
 
+/** Shows the file picker, the folder button where folders can be picked, the space and import format menus, and the Import and Close buttons. */
 @Composable
 private fun ImportChoices(
     spaces: List<SpaceEntity>,
@@ -162,7 +165,7 @@ private fun ImportChoices(
         EmberrChoiceRow(
             label = stringResource(Res.string.import_markdown_save_to_space),
             value = shownSpaceName(spaces.firstOrNull { it.spaceId == selectedSpaceId }?.displayName.orEmpty()),
-            icon = Res.drawable.folder
+            icon = Res.drawable.planet
         ) { closeMenuAnd ->
             spaces.forEach { space ->
                 ImportMenuOption(
@@ -201,6 +204,7 @@ private fun ImportChoices(
     )
 }
 
+/** Shows how many notes were imported and into which space, the folders and attachments added, and the files that failed. */
 @Composable
 private fun ImportFinishedMessage(result: ImportResult, spaceName: String?, onDoneClick: () -> Unit) {
     val extrasLine = listOfNotNull(
@@ -231,6 +235,7 @@ private fun ImportFinishedMessage(result: ImportResult, spaceName: String?, onDo
     )
 }
 
+/** Shows a dashed button that opens the folder picker. */
 @Composable
 private fun ChooseFolderButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -251,6 +256,7 @@ private fun ChooseFolderButton(onClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
+/** Shows what was picked, how many notes, folders and attachments it holds, and the files that will be skipped. */
 @Composable
 private fun PickedFilesSummary(summary: ImportSummary) {
     ImportPickedSummary(

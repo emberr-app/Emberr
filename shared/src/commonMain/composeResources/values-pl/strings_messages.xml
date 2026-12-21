@@ -165,4 +165,12 @@
     <string name="message_formula_kind_date">data</string>
     <string name="message_formula_kind_nothing">nic</string>
     <string name="message_formula_kind_error">błąd</string>
+    <plurals name="message_copied_to_space">
+        <item quantity="one">Skopiowano %1$d notatkę do %2$s</item>
+        <item quantity="few">Skopiowano %1$d notatki do %2$s</item>
+        <item quantity="many">Skopiowano %1$d notatek do %2$s</item>
+        <item quantity="other">Skopiowano %1$d notatki do %2$s</item>
+    </plurals>
+    <string name="message_could_not_copy_to_space">Nie udało się skopiować do %1$s</string>
+    <string name="message_moved_to">Przeniesiono do %1$s</string>
 </resources>

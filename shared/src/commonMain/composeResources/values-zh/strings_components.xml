@@ -53,4 +53,14 @@
     <string name="components_hex_code_invalid">请输入 6 个字符，例如 #E4002B</string>
     <string name="components_done">完成</string>
     <string name="components_custom_color">自定义颜色</string>
+    <string name="components_move_to">移动到</string>
+    <string name="components_search_places">搜索...</string>
+    <string name="components_nothing_matches">没有与“%1$s”匹配的结果</string>
+    <string name="components_move_to_option">移动到...</string>
+    <string name="components_databases">数据库</string>
+    <string name="components_suggested">建议</string>
+    <string name="components_other_spaces">其他空间</string>
+    <string name="components_copy_to_other_space_title">复制到%1$s？</string>
+    <string name="components_copy_to_other_space_message">笔记无法在空间之间移动，因此 Emberr 会在%1$s中创建一份副本。原笔记保持不变。</string>
+    <string name="components_copy">复制</string>
 </resources>

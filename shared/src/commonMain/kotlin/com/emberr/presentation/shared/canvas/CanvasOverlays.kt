@@ -111,6 +111,10 @@ import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.components.colorpicker.hexOfColor
 import com.emberr.presentation.shared.components.colorpicker.label
+import com.emberr.domain.move.NoteDestinationChoices
+import com.emberr.presentation.shared.move.NoteMoveDesktopMenuOption
+import com.emberr.presentation.shared.move.NoteMoveOptions
+import com.emberr.presentation.shared.move.NoteMovePicker
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
@@ -317,7 +321,16 @@ fun canvasNodeBackgroundFor(colorName: String?): Color {
         ?: MaterialTheme.colorScheme.surface
 }
 
-/** Shows the desktop three-dot canvas button that opens the options menu and the rename popup. */
+/** Builds the open canvas's Move to options from where it can go. */
+internal fun canvasMoveOptions(viewModel: CanvasViewModel, destinationChoices: NoteDestinationChoices): NoteMoveOptions =
+    NoteMoveOptions(
+        choices = destinationChoices,
+        onMoveTo = { destination -> viewModel.moveCanvas(destination) },
+        onCopyToSpace = { destination -> viewModel.copyCanvasToSpace(destination) },
+        loadMovePlaces = { viewModel.movePlaces() }
+    )
+
+/** Shows the desktop three-dot canvas button that opens the options menu, the rename popup and the Move to picker. */
 @Composable
 fun CanvasOptionsButton(
     hazeState: HazeState,
@@ -331,12 +344,14 @@ fun CanvasOptionsButton(
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onDuplicate: () -> Unit,
+    moveOptions: NoteMoveOptions?,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showRenameUi by remember { mutableStateOf(false) }
+    var showsMovePicker by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
         TopBarIconButton(
@@ -369,13 +384,21 @@ fun CanvasOptionsButton(
             onRename = onRename,
             onToggleFavorite = onToggleFavorite,
             onDuplicate = onDuplicate,
+            moveOptions = moveOptions,
+            onOpenMovePicker = {
+                showOptionsMenu = false
+                showsMovePicker = true
+            },
             onOpenAsStickyNote = onOpenAsStickyNote,
             onMoveToTrash = onMoveToTrash
         )
+        if (moveOptions != null) {
+            NoteMovePicker(moveOptions, showsMovePicker, onDismiss = { showsMovePicker = false })
+        }
     }
 }
 
-/** Shows the desktop canvas options menu (rename, favorite, duplicate, sticky note, trash) and the rename popup menu. */
+/** Shows the desktop canvas options menu (rename, favorite, duplicate, move, sticky note, trash) and the rename popup menu. */
 @Composable
 private fun CanvasDesktopOptionsMenus(
     showOptionsMenu: Boolean,
@@ -393,6 +416,8 @@ private fun CanvasDesktopOptionsMenus(
     onRename: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onDuplicate: () -> Unit,
+    moveOptions: NoteMoveOptions?,
+    onOpenMovePicker: () -> Unit,
     onOpenAsStickyNote: () -> Unit,
     onMoveToTrash: () -> Unit
 ) {
@@ -423,6 +448,7 @@ private fun CanvasDesktopOptionsMenus(
                     }
                 )
             }
+            if (moveOptions != null) NoteMoveDesktopMenuOption(onOpenMovePicker)
             if (showStickyNoteOption) {
                 EmberrDesktopMenuOption(
                     label = stringResource(Res.string.canvas_open_as_sticky_note),

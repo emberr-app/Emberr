@@ -1,4 +1,4 @@
-// The canvas view model: loads, saves and duplicates the open canvas, its title, favorite and trash state, and its AI search index.
+// The canvas view model: loads, saves, duplicates, moves and copies the open canvas to another space, its title, favorite and trash state, and its AI search index.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.ui.geometry.Offset
@@ -34,6 +34,12 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.duplicate.canBeDuplicated
 import com.emberr.domain.favorites.canBeFavorited
+import com.emberr.domain.move.NO_NOTE_DESTINATION_CHOICES
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NoteDestinationChoices
+import com.emberr.domain.move.NoteDestinationLister
+import com.emberr.domain.move.NotePlaces
+import com.emberr.domain.move.moveNotesTo
 import com.emberr.domain.util.media.ClipboardImage
 import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.media.MediaInfo
@@ -41,6 +47,8 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.media.readImagePixelSize
 import com.emberr.presentation.shared.components.text.CANVAS_GROUP_DEFAULT_TITLE
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
+import com.emberr.presentation.shared.move.copiedToSpaceMessage
+import com.emberr.presentation.shared.move.movedToMessage
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.NoteSyncEvent
 import com.emberr.domain.util.sync.SyncEventBus
@@ -86,6 +94,7 @@ class CanvasViewModel(
     private val mediaStorageHelper: MediaStorageHelper,
     private val canvasBlockPlacer: CanvasBlockPlacer,
     private val noteDuplicator: NoteDuplicator,
+    private val noteDestinationLister: NoteDestinationLister,
     private val appScope: CoroutineScope
 ) : ViewModel() {
 
@@ -117,6 +126,11 @@ class CanvasViewModel(
     val canBeDuplicated: StateFlow<Boolean> = loadedMetadata
         .map { metadata -> metadata?.canBeDuplicated() == true }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Where the open canvas can be moved to in its space, and copied to in the other spaces. */
+    val destinationChoices: StateFlow<NoteDestinationChoices> = noteDestinationLister
+        .observeChoicesFor(loadedMetadata)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NO_NOTE_DESTINATION_CHOICES)
     private val unsavedNodes = LinkedHashMap<String, CanvasNodeEntity>()
     private val unsavedEdges = LinkedHashMap<String, CanvasEdgeEntity>()
     private val unsavedStrokes = LinkedHashMap<String, CanvasStrokeEntity>()
@@ -204,6 +218,31 @@ class CanvasViewModel(
             val isDuplicated = noteDuplicator.duplicateOne(targetNoteId)
             val message = if (isDuplicated) Res.string.canvas_duplicated else Res.string.canvas_could_not_duplicate
             showNativeToast(getString(message))
+        }
+    }
+
+    /** Moves the canvas into the destination folder of its space, or to its top level, and says where it went. */
+    fun moveCanvas(destination: NoteDestination) {
+        val targetNoteId = noteId ?: return
+        // Moves on the app scope so closing the canvas can't stop the move halfway
+        appScope.launch(Dispatchers.Main) {
+            if (noteRepository.moveNotesTo(listOf(targetNoteId), destination)) showNativeToast(movedToMessage(destination))
+        }
+    }
+
+    /** Lists the places in every space, the canvas's own first, and a few recent ones in its space to suggest. */
+    suspend fun movePlaces(): NotePlaces = noteDestinationLister.loadMovePlaces(listOfNotNull(noteId))
+
+    /** Saves the canvas's queued changes, then copies it into another space and says whether it worked. */
+    fun copyCanvasToSpace(destination: NoteDestination) {
+        val targetNoteId = noteId ?: return
+        saveJob?.cancel()
+        val lastSave = saveUnsavedChanges()
+        // Copies on the app scope so closing the canvas can't stop the copy halfway
+        appScope.launch(Dispatchers.Main) {
+            lastSave?.join()
+            val copyCount = noteDuplicator.copyToSpace(listOf(targetNoteId), destination)
+            showNativeToast(copiedToSpaceMessage(copyCount, destination.spaceName))
         }
     }
 

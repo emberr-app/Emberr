@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.presentation.shared.StickyNoteWindowBus
 import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleButton
 import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleGap
@@ -41,6 +42,7 @@ internal fun BoxScope.CanvasDesktopLayer(
     isFavorite: Boolean,
     canBeFavorited: Boolean,
     canBeDuplicated: Boolean,
+    destinationChoices: NoteDestinationChoices,
     areControlsVisible: Boolean,
     areControlsHidden: Boolean,
     drawingFadeModifier: Modifier,
@@ -81,6 +83,7 @@ internal fun BoxScope.CanvasDesktopLayer(
                 onRename = { newTitle -> viewModel.renameCanvas(newTitle) },
                 onToggleFavorite = { viewModel.toggleFavorite() },
                 onDuplicate = { viewModel.duplicateCanvas() },
+                moveOptions = if (!isEmbedded && canBeDuplicated) canvasMoveOptions(viewModel, destinationChoices) else null,
                 onOpenAsStickyNote = { StickyNoteWindowBus.open(noteId) },
                 onMoveToTrash = { viewModel.moveCanvasToTrash(onMoved = onNavigateBack) }
             )

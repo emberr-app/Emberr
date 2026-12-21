@@ -1,3 +1,4 @@
+// The Export sheet: pick a full backup or a Markdown vault, the spaces to include, and daily notes and calendar for backups.
 package com.emberr.presentation.settings.data
 
 import com.emberr.presentation.shared.components.controls.EmberrChoiceOption
@@ -28,7 +29,7 @@ import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.common_close
 import emberr.shared.generated.resources.daily
 import emberr.shared.generated.resources.file_text
-import emberr.shared.generated.resources.folder
+import emberr.shared.generated.resources.planet
 import emberr.shared.generated.resources.settings_export_backup
 import emberr.shared.generated.resources.settings_export_backup_calendar
 import emberr.shared.generated.resources.settings_export_backup_daily_notes
@@ -44,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val ExportSheetButtonPadding = 20.dp
 
+/** Shows the export choices and calls onExportClick for a backup or onExportMarkdownVaultClick for a vault with the checked spaces. */
 @Composable
 fun ExportSpacesSheet(
     spaces: List<SpaceEntity>,
@@ -90,7 +92,7 @@ fun ExportSpacesSheet(
             EmberrChoiceRow(
                 label = stringResource(Res.string.settings_export_backup_select_spaces),
                 value = checkedSpacesLabel(spaces, checkedSpaceIds),
-                icon = Res.drawable.folder
+                icon = Res.drawable.planet
             ) {
                 EmberrSpaceCheckboxOptions(
                     spaces = spaces,
@@ -138,6 +140,7 @@ fun ExportSpacesSheet(
     }
 }
 
+/** Shows one export format with its description, marked when it is the picked one. */
 @Composable
 private fun ExportFormatOption(label: String, subtitle: String, isSelected: Boolean, onClick: () -> Unit) {
     EmberrChoiceOption(label = label, subtitle = subtitle, isSelected = isSelected, onClick = onClick)

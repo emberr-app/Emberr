@@ -53,4 +53,14 @@
     <string name="components_hex_code_invalid">Gunakan 6 karakter, misalnya #E4002B</string>
     <string name="components_done">Selesai</string>
     <string name="components_custom_color">Warna khusus</string>
+    <string name="components_move_to">Pindahkan ke</string>
+    <string name="components_search_places">Cari...</string>
+    <string name="components_nothing_matches">Tidak ada yang cocok dengan "%1$s"</string>
+    <string name="components_move_to_option">Pindahkan ke...</string>
+    <string name="components_databases">Basis data</string>
+    <string name="components_suggested">Saran</string>
+    <string name="components_other_spaces">Ruang lain</string>
+    <string name="components_copy_to_other_space_title">Salin ke %1$s?</string>
+    <string name="components_copy_to_other_space_message">Catatan tidak bisa dipindahkan antarruang, jadi Emberr membuat salinannya di %1$s. Yang asli tetap di tempatnya.</string>
+    <string name="components_copy">Salin</string>
 </resources>

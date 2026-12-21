@@ -1,3 +1,4 @@
+// Tracks when each table setting last changed so sync can merge settings, and brings back columns edited after removal.
 package com.emberr.domain.database
 
 import com.emberr.domain.model.DatabaseBlock
@@ -53,7 +54,8 @@ private fun DatabaseBlock.columnWasRemovedBeforeEdit(column: DatabaseColumnTarge
         cell.updatedAt > removal.updatedAt
 }
 
-private fun PropertyBlock.holdsValue(): Boolean = valueAsText().isNotEmpty() || personNoteIds.isNotEmpty()
+/** True when the cell holds something: text, a date, tags, a tick or people. */
+fun PropertyBlock.holdsValue(): Boolean = valueAsText().isNotEmpty() || personNoteIds.isNotEmpty()
 
 fun DatabaseBlock.withColumnsRestored(columnsToRestore: List<DatabaseColumnTarget>, now: Long): DatabaseBlock {
     val restored = columnsToRestore.fold(this) { block, column -> block.withColumnAdded(column) }

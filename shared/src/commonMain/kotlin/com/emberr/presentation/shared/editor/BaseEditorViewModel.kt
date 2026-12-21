@@ -22,6 +22,11 @@ import com.emberr.domain.database.withSettingTimesStamped
 import com.emberr.domain.database.withSharedSettingsFrom
 import com.emberr.domain.importer.ImportLinkResolver
 import com.emberr.domain.importer.markdown.MarkdownToBlocks
+import com.emberr.domain.move.NO_NOTE_DESTINATION_CHOICES
+import com.emberr.domain.move.NoteDestination
+import com.emberr.domain.move.NO_NOTE_PLACES
+import com.emberr.domain.move.NotePlaces
+import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.BookmarkBlock
 import com.emberr.domain.model.BulletedListBlock
@@ -460,6 +465,15 @@ abstract class BaseEditorViewModel(
     protected abstract suspend fun getNoteTitleForReminder(): String
     protected abstract suspend fun spaceIdOfThisNote(): String?
 
+    /** Where this note can move inside its space, which is also where its table rows can become pages; none for daily pages. */
+    open val destinationChoices: StateFlow<NoteDestinationChoices> = MutableStateFlow(NO_NOTE_DESTINATION_CHOICES).asStateFlow()
+
+    /** Copies the notes into another space's folder and returns how many copies were made; none where the screen offers no other space. */
+    open suspend fun copyNotesToSpace(noteIds: List<String>, destination: NoteDestination): Int = 0
+
+    /** Loads the places in every space, the notes' own first, and a few recent ones to suggest; none where the screen offers no folders. */
+    open suspend fun loadMovePlaces(noteIds: List<String>): NotePlaces = NO_NOTE_PLACES
+
     val allLinkableNotes: StateFlow<List<NoteMetadataEntity>> = combine(
         repository.getLinkableNotesWithDailyPageNotes(),
         peopleRepository.observePeople()
@@ -825,6 +839,15 @@ abstract class BaseEditorViewModel(
 
         override val blocks: StateFlow<List<NoteBlock>>
             get() = _blocks
+
+        override val pageDestinationChoices: StateFlow<NoteDestinationChoices>
+            get() = destinationChoices
+
+        override suspend fun copyNotesToSpace(noteIds: List<String>, destination: NoteDestination): Int =
+            this@BaseEditorViewModel.copyNotesToSpace(noteIds, destination)
+
+        override suspend fun loadMovePlaces(noteIds: List<String>): NotePlaces =
+            this@BaseEditorViewModel.loadMovePlaces(noteIds)
 
         override fun findDatabaseBlock(blockId: String): DatabaseBlock? {
             val viewBlock = databaseViewBlock(blockId) ?: return null

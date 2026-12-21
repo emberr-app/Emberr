@@ -367,7 +367,15 @@ val sharedModule = module {
     single {
         com.emberr.domain.duplicate.NoteDuplicator(
             noteRepository = get(),
+            propertyRepository = get(),
             reminderRescheduler = get()
+        )
+    }
+
+    single {
+        com.emberr.domain.move.NoteDestinationLister(
+            spaceRepository = get(),
+            noteRepository = get()
         )
     }
 
@@ -500,7 +508,9 @@ val sharedModule = module {
             favoriteNoteOrderStore = get(),
             activeSpaceStore = get(),
             templatePlaceholderValuesProvider = get(),
-            noteDuplicator = get()
+            noteDuplicator = get(),
+            noteDestinationLister = get(),
+            propertyRepository = get()
         )
     }
     viewModel {
@@ -565,6 +575,7 @@ val sharedModule = module {
             peopleRepository = get(),
             canvasRepository = get(),
             noteDuplicator = get(),
+            noteDestinationLister = get(),
             preloadedNote = parameters.getOrNull()
         )
     }
@@ -602,6 +613,7 @@ val sharedModule = module {
             mediaStorageHelper = get(),
             canvasBlockPlacer = get(),
             noteDuplicator = get(),
+            noteDestinationLister = get(),
             appScope = get(named("AppScope"))
         )
     }

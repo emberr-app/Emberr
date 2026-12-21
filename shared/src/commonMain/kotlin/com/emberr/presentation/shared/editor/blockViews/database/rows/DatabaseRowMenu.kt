@@ -1,4 +1,4 @@
-// The row menu every database view shares (Open, Select, Rename, Icon, Reposition, Duplicate, Move to trash, edited and created times), opened from a card's dots, a row's drag handle or dots, a right-click at the pointer, or a phone long press.
+// The row menu every database view shares (Open, Select, Rename, Icon, Reposition, Duplicate, Move to, Move to trash, edited and created times), opened from a card's dots, a row's drag handle or dots, a right-click at the pointer, or a phone long press.
 package com.emberr.presentation.shared.editor.blockViews.database.rows
 
 import androidx.compose.foundation.layout.Box
@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +41,9 @@ import com.emberr.presentation.shared.editor.blockViews.database.DatabaseMenuSec
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseOptionIcon
 import com.emberr.presentation.shared.icons.DesktopIconMenuContentWithoutUploads
 import com.emberr.presentation.shared.icons.PhoneIconSheetWithoutUploads
+import com.emberr.presentation.shared.move.NoteDestinationPicker
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.components_move_to_option
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.database_created_at
 import emberr.shared.generated.resources.database_duplicate_row
@@ -52,6 +55,7 @@ import emberr.shared.generated.resources.database_rename_row
 import emberr.shared.generated.resources.database_row_icon
 import emberr.shared.generated.resources.database_select_row
 import emberr.shared.generated.resources.emoji_smile
+import emberr.shared.generated.resources.folder_input
 import emberr.shared.generated.resources.home_name_placeholder
 import emberr.shared.generated.resources.move
 import emberr.shared.generated.resources.note_reposition
@@ -62,15 +66,16 @@ import emberr.shared.generated.resources.trash
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.components.text.dateAndTimePhrase
 
-/** Which of a row's menus is open: the actions menu, the phone rename sheet or the icon picker, with the phone menu's anchor. */
+/** Which of a row's menus is open: the actions menu, the phone rename sheet, the icon picker or the Move to picker, with the phone menu's anchor. */
 @Stable
 internal class DatabaseRowMenuState(val anchor: MobileMenuAnchor) {
     var showsMenu by mutableStateOf(false)
     var showsRenameSheet by mutableStateOf(false)
     var showsIconPicker by mutableStateOf(false)
+    var showsMovePicker by mutableStateOf(false)
 
-    /** Returns whether the actions menu or the icon picker is showing. */
-    fun isOpen(): Boolean = showsMenu || showsIconPicker
+    /** Returns whether the actions menu, the icon picker or the Move to picker is showing. */
+    fun isOpen(): Boolean = showsMenu || showsIconPicker || showsMovePicker
 }
 
 /** Remembers which of a row's menus is open, with its own phone menu anchor. */
@@ -94,6 +99,9 @@ internal fun DatabaseRowMenu(
     canReposition: Boolean = false,
     onReposition: () -> Unit = {}
 ) {
+    val pageChoices by editor.pageDestinationChoices.collectAsState()
+    val canMoveRow = pageChoices.moveDestinations.isNotEmpty()
+
     DatabaseActionsMenu(
         anchor = menuState.anchor,
         expanded = menuState.showsMenu,
@@ -141,6 +149,13 @@ internal fun DatabaseRowMenu(
                 icon = { DatabaseOptionIcon(Res.drawable.copy) },
                 onClick = { closeAnd { editor.duplicateRow(block.id, block.activeView().id, shownRowIds, row.noteId) } }
             )
+            if (canMoveRow) {
+                DatabaseMenuOption(
+                    label = stringResource(Res.string.components_move_to_option),
+                    icon = { DatabaseOptionIcon(Res.drawable.folder_input) },
+                    onClick = { closeAnd { menuState.showsMovePicker = true } }
+                )
+            }
             DatabaseMenuOption(
                 label = stringResource(Res.string.database_move_to_trash),
                 icon = { DatabaseOptionIcon(Res.drawable.trash, tint = MaterialTheme.colorScheme.error) },
@@ -161,6 +176,19 @@ internal fun DatabaseRowMenu(
         currentIcon = row.icon,
         onDismiss = { menuState.showsIconPicker = false },
         onIconChange = { icon -> editor.setRowIcon(row.noteId, icon) }
+    )
+
+    NoteDestinationPicker(
+        expanded = menuState.showsMovePicker,
+        ownSpaceDestinations = pageChoices.moveDestinations,
+        otherSpaceDestinations = pageChoices.otherSpaceDestinations,
+        currentDestination = pageChoices.currentDestination,
+        onDismiss = { menuState.showsMovePicker = false },
+        onPick = { destination -> editor.turnRowsIntoPages(listOf(row.noteId), destination) },
+        onCopyToSpace = { destination -> editor.copyRowsToSpace(listOf(row.noteId), destination) },
+        loadPlaces = { editor.movePlaces(listOf(row.noteId)) },
+        loadTables = { editor.tablesToMoveRowsTo(listOf(row.noteId)) },
+        onPickTable = { table -> editor.moveRowsToTable(listOf(row.noteId), table) }
     )
 
     if (!isDesktopPlatform) {

@@ -51,4 +51,14 @@
     <string name="components_hex_code_invalid">Gebruik 6 tekens, zoals #E4002B</string>
     <string name="components_done">Gereed</string>
     <string name="components_custom_color">Aangepaste kleur</string>
+    <string name="components_move_to">Verplaatsen naar</string>
+    <string name="components_search_places">Zoeken...</string>
+    <string name="components_nothing_matches">Niets gevonden voor “%1$s”</string>
+    <string name="components_move_to_option">Verplaatsen naar...</string>
+    <string name="components_databases">Databases</string>
+    <string name="components_suggested">Suggesties</string>
+    <string name="components_other_spaces">Andere ruimtes</string>
+    <string name="components_copy_to_other_space_title">Kopiëren naar %1$s?</string>
+    <string name="components_copy_to_other_space_message">Notities kunnen niet tussen ruimtes worden verplaatst, dus Emberr maakt een kopie in %1$s. Het origineel blijft waar het is.</string>
+    <string name="components_copy">Kopiëren</string>
 </resources>

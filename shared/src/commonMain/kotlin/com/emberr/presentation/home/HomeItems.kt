@@ -1,3 +1,4 @@
+// The notes and folders tree's items: sorting, drag order, tree guide lines, row ranges and the selection menu.
 package com.emberr.presentation.home
 
 import com.emberr.data.local.room.entity.FolderEntity
@@ -104,11 +105,12 @@ fun List<HomeItem>.movedTo(draggedKey: String, targetKey: String): List<HomeItem
     return toMutableList().apply { add(to, removeAt(from)) }
 }
 
+/** Which actions the notes tree's menu and selection pill offer; showNoteOnlyActions covers Duplicate and Move to. */
 data class TreeSelectionMenu(
     val showRename: Boolean,
     val showFavorite: Boolean,
     val makeFavorite: Boolean,
-    val showDuplicate: Boolean,
+    val showNoteOnlyActions: Boolean,
     val selectedCount: Int
 )
 
@@ -116,10 +118,11 @@ val SINGLE_ITEM_TREE_MENU = TreeSelectionMenu(
     showRename = true,
     showFavorite = false,
     makeFavorite = true,
-    showDuplicate = true,
+    showNoteOnlyActions = true,
     selectedCount = 1
 )
 
+/** Works out the menu for the selected notes and folders: rename for one item, favorite and note-only actions for notes alone. */
 fun treeSelectionMenu(
     selectedNoteIds: Set<String>,
     selectedFolderIds: Set<String>,
@@ -133,11 +136,12 @@ fun treeSelectionMenu(
         showRename = selectedCount == 1,
         showFavorite = holdsOnlyNotes,
         makeFavorite = !everySelectedNoteIsFavorite,
-        showDuplicate = holdsOnlyNotes,
+        showNoteOnlyActions = holdsOnlyNotes,
         selectedCount = selectedCount
     )
 }
 
+/** Which guide lines a tree row draws: one per ancestor that still has rows below, and whether it is its parent's last child. */
 data class TreeGuideLines(
     val ancestorVerticalLines: List<Boolean>,
     val isLastChildOfParent: Boolean
@@ -145,6 +149,7 @@ data class TreeGuideLines(
 
 val ROOT_TREE_GUIDE_LINES = TreeGuideLines(ancestorVerticalLines = emptyList(), isLastChildOfParent = true)
 
+/** Works out the guide lines of the tree's rows, top to bottom. */
 fun List<HomeItem>.buildTreeGuideLines(): List<TreeGuideLines> {
     if (isEmpty()) return emptyList()
 
