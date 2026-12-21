@@ -18,8 +18,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -97,6 +94,7 @@ import com.emberr.presentation.shared.components.text.shownFolderName
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.icons.NoteIconView
 import com.emberr.ui.theme.SELECTED_ROW_TINT_ALPHA
+import com.emberr.presentation.shared.components.visuals.SectionToggleChevron
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.pen
@@ -774,6 +772,7 @@ fun SidebarNoteRow(
     }
 }
 
+/** Shows a sidebar section's heading with a chevron that opens or closes it, and optional buttons at its end. */
 @Composable
 fun SidebarSectionHeader(
     title: String,
@@ -808,11 +807,10 @@ fun SidebarSectionHeader(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
+            SectionToggleChevron(
+                rotation = { chevronRotation },
                 contentDescription = stringResource(Res.string.desktop_toggle_section, title),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = chevronAlpha),
-                modifier = Modifier.padding(start = 2.dp).size(22.dp).rotate(chevronRotation)
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = chevronAlpha)
             )
         }
         if (trailing != null) {

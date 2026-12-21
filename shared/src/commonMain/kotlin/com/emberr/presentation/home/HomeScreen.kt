@@ -31,8 +31,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
+import com.emberr.presentation.shared.components.visuals.SectionToggleChevron
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.domain.move.currentPlaceOf
@@ -215,12 +214,8 @@ private val TemplatesSheetSidePadding = 20.dp
 private val PhoneTemplateRowOuterPadding = PaddingValues(vertical = 2.dp)
 private val PhoneTemplateRowInnerPadding = PaddingValues(vertical = 12.dp)
 private val DesktopSortMenuWidth = 200.dp
-private val SectionToggleIconSize = 16.dp
-private val SectionToggleIconGap = 10.dp
-private val SectionToggleIconDrop = 2.dp
-private val ChevronDownDrawingCenter = TransformOrigin(pivotFractionX = 9f / 24f, pivotFractionY = 9.625f / 24f)
 
-/** Shows a section header's chevron, rotating from down when open to right when closed, around the chevron's own center. */
+/** Shows a section header's chevron, turning from down when open to right when closed. */
 @Composable
 private fun SectionToggleIcon(isExpanded: Boolean, contentDescription: String) {
     val rotation by animateFloatAsState(
@@ -228,17 +223,9 @@ private fun SectionToggleIcon(isExpanded: Boolean, contentDescription: String) {
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "sectionToggleRotation"
     )
-    Icon(
-        painter = painterResource(Res.drawable.chevron_down),
+    SectionToggleChevron(
+        rotation = { rotation },
         contentDescription = contentDescription,
-        modifier = Modifier
-            .padding(start = SectionToggleIconGap)
-            .offset(y = SectionToggleIconDrop)
-            .size(SectionToggleIconSize)
-            .graphicsLayer {
-                transformOrigin = ChevronDownDrawingCenter
-                rotationZ = rotation
-            },
         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
     )
 }
