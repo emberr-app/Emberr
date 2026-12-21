@@ -179,7 +179,7 @@ import emberr.shared.generated.resources.editor_type_something
 import emberr.shared.generated.resources.editor_unfold_callout
 import emberr.shared.generated.resources.editor_untitled_task
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.caret_right
+import emberr.shared.generated.resources.chevron_right
 import emberr.shared.generated.resources.thumbtack
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -190,7 +190,7 @@ private val TrailingInfoStartPadding = 8.dp
 private val TrailingInfoTopPadding = 4.dp
 private val PinIconClearance = 20.dp
 private val SubtaskCountEndPadding = 6.dp
-private val CalloutFoldCaretInset = 2.dp
+private val CalloutFoldChevronInset = 2.dp
 
 /** Shows one block of a note: its marker, text or block view, menus, selection tint and desktop gutter buttons. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -689,7 +689,7 @@ fun NoteBlockItem(
                     label = "calloutFoldRotation"
                 )
                 Icon(
-                    painterResource(Res.drawable.caret_right), if (block.isExpanded) stringResource(Res.string.editor_fold_callout) else stringResource(Res.string.editor_unfold_callout),
+                    painterResource(Res.drawable.chevron_right), if (block.isExpanded) stringResource(Res.string.editor_fold_callout) else stringResource(Res.string.editor_unfold_callout),
                     tint = block.calloutType.accentColor(),
                     modifier = Modifier
                         .padding(end = if (showsPinIcon) 20.dp else 0.dp)
@@ -699,7 +699,7 @@ fun NoteBlockItem(
                             indication = null
                         ) { actions.onToggleExpand(block.id) }
                         .rotate(foldRotation)
-                        .padding(CalloutFoldCaretInset)
+                        .padding(CalloutFoldChevronInset)
                 )
             }
 
