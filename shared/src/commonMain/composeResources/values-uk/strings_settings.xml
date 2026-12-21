@@ -233,6 +233,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Ставайте спонсором щомісяця або один раз через свій акаунт GitHub.</string>
     <string name="settings_donate_github_link">Спонсорувати на GitHub</string>
+    <string name="settings_donate_unavailable">Зараз недоступно</string>
     <string name="settings_donate_kofi_description">Жертвуйте щомісяця або один раз через PayPal чи карткою.</string>
     <string name="settings_donate_kofi_link">Пожертвувати на Ko-fi</string>
 

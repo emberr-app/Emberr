@@ -231,6 +231,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Sponsor monthly or just once, with your GitHub account.</string>
     <string name="settings_donate_github_link">Sponsor on GitHub</string>
+    <string name="settings_donate_unavailable">Currently unavailable</string>
     <string name="settings_donate_kofi_description">Donate monthly or just once, with PayPal or a card.</string>
     <string name="settings_donate_kofi_link">Donate on Ko-fi</string>
 

@@ -230,6 +230,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">GitHub 계정으로 매달 또는 한 번만 후원할 수 있어요.</string>
     <string name="settings_donate_github_link">GitHub에서 후원하기</string>
+    <string name="settings_donate_unavailable">현재 사용할 수 없어요</string>
     <string name="settings_donate_kofi_description">PayPal이나 카드로 매달 또는 한 번만 후원할 수 있어요.</string>
     <string name="settings_donate_kofi_link">Ko-fi에서 후원하기</string>
 

@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,7 @@ import emberr.shared.generated.resources.settings_donate_intro
 import emberr.shared.generated.resources.settings_donate_kofi_description
 import emberr.shared.generated.resources.settings_donate_kofi_link
 import emberr.shared.generated.resources.settings_donate_kofi_name
+import emberr.shared.generated.resources.settings_donate_unavailable
 import emberr.shared.generated.resources.square_arrow_out_up_right
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -47,6 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val GITHUB_SPONSORS_URL = "https://github.com/sponsors/emberr-app"
 private const val KOFI_URL = "https://ko-fi.com/emberrapp"
 private const val SECONDARY_TEXT_ALPHA = 0.6f
+private const val UNAVAILABLE_CARD_ALPHA = 0.38f
 
 private val DonateCardsSideBySideMinWidth = 560.dp
 private val DonateCardGap = 12.dp
@@ -56,12 +59,13 @@ private val DonateCardLinkTopGap = 16.dp
 private val DonateLinkIconGap = 8.dp
 private val DonateLinkIconSize = 16.dp
 
-/** One way to donate: its name, a line about it, and the page its card opens. */
+/** One way to donate: its name, a line about it, the page its card opens, and whether it takes donations yet. */
 private class DonateOption(
     val nameResource: StringResource,
     val descriptionResource: StringResource,
     val linkLabelResource: StringResource,
-    val url: String
+    val url: String,
+    val isAvailable: Boolean
 )
 
 private val DonateOptions = listOf(
@@ -69,13 +73,15 @@ private val DonateOptions = listOf(
         nameResource = Res.string.settings_donate_github_name,
         descriptionResource = Res.string.settings_donate_github_description,
         linkLabelResource = Res.string.settings_donate_github_link,
-        url = GITHUB_SPONSORS_URL
+        url = GITHUB_SPONSORS_URL,
+        isAvailable = false
     ),
     DonateOption(
         nameResource = Res.string.settings_donate_kofi_name,
         descriptionResource = Res.string.settings_donate_kofi_description,
         linkLabelResource = Res.string.settings_donate_kofi_link,
-        url = KOFI_URL
+        url = KOFI_URL,
+        isAvailable = true
     )
 )
 
@@ -116,7 +122,7 @@ internal fun DonateSettingsSection() {
     }
 }
 
-/** One donate card with its text centered and its link label at the bottom, which opens the donate page in the browser. */
+/** One donate card with its text centered and its link label at the bottom; an unavailable card is grayed out, can't be tapped and says so instead. */
 @Composable
 private fun DonateCard(option: DonateOption, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
@@ -125,9 +131,10 @@ private fun DonateCard(option: DonateOption, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
+            .alpha(if (option.isAvailable) 1f else UNAVAILABLE_CARD_ALPHA)
             .clip(RoundedCornerShape(SettingsCardCornerRadius))
             .background(settingsCardColor())
-            .clickable { uriHandler.openUri(option.url) }
+            .clickable(enabled = option.isAvailable) { uriHandler.openUri(option.url) }
             .padding(DonateCardPadding)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -146,23 +153,40 @@ private fun DonateCard(option: DonateOption, modifier: Modifier = Modifier) {
                 textAlign = TextAlign.Center
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = DonateCardLinkTopGap)
-        ) {
+        if (option.isAvailable) {
+            DonateCardLink(option)
+        } else {
             Text(
-                text = stringResource(option.linkLabelResource),
+                text = stringResource(Res.string.settings_donate_unavailable),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.width(DonateLinkIconGap))
-            Icon(
-                painter = painterResource(Res.drawable.square_arrow_out_up_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(DonateLinkIconSize)
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = DonateCardLinkTopGap)
             )
         }
+    }
+}
+
+/** The link label at the bottom of a donate card, with the opens-in-browser icon after it. */
+@Composable
+private fun DonateCardLink(option: DonateOption) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = DonateCardLinkTopGap)
+    ) {
+        Text(
+            text = stringResource(option.linkLabelResource),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.width(DonateLinkIconGap))
+        Icon(
+            painter = painterResource(Res.drawable.square_arrow_out_up_right),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(DonateLinkIconSize)
+        )
     }
 }

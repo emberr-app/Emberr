@@ -230,6 +230,7 @@
     <string name="settings_donate_kofi_name">Ko-fi</string>
     <string name="settings_donate_github_description">Jadi sponsor setiap bulan atau sekali saja, dengan akun GitHub Anda.</string>
     <string name="settings_donate_github_link">Sponsori di GitHub</string>
+    <string name="settings_donate_unavailable">Saat ini tidak tersedia</string>
     <string name="settings_donate_kofi_description">Berdonasi setiap bulan atau sekali saja, dengan PayPal atau kartu.</string>
     <string name="settings_donate_kofi_link">Donasi di Ko-fi</string>
 
