@@ -143,6 +143,8 @@ import com.emberr.presentation.settings.home.SettingsSearchResultsCard
 import com.emberr.presentation.settings.home.SettingsSearchTarget
 import com.emberr.presentation.settings.home.SettingsSection
 import com.emberr.presentation.settings.home.SettingsSectionCards
+import com.emberr.presentation.settings.home.SettingsDonateCard
+import com.emberr.presentation.settings.home.SettingsSidebarDonateRow
 import com.emberr.presentation.settings.home.SettingsSidebarFooter
 import com.emberr.presentation.settings.home.SettingsSidebarSearchResults
 import com.emberr.presentation.settings.home.SettingsSidebarSections
@@ -150,6 +152,8 @@ import com.emberr.presentation.settings.home.SettingsSubPage
 import com.emberr.presentation.settings.home.settingsSearchBarReservedHeight
 import com.emberr.presentation.settings.home.settingsSearchResults
 import com.emberr.presentation.settings.home.settingsSectionNamed
+import com.emberr.presentation.settings.home.showsDonatePage
+import com.emberr.presentation.settings.donate.DonateSettingsSection
 import com.emberr.presentation.settings.layout.HomeLayoutSettingsSection
 import com.emberr.presentation.settings.layout.WindowSettingsSection
 import com.emberr.presentation.settings.privacy.AiSettingsSection
@@ -174,6 +178,7 @@ private val SettingsDesktopPageStartPadding = 56.dp
 private val SettingsDesktopPageEndPadding = 64.dp
 private val SettingsSidebarLayoutMinWidth = 840.dp
 private val SettingsSidebarBottomPadding = 36.dp
+private val SettingsSidebarGroupGap = 20.dp
 private val PhoneDayWheelPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp)
 private val DesktopDayPickerWidth = 280.dp
 
@@ -571,6 +576,8 @@ fun SettingsScreen(
                 )
             }
 
+            SettingsSection.DONATE -> DonateSettingsSection()
+
         }
     }
 
@@ -687,6 +694,13 @@ fun SettingsScreen(
                             SettingsSidebarSearchResults(results = searchResults, onResultClick = openSearchResult)
                         } else {
                             SettingsSidebarSections(selectedSection = shownSection, onSectionClick = openSection)
+                            if (showsDonatePage) {
+                                Spacer(modifier = Modifier.height(SettingsSidebarGroupGap))
+                                SettingsSidebarDonateRow(
+                                    isSelected = shownSection == SettingsSection.DONATE,
+                                    onClick = { openSection(SettingsSection.DONATE) }
+                                )
+                            }
                             Spacer(modifier = Modifier.weight(1f))
                             Spacer(modifier = Modifier.height(40.dp))
                             HelpSidebarRows(
@@ -772,6 +786,9 @@ fun SettingsScreen(
                         SettingsSearchResultsCard(results = searchResults, onResultClick = openSearchResult)
                     } else {
                         SettingsSectionCards(onSectionClick = openSection)
+                        if (showsDonatePage) {
+                            SettingsDonateCard(onClick = { openSection(SettingsSection.DONATE) })
+                        }
                         HelpSettingsSection(onRowClick = openHomeRow)
                         SettingsFooter()
                     }

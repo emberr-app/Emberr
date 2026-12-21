@@ -224,6 +224,12 @@
     <string name="settings_about_copyright">Hak cipta © 2026 Benny</string>
     <string name="settings_about_license_notice">Dilisensikan di bawah GNU AGPL v3.0. Disediakan tanpa jaminan apa pun.</string>
     <string name="settings_footer_support_us">Dukung kami di</string>
+    <string name="settings_section_donate">Donasi</string>
+    <string name="settings_donate_intro">Kami bekerja keras menjadikan Emberr tempat yang tenang dan privat untuk catatan dan rencana Anda. Jika Anda menyukai apa yang kami lakukan, mohon pertimbangkan untuk mendukung kami.</string>
+    <string name="settings_donate_github_description">Jadi sponsor setiap bulan atau sekali saja, dengan akun GitHub Anda.</string>
+    <string name="settings_donate_github_link">Sponsori di GitHub</string>
+    <string name="settings_donate_kofi_description">Berdonasi setiap bulan atau sekali saja, dengan PayPal atau kartu.</string>
+    <string name="settings_donate_kofi_link">Donasi di Ko-fi</string>
 
     <string name="settings_third_party_group_movies_shows">Film &amp; serial</string>
     <string name="settings_third_party_visit_tmdb">Kunjungi TMDB</string>

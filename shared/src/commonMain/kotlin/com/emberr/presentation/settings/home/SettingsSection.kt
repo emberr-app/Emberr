@@ -6,6 +6,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.badge_question_mark
 import emberr.shared.generated.resources.doc_text
 import emberr.shared.generated.resources.folder_sync
+import emberr.shared.generated.resources.heart
 import emberr.shared.generated.resources.house
 import emberr.shared.generated.resources.info
 import emberr.shared.generated.resources.lock
@@ -19,6 +20,7 @@ import emberr.shared.generated.resources.settings_group_data_storage
 import emberr.shared.generated.resources.settings_group_desktop_window
 import emberr.shared.generated.resources.settings_group_editor
 import emberr.shared.generated.resources.settings_privacy_policy
+import emberr.shared.generated.resources.settings_section_donate
 import emberr.shared.generated.resources.settings_section_general
 import emberr.shared.generated.resources.settings_section_home_layout
 import emberr.shared.generated.resources.settings_section_plugins
@@ -44,8 +46,12 @@ enum class SettingsSection(val titleResource: StringResource, val icon: Drawable
     PLUGINS(Res.string.settings_section_plugins, Res.drawable.widget2),
     SYNC(Res.string.settings_section_sync, Res.drawable.refresh_cw),
     DATA(Res.string.settings_group_data_storage, Res.drawable.folder_sync),
-    PRIVACY_AND_SECURITY(Res.string.settings_section_privacy_security, Res.drawable.lock)
+    PRIVACY_AND_SECURITY(Res.string.settings_section_privacy_security, Res.drawable.lock),
+    DONATE(Res.string.settings_section_donate, Res.drawable.heart)
 }
+
+/** Whether Settings lists the Donate page, above the help rows. */
+internal val showsDonatePage: Boolean = isDesktopPlatform
 
 /** A help or info row under the settings pages, such as FAQ or About Emberr. */
 internal enum class SettingsHomeRow(val titleResource: StringResource, val icon: DrawableResource) {

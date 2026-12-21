@@ -1,0 +1,156 @@
+// The Donate settings page: a short thank-you and one card each for GitHub Sponsors and Ko-fi.
+package com.emberr.presentation.settings.donate
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.emberr.presentation.settings.components.SettingsCardCornerRadius
+import com.emberr.presentation.settings.components.settingsCardColor
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.settings_donate_github_description
+import emberr.shared.generated.resources.settings_donate_github_link
+import emberr.shared.generated.resources.settings_donate_intro
+import emberr.shared.generated.resources.settings_donate_kofi_description
+import emberr.shared.generated.resources.settings_donate_kofi_link
+import emberr.shared.generated.resources.square_arrow_out_up_right
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val GITHUB_SPONSORS_URL = "https://github.com/sponsors/emberr-app"
+private const val KOFI_URL = "https://ko-fi.com/emberrapp"
+private const val SECONDARY_TEXT_ALPHA = 0.6f
+
+private val DonateCardsSideBySideMinWidth = 560.dp
+private val DonatePageSidePadding = 16.dp
+private val DonateIntroBottomGap = 22.dp
+private val DonateCardGap = 12.dp
+private val DonateCardPadding = 16.dp
+private val DonateCardNameGap = 4.dp
+private val DonateCardLinkTopGap = 16.dp
+private val DonateLinkIconGap = 8.dp
+private val DonateLinkIconSize = 16.dp
+
+/** One way to donate: its name, a line about it, and the page its card opens. */
+private class DonateOption(
+    val name: String,
+    val descriptionResource: StringResource,
+    val linkLabelResource: StringResource,
+    val url: String
+)
+
+private val DonateOptions = listOf(
+    DonateOption(
+        name = "GitHub Sponsors",
+        descriptionResource = Res.string.settings_donate_github_description,
+        linkLabelResource = Res.string.settings_donate_github_link,
+        url = GITHUB_SPONSORS_URL
+    ),
+    DonateOption(
+        name = "Ko-fi",
+        descriptionResource = Res.string.settings_donate_kofi_description,
+        linkLabelResource = Res.string.settings_donate_kofi_link,
+        url = KOFI_URL
+    )
+)
+
+/** The Donate page: the thank-you text, then the donate cards side by side when there is room, else stacked. */
+@Composable
+internal fun DonateSettingsSection() {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DonatePageSidePadding)) {
+        Text(
+            text = stringResource(Res.string.settings_donate_intro),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA)
+        )
+        Spacer(Modifier.height(DonateIntroBottomGap))
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            if (maxWidth >= DonateCardsSideBySideMinWidth) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(DonateCardGap),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+                ) {
+                    DonateOptions.forEach { option ->
+                        DonateCard(option = option, modifier = Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(DonateCardGap)) {
+                    DonateOptions.forEach { option ->
+                        DonateCard(option = option, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One donate card, with its link label at the bottom, which opens the donate page in the browser. */
+@Composable
+private fun DonateCard(option: DonateOption, modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+
+    Column(
+        verticalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .clip(RoundedCornerShape(SettingsCardCornerRadius))
+            .background(settingsCardColor())
+            .clickable { uriHandler.openUri(option.url) }
+            .padding(DonateCardPadding)
+    ) {
+        Column {
+            Text(
+                text = option.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(DonateCardNameGap))
+            Text(
+                text = stringResource(option.descriptionResource),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA)
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = DonateCardLinkTopGap)
+        ) {
+            Text(
+                text = stringResource(option.linkLabelResource),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.width(DonateLinkIconGap))
+            Icon(
+                painter = painterResource(Res.drawable.square_arrow_out_up_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(DonateLinkIconSize)
+            )
+        }
+    }
+}
