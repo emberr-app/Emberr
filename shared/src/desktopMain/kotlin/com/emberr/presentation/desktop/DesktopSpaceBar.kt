@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +55,7 @@ import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
 import com.emberr.presentation.shared.components.text.shownSpaceName
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.trash
 import emberr.shared.generated.resources.plus
@@ -395,6 +394,7 @@ fun SidebarSpaceHeader(
     }
 }
 
+/** Shows the round ⋯ button that opens the open space's rename and delete menu. */
 @Composable
 private fun SpaceMenuButton(alpha: Float, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -415,7 +415,7 @@ private fun SpaceMenuButton(alpha: Float, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.Default.MoreHoriz,
+            painter = painterResource(Res.drawable.ellipsis),
             contentDescription = stringResource(Res.string.desktop_space_options),
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f * alpha),
             modifier = Modifier.size(MENU_ICON_SIZE)

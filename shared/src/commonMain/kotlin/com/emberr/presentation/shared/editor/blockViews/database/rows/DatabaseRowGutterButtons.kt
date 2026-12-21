@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -58,6 +57,7 @@ import com.emberr.presentation.shared.editor.components.desktopPointerCursor
 import com.emberr.presentation.shared.editor.move.AddBlockButtonWidth
 import com.emberr.presentation.shared.editor.move.BlockDragHandleGapBeforeContent
 import com.emberr.presentation.shared.editor.move.BlockDragHandleHeight
+import com.emberr.presentation.shared.editor.move.BlockAddIconSize
 import com.emberr.presentation.shared.editor.move.BlockDragHandleIconSize
 import com.emberr.presentation.shared.editor.move.BlockDragHandleWidth
 import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
@@ -71,6 +71,8 @@ import emberr.shared.generated.resources.database_insert_row_below
 import emberr.shared.generated.resources.database_move_row
 import emberr.shared.generated.resources.editor_add_block_click_hint
 import emberr.shared.generated.resources.editor_drag_to_move
+import emberr.shared.generated.resources.plus
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -240,10 +242,10 @@ private fun RowAddButton(rowNoteId: String, onAddRow: (nextToRowId: String, isAf
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Default.Add,
+                painter = painterResource(Res.drawable.plus),
                 contentDescription = stringResource(Res.string.database_insert_row_below),
                 tint = dragHandleIconColor(),
-                modifier = Modifier.size(BlockDragHandleIconSize)
+                modifier = Modifier.size(BlockAddIconSize)
             )
         }
     }
