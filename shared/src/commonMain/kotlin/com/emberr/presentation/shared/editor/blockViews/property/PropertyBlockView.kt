@@ -76,8 +76,10 @@ import com.emberr.presentation.shared.components.menus.MenuAtTap
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.presentation.shared.editor.blockViews.database.DesktopDatabaseMenuMaxWidth
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import com.emberr.presentation.shared.editor.text.TapToCursorPosition
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res
@@ -157,6 +159,7 @@ fun PropertyValueType.iconResource(): DrawableResource = when (this) {
     PropertyValueType.FORMULA -> Res.drawable.sigma
 }
 
+/** Shows a property's label beside its editable value. */
 @Composable
 fun PropertyBlockView(
     block: PropertyBlock,
@@ -186,7 +189,7 @@ fun PropertyBlockView(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(labelWidth).padding(vertical = PropertyValueVerticalPadding)
+                modifier = Modifier.width(labelWidth).padding(vertical = PropertyValueVerticalPadding).marksBlockGutterLine()
             )
             Spacer(modifier = Modifier.width(labelToValueGap))
 
@@ -195,6 +198,7 @@ fun PropertyBlockView(
                     .weight(1f, fill = false)
                     .clip(DefaultBlockShape)
                     .background(MaterialTheme.colorScheme.surface)
+                    .outlinedInsideCallout(DefaultBlockShape)
             ) {
                 when {
                     block.valueType.holdsDate ->

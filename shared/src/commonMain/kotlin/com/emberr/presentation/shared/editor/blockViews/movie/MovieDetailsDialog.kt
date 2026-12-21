@@ -1,3 +1,4 @@
+// The dialog with a movie or show's full details: ticket, watch status, trailer and tabs.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.background
@@ -88,6 +89,7 @@ import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.components.dialogs.fullScreenDialogProperties
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.MovieDetailsTicket
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.PaperTextureBox
 import dev.chrisbanes.haze.HazeState

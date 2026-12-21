@@ -1,5 +1,7 @@
+// The credentials block: a login card with locked secret fields and its inline editor.
 package com.emberr.presentation.shared.editor.blockViews.credentials
 
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.presentation.shared.editor.blockViews.movie.BlockOptionsMenuAnchorInset
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
@@ -62,6 +64,7 @@ import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.copy
@@ -96,7 +99,16 @@ import com.emberr.domain.util.time.DateTextStyle
 
 private const val MILLIS_PER_MINUTE = 60_000L
 private val WebSchemePrefixPattern = Regex("^https?://", RegexOption.IGNORE_CASE)
+private val CardVerticalPadding = 4.dp
+private val HeaderStartPadding = 16.dp
+private val HeaderEndPadding = 8.dp
+private val HeaderVerticalPadding = 12.dp
+private val DesktopTileToNameGap = 16.dp
+private val PhoneTileToNameGap = 12.dp
+private val NameToOpenButtonGap = 4.dp
+private val OpenButtonToOptionsGap = 8.dp
 
+/** Shows a credentials block as a login card, or as its inline form while it is being edited. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CredentialsBlockView(
@@ -115,10 +127,12 @@ fun CredentialsBlockView(
     }
     var isOpeningEditor by remember { mutableStateOf(false) }
 
+    /** Opens the inline form once the secrets are unlocked and decrypted, ignoring repeat clicks while it opens. */
     fun openEditor() {
         if (isOpeningEditor) return
         isOpeningEditor = true
         val blockAtStart = block
+        // Unlocks and decrypts the secrets, then opens the form with them filled in.
         scope.launch {
             try {
                 val decryptedSecretsByFieldId = secretReader.readAllAfterUnlock(blockAtStart.fields) ?: return@launch
@@ -135,6 +149,7 @@ fun CredentialsBlockView(
     val keepsComposedWhileOffScreen = isEditing || hasEncryptedNote
     val pinnableContainer = LocalPinnableContainer.current
 
+    // Keeps the card composed off screen while editing or holding a decrypted note, so nothing typed or unlocked is lost.
     DisposableEffect(pinnableContainer, keepsComposedWhileOffScreen) {
         val pinHandle = if (keepsComposedWhileOffScreen) pinnableContainer?.pin() else null
         onDispose { pinHandle?.release() }
@@ -142,9 +157,10 @@ fun CredentialsBlockView(
 
     val cardModifier = Modifier
         .fillMaxWidth()
-        .padding(vertical = 4.dp)
+        .padding(vertical = CardVerticalPadding)
         .clip(DefaultBlockShape)
         .background(MaterialTheme.colorScheme.surface)
+        .outlinedInsideCallout(DefaultBlockShape)
 
     CompositionLocalProvider(
         LocalSitsOnCard provides true,
@@ -231,6 +247,7 @@ private fun CredentialsViewCard(
     }
 }
 
+/** Shows the card's service icon, name and login address, with its open and options buttons. */
 @Composable
 private fun CredentialsViewHeader(
     block: CredentialsBlock,
@@ -249,17 +266,21 @@ private fun CredentialsViewHeader(
     val copiedUrlMessage = stringResource(Res.string.credentials_copied_url)
     val hasLoginUrl = block.loginUrl.isNotBlank()
 
+    /** Copies the login address and confirms it with a toast. */
     fun copyLoginUrl() {
         clipboardManager.setText(AnnotatedString(block.loginUrl.trim()))
         showNativeToast(copiedUrlMessage)
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = HeaderStartPadding, end = HeaderEndPadding, top = HeaderVerticalPadding, bottom = HeaderVerticalPadding)
+            .marksBlockGutterLine(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         CredentialServiceTile(serviceName = block.serviceName, iconUrl = block.iconUrl)
-        Spacer(modifier = Modifier.width(if (isDesktopPlatform) 16.dp else 12.dp))
+        Spacer(modifier = Modifier.width(if (isDesktopPlatform) DesktopTileToNameGap else PhoneTileToNameGap))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = block.serviceName.ifBlank { untitledCredentials },
@@ -286,11 +307,11 @@ private fun CredentialsViewHeader(
             }
         }
         if (openableUrl != null && !inSelectionMode) {
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(NameToOpenButtonGap))
             OpenSignInPageButton(onClick = { webLinkActions.openLink(openableUrl) })
         }
         if (showsOptions) {
-            if (openableUrl != null) Spacer(modifier = Modifier.width(8.dp))
+            if (openableUrl != null) Spacer(modifier = Modifier.width(OpenButtonToOptionsGap))
             val optionsMenuAnchor = rememberMobileMenuAnchor()
             Box(
                 modifier = if (isDesktopPlatform) {

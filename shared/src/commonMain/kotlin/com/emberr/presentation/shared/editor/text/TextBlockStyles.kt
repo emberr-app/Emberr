@@ -131,6 +131,7 @@ internal fun blockEndPadding(block: NoteBlock, desktopExtraPadding: Dp): Dp =
     (if ((block is TableBlock || block is DatabaseBlock) && !isDesktopPlatform) 0.dp else 16.dp) + desktopExtraPadding
 
 internal val BlockContentSidePadding = 4.dp
+internal val BlockCardContentPadding = 14.dp
 
 /** Returns the modifier around a block's content: its side padding, plus the box of a code block or the accent line of a quote. */
 @Composable

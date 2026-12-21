@@ -1,3 +1,4 @@
+// The voice note block: recording, download state and playback.
 package com.emberr.presentation.shared.editor.blockViews.media
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -42,6 +43,8 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.rememberAppPermissionCoordinator
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
+import com.emberr.presentation.shared.editor.text.BlockCardContentPadding
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.circle_x
 import emberr.shared.generated.resources.microphone
@@ -67,6 +70,7 @@ import emberr.shared.generated.resources.editor_remove
 import emberr.shared.generated.resources.editor_remove_audio
 import emberr.shared.generated.resources.editor_tap_mic_to_record
 
+/** Shows a voice note card that records audio when empty and plays it back once recorded. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AudioBlockView(
@@ -94,6 +98,7 @@ fun AudioBlockView(
     } else null
     val transferText = if (fileName != null && availability != null) rememberMediaTransferText(fileName, availability) else null
 
+    // Counts the recording's seconds while recording runs.
     LaunchedEffect(isRecording) {
         if (isRecording) {
             recordingDuration = 0
@@ -104,6 +109,7 @@ fun AudioBlockView(
         }
     }
 
+    // Moves the playback bar along in tenth-of-a-second steps, then resets it when playback ends.
     LaunchedEffect(isPlaying) {
         if (isPlaying) {
             val totalSteps = (block.durationSeconds * 10).coerceAtLeast(10)
@@ -138,7 +144,8 @@ fun AudioBlockView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .padding(BlockCardContentPadding)
+                .marksBlockGutterLine(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

@@ -1,3 +1,4 @@
+// The movie or show block: its title search, loading card and ticket card.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.animation.AnimatedContent
@@ -61,6 +62,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -99,7 +101,10 @@ import com.emberr.presentation.shared.components.sheets.LocalEmberrSheetHeaderSp
 import com.emberr.presentation.shared.components.sheets.ReportSheetContentScrolled
 import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
 import com.emberr.presentation.shared.components.visuals.customEmberrShadow
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.MovieTicketCard
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.MovieTicketLoading
 import com.emberr.presentation.shared.editor.hidesEditorToolbarWhileFocused
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import com.emberr.presentation.shared.fullKeyboardHeightPx
 import com.emberr.presentation.shared.heightWhileKeyboardMoves
 import dev.chrisbanes.haze.HazeState
@@ -145,12 +150,15 @@ private val PhoneSearchFieldSpace = 78.dp
 private val RowShape = RoundedCornerShape(8.dp)
 private val SearchFieldShape = RoundedCornerShape(12.dp)
 private val ResultsPanelGap = 6.dp
+private val ResultsPanelInnerPadding = 6.dp
+private val MovieBlockVerticalPadding = 4.dp
 private val ResultsPanelMaxHeight = 320.dp
 private val PhoneResultsMinHeight = 280.dp
 private val PhoneResultsMaxHeight = 460.dp
 
 private val noLoadingBlocks = MutableStateFlow(emptySet<String>())
 
+/** Shows a movie or show block: a search box until a title is chosen, then its ticket card. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MovieBlockView(
@@ -168,7 +176,7 @@ fun MovieBlockView(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = MovieBlockVerticalPadding)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -207,7 +215,8 @@ fun MovieBlockView(
                     MovieSearchBox(
                         search = it::search,
                         onChoose = { result -> it.chooseTitle(block.id, result) },
-                        focusRequestNonce = focusRequestNonce
+                        focusRequestNonce = focusRequestNonce,
+                        modifier = Modifier.marksBlockGutterLine()
                     )
                 }
                 MovieBlockPart.NOTHING -> Unit
@@ -218,18 +227,20 @@ fun MovieBlockView(
 
 private enum class MovieBlockPart { SEARCH, LOADING, CARD, NOTHING }
 
+/** Shows the movie and show search: a field with a results popup on desktop, a row that opens a search sheet on phones. */
 @Composable
 internal fun MovieSearchBox(
     search: suspend (String) -> List<MovieSearchResult>,
     onChoose: (MovieSearchResult) -> Unit,
     focusRequestNonce: String?,
     excludedTitleKeys: Set<String> = emptySet(),
-    onClose: (() -> Unit)? = null
+    onClose: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
 ) {
     if (isDesktopPlatform) {
-        DesktopMovieSearchBox(search, onChoose, focusRequestNonce, excludedTitleKeys, onClose)
+        DesktopMovieSearchBox(search, onChoose, focusRequestNonce, excludedTitleKeys, onClose, modifier)
     } else {
-        PhoneMovieSearchBox(search, onChoose, focusRequestNonce, excludedTitleKeys, onClose)
+        PhoneMovieSearchBox(search, onChoose, focusRequestNonce, excludedTitleKeys, onClose, modifier)
     }
 }
 
@@ -268,13 +279,15 @@ private fun rememberMovieSearch(
     return state
 }
 
+/** Shows the desktop search field with its results in a popup below, picked by mouse or by arrow keys and Enter. */
 @Composable
 private fun DesktopMovieSearchBox(
     search: suspend (String) -> List<MovieSearchResult>,
     onChoose: (MovieSearchResult) -> Unit,
     focusRequestNonce: String?,
     excludedTitleKeys: Set<String>,
-    onClose: (() -> Unit)?
+    onClose: (() -> Unit)?,
+    modifier: Modifier
 ) {
     var query by remember { mutableStateOf("") }
     var isFocused by remember { mutableStateOf(false) }
@@ -289,10 +302,12 @@ private fun DesktopMovieSearchBox(
     val visibleResults = if (searchState.failureMessage != null || searchState.isLoading) emptyList() else searchState.results.orEmpty().filter { it.titleKey() !in excludedTitleKeys }
     val hasSomethingToShow = searchState.isLoading || searchState.failureMessage != null || visibleResults.isNotEmpty() || (searchState.results != null && query.isNotBlank())
 
+    // Puts the cursor in the field each time a new focus request arrives.
     LaunchedEffect(focusRequestNonce) {
         if (focusRequestNonce != null) runCatching { focusRequester.requestFocus() }
     }
 
+    // Shows the results while the field has focus and hides them a moment after, so a click on a result still lands.
     LaunchedEffect(isFocused) {
         if (isFocused) {
             showsResults = true
@@ -302,55 +317,58 @@ private fun DesktopMovieSearchBox(
         }
     }
 
+    // Highlights the first result whenever new results arrive.
     LaunchedEffect(searchState.results) { highlightedIndex = 0 }
 
+    /** Picks a result, hiding the results and leaving the field. */
     fun choose(result: MovieSearchResult) {
         showsResults = false
         focusManager.clearFocus()
         onChoose(result)
     }
 
+    /** Leaves the field and closes the search box. */
     fun close() {
         showsResults = false
         focusManager.clearFocus()
         onClose?.invoke()
     }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    /** Picks the highlighted result, if there is one. */
+    fun chooseHighlightedResult() {
+        val highlightedResult = visibleResults.getOrNull(highlightedIndex) ?: return
+        choose(highlightedResult)
+    }
+
+    /** Moves the highlight with the arrow keys, picks with Enter and closes with Esc; returns whether the key was used. */
+    fun handleSearchKey(event: KeyEvent): Boolean {
+        if (event.type != KeyEventType.KeyDown) return false
+        when (event.key) {
+            Key.DirectionDown -> {
+                if (visibleResults.isNotEmpty()) highlightedIndex = (highlightedIndex + 1) % visibleResults.size
+            }
+            Key.DirectionUp -> {
+                if (visibleResults.isNotEmpty()) highlightedIndex = (highlightedIndex - 1 + visibleResults.size) % visibleResults.size
+            }
+            Key.Enter, Key.NumPadEnter -> chooseHighlightedResult()
+            Key.Escape -> close()
+            else -> return false
+        }
+        return true
+    }
+
+    Box(modifier = modifier.fillMaxWidth()) {
         MovieSearchField(
             query = query,
             onQueryChange = { query = it },
-            onClose = if (onClose != null) ::close else null,
+            onClose = if (onClose != null) ({ close() }) else null,
             modifier = Modifier
                 .onSizeChanged { fieldWidthPx = it.width },
             fieldModifier = Modifier
                 .focusRequester(focusRequester)
                 .onFocusChanged { isFocused = it.isFocused }
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.DirectionDown -> {
-                            if (visibleResults.isNotEmpty()) highlightedIndex = (highlightedIndex + 1) % visibleResults.size
-                            true
-                        }
-                        Key.DirectionUp -> {
-                            if (visibleResults.isNotEmpty()) {
-                                highlightedIndex = (highlightedIndex - 1 + visibleResults.size) % visibleResults.size
-                            }
-                            true
-                        }
-                        Key.Enter, Key.NumPadEnter -> {
-                            visibleResults.getOrNull(highlightedIndex)?.let(::choose)
-                            true
-                        }
-                        Key.Escape -> {
-                            close()
-                            true
-                        }
-                        else -> false
-                    }
-                },
-            onSearchAction = { visibleResults.getOrNull(highlightedIndex)?.let(::choose) }
+                .onPreviewKeyEvent { event -> handleSearchKey(event) },
+            onSearchAction = { chooseHighlightedResult() }
         )
 
         if (showsResults && hasSomethingToShow) {
@@ -364,7 +382,7 @@ private fun DesktopMovieSearchBox(
                         .background(MaterialTheme.colorScheme.surface)
                         .heightIn(max = ResultsPanelMaxHeight)
                         .verticalScroll(rememberScrollState())
-                        .padding(6.dp)
+                        .padding(ResultsPanelInnerPadding)
                 ) {
                     MovieSearchResultsList(
                         query = query,
@@ -373,7 +391,7 @@ private fun DesktopMovieSearchBox(
                         isLoading = searchState.isLoading,
                         highlightedIndex = highlightedIndex,
                         onHighlight = { highlightedIndex = it },
-                        onChoose = ::choose
+                        onChoose = { result -> choose(result) }
                     )
                 }
             }
@@ -381,21 +399,24 @@ private fun DesktopMovieSearchBox(
     }
 }
 
+/** Shows a search row on phones that opens the title search sheet. */
 @Composable
 private fun PhoneMovieSearchBox(
     search: suspend (String) -> List<MovieSearchResult>,
     onChoose: (MovieSearchResult) -> Unit,
     focusRequestNonce: String?,
     excludedTitleKeys: Set<String>,
-    onClose: (() -> Unit)?
+    onClose: (() -> Unit)?,
+    modifier: Modifier
 ) {
     var isSheetOpen by remember { mutableStateOf(false) }
 
+    // Opens the search sheet each time a new focus request arrives.
     LaunchedEffect(focusRequestNonce) {
         if (focusRequestNonce != null) isSheetOpen = true
     }
 
-    MovieSearchRow(onClose = onClose, onClick = { isSheetOpen = true }) {
+    MovieSearchRow(onClose = onClose, modifier = modifier, onClick = { isSheetOpen = true }) {
         Text(
             text = stringResource(Res.string.movie_search_placeholder),
             style = MaterialTheme.typography.bodyLarge,

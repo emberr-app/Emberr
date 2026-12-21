@@ -47,6 +47,9 @@ import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.DefaultBlockShape
+import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
+import com.emberr.presentation.shared.editor.text.BlockCardContentPadding
 import com.emberr.presentation.shared.icons.NoteIconView
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.file_text
@@ -92,6 +95,7 @@ fun LinkedNoteBlockView(
             .padding(vertical = 4.dp)
             .clip(DefaultBlockShape)
             .background(MaterialTheme.colorScheme.surface)
+            .outlinedInsideCallout(DefaultBlockShape)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -128,7 +132,10 @@ fun LinkedNoteBlockView(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(BlockCardContentPadding)
+                .then(if (!block.showCoverImage) Modifier.marksBlockGutterLine() else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (block.showIcon) {

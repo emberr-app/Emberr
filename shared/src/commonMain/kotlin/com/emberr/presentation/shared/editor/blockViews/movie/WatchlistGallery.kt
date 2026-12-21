@@ -1,3 +1,4 @@
+// The watchlist gallery view: a grid of tall poster tickets.
 package com.emberr.presentation.shared.editor.blockViews.movie
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.MovieBlock
 import com.emberr.domain.model.MovieDetails
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.shared.editor.blockViews.movie.ticket.GalleryTicketCard
 
 private val GalleryCellMinWidthDesktop = 150.dp
 private val GalleryCellMinWidthPhone = 110.dp

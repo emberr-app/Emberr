@@ -1,3 +1,4 @@
+// The bookmark block: a web link shown as a card with its page preview.
 package com.emberr.presentation.shared.editor.blockViews.media
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -62,6 +63,8 @@ import com.emberr.presentation.shared.editor.blockViews.callout.InsideCalloutOut
 import com.emberr.presentation.shared.editor.blockViews.callout.LocalIsInsideCallout
 import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
+import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
+import com.emberr.presentation.shared.editor.text.BlockCardContentPadding
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
@@ -75,6 +78,7 @@ import emberr.shared.generated.resources.editor_copy_url
 import emberr.shared.generated.resources.editor_paste_link_press_enter
 import emberr.shared.generated.resources.editor_preview
 
+/** Shows a link field until a web address is entered, then a card with the page's title, description and preview image. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BookmarkBlockView(
@@ -114,7 +118,8 @@ fun BookmarkBlockView(
                     .clip(DefaultBlockShape)
                     .background(MaterialTheme.colorScheme.surface)
                     .outlinedInsideCallout(DefaultBlockShape)
-                    .padding(14.dp),
+                    .padding(BlockCardContentPadding)
+                    .marksBlockGutterLine(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
