@@ -19,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
@@ -473,6 +474,7 @@ class MainActivity : FragmentActivity() {
                                 includesDailyNotes = pendingExportIncludesDailyNotes,
                                 includesCalendar = pendingExportIncludesCalendar
                             )
+                            // Writes the backup off the main thread and deletes the empty picked file if writing fails
                             lifecycleScope.launch(Dispatchers.IO) {
                                 try {
                                     manualBackupExporter.exportToZip(destinationUri, choice)
@@ -481,6 +483,7 @@ class MainActivity : FragmentActivity() {
                                         Toast.makeText(context, getString(R.string.message_backup_saved), Toast.LENGTH_SHORT).show()
                                     }
                                 } catch (e: Exception) {
+                                    DocumentFile.fromSingleUri(context, destinationUri)?.delete()
                                     withContext(Dispatchers.Main) {
                                         Toast.makeText(context, getString(R.string.message_export_failed, backupProblemText(e)), Toast.LENGTH_SHORT).show()
                                     }
