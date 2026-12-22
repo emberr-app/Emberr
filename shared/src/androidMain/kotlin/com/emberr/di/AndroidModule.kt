@@ -458,6 +458,7 @@ val androidModule = module {
         AndroidManualBackupExporter(
             context = androidContext(),
             appDatabase = get(),
+            databasePassphrase = get(),
             credentialVault = get()
         )
     }
