@@ -9,11 +9,12 @@ import java.io.File
 /** Exports the app database into [destination] as plain SQLite through a separate connection, so Room's own connection is never reset. */
 fun exportPlainSqliteCopy(appDatabase: AppDatabase, databasePassphrase: ByteArray, destination: File) {
     val liveDatabasePath = checkNotNull(appDatabase.openHelper.writableDatabase.path) { "The app database has no file path" }
+    val openFlagsThatLetAttachCreateTheCopy = SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.CREATE_IF_NECESSARY
     val exportConnection = SQLiteDatabase.openDatabase(
         liveDatabasePath,
         SqlCipherRuntime.asRawKey(databasePassphrase),
         null,
-        SQLiteDatabase.OPEN_READWRITE,
+        openFlagsThatLetAttachCreateTheCopy,
         null
     )
     try {
