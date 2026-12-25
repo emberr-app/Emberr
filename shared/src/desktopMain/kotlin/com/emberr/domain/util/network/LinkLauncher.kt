@@ -1,5 +1,7 @@
+// Opens web links in the browser the user already has.
 package com.emberr.domain.util.network
 
+import com.emberr.core.desktop.BundledRuntimeVariablesThatBreakOtherApps
 import com.emberr.domain.util.system.showNativeToast
 import java.awt.Desktop
 import java.net.URI
@@ -11,21 +13,7 @@ import org.jetbrains.compose.resources.getString
 
 private const val SECONDS_TO_WAIT_FOR_A_LAUNCHER = 6L
 
-private val BundledRuntimeVariablesThatBreakOtherApps = listOf(
-    "LD_LIBRARY_PATH",
-    "LD_PRELOAD",
-    "DYLD_LIBRARY_PATH",
-    "GTK_PATH",
-    "GTK_DATA_PREFIX",
-    "GTK_EXE_PREFIX",
-    "GTK_IM_MODULE_FILE",
-    "GIO_MODULE_DIR",
-    "GDK_PIXBUF_MODULE_FILE",
-    "GSETTINGS_SCHEMA_DIR",
-    "JAVA_HOME",
-    "_JAVA_OPTIONS"
-)
-
+/** Lists the commands that can open a link on this system, best one first. */
 private fun launchersFor(url: String): List<List<String>> {
     val operatingSystem = System.getProperty("os.name").orEmpty().lowercase()
     return when {
@@ -43,6 +31,7 @@ private fun launchersFor(url: String): List<List<String>> {
     }
 }
 
+/** Runs one command and tells whether it worked; one that keeps running counts as working. */
 private fun runLauncher(command: List<String>): Boolean = try {
     val builder = ProcessBuilder(command)
         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
@@ -57,6 +46,7 @@ private fun runLauncher(command: List<String>): Boolean = try {
     false
 }
 
+/** Tries each command, then Java's own way, and shows a message when none works. */
 private fun openWithFirstWorkingLauncher(url: String) {
     if (launchersFor(url).any { runLauncher(it) }) return
 
@@ -67,6 +57,7 @@ private fun openWithFirstWorkingLauncher(url: String) {
     }
 }
 
+/** Opens a web link on a background thread, and returns false for anything that isn't a web address. */
 actual fun openLinkInRunningBrowser(url: String): Boolean {
     if (!url.startsWith("http://") && !url.startsWith("https://")) return false
 
