@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">O ficheiro mudou</string>
+    <string name="textfile_changed_message">Outra app alterou %1$s enquanto o editavas. Que versão queres manter?</string>
+    <string name="textfile_save_failed">Não foi possível guardar o ficheiro</string>
+    <string name="textfile_save_failed_message">As tuas últimas alterações em %1$s não foram guardadas. Se o fechares agora, vais perdê-las.</string>
+    <string name="textfile_close_without_saving">Fechar sem guardar</string>
+    <string name="textfile_read_only">Só de leitura</string>
+    <string name="textfile_not_text">%1$s não é um ficheiro de texto.</string>
+    <string name="textfile_too_large">%1$s é demasiado grande para abrir no Emberr.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">Файл змінено</string>
+    <string name="textfile_changed_message">Інший застосунок змінив %1$s, поки ви його редагували. Яку версію залишити?</string>
+    <string name="textfile_keep_mine">Залишити мою</string>
+    <string name="textfile_use_other">Узяти іншу</string>
+    <string name="textfile_save_failed">Не вдалося зберегти файл</string>
+    <string name="textfile_save_failed_message">Ваші останні зміни у %1$s не збережено. Якщо закрити його зараз, ви їх втратите.</string>
+    <string name="textfile_close_without_saving">Закрити без збереження</string>
+    <string name="textfile_try_again">Спробувати ще раз</string>
+    <string name="textfile_read_only">Лише для читання</string>
+    <string name="textfile_cannot_read">Emberr не може прочитати %1$s.</string>
+    <string name="textfile_not_text">%1$s не є текстовим файлом.</string>
+    <string name="textfile_too_large">%1$s завеликий, щоб відкрити його в Emberr.</string>
+    <string name="textfile_add_line_below">Додати рядок нижче</string>
+    <string name="textfile_add_caption">Додати підпис</string>
+</resources>

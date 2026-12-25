@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">文件已更改</string>
+    <string name="textfile_changed_message">你编辑 %1$s 时，另一个应用更改了它。要保留哪个版本？</string>
+    <string name="textfile_keep_mine">保留我的</string>
+    <string name="textfile_use_other">使用另一个</string>
+    <string name="textfile_save_failed">无法保存文件</string>
+    <string name="textfile_save_failed_message">你对 %1$s 的最新更改尚未保存。如果现在关闭，这些更改将会丢失。</string>
+    <string name="textfile_close_without_saving">不保存并关闭</string>
+    <string name="textfile_try_again">重试</string>
+    <string name="textfile_read_only">只读</string>
+    <string name="textfile_cannot_read">Emberr 无法读取 %1$s。</string>
+    <string name="textfile_not_text">%1$s 不是文本文件。</string>
+    <string name="textfile_too_large">%1$s 太大，无法在 Emberr 中打开。</string>
+    <string name="textfile_add_line_below">在下方添加一行</string>
+    <string name="textfile_add_caption">添加图片说明</string>
+</resources>

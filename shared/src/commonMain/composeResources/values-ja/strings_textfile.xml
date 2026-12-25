@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">ファイルが変更されました</string>
+    <string name="textfile_changed_message">編集中に別のアプリが%1$sを変更しました。どちらのバージョンを残しますか？</string>
+    <string name="textfile_keep_mine">自分の方を残す</string>
+    <string name="textfile_use_other">もう一方を使う</string>
+    <string name="textfile_save_failed">ファイルを保存できませんでした</string>
+    <string name="textfile_save_failed_message">%1$sへの最新の変更は保存されていません。今閉じると失われます。</string>
+    <string name="textfile_close_without_saving">保存せずに閉じる</string>
+    <string name="textfile_try_again">再試行</string>
+    <string name="textfile_read_only">読み取り専用</string>
+    <string name="textfile_cannot_read">Emberrは%1$sを読み取れません。</string>
+    <string name="textfile_not_text">%1$sはテキストファイルではありません。</string>
+    <string name="textfile_too_large">%1$sは大きすぎてEmberrで開けません。</string>
+    <string name="textfile_add_line_below">下に行を追加</string>
+    <string name="textfile_add_caption">キャプションを追加</string>
+</resources>

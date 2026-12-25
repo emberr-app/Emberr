@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">Bestand gewijzigd</string>
+    <string name="textfile_changed_message">Een andere app heeft %1$s gewijzigd terwijl je eraan werkte. Welke versie wil je houden?</string>
+    <string name="textfile_keep_mine">Die van mij houden</string>
+    <string name="textfile_use_other">De andere gebruiken</string>
+    <string name="textfile_save_failed">Kan het bestand niet opslaan</string>
+    <string name="textfile_save_failed_message">Je laatste wijzigingen in %1$s zijn niet opgeslagen. Als je het nu sluit, raak je ze kwijt.</string>
+    <string name="textfile_close_without_saving">Sluiten zonder opslaan</string>
+    <string name="textfile_try_again">Opnieuw proberen</string>
+    <string name="textfile_read_only">Alleen-lezen</string>
+    <string name="textfile_cannot_read">Emberr kan %1$s niet lezen.</string>
+    <string name="textfile_not_text">%1$s is geen tekstbestand.</string>
+    <string name="textfile_too_large">%1$s is te groot om in Emberr te openen.</string>
+    <string name="textfile_add_line_below">Regel eronder toevoegen</string>
+    <string name="textfile_add_caption">Bijschrift toevoegen</string>
+</resources>
