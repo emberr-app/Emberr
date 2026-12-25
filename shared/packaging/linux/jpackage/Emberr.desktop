@@ -1,11 +1,11 @@
 [Desktop Entry]
 Name=APPLICATION_NAME
 Comment=APPLICATION_DESCRIPTION
-Exec=APPLICATION_LAUNCHER
+Exec=APPLICATION_LAUNCHER %F
 Icon=APPLICATION_ICON
 Terminal=false
 Type=Application
 Categories=DEPLOY_BUNDLE_CATEGORY
 StartupNotify=true
 StartupWMClass=@WINDOW_CLASS@
-DESKTOP_MIMES
+MimeType=text/markdown;text/plain;

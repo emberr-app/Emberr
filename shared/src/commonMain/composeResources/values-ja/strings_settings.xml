@@ -139,6 +139,10 @@
     <string name="settings_keyboard_toolbar">キーボードツールバー</string>
     <string name="settings_automatic_links">自動リンク</string>
     <string name="settings_automatic_links_footnote">メモ内のウェブアドレス、メールアドレス、電話番号がリンクになります。</string>
+    <string name="settings_open_markdown_files">.mdファイルをEmberrで開く</string>
+    <string name="settings_open_markdown_files_windows_footnote">Windowsの設定が開き、.mdファイルを開くアプリとしてEmberrを選べます。</string>
+    <string name="settings_open_markdown_files_default">デフォルト</string>
+    <string name="settings_open_markdown_files_failed">Emberrをデフォルトのアプリに設定できませんでした</string>
     <string name="settings_section_plugins">プラグイン</string>
     <string name="settings_plugin_in_progress_todos">進行中のタスク</string>
     <string name="settings_plugin_in_progress_todos_footnote">タスクのチェックボックスを長押しまたは右クリックすると、進行中にできます。進行中のタスクは半分塗りつぶされたボックスで表示されます。</string>

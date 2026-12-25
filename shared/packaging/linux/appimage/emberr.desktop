@@ -2,9 +2,10 @@
 Type=Application
 Name=@APP_NAME@
 Comment=Open-source, offline-first notes and daily reminders
-Exec=@APP_NAME@
+Exec=@APP_NAME@ %F
 Icon=@PACKAGE_NAME@
 Terminal=false
 Categories=@MENU_CATEGORY@;
+MimeType=text/markdown;text/plain;
 StartupNotify=true
 StartupWMClass=@WINDOW_CLASS@

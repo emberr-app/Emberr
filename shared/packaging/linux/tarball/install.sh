@@ -50,6 +50,8 @@ BIN_DIR="$HOME/.local/bin"
 LAUNCHER="$APP_DIR/bin/$APP_NAME"
 WRAPPER="$BIN_DIR/$PACKAGE_NAME"
 DESKTOP_ENTRY="$DESKTOP_ENTRY_DIR/$PACKAGE_NAME.desktop"
+MARKDOWN_TYPE="text/markdown"
+PLAIN_TEXT_TYPE="text/plain"
 
 SOURCE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 SOURCE_APP_DIR="$SOURCE_DIR/$PACKAGE_NAME"
@@ -97,6 +99,25 @@ wait_for_updating_app_to_exit() {
     done
 }
 
+default_app_for() {
+    if ! command -v xdg-mime > /dev/null 2>&1; then
+        return 0
+    fi
+    xdg-mime query default "$1" 2>/dev/null || true
+}
+
+# Some desktops open a file type with the last app installed for it, so this gives it back to the app that had it.
+keep_default_app() {
+    file_type="$1"
+    app_before_install="$2"
+    if [ -z "$app_before_install" ] || [ "$app_before_install" = "$PACKAGE_NAME.desktop" ]; then
+        return 0
+    fi
+    if [ "$(default_app_for "$file_type")" = "$PACKAGE_NAME.desktop" ]; then
+        xdg-mime default "$app_before_install" "$file_type" > /dev/null 2>&1 || true
+    fi
+}
+
 if [ -n "$WAIT_FOR_PID" ]; then
     wait_for_updating_app_to_exit
 fi
@@ -142,15 +163,22 @@ rm -rf "$OLD_APP_DIR"
 
 cp "$SOURCE_ICON" "$ICON_DIR/$PACKAGE_NAME.png"
 
+PLAIN_TEXT_APP=$(default_app_for "$PLAIN_TEXT_TYPE")
+MARKDOWN_APP=$(default_app_for "$MARKDOWN_TYPE")
+if [ -z "$MARKDOWN_APP" ]; then
+    MARKDOWN_APP="$PLAIN_TEXT_APP"
+fi
+
 cat > "$DESKTOP_ENTRY" <<DESKTOP_ENTRY_CONTENT
 [Desktop Entry]
 Type=Application
 Name=$APP_NAME
 Comment=Open-source, offline-first notes and daily reminders
-Exec=$WRAPPER
+Exec=$WRAPPER %F
 Icon=$PACKAGE_NAME
 Terminal=false
 Categories=$MENU_CATEGORY;
+MimeType=$MARKDOWN_TYPE;$PLAIN_TEXT_TYPE;
 StartupNotify=true
 StartupWMClass=$WINDOW_CLASS
 DESKTOP_ENTRY_CONTENT
@@ -177,6 +205,8 @@ chmod +x "$WRAPPER"
 if command -v update-desktop-database > /dev/null 2>&1; then
     update-desktop-database "$DESKTOP_ENTRY_DIR" > /dev/null 2>&1 || true
 fi
+keep_default_app "$MARKDOWN_TYPE" "$MARKDOWN_APP"
+keep_default_app "$PLAIN_TEXT_TYPE" "$PLAIN_TEXT_APP"
 if command -v gtk-update-icon-cache > /dev/null 2>&1; then
     gtk-update-icon-cache --ignore-theme-index --quiet "$ICON_THEME_DIR" > /dev/null 2>&1 || true
 fi

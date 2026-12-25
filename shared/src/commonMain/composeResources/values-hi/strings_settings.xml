@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">कीबोर्ड टूलबार</string>
     <string name="settings_automatic_links">स्वचालित लिंक</string>
     <string name="settings_automatic_links_footnote">आपके नोट में वेब पते, ईमेल और फ़ोन नंबर लिंक बन जाते हैं।</string>
+    <string name="settings_open_markdown_files">.md फ़ाइलें Emberr में खोलें</string>
+    <string name="settings_open_markdown_files_windows_footnote">Windows की सेटिंग खुलती है, जहाँ आप .md फ़ाइलों के लिए Emberr चुन सकते हैं।</string>
+    <string name="settings_open_markdown_files_default">डिफ़ॉल्ट</string>
+    <string name="settings_open_markdown_files_failed">Emberr को डिफ़ॉल्ट ऐप नहीं बनाया जा सका</string>
     <string name="settings_section_plugins">प्लगइन</string>
     <string name="settings_plugin_in_progress_todos">जारी काम</string>
     <string name="settings_plugin_in_progress_todos_footnote">किसी काम को जारी के रूप में चिह्नित करने के लिए उसके चेकबॉक्स को दबाकर रखें या उस पर राइट-क्लिक करें। जारी कामों का बॉक्स आधा भरा दिखता है।</string>

@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Tastatur-Symbolleiste</string>
     <string name="settings_automatic_links">Automatische Links</string>
     <string name="settings_automatic_links_footnote">Webadressen, E-Mail-Adressen und Telefonnummern in deinen Notizen werden zu Links.</string>
+    <string name="settings_open_markdown_files">.md-Dateien mit Emberr öffnen</string>
+    <string name="settings_open_markdown_files_windows_footnote">Öffnet die Windows-Einstellungen, in denen du Emberr für .md-Dateien auswählen kannst.</string>
+    <string name="settings_open_markdown_files_default">Standard</string>
+    <string name="settings_open_markdown_files_failed">Emberr konnte nicht als Standard-App festgelegt werden</string>
     <string name="settings_section_plugins">Plugins</string>
     <string name="settings_plugin_in_progress_todos">Aufgaben in Arbeit</string>
     <string name="settings_plugin_in_progress_todos_footnote">Halte das Kästchen einer Aufgabe gedrückt oder klicke mit der rechten Maustaste darauf, um sie als in Arbeit zu markieren. Aufgaben in Arbeit zeigen ein halb gefülltes Kästchen.</string>

@@ -139,6 +139,10 @@
     <string name="settings_keyboard_toolbar">键盘工具栏</string>
     <string name="settings_automatic_links">自动链接</string>
     <string name="settings_automatic_links_footnote">笔记中的网址、电子邮件和电话号码会变成链接。</string>
+    <string name="settings_open_markdown_files">用 Emberr 打开 .md 文件</string>
+    <string name="settings_open_markdown_files_windows_footnote">将打开 Windows 设置，你可以在其中为 .md 文件选择 Emberr。</string>
+    <string name="settings_open_markdown_files_default">默认</string>
+    <string name="settings_open_markdown_files_failed">无法将 Emberr 设为默认应用</string>
     <string name="settings_section_plugins">插件</string>
     <string name="settings_plugin_in_progress_todos">进行中的待办</string>
     <string name="settings_plugin_in_progress_todos_footnote">长按或右键点击待办的复选框，即可将其标记为进行中。进行中的待办会显示半填充的方框。</string>

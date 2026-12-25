@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Barra de ferramentas do teclado</string>
     <string name="settings_automatic_links">Links automáticos</string>
     <string name="settings_automatic_links_footnote">Endereços web, e-mails e números de telefone nas suas notas viram links.</string>
+    <string name="settings_open_markdown_files">Abrir arquivos .md com o Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Abre as configurações do Windows, onde você pode escolher o Emberr para arquivos .md.</string>
+    <string name="settings_open_markdown_files_default">Padrão</string>
+    <string name="settings_open_markdown_files_failed">Não foi possível definir o Emberr como app padrão</string>
     <string name="settings_section_plugins">Plugins</string>
     <string name="settings_plugin_in_progress_todos">Tarefas em andamento</string>
     <string name="settings_plugin_in_progress_todos_footnote">Toque e segure a caixa de uma tarefa ou clique nela com o botão direito para marcá-la como em andamento. Tarefas em andamento mostram uma caixa preenchida pela metade.</string>

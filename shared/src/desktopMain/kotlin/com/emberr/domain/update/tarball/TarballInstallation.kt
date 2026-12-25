@@ -1,3 +1,4 @@
+// Updates the Linux install that came from the .tar.gz download.
 package com.emberr.domain.update.tarball
 
 import com.emberr.domain.update.AppUpdateDownload
@@ -12,6 +13,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.message_update_could_not_unpack
 import emberr.shared.generated.resources.message_update_no_installer
 
+/** Unpacks a downloaded update beside the app and runs its install script once the app has quit. */
 class TarballInstallation(installDirectory: File) : StagedUpdateInstallation() {
 
     private val dataDirectory = installDirectory.absoluteFile.parentFile
@@ -20,10 +22,13 @@ class TarballInstallation(installDirectory: File) : StagedUpdateInstallation() {
     override val installerLogFile = File(dataDirectory, "${installDirectory.name}-update.log")
     override val downloadFile = File(dataDirectory, "${installDirectory.name}-update.tar.gz")
 
+    /** Picks the .tar.gz download of a release. */
     override fun downloadFor(release: AppUpdateManifest): AppUpdateDownload? = release.tarball
 
+    /** Tells whether the folder that holds the app can be written to. */
     override fun canInstall(): Boolean = dataDirectory.canWrite()
 
+    /** Checks the download and unpacks it, so it is ready for the next quit. */
     override fun install(release: AppUpdateManifest, download: AppUpdateDownload) {
         requireMatchingSha256(downloadFile, download.sha256)
         try {
@@ -43,6 +48,7 @@ class TarballInstallation(installDirectory: File) : StagedUpdateInstallation() {
         }
     }
 
+    /** Builds the command that waits for the app to quit, installs the update and cleans up. */
     override fun installerCommand(appProcessId: Long, launchAfterInstall: Boolean): List<String> = listOf(
         "/bin/sh",
         "-c",
@@ -54,6 +60,7 @@ class TarballInstallation(installDirectory: File) : StagedUpdateInstallation() {
         stagingDirectory.absolutePath
     )
 
+    /** Unpacks the download without its outer folder. */
     private fun unpackTarball(tarballFile: File, destinationDirectory: File) {
         val process = ProcessBuilder(
             "tar",
@@ -72,16 +79,19 @@ class TarballInstallation(installDirectory: File) : StagedUpdateInstallation() {
         }
     }
 
+    /** Finds the install the app is running from. */
     companion object {
         private const val INSTALL_SCRIPT_NAME = "install.sh"
         private const val INSTALL_THEN_CLEAN_UP_COMMAND = "sh \"$1\" --wait-for-pid \"$2\" $3; rm -rf \"$4\""
 
+        /** Returns null when the app was started some other way. */
         fun forRunningAppOrNull(): TarballInstallation? =
             tarballInstallDirectoryFor(javaHome = System.getProperty("java.home"), dataHome = linuxDataHome())
                 ?.let(::TarballInstallation)
     }
 }
 
+/** Returns the install folder when the running Java is inside it. */
 fun tarballInstallDirectoryFor(javaHome: String?, dataHome: File): File? {
     if (javaHome == null) return null
     val installDirectory = File(dataHome, TARBALL_INSTALL_FOLDER_NAME)
@@ -90,7 +100,8 @@ fun tarballInstallDirectoryFor(javaHome: String?, dataHome: File): File? {
     return installDirectory.takeIf { isRunningFromInstallDirectory }
 }
 
-private fun linuxDataHome(): File =
+/** The folder where Linux apps keep the current user's data. */
+internal fun linuxDataHome(): File =
     System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }?.let(::File)
         ?: File(System.getProperty("user.home"), ".local/share")
 

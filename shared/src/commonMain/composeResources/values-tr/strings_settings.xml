@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Klavye araç çubuğu</string>
     <string name="settings_automatic_links">Otomatik bağlantılar</string>
     <string name="settings_automatic_links_footnote">Notlarınızdaki web adresleri, e-postalar ve telefon numaraları bağlantıya dönüşür.</string>
+    <string name="settings_open_markdown_files">.md dosyalarını Emberr ile aç</string>
+    <string name="settings_open_markdown_files_windows_footnote">Windows ayarlarını açar; orada .md dosyaları için Emberr'ı seçebilirsiniz.</string>
+    <string name="settings_open_markdown_files_default">Varsayılan</string>
+    <string name="settings_open_markdown_files_failed">Emberr varsayılan uygulama yapılamadı</string>
     <string name="settings_section_plugins">Eklentiler</string>
     <string name="settings_plugin_in_progress_todos">Devam eden görevler</string>
     <string name="settings_plugin_in_progress_todos_footnote">Bir görevi devam ediyor olarak işaretlemek için onay kutusuna basılı tutun veya sağ tıklayın. Devam eden görevlerin kutusu yarıya kadar dolu görünür.</string>
