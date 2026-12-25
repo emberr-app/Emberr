@@ -1,3 +1,4 @@
+// Starts a fresh copy of the app, or its waiting update, after this one closes.
 package com.emberr.presentation.desktop.window
 
 import com.emberr.core.desktop.windowsPowerShellPathIn
@@ -8,6 +9,7 @@ import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isWindowsDesktop
 import java.io.File
 
+/** Starts the app again. */
 object DesktopAppRelauncher {
 
     private const val SECONDS_TO_WAIT_FOR_THIS_PROCESS_TO_EXIT = 2
@@ -15,13 +17,14 @@ object DesktopAppRelauncher {
     private const val WAIT_FOR_PROCESS_VARIABLE = "EMBERR_RESTART_WAIT_FOR_PROCESS"
     private const val EXECUTABLE_VARIABLE = "EMBERR_RESTART_EXECUTABLE"
 
-    fun startNewInstance(): Boolean {
+    /** Starts the app once this process is gone, without the given arguments, and returns whether that could be arranged. */
+    fun startNewInstance(argumentsToLeaveOut: List<String>): Boolean {
         val stagedUpdateInstallation = detectStagedUpdateInstallation()
         if (stagedUpdateInstallation != null && stagedUpdateInstallation.hasNewerStagedUpdate(appVersionName)) {
             return stagedUpdateInstallation.installStagedUpdateAfterThisProcessExits(launchAfterInstall = true)
         }
 
-        val command = currentProcessCommand() ?: return false
+        val command = currentProcessCommand(argumentsToLeaveOut) ?: return false
         val relaunchProcess = relaunchProcessFor(command) ?: return false
         return runCatching {
             relaunchProcess
@@ -34,14 +37,16 @@ object DesktopAppRelauncher {
         }.getOrDefault(false)
     }
 
-    private fun currentProcessCommand(): List<String>? {
+    /** Finds how this process was started, or returns null when the system doesn't tell. */
+    private fun currentProcessCommand(argumentsToLeaveOut: List<String>): List<String>? {
         RunningAppImage.fileOrNull()?.let { appImageFile -> return listOf(appImageFile.absolutePath) }
         val processInfo = ProcessHandle.current().info()
         val executable = processInfo.command().orElse(null) ?: return null
-        val arguments = processInfo.arguments().orElse(emptyArray()).toList()
+        val arguments = processInfo.arguments().orElse(emptyArray()).filterNot { it in argumentsToLeaveOut }
         return listOf(executable) + arguments
     }
 
+    /** Wraps a command so it runs a moment later. */
     private fun delayedCommand(command: List<String>): List<String> = listOf(
         "/bin/sh",
         "-c",
@@ -49,12 +54,14 @@ object DesktopAppRelauncher {
         "emberr-restart"
     ) + command
 
+    /** Prepares the process that starts the app again on this system. */
     private fun relaunchProcessFor(command: List<String>): ProcessBuilder? {
         if (!isWindowsDesktop) return ProcessBuilder(delayedCommand(command))
         val executablePath = command.first()
         return windowsRelaunchProcess(executablePath)
     }
 
+    /** Prepares a PowerShell process that waits for this app to close and then starts it. */
     private fun windowsRelaunchProcess(executablePath: String): ProcessBuilder? {
         val windowsDirectory = System.getenv("SystemRoot")?.let(::File) ?: return null
         return ProcessBuilder(
