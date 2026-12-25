@@ -1590,7 +1590,8 @@ fun NoteOptionsDesktopMenu(
 
 private const val NARROWEST_NOTE_WIDTH = 600f
 
-private fun noteContentMaxWidthFor(noteWidthSetting: Float, noteAreaWidth: Dp): Dp {
+/** Turns the note width setting into the widest a page may be, or no limit when it is set to full width. */
+internal fun noteContentMaxWidthFor(noteWidthSetting: Float, noteAreaWidth: Dp): Dp {
     if (noteWidthSetting >= SyncConstants.FULL_DESKTOP_NOTE_WIDTH) return Dp.Unspecified
     val narrowestWidth = NARROWEST_NOTE_WIDTH.dp
     val shareOfExtraRoom = ((noteWidthSetting - NARROWEST_NOTE_WIDTH) /

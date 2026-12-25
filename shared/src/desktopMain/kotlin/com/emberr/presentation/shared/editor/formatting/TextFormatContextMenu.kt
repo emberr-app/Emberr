@@ -1,3 +1,4 @@
+// The right-click menu of text fields in notes, with copying, pasting and formatting.
 package com.emberr.presentation.shared.editor.formatting
 
 import androidx.compose.foundation.ContextMenuState
@@ -24,6 +25,7 @@ import com.emberr.presentation.shared.editor.markdown.MarkdownClipboardActions
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenuActions
 
+/** Gives the text field inside it Emberr's right-click menu in place of the system one. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 actual fun TextFormatContextMenu(
@@ -55,6 +57,45 @@ actual fun TextFormatContextMenu(
     CompositionLocalProvider(LocalTextContextMenu provides textContextMenu, content = content)
 }
 
+/** Opens the text menu where the user right-clicks; onOpen runs first, so the caller can remember the selection. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun RightClickTextMenuArea(
+    state: ContextMenuState,
+    onOpen: () -> Unit,
+    menuActions: () -> TextSelectionMenuActions,
+    content: @Composable () -> Unit
+) {
+    val latestOnOpen by rememberUpdatedState(onOpen)
+    Box(
+        modifier = Modifier.pointerInput(state) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (event.type != PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
+                    val press = event.changes.firstOrNull() ?: continue
+                    if (press.isConsumed) continue
+                    press.consume()
+                    latestOnOpen()
+                    state.status = ContextMenuState.Status.Open(Rect(press.position, 0f))
+                }
+            }
+        }
+    ) {
+        content()
+        val status = state.status
+        if (status is ContextMenuState.Status.Open) {
+            TextSelectionMenu(
+                positionInParent = status.rect.topLeft,
+                actions = menuActions(),
+                onClose = { state.status = ContextMenuState.Status.Closed },
+                takesKeyboardFocus = false
+            )
+        }
+    }
+}
+
+/** The menu of one note block, which formats what was selected when it opened. */
 @OptIn(ExperimentalFoundationApi::class)
 private class EmberrTextContextMenu(
     private val markdownClipboardActions: MarkdownClipboardActions?,
@@ -62,40 +103,24 @@ private class EmberrTextContextMenu(
     private val onToggleFormat: ((String) -> Unit)?
 ) : TextContextMenu {
 
+    /** Wraps the text field and opens the menu on a right click. */
     @Composable
     override fun Area(textManager: TextContextMenu.TextManager, state: ContextMenuState, content: @Composable () -> Unit) {
         var selectionWhenOpened by remember { mutableStateOf(TextRange.Zero) }
         var tableCellKeyWhenOpened by remember { mutableStateOf<String?>(null) }
 
-        Box(
-            modifier = Modifier.pointerInput(textManager, state) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        if (event.type != PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
-                        val press = event.changes.firstOrNull() ?: continue
-                        if (press.isConsumed) continue
-                        press.consume()
-                        selectionWhenOpened = GlobalEditorState.currentSelection
-                        tableCellKeyWhenOpened = GlobalEditorState.currentlyFocusedTableCellKey
-                        state.status = ContextMenuState.Status.Open(Rect(press.position, 0f))
-                    }
-                }
-            }
-        ) {
-            content()
-            val status = state.status
-            if (status is ContextMenuState.Status.Open) {
-                TextSelectionMenu(
-                    positionInParent = status.rect.topLeft,
-                    actions = menuActionsFor(textManager, selectionWhenOpened, tableCellKeyWhenOpened),
-                    onClose = { state.status = ContextMenuState.Status.Closed },
-                    takesKeyboardFocus = false
-                )
-            }
-        }
+        RightClickTextMenuArea(
+            state = state,
+            onOpen = {
+                selectionWhenOpened = GlobalEditorState.currentSelection
+                tableCellKeyWhenOpened = GlobalEditorState.currentlyFocusedTableCellKey
+            },
+            menuActions = { menuActionsFor(textManager, selectionWhenOpened, tableCellKeyWhenOpened) },
+            content = content
+        )
     }
 
+    /** Collects what the menu offers, using the selection from when it opened. */
     private fun menuActionsFor(
         textManager: TextContextMenu.TextManager,
         selectionWhenOpened: TextRange,

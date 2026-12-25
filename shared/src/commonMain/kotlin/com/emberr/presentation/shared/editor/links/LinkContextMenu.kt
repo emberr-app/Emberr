@@ -17,15 +17,17 @@ import emberr.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.common_untitled
 
-/** Shows the right-clicked link's actions in the shared desktop menu, opened where the click happened. */
+/** Shows the right-clicked link's actions where the click happened; web links open in the browser unless onOpenWebLink is given. */
 @Composable
 fun LinkContextMenu(
     hoverState: LinkHoverState,
     onOpenNoteLink: (String) -> Unit = {},
-    findNote: (String) -> NoteMetadataEntity? = { null }
+    findNote: (String) -> NoteMetadataEntity? = { null },
+    onOpenWebLink: ((String) -> Unit)? = null
 ) {
     val link = hoverState.rightClickedLink ?: return
     val webLinkActions = rememberWebLinkActions()
+    val openWebLink = onOpenWebLink ?: webLinkActions.openLink
     val clickPosition = IntOffset(hoverState.rightClickPosition.x.toInt(), hoverState.rightClickPosition.y.toInt())
 
     EmberrDesktopMenuAtPosition(position = clickPosition, onDismissRequest = { hoverState.closeMenu() }) {
@@ -33,7 +35,7 @@ fun LinkContextMenu(
             is HoveredLink.Web -> {
                 EmberrDesktopMenuOption(label = stringResource(Res.string.editor_open_link), onClick = {
                     hoverState.closeMenu()
-                    webLinkActions.openLink(link.url)
+                    openWebLink(link.url)
                 })
                 EmberrDesktopMenuOption(label = stringResource(Res.string.editor_copy_link_sentence_case), onClick = {
                     hoverState.closeMenu()
