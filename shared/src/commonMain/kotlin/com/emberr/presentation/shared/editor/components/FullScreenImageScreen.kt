@@ -1,3 +1,4 @@
+// Shows one image over the whole screen, with zoom, drag to close, and buttons to download, copy and delete it.
 package com.emberr.presentation.shared.editor.components
 
 import androidx.compose.animation.core.Animatable
@@ -108,6 +109,7 @@ private const val DismissFlingVelocity = 1200f
 private const val DismissShrinkAmount = 0.15f
 private const val CopyImageShortcutHint = "Ctrl+C"
 
+/** Shows an image over the whole screen with zoom, drag to close and its buttons; there is no delete button when onDelete is null. */
 @Composable
 fun FullScreenImageScreen(
     request: Any?,
@@ -118,7 +120,7 @@ fun FullScreenImageScreen(
     onBack: () -> Unit,
     onDownload: () -> Unit,
     onCopy: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
     onOpenSourceLink: (() -> Unit)? = null
 ) {
     val density = LocalDensity.current
@@ -170,16 +172,20 @@ fun FullScreenImageScreen(
         DefaultBlockShape.topStart.toPx(fittedImageSize, density)
     }
 
+    /** How far the image is dragged towards closing, from 0 to 1 of the screen's height. */
     fun currentDismissFraction(): Float {
         val containerHeight = containerSize.height.coerceAtLeast(1f)
         return (abs(dismissDragOffset.value.y) / containerHeight).coerceIn(0f, 1f)
     }
 
+    /** How close the drag is to the point where letting go closes the image. */
     fun currentDragProgress(): Float =
         (currentDismissFraction() / DismissDragHeightFraction).coerceIn(0f, 1f)
 
+    /** How visible the background and buttons are, which fade while opening, closing and dragging. */
     fun currentExpansion(): Float = openProgress.value * (1f - currentDismissFraction())
 
+    /** Whether a tap is on the empty area around the image, which closes it. */
     fun isOutsideShownImage(tapPosition: Offset): Boolean {
         if (fittedImageSize.width <= 0f) return false
         val shownImageSize = fittedImageSize * zoomScale.value
@@ -191,6 +197,7 @@ fun FullScreenImageScreen(
         return !shownImageBounds.contains(tapPosition)
     }
 
+    /** Zooms so the part of the image under the mouse stays there. */
     fun zoomAroundPointer(zoomFactor: Float, pointerFromCenter: Offset) {
         val startingScale = if (zoomScale.isRunning) zoomScale.targetValue else zoomScale.value
         val startingOffset = if (panOffset.isRunning) panOffset.targetValue else panOffset.value
@@ -203,10 +210,13 @@ fun FullScreenImageScreen(
             x = unclampedOffset.x.coerceIn(-maxX, maxX),
             y = unclampedOffset.y.coerceIn(-maxY, maxY)
         )
+        // Zooms smoothly to the chosen size.
         gestureScope.launch { zoomScale.animateTo(targetScale, zoomAnimationSpec) }
+        // Moves the image along with the zoom.
         gestureScope.launch { panOffset.animateTo(targetOffset, panAnimationSpec) }
     }
 
+    // Grows the image from its thumbnail when it opens.
     LaunchedEffect(Unit) {
         openProgress.animateTo(1f, openCloseProgressSpec)
     }
@@ -214,9 +224,13 @@ fun FullScreenImageScreen(
     val closeFullScreen: () -> Unit = {
         if (!isClosing) {
             isClosing = true
+            // Zooms back out while closing.
             gestureScope.launch { zoomScale.animateTo(1f, openCloseProgressSpec) }
+            // Moves the image back to the middle while closing.
             gestureScope.launch { panOffset.animateTo(Offset.Zero, openCloseOffsetSpec) }
+            // Undoes the drag while closing.
             gestureScope.launch { dismissDragOffset.animateTo(Offset.Zero, openCloseOffsetSpec) }
+            // Shrinks the image back to its thumbnail, then leaves the screen.
             gestureScope.launch {
                 openProgress.animateTo(0f, openCloseProgressSpec)
                 onBack()
@@ -227,6 +241,7 @@ fun FullScreenImageScreen(
     KmpBackHandler(enabled = true) { closeFullScreen() }
 
     val keyboardFocusRequester = remember { FocusRequester() }
+    // Takes the keyboard so shortcuts reach the image.
     LaunchedEffect(Unit) { runCatching { keyboardFocusRequester.requestFocus() } }
 
     val hazeState = remember { HazeState() }
@@ -326,7 +341,9 @@ fun FullScreenImageScreen(
                                     y = shiftTowardsTap.y.coerceIn(-maxY, maxY)
                                 )
                             }
+                            // Zooms in on the tapped place, or back out.
                             gestureScope.launch { zoomScale.animateTo(targetScale, zoomAnimationSpec) }
+                            // Keeps the tapped place in view while zooming.
                             gestureScope.launch { panOffset.animateTo(targetOffset, panAnimationSpec) }
                         }
                     )
@@ -371,11 +388,13 @@ fun FullScreenImageScreen(
                                 } else {
                                     Offset.Zero
                                 }
+                                // Follows the fingers while pinching or moving a zoomed image.
                                 gestureScope.launch {
                                     zoomScale.snapTo(nextScale)
                                     panOffset.snapTo(nextOffset)
                                 }
                             } else {
+                                // Follows the drag that can close the image.
                                 gestureScope.launch {
                                     dismissDragOffset.snapTo(dismissDragOffset.value + pan)
                                 }
@@ -389,6 +408,7 @@ fun FullScreenImageScreen(
                             if (zoomScale.value <= 1f && (draggedFarEnough || flungDownwards)) {
                                 closeFullScreen()
                             } else if (dismissDragOffset.value != Offset.Zero) {
+                                // Puts the image back when the drag was too short to close it.
                                 gestureScope.launch {
                                     dismissDragOffset.animateTo(Offset.Zero, settleBackAnimationSpec)
                                 }
@@ -471,23 +491,26 @@ fun FullScreenImageScreen(
                     )
                 }
 
-                Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
+                if (onDelete != null) {
+                    Box(Modifier.width(1.dp).height(18.dp).background(tint.copy(alpha = 0.2f)))
 
-                IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
-                    Icon(
-                        painter = painterResource(Res.drawable.trash),
-                        contentDescription = stringResource(Res.string.common_delete),
-                        modifier = Modifier.size(iconSize).clickable {
-                            onDelete()
-                        },
-                        tint = tint
-                    )
+                    IconTooltip(text = stringResource(Res.string.common_delete), position = IconTooltipPosition.Above) {
+                        Icon(
+                            painter = painterResource(Res.drawable.trash),
+                            contentDescription = stringResource(Res.string.common_delete),
+                            modifier = Modifier.size(iconSize).clickable {
+                                onDelete()
+                            },
+                            tint = tint
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+/** Finds how large the image is when it fills the screen without being cut off. */
 private fun calculateFittedImageSize(containerSize: Size, widthToHeightRatio: Float?): Size {
     if (containerSize.width <= 0f || containerSize.height <= 0f) return Size.Zero
     if (widthToHeightRatio == null || widthToHeightRatio <= 0f) return containerSize
@@ -499,6 +522,7 @@ private fun calculateFittedImageSize(containerSize: Size, widthToHeightRatio: Fl
     }
 }
 
+/** Follows zooming with two fingers and dragging, and reports the vertical speed when the fingers lift. */
 private suspend fun PointerInputScope.detectZoomPanAndDismissDrag(
     onGesture: (pan: Offset, zoom: Float) -> Unit,
     onGestureFinished: (verticalVelocity: Float) -> Unit

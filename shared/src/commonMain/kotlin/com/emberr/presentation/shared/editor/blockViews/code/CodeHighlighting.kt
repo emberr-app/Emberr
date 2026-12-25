@@ -1,3 +1,4 @@
+// Colors the words of a code block by what they mean in its language.
 package com.emberr.presentation.shared.editor.blockViews.code
 
 import androidx.compose.runtime.Composable
@@ -37,28 +38,37 @@ private val DarkCodeColors = mapOf(
     CodeTokenKind.PROPERTY to Color(0xFF79C0FF)
 )
 
+/** Gives the color of each kind of code word. */
+internal fun codeColorsFor(isDarkTheme: Boolean): Map<CodeTokenKind, Color> =
+    if (isDarkTheme) DarkCodeColors else LightCodeColors
+
+/** Remembers the coloring for a language until the language or theme changes. */
 @Composable
 internal fun rememberCodeHighlighting(language: String): VisualTransformation {
     val isDarkTheme = LocalAppIsDark.current
     return remember(language, isDarkTheme) {
-        CodeHighlightTransformation(language, if (isDarkTheme) DarkCodeColors else LightCodeColors)
+        CodeHighlightTransformation(language, codeColorsFor(isDarkTheme))
     }
 }
 
+/** Code and its colored version. */
 private class HighlightedCode(val code: String, val coloredText: AnnotatedString)
 
+/** Colors code as it is shown, reusing the last result while the code stays the same. */
 private class CodeHighlightTransformation(
     private val language: String,
     private val colors: Map<CodeTokenKind, Color>
 ) : VisualTransformation {
     private var lastHighlighted: HighlightedCode? = null
 
+    /** Returns the colored code; the text itself doesn't change. */
     override fun filter(text: AnnotatedString): TransformedText {
         val remembered = lastHighlighted?.takeIf { it.code == text.text }
         val coloredText = remembered?.coloredText ?: colored(text).also { lastHighlighted = HighlightedCode(text.text, it) }
         return TransformedText(coloredText, OffsetMapping.Identity)
     }
 
+    /** Adds a color to every recognized word. */
     private fun colored(text: AnnotatedString): AnnotatedString {
         val tokens = codeTokensFor(text.text, language)
         if (tokens.isEmpty()) return text
