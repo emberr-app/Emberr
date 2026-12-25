@@ -77,6 +77,10 @@
     <string name="settings_ai_features">Funcionalidades de IA</string>
     <string name="settings_daily_notes_off_footnote">As notas diárias estão ocultas. As tuas notas existentes são mantidas.</string>
     <string name="settings_automatic_links_footnote">Endereços web, e-mails e números de telefone nas tuas notas tornam-se links.</string>
+    <string name="settings_open_markdown_files">Abrir ficheiros .md com o Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Abre as definições do Windows, onde podes escolher o Emberr para ficheiros .md.</string>
+    <string name="settings_open_markdown_files_default">Predefinida</string>
+    <string name="settings_open_markdown_files_failed">Não foi possível definir o Emberr como aplicação predefinida</string>
     <string name="settings_plugin_in_progress_todos">Tarefas em curso</string>
     <string name="settings_plugin_in_progress_todos_footnote">Mantém premida a caixa de uma tarefa ou clica nela com o botão direito para a marcares como em curso. As tarefas em curso mostram uma caixa preenchida até meio.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Todas as tarefas marcadas como em curso voltam a não iniciadas, em todos os teus dispositivos. Isto não pode ser anulado.</string>

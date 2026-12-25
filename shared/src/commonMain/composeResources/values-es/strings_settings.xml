@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Barra de herramientas del teclado</string>
     <string name="settings_automatic_links">Enlaces automáticos</string>
     <string name="settings_automatic_links_footnote">Las direcciones web, correos y números de teléfono de tus notas se convierten en enlaces.</string>
+    <string name="settings_open_markdown_files">Abrir archivos .md con Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Abre la configuración de Windows, donde puedes elegir Emberr para los archivos .md.</string>
+    <string name="settings_open_markdown_files_default">Predeterminada</string>
+    <string name="settings_open_markdown_files_failed">No se pudo establecer Emberr como aplicación predeterminada</string>
     <string name="settings_section_plugins">Complementos</string>
     <string name="settings_plugin_in_progress_todos">Tareas en curso</string>
     <string name="settings_plugin_in_progress_todos_footnote">Mantén presionada la casilla de una tarea o haz clic derecho en ella para marcarla como en curso. Las tareas en curso muestran una casilla medio llena.</string>

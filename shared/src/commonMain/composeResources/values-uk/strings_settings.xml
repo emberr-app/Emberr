@@ -142,6 +142,10 @@
     <string name="settings_keyboard_toolbar">Панель інструментів клавіатури</string>
     <string name="settings_automatic_links">Автоматичні посилання</string>
     <string name="settings_automatic_links_footnote">Вебадреси, адреси пошти й номери телефонів у ваших нотатках стають посиланнями.</string>
+    <string name="settings_open_markdown_files">Відкривати файли .md в Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Відкриються параметри Windows, де можна вибрати Emberr для файлів .md.</string>
+    <string name="settings_open_markdown_files_default">За замовчуванням</string>
+    <string name="settings_open_markdown_files_failed">Не вдалося зробити Emberr програмою за замовчуванням</string>
     <string name="settings_section_plugins">Плагіни</string>
     <string name="settings_plugin_in_progress_todos">Завдання в роботі</string>
     <string name="settings_plugin_in_progress_todos_footnote">Утримуйте прапорець завдання або клацніть його правою кнопкою, щоб позначити завдання як у роботі. Завдання в роботі мають наполовину заповнений прапорець.</string>

@@ -1,3 +1,4 @@
+// The Editor page of the settings.
 package com.emberr.presentation.settings.editor
 
 import androidx.compose.runtime.Composable
@@ -11,6 +12,7 @@ import com.emberr.presentation.settings.components.SettingsActionRow
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.components.SettingsToggleRow
 
+/** Shows the editor settings, with the ones that only fit this kind of device below. */
 @Composable
 internal fun EditorSettingsSection(
     automaticLinksEnabled: Boolean,
@@ -27,6 +29,8 @@ internal fun EditorSettingsSection(
             onCheckedChange = onAutomaticLinksEnabledChange
         )
     }
+
+    DefaultMarkdownAppSettingsGroup()
 
     if (!isDesktopPlatform) {
         SettingsGroup(title = null) {

@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Keyboard Toolbar</string>
     <string name="settings_automatic_links">Automatic Links</string>
     <string name="settings_automatic_links_footnote">Web addresses, emails and phone numbers in your notes become links.</string>
+    <string name="settings_open_markdown_files">Open .md Files with Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Opens the Windows settings, where you can choose Emberr for .md files.</string>
+    <string name="settings_open_markdown_files_default">Default</string>
+    <string name="settings_open_markdown_files_failed">Couldn't make Emberr the default app</string>
     <string name="settings_section_plugins">Plugins</string>
     <string name="settings_plugin_in_progress_todos">In-Progress To-dos</string>
     <string name="settings_plugin_in_progress_todos_footnote">Long-press or right-click a to-do's checkbox to mark it in progress. In-progress to-dos show a half-filled box.</string>

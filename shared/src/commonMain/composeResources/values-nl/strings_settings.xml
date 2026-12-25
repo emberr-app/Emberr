@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Toetsenbordwerkbalk</string>
     <string name="settings_automatic_links">Automatische links</string>
     <string name="settings_automatic_links_footnote">Webadressen, e-mailadressen en telefoonnummers in je notities worden links.</string>
+    <string name="settings_open_markdown_files">.md-bestanden openen met Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Opent de Windows-instellingen, waar je Emberr kunt kiezen voor .md-bestanden.</string>
+    <string name="settings_open_markdown_files_default">Standaard</string>
+    <string name="settings_open_markdown_files_failed">Kon Emberr niet als standaardapp instellen</string>
     <string name="settings_section_plugins">Plug-ins</string>
     <string name="settings_plugin_in_progress_todos">Taken in uitvoering</string>
     <string name="settings_plugin_in_progress_todos_footnote">Houd het vakje van een taak ingedrukt of klik er met de rechtermuisknop op om de taak als in uitvoering te markeren. Taken in uitvoering tonen een half gevuld vakje.</string>

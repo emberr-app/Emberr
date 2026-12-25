@@ -140,6 +140,10 @@
     <string name="settings_keyboard_toolbar">Barra della tastiera</string>
     <string name="settings_automatic_links">Link automatici</string>
     <string name="settings_automatic_links_footnote">Indirizzi web, email e numeri di telefono nelle tue note diventano link.</string>
+    <string name="settings_open_markdown_files">Apri i file .md con Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Apre le impostazioni di Windows, dove puoi scegliere Emberr per i file .md.</string>
+    <string name="settings_open_markdown_files_default">Predefinita</string>
+    <string name="settings_open_markdown_files_failed">Impossibile impostare Emberr come app predefinita</string>
     <string name="settings_section_plugins">Plugin</string>
     <string name="settings_plugin_in_progress_todos">Attività in corso</string>
     <string name="settings_plugin_in_progress_todos_footnote">Tieni premuta la casella di un'attività o fai clic destro su di essa per segnarla come in corso. Le attività in corso mostrano una casella piena a metà.</string>

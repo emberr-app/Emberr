@@ -139,6 +139,10 @@
     <string name="settings_keyboard_toolbar">Thanh công cụ bàn phím</string>
     <string name="settings_automatic_links">Liên kết tự động</string>
     <string name="settings_automatic_links_footnote">Địa chỉ web, email và số điện thoại trong ghi chú của bạn sẽ thành liên kết.</string>
+    <string name="settings_open_markdown_files">Mở tệp .md bằng Emberr</string>
+    <string name="settings_open_markdown_files_windows_footnote">Mở phần cài đặt của Windows, nơi bạn có thể chọn Emberr cho tệp .md.</string>
+    <string name="settings_open_markdown_files_default">Mặc định</string>
+    <string name="settings_open_markdown_files_failed">Không thể đặt Emberr làm ứng dụng mặc định</string>
     <string name="settings_section_plugins">Plugin</string>
     <string name="settings_plugin_in_progress_todos">Việc cần làm đang thực hiện</string>
     <string name="settings_plugin_in_progress_todos_footnote">Nhấn giữ hoặc nhấp chuột phải vào hộp kiểm của việc cần làm để đánh dấu là đang thực hiện. Việc cần làm đang thực hiện có hộp kiểm được tô một nửa.</string>

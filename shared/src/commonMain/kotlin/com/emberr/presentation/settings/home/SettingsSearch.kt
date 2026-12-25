@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.plugins.Plugin
+import com.emberr.domain.textfile.defaultMarkdownAppOrNull
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
@@ -45,6 +46,7 @@ import emberr.shared.generated.resources.settings_keyboard_toolbar
 import emberr.shared.generated.resources.settings_language
 import emberr.shared.generated.resources.settings_mic_button
 import emberr.shared.generated.resources.settings_open_home_first
+import emberr.shared.generated.resources.settings_open_markdown_files
 import emberr.shared.generated.resources.settings_pair_mobile_device
 import emberr.shared.generated.resources.settings_pair_with_desktop
 import emberr.shared.generated.resources.settings_screen_security
@@ -73,17 +75,22 @@ import com.emberr.presentation.settings.components.SettingsDivider
 import com.emberr.presentation.settings.components.SettingsGroup
 import com.emberr.presentation.settings.general.showsAppUpdateSettings
 
+/** One setting the search can find, and the page it is on. */
 private class SettingsSearchEntry(
     val titleResource: StringResource,
     val section: SettingsSection,
     val icon: DrawableResource = section.icon
 )
 
+/** Where a search result leads. */
 internal sealed interface SettingsSearchTarget {
+    /** A page of the settings. */
     data class Section(val section: SettingsSection) : SettingsSearchTarget
+    /** A row on the first settings screen. */
     data class HomeRow(val row: SettingsHomeRow) : SettingsSearchTarget
 }
 
+/** One row in the list of search results. */
 internal class SettingsSearchResult(
     val title: String,
     val icon: DrawableResource,
@@ -91,6 +98,7 @@ internal class SettingsSearchResult(
     val target: SettingsSearchTarget
 )
 
+/** Adds several settings that are on the same page. */
 private fun MutableList<SettingsSearchEntry>.addEntries(section: SettingsSection, vararg titles: StringResource) {
     titles.forEach { title -> add(SettingsSearchEntry(title, section)) }
 }
@@ -107,6 +115,7 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
         Res.string.settings_font_style
     )
     addEntries(SettingsSection.EDITOR, Res.string.settings_automatic_links)
+    if (defaultMarkdownAppOrNull() != null) addEntries(SettingsSection.EDITOR, Res.string.settings_open_markdown_files)
     addEntries(SettingsSection.HOME_AND_LAYOUT, Res.string.settings_daily_notes, Res.string.settings_daily_quote, Res.string.settings_group_overview)
     OverviewSection.entries.forEach { overviewSection -> addEntries(SettingsSection.HOME_AND_LAYOUT, overviewSection.titleResource) }
     Plugin.shownOnThisDevice().forEach { plugin -> addEntries(SettingsSection.PLUGINS, plugin.titleResource) }
@@ -147,6 +156,7 @@ private val appUpdateSearchEntries: List<SettingsSearchEntry> = buildList {
     addEntries(SettingsSection.GENERAL, Res.string.settings_update_check_now, Res.string.settings_update_check_on_launch)
 }
 
+/** Finds the pages, settings and rows whose name contains the typed text. */
 @Composable
 internal fun settingsSearchResults(query: String): List<SettingsSearchResult> {
     val donateSections = if (showsDonatePage()) listOf(SettingsSection.DONATE) else emptyList()
@@ -181,11 +191,13 @@ internal fun settingsSearchResults(query: String): List<SettingsSearchResult> {
         .distinctBy { result -> result.title to result.target }
 }
 
+/** The space to keep free at the bottom so the search bar covers nothing. */
 @Composable
 internal fun settingsSearchBarReservedHeight(): Dp =
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
         EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING
 
+/** Lists the results, or says that nothing was found. */
 @Composable
 internal fun SettingsSearchResultsCard(
     results: List<SettingsSearchResult>,
@@ -209,6 +221,7 @@ internal fun SettingsSearchResultsCard(
     }
 }
 
+/** Says that no setting matches the search. */
 @Composable
 internal fun SettingsSearchNoResults(modifier: Modifier = Modifier) {
     Text(
