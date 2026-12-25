@@ -7,6 +7,8 @@ import com.emberr.core.security.secrets.DesktopSecretStore
 import com.emberr.core.security.secrets.SecretNamespace
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
 import com.emberr.domain.sync.defaultSyncPortFor
+import com.emberr.domain.textfile.TextFileWindowSize
+import com.emberr.domain.textfile.textFileWindowSizeFrom
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -305,6 +307,16 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         prefs.putFloat("KEY_DESKTOP_SIDEBAR_WIDTH", width)
         _desktopSidebarWidth.value = width
     }
+
+    /** Reads the last text file window size from the settings file. */
+    override fun getTextFileWindowSize(): TextFileWindowSize? =
+        textFileWindowSizeFrom(prefs.getOrNull(SyncConstants.KEY_TEXT_FILE_WINDOW_SIZE))
+
+    /** Writes the text file window size to the settings file. */
+    override fun saveTextFileWindowSize(size: TextFileWindowSize) {
+        prefs.put(SyncConstants.KEY_TEXT_FILE_WINDOW_SIZE, size.toSetting())
+    }
+
     override fun isDesktopSidebarVisible(): Boolean = prefs.getBoolean("KEY_DESKTOP_SIDEBAR_VISIBLE", true)
     override fun saveDesktopSidebarVisible(visible: Boolean) {
         prefs.putBoolean("KEY_DESKTOP_SIDEBAR_VISIBLE", visible)

@@ -50,6 +50,7 @@ object SyncConstants {
     const val DEFAULT_TOP_BAR_FADE_PROGRESSIVE = true
     const val KEY_SUBNOTE_OPEN_MODE = "subnote_open_mode"
     const val DEFAULT_SUBNOTE_OPEN_MODE = "SIDE_PANEL"
+    const val KEY_TEXT_FILE_WINDOW_SIZE = "text_file_window_size"
     const val KEY_DESKTOP_NOTE_WIDTH = "desktop_note_width"
     const val FULL_DESKTOP_NOTE_WIDTH = 1400f
     const val DEFAULT_DESKTOP_NOTE_WIDTH = 1000f
