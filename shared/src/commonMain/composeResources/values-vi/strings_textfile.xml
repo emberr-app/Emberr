@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">Tệp đã thay đổi</string>
+    <string name="textfile_changed_message">Một ứng dụng khác đã thay đổi %1$s khi bạn đang chỉnh sửa. Bạn muốn giữ phiên bản nào?</string>
+    <string name="textfile_keep_mine">Giữ bản của tôi</string>
+    <string name="textfile_use_other">Dùng bản kia</string>
+    <string name="textfile_save_failed">Không lưu được tệp</string>
+    <string name="textfile_save_failed_message">Các thay đổi mới nhất của bạn trong %1$s chưa được lưu. Nếu đóng bây giờ, bạn sẽ mất chúng.</string>
+    <string name="textfile_close_without_saving">Đóng mà không lưu</string>
+    <string name="textfile_try_again">Thử lại</string>
+    <string name="textfile_read_only">Chỉ đọc</string>
+    <string name="textfile_cannot_read">Emberr không đọc được %1$s.</string>
+    <string name="textfile_not_text">%1$s không phải là tệp văn bản.</string>
+    <string name="textfile_too_large">%1$s quá lớn để mở trong Emberr.</string>
+    <string name="textfile_add_line_below">Thêm dòng phía dưới</string>
+    <string name="textfile_add_caption">Thêm chú thích</string>
+</resources>

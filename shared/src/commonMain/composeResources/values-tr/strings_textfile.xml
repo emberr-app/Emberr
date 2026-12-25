@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">Dosya değişti</string>
+    <string name="textfile_changed_message">Siz düzenlerken başka bir uygulama %1$s dosyasını değiştirdi. Hangi sürümü tutmak istiyorsunuz?</string>
+    <string name="textfile_keep_mine">Benimkini tut</string>
+    <string name="textfile_use_other">Diğerini kullan</string>
+    <string name="textfile_save_failed">Dosya kaydedilemedi</string>
+    <string name="textfile_save_failed_message">%1$s dosyasındaki son değişiklikleriniz kaydedilmedi. Şimdi kapatırsanız kaybolurlar.</string>
+    <string name="textfile_close_without_saving">Kaydetmeden kapat</string>
+    <string name="textfile_try_again">Tekrar dene</string>
+    <string name="textfile_read_only">Salt okunur</string>
+    <string name="textfile_cannot_read">Emberr %1$s dosyasını okuyamıyor.</string>
+    <string name="textfile_not_text">%1$s bir metin dosyası değil.</string>
+    <string name="textfile_too_large">%1$s, Emberr'de açılamayacak kadar büyük.</string>
+    <string name="textfile_add_line_below">Alta satır ekle</string>
+    <string name="textfile_add_caption">Açıklama ekle</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">File berubah</string>
+    <string name="textfile_changed_message">Aplikasi lain mengubah %1$s saat Anda mengeditnya. Versi mana yang ingin Anda simpan?</string>
+    <string name="textfile_keep_mine">Simpan versi saya</string>
+    <string name="textfile_use_other">Pakai yang lain</string>
+    <string name="textfile_save_failed">Gagal menyimpan file</string>
+    <string name="textfile_save_failed_message">Perubahan terakhir Anda pada %1$s belum tersimpan. Jika ditutup sekarang, perubahan itu akan hilang.</string>
+    <string name="textfile_close_without_saving">Tutup tanpa menyimpan</string>
+    <string name="textfile_try_again">Coba lagi</string>
+    <string name="textfile_read_only">Hanya baca</string>
+    <string name="textfile_cannot_read">Emberr tidak dapat membaca %1$s.</string>
+    <string name="textfile_not_text">%1$s bukan file teks.</string>
+    <string name="textfile_too_large">%1$s terlalu besar untuk dibuka di Emberr.</string>
+    <string name="textfile_add_line_below">Tambah baris di bawah</string>
+    <string name="textfile_add_caption">Tambahkan keterangan</string>
+</resources>

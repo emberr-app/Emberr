@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="textfile_changed_title">फ़ाइल बदल गई</string>
+    <string name="textfile_changed_message">जब आप %1$s में बदलाव कर रहे थे, तब किसी दूसरे ऐप ने उसे बदल दिया। आप कौन सा वर्शन रखना चाहते हैं?</string>
+    <string name="textfile_keep_mine">मेरा रखें</string>
+    <string name="textfile_use_other">दूसरा इस्तेमाल करें</string>
+    <string name="textfile_save_failed">फ़ाइल सेव नहीं हो सकी</string>
+    <string name="textfile_save_failed_message">%1$s में आपके नए बदलाव सेव नहीं हुए हैं। अभी बंद करने पर वे खो जाएँगे।</string>
+    <string name="textfile_close_without_saving">सेव किए बिना बंद करें</string>
+    <string name="textfile_try_again">फिर से कोशिश करें</string>
+    <string name="textfile_read_only">सिर्फ़ पढ़ने के लिए</string>
+    <string name="textfile_cannot_read">Emberr %1$s को पढ़ नहीं सकता।</string>
+    <string name="textfile_not_text">%1$s टेक्स्ट फ़ाइल नहीं है।</string>
+    <string name="textfile_too_large">%1$s इतनी बड़ी है कि Emberr में नहीं खुल सकती।</string>
+    <string name="textfile_add_line_below">नीचे पंक्ति जोड़ें</string>
+    <string name="textfile_add_caption">कैप्शन जोड़ें</string>
+</resources>
