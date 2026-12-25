@@ -41,6 +41,25 @@
     <string name="home_in_parent">%1$s内</string>
     <string name="home_canvas">キャンバス</string>
     <string name="home_note">メモ</string>
+    <string name="home_upload">アップロード</string>
+    <string name="home_upload_could_not_read">ファイルを読み込めませんでした。</string>
+    <string name="home_upload_attachments_title">添付ファイルを追加しますか？</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="other">ファイルに%1$d個の添付ファイルへのリンクがあります。追加するには、保存先のフォルダを選択してください。</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">リンク先のメモをインポートしますか？</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="other">ファイルに他の%1$d件のメモへのリンクがあります。一緒にインポートしますか？</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="other">ファイルに他の%1$d件のメモへのリンクがあります。一緒にインポートするには、保存先のフォルダを選択してください。</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="other">リンク先のメモ%1$d件もインポート</item>
+    </plurals>
+    <string name="home_upload_import_all">すべてインポート</string>
+    <string name="home_upload_choose">選択</string>
+    <string name="home_upload_skip">スキップ</string>
     <string name="home_empty_note">空のメモ...</string>
     <string name="home_favorite">お気に入り</string>
     <string name="home_duplicate">複製</string>

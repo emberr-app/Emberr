@@ -41,6 +41,29 @@
     <string name="home_in_parent">in %1$s</string>
     <string name="home_canvas">Lavagna</string>
     <string name="home_note">Nota</string>
+    <string name="home_upload">Carica</string>
+    <string name="home_upload_could_not_read">Impossibile leggere i file.</string>
+    <string name="home_upload_attachments_title">Aggiungere gli allegati?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">I tuoi file rimandano a %1$d allegato. Scegli la cartella in cui si trova per aggiungerlo.</item>
+        <item quantity="other">I tuoi file rimandano a %1$d allegati. Scegli la cartella in cui si trovano per aggiungerli.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Importare le note collegate?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">I tuoi file rimandano a %1$d altra nota. Importare anche questa?</item>
+        <item quantity="other">I tuoi file rimandano ad altre %1$d note. Importare anche queste?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">I tuoi file rimandano a %1$d altra nota. Scegli la cartella in cui si trova per importarla.</item>
+        <item quantity="other">I tuoi file rimandano ad altre %1$d note. Scegli la cartella in cui si trovano per importarle.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Importa anche %1$d nota collegata</item>
+        <item quantity="other">Importa anche %1$d note collegate</item>
+    </plurals>
+    <string name="home_upload_import_all">Importa tutto</string>
+    <string name="home_upload_choose">Scegli</string>
+    <string name="home_upload_skip">Salta</string>
     <string name="home_empty_note">Nota vuota...</string>
     <string name="home_favorite">Preferito</string>
     <string name="home_duplicate">Duplica</string>

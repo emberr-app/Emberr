@@ -41,6 +41,29 @@
     <string name="home_in_parent">dans %1$s</string>
     <string name="home_canvas">Canevas</string>
     <string name="home_note">Note</string>
+    <string name="home_upload">Importer</string>
+    <string name="home_upload_could_not_read">Impossible de lire ces fichiers.</string>
+    <string name="home_upload_attachments_title">Ajouter les pièces jointes ?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">Vos fichiers renvoient à %1$d pièce jointe. Choisissez son dossier pour l'ajouter.</item>
+        <item quantity="other">Vos fichiers renvoient à %1$d pièces jointes. Choisissez leur dossier pour les ajouter.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Importer les notes liées ?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">Vos fichiers renvoient à %1$d autre note. L'importer aussi ?</item>
+        <item quantity="other">Vos fichiers renvoient à %1$d autres notes. Les importer aussi ?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">Vos fichiers renvoient à %1$d autre note. Choisissez son dossier pour l'importer aussi.</item>
+        <item quantity="other">Vos fichiers renvoient à %1$d autres notes. Choisissez leur dossier pour les importer aussi.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Importer aussi %1$d note liée</item>
+        <item quantity="other">Importer aussi %1$d notes liées</item>
+    </plurals>
+    <string name="home_upload_import_all">Tout importer</string>
+    <string name="home_upload_choose">Choisir</string>
+    <string name="home_upload_skip">Passer</string>
     <string name="home_empty_note">Note vide...</string>
     <string name="home_favorite">Favori</string>
     <string name="home_duplicate">Dupliquer</string>

@@ -41,6 +41,29 @@
     <string name="home_in_parent">%1$s içinde</string>
     <string name="home_canvas">Tuval</string>
     <string name="home_note">Not</string>
+    <string name="home_upload">Yükle</string>
+    <string name="home_upload_could_not_read">Bu dosyalar okunamadı.</string>
+    <string name="home_upload_attachments_title">Ekler eklensin mi?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">Dosyalarınız %1$d eke bağlantı içeriyor. Eklemek için bulunduğu klasörü seçin.</item>
+        <item quantity="other">Dosyalarınız %1$d eke bağlantı içeriyor. Eklemek için bulundukları klasörü seçin.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Bağlantılı notlar içe aktarılsın mı?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">Dosyalarınız %1$d başka nota bağlantı içeriyor. O da içe aktarılsın mı?</item>
+        <item quantity="other">Dosyalarınız %1$d başka nota bağlantı içeriyor. Onlar da içe aktarılsın mı?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">Dosyalarınız %1$d başka nota bağlantı içeriyor. Onu da içe aktarmak için bulunduğu klasörü seçin.</item>
+        <item quantity="other">Dosyalarınız %1$d başka nota bağlantı içeriyor. Onları da içe aktarmak için bulundukları klasörü seçin.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">%1$d bağlantılı notu da içe aktar</item>
+        <item quantity="other">%1$d bağlantılı notu da içe aktar</item>
+    </plurals>
+    <string name="home_upload_import_all">Tümünü içe aktar</string>
+    <string name="home_upload_choose">Seç</string>
+    <string name="home_upload_skip">Atla</string>
     <string name="home_empty_note">Boş not...</string>
     <string name="home_favorite">Favori</string>
     <string name="home_duplicate">Çoğalt</string>

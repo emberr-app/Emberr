@@ -41,6 +41,25 @@
     <string name="home_in_parent">位于 %1$s</string>
     <string name="home_canvas">画布</string>
     <string name="home_note">笔记</string>
+    <string name="home_upload">上传</string>
+    <string name="home_upload_could_not_read">无法读取这些文件。</string>
+    <string name="home_upload_attachments_title">添加附件？</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="other">你的文件链接了 %1$d 个附件。选择附件所在的文件夹即可添加。</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">导入链接的笔记？</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="other">你的文件链接了另外 %1$d 篇笔记。要一起导入吗？</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="other">你的文件链接了另外 %1$d 篇笔记。选择笔记所在的文件夹即可一起导入。</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="other">同时导入 %1$d 篇链接的笔记</item>
+    </plurals>
+    <string name="home_upload_import_all">全部导入</string>
+    <string name="home_upload_choose">选择</string>
+    <string name="home_upload_skip">跳过</string>
     <string name="home_empty_note">空笔记...</string>
     <string name="home_favorite">收藏</string>
     <string name="home_duplicate">创建副本</string>

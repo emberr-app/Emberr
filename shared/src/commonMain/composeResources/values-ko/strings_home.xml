@@ -41,6 +41,25 @@
     <string name="home_in_parent">%1$s 안</string>
     <string name="home_canvas">캔버스</string>
     <string name="home_note">노트</string>
+    <string name="home_upload">업로드</string>
+    <string name="home_upload_could_not_read">파일을 읽지 못했어요.</string>
+    <string name="home_upload_attachments_title">첨부 파일을 추가할까요?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="other">파일에 첨부 파일 %1$d개가 연결되어 있어요. 추가하려면 첨부 파일이 있는 폴더를 선택하세요.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">연결된 노트를 가져올까요?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="other">파일에 다른 노트 %1$d개가 연결되어 있어요. 함께 가져올까요?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="other">파일에 다른 노트 %1$d개가 연결되어 있어요. 함께 가져오려면 노트가 있는 폴더를 선택하세요.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="other">연결된 노트 %1$d개도 가져오기</item>
+    </plurals>
+    <string name="home_upload_import_all">모두 가져오기</string>
+    <string name="home_upload_choose">선택</string>
+    <string name="home_upload_skip">건너뛰기</string>
     <string name="home_empty_note">빈 노트...</string>
     <string name="home_favorite">즐겨찾기</string>
     <string name="home_duplicate">복제</string>

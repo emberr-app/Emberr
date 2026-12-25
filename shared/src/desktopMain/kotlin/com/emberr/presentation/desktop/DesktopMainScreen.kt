@@ -32,6 +32,7 @@ import com.emberr.presentation.daily.DailyEditorViewModel
 import com.emberr.presentation.daily.DailyTimelineDialog
 import com.emberr.presentation.home.HomeViewModel
 import com.emberr.presentation.home.overview.OverviewSection
+import com.emberr.presentation.home.upload.UploadQuestionDialog
 import com.emberr.domain.model.NoteSearchResult
 import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.search.dailyDateToOpen
@@ -494,6 +495,7 @@ fun DesktopMainScreen(
                     onExportBackup = onExportBackup,
                     onExportMarkdownVault = onExportMarkdownVault
                 )
+                UploadQuestionDialog()
                 windowOverlayHost.DrawOverlays()
 
                 val noteTitleNames = rememberNoteTitleNames()

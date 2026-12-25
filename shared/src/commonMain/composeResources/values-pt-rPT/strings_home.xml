@@ -17,4 +17,24 @@
         <item quantity="one">Eliminar %1$d item</item>
         <item quantity="other">Eliminar %1$d itens</item>
     </plurals>
+    <string name="home_upload">Carregar</string>
+    <string name="home_upload_could_not_read">Não foi possível ler esses ficheiros.</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">Os teus ficheiros têm uma ligação para %1$d anexo. Escolhe a pasta onde está para o adicionar.</item>
+        <item quantity="other">Os teus ficheiros têm ligações para %1$d anexos. Escolhe a pasta onde estão para os adicionar.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Importar notas ligadas?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">Os teus ficheiros têm uma ligação para %1$d outra nota. Importar também?</item>
+        <item quantity="other">Os teus ficheiros têm ligações para %1$d outras notas. Importar também?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">Os teus ficheiros têm uma ligação para %1$d outra nota. Escolhe a pasta onde está para a importar também.</item>
+        <item quantity="other">Os teus ficheiros têm ligações para %1$d outras notas. Escolhe a pasta onde estão para as importar também.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Importar também %1$d nota ligada</item>
+        <item quantity="other">Importar também %1$d notas ligadas</item>
+    </plurals>
+    <string name="home_upload_skip">Saltar</string>
 </resources>

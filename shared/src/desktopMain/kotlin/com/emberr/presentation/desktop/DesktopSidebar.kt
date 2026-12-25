@@ -99,6 +99,7 @@ import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.pen
 import emberr.shared.generated.resources.trash
+import emberr.shared.generated.resources.upload2
 import emberr.shared.generated.resources.star_outline
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.sidebar
@@ -134,6 +135,7 @@ import emberr.shared.generated.resources.home_note
 import emberr.shared.generated.resources.home_rename
 import emberr.shared.generated.resources.home_selected
 import emberr.shared.generated.resources.home_templates
+import emberr.shared.generated.resources.home_upload
 import org.jetbrains.compose.resources.stringResource
 import java.util.UUID
 
@@ -242,12 +244,13 @@ private val NewNoteMenuWidth = 220.dp
 private val TemplatesMenuWidthEstimate = 300.dp
 private val NewNoteMenuIconSize = 20.dp
 
-/** The sidebar's new-note menu: one row per note kind and a row that opens the templates menu. */
+/** The sidebar's new-note menu: one row per note kind, a row that uploads files, and a row that opens the templates menu. */
 @Composable
 internal fun DesktopNewNoteMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     onCreateNote: (NoteKind) -> Unit,
+    onUploadNotes: () -> Unit,
     onTemplatesOpened: () -> Unit,
     templatesMenu: @Composable (isExpanded: Boolean, onDismiss: () -> Unit) -> Unit
 ) {
@@ -266,6 +269,11 @@ internal fun DesktopNewNoteMenu(
             icon = { NewNoteMenuIcon(Res.drawable.group) },
             onClick = { onDismissRequest(); onCreateNote(NoteKind.CANVAS) }
         )
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.home_upload),
+            icon = { NewNoteMenuIcon(Res.drawable.upload2) },
+            onClick = { onDismissRequest(); onUploadNotes() }
+        )
         EmberrDesktopMenuDivider()
         EmberrDesktopSubmenu(
             menuWidthEstimate = TemplatesMenuWidthEstimate,
@@ -277,6 +285,7 @@ internal fun DesktopNewNoteMenu(
                 )
             }
         ) { isTemplatesOpen, closeTemplates ->
+            // Restores missing built-in templates each time the templates menu opens
             LaunchedEffect(isTemplatesOpen) {
                 if (isTemplatesOpen) onTemplatesOpened()
             }
@@ -314,6 +323,7 @@ fun SidebarFolderRow(
     onClick: (SidebarClickModifiers) -> Unit,
     onToggleFavorite: () -> Unit = {},
     onAddNote: (NoteKind) -> Unit,
+    onUploadNotes: () -> Unit,
     onOpenTemplates: () -> Unit,
     templatesMenu: @Composable (isExpanded: Boolean, onDismiss: () -> Unit) -> Unit,
     onSubfolderNameSave: (subfolderId: String, name: String) -> Unit,
@@ -470,6 +480,7 @@ fun SidebarFolderRow(
                     expanded = showAddNotePopup,
                     onDismissRequest = { showAddNotePopup = false },
                     onCreateNote = onAddNote,
+                    onUploadNotes = onUploadNotes,
                     onTemplatesOpened = onOpenTemplates,
                     templatesMenu = templatesMenu
                 )

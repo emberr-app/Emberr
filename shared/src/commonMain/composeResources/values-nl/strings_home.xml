@@ -41,6 +41,29 @@
     <string name="home_in_parent">in %1$s</string>
     <string name="home_canvas">Canvas</string>
     <string name="home_note">Notitie</string>
+    <string name="home_upload">Uploaden</string>
+    <string name="home_upload_could_not_read">Kon die bestanden niet lezen.</string>
+    <string name="home_upload_attachments_title">Bijlagen toevoegen?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">Je bestanden verwijzen naar %1$d bijlage. Kies de map waarin die staat om hem toe te voegen.</item>
+        <item quantity="other">Je bestanden verwijzen naar %1$d bijlagen. Kies de map waarin ze staan om ze toe te voegen.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Gekoppelde notities importeren?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">Je bestanden verwijzen naar %1$d andere notitie. Ook importeren?</item>
+        <item quantity="other">Je bestanden verwijzen naar %1$d andere notities. Ook importeren?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">Je bestanden verwijzen naar %1$d andere notitie. Kies de map waarin die staat om hem ook te importeren.</item>
+        <item quantity="other">Je bestanden verwijzen naar %1$d andere notities. Kies de map waarin ze staan om ze ook te importeren.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Ook %1$d gekoppelde notitie importeren</item>
+        <item quantity="other">Ook %1$d gekoppelde notities importeren</item>
+    </plurals>
+    <string name="home_upload_import_all">Alles importeren</string>
+    <string name="home_upload_choose">Kiezen</string>
+    <string name="home_upload_skip">Overslaan</string>
     <string name="home_empty_note">Lege notitie...</string>
     <string name="home_favorite">Favoriet</string>
     <string name="home_duplicate">Dupliceren</string>

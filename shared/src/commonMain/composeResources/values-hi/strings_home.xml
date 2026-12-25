@@ -41,6 +41,29 @@
     <string name="home_in_parent">%1$s में</string>
     <string name="home_canvas">कैनवास</string>
     <string name="home_note">नोट</string>
+    <string name="home_upload">अपलोड करें</string>
+    <string name="home_upload_could_not_read">वे फ़ाइलें पढ़ी नहीं जा सकीं।</string>
+    <string name="home_upload_attachments_title">अटैचमेंट जोड़ें?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">आपकी फ़ाइलों में %1$d अटैचमेंट का लिंक है। उसे जोड़ने के लिए उसका फ़ोल्डर चुनें।</item>
+        <item quantity="other">आपकी फ़ाइलों में %1$d अटैचमेंट के लिंक हैं। उन्हें जोड़ने के लिए उनका फ़ोल्डर चुनें।</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">लिंक किए गए नोट इंपोर्ट करें?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">आपकी फ़ाइलों में %1$d और नोट का लिंक है। उसे भी इंपोर्ट करें?</item>
+        <item quantity="other">आपकी फ़ाइलों में %1$d और नोट के लिंक हैं। उन्हें भी इंपोर्ट करें?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">आपकी फ़ाइलों में %1$d और नोट का लिंक है। उसे भी इंपोर्ट करने के लिए उसका फ़ोल्डर चुनें।</item>
+        <item quantity="other">आपकी फ़ाइलों में %1$d और नोट के लिंक हैं। उन्हें भी इंपोर्ट करने के लिए उनका फ़ोल्डर चुनें।</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">%1$d लिंक किया गया नोट भी इंपोर्ट करें</item>
+        <item quantity="other">%1$d लिंक किए गए नोट भी इंपोर्ट करें</item>
+    </plurals>
+    <string name="home_upload_import_all">सभी इंपोर्ट करें</string>
+    <string name="home_upload_choose">चुनें</string>
+    <string name="home_upload_skip">छोड़ें</string>
     <string name="home_empty_note">खाली नोट...</string>
     <string name="home_favorite">पसंदीदा</string>
     <string name="home_duplicate">कॉपी बनाएँ</string>

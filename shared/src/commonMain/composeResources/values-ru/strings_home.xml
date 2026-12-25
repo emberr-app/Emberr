@@ -41,6 +41,37 @@
     <string name="home_in_parent">в «%1$s»</string>
     <string name="home_canvas">Холст</string>
     <string name="home_note">Заметка</string>
+    <string name="home_upload">Загрузить</string>
+    <string name="home_upload_could_not_read">Не удалось прочитать эти файлы.</string>
+    <string name="home_upload_attachments_title">Добавить вложения?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">В ваших файлах есть ссылки на %1$d вложение. Чтобы добавить его, выберите папку, где оно хранится.</item>
+        <item quantity="few">В ваших файлах есть ссылки на %1$d вложения. Чтобы добавить их, выберите папку, где они хранятся.</item>
+        <item quantity="many">В ваших файлах есть ссылки на %1$d вложений. Чтобы добавить их, выберите папку, где они хранятся.</item>
+        <item quantity="other">В ваших файлах есть ссылки на %1$d вложения. Чтобы добавить их, выберите папку, где они хранятся.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Импортировать связанные заметки?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">В ваших файлах есть ссылки на %1$d другую заметку. Импортировать и её?</item>
+        <item quantity="few">В ваших файлах есть ссылки на %1$d другие заметки. Импортировать и их?</item>
+        <item quantity="many">В ваших файлах есть ссылки на %1$d других заметок. Импортировать и их?</item>
+        <item quantity="other">В ваших файлах есть ссылки на %1$d другой заметки. Импортировать и их?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">В ваших файлах есть ссылки на %1$d другую заметку. Чтобы импортировать и её, выберите папку, где она хранится.</item>
+        <item quantity="few">В ваших файлах есть ссылки на %1$d другие заметки. Чтобы импортировать и их, выберите папку, где они хранятся.</item>
+        <item quantity="many">В ваших файлах есть ссылки на %1$d других заметок. Чтобы импортировать и их, выберите папку, где они хранятся.</item>
+        <item quantity="other">В ваших файлах есть ссылки на %1$d другой заметки. Чтобы импортировать и их, выберите папку, где они хранятся.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Импортировать также %1$d связанную заметку</item>
+        <item quantity="few">Импортировать также %1$d связанные заметки</item>
+        <item quantity="many">Импортировать также %1$d связанных заметок</item>
+        <item quantity="other">Импортировать также %1$d связанной заметки</item>
+    </plurals>
+    <string name="home_upload_import_all">Импортировать все</string>
+    <string name="home_upload_choose">Выбрать</string>
+    <string name="home_upload_skip">Пропустить</string>
     <string name="home_empty_note">Пустая заметка...</string>
     <string name="home_favorite">Избранное</string>
     <string name="home_duplicate">Дублировать</string>

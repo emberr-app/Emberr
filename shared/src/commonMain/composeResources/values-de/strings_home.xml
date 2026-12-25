@@ -41,6 +41,29 @@
     <string name="home_in_parent">in %1$s</string>
     <string name="home_canvas">Leinwand</string>
     <string name="home_note">Notiz</string>
+    <string name="home_upload">Hochladen</string>
+    <string name="home_upload_could_not_read">Diese Dateien konnten nicht gelesen werden.</string>
+    <string name="home_upload_attachments_title">Anhänge hinzufügen?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">Dein Upload verweist auf %1$d Anhang. Wähle den Ordner, in dem er liegt, um ihn hinzuzufügen.</item>
+        <item quantity="other">Dein Upload verweist auf %1$d Anhänge. Wähle den Ordner, in dem sie liegen, um sie hinzuzufügen.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Verknüpfte Notizen importieren?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">Dein Upload verweist auf %1$d weitere Notiz. Auch importieren?</item>
+        <item quantity="other">Dein Upload verweist auf %1$d weitere Notizen. Auch importieren?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">Dein Upload verweist auf %1$d weitere Notiz. Wähle ihren Ordner, um sie auch zu importieren.</item>
+        <item quantity="other">Dein Upload verweist auf %1$d weitere Notizen. Wähle ihren Ordner, um sie auch zu importieren.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Auch %1$d verknüpfte Notiz importieren</item>
+        <item quantity="other">Auch %1$d verknüpfte Notizen importieren</item>
+    </plurals>
+    <string name="home_upload_import_all">Alle importieren</string>
+    <string name="home_upload_choose">Wählen</string>
+    <string name="home_upload_skip">Überspringen</string>
     <string name="home_empty_note">Leere Notiz...</string>
     <string name="home_favorite">Favorit</string>
     <string name="home_duplicate">Duplizieren</string>
