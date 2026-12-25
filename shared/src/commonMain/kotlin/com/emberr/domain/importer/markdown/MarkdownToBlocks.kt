@@ -519,7 +519,7 @@ private class MarkdownBlockBuilder(
     }
 
     private fun cellTextOf(cell: ASTNode): StyledText {
-        val parts = MarkdownInlineConverter(document, linkResolver, inlineTags, keepsMediaAsText = true).convert(cell.children.ifEmpty { listOf(cell) })
+        val parts = MarkdownInlineConverter(document, linkResolver, inlineTags, keepsLinksAsText = true).convert(cell.children.ifEmpty { listOf(cell) })
         return (parts.singleOrNull() as? InlinePart.Words)?.styledText ?: StyledText.EMPTY
     }
 

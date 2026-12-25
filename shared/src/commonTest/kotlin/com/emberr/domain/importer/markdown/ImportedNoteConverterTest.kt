@@ -1,3 +1,4 @@
+// Checks that Markdown and text files become the right blocks, links and formatting.
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.importer.ImportLinkResolver
@@ -407,6 +408,20 @@ class ImportedNoteConverterTest {
         )
     }
 
+    /** Checks that links to imported notes inside a sentence stay links, while table cells and unknown notes show only the words. */
+    @Test
+    fun linksToImportedNotesInsideASentenceBecomeNoteLinks() {
+        val linkResolver = FakeLinkResolver(noteIdsByTarget = mapOf("Project A" to "note-a", "Meetings.md" to "note-m"))
+
+        val blocks = blocksOf(
+            "See [[Project A|the project]], [notes](Meetings.md) and [[Deleted]] today\n\n| Link |\n| --- |\n| [[Project A]] |",
+            linkResolver
+        )
+
+        assertEquals("See [the project](emberr://note/note-a), [notes](emberr://note/note-m) and Deleted today", (blocks[0] as TextBlock).text)
+        assertEquals(listOf(listOf("Link"), listOf("Project A")), (blocks[1] as TableBlock).rows)
+    }
+
     @Test
     fun aListItemThatIsOnlyALinkToAnImportedNoteBecomesALinkedNote() {
         val linkResolver = FakeLinkResolver(
@@ -419,8 +434,8 @@ class ImportedNoteConverterTest {
                 LinkedNoteBlock(id = "", linkedNoteId = "note-b", updatedAt = NOW),
                 LinkedNoteBlock(id = "", linkedNoteId = "note-m", indentationLevel = 1, updatedAt = NOW),
                 BulletedListBlock(id = "", text = "Deleted note", updatedAt = NOW),
-                BulletedListBlock(id = "", text = "Some idea, see Project A", updatedAt = NOW),
-                CheckboxBlock(id = "", text = "Project A", updatedAt = NOW)
+                BulletedListBlock(id = "", text = "Some idea, see [Project A](emberr://note/note-a)", updatedAt = NOW),
+                CheckboxBlock(id = "", text = "[Project A](emberr://note/note-a)", updatedAt = NOW)
             ),
             blocksOf(
                 "- [[Project A]]\n- [[Project B|B (paused)]]\n    - [Meetings](Meetings.md)\n- [[Deleted note]]\n" +
