@@ -54,6 +54,8 @@ import com.emberr.domain.importer.DesktopImportFileReader
 import com.emberr.domain.importer.ImportFileReader
 import com.emberr.domain.importer.ics.CalendarFileReader
 import com.emberr.domain.importer.ics.DesktopCalendarFileReader
+import com.emberr.domain.importer.linked.DesktopNearbyFileReader
+import com.emberr.domain.importer.linked.NearbyFileReader
 import com.emberr.domain.util.media.DesktopMediaStorageHelper
 import com.emberr.domain.util.voice.DesktopVoiceRecognizer
 import com.emberr.domain.util.media.ImageDownloader
@@ -144,6 +146,7 @@ val desktopModule = module {
     single<ImageDownloader> { DesktopImageDownloader() }
     single<AudioRecorder> { DesktopAudioRecorder() }
     single<ImportFileReader> { DesktopImportFileReader() }
+    single<NearbyFileReader> { DesktopNearbyFileReader() }
     single<CalendarFileReader> { DesktopCalendarFileReader() }
     single<TemplatePlaceholderValuesProvider> {
         val settingsManager = get<SettingsManager>()
