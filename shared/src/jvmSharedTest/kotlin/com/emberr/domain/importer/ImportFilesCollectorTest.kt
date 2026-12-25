@@ -1,3 +1,4 @@
+// Checks how picked files and .zip contents are collected for an import.
 package com.emberr.domain.importer
 
 import kotlinx.coroutines.test.runTest
@@ -48,6 +49,19 @@ class ImportFilesCollectorTest {
         val collector = ImportFilesCollector()
         picked.forEach { file -> collector.addPickedFile(file.name, file) }
         return collector.finish(pickedNames = picked.map { file -> file.name })
+    }
+
+    /** Checks that two picked files with the same name keep their own text, also after .zip contents are left out. */
+    @Test
+    fun pickedFilesWithTheSameNameKeepTheirOwnText() = runTest {
+        val collector = ImportFilesCollector()
+        collector.addPickedFile("Notes.md", looseFile("first.md", "First"))
+        collector.addPickedFile("Notes.md", looseFile("second.md", "Second"))
+
+        collector.finish(pickedNames = listOf("Notes.md", "Notes.md")).withoutZipContents().use { picked ->
+            val textsByPath = picked.files.associate { file -> file.relativePath to file.readBytes().decodeToString() }
+            assertEquals(mapOf("Notes.md" to "First", "Notes (2).md" to "Second"), textsByPath)
+        }
     }
 
     @Test

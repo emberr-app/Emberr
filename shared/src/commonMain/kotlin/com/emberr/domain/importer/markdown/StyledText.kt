@@ -1,3 +1,4 @@
+// Text with formatting read from Markdown, and the builder that cleans it up.
 package com.emberr.domain.importer.markdown
 
 import com.emberr.domain.model.InlineSpan
@@ -6,6 +7,7 @@ import org.intellij.markdown.html.entities.Entities
 private const val ESCAPABLE_CHARACTERS = "!\"#\$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 private val entityPattern = Regex("&(?:#[xX]([0-9a-fA-F]{1,6})|#([0-9]{1,7})|[a-zA-Z][a-zA-Z0-9]{1,31});")
 
+/** The formatting of one character. */
 internal data class CharacterStyle(
     val bold: Boolean = false,
     val italic: Boolean = false,
@@ -18,6 +20,7 @@ internal data class CharacterStyle(
     val hasFormatting: Boolean
         get() = bold || italic || strikeThrough || underline || highlight || textColorName != null
 
+    /** Joins two styles; this one's colors win. */
     fun combinedWith(other: CharacterStyle) = CharacterStyle(
         bold = bold || other.bold,
         italic = italic || other.italic,
@@ -29,6 +32,7 @@ internal data class CharacterStyle(
     )
 }
 
+/** Finished text with its formatting, its tags, and the characters that aren't Markdown markers. */
 internal data class StyledText(
     val text: String,
     val spans: List<InlineSpan>,
@@ -36,8 +40,10 @@ internal data class StyledText(
     val escapedCharacterIndices: Set<Int> = emptySet()
 ) {
 
+    /** Tells whether the character is plain text that must not be read as a marker. */
     fun isEscapedAt(index: Int): Boolean = index in escapedCharacterIndices
 
+    /** Drops characters from the start and moves the formatting along. */
     fun withoutFirstCharacters(count: Int): StyledText = StyledText(
         text = text.drop(count),
         spans = spans.mapNotNull { span ->
@@ -49,6 +55,7 @@ internal data class StyledText(
         escapedCharacterIndices = escapedCharacterIndices.mapNotNullTo(mutableSetOf()) { index -> (index - count).takeIf { it >= 0 } }
     )
 
+    /** Drops the characters in the ranges and moves the formatting along. */
     fun withoutCharacterRanges(ranges: List<IntRange>): StyledText {
         val isRemoved = BooleanArray(text.length)
         ranges.forEach { range -> range.forEach { index -> isRemoved[index] = true } }
@@ -66,6 +73,7 @@ internal data class StyledText(
         )
     }
 
+    /** Drops spaces and line breaks at both ends. */
     fun trimmed(): StyledText {
         val leadingSpaceCount = text.takeWhile { it.isWhitespace() }.length
         val trailingSpaceCount = text.takeLastWhile { it.isWhitespace() }.length
@@ -77,29 +85,37 @@ internal data class StyledText(
     }
 }
 
+/** One character with its formatting; a literal one is never read as a marker. */
 private data class StyledCharacter(val character: Char, val style: CharacterStyle, val isLiteral: Boolean) {
+    /** Tells whether this is the expected Markdown marker. */
     fun isMarker(expected: Char): Boolean = !isLiteral && character == expected
 }
 
+/** Collects styled characters, then cleans them up into finished text. */
 internal class StyledTextBuilder {
 
     private val characters = mutableListOf<StyledCharacter>()
 
+    /** Adds text whose markers are still to be read. */
     fun appendMarkdown(rawText: CharSequence, style: CharacterStyle) {
         rawText.forEach { character -> characters += StyledCharacter(character, style, isLiteral = false) }
     }
 
+    /** Adds text whose characters are never read as markers. */
     fun appendLiteral(text: CharSequence, style: CharacterStyle) {
         text.forEach { character -> characters += StyledCharacter(character, style, isLiteral = true) }
     }
 
-    fun build(): StyledText = finishedStyledTextOf(cleanedCharacters())
+    /** Finishes the text, turning wiki links to known notes into note links. */
+    fun build(noteIdFor: (String) -> String?): StyledText = finishedStyledTextOf(cleanedCharacters(), noteIdFor)
 
-    fun buildAroundAttachmentEmbeds(attachmentPathFor: (String) -> String?): List<InlinePart> {
+    /** Finishes the text, splitting it around embedded attachments and turning wiki links to known notes into note links. */
+    fun buildAroundAttachmentEmbeds(attachmentPathFor: (String) -> String?, noteIdFor: (String) -> String?): List<InlinePart> {
         val cleanedCharacters = cleanedCharacters()
         val parts = mutableListOf<InlinePart>()
+        /** Adds the characters as a text part unless nothing is left of them. */
         fun addWords(pieceCharacters: List<StyledCharacter>) {
-            val styledText = finishedStyledTextOf(pieceCharacters)
+            val styledText = finishedStyledTextOf(pieceCharacters, noteIdFor)
             if (styledText.text.isNotEmpty()) parts += InlinePart.Words(styledText)
         }
 
@@ -121,6 +137,7 @@ internal class StyledTextBuilder {
         return parts
     }
 
+    /** Decodes escapes, removes comments and extra spaces, and applies ==highlights==. */
     private fun cleanedCharacters(): List<StyledCharacter> = characters
         .let(::decodeEscapesAndEntities)
         .let(::removeSpacesAroundLineBreaks)
@@ -128,9 +145,10 @@ internal class StyledTextBuilder {
         .let(::applyDoubleEqualsHighlights)
 }
 
-private fun finishedStyledTextOf(cleanedCharacters: List<StyledCharacter>): StyledText {
+/** Replaces wiki links, trims the text and reads its formatting and tags. */
+private fun finishedStyledTextOf(cleanedCharacters: List<StyledCharacter>, noteIdFor: (String) -> String?): StyledText {
     val finishedCharacters = cleanedCharacters
-        .let(::replaceWikiLinksWithTheirText)
+        .let { characters -> replaceWikiLinks(characters, noteIdFor) }
         .let(::withoutSurroundingWhitespace)
         .let(::withoutTrailingBlockId)
     return StyledText(
@@ -141,14 +159,17 @@ private fun finishedStyledTextOf(cleanedCharacters: List<StyledCharacter>): Styl
     )
 }
 
+/** Decodes backslash escapes and HTML codes such as &amp; in plain text. */
 internal fun decodeMarkdownEscapes(rawText: String): String {
     val characters = rawText.map { character -> StyledCharacter(character, CharacterStyle(), isLiteral = false) }
     return textOf(decodeEscapesAndEntities(characters))
 }
 
+/** Joins the characters without their formatting. */
 private fun textOf(characters: List<StyledCharacter>): String =
     characters.map { it.character }.toCharArray().concatToString()
 
+/** Replaces backslash escapes and HTML codes with the characters they stand for. */
 private fun decodeEscapesAndEntities(characters: List<StyledCharacter>): List<StyledCharacter> {
     val text = textOf(characters)
     val result = mutableListOf<StyledCharacter>()
@@ -179,6 +200,7 @@ private fun decodeEscapesAndEntities(characters: List<StyledCharacter>): List<St
     return result
 }
 
+/** Returns the character an HTML code stands for, or null for an unknown code. */
 private fun decodeEntity(entity: MatchResult): String? {
     val (hexDigits, decimalDigits) = entity.destructured
     val codePoint = when {
@@ -189,6 +211,7 @@ private fun decodeEntity(entity: MatchResult): String? {
     return textOfCodePoint(codePoint)
 }
 
+/** Returns the character with this Unicode number, or null when there is none. */
 private fun textOfCodePoint(codePoint: Int): String? = when {
     codePoint <= 0 || codePoint > 0x10FFFF -> null
     codePoint < 0x10000 -> codePoint.toChar().toString()
@@ -198,8 +221,10 @@ private fun textOfCodePoint(codePoint: Int): String? = when {
     }
 }
 
+/** Tells whether the character is a space within a line. */
 private fun isSpaceOrTab(character: Char): Boolean = character == ' ' || character == '\t'
 
+/** Removes spaces and tabs at the start and end of each line. */
 private fun removeSpacesAroundLineBreaks(characters: List<StyledCharacter>): List<StyledCharacter> {
     val result = mutableListOf<StyledCharacter>()
     for (styledCharacter in characters) {
@@ -215,12 +240,15 @@ private fun removeSpacesAroundLineBreaks(characters: List<StyledCharacter>): Lis
     return result
 }
 
+/** Tells whether the marker stands twice in a row at the index, like == or [[. */
 private fun isDoubleMarkerAt(characters: List<StyledCharacter>, index: Int, marker: Char): Boolean =
     characters.getOrNull(index)?.isMarker(marker) == true && characters.getOrNull(index + 1)?.isMarker(marker) == true
 
+/** Returns where the next double marker starts, or null when there is none. */
 private fun findDoubleMarker(characters: List<StyledCharacter>, startingAt: Int, marker: Char): Int? =
     (startingAt until characters.size - 1).firstOrNull { index -> isDoubleMarkerAt(characters, index, marker) }
 
+/** Highlights the text between == markers and removes the markers. */
 private fun applyDoubleEqualsHighlights(characters: List<StyledCharacter>): List<StyledCharacter> {
     val result = mutableListOf<StyledCharacter>()
     var index = 0
@@ -244,8 +272,10 @@ private fun applyDoubleEqualsHighlights(characters: List<StyledCharacter>): List
     return result
 }
 
+/** The characters inside a wiki link, and the index just after it. */
 private class FoundWikiLink(val inside: List<StyledCharacter>, val endIndex: Int)
 
+/** Returns the wiki link that starts at the index, or null when there is none. */
 private fun wikiLinkAt(characters: List<StyledCharacter>, index: Int): FoundWikiLink? {
     if (!isDoubleMarkerAt(characters, index, '[')) return null
     val closingIndex = findDoubleMarker(characters, startingAt = index + 2, marker = ']') ?: return null
@@ -254,7 +284,8 @@ private fun wikiLinkAt(characters: List<StyledCharacter>, index: Int): FoundWiki
     return FoundWikiLink(inside = inside, endIndex = closingIndex + 2)
 }
 
-private fun replaceWikiLinksWithTheirText(characters: List<StyledCharacter>): List<StyledCharacter> {
+/** Replaces each wiki link with a note link when its note is known, and otherwise with its text. */
+private fun replaceWikiLinks(characters: List<StyledCharacter>, noteIdFor: (String) -> String?): List<StyledCharacter> {
     val result = mutableListOf<StyledCharacter>()
     var index = 0
     while (index < characters.size) {
@@ -262,8 +293,10 @@ private fun replaceWikiLinksWithTheirText(characters: List<StyledCharacter>): Li
         if (wikiLink != null) {
             val isEmbed = result.lastOrNull()?.isMarker('!') == true
             if (isEmbed) result.removeAt(result.lastIndex)
-            val shownText = WikiLink.fromInnerText(textOf(wikiLink.inside), isEmbed).shownText
-            shownText.forEach { character -> result += StyledCharacter(character, wikiLink.inside.first().style, isLiteral = true) }
+            val link = WikiLink.fromInnerText(textOf(wikiLink.inside), isEmbed)
+            val noteId = noteIdFor(link.target)
+            val replacement = if (noteId == null) link.shownText else noteLinkText(link.shownText, noteId)
+            replacement.forEach { character -> result += StyledCharacter(character, wikiLink.inside.first().style, isLiteral = true) }
             index = wikiLink.endIndex
             continue
         }
@@ -273,6 +306,7 @@ private fun replaceWikiLinksWithTheirText(characters: List<StyledCharacter>): Li
     return result
 }
 
+/** Removes Obsidian comments between %% markers. */
 private fun removeInlineComments(characters: List<StyledCharacter>): List<StyledCharacter> {
     val result = mutableListOf<StyledCharacter>()
     var index = 0
@@ -291,11 +325,14 @@ private fun removeInlineComments(characters: List<StyledCharacter>): List<Styled
     return result
 }
 
+/** Drops spaces and line breaks at both ends. */
 private fun withoutSurroundingWhitespace(characters: List<StyledCharacter>): List<StyledCharacter> =
     characters.dropWhile { it.character.isWhitespace() }.dropLastWhile { it.character.isWhitespace() }
 
+/** Tells whether the character can be part of an Obsidian block id. */
 private fun isBlockIdCharacter(character: Char): Boolean = character.isLetterOrDigit() || character == '-'
 
+/** Drops an Obsidian block id like ^abc123 at the end. */
 private fun withoutTrailingBlockId(characters: List<StyledCharacter>): List<StyledCharacter> {
     var blockIdStart = characters.size
     while (blockIdStart > 0 && isBlockIdCharacter(characters[blockIdStart - 1].character)) blockIdStart--
@@ -307,9 +344,11 @@ private fun withoutTrailingBlockId(characters: List<StyledCharacter>): List<Styl
     return if (hasBlockId) withoutSurroundingWhitespace(characters.subList(0, caretIndex)) else characters
 }
 
+/** Tells whether the character can be part of a tag. */
 private fun isTagCharacter(character: Char): Boolean =
     character.isLetterOrDigit() || character == '_' || character == '-' || character == '/'
 
+/** Returns the #tags in the text; a tag of digits alone doesn't count. */
 private fun tagsIn(characters: List<StyledCharacter>): List<String> {
     val tags = mutableListOf<String>()
     var index = 0
@@ -328,6 +367,7 @@ private fun tagsIn(characters: List<StyledCharacter>): List<String> {
     return tags
 }
 
+/** Joins neighbouring characters of the same style into formatting spans. */
 private fun spansOf(characters: List<StyledCharacter>): List<InlineSpan> {
     val spans = mutableListOf<InlineSpan>()
     var runStart = 0

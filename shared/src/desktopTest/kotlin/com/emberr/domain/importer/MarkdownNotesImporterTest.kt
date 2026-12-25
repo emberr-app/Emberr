@@ -1,3 +1,4 @@
+// Checks that imported files become the right notes, folders, canvases and attachments.
 package com.emberr.domain.importer
 
 import androidx.room.Room
@@ -285,6 +286,28 @@ class MarkdownNotesImporterTest {
         assertEquals(listOf("media_1.png", "media_2.pdf"), mediaStorage.savedFileNames)
         assertEquals("png bytes", mediaStorage.savedTextsByFileName["media_1.png"])
         assertEquals(emptyList(), mediaStorage.fileNamesSavedFromBytes)
+    }
+
+    /** Checks that uploaded notes all land in the target folder without subfolders, even one linked by its file name. */
+    @Test
+    fun uploadedFilesAllLandInTheTargetFolderAsNotes() = runTest {
+        val picked = pickedFiles(
+            "Trip.md" to "[Packing.md](Lists/Packing.md)",
+            "Lists/Packing.md" to "Socks",
+            "Board.canvas" to "{}"
+        )
+
+        importer(backgroundScope).importFiles(
+            picked.withFilesInOneFolder(picked.files),
+            spaceId = IMPORT_SPACE_ID,
+            targetFolderId = "target_folder"
+        )
+
+        assertEquals(emptyList(), appDatabase.folderDao().getAllFolders(IMPORT_SPACE_ID).first())
+        assertEquals(
+            mapOf("Trip" to "target_folder", "Packing" to "target_folder", "Board" to "target_folder"),
+            importedNotes().associate { it.title to it.folderId }
+        )
     }
 
     @Test
