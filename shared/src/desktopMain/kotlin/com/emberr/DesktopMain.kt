@@ -1,7 +1,6 @@
 // Starts the desktop app: the main window, sticky note windows, the tray and the startup work.
 package com.emberr
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,11 +31,11 @@ import com.emberr.core.desktop.DesktopAppStorage
 import com.emberr.core.desktop.DesktopSingleInstance
 import com.emberr.core.desktop.UiThreadStallWatchdog
 import com.emberr.core.desktop.eraseAppDataIfRequested
+import com.emberr.core.desktop.filesToOpenFrom
 import com.emberr.core.security.secrets.DesktopSecretStore
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.prefs.SyncConstants
 import com.emberr.data.local.room.entity.NoteKind
-import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.calendar.upgradeOldCalendarData
 import com.emberr.di.desktopModule
@@ -50,18 +49,16 @@ import com.emberr.domain.cloud.account.CloudAccountStorage
 import com.emberr.domain.selfhost.sync.SelfHostSyncLog
 import com.emberr.domain.selfhost.sync.SelfHostSyncScheduler
 import com.emberr.domain.cloud.sync.CloudSyncScheduler
+import com.emberr.domain.textfile.defaultapp.addEmberrToWindowsOpenWithList
 import com.emberr.domain.update.AppUpdateController
 import com.emberr.domain.update.StagedUpdateStartResult
 import com.emberr.domain.update.detectStagedUpdateInstallation
 import com.emberr.presentation.desktop.SmoothShrinkImageDecoder
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDebugBuild
+import com.emberr.domain.util.system.isWindowsDesktop
 import com.emberr.domain.util.system.StartupLog
 import com.emberr.domain.util.system.timeStartupStep
-import com.emberr.domain.util.time.desktopSystemUsesTwentyFourHourClock
-import com.emberr.domain.util.time.timeFormatPreferenceNamed
-import com.emberr.domain.util.time.desktopSystemFirstDayOfWeek
-import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import com.emberr.presentation.EmberrApp
 import com.emberr.presentation.LocalImagePicker
 import com.emberr.presentation.settings.privacy.PlainTextSecretWarningDialog
@@ -77,22 +74,17 @@ import com.emberr.presentation.desktop.update.AppUpdatePromptDialog
 import com.emberr.presentation.desktop.update.SelfHostUpdateRequiredPrompt
 import com.emberr.presentation.desktop.window.CustomWindowFrameSupport
 import com.emberr.presentation.desktop.window.DesktopAppRelauncher
+import com.emberr.presentation.desktop.window.DesktopWindowTheme
 import com.emberr.presentation.desktop.window.EmberrWindowFrame
-import com.emberr.presentation.desktop.window.FollowLiveDisplayScale
 import com.emberr.presentation.desktop.window.handleInterfaceScaleShortcut
-import com.emberr.presentation.desktop.window.MatchWindowsTitleBarToAppTheme
 import com.emberr.presentation.desktop.window.raiseWindowToFront
 import com.emberr.presentation.desktop.window.WindowFrameSize
 import com.emberr.presentation.home.note.NoteScreen
+import com.emberr.presentation.markdownfile.window.OpenTextFiles
+import com.emberr.presentation.markdownfile.window.TextFileWindow
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.StickyNoteWindowBus
 import com.emberr.domain.sync.LanSyncServerController
-import com.emberr.domain.theme.resolveLinuxSystemIsDark
-import com.emberr.ui.theme.FontSizePreference
-import com.emberr.ui.theme.FontStylePreference
-import com.emberr.ui.theme.ThemePreference
-import com.emberr.ui.theme.collectColorThemeSettings
-import com.emberr.ui.theme.EmberrTheme
 import com.emberr.domain.util.export.handleExportBackup
 import com.emberr.domain.util.export.handleExportMarkdown
 import com.emberr.domain.util.export.handleExportMarkdownVault
@@ -121,6 +113,7 @@ import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
 import java.awt.Frame
+import java.nio.file.Path
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.time.Duration.Companion.milliseconds
@@ -146,11 +139,17 @@ private const val MILLIS_TO_WAIT_BEFORE_SECRET_STORE_AND_LAN_SYNC = 2_000L
 private const val MILLIS_TO_WAIT_BEFORE_FIRST_SELF_HOST_SYNC = 5_000L
 private const val MILLIS_TO_WAIT_BEFORE_UPDATE_CHECK = 30_000L
 
-fun main() {
-    if (!DesktopSingleInstance.claimOwnershipOrWakeRunningApp()) return
+/** Starts the desktop app, or passes the files to open to the one that is already running and wakes it. */
+fun main(arguments: Array<String>) {
+    val filesToOpen = filesToOpenFrom(arguments)
+    if (!DesktopSingleInstance.claimOwnershipOrWakeRunningApp(filesToOpen)) return
 
     val stagedUpdateInstallation = detectStagedUpdateInstallation()
-    val stagedUpdateStartResult = stagedUpdateInstallation?.installNewerStagedUpdateInsteadOfStarting(appVersionName)
+    val stagedUpdateStartResult = if (filesToOpen.isEmpty()) {
+        stagedUpdateInstallation?.installNewerStagedUpdateInsteadOfStarting(appVersionName)
+    } else {
+        null
+    }
     if (stagedUpdateStartResult == StagedUpdateStartResult.InstallerStarted) {
         DesktopSingleInstance.releaseOwnership()
         return
@@ -162,10 +161,13 @@ fun main() {
 
     runEmberrDesktopApp(
         stagedUpdateCouldNotStart = stagedUpdateStartResult == StagedUpdateStartResult.InstallerCouldNotStart,
-        appDataFolderStartsEmpty = appDataFolderStartsEmpty
+        appDataFolderStartsEmpty = appDataFolderStartsEmpty,
+        launchArguments = arguments.toList(),
+        filesToOpen = filesToOpen
     )
 }
 
+/** Clears sign-ins and keys that stayed in the system's password store after an earlier install was removed. */
 private suspend fun forgetSecretsLeftByAnEarlierInstall(koin: Koin) {
     runCatching { koin.get<SettingsManager>().clearSyncPairing() }
     runCatching { koin.get<SecureSyncKeyStorage>().clearAll() }
@@ -173,7 +175,13 @@ private suspend fun forgetSecretsLeftByAnEarlierInstall(koin: Koin) {
     runCatching { koin.get<CloudAccountStorage>().clearAll() }
 }
 
-private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolderStartsEmpty: Boolean) = application {
+/** Runs the app's windows, tray and background work; when it starts with files, only their windows open. */
+private fun runEmberrDesktopApp(
+    stagedUpdateCouldNotStart: Boolean,
+    appDataFolderStartsEmpty: Boolean,
+    launchArguments: List<String>,
+    filesToOpen: List<Path>
+) = application {
 
     remember {
         StartupLog.step(
@@ -193,6 +201,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
 
     var isBackgroundStartupAllowed by remember { mutableStateOf(false) }
 
+    // Starts the background work after a while even when no main window was drawn.
     LaunchedEffect(Unit) {
         delay(MILLIS_TO_WAIT_FOR_FIRST_FRAME_BEFORE_STARTING_ANYWAY)
         if (!isBackgroundStartupAllowed) StartupLog.step("No first frame after 4 s, starting background work anyway")
@@ -213,6 +222,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             .build()
     }
 
+    // Prepares spaces, daily notes and birthdays off the main thread.
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             timeStartupStep("Space preparation") {
@@ -231,12 +241,14 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         }
     }
 
+    // Schedules reminders, and schedules the next ones each time some were shown.
     LaunchedEffect(isBackgroundStartupAllowed) {
         if (!isBackgroundStartupAllowed) return@LaunchedEffect
         val reminderRescheduler = GlobalContext.get().get<ReminderRescheduler>()
         timeStartupStep("Reminder rescheduling") {
             withContext(Dispatchers.IO) { reminderRescheduler.rescheduleUpcomingReminders() }
         }
+        // Turns calendar data from older versions into events.
         GlobalContext.get().get<CoroutineScope>(named("AppScope")).launch {
             upgradeOldCalendarData(
                 taskToEventConverter = GlobalContext.get().get<com.emberr.domain.calendar.TaskToEventConverter>(),
@@ -252,6 +264,13 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         }
     }
 
+    // Lets Windows offer Emberr for .md and .txt files.
+    LaunchedEffect(isBackgroundStartupAllowed) {
+        if (!isBackgroundStartupAllowed || !isWindowsDesktop) return@LaunchedEffect
+        withContext(Dispatchers.IO) { addEmberrToWindowsOpenWithList() }
+    }
+
+    // Opens the password store and starts syncing with devices nearby.
     LaunchedEffect(isBackgroundStartupAllowed) {
         if (!isBackgroundStartupAllowed) return@LaunchedEffect
         delay(MILLIS_TO_WAIT_BEFORE_SECRET_STORE_AND_LAN_SYNC)
@@ -268,6 +287,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         }
     }
 
+    // Starts the self-hosted and cloud sync schedules.
     LaunchedEffect(isBackgroundStartupAllowed) {
         if (!isBackgroundStartupAllowed) return@LaunchedEffect
         delay(MILLIS_TO_WAIT_BEFORE_FIRST_SELF_HOST_SYNC)
@@ -298,6 +318,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         }
     }
 
+    // Looks for an app update, or reports that the last one could not be installed.
     LaunchedEffect(isBackgroundStartupAllowed) {
         if (!isBackgroundStartupAllowed) return@LaunchedEffect
         if (stagedUpdateCouldNotStart) {
@@ -312,6 +333,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         }
     }
 
+    // Deletes leftover media files once cleanup requests stop coming in.
     @OptIn(FlowPreview::class)
     LaunchedEffect(isBackgroundStartupAllowed) {
         if (!isBackgroundStartupAllowed) return@LaunchedEffect
@@ -325,7 +347,15 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             }
     }
 
-    var isMainWindowOpen by remember { mutableStateOf(true) }
+    val applicationScope = rememberCoroutineScope()
+    val openTextFiles = remember { OpenTextFiles(applicationScope).apply { filesToOpen.forEach { file -> open(file) } } }
+    var quitsWithLastTextFile by remember { mutableStateOf(filesToOpen.isNotEmpty()) }
+    val quitAfterSaving: () -> Unit = {
+        // Quits once every open text file is saved, or stays open when one can't be.
+        applicationScope.launch { if (openTextFiles.saveAll()) exitApplication() }
+    }
+
+    var isMainWindowOpen by remember { mutableStateOf(filesToOpen.isEmpty()) }
     val mainWindowState = rememberWindowState(width = 1200.dp, height = 800.dp)
 
     val showMainWindow = {
@@ -334,16 +364,24 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             UiThreadStallWatchdog.watchForTheNextFewMinutes()
         }
         isMainWindowOpen = true
+        quitsWithLastTextFile = false
         mainWindowState.isMinimized = false
     }
     val isMainWindowOnScreen = isMainWindowOpen && !mainWindowState.isMinimized
 
+    // Opens the main window when a reminder is clicked.
     LaunchedEffect(Unit) {
         ReminderClickBus.pendingReminderId.filterNotNull().collect { showMainWindow() }
     }
 
+    // Opens the main window when Emberr is started a second time.
     LaunchedEffect(Unit) {
         DesktopSingleInstance.showWindowRequests.collect { showMainWindow() }
+    }
+
+    // Opens the files that are opened with Emberr while it runs.
+    LaunchedEffect(Unit) {
+        DesktopSingleInstance.fileOpenRequests.collect { files -> files.forEach { file -> openTextFiles.open(file) } }
     }
 
     if (isBackgroundStartupAllowed) {
@@ -357,17 +395,22 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         actions = listOf(
             TrayMenuAction(stringResource(Res.string.desktop_tray_open_emberr)) { showMainWindow() },
             TrayMenuAction(stringResource(Res.string.desktop_tray_close_window)) { isMainWindowOpen = false },
-            TrayMenuAction(stringResource(Res.string.desktop_tray_quit)) { exitApplication() }
+            TrayMenuAction(stringResource(Res.string.desktop_tray_quit)) { quitAfterSaving() }
         )
     )
     }
     }
 
+    // Saves everything and starts the app again, unless an open text file can't be saved.
     LaunchedEffect(DesktopRestartBus.isRestartRequested) {
         if (!DesktopRestartBus.isRestartRequested) return@LaunchedEffect
+        if (!openTextFiles.saveAll()) {
+            DesktopRestartBus.cancelRestart()
+            return@LaunchedEffect
+        }
         withContext(NonCancellable) { ActiveEditorRegistry.flushAllPending() }
         DesktopSingleInstance.releaseOwnership()
-        DesktopAppRelauncher.startNewInstance()
+        DesktopAppRelauncher.startNewInstance(argumentsToLeaveOut = launchArguments)
         exitApplication()
     }
 
@@ -409,6 +452,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
         val backupOnlyOnAndroidMessage = stringInAppLanguage(Res.string.desktop_backup_only_on_android_message)
         val backupOnlyOnAndroidTitle = stringInAppLanguage(Res.string.desktop_backup_only_on_android_title)
 
+        // Lets the background work start once the window is drawn.
         LaunchedEffect(Unit) {
             withFrameNanos { }
             StartupLog.step("First frame of the main window drawn")
@@ -417,6 +461,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
 
         SlowFrameReporter.ReportSlowFramesDuringInput()
 
+        // Brings the window to the front when a reminder is clicked.
         LaunchedEffect(Unit) {
             ReminderClickBus.pendingReminderId.filterNotNull().collect {
                 currentWindow.toFront()
@@ -424,75 +469,14 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
             }
         }
 
+        // Brings the window to the front when Emberr is started a second time.
         LaunchedEffect(Unit) {
             DesktopSingleInstance.showWindowRequests.collect {
                 raiseWindowToFront(currentWindow)
             }
         }
 
-        val settingsManager = remember { GlobalContext.get().get<SettingsManager>() }
-        val fontSizePreferenceName by settingsManager.fontSizePreferenceFlow.collectAsState(
-            initial = SyncConstants.DEFAULT_FONT_SIZE_PREFERENCE
-        )
-        val fontSizePreference = runCatching { FontSizePreference.valueOf(fontSizePreferenceName) }
-            .getOrDefault(FontSizePreference.DEFAULT)
-
-        val fontStylePreferenceName by settingsManager.fontStylePreferenceFlow.collectAsState(
-            initial = SyncConstants.DEFAULT_FONT_STYLE_PREFERENCE
-        )
-        val fontStylePreference = runCatching { FontStylePreference.valueOf(fontStylePreferenceName) }
-            .getOrDefault(FontStylePreference.POPPINS)
-
-        val timeFormatPreferenceName by settingsManager.timeFormatPreferenceFlow.collectAsState(
-            initial = settingsManager.getTimeFormatPreference()
-        )
-        val usesTwentyFourHourClock = timeFormatPreferenceNamed(timeFormatPreferenceName)
-            .usesTwentyFourHourClock(desktopSystemUsesTwentyFourHourClock())
-
-        val firstDayOfWeekPreferenceName by settingsManager.firstDayOfWeekPreferenceFlow.collectAsState(
-            initial = settingsManager.getFirstDayOfWeekPreference()
-        )
-        val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
-            .firstDayOfWeek(desktopSystemFirstDayOfWeek())
-
-        val automaticLinksEnabled by settingsManager.automaticLinksEnabledFlow.collectAsState(
-            initial = settingsManager.isAutomaticLinksEnabled()
-        )
-        val pluginSettingsRepository = remember { GlobalContext.get().get<PluginSettingsRepository>() }
-        val enabledPlugins by pluginSettingsRepository.enabledPlugins.collectAsState()
-
-        val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
-            initial = SyncConstants.DEFAULT_THEME_PREFERENCE
-        )
-        val themePreference = runCatching { ThemePreference.valueOf(themePreferenceName) }
-            .getOrDefault(ThemePreference.SYSTEM)
-        val linuxSystemIsDark = remember { resolveLinuxSystemIsDark() }
-        val systemIsDark = isSystemInDarkTheme()
-        val darkTheme = when (themePreference) {
-            ThemePreference.LIGHT -> false
-            ThemePreference.DARK -> true
-            ThemePreference.SYSTEM -> linuxSystemIsDark ?: systemIsDark
-        }
-
-        val colorThemeSettings = settingsManager.collectColorThemeSettings()
-        val interfaceScalePercent by settingsManager.interfaceScalePercentFlow.collectAsState(
-            initial = settingsManager.getInterfaceScalePercent()
-        )
-
-        FollowLiveDisplayScale(mainWindowState) {
-        EmberrTheme(
-            darkTheme = darkTheme,
-            fontSizePreference = fontSizePreference,
-            fontStylePreference = fontStylePreference,
-            colorThemeSettings = colorThemeSettings,
-            usesTwentyFourHourClock = usesTwentyFourHourClock,
-            firstDayOfWeek = firstDayOfWeek,
-            automaticLinksEnabled = automaticLinksEnabled,
-            enabledPlugins = enabledPlugins,
-            interfaceScalePercent = interfaceScalePercent
-        ) {
-            MatchWindowsTitleBarToAppTheme(currentWindow)
-
+        DesktopWindowTheme(currentWindow, mainWindowState) {
             EmberrWindowFrame(
                 windowState = mainWindowState,
                 isEnabled = useCustomWindowFrame,
@@ -537,6 +521,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                                 }
                             } catch (e: Exception) {
                                 e.printStackTrace()
+                                // Tells why the file could not be opened.
                                 openFileErrorScope.launch {
                                     val failedMessage = getString(Res.string.desktop_open_file_failed, e.message.toString())
                                     val errorTitle = getString(Res.string.desktop_error)
@@ -582,8 +567,22 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 DesktopToastHost()
             }
         }
-        }
     }
+    }
+
+    openTextFiles.files.forEach { openFile ->
+        key(openFile) {
+            TextFileWindow(
+                openFile = openFile,
+                hasCustomFrame = useCustomWindowFrame,
+                autoHidesTitleBar = autoHideTitleBar,
+                onOpenFile = { file -> openTextFiles.open(file.toPath()) },
+                onClose = {
+                    openTextFiles.close(openFile)
+                    if (openTextFiles.files.isEmpty() && quitsWithLastTextFile) exitApplication()
+                }
+            )
+        }
     }
 
     StickyNoteWindowBus.openNoteIds.forEach { stickyNoteId ->
@@ -600,55 +599,6 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 onPreviewKeyEvent = { event -> handleInterfaceScaleShortcut(event, mainSettingsManager) }
             ) {
                 key(appliedAppLanguageTag) {
-                val settingsManager = remember { GlobalContext.get().get<SettingsManager>() }
-                val fontSizePreferenceName by settingsManager.fontSizePreferenceFlow.collectAsState(
-                    initial = SyncConstants.DEFAULT_FONT_SIZE_PREFERENCE
-                )
-                val fontSizePreference = runCatching { FontSizePreference.valueOf(fontSizePreferenceName) }
-                    .getOrDefault(FontSizePreference.DEFAULT)
-
-                val fontStylePreferenceName by settingsManager.fontStylePreferenceFlow.collectAsState(
-                    initial = SyncConstants.DEFAULT_FONT_STYLE_PREFERENCE
-                )
-                val fontStylePreference = runCatching { FontStylePreference.valueOf(fontStylePreferenceName) }
-                    .getOrDefault(FontStylePreference.POPPINS)
-
-                val timeFormatPreferenceName by settingsManager.timeFormatPreferenceFlow.collectAsState(
-                    initial = settingsManager.getTimeFormatPreference()
-                )
-                val usesTwentyFourHourClock = timeFormatPreferenceNamed(timeFormatPreferenceName)
-                    .usesTwentyFourHourClock(desktopSystemUsesTwentyFourHourClock())
-
-                val firstDayOfWeekPreferenceName by settingsManager.firstDayOfWeekPreferenceFlow.collectAsState(
-                    initial = settingsManager.getFirstDayOfWeekPreference()
-                )
-                val firstDayOfWeek = firstDayOfWeekPreferenceNamed(firstDayOfWeekPreferenceName)
-                    .firstDayOfWeek(desktopSystemFirstDayOfWeek())
-
-                val automaticLinksEnabled by settingsManager.automaticLinksEnabledFlow.collectAsState(
-                    initial = settingsManager.isAutomaticLinksEnabled()
-                )
-                val pluginSettingsRepository = remember { GlobalContext.get().get<PluginSettingsRepository>() }
-                val enabledPlugins by pluginSettingsRepository.enabledPlugins.collectAsState()
-
-                val themePreferenceName by settingsManager.themePreferenceFlow.collectAsState(
-                    initial = SyncConstants.DEFAULT_THEME_PREFERENCE
-                )
-                val themePreference = runCatching { ThemePreference.valueOf(themePreferenceName) }
-                    .getOrDefault(ThemePreference.SYSTEM)
-                val linuxSystemIsDark = remember { resolveLinuxSystemIsDark() }
-                val systemIsDark = isSystemInDarkTheme()
-                val darkTheme = when (themePreference) {
-                    ThemePreference.LIGHT -> false
-                    ThemePreference.DARK -> true
-                    ThemePreference.SYSTEM -> linuxSystemIsDark ?: systemIsDark
-                }
-
-                val colorThemeSettings = settingsManager.collectColorThemeSettings()
-                val interfaceScalePercent by settingsManager.interfaceScalePercentFlow.collectAsState(
-                    initial = settingsManager.getInterfaceScalePercent()
-                )
-
                 val stickyWindow = this.window as Frame
                 val selectImageTitle = stringResource(Res.string.desktop_select_image)
                 val selectDocumentTitle = stringResource(Res.string.desktop_select_document)
@@ -656,20 +606,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                 val fileNotFoundTitle = stringResource(Res.string.desktop_file_not_found_title)
                 val openFileErrorScope = rememberCoroutineScope()
 
-                FollowLiveDisplayScale(stickyNoteWindowState) {
-                EmberrTheme(
-                    darkTheme = darkTheme,
-                    fontSizePreference = fontSizePreference,
-                    fontStylePreference = fontStylePreference,
-                    colorThemeSettings = colorThemeSettings,
-                    usesTwentyFourHourClock = usesTwentyFourHourClock,
-                    firstDayOfWeek = firstDayOfWeek,
-                    automaticLinksEnabled = automaticLinksEnabled,
-                    enabledPlugins = enabledPlugins,
-                    interfaceScalePercent = interfaceScalePercent
-                ) {
-                    MatchWindowsTitleBarToAppTheme(stickyWindow)
-
+                DesktopWindowTheme(stickyWindow, stickyNoteWindowState) {
                     EmberrWindowFrame(
                         windowState = stickyNoteWindowState,
                         isEnabled = useCustomWindowFrame,
@@ -724,6 +661,7 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                                     }
                                 } catch (e: Exception) {
                                     e.printStackTrace()
+                                    // Tells why the file could not be opened.
                                     openFileErrorScope.launch {
                                         val failedMessage = getString(Res.string.desktop_open_file_failed, e.message.toString())
                                         val errorTitle = getString(Res.string.desktop_error)
@@ -749,7 +687,6 @@ private fun runEmberrDesktopApp(stagedUpdateCouldNotStart: Boolean, appDataFolde
                     }
                     }
                     }
-                }
                 }
                 }
             }
