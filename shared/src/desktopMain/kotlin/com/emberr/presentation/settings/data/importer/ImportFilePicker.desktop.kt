@@ -1,3 +1,4 @@
+// Opens the desktop file dialogs that Settings > Import uses, and limits a dialog to images.
 package com.emberr.presentation.settings.data.importer
 
 import androidx.compose.runtime.Composable
@@ -5,16 +6,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.emberr.domain.importer.ImportPaths
+import com.emberr.presentation.shared.files.fileDialogAboveActiveWindow
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.import_calendar_choose_file
 import emberr.shared.generated.resources.import_emberr_picker_title
 import emberr.shared.generated.resources.import_markdown_picker_title
 import org.jetbrains.compose.resources.stringResource
-import java.awt.Dialog
 import java.awt.FileDialog
-import java.awt.Frame
-import java.awt.KeyboardFocusManager
 
+/** Returns a function that opens the file dialog for notes, canvases and .zip files, where several can be picked. */
 @Composable
 actual fun rememberImportFilePicker(onFilesPicked: (List<String>) -> Unit): () -> Unit {
     val latestOnFilesPicked by rememberUpdatedState(onFilesPicked)
@@ -30,6 +30,7 @@ actual fun rememberImportFilePicker(onFilesPicked: (List<String>) -> Unit): () -
     }
 }
 
+/** Returns a function that opens the file dialog for one Emberr backup. */
 @Composable
 actual fun rememberBackupFilePicker(onFilePicked: (String) -> Unit): () -> Unit {
     val latestOnFilePicked by rememberUpdatedState(onFilePicked)
@@ -44,6 +45,7 @@ actual fun rememberBackupFilePicker(onFilePicked: (String) -> Unit): () -> Unit 
     }
 }
 
+/** Returns a function that opens the file dialog for one calendar file. */
 @Composable
 actual fun rememberCalendarFilePicker(onFilePicked: (String) -> Unit): () -> Unit {
     val latestOnFilePicked by rememberUpdatedState(onFilePicked)
@@ -60,14 +62,8 @@ actual fun rememberCalendarFilePicker(onFilePicked: (String) -> Unit): () -> Uni
 
 private val pickableImageExtensions = listOf("png", "jpg", "jpeg", "webp", "gif")
 
+/** Hides files that aren't images; Windows needs the name pattern, other systems use the filter. */
 internal fun FileDialog.showOnlyImages() {
     file = pickableImageExtensions.joinToString(";") { extension -> "*.$extension" }
     setFilenameFilter { _, name -> name.substringAfterLast('.', "").lowercase() in pickableImageExtensions }
 }
-
-internal fun fileDialogAboveActiveWindow(title: String): FileDialog =
-    when (val activeWindow = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow) {
-        is Dialog -> FileDialog(activeWindow, title, FileDialog.LOAD)
-        is Frame -> FileDialog(activeWindow, title, FileDialog.LOAD)
-        else -> FileDialog(null as Frame?, title, FileDialog.LOAD)
-    }

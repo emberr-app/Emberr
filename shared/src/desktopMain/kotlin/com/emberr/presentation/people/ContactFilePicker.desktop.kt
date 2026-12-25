@@ -1,3 +1,4 @@
+// Opens the desktop file dialog for contact files and reads the picked ones.
 package com.emberr.presentation.people
 
 import androidx.compose.runtime.Composable
@@ -6,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import com.emberr.domain.util.system.showNativeToast
-import com.emberr.presentation.settings.data.importer.fileDialogAboveActiveWindow
+import com.emberr.presentation.shared.files.fileDialogAboveActiveWindow
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.people_choose_contact_files
 import emberr.shared.generated.resources.people_could_not_read_file
@@ -17,6 +18,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.io.IOException
 
+/** Returns a function that opens the file dialog and hands over the contents of the picked files. */
 @Composable
 actual fun rememberContactFilePicker(onFilesRead: (List<ByteArray>) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
@@ -30,6 +32,7 @@ actual fun rememberContactFilePicker(onFilesRead: (List<ByteArray>) -> Unit): ()
             dialog.isVisible = true
             val pickedFiles = dialog.files.toList()
             if (pickedFiles.isNotEmpty()) {
+                // Reads the files off the main thread, then hands them over or says none could be read
                 scope.launch {
                     val fileContents = withContext(Dispatchers.IO) {
                         pickedFiles.mapNotNull { file ->
