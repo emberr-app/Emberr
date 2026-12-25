@@ -58,6 +58,7 @@ import com.emberr.presentation.home.TreeSelectionMenu
 import com.emberr.presentation.home.buildTreeGuideLines
 import com.emberr.presentation.home.flattenFolderTree
 import com.emberr.presentation.home.rowsBetween
+import com.emberr.presentation.home.upload.rememberNoteUpload
 import com.emberr.presentation.home.treeSelectionMenu
 import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.search.SearchViewModel
@@ -211,6 +212,11 @@ internal fun DesktopSidebarPanel(
     val handleCreateNote = { kind: NoteKind ->
         homeViewModel.createNewNote(title = "", forceHomeFolder = false, kind = kind) { newId -> navigation.openNote(newId) }
     }
+
+    val uploadNotesIntoFolder = rememberNoteUpload(
+        onUploadStart = homeViewModel::expandFolder,
+        onSingleNoteUploaded = { noteId -> navigation.openNote(noteId) }
+    )
 
     val handleTemplateClick = { templateId: String ->
         homeViewModel.createNoteFromTemplate(templateId) { newId -> navigation.openNote(newId) }
@@ -681,6 +687,7 @@ internal fun DesktopSidebarPanel(
                                                 expanded = showAddNotePopup,
                                                 onDismissRequest = { showAddNotePopup = false },
                                                 onCreateNote = handleCreateNote,
+                                                onUploadNotes = { uploadNotesIntoFolder(null) },
                                                 onTemplatesOpened = { homeViewModel.onTemplatesMenuOpened() },
                                                 templatesMenu = { isExpanded, onDismiss ->
                                                     TemplatesDesktopMenu(
@@ -749,6 +756,7 @@ internal fun DesktopSidebarPanel(
                                                 }
                                             },
                                             onAddNote = { kind -> homeViewModel.createNoteInParent(row.folder.folderId, autoExpand = true, kind = kind) { newId -> navigation.openNote(newId) } },
+                                            onUploadNotes = { uploadNotesIntoFolder(row.folder.folderId) },
                                             onOpenTemplates = { homeViewModel.onTemplatesMenuOpened() },
                                             templatesMenu = { isExpanded, onDismiss ->
                                                 TemplatesDesktopMenu(

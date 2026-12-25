@@ -41,6 +41,37 @@
     <string name="home_in_parent">w: %1$s</string>
     <string name="home_canvas">Płótno</string>
     <string name="home_note">Notatka</string>
+    <string name="home_upload">Prześlij</string>
+    <string name="home_upload_could_not_read">Nie udało się odczytać tych plików.</string>
+    <string name="home_upload_attachments_title">Dodać załączniki?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">Twoje pliki zawierają link do %1$d załącznika. Wybierz folder, w którym się znajduje, aby go dodać.</item>
+        <item quantity="few">Twoje pliki zawierają linki do %1$d załączników. Wybierz folder, w którym się znajdują, aby je dodać.</item>
+        <item quantity="many">Twoje pliki zawierają linki do %1$d załączników. Wybierz folder, w którym się znajdują, aby je dodać.</item>
+        <item quantity="other">Twoje pliki zawierają linki do %1$d załącznika. Wybierz folder, w którym się znajdują, aby je dodać.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Zaimportować połączone notatki?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">Twoje pliki zawierają link do %1$d innej notatki. Zaimportować ją też?</item>
+        <item quantity="few">Twoje pliki zawierają linki do %1$d innych notatek. Zaimportować je też?</item>
+        <item quantity="many">Twoje pliki zawierają linki do %1$d innych notatek. Zaimportować je też?</item>
+        <item quantity="other">Twoje pliki zawierają linki do %1$d innej notatki. Zaimportować je też?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">Twoje pliki zawierają link do %1$d innej notatki. Wybierz jej folder, aby też ją zaimportować.</item>
+        <item quantity="few">Twoje pliki zawierają linki do %1$d innych notatek. Wybierz ich folder, aby też je zaimportować.</item>
+        <item quantity="many">Twoje pliki zawierają linki do %1$d innych notatek. Wybierz ich folder, aby też je zaimportować.</item>
+        <item quantity="other">Twoje pliki zawierają linki do %1$d innej notatki. Wybierz ich folder, aby też je zaimportować.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Zaimportuj też %1$d połączoną notatkę</item>
+        <item quantity="few">Zaimportuj też %1$d połączone notatki</item>
+        <item quantity="many">Zaimportuj też %1$d połączonych notatek</item>
+        <item quantity="other">Zaimportuj też %1$d połączonej notatki</item>
+    </plurals>
+    <string name="home_upload_import_all">Importuj wszystko</string>
+    <string name="home_upload_choose">Wybierz</string>
+    <string name="home_upload_skip">Pomiń</string>
     <string name="home_empty_note">Pusta notatka...</string>
     <string name="home_favorite">Ulubione</string>
     <string name="home_duplicate">Duplikuj</string>

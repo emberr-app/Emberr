@@ -41,6 +41,25 @@
     <string name="home_in_parent">trong %1$s</string>
     <string name="home_canvas">Bảng vẽ</string>
     <string name="home_note">Ghi chú</string>
+    <string name="home_upload">Tải lên</string>
+    <string name="home_upload_could_not_read">Không đọc được các tệp đó.</string>
+    <string name="home_upload_attachments_title">Thêm tệp đính kèm?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="other">Tệp của bạn có liên kết đến %1$d tệp đính kèm. Chọn thư mục chứa chúng để thêm vào.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Nhập các ghi chú được liên kết?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="other">Tệp của bạn có liên kết đến %1$d ghi chú khác. Nhập cả chúng?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="other">Tệp của bạn có liên kết đến %1$d ghi chú khác. Chọn thư mục chứa chúng để nhập cùng.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="other">Nhập cả %1$d ghi chú được liên kết</item>
+    </plurals>
+    <string name="home_upload_import_all">Nhập tất cả</string>
+    <string name="home_upload_choose">Chọn</string>
+    <string name="home_upload_skip">Bỏ qua</string>
     <string name="home_empty_note">Ghi chú trống...</string>
     <string name="home_favorite">Yêu thích</string>
     <string name="home_duplicate">Nhân bản</string>

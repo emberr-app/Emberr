@@ -78,6 +78,8 @@ import com.emberr.domain.util.eventbus.WidgetComposeRequest
 import com.emberr.domain.util.eventbus.WidgetComposeRequestBus
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.home.overview.OverviewSection
+import com.emberr.presentation.home.upload.UploadQuestionDialog
+import com.emberr.presentation.home.upload.rememberNoteUpload
 import com.emberr.presentation.shared.UserSettings
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.controls.EmberrSelectionPill
@@ -144,6 +146,7 @@ import emberr.shared.generated.resources.folder_plus
 import emberr.shared.generated.resources.group
 import emberr.shared.generated.resources.template
 import emberr.shared.generated.resources.trash
+import emberr.shared.generated.resources.upload2
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import com.emberr.presentation.home.overview.label
@@ -204,6 +207,7 @@ import emberr.shared.generated.resources.home_toggle_favorites
 import emberr.shared.generated.resources.home_toggle_notes
 import emberr.shared.generated.resources.home_toggle_recents
 import emberr.shared.generated.resources.home_toggle_sidebar
+import emberr.shared.generated.resources.home_upload
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -318,6 +322,7 @@ fun HomeScreen(
 
     val hasLoadedHomeLists by viewModel.hasLoadedHomeLists.collectAsState()
     var areRowAnimationsEnabled by remember { mutableStateOf(hasLoadedHomeLists) }
+    // Turns row animations on one frame after the lists have loaded, so the first rows appear without them
     LaunchedEffect(hasLoadedHomeLists) {
         if (!hasLoadedHomeLists || areRowAnimationsEnabled) return@LaunchedEffect
         withFrameNanos { }
@@ -363,6 +368,7 @@ fun HomeScreen(
     val edgeScrollStepPx = with(LocalDensity.current) { 12.dp.toPx() }
     val bottomBarCoveredPx = with(LocalDensity.current) { bottomContentPadding.toPx() }
 
+    // Scrolls the notes tree while a dragged row is held near its top or bottom edge
     LaunchedEffect(treeDragState.isDragging) {
         if (!treeDragState.isDragging) return@LaunchedEffect
         while (isActive) {
@@ -375,6 +381,7 @@ fun HomeScreen(
         }
     }
 
+    // Scrolls the favorites while a dragged one is held near an edge
     LaunchedEffect(favoriteDragState.isDragging) {
         if (!favoriteDragState.isDragging) return@LaunchedEffect
         while (isActive) {
@@ -450,6 +457,7 @@ fun HomeScreen(
         favoriteNotes.isNotEmpty(),
         isNotesHeaderVisible
     )
+    // Keeps a list at the top there when the rows above the tree appear or disappear
     DisposableEffect(visibleRowsAboveTree) {
         val isGridAtTop = gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0
         if (isGridAtTop) gridState.requestScrollToItem(0)
@@ -480,6 +488,7 @@ fun HomeScreen(
 
     KmpBackHandler(enabled = isSelectionMode) { viewModel.clearSelection() }
 
+    // Tells the parent screen when selecting starts or ends
     LaunchedEffect(isSelectionMode) { onSelectionModeChange(isSelectionMode) }
 
     val handleCreateFolder = { name: String ->
@@ -499,6 +508,15 @@ fun HomeScreen(
             onNavigateToEditor(newNoteId)
         }
         showAddNoteDialog = false
+    }
+
+    val uploadNotesIntoFolder = rememberNoteUpload(
+        onUploadStart = viewModel::expandFolder,
+        onSingleNoteUploaded = onNavigateToEditor
+    )
+    val handleUploadNotes = {
+        showAddNoteDialog = false
+        uploadNotesIntoFolder(addNoteTargetFolderId)
     }
 
     // Re-seeds any missing predefined template every time either Templates entry point opens.
@@ -1117,8 +1135,10 @@ fun HomeScreen(
                     expanded = showAddNoteDialog,
                     onDismissRequest = { showAddNoteDialog = false },
                     onCreateNote = { kind -> handleCreateNote("", kind) },
+                    onUploadNotes = handleUploadNotes,
                     onOpenTemplates = handleOpenTemplates
                 )
+                UploadQuestionDialog()
                 NameBottomSheet(
                     expanded = showRenameSheet,
                     currentName = renameCurrentName,
@@ -1469,12 +1489,14 @@ fun NoteCard(
     }
 }
 
+/** The phone's new-note menu: one row per note kind, a row that uploads files, and a row that opens the templates. */
 @Composable
 private fun NewNoteMobileMenu(
     anchor: MobileMenuAnchor,
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     onCreateNote: (NoteKind) -> Unit,
+    onUploadNotes: () -> Unit,
     onOpenTemplates: () -> Unit
 ) {
     EmberrMobileMenu(anchor = anchor, expanded = expanded, onDismissRequest = onDismissRequest) {
@@ -1487,6 +1509,11 @@ private fun NewNoteMobileMenu(
             label = stringResource(Res.string.home_canvas),
             icon = { EmberrMenuIcon(Res.drawable.group) },
             onClick = { onCreateNote(NoteKind.CANVAS) }
+        )
+        EmberrMobileMenuOption(
+            label = stringResource(Res.string.home_upload),
+            icon = { EmberrMenuIcon(Res.drawable.upload2) },
+            onClick = onUploadNotes
         )
         EmberrMobileMenuDivider()
         EmberrMobileMenuOption(

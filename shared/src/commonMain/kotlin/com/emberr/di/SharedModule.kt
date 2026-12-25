@@ -673,6 +673,12 @@ val sharedModule = module {
             appScope = get(named("AppScope"))
         )
     }
+    single {
+        com.emberr.domain.importer.linked.LinkedFilesGatherer(
+            nearbyFileReader = getOrNull(),
+            importFolderReader = getOrNull()
+        )
+    }
     single { com.emberr.domain.importer.ics.CalendarLinkDownloader() }
     single {
         com.emberr.domain.importer.ics.IcsCalendarImporter(
@@ -693,6 +699,14 @@ val sharedModule = module {
         com.emberr.presentation.settings.data.importer.EmberrImportViewModel(
             backupFileReader = get(),
             emberrBackupImporter = get()
+        )
+    }
+    viewModel {
+        com.emberr.presentation.home.upload.NoteUploadViewModel(
+            activeSpaceStore = get(),
+            importFileReader = get(),
+            linkedFilesGatherer = get(),
+            markdownNotesImporter = get()
         )
     }
     viewModel {

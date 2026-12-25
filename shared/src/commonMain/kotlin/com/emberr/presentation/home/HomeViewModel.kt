@@ -168,6 +168,12 @@ class HomeViewModel(
         }
     }
 
+    /** Opens a folder so what is added to it can be seen; does nothing for null, the top level. */
+    fun expandFolder(folderId: String?) {
+        if (folderId == null) return
+        updateExpandedFolderIds { expandedIds -> expandedIds + folderId }
+    }
+
     /** Removes the folder and every folder inside it, at any depth, from the open folders. */
     private fun withoutFolderAndSubfolders(expandedIds: Set<String>, folderId: String): Set<String> =
         expandedIds.filterNot { expandedId -> isFolderDescendantOf(expandedId, folderId) }.toSet()
@@ -573,9 +579,8 @@ class HomeViewModel(
         autoExpand: Boolean = true,
         folderId: String = UUID.randomUUID().toString()
     ) {
-        if (autoExpand && parentFolderId != null) {
-            updateExpandedFolderIds { expandedIds -> expandedIds + parentFolderId }
-        }
+        if (autoExpand) expandFolder(parentFolderId)
+        // Saves the folder off the main thread
         viewModelScope.launch(Dispatchers.IO) {
             repository.insertFolder(
                 FolderEntity(
@@ -830,7 +835,7 @@ class HomeViewModel(
         createNoteInParent(parentFolderId = target, title = title, autoExpand = false, kind = kind, onNoteCreated = onNoteCreated)
     }
 
-    // Used by the sidebar tree's per-folder "+" action.
+    /** Creates an empty note inside parentFolderId and hands over its id; autoExpand opens the parent so the note is visible. */
     fun createNoteInParent(
         parentFolderId: String?,
         title: String = "",
@@ -838,7 +843,8 @@ class HomeViewModel(
         kind: NoteKind = NoteKind.NOTE,
         onNoteCreated: (String) -> Unit
     ) {
-        if (autoExpand) parentFolderId?.let { fid -> updateExpandedFolderIds { it + fid } }
+        if (autoExpand) expandFolder(parentFolderId)
+        // Saves the note off the main thread, then hands over its id on the main thread
         viewModelScope.launch(Dispatchers.IO) {
             val newNoteId = UUID.randomUUID().toString()
             val fileName = "note_$newNoteId.json"

@@ -41,6 +41,25 @@
     <string name="home_in_parent">di %1$s</string>
     <string name="home_canvas">Kanvas</string>
     <string name="home_note">Catatan</string>
+    <string name="home_upload">Unggah</string>
+    <string name="home_upload_could_not_read">Tidak dapat membaca file tersebut.</string>
+    <string name="home_upload_attachments_title">Tambahkan lampiran?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="other">File Anda tertaut ke %1$d lampiran. Pilih folder tempat lampiran berada untuk menambahkannya.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Impor catatan tertaut?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="other">File Anda tertaut ke %1$d catatan lain. Impor juga?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="other">File Anda tertaut ke %1$d catatan lain. Pilih folder tempat catatan berada untuk mengimpornya juga.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="other">Impor juga %1$d catatan tertaut</item>
+    </plurals>
+    <string name="home_upload_import_all">Impor semua</string>
+    <string name="home_upload_choose">Pilih</string>
+    <string name="home_upload_skip">Lewati</string>
     <string name="home_empty_note">Catatan kosong...</string>
     <string name="home_favorite">Favorit</string>
     <string name="home_duplicate">Duplikat</string>

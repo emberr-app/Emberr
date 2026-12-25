@@ -41,6 +41,37 @@
     <string name="home_in_parent">у «%1$s»</string>
     <string name="home_canvas">Полотно</string>
     <string name="home_note">Нотатка</string>
+    <string name="home_upload">Завантажити</string>
+    <string name="home_upload_could_not_read">Не вдалося прочитати ці файли.</string>
+    <string name="home_upload_attachments_title">Додати вкладення?</string>
+    <plurals name="home_upload_attachments_message">
+        <item quantity="one">У ваших файлах є посилання на %1$d вкладення. Щоб додати його, виберіть папку, де воно зберігається.</item>
+        <item quantity="few">У ваших файлах є посилання на %1$d вкладення. Щоб додати їх, виберіть папку, де вони зберігаються.</item>
+        <item quantity="many">У ваших файлах є посилання на %1$d вкладень. Щоб додати їх, виберіть папку, де вони зберігаються.</item>
+        <item quantity="other">У ваших файлах є посилання на %1$d вкладення. Щоб додати їх, виберіть папку, де вони зберігаються.</item>
+    </plurals>
+    <string name="home_upload_linked_notes_title">Імпортувати пов'язані нотатки?</string>
+    <plurals name="home_upload_linked_notes_message">
+        <item quantity="one">У ваших файлах є посилання на %1$d іншу нотатку. Імпортувати і її?</item>
+        <item quantity="few">У ваших файлах є посилання на %1$d інші нотатки. Імпортувати і їх?</item>
+        <item quantity="many">У ваших файлах є посилання на %1$d інших нотаток. Імпортувати і їх?</item>
+        <item quantity="other">У ваших файлах є посилання на %1$d іншої нотатки. Імпортувати і їх?</item>
+    </plurals>
+    <plurals name="home_upload_linked_notes_folder_message">
+        <item quantity="one">У ваших файлах є посилання на %1$d іншу нотатку. Щоб імпортувати і її, виберіть папку, де вона зберігається.</item>
+        <item quantity="few">У ваших файлах є посилання на %1$d інші нотатки. Щоб імпортувати і їх, виберіть папку, де вони зберігаються.</item>
+        <item quantity="many">У ваших файлах є посилання на %1$d інших нотаток. Щоб імпортувати і їх, виберіть папку, де вони зберігаються.</item>
+        <item quantity="other">У ваших файлах є посилання на %1$d іншої нотатки. Щоб імпортувати і їх, виберіть папку, де вони зберігаються.</item>
+    </plurals>
+    <plurals name="home_upload_also_import_notes">
+        <item quantity="one">Імпортувати також %1$d пов'язану нотатку</item>
+        <item quantity="few">Імпортувати також %1$d пов'язані нотатки</item>
+        <item quantity="many">Імпортувати також %1$d пов'язаних нотаток</item>
+        <item quantity="other">Імпортувати також %1$d пов'язаної нотатки</item>
+    </plurals>
+    <string name="home_upload_import_all">Імпортувати всі</string>
+    <string name="home_upload_choose">Вибрати</string>
+    <string name="home_upload_skip">Пропустити</string>
     <string name="home_empty_note">Порожня нотатка...</string>
     <string name="home_favorite">Вибране</string>
     <string name="home_duplicate">Дублювати</string>
