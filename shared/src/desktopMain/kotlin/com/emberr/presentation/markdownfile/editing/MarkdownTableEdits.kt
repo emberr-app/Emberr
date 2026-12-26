@@ -63,6 +63,10 @@ fun columnAlignmentsIn(delimiterLine: String): List<TextAlignment> =
         }
     }
 
+/** Returns the text of each cell of a table line, without the spaces around it. */
+fun tableCellTextsOf(line: String): List<String> =
+    tableCellPiecesOf(line).map { piece -> line.substring(piece.start, piece.end).trim().replace("\\|", "|") }
+
 /** Aligns a column by changing only its part of the "---" line; left needs no colon, because it is the default. */
 fun tableWithColumnAligned(table: PreviewTable, columnIndex: Int, alignment: TextAlignment): String {
     val lines = table.sourceText.split("\n").toMutableList()

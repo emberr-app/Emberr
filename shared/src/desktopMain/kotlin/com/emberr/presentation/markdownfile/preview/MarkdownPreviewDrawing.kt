@@ -15,7 +15,9 @@ import com.emberr.presentation.shared.editor.blockViews.callout.backgroundColor
 internal val boxSidePadding = 16.dp
 private val boxCornerRadius = 12.dp
 private val thinLineWidth = 2.dp
-private val quoteBarColor = Color(0xFFFFD54F)
+
+/** The color of the bar beside quoted lines. */
+internal val quoteBarColor = Color(0xFFFFD54F)
 
 /** Draws every decoration; the text of a box is narrower than the page's, so its box ends up as wide as the lines around it. */
 fun DrawScope.drawPreviewDecorations(

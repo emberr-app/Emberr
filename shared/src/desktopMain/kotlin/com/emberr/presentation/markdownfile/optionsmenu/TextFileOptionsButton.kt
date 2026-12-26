@@ -39,11 +39,13 @@ import emberr.shared.generated.resources.code
 import emberr.shared.generated.resources.copy
 import emberr.shared.generated.resources.ellipsis
 import emberr.shared.generated.resources.file_code_corner
+import emberr.shared.generated.resources.file_pdf
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.folder_open
 import emberr.shared.generated.resources.note_copy_as_markdown
 import emberr.shared.generated.resources.note_copy_text
 import emberr.shared.generated.resources.note_download_markdown
+import emberr.shared.generated.resources.note_download_pdf
 import emberr.shared.generated.resources.note_more_options
 import emberr.shared.generated.resources.note_options
 import emberr.shared.generated.resources.search
@@ -160,6 +162,11 @@ private fun ExportOption(exporter: FileExporter, isMarkdown: Boolean, closeMenu:
             label = stringResource(Res.string.textfile_download_text),
             icon = { EmberrMenuIcon(Res.drawable.file_text) },
             onClick = { closeMenu(); exporter.save(ExportFormat.PLAIN_TEXT) }
+        )
+        EmberrDesktopMenuOption(
+            label = stringResource(Res.string.note_download_pdf),
+            icon = { EmberrMenuIcon(Res.drawable.file_pdf) },
+            onClick = { closeMenu(); exporter.save(ExportFormat.PDF) }
         )
     }
 }
