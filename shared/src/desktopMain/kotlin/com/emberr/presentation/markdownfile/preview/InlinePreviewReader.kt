@@ -1,4 +1,4 @@
-// Works out how formatting inside a line is shown: bold, links, colors and the like, without their markers.
+// Works out how formatting inside a line is shown: bold, links, colors and the like, or only which parts are links.
 package com.emberr.presentation.markdownfile.preview
 
 import androidx.compose.ui.text.SpanStyle
@@ -50,20 +50,24 @@ private class InlineFormat(
     val shownGroup: Int = 1,
     val canHoldOtherFormats: Boolean = true,
     val isFootnote: Boolean = false,
-    val addressIn: (MatchResult) -> String? = { null },
+    val addressIn: ((MatchResult) -> String?)? = null,
     val canUseMatch: (MatchResult) -> Boolean = { true },
     val styleOf: (MatchResult) -> SpanStyle?
 ) {
+    /** Whether this is a link, even one whose address can't be opened. */
+    val isLink: Boolean get() = addressIn != null
+
     /** Finds the next place with this formatting, skipping text that only looks like it. */
     fun nextMatchIn(text: String, position: Int): MatchResult? = pattern.findAll(text, position).firstOrNull(canUseMatch)
 }
 
-/** Adds formatted text to the output and remembers which markers it hid. */
+/** Adds formatted text to the output and remembers which markers it hid, or shows all text as written with only its links colored. */
 internal class InlinePreviewReader(
     private val source: String,
     private val output: PreviewTextBuilder,
     private val colors: MarkdownPreviewColors,
-    linkTargets: LinkTargets
+    linkTargets: LinkTargets,
+    private val showsTextAsWritten: Boolean = false
 ) {
 
     val markers = mutableListOf<SourceRange>()
@@ -71,7 +75,7 @@ internal class InlinePreviewReader(
 
     private val formats = inlineFormatsWith(colors, linkTargets)
 
-    /** Shows part of a line without the marks around its formatted words. */
+    /** Shows part of a line without the marks around its formatted words, or as written. */
     fun read(start: Int, end: Int) {
         val text = source.substring(start, end)
         val possibleFormats = formats.filter { format -> format.hint in text }
@@ -83,7 +87,7 @@ internal class InlinePreviewReader(
             if (nextMatch == null) break
             val (format, match) = nextMatch
             output.keep(start + position, start + match.range.first)
-            readMatch(format, match, start)
+            if (showsTextAsWritten) keepMatchAsWritten(format, match, start) else readMatch(format, match, start)
             position = match.range.last + 1
         }
         output.keep(start + position, end)
@@ -101,13 +105,26 @@ internal class InlinePreviewReader(
 
     /** Shows a line that gives a link its address as it is written, with the address as a link. */
     fun readLinkDefinition(line: SourceRange, definition: LinkDefinition) {
-        val addressStart = line.start + definition.textBeforeAddress.length
-        val addressEnd = addressStart + definition.writtenAddress.length
-        keepStyled(line.start, addressStart, SpanStyle(color = colors.mutedText))
+        val addressRange = addressRangeOn(line, definition)
+        keepStyled(line.start, addressRange.start, SpanStyle(color = colors.mutedText))
         val shownAddressStart = output.shownLength
-        keepStyled(addressStart, addressEnd, SpanStyle(color = colors.link))
+        keepStyled(addressRange.start, addressRange.end, SpanStyle(color = colors.link))
         openableAddressOf(definition.address)?.let { address -> output.linkFrom(shownAddressStart, address) }
-        keepStyled(addressEnd, line.end, SpanStyle(color = colors.mutedText))
+        keepStyled(addressRange.end, line.end, SpanStyle(color = colors.mutedText))
+    }
+
+    /** Shows a line that gives a link its address with only the address colored. */
+    fun keepLinkDefinitionAsWritten(line: SourceRange, definition: LinkDefinition) {
+        val addressRange = addressRangeOn(line, definition)
+        output.keep(line.start, addressRange.start)
+        keepStyled(addressRange.start, addressRange.end, SpanStyle(color = colors.link))
+        output.keep(addressRange.end, line.end)
+    }
+
+    /** Finds where the address is on the line that gives it to a link. */
+    private fun addressRangeOn(line: SourceRange, definition: LinkDefinition): SourceRange {
+        val addressStart = line.start + definition.textBeforeAddress.length
+        return SourceRange(addressStart, addressStart + definition.writtenAddress.length)
     }
 
     /** Shows a footnote with a muted "[^1]:", and the formatting of its words. */
@@ -124,6 +141,22 @@ internal class InlinePreviewReader(
         output.styleFrom(shownStart, style)
     }
 
+    /** Shows a match with its marks; a link is colored as a whole, and other formatting can hold links. */
+    private fun keepMatchAsWritten(format: InlineFormat, match: MatchResult, textStart: Int) {
+        val matchStart = textStart + match.range.first
+        val matchEnd = textStart + match.range.last + 1
+        val heldText = match.groups[format.shownGroup]?.range ?: match.range
+        if (format.isLink) {
+            keepStyled(matchStart, matchEnd, SpanStyle(color = colors.link))
+        } else if (format.canHoldOtherFormats) {
+            output.keep(matchStart, textStart + heldText.first)
+            read(textStart + heldText.first, textStart + heldText.last + 1)
+            output.keep(textStart + heldText.last + 1, matchEnd)
+        } else {
+            output.keep(matchStart, matchEnd)
+        }
+    }
+
     /** Hides the marks on both sides of a match and styles the text between them. */
     private fun readMatch(format: InlineFormat, match: MatchResult, textStart: Int) {
         val shownRange = match.groups[format.shownGroup]?.range ?: match.range
@@ -138,7 +171,7 @@ internal class InlinePreviewReader(
         if (format.canHoldOtherFormats) read(shownTextStart, shownTextEnd) else output.keep(shownTextStart, shownTextEnd)
         format.styleOf(match)?.let { style -> output.styleFrom(outputStart, style) }
         if (format.isFootnote) output.raiseFrom(outputStart)
-        format.addressIn(match)?.let { address -> output.linkFrom(outputStart, address) }
+        format.addressIn?.invoke(match)?.let { address -> output.linkFrom(outputStart, address) }
         hideMarker(closing)
     }
 

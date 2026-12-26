@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s 파일이 너무 커서 Emberr에서 열 수 없어요.</string>
     <string name="textfile_add_line_below">아래에 줄 추가</string>
     <string name="textfile_add_caption">캡션 추가</string>
+    <string name="textfile_show_as_plain_text">일반 텍스트로 표시</string>
+    <string name="textfile_show_preview">미리보기 표시</string>
 </resources>

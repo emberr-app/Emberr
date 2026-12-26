@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$sは大きすぎてEmberrで開けません。</string>
     <string name="textfile_add_line_below">下に行を追加</string>
     <string name="textfile_add_caption">キャプションを追加</string>
+    <string name="textfile_show_as_plain_text">プレーンテキストで表示</string>
+    <string name="textfile_show_preview">プレビューを表示</string>
 </resources>

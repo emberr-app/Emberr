@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s is te groot om in Emberr te openen.</string>
     <string name="textfile_add_line_below">Regel eronder toevoegen</string>
     <string name="textfile_add_caption">Bijschrift toevoegen</string>
+    <string name="textfile_show_as_plain_text">Als platte tekst tonen</string>
+    <string name="textfile_show_preview">Voorbeeld tonen</string>
 </resources>

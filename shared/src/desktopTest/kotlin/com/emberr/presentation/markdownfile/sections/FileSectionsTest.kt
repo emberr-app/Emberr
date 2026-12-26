@@ -59,6 +59,16 @@ class FileSectionsTest {
     private fun boxesOf(sections: FileSections): List<String> =
         sections.all.filter { section -> section.isBox }.map { section -> section.text }
 
+    /** Changing between preview and plain text keeps the text but no id, or parts of the old page would stay on screen. */
+    @Test
+    fun splittingAgainGivesNewIds() {
+        val sections = fileSectionsOf(longFile, isMarkdown = true)
+        val plainSections = sections.splitAgain(asMarkdown = false)
+        assertEquals(longFile, plainSections.all.joinToString("\n") { section -> section.text })
+        val oldIds = sections.all.map { section -> section.id }.toSet()
+        assertEquals(emptyList(), plainSections.all.filter { section -> section.id in oldIds })
+    }
+
     /** Typing, Enter and Backspace at a section's edges keep its id, or the keyboard would leave the text field. */
     @Test
     fun typedSectionKeepsItsId() {

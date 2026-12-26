@@ -4,6 +4,7 @@ package com.emberr.presentation.markdownfile.links
 import com.emberr.presentation.markdownfile.preview.markdownPreviewOf
 import com.emberr.presentation.markdownfile.preview.tableCellPreviewOf
 import com.emberr.presentation.markdownfile.preview.testPreviewColors
+import com.emberr.presentation.markdownfile.preview.writtenMarkdownPreviewOf
 import com.emberr.presentation.markdownfile.sections.fileSectionsOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,6 +56,24 @@ class LinkTargetsTest {
         assertEquals("[x] [site][9] 1", shownTextOf("[x] [site][9] [1]"))
         assertEquals("bold site", shownTextOf("[**bold** site][1]"))
         assertEquals("![site][1]", shownTextOf("![site][1]"))
+    }
+
+    /** Text shown as written keeps every mark, and colors whole links without making them open. */
+    @Test
+    fun writtenTextOnlyColorsLinks() {
+        val text = "# A **[site](https://a.b)** b\n`[c](d.md)` [x] [e][1]\n\nhttps://a.b/f\n> [2]: <my plan.md>\n"
+        val shownText = writtenMarkdownPreviewOf(text, testPreviewColors, linkTargets).shownText
+        assertEquals(text, shownText.text)
+        val coloredParts = shownText.spanStyles.sortedBy { style -> style.start }.map { style -> text.substring(style.start, style.end) }
+        assertEquals(listOf("[site](https://a.b)", "[e][1]", "https://a.b/f", "<my plan.md>"), coloredParts)
+        assertEquals(0, shownText.getStringAnnotations(0, text.length).size)
+    }
+
+    /** A section of written text can start inside code, whose closing fence must not hide the addresses below it. */
+    @Test
+    fun addressesBelowCutCodeAreFound() {
+        val sections = fileSectionsOf("last line of code\n```\n[1]: https://a.b", isMarkdown = false).all
+        assertEquals("https://a.b", linkTargetsIn(sections, includesCode = true).addressFor("1"))
     }
 
     /** A "---" right under an address stays a divider instead of making the address a heading. */

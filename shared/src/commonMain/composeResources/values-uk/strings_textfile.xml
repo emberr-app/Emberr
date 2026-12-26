@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s завеликий, щоб відкрити його в Emberr.</string>
     <string name="textfile_add_line_below">Додати рядок нижче</string>
     <string name="textfile_add_caption">Додати підпис</string>
+    <string name="textfile_show_as_plain_text">Показати як звичайний текст</string>
+    <string name="textfile_show_preview">Показати попередній перегляд</string>
 </resources>

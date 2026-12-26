@@ -39,16 +39,19 @@ fun linkDefinitionIn(lineText: String): LinkDefinition? {
     return LinkDefinition(textBeforeAddress, name, writtenAddress)
 }
 
-/** Collects the link addresses and footnotes that are outside of code. */
-fun linkTargetsIn(sections: List<FileSection>): LinkTargets {
-    val lines = sections.filter { section -> DEFINITION_HINT in section.text }.flatMap { section -> linesOutsideCodeIn(section) }
+/** Collects the link addresses and footnotes; code counts too when the sections can start or end in the middle of it. */
+fun linkTargetsIn(sections: List<FileSection>, includesCode: Boolean = false): LinkTargets {
+    val lines = sections
+        .filter { section -> DEFINITION_HINT in section.text }
+        .flatMap { section -> unquotedLinesIn(section, includesCode) }
     return LinkTargets(addressByNameIn(lines), footnoteNamesIn(lines))
 }
 
-/** Returns the lines of a section without its code and without ">" marks. */
-private fun linesOutsideCodeIn(section: FileSection): List<String> {
+/** Returns the lines of a section without their ">" marks, and without the lines of code unless they are asked for. */
+private fun unquotedLinesIn(section: FileSection, includesCode: Boolean): List<String> {
     val lines = MarkdownLines(section.text)
-    return lines.indexesOutsideCode(isStartOfFile = section.start == 0).map { lineIndex -> lines.unquotedTextOf(lineIndex) }
+    val lineIndexes = if (includesCode) lines.all.indices.toList() else lines.indexesOutsideCode(isStartOfFile = section.start == 0)
+    return lineIndexes.map { lineIndex -> lines.unquotedTextOf(lineIndex) }
 }
 
 /** Collects the link addresses; when a name is used twice, the first one counts. */
@@ -68,7 +71,7 @@ private fun footnoteNamesIn(lines: List<String>): Set<String> =
 /** Keeps the file's link addresses and footnotes up to date; what reads them is only redrawn when one of them changes. */
 @Composable
 fun rememberLinkTargets(state: MarkdownFileState): State<LinkTargets> =
-    remember(state) { derivedStateOf { linkTargetsIn(state.sections.all) } }
+    remember(state) { derivedStateOf { linkTargetsIn(state.sections.all, includesCode = !state.showsPreview) } }
 
 /** Writes a name so that capital letters and extra spaces make no difference. */
 internal fun comparableNameOf(name: String): String = name.trim().replace(spacesBetweenWords, " ").lowercase()

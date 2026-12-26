@@ -45,7 +45,7 @@ class MarkdownEditorActions(
     private val isReadOnly: Boolean
 ) {
     /** Whether formatting, pictures and new lines can be added, which plain text and read-only files don't allow. */
-    val canAddMarkdown: Boolean = previews.isMarkdown && !isReadOnly
+    val canAddMarkdown: Boolean = previews.showsPreview && !isReadOnly
 
     private val value: TextFieldValue get() = state.value
 

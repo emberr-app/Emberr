@@ -94,6 +94,9 @@ class FileSections internal constructor(
             .map { section -> section.copy(start = section.start + change.lengthChange) }
             .filter { section -> section.start > splitEnd }
 
+    /** Splits the same text again, as Markdown or as plain text; no section keeps its id, because they all look different. */
+    fun splitAgain(asMarkdown: Boolean): FileSections = fileSectionsOf(text, asMarkdown, firstNumber = nextNumber)
+
     /** Finds the last section that starts at or before a position. */
     private fun indexAt(position: Int): Int {
         val foundIndex = all.binarySearchBy(position) { section -> section.start }
@@ -107,11 +110,11 @@ class FileSections internal constructor(
             linesAround(newText, change.start, change.newEnd).contains(ASIDE_TAG_NAME, ignoreCase = true)
 }
 
-/** Splits a file that was just opened into sections. */
-fun fileSectionsOf(text: String, isMarkdown: Boolean): FileSections {
+/** Splits a whole file into sections, whose ids count up from a number. */
+fun fileSectionsOf(text: String, isMarkdown: Boolean, firstNumber: Int = 0): FileSections {
     val ranges = sectionRangesFrom(text, start = 0, isMarkdown = isMarkdown, longestLength = FULL_SECTION_LENGTH)
-    val sections = ranges.mapIndexed { index, range -> range.toSection("$index", text) }
-    return FileSections(text, sections, isMarkdown, nextNumber = sections.size)
+    val sections = ranges.mapIndexed { index, range -> range.toSection("${firstNumber + index}", text) }
+    return FileSections(text, sections, isMarkdown, nextNumber = firstNumber + sections.size)
 }
 
 /** Puts blocks together until a section is long enough, a box or a kept section starts, and stops where an untouched section starts. */
