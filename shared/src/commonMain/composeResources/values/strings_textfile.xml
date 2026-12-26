@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">Add a caption</string>
     <string name="textfile_show_as_plain_text">Show as plain text</string>
     <string name="textfile_show_preview">Show preview</string>
+    <string name="textfile_find">Find</string>
+    <string name="textfile_width">Width</string>
+    <string name="textfile_export">Export</string>
+    <string name="textfile_show_in_folder">Show in Folder</string>
+    <string name="textfile_folder_failed">Couldn't open the folder</string>
+    <string name="textfile_saved_as">Saved as %1$s</string>
+    <string name="textfile_download_text">Download .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
+    </plurals>
 </resources>

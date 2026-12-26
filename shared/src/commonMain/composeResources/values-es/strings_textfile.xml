@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">Añadir un pie de foto</string>
     <string name="textfile_show_as_plain_text">Mostrar como texto sin formato</string>
     <string name="textfile_show_preview">Mostrar vista previa</string>
+    <string name="textfile_find">Buscar</string>
+    <string name="textfile_width">Ancho</string>
+    <string name="textfile_export">Exportar</string>
+    <string name="textfile_show_in_folder">Mostrar en la carpeta</string>
+    <string name="textfile_folder_failed">No se pudo abrir la carpeta</string>
+    <string name="textfile_saved_as">Guardado como %1$s</string>
+    <string name="textfile_download_text">Descargar .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d carácter</item>
+        <item quantity="other">%1$d caracteres</item>
+    </plurals>
 </resources>

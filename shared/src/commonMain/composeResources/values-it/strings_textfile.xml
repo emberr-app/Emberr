@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">Aggiungi una didascalia</string>
     <string name="textfile_show_as_plain_text">Mostra come testo semplice</string>
     <string name="textfile_show_preview">Mostra anteprima</string>
+    <string name="textfile_find">Trova</string>
+    <string name="textfile_width">Larghezza</string>
+    <string name="textfile_export">Esporta</string>
+    <string name="textfile_show_in_folder">Mostra nella cartella</string>
+    <string name="textfile_folder_failed">Impossibile aprire la cartella</string>
+    <string name="textfile_saved_as">Salvato come %1$s</string>
+    <string name="textfile_download_text">Scarica .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d carattere</item>
+        <item quantity="other">%1$d caratteri</item>
+    </plurals>
 </resources>

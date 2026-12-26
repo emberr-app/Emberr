@@ -8,4 +8,10 @@
     <string name="textfile_read_only">Só de leitura</string>
     <string name="textfile_not_text">%1$s não é um ficheiro de texto.</string>
     <string name="textfile_too_large">%1$s é demasiado grande para abrir no Emberr.</string>
+    <string name="textfile_saved_as">Guardado como %1$s</string>
+    <string name="textfile_download_text">Transferir .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d carácter</item>
+        <item quantity="other">%1$d caracteres</item>
+    </plurals>
 </resources>

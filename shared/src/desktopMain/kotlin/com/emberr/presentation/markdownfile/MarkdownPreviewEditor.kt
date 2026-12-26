@@ -4,8 +4,10 @@ package com.emberr.presentation.markdownfile
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,6 +42,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.markdownfile.export.FileExporter
 import com.emberr.presentation.markdownfile.files.rememberFileAdder
 import com.emberr.presentation.markdownfile.find.ScrollToCurrentMatch
 import com.emberr.presentation.markdownfile.find.TextSearch
@@ -51,6 +54,7 @@ import com.emberr.presentation.markdownfile.gutter.PageMouse
 import com.emberr.presentation.markdownfile.gutter.rememberPageMouse
 import com.emberr.presentation.markdownfile.links.rememberLinkTargets
 import com.emberr.presentation.markdownfile.links.rememberLinkOpener
+import com.emberr.presentation.markdownfile.optionsmenu.TextFileOptionsButton
 import com.emberr.presentation.markdownfile.pictures.FullScreenPicture
 import com.emberr.presentation.markdownfile.pictures.LoadPictures
 import com.emberr.presentation.markdownfile.pictures.PictureFiles
@@ -67,6 +71,7 @@ import com.emberr.presentation.markdownfile.sections.scrollToLineAt
 import com.emberr.presentation.markdownfile.slash.MarkdownSlashMenu
 import com.emberr.presentation.markdownfile.slash.SlashCommand
 import com.emberr.presentation.markdownfile.slash.rememberMarkdownSlashMenu
+import com.emberr.presentation.markdownfile.window.TextFileWidth
 import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
@@ -78,19 +83,16 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import java.io.File
 
-private val pageVerticalMargin = 32.dp
-private val previewSwitchTopMargin = 20.dp
-private val previewSwitchEndMargin = 22.dp
-private val gapBelowPreviewSwitch = 8.dp
+private val pageButtonsTopMargin = 20.dp
+private val pageButtonsEndMargin = 22.dp
+private val gapAroundPageButtons = 8.dp
+private val pageTopMargin = pageButtonsTopMargin + TopHeaderBarButtonSize + gapAroundPageButtons
+private val pageBottomMargin = 32.dp
 private val searchBarTopMargin = 24.dp
 private val searchBarEndMargin = 24.dp
 private val heightCoveredBySearchBar = 76.dp
 private val tallestContentScrolledIntoView = 128.dp
 private val marginBelowSelectionEnd = 48.dp
-
-/** The space above the first line, which is taller in Markdown files so their round button never covers it. */
-private fun pageTopMarginFor(isMarkdown: Boolean): Dp =
-    if (isMarkdown) previewSwitchTopMargin + TopHeaderBarButtonSize + gapBelowPreviewSwitch else pageVerticalMargin
 
 /** Edits a file as one continuous text; Markdown can show as its preview, and other files only show as written. */
 @Composable
@@ -101,6 +103,8 @@ fun MarkdownPreviewEditor(
     onOpenFile: (File) -> Unit,
     isMarkdown: Boolean,
     isReadOnly: Boolean,
+    exporter: FileExporter,
+    textFileWidth: TextFileWidth,
     pageMaxWidth: Dp,
     modifier: Modifier = Modifier
 ) {
@@ -133,7 +137,6 @@ fun MarkdownPreviewEditor(
     LaunchedEffect(search.focusRequestCount) { state.openedPicture = null }
 
     val hazeState = remember { HazeState() }
-    val pageTopMargin = pageTopMarginFor(isMarkdown)
     val dropTarget = Modifier.fileDropTarget(isEnabled = actions.canAddMarkdown) { files, positionInWindow ->
         fileAdder.addDroppedFiles(files, droppedAt = filePositionAt(positionInWindow, state) ?: 0)
     }
@@ -147,8 +150,7 @@ fun MarkdownPreviewEditor(
             hazeState = hazeState,
             isReadOnly = isReadOnly,
             pageMaxWidth = pageMaxWidth,
-            pageTopMargin = pageTopMargin,
-            onOpenLink = rememberLinkOpener(folder, onOpenFile, onOpenPlaceInFile = rememberPlaceOpener(state, actions, pageTopMargin)),
+            onOpenLink = rememberLinkOpener(folder, onOpenFile, onOpenPlaceInFile = rememberPlaceOpener(state, actions)),
             onPastePicture = pastePicture,
             onSlashCommand = runSlashCommand
         )
@@ -160,13 +162,22 @@ fun MarkdownPreviewEditor(
                 onClose = { actions.closeSearch(search, searchResult.currentMatch) },
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = searchBarTopMargin, end = searchBarEndMargin)
             )
-        } else if (isMarkdown) {
-            PreviewSwitchButton(
-                state = state,
-                actions = actions,
-                hazeState = hazeState,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = previewSwitchTopMargin, end = previewSwitchEndMargin)
-            )
+        } else {
+            Row(
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = pageButtonsTopMargin, end = pageButtonsEndMargin),
+                horizontalArrangement = Arrangement.spacedBy(gapAroundPageButtons)
+            ) {
+                if (isMarkdown) PreviewSwitchButton(state, actions, hazeState)
+                TextFileOptionsButton(
+                    state = state,
+                    search = search,
+                    textFile = textFile,
+                    isMarkdown = isMarkdown,
+                    exporter = exporter,
+                    textFileWidth = textFileWidth,
+                    hazeState = hazeState
+                )
+            }
         }
         state.openedPicture?.let { opened ->
             FullScreenPicture(
@@ -189,7 +200,6 @@ private fun SectionsPage(
     hazeState: HazeState,
     isReadOnly: Boolean,
     pageMaxWidth: Dp,
-    pageTopMargin: Dp,
     onOpenLink: (address: String) -> Unit,
     onPastePicture: (() -> Unit)?,
     onSlashCommand: (slashIndex: Int, command: SlashCommand) -> Unit
@@ -240,7 +250,6 @@ private fun SectionsPage(
             searchResult = searchResult,
             isReadOnly = isReadOnly,
             pageMaxWidth = pageMaxWidth,
-            pageTopMargin = pageTopMargin,
             onOpenLink = onOpenLink,
             onPastePicture = onPastePicture,
             onSlashCommand = onSlashCommand
@@ -260,7 +269,6 @@ private fun SectionList(
     searchResult: TextSearchResult,
     isReadOnly: Boolean,
     pageMaxWidth: Dp,
-    pageTopMargin: Dp,
     onOpenLink: (address: String) -> Unit,
     onPastePicture: (() -> Unit)?,
     onSlashCommand: (slashIndex: Int, command: SlashCommand) -> Unit
@@ -278,7 +286,7 @@ private fun SectionList(
     CompositionLocalProvider(LocalBringIntoViewSpec provides scrollOnlyToHiddenLines) {
         LazyColumn(
             state = state.listState,
-            contentPadding = PaddingValues(top = pageTopMargin, bottom = pageVerticalMargin),
+            contentPadding = PaddingValues(top = pageTopMargin, bottom = pageBottomMargin),
             modifier = Modifier.fillMaxSize()
         ) {
             items(state.selectionAcrossSections.blockIdsInOrder, key = { sectionId -> sectionId }) { sectionId ->
@@ -348,11 +356,7 @@ private fun SelectionMenu(
 
 /** Returns what goes to the heading or footnote of a clicked link and puts the cursor there, and tells whether there is one. */
 @Composable
-private fun rememberPlaceOpener(
-    state: MarkdownFileState,
-    actions: MarkdownEditorActions,
-    pageTopMargin: Dp
-): (address: String) -> Boolean {
+private fun rememberPlaceOpener(state: MarkdownFileState, actions: MarkdownEditorActions): (address: String) -> Boolean {
     val scope = rememberCoroutineScope()
     val latestActions by rememberUpdatedState(actions)
     val distanceFromTop = with(LocalDensity.current) { pageTopMargin.toPx() }

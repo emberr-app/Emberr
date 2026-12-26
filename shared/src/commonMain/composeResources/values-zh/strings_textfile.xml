@@ -16,4 +16,14 @@
     <string name="textfile_add_caption">添加图片说明</string>
     <string name="textfile_show_as_plain_text">以纯文本显示</string>
     <string name="textfile_show_preview">显示预览</string>
+    <string name="textfile_find">查找</string>
+    <string name="textfile_width">宽度</string>
+    <string name="textfile_export">导出</string>
+    <string name="textfile_show_in_folder">在文件夹中显示</string>
+    <string name="textfile_folder_failed">无法打开文件夹</string>
+    <string name="textfile_saved_as">已保存为 %1$s</string>
+    <string name="textfile_download_text">下载 .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="other">%1$d 个字符</item>
+    </plurals>
 </resources>

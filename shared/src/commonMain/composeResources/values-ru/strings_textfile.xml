@@ -16,4 +16,17 @@
     <string name="textfile_add_caption">Добавить подпись</string>
     <string name="textfile_show_as_plain_text">Показать как обычный текст</string>
     <string name="textfile_show_preview">Показать предпросмотр</string>
+    <string name="textfile_find">Найти</string>
+    <string name="textfile_width">Ширина</string>
+    <string name="textfile_export">Экспорт</string>
+    <string name="textfile_show_in_folder">Показать в папке</string>
+    <string name="textfile_folder_failed">Не удалось открыть папку</string>
+    <string name="textfile_saved_as">Сохранено как %1$s</string>
+    <string name="textfile_download_text">Скачать .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d символ</item>
+        <item quantity="few">%1$d символа</item>
+        <item quantity="many">%1$d символов</item>
+        <item quantity="other">%1$d символа</item>
+    </plurals>
 </resources>

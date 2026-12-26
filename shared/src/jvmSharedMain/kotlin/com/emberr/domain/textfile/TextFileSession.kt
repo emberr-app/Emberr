@@ -107,6 +107,12 @@ class TextFileSession(
         }
     }
 
+    /** Returns the bytes of a copy with other text, which has the same encoding and line endings as this file. */
+    fun bytesOfCopyWith(text: String): ByteArray {
+        val content = savedContent ?: return text.encodeToByteArray()
+        return content.withText(text).toBytes()
+    }
+
     /** Replaces the other app's version with the text typed here. */
     suspend fun keepMine() = withFileAccess { writeEditedText() }
 
