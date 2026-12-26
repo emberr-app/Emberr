@@ -49,6 +49,7 @@ import com.emberr.presentation.markdownfile.find.rememberSectionMatches
 import com.emberr.presentation.markdownfile.find.rememberTextSearchResult
 import com.emberr.presentation.markdownfile.gutter.PageMouse
 import com.emberr.presentation.markdownfile.gutter.rememberPageMouse
+import com.emberr.presentation.markdownfile.links.rememberLinkDefinitions
 import com.emberr.presentation.markdownfile.links.rememberLinkOpener
 import com.emberr.presentation.markdownfile.links.scrollToHeading
 import com.emberr.presentation.markdownfile.pictures.FullScreenPicture
@@ -96,7 +97,7 @@ fun MarkdownPreviewEditor(
 ) {
     val folder = textFile.parentFile
     val pictureFiles = remember(folder) { PictureFiles(folder) }
-    val previews = rememberSectionPreviews(isMarkdown, pictureFiles, state.textWidthPx)
+    val previews = rememberSectionPreviews(isMarkdown, pictureFiles, rememberLinkDefinitions(state), state.textWidthPx)
     val pageMouse = rememberPageMouse()
     val actions = remember(state, previews, pageMouse, isReadOnly) { MarkdownEditorActions(state, previews, pageMouse, isReadOnly) }
     val fileAdder = rememberFileAdder(textFile, actions)
