@@ -1,7 +1,7 @@
 // Checks that the preview never loses track of which part of the file it shows.
 package com.emberr.presentation.markdownfile.preview
 
-import com.emberr.presentation.markdownfile.links.linkDefinitionsIn
+import com.emberr.presentation.markdownfile.links.linkTargetsIn
 import com.emberr.presentation.markdownfile.sections.fileSectionsOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,11 +21,12 @@ class MarkdownPreviewReaderTest {
             "| a | b |\n| --- | --- |",
             "> [!note]\n> > nested\n> - [x] done",
             "Title\n===\nSubtitle\n---\ntext",
-            "[a] and [b][a]\n\n[a]: <https://a.b> \"Title\""
+            "[a] and [b][a]\n\n[a]: <https://a.b> \"Title\"",
+            "# a[^1]\n\n[^1]: **note**"
         )
         for (file in files) {
-            val linkDefinitions = linkDefinitionsIn(fileSectionsOf(file, isMarkdown = true).all)
-            val preview = markdownPreviewOf(file, testPreviewColors, linkDefinitions = linkDefinitions)
+            val linkTargets = linkTargetsIn(fileSectionsOf(file, isMarkdown = true).all)
+            val preview = markdownPreviewOf(file, testPreviewColors, linkTargets = linkTargets)
             val shownPositions = (0..file.length).map { preview.offsetMapping.originalToTransformed(it) }
             val filePositions = (0..preview.shownText.length).map { preview.offsetMapping.transformedToOriginal(it) }
 

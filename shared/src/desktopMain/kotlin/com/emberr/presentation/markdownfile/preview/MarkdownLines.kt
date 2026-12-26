@@ -15,6 +15,9 @@ internal class MarkdownLines(private val source: String, start: Int = 0) {
     /** Returns the text in the range. */
     fun textOf(range: SourceRange): String = source.substring(range.start, range.end)
 
+    /** Returns a line's text without the ">" marks at its start. */
+    fun unquotedTextOf(lineIndex: Int): String = textOf(all[lineIndex]).replace(quotePrefix, "")
+
     /** Returns the line after the block that starts on a line. */
     fun blockEndIndexFrom(lineIndex: Int): Int {
         val codeFence = codeFenceAt(lineIndex)
@@ -132,7 +135,7 @@ internal class MarkdownLines(private val source: String, start: Int = 0) {
 
 /** Whether "===" or "---" under a line makes it a heading, which it doesn't under empty lines and other kinds of blocks. */
 internal fun canBeUnderlinedHeading(lineText: String): Boolean {
-    val otherLineStarts = listOf(headingPrefix, bulletPrefix, numberedMarker, codeFenceStart, indentedText)
+    val otherLineStarts = listOf(headingPrefix, bulletPrefix, numberedMarker, codeFenceStart, footnoteMarker, indentedText)
     val isOtherBlock = otherLineStarts.any { lineStart -> lineStart.containsMatchIn(lineText) } ||
         lineText.trimStart().startsWith("<") ||
         lineText.startsWith(">") ||

@@ -49,9 +49,9 @@ import com.emberr.presentation.markdownfile.find.rememberSectionMatches
 import com.emberr.presentation.markdownfile.find.rememberTextSearchResult
 import com.emberr.presentation.markdownfile.gutter.PageMouse
 import com.emberr.presentation.markdownfile.gutter.rememberPageMouse
-import com.emberr.presentation.markdownfile.links.rememberLinkDefinitions
+import com.emberr.presentation.markdownfile.links.rememberLinkTargets
 import com.emberr.presentation.markdownfile.links.rememberLinkOpener
-import com.emberr.presentation.markdownfile.links.scrollToHeading
+import com.emberr.presentation.markdownfile.links.scrollToLineAt
 import com.emberr.presentation.markdownfile.pictures.FullScreenPicture
 import com.emberr.presentation.markdownfile.pictures.LoadPictures
 import com.emberr.presentation.markdownfile.pictures.PictureFiles
@@ -97,7 +97,7 @@ fun MarkdownPreviewEditor(
 ) {
     val folder = textFile.parentFile
     val pictureFiles = remember(folder) { PictureFiles(folder) }
-    val previews = rememberSectionPreviews(isMarkdown, pictureFiles, rememberLinkDefinitions(state), state.textWidthPx)
+    val previews = rememberSectionPreviews(isMarkdown, pictureFiles, rememberLinkTargets(state), state.textWidthPx)
     val pageMouse = rememberPageMouse()
     val actions = remember(state, previews, pageMouse, isReadOnly) { MarkdownEditorActions(state, previews, pageMouse, isReadOnly) }
     val fileAdder = rememberFileAdder(textFile, actions)
@@ -131,7 +131,7 @@ fun MarkdownPreviewEditor(
             hazeState = hazeState,
             isReadOnly = isReadOnly,
             pageMaxWidth = pageMaxWidth,
-            onOpenLink = rememberLinkOpener(folder, onOpenFile, onOpenHeading = rememberHeadingOpener(state, actions)),
+            onOpenLink = rememberLinkOpener(folder, onOpenFile, onOpenPlaceInFile = rememberPlaceOpener(state, actions)),
             onPastePicture = pastePicture,
             onSlashCommand = runSlashCommand
         )
@@ -319,19 +319,19 @@ private fun SelectionMenu(
     )
 }
 
-/** Returns what goes to the heading of a clicked link and puts the cursor there, and tells whether there is one. */
+/** Returns what goes to the heading or footnote of a clicked link and puts the cursor there, and tells whether there is one. */
 @Composable
-private fun rememberHeadingOpener(state: MarkdownFileState, actions: MarkdownEditorActions): (address: String) -> Boolean {
+private fun rememberPlaceOpener(state: MarkdownFileState, actions: MarkdownEditorActions): (address: String) -> Boolean {
     val scope = rememberCoroutineScope()
     val latestActions by rememberUpdatedState(actions)
     val distanceFromTop = with(LocalDensity.current) { pageTopMargin.toPx() }
     return remember(state, scope, distanceFromTop) {
         { address ->
-            val position = latestActions.headingPositionOf(address)
+            val position = latestActions.linkedPositionOf(address)
             if (position != null) {
                 // Scrolls first, so the cursor lands on a line that is already in view.
                 scope.launch {
-                    state.scrollToHeading(position, distanceFromTop)
+                    state.scrollToLineAt(position, distanceFromTop)
                     latestActions.moveCursorTo(position)
                 }
             }

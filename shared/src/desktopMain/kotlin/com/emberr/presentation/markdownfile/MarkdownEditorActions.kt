@@ -19,7 +19,9 @@ import com.emberr.presentation.markdownfile.find.TextSearch
 import com.emberr.presentation.markdownfile.format.formatChangeAtCursor
 import com.emberr.presentation.markdownfile.format.valueWithSelectionFormat
 import com.emberr.presentation.markdownfile.gutter.PageMouse
+import com.emberr.presentation.markdownfile.links.footnotePositionFor
 import com.emberr.presentation.markdownfile.links.headingPositionFor
+import com.emberr.presentation.markdownfile.links.isFootnoteAddress
 import com.emberr.presentation.markdownfile.pictures.OpenedPicture
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
 import com.emberr.presentation.markdownfile.preview.SourceRange
@@ -184,9 +186,11 @@ class MarkdownEditorActions(
         }
     }
 
-    /** Finds the heading that a link in the file leads to, or returns null when there is none. */
-    fun headingPositionOf(address: String): Int? =
-        headingPositionFor(address, value.text) { headingText -> previews.previewOfCell(headingText).shownText.text }
+    /** Finds the heading or footnote that a link in the file leads to, or returns null when there is none. */
+    fun linkedPositionOf(address: String): Int? {
+        if (isFootnoteAddress(address)) return footnotePositionFor(address, value.text)
+        return headingPositionFor(address, value.text) { headingText -> previews.previewOfCell(headingText).shownText.text }
+    }
 
     /** Adds saved pictures where they were dropped, or at the cursor when they were pasted. */
     fun addPictures(addresses: List<String>, droppedAt: Int?) {

@@ -9,7 +9,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.emberr.domain.util.export.customColorHexOrNull
 import com.emberr.domain.util.export.textColorNameForMarkdownHex
 import com.emberr.presentation.markdownfile.links.LinkDefinition
-import com.emberr.presentation.markdownfile.links.LinkDefinitions
+import com.emberr.presentation.markdownfile.links.LinkTargets
+import com.emberr.presentation.markdownfile.links.footnoteAddressOf
 import com.emberr.presentation.markdownfile.links.openableAddressOf
 import com.emberr.presentation.markdownfile.links.wikiLinkAddressOf
 import com.emberr.ui.theme.noteHighlightColorFor
@@ -24,6 +25,7 @@ private val linkedImagePattern = Regex("""\[!\[([^\[\]]+)]\([^()]*\)]\(([^()\s]+
 private val namedImagePattern = Regex("""!\[([^\[\]]+)]\([^()]*\)""")
 private val unnamedImagePattern = Regex("""!\[]\((?:[^()]*/)?([^()/]+)\)""")
 private val linkPattern = Regex("""\[([^\[\]]+)]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\s+"[^"]*")?\)""")
+private val footnotePattern = Regex(FOOTNOTE_REFERENCE)
 private val referenceLinkPattern = Regex("""(?<![!\]])\[([^\[\]]+)](?:\[([^\[\]]*)]|(?![\[(]))""")
 private val namedWikiLinkPattern = Regex("""!?\[\[[^\[\]|]+\|([^\[\]|]+)]]""")
 private val wikiLinkPattern = Regex("""!?\[\[([^\[\]|]+)]]""")
@@ -47,6 +49,7 @@ private class InlineFormat(
     val pattern: Regex,
     val shownGroup: Int = 1,
     val canHoldOtherFormats: Boolean = true,
+    val isFootnote: Boolean = false,
     val addressIn: (MatchResult) -> String? = { null },
     val canUseMatch: (MatchResult) -> Boolean = { true },
     val styleOf: (MatchResult) -> SpanStyle?
@@ -60,13 +63,13 @@ internal class InlinePreviewReader(
     private val source: String,
     private val output: PreviewTextBuilder,
     private val colors: MarkdownPreviewColors,
-    linkDefinitions: LinkDefinitions
+    linkTargets: LinkTargets
 ) {
 
     val markers = mutableListOf<SourceRange>()
     val formatRanges = mutableListOf<InlineFormatRange>()
 
-    private val formats = inlineFormatsWith(colors, linkDefinitions)
+    private val formats = inlineFormatsWith(colors, linkTargets)
 
     /** Shows part of a line without the marks around its formatted words. */
     fun read(start: Int, end: Int) {
@@ -107,6 +110,13 @@ internal class InlinePreviewReader(
         keepStyled(addressEnd, line.end, SpanStyle(color = colors.mutedText))
     }
 
+    /** Shows a footnote with a muted "[^1]:", and the formatting of its words. */
+    fun readFootnote(line: SourceRange, markerLength: Int) {
+        val wordsStart = line.start + markerLength
+        keepStyled(line.start, wordsStart, SpanStyle(color = colors.mutedText))
+        read(wordsStart, line.end)
+    }
+
     /** Shows text as it is written, in one style. */
     private fun keepStyled(start: Int, end: Int, style: SpanStyle) {
         val shownStart = output.shownLength
@@ -123,10 +133,11 @@ internal class InlinePreviewReader(
 
         val opening = SourceRange(textStart + match.range.first, shownTextStart)
         val closing = SourceRange(shownTextEnd, textStart + match.range.last + 1)
-        if (opening.start < opening.end) formatRanges += InlineFormatRange(opening, closing)
+        if (opening.start < opening.end) formatRanges += InlineFormatRange(opening, closing, format.isFootnote)
         hideMarker(opening)
         if (format.canHoldOtherFormats) read(shownTextStart, shownTextEnd) else output.keep(shownTextStart, shownTextEnd)
         format.styleOf(match)?.let { style -> output.styleFrom(outputStart, style) }
+        if (format.isFootnote) output.raiseFrom(outputStart)
         format.addressIn(match)?.let { address -> output.linkFrom(outputStart, address) }
         hideMarker(closing)
     }
@@ -140,7 +151,7 @@ internal class InlinePreviewReader(
 }
 
 /** Lists every format; when two start at the same place, the earlier one in the list wins. */
-private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkDefinitions: LinkDefinitions): List<InlineFormat> {
+private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkTargets: LinkTargets): List<InlineFormat> {
     val codeStyle = SpanStyle(fontFamily = FontFamily.Monospace, background = colors.codeBackground)
     val linkStyle = SpanStyle(color = colors.link)
     val mutedStyle = SpanStyle(color = colors.mutedText)
@@ -174,10 +185,18 @@ private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkDefinitions: Li
         ) { linkStyle },
         InlineFormat("](", linkPattern, addressIn = { match -> openableAddressOf(match.groupValues[2]) }) { linkStyle },
         InlineFormat(
+            hint = "[^",
+            pattern = footnotePattern,
+            canHoldOtherFormats = false,
+            isFootnote = true,
+            addressIn = { match -> footnoteAddressOf(match.groupValues[1]) },
+            canUseMatch = { match -> linkTargets.hasFootnote(match.groupValues[1]) }
+        ) { linkStyle },
+        InlineFormat(
             hint = "[",
             pattern = referenceLinkPattern,
-            addressIn = { match -> definedAddressOf(match, linkDefinitions)?.let { address -> openableAddressOf(address) } },
-            canUseMatch = { match -> definedAddressOf(match, linkDefinitions) != null }
+            addressIn = { match -> definedAddressOf(match, linkTargets)?.let { address -> openableAddressOf(address) } },
+            canUseMatch = { match -> definedAddressOf(match, linkTargets) != null }
         ) { linkStyle },
         InlineFormat(
             hint = "<http",
@@ -209,10 +228,10 @@ private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkDefinitions: Li
 }
 
 /** Finds the address of a link written as "[words][name]", or as "[name][]" or "[name]" when its words are the name. */
-private fun definedAddressOf(match: MatchResult, linkDefinitions: LinkDefinitions): String? {
+private fun definedAddressOf(match: MatchResult, linkTargets: LinkTargets): String? {
     val words = match.groupValues[1]
     val name = match.groupValues[2]
-    return linkDefinitions.addressFor(name.ifBlank { words })
+    return linkTargets.addressFor(name.ifBlank { words })
 }
 
 /** Gives the note color that an exported text color stands for, so it fits the current theme. */

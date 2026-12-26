@@ -1,4 +1,4 @@
-// Opens links in a text file: web pages in the browser, text files in Emberr, documents in their usual app, and headings by scrolling to them.
+// Opens links in a text file: web pages, other text files, documents, and headings and footnotes in the same file.
 package com.emberr.presentation.markdownfile.links
 
 import androidx.compose.runtime.Composable
@@ -61,21 +61,22 @@ fun wikiLinkAddressOf(wikiLink: String): String? {
     return if (isTextFileName(target) || isDocumentName(target)) target else target + MARKDOWN_FILE_ENDING
 }
 
-/** Returns what opens a clicked link; onOpenHeading returns whether the heading was found, and a missing file or heading only gives a message. */
+/** Returns what opens a clicked link, or gives a message when that fails; onOpenPlaceInFile returns whether it found the place. */
 @Composable
 fun rememberLinkOpener(
     folder: File,
     onOpenFile: (File) -> Unit,
-    onOpenHeading: (address: String) -> Boolean
+    onOpenPlaceInFile: (address: String) -> Boolean
 ): (address: String) -> Unit {
     val scope = rememberCoroutineScope()
     val webLinkActions = rememberWebLinkActions()
     val couldNotOpenMessage = stringResource(Res.string.editor_could_not_open_link)
     return { address ->
         val file = localFileFor(address, folder)
+        val isPlaceInFile = isHeadingAddress(address) || isFootnoteAddress(address)
         when {
             webAddressOf(address) != null -> webLinkActions.openLink(address)
-            isHeadingAddress(address) -> if (!onOpenHeading(address)) showNativeToast(couldNotOpenMessage)
+            isPlaceInFile -> if (!onOpenPlaceInFile(address)) showNativeToast(couldNotOpenMessage)
             file == null || !file.isFile -> showNativeToast(couldNotOpenMessage)
             isTextFileName(file.name) -> onOpenFile(file)
             // Starts the other app without holding up the page.

@@ -5,16 +5,24 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import com.emberr.presentation.shared.editor.links.WEB_LINK_TAG
 
 private const val EXTRA_SHOWN_CHARACTERS = 16
+private const val RAISED_TEXT_SIZE = 0.7f
+private const val RAISED_TEXT_SHIFT = 0.3f
+
+/** Raised so little that the line hardly gets taller; its size counts in the size of the text around it. */
+private val raisedTextStyle = SpanStyle(fontSize = RAISED_TEXT_SIZE.em, baselineShift = BaselineShift(RAISED_TEXT_SHIFT))
 
 /** Collects shown text in file order. Every part of the file must be passed to keep or replace exactly once. */
 internal class PreviewTextBuilder(private val source: String) {
 
     private val shownText = StringBuilder()
     private val styles = mutableListOf<AnnotatedString.Range<SpanStyle>>()
+    private val raisedParts = mutableListOf<ShownRange>()
     private val links = mutableListOf<AnnotatedString.Range<String>>()
     private val shownOffsetBySourceOffset = IntArray(source.length + 1)
     private val hangingIndentByLineStart = mutableMapOf<Int, TextUnit>()
@@ -84,6 +92,11 @@ internal class PreviewTextBuilder(private val source: String) {
         if (shownStart < shownText.length) links += AnnotatedString.Range(address, shownStart, shownText.length)
     }
 
+    /** Makes the shown text from a position up to what was added last small and raised, whatever other styles it gets. */
+    fun raiseFrom(shownStart: Int) {
+        if (shownStart < shownText.length) raisedParts += ShownRange(shownStart, shownText.length)
+    }
+
     /** Returns the shown text with its styles and links. */
     fun buildShownText(): AnnotatedString {
         val paragraphs = indentedParagraphs()
@@ -94,6 +107,7 @@ internal class PreviewTextBuilder(private val source: String) {
         val builder = AnnotatedString.Builder(shownText.toString())
         for (paragraph in paragraphs) builder.addStyle(paragraph.item, paragraph.start, paragraph.end)
         for (style in styles) builder.addStyle(style.item, style.start, style.end)
+        for (part in raisedParts) builder.addStyle(raisedTextStyle, part.start, part.end)
         for (link in links) builder.addStringAnnotation(WEB_LINK_TAG, link.item, link.start, link.end)
         return builder.toAnnotatedString()
     }

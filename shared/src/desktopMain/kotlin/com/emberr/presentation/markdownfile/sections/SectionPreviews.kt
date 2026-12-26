@@ -6,7 +6,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import com.emberr.presentation.markdownfile.editing.MarkdownEditRules
-import com.emberr.presentation.markdownfile.links.LinkDefinitions
+import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.markdownfile.pictures.PictureFiles
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
 import com.emberr.presentation.markdownfile.preview.boxSidePadding
@@ -22,14 +22,14 @@ data class PreviewSource(
     val text: String,
     val isStartOfFile: Boolean,
     val isBox: Boolean,
-    val linkDefinitions: LinkDefinitions
+    val linkTargets: LinkTargets
 )
 
 /** Creates previews and remembers the ones that are still needed. */
 class SectionPreviews(
     val isMarkdown: Boolean,
-    private val currentLinkDefinitions: State<LinkDefinitions>,
-    private val createCellPreview: (cellText: String, linkDefinitions: LinkDefinitions) -> MarkdownPreview,
+    private val currentLinkTargets: State<LinkTargets>,
+    private val createCellPreview: (cellText: String, linkTargets: LinkTargets) -> MarkdownPreview,
     private val createPreview: (PreviewSource) -> MarkdownPreview
 ) {
     /** A preview with what it was made from. */
@@ -46,7 +46,7 @@ class SectionPreviews(
     fun previewOf(sectionId: String, text: String, isStartOfFile: Boolean, isBox: Boolean): MarkdownPreview {
         val knownPreview = upToDatePreview(
             knownPreview = previewBySectionId[sectionId],
-            source = PreviewSource(text, isStartOfFile, isBox, currentLinkDefinitions.value)
+            source = PreviewSource(text, isStartOfFile, isBox, currentLinkTargets.value)
         )
         previewBySectionId[sectionId] = knownPreview
         return knownPreview.preview
@@ -56,14 +56,14 @@ class SectionPreviews(
     fun previewOfWindow(text: String, isStartOfFile: Boolean): MarkdownPreview {
         val knownPreview = upToDatePreview(
             knownPreview = latestWindowPreview,
-            source = PreviewSource(text, isStartOfFile, isBox = false, currentLinkDefinitions.value)
+            source = PreviewSource(text, isStartOfFile, isBox = false, currentLinkTargets.value)
         )
         latestWindowPreview = knownPreview
         return knownPreview.preview
     }
 
     /** Returns the preview of one table cell's text. */
-    fun previewOfCell(cellText: String): MarkdownPreview = createCellPreview(cellText, currentLinkDefinitions.value)
+    fun previewOfCell(cellText: String): MarkdownPreview = createCellPreview(cellText, currentLinkTargets.value)
 
     /** Returns the rules for edits inside a window. */
     fun editRulesFor(window: EditWindow): MarkdownEditRules =
@@ -86,7 +86,7 @@ class SectionPreviews(
 fun rememberSectionPreviews(
     isMarkdown: Boolean,
     pictureFiles: PictureFiles,
-    linkDefinitions: State<LinkDefinitions>,
+    linkTargets: State<LinkTargets>,
     pageWidthPx: Int
 ): SectionPreviews {
     val previewColors = rememberMarkdownPreviewColors()
@@ -103,13 +103,13 @@ fun rememberSectionPreviews(
         isMarkdown,
         shownPictures,
         shownPicturesInBoxes,
-        linkDefinitions,
+        linkTargets,
         pageWidthPx
     ) {
         SectionPreviews(
             isMarkdown = isMarkdown,
-            currentLinkDefinitions = linkDefinitions,
-            createCellPreview = { cellText, definitions -> tableCellPreviewOf(cellText, previewColors, definitions) }
+            currentLinkTargets = linkTargets,
+            createCellPreview = { cellText, targets -> tableCellPreviewOf(cellText, previewColors, targets) }
         ) { source ->
             if (isMarkdown) {
                 val fittingPictures = if (source.isBox) shownPicturesInBoxes else shownPictures
@@ -120,8 +120,8 @@ fun rememberSectionPreviews(
                     listMarkerWidthOf = listMarkerWidths::widthOf,
                     pictureAt = fittingPictures::pictureAt,
                     isStartOfFile = source.isStartOfFile,
-                    linkDefinitions = source.linkDefinitions
-                ) { rows -> tableMeasurer.layoutOf(rows, tableWidthPx, source.linkDefinitions) }
+                    linkTargets = source.linkTargets
+                ) { rows -> tableMeasurer.layoutOf(rows, tableWidthPx, source.linkTargets) }
             } else {
                 plainTextPreviewOf(source.text)
             }

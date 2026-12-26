@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Tests links written as "[my site][1]". */
-class LinkDefinitionsTest {
+class LinkTargetsTest {
 
     private val file = """
         Some words
@@ -35,16 +35,16 @@ class LinkDefinitionsTest {
         </aside>
     """.trimIndent()
 
-    private val definitions = linkDefinitionsIn(fileSectionsOf(file, isMarkdown = true).all)
+    private val linkTargets = linkTargetsIn(fileSectionsOf(file, isMarkdown = true).all)
 
     /** The first address with a name counts, boxes count too, and code, footnotes and sentences give no address. */
     @Test
     fun addressesAreFound() {
-        assertEquals("https://a.b/one", definitions.addressFor("1"))
-        assertEquals("my plan.md", definitions.addressFor("my plan"))
-        assertEquals("https://a.b/callout", definitions.addressFor("callout"))
-        assertEquals("https://a.b/aside", definitions.addressFor("aside"))
-        for (name in listOf("^2", "note", "code", "aside code")) assertEquals(null, definitions.addressFor(name), name)
+        assertEquals("https://a.b/one", linkTargets.addressFor("1"))
+        assertEquals("my plan.md", linkTargets.addressFor("my plan"))
+        assertEquals("https://a.b/callout", linkTargets.addressFor("callout"))
+        assertEquals("https://a.b/aside", linkTargets.addressFor("aside"))
+        for (name in listOf("^2", "note", "code", "aside code")) assertEquals(null, linkTargets.addressFor(name), name)
     }
 
     /** Only brackets with a known name are hidden. */
@@ -66,5 +66,5 @@ class LinkDefinitionsTest {
     }
 
     /** Returns what the preview shows for a line. */
-    private fun shownTextOf(line: String): String = tableCellPreviewOf(line, testPreviewColors, definitions).shownText.text
+    private fun shownTextOf(line: String): String = tableCellPreviewOf(line, testPreviewColors, linkTargets).shownText.text
 }

@@ -1,12 +1,10 @@
-// Finds the heading that a link such as "#my-plans" leads to in the same file, and scrolls there.
+// Finds the heading that a link such as "#my-plans" leads to in the same file.
 package com.emberr.presentation.markdownfile.links
 
-import androidx.compose.foundation.gestures.animateScrollBy
 import com.emberr.domain.importer.markdown.percentDecode
 import com.emberr.presentation.markdownfile.editing.lineEndFrom
 import com.emberr.presentation.markdownfile.preview.MarkdownLines
 import com.emberr.presentation.markdownfile.preview.headingPrefix
-import com.emberr.presentation.markdownfile.sections.MarkdownFileState
 
 private const val HEADING_ADDRESS_START = "#"
 private const val OBSIDIAN_BLOCK_ADDRESS_START = "#^"
@@ -31,15 +29,6 @@ fun headingPositionFor(address: String, fileText: String, shownTextOf: (headingT
         if (uniqueName == wantedName) return headingStart
     }
     return null
-}
-
-/** Scrolls until the heading at a position is the given distance below the top of the page. */
-suspend fun MarkdownFileState.scrollToHeading(position: Int, distanceFromTop: Float) {
-    val section = sections.sectionAt(position)
-    val field = fieldOnScreen(section.id) ?: return
-    val headingRect = field.cursorRectInWindow(position - section.start) ?: return
-    val page = pageCoordinates ?: return
-    listState.animateScrollBy(page.windowToLocal(headingRect.topLeft).y - distanceFromTop)
 }
 
 /** Finds where the heading lines start, leaving out lines of code and the settings at the start of the file. */
