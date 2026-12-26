@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s terlalu besar untuk dibuka di Emberr.</string>
     <string name="textfile_add_line_below">Tambah baris di bawah</string>
     <string name="textfile_add_caption">Tambahkan keterangan</string>
+    <string name="textfile_show_as_plain_text">Tampilkan sebagai teks biasa</string>
+    <string name="textfile_show_preview">Tampilkan pratinjau</string>
 </resources>

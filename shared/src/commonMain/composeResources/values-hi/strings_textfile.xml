@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s इतनी बड़ी है कि Emberr में नहीं खुल सकती।</string>
     <string name="textfile_add_line_below">नीचे पंक्ति जोड़ें</string>
     <string name="textfile_add_caption">कैप्शन जोड़ें</string>
+    <string name="textfile_show_as_plain_text">सादे टेक्स्ट में दिखाएँ</string>
+    <string name="textfile_show_preview">प्रीव्यू दिखाएँ</string>
 </resources>

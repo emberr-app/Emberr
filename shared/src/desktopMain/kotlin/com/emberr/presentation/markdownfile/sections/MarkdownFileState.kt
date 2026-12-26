@@ -44,6 +44,10 @@ class MarkdownFileState(
     var sections by mutableStateOf(fileSectionsOf(loadedText, isMarkdown))
         private set
 
+    /** Whether the file shows as its preview, and not as the text that is written in it. */
+    var showsPreview by mutableStateOf(isMarkdown)
+        private set
+
     /** The selection while it reaches over more than one section; the sections are its blocks. */
     val selectionAcrossSections = CrossBlockSelectionState()
 
@@ -105,6 +109,21 @@ class MarkdownFileState(
         replaceValue(TextFieldValue(text, TextRange(cursor)))
     }
 
+    /** Changes between the preview and the written text, and scrolls near the given position, or to the top when it is null. */
+    fun switchPreview(positionAtTop: Int?) {
+        val cursor = selectedRange.end
+        slashPosition.close()
+        waitingFormat = null
+        openedPicture = null
+        selectionAcrossSections.clear()
+        showsPreview = !showsPreview
+        sections = sections.splitAgain(asMarkdown = showsPreview)
+        selectionAcrossSections.blockIdsInOrder = sections.all.map { section -> section.id }
+        value = value.copy(selection = TextRange(cursor), composition = null)
+        val sectionAtTop = sections.sectionAt(positionAtTop ?: 0)
+        listState.requestScrollToItem(sections.all.indexOf(sectionAtTop))
+    }
+
     /** Asks for the keyboard to go to the section with the cursor, which scrolls there when it isn't on screen. */
     fun requestCursorFocus() {
         cursorFocusRequestCount++
@@ -154,6 +173,17 @@ class MarkdownFileState(
         selectionAcrossSections.forgetTextField(field.sectionId, field)
         selectionAcrossSections.forgetBlockCoordinates(field.sectionId)
         onFieldFocusChanged(field.sectionId, isFocused = false)
+    }
+
+    /** Whether the line with the cursor is in the part of the file that is on screen. */
+    fun isCursorOnPage(): Boolean {
+        val page = pageCoordinates ?: return false
+        val cursor = value.selection.end
+        val section = sections.sectionAt(cursor)
+        val field = fieldBySectionId[section.id] ?: return false
+        val lineRect = field.cursorRectInWindow(cursor - section.start) ?: return false
+        val lineTop = page.windowToLocal(lineRect.topLeft).y
+        return lineTop >= 0f && lineTop + lineRect.height <= page.size.height
     }
 
     /** Whether a height on the page is in the empty space below the last section. */

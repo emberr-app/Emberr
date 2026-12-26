@@ -60,6 +60,27 @@ fun plainTextPreviewOf(source: String): MarkdownPreview {
     return textOnlyPreview(output, inlineMarkers = emptyList(), inlineFormats = emptyList())
 }
 
+/** Shows Markdown exactly as written, with only its links in color; they don't open, so a click can put the cursor in them. */
+fun writtenMarkdownPreviewOf(source: String, colors: MarkdownPreviewColors, linkTargets: LinkTargets): MarkdownPreview {
+    val output = PreviewTextBuilder(source)
+    val inlineReader = InlinePreviewReader(source, output, colors, linkTargets, showsTextAsWritten = true)
+    val lines = MarkdownLines(source)
+    for ((lineIndex, line) in lines.all.withIndex()) {
+        val unquotedText = lines.unquotedTextOf(lineIndex)
+        val textStart = line.end - unquotedText.length
+        val linkDefinition = linkDefinitionIn(unquotedText)
+        output.keep(line.start, textStart)
+        if (linkDefinition == null) {
+            inlineReader.read(textStart, line.end)
+        } else {
+            inlineReader.keepLinkDefinitionAsWritten(SourceRange(textStart, line.end), linkDefinition)
+        }
+        val nextLineStart = minOf(line.end + 1, source.length)
+        output.keep(line.end, nextLineStart)
+    }
+    return textOnlyPreview(output, inlineMarkers = emptyList(), inlineFormats = emptyList())
+}
+
 /** Builds a preview with nothing drawn around its text. */
 private fun textOnlyPreview(
     output: PreviewTextBuilder,

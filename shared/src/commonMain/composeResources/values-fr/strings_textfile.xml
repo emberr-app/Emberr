@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s est trop volumineux pour être ouvert dans Emberr.</string>
     <string name="textfile_add_line_below">Ajouter une ligne en dessous</string>
     <string name="textfile_add_caption">Ajouter une légende</string>
+    <string name="textfile_show_as_plain_text">Afficher en texte brut</string>
+    <string name="textfile_show_preview">Afficher l'aperçu</string>
 </resources>

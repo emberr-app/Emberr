@@ -16,6 +16,7 @@ import com.emberr.presentation.markdownfile.preview.rememberListMarkerWidths
 import com.emberr.presentation.markdownfile.preview.rememberMarkdownPreviewColors
 import com.emberr.presentation.markdownfile.preview.rememberTableMeasurer
 import com.emberr.presentation.markdownfile.preview.tableCellPreviewOf
+import com.emberr.presentation.markdownfile.preview.writtenMarkdownPreviewOf
 
 /** Everything that decides what a preview looks like. */
 data class PreviewSource(
@@ -27,7 +28,7 @@ data class PreviewSource(
 
 /** Creates previews and remembers the ones that are still needed. */
 class SectionPreviews(
-    val isMarkdown: Boolean,
+    val showsPreview: Boolean,
     private val currentLinkTargets: State<LinkTargets>,
     private val createCellPreview: (cellText: String, linkTargets: LinkTargets) -> MarkdownPreview,
     private val createPreview: (PreviewSource) -> MarkdownPreview
@@ -67,7 +68,7 @@ class SectionPreviews(
 
     /** Returns the rules for edits inside a window. */
     fun editRulesFor(window: EditWindow): MarkdownEditRules =
-        MarkdownEditRules(holdsBlocks = isMarkdown) { text -> previewOfWindow(text, window.isStartOfFile) }
+        MarkdownEditRules(holdsBlocks = showsPreview) { text -> previewOfWindow(text, window.isStartOfFile) }
 
     /** Drops the previews of sections that are gone. */
     fun keepOnly(sections: List<FileSection>) {
@@ -81,10 +82,11 @@ class SectionPreviews(
     }
 }
 
-/** Remembers the previews for the current theme, text size, page width and pictures. */
+/** Remembers the previews, or the text as written, for the current theme, text size, page width and pictures. */
 @Composable
 fun rememberSectionPreviews(
-    isMarkdown: Boolean,
+    showsPreview: Boolean,
+    isMarkdownFile: Boolean,
     pictureFiles: PictureFiles,
     linkTargets: State<LinkTargets>,
     pageWidthPx: Int
@@ -100,18 +102,19 @@ fun rememberSectionPreviews(
         previewColors,
         listMarkerWidths,
         tableMeasurer,
-        isMarkdown,
+        showsPreview,
+        isMarkdownFile,
         shownPictures,
         shownPicturesInBoxes,
         linkTargets,
         pageWidthPx
     ) {
         SectionPreviews(
-            isMarkdown = isMarkdown,
+            showsPreview = showsPreview,
             currentLinkTargets = linkTargets,
             createCellPreview = { cellText, targets -> tableCellPreviewOf(cellText, previewColors, targets) }
         ) { source ->
-            if (isMarkdown) {
+            if (showsPreview) {
                 val fittingPictures = if (source.isBox) shownPicturesInBoxes else shownPictures
                 val tableWidthPx = if (source.isBox) boxTextWidthPx else pageWidthPx
                 markdownPreviewOf(
@@ -122,6 +125,8 @@ fun rememberSectionPreviews(
                     isStartOfFile = source.isStartOfFile,
                     linkTargets = source.linkTargets
                 ) { rows -> tableMeasurer.layoutOf(rows, tableWidthPx, source.linkTargets) }
+            } else if (isMarkdownFile) {
+                writtenMarkdownPreviewOf(source.text, previewColors, source.linkTargets)
             } else {
                 plainTextPreviewOf(source.text)
             }

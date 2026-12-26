@@ -14,4 +14,6 @@
     <string name="textfile_too_large">%1$s, Emberr'de açılamayacak kadar büyük.</string>
     <string name="textfile_add_line_below">Alta satır ekle</string>
     <string name="textfile_add_caption">Açıklama ekle</string>
+    <string name="textfile_show_as_plain_text">Düz metin olarak göster</string>
+    <string name="textfile_show_preview">Önizlemeyi göster</string>
 </resources>
