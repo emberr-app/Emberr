@@ -405,7 +405,7 @@ fun Modifier.openLinksOnPress(
     }
 }
 
-private val LinkBlueOnLightBackground = Color(0xFF1A56DB)
+internal val LinkBlueOnLightBackground = Color(0xFF1A56DB)
 private val LinkBlueOnDarkBackground = Color(0xFF74A9FF)
 
 @Composable

@@ -28,7 +28,9 @@ private const val BULLET = "\u2022\u2002"
 private const val TABLE_LINE_PLACEHOLDER = "\u00A0"
 private const val SPACES_PER_INDENT = 2
 private val codeLanguageFontSize = 13.sp
-private val headingFontSizes = listOf(32f, 24f, 20f, 16f, 16f, 16f)
+
+/** The text sizes of the six heading levels, in sp. */
+internal val headingFontSizes = listOf(32f, 24f, 20f, 16f, 16f, 16f)
 
 /** Turns Markdown into its preview; pictures that aren't found show as names, and tables without a layout get rows of one line. */
 fun markdownPreviewOf(
@@ -106,6 +108,24 @@ private fun textOnlyPreview(
         literalRanges = emptyList(),
         underlinedHeadings = emptyList()
     )
+
+/** Returns how deep a list item is, from the spaces before it. */
+internal fun listLevelOf(spaces: String): Int {
+    val tabCount = spaces.count { character -> character == '\t' }
+    val spaceCount = spaces.length - tabCount
+    return tabCount + spaceCount / SPACES_PER_INDENT
+}
+
+/** Returns the kind of callout with a name, which is a note when Emberr doesn't know it. */
+internal fun calloutTypeFor(typeName: String): CalloutType =
+    CalloutType.entries.firstOrNull { type -> type.name.equals(typeName, ignoreCase = true) } ?: CalloutType.NOTE
+
+/** Returns the language written behind the marks that open a code block. */
+internal fun codeLanguageOn(openingFence: MatchResult): String = openingFence.groupValues[2].trim().substringBefore(' ')
+
+/** Returns the full name of a code language, or its written name when Emberr doesn't know it. */
+internal fun shownCodeLanguageFor(writtenLanguage: String): String =
+    codeLanguageFor(writtenLanguage)?.displayName ?: writtenLanguage
 
 /** Reads one text; made for a single use. */
 private class MarkdownPreviewReader(
@@ -335,8 +355,8 @@ private class MarkdownPreviewReader(
     /** Shows the lines between two code fences, with the language's name in the empty line above the code. */
     private fun readCodeBlock(firstLineIndex: Int, openingMatch: MatchResult): Int {
         val shownStart = output.shownLength
-        val writtenLanguage = openingMatch.groupValues[2].trim().substringBefore(' ')
-        val shownLanguage = codeLanguageFor(writtenLanguage)?.displayName ?: writtenLanguage
+        val writtenLanguage = codeLanguageOn(openingMatch)
+        val shownLanguage = shownCodeLanguageFor(writtenLanguage)
         val shownLanguageStart = readCodeLanguage(lines[firstLineIndex], shownLanguage)
 
         val codeStart = output.shownLength
@@ -418,7 +438,7 @@ private class MarkdownPreviewReader(
     private fun readCallout(firstLineIndex: Int, match: MatchResult): Int {
         val line = lines[firstLineIndex]
         val typeName = match.groupValues[1]
-        val calloutType = CalloutType.entries.firstOrNull { it.name.equals(typeName, ignoreCase = true) } ?: CalloutType.NOTE
+        val calloutType = calloutTypeFor(typeName)
         val shownStart = output.shownLength
         val hasTitle = line.start + match.value.length < line.end
         val shownTypeName = if (hasTitle) "" else typeName.replaceFirstChar { it.uppercase() }
@@ -542,11 +562,7 @@ private class MarkdownPreviewReader(
     }
 
     /** Turns the spaces before a list item into wider ones, two for each level. */
-    private fun indentOf(spaces: String): String {
-        val tabCount = spaces.count { character -> character == '\t' }
-        val spaceCount = spaces.length - tabCount
-        return ICON_GAP.repeat(tabCount + spaceCount / SPACES_PER_INDENT)
-    }
+    private fun indentOf(spaces: String): String = ICON_GAP.repeat(listLevelOf(spaces))
 
     /** Returns the text in the range. */
     private fun textOf(range: SourceRange): String = markdownLines.textOf(range)

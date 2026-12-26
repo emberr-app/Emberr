@@ -17,8 +17,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private const val LARGEST_PICTURE_BYTES = 50L * 1024 * 1024
-private const val TALLEST_PICTURE = 480f
+/** Larger files are not opened as pictures. */
+internal const val LARGEST_PICTURE_BYTES = 50L * 1024 * 1024
+
+/** The most height a picture gets, in sp. */
+internal const val TALLEST_PICTURE = 480f
 
 /** A picture on this computer; the change time and byte count tell whether it was replaced. */
 data class PictureFile(val file: File, val changedAt: Long, val byteCount: Long, val pixelSize: IntSize)

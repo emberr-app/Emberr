@@ -4,7 +4,7 @@ package com.emberr.presentation.markdownfile.export
 import androidx.compose.ui.graphics.Color
 import com.emberr.domain.importer.markdown.isSameAddress
 import com.emberr.domain.textfile.MARKDOWN_FILE_ENDING
-import com.emberr.presentation.markdownfile.editing.tableCellPiecesOf
+import com.emberr.presentation.markdownfile.editing.tableCellTextsOf
 import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.markdownfile.links.footnoteNameIn
 import com.emberr.presentation.markdownfile.links.isFootnoteAddress
@@ -98,9 +98,7 @@ private class PlainTextWriter(
 
     /** Puts the words of a row's cells on one line. */
     private fun plainRowOf(lineText: String): String =
-        tableCellPiecesOf(lineText).joinToString(TEXT_BETWEEN_CELLS) { piece ->
-            wordsOf(lineText.substring(piece.start, piece.end).trim().replace("\\|", "|"))
-        }
+        tableCellTextsOf(lineText).joinToString(TEXT_BETWEEN_CELLS) { cellText -> wordsOf(cellText) }
 
     /** Returns a line without the marks at its start and around its words; a callout without a title gets its type's name. */
     private fun plainLineOf(lineText: String): String {
