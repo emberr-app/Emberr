@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">कैप्शन जोड़ें</string>
     <string name="textfile_show_as_plain_text">सादे टेक्स्ट में दिखाएँ</string>
     <string name="textfile_show_preview">प्रीव्यू दिखाएँ</string>
+    <string name="textfile_find">खोजें</string>
+    <string name="textfile_width">चौड़ाई</string>
+    <string name="textfile_export">एक्सपोर्ट करें</string>
+    <string name="textfile_show_in_folder">फ़ोल्डर में दिखाएँ</string>
+    <string name="textfile_folder_failed">फ़ोल्डर नहीं खुल सका</string>
+    <string name="textfile_saved_as">%1$s के नाम से सेव हुआ</string>
+    <string name="textfile_download_text">.txt डाउनलोड करें</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d अक्षर</item>
+        <item quantity="other">%1$d अक्षर</item>
+    </plurals>
 </resources>

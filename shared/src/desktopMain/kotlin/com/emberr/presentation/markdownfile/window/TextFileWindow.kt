@@ -34,6 +34,7 @@ import com.emberr.presentation.desktop.window.handleInterfaceScaleShortcut
 import com.emberr.presentation.desktop.window.raiseWindowToFront
 import com.emberr.presentation.home.note.noteContentMaxWidthFor
 import com.emberr.presentation.markdownfile.MarkdownPreviewEditor
+import com.emberr.presentation.markdownfile.export.rememberFileExporter
 import com.emberr.presentation.markdownfile.find.TextSearch
 import com.emberr.presentation.markdownfile.find.handleOpenSearchShortcut
 import com.emberr.presentation.markdownfile.sections.MarkdownFileState
@@ -172,7 +173,8 @@ private fun OpenTextFileEditor(
     // Swaps in the text when the file is read again.
     LaunchedEffect(state.loadNumber) { fileState.showLoadedText(state.loadedText, state.loadNumber) }
     val settingsManager = koinInject<SettingsManager>()
-    val noteWidth by settingsManager.desktopNoteWidthFlow.collectAsState(initial = settingsManager.getDesktopNoteWidth())
+    val textFileWidth = rememberTextFileWidth(settingsManager)
+    val exporter = rememberFileExporter(fileState, textFile, session)
     BoxWithConstraints(modifier) {
         MarkdownPreviewEditor(
             state = fileState,
@@ -181,7 +183,9 @@ private fun OpenTextFileEditor(
             onOpenFile = onOpenFile,
             isMarkdown = session.isMarkdown,
             isReadOnly = state.isReadOnly,
-            pageMaxWidth = noteContentMaxWidthFor(noteWidth, maxWidth),
+            exporter = exporter,
+            textFileWidth = textFileWidth,
+            pageMaxWidth = noteContentMaxWidthFor(textFileWidth.shownWidth, maxWidth),
             modifier = Modifier.fillMaxSize()
         )
         EmberrVerticalScrollbar(

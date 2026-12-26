@@ -90,6 +90,15 @@ class TextFileSessionTest {
         assertEquals("mine", storage.text)
     }
 
+    /** An exported copy of a Windows file keeps its line endings, or every line would look different in other apps. */
+    @Test
+    fun copiesKeepTheLineEndings() = runTest {
+        storage.text = "one\r\ntwo\r\n"
+        val session = openSession()
+
+        assertEquals("one\r\nnew\r\n", session.bytesOfCopyWith("one\nnew\n").decodeToString())
+    }
+
     /** Opens the fake file on the test's own clock. */
     private suspend fun TestScope.openSession(): TextFileSession {
         val session = TextFileSession(storage, this, StandardTestDispatcher(testScheduler))

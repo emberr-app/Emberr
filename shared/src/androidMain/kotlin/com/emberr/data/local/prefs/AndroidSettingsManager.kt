@@ -382,6 +382,14 @@ class AndroidSettingsManager(
     /** Does nothing, because Android has no text file windows. */
     override fun saveTextFileWindowSize(size: TextFileWindowSize) = Unit
 
+    override val textFileWidthFlow: Flow<Float?> = MutableStateFlow(null)
+
+    /** Returns nothing, because Android has no text file windows. */
+    override fun getTextFileWidth(): Float? = null
+
+    /** Does nothing, because Android has no text file windows. */
+    override fun saveTextFileWidth(width: Float) = Unit
+
     override fun isDesktopSidebarVisible(): Boolean = true
     override fun saveDesktopSidebarVisible(visible: Boolean) { }
     override fun isCalendarSidePanelVisible(): Boolean = true

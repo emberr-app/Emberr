@@ -317,6 +317,18 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         prefs.put(SyncConstants.KEY_TEXT_FILE_WINDOW_SIZE, size.toSetting())
     }
 
+    private val _textFileWidth = MutableStateFlow(prefs.getOrNull(SyncConstants.KEY_TEXT_FILE_WIDTH)?.toFloatOrNull())
+    override val textFileWidthFlow: Flow<Float?> = _textFileWidth
+
+    /** Returns the width read at launch or saved since. */
+    override fun getTextFileWidth(): Float? = _textFileWidth.value
+
+    /** Writes the width to the settings file and shows it in every open text file. */
+    override fun saveTextFileWidth(width: Float) {
+        prefs.putFloat(SyncConstants.KEY_TEXT_FILE_WIDTH, width)
+        _textFileWidth.value = width
+    }
+
     override fun isDesktopSidebarVisible(): Boolean = prefs.getBoolean("KEY_DESKTOP_SIDEBAR_VISIBLE", true)
     override fun saveDesktopSidebarVisible(visible: Boolean) {
         prefs.putBoolean("KEY_DESKTOP_SIDEBAR_VISIBLE", visible)

@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">Adicionar uma legenda</string>
     <string name="textfile_show_as_plain_text">Mostrar como texto simples</string>
     <string name="textfile_show_preview">Mostrar pré-visualização</string>
+    <string name="textfile_find">Pesquisar</string>
+    <string name="textfile_width">Largura</string>
+    <string name="textfile_export">Exportar</string>
+    <string name="textfile_show_in_folder">Mostrar na pasta</string>
+    <string name="textfile_folder_failed">Não foi possível abrir a pasta</string>
+    <string name="textfile_saved_as">Salvo como %1$s</string>
+    <string name="textfile_download_text">Baixar .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d caractere</item>
+        <item quantity="other">%1$d caracteres</item>
+    </plurals>
 </resources>

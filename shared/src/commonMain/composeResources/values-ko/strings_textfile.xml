@@ -16,4 +16,14 @@
     <string name="textfile_add_caption">캡션 추가</string>
     <string name="textfile_show_as_plain_text">일반 텍스트로 표시</string>
     <string name="textfile_show_preview">미리보기 표시</string>
+    <string name="textfile_find">찾기</string>
+    <string name="textfile_width">너비</string>
+    <string name="textfile_export">내보내기</string>
+    <string name="textfile_show_in_folder">폴더에서 보기</string>
+    <string name="textfile_folder_failed">폴더를 열지 못했어요</string>
+    <string name="textfile_saved_as">%1$s(으)로 저장했어요</string>
+    <string name="textfile_download_text">.txt 다운로드</string>
+    <plurals name="textfile_character_count">
+        <item quantity="other">%1$d자</item>
+    </plurals>
 </resources>

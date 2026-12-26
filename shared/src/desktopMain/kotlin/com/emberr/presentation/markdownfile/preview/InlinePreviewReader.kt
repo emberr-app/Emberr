@@ -67,13 +67,14 @@ internal class InlinePreviewReader(
     private val output: PreviewTextBuilder,
     private val colors: MarkdownPreviewColors,
     linkTargets: LinkTargets,
-    private val showsTextAsWritten: Boolean = false
+    private val showsTextAsWritten: Boolean = false,
+    linkAddressOf: (destination: String) -> String? = { destination -> openableAddressOf(destination) }
 ) {
 
     val markers = mutableListOf<SourceRange>()
     val formatRanges = mutableListOf<InlineFormatRange>()
 
-    private val formats = inlineFormatsWith(colors, linkTargets)
+    private val formats = inlineFormatsWith(colors, linkTargets, linkAddressOf)
 
     /** Shows part of a line without the marks around its formatted words, or as written. */
     fun read(start: Int, end: Int) {
@@ -184,7 +185,11 @@ internal class InlinePreviewReader(
 }
 
 /** Lists every format; when two start at the same place, the earlier one in the list wins. */
-private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkTargets: LinkTargets): List<InlineFormat> {
+private fun inlineFormatsWith(
+    colors: MarkdownPreviewColors,
+    linkTargets: LinkTargets,
+    linkAddressOf: (destination: String) -> String?
+): List<InlineFormat> {
     val codeStyle = SpanStyle(fontFamily = FontFamily.Monospace, background = colors.codeBackground)
     val linkStyle = SpanStyle(color = colors.link)
     val mutedStyle = SpanStyle(color = colors.mutedText)
@@ -200,7 +205,7 @@ private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkTargets: LinkTa
             hint = "[![",
             pattern = linkedImagePattern,
             canHoldOtherFormats = false,
-            addressIn = { match -> openableAddressOf(match.groupValues[2]) }
+            addressIn = { match -> linkAddressOf(match.groupValues[2]) }
         ) { linkStyle },
         InlineFormat("![", namedImagePattern, canHoldOtherFormats = false) { mutedStyle },
         InlineFormat("![", unnamedImagePattern, canHoldOtherFormats = false) { mutedStyle },
@@ -216,7 +221,7 @@ private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkTargets: LinkTa
             canHoldOtherFormats = false,
             addressIn = { match -> wikiLinkAddressOf(match.value) }
         ) { linkStyle },
-        InlineFormat("](", linkPattern, addressIn = { match -> openableAddressOf(match.groupValues[2]) }) { linkStyle },
+        InlineFormat("](", linkPattern, addressIn = { match -> linkAddressOf(match.groupValues[2]) }) { linkStyle },
         InlineFormat(
             hint = "[^",
             pattern = footnotePattern,
@@ -228,7 +233,7 @@ private fun inlineFormatsWith(colors: MarkdownPreviewColors, linkTargets: LinkTa
         InlineFormat(
             hint = "[",
             pattern = referenceLinkPattern,
-            addressIn = { match -> definedAddressOf(match, linkTargets)?.let { address -> openableAddressOf(address) } },
+            addressIn = { match -> definedAddressOf(match, linkTargets)?.let { address -> linkAddressOf(address) } },
             canUseMatch = { match -> definedAddressOf(match, linkTargets) != null }
         ) { linkStyle },
         InlineFormat(

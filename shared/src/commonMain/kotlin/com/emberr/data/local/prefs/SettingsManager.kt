@@ -117,6 +117,15 @@ interface SettingsManager {
 
     /** Saves the size for the next text file window. */
     fun saveTextFileWindowSize(size: TextFileWindowSize)
+
+    /** The page width of all text files, or null while they use the note width. */
+    val textFileWidthFlow: Flow<Float?>
+
+    /** Returns the page width of all text files, or null while they use the note width. */
+    fun getTextFileWidth(): Float?
+
+    /** Saves the page width of all text files. */
+    fun saveTextFileWidth(width: Float)
     fun isDesktopSidebarVisible(): Boolean
     fun saveDesktopSidebarVisible(visible: Boolean)
     fun isCalendarSidePanelVisible(): Boolean

@@ -16,4 +16,17 @@
     <string name="textfile_add_caption">Dodaj podpis</string>
     <string name="textfile_show_as_plain_text">Pokaż jako zwykły tekst</string>
     <string name="textfile_show_preview">Pokaż podgląd</string>
+    <string name="textfile_find">Znajdź</string>
+    <string name="textfile_width">Szerokość</string>
+    <string name="textfile_export">Eksportuj</string>
+    <string name="textfile_show_in_folder">Pokaż w folderze</string>
+    <string name="textfile_folder_failed">Nie udało się otworzyć folderu</string>
+    <string name="textfile_saved_as">Zapisano jako %1$s</string>
+    <string name="textfile_download_text">Pobierz .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d znak</item>
+        <item quantity="few">%1$d znaki</item>
+        <item quantity="many">%1$d znaków</item>
+        <item quantity="other">%1$d znaku</item>
+    </plurals>
 </resources>

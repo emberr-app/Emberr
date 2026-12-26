@@ -15,6 +15,7 @@ import com.emberr.presentation.markdownfile.editing.columnAlignmentsIn
 import com.emberr.presentation.markdownfile.editing.tableCellPiecesOf
 import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.markdownfile.links.linkDefinitionIn
+import com.emberr.presentation.markdownfile.links.openableAddressOf
 import com.emberr.presentation.markdownfile.pictures.PictureLine
 import com.emberr.presentation.markdownfile.pictures.ShownPicture
 import com.emberr.presentation.markdownfile.pictures.pictureLineIn
@@ -45,10 +46,11 @@ fun markdownPreviewOf(
 fun tableCellPreviewOf(
     source: String,
     colors: MarkdownPreviewColors,
-    linkTargets: LinkTargets = LinkTargets()
+    linkTargets: LinkTargets = LinkTargets(),
+    linkAddressOf: (destination: String) -> String? = { destination -> openableAddressOf(destination) }
 ): MarkdownPreview {
     val output = PreviewTextBuilder(source)
-    val inlineReader = InlinePreviewReader(source, output, colors, linkTargets)
+    val inlineReader = InlinePreviewReader(source, output, colors, linkTargets, linkAddressOf = linkAddressOf)
     inlineReader.read(0, source.length)
     return textOnlyPreview(output, inlineReader.markers, inlineReader.formatRanges)
 }

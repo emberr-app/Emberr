@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">Ajouter une légende</string>
     <string name="textfile_show_as_plain_text">Afficher en texte brut</string>
     <string name="textfile_show_preview">Afficher l'aperçu</string>
+    <string name="textfile_find">Rechercher</string>
+    <string name="textfile_width">Largeur</string>
+    <string name="textfile_export">Exporter</string>
+    <string name="textfile_show_in_folder">Afficher dans le dossier</string>
+    <string name="textfile_folder_failed">Impossible d'ouvrir le dossier</string>
+    <string name="textfile_saved_as">Enregistré sous %1$s</string>
+    <string name="textfile_download_text">Télécharger le .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d caractère</item>
+        <item quantity="other">%1$d caractères</item>
+    </plurals>
 </resources>

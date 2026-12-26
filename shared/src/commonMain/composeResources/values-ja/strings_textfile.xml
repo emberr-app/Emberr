@@ -16,4 +16,14 @@
     <string name="textfile_add_caption">キャプションを追加</string>
     <string name="textfile_show_as_plain_text">プレーンテキストで表示</string>
     <string name="textfile_show_preview">プレビューを表示</string>
+    <string name="textfile_find">検索</string>
+    <string name="textfile_width">幅</string>
+    <string name="textfile_export">エクスポート</string>
+    <string name="textfile_show_in_folder">フォルダで表示</string>
+    <string name="textfile_folder_failed">フォルダを開けませんでした</string>
+    <string name="textfile_saved_as">%1$sとして保存しました</string>
+    <string name="textfile_download_text">.txtをダウンロード</string>
+    <plurals name="textfile_character_count">
+        <item quantity="other">%1$d文字</item>
+    </plurals>
 </resources>

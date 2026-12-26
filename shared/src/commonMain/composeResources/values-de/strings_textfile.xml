@@ -16,4 +16,15 @@
     <string name="textfile_add_caption">Bildunterschrift hinzufügen</string>
     <string name="textfile_show_as_plain_text">Als reinen Text anzeigen</string>
     <string name="textfile_show_preview">Vorschau anzeigen</string>
+    <string name="textfile_find">Suchen</string>
+    <string name="textfile_width">Breite</string>
+    <string name="textfile_export">Exportieren</string>
+    <string name="textfile_show_in_folder">Im Ordner anzeigen</string>
+    <string name="textfile_folder_failed">Ordner konnte nicht geöffnet werden</string>
+    <string name="textfile_saved_as">Gespeichert als %1$s</string>
+    <string name="textfile_download_text">.txt herunterladen</string>
+    <plurals name="textfile_character_count">
+        <item quantity="one">%1$d Zeichen</item>
+        <item quantity="other">%1$d Zeichen</item>
+    </plurals>
 </resources>

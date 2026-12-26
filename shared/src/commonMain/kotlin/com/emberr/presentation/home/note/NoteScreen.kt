@@ -1599,8 +1599,9 @@ internal fun noteContentMaxWidthFor(noteWidthSetting: Float, noteAreaWidth: Dp):
     return narrowestWidth + maxOf(noteAreaWidth - narrowestWidth, 0.dp) * shareOfExtraRoom
 }
 
+/** Shows the slider for the page width, from narrow to full, which notes and text files share. */
 @Composable
-private fun NoteWidthSlider(
+internal fun NoteWidthSlider(
     noteWidth: Float,
     onNoteWidthChange: (Float) -> Unit,
     onNoteWidthChangeFinished: () -> Unit,

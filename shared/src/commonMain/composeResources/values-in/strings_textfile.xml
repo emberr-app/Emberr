@@ -16,4 +16,14 @@
     <string name="textfile_add_caption">Tambahkan keterangan</string>
     <string name="textfile_show_as_plain_text">Tampilkan sebagai teks biasa</string>
     <string name="textfile_show_preview">Tampilkan pratinjau</string>
+    <string name="textfile_find">Cari</string>
+    <string name="textfile_width">Lebar</string>
+    <string name="textfile_export">Ekspor</string>
+    <string name="textfile_show_in_folder">Tampilkan di folder</string>
+    <string name="textfile_folder_failed">Gagal membuka folder</string>
+    <string name="textfile_saved_as">Disimpan sebagai %1$s</string>
+    <string name="textfile_download_text">Unduh .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="other">%1$d karakter</item>
+    </plurals>
 </resources>

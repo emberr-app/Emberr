@@ -16,4 +16,14 @@
     <string name="textfile_add_caption">Thêm chú thích</string>
     <string name="textfile_show_as_plain_text">Hiện dưới dạng văn bản thuần</string>
     <string name="textfile_show_preview">Hiện bản xem trước</string>
+    <string name="textfile_find">Tìm</string>
+    <string name="textfile_width">Độ rộng</string>
+    <string name="textfile_export">Xuất</string>
+    <string name="textfile_show_in_folder">Hiện trong thư mục</string>
+    <string name="textfile_folder_failed">Không mở được thư mục</string>
+    <string name="textfile_saved_as">Đã lưu thành %1$s</string>
+    <string name="textfile_download_text">Tải xuống .txt</string>
+    <plurals name="textfile_character_count">
+        <item quantity="other">%1$d ký tự</item>
+    </plurals>
 </resources>
