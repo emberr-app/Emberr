@@ -4,6 +4,7 @@ package com.emberr.presentation.markdownfile.preview
 import com.emberr.domain.importer.markdown.FrontMatter
 import com.emberr.domain.util.export.ASIDE_CLOSING_TAG
 import com.emberr.domain.util.export.ASIDE_OPENING_TAG
+import com.emberr.presentation.markdownfile.links.linkDefinitionIn
 import com.emberr.presentation.markdownfile.pictures.pictureLineIn
 
 /** The lines of a text from a start position on, which must be where a block starts; every end index is the line after the last one. */
@@ -43,6 +44,21 @@ internal class MarkdownLines(private val source: String, start: Int = 0) {
         val length = frontMatterLength()
         if (length == 0) return 0
         return if (source[length - 1] == '\n') all.indexOfFirst { line -> line.start == length } else all.size
+    }
+
+    /** Returns the lines that aren't in a code block or in the settings at the start of the file. */
+    fun indexesOutsideCode(isStartOfFile: Boolean): List<Int> {
+        val indexes = mutableListOf<Int>()
+        var lineIndex = if (isStartOfFile) frontMatterEndIndex() else 0
+        while (lineIndex < all.size) {
+            if (codeFenceAt(lineIndex) != null) {
+                lineIndex = blockEndIndexFrom(lineIndex)
+            } else {
+                indexes += lineIndex
+                lineIndex++
+            }
+        }
+        return indexes
     }
 
     /** Finds the fence that opens a code block on the line, if there is one. */
@@ -114,7 +130,7 @@ internal class MarkdownLines(private val source: String, start: Int = 0) {
     }
 }
 
-/** Whether "===" or "---" under a line makes it a heading; under an empty line, a list item, a picture or HTML it doesn't. */
+/** Whether "===" or "---" under a line makes it a heading, which it doesn't under empty lines and other kinds of blocks. */
 internal fun canBeUnderlinedHeading(lineText: String): Boolean {
     val otherLineStarts = listOf(headingPrefix, bulletPrefix, numberedMarker, codeFenceStart, indentedText)
     val isOtherBlock = otherLineStarts.any { lineStart -> lineStart.containsMatchIn(lineText) } ||
@@ -122,6 +138,7 @@ internal fun canBeUnderlinedHeading(lineText: String): Boolean {
         lineText.startsWith(">") ||
         headingUnderline.matches(lineText) ||
         dividerLine.matches(lineText) ||
+        linkDefinitionIn(lineText) != null ||
         pictureLineIn(lineText) != null
     return lineText.isNotBlank() && !isOtherBlock
 }

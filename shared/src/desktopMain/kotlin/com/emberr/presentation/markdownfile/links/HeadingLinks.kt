@@ -45,16 +45,11 @@ suspend fun MarkdownFileState.scrollToHeading(position: Int, distanceFromTop: Fl
 /** Finds where the heading lines start, leaving out lines of code and the settings at the start of the file. */
 private fun headingStartsIn(fileText: String): List<Int> {
     val lines = MarkdownLines(fileText)
-    val headingStarts = mutableListOf<Int>()
-    var lineIndex = lines.frontMatterEndIndex()
-    while (lineIndex < lines.all.size) {
-        val line = lines.all[lineIndex]
-        val isCode = lines.codeFenceAt(lineIndex) != null
-        val isHeading = headingPrefix.containsMatchIn(lines.textOf(line)) || lines.isUnderlinedHeading(lineIndex)
-        if (!isCode && isHeading) headingStarts += line.start
-        lineIndex = if (isCode) lines.blockEndIndexFrom(lineIndex) else lineIndex + 1
-    }
-    return headingStarts
+    return lines.indexesOutsideCode(isStartOfFile = true)
+        .filter { lineIndex ->
+            headingPrefix.containsMatchIn(lines.textOf(lines.all[lineIndex])) || lines.isUnderlinedHeading(lineIndex)
+        }
+        .map { lineIndex -> lines.all[lineIndex].start }
 }
 
 /** Returns a heading's words without the "#" marks around them. */

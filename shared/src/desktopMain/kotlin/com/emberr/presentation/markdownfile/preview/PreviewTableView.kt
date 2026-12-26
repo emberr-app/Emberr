@@ -59,6 +59,7 @@ import com.emberr.presentation.markdownfile.find.rememberTextWithMatches
 import com.emberr.presentation.markdownfile.format.MarkdownTextMenu
 import com.emberr.presentation.markdownfile.format.handleFormatShortcut
 import com.emberr.presentation.markdownfile.format.valueWithSelectionFormat
+import com.emberr.presentation.markdownfile.links.LinkDefinitions
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
@@ -192,7 +193,14 @@ private fun TableCellWithMenu(
     ) {
         if (cell != null) {
             Box(Modifier.padding(horizontal = tableCellSidePadding)) {
-                PreviewTableCellField(cell, isHeader = rowIndex == 0, table.alignmentOf(columnIndex), matches, onReplaceSourceText)
+                PreviewTableCellField(
+                    cell = cell,
+                    isHeader = rowIndex == 0,
+                    alignment = table.alignmentOf(columnIndex),
+                    linkDefinitions = table.linkDefinitions,
+                    matches = matches,
+                    onReplaceSourceText = onReplaceSourceText
+                )
             }
         }
         MenuAtTap(tapAnchor, menuWidth = menuWidth) {
@@ -355,6 +363,7 @@ private fun PreviewTableCellField(
     cell: PreviewTableCell,
     isHeader: Boolean,
     alignment: TextAlignment,
+    linkDefinitions: LinkDefinitions,
     matches: SectionMatches,
     onReplaceSourceText: (SourceRange, String) -> Unit
 ) {
@@ -363,10 +372,11 @@ private fun PreviewTableCellField(
     val shownValue = cellEdit.value
     val previewColors = rememberMarkdownPreviewColors()
     val focusManager = LocalFocusManager.current
-    val preview = remember(shownValue.text, previewColors) { tableCellPreviewOf(shownValue.text, previewColors) }
-    val editRules = remember(previewColors) {
-        MarkdownEditRules(holdsBlocks = false) { text -> tableCellPreviewOf(text, previewColors) }
+    val previewOf: (String) -> MarkdownPreview = remember(previewColors, linkDefinitions) {
+        { text -> tableCellPreviewOf(text, previewColors, linkDefinitions) }
     }
+    val preview = remember(shownValue.text, previewOf) { previewOf(shownValue.text) }
+    val editRules = remember(previewOf) { MarkdownEditRules(holdsBlocks = false, previewOf = previewOf) }
     val textWithMatches = rememberTextWithMatches(preview.shownText, matches, cell)
     val previewTransformation = remember(preview, textWithMatches) {
         VisualTransformation { TransformedText(textWithMatches, preview.offsetMapping) }
@@ -377,7 +387,7 @@ private fun PreviewTableCellField(
         showValue(editRules.valueAfter(cellEdit.value, singleLineValue))
     }
     val toggleFormat: (String) -> Unit = { menuFormat ->
-        showValue(valueWithSelectionFormat(shownValue, menuFormat, preview) { text -> tableCellPreviewOf(text, previewColors) })
+        showValue(valueWithSelectionFormat(shownValue, menuFormat, preview, previewOf))
     }
     val deleteSelection: () -> Unit = { applyTyping(valueWithoutSelection(shownValue)) }
     MarkdownTextMenu(onDeleteSelection = deleteSelection, onToggleFormat = toggleFormat) {

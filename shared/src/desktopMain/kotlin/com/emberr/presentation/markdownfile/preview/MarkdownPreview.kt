@@ -9,6 +9,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.TextAlignment
+import com.emberr.presentation.markdownfile.links.LinkDefinitions
 import com.emberr.presentation.markdownfile.pictures.ShownPicture
 import com.emberr.presentation.shared.editor.links.rememberWebLinkColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -86,7 +87,8 @@ data class PreviewTable(
     val shownRange: ShownRange,
     val rows: List<List<PreviewTableCell>>,
     val columnAlignments: List<TextAlignment>,
-    val layout: TableLayout?
+    val layout: TableLayout?,
+    val linkDefinitions: LinkDefinitions
 ) {
     val columnCount: Int get() = rows.maxOf { row -> row.size }
 
