@@ -9,24 +9,18 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import com.emberr.data.local.prefs.SettingsManager
@@ -42,7 +36,7 @@ import com.emberr.presentation.home.note.noteContentMaxWidthFor
 import com.emberr.presentation.markdownfile.MarkdownPreviewEditor
 import com.emberr.presentation.markdownfile.find.TextSearch
 import com.emberr.presentation.markdownfile.find.handleOpenSearchShortcut
-import com.emberr.presentation.markdownfile.links.MARKDOWN_FILE_ENDING
+import com.emberr.presentation.markdownfile.sections.MarkdownFileState
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.textfile.TextFileChangedDialog
 import com.emberr.presentation.textfile.TextFileNotSavedDialog
@@ -170,37 +164,28 @@ private fun OpenTextFileEditor(
     onOpenFile: (File) -> Unit,
     modifier: Modifier
 ) {
-    var value by remember { mutableStateOf(TextFieldValue(state.loadedText)) }
-    var shownLoadNumber by remember { mutableIntStateOf(state.loadNumber) }
-    // Swaps in the text when the file is read again, keeping the cursor near its place.
-    LaunchedEffect(state.loadNumber) {
-        if (shownLoadNumber == state.loadNumber) return@LaunchedEffect
-        val cursor = value.selection.start.coerceAtMost(state.loadedText.length)
-        value = TextFieldValue(state.loadedText, TextRange(cursor))
-        shownLoadNumber = state.loadNumber
+    val fileState = remember(session) {
+        MarkdownFileState(state.loadedText, state.loadNumber, session.isMarkdown) { text, loadNumber ->
+            session.onTextChange(text, loadNumber)
+        }
     }
+    // Swaps in the text when the file is read again.
+    LaunchedEffect(state.loadNumber) { fileState.showLoadedText(state.loadedText, state.loadNumber) }
     val settingsManager = koinInject<SettingsManager>()
     val noteWidth by settingsManager.desktopNoteWidthFlow.collectAsState(initial = settingsManager.getDesktopNoteWidth())
-    val scrollState = rememberScrollState()
     BoxWithConstraints(modifier) {
         MarkdownPreviewEditor(
-            value = value,
-            onValueChange = { newValue ->
-                val isTextChanged = newValue.text != value.text
-                value = newValue
-                if (isTextChanged) session.onTextChange(newValue.text, shownLoadNumber)
-            },
-            scrollState = scrollState,
+            state = fileState,
             search = search,
             textFile = textFile,
             onOpenFile = onOpenFile,
-            isMarkdown = session.fileName.endsWith(MARKDOWN_FILE_ENDING, ignoreCase = true),
+            isMarkdown = session.isMarkdown,
             isReadOnly = state.isReadOnly,
             pageMaxWidth = noteContentMaxWidthFor(noteWidth, maxWidth),
             modifier = Modifier.fillMaxSize()
         )
         EmberrVerticalScrollbar(
-            scrollState = scrollState,
+            listState = fileState.listState,
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()

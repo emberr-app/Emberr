@@ -1,6 +1,7 @@
-// Adds and removes rows and columns in a Markdown table's text, leaving the other cells as written.
+// Adds, removes and aligns the rows and columns in a Markdown table's text, leaving the other cells as written.
 package com.emberr.presentation.markdownfile.editing
 
+import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.markdownfile.preview.PreviewTable
 import com.emberr.presentation.markdownfile.preview.SourceRange
 
@@ -48,6 +49,37 @@ fun tableWithColumnAt(table: PreviewTable, columnIndex: Int): String =
 /** Removes a column from every line, including the "---" line. */
 fun tableWithoutColumn(table: PreviewTable, columnIndex: Int): String =
     table.sourceText.split("\n").joinToString("\n") { line -> lineWithoutCell(line, columnIndex) }
+
+/** Reads how each column is aligned from the colons in the "---" line. */
+fun columnAlignmentsIn(delimiterLine: String): List<TextAlignment> =
+    tableCellPiecesOf(delimiterLine).map { piece ->
+        val delimiter = delimiterLine.substring(piece.start, piece.end).trim()
+        val isOpenedByColon = delimiter.startsWith(':')
+        val isClosedByColon = delimiter.endsWith(':')
+        when {
+            isOpenedByColon && isClosedByColon -> TextAlignment.CENTER
+            isClosedByColon -> TextAlignment.RIGHT
+            else -> TextAlignment.LEFT
+        }
+    }
+
+/** Aligns a column by changing only its part of the "---" line; left needs no colon, because it is the default. */
+fun tableWithColumnAligned(table: PreviewTable, columnIndex: Int, alignment: TextAlignment): String {
+    val lines = table.sourceText.split("\n").toMutableList()
+    val writtenLine = lines[DELIMITER_LINE_INDEX]
+    val isColumnMissing = columnIndex >= tableCellPiecesOf(writtenLine).size
+    val line = if (isColumnMissing) lineWithCellAt(writtenLine, columnIndex, DELIMITER_CELL) else writtenLine
+    val piece = tableCellPiecesOf(line)[columnIndex]
+    val writtenDelimiter = line.substring(piece.start, piece.end)
+    val dashes = writtenDelimiter.filter { character -> character == '-' }
+    val newDelimiter = when (alignment) {
+        TextAlignment.CENTER -> ":$dashes:"
+        TextAlignment.RIGHT -> "$dashes:"
+        else -> dashes
+    }
+    lines[DELIMITER_LINE_INDEX] = line.replaceRange(piece.start, piece.end, writtenDelimiter.replace(writtenDelimiter.trim(), newDelimiter))
+    return lines.joinToString("\n")
+}
 
 /** Skips the "---" line that sits between the header and the other rows. */
 private fun lineIndexOfRow(rowIndex: Int): Int = if (rowIndex == 0) 0 else rowIndex + 1

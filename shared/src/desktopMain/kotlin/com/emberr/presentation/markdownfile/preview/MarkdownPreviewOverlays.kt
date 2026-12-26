@@ -7,12 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.markdownfile.find.TextSearchResult
-import com.emberr.presentation.markdownfile.pictures.OpenedPicture
+import com.emberr.presentation.markdownfile.find.SectionMatches
 import com.emberr.presentation.markdownfile.pictures.PreviewPictureView
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
@@ -22,19 +23,18 @@ import kotlin.math.roundToInt
 
 private val overlayIconSize = 20.dp
 
-/** Shows the overlays that are inside the visible part of the page. */
+/** Shows the overlays of one section; onTableFocused runs when the keyboard goes into a table cell. */
 @Composable
 fun MarkdownPreviewOverlays(
     preview: MarkdownPreview,
     textLayout: State<TextLayoutResult?>,
-    visibleRange: ShownRange,
-    searchResult: TextSearchResult,
+    matches: SectionMatches,
     isReadOnly: Boolean,
-    onOpenPicture: (OpenedPicture) -> Unit,
+    onOpenPicture: (picture: PreviewPicture, boundsInRoot: Rect?) -> Unit,
+    onTableFocused: () -> Unit,
     onReplaceSourceText: (SourceRange, String) -> Unit
 ) {
     preview.calloutIcons.forEachIndexed { index, calloutIcon ->
-        if (!ShownRange(calloutIcon.shownOffset, calloutIcon.shownOffset).overlaps(visibleRange)) return@forEachIndexed
         key("callout", index) {
             Icon(
                 painterResource(calloutIcon.calloutType.icon()),
@@ -45,7 +45,6 @@ fun MarkdownPreviewOverlays(
         }
     }
     preview.checkboxes.forEachIndexed { index, checkbox ->
-        if (!ShownRange(checkbox.shownOffset, checkbox.shownOffset).overlaps(visibleRange)) return@forEachIndexed
         key("checkbox", index) {
             EmberrCheckbox(
                 checked = checkbox.isChecked,
@@ -59,17 +58,22 @@ fun MarkdownPreviewOverlays(
     }
     preview.pictures.forEachIndexed { index, picture ->
         val shownPicture = picture.shownPicture ?: return@forEachIndexed
-        if (!ShownRange(picture.shownOffset, picture.shownOffset).overlaps(visibleRange)) return@forEachIndexed
         key("picture", index) {
-            PreviewPictureView(picture, shownPicture, textLayout, onOpenPicture)
+            PreviewPictureView(picture, shownPicture, textLayout) { boundsInRoot -> onOpenPicture(picture, boundsInRoot) }
             val isCaptionEmpty = picture.captionRange != null && picture.captionRange.start == picture.captionRange.end
             if (isCaptionEmpty && !isReadOnly) EmptyCaptionHint(picture, textLayout)
         }
     }
     preview.tables.forEachIndexed { index, table ->
-        if (!table.shownRange.overlaps(visibleRange)) return@forEachIndexed
         key("table", index) {
-            PreviewTableView(table, searchResult, onReplaceSourceText, Modifier.fillingTextLines(textLayout, table.shownRange))
+            PreviewTableView(
+                table = table,
+                matches = matches,
+                onReplaceSourceText = onReplaceSourceText,
+                modifier = Modifier
+                    .fillingTextLines(textLayout, table.shownRange)
+                    .onFocusChanged { focusState -> if (focusState.hasFocus) onTableFocused() }
+            )
         }
     }
 }
@@ -90,17 +94,16 @@ private fun Modifier.placedAtText(textLayout: State<TextLayoutResult?>, shownOff
         }
     }
 
-/** Stretches a table over its lines, as wide as the boxes, with its "add column" button past their right edge. */
+/** Stretches a table over its lines, as wide as the text, with its "add column" button past their right edge. */
 private fun Modifier.fillingTextLines(textLayout: State<TextLayoutResult?>, shownRange: ShownRange): Modifier =
     layout { measurable, constraints ->
         val currentLayout = textLayout.value
         val top = currentLayout?.topOf(shownRange) ?: 0f
         val bottom = currentLayout?.bottomOf(shownRange) ?: 0f
         val height = (bottom - top).roundToInt().coerceAtLeast(0)
-        val sideOutset = boxSideOutset.roundToPx()
-        val tableWidth = constraints.maxWidth + sideOutset * 2 + addColumnButtonWidth.roundToPx()
+        val tableWidth = constraints.maxWidth + addColumnButtonWidth.roundToPx()
         val placeable = measurable.measure(Constraints.fixed(tableWidth, height))
         layout(constraints.maxWidth, placeable.height) {
-            placeable.place(-sideOutset, top.roundToInt())
+            placeable.place(0, top.roundToInt())
         }
     }

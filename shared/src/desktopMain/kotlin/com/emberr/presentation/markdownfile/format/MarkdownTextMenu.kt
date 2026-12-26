@@ -16,23 +16,26 @@ import com.emberr.presentation.shared.editor.formatting.RightClickTextMenuArea
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenuActions
 
-/** Gives the text field inside it Emberr's right-click menu; actions that are null don't show. */
+/** Gives the text field inside it Emberr's right-click menu; null actions don't show, except that selecting all stays inside the field. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MarkdownTextMenu(
     onDeleteSelection: (() -> Unit)?,
     onToggleFormat: ((String) -> Unit)?,
     onPastePicture: (() -> Unit)? = null,
+    onSelectAll: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val latestOnDeleteSelection by rememberUpdatedState(onDeleteSelection)
     val latestOnToggleFormat by rememberUpdatedState(onToggleFormat)
     val latestOnPastePicture by rememberUpdatedState(onPastePicture)
+    val latestOnSelectAll by rememberUpdatedState(onSelectAll)
     val textContextMenu = remember {
         FileTextContextMenu(
             deleteSelection = { latestOnDeleteSelection },
             toggleFormat = { latestOnToggleFormat },
-            pastePicture = { latestOnPastePicture }
+            pastePicture = { latestOnPastePicture },
+            selectAll = { latestOnSelectAll }
         )
     }
     CompositionLocalProvider(LocalTextContextMenu provides textContextMenu, content = content)
@@ -51,7 +54,8 @@ fun handleFormatShortcut(event: KeyEvent, onToggleFormat: ((String) -> Unit)?): 
 private class FileTextContextMenu(
     private val deleteSelection: () -> (() -> Unit)?,
     private val toggleFormat: () -> ((String) -> Unit)?,
-    private val pastePicture: () -> (() -> Unit)?
+    private val pastePicture: () -> (() -> Unit)?,
+    private val selectAll: () -> (() -> Unit)?
 ) : TextContextMenu {
 
     /** Wraps the text field and opens the menu on a right click. */
@@ -80,7 +84,7 @@ private class FileTextContextMenu(
             cut = enabledActionOf(textManager.cut),
             paste = pasteActionFor(textManager),
             delete = if (textManager.selectedText.isEmpty()) null else deleteSelection(),
-            selectAll = enabledActionOf(textManager.selectAll),
+            selectAll = selectAll() ?: enabledActionOf(textManager.selectAll),
             toggleFormat = toggleFormat(),
             canColorBlockBackground = false
         )

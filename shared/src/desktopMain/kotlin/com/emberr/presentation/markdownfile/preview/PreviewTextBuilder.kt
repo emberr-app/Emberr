@@ -21,6 +21,8 @@ internal class PreviewTextBuilder(private val source: String) {
     private val roomAboveOffsets = mutableListOf<Int>()
     private var sourceOffsetByShownOffset = IntArray(source.length + EXTRA_SHOWN_CHARACTERS)
 
+    private var hiddenEndStart: Int? = null
+
     val shownLength: Int get() = shownText.length
 
     /** Shows a part of the file as written. */
@@ -35,6 +37,12 @@ internal class PreviewTextBuilder(private val source: String) {
     fun replace(start: Int, end: Int, replacement: String) {
         for (sourceOffset in start until end) shownOffsetBySourceOffset[sourceOffset] = shownText.length
         for (character in replacement) appendCharacter(character, end)
+    }
+
+    /** Hides everything from a position to the end of the file, so the end of the shown text stands for that position. */
+    fun hideEndFrom(start: Int) {
+        replace(start, source.length, "")
+        hiddenEndStart = start
     }
 
     /** Adds room above the line that starts here, with a character that counts as the first shown one of the line. */
@@ -95,7 +103,7 @@ internal class PreviewTextBuilder(private val source: String) {
         val shownOffsets = shownOffsetBySourceOffset.copyOf()
         shownOffsets[source.length] = shownText.length
         val sourceOffsets = sourceOffsetByShownOffset.copyOf(shownText.length + 1)
-        sourceOffsets[shownText.length] = source.length
+        sourceOffsets[shownText.length] = hiddenEndStart ?: source.length
         for (roomOffset in roomAboveOffsets) sourceOffsets[roomOffset] = sourceOffsets[roomOffset + 1]
         return object : OffsetMapping {
             /** Converts a position in the file to one on screen. */

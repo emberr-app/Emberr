@@ -26,8 +26,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 
-/** A picture that was clicked and where it is in the window, which is where it grows from. */
-data class OpenedPicture(val picture: PreviewPicture, val boundsInRoot: Rect?)
+/** A picture that was clicked, the section it is in and where it is in the window, which is where it grows from. */
+data class OpenedPicture(val sectionId: String, val picture: PreviewPicture, val boundsInRoot: Rect?)
 
 /** Shows the picture with its buttons; Escape closes it, and it can't be deleted while onDelete is null. */
 @Composable

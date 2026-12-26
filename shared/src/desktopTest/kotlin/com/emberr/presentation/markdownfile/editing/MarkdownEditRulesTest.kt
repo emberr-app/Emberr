@@ -45,6 +45,26 @@ class MarkdownEditRulesTest {
         assertEquals("a|y\nc\n```\nz\n```", afterReplacing("a[b\n```\nx]y\n```\nc\n```\nz\n```", ""))
     }
 
+    /** The hidden line under a heading stays with its title, and goes away with it instead of turning into a divider. */
+    @Test
+    fun underlinedHeadingsKeepTheirLine() {
+        assertEquals("Trip\n---\n|\nb", afterTyping("Trip|\n---\nb", "\n"))
+        assertEquals("Tr\n---\n|ip\nb", afterTyping("Tr|ip\n---\nb", "\n"))
+        assertEquals("Trip|b\n---", afterBackspace("Trip\n---\n|b"))
+        assertEquals("a\n|Trip", afterBackspace("a\n|Trip\n---"))
+        assertEquals("|\nb", afterReplacing("[Trip]\n---\nb", ""))
+        assertEquals("- |Trip\nb", afterTyping("-|Trip\n---\nb", " "))
+        assertEquals("Trip\n===\n|", afterTyping("Trip\n==|", "="))
+    }
+
+    /** Words typed right above a divider don't become a heading. */
+    @Test
+    fun dividerStaysADivider() {
+        assertEquals("a|\n\n---\nb", afterTyping("|\n---\nb", "a"))
+        assertEquals("a|\n\n---", afterBackspace("a\n|\n---"))
+        assertEquals("a\n\n---\n|", afterTyping("a\n--|", "-"))
+    }
+
     /** Enter inside a caption goes to the line below, because splitting the caption would show the picture twice. */
     @Test
     fun enterInCaptionKeepsOnePicture() {

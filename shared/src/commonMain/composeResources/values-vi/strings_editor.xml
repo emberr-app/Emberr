@@ -236,6 +236,7 @@
     <string name="editor_image_saved_to_downloads">Đã lưu ảnh vào Tải xuống</string>
     <string name="editor_image_saved_to_photos">Đã lưu ảnh vào Ảnh</string>
     <string name="editor_failed_to_save_image">Không thể lưu ảnh</string>
+    <string name="editor_could_not_add_file">Không thể thêm tệp</string>
     <string name="editor_image_copied">Đã sao chép ảnh vào bộ nhớ tạm</string>
     <string name="editor_failed_to_copy_image">Không thể sao chép ảnh</string>
     <string name="editor_image_pasted">Đã dán ảnh</string>

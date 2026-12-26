@@ -15,7 +15,15 @@ fun cursorOutsideHiddenText(oldCursor: Int, requestedCursor: Int, preview: Markd
         cursorBeforeLockedLines(cursorPastMarkers, preview.lockedRanges)
             ?: cursorAfterLockedLines(cursorPastMarkers, preview.lockedRanges, textLength)
     }
-    return cursorInsideCaption(cursorOutsideMarkers(cursorOutsideLockedLines, oldCursor, preview), preview)
+    val visibleCursor = cursorInsideCaption(cursorOutsideMarkers(cursorOutsideLockedLines, oldCursor, preview), preview)
+    return cursorBeforeLastUnderline(visibleCursor, preview)
+}
+
+/** Moves the cursor to the end of a heading's title when it is still on the line under it, which happens at the end of the file. */
+private fun cursorBeforeLastUnderline(cursor: Int, preview: MarkdownPreview): Int {
+    val heading = preview.underlinedHeadings.lastOrNull() ?: return cursor
+    val isOnUnderline = cursor in heading.underline.start..heading.underline.end
+    return if (isOnUnderline) heading.title.end else cursor
 }
 
 /** Returns the first cursor position below any locked lines the cursor is on, or the end of the file when it ends with them. */

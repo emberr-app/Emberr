@@ -22,6 +22,9 @@ fun textBlockAt(text: String, position: Int, preview: MarkdownPreview): TextBloc
     val literalText = preview.literalRanges.firstOrNull { range -> position in range.start..range.end }
     if (literalText != null) return TextBlock(literalText.start, lineEndFrom(text, literalText.end), isBox = true)
 
+    val heading = preview.underlinedHeadingAt(position)
+    if (heading != null) return TextBlock(heading.title.start, heading.underline.end, isBox = false)
+
     val lineStart = lineStartFrom(text, position)
     if (text.startsWith(QUOTE_START, lineStart)) return quoteAround(text, lineStart)
     return TextBlock(lineStart, lineEndFrom(text, position), isBox = false)
@@ -31,6 +34,13 @@ fun textBlockAt(text: String, position: Int, preview: MarkdownPreview): TextBloc
 fun textWithLineBelow(text: String, block: TextBlock): EditedText {
     val addedLines = if (block.isBox) EMPTY_LINE_UNDER_BOX else EMPTY_LINE_UNDER_LINE
     return EditedText(text.replaceRange(block.end, block.end, addedLines), block.end + addedLines.length)
+}
+
+/** Whether a text ends with a box, quote, table, picture, divider or underlined heading, so the next words need a line of their own below it. */
+fun endsWithBlock(text: String, preview: MarkdownPreview): Boolean {
+    val endsWithLockedLine = preview.lockedRanges.any { range -> range.end == text.length && range.start < range.end }
+    val endsWithQuote = text.startsWith(QUOTE_START, lineStartFrom(text, text.length))
+    return endsWithLockedLine || endsWithQuote || preview.captionedPictureAt(text.length) != null
 }
 
 /** Moves an empty last line of the plain box to below the box, or returns null when the line isn't one or is the only one. */

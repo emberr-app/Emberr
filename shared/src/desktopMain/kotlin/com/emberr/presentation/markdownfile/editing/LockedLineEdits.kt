@@ -1,4 +1,4 @@
-// Edits right beside lines that can't be typed on: tables, dividers, fences and pictures without a caption.
+// Edits right beside lines that can't be typed on: tables, dividers, fences, heading underlines and pictures without a caption.
 package com.emberr.presentation.markdownfile.editing
 
 import com.emberr.presentation.markdownfile.preview.LinePair

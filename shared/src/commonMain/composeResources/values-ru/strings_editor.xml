@@ -230,6 +230,7 @@
     <string name="editor_image_saved_to_downloads">Изображение сохранено в «Загрузки»</string>
     <string name="editor_image_saved_to_photos">Изображение сохранено в «Фото»</string>
     <string name="editor_failed_to_save_image">Не удалось сохранить изображение</string>
+    <string name="editor_could_not_add_file">Не удалось добавить файл</string>
     <string name="editor_image_copied">Изображение скопировано в буфер обмена</string>
     <string name="editor_failed_to_copy_image">Не удалось скопировать изображение</string>
     <string name="editor_image_pasted">Изображение вставлено</string>

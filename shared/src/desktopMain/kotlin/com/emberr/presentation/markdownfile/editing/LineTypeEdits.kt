@@ -2,6 +2,7 @@
 package com.emberr.presentation.markdownfile.editing
 
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
+import com.emberr.presentation.markdownfile.preview.numberedMarker
 
 private const val BULLET_MARKER = "- "
 private const val FIRST_NUMBER_MARKER = "1. "
@@ -15,36 +16,36 @@ private val headingMarkerByType = mapOf("h1" to "# ", "h2" to "## ", "h3" to "##
 /** Changes the line at the cursor to a block type of the "/" menu and keeps its words. */
 fun textWithLineType(text: String, cursor: Int, blockType: String, preview: MarkdownPreview): EditedText {
     val line = markedLineAt(text, cursor, preview)
+    if (blockType == "divider_solid") return textWithBlockAtLine(text, line, DIVIDER, preview)
+    val plainText = textWithoutUnderlineAt(text, cursor, preview)
     val headingMarker = headingMarkerByType[blockType]
-    if (headingMarker != null) return textWithLineStart(text, cursor, line, line.quote + headingMarker)
+    if (headingMarker != null) return textWithLineStart(plainText, cursor, line, line.quote + headingMarker)
     return when (blockType) {
-        "text" -> textWithLineStart(text, cursor, line, if (line.marker.isEmpty()) "" else line.quote)
-        "checkbox" -> textWithLineStart(text, cursor, line, line.quote + listIndentOf(line) + CHECKBOX_MARKER)
-        "bullet" -> textWithLineStart(text, cursor, line, line.quote + listIndentOf(line) + BULLET_MARKER)
-        "number" -> textWithLineStart(text, cursor, line, line.quote + numberMarkerFor(text, line))
+        "text" -> textWithLineStart(plainText, cursor, line, if (line.marker.isEmpty()) "" else line.quote)
+        "checkbox" -> textWithLineStart(plainText, cursor, line, line.quote + listIndentOf(line) + CHECKBOX_MARKER)
+        "bullet" -> textWithLineStart(plainText, cursor, line, line.quote + listIndentOf(line) + BULLET_MARKER)
+        "number" -> textWithLineStart(plainText, cursor, line, line.quote + numberMarkerFor(plainText, line))
         "quote" -> {
-            val quote = line.quote.ifEmpty { gapUnderQuoteAbove(text, line) + QUOTE_MARKER }
-            textWithLineStart(text, cursor, line, quote)
+            val quote = line.quote.ifEmpty { gapUnderQuoteAbove(plainText, line) + QUOTE_MARKER }
+            textWithLineStart(plainText, cursor, line, quote)
         }
-        "callout" -> textWithLineStart(text, cursor, line, gapUnderQuoteAbove(text, line) + CALLOUT_MARKER)
-        "callout_box" -> textWithLineBetween(text, cursor, line, BOX_OPENING, BOX_CLOSING)
-        "code" -> textWithLineBetween(text, cursor, line, CODE_FENCE, CODE_FENCE)
-        "divider_solid" -> textWithBlockAtLine(text, line, DIVIDER)
-        else -> EditedText(text, cursor)
+        "callout" -> textWithLineStart(plainText, cursor, line, gapUnderQuoteAbove(plainText, line) + CALLOUT_MARKER)
+        "callout_box" -> textWithLineBetween(plainText, cursor, line, BOX_OPENING, BOX_CLOSING)
+        "code" -> textWithLineBetween(plainText, cursor, line, CODE_FENCE, CODE_FENCE)
+        else -> EditedText(plainText, cursor)
     }
 }
 
 /** Adds an empty table at the line of the cursor. */
 fun textWithTable(text: String, cursor: Int, preview: MarkdownPreview): EditedText =
-    textWithBlockAtLine(text, markedLineAt(text, cursor, preview), EMPTY_TABLE)
+    textWithBlockAtLine(text, markedLineAt(text, cursor, preview), EMPTY_TABLE, preview)
 
-/** Adds pictures at the line of the cursor, or below the code, table or quote it is in. */
+/** Adds pictures at the line of the cursor, or below the code, table, picture or quote it is in. */
 fun textWithPictures(text: String, cursor: Int, addresses: List<String>, preview: MarkdownPreview): EditedText {
     val pictureLines = addresses.joinToString(EMPTY_LINE_BETWEEN_PICTURES) { address -> "![]($address)" }
     val line = markedLineAt(text, cursor, preview)
-    val fixedRanges = preview.literalRanges + preview.lockedRanges
-    val isInBox = line.quote.isNotEmpty() || fixedRanges.any { range -> cursor in range.start..range.end }
-    if (!isInBox) return textWithBlockAtLine(text, line, pictureLines)
+    val isInBox = line.quote.isNotEmpty() || preview.fixedRanges.any { range -> cursor in range.start..range.end }
+    if (!isInBox) return textWithBlockAtLine(text, line, pictureLines, preview)
     val withLineBelow = textWithLineBelow(text, textBlockAt(text, cursor, preview))
     return textWithBlockInPlaceOfLine(withLineBelow.text, withLineBelow.cursor, withLineBelow.cursor, pictureLines)
 }
@@ -58,10 +59,11 @@ internal fun textWithBlockInPlaceOfLine(text: String, lineStart: Int, lineEnd: I
 }
 
 /** Puts a block in place of an empty line, or under a line with words. */
-private fun textWithBlockAtLine(text: String, line: MarkedLine, block: String): EditedText {
+private fun textWithBlockAtLine(text: String, line: MarkedLine, block: String, preview: MarkdownPreview): EditedText {
     if (line.isEmpty) return textWithBlockInPlaceOfLine(text, line.start, line.end, block)
     val newLines = "\n\n$block\n"
-    return EditedText(text.replaceRange(line.end, line.end, newLines), line.end + newLines.length)
+    val lineEnd = preview.underlinedHeadingAt(line.start)?.underline?.end ?: line.end
+    return EditedText(text.replaceRange(lineEnd, lineEnd, newLines), lineEnd + newLines.length)
 }
 
 /** Replaces everything before the words of a line. */

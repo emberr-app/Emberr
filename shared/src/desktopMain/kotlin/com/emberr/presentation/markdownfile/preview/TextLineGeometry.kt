@@ -1,6 +1,11 @@
 // Finds where the words of a line are drawn, without the empty room above and below them.
 package com.emberr.presentation.markdownfile.preview
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextLayoutResult
 
 private const val LETTER_MIDDLE_ABOVE_BASELINE = 0.35f
@@ -27,6 +32,15 @@ fun TextLayoutResult.cursorEdgesAt(shownOffset: Int): CursorEdges {
         top = baseline - fontSize * CURSOR_TOP_ABOVE_BASELINE,
         bottom = baseline + fontSize * CURSOR_BOTTOM_BELOW_BASELINE
     )
+}
+
+/** Remembers the edges of the letters beside the cursor, or null before the text is laid out. */
+@Composable
+internal fun rememberCursorEdges(textLayout: State<TextLayoutResult?>, cursor: Int, preview: MarkdownPreview): CursorEdges? {
+    val cursorEdges by remember(textLayout, preview, cursor) {
+        derivedStateOf { textLayout.value?.cursorEdgesAt(preview.offsetMapping.originalToTransformed(cursor)) }
+    }
+    return cursorEdges
 }
 
 /** Gives the size of a line's largest letters: the heading's size, or the normal one. */

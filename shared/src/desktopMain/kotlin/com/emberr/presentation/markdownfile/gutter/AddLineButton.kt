@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.markdownfile.editing.TextBlock
 import com.emberr.presentation.markdownfile.editing.textBlockAt
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
-import com.emberr.presentation.markdownfile.preview.boxSideOutset
+import com.emberr.presentation.markdownfile.preview.boxSidePadding
 import com.emberr.presentation.markdownfile.preview.isUpToDateWith
 import com.emberr.presentation.markdownfile.preview.letterMiddleOf
 import com.emberr.presentation.markdownfile.preview.lineAt
@@ -38,24 +38,27 @@ import kotlin.math.roundToInt
 
 private val buttonSize = 24.dp
 private val iconSize = 18.dp
-private val gapBeforeBoxEdge = 4.dp
+private val gapBesideText = 8.dp
 
 /** Shows the + beside the first line of the block under the mouse, always the same distance from the page's edge. */
 @Composable
 fun AddLineButton(
     pageMouse: PageMouse,
+    sectionId: String,
     text: String,
+    isInBox: Boolean,
     preview: MarkdownPreview,
     textLayout: State<TextLayoutResult?>,
     onAddLineBelow: (TextBlock) -> Unit
 ) {
-    val hoveredBlock by remember(pageMouse, text, preview) {
-        derivedStateOf { hoveredBlockOf(pageMouse, text, preview, textLayout.value) }
+    val hoveredBlock by remember(pageMouse, sectionId, text, preview) {
+        derivedStateOf { hoveredBlockOf(pageMouse.topIn(sectionId), text, preview, textLayout.value) }
     }
     val block = hoveredBlock ?: return
     Box(
         Modifier.offset {
-            val left = -(buttonSize + gapBeforeBoxEdge + boxSideOutset).roundToPx()
+            val distanceToPageText = if (isInBox) boxSidePadding else 0.dp
+            val left = -(buttonSize + gapBesideText + distanceToPageText).roundToPx()
             val firstLineCenter = textLayout.value?.let { layout -> firstLineCenterOf(block, preview, layout) } ?: 0f
             IntOffset(left, (firstLineCenter - buttonSize.toPx() / 2).roundToInt())
         }
@@ -83,12 +86,11 @@ fun AddLineButton(
 
 /** Finds the block under the mouse, or returns null while typing, without a mouse, or before the text is laid out. */
 private fun hoveredBlockOf(
-    pageMouse: PageMouse,
+    mouseTop: Float?,
     text: String,
     preview: MarkdownPreview,
     textLayout: TextLayoutResult?
 ): TextBlock? {
-    val mouseTop = pageMouse.topWhileNotTyping
     if (mouseTop == null || textLayout == null || !textLayout.isUpToDateWith(preview)) return null
 
     val shownOffset = textLayout.getLineStart(textLayout.getLineForVerticalPosition(mouseTop))

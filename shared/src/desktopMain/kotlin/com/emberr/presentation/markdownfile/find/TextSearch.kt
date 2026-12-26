@@ -21,7 +21,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.emberr.presentation.markdownfile.preview.LINE_ROOM_CHARACTER
-import com.emberr.presentation.markdownfile.preview.MarkdownPreview
+import com.emberr.presentation.markdownfile.sections.MarkdownFileState
+import com.emberr.presentation.markdownfile.sections.SectionPreviews
 
 /** The search of one window; the current match is the first one at or after startPosition in the file. */
 @Stable
@@ -100,20 +101,32 @@ class TextSearchResult(val matches: List<TextMatch>, startPosition: Int) {
     }
 }
 
+/** The matches in one section, and the current match when it is one of them. */
+data class SectionMatches(val matches: List<TextMatch>, val currentMatch: TextMatch?)
+
+/** Remembers the matches of one section, which stay equal while only other sections change. */
+@Composable
+fun rememberSectionMatches(result: TextSearchResult, sectionId: String): SectionMatches = remember(result, sectionId) {
+    val matches = result.matches.filter { match -> match.sectionId == sectionId }
+    val isCurrentMatchHere = result.currentMatch?.sectionId == sectionId
+    SectionMatches(matches, currentMatch = if (isCurrentMatchHere) result.currentMatch else null)
+}
+
 /** Finds the matches while the search is open, starting from the selection in the text when it opens. */
 @Composable
-fun rememberTextSearchResult(
-    search: TextSearch,
-    value: TextFieldValue,
-    preview: MarkdownPreview,
-    cellPreviewOf: (String) -> MarkdownPreview
-): TextSearchResult {
+fun rememberTextSearchResult(search: TextSearch, state: MarkdownFileState, previews: SectionPreviews): TextSearchResult {
     // Starts at the selected words each time the search bar opens.
     LaunchedEffect(search.isOpen) {
-        if (search.isOpen) search.startFrom(value.selection.min, selectedWordsOf(value, preview))
+        if (search.isOpen) search.startFrom(state.selectedRange.min, selectedWordsOf(state, previews))
     }
     val query = if (search.isOpen) search.query.text else ""
-    val matches = remember(query, preview) { textMatchesOf(query, preview, cellPreviewOf) }
+    val searchedSections = if (query.isBlank()) emptyList() else state.sections.all
+    val matches = remember(query, searchedSections, previews) {
+        if (searchedSections.isNotEmpty()) previews.keepOnly(searchedSections)
+        searchedSections.flatMap { section ->
+            textMatchesOf(query, section, previews.previewOf(section)) { cellText -> previews.previewOfCell(cellText) }
+        }
+    }
     return remember(matches, search.startPosition) { TextSearchResult(matches, search.startPosition) }
 }
 
@@ -126,10 +139,12 @@ fun handleOpenSearchShortcut(event: KeyEvent, search: TextSearch): Boolean {
 }
 
 /** Gives the selected words as they look on screen, or nothing when the selection covers more than one line. */
-private fun selectedWordsOf(value: TextFieldValue, preview: MarkdownPreview): String {
-    val selection = value.selection
-    if ('\n' in value.text.substring(selection.min, selection.max)) return ""
-    val shownStart = preview.offsetMapping.originalToTransformed(selection.min)
-    val shownEnd = preview.offsetMapping.originalToTransformed(selection.max)
+private fun selectedWordsOf(state: MarkdownFileState, previews: SectionPreviews): String {
+    val selection = state.selectedRange
+    val section = state.sections.sectionAt(selection.min)
+    if (selection.max > section.end || '\n' in state.value.text.substring(selection.min, selection.max)) return ""
+    val preview = previews.previewOf(section)
+    val shownStart = preview.offsetMapping.originalToTransformed(selection.min - section.start)
+    val shownEnd = preview.offsetMapping.originalToTransformed(selection.max - section.start)
     return preview.shownText.text.substring(shownStart, shownEnd).filter { character -> character != LINE_ROOM_CHARACTER }
 }

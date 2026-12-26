@@ -236,6 +236,7 @@
     <string name="editor_image_saved_to_downloads">画像をダウンロードに保存しました</string>
     <string name="editor_image_saved_to_photos">画像を写真に保存しました</string>
     <string name="editor_failed_to_save_image">画像を保存できませんでした</string>
+    <string name="editor_could_not_add_file">ファイルを追加できませんでした</string>
     <string name="editor_image_copied">画像をクリップボードにコピーしました</string>
     <string name="editor_failed_to_copy_image">画像をコピーできませんでした</string>
     <string name="editor_image_pasted">画像を貼り付けました</string>

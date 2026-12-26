@@ -56,9 +56,14 @@ private const val COPIED_TICK_MILLIS = 1500L
 
 /** Shows the copy button beside the first text in the code box under the mouse. */
 @Composable
-fun BoxScope.CopyCodeButton(pageMouse: PageMouse, preview: MarkdownPreview, textLayout: State<TextLayoutResult?>) {
-    val hoveredCodeBox by remember(pageMouse, preview) {
-        derivedStateOf { hoveredCodeBoxOf(pageMouse, preview, textLayout.value) }
+fun BoxScope.CopyCodeButton(
+    pageMouse: PageMouse,
+    sectionId: String,
+    preview: MarkdownPreview,
+    textLayout: State<TextLayoutResult?>
+) {
+    val hoveredCodeBox by remember(pageMouse, sectionId, preview) {
+        derivedStateOf { hoveredCodeBoxOf(pageMouse.topIn(sectionId), preview, textLayout.value) }
     }
     val codeBox = hoveredCodeBox ?: return
     Box(
@@ -111,11 +116,10 @@ private fun CopyIconButton(code: String) {
 
 /** Finds the code box under the mouse, or returns null when there is none or it holds no code. */
 private fun hoveredCodeBoxOf(
-    pageMouse: PageMouse,
+    mouseTop: Float?,
     preview: MarkdownPreview,
     textLayout: TextLayoutResult?
 ): PreviewDecoration.CodeBox? {
-    val mouseTop = pageMouse.topWhileNotTyping
     if (mouseTop == null || textLayout == null || !textLayout.isUpToDateWith(preview)) return null
     return preview.decorations.filterIsInstance<PreviewDecoration.CodeBox>().firstOrNull { codeBox ->
         val isUnderMouse = mouseTop >= textLayout.topOf(codeBox.shownRange) && mouseTop < textLayout.bottomOf(codeBox.shownRange)

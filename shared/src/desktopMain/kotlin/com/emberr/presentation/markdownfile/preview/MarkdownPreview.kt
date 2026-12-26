@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import com.emberr.domain.model.CalloutType
+import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.markdownfile.pictures.ShownPicture
 import com.emberr.presentation.shared.editor.links.rememberWebLinkColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -19,10 +20,7 @@ data class SourceRange(val start: Int, val end: Int) {
 }
 
 /** A part of the text on screen, where both ends are cursor positions. */
-data class ShownRange(val start: Int, val end: Int) {
-    /** Whether any of this part is inside the other one. */
-    fun overlaps(other: ShownRange): Boolean = start <= other.end && end >= other.start
-}
+data class ShownRange(val start: Int, val end: Int)
 
 /** The parts of a shape's first and last line that stay outside it, in sp. */
 data class OuterGaps(val above: Float = 0f, val below: Float = 0f)
@@ -81,14 +79,19 @@ data class PreviewPicture(
 /** One table cell and where the file holds its text, without the spaces around it. */
 data class PreviewTableCell(val sourceRange: SourceRange, val text: String)
 
-/** A table drawn over the empty lines left for it: one line per row and one for the "New Row" button. */
+/** A table drawn over the empty lines left for it and its "New Row" button; layout is null while the page's width isn't known. */
 data class PreviewTable(
     val sourceRange: SourceRange,
     val sourceText: String,
     val shownRange: ShownRange,
-    val rows: List<List<PreviewTableCell>>
+    val rows: List<List<PreviewTableCell>>,
+    val columnAlignments: List<TextAlignment>,
+    val layout: TableLayout?
 ) {
     val columnCount: Int get() = rows.maxOf { row -> row.size }
+
+    /** Returns how a column is aligned, which is left when the "---" line is too short to say. */
+    fun alignmentOf(columnIndex: Int): TextAlignment = columnAlignments.getOrNull(columnIndex) ?: TextAlignment.LEFT
 }
 
 /** Formatting around words: the text between the two markers is formatted. The closing one can be empty, as after a backslash. */
@@ -96,6 +99,9 @@ data class InlineFormatRange(val opening: SourceRange, val closing: SourceRange)
 
 /** Two whole lines that only make sense together, such as the fences around code. */
 data class LinePair(val opening: SourceRange, val closing: SourceRange)
+
+/** A heading that is marked by a line of "=" or "-" under its title. */
+data class UnderlinedHeading(val title: SourceRange, val underline: SourceRange)
 
 /** The colors the preview gives to text; the theme decides the shades of highlights and code. */
 data class MarkdownPreviewColors(
@@ -141,11 +147,20 @@ class MarkdownPreview(
     /** Dividers and pictures that can't have a caption: they show no words, and Backspace below them deletes them. */
     val drawnLines: List<SourceRange>,
     /** Parts where Markdown means nothing, such as code. */
-    val literalRanges: List<SourceRange>
+    val literalRanges: List<SourceRange>,
+    val underlinedHeadings: List<UnderlinedHeading>
 ) {
     /** Lines whose words can't be made bold or colored: code, tables, dividers and captions. */
     val unformattableRanges: List<SourceRange>
         get() = lockedRanges + literalRanges + pictures.filter { it.editableCaption != null }.map { it.sourceRange }
+
+    /** Lines that nothing can be added to or joined with: code, tables, dividers and pictures. */
+    val fixedRanges: List<SourceRange>
+        get() = literalRanges + lockedRanges + pictures.map { picture -> picture.sourceRange }
+
+    /** Finds the underlined heading that a position is on, with its hidden line. */
+    fun underlinedHeadingAt(position: Int): UnderlinedHeading? =
+        underlinedHeadings.firstOrNull { heading -> position in heading.title.start..heading.underline.end }
 
     /** Finds the shown picture whose line a position is on, if it can have a caption. */
     fun captionedPictureAt(position: Int): PreviewPicture? = pictures.firstOrNull { picture ->

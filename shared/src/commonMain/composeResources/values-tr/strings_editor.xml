@@ -237,6 +237,7 @@
     <string name="editor_image_saved_to_downloads">Görsel İndirilenler'e kaydedildi</string>
     <string name="editor_image_saved_to_photos">Görsel Fotoğraflar'a kaydedildi</string>
     <string name="editor_failed_to_save_image">Görsel kaydedilemedi</string>
+    <string name="editor_could_not_add_file">Dosya eklenemedi</string>
     <string name="editor_image_copied">Görsel panoya kopyalandı</string>
     <string name="editor_failed_to_copy_image">Görsel kopyalanamadı</string>
     <string name="editor_image_pasted">Görsel yapıştırıldı</string>
