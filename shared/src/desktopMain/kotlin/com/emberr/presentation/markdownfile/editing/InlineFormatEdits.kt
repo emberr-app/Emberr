@@ -8,7 +8,8 @@ import com.emberr.presentation.markdownfile.preview.SourceRange
 /** Makes an edit and keeps, moves or removes the markers around it. */
 fun textWithInlineEdit(text: String, edit: TextEdit, preview: MarkdownPreview): EditedText {
     if (edit.start == edit.end) return textWithInsertion(text, edit, preview)
-    val visibleEdit = edit.onVisibleText(text, preview) ?: return EditedText(text, if (edit.isBackspace) edit.end else edit.start)
+    val visibleEdit = edit.onVisibleText(text, preview)?.withWholeFootnotes(preview)
+        ?: return EditedText(text, if (edit.isBackspace) edit.end else edit.start)
     val hasMarkersInside = preview.inlineMarkers.any { it.start >= visibleEdit.start && it.end <= visibleEdit.end }
     if (visibleEdit.inserted.isNotEmpty() && !hasMarkersInside) return textWithPlainEdit(text, visibleEdit)
 
@@ -19,15 +20,35 @@ fun textWithInlineEdit(text: String, edit: TextEdit, preview: MarkdownPreview): 
 
 /** Inserts text; Markdown doesn't allow spaces at the edges of formatted words, and a backslash must stay beside its character. */
 private fun textWithInsertion(text: String, edit: TextEdit, preview: MarkdownPreview): EditedText {
+    val start = positionOutsideFootnote(edit.start, preview.inlineFormats)
     val escapeBeforeCursor = preview.inlineFormats.firstOrNull { format ->
-        format.closing.start == format.closing.end && format.opening.end == edit.start
+        format.closing.start == format.closing.end && format.opening.end == start
     }
     val position = when {
-        edit.inserted.isBlank() -> positionOutsideTouchingFormats(edit.start, preview.inlineFormats)
+        edit.inserted.isBlank() -> positionOutsideTouchingFormats(start, preview.inlineFormats)
         escapeBeforeCursor != null -> escapeBeforeCursor.opening.start
-        else -> edit.start
+        else -> start
     }
     return textWithPlainEdit(text, edit.copy(start = position, end = position))
+}
+
+/** Moves a position in a footnote's number to before or after it, because other letters there would make it lose its note. */
+private fun positionOutsideFootnote(position: Int, formats: List<InlineFormatRange>): Int {
+    val footnote = formats.firstOrNull { format ->
+        format.isFootnote && position > format.opening.start && position < format.closing.end
+    } ?: return position
+    return if (position <= footnote.opening.end) footnote.opening.start else footnote.closing.end
+}
+
+/** Extends an edit over all of a footnote it touches, because half a number would lead to another note. */
+private fun TextEdit.withWholeFootnotes(preview: MarkdownPreview): TextEdit {
+    val touchedFootnotes = preview.inlineFormats.filter { format ->
+        format.isFootnote && start < format.closing.start && end > format.opening.end
+    }
+    return copy(
+        start = minOf(start, touchedFootnotes.minOfOrNull { footnote -> footnote.opening.start } ?: start),
+        end = maxOf(end, touchedFootnotes.maxOfOrNull { footnote -> footnote.closing.end } ?: end)
+    )
 }
 
 /** Moves a position at the very start or end of formatted words to the other side of their markers. */

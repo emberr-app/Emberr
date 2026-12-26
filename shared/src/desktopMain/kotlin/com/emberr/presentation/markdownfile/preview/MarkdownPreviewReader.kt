@@ -13,7 +13,7 @@ import com.emberr.domain.code.codeTokensFor
 import com.emberr.domain.model.CalloutType
 import com.emberr.presentation.markdownfile.editing.columnAlignmentsIn
 import com.emberr.presentation.markdownfile.editing.tableCellPiecesOf
-import com.emberr.presentation.markdownfile.links.LinkDefinitions
+import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.markdownfile.links.linkDefinitionIn
 import com.emberr.presentation.markdownfile.pictures.PictureLine
 import com.emberr.presentation.markdownfile.pictures.ShownPicture
@@ -36,19 +36,19 @@ fun markdownPreviewOf(
     listMarkerWidthOf: (String) -> TextUnit = { 0.sp },
     pictureAt: (address: String) -> ShownPicture? = { null },
     isStartOfFile: Boolean = true,
-    linkDefinitions: LinkDefinitions = LinkDefinitions(),
+    linkTargets: LinkTargets = LinkTargets(),
     tableLayoutOf: (rows: List<List<PreviewTableCell>>) -> TableLayout? = { null }
 ): MarkdownPreview =
-    MarkdownPreviewReader(source, colors, listMarkerWidthOf, pictureAt, linkDefinitions, tableLayoutOf).read(isStartOfFile)
+    MarkdownPreviewReader(source, colors, listMarkerWidthOf, pictureAt, linkTargets, tableLayoutOf).read(isStartOfFile)
 
 /** Turns the text of a table cell into its preview, where only formatting inside the line counts. */
 fun tableCellPreviewOf(
     source: String,
     colors: MarkdownPreviewColors,
-    linkDefinitions: LinkDefinitions = LinkDefinitions()
+    linkTargets: LinkTargets = LinkTargets()
 ): MarkdownPreview {
     val output = PreviewTextBuilder(source)
-    val inlineReader = InlinePreviewReader(source, output, colors, linkDefinitions)
+    val inlineReader = InlinePreviewReader(source, output, colors, linkTargets)
     inlineReader.read(0, source.length)
     return textOnlyPreview(output, inlineReader.markers, inlineReader.formatRanges)
 }
@@ -90,7 +90,7 @@ private class MarkdownPreviewReader(
     private val colors: MarkdownPreviewColors,
     private val listMarkerWidthOf: (String) -> TextUnit,
     private val pictureAt: (address: String) -> ShownPicture?,
-    private val linkDefinitions: LinkDefinitions,
+    private val linkTargets: LinkTargets,
     private val tableLayoutOf: (rows: List<List<PreviewTableCell>>) -> TableLayout?
 ) {
 
@@ -103,7 +103,7 @@ private class MarkdownPreviewReader(
     private val tables = mutableListOf<PreviewTable>()
     private val pictures = mutableListOf<PreviewPicture>()
     private val linePrefixes = mutableListOf<SourceRange>()
-    private val inlineReader = InlinePreviewReader(source, output, colors, linkDefinitions)
+    private val inlineReader = InlinePreviewReader(source, output, colors, linkTargets)
     private val lockedRanges = mutableListOf<SourceRange>()
     private val linePairs = mutableListOf<LinePair>()
     private val drawnLines = mutableListOf<SourceRange>()
@@ -199,7 +199,7 @@ private class MarkdownPreviewReader(
         return headingRoomFor(headingMatch.groupValues[1].length)
     }
 
-    /** Reads a picture, heading, divider, list item, link address or plain line, without its line break. */
+    /** Reads a picture, heading, divider, list item, link address, footnote or plain line, without its line break. */
     private fun readSingleLine(line: SourceRange) {
         val lineText = textOf(line)
         val pictureLine = pictureLineIn(lineText)
@@ -208,11 +208,13 @@ private class MarkdownPreviewReader(
         val bulletMatch = bulletPrefix.find(lineText)
         val numberMatch = numberedMarker.find(lineText)
         val linkDefinition = linkDefinitionIn(lineText)
+        val footnoteMatch = footnoteMarker.find(lineText)
         when {
             pictureLine != null -> readPicture(line, pictureLine)
             headingMatch != null -> readHeading(line, headingMatch)
             dividerLine.matches(lineText) -> readDivider(line)
             linkDefinition != null -> inlineReader.readLinkDefinition(line, linkDefinition)
+            footnoteMatch != null -> inlineReader.readFootnote(line, footnoteMatch.value.length)
             checkboxMatch != null -> readCheckbox(line, checkboxMatch)
             bulletMatch != null -> {
                 val shownMarker = indentOf(bulletMatch.groupValues[1]) + BULLET
@@ -471,7 +473,7 @@ private class MarkdownPreviewReader(
             rows = rows,
             columnAlignments = columnAlignmentsIn(textOf(lines[headerLineIndex + 1])),
             layout = layout,
-            linkDefinitions = linkDefinitions
+            linkTargets = linkTargets
         )
         lockedRanges += sourceRange
         keepLineBreak(lastLine)

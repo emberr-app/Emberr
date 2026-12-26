@@ -59,7 +59,7 @@ import com.emberr.presentation.markdownfile.find.rememberTextWithMatches
 import com.emberr.presentation.markdownfile.format.MarkdownTextMenu
 import com.emberr.presentation.markdownfile.format.handleFormatShortcut
 import com.emberr.presentation.markdownfile.format.valueWithSelectionFormat
-import com.emberr.presentation.markdownfile.links.LinkDefinitions
+import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
@@ -197,7 +197,7 @@ private fun TableCellWithMenu(
                     cell = cell,
                     isHeader = rowIndex == 0,
                     alignment = table.alignmentOf(columnIndex),
-                    linkDefinitions = table.linkDefinitions,
+                    linkTargets = table.linkTargets,
                     matches = matches,
                     onReplaceSourceText = onReplaceSourceText
                 )
@@ -363,7 +363,7 @@ private fun PreviewTableCellField(
     cell: PreviewTableCell,
     isHeader: Boolean,
     alignment: TextAlignment,
-    linkDefinitions: LinkDefinitions,
+    linkTargets: LinkTargets,
     matches: SectionMatches,
     onReplaceSourceText: (SourceRange, String) -> Unit
 ) {
@@ -372,8 +372,8 @@ private fun PreviewTableCellField(
     val shownValue = cellEdit.value
     val previewColors = rememberMarkdownPreviewColors()
     val focusManager = LocalFocusManager.current
-    val previewOf: (String) -> MarkdownPreview = remember(previewColors, linkDefinitions) {
-        { text -> tableCellPreviewOf(text, previewColors, linkDefinitions) }
+    val previewOf: (String) -> MarkdownPreview = remember(previewColors, linkTargets) {
+        { text -> tableCellPreviewOf(text, previewColors, linkTargets) }
     }
     val preview = remember(shownValue.text, previewOf) { previewOf(shownValue.text) }
     val editRules = remember(previewOf) { MarkdownEditRules(holdsBlocks = false, previewOf = previewOf) }

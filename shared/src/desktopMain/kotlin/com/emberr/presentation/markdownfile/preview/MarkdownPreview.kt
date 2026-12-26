@@ -9,7 +9,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import com.emberr.domain.model.CalloutType
 import com.emberr.domain.model.TextAlignment
-import com.emberr.presentation.markdownfile.links.LinkDefinitions
+import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.markdownfile.pictures.ShownPicture
 import com.emberr.presentation.shared.editor.links.rememberWebLinkColor
 import com.emberr.ui.theme.LocalAppIsDark
@@ -88,7 +88,7 @@ data class PreviewTable(
     val rows: List<List<PreviewTableCell>>,
     val columnAlignments: List<TextAlignment>,
     val layout: TableLayout?,
-    val linkDefinitions: LinkDefinitions
+    val linkTargets: LinkTargets
 ) {
     val columnCount: Int get() = rows.maxOf { row -> row.size }
 
@@ -97,7 +97,7 @@ data class PreviewTable(
 }
 
 /** Formatting around words: the text between the two markers is formatted. The closing one can be empty, as after a backslash. */
-data class InlineFormatRange(val opening: SourceRange, val closing: SourceRange)
+data class InlineFormatRange(val opening: SourceRange, val closing: SourceRange, val isFootnote: Boolean = false)
 
 /** Two whole lines that only make sense together, such as the fences around code. */
 data class LinePair(val opening: SourceRange, val closing: SourceRange)

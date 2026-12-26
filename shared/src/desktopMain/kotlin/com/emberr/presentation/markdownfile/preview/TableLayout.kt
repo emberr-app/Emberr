@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.markdownfile.links.LinkDefinitions
+import com.emberr.presentation.markdownfile.links.LinkTargets
 
 private const val MOST_REMEMBERED_CELLS = 20_000
 private const val LETTER_FOR_LINE_HEIGHT = "x"
@@ -48,11 +48,11 @@ class TableMeasurer(
     private val singleLineHeight = textMeasurer.measure(LETTER_FOR_LINE_HEIGHT, measuredStyle(isHeader = false)).size.height
     private val sidePaddingPx = with(density) { tableCellSidePadding.roundToPx() * 2 }
 
-    private var measuredLinkDefinitions = LinkDefinitions()
+    private var measuredLinkTargets = LinkTargets()
 
     /** Fits a table into a width, or returns null while the width isn't known yet. */
-    fun layoutOf(rows: List<List<PreviewTableCell>>, tableWidthPx: Int, linkDefinitions: LinkDefinitions): TableLayout? {
-        useLinkDefinitions(linkDefinitions)
+    fun layoutOf(rows: List<List<PreviewTableCell>>, tableWidthPx: Int, linkTargets: LinkTargets): TableLayout? {
+        useLinkTargets(linkTargets)
         val columnCount = rows.maxOf { row -> row.size }
         val lineWidthPx = with(density) { tableLineWidth.roundToPx() }
         val widthForColumns = tableWidthPx - lineWidthPx * (columnCount - 1)
@@ -73,9 +73,9 @@ class TableMeasurer(
     }
 
     /** Forgets the measured sizes when a link's address was added or removed, because that hides or shows its markers. */
-    private fun useLinkDefinitions(newDefinitions: LinkDefinitions) {
-        if (newDefinitions == measuredLinkDefinitions) return
-        measuredLinkDefinitions = newDefinitions
+    private fun useLinkTargets(newLinkTargets: LinkTargets) {
+        if (newLinkTargets == measuredLinkTargets) return
+        measuredLinkTargets = newLinkTargets
         fullWidthByLook.clear()
         heightByCell.clear()
     }
@@ -115,7 +115,7 @@ class TableMeasurer(
 
     /** Returns a cell's text without its hidden markers. */
     private fun shownTextOf(look: CellLook): AnnotatedString =
-        tableCellPreviewOf(look.text, colors, measuredLinkDefinitions).shownText
+        tableCellPreviewOf(look.text, colors, measuredLinkTargets).shownText
 
     /** Returns the cell's text style with every line equally tall, like the lines that leave room for the table. */
     private fun measuredStyle(isHeader: Boolean): TextStyle = tableCellTextStyle(textStyle, isHeader).copy(
