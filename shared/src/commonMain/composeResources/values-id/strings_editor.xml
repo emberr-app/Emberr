@@ -236,6 +236,7 @@
     <string name="editor_image_saved_to_downloads">Gambar disimpan ke Unduhan</string>
     <string name="editor_image_saved_to_photos">Gambar disimpan ke Foto</string>
     <string name="editor_failed_to_save_image">Gagal menyimpan gambar</string>
+    <string name="editor_could_not_add_file">Tidak dapat menambahkan file</string>
     <string name="editor_image_copied">Gambar disalin ke papan klip</string>
     <string name="editor_failed_to_copy_image">Gagal menyalin gambar</string>
     <string name="editor_image_pasted">Gambar ditempel</string>

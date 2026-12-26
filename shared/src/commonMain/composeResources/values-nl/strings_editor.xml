@@ -237,6 +237,7 @@
     <string name="editor_image_saved_to_downloads">Afbeelding opgeslagen in Downloads</string>
     <string name="editor_image_saved_to_photos">Afbeelding opgeslagen in Foto's</string>
     <string name="editor_failed_to_save_image">Afbeelding opslaan mislukt</string>
+    <string name="editor_could_not_add_file">Kan het bestand niet toevoegen</string>
     <string name="editor_image_copied">Afbeelding naar klembord gekopieerd</string>
     <string name="editor_failed_to_copy_image">Afbeelding kopiëren mislukt</string>
     <string name="editor_image_pasted">Afbeelding geplakt</string>

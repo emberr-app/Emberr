@@ -237,6 +237,7 @@
     <string name="editor_image_saved_to_downloads">इमेज Downloads में सेव हो गई</string>
     <string name="editor_image_saved_to_photos">इमेज Photos में सेव हो गई</string>
     <string name="editor_failed_to_save_image">इमेज सेव नहीं हो सकी</string>
+    <string name="editor_could_not_add_file">फ़ाइल जोड़ी नहीं जा सकी</string>
     <string name="editor_image_copied">इमेज क्लिपबोर्ड पर कॉपी हो गई</string>
     <string name="editor_failed_to_copy_image">इमेज कॉपी नहीं हो सकी</string>
     <string name="editor_image_pasted">इमेज पेस्ट हो गई</string>

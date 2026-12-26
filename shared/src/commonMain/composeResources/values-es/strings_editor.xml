@@ -228,6 +228,7 @@
     <string name="editor_image_saved_to_downloads">Imagen guardada en Descargas</string>
     <string name="editor_image_saved_to_photos">Imagen guardada en Fotos</string>
     <string name="editor_failed_to_save_image">No se pudo guardar la imagen</string>
+    <string name="editor_could_not_add_file">No se pudo añadir el archivo</string>
     <string name="editor_image_copied">Imagen copiada al portapapeles</string>
     <string name="editor_failed_to_copy_image">No se pudo copiar la imagen</string>
     <string name="editor_image_pasted">Imagen pegada</string>

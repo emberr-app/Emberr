@@ -23,7 +23,7 @@ class MarkdownEditRules(private val holdsBlocks: Boolean, private val previewOf:
 
     /** Returns the text after an edit, with the cursor in a visible place. */
     fun textAfter(text: String, edit: TextEdit): EditedText {
-        val result = if (holdsBlocks) textAfterBlockEdit(text, edit) else textWithInlineEdit(text, edit, previewOf(text))
+        val result = if (holdsBlocks) textAfterCheckedBlockEdit(text, edit) else textWithInlineEdit(text, edit, previewOf(text))
         val newPreview = previewOf(result.text)
         if (isOnUnfinishedMarker(result, newPreview)) return result
         val oldCursor = if (edit.isBackspace) edit.end else edit.start
@@ -42,6 +42,14 @@ class MarkdownEditRules(private val holdsBlocks: Boolean, private val previewOf:
             newValue.text.length
         )
         return if (cursor == requestedCursor) newValue else newValue.copy(selection = TextRange(cursor))
+    }
+
+    /** Applies an edit and then keeps "---" lines what they were, because their meaning depends on the line above. */
+    private fun textAfterCheckedBlockEdit(text: String, edit: TextEdit): EditedText {
+        val preview = previewOf(text)
+        val result = textAfterBlockEdit(text, edit)
+        val withoutUnderline = withoutLeftOverUnderline(text, preview, edit, result, previewOf(result.text))
+        return withDividerKeptApart(text, preview, edit, withoutUnderline, previewOf(withoutUnderline.text))
     }
 
     /** Applies the first rule about whole lines that fits, or else the rules about formatting inside a line. */
@@ -67,6 +75,7 @@ class MarkdownEditRules(private val holdsBlocks: Boolean, private val previewOf:
                 TextEdit(textWithoutSelection.cursor, textWithoutSelection.cursor, "\n")
             )
         }
+        textWithLineBreakDeletedBesideHeading(text, edit, preview)?.let { return it }
         val wholeEdit = edit.withWholePictures(preview)
         textWithLockedLinesDeleted(text, wholeEdit, preview)?.let { return it }
         if (isInLiteralText) return textWithPlainEdit(text, wholeEdit)
@@ -76,8 +85,7 @@ class MarkdownEditRules(private val holdsBlocks: Boolean, private val previewOf:
     /** Handles deleting next to or across tables, dividers, pictures and fences, or returns null when none is involved. */
     private fun textWithLockedLinesDeleted(text: String, edit: TextEdit, preview: MarkdownPreview): EditedText? {
         if (isBackspaceAtLockedEndOfFile(text, edit, preview)) return EditedText(text, edit.end)
-        val deletesOneLineBreak = edit.end == edit.start + 1 && edit.inserted.isEmpty() && text[edit.start] == '\n'
-        if (deletesOneLineBreak) {
+        if (edit.deletesOneLineBreakIn(text)) {
             return textWithLineBreakDeletedBesidePicture(text, edit, preview)
                 ?: textWithLineBreakDeletedBesideLockedLines(text, edit, preview)
         }

@@ -1,4 +1,4 @@
-// Shows a Markdown table as a grid with editable cells and the controls that add or remove rows and columns.
+// Shows a Markdown table as a grid with editable cells and the controls that add, remove or align rows and columns.
 package com.emberr.presentation.markdownfile.preview
 
 import androidx.compose.foundation.background
@@ -30,21 +30,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.markdownfile.editing.MarkdownEditRules
+import com.emberr.presentation.markdownfile.editing.tableWithColumnAligned
 import com.emberr.presentation.markdownfile.editing.tableWithColumnAt
 import com.emberr.presentation.markdownfile.editing.tableWithRowBelow
 import com.emberr.presentation.markdownfile.editing.tableWithoutColumn
 import com.emberr.presentation.markdownfile.editing.tableWithoutRow
 import com.emberr.presentation.markdownfile.editing.valueWithoutSelection
-import com.emberr.presentation.markdownfile.find.TextSearchResult
+import com.emberr.presentation.markdownfile.find.SectionMatches
 import com.emberr.presentation.markdownfile.find.rememberTextWithMatches
 import com.emberr.presentation.markdownfile.format.MarkdownTextMenu
 import com.emberr.presentation.markdownfile.format.handleFormatShortcut
@@ -58,6 +68,7 @@ import com.emberr.presentation.shared.components.menus.MenuAtTap
 import com.emberr.presentation.shared.components.menus.menuTapAnchor
 import com.emberr.presentation.shared.components.menus.rememberMenuTapAnchor
 import com.emberr.presentation.shared.editor.blockViews.opensMenuOnRightClick
+import com.emberr.presentation.shared.editor.blockViews.property.toTextAlign
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import emberr.shared.generated.resources.Res
@@ -65,6 +76,9 @@ import emberr.shared.generated.resources.arrow_down
 import emberr.shared.generated.resources.arrow_left
 import emberr.shared.generated.resources.arrow_right
 import emberr.shared.generated.resources.arrow_up
+import emberr.shared.generated.resources.editor_align_center
+import emberr.shared.generated.resources.editor_align_left
+import emberr.shared.generated.resources.editor_align_right
 import emberr.shared.generated.resources.editor_table_add_column
 import emberr.shared.generated.resources.editor_table_delete_column
 import emberr.shared.generated.resources.editor_table_delete_row
@@ -75,10 +89,12 @@ import emberr.shared.generated.resources.editor_table_insert_row_above
 import emberr.shared.generated.resources.editor_table_insert_row_below
 import emberr.shared.generated.resources.editor_table_new_row
 import emberr.shared.generated.resources.plus
+import emberr.shared.generated.resources.textalign_center2
+import emberr.shared.generated.resources.textalign_left2
+import emberr.shared.generated.resources.textalign_right2
 import emberr.shared.generated.resources.trash
 
-private val tableCornerRadius = 8.dp
-private val tableCellSidePadding = 10.dp
+private val buttonCornerRadius = 8.dp
 internal val addColumnButtonWidth = 28.dp
 private val addButtonIconSize = 16.dp
 private val buttonSidePadding = 8.dp
@@ -90,20 +106,25 @@ private val menuWidth = 260.dp
 @Composable
 fun PreviewTableView(
     table: PreviewTable,
-    searchResult: TextSearchResult,
+    matches: SectionMatches,
     onReplaceSourceText: (SourceRange, String) -> Unit,
     modifier: Modifier
 ) {
     val onTableTextChange: (String) -> Unit = { newText -> onReplaceSourceText(table.sourceRange, newText) }
+    val rowsHeight = table.rows.indices.sumOf { rowIndex -> table.heightOf(rowIndex).toDouble() }.toFloat()
     Column(modifier.background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.weight(table.rows.size.toFloat()).fillMaxWidth()) {
-            TableGrid(table, searchResult, onReplaceSourceText, onTableTextChange, Modifier.weight(1f).fillMaxHeight())
+        Row(Modifier.weight(rowsHeight).fillMaxWidth()) {
+            TableGrid(table, matches, onReplaceSourceText, onTableTextChange, Modifier.weight(1f).fillMaxHeight())
             AddColumnButton(
                 onClick = { onTableTextChange(tableWithColumnAt(table, table.columnCount)) },
-                modifier = Modifier.width(addColumnButtonWidth).fillMaxHeight(1f / table.rows.size)
+                modifier = Modifier.width(addColumnButtonWidth).fillMaxHeight(table.heightOf(0) / rowsHeight)
             )
         }
-        Row(Modifier.weight(1f).fillMaxWidth().padding(end = addColumnButtonWidth), verticalAlignment = Alignment.CenterVertically) {
+        val buttonRowHeight = table.layout?.singleLineRowHeight ?: 1f
+        Row(
+            modifier = Modifier.weight(buttonRowHeight).fillMaxWidth().padding(end = addColumnButtonWidth),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             NewRowButton(onClick = { onTableTextChange(tableWithRowBelow(table, table.rows.lastIndex)) })
             Spacer(Modifier.weight(1f))
             DeleteTableButton(onClick = { onTableTextChange("") })
@@ -115,27 +136,27 @@ fun PreviewTableView(
 @Composable
 private fun TableGrid(
     table: PreviewTable,
-    searchResult: TextSearchResult,
+    matches: SectionMatches,
     onReplaceSourceText: (SourceRange, String) -> Unit,
     onTableTextChange: (String) -> Unit,
     modifier: Modifier
 ) {
-    val shape = RoundedCornerShape(tableCornerRadius)
-    Column(modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)) {
+    Column(modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         table.rows.forEachIndexed { rowIndex, row ->
             if (rowIndex > 0) HorizontalDivider()
-            Row(Modifier.weight(1f).fillMaxWidth()) {
+            Row(Modifier.weight(table.heightOf(rowIndex)).fillMaxWidth()) {
                 for (columnIndex in 0 until table.columnCount) {
                     if (columnIndex > 0) VerticalDivider()
+                    val columnWidth = table.layout?.columnWidths?.get(columnIndex)
                     TableCellWithMenu(
                         table = table,
                         rowIndex = rowIndex,
                         columnIndex = columnIndex,
                         cell = row.getOrNull(columnIndex),
-                        searchResult = searchResult,
+                        matches = matches,
                         onReplaceSourceText = onReplaceSourceText,
                         onTableTextChange = onTableTextChange,
-                        modifier = Modifier.weight(1f).fillMaxHeight()
+                        modifier = (if (columnWidth == null) Modifier.weight(1f) else Modifier.width(columnWidth)).fillMaxHeight()
                     )
                 }
             }
@@ -150,7 +171,7 @@ private fun TableCellWithMenu(
     rowIndex: Int,
     columnIndex: Int,
     cell: PreviewTableCell?,
-    searchResult: TextSearchResult,
+    matches: SectionMatches,
     onReplaceSourceText: (SourceRange, String) -> Unit,
     onTableTextChange: (String) -> Unit,
     modifier: Modifier
@@ -171,7 +192,7 @@ private fun TableCellWithMenu(
     ) {
         if (cell != null) {
             Box(Modifier.padding(horizontal = tableCellSidePadding)) {
-                PreviewTableCellField(cell, isHeader = rowIndex == 0, searchResult, onReplaceSourceText)
+                PreviewTableCellField(cell, isHeader = rowIndex == 0, table.alignmentOf(columnIndex), matches, onReplaceSourceText)
             }
         }
         MenuAtTap(tapAnchor, menuWidth = menuWidth) {
@@ -219,6 +240,10 @@ private fun TableCellMenuOptions(
         icon = { EmberrMenuIcon(painterResource(Res.drawable.arrow_right)) },
         onClick = { onTableTextChange(tableWithColumnAt(table, columnIndex + 1)) }
     )
+    EmberrDesktopMenuDivider()
+    ColumnAlignmentOptions(selectedAlignment = table.alignmentOf(columnIndex)) { alignment ->
+        onTableTextChange(tableWithColumnAligned(table, columnIndex, alignment))
+    }
     val canDeleteColumn = table.columnCount > 1
     if (!isHeader || canDeleteColumn) EmberrDesktopMenuDivider()
     if (!isHeader) {
@@ -239,12 +264,35 @@ private fun TableCellMenuOptions(
     }
 }
 
+/** Lists the alignments for the whole column, because Markdown can't align a single cell. */
+@Composable
+private fun ColumnAlignmentOptions(selectedAlignment: TextAlignment, onAlignmentChosen: (TextAlignment) -> Unit) {
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.editor_align_left),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.textalign_left2)) },
+        isSelected = selectedAlignment == TextAlignment.LEFT,
+        onClick = { onAlignmentChosen(TextAlignment.LEFT) }
+    )
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.editor_align_center),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.textalign_center2)) },
+        isSelected = selectedAlignment == TextAlignment.CENTER,
+        onClick = { onAlignmentChosen(TextAlignment.CENTER) }
+    )
+    EmberrDesktopMenuOption(
+        label = stringResource(Res.string.editor_align_right),
+        icon = { EmberrMenuIcon(painterResource(Res.drawable.textalign_right2)) },
+        isSelected = selectedAlignment == TextAlignment.RIGHT,
+        onClick = { onAlignmentChosen(TextAlignment.RIGHT) }
+    )
+}
+
 /** Shows the "+" beside the header that adds a column at the end. */
 @Composable
 private fun AddColumnButton(onClick: () -> Unit, modifier: Modifier) {
     val label = stringResource(Res.string.editor_table_add_column)
     Box(
-        modifier = modifier.clip(RoundedCornerShape(tableCornerRadius)).clickable(onClick = onClick),
+        modifier = modifier.clip(RoundedCornerShape(buttonCornerRadius)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         IconTooltip(text = label) {
@@ -268,7 +316,7 @@ private fun DeleteTableButton(onClick: () -> Unit) {
             contentDescription = label,
             tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
-                .clip(RoundedCornerShape(tableCornerRadius))
+                .clip(RoundedCornerShape(buttonCornerRadius))
                 .clickable(onClick = onClick)
                 .padding(horizontal = buttonSidePadding, vertical = buttonVerticalPadding)
                 .size(addButtonIconSize)
@@ -281,7 +329,7 @@ private fun DeleteTableButton(onClick: () -> Unit) {
 private fun NewRowButton(onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(tableCornerRadius))
+            .clip(RoundedCornerShape(buttonCornerRadius))
             .clickable(onClick = onClick)
             .padding(horizontal = buttonSidePadding, vertical = buttonVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(gapAfterButtonIcon),
@@ -301,33 +349,32 @@ private fun NewRowButton(onClick: () -> Unit) {
     }
 }
 
-/** Edits one cell with its formatting shown; spaces at its ends stay on screen only, because the file can't tell them from padding. */
+/** Edits one cell with its formatting shown; long text wraps onto more lines. */
 @Composable
 private fun PreviewTableCellField(
     cell: PreviewTableCell,
     isHeader: Boolean,
-    searchResult: TextSearchResult,
+    alignment: TextAlignment,
+    matches: SectionMatches,
     onReplaceSourceText: (SourceRange, String) -> Unit
 ) {
-    var typedValue by remember { mutableStateOf(TextFieldValue(cell.text)) }
-    val shownValue = if (typedValue.text.trim() == cell.text) typedValue else TextFieldValue(cell.text)
+    val cellEdit = remember { TableCellEdit(cell) }
+    cellEdit.follow(cell)
+    val shownValue = cellEdit.value
     val previewColors = rememberMarkdownPreviewColors()
+    val focusManager = LocalFocusManager.current
     val preview = remember(shownValue.text, previewColors) { tableCellPreviewOf(shownValue.text, previewColors) }
     val editRules = remember(previewColors) {
         MarkdownEditRules(holdsBlocks = false) { text -> tableCellPreviewOf(text, previewColors) }
     }
-    val textWithMatches = rememberTextWithMatches(preview.shownText, searchResult, cell)
+    val textWithMatches = rememberTextWithMatches(preview.shownText, matches, cell)
     val previewTransformation = remember(preview, textWithMatches) {
         VisualTransformation { TransformedText(textWithMatches, preview.offsetMapping) }
     }
-    val showValue: (TextFieldValue) -> Unit = { newValue ->
-        typedValue = newValue
-        val newCellText = newValue.text.trim()
-        if (newCellText != cell.text) onReplaceSourceText(cell.sourceRange, newCellText.replace("|", "\\|"))
-    }
+    val showValue: (TextFieldValue) -> Unit = { newValue -> cellEdit.show(newValue, onReplaceSourceText) }
     val applyTyping: (TextFieldValue) -> Unit = { newValue ->
         val singleLineValue = newValue.copy(text = newValue.text.replace('\n', ' '))
-        showValue(editRules.valueAfter(shownValue, singleLineValue))
+        showValue(editRules.valueAfter(cellEdit.value, singleLineValue))
     }
     val toggleFormat: (String) -> Unit = { menuFormat ->
         showValue(valueWithSelectionFormat(shownValue, menuFormat, preview) { text -> tableCellPreviewOf(text, previewColors) })
@@ -338,15 +385,27 @@ private fun PreviewTableCellField(
             value = shownValue,
             onValueChange = applyTyping,
             visualTransformation = previewTransformation,
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
+            textStyle = tableCellTextStyle(MaterialTheme.typography.bodyLarge, isHeader).copy(
                 color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = if (isHeader) FontWeight.SemiBold else FontWeight.Normal
+                textAlign = alignment.toTextAlign()
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .fillMaxWidth()
-                .onPreviewKeyEvent { event -> handleFormatShortcut(event, toggleFormat) }
+                .onPreviewKeyEvent { event -> handleFormatShortcut(event, toggleFormat) || handleCellKey(event, focusManager) }
         )
     }
 }
+
+/** Moves to the next cell with Tab and back with Shift+Tab, and ignores Enter, because a Markdown cell can't hold a line break. */
+private fun handleCellKey(event: KeyEvent, focusManager: FocusManager): Boolean {
+    if (event.key == Key.Enter || event.key == Key.NumPadEnter) return true
+    if (event.key != Key.Tab) return false
+    if (event.type == KeyEventType.KeyDown) {
+        focusManager.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+    }
+    return true
+}
+
+/** Gives a row's share of the table's height, which is the same for all rows while the layout isn't known. */
+private fun PreviewTable.heightOf(rowIndex: Int): Float = layout?.rowHeights?.get(rowIndex) ?: 1f

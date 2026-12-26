@@ -237,6 +237,7 @@
     <string name="editor_image_saved_to_downloads">Imagem salva em Downloads</string>
     <string name="editor_image_saved_to_photos">Imagem salva em Fotos</string>
     <string name="editor_failed_to_save_image">Falha ao salvar a imagem</string>
+    <string name="editor_could_not_add_file">Não foi possível adicionar o arquivo</string>
     <string name="editor_image_copied">Imagem copiada para a área de transferência</string>
     <string name="editor_failed_to_copy_image">Falha ao copiar a imagem</string>
     <string name="editor_image_pasted">Imagem colada</string>

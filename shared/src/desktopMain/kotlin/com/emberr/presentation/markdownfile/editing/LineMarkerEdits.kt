@@ -2,13 +2,13 @@
 package com.emberr.presentation.markdownfile.editing
 
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
+import com.emberr.presentation.markdownfile.preview.numberedMarker
 
 internal const val CHECKBOX_MARKER = "- [ ] "
 internal const val CODE_FENCE = "```"
 internal const val DIVIDER = "---"
 internal const val QUOTE_START = ">"
 internal const val QUOTE_MARKER = "> "
-internal val numberedMarker = Regex("""^([ \t]*)(\d{1,9})([.)] )""")
 private val checkedBox = Regex("""\[[xX]]""")
 private val typedCheckbox = Regex("""^((?:>[ \t]?)*)\[ ?] $""")
 
@@ -36,6 +36,10 @@ internal fun markedLineAt(text: String, position: Int, preview: MarkdownPreview)
 fun textWithNewLine(text: String, cursor: Int, preview: MarkdownPreview): EditedText {
     val line = markedLineAt(text, cursor, preview)
     if (cursor < line.textStart) return textWithPlainEdit(text, TextEdit(cursor, cursor, "\n"))
+    val heading = preview.underlinedHeadingAt(cursor)
+    if (heading != null && cursor > heading.title.start && cursor <= heading.title.end) {
+        return textWithUnderlinedHeadingSplit(text, cursor, line, heading, preview)
+    }
     if (line.isHeading && cursor == line.textStart && !line.isEmpty) {
         val lineAbove = "\n" + line.quote
         return EditedText(text.replaceRange(line.quoteEnd, line.quoteEnd, lineAbove), cursor + lineAbove.length)
@@ -63,7 +67,7 @@ private fun textWithMarkerEnded(text: String, line: MarkedLine): EditedText {
 }
 
 /** Splits a line in two, repeating its list or quote marker and any formatting the cursor is inside of. */
-private fun textWithLineSplit(text: String, cursor: Int, line: MarkedLine, preview: MarkdownPreview): EditedText {
+internal fun textWithLineSplit(text: String, cursor: Int, line: MarkedLine, preview: MarkdownPreview): EditedText {
     val splitPosition = positionOutsideTouchingFormats(cursor, preview.inlineFormats)
     val surroundingFormats = preview.inlineFormats
         .filter { format -> splitPosition > format.opening.end && splitPosition < format.closing.start }
@@ -123,12 +127,13 @@ fun TextEdit.withWholeLinePrefixes(text: String, preview: MarkdownPreview): Text
     return copy(start = prefix.start, end = prefix.end)
 }
 
-/** Finishes "[] ", "```" and "---" as they are typed, into a checkbox, a code block and a divider. */
+/** Finishes "[] ", "```", "---" and "===" as they are typed, into a checkbox, a code block, a divider and a heading. */
 fun withTypedShortcut(result: EditedText, typedText: String): EditedText {
     val finishedShortcut = when (typedText) {
         " " -> withTypedCheckbox(result)
         "`" -> withTypedCodeBlock(result)
         "-" -> withTypedDivider(result)
+        "=" -> withTypedHeadingUnderline(result)
         else -> null
     }
     return finishedShortcut ?: result

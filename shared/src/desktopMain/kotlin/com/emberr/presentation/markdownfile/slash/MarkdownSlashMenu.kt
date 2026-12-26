@@ -5,12 +5,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -39,10 +40,12 @@ import emberr.shared.generated.resources.editor_block_bulleted_list
 import emberr.shared.generated.resources.editor_block_callout
 import emberr.shared.generated.resources.editor_block_callout_2
 import emberr.shared.generated.resources.editor_block_code_block
+import emberr.shared.generated.resources.editor_block_document_file
 import emberr.shared.generated.resources.editor_block_heading_1
 import emberr.shared.generated.resources.editor_block_heading_2
 import emberr.shared.generated.resources.editor_block_heading_3
 import emberr.shared.generated.resources.editor_block_heading_4
+import emberr.shared.generated.resources.editor_block_image
 import emberr.shared.generated.resources.editor_block_numbered_list
 import emberr.shared.generated.resources.editor_block_quote
 import emberr.shared.generated.resources.editor_block_simple_table
@@ -62,6 +65,7 @@ import emberr.shared.generated.resources.editor_slash_section_basic_blocks
 import emberr.shared.generated.resources.editor_slash_section_date_time
 import emberr.shared.generated.resources.editor_slash_section_dividers
 import emberr.shared.generated.resources.editor_slash_section_inline_formatting
+import emberr.shared.generated.resources.editor_slash_section_media_links
 
 private const val LONGEST_SEARCH_WITHOUT_RESULTS = 2
 private val menuWidth = 290.dp
@@ -80,6 +84,8 @@ private val itemsMarkdownCanHold = listOf(
     Res.string.editor_block_callout,
     Res.string.editor_block_callout_2,
     Res.string.editor_block_code_block,
+    Res.string.editor_block_image,
+    Res.string.editor_block_document_file,
     Res.string.editor_block_simple_table,
     Res.string.editor_current_time,
     Res.string.editor_current_date,
@@ -94,37 +100,49 @@ private val itemsMarkdownCanHold = listOf(
 
 private val sectionsMarkdownCanHold = listOf(
     Res.string.editor_slash_section_basic_blocks,
+    Res.string.editor_slash_section_media_links,
     Res.string.editor_slash_section_advanced_blocks,
     Res.string.editor_slash_section_date_time,
     Res.string.editor_slash_section_inline_formatting,
     Res.string.editor_slash_section_dividers
 )
 
-/** The "/" menu as it is for the current text; slashIndex is where its "/" is, or null when none was typed. */
-class MarkdownSlashMenu(
-    private val slashIndexState: MutableState<Int?>,
-    private val selectedIndexState: MutableIntState,
-    val sections: List<SlashMenuSectionData>,
-    val isOpen: Boolean
-) {
-    val slashIndex: Int? get() = slashIndexState.value
-    val selectedIndex: Int get() = selectedIndexState.intValue
+/** Remembers where in the file the "/" of the menu was typed; index is null when there is none. */
+@Stable
+class SlashPosition {
+    var index by mutableStateOf<Int?>(null)
+        private set
 
-    /** Opens the menu when a "/" was typed and forgets the "/" when the cursor leaves it. */
-    fun followChange(oldValue: TextFieldValue, newValue: TextFieldValue, preview: MarkdownPreview) {
+    /** Remembers a "/" that was just typed where the menu may open, and forgets it when the cursor leaves it. */
+    fun followChange(oldValue: TextFieldValue, newValue: TextFieldValue, opensMenuAt: (slashIndex: Int) -> Boolean) {
         val typedText = if (newValue.text == oldValue.text) null else textEditBetween(oldValue, newValue)?.inserted
         val slashBeforeCursor = newValue.selection.start - 1
-        val currentSlashIndex = slashIndex
-        if (typedText == "/" && opensMenuAt(slashBeforeCursor, newValue.text, preview)) {
-            slashIndexState.value = slashBeforeCursor
-        } else if (currentSlashIndex != null && !isCursorOnSearch(newValue, currentSlashIndex)) {
+        val currentIndex = index
+        if (typedText == "/" && opensMenuAt(slashBeforeCursor)) {
+            index = slashBeforeCursor
+        } else if (currentIndex != null && !isCursorOnSearch(newValue, currentIndex)) {
             close()
         }
     }
 
     /** Closes the menu and leaves the typed text as it is. */
     fun close() {
-        slashIndexState.value = null
+        index = null
+    }
+}
+
+/** The "/" menu as it is for the current text. */
+class MarkdownSlashMenu(
+    private val slashPosition: SlashPosition,
+    private val selectedIndexState: MutableIntState,
+    val sections: List<SlashMenuSectionData>,
+    val isOpen: Boolean
+) {
+    val selectedIndex: Int get() = selectedIndexState.intValue
+
+    /** Closes the menu and leaves the typed text as it is. */
+    fun close() {
+        slashPosition.close()
     }
 
     /** Moves through the open menu, picks from it or closes it, and returns whether the key did one of these. */
@@ -151,41 +169,40 @@ class MarkdownSlashMenu(
     }
 }
 
-/** Builds the "/" menu for the current text and remembers where its "/" was typed. */
+/** Builds the "/" menu for the text typed behind its "/"; the text is only read while there is one. */
 @Composable
 fun rememberMarkdownSlashMenu(
-    value: TextFieldValue,
-    preview: MarkdownPreview,
+    slashPosition: SlashPosition,
+    currentValue: () -> TextFieldValue,
+    isInsideBoxAt: (slashIndex: Int) -> Boolean,
     onCommand: (slashIndex: Int, command: SlashCommand) -> Unit
 ): MarkdownSlashMenu {
-    val slashIndexState = remember { mutableStateOf<Int?>(null) }
-    val slashIndex = slashIndexState.value
-    val search = if (slashIndex == null) null else searchAfterSlash(value, slashIndex)
+    val slashIndex = slashPosition.index
+    val search = if (slashIndex == null) null else searchAfterSlash(currentValue(), slashIndex)
     val selectedIndexState = remember(search) { mutableIntStateOf(0) }
     val latestOnCommand by rememberUpdatedState(onCommand)
     val labels = rememberSlashMenuLabels()
     val usesTwentyFourHourClock = LocalUsesTwentyFourHourClock.current
-    val isInsideBox = slashIndex != null && preview.linePairs.any { slashIndex in it.opening.end..it.closing.start }
+    val isInsideBox = slashIndex != null && isInsideBoxAt(slashIndex)
 
     val sections = remember(search, slashIndex, isInsideBox, labels, usesTwentyFourHourClock) {
         if (search == null || slashIndex == null) {
             emptyList()
         } else {
             markdownSlashMenuSections(labels, search, isInsideBox, usesTwentyFourHourClock) { command ->
-                slashIndexState.value = null
+                slashPosition.close()
                 latestOnCommand(slashIndex, command)
             }
         }
     }
     val canStillMatch = search != null && (search.length <= LONGEST_SEARCH_WITHOUT_RESULTS || sections.isNotEmpty())
-    return MarkdownSlashMenu(slashIndexState, selectedIndexState, sections, isOpen = canStillMatch)
+    return MarkdownSlashMenu(slashPosition, selectedIndexState, sections, isOpen = canStillMatch)
 }
 
-/** Shows the open menu beside its "/". */
+/** Shows the open menu beside its "/", whose place counts from the start of the section's text. */
 @Composable
-fun MarkdownSlashMenuPopup(menu: MarkdownSlashMenu, preview: MarkdownPreview, textLayout: TextLayoutResult?) {
-    val slashIndex = menu.slashIndex
-    if (!menu.isOpen || slashIndex == null || textLayout == null) return
+fun MarkdownSlashMenuPopup(menu: MarkdownSlashMenu, slashIndex: Int, preview: MarkdownPreview, textLayout: TextLayoutResult?) {
+    if (!menu.isOpen || textLayout == null) return
     val shownSlashIndex = preview.offsetMapping.originalToTransformed(slashIndex)
     if (shownSlashIndex >= textLayout.layoutInput.text.length) return
     DesktopMenuAnchor(anchorRect = textLayout.getBoundingBox(shownSlashIndex)) {
@@ -217,7 +234,7 @@ private fun markdownSlashMenuSections(
         onToggleFormat = { menuFormat -> onCommand(SlashCommand.FormatLine(menuFormat)) },
         onAdjustIndentation = {},
         onSetAlignment = {},
-        onInsertMediaBlock = { onCommand(SlashCommand.InsertTable) },
+        onInsertMediaBlock = { blockType -> onCommand(insertCommandFor(blockType)) },
         onInsertText = { text -> onCommand(SlashCommand.InsertText(text)) },
         usesTwentyFourHourClock = usesTwentyFourHourClock
     ).filter { section -> section.title in shownTitles }.map { section ->
@@ -228,6 +245,13 @@ private fun markdownSlashMenuSections(
             }
         )
     }.filter { section -> section.items.isNotEmpty() }
+}
+
+/** Returns the command for a picture, file or table entry of the menu. */
+private fun insertCommandFor(blockType: String): SlashCommand = when (blockType) {
+    "image" -> SlashCommand.PickPictures
+    "document" -> SlashCommand.PickDocuments
+    else -> SlashCommand.InsertTable
 }
 
 /** Returns what is typed between the "/" and the cursor, or null when that isn't one word. */
@@ -245,7 +269,7 @@ private fun isCursorOnSearch(value: TextFieldValue, slashIndex: Int): Boolean {
 }
 
 /** Whether a "/" typed here opens the menu: at the start of a word, and not in code, a caption or a callout's title. */
-private fun opensMenuAt(slashIndex: Int, text: String, preview: MarkdownPreview): Boolean {
+fun opensSlashMenuAt(slashIndex: Int, text: String, preview: MarkdownPreview): Boolean {
     val isInLiteralText = preview.literalRanges.any { slashIndex >= it.start && slashIndex <= it.end }
     val isInCaption = preview.captionedPictureAt(slashIndex) != null
     if (isInLiteralText || isInCaption || markedLineAt(text, slashIndex, preview).isCalloutTitle) return false

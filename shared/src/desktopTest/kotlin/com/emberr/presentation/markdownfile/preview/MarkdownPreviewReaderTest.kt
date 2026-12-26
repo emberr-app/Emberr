@@ -17,7 +17,8 @@ class MarkdownPreviewReaderTest {
             "---\ntitle: Trip\n---\n# Heading",
             "<aside>\n```\n</aside>\nunclosed",
             "| a | b |\n| --- | --- |",
-            "> [!note]\n> > nested\n> - [x] done"
+            "> [!note]\n> > nested\n> - [x] done",
+            "Title\n===\nSubtitle\n---\ntext"
         )
         for (file in files) {
             val preview = markdownPreviewOf(file, testPreviewColors)
@@ -53,6 +54,7 @@ class MarkdownPreviewReaderTest {
     fun markersAreHidden() {
         val shownTextByFile = mapOf(
             "# A **bold** word" to "A bold word",
+            "A **bold** title\n---" to "A bold title",
             "***both*** and __bold__ in snake_case_name" to "both and bold in snake_case_name",
             "[a link](https://emberr.app/a_(b)) and `**code**`" to "a link and **code**",
             """<mark class="blue">blue</mark> \*stars\*""" to "blue *stars*",

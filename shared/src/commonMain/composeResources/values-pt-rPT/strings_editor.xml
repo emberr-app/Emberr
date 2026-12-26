@@ -22,6 +22,7 @@
     <string name="editor_image_saved_to_downloads">Imagem guardada em Transferências</string>
     <string name="editor_image_saved_to_photos">Imagem guardada em Fotos</string>
     <string name="editor_failed_to_save_image">Falha ao guardar a imagem</string>
+    <string name="editor_could_not_add_file">Não foi possível adicionar o ficheiro</string>
     <string name="editor_failed_to_download_image">Falha ao transferir a imagem - toca para tentar novamente</string>
     <string name="editor_downloading_image">A transferir imagem...</string>
     <string name="editor_paste_image_link_or_upload">Cola o link de uma imagem ou envia uma</string>

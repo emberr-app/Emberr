@@ -1,6 +1,7 @@
 // Checks which files the pictures of a text file may come from.
 package com.emberr.presentation.markdownfile.pictures
 
+import com.emberr.presentation.markdownfile.files.markdownAddressOf
 import com.emberr.presentation.markdownfile.links.localFileFor
 import java.io.File
 import kotlin.test.Test

@@ -6,7 +6,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.emberr.presentation.markdownfile.preview.SourceRange
 
 /** Replaces the text from start up to end with the inserted text. */
-data class TextEdit(val start: Int, val end: Int, val inserted: String, val isBackspace: Boolean = false)
+data class TextEdit(val start: Int, val end: Int, val inserted: String, val isBackspace: Boolean = false) {
+    /** Whether this deletes a single line break and nothing else. */
+    fun deletesOneLineBreakIn(text: String): Boolean = end == start + 1 && inserted.isEmpty() && text[start] == '\n'
+}
 
 /** Text with the cursor's place in it. */
 data class EditedText(val text: String, val cursor: Int) {

@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
+const val MARKDOWN_FILE_ENDING = ".md"
 private const val LARGEST_FILE_BYTES = 1024L * 1024
 private val timeBetweenAutosaves = 1.seconds
 
@@ -45,6 +46,7 @@ class TextFileSession(
     private val fileDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     val fileName: String get() = storage.fileName
+    val isMarkdown: Boolean get() = fileName.endsWith(MARKDOWN_FILE_ENDING, ignoreCase = true)
 
     private val mutableState = MutableStateFlow<TextFileState>(TextFileState.Opening)
     val state: StateFlow<TextFileState> = mutableState.asStateFlow()

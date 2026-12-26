@@ -1,4 +1,4 @@
-// Adds pictures to a text file by pasting them or dropping them on the page.
+// Adds pictures to a text file by pasting them, picking them or dropping them on the page.
 package com.emberr.presentation.markdownfile.pictures
 
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
@@ -37,7 +37,7 @@ import java.awt.dnd.DropTargetDropEvent
 import java.io.File
 import java.io.IOException
 
-/** Saves pictures beside a text file and hands on their addresses, with the place in the file they were dropped at. */
+/** Saves pictures beside a text file and hands on their addresses; droppedAt is null for pictures that go to the cursor. */
 class PictureAdder(
     private val textFile: File,
     private val scope: CoroutineScope,
@@ -51,8 +51,8 @@ class PictureAdder(
         scope.launch { save(ImageClipboard.readImages(), droppedAt = null) }
     }
 
-    /** Adds the pictures among dropped files. */
-    fun addDroppedFiles(files: List<File>, droppedAt: Int) {
+    /** Adds the pictures among picked or dropped files. */
+    fun addFiles(files: List<File>, droppedAt: Int?) {
         val pictures = files.filter { file -> file.isFile && isImageExtension(file.extension) }
         if (pictures.isEmpty()) return
         // Copies the pictures without holding up typing.

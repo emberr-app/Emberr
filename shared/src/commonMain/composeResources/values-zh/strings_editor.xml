@@ -236,6 +236,7 @@
     <string name="editor_image_saved_to_downloads">图片已保存到“下载”</string>
     <string name="editor_image_saved_to_photos">图片已保存到“照片”</string>
     <string name="editor_failed_to_save_image">无法保存图片</string>
+    <string name="editor_could_not_add_file">无法添加文件</string>
     <string name="editor_image_copied">图片已复制到剪贴板</string>
     <string name="editor_failed_to_copy_image">无法复制图片</string>
     <string name="editor_image_pasted">图片已粘贴</string>

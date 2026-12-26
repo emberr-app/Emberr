@@ -237,6 +237,7 @@
     <string name="editor_image_saved_to_downloads">Bild in Downloads gespeichert</string>
     <string name="editor_image_saved_to_photos">Bild in Fotos gespeichert</string>
     <string name="editor_failed_to_save_image">Bild konnte nicht gespeichert werden</string>
+    <string name="editor_could_not_add_file">Datei konnte nicht hinzugefügt werden</string>
     <string name="editor_image_copied">Bild in die Zwischenablage kopiert</string>
     <string name="editor_failed_to_copy_image">Bild konnte nicht kopiert werden</string>
     <string name="editor_image_pasted">Bild eingefügt</string>

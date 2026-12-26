@@ -239,6 +239,7 @@
     <string name="editor_image_saved_to_downloads">Zapisano obraz w Pobranych</string>
     <string name="editor_image_saved_to_photos">Zapisano obraz w Zdjęciach</string>
     <string name="editor_failed_to_save_image">Nie udało się zapisać obrazu</string>
+    <string name="editor_could_not_add_file">Nie udało się dodać pliku</string>
     <string name="editor_image_copied">Skopiowano obraz do schowka</string>
     <string name="editor_failed_to_copy_image">Nie udało się skopiować obrazu</string>
     <string name="editor_image_pasted">Wklejono obraz</string>

@@ -27,6 +27,13 @@ class SlashCommandsTest {
         assertEquals("a\n\n---\n|\nb", afterCommand("a\n/|\nb", SlashCommand.ChangeLineType("divider_solid")))
     }
 
+    /** A list item or quote that becomes text doesn't turn the divider under it into a heading marker. */
+    @Test
+    fun dividerUnderChangedLineStays() {
+        assertEquals("item |\n\n---", afterCommand("- item /|\n---", SlashCommand.ChangeLineType("text")))
+        assertEquals("a |\n\n---", afterCommand("> a /|\n---", SlashCommand.ChangeLineType("text")))
+    }
+
     /** Formatting a line works around formatting it already has, and a second time takes it off. */
     @Test
     fun lineFormatsFitAroundOtherFormats() {

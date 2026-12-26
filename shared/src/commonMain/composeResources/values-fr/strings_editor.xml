@@ -237,6 +237,7 @@
     <string name="editor_image_saved_to_downloads">Image enregistrée dans Téléchargements</string>
     <string name="editor_image_saved_to_photos">Image enregistrée dans Photos</string>
     <string name="editor_failed_to_save_image">Échec de l'enregistrement de l'image</string>
+    <string name="editor_could_not_add_file">Impossible d'ajouter le fichier</string>
     <string name="editor_image_copied">Image copiée dans le presse-papiers</string>
     <string name="editor_failed_to_copy_image">Échec de la copie de l'image</string>
     <string name="editor_image_pasted">Image collée</string>

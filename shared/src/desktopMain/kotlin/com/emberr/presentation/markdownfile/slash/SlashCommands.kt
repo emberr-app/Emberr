@@ -8,6 +8,7 @@ import com.emberr.presentation.markdownfile.editing.TextEdit
 import com.emberr.presentation.markdownfile.editing.textEditBetween
 import com.emberr.presentation.markdownfile.editing.textWithLineType
 import com.emberr.presentation.markdownfile.editing.textWithTable
+import com.emberr.presentation.markdownfile.editing.withDividerKeptApart
 import com.emberr.presentation.markdownfile.format.MarkerPair
 import com.emberr.presentation.markdownfile.format.isLineEmptyAt
 import com.emberr.presentation.markdownfile.format.lineFormatFor
@@ -27,6 +28,12 @@ sealed interface SlashCommand {
 
     /** Adds an empty table. */
     data object InsertTable : SlashCommand
+
+    /** Opens the file picker for pictures. */
+    data object PickPictures : SlashCommand
+
+    /** Opens the file picker for files that are added as links. */
+    data object PickDocuments : SlashCommand
 }
 
 /** The text after a command; markersForNextWords is set when an empty line was formatted and waits for words. */
@@ -48,8 +55,9 @@ fun slashCommandResult(
     val preview = previewOf(cleared.text)
     return when (command) {
         is SlashCommand.ChangeLineType ->
-            SlashCommandResult(textWithLineType(cleared.text, cleared.cursor, command.blockType, preview))
+            SlashCommandResult(textWithChangedLineType(cleared, command.blockType, preview, previewOf))
         SlashCommand.InsertTable -> SlashCommandResult(textWithTable(cleared.text, cleared.cursor, preview))
+        SlashCommand.PickPictures, SlashCommand.PickDocuments -> SlashCommandResult(cleared)
         is SlashCommand.InsertText -> {
             val insertedText = TextEdit(cleared.cursor, cleared.cursor, command.text + " ")
             SlashCommandResult(editRules.textAfter(cleared.text, insertedText))
@@ -63,6 +71,18 @@ fun slashCommandResult(
             }
         }
     }
+}
+
+/** Changes the line at the cursor and keeps a divider right below it a divider. */
+private fun textWithChangedLineType(
+    editedText: EditedText,
+    blockType: String,
+    preview: MarkdownPreview,
+    previewOf: (String) -> MarkdownPreview
+): EditedText {
+    val changedText = textWithLineType(editedText.text, editedText.cursor, blockType, preview)
+    val placeOfChange = TextEdit(editedText.cursor, editedText.cursor, inserted = "")
+    return withDividerKeptApart(editedText.text, preview, placeOfChange, changedText, previewOf(changedText.text))
 }
 
 /** Puts the waiting format around words that were just typed at its place, or returns null when something else happened. */

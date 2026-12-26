@@ -1,10 +1,9 @@
 // Shows a picture in the room left for it in the text.
 package com.emberr.presentation.markdownfile.pictures
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -23,7 +22,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -46,7 +44,7 @@ fun PreviewPictureView(
     picture: PreviewPicture,
     shownPicture: ShownPicture,
     textLayout: State<TextLayoutResult?>,
-    onOpen: (OpenedPicture) -> Unit
+    onOpen: (boundsInRoot: Rect?) -> Unit
 ) {
     var boundsInRoot by remember { mutableStateOf<Rect?>(null) }
     val density = LocalDensity.current
@@ -63,7 +61,7 @@ fun PreviewPictureView(
             .clip(DefaultBlockShape)
             .desktopPointerCursor(DesktopCursor.DEFAULT)
             .focusProperties { canFocus = false }
-            .clickable(interactionSource = null, indication = null) { onOpen(OpenedPicture(picture, boundsInRoot)) }
+            .clickable(interactionSource = null, indication = null) { onOpen(boundsInRoot) }
     )
 }
 
@@ -85,19 +83,15 @@ fun KeepCaptionInView(
     selection: TextRange,
     preview: MarkdownPreview,
     cursorEdges: CursorEdges?,
-    scrollState: ScrollState,
-    textTop: Dp
+    fieldRequester: BringIntoViewRequester
 ) {
-    val textTopPx = with(LocalDensity.current) { textTop.toPx() }
     // Runs only when the cursor moves, so pictures that finish loading don't move the page.
     LaunchedEffect(selection) {
         if (!selection.collapsed || cursorEdges == null) return@LaunchedEffect
         val isUnderPicture = preview.pictures.any { picture ->
             picture.shownPicture != null && selection.start in picture.sourceRange.start..picture.sourceRange.end
         }
-        if (!isUnderPicture) return@LaunchedEffect
-        val hiddenBelow = textTopPx + cursorEdges.bottom - (scrollState.value + scrollState.viewportSize)
-        if (hiddenBelow > 0) scrollState.animateScrollBy(hiddenBelow)
+        if (isUnderPicture) fieldRequester.bringIntoView(Rect(0f, cursorEdges.top, 1f, cursorEdges.bottom))
     }
 }
 

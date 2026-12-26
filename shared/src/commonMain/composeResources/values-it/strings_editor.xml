@@ -228,6 +228,7 @@
     <string name="editor_image_saved_to_downloads">Immagine salvata in Download</string>
     <string name="editor_image_saved_to_photos">Immagine salvata in Foto</string>
     <string name="editor_failed_to_save_image">Impossibile salvare l'immagine</string>
+    <string name="editor_could_not_add_file">Impossibile aggiungere il file</string>
     <string name="editor_image_copied">Immagine copiata negli appunti</string>
     <string name="editor_failed_to_copy_image">Impossibile copiare l'immagine</string>
     <string name="editor_image_pasted">Immagine incollata</string>

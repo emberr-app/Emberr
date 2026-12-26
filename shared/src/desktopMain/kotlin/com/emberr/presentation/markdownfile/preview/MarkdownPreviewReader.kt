@@ -10,11 +10,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.emberr.domain.code.codeLanguageFor
 import com.emberr.domain.code.codeTokensFor
-import com.emberr.domain.importer.markdown.FrontMatter
 import com.emberr.domain.model.CalloutType
-import com.emberr.domain.util.export.ASIDE_CLOSING_TAG
-import com.emberr.domain.util.export.ASIDE_OPENING_TAG
-import com.emberr.presentation.markdownfile.editing.numberedMarker
+import com.emberr.presentation.markdownfile.editing.columnAlignmentsIn
 import com.emberr.presentation.markdownfile.editing.tableCellPiecesOf
 import com.emberr.presentation.markdownfile.pictures.PictureLine
 import com.emberr.presentation.markdownfile.pictures.ShownPicture
@@ -30,23 +27,16 @@ private const val SPACES_PER_INDENT = 2
 private val codeLanguageFontSize = 13.sp
 private val headingFontSizes = listOf(32f, 24f, 20f, 16f, 16f, 16f)
 
-private val headingPrefix = Regex("""^(#{1,6})[ \t]+""")
-private val calloutPrefix = Regex("""^>[ \t]?\[!([A-Za-z][A-Za-z0-9_-]*)][+-]?[ \t]*""")
-private val quotePrefix = Regex("""^(?:>[ \t]?)+""")
-private val codeFenceStart = Regex("""^[ \t]*(`{3,}|~{3,})([^`]*)$""")
-private val checkboxPrefix = Regex("""^([ \t]*)[-*+] \[([ xX])] """)
-private val bulletPrefix = Regex("""^([ \t]*)[-*+] """)
-private val dividerLine = Regex("""^(-{3,}|\*{3,}|_{3,})[ \t]*$""")
-private val tableDelimiterLine = Regex("""^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$""")
-
-/** Turns Markdown into its preview; the marker widths move in wrapped rows of list items, and pictures that aren't found show as names. */
+/** Turns Markdown into its preview; pictures that aren't found show as names, and tables without a layout get rows of one line. */
 fun markdownPreviewOf(
     source: String,
     colors: MarkdownPreviewColors,
     listMarkerWidthOf: (String) -> TextUnit = { 0.sp },
-    pictureAt: (address: String) -> ShownPicture? = { null }
+    pictureAt: (address: String) -> ShownPicture? = { null },
+    isStartOfFile: Boolean = true,
+    tableLayoutOf: (rows: List<List<PreviewTableCell>>) -> TableLayout? = { null }
 ): MarkdownPreview =
-    MarkdownPreviewReader(source, colors, listMarkerWidthOf, pictureAt).read()
+    MarkdownPreviewReader(source, colors, listMarkerWidthOf, pictureAt, tableLayoutOf).read(isStartOfFile)
 
 /** Turns the text of a table cell into its preview, where only formatting inside the line counts. */
 fun tableCellPreviewOf(source: String, colors: MarkdownPreviewColors): MarkdownPreview {
@@ -83,18 +73,21 @@ private fun textOnlyPreview(
         inlineFormats = inlineFormats,
         linePairs = emptyList(),
         drawnLines = emptyList(),
-        literalRanges = emptyList()
+        literalRanges = emptyList(),
+        underlinedHeadings = emptyList()
     )
 
-/** Reads one file's text; made for a single use. */
+/** Reads one text; made for a single use. */
 private class MarkdownPreviewReader(
     private val source: String,
     private val colors: MarkdownPreviewColors,
     private val listMarkerWidthOf: (String) -> TextUnit,
-    private val pictureAt: (address: String) -> ShownPicture?
+    private val pictureAt: (address: String) -> ShownPicture?,
+    private val tableLayoutOf: (rows: List<List<PreviewTableCell>>) -> TableLayout?
 ) {
 
-    private val lines: List<SourceRange> = linesOf(source)
+    private val markdownLines = MarkdownLines(source)
+    private val lines: List<SourceRange> = markdownLines.all
     private val output = PreviewTextBuilder(source)
     private val decorations = mutableListOf<PreviewDecoration>()
     private val checkboxes = mutableListOf<PreviewCheckbox>()
@@ -107,13 +100,15 @@ private class MarkdownPreviewReader(
     private val linePairs = mutableListOf<LinePair>()
     private val drawnLines = mutableListOf<SourceRange>()
     private val literalRanges = mutableListOf<SourceRange>()
+    private val underlinedHeadings = mutableListOf<UnderlinedHeading>()
 
     private val codeColors = codeColorsFor(colors.isDarkTheme)
     private val codeStyle = SpanStyle(fontFamily = FontFamily.Monospace)
 
-    /** Reads every line and returns the finished preview. */
-    fun read(): MarkdownPreview {
-        readLines(readFrontMatter(), lines.size)
+    /** Reads every line and returns the finished preview; only the start of a file can hold settings. */
+    fun read(isStartOfFile: Boolean): MarkdownPreview {
+        val firstLineIndex = if (isStartOfFile) readFrontMatter() else 0
+        readLines(firstLineIndex, lines.size)
         return MarkdownPreview(
             shownText = output.buildShownText(),
             offsetMapping = output.buildOffsetMapping(),
@@ -128,7 +123,8 @@ private class MarkdownPreviewReader(
             inlineFormats = inlineReader.formatRanges,
             linePairs = linePairs,
             drawnLines = drawnLines,
-            literalRanges = literalRanges
+            literalRanges = literalRanges,
+            underlinedHeadings = underlinedHeadings
         )
     }
 
@@ -141,10 +137,9 @@ private class MarkdownPreviewReader(
 
     /** Shows the settings some files start with, between two "---" lines, as a code box and returns the line after them. */
     private fun readFrontMatter(): Int {
-        val length = source.length - FrontMatter.split(source).body.length
+        val length = markdownLines.frontMatterLength()
         if (length == 0) return 0
-        val endsWithLineBreak = source[length - 1] == '\n'
-        val textEnd = if (endsWithLineBreak) length - 1 else length
+        val textEnd = if (source[length - 1] == '\n') length - 1 else length
         val shownStart = output.shownLength
         output.addRoomAbove(0, BOX_EDGE_ROOM)
         val textStart = output.shownLength
@@ -155,21 +150,22 @@ private class MarkdownPreviewReader(
         val shownRange = ShownRange(shownStart, output.shownLength)
         decorations += PreviewDecoration.CodeBox(shownRange, OuterGaps(), textStart, code = "")
         output.keep(textEnd, length)
-        return if (endsWithLineBreak) lines.indexOfFirst { line -> line.start == length } else lines.size
+        return markdownLines.frontMatterEndIndex()
     }
 
     /** Reads the block that starts on the line and returns the index of the line after it. */
     private fun readBlockAt(lineIndex: Int): Int {
         val lineText = textOf(lines[lineIndex])
-        val codeFenceMatch = codeFenceStart.find(lineText)
+        val codeFenceMatch = markdownLines.codeFenceAt(lineIndex)
         val calloutMatch = calloutPrefix.find(lineText)
-        val asideEndIndex = if (isAsideTag(lineIndex, ASIDE_OPENING_TAG)) asideEndIndexFrom(lineIndex) else null
+        val asideClosingIndex = markdownLines.asideClosingIndexFor(lineIndex)
         return when {
             codeFenceMatch != null -> readCodeBlock(lineIndex, codeFenceMatch)
-            asideEndIndex != null -> readAside(lineIndex, asideEndIndex)
-            isTableStart(lineIndex) -> readTable(lineIndex)
+            asideClosingIndex != null -> readAside(lineIndex, asideClosingIndex)
+            markdownLines.isTableStart(lineIndex) -> readTable(lineIndex)
             calloutMatch != null -> readCallout(lineIndex, calloutMatch)
             quotePrefix.containsMatchIn(lineText) -> readQuote(lineIndex)
+            markdownLines.isUnderlinedHeading(lineIndex) -> readUnderlinedHeading(lineIndex)
             else -> {
                 val line = lines[lineIndex]
                 readLineWithRoom(line, lineRoomFor(lineText)) { readSingleLine(line) }
@@ -228,6 +224,32 @@ private class MarkdownPreviewReader(
         val level = match.groupValues[1].length
         replaceLinePrefix(line, match.value.length, "")
         inlineReader.read(line.start + match.value.length, line.end)
+        styleHeadingFrom(shownStart, level)
+    }
+
+    /** Shows a title in its size and hides the "===" or "---" line under it. */
+    private fun readUnderlinedHeading(titleLineIndex: Int): Int {
+        val title = lines[titleLineIndex]
+        val underline = lines[titleLineIndex + 1]
+        val level = if ('=' in textOf(underline)) 1 else 2
+        readLineWithRoom(title, headingRoomFor(level)) {
+            val shownStart = output.shownLength
+            inlineReader.read(title.start, title.end)
+            styleHeadingFrom(shownStart, level)
+        }
+        if (underline.end == source.length) {
+            output.hideEndFrom(title.end)
+        } else {
+            keepLineBreak(title)
+            output.replace(underline.start, underline.end + 1, "")
+        }
+        lockedRanges += underline
+        underlinedHeadings += UnderlinedHeading(title, underline)
+        return titleLineIndex + 2
+    }
+
+    /** Makes the text shown from a position on look like a heading. */
+    private fun styleHeadingFrom(shownStart: Int, level: Int) {
         val fontSize = headingFontSizes[level - 1]
         output.styleFrom(shownStart, SpanStyle(fontSize = fontSize.sp, fontWeight = FontWeight.Bold))
         output.addRoomBetweenRows(shownStart, headingRoomFor(level).betweenRows, fontSize)
@@ -313,15 +335,14 @@ private class MarkdownPreviewReader(
     /** Shows the lines of code as written and returns the index of the closing fence, or of the end of the file. */
     private fun readCodeLines(firstCodeLineIndex: Int, openingFence: String): Int {
         val codeStart = output.shownLength
-        var lineIndex = firstCodeLineIndex
-        while (lineIndex < lines.size && !closesCodeBlock(lineIndex, openingFence)) {
+        val closingLineIndex = markdownLines.closingFenceIndexFrom(firstCodeLineIndex, openingFence)
+        for (lineIndex in firstCodeLineIndex until closingLineIndex) {
             val line = lines[lineIndex]
             output.keep(line.start, line.end)
             keepLineBreak(line)
-            lineIndex++
         }
         output.styleFrom(codeStart, codeStyle)
-        return lineIndex
+        return closingLineIndex
     }
 
     /** Returns the lines between the two fences, or nothing when there are none. */
@@ -336,12 +357,6 @@ private class MarkdownPreviewReader(
             val tokenStyle = SpanStyle(color = codeColors.getValue(token.kind))
             output.styleRange(codeStart + token.start, codeStart + token.end, tokenStyle)
         }
-    }
-
-    /** Whether the line holds only a fence at least as long as the one that opened the code block. */
-    private fun closesCodeBlock(lineIndex: Int, openingFence: String): Boolean {
-        val lineText = textOf(lines[lineIndex]).trim()
-        return lineText.length >= openingFence.length && lineText.all { character -> character == openingFence.first() }
     }
 
     /** Shows the blocks between two aside tags inside one box, the way Emberr exports its plain callout box. */
@@ -364,19 +379,6 @@ private class MarkdownPreviewReader(
         return closingLineIndex + 1
     }
 
-    /** Finds the closing aside tag, or returns null when it's missing or another box opens first. */
-    private fun asideEndIndexFrom(openingLineIndex: Int): Int? {
-        for (lineIndex in openingLineIndex + 1 until lines.size) {
-            if (isAsideTag(lineIndex, ASIDE_CLOSING_TAG)) return lineIndex
-            if (isAsideTag(lineIndex, ASIDE_OPENING_TAG)) return null
-        }
-        return null
-    }
-
-    /** Whether the line holds only the given aside tag. */
-    private fun isAsideTag(lineIndex: Int, tag: String): Boolean =
-        textOf(lines[lineIndex]).trim().equals(tag, ignoreCase = true)
-
     /** Shows a callout's title beside its icon and its other lines below, all inside one box. */
     private fun readCallout(firstLineIndex: Int, match: MatchResult): Int {
         val line = lines[firstLineIndex]
@@ -385,8 +387,7 @@ private class MarkdownPreviewReader(
         val shownStart = output.shownLength
         val hasTitle = line.start + match.value.length < line.end
         val shownTypeName = if (hasTitle) "" else typeName.replaceFirstChar { it.uppercase() }
-        var lastLineIndex = firstLineIndex
-        while (lastLineIndex + 1 < lines.size && isQuoteLine(lastLineIndex + 1)) lastLineIndex++
+        val lastLineIndex = markdownLines.quoteEndIndexFrom(firstLineIndex) - 1
         output.addRoomAbove(line.start, BOX_OUTER_GAP + BOX_EDGE_ROOM)
         replaceLinePrefix(line, match.value.length, ICON_GAP + shownTypeName)
         calloutIcons += PreviewCalloutIcon(shownStart, calloutType)
@@ -411,14 +412,13 @@ private class MarkdownPreviewReader(
     private fun readQuote(firstLineIndex: Int): Int {
         val shownStart = output.shownLength
         var shownEnd = shownStart
-        var lineIndex = firstLineIndex
-        while (lineIndex < lines.size && isQuoteLine(lineIndex)) {
+        val endLineIndex = markdownLines.quoteEndIndexFrom(firstLineIndex)
+        for (lineIndex in firstLineIndex until endLineIndex) {
             shownEnd = readQuotedLine(lines[lineIndex], isAtBoxEdge = false)
-            lineIndex++
         }
         output.styleFrom(shownStart, SpanStyle(fontStyle = FontStyle.Italic))
         decorations += PreviewDecoration.QuoteBar(ShownRange(shownStart, shownEnd))
-        return lineIndex
+        return endLineIndex
     }
 
     /** Shows one line without its ">", with any heading or list item inside, and returns where its text ends on screen. */
@@ -439,16 +439,18 @@ private class MarkdownPreviewReader(
     /** Leaves tall empty lines where the table and its "New Row" button are drawn, and hides the "---" line. */
     private fun readTable(headerLineIndex: Int): Int {
         val shownStart = output.shownLength
-        var nextLineIndex = headerLineIndex + 2
-        while (nextLineIndex < lines.size && '|' in textOf(lines[nextLineIndex])) nextLineIndex++
+        val nextLineIndex = markdownLines.tableEndIndexFrom(headerLineIndex)
         val lastLine = lines[nextLineIndex - 1]
         val rowLines = listOf(lines[headerLineIndex]) + lines.subList(headerLineIndex + 2, nextLineIndex)
+        val rows = rowLines.map { line -> tableCellsOf(line) }
+        val layout = tableLayoutOf(rows)
 
         val sourceRange = SourceRange(lines[headerLineIndex].start, lastLine.end)
         output.replace(sourceRange.start, sourceRange.end, "")
-        repeat(rowLines.size + 1) { emptyLineIndex ->
+        repeat(rows.size + 1) { emptyLineIndex ->
+            val extraRoom = if (layout == null || emptyLineIndex == rows.size) 0f else layout.extraHeightOf(emptyLineIndex)
             if (emptyLineIndex > 0) output.replace(sourceRange.end, sourceRange.end, "\n")
-            output.addRoomAbove(sourceRange.end, tableRowRoom.above)
+            output.addRoomAbove(sourceRange.end, tableRowRoom.above + extraRoom)
             output.replace(sourceRange.end, sourceRange.end, TABLE_LINE_PLACEHOLDER)
             output.addRoomBelow(sourceRange.end, tableRowRoom.below)
         }
@@ -456,7 +458,9 @@ private class MarkdownPreviewReader(
             sourceRange = sourceRange,
             sourceText = textOf(sourceRange),
             shownRange = ShownRange(shownStart, output.shownLength),
-            rows = rowLines.map { line -> tableCellsOf(line) }
+            rows = rows,
+            columnAlignments = columnAlignmentsIn(textOf(lines[headerLineIndex + 1])),
+            layout = layout
         )
         lockedRanges += sourceRange
         keepLineBreak(lastLine)
@@ -501,17 +505,6 @@ private class MarkdownPreviewReader(
         if (line.end < source.length) output.keep(line.end, line.end + 1)
     }
 
-    /** Whether a table starts here: a row with "|" and a "---" line with as much under it. */
-    private fun isTableStart(lineIndex: Int): Boolean {
-        val delimiterLine = lines.getOrNull(lineIndex + 1) ?: return false
-        if ('|' !in textOf(lines[lineIndex])) return false
-        val delimiterText = textOf(delimiterLine)
-        return '|' in delimiterText && tableDelimiterLine.matches(delimiterText)
-    }
-
-    /** Whether the line starts with ">". */
-    private fun isQuoteLine(lineIndex: Int): Boolean = source.startsWith(">", lines[lineIndex].start)
-
     /** Turns the spaces before a list item into wider ones, two for each level. */
     private fun indentOf(spaces: String): String {
         val tabCount = spaces.count { character -> character == '\t' }
@@ -519,20 +512,6 @@ private class MarkdownPreviewReader(
         return ICON_GAP.repeat(tabCount + spaceCount / SPACES_PER_INDENT)
     }
 
-    /** Returns the file's text in the range. */
-    private fun textOf(range: SourceRange): String = source.substring(range.start, range.end)
-}
-
-/** Splits the text into lines without their line breaks. */
-private fun linesOf(source: String): List<SourceRange> {
-    val lines = mutableListOf<SourceRange>()
-    var lineStart = 0
-    while (true) {
-        val lineBreak = source.indexOf('\n', lineStart)
-        if (lineBreak == -1) break
-        lines += SourceRange(lineStart, lineBreak)
-        lineStart = lineBreak + 1
-    }
-    lines += SourceRange(lineStart, source.length)
-    return lines
+    /** Returns the text in the range. */
+    private fun textOf(range: SourceRange): String = markdownLines.textOf(range)
 }

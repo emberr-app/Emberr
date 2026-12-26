@@ -1,23 +1,29 @@
-// The page that edits a file while showing its Markdown preview, with checkboxes, pictures and tables on top.
+// The page that edits a file while showing its Markdown preview, as a list of sections that each hold a part of the text.
 package com.emberr.presentation.markdownfile
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -28,52 +34,58 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.markdownfile.files.rememberFileAdder
 import com.emberr.presentation.markdownfile.find.ScrollToCurrentMatch
 import com.emberr.presentation.markdownfile.find.TextSearch
 import com.emberr.presentation.markdownfile.find.TextSearchBar
+import com.emberr.presentation.markdownfile.find.TextSearchResult
+import com.emberr.presentation.markdownfile.find.rememberSectionMatches
 import com.emberr.presentation.markdownfile.find.rememberTextSearchResult
-import com.emberr.presentation.markdownfile.gutter.AddLineButton
-import com.emberr.presentation.markdownfile.gutter.CopyCodeButton
 import com.emberr.presentation.markdownfile.gutter.PageMouse
-import com.emberr.presentation.markdownfile.gutter.followsPageMouse
 import com.emberr.presentation.markdownfile.gutter.rememberPageMouse
 import com.emberr.presentation.markdownfile.links.rememberLinkOpener
+import com.emberr.presentation.markdownfile.links.scrollToHeading
 import com.emberr.presentation.markdownfile.pictures.FullScreenPicture
-import com.emberr.presentation.markdownfile.pictures.KeepCaptionInView
 import com.emberr.presentation.markdownfile.pictures.LoadPictures
 import com.emberr.presentation.markdownfile.pictures.PictureFiles
 import com.emberr.presentation.markdownfile.pictures.fileDropTarget
-import com.emberr.presentation.markdownfile.pictures.rememberPictureAdder
-import com.emberr.presentation.markdownfile.preview.EmptyFileHint
-import com.emberr.presentation.markdownfile.preview.MarkdownPreviewOverlays
-import com.emberr.presentation.markdownfile.preview.ShownRange
-import com.emberr.presentation.markdownfile.slash.MarkdownSlashMenuPopup
+import com.emberr.presentation.markdownfile.sections.MarkdownFileState
+import com.emberr.presentation.markdownfile.sections.SectionPreviews
+import com.emberr.presentation.markdownfile.sections.SectionSelectionCommands
+import com.emberr.presentation.markdownfile.sections.SectionSelectionHost
+import com.emberr.presentation.markdownfile.sections.SectionView
+import com.emberr.presentation.markdownfile.sections.handleSectionSelectionKey
+import com.emberr.presentation.markdownfile.sections.rememberSectionPreviews
+import com.emberr.presentation.markdownfile.slash.MarkdownSlashMenu
+import com.emberr.presentation.markdownfile.slash.SlashCommand
 import com.emberr.presentation.markdownfile.slash.rememberMarkdownSlashMenu
-import com.emberr.presentation.shared.editor.centeredWithMaxWidth
+import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
+import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
+import com.emberr.presentation.shared.editor.selection.TextSelectionMenuActions
+import com.emberr.presentation.shared.editor.selection.selectAcrossBlocksByDragging
 import com.emberr.presentation.shared.editor.text.ClearanceAwareBringIntoViewSpec
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.launch
 import java.io.File
 
-private val pageSideMargin = 48.dp
 private val pageTopMargin = 32.dp
 private val searchBarTopMargin = 24.dp
 private val searchBarEndMargin = 24.dp
 private val heightCoveredBySearchBar = 76.dp
 private val tallestContentScrolledIntoView = 128.dp
+private val marginBelowSelectionEnd = 48.dp
 
 /** Edits a file as one continuous text; Markdown shows only its preview and other text shows as written. */
 @Composable
 fun MarkdownPreviewEditor(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    scrollState: ScrollState,
+    state: MarkdownFileState,
     search: TextSearch,
     textFile: File,
     onOpenFile: (File) -> Unit,
@@ -83,57 +95,45 @@ fun MarkdownPreviewEditor(
     modifier: Modifier = Modifier
 ) {
     val folder = textFile.parentFile
-    val state = remember { MarkdownEditorState(value) }
     val pictureFiles = remember(folder) { PictureFiles(folder) }
-    val text = rememberEditorText(value, isMarkdown, isReadOnly, pictureFiles, state.pageWidthPx)
-    val preview = text.preview
-    LoadPictures(pictureFiles, addresses = remember(preview) { preview.pictures.map { picture -> picture.address }.distinct() })
-
-    val changes = remember(text, state, onValueChange) { EditorChanges(text, state, onValueChange) }
-    val slashMenu = rememberMarkdownSlashMenu(value, preview) { slashIndex, command -> changes.runSlashCommand(slashIndex, command) }
+    val previews = rememberSectionPreviews(isMarkdown, pictureFiles, state.textWidthPx)
     val pageMouse = rememberPageMouse()
-    val actions = MarkdownEditorActions(text, state, changes, slashMenu, pageMouse)
-    val pictureAdder = rememberPictureAdder(textFile) { addresses, droppedAt -> actions.addPictures(addresses, droppedAt) }
-    val searchResult = rememberTextSearchResult(search, value, preview) { cellText -> text.cellPreviewOf(cellText) }
+    val actions = remember(state, previews, pageMouse, isReadOnly) { MarkdownEditorActions(state, previews, pageMouse, isReadOnly) }
+    val fileAdder = rememberFileAdder(textFile, actions)
+    val runSlashCommand: (Int, SlashCommand) -> Unit = { slashIndex, command ->
+        actions.runSlashCommand(slashIndex, command)
+        fileAdder.openPickerFor(command)
+    }
+    val searchResult = rememberTextSearchResult(search, state, previews)
+    val pastePicture: (() -> Unit)? = remember(fileAdder, actions) {
+        if (actions.canAddMarkdown) ({ fileAdder.pastePicture() }) else null
+    }
 
-    KeepCaptionInView(value.selection, preview, rememberCursorEdges(text, state), scrollState, pageTopMargin)
-    ScrollToCurrentMatch(search, searchResult, scrollState, state.textLayout, pageTopMargin, heightCoveredBySearchBar)
+    if (isMarkdown) LoadPictures(pictureFiles, currentText = remember(state) { { state.value.text } })
+    MoveKeyboardToCursor(state)
+    ConnectSelectionToSections(state, actions)
+    ScrollToCurrentMatch(search, searchResult, state, heightCoveredBySearchBar)
     // Closes the full-screen picture when a search is started, so the search bar isn't behind it.
     LaunchedEffect(search.focusRequestCount) { state.openedPicture = null }
 
     val hazeState = remember { HazeState() }
-    val dropTarget = Modifier.fileDropTarget(isEnabled = text.canAddMarkdown) { files, positionInWindow ->
-        val shownOffset = shownOffsetAt(positionInWindow, state.textFieldCoordinates, state.textLayout.value)
-        pictureAdder.addDroppedFiles(files, droppedAt = preview.offsetMapping.transformedToOriginal(shownOffset))
+    val dropTarget = Modifier.fileDropTarget(isEnabled = actions.canAddMarkdown) { files, positionInWindow ->
+        fileAdder.addDroppedFiles(files, droppedAt = filePositionAt(positionInWindow, state) ?: 0)
     }
     Box(modifier.then(dropTarget)) {
-        ScrollingPage(scrollState, pageMouse, pageMaxWidth, hazeState, onUndoOrRedo = { isUndo -> actions.undoOrRedo(isUndo) }) {
-            MarkdownTextField(
-                text = text,
-                state = state,
-                actions = actions,
-                slashMenu = slashMenu,
-                searchResult = searchResult,
-                onOpenLink = rememberLinkOpener(folder, onOpenFile),
-                onPastePicture = if (text.canAddMarkdown) ({ pictureAdder.pasteFromClipboard() }) else null,
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (text.canAddMarkdown && value.text.isEmpty()) EmptyFileHint(state.textLayout)
-            MarkdownSlashMenuPopup(slashMenu, preview, state.textLayout.value)
-            MarkdownPreviewOverlays(
-                preview = preview,
-                textLayout = state.textLayout,
-                visibleRange = rememberVisibleRange(state, scrollState),
-                searchResult = searchResult,
-                isReadOnly = isReadOnly,
-                onOpenPicture = { picture -> state.openedPicture = picture },
-                onReplaceSourceText = { range, replacement -> changes.replaceSourceText(range, replacement) }
-            )
-            CopyCodeButton(pageMouse, preview, state.textLayout)
-            if (text.canAddMarkdown) {
-                AddLineButton(pageMouse, value.text, preview, state.textLayout) { block -> actions.addLineBelow(block) }
-            }
-        }
+        SectionsPage(
+            state = state,
+            actions = actions,
+            previews = previews,
+            pageMouse = pageMouse,
+            searchResult = searchResult,
+            hazeState = hazeState,
+            isReadOnly = isReadOnly,
+            pageMaxWidth = pageMaxWidth,
+            onOpenLink = rememberLinkOpener(folder, onOpenFile, onOpenHeading = rememberHeadingOpener(state, actions)),
+            onPastePicture = pastePicture,
+            onSlashCommand = runSlashCommand
+        )
         if (search.isOpen) {
             TextSearchBar(
                 search = search,
@@ -147,23 +147,98 @@ fun MarkdownPreviewEditor(
             FullScreenPicture(
                 openedPicture = opened,
                 onClose = { state.openedPicture = null },
-                onDelete = if (isReadOnly) null else ({ actions.deletePicture(opened.picture) })
+                onDelete = if (isReadOnly) null else ({ actions.deletePicture(opened) })
             )
         }
     }
 }
 
-/** Scrolls the page with its margins and handles undo for everything on it, including table cells. */
+/** Shows the sections in a scrolling list, and handles undo and selections that reach over more than one of them. */
+@Composable
+private fun SectionsPage(
+    state: MarkdownFileState,
+    actions: MarkdownEditorActions,
+    previews: SectionPreviews,
+    pageMouse: PageMouse,
+    searchResult: TextSearchResult,
+    hazeState: HazeState,
+    isReadOnly: Boolean,
+    pageMaxWidth: Dp,
+    onOpenLink: (address: String) -> Unit,
+    onPastePicture: (() -> Unit)?,
+    onSlashCommand: (slashIndex: Int, command: SlashCommand) -> Unit
+) {
+    val clipboardManager = LocalClipboardManager.current
+    val latestActions by rememberUpdatedState(actions)
+    val commands = remember(state, actions, clipboardManager, onPastePicture) {
+        SectionSelectionCommands(state, actions, clipboardManager, onPastePicture)
+    }
+    var menuPosition by remember { mutableStateOf<Offset?>(null) }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .hazeSource(hazeState)
+            .onGloballyPositioned { coordinates -> state.pageCoordinates = coordinates }
+            .onPreviewKeyEvent { event ->
+                handleUndoShortcut(event) { isUndo -> actions.undoOrRedo(isUndo) } ||
+                    handleSectionSelectionKey(event, state.selectionAcrossSections, commands)
+            }
+            .focusRequester(state.pageFocus)
+            .focusTarget()
+            .selectAcrossBlocksByDragging(
+                selection = state.selectionAcrossSections,
+                scrollableState = state.listState,
+                topInsetPx = 0f,
+                isBlockSelectionActive = { false },
+                focusedBlockId = { state.focusedSectionId },
+                onPress = {},
+                onRightClickInsideSelection = { pressInWindow -> menuPosition = state.pageCoordinates?.windowToLocal(pressInWindow) },
+                onDragEndedInsideOneBlock = { sectionId, range -> latestActions.selectInSection(sectionId, range) },
+                selectedBlockIds = { emptySet() },
+                selectBlocksWithBox = null,
+                onSelectingBlocksWithBoxStarted = {},
+                isOnBlockButton = { pointInWindow ->
+                    val position = filePositionAt(pointInWindow, state, mustBeInsideSection = true)
+                    position != null && latestActions.isOnTable(position)
+                }
+            )
+            .pointerInput(state) {
+                detectTapGestures { tap -> if (state.isBelowText(tap.y)) latestActions.continueBelowText() }
+            }
+    ) {
+        SectionList(
+            state = state,
+            actions = actions,
+            previews = previews,
+            pageMouse = pageMouse,
+            searchResult = searchResult,
+            isReadOnly = isReadOnly,
+            pageMaxWidth = pageMaxWidth,
+            onOpenLink = onOpenLink,
+            onPastePicture = onPastePicture,
+            onSlashCommand = onSlashCommand
+        )
+        SelectionMenu(menuPosition, state, commands, actions.canAddMarkdown, isReadOnly, onClose = { menuPosition = null })
+    }
+}
+
+/** Lists the sections, so only the ones on screen are laid out. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ScrollingPage(
-    scrollState: ScrollState,
+private fun SectionList(
+    state: MarkdownFileState,
+    actions: MarkdownEditorActions,
+    previews: SectionPreviews,
     pageMouse: PageMouse,
+    searchResult: TextSearchResult,
+    isReadOnly: Boolean,
     pageMaxWidth: Dp,
-    hazeState: HazeState,
-    onUndoOrRedo: (isUndo: Boolean) -> Unit,
-    content: @Composable BoxScope.() -> Unit
+    onOpenLink: (address: String) -> Unit,
+    onPastePicture: (() -> Unit)?,
+    onSlashCommand: (slashIndex: Int, command: SlashCommand) -> Unit
 ) {
+    val slashMenu = rememberSectionSlashMenu(state, previews, onSlashCommand)
+    val sectionWithSlashMenu = state.slashPosition.index?.let { slashIndex -> state.sections.sectionAt(slashIndex).id }
     val density = LocalDensity.current
     val scrollOnlyToHiddenLines = remember(density) {
         ClearanceAwareBringIntoViewSpec(
@@ -173,27 +248,120 @@ private fun ScrollingPage(
         )
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides scrollOnlyToHiddenLines) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(hazeState)
-                .onPreviewKeyEvent { event -> handleUndoShortcut(event, onUndoOrRedo) }
-                .verticalScroll(scrollState)
-                .followsPageMouse(pageMouse, pageTopMargin)
-                .centeredWithMaxWidth(pageMaxWidth)
-                .padding(horizontal = pageSideMargin, vertical = pageTopMargin),
-            content = content
-        )
+        LazyColumn(
+            state = state.listState,
+            contentPadding = PaddingValues(vertical = pageTopMargin),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(state.selectionAcrossSections.blockIdsInOrder, key = { sectionId -> sectionId }) { sectionId ->
+                SectionView(
+                    sectionId = sectionId,
+                    state = state,
+                    actions = actions,
+                    previews = previews,
+                    pageMouse = pageMouse,
+                    slashMenu = if (sectionId == sectionWithSlashMenu) slashMenu else null,
+                    matches = rememberSectionMatches(searchResult, sectionId),
+                    isReadOnly = isReadOnly,
+                    pageMaxWidth = pageMaxWidth,
+                    onOpenLink = onOpenLink,
+                    onPastePicture = onPastePicture
+                )
+            }
+        }
     }
 }
 
-/** Remembers which part of the text is on screen, so only what is near it is drawn. */
+/** Builds the "/" menu, which can't add a box while its "/" is inside of one. */
 @Composable
-private fun rememberVisibleRange(state: MarkdownEditorState, scrollState: ScrollState): ShownRange {
-    val visibleRange by remember(state, scrollState) {
-        derivedStateOf { visibleRangeOf(state.textLayout.value, scrollState) }
+private fun rememberSectionSlashMenu(
+    state: MarkdownFileState,
+    previews: SectionPreviews,
+    onSlashCommand: (slashIndex: Int, command: SlashCommand) -> Unit
+): MarkdownSlashMenu = rememberMarkdownSlashMenu(
+    slashPosition = state.slashPosition,
+    currentValue = { state.value },
+    isInsideBoxAt = { slashIndex ->
+        val section = state.sections.sectionAt(slashIndex)
+        val indexInSection = slashIndex - section.start
+        previews.previewOf(section).linePairs.any { pair -> indexInSection in pair.opening.end..pair.closing.start }
+    },
+    onCommand = onSlashCommand
+)
+
+/** Shows the right-click menu of a selection that reaches over more than one section. */
+@Composable
+private fun SelectionMenu(
+    position: Offset?,
+    state: MarkdownFileState,
+    commands: CrossBlockSelectionCommands,
+    canFormat: Boolean,
+    isReadOnly: Boolean,
+    onClose: () -> Unit
+) {
+    if (position == null || !state.selectionAcrossSections.isActive) return
+    TextSelectionMenu(
+        positionInParent = position,
+        actions = TextSelectionMenuActions(
+            copy = { commands.copy() },
+            cut = if (isReadOnly) null else ({ commands.cut() }),
+            paste = if (isReadOnly) null else ({ commands.paste() }),
+            delete = if (isReadOnly) null else ({ commands.replaceWith("") }),
+            selectAll = { state.selectionAcrossSections.selectWholeNote() },
+            toggleFormat = if (canFormat) ({ menuFormat -> commands.toggleFormat(menuFormat) }) else null,
+            canColorBlockBackground = false
+        ),
+        onClose = {
+            onClose()
+            state.pageFocus.requestFocus()
+        }
+    )
+}
+
+/** Returns what goes to the heading of a clicked link and puts the cursor there, and tells whether there is one. */
+@Composable
+private fun rememberHeadingOpener(state: MarkdownFileState, actions: MarkdownEditorActions): (address: String) -> Boolean {
+    val scope = rememberCoroutineScope()
+    val latestActions by rememberUpdatedState(actions)
+    val distanceFromTop = with(LocalDensity.current) { pageTopMargin.toPx() }
+    return remember(state, scope, distanceFromTop) {
+        { address ->
+            val position = latestActions.headingPositionOf(address)
+            if (position != null) {
+                // Scrolls first, so the cursor lands on a line that is already in view.
+                scope.launch {
+                    state.scrollToHeading(position, distanceFromTop)
+                    latestActions.moveCursorTo(position)
+                }
+            }
+            position != null
+        }
     }
-    return visibleRange
+}
+
+/** Moves the keyboard to the section with the cursor each time that is asked for, and scrolls there when it is out of sight. */
+@Composable
+private fun MoveKeyboardToCursor(state: MarkdownFileState) {
+    // Runs after the changed sections are on screen, because a text field can't take the keyboard before it exists.
+    LaunchedEffect(state, state.cursorFocusRequestCount) {
+        if (state.cursorFocusRequestCount == 0 || state.selectionAcrossSections.isActive) return@LaunchedEffect
+        val sectionId = state.sections.sectionAt(state.value.selection.end).id
+        if (state.focusedSectionId == sectionId) return@LaunchedEffect
+        state.fieldOnScreen(sectionId)?.focusRequester?.requestFocus()
+    }
+}
+
+/** Lets the shared selection code work on this file's sections while the page is open. */
+@Composable
+private fun ConnectSelectionToSections(state: MarkdownFileState, actions: MarkdownEditorActions) {
+    val scope = rememberCoroutineScope()
+    val latestActions by rememberUpdatedState(actions)
+    val scrollMarginPx = with(LocalDensity.current) { marginBelowSelectionEnd.toPx() }
+    // Connects the page, and disconnects it when it closes.
+    DisposableEffect(state, scope, scrollMarginPx) {
+        state.selectionAcrossSections.host = SectionSelectionHost(state, { latestActions }, scope, scrollMarginPx)
+        onDispose { state.selectionAcrossSections.host = null }
+    }
 }
 
 /** Runs undo for Ctrl+Z and redo for Ctrl+Shift+Z or Ctrl+Y, and returns whether the key was one of them. */
@@ -205,17 +373,8 @@ private fun handleUndoShortcut(event: KeyEvent, undoOrRedo: (isUndo: Boolean) ->
     return true
 }
 
-/** Finds the text at a place in the window, or the start of the text before it is laid out. */
-private fun shownOffsetAt(positionInWindow: Offset, textField: LayoutCoordinates?, textLayout: TextLayoutResult?): Int {
-    if (textField == null || textLayout == null || !textField.isAttached) return 0
-    return textLayout.getOffsetForPosition(textField.windowToLocal(positionInWindow))
-}
-
-/** Finds which part of the text is scrolled into view. */
-private fun visibleRangeOf(textLayout: TextLayoutResult?, scrollState: ScrollState): ShownRange {
-    if (textLayout == null) return ShownRange(0, 0)
-    val top = scrollState.value.toFloat()
-    val firstLine = textLayout.getLineForVerticalPosition(top)
-    val lastLine = textLayout.getLineForVerticalPosition(top + scrollState.viewportSize)
-    return ShownRange(textLayout.getLineStart(firstLine), textLayout.getLineEnd(lastLine))
+/** Finds the place in the file nearest to a point in the window, or returns null when no section is there. */
+private fun filePositionAt(pointInWindow: Offset, state: MarkdownFileState, mustBeInsideSection: Boolean = false): Int? {
+    val position = state.selectionAcrossSections.positionAt(pointInWindow, mustBeInsideSection) ?: return null
+    return state.filePositionOf(position)
 }

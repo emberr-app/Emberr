@@ -236,6 +236,7 @@
     <string name="editor_image_saved_to_downloads">이미지를 다운로드 폴더에 저장했어요</string>
     <string name="editor_image_saved_to_photos">이미지를 사진에 저장했어요</string>
     <string name="editor_failed_to_save_image">이미지를 저장하지 못했어요</string>
+    <string name="editor_could_not_add_file">파일을 추가할 수 없어요</string>
     <string name="editor_image_copied">이미지를 클립보드에 복사했어요</string>
     <string name="editor_failed_to_copy_image">이미지를 복사하지 못했어요</string>
     <string name="editor_image_pasted">이미지를 붙여넣었어요</string>
