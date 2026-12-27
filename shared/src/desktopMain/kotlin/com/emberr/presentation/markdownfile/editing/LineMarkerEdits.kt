@@ -1,8 +1,10 @@
 // Edits the markers at the start of lines: Enter continues lists and callouts, and Backspace or Tab changes them.
 package com.emberr.presentation.markdownfile.editing
 
+import com.emberr.presentation.markdownfile.preview.MarkdownLines
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
 import com.emberr.presentation.markdownfile.preview.numberedMarker
+import com.emberr.presentation.markdownfile.preview.quoteMarksOf
 
 internal const val CHECKBOX_MARKER = "- [ ] "
 internal const val CODE_FENCE = "```"
@@ -147,15 +149,23 @@ private fun withTypedCheckbox(result: EditedText): EditedText? {
     return EditedText(result.text.replaceRange(lineStart, result.cursor, newLineStart), lineStart + newLineStart.length)
 }
 
-/** Turns "```" at the start of a line into a code block around the rest of the line, or returns null when it isn't there. */
+/** Turns "```" at the start of a line into a code block around the rest of the line, or returns null when it isn't there or closes code. */
 private fun withTypedCodeBlock(result: EditedText): EditedText? {
     val lineStart = lineStartFrom(result.text, result.cursor)
     val lineEnd = lineEndFrom(result.text, result.cursor)
     val lineUpToCursor = result.text.substring(lineStart, result.cursor)
     val textAfterCursor = result.text.substring(result.cursor, lineEnd)
-    if (lineUpToCursor != CODE_FENCE || '`' in textAfterCursor) return null
-    val codeBlock = "$CODE_FENCE\n$textAfterCursor\n$CODE_FENCE"
-    return EditedText(result.text.replaceRange(lineStart, lineEnd, codeBlock), result.cursor + 1)
+    val quote = quoteMarksOf(lineUpToCursor)
+    if (lineUpToCursor != quote + CODE_FENCE || '`' in textAfterCursor) return null
+    if (quote.isNotEmpty() && closesQuotedCodeAt(result.text, lineStart)) return null
+    val codeBlock = "$quote$CODE_FENCE\n$quote$textAfterCursor\n$quote$CODE_FENCE"
+    return EditedText(result.text.replaceRange(lineStart, lineEnd, codeBlock), result.cursor + 1 + quote.length)
+}
+
+/** Whether the quoted line that starts at a position closes code opened above it. */
+private fun closesQuotedCodeAt(text: String, lineStart: Int): Boolean {
+    val lines = MarkdownLines(text)
+    return lines.closesQuotedCode(lines.all.indexOfFirst { line -> line.start == lineStart })
 }
 
 /** Turns a line that is only "---" into a divider, or returns null when it holds something else. */

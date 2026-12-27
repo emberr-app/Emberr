@@ -20,6 +20,8 @@ class MarkdownPreviewReaderTest {
             "<aside>\n```\n</aside>\nunclosed",
             "| a | b |\n| --- | --- |",
             "> [!note]\n> > nested\n> - [x] done",
+            "> [!tip]\n> ```kotlin\n> val a = 1\n>\n> ```\n\n> ```\n> > b\n> ```\n> c",
+            "> [!tip] a | b\n> | c |\n> |---|\n> | d |\n\n> | e |\n> |---|\n> f",
             "Title\n===\nSubtitle\n---\ntext",
             "[a] and [b][a]\n\n[a]: <https://a.b> \"Title\"",
             "# a[^1]\n\n[^1]: **note**"
@@ -52,6 +54,27 @@ class MarkdownPreviewReaderTest {
 
         assertEquals(2, shownText.paragraphStyles.size)
         assertEquals(2, shownText.text.count { it == '\n' })
+    }
+
+    /** Code in a quote shows only the ">" marks that belong to the code, and stays as typed when nothing closes it. */
+    @Test
+    fun codeInQuotesIsFound() {
+        val preview = markdownPreviewOf("> > ```\n> > > a\n> > ```\n> b", testPreviewColors)
+        assertEquals(listOf("> a"), preview.decorations.filterIsInstance<PreviewDecoration.CodeBox>().map { box -> box.code })
+
+        val unclosedPreview = markdownPreviewOf("> ```\n> a\n\n```\nb\n```", testPreviewColors)
+        assertEquals(listOf("b"), unclosedPreview.decorations.filterIsInstance<PreviewDecoration.CodeBox>().map { box -> box.code })
+    }
+
+    /** A table ends where the quote around it changes, and a callout's title is never a table's header. */
+    @Test
+    fun tablesInQuotesAreFound() {
+        val file = "> [!tip] a | b\n> |---|---|\n> | c |\n> |---|\n> | d |\n> > | e |\n\n| f |\n|---|\n> | g |"
+        val tables = markdownPreviewOf(file, testPreviewColors).tables
+        assertEquals(listOf(listOf("c", "d"), listOf("f")), tables.map { table -> table.rows.map { row -> row.single().text } })
+        for (cell in tables.flatMap { table -> table.rows.flatten() }) {
+            assertEquals(cell.text, file.substring(cell.sourceRange.start, cell.sourceRange.end))
+        }
     }
 
     /** Markers are hidden, also when they are nested or stand for a color. */

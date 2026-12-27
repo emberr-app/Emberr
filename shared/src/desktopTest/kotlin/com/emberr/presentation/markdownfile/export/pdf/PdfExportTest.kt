@@ -24,6 +24,12 @@ class PdfExportTest {
             $longParagraph
             > [!tip] Title
             > - [x] done
+            > ```
+            > quoted code
+            > ```
+            > | Left | Right |
+            > |---|---|
+            > | up | down |
 
             | Head | $longCell |
             |---|---|
@@ -32,7 +38,7 @@ class PdfExportTest {
             val a = 1
             ```
         """.trimIndent()
-        val expectedWords = "Привет café $longParagraph Title done Head $longCell last Kotlin val a = 1"
+        val expectedWords = "Привет café $longParagraph Title done quoted code Left Right up down Head $longCell last Kotlin val a = 1"
 
         val writtenWords = openPdfOf(markdown) { document -> PDFTextStripper().getText(document) }
 

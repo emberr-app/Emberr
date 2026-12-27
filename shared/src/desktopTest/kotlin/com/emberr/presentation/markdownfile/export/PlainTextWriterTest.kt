@@ -23,6 +23,11 @@ class PlainTextWriterTest {
             | x \| y | `z` |
             > [!tip]
             > ## Quoted
+            > ```
+            > > **a**
+            > ```
+            > | C | **D** |
+            > |---|---|
             <aside>
             inside
             </aside>
@@ -44,6 +49,8 @@ class PlainTextWriterTest {
             x | y | z
             Tip
             Quoted
+            > **a**
+            C | D
             inside
             val a = "**b**"
             ---

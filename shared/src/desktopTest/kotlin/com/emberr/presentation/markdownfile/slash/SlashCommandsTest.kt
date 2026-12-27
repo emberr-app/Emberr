@@ -24,7 +24,16 @@ class SlashCommandsTest {
         assertEquals("2. b\n3. |", afterCommand("2. b\n/num|", SlashCommand.ChangeLineType("number")))
         assertEquals("> a\n\n> [!note] |", afterCommand("> a\n/|", SlashCommand.ChangeLineType("callout")))
         assertEquals("```\nx |\n```\ny", afterCommand("x /code|\ny", SlashCommand.ChangeLineType("code")))
+        assertEquals("> ```\n> x |\n> ```\n> y", afterCommand("> x /code|\n> y", SlashCommand.ChangeLineType("code")))
         assertEquals("a\n\n---\n|\nb", afterCommand("a\n/|\nb", SlashCommand.ChangeLineType("divider_solid")))
+    }
+
+    /** A table picked in a quote stays in it. */
+    @Test
+    fun tableStaysInItsQuote() {
+        val table = "> |   |   |\n> | --- | --- |\n> |   |   |"
+        assertEquals("> [!tip] a\n$table\n> |\n> b", afterCommand("> [!tip] a\n> /|\n> b", SlashCommand.InsertTable))
+        assertEquals("> a \n> \n$table\n> |", afterCommand("> a /|", SlashCommand.InsertTable))
     }
 
     /** A list item or quote that becomes text doesn't turn the divider under it into a heading marker. */

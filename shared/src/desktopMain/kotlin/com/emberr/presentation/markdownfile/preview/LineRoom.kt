@@ -22,6 +22,9 @@ internal const val CODE_LANGUAGE_ROOM = 21f
 /** The part of a box's first and last line that stays outside the box, in sp. */
 internal const val BOX_OUTER_GAP = 12f
 
+/** The room between a code box or table at the end of a callout and the callout's edge, in sp. */
+internal const val NESTED_BOX_GAP = 8f
+
 /** The gap above a picture, and below one that can't have a caption, in sp. */
 internal const val PICTURE_GAP = 6f
 

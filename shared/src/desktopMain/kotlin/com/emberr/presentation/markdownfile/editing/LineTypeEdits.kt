@@ -2,7 +2,9 @@
 package com.emberr.presentation.markdownfile.editing
 
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
+import com.emberr.presentation.markdownfile.preview.calloutPrefix
 import com.emberr.presentation.markdownfile.preview.numberedMarker
+import com.emberr.presentation.markdownfile.preview.quoteMarksOf
 
 private const val BULLET_MARKER = "- "
 private const val FIRST_NUMBER_MARKER = "1. "
@@ -31,14 +33,38 @@ fun textWithLineType(text: String, cursor: Int, blockType: String, preview: Mark
         }
         "callout" -> textWithLineStart(plainText, cursor, line, gapUnderQuoteAbove(plainText, line) + CALLOUT_MARKER)
         "callout_box" -> textWithLineBetween(plainText, cursor, line, BOX_OPENING, BOX_CLOSING)
-        "code" -> textWithLineBetween(plainText, cursor, line, CODE_FENCE, CODE_FENCE)
+        "code" -> textWithLineBetween(plainText, cursor, line, CODE_FENCE, CODE_FENCE, lineStart = line.quote)
         else -> EditedText(plainText, cursor)
     }
 }
 
-/** Adds an empty table at the line of the cursor. */
-fun textWithTable(text: String, cursor: Int, preview: MarkdownPreview): EditedText =
-    textWithBlockAtLine(text, markedLineAt(text, cursor, preview), EMPTY_TABLE, preview)
+/** Adds an empty table at the line of the cursor, inside its quote when it is in one. */
+fun textWithTable(text: String, cursor: Int, preview: MarkdownPreview): EditedText {
+    val line = markedLineAt(text, cursor, preview)
+    if (line.quote.isEmpty()) return textWithBlockAtLine(text, line, EMPTY_TABLE, preview)
+    return textWithTableInQuote(text, line)
+}
+
+/** Adds an empty table in place of an empty quoted line or under one with words, and puts the cursor on a quoted line below it. */
+private fun textWithTableInQuote(text: String, line: MarkedLine): EditedText {
+    val lineBreak = "\n" + line.quote
+    val table = EMPTY_TABLE.replace("\n", lineBreak) + lineBreak
+    if (!line.isEmpty) {
+        val newLines = lineBreak + lineBreak + table
+        return EditedText(text.replaceRange(line.end, line.end, newLines), line.end + newLines.length)
+    }
+    val gapAbove = if (hasQuotedWordsAbove(text, line)) lineBreak else ""
+    val newLines = line.quote + gapAbove + table
+    return EditedText(text.replaceRange(line.start, line.end, newLines), line.start + newLines.length)
+}
+
+/** Whether the line above is quoted and has words other than a callout's title, which other apps could read as part of a table. */
+private fun hasQuotedWordsAbove(text: String, line: MarkedLine): Boolean {
+    if (line.start == 0) return false
+    val lineAbove = text.substring(lineStartFrom(text, line.start - 1), line.start - 1)
+    val quoteMarks = quoteMarksOf(lineAbove)
+    return quoteMarks.isNotEmpty() && !calloutPrefix.containsMatchIn(lineAbove) && lineAbove.length > quoteMarks.length
+}
 
 /** Adds pictures at the line of the cursor, or below the code, table, picture or quote it is in. */
 fun textWithPictures(text: String, cursor: Int, addresses: List<String>, preview: MarkdownPreview): EditedText {
@@ -73,12 +99,19 @@ private fun textWithLineStart(text: String, cursor: Int, line: MarkedLine, lineS
     return EditedText(newText, maxOf(cursor, line.textStart) + lengthChange)
 }
 
-/** Puts the words of a line between an opening and a closing line. */
-private fun textWithLineBetween(text: String, cursor: Int, line: MarkedLine, opening: String, closing: String): EditedText {
+/** Puts the words of a line between an opening and a closing line; all three begin with the line start, such as "> ". */
+private fun textWithLineBetween(
+    text: String,
+    cursor: Int,
+    line: MarkedLine,
+    opening: String,
+    closing: String,
+    lineStart: String = ""
+): EditedText {
     val words = text.substring(line.textStart, line.end)
-    val newText = text.replaceRange(line.start, line.end, "$opening\n$words\n$closing")
+    val newText = text.replaceRange(line.start, line.end, "$lineStart$opening\n$lineStart$words\n$lineStart$closing")
     val cursorInWords = maxOf(cursor - line.textStart, 0)
-    return EditedText(newText, line.start + opening.length + 1 + cursorInWords)
+    return EditedText(newText, line.start + lineStart.length + opening.length + 1 + lineStart.length + cursorInWords)
 }
 
 /** Returns the spaces before a list item, so changing its type keeps its level. */

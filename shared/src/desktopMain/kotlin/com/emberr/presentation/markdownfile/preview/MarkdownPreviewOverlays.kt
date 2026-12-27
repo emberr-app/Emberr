@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.emberr.presentation.markdownfile.find.SectionMatches
 import com.emberr.presentation.markdownfile.pictures.PreviewPictureView
 import com.emberr.presentation.shared.components.controls.EmberrCheckbox
@@ -71,7 +72,7 @@ fun MarkdownPreviewOverlays(
                 matches = matches,
                 onReplaceSourceText = onReplaceSourceText,
                 modifier = Modifier
-                    .fillingTextLines(textLayout, table.shownRange)
+                    .fillingTextLines(textLayout, table)
                     .onFocusChanged { focusState -> if (focusState.hasFocus) onTableFocused() }
             )
         }
@@ -94,14 +95,15 @@ private fun Modifier.placedAtText(textLayout: State<TextLayoutResult?>, shownOff
         }
     }
 
-/** Stretches a table over its lines, as wide as the text, with its "add column" button past their right edge. */
-private fun Modifier.fillingTextLines(textLayout: State<TextLayoutResult?>, shownRange: ShownRange): Modifier =
+/** Stretches a table over its lines, with its "add column" button past their right edge, but still inside of a callout. */
+private fun Modifier.fillingTextLines(textLayout: State<TextLayoutResult?>, table: PreviewTable): Modifier =
     layout { measurable, constraints ->
         val currentLayout = textLayout.value
-        val top = currentLayout?.topOf(shownRange) ?: 0f
-        val bottom = currentLayout?.bottomOf(shownRange) ?: 0f
+        val top = currentLayout?.topOf(table.shownRange) ?: 0f
+        val bottom = (currentLayout?.bottomOf(table.shownRange) ?: 0f) - table.roomBelow.sp.toPx()
         val height = (bottom - top).roundToInt().coerceAtLeast(0)
-        val tableWidth = constraints.maxWidth + addColumnButtonWidth.roundToPx()
+        val roomBesideTable = if (table.isInQuote) roomBesideQuotedTable.roundToPx() else 0
+        val tableWidth = constraints.maxWidth - roomBesideTable + addColumnButtonWidth.roundToPx()
         val placeable = measurable.measure(Constraints.fixed(tableWidth, height))
         layout(constraints.maxWidth, placeable.height) {
             placeable.place(0, top.roundToInt())

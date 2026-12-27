@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.markdownfile.preview.MarkdownPreview
 import com.emberr.presentation.markdownfile.preview.PreviewDecoration
 import com.emberr.presentation.markdownfile.preview.bottomOf
+import com.emberr.presentation.markdownfile.preview.codeBoxColorFor
 import com.emberr.presentation.markdownfile.preview.isUpToDateWith
 import com.emberr.presentation.markdownfile.preview.letterMiddleOf
 import com.emberr.presentation.markdownfile.preview.lineAt
@@ -73,13 +75,14 @@ fun BoxScope.CopyCodeButton(
             IntOffset(distancePastText.roundToPx(), (firstTextCenter - buttonSize.toPx() / 2).roundToInt())
         }
     ) {
-        CopyIconButton(codeBox.code)
+        val colorScheme = MaterialTheme.colorScheme
+        CopyIconButton(codeBox.code, codeBoxColorFor(codeBox.place, colorScheme.background, colorScheme.surface))
     }
 }
 
 /** Copies the code when clicked and shows a tick for a moment. */
 @Composable
-private fun CopyIconButton(code: String) {
+private fun CopyIconButton(code: String, backgroundColor: Color) {
     val clipboardManager = LocalClipboardManager.current
     var copyCount by remember { mutableIntStateOf(0) }
     var showsTick by remember(code) { mutableStateOf(false) }
@@ -95,7 +98,7 @@ private fun CopyIconButton(code: String) {
                 .size(buttonSize)
                 .desktopPointerCursor(DesktopCursor.DEFAULT)
                 .clip(buttonShape)
-                .background(MaterialTheme.colorScheme.surface)
+                .background(backgroundColor)
                 .focusProperties { canFocus = false }
                 .clickable(role = Role.Button) {
                     clipboardManager.setText(AnnotatedString(code))

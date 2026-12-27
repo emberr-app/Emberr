@@ -15,6 +15,7 @@ import com.emberr.presentation.markdownfile.preview.plainTextPreviewOf
 import com.emberr.presentation.markdownfile.preview.rememberListMarkerWidths
 import com.emberr.presentation.markdownfile.preview.rememberMarkdownPreviewColors
 import com.emberr.presentation.markdownfile.preview.rememberTableMeasurer
+import com.emberr.presentation.markdownfile.preview.roomBesideQuotedTable
 import com.emberr.presentation.markdownfile.preview.tableCellPreviewOf
 import com.emberr.presentation.markdownfile.preview.writtenMarkdownPreviewOf
 
@@ -96,6 +97,7 @@ fun rememberSectionPreviews(
     val tableMeasurer = rememberTableMeasurer(previewColors)
     val density = LocalDensity.current
     val boxTextWidthPx = pageWidthPx - with(density) { boxSidePadding.roundToPx() * 2 }
+    val roomBesideQuotedTablePx = with(density) { roomBesideQuotedTable.roundToPx() }
     val shownPictures = pictureFiles.fittedTo(pageWidth = with(density) { pageWidthPx.toSp().value })
     val shownPicturesInBoxes = pictureFiles.fittedTo(pageWidth = with(density) { boxTextWidthPx.toSp().value })
     return remember(
@@ -107,7 +109,8 @@ fun rememberSectionPreviews(
         shownPictures,
         shownPicturesInBoxes,
         linkTargets,
-        pageWidthPx
+        pageWidthPx,
+        roomBesideQuotedTablePx
     ) {
         SectionPreviews(
             showsPreview = showsPreview,
@@ -124,7 +127,10 @@ fun rememberSectionPreviews(
                     pictureAt = fittingPictures::pictureAt,
                     isStartOfFile = source.isStartOfFile,
                     linkTargets = source.linkTargets
-                ) { rows -> tableMeasurer.layoutOf(rows, tableWidthPx, source.linkTargets) }
+                ) { rows, isInQuote ->
+                    val roomBesideTable = if (isInQuote) roomBesideQuotedTablePx else 0
+                    tableMeasurer.layoutOf(rows, tableWidthPx - roomBesideTable, source.linkTargets)
+                }
             } else if (isMarkdownFile) {
                 writtenMarkdownPreviewOf(source.text, previewColors, source.linkTargets)
             } else {

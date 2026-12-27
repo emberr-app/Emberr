@@ -104,6 +104,22 @@ class MarkdownEditRulesTest {
         assertEquals("```\n|words\n```\nb", afterTyping("``|words\nb", "`"))
     }
 
+    /** Every line of code in a quote keeps its ">" marks, or the rest of the quote would turn into something else. */
+    @Test
+    fun codeInQuotesKeepsItsQuoteMarks() {
+        assertEquals("> ```\n> |a\n> ```", afterTyping("> ``|a", "`"))
+        assertEquals("> ```\n> a\n> |b\n> ```", afterTyping("> ```\n> a|b\n> ```", "\n"))
+        assertEquals("> ```\n> a\n>   b|\n> ```", afterTyping("> ```\n> |\n> ```", "a\n  b"))
+        assertEquals("> ```\n>  |\n> ```", afterTyping("> ```\n>|\n> ```", " "))
+        assertEquals("> ```\n> a|b\n> ```", afterBackspace("> ```\n> a\n> |b\n> ```"))
+        assertEquals("> ```\n> a|b\n> ```", afterDelete("> ```\n> a|\n> b\n> ```"))
+        assertEquals("> ```\n> a\n> ```|", afterTyping("> ```\n> a\n> ``|", "`"))
+        assertEquals("> a|\n> ```\n> b\n> ```", afterDelete("> a\n> |\n> ```\n> b\n> ```"))
+        assertEquals("> ```\n> a|c\n> ```", afterReplacing("> ```\n> a[b\n> ]c\n> ```", ""))
+        assertEquals("> a\n> |x\n> b", afterBackspace("> a\n> ```kotlin\n> |x\n> ```\n> b"))
+        assertEquals("> ```\n> a\n> ```\n> b\n\n|", afterLineBelow("> ```\n> |a\n> ```\n> b"))
+    }
+
     /** Enter on the empty last line of the plain box leaves the box, but its only line stays inside. */
     @Test
     fun enterOnEmptyLastLineLeavesThePlainBox() {
@@ -116,6 +132,7 @@ class MarkdownEditRulesTest {
     fun lineBelowGoesUnderTheWholeBox() {
         assertEquals("> [!note] a\n> b\n\n|\nc", afterLineBelow("> [!no|te] a\n> b\nc"))
         assertEquals("<aside>\n```\na\n```\n</aside>\n\n|", afterLineBelow("<aside>\n```\n|a\n```\n</aside>"))
+        assertEquals("> | a |\n> |---|\n> b\n\n|", afterLineBelow("> || a |\n> |---|\n> b"))
         assertEquals("a\n|\nb", afterLineBelow("|a\nb"))
     }
 
@@ -146,6 +163,12 @@ class MarkdownEditRulesTest {
         val cursor = textWithCursor.indexOf(CURSOR)
         val edit = TextEdit(cursor - 1, cursor, inserted = "", isBackspace = true)
         return afterEdit(textWithCursor.removeRange(cursor, cursor + 1), edit)
+    }
+
+    /** Presses Delete at the "|" and returns the result with a "|" at the cursor. */
+    private fun afterDelete(textWithCursor: String): String {
+        val cursor = textWithCursor.indexOf(CURSOR)
+        return afterEdit(textWithCursor.removeRange(cursor, cursor + 1), TextEdit(cursor, cursor + 1, inserted = ""))
     }
 
     /** Replaces the text between "[" and "]" and returns the result with a "|" at the cursor. */

@@ -115,7 +115,13 @@ fun MarkdownTextField(
                 ) { field.textLayout.value }
                 .drawBehind {
                     val currentLayout = field.textLayout.value ?: return@drawBehind
-                    drawPreviewDecorations(preview.decorations, currentLayout, colorScheme.surface, colorScheme.outlineVariant)
+                    drawPreviewDecorations(
+                        decorations = preview.decorations,
+                        textLayout = currentLayout,
+                        pageColor = colorScheme.background,
+                        surfaceColor = colorScheme.surface,
+                        dividerColor = colorScheme.outlineVariant
+                    )
                     drawSelectedText(field.sectionId, value.text, preview, currentLayout, state.selectionAcrossSections, selectionColor)
                 }
         )

@@ -63,11 +63,14 @@ private class PlainTextWriter(
 
     /** Writes the block that starts on a line and returns the line after it. */
     private fun writeBlockAt(lineIndex: Int): Int {
-        val codeFence = lines.codeFenceAt(lineIndex)
+        val codeBlock = lines.codeBlockAt(lineIndex)
         val asideClosingIndex = lines.asideClosingIndexFor(lineIndex)
         if (asideClosingIndex != null) asideClosingIndexes += asideClosingIndex
         return when {
-            codeFence != null -> writeCode(lineIndex, openingFence = codeFence.groupValues[1])
+            codeBlock != null -> {
+                writtenLines += lines.codeLinesOf(codeBlock)
+                codeBlock.endIndex
+            }
             asideClosingIndex != null || lineIndex in asideClosingIndexes -> lineIndex + 1
             lines.isTableStart(lineIndex) -> writeTable(lineIndex)
             lines.isUnderlinedHeading(lineIndex) -> {
@@ -79,13 +82,6 @@ private class PlainTextWriter(
                 lineIndex + 1
             }
         }
-    }
-
-    /** Writes the lines between two code fences as they are. */
-    private fun writeCode(openingLineIndex: Int, openingFence: String): Int {
-        val closingLineIndex = lines.closingFenceIndexFrom(openingLineIndex + 1, openingFence)
-        for (lineIndex in openingLineIndex + 1 until closingLineIndex) writtenLines += textOf(lineIndex)
-        return minOf(closingLineIndex + 1, lines.all.size)
     }
 
     /** Writes a line for each row of a table, without the "---" line. */

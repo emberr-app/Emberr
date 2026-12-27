@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -53,6 +54,7 @@ import com.emberr.presentation.markdownfile.editing.tableWithColumnAt
 import com.emberr.presentation.markdownfile.editing.tableWithRowBelow
 import com.emberr.presentation.markdownfile.editing.tableWithoutColumn
 import com.emberr.presentation.markdownfile.editing.tableWithoutRow
+import com.emberr.presentation.markdownfile.editing.textWithoutTable
 import com.emberr.presentation.markdownfile.editing.valueWithoutSelection
 import com.emberr.presentation.markdownfile.find.SectionMatches
 import com.emberr.presentation.markdownfile.find.rememberTextWithMatches
@@ -97,6 +99,9 @@ import emberr.shared.generated.resources.trash
 
 private val buttonCornerRadius = 8.dp
 internal val addColumnButtonWidth = 28.dp
+
+/** How much narrower than the text a table in a quote is, so the button beside it stays inside a callout's box. */
+internal val roomBesideQuotedTable = 16.dp
 private val addButtonIconSize = 16.dp
 private val buttonSidePadding = 8.dp
 private val buttonVerticalPadding = 4.dp
@@ -113,9 +118,17 @@ fun PreviewTableView(
 ) {
     val onTableTextChange: (String) -> Unit = { newText -> onReplaceSourceText(table.sourceRange, newText) }
     val rowsHeight = table.rows.indices.sumOf { rowIndex -> table.heightOf(rowIndex).toDouble() }.toFloat()
-    Column(modifier.background(MaterialTheme.colorScheme.background)) {
+    val pageColor = MaterialTheme.colorScheme.background
+    val colorBehindButtons = if (table.isInQuote) Color.Transparent else pageColor
+    Column(modifier.background(colorBehindButtons)) {
         Row(Modifier.weight(rowsHeight).fillMaxWidth()) {
-            TableGrid(table, matches, onReplaceSourceText, onTableTextChange, Modifier.weight(1f).fillMaxHeight())
+            TableGrid(
+                table = table,
+                matches = matches,
+                onReplaceSourceText = onReplaceSourceText,
+                onTableTextChange = onTableTextChange,
+                modifier = Modifier.weight(1f).fillMaxHeight().background(pageColor)
+            )
             AddColumnButton(
                 onClick = { onTableTextChange(tableWithColumnAt(table, table.columnCount)) },
                 modifier = Modifier.width(addColumnButtonWidth).fillMaxHeight(table.heightOf(0) / rowsHeight)
@@ -128,7 +141,7 @@ fun PreviewTableView(
         ) {
             NewRowButton(onClick = { onTableTextChange(tableWithRowBelow(table, table.rows.lastIndex)) })
             Spacer(Modifier.weight(1f))
-            DeleteTableButton(onClick = { onTableTextChange("") })
+            DeleteTableButton(onClick = { onTableTextChange(textWithoutTable(table)) })
         }
     }
 }
