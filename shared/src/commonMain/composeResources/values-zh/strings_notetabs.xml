@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="note_tabs_title">打开的笔记</string>
+    <string name="note_tabs_title">标签页</string>
     <string name="note_tabs_empty">没有打开的笔记</string>
     <string name="note_tabs_close_all">全部关闭</string>
 </resources>

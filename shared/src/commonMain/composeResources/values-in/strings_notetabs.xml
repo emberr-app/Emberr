@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="note_tabs_title">Catatan terbuka</string>
+    <string name="note_tabs_title">Tab</string>
     <string name="note_tabs_empty">Tidak ada catatan terbuka</string>
     <string name="note_tabs_close_all">Tutup semua</string>
 </resources>
