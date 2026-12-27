@@ -120,6 +120,17 @@ class MarkdownEditRulesTest {
         assertEquals("> ```\n> a\n> ```\n> b\n\n|", afterLineBelow("> ```\n> |a\n> ```\n> b"))
     }
 
+    /** Pasted lines stay in the quote, and lines copied from a quote don't get a second ">". */
+    @Test
+    fun pastedLinesStayInTheirQuote() {
+        assertEquals("> [!note] Hi a\n> \n> b|\n> c", afterTyping("> [!note] Hi |\n> c", "a\n\nb"))
+        assertEquals("> a\n> b|", afterTyping("> |", "a\n> b"))
+        assertEquals("> ```\n> a\n> b|\n> ```", afterTyping("> ```\n> |\n> ```", "a\n> b"))
+        assertEquals("> a\n> b|", afterTyping("> |", "> a\n> b"))
+        assertEquals("> ```\n> >>> a\n> >>> b|\n> ```", afterTyping("> ```\n> |\n> ```", ">>> a\n>>> b"))
+        assertEquals("a\nb|\n> c", afterTyping("|\n> c", "a\nb"))
+    }
+
     /** Enter on the empty last line of the plain box leaves the box, but its only line stays inside. */
     @Test
     fun enterOnEmptyLastLineLeavesThePlainBox() {
