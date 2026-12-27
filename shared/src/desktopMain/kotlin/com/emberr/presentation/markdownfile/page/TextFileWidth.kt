@@ -1,5 +1,5 @@
 // The page width that all text files share, which is the note width until it is changed in a text file.
-package com.emberr.presentation.markdownfile.window
+package com.emberr.presentation.markdownfile.page
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.emberr.data.local.prefs.SettingsManager
 
-/** The width that a window shows, which is ahead of the saved one while the slider is dragged. */
+/** The width that a page shows, which is ahead of the saved one while the slider is dragged. */
 @Stable
 class TextFileWidth(savedWidth: Float, private val settingsManager: SettingsManager) {
     var shownWidth by mutableFloatStateOf(savedWidth)
@@ -26,14 +26,14 @@ class TextFileWidth(savedWidth: Float, private val settingsManager: SettingsMana
     fun save() = settingsManager.saveTextFileWidth(shownWidth)
 }
 
-/** Remembers the width and follows changes made in other windows. */
+/** Remembers the width and follows changes made in another file. */
 @Composable
 fun rememberTextFileWidth(settingsManager: SettingsManager): TextFileWidth {
     val noteWidth by settingsManager.desktopNoteWidthFlow.collectAsState(initial = settingsManager.getDesktopNoteWidth())
     val ownWidth by settingsManager.textFileWidthFlow.collectAsState(initial = settingsManager.getTextFileWidth())
     val savedWidth = ownWidth ?: noteWidth
     val textFileWidth = remember(settingsManager) { TextFileWidth(savedWidth, settingsManager) }
-    // Shows the saved width each time it changes, also when another window changed it.
+    // Shows the saved width each time it changes, also when it was changed in another file.
     LaunchedEffect(textFileWidth, savedWidth) { textFileWidth.show(savedWidth) }
     return textFileWidth
 }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -67,10 +66,13 @@ class PictureAdder(
     }
 }
 
-/** Remembers the picture adder of a text file, which stops when its window closes. */
+/** Remembers the picture adder of a text file, which copies in the given scope. */
 @Composable
-fun rememberPictureAdder(textFile: File, onAdded: (addresses: List<String>, droppedAt: Int?) -> Unit): PictureAdder {
-    val scope = rememberCoroutineScope()
+fun rememberPictureAdder(
+    textFile: File,
+    scope: CoroutineScope,
+    onAdded: (addresses: List<String>, droppedAt: Int?) -> Unit
+): PictureAdder {
     val latestOnAdded by rememberUpdatedState(onAdded)
     val latestFailureMessage by rememberUpdatedState(stringResource(Res.string.editor_failed_to_save_image))
     return remember(textFile, scope) {

@@ -3,7 +3,6 @@ package com.emberr.presentation.markdownfile.export
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -88,11 +87,10 @@ class FileExporter(
     }
 }
 
-/** Remembers what exports the open file; an export only stops when the window closes. */
+/** Remembers what exports the open file; the scope must outlive the page, so an export goes on when another tab is shown. */
 @Composable
-fun rememberFileExporter(state: MarkdownFileState, textFile: File, session: TextFileSession): FileExporter {
+fun rememberFileExporter(state: MarkdownFileState, textFile: File, session: TextFileSession, scope: CoroutineScope): FileExporter {
     val clipboardManager = LocalClipboardManager.current
-    val scope = rememberCoroutineScope()
     return remember(state, textFile, session, clipboardManager, scope) {
         FileExporter(state, textFile, session, clipboardManager, scope)
     }

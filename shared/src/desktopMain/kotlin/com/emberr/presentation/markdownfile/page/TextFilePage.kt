@@ -1,5 +1,5 @@
-// A window that edits one real file and saves it as you type.
-package com.emberr.presentation.markdownfile.window
+// The page of a tab that edits one real file and saves it as you type.
+package com.emberr.presentation.markdownfile.page
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,24 +21,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Window
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.textfile.TextFileOpenError
 import com.emberr.domain.textfile.TextFileProblem
-import com.emberr.domain.textfile.TextFileSession
 import com.emberr.domain.textfile.TextFileState
-import com.emberr.presentation.desktop.window.DesktopWindowTheme
-import com.emberr.presentation.desktop.window.EmberrWindowFrame
-import com.emberr.presentation.desktop.window.handleInterfaceScaleShortcut
-import com.emberr.presentation.desktop.window.raiseWindowToFront
 import com.emberr.presentation.home.note.noteContentMaxWidthFor
 import com.emberr.presentation.markdownfile.MarkdownPreviewEditor
 import com.emberr.presentation.markdownfile.export.rememberFileExporter
-import com.emberr.presentation.markdownfile.find.TextSearch
-import com.emberr.presentation.markdownfile.find.handleOpenSearchShortcut
-import com.emberr.presentation.markdownfile.sections.MarkdownFileState
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.textfile.TextFileChangedDialog
 import com.emberr.presentation.textfile.TextFileNotSavedDialog
@@ -52,90 +43,34 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import java.io.File
 
-private const val WINDOW_ICON_PATH = "app_icon.png"
 private val gapAboveAndBelowScrollbar = 8.dp
 private val statusLineSidePadding = 16.dp
 private val statusLineVerticalPadding = 8.dp
 
-/** Shows one open file in its own window, which closes only once everything typed is saved or given up. */
+/** Shows a file's text, or why it can't be shown, and asks what to do when it was changed elsewhere or couldn't be saved. */
 @Composable
-fun TextFileWindow(
-    openFile: OpenTextFile,
-    hasCustomFrame: Boolean,
-    autoHidesTitleBar: Boolean,
-    onOpenFile: (File) -> Unit,
-    onClose: () -> Unit
-) {
+fun TextFilePage(openFile: OpenTextFile, onOpenFile: (File) -> Unit, onCloseWithoutSaving: () -> Unit) {
     val scope = rememberCoroutineScope()
     val session = openFile.session
-    val settingsManager = koinInject<SettingsManager>()
-    val windowState = rememberTextFileWindowState(settingsManager)
-    val search = remember { TextSearch() }
-    val textFile = remember(openFile) { openFile.realFile.toFile() }
-    val saveAndClose: () -> Unit = {
-        // Saves the last edits, then closes the window unless saving failed.
-        scope.launch { if (openFile.saveBeforeClosing()) onClose() }
-    }
-
-    Window(
-        onCloseRequest = saveAndClose,
-        title = session.fileName,
-        state = windowState,
-        undecorated = hasCustomFrame,
-        transparent = hasCustomFrame,
-        icon = painterResource(WINDOW_ICON_PATH),
-        onPreviewKeyEvent = { event ->
-            handleOpenSearchShortcut(event, search) || handleInterfaceScaleShortcut(event, settingsManager)
-        }
-    ) {
-        val isWindowFocused = LocalWindowInfo.current.isWindowFocused
-        // Reads the file once when the window opens.
-        LaunchedEffect(session) { session.open() }
-        // Looks for changes made by other apps each time you come back to the window.
-        LaunchedEffect(session, isWindowFocused) {
-            if (isWindowFocused) session.checkForOutsideChanges()
-        }
-        // Brings the window forward when it opens and each time its file is opened again.
-        LaunchedEffect(openFile.raiseCount) {
-            windowState.isMinimized = false
-            raiseWindowToFront(window)
-        }
-        DesktopWindowTheme(window, windowState) {
-            EmberrWindowFrame(
-                windowState = windowState,
-                isEnabled = hasCustomFrame,
-                windowTitle = session.fileName,
-                autoHideTitleBar = autoHidesTitleBar,
-                onCloseRequest = saveAndClose
-            ) {
-                TextFilePage(session, search, textFile, onOpenFile)
-                TextFileToasts(isWindowFocused)
-                if (openFile.showsNotSavedDialog) {
-                    TextFileNotSavedDialog(
-                        fileName = session.fileName,
-                        onTryAgain = saveAndClose,
-                        onCloseWithoutSaving = onClose,
-                        onDismiss = { openFile.showsNotSavedDialog = false }
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Shows the file's text, or why it can't be shown, and asks which version to keep when another app changed it. */
-@Composable
-private fun TextFilePage(session: TextFileSession, search: TextSearch, textFile: File, onOpenFile: (File) -> Unit) {
-    val scope = rememberCoroutineScope()
     val state by session.state.collectAsState()
     val problem by session.problem.collectAsState()
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+
+    // Reads the file when its tab comes to the screen, and looks for changes made by other apps when you come back to the window.
+    LaunchedEffect(openFile, isWindowFocused) {
+        if (isWindowFocused || state == TextFileState.Opening) openFile.readLatest()
+    }
+    // Closes the search when the tab leaves the screen, so coming back keeps your place instead of going to a match.
+    DisposableEffect(openFile) {
+        onDispose { openFile.search.close() }
+    }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when (val currentState = state) {
             TextFileState.Opening -> Unit
             is TextFileState.CannotOpen -> CannotOpenMessage(currentState.error, session.fileName)
             is TextFileState.Open -> {
-                OpenTextFileEditor(session, currentState, search, textFile, onOpenFile, Modifier.weight(1f).fillMaxWidth())
+                OpenTextFileEditor(openFile, currentState, onOpenFile, Modifier.weight(1f).fillMaxWidth())
                 if (problem == TextFileProblem.SAVE_FAILED) {
                     StatusLine(stringResource(Res.string.textfile_save_failed))
                 } else if (currentState.isReadOnly) {
@@ -153,35 +88,37 @@ private fun TextFilePage(session: TextFileSession, search: TextSearch, textFile:
             onUseOther = { scope.launch { session.useOtherVersion() } }
         )
     }
+    if (openFile.showsNotSavedDialog) {
+        TextFileNotSavedDialog(
+            fileName = session.fileName,
+            // Saves again, and shows the dialog again when that fails too.
+            onTryAgain = { scope.launch { openFile.saveBeforeClosing() } },
+            onCloseWithoutSaving = onCloseWithoutSaving,
+            onDismiss = { openFile.showsNotSavedDialog = false }
+        )
+    }
 }
 
 /** Edits the loaded text and passes every change on to be saved. */
 @Composable
 private fun OpenTextFileEditor(
-    session: TextFileSession,
+    openFile: OpenTextFile,
     state: TextFileState.Open,
-    search: TextSearch,
-    textFile: File,
     onOpenFile: (File) -> Unit,
     modifier: Modifier
 ) {
-    val fileState = remember(session) {
-        MarkdownFileState(state.loadedText, state.loadNumber, session.isMarkdown) { text, loadNumber ->
-            session.onTextChange(text, loadNumber)
-        }
-    }
+    val session = openFile.session
+    val fileState = remember(openFile) { openFile.editorStateFor(state) }
     // Swaps in the text when the file is read again.
     LaunchedEffect(state.loadNumber) { fileState.showLoadedText(state.loadedText, state.loadNumber) }
     val settingsManager = koinInject<SettingsManager>()
     val textFileWidth = rememberTextFileWidth(settingsManager)
-    val exporter = rememberFileExporter(fileState, textFile, session)
+    val exporter = rememberFileExporter(fileState, openFile.file, session, openFile.scope)
     BoxWithConstraints(modifier) {
         MarkdownPreviewEditor(
             state = fileState,
-            search = search,
-            textFile = textFile,
+            openFile = openFile,
             onOpenFile = onOpenFile,
-            isMarkdown = session.isMarkdown,
             isReadOnly = state.isReadOnly,
             exporter = exporter,
             textFileWidth = textFileWidth,
@@ -198,7 +135,7 @@ private fun OpenTextFileEditor(
     }
 }
 
-/** Explains in the middle of the window why the file can't be opened. */
+/** Explains in the middle of the page why the file can't be opened. */
 @Composable
 private fun CannotOpenMessage(error: TextFileOpenError, fileName: String) {
     val message = when (error) {

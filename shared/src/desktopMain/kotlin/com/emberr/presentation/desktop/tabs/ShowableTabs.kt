@@ -6,9 +6,12 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.desktop.DetailPane
 import com.emberr.presentation.desktop.detailPane
 import com.emberr.presentation.home.overview.OverviewSection
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
+import java.io.File
 
-/** Reads the tabs saved for a space, without deleted notes and hidden screens. */
+/** Reads the tabs saved for a space, without deleted notes, missing files and hidden screens. */
 internal suspend fun loadShowableTabs(
     spaceId: String,
     settingsManager: SettingsManager,
@@ -19,9 +22,13 @@ internal suspend fun loadShowableTabs(
 ): SavedTabs {
     val savedTabs = decodeSavedTabs(settingsManager.getOpenDesktopTabs(spaceId), today)
     val openableNoteIds = savedTabs.noteIds.filter { noteId -> noteRepository.canOpenNote(noteId) }.toSet()
+    val existingFilePaths = withContext(Dispatchers.IO) {
+        savedTabs.textFilePaths.filter { path -> File(path).isFile }.toSet()
+    }
     return savedTabs.keepingOnly { pane ->
         when (pane) {
             is DetailPane.Note -> pane.noteId in openableNoteIds
+            is DetailPane.TextFile -> pane.path in existingFilePaths
             is DetailPane.Daily -> isDailyNotesEnabled
             DetailPane.Empty -> !isDailyNotesEnabled
             else -> !isHiddenOverviewScreen(pane, visibleOverviewSections)

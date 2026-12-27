@@ -49,6 +49,9 @@ internal class DesktopNavigationState(
 
     /** True while the open tabs still belong to the space that was left. */
     private val isSwitchingSpace: Boolean get() = hasLoadedTabs && spaceIdOfTabs != activeSpaceId
+
+    /** True when the tabs of the space on screen are loaded, so a screen can open in them. */
+    val areTabsReady: Boolean get() = hasLoadedTabs && !isSwitchingSpace
     private var waitingPane: WaitingPane? = null
 
     private val tabsState = DesktopTabsState()
@@ -56,6 +59,10 @@ internal class DesktopNavigationState(
 
     val tabs: List<DesktopTab> get() = tabsState.tabs
     val activeTab: DesktopTab get() = tabsState.activeTab
+
+    /** The paths of the text files in the open tabs. */
+    val textFilePathsInTabs: Set<String>
+        get() = tabs.flatMap { tab -> tab.splitState.panes }.textFilePaths()
     val canReopenClosedTab: Boolean get() = tabsState.canReopenClosedTab
 
     /** The panes of the tab on screen. */

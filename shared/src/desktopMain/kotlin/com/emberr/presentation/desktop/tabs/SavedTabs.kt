@@ -5,6 +5,7 @@ import com.emberr.presentation.desktop.DetailPane
 import com.emberr.presentation.desktop.SavedSplitLayout
 import com.emberr.presentation.desktop.decodeDetailPane
 import com.emberr.presentation.desktop.decodeSavedSplitLayout
+import com.emberr.presentation.desktop.textFilePaths
 import kotlinx.datetime.LocalDate
 
 private const val SAVED_TABS_PREFIX = "TABS:"
@@ -18,6 +19,10 @@ internal data class SavedTabs(val layouts: List<SavedSplitLayout>, val activeInd
         get() = layouts.flatMap { layout -> layout.panes }
             .filterIsInstance<DetailPane.Note>()
             .mapTo(HashSet()) { pane -> pane.noteId }
+
+    /** The paths of all text files open in the saved tabs. */
+    val textFilePaths: Set<String>
+        get() = layouts.flatMap { layout -> layout.panes }.textFilePaths()
 
     /** Drops the screens that can't be shown, and the tabs left without any screen. */
     fun keepingOnly(canShow: (DetailPane) -> Boolean): SavedTabs {

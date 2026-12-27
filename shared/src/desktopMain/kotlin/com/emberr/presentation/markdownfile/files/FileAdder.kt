@@ -13,6 +13,7 @@ import com.emberr.presentation.markdownfile.slash.SlashCommand
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_select_document
 import emberr.shared.generated.resources.desktop_select_image
+import kotlinx.coroutines.CoroutineScope
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
@@ -42,11 +43,11 @@ class FileAdder(
     }
 }
 
-/** Remembers what adds files to a text file, with their pickers. */
+/** Remembers what adds files to a text file, with their pickers; the scope must outlive the page, so copying goes on when another tab is shown. */
 @Composable
-fun rememberFileAdder(textFile: File, actions: MarkdownEditorActions): FileAdder {
-    val pictureAdder = rememberPictureAdder(textFile) { addresses, droppedAt -> actions.addPictures(addresses, droppedAt) }
-    val addDocuments = rememberDocumentAdder(textFile) { links, droppedAt -> actions.addDocumentLinks(links, droppedAt) }
+fun rememberFileAdder(textFile: File, actions: MarkdownEditorActions, scope: CoroutineScope): FileAdder {
+    val pictureAdder = rememberPictureAdder(textFile, scope) { addresses, droppedAt -> actions.addPictures(addresses, droppedAt) }
+    val addDocuments = rememberDocumentAdder(textFile, scope) { links, droppedAt -> actions.addDocumentLinks(links, droppedAt) }
     val openPicturePicker = rememberFilePicker(stringResource(Res.string.desktop_select_image), showsOnlyImages = true) { files ->
         pictureAdder.addFiles(files, droppedAt = null)
     }

@@ -4,7 +4,6 @@ package com.emberr.data.local.prefs
 import android.content.SharedPreferences
 import com.emberr.core.security.TinkSecretStore
 import com.emberr.data.local.room.entity.DEFAULT_SPACE_ID
-import com.emberr.domain.textfile.TextFileWindowSize
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -366,18 +365,12 @@ class AndroidSettingsManager(
     override val desktopSidebarWidthFlow: Flow<Float> = MutableStateFlow(340f)
     override fun saveDesktopSidebarWidth(width: Float) { /* desktop-only */ }
 
-    /** Returns nothing, because Android has no text file windows. */
-    override fun getTextFileWindowSize(): TextFileWindowSize? = null
-
-    /** Does nothing, because Android has no text file windows. */
-    override fun saveTextFileWindowSize(size: TextFileWindowSize) = Unit
-
     override val textFileWidthFlow: Flow<Float?> = MutableStateFlow(null)
 
-    /** Returns nothing, because Android has no text file windows. */
+    /** Returns nothing, because Android doesn't open text files. */
     override fun getTextFileWidth(): Float? = null
 
-    /** Does nothing, because Android has no text file windows. */
+    /** Does nothing, because Android doesn't open text files. */
     override fun saveTextFileWidth(width: Float) = Unit
 
     override fun isDesktopSidebarVisible(): Boolean = true

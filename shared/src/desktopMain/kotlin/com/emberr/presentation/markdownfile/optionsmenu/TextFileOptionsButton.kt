@@ -26,7 +26,7 @@ import com.emberr.presentation.markdownfile.export.FileExporter
 import com.emberr.presentation.markdownfile.find.TextSearch
 import com.emberr.presentation.markdownfile.pagebuttons.PageButton
 import com.emberr.presentation.markdownfile.sections.MarkdownFileState
-import com.emberr.presentation.markdownfile.window.TextFileWidth
+import com.emberr.presentation.markdownfile.page.TextFileWidth
 import com.emberr.presentation.shared.components.menus.DesktopSubmenuItem
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
