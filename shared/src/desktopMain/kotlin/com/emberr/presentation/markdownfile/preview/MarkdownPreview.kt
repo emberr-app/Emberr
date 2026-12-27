@@ -26,6 +26,9 @@ data class ShownRange(val start: Int, val end: Int)
 /** The parts of a shape's first and last line that stay outside it, in sp. */
 data class OuterGaps(val above: Float = 0f, val below: Float = 0f)
 
+/** Where a box stands, which decides its color and width and the room below it. */
+enum class BoxPlace { PAGE, QUOTE, CALLOUT }
+
 /** Shapes drawn behind the text. */
 sealed interface PreviewDecoration {
     val shownRange: ShownRange
@@ -53,7 +56,8 @@ sealed interface PreviewDecoration {
         override val shownRange: ShownRange,
         override val outerGaps: OuterGaps,
         override val firstTextOffset: Int,
-        val code: String
+        val code: String,
+        val place: BoxPlace = BoxPlace.PAGE
     ) : PreviewDecoration
     /** The line across the page. */
     data class DividerLine(override val shownRange: ShownRange) : PreviewDecoration
@@ -88,8 +92,11 @@ data class PreviewTable(
     val rows: List<List<PreviewTableCell>>,
     val columnAlignments: List<TextAlignment>,
     val layout: TableLayout?,
-    val linkTargets: LinkTargets
+    val linkTargets: LinkTargets,
+    /** The part of the last line that stays empty below the table, in sp. */
+    val roomBelow: Float
 ) {
+    val isInQuote: Boolean get() = quoteMarksOf(sourceText).isNotEmpty()
     val columnCount: Int get() = rows.maxOf { row -> row.size }
 
     /** Returns how a column is aligned, which is left when the "---" line is too short to say. */

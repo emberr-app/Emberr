@@ -40,7 +40,7 @@ fun markdownPreviewOf(
     pictureAt: (address: String) -> ShownPicture? = { null },
     isStartOfFile: Boolean = true,
     linkTargets: LinkTargets = LinkTargets(),
-    tableLayoutOf: (rows: List<List<PreviewTableCell>>) -> TableLayout? = { null }
+    tableLayoutOf: (rows: List<List<PreviewTableCell>>, isInQuote: Boolean) -> TableLayout? = { _, _ -> null }
 ): MarkdownPreview =
     MarkdownPreviewReader(source, colors, listMarkerWidthOf, pictureAt, linkTargets, tableLayoutOf).read(isStartOfFile)
 
@@ -120,12 +120,12 @@ internal fun listLevelOf(spaces: String): Int {
 internal fun calloutTypeFor(typeName: String): CalloutType =
     CalloutType.entries.firstOrNull { type -> type.name.equals(typeName, ignoreCase = true) } ?: CalloutType.NOTE
 
-/** Returns the language written behind the marks that open a code block. */
-internal fun codeLanguageOn(openingFence: MatchResult): String = openingFence.groupValues[2].trim().substringBefore(' ')
-
 /** Returns the full name of a code language, or its written name when Emberr doesn't know it. */
 internal fun shownCodeLanguageFor(writtenLanguage: String): String =
     codeLanguageFor(writtenLanguage)?.displayName ?: writtenLanguage
+
+/** The line after a part of a quote that was read, and where that part ends on screen. */
+private class QuotedBlock(val endLineIndex: Int, val shownEnd: Int)
 
 /** Reads one text; made for a single use. */
 private class MarkdownPreviewReader(
@@ -134,7 +134,7 @@ private class MarkdownPreviewReader(
     private val listMarkerWidthOf: (String) -> TextUnit,
     private val pictureAt: (address: String) -> ShownPicture?,
     private val linkTargets: LinkTargets,
-    private val tableLayoutOf: (rows: List<List<PreviewTableCell>>) -> TableLayout?
+    private val tableLayoutOf: (rows: List<List<PreviewTableCell>>, isInQuote: Boolean) -> TableLayout?
 ) {
 
     private val markdownLines = MarkdownLines(source)
@@ -207,15 +207,22 @@ private class MarkdownPreviewReader(
     /** Reads the block that starts on the line and returns the index of the line after it. */
     private fun readBlockAt(lineIndex: Int): Int {
         val lineText = textOf(lines[lineIndex])
-        val codeFenceMatch = markdownLines.codeFenceAt(lineIndex)
+        val codeBlock = markdownLines.codeBlockAt(lineIndex)
         val calloutMatch = calloutPrefix.find(lineText)
         val asideClosingIndex = markdownLines.asideClosingIndexFor(lineIndex)
         return when {
-            codeFenceMatch != null -> readCodeBlock(lineIndex, codeFenceMatch)
-            asideClosingIndex != null -> readAside(lineIndex, asideClosingIndex)
-            markdownLines.isTableStart(lineIndex) -> readTable(lineIndex)
             calloutMatch != null -> readCallout(lineIndex, calloutMatch)
-            quotePrefix.containsMatchIn(lineText) -> readQuote(lineIndex)
+            markdownLines.isQuoteLine(lineIndex) -> readQuote(lineIndex)
+            codeBlock != null -> {
+                readCodeBlock(codeBlock, BoxPlace.PAGE)
+                codeBlock.endIndex
+            }
+            asideClosingIndex != null -> readAside(lineIndex, asideClosingIndex)
+            markdownLines.isTableStart(lineIndex) -> {
+                val endLineIndex = markdownLines.tableEndIndexFrom(lineIndex)
+                readTable(lineIndex, endLineIndex)
+                endLineIndex
+            }
             markdownLines.isUnderlinedHeading(lineIndex) -> readUnderlinedHeading(lineIndex)
             else -> {
                 val line = lines[lineIndex]
@@ -352,30 +359,33 @@ private class MarkdownPreviewReader(
         }
     }
 
-    /** Shows the lines between two code fences, with the language's name in the empty line above the code. */
-    private fun readCodeBlock(firstLineIndex: Int, openingMatch: MatchResult): Int {
+    /** Shows code with its language's name in the empty line above it, and returns where the box ends on screen. */
+    private fun readCodeBlock(codeBlock: CodeBlock, place: BoxPlace, roomBelow: Float = 0f): Int {
         val shownStart = output.shownLength
-        val writtenLanguage = codeLanguageOn(openingMatch)
-        val shownLanguage = shownCodeLanguageFor(writtenLanguage)
-        val shownLanguageStart = readCodeLanguage(lines[firstLineIndex], shownLanguage)
+        val openingLine = lines[codeBlock.openingIndex]
+        val shownLanguage = shownCodeLanguageFor(codeBlock.writtenLanguage)
+        val shownLanguageStart = readCodeLanguage(openingLine, shownLanguage)
 
         val codeStart = output.shownLength
-        val closingLineIndex = readCodeLines(firstLineIndex + 1, openingFence = openingMatch.groupValues[1])
-        val code = codeBetween(firstLineIndex, closingLineIndex)
-        colorCode(code, writtenLanguage, codeStart)
+        readCodeLines(codeBlock)
+        val code = markdownLines.codeLinesOf(codeBlock).joinToString("\n")
+        colorCode(code, codeBlock.writtenLanguage, codeStart)
 
-        val isClosed = closingLineIndex < lines.size
+        val shownEnd = output.shownLength
         decorations += PreviewDecoration.CodeBox(
-            shownRange = ShownRange(shownStart, output.shownLength),
-            outerGaps = OuterGaps(above = BOX_OUTER_GAP, below = if (isClosed) BOX_OUTER_GAP else 0f),
+            shownRange = ShownRange(shownStart, shownEnd),
+            outerGaps = OuterGaps(above = BOX_OUTER_GAP, below = if (codeBlock.isClosed) BOX_OUTER_GAP + roomBelow else 0f),
             firstTextOffset = if (shownLanguage.isEmpty()) codeStart else shownLanguageStart,
-            code = code
+            code = code,
+            place = place
         )
-        literalRanges += SourceRange(lines[firstLineIndex].start, lines[minOf(closingLineIndex, lines.lastIndex)].end)
-        if (!isClosed) return closingLineIndex
-        linePairs += LinePair(lines[firstLineIndex], lines[closingLineIndex])
-        replaceWholeLine(lines[closingLineIndex], "")
-        return closingLineIndex + 1
+        literalRanges += SourceRange(openingLine.start, lines[codeBlock.endIndex - 1].end)
+        if (codeBlock.isClosed) {
+            val closingLine = lines[codeBlock.closingIndex]
+            linePairs += LinePair(openingLine, closingLine)
+            replaceWholeLine(closingLine, "", roomBelow)
+        }
+        return shownEnd
     }
 
     /** Shows the language's name in place of the opening fence and returns where it starts on screen. */
@@ -387,23 +397,17 @@ private class MarkdownPreviewReader(
         return shownLanguageStart
     }
 
-    /** Shows the lines of code as written and returns the index of the closing fence, or of the end of the file. */
-    private fun readCodeLines(firstCodeLineIndex: Int, openingFence: String): Int {
-        val codeStart = output.shownLength
-        val closingLineIndex = markdownLines.closingFenceIndexFrom(firstCodeLineIndex, openingFence)
-        for (lineIndex in firstCodeLineIndex until closingLineIndex) {
+    /** Shows the lines of code as written, without the ">" marks of the quote they are in. */
+    private fun readCodeLines(codeBlock: CodeBlock) {
+        val shownStart = output.shownLength
+        for (lineIndex in codeBlock.codeIndexes) {
             val line = lines[lineIndex]
-            output.keep(line.start, line.end)
+            val codeStart = markdownLines.codeStartOn(lineIndex, codeBlock)
+            if (codeStart > line.start) replaceLinePrefix(line, codeStart - line.start, "")
+            output.keep(codeStart, line.end)
             keepLineBreak(line)
         }
-        output.styleFrom(codeStart, codeStyle)
-        return closingLineIndex
-    }
-
-    /** Returns the lines between the two fences, or nothing when there are none. */
-    private fun codeBetween(openingLineIndex: Int, closingLineIndex: Int): String {
-        if (closingLineIndex == openingLineIndex + 1) return ""
-        return source.substring(lines[openingLineIndex + 1].start, lines[closingLineIndex - 1].end)
+        output.styleFrom(shownStart, codeStyle)
     }
 
     /** Colors the words of the code by what they mean in its language. */
@@ -440,6 +444,7 @@ private class MarkdownPreviewReader(
         val typeName = match.groupValues[1]
         val calloutType = calloutTypeFor(typeName)
         val shownStart = output.shownLength
+        val positionBehindInnerBoxes = decorations.size
         val hasTitle = line.start + match.value.length < line.end
         val shownTypeName = if (hasTitle) "" else typeName.replaceFirstChar { it.uppercase() }
         val lastLineIndex = markdownLines.quoteEndIndexFrom(firstLineIndex) - 1
@@ -452,33 +457,60 @@ private class MarkdownPreviewReader(
         var shownEnd = output.shownLength
         keepLineBreak(line)
 
-        for (lineIndex in firstLineIndex + 1..lastLineIndex) {
-            shownEnd = readQuotedLine(lines[lineIndex], isAtBoxEdge = lineIndex == lastLineIndex)
+        if (lastLineIndex > firstLineIndex) {
+            shownEnd = readQuotedLines(firstLineIndex + 1, lastLineIndex + 1, BoxPlace.CALLOUT)
         }
-        decorations += PreviewDecoration.CalloutBox(
+        val box = PreviewDecoration.CalloutBox(
             shownRange = ShownRange(shownStart, shownEnd),
             outerGaps = OuterGaps(above = BOX_OUTER_GAP, below = BOX_OUTER_GAP),
             calloutType = calloutType
         )
+        decorations.add(positionBehindInnerBoxes, box)
         return lastLineIndex + 1
     }
 
     /** Shows quoted lines in italics beside one bar. */
     private fun readQuote(firstLineIndex: Int): Int {
         val shownStart = output.shownLength
-        var shownEnd = shownStart
         val endLineIndex = markdownLines.quoteEndIndexFrom(firstLineIndex)
-        for (lineIndex in firstLineIndex until endLineIndex) {
-            shownEnd = readQuotedLine(lines[lineIndex], isAtBoxEdge = false)
-        }
-        output.styleFrom(shownStart, SpanStyle(fontStyle = FontStyle.Italic))
+        val shownEnd = readQuotedLines(firstLineIndex, endLineIndex, BoxPlace.QUOTE)
         decorations += PreviewDecoration.QuoteBar(ShownRange(shownStart, shownEnd))
         return endLineIndex
     }
 
+    /** Shows the lines of a quote or callout, with any code and tables between them, and returns where the last one ends on screen. */
+    private fun readQuotedLines(firstLineIndex: Int, endLineIndex: Int, place: BoxPlace): Int {
+        val calloutEndIndex = if (place == BoxPlace.CALLOUT) endLineIndex else null
+        var shownEnd = output.shownLength
+        var lineIndex = firstLineIndex
+        while (lineIndex < endLineIndex) {
+            val block = readQuotedBlockAt(lineIndex, place, calloutEndIndex)
+            shownEnd = block.shownEnd
+            lineIndex = block.endLineIndex
+        }
+        return shownEnd
+    }
+
+    /** Shows the code, table or line that starts on a quoted line, with more room below it when it is the last one in a callout. */
+    private fun readQuotedBlockAt(lineIndex: Int, place: BoxPlace, calloutEndIndex: Int?): QuotedBlock {
+        val codeBlock = markdownLines.codeBlockAt(lineIndex)
+        if (codeBlock != null) {
+            val roomBelow = if (codeBlock.endIndex == calloutEndIndex) NESTED_BOX_GAP else 0f
+            return QuotedBlock(codeBlock.endIndex, readCodeBlock(codeBlock, place, roomBelow))
+        }
+        if (markdownLines.isTableStart(lineIndex)) {
+            val tableEndIndex = markdownLines.tableEndIndexFrom(lineIndex)
+            val roomBelow = if (tableEndIndex == calloutEndIndex) NESTED_BOX_GAP + BOX_OUTER_GAP else 0f
+            return QuotedBlock(tableEndIndex, readTable(lineIndex, tableEndIndex, roomBelow))
+        }
+        val isAtBoxEdge = lineIndex + 1 == calloutEndIndex
+        return QuotedBlock(lineIndex + 1, readQuotedLine(lines[lineIndex], isAtBoxEdge, isItalic = place == BoxPlace.QUOTE))
+    }
+
     /** Shows one line without its ">", with any heading or list item inside, and returns where its text ends on screen. */
-    private fun readQuotedLine(line: SourceRange, isAtBoxEdge: Boolean): Int {
-        val prefixLength = quotePrefix.find(textOf(line))?.value?.length ?: 0
+    private fun readQuotedLine(line: SourceRange, isAtBoxEdge: Boolean, isItalic: Boolean): Int {
+        val shownStart = output.shownLength
+        val prefixLength = quoteMarksOf(textOf(line)).length
         val lineInside = SourceRange(line.start + prefixLength, line.end)
         val normalRoom = lineRoomFor(textOf(lineInside))
         val room = if (isAtBoxEdge) normalRoom.copy(below = BOX_EDGE_ROOM + BOX_OUTER_GAP) else normalRoom
@@ -486,19 +518,19 @@ private class MarkdownPreviewReader(
             replaceLinePrefix(line, prefixLength, "")
             readSingleLine(lineInside)
         }
+        if (isItalic) output.styleFrom(shownStart, SpanStyle(fontStyle = FontStyle.Italic))
         val shownEnd = output.shownLength
         keepLineBreak(line)
         return shownEnd
     }
 
-    /** Leaves tall empty lines where the table and its "New Row" button are drawn, and hides the "---" line. */
-    private fun readTable(headerLineIndex: Int): Int {
+    /** Leaves tall empty lines where the table and its "New Row" button are drawn, and returns where the last one ends on screen. */
+    private fun readTable(headerLineIndex: Int, endLineIndex: Int, roomBelow: Float = 0f): Int {
         val shownStart = output.shownLength
-        val nextLineIndex = markdownLines.tableEndIndexFrom(headerLineIndex)
-        val lastLine = lines[nextLineIndex - 1]
-        val rowLines = listOf(lines[headerLineIndex]) + lines.subList(headerLineIndex + 2, nextLineIndex)
+        val lastLine = lines[endLineIndex - 1]
+        val rowLines = listOf(lines[headerLineIndex]) + lines.subList(headerLineIndex + 2, endLineIndex)
         val rows = rowLines.map { line -> tableCellsOf(line) }
-        val layout = tableLayoutOf(rows)
+        val layout = tableLayoutOf(rows, markdownLines.isQuoteLine(headerLineIndex))
 
         val sourceRange = SourceRange(lines[headerLineIndex].start, lastLine.end)
         output.replace(sourceRange.start, sourceRange.end, "")
@@ -507,20 +539,23 @@ private class MarkdownPreviewReader(
             if (emptyLineIndex > 0) output.replace(sourceRange.end, sourceRange.end, "\n")
             output.addRoomAbove(sourceRange.end, tableRowRoom.above + extraRoom)
             output.replace(sourceRange.end, sourceRange.end, TABLE_LINE_PLACEHOLDER)
-            output.addRoomBelow(sourceRange.end, tableRowRoom.below)
+            val isLastEmptyLine = emptyLineIndex == rows.size
+            output.addRoomBelow(sourceRange.end, tableRowRoom.below + if (isLastEmptyLine) roomBelow else 0f)
         }
+        val shownEnd = output.shownLength
         tables += PreviewTable(
             sourceRange = sourceRange,
             sourceText = textOf(sourceRange),
-            shownRange = ShownRange(shownStart, output.shownLength),
+            shownRange = ShownRange(shownStart, shownEnd),
             rows = rows,
             columnAlignments = columnAlignmentsIn(textOf(lines[headerLineIndex + 1])),
             layout = layout,
-            linkTargets = linkTargets
+            linkTargets = linkTargets,
+            roomBelow = roomBelow
         )
         lockedRanges += sourceRange
         keepLineBreak(lastLine)
-        return nextLineIndex
+        return shownEnd
     }
 
     /** Finds the cells of a table line. */
@@ -550,8 +585,9 @@ private class MarkdownPreviewReader(
     }
 
     /** Shows other text on a line, or nothing, and makes the cursor skip the line. */
-    private fun replaceWholeLine(line: SourceRange, shownText: String) {
+    private fun replaceWholeLine(line: SourceRange, shownText: String, roomBelow: Float = 0f) {
         output.replace(line.start, line.end, shownText)
+        if (roomBelow > 0f) output.addRoomBelow(line.end, roomBelow)
         lockedRanges += line
         keepLineBreak(line)
     }

@@ -27,6 +27,9 @@ class LinkTargetsTest {
 
         > [!note] Links
         > [callout]: https://a.b/callout
+        > ```
+        > [callout code]: https://a.b/code
+        > ```
 
         <aside>
         [aside]: https://a.b/aside
@@ -45,7 +48,7 @@ class LinkTargetsTest {
         assertEquals("my plan.md", linkTargets.addressFor("my plan"))
         assertEquals("https://a.b/callout", linkTargets.addressFor("callout"))
         assertEquals("https://a.b/aside", linkTargets.addressFor("aside"))
-        for (name in listOf("^2", "note", "code", "aside code")) assertEquals(null, linkTargets.addressFor(name), name)
+        for (name in listOf("^2", "note", "code", "aside code", "callout code")) assertEquals(null, linkTargets.addressFor(name), name)
     }
 
     /** Only brackets with a known name are hidden. */

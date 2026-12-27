@@ -20,17 +20,16 @@ import com.emberr.presentation.markdownfile.links.linkDefinitionIn
 import com.emberr.presentation.markdownfile.pictures.PictureLine
 import com.emberr.presentation.markdownfile.pictures.TALLEST_PICTURE
 import com.emberr.presentation.markdownfile.pictures.pictureLineIn
+import com.emberr.presentation.markdownfile.preview.CodeBlock
 import com.emberr.presentation.markdownfile.preview.MarkdownLines
 import com.emberr.presentation.markdownfile.preview.calloutPrefix
 import com.emberr.presentation.markdownfile.preview.calloutTypeFor
-import com.emberr.presentation.markdownfile.preview.codeLanguageOn
 import com.emberr.presentation.markdownfile.preview.dividerLine
 import com.emberr.presentation.markdownfile.preview.footnoteMarker
 import com.emberr.presentation.markdownfile.preview.headingFontSizes
 import com.emberr.presentation.markdownfile.preview.headingPrefix
 import com.emberr.presentation.markdownfile.preview.headingRoomFor
 import com.emberr.presentation.markdownfile.preview.quoteBarColor
-import com.emberr.presentation.markdownfile.preview.quotePrefix
 import com.emberr.presentation.markdownfile.preview.shownCodeLanguageFor
 import com.emberr.presentation.markdownfile.preview.tableCellPreviewOf
 import com.emberr.presentation.shared.editor.blockViews.callout.accentColor
@@ -79,16 +78,19 @@ internal class MarkdownPdfWriter(
     /** Adds the block that starts on a line and returns the line after it. */
     private fun addBlockAt(lineIndex: Int): Int {
         val lineText = textOf(lineIndex)
-        val codeFence = lines.codeFenceAt(lineIndex)
+        val codeBlock = lines.codeBlockAt(lineIndex)
         val asideClosingIndex = lines.asideClosingIndexFor(lineIndex)
         val callout = calloutPrefix.find(lineText)
         rowList.startLineOfFile(lines.all[lineIndex].start)
         return when {
-            codeFence != null -> addCode(lineIndex, codeFence)
+            callout != null -> addCallout(lineIndex, callout)
+            lines.isQuoteLine(lineIndex) -> addQuote(lineIndex)
+            codeBlock != null -> {
+                addCode(codeBlock, boxColor)
+                codeBlock.endIndex
+            }
             asideClosingIndex != null -> addAside(lineIndex, asideClosingIndex)
             lines.isTableStart(lineIndex) -> addTable(lineIndex)
-            callout != null -> addCallout(lineIndex, callout)
-            quotePrefix.containsMatchIn(lineText) -> addQuote(lineIndex)
             lines.isUnderlinedHeading(lineIndex) -> {
                 addHeading(lineText, level = if ('=' in textOf(lineIndex + 1)) 1 else 2)
                 lineIndex + 2
@@ -103,28 +105,26 @@ internal class MarkdownPdfWriter(
     /** Adds the settings some files start with, in a box. */
     private fun addSettings(endLineIndex: Int) {
         val settings = (0 until endLineIndex).joinToString("\n") { lineIndex -> textOf(lineIndex) }
-        addCodeBox(AnnotatedString(withoutTabs(settings)), label = "", textColor = mutedColor)
+        addCodeBox(AnnotatedString(withoutTabs(settings)), label = "", textColor = mutedColor, background = boxColor)
     }
 
     /** Adds the lines between two code fences in a box, colored by what the words mean. */
-    private fun addCode(openingLineIndex: Int, openingFence: MatchResult): Int {
-        val closingLineIndex = lines.closingFenceIndexFrom(openingLineIndex + 1, openingFence.groupValues[1])
-        val writtenLanguage = codeLanguageOn(openingFence)
-        val code = withoutTabs((openingLineIndex + 1 until closingLineIndex).joinToString("\n") { lineIndex -> textOf(lineIndex) })
+    private fun addCode(codeBlock: CodeBlock, background: Color) {
+        val writtenLanguage = codeBlock.writtenLanguage
+        val code = withoutTabs(lines.codeLinesOf(codeBlock).joinToString("\n"))
         val coloredCode = buildAnnotatedString {
             append(code)
             for (token in codeTokensFor(code, writtenLanguage)) {
                 addStyle(SpanStyle(color = codeColors.getValue(token.kind)), token.start, token.end)
             }
         }
-        addCodeBox(coloredCode, shownCodeLanguageFor(writtenLanguage), textColor = Color.Black)
-        return minOf(closingLineIndex + 1, lines.all.size)
+        addCodeBox(coloredCode, shownCodeLanguageFor(writtenLanguage), textColor = Color.Black, background = background)
     }
 
     /** Adds a box with the language's name above the code; code keeps its own line breaks. */
-    private fun addCodeBox(code: AnnotatedString, label: String, textColor: Color) {
+    private fun addCodeBox(code: AnnotatedString, label: String, textColor: Color, background: Color) {
         val codeStyle = PdfTextStyle(CODE_SIZE, textColor, isCode = true)
-        addBox(boxColor) {
+        addBox(background) {
             if (label.isNotEmpty()) {
                 rowList.addText(AnnotatedString(label), PdfTextStyle(LABEL_SIZE, mutedColor), staysWithNext = true)
                 rowList.addGap(ROOM_BETWEEN_LINES, staysWithNext = true)
@@ -158,7 +158,7 @@ internal class MarkdownPdfWriter(
         addBox(calloutType.backgroundColor(boxColor)) {
             val titleStyle = paperTextStyle.copy(color = calloutType.accentColor(), isBold = true)
             rowList.addText(wordsOf(shownTitle), titleStyle, icon, staysWithNext = firstLineIndex + 1 < endLineIndex)
-            addQuotedLines(firstLineIndex + 1, endLineIndex, paperTextStyle)
+            addQuotedLines(firstLineIndex + 1, endLineIndex, paperTextStyle, codeBackground = Color.White)
         }
         return endLineIndex
     }
@@ -167,16 +167,26 @@ internal class MarkdownPdfWriter(
     private fun addQuote(firstLineIndex: Int): Int {
         val endLineIndex = lines.quoteEndIndexFrom(firstLineIndex)
         rowList.insideBox(background = null, barColor = quoteBarColor) {
-            addQuotedLines(firstLineIndex, endLineIndex, paperTextStyle.copy(isItalic = true))
+            addQuotedLines(firstLineIndex, endLineIndex, paperTextStyle.copy(isItalic = true), codeBackground = boxColor)
         }
         return endLineIndex
     }
 
-    /** Adds lines without their ">" marks. */
-    private fun addQuotedLines(firstLineIndex: Int, endLineIndex: Int, style: PdfTextStyle) {
-        for (lineIndex in firstLineIndex until endLineIndex) {
+    /** Adds lines without their ">" marks, with any code and tables between them. */
+    private fun addQuotedLines(firstLineIndex: Int, endLineIndex: Int, style: PdfTextStyle, codeBackground: Color) {
+        var lineIndex = firstLineIndex
+        while (lineIndex < endLineIndex) {
             rowList.startLineOfFile(lines.all[lineIndex].start)
-            addLine(lines.unquotedTextOf(lineIndex), style)
+            val codeBlock = lines.codeBlockAt(lineIndex)
+            if (codeBlock != null) {
+                addCode(codeBlock, codeBackground)
+                lineIndex = codeBlock.endIndex
+            } else if (lines.isTableStart(lineIndex)) {
+                lineIndex = addTable(lineIndex)
+            } else {
+                addLine(lines.unquotedTextOf(lineIndex), style)
+                lineIndex++
+            }
         }
     }
 

@@ -14,10 +14,10 @@ fun textBlockAt(text: String, position: Int, preview: MarkdownPreview): TextBloc
     val pair = preview.linePairs
         .filter { pair -> position in pair.opening.start..pair.closing.end }
         .minByOrNull { pair -> pair.opening.start }
-    if (pair != null) return TextBlock(pair.opening.start, pair.closing.end, isBox = true)
+    if (pair != null) return boxOrQuoteAround(text, pair.opening.start, pair.closing.end)
 
     val table = preview.tables.firstOrNull { table -> position in table.sourceRange.start..table.sourceRange.end }
-    if (table != null) return TextBlock(table.sourceRange.start, table.sourceRange.end, isBox = true)
+    if (table != null) return boxOrQuoteAround(text, table.sourceRange.start, table.sourceRange.end)
 
     val literalText = preview.literalRanges.firstOrNull { range -> position in range.start..range.end }
     if (literalText != null) return TextBlock(literalText.start, lineEndFrom(text, literalText.end), isBox = true)
@@ -54,6 +54,10 @@ internal fun textLeavingPlainBox(text: String, line: MarkedLine, preview: Markdo
     val shorterBox = TextBlock(box.opening.start, box.closing.end - removedLength, isBox = true)
     return textWithLineBelow(textWithoutLine, shorterBox)
 }
+
+/** Returns a box or table, or the whole quote when it is inside one. */
+private fun boxOrQuoteAround(text: String, start: Int, end: Int): TextBlock =
+    if (text.startsWith(QUOTE_START, start)) quoteAround(text, start) else TextBlock(start, end, isBox = true)
 
 /** Finds all the quoted lines that touch the one at the position; a callout is made of these too. */
 private fun quoteAround(text: String, lineStart: Int): TextBlock {

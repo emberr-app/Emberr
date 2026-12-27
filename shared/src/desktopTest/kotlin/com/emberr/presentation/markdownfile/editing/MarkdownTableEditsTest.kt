@@ -19,6 +19,17 @@ class MarkdownTableEditsTest {
         assertEquals("| a | b |\n| --- | :---: |", afterAligning("| a | b |\n| --- |", TextAlignment.CENTER))
     }
 
+    /** A table in a quote stays in it, whatever is added or removed. */
+    @Test
+    fun quotedTablesKeepTheirQuoteMarks() {
+        val table = markdownPreviewOf("> a\n> | b | c |\n> |---|---|\n>| d | e |\n> f", testPreviewColors).tables.single()
+        assertEquals("> | b | c |\n> |---|---|\n>| d | e |\n> |   |   |", tableWithRowBelow(table, rowIndex = 1))
+        assertEquals("> | b | c |\n> |---|---|", tableWithoutRow(table, rowIndex = 1))
+        assertEquals("> |   | b | c |\n> | --- |---|---|\n>|   | d | e |", tableWithColumnAt(table, columnIndex = 0))
+        assertEquals("> | c |\n> |---|\n>| e |", tableWithoutColumn(table, columnIndex = 0))
+        assertEquals("> ", textWithoutTable(table))
+    }
+
     /** Aligns the second column, checks that it is read back that way and returns the table's text. */
     private fun afterAligning(file: String, alignment: TextAlignment): String {
         val table = markdownPreviewOf(file, testPreviewColors).tables.single()

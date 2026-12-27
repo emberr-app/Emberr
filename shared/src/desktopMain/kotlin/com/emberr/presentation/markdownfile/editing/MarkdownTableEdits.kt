@@ -4,15 +4,16 @@ package com.emberr.presentation.markdownfile.editing
 import com.emberr.domain.model.TextAlignment
 import com.emberr.presentation.markdownfile.preview.PreviewTable
 import com.emberr.presentation.markdownfile.preview.SourceRange
+import com.emberr.presentation.markdownfile.preview.quoteMarksOf
 
 private const val DELIMITER_LINE_INDEX = 1
 private const val EMPTY_CELL = "   "
 private const val DELIMITER_CELL = " --- "
 
-/** Finds the text between the "|" marks of a table line, leaving escaped marks inside their cell. */
+/** Finds the text between the "|" marks of a table line, leaving out the ">" marks of a quote and keeping escaped "|" marks in their cell. */
 fun tableCellPiecesOf(line: String): List<SourceRange> {
     val pieces = mutableListOf<SourceRange>()
-    var pieceStart = 0
+    var pieceStart = quoteMarksOf(line).length
     for (index in line.indices) {
         val isSeparator = line[index] == '|' && (index == 0 || line[index - 1] != '\\')
         if (!isSeparator) continue
@@ -28,7 +29,7 @@ fun tableCellPiecesOf(line: String): List<SourceRange> {
 /** Adds an empty row under a row, where row 0 is the header. */
 fun tableWithRowBelow(table: PreviewTable, rowIndex: Int): String {
     val lines = table.sourceText.split("\n").toMutableList()
-    val emptyRow = "|" + "$EMPTY_CELL|".repeat(table.columnCount)
+    val emptyRow = quoteMarksOf(table.sourceText) + "|" + "$EMPTY_CELL|".repeat(table.columnCount)
     lines.add(maxOf(lineIndexOfRow(rowIndex), DELIMITER_LINE_INDEX) + 1, emptyRow)
     return lines.joinToString("\n")
 }
@@ -39,6 +40,9 @@ fun tableWithoutRow(table: PreviewTable, rowIndex: Int): String {
     lines.removeAt(lineIndexOfRow(rowIndex))
     return lines.joinToString("\n")
 }
+
+/** Returns what is left when a table is deleted: an empty line, which stays in the quote the table was in. */
+fun textWithoutTable(table: PreviewTable): String = quoteMarksOf(table.sourceText)
 
 /** Adds an empty column so that it ends up at the given index. */
 fun tableWithColumnAt(table: PreviewTable, columnIndex: Int): String =
@@ -93,7 +97,7 @@ private fun lineWithCellAt(line: String, columnIndex: Int, newCell: String): Str
     val pieces = tableCellPiecesOf(line)
     if (columnIndex < pieces.size) {
         val insertPosition = pieces[columnIndex].start
-        val openingMark = if (insertPosition == 0) "|" else ""
+        val openingMark = if (insertPosition == quoteMarksOf(line).length) "|" else ""
         return line.replaceRange(insertPosition, insertPosition, "$openingMark$newCell|")
     }
     val missingCellCount = columnIndex - pieces.size + 1
@@ -104,10 +108,12 @@ private fun lineWithCellAt(line: String, columnIndex: Int, newCell: String): Str
 /** Removes a cell and one of the marks beside it from one line. */
 private fun lineWithoutCell(line: String, columnIndex: Int): String {
     val piece = tableCellPiecesOf(line).getOrNull(columnIndex) ?: return line
+    val quoteMarks = quoteMarksOf(line)
     val shortenedLine = when {
         piece.end < line.length -> line.removeRange(piece.start, piece.end + 1)
-        piece.start > 0 -> line.removeRange(piece.start - 1, piece.end)
-        else -> ""
+        piece.start > quoteMarks.length -> line.removeRange(piece.start - 1, piece.end)
+        else -> quoteMarks
     }
-    return if ('|' in shortenedLine) shortenedLine else "|$shortenedLine|"
+    if ('|' in shortenedLine) return shortenedLine
+    return quoteMarks + "|" + shortenedLine.removePrefix(quoteMarks) + "|"
 }
