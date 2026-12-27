@@ -2,12 +2,11 @@
 package com.emberr.presentation.desktop
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -16,8 +15,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
+import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.reminders.ReminderClickBus
@@ -26,6 +24,7 @@ import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.presentation.calendar.CalendarScreen
 import com.emberr.presentation.daily.DailyEditorPane
 import com.emberr.presentation.daily.DailyEditorViewModel
+import com.emberr.presentation.daily.DailyEmptyDayMessage
 import com.emberr.presentation.home.note.NoteScreen
 import com.emberr.presentation.home.note.NoteToOpen
 import com.emberr.presentation.home.note.loadNoteToOpen
@@ -38,15 +37,15 @@ import com.emberr.presentation.home.overview.tasks.TasksScreen
 import com.emberr.presentation.people.PeopleScreen
 import com.emberr.presentation.properties.PropertiesScreen
 import com.emberr.presentation.shared.canvas.CanvasScreen
-import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleButton
-import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
-import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.trash.TrashScreen
 import com.emberr.presentation.whatsnew.WhatsNewScreen
 import dev.chrisbanes.haze.HazeState
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_select_a_note
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Shows the screen for one right-side pane, picked by its pane type. */
@@ -55,7 +54,6 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun DesktopDetailPane(
     pane: DetailPane?,
     hazeState: HazeState,
-    isSidebarVisible: Boolean,
     isUpdatePeekShowing: Boolean,
     dailyViewModel: DailyEditorViewModel,
     noteRepository: NoteRepository,
@@ -69,32 +67,23 @@ internal fun DesktopDetailPane(
     onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit
 ) {
     when (pane) {
-        null -> Box(Modifier.fillMaxSize()) {
-            PaneSidebarToggle(hazeState = hazeState)
-        }
+        null -> Box(Modifier.fillMaxSize())
         DetailPane.Empty -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(Res.string.desktop_select_a_note),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-            )
-            PaneSidebarToggle(hazeState = hazeState)
+            EmptyPaneMessage(today = navigation.today)
         }
         is DetailPane.Daily -> Box(Modifier.fillMaxSize()) {
             DailyEditorPane(
                 viewModel = dailyViewModel,
                 hazeState = hazeState,
-                isSidebarVisible = isSidebarVisible,
                 onPickImage = onPickImage,
                 onTakePhoto = onTakePhoto,
                 onPickDocument = onPickDocument,
                 onOpenFile = onOpenFile,
-                onNavigateToEditor = navigation::openSubNote,
+                onNavigateToEditor = navigation::openNote,
                 onExportMarkdown = onExportMarkdown,
                 onExportPdf = onExportPdf,
                 onSelectionModeChange = onSelectionModeChange
             )
-            PaneSidebarToggle(hazeState = hazeState)
         }
         is DetailPane.Note -> key(pane.noteId) {
             val noteToOpen by produceState<NoteToOpen?>(initialValue = null) {
@@ -112,8 +101,9 @@ internal fun DesktopDetailPane(
                     onSelectionModeChange = onSelectionModeChange,
                     onPickImage = onPickImage, onTakePhoto = onTakePhoto, onPickDocument = onPickDocument,
                     onOpenFile = onOpenFile, onExportMarkdown = onExportMarkdown, onExportPdf = onExportPdf,
-                    onNavigateToEditor = navigation::openSubNote,
-                    desktopTopMargin = 0.dp,
+                    onNavigateToEditor = navigation::openNote,
+                    showBackButton = false,
+                    headerTopPadding = TabScreenHeaderTopPadding,
                     hideWordCount = isUpdatePeekShowing
                 )
                 null -> Box(Modifier.fillMaxSize())
@@ -121,29 +111,28 @@ internal fun DesktopDetailPane(
         }
         DetailPane.Trash -> key("trash") {
             Box(Modifier.fillMaxSize()) {
-                TrashScreen(onNavigateBack = navigation::closeFocusedPane)
+                TrashScreen()
             }
         }
         DetailPane.People -> key("people") {
             Box(Modifier.fillMaxSize()) {
-                PeopleScreen(onNavigateBack = navigation::closeFocusedPane)
+                PeopleScreen()
             }
         }
         DetailPane.Properties -> key("properties") {
             Box(Modifier.fillMaxSize()) {
-                PropertiesScreen(onNavigateBack = navigation::closeFocusedPane)
+                PropertiesScreen()
             }
         }
         DetailPane.Reminders -> key("reminders") {
             Box(Modifier.fillMaxSize()) {
-                TasksScreen(onNavigateBack = navigation::closeFocusedPane, onOpenFile = onOpenFile, onNavigateToEditor = navigation::openNote)
+                TasksScreen(onOpenFile = onOpenFile, onNavigateToEditor = navigation::openNote)
             }
         }
         DetailPane.Images -> key("images") {
             Box(Modifier.fillMaxSize()) {
                 val imagesViewModel: ImagesViewModel = koinViewModel()
                 ImagesScreen(
-                    onNavigateBack = navigation::closeFocusedPane,
                     onTriggerImagePicker = { onPickImage { path -> imagesViewModel.createNewImageWithFile(path) } },
                     viewModel = imagesViewModel
                 )
@@ -153,7 +142,6 @@ internal fun DesktopDetailPane(
             Box(Modifier.fillMaxSize()) {
                 val documentsViewModel: DocumentsViewModel = koinViewModel()
                 DocumentsScreen(
-                    onNavigateBack = navigation::closeFocusedPane,
                     onTriggerDocumentPicker = { onPickDocument { path -> documentsViewModel.createNewDocumentWithFile(path) } },
                     onOpenFile = onOpenFile,
                     viewModel = documentsViewModel
@@ -162,7 +150,7 @@ internal fun DesktopDetailPane(
         }
         DetailPane.Bookmarks -> key("bookmarks") {
             Box(Modifier.fillMaxSize()) {
-                BookmarksScreen(onNavigateBack = navigation::closeFocusedPane)
+                BookmarksScreen()
             }
         }
         DetailPane.WhatsNew -> key("whats_new") {
@@ -179,7 +167,6 @@ internal fun DesktopDetailPane(
         DetailPane.Calendar -> key("calendar") {
             Box(Modifier.fillMaxSize()) {
                 CalendarScreen(
-                    onNavigateBack = navigation::closeFocusedPane,
                     onOpenSourceNote = { task -> ReminderClickBus.requestOpen(task.id) }
                 )
             }
@@ -187,15 +174,20 @@ internal fun DesktopDetailPane(
     }
 }
 
+/** Shows the quote of the day, or a hint to pick a note when the quote is turned off. */
 @Composable
-private fun BoxScope.PaneSidebarToggle(hazeState: HazeState) {
-    val onShowSidebar = LocalDesktopSidebarToggle.current ?: return
-    Box(
-        modifier = Modifier
-            .align(Alignment.TopStart)
-            .padding(start = 16.dp, top = TopHeaderBarTopPadding)
-            .zIndex(10f)
-    ) {
-        DesktopSidebarToggleButton(onClick = onShowSidebar, hazeState = hazeState)
+private fun EmptyPaneMessage(today: LocalDate) {
+    val settingsManager: SettingsManager = koinInject()
+    val isDailyQuoteVisible by settingsManager.dailyQuoteVisibleFlow.collectAsState(
+        initial = settingsManager.isDailyQuoteVisible()
+    )
+    if (isDailyQuoteVisible) {
+        DailyEmptyDayMessage(date = today)
+    } else {
+        Text(
+            text = stringResource(Res.string.desktop_select_a_note),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+        )
     }
 }

@@ -1,3 +1,4 @@
+// The shared bottom sheet and its header.
 package com.emberr.presentation.shared.components.sheets
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -474,6 +475,7 @@ private fun EmberrModalBottomSheet(
     }
 }
 
+/** Shows the sheet's title, subtitle and action button above its content. */
 @Composable
 private fun EmberrSheetHeader(
     title: String?,
@@ -495,7 +497,6 @@ private fun EmberrSheetHeader(
         EmberrTopHeaderBar(
             showBackButton = false,
             reserveBackButtonSpace = false,
-            showsSidebarToggle = false,
             topEdgeFadeAlpha = fadeAlpha,
             topEdgeColor = cardColor,
             topEdgeBlurHeight = headerHeight + SheetHeaderFadeOverhang,

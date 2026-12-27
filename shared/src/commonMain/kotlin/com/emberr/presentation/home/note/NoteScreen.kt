@@ -35,11 +35,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import com.emberr.data.local.room.entity.NoteKind
+import com.emberr.domain.people.hasPersonNote
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.centeredWithMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -141,8 +142,10 @@ import com.emberr.domain.model.TextAlignment
 import com.emberr.domain.util.system.showFeedback
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import com.emberr.presentation.shared.StickyNoteWindowBus
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.data.local.prefs.SettingsManager
@@ -230,6 +233,7 @@ private object NoRippleIndicationNodeFactory : IndicationNodeFactory {
     override fun hashCode(): Int = -1
 }
 
+/** Shows one note to read and edit, with its top bar, menus and the linked note opened over it. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun NoteScreen(
@@ -250,7 +254,7 @@ fun NoteScreen(
     externalHazeState: HazeState? = null,
     topBarContentColor: Color? = null,
     topBarButtonHazeStyle: HazeStyle? = null,
-    desktopTopMargin: Dp = 0.dp,
+    headerTopPadding: Dp = TopHeaderBarTopPadding,
     isSearchActive: Boolean = false,
     hideWordCount: Boolean = false,
     customHeader: (@Composable LazyItemScope.() -> Unit)? = null,
@@ -332,7 +336,7 @@ fun NoteScreen(
     var showsMovePicker by remember { mutableStateOf(false) }
     var placeToCopyTo by remember { mutableStateOf<NoteDestination?>(null) }
     val optionsMenuAnchor = rememberMobileMenuAnchor()
-    var subNotePanelId by remember { mutableStateOf<String?>(null) }
+    var subNotePanelId by rememberSaveable { mutableStateOf<String?>(null) }
     var linkedPersonNoteId by remember { mutableStateOf<String?>(null) }
     val settingsManager: SettingsManager = org.koin.compose.koinInject()
     val subNoteOpenModeName by settingsManager.subNoteOpenModeFlow.collectAsState(
@@ -528,10 +532,12 @@ fun NoteScreen(
         }
     }
     val onCollapsedTitleClick: () -> Unit = {
+        // Scrolls back to the top of the note.
         scope.launch { editorListState.animateScrollToItem(0) }
     }
 
-    val editorActions = remember(viewModel, onOpenFile) {
+    val openNoteInTab = LocalNoteTabOpener.current
+    val editorActions = remember(viewModel, onOpenFile, openNoteInTab) {
         object : ViewModelEditorActions(viewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
             override fun backspaceLeavesTopOfNote(id: String) = viewModel.backspaceLeavesTopOfNote(id)
             override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
@@ -548,11 +554,14 @@ fun NoteScreen(
             }
             override fun onNoteLinkClick(noteId: String) {
                 if (isDesktopPlatform) {
-                    val isPersonNote = allLinkableNotes.any { note -> note.noteId == noteId && note.kind == NoteKind.PERSON }
-                    if (isPersonNote) linkedPersonNoteId = noteId else subNotePanelId = noteId
+                    if (allLinkableNotes.hasPersonNote(noteId)) linkedPersonNoteId = noteId else subNotePanelId = noteId
                 } else {
                     onNavigateToEditor(noteId)
                 }
+            }
+
+            override fun onOpenLinkedNoteInNewTab(noteId: String) {
+                if (openNoteInTab == null || allLinkableNotes.hasPersonNote(noteId)) onNoteLinkClick(noteId) else openNoteInTab(noteId)
             }
         }
     }
@@ -786,7 +795,7 @@ fun NoteScreen(
                 }
 
                 if (customHeader == null) EmberrTopHeaderBar(
-                    title = shownNoteTitle(noteTitle),
+                    title = titleUnlessShownInTab(shownNoteTitle(noteTitle)),
                     titleVisibility = if (isEditingTemplate) 0f else titleCollapseProgress,
                     titleColor = topBarContentColor ?: MaterialTheme.colorScheme.onSurface,
                     onTitleClick = onCollapsedTitleClick,
@@ -794,7 +803,7 @@ fun NoteScreen(
                     hazeState = hazeState,
                     hazeStyle = topBarButtonHazeStyle ?: EmberrBlur.Regular,
                     contentPadding = topHeaderBarPadding(
-                        top = desktopTopMargin + if (isDesktopPlatform) 20.dp else 10.dp,
+                        top = headerTopPadding,
                         horizontal = NoteTopBarSidePadding
                     ),
                     showBackButton = showBackButton,

@@ -25,12 +25,6 @@
         <item quantity="many">Вибрано: %1$d</item>
         <item quantity="other">Вибрано: %1$d</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="one">%1$d людина</item>
-        <item quantity="few">%1$d людини</item>
-        <item quantity="many">%1$d людей</item>
-        <item quantity="other">%1$d людини</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="one">%1$d елемент</item>
         <item quantity="few">%1$d елементи</item>

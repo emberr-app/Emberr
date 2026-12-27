@@ -1,3 +1,4 @@
+// The People screen: the list of people with search, selection, import and a page for each person.
 package com.emberr.presentation.people
 
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
@@ -102,13 +103,16 @@ import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.people.PersonAvatar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import com.emberr.presentation.shared.components.visuals.highContrastSegmentBorder
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.phone3
 import emberr.shared.generated.resources.check
 import emberr.shared.generated.resources.file_down
@@ -141,6 +145,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.DrawableResource
+import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -169,9 +174,10 @@ private data class OpenedPerson(
     val focusesName: Boolean
 )
 
+/** Shows everyone saved in People, and handles opening, adding, importing and selecting them. */
 @Composable
 fun PeopleScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: PeopleViewModel = koinViewModel()
 ) {
     val rows by viewModel.rows.collectAsState()
@@ -293,15 +299,8 @@ fun PeopleScreen(
             }
         }
 
-        val peopleCount = allRows?.size ?: 0
-        val peopleCountBadge: @Composable () -> Unit = {
-            Text(
-                text = peopleCountLabel(peopleCount),
-                style = MaterialTheme.typography.labelSmall,
-                color = mutedTextColor(),
-                modifier = Modifier.padding(start = 10.dp)
-            )
-        }
+        val backButtonLabel = stringResource(if (isSelecting) Res.string.people_clear_selection else Res.string.common_back)
+        val backButtonIcon = if (isDesktopPlatform) Res.drawable.x else Res.drawable.chevron_left
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -310,13 +309,19 @@ fun PeopleScreen(
                 .onGloballyPositioned { coordinates -> topAreaHeightPx = coordinates.size.height.toFloat() }
         ) {
             EmberrTopHeaderBar(
-                title = if (isSelecting) pluralStringResource(Res.plurals.people_selected_count, selectedCount, selectedCount) else stringResource(Res.string.people_title),
-                titleTrailingIcon = if (isDesktopPlatform && peopleCount > 0 && !isSelecting) peopleCountBadge else null,
+                title = if (isSelecting) {
+                    pluralStringResource(Res.plurals.people_selected_count, selectedCount, selectedCount)
+                } else {
+                    titleUnlessShownInTab(stringResource(Res.string.people_title))
+                },
                 topEdgeFadeAlpha = topEdgeFadeAlpha,
                 hazeState = hazeState,
                 hazeStyle = EmberrBlur.Regular,
-                contentPadding = topHeaderBarPadding(horizontal = HeaderSidePadding),
-                backTooltip = stringResource(if (isSelecting) Res.string.people_clear_selection else Res.string.common_back),
+                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding, horizontal = HeaderSidePadding),
+                showBackButton = !isDesktopPlatform || isSelecting,
+                backIcon = painterResource(backButtonIcon),
+                backContentDescription = backButtonLabel,
+                backTooltip = backButtonLabel,
                 onBackClick = if (isSelecting) viewModel::clearSelection else onNavigateBack,
                 actions = {
                     PeopleHeaderActions(

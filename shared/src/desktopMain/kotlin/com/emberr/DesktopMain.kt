@@ -70,6 +70,7 @@ import com.emberr.presentation.desktop.DesktopToastHost
 import com.emberr.presentation.desktop.EmberrSystemTray
 import com.emberr.presentation.desktop.SlowFrameReporter
 import com.emberr.presentation.desktop.TrayMenuAction
+import com.emberr.presentation.desktop.tabs.handleTabShortcut
 import com.emberr.presentation.desktop.update.AppUpdatePromptDialog
 import com.emberr.presentation.desktop.update.SelfHostUpdateRequiredPrompt
 import com.emberr.presentation.desktop.window.CustomWindowFrameSupport
@@ -435,7 +436,7 @@ private fun runEmberrDesktopApp(
                 DesktopSearchShortcutBus.requestOpen()
                 true
             } else {
-                handleInterfaceScaleShortcut(event, mainSettingsManager)
+                handleTabShortcut(event) || handleInterfaceScaleShortcut(event, mainSettingsManager)
             }
         },
         onKeyEvent = { event ->

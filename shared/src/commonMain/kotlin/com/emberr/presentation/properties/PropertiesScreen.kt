@@ -101,6 +101,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.delay
 
 private val PropertiesPaneMaxWidth = 760.dp
+private val DesktopPageTopPadding = 24.dp
 private val PropertyEditorMenuWidth = 300.dp
 private val PropertyEditorButtonsTopPadding = 12.dp
 private val PropertyEditorButtonGap = 12.dp
@@ -117,7 +118,7 @@ internal data class PropertyEditorState(
 /** The Properties screen: built-in properties to read, and custom ones to add, rename or delete in a desktop menu or phone sheet. */
 @Composable
 fun PropertiesScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: PropertiesViewModel = koinViewModel()
 ) {
     val customProperties by viewModel.customProperties.collectAsState()
@@ -125,7 +126,7 @@ fun PropertiesScreen(
 
     val density = LocalDensity.current
     var topBarHeightPx by remember { mutableFloatStateOf(0f) }
-    val topBarHeightDp = with(density) { topBarHeightPx.toDp() }
+    val pageTopPadding = if (isDesktopPlatform) DesktopPageTopPadding else with(density) { topBarHeightPx.toDp() }
     val backgroundColor = if (isDesktopPlatform) Color.Transparent else MaterialTheme.colorScheme.background
     val hazeState = remember { HazeState() }
     val scrollState = rememberScrollState()
@@ -197,7 +198,7 @@ fun PropertiesScreen(
                 .hazeSource(state = hazeState)
                 .background(backgroundColor)
                 .verticalScroll(scrollState)
-                .padding(top = topBarHeightDp, bottom = 56.dp),
+                .padding(top = pageTopPadding, bottom = 56.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(modifier = Modifier.widthIn(max = PropertiesPaneMaxWidth).fillMaxWidth()) {
@@ -273,27 +274,27 @@ fun PropertiesScreen(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
-                .padding(top = topBarHeightDp + 8.dp, bottom = 24.dp)
+                .padding(top = pageTopPadding + 8.dp, bottom = 24.dp)
         )
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .zIndex(10f)
-                .onGloballyPositioned { coordinates -> topBarHeightPx = coordinates.size.height.toFloat() }
-        ) {
-            EmberrTopHeaderBar(
-                title = stringResource(Res.string.properties_title),
-                hazeState = hazeState,
-                contentPadding = topHeaderBarPadding(bottom = 16.dp),
-                topEdgeFadeAlpha = topEdgeFadeAlpha,
-                backTooltip = stringResource(Res.string.common_back),
-                onBackClick = onNavigateBack
-            )
-        }
-
         if (!isDesktopPlatform) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .zIndex(10f)
+                    .onGloballyPositioned { coordinates -> topBarHeightPx = coordinates.size.height.toFloat() }
+            ) {
+                EmberrTopHeaderBar(
+                    title = stringResource(Res.string.properties_title),
+                    hazeState = hazeState,
+                    contentPadding = topHeaderBarPadding(bottom = 16.dp),
+                    topEdgeFadeAlpha = topEdgeFadeAlpha,
+                    backTooltip = stringResource(Res.string.common_back),
+                    onBackClick = onNavigateBack
+                )
+            }
+
             val state = editorState
             EmberrBottomSheet(
                 expanded = state != null,

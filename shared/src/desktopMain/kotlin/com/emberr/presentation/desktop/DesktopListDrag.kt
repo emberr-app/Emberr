@@ -34,6 +34,7 @@ import com.emberr.presentation.home.HomeItemKey
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.IntOffset
@@ -110,23 +111,41 @@ fun DesktopListDragChip(
     labelForPayload: (String) -> String,
     modifier: Modifier = Modifier
 ) {
+    val isFolder = dragState.payload?.startsWith(DRAG_PREFIX_FOLDER) == true
+    DesktopDragChip(
+        isVisible = dragState.dragging,
+        cursorInWindow = { dragState.cursorInWindow },
+        containerOriginInWindow = containerOriginInWindow,
+        icon = painterResource(if (isFolder) Res.drawable.folder else Res.drawable.file_text),
+        label = dragState.payload?.let { labelForPayload(it) } ?: "",
+        modifier = modifier
+    )
+}
+
+/** Shows an icon and a name in a small chip beside the mouse. */
+@Composable
+internal fun DesktopDragChip(
+    isVisible: Boolean,
+    cursorInWindow: () -> Offset,
+    containerOriginInWindow: Offset,
+    icon: Painter,
+    label: String,
+    modifier: Modifier = Modifier
+) {
     AnimatedVisibility(
-        visible = dragState.dragging,
+        visible = isVisible,
         enter = fadeIn(tween(120)) + expandVertically(tween(120)),
         exit  = fadeOut(tween(80)) + shrinkVertically(tween(80)),
         modifier = modifier
             .zIndex(100f)
             .offset {
-                val cursorInContainer = dragState.cursorInWindow - containerOriginInWindow
+                val cursorInContainer = cursorInWindow() - containerOriginInWindow
                 IntOffset(
                     x = (cursorInContainer.x + CHIP_GAP_RIGHT_OF_CURSOR.toPx()).roundToInt(),
                     y = (cursorInContainer.y - CHIP_RAISE_ABOVE_CURSOR.toPx()).roundToInt().coerceAtLeast(0)
                 )
             }
     ) {
-        val label       = dragState.payload?.let { labelForPayload(it) } ?: ""
-        val isFolder    = dragState.payload?.startsWith(DRAG_PREFIX_FOLDER) == true
-
         Row(
             modifier = Modifier
                 .shadow(EmberrShadowElevation.Standard, RoundedCornerShape(8.dp))
@@ -137,7 +156,7 @@ fun DesktopListDragChip(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
-                painter = painterResource(if (isFolder) Res.drawable.folder else Res.drawable.file_text),
+                painter = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(14.dp)

@@ -30,8 +30,12 @@ import androidx.compose.ui.text.AnnotatedString
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.home.overview.OverviewContentTopPadding
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import com.emberr.presentation.shared.editor.blockViews.media.DocumentBlockView
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -51,7 +55,7 @@ private val SelectionHighlightShape = RoundedCornerShape(12.dp)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DocumentsScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     onTriggerDocumentPicker: () -> Unit,
     onOpenFile: (filePath: String, mimeType: String) -> Unit = { _, _ -> },
     viewModel: DocumentsViewModel = koinViewModel()
@@ -124,7 +128,7 @@ fun DocumentsScreen(
                     .hazeSource(state = hazeState)
                     .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(
-                    top = if (isDesktopPlatform) 80.dp else 110.dp,
+                    top = OverviewContentTopPadding,
                     bottom = 120.dp
                 ),
             ) {
@@ -200,10 +204,12 @@ fun DocumentsScreen(
             EmberrTopHeaderBar(
                 modifier = Modifier.align(Alignment.TopCenter),
                 topEdgeFadeAlpha = if (isAtScrollTop) 0f else 1f,
-                title = stringResource(Res.string.overview_section_documents),
+                title = titleUnlessShownInTab(stringResource(Res.string.overview_section_documents)),
                 titleVisibility = titleCollapseProgress,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
+                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding),
+                showBackButton = !isDesktopPlatform,
                 backTooltip = stringResource(Res.string.common_back),
                 onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                 onBackClick = {

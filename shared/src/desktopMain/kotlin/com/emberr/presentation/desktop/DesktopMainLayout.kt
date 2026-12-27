@@ -1,3 +1,4 @@
+// Places the sidebar, tab bar, panes and AI panel in the desktop window.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.AnimatedVisibility
@@ -14,10 +15,13 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -69,6 +73,7 @@ private val MIN_AI_PANEL_WIDTH = 320.dp
 private val MAX_AI_PANEL_WIDTH = 640.dp
 private const val SIDE_PANEL_ANIMATION_MILLIS = 280
 
+/** Lays out the docked or peeking sidebar beside the tab bar and the panel under it. */
 @Composable
 internal fun DesktopMainLayout(
     isSidebarVisible: Boolean,
@@ -84,6 +89,7 @@ internal fun DesktopMainLayout(
     onAiPanelWidthChange: (Dp) -> Unit,
     hazeState: HazeState,
     sidebar: @Composable () -> Unit,
+    tabBar: @Composable () -> Unit,
     panel: @Composable BoxScope.() -> Unit,
     aiPanel: @Composable () -> Unit,
     modifier: Modifier = Modifier
@@ -91,14 +97,17 @@ internal fun DesktopMainLayout(
     Box(modifier = modifier) {
         Row(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             DockedSidebar(isVisible = isSidebarVisible, width = sidebarWidth, sidebar = sidebar)
-            FramedPanel(isFramed = isSidebarVisible && isPanelBorderEnabled, borderWidth = panelBorderWidth) {
-                Box(modifier = Modifier.weight(1f).fillMaxHeight(), content = panel)
-                AiSidePanel(
-                    isVisible = isAiPanelVisible,
-                    width = aiPanelWidth,
-                    onWidthChange = onAiPanelWidthChange,
-                    content = aiPanel
-                )
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                tabBar()
+                FramedPanel(isFramed = isSidebarVisible && isPanelBorderEnabled, borderWidth = panelBorderWidth) {
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight(), content = panel)
+                    AiSidePanel(
+                        isVisible = isAiPanelVisible,
+                        width = aiPanelWidth,
+                        onWidthChange = onAiPanelWidthChange,
+                        content = aiPanel
+                    )
+                }
             }
         }
 
@@ -145,8 +154,9 @@ private fun RowScope.DockedSidebar(isVisible: Boolean, width: Dp, sidebar: @Comp
     }
 }
 
+/** Draws the panel under the tabs, with a border on its other sides while framed. */
 @Composable
-private fun RowScope.FramedPanel(isFramed: Boolean, borderWidth: Dp, content: @Composable RowScope.() -> Unit) {
+private fun ColumnScope.FramedPanel(isFramed: Boolean, borderWidth: Dp, content: @Composable RowScope.() -> Unit) {
     val framedProgress by animateFloatAsState(
         targetValue = if (isFramed) 1f else 0f,
         animationSpec = tween(SIDE_PANEL_ANIMATION_MILLIS, easing = FastOutSlowInEasing)
@@ -155,9 +165,8 @@ private fun RowScope.FramedPanel(isFramed: Boolean, borderWidth: Dp, content: @C
     Row(
         modifier = Modifier
             .weight(1f)
-            .fillMaxHeight()
+            .fillMaxWidth()
             .padding(
-                top = borderWidth * framedProgress,
                 end = borderWidth * framedProgress,
                 bottom = borderWidth * framedProgress
             )

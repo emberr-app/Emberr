@@ -22,9 +22,6 @@
     <plurals name="people_selected_count">
         <item quantity="other">已选择 %1$d 个</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="other">%1$d 人</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="other">%1$d 项</item>
     </plurals>

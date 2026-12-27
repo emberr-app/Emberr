@@ -151,6 +151,9 @@ class DesktopSplitState {
 
     val isSplit: Boolean get() = panes.size > 1
 
+    /** The daily pane in this split, or null when none is open. */
+    val dailyPane: DetailPane.Daily? get() = panes.filterIsInstance<DetailPane.Daily>().firstOrNull()
+
     val visibleWidthFractions: List<Float>
         get() {
             val contentWidth = contentBoundsInWindow.width
@@ -280,17 +283,10 @@ class DesktopSplitState {
         }
     }
 
-    fun closeUnfocusedPanesWhere(shouldClose: (DetailPane) -> Boolean) {
-        val focused = focusedPane ?: return
-        val indexesToClose = panes.indices.filter { index -> index != focusedIndex && shouldClose(panes[index]) }
-        indexesToClose.asReversed().forEach { index -> closePane(index) }
-        focusedIndex = panes.indexOf(focused).coerceAtLeast(0)
-    }
-
-    fun exitSplitAndShow(pane: DetailPane) {
-        panes = listOf(pane)
-        focusedIndex = 0
-        widthFractions = listOf(1f)
+    /** Changes the day of the daily pane, if this split has one. */
+    fun moveDailyPaneTo(date: LocalDate) {
+        val dailyPaneIndex = panes.indexOfFirst { pane -> pane is DetailPane.Daily }
+        if (dailyPaneIndex >= 0) panes = panes.replacing(dailyPaneIndex, DetailPane.Daily(date))
     }
 
     fun restoreSplit(saved: SavedSplitLayout) {
@@ -358,9 +354,6 @@ fun decodeSavedSplitLayout(raw: String, today: LocalDate): SavedSplitLayout? {
     )
 }
 
-@Composable
-fun rememberDesktopSplitState() = remember { DesktopSplitState() }
-
 private fun equalFractions(count: Int): List<Float> = List(count) { 1f / count }
 
 private fun List<DetailPane>.replacing(index: Int, pane: DetailPane): List<DetailPane> =
@@ -375,7 +368,8 @@ private fun fractionsRespectingMinimum(fractions: List<Float>, minimumFraction: 
     return raisedFractions.map { fraction -> fraction - (fraction - minimumFraction) / shrinkableTotal * excess }
 }
 
-private fun DetailPane.isSameScreenAs(other: DetailPane): Boolean = when {
+/** True when both are the same screen; two days count as the same daily page. */
+internal fun DetailPane.isSameScreenAs(other: DetailPane): Boolean = when {
     this is DetailPane.Daily && other is DetailPane.Daily -> true
     else -> this == other
 }

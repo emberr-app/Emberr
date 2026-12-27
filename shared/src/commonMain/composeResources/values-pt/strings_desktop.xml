@@ -42,4 +42,11 @@
     <string name="desktop_collapse_sidebar">Recolher barra lateral</string>
     <string name="desktop_select_a_note">Selecione uma nota na barra lateral</string>
     <string name="desktop_folder">Pasta</string>
+    <string name="desktop_close_tab">Fechar aba</string>
+    <string name="desktop_empty_tab">Aba vazia</string>
+    <string name="desktop_close_other_tabs">Fechar outras abas</string>
+    <string name="desktop_close_tabs_to_the_right">Fechar abas à direita</string>
+    <string name="desktop_close_tabs_to_the_left">Fechar abas à esquerda</string>
+    <string name="desktop_close_all_tabs">Fechar todas as abas</string>
+    <string name="desktop_reopen_closed_tab">Reabrir aba fechada</string>
 </resources>

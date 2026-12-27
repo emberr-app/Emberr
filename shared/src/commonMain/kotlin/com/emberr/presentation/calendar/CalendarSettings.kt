@@ -1,3 +1,4 @@
+// The calendar's settings panel that slides in from the right.
 package com.emberr.presentation.calendar
 
 import androidx.compose.animation.AnimatedVisibility
@@ -39,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.getValue
@@ -207,6 +209,7 @@ fun CalendarSettingsPanel(
             ) {
                 val panelHazeState = remember { HazeState() }
                 val panelScrollState = rememberScrollState()
+                val isPanelScrolled by remember { derivedStateOf { panelScrollState.value > 0 } }
                 var headerHeightPx by remember { mutableFloatStateOf(0f) }
                 val headerHeight = with(LocalDensity.current) { headerHeightPx.toDp() }
                 val headerBlurStyle = EmberrBlur.Regular.copy(
@@ -236,7 +239,8 @@ fun CalendarSettingsPanel(
                         titlePlacement = TopHeaderTitlePlacement.Start,
                         showBackButton = false,
                         reserveBackButtonSpace = false,
-                        showsSidebarToggle = false,
+                        showsBackgroundOnDesktop = true,
+                        topEdgeFadeAlpha = if (isDesktopPlatform && !isPanelScrolled) 0f else 1f,
                         topEdgeColor = panelColor,
                         topEdgeBlurHeight = PanelHeaderBlurHeight,
                         topEdgeGradientHeight = PanelHeaderGradientHeight,

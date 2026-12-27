@@ -1,3 +1,4 @@
+// The shared top bar of the screens: back button, title, buttons on the right and the fade behind them.
 package com.emberr.presentation.shared.components.layout
 
 import androidx.compose.animation.core.Easing
@@ -93,6 +94,10 @@ enum class TopHeaderTitlePlacement { Center, Start }
 val TopHeaderBarTopPadding: Dp
     get() = if (isDesktopPlatform) 20.dp else 10.dp
 
+/** Space above the header of a screen that sits right under the desktop tab bar. */
+val TabScreenHeaderTopPadding: Dp
+    get() = if (isDesktopPlatform) 12.dp else TopHeaderBarTopPadding
+
 val MobileStartTitleExtraPadding = 4.dp
 
 fun topHeaderBarPadding(
@@ -101,6 +106,7 @@ fun topHeaderBarPadding(
     bottom: Dp = 0.dp
 ): PaddingValues = PaddingValues(start = horizontal, end = horizontal, top = top, bottom = bottom)
 
+/** Shows a screen's top bar over its content; the fade chosen in the settings is drawn behind it, on desktop only where a screen asks for it. */
 @Composable
 fun EmberrTopHeaderBar(
     modifier: Modifier = Modifier,
@@ -118,7 +124,6 @@ fun EmberrTopHeaderBar(
     titleModifier: Modifier = Modifier,
     showBackButton: Boolean = true,
     reserveBackButtonSpace: Boolean = true,
-    showsSidebarToggle: Boolean = true,
     backIcon: Painter = painterResource(Res.drawable.chevron_left),
     backContentDescription: String = stringResource(Res.string.common_back),
     backTooltip: String? = null,
@@ -126,6 +131,7 @@ fun EmberrTopHeaderBar(
     backButtonBackground: Color = Color.Transparent,
     onBackClick: () -> Unit = {},
     background: Color = Color.Transparent,
+    showsBackgroundOnDesktop: Boolean = false,
     topEdgeFadeAlpha: Float = 1f,
     topEdgeColor: Color = MaterialTheme.colorScheme.background,
     topEdgeGradientHeight: Dp = TopEdgeGradientHeight,
@@ -143,8 +149,8 @@ fun EmberrTopHeaderBar(
     actions: @Composable RowScope.() -> Unit = {},
     overlayContent: @Composable BoxScope.() -> Unit = {}
 ) {
-    val fadeStyle = rememberTopBarFadeStyle()
-    val isFadeProgressive = rememberTopBarFadeProgressive() && !fadeStyle.isAlwaysFlatOnThisPlatform
+    val fadeStyle = rememberTopBarFadeStyle(showsBackgroundOnDesktop)
+    val isFadeProgressive = rememberTopBarFadeProgressive(fadeStyle)
     val topEdgeGradient = rememberTopEdgeGradient(topEdgeColor)
 
     val showColorFade = fadeStyle == TopBarFadeStyle.COLOR &&
@@ -223,40 +229,20 @@ fun EmberrTopHeaderBar(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = verticalAlignment
                     ) {
-                        val backButtonSlot: @Composable () -> Unit = {
-                            when {
-                                showBackButton -> TopBarIconButton(
-                                    icon = backIcon,
-                                    contentDescription = backContentDescription,
-                                    bgColor = backButtonBackground,
-                                    tint = backButtonTint,
-                                    hazeState = hazeState,
-                                    hazeStyle = hazeStyle,
-                                    size = TopHeaderBarButtonSize,
-                                    tooltip = backTooltip,
-                                    onClick = onBackClick
-                                )
+                        when {
+                            showBackButton -> TopBarIconButton(
+                                icon = backIcon,
+                                contentDescription = backContentDescription,
+                                bgColor = backButtonBackground,
+                                tint = backButtonTint,
+                                hazeState = hazeState,
+                                hazeStyle = hazeStyle,
+                                size = TopHeaderBarButtonSize,
+                                tooltip = backTooltip,
+                                onClick = onBackClick
+                            )
 
-                                reserveBackButtonSpace -> Spacer(Modifier.size(TopHeaderBarButtonSize))
-                            }
-                        }
-                        val onShowSidebar = if (showsSidebarToggle) LocalDesktopSidebarToggle.current else null
-                        if (onShowSidebar != null) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(DesktopSidebarToggleGap),
-                                verticalAlignment = verticalAlignment
-                            ) {
-                                DesktopSidebarToggleButton(
-                                    onClick = onShowSidebar,
-                                    hazeState = hazeState,
-                                    hazeStyle = hazeStyle,
-                                    tint = backButtonTint,
-                                    bgColor = backButtonBackground
-                                )
-                                backButtonSlot()
-                            }
-                        } else {
-                            backButtonSlot()
+                            reserveBackButtonSpace -> Spacer(Modifier.size(TopHeaderBarButtonSize))
                         }
 
                         leadingContent()
@@ -317,8 +303,10 @@ fun EmberrTopHeaderBar(
     }
 }
 
+/** Follows the header background chosen in the settings; on desktop only where a screen asks for one. */
 @Composable
-fun rememberTopBarFadeStyle(): TopBarFadeStyle {
+fun rememberTopBarFadeStyle(showsBackgroundOnDesktop: Boolean = false): TopBarFadeStyle {
+    if (isDesktopPlatform && !showsBackgroundOnDesktop) return TopBarFadeStyle.NONE
     val settingsManager = koinInject<SettingsManager>()
     val styleName by settingsManager.topBarFadeStyleFlow.collectAsState(
         initial = settingsManager.getTopBarFadeStyle()
@@ -333,13 +321,14 @@ fun rememberTopBarFadeStyle(): TopBarFadeStyle {
     }
 }
 
+/** True when the header background fades out towards the bottom; a blur on Windows is always flat. */
 @Composable
-fun rememberTopBarFadeProgressive(): Boolean {
+private fun rememberTopBarFadeProgressive(fadeStyle: TopBarFadeStyle): Boolean {
     val settingsManager = koinInject<SettingsManager>()
     val isProgressive by settingsManager.topBarFadeProgressiveFlow.collectAsState(
         initial = settingsManager.isTopBarFadeProgressive()
     )
-    return isProgressive
+    return isProgressive && !fadeStyle.isAlwaysFlatOnThisPlatform
 }
 
 @Composable
@@ -419,6 +408,7 @@ private fun Modifier.flatFadeBox(fixedHeight: Dp?, extraHeight: Dp): Modifier = 
     layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
 }
 
+/** The title of a header with its icons. */
 @Composable
 private fun TopHeaderBarTitle(
     text: String,

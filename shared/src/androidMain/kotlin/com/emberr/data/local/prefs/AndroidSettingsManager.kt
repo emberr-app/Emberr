@@ -63,19 +63,6 @@ class AndroidSettingsManager(
         awaitClose { sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    override val lastOpenedDesktopStateFlow: Flow<String> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
-            if (key == SyncConstants.KEY_LAST_OPENED_STATE) {
-                trySend(prefs.getString(SyncConstants.KEY_LAST_OPENED_STATE, "") ?: "")
-            }
-        }
-        sharedPreferences.registerOnSharedPreferenceChangeListener(listener)
-
-        trySend(sharedPreferences.getString(SyncConstants.KEY_LAST_OPENED_STATE, "") ?: "")
-
-        awaitClose { sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-
     override fun saveSortSettings(type: String, order: String) {
         sharedPreferences.edit {
             putString(SyncConstants.KEY_SORT_TYPE, type)
@@ -83,10 +70,13 @@ class AndroidSettingsManager(
         }
     }
 
-    override fun saveLastOpenedDesktopState(state: String) {
-        sharedPreferences.edit {
-            putString(SyncConstants.KEY_LAST_OPENED_STATE, state)
-        }
+    /** Reads the desktop tabs of a space, which only the desktop app uses. */
+    override fun getOpenDesktopTabs(spaceId: String): String =
+        sharedPreferences.getString(SyncConstants.KEY_OPEN_DESKTOP_TABS_PREFIX + spaceId, "") ?: ""
+
+    /** Saves the desktop tabs of a space, which only the desktop app uses. */
+    override fun saveOpenDesktopTabs(spaceId: String, openTabs: String) {
+        sharedPreferences.edit { putString(SyncConstants.KEY_OPEN_DESKTOP_TABS_PREFIX + spaceId, openTabs) }
     }
 
     private val homeSectionExpandedStates = mutableMapOf<String, MutableStateFlow<Boolean>>()

@@ -15,7 +15,6 @@ import com.emberr.presentation.settings.SettingsScreen
 import com.emberr.presentation.settings.components.LocalSettingsCardColor
 import com.emberr.presentation.settings.home.SettingsSubPage
 import com.emberr.presentation.shared.components.dialogs.EmberrWindowDialog
-import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.ui.theme.LocalAppIsDark
 
@@ -28,34 +27,32 @@ internal fun DesktopSettingsDialog(
     onExportBackup: (choice: BackupContentChoice) -> Unit,
     onExportMarkdownVault: (spaceIds: Set<String>) -> Unit
 ) {
+    val settingsDialog = navigation.settingsDialog
     EmberrWindowDialog(
-        isOpen = navigation.isSettingsOpen,
-        onDismissRequest = navigation::closeSettings
+        isOpen = settingsDialog.isOpen,
+        onDismissRequest = settingsDialog::close
     ) {
         Box(
             Modifier
                 .fillMaxSize()
                 .onPointerEvent(PointerEventType.Press) { event ->
-                    if (event.isMouseBackButtonPress) navigation.goBackFromSettingsSubPage()
+                    if (event.isMouseBackButtonPress) settingsDialog.goBackFromSubPage()
                 }
         ) {
             val cardColor = if (LocalAppIsDark.current) MaterialTheme.colorScheme.surfaceVariant else null
-            CompositionLocalProvider(
-                LocalDesktopSidebarToggle provides null,
-                LocalSettingsCardColor provides cardColor
-            ) {
+            CompositionLocalProvider(LocalSettingsCardColor provides cardColor) {
                 SettingsScreen(
-                    onNavigateBack = navigation::closeSettings,
+                    onNavigateBack = settingsDialog::close,
                     onExportReady = onExportBackup,
                     onExportMarkdownVaultReady = onExportMarkdownVault,
-                    onNavigateToSelfHostSetup = { navigation.showSettingsSubPage(SettingsSubPage.SELF_HOST) },
-                    onNavigateToEmberrCloud = { navigation.showSettingsSubPage(SettingsSubPage.EMBERR_CLOUD) },
-                    onNavigateToAbout = { navigation.showSettingsSubPage(SettingsSubPage.ABOUT) },
-                    onNavigateToImportNotes = { navigation.showSettingsSubPage(SettingsSubPage.IMPORT) },
-                    onNavigateToColorThemeSettings = { navigation.showSettingsSubPage(SettingsSubPage.COLOR_THEME) },
+                    onNavigateToSelfHostSetup = { settingsDialog.showSubPage(SettingsSubPage.SELF_HOST) },
+                    onNavigateToEmberrCloud = { settingsDialog.showSubPage(SettingsSubPage.EMBERR_CLOUD) },
+                    onNavigateToAbout = { settingsDialog.showSubPage(SettingsSubPage.ABOUT) },
+                    onNavigateToImportNotes = { settingsDialog.showSubPage(SettingsSubPage.IMPORT) },
+                    onNavigateToColorThemeSettings = { settingsDialog.showSubPage(SettingsSubPage.COLOR_THEME) },
                     onOpenWhatsNew = navigation::openWhatsNew,
-                    desktopSubPage = navigation.settingsSubPage,
-                    onDesktopSubPageChange = navigation::showSettingsSubPage,
+                    desktopSubPage = settingsDialog.subPage,
+                    onDesktopSubPageChange = settingsDialog::showSubPage,
                     syncViewModel = syncViewModel
                 )
             }

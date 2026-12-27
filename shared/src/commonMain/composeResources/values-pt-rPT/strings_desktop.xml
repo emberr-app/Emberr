@@ -12,4 +12,11 @@
     <string name="desktop_close_this_screen">Fechar este ecrã</string>
     <string name="desktop_drag_to_swap_screens">Arrasta para trocar os ecrãs</string>
     <string name="desktop_select_a_note">Seleciona uma nota na barra lateral</string>
+    <string name="desktop_close_tab">Fechar separador</string>
+    <string name="desktop_empty_tab">Separador vazio</string>
+    <string name="desktop_close_other_tabs">Fechar outros separadores</string>
+    <string name="desktop_close_tabs_to_the_right">Fechar separadores à direita</string>
+    <string name="desktop_close_tabs_to_the_left">Fechar separadores à esquerda</string>
+    <string name="desktop_close_all_tabs">Fechar todos os separadores</string>
+    <string name="desktop_reopen_closed_tab">Reabrir separador fechado</string>
 </resources>

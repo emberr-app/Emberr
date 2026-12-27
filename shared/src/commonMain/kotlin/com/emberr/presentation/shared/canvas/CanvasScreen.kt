@@ -181,7 +181,6 @@ fun CanvasScreen(
     isActive: Boolean = true,
     isFullScreen: Boolean = false,
     onToggleFullScreen: (() -> Unit)? = null,
-    showBackButton: Boolean = true,
     onNavigateBack: () -> Unit = {},
     viewModel: CanvasViewModel = koinViewModel(key = "canvas:$noteId")
 ) {
@@ -941,7 +940,6 @@ fun CanvasScreen(
                     hazeState = hazeState,
                     isEmbedded = isEmbedded,
                     isStickyNote = isStickyNote,
-                    showBackButton = showBackButton,
                     isFullScreen = isFullScreen,
                     onToggleFullScreen = onToggleFullScreen,
                     onNavigateBack = onNavigateBack,

@@ -1,4 +1,4 @@
-// Desktop navigation: which panes are open on the right, and whether the Settings dialog is showing.
+// Desktop navigation: which tabs and panes are open on the right, and how screens open in them.
 package com.emberr.presentation.desktop
 
 import androidx.compose.runtime.Composable
@@ -10,39 +10,73 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import com.emberr.data.local.prefs.SettingsManager
-import com.emberr.domain.util.system.isDebugBuild
+import com.emberr.domain.util.eventbus.AiEventBus
+import com.emberr.presentation.desktop.tabs.DesktopTab
+import com.emberr.presentation.desktop.tabs.DesktopTabDragState
+import com.emberr.presentation.desktop.tabs.DesktopTabsState
+import com.emberr.presentation.desktop.tabs.SavedTabs
+import com.emberr.presentation.desktop.tabs.TabShortcut
+import com.emberr.presentation.desktop.tabs.encodeOpenTabs
 import com.emberr.presentation.settings.home.SettingsSubPage
 import kotlinx.datetime.LocalDate
 
+/** A screen that opens once the tabs of its space are loaded. */
+private class WaitingPane(val pane: DetailPane, val spaceId: String)
+
+/** Opens, switches and closes the tabs and panes, and holds the Settings dialog above them. */
 @Stable
 internal class DesktopNavigationState(
-    val splitState: DesktopSplitState,
     private val settingsManager: SettingsManager,
     private val selectDailyDate: (LocalDate) -> Unit,
     isDailyNotesEnabled: Boolean,
-    selectedDailyDate: LocalDate
+    today: LocalDate,
+    activeSpaceId: String
 ) {
     var isDailyNotesEnabled by mutableStateOf(isDailyNotesEnabled)
-    var selectedDailyDate by mutableStateOf(selectedDailyDate)
+    var today by mutableStateOf(today)
+
+    /** The space the sidebar shows; the tabs follow a moment later, once they are loaded. */
+    var activeSpaceId by mutableStateOf(activeSpaceId)
     var isPeeking by mutableStateOf(false)
-    var isSettingsOpen by mutableStateOf(false)
-        private set
-    var settingsSubPage by mutableStateOf<SettingsSubPage?>(null)
-        private set
-    private var focusedPane: DetailPane? by splitState::focusedPane
-    private var paneUnderWhatsNew by mutableStateOf<DetailPane?>(null)
-    private var hasRestored = false
+    val settingsDialog = DesktopSettingsDialogState()
 
-    private val paneAfterClosing: DetailPane
-        get() = if (isDailyNotesEnabled) DetailPane.Daily(selectedDailyDate) else DetailPane.Empty
+    /** The space the open tabs belong to, or null until the first tabs are loaded. */
+    var spaceIdOfTabs by mutableStateOf<String?>(null)
+        private set
+    val hasLoadedTabs: Boolean get() = spaceIdOfTabs != null
 
-    fun showPane(pane: DetailPane) {
-        focusedPane = pane
+    /** True while the open tabs still belong to the space that was left. */
+    private val isSwitchingSpace: Boolean get() = hasLoadedTabs && spaceIdOfTabs != activeSpaceId
+    private var waitingPane: WaitingPane? = null
+
+    private val tabsState = DesktopTabsState()
+    private var tabUnderWhatsNew: DesktopTab? = null
+
+    val tabs: List<DesktopTab> get() = tabsState.tabs
+    val activeTab: DesktopTab get() = tabsState.activeTab
+    val canReopenClosedTab: Boolean get() = tabsState.canReopenClosedTab
+
+    /** The panes of the tab on screen. */
+    val splitState: DesktopSplitState get() = activeTab.splitState
+
+    /** Goes to the tab that already shows this screen, or opens it in its own tab. */
+    private fun showInOwnTab(pane: DetailPane) {
+        val tabWithPane = tabsState.tabShowing(pane)
+        when {
+            tabWithPane != null -> {
+                tabWithPane.splitState.focusedPane = pane
+                tabsState.activate(tabWithPane)
+            }
+            activeTab.isEmpty -> splitState.focusedPane = pane
+            else -> tabsState.openTab(pane)
+        }
     }
 
+    /** Returns the action that adds a screen beside the open ones, or null when it can't be added. */
     fun openInSplitViewAction(pane: DetailPane, isPartOfSelection: Boolean = false): (() -> Unit)? {
-        if (isPartOfSelection || !splitState.canAddPane(pane)) return null
+        if (isPartOfSelection || isSwitchingSpace || !splitState.canAddPane(pane)) return null
         return {
             if (pane is DetailPane.Daily) selectDailyDate(pane.date)
             splitState.addPane(pane, shouldFocusNewPane = false)
@@ -50,143 +84,254 @@ internal class DesktopNavigationState(
         }
     }
 
-    fun openDaily(date: LocalDate) {
-        selectDailyDate(date)
-        focusedPane = DetailPane.Daily(date)
+    /** Opens a screen in its own tab; while the space is switching, it opens once the tabs of the entered space are loaded. */
+    fun openPane(pane: DetailPane) {
         isPeeking = false
-    }
-
-    fun openNote(noteId: String) {
-        val notePane = DetailPane.Note(noteId)
-        if (splitState.isSplit && splitState.canAddPane(notePane)) splitState.addPane(notePane, shouldFocusNewPane = true)
-        else focusedPane = notePane
-        isPeeking = false
-    }
-
-    fun openSubNote(noteId: String) {
-        splitState.exitSplitAndShow(DetailPane.Note(noteId))
-        isPeeking = false
-    }
-
-    fun closeFocusedPane() {
-        if (splitState.isSplit) splitState.closePane(splitState.focusedIndex)
-        else focusedPane = paneAfterClosing
-    }
-
-    fun closePane(pane: DetailPane) {
-        val paneIndex = splitState.panes.indexOf(pane)
-        when {
-            paneIndex < 0 -> Unit
-            splitState.isSplit -> splitState.closePane(paneIndex)
-            else -> focusedPane = paneAfterClosing
+        if (isSwitchingSpace) {
+            waitingPane = WaitingPane(pane, activeSpaceId)
+        } else {
+            openInLoadedTabs(pane)
         }
     }
+
+    /** Opens a screen as soon as the tabs of this space are loaded, for a space that is about to be entered. */
+    fun openPaneAfterEntering(spaceId: String, pane: DetailPane) {
+        isPeeking = false
+        waitingPane = WaitingPane(pane, spaceId)
+    }
+
+    /** Shows a day in the daily tab. */
+    fun openDaily(date: LocalDate) = openPane(DetailPane.Daily(date))
+
+    /** Shows a note in its own tab. */
+    fun openNote(noteId: String) = openPane(DetailPane.Note(noteId))
+
+    /** Shows a screen in its own tab, and moves the daily page to the day of a daily one. */
+    private fun openInLoadedTabs(pane: DetailPane) {
+        if (pane is DetailPane.Daily) selectDailyDate(pane.date)
+        showInOwnTab(pane)
+    }
+
+    /** Opens the screen that waited for the tabs of this space. */
+    private fun openWaitingPane() {
+        val waiting = waitingPane ?: return
+        if (waiting.spaceId != spaceIdOfTabs) return
+        waitingPane = null
+        openInLoadedTabs(waiting.pane)
+    }
+
+    /** Brings a tab to the screen. */
+    fun selectTab(tab: DesktopTab) = tabsState.activate(tab)
+
+    /** Closes a tab; closing the last one opens today, or an empty tab when daily notes are off. */
+    fun closeTab(tab: DesktopTab) {
+        val isLastTab = tabs.size == 1
+        if (isLastTab && isDailyNotesEnabled) selectDailyDate(today)
+        tabsState.closeTab(tab, paneWhenNoTabIsLeft = startPane())
+    }
+
+    /** Closes every tab except this one, and shows it. */
+    fun closeOtherTabs(tab: DesktopTab) {
+        selectTab(tab)
+        tabs.filter { openTab -> openTab != tab }.forEach(::closeTab)
+    }
+
+    /** Closes every tab, which leaves only today, or an empty tab when daily notes are off. */
+    fun closeAllTabs() {
+        tabs.forEach(::closeTab)
+    }
+
+    /** Closes the tabs before this one, and shows it when the tab on screen was among them. */
+    fun closeTabsToTheLeftOf(tab: DesktopTab) {
+        val tabsToClose = tabs.take(tabs.indexOf(tab))
+        if (activeTab in tabsToClose) selectTab(tab)
+        tabsToClose.forEach(::closeTab)
+    }
+
+    /** Closes the tabs after this one, and shows it when the tab on screen was among them. */
+    fun closeTabsToTheRightOf(tab: DesktopTab) {
+        val tabsToClose = tabs.drop(tabs.indexOf(tab) + 1)
+        if (activeTab in tabsToClose) selectTab(tab)
+        tabsToClose.forEach(::closeTab)
+    }
+
+    /** Opens the last closed tab again, and moves the daily page to the day it showed. */
+    fun reopenClosedTab() {
+        val reopenedTab = tabsState.reopenLastClosedTab() ?: return
+        reopenedTab.splitState.dailyPane?.let { dailyPane -> selectDailyDate(dailyPane.date) }
+        isPeeking = false
+    }
+
+    /** Moves a tab to another place in the tab bar. */
+    fun moveTab(tab: DesktopTab, newIndex: Int) = tabsState.moveTab(tab, newIndex)
+
+    /** Finds where a dragged tab would land in the open page, or null when it can't be added there. */
+    fun splitTargetFor(tab: DesktopTab, cursorInWindow: Offset): SplitDropTarget? {
+        val pane = tab.splitState.focusedPane
+        val canBeAdded = pane != null &&
+            !tab.isEmpty &&
+            !activeTab.isEmpty &&
+            !tab.splitState.isSplit &&
+            splitState.panes.none { openPane -> openPane.isSameScreenAs(pane) }
+        return if (canBeAdded) splitState.dropTargetAt(cursorInWindow) else null
+    }
+
+    /** Finds where the tab held by the mouse would land in the page, or null when none is held over it. */
+    fun dropTargetOf(dragState: DesktopTabDragState): SplitDropTarget? {
+        val draggedTab = dragState.draggedTab
+        if (draggedTab == null || !dragState.isDragging) return null
+        return splitTargetFor(draggedTab, dragState.cursorInWindow)
+    }
+
+    /** Puts a dragged tab into the page on screen, and returns false when it was not dropped there. */
+    fun dropTabIntoPage(tab: DesktopTab, cursorInWindow: Offset): Boolean {
+        val target = splitTargetFor(tab, cursorInWindow) ?: return false
+        return tabsState.moveIntoActiveTab(tab, target)
+    }
+
+    /** Does what a pressed tab shortcut asks for. */
+    fun runTabShortcut(shortcut: TabShortcut) {
+        when (shortcut) {
+            TabShortcut.Close -> closeTab(activeTab)
+            TabShortcut.ReopenClosed -> reopenClosedTab()
+            TabShortcut.ShowNext -> tabsState.activateTabAfter(places = 1)
+            TabShortcut.ShowPrevious -> tabsState.activateTabAfter(places = -1)
+            TabShortcut.ShowLast -> tabsState.activateTabAt(tabs.lastIndex)
+            is TabShortcut.ShowAt -> tabsState.activateTabAt(shortcut.index)
+        }
+    }
+
+    /** Closes this pane in the tab on screen. */
+    fun closePane(pane: DetailPane) = closePaneIn(activeTab, pane)
+
+    /** Closes every pane that matches, in all tabs, and keeps it from being opened again. */
+    fun closePanesWhere(shouldClose: (DetailPane) -> Boolean) {
+        tabs.forEach { tab ->
+            tab.splitState.panes.filter(shouldClose).forEach { pane -> closePaneIn(tab, pane) }
+        }
+        tabsState.forgetClosedPanes(shouldClose)
+    }
+
+    /** Keeps every daily pane on the day the daily page shows. */
+    fun moveDailyPanesTo(date: LocalDate) {
+        tabs.forEach { tab -> tab.splitState.moveDailyPaneTo(date) }
+    }
+
+    /** Closes a pane, and its tab when it was the only pane there. */
+    private fun closePaneIn(tab: DesktopTab, pane: DetailPane) {
+        val paneIndex = tab.splitState.panes.indexOf(pane)
+        when {
+            paneIndex < 0 -> Unit
+            tab.splitState.isSplit -> tab.splitState.closePane(paneIndex)
+            else -> closeTab(tab)
+        }
+    }
+
+    /** The screen of a tab that opens when no other tab is left. */
+    private fun startPane(): DetailPane = if (isDailyNotesEnabled) DetailPane.Daily(today) else DetailPane.Empty
 
     /** Opens the Settings dialog on its home page or on the given sub-page. */
     fun openSettings(subPage: SettingsSubPage? = null) {
-        showSettingsSubPage(subPage)
-        isSettingsOpen = true
+        settingsDialog.open(subPage)
         isPeeking = false
     }
 
-    /** Switches the open Settings dialog to a sub-page, or to its home page when null; Emberr Cloud only exists in debug builds. */
-    fun showSettingsSubPage(subPage: SettingsSubPage?) {
-        val isHiddenCloudPage = subPage == SettingsSubPage.EMBERR_CLOUD && !isDebugBuild
-        settingsSubPage = if (isHiddenCloudPage) null else subPage
-    }
-
-    /** Hides the Settings dialog. */
-    fun closeSettings() {
-        isSettingsOpen = false
-    }
-
-    /** Closes the Settings dialog and shows What's New in place of the focused pane. */
+    /** Closes the Settings dialog and shows What's New in its own tab. */
     fun openWhatsNew() {
-        isSettingsOpen = false
-        if (focusedPane != DetailPane.WhatsNew) {
-            paneUnderWhatsNew = focusedPane
-            focusedPane = DetailPane.WhatsNew
-        }
+        settingsDialog.close()
+        if (splitState.focusedPane == DetailPane.WhatsNew) return
+        tabUnderWhatsNew = activeTab
+        openPane(DetailPane.WhatsNew)
     }
 
+    /** Closes What's New and goes back to the tab it was opened from. */
     fun closeWhatsNew() {
-        val paneToShowAgain = paneUnderWhatsNew
-        paneUnderWhatsNew = null
-        if (paneToShowAgain != null && focusedPane == DetailPane.WhatsNew) focusedPane = paneToShowAgain
-        else closePane(DetailPane.WhatsNew)
+        closePanesWhere { pane -> pane == DetailPane.WhatsNew }
+        tabUnderWhatsNew?.let(tabsState::activate)
+        tabUnderWhatsNew = null
     }
 
-    /** Steps the Settings dialog back to the parent of the open sub-page. */
-    fun goBackFromSettingsSubPage() {
-        val openSubPage = settingsSubPage ?: return
-        settingsSubPage = openSubPage.parentPage
-    }
-
-    /** Escape steps back one Settings sub-page, then closes the Settings dialog. */
-    fun goBackOrCloseSettings() {
-        if (settingsSubPage != null) goBackFromSettingsSubPage() else closeSettings()
-    }
-
+    /** Saves the open tabs for their space, once its tabs are loaded. */
     fun saveOpenedState() {
-        splitState.encodeOpenedState()?.let { openedState -> settingsManager.saveLastOpenedDesktopState(openedState) }
+        val spaceId = spaceIdOfTabs ?: return
+        tabsState.encodeOpenTabs()?.let { openTabs -> settingsManager.saveOpenDesktopTabs(spaceId, openTabs) }
     }
 
-    fun restoreOnce(savedState: String, today: LocalDate, restorablePane: (DetailPane) -> DetailPane) {
-        if (hasRestored) return
-        val savedSplit = decodeSavedSplitLayout(savedState, today)
-        val restorableSplitPanes = savedSplit?.panes.orEmpty().filter { pane -> restorablePane(pane) == pane }
-        if (savedSplit != null && restorableSplitPanes.size >= 2) {
-            splitState.restoreSplit(savedSplit.keepingOnly(restorableSplitPanes))
-        } else {
-            val decoded = when {
-                savedSplit != null -> restorableSplitPanes.firstOrNull() ?: savedSplit.focusedPane
-                savedState.isBlank() -> DetailPane.Daily(today)
-                else -> decodeDetailPane(savedState, today)
-            }
-            focusedPane = restorablePane(decoded)
-        }
-        splitState.panes
-            .filterIsInstance<DetailPane.Daily>()
-            .firstOrNull()
-            ?.let { dailyPane -> selectDailyDate(dailyPane.date) }
-        hasRestored = true
+    /** Shows the first tabs after the app starts, and keeps a screen that was opened while they loaded. */
+    fun showFirstTabs(spaceId: String, savedTabs: SavedTabs) {
+        val paneOpenedWhileLoading = splitState.focusedPane
+        tabsState.restore(savedTabs.orOneTabWith(startPane()))
+        spaceIdOfTabs = spaceId
+        val savedDate = tabs.firstNotNullOfOrNull { tab -> tab.splitState.dailyPane?.date }
+        if (savedDate != null) selectDailyDate(savedDate)
+        paneOpenedWhileLoading?.let(::openInLoadedTabs)
+        openWaitingPane()
+    }
+
+    /** Swaps the open tabs for those of another space; the daily page stays on the day it shows. */
+    fun switchToTabsOf(spaceId: String, savedTabs: SavedTabs, shownDailyDate: LocalDate) {
+        saveOpenedState()
+        tabsState.restore(savedTabs.orOneTabWith(startPane()))
+        spaceIdOfTabs = spaceId
+        moveDailyPanesTo(shownDailyDate)
+        openWaitingPane()
     }
 }
 
+/** Creates the desktop navigation and keeps it in step with the settings, the shown day and Escape. */
 @Composable
 internal fun rememberDesktopNavigationState(
     settingsManager: SettingsManager,
     isDailyNotesEnabled: Boolean,
     selectedDailyDate: LocalDate,
+    today: LocalDate,
+    activeSpaceId: String,
     isSidebarVisible: Boolean,
     onSelectDailyDate: (LocalDate) -> Unit
 ): DesktopNavigationState {
-    val splitState = rememberDesktopSplitState()
     val currentOnSelectDailyDate by rememberUpdatedState(onSelectDailyDate)
-    val navigation = remember(splitState, settingsManager) {
+    val navigation = remember(settingsManager) {
         DesktopNavigationState(
-            splitState = splitState,
             settingsManager = settingsManager,
             selectDailyDate = { date -> currentOnSelectDailyDate(date) },
             isDailyNotesEnabled = isDailyNotesEnabled,
-            selectedDailyDate = selectedDailyDate
+            today = today,
+            activeSpaceId = activeSpaceId
         )
     }
+    // Passes the latest values on, for actions that run between two draws.
     SideEffect {
         navigation.isDailyNotesEnabled = isDailyNotesEnabled
-        navigation.selectedDailyDate = selectedDailyDate
+        navigation.today = today
+        navigation.activeSpaceId = activeSpaceId
     }
 
-    LaunchedEffect(splitState.panes, splitState.focusedIndex) {
+    val openPanes = navigation.tabs.map { tab -> tab.splitState.panes to tab.splitState.focusedIndex }
+    // Saves the tabs whenever one opens, closes, changes or comes to the screen.
+    LaunchedEffect(openPanes, navigation.activeTab, navigation.spaceIdOfTabs) {
         navigation.saveOpenedState()
     }
 
+    // Closes the daily panes when daily notes are turned off.
     LaunchedEffect(isDailyNotesEnabled) {
-        if (isDailyNotesEnabled) return@LaunchedEffect
-        if (splitState.focusedPane is DetailPane.Daily) splitState.focusedPane = DetailPane.Empty
-        splitState.closeUnfocusedPanesWhere { pane -> pane is DetailPane.Daily }
+        if (!isDailyNotesEnabled) navigation.closePanesWhere { pane -> pane is DetailPane.Daily }
     }
 
+    // Moves the daily tab along when the daily page goes to another day, such as at midnight.
+    LaunchedEffect(selectedDailyDate) {
+        navigation.moveDailyPanesTo(selectedDailyDate)
+    }
+
+    // Tells the AI chat which note is on screen, also when a tab with a loaded note comes back.
+    LaunchedEffect(navigation.splitState.focusedPane) {
+        when (val pane = navigation.splitState.focusedPane) {
+            is DetailPane.Note -> AiEventBus.activeNoteId = pane.noteId
+            is DetailPane.Daily -> AiEventBus.activeNoteId = pane.date.toString()
+            else -> Unit
+        }
+    }
+
+    // Hides the peek sidebar once the real one is visible.
     LaunchedEffect(isSidebarVisible) {
         if (isSidebarVisible) navigation.isPeeking = false
     }
@@ -195,8 +340,8 @@ internal fun rememberDesktopNavigationState(
     LaunchedEffect(Unit) {
         DesktopEscapeKeyBus.presses.collect {
             when {
-                navigation.isSettingsOpen -> navigation.goBackOrCloseSettings()
-                splitState.focusedPane == DetailPane.WhatsNew -> navigation.closeWhatsNew()
+                navigation.settingsDialog.isOpen -> navigation.settingsDialog.goBackOrClose()
+                navigation.splitState.focusedPane == DetailPane.WhatsNew -> navigation.closeWhatsNew()
             }
         }
     }

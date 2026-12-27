@@ -1,4 +1,4 @@
-// The desktop canvas controls drawn over the canvas: options and zoom buttons, back button, title, tool cards and toolbar.
+// The desktop canvas controls drawn over the canvas: options and zoom buttons, title, tool cards and toolbar.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -19,15 +18,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.presentation.shared.StickyNoteWindowBus
-import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleButton
-import com.emberr.presentation.shared.components.layout.DesktopSidebarToggleGap
-import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
 import dev.chrisbanes.haze.HazeState
 
 private val TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
 private val TOOL_PANEL_MIN_HEIGHT = 120.dp
+private val TOOL_CARD_TOP_BELOW_TITLE = 76.dp
+private val CONTROLS_SIDE_PADDING = 22.dp
+private val CONTROLS_BOTTOM_PADDING = 20.dp
 
-/** Places the desktop canvas controls on screen: options and zoom buttons, back button, title, tool cards and toolbar. */
+/** Keeps a long title clear of the buttons on the right. */
+private val TITLE_END_PADDING = 82.dp
+
+/** Places the desktop canvas controls on screen: options and zoom buttons, title, tool cards and toolbar. */
 @Composable
 internal fun BoxScope.CanvasDesktopLayer(
     noteId: String,
@@ -35,7 +39,6 @@ internal fun BoxScope.CanvasDesktopLayer(
     hazeState: HazeState,
     isEmbedded: Boolean,
     isStickyNote: Boolean,
-    showBackButton: Boolean,
     isFullScreen: Boolean,
     onToggleFullScreen: (() -> Unit)?,
     onNavigateBack: () -> Unit,
@@ -59,6 +62,8 @@ internal fun BoxScope.CanvasDesktopLayer(
     onToolClick: (CanvasTool) -> Unit,
     toolCards: @Composable (cardModifier: Modifier, areCardsOpen: Boolean) -> Unit
 ) {
+    val isInsideTab = !isEmbedded && !isStickyNote
+    val controlsTopPadding = if (isInsideTab) TabScreenHeaderTopPadding else TopHeaderBarTopPadding
     val areShownControlsVisible = areControlsVisible && !areControlsHidden
 
     AnimatedVisibility(
@@ -67,7 +72,7 @@ internal fun BoxScope.CanvasDesktopLayer(
         exit = fadeOut(),
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .padding(top = 20.dp, end = 22.dp)
+            .padding(top = controlsTopPadding, end = CONTROLS_SIDE_PADDING)
             .then(drawingFadeModifier)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -109,20 +114,6 @@ internal fun BoxScope.CanvasDesktopLayer(
         }
     }
 
-    val isBackButtonVisible = !isEmbedded && !isStickyNote && showBackButton
-    if (isBackButtonVisible) {
-        val onShowSidebar = LocalDesktopSidebarToggle.current
-        Row(
-            modifier = Modifier.align(Alignment.TopStart).padding(top = 20.dp, start = 22.dp),
-            horizontalArrangement = Arrangement.spacedBy(DesktopSidebarToggleGap)
-        ) {
-            if (onShowSidebar != null) {
-                DesktopSidebarToggleButton(onClick = onShowSidebar, hazeState = hazeState)
-            }
-            CanvasBackButton(hazeState = hazeState, onClick = onNavigateBack)
-        }
-    }
-
     if (isEmbedded && !areControlsHidden) {
         val canvasTitle by viewModel.title.collectAsState()
         CanvasTitlePill(
@@ -130,18 +121,17 @@ internal fun BoxScope.CanvasDesktopLayer(
             hazeState = hazeState,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 22.dp, top = 20.dp, end = 82.dp)
+                .padding(start = CONTROLS_SIDE_PADDING, top = controlsTopPadding, end = TITLE_END_PADDING)
                 .then(drawingFadeModifier)
         )
     }
 
-    val hasControlAboveToolCard = isEmbedded || isBackButtonVisible
-    val toolCardTop = if (hasControlAboveToolCard) 76.dp else 20.dp
+    val toolCardTop = if (isEmbedded) TOOL_CARD_TOP_BELOW_TITLE else controlsTopPadding
     val toolCardMaxHeight = (boardHeight - toolCardTop - TOOL_PANEL_BOTTOM_CLEARANCE).coerceAtLeast(TOOL_PANEL_MIN_HEIGHT)
     toolCards(
         Modifier
             .align(Alignment.TopStart)
-            .padding(start = 22.dp, top = toolCardTop)
+            .padding(start = CONTROLS_SIDE_PADDING, top = toolCardTop)
             .heightIn(max = toolCardMaxHeight),
         true
     )
@@ -152,7 +142,7 @@ internal fun BoxScope.CanvasDesktopLayer(
         exit = fadeOut(),
         modifier = Modifier
             .align(Alignment.BottomStart)
-            .padding(start = 22.dp, end = 22.dp, bottom = 20.dp)
+            .padding(start = CONTROLS_SIDE_PADDING, end = CONTROLS_SIDE_PADDING, bottom = CONTROLS_BOTTOM_PADDING)
             .then(drawingFadeModifier)
     ) {
         CanvasToolbar(

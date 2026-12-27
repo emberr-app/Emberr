@@ -22,9 +22,6 @@
     <plurals name="people_selected_count">
         <item quantity="other">%1$d명 선택됨</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="other">%1$d명</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="other">%1$d개</item>
     </plurals>

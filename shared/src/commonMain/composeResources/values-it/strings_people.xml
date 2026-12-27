@@ -23,10 +23,6 @@
         <item quantity="one">%1$d selezionata</item>
         <item quantity="other">%1$d selezionate</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="one">%1$d persona</item>
-        <item quantity="other">%1$d persone</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementi</item>

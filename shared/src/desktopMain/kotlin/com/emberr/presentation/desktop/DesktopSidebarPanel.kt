@@ -116,6 +116,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import com.emberr.presentation.space.SpaceViewModel
 import java.util.UUID
 
+internal val SIDEBAR_BUTTON_ICON_SIZE = 20.dp
 private val SIDEBAR_HORIZONTAL_PADDING = 5.dp
 
 /** The sidebar state that outlives a recomposition: scroll position, open sections and menus, the selection anchor, and the row order held while a name menu is open. */
@@ -231,10 +232,10 @@ internal fun DesktopSidebarPanel(
             mobileMenuAnchor = rememberMobileMenuAnchor(),
             expanded = showSettingsMenu,
             onDismiss = { showSettingsMenu = false },
-            onNavigateToPeople = { showSettingsMenu = false; navigation.showPane(DetailPane.People) },
+            onNavigateToPeople = { showSettingsMenu = false; navigation.openPane(DetailPane.People) },
             onNavigateToSettings = { showSettingsMenu = false; navigation.openSettings() },
-            onNavigateToProperties = { showSettingsMenu = false; navigation.showPane(DetailPane.Properties) },
-            onNavigateToTrash = { showSettingsMenu = false; navigation.showPane(DetailPane.Trash) }
+            onNavigateToProperties = { showSettingsMenu = false; navigation.openPane(DetailPane.Properties) },
+            onNavigateToTrash = { showSettingsMenu = false; navigation.openPane(DetailPane.Trash) }
         )
     }
 
@@ -353,6 +354,7 @@ internal fun DesktopSidebarPanel(
                     icon = remember(sidebarIcon) { sidebarIcon.flippedHorizontally() },
                     contentDescription = stringResource(Res.string.desktop_collapse_sidebar),
                     tint = MaterialTheme.colorScheme.primary,
+                    iconSize = SIDEBAR_BUTTON_ICON_SIZE,
                     tooltip = stringResource(Res.string.desktop_hide_sidebar),
                     onClick = onToggleSidebar
                 )
@@ -389,7 +391,7 @@ internal fun DesktopSidebarPanel(
                             TopBarIconButtonItem(
                                 icon = painterResource(Res.drawable.calendar),
                                 contentDescription = stringResource(Res.string.home_calendar),
-                                onClick = { navigation.showPane(DetailPane.Calendar); navigation.isPeeking = false },
+                                onClick = { navigation.openPane(DetailPane.Calendar) },
                                 tooltip = stringResource(Res.string.home_calendar)
                             ),
                             TopBarIconButtonItem(
@@ -429,8 +431,7 @@ internal fun DesktopSidebarPanel(
                             onOpenPerson(birthdayPersonNoteId)
                         } else {
                             WidgetCalendarItemBus.requestItem(item.id, item.dateString)
-                            navigation.showPane(DetailPane.Calendar)
-                            navigation.isPeeking = false
+                            navigation.openPane(DetailPane.Calendar)
                         }
                     },
                     onPersonClick = onOpenPerson,
@@ -559,7 +560,7 @@ internal fun DesktopSidebarPanel(
                                                 section.label(),
                                                 subtitle,
                                                 isSelected = splitState.isShowing(sectionPane)
-                                            ) { navigation.showPane(sectionPane); navigation.isPeeking = false }
+                                            ) { navigation.openPane(sectionPane) }
                                         }
                                         SidebarGroupSeparator()
                                     }

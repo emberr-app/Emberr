@@ -111,6 +111,7 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.layout.LocalTopHeaderButtonTint
 import com.emberr.presentation.shared.components.visuals.flippedHorizontally
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.TopEdgeBlurHeight
 import com.emberr.presentation.shared.components.layout.TopEdgeGradientHeight
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
@@ -191,10 +192,10 @@ private val CalendarTitleHeight = 52.dp
 private const val SidePanelAnimationMillis = 280
 private val DayCalendarTitleHeight = 72.dp
 
+/** Shows the calendar in the chosen view, with its search, event editor and settings panel. */
 @Composable
 fun CalendarScreen(
     onNavigateBack: () -> Unit = {},
-    showBackButton: Boolean = true,
     onOpenSourceNote: ((CalendarItem) -> Unit)? = null,
     viewModel: CalendarViewModel = koinViewModel()
 ) {
@@ -395,6 +396,7 @@ fun CalendarScreen(
                 ) {
                     EmberrTopHeaderBar(
                         hazeState = internalHazeState,
+                        showsBackgroundOnDesktop = true,
                         topEdgeFadeAlpha = topEdgeFadeAlpha,
                         topEdgeBlurHeight = if (viewMode != CalendarViewMode.MONTH) {
                             previousFrameTopBarHeightDp + timelineHeaderHeightDp + 48.dp
@@ -411,9 +413,10 @@ fun CalendarScreen(
                         } else {
                             null
                         },
-                        contentPadding = topHeaderBarPadding(bottom = 16.dp),
+                        contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding, bottom = 16.dp),
                         verticalAlignment = Alignment.Top,
-                        showBackButton = showBackButton,
+                        showBackButton = !isDesktopPlatform,
+                        reserveBackButtonSpace = false,
                         backTooltip = stringResource(Res.string.common_back),
                         onBackClick = onNavigateBack,
                         centerContent = {
@@ -907,6 +910,7 @@ private fun DesktopCalendarTitleLine(
 
 private fun formatLongDate(date: LocalDate): String = formatDate(date, DateTextStyle.FULL_MONTH_DAY_YEAR)
 
+/** The day names and all-day events above the hours. */
 @Composable
 private fun TimelineHeader(
     dates: List<LocalDate>,

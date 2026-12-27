@@ -56,12 +56,16 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.home.overview.OverviewContentTopPadding
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.input.IconTooltipPosition
 import com.emberr.presentation.shared.components.visuals.customEmberrShadow
 import com.emberr.presentation.shared.components.visuals.emberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
 import com.emberr.presentation.shared.editor.FocusRequest
 import com.emberr.presentation.shared.editor.blockViews.media.BookmarkBlockView
@@ -102,7 +106,7 @@ private val PillSettleAnimationSpec = spring<Float>(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookmarksScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: BookmarksViewModel = koinViewModel()
 ) {
     val isLoading: Boolean by viewModel.isLoading.collectAsState()
@@ -228,7 +232,7 @@ fun BookmarksScreen(
                     .hazeSource(state = hazeState)
                     .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(
-                    top = if (isDesktopPlatform) 80.dp else 110.dp,
+                    top = OverviewContentTopPadding,
                     bottom = 120.dp
                 ),
             ) {
@@ -306,10 +310,12 @@ fun BookmarksScreen(
             EmberrTopHeaderBar(
                 modifier = Modifier.align(Alignment.TopCenter),
                 topEdgeFadeAlpha = if (isAtScrollTop) 0f else 1f,
-                title = stringResource(Res.string.overview_section_bookmarks),
+                title = titleUnlessShownInTab(stringResource(Res.string.overview_section_bookmarks)),
                 titleVisibility = titleCollapseProgress,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
+                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding),
+                showBackButton = !isDesktopPlatform,
                 backTooltip = stringResource(Res.string.common_back),
                 onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                 onBackClick = {
