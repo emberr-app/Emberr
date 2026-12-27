@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="note_tabs_title">열린 노트</string>
+    <string name="note_tabs_title">탭</string>
     <string name="note_tabs_empty">열린 노트가 없어요</string>
     <string name="note_tabs_close_all">모두 닫기</string>
 </resources>
