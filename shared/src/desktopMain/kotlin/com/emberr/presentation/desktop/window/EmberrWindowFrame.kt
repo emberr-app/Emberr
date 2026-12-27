@@ -1,3 +1,4 @@
+// The custom window frame: rounded corners, shadow, resize edges and a title bar that can hide itself.
 package com.emberr.presentation.desktop.window
 
 import androidx.compose.foundation.hoverable
@@ -48,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.onSizeChanged
@@ -91,6 +93,9 @@ import com.emberr.ui.theme.PaperTextureBox
 
 private val CloseHoverColor = Color(0xFFE04B4B)
 private val TitleBarRevealBand = 22.dp
+
+/** The strip at the window's top edge that always shows the title bar; it is as high as the free space above the tabs. */
+private val TopEdgeRevealBand = 8.dp
 private const val TitleBarRevealMillis = 150
 private const val DoubleTapTimeoutMillis = 500L
 private val DoubleTapSlop = 16.dp
@@ -120,6 +125,23 @@ private val WindowFrameSize.resizeBand: Dp
 private val WindowFrameSize.windowButtonSize: Dp
     get() = if (this == WindowFrameSize.Compact) 22.dp else 26.dp
 
+/** Whether the hiding title bar shows: it comes from the top of the window, and stays until the mouse is below it. */
+private fun shouldShowTitleBar(
+    pointerY: Float,
+    isShown: Boolean,
+    isMouseButtonPressed: Boolean,
+    isOverBlockingElement: Boolean,
+    titleBarHeight: Float,
+    revealBand: Float,
+    topEdgeBand: Float
+): Boolean {
+    if (isShown) return pointerY <= titleBarHeight
+    if (isMouseButtonPressed) return false
+    val bandToReach = if (isOverBlockingElement) topEdgeBand else revealBand
+    return pointerY <= bandToReach
+}
+
+/** Draws the custom frame around a window's content, or only the content when the system draws the frame. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun WindowScope.EmberrWindowFrame(
@@ -145,6 +167,7 @@ fun WindowScope.EmberrWindowFrame(
     val shadowStrength = if (isWindowFocused) 1f else EmberrWindowShadow.UnfocusedStrength
     val canResizeNatively = !isMaximized && NativeWindowActions.isAvailable
 
+    // Hides the empty area that shows while the window is resized.
     LaunchedEffect(window) {
         NativeWindowActions.makeUncoveredAreaTransparentWhileResizing(window)
     }
@@ -152,6 +175,7 @@ fun WindowScope.EmberrWindowFrame(
     val invisibleBorderPx = with(LocalDensity.current) {
         if (isMaximized) 0 else frameSize.shadowMargin.roundToPx()
     }
+    // Tells the system how wide the invisible border for the shadow is.
     LaunchedEffect(window, invisibleBorderPx) {
         NativeWindowActions.reportInvisibleBorderWidth(window, invisibleBorderPx)
     }
@@ -161,6 +185,7 @@ fun WindowScope.EmberrWindowFrame(
         NativeWindowActions.isAvailable -> 0.dp
         else -> frameSize.resizeBand
     }
+    // Sets the width of Compose's own resize edges, which are off when the system resizes the window.
     LaunchedEffect(window, builtInResizeBand) {
         (window as? ComposeWindow)?.undecoratedResizerThickness = builtInResizeBand
     }
@@ -170,6 +195,7 @@ fun WindowScope.EmberrWindowFrame(
     var isTitleBarVisible by remember { mutableStateOf(false) }
     val resizeBandPx = with(LocalDensity.current) { frameSize.resizeBand.toPx() }
 
+    // Forgets the hovered edge when the window can't be resized.
     LaunchedEffect(canResizeNatively) {
         if (!canResizeNatively) hoveredResizeEdge = null
     }
@@ -241,6 +267,7 @@ fun WindowScope.EmberrWindowFrame(
 
                 val titleBarHeightPx = with(LocalDensity.current) { frameSize.titleBarHeight.toPx() }
                 val revealBandPx = with(LocalDensity.current) { TitleBarRevealBand.toPx() }
+                val topEdgeBandPx = with(LocalDensity.current) { TopEdgeRevealBand.toPx() }
                 val titleBarRevealBlocker = remember { TitleBarRevealBlocker() }
                 val titleBarAboveDialogs: @Composable () -> Unit = {
                     TitleBarAboveDialog(
@@ -259,10 +286,17 @@ fun WindowScope.EmberrWindowFrame(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .onPointerEvent(PointerEventType.Move, pass = PointerEventPass.Initial) { event ->
-                            val pointerY = event.changes.first().position.y
-                            val revealLimit = if (isTitleBarVisible) titleBarHeightPx else revealBandPx
-                            isTitleBarVisible = pointerY <= revealLimit && !titleBarRevealBlocker.isPointerOverBlockingElement
+                        // Runs after the content's own handlers, so the blocker already knows what the mouse is over.
+                        .onPointerEvent(PointerEventType.Move, pass = PointerEventPass.Main) { event ->
+                            isTitleBarVisible = shouldShowTitleBar(
+                                pointerY = event.changes.first().position.y,
+                                isShown = isTitleBarVisible,
+                                isMouseButtonPressed = event.buttons.isPrimaryPressed,
+                                isOverBlockingElement = titleBarRevealBlocker.isPointerOverBlockingElement,
+                                titleBarHeight = titleBarHeightPx,
+                                revealBand = revealBandPx,
+                                topEdgeBand = topEdgeBandPx
+                            )
                         }
                         .onPointerEvent(PointerEventType.Exit, pass = PointerEventPass.Initial) {
                             isTitleBarVisible = false
@@ -276,7 +310,7 @@ fun WindowScope.EmberrWindowFrame(
                     }
 
                     AnimatedVisibility(
-                        visible = isTitleBarVisible && !titleBarRevealBlocker.isPointerOverBlockingElement,
+                        visible = isTitleBarVisible,
                         modifier = Modifier.align(Alignment.TopCenter),
                         enter = TitleBarEnterTransition,
                         exit = TitleBarExitTransition

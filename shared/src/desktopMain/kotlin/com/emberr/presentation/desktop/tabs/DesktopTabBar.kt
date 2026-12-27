@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.desktop.DesktopNavigationState
 import com.emberr.presentation.desktop.SIDEBAR_BUTTON_ICON_SIZE
-import com.emberr.presentation.desktop.window.keepTitleBarHiddenWhileHovered
+import com.emberr.presentation.desktop.window.showTitleBarOnlyFromTopEdge
 import com.emberr.presentation.shared.components.buttons.PlainIconButton
 import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.visuals.flippedHorizontally
@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val TAB_BAR_HEIGHT = 44.dp
 
-/** Empty space always left after the tabs, where the mouse can still bring down the title bar. */
+/** Empty space always left after the tabs, where the title bar comes down without reaching the very top edge. */
 private val TITLE_BAR_REVEAL_GAP = 56.dp
 
 /** Keeps the sidebar button clear of the window edge that opens the peeking sidebar. */
@@ -65,7 +65,7 @@ private val DRAG_SCROLL_DISTANCE_PER_SECOND = 500.dp
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
 
-/** Shows the open tabs, after a button for the hidden sidebar; the title bar stays away while the mouse is over them. */
+/** Shows the open tabs, after a button for the hidden sidebar; over them, only the top edge of the window brings down the title bar. */
 @Composable
 internal fun DesktopTabBar(
     navigation: DesktopNavigationState,
@@ -87,7 +87,7 @@ internal fun DesktopTabBar(
             availableWidth = maxWidth - sidebarButtonSpace - TAB_CORNER_RADIUS * 2
         )
         Row(
-            modifier = Modifier.fillMaxHeight().keepTitleBarHiddenWhileHovered(),
+            modifier = Modifier.fillMaxHeight().showTitleBarOnlyFromTopEdge(),
             verticalAlignment = Alignment.Bottom
         ) {
             if (!isSidebarVisible) ShowSidebarButton(onClick = onShowSidebar)

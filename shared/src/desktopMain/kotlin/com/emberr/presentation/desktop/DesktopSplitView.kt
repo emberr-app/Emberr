@@ -67,7 +67,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.emberr.presentation.shared.components.input.IconTooltip
-import com.emberr.presentation.desktop.window.keepTitleBarHiddenWhileHovered
+import com.emberr.presentation.desktop.window.showTitleBarOnlyFromTopEdge
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.visuals.emberrBorderWidth
 import com.emberr.presentation.shared.components.visuals.EmberrShadowAmbientColor
@@ -587,7 +587,7 @@ private fun SplitPaneHandle(
     val pillBorderWidth = emberrBorderWidth
     Box(
         modifier = modifier
-            .keepTitleBarHiddenWhileHovered()
+            .showTitleBarOnlyFromTopEdge()
             .size(width = SPLIT_PILL_WIDTH, height = SPLIT_PILL_HEIGHT),
         contentAlignment = Alignment.Center
     ) {
