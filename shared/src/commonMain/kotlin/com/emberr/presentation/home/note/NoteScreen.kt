@@ -261,6 +261,7 @@ fun NoteScreen(
     emptyNotePlaceholder: String = stringResource(Res.string.note_empty_note_placeholder),
     extraBlockSidePadding: Dp = 0.dp,
     preloadedNote: PreloadedNote? = null,
+    onToolbarVisibleChange: (Boolean) -> Unit = {},
     viewModel: NoteEditorViewModel = koinViewModel(key = noteId) { parametersOf(preloadedNote) }
 ) {
 
@@ -308,9 +309,11 @@ fun NoteScreen(
     val allLinkableNotes by viewModel.allLinkableNotes.collectAsState()
     val notesInEverySpace by viewModel.notesInEverySpace.collectAsState()
 
+    // Loads the note
     LaunchedEffect(noteId) { viewModel.loadNote(noteId) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
+    // Loads the note again when the app returns to the screen
     DisposableEffect(lifecycleOwner, noteId) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
@@ -328,6 +331,7 @@ fun NoteScreen(
     val isSelectionPinned = selectedBlocksList.isNotEmpty() && selectedBlocksList.all { it.isPinned }
 
     var showBlockStyleBar by remember { mutableStateOf(false) }
+    // Closes the block style bar when the selection ends
     LaunchedEffect(isSelectionMode) {
         if (!isSelectionMode) showBlockStyleBar = false
     }
@@ -373,6 +377,7 @@ fun NoteScreen(
     var isEditorFocused by remember { mutableStateOf(false) }
     var previousImeBottom by remember { mutableIntStateOf(0) }
 
+    // Returns the toolbar to its main menu shortly after the keyboard closes
     LaunchedEffect(isKeyboardOpen) {
         if (isKeyboardOpen) return@LaunchedEffect
         delay(250.milliseconds)
@@ -381,6 +386,7 @@ fun NoteScreen(
         }
     }
 
+    // Tells from the keyboard height whether the keyboard is opening or closing
     LaunchedEffect(imeBottom) {
         if (imeBottom > 0 && imeBottom >= previousImeBottom) {
             isKeyboardOpen = true
@@ -399,6 +405,12 @@ fun NoteScreen(
 
     SelectionModeObserver(isSelectionMode || GlobalEditorState.isDraggingBlocksOnPhone, onSelectionModeChange)
 
+    // Reports whether the editing toolbar is on screen, and that it is gone when the note closes
+    DisposableEffect(showToolbar) {
+        onToolbarVisibleChange(showToolbar)
+        onDispose { onToolbarVisibleChange(false) }
+    }
+
     KmpBackHandler(enabled = isSelectionMode) {
         viewModel.clearSelection()
     }
@@ -416,10 +428,13 @@ fun NoteScreen(
     val handleSetAlignment: (TextAlignment) -> Unit = { viewModel.setAllBlocksAlignment(it) }
     val handleRemoveIcon: () -> Unit = {
         showOptionsMenu = false
+        // Removes the icon once the phone menu has closed
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.updateIcon(null) }
     }
+    /** Returns an action that closes the menu and then opens the image picker. */
     fun pickImageAfterMenuCloses(onImagePicked: (path: String) -> Unit): () -> Unit = {
         showOptionsMenu = false
+        // Opens the image picker once the menu has closed
         scope.launch {
             delay((if (!isDesktopPlatform) 250L else 100L).milliseconds)
             withContext(Dispatchers.IO) {
@@ -431,6 +446,7 @@ fun NoteScreen(
     val handleUploadIcon = pickImageAfterMenuCloses { path -> viewModel.handleIconImagePicked(path) }
     val handleRemoveCover: () -> Unit = {
         showOptionsMenu = false
+        // Removes the cover once the phone menu has closed
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.removeCoverImage() }
     }
     val handleDuplicate: () -> Unit = {
@@ -461,11 +477,13 @@ fun NoteScreen(
     }
     val handleMoveToTrash: () -> Unit = {
         showOptionsMenu = false
+        // Moves the note to the trash once the phone menu has closed
         scope.launch { if (!isDesktopPlatform) delay(250.milliseconds); viewModel.moveToTrash { onNavigateBack() } }
     }
 
     val handleCopyPlain: () -> Unit = {
         showOptionsMenu = false
+        // Copies the note as plain text
         scope.launch {
             val text = viewModel.generatePlainTextExport()
             clipboardManager.setText(AnnotatedString(text))
@@ -475,6 +493,7 @@ fun NoteScreen(
 
     val handleCopyMarkdown: () -> Unit = {
         showOptionsMenu = false
+        // Copies the note as Markdown
         scope.launch {
             val md = viewModel.generateMarkdownExport()
             clipboardManager.setText(AnnotatedString(md))
@@ -484,6 +503,7 @@ fun NoteScreen(
 
     val handleDownloadMarkdown: () -> Unit = {
         showOptionsMenu = false
+        // Saves the note as a Markdown file
         scope.launch {
             val safeTitle = noteTitle.ifBlank { "Untitled_Note" }.replace(Regex("[^a-zA-Z0-9.-]"), "_")
             onExportMarkdown(viewModel.generateMarkdownFileExport(safeTitle))
@@ -492,6 +512,7 @@ fun NoteScreen(
 
     val handleDownloadPdf: () -> Unit = {
         showOptionsMenu = false
+        // Saves the note as a PDF once the menu has closed
         scope.launch {
             delay(300.milliseconds)
             val safeTitle = noteTitle.ifBlank { "Untitled_Note" }.replace(Regex("[^a-zA-Z0-9.-]"), "_")
@@ -509,6 +530,7 @@ fun NoteScreen(
             editorListState.firstVisibleItemIndex == 0 && editorListState.firstVisibleItemScrollOffset == 0
         }
     }
+    // Measures how far the title is from the top bar while the note is at the top
     LaunchedEffect(isAtScrollTop, titleTopPx, topBarBottomPx) {
         if (isAtScrollTop) {
             baselineDistancePx = titleTopPx - topBarBottomPx
@@ -580,6 +602,7 @@ fun NoteScreen(
         ) {
             if (isLoading) {
                 var isLoadingSlowly by remember { mutableStateOf(false) }
+                // Shows the loading circle only when loading takes a while
                 LaunchedEffect(Unit) {
                     delay(300.milliseconds)
                     isLoadingSlowly = true
@@ -770,11 +793,12 @@ fun NoteScreen(
                     enter = fadeIn(tween(200)),
                     exit = fadeOut(tween(200)),
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .align(if (isDesktopPlatform) Alignment.BottomEnd else Alignment.BottomStart)
                         .imePadding()
                         .then(if (isDesktopPlatform) Modifier else Modifier.navigationBarsPadding())
                         .padding(
                             bottom = if (isDesktopPlatform) {14.dp} else {if (showToolbar) 60.dp else 15.dp},
+                            start = 16.dp,
                             end = 16.dp
                         )
                 ) {

@@ -898,10 +898,17 @@ class CanvasViewModel(
     /** Restarts a short timer and saves all queued changes when it ends, so quick edits are saved together. */
     private fun scheduleSave() {
         saveJob?.cancel()
+        // Waits until the edits stop for a moment, then saves them
         saveJob = viewModelScope.launch {
             delay(SAVE_DELAY_MILLIS)
             saveUnsavedChanges()
         }
+    }
+
+    /** Saves the queued changes without waiting for the timer, and returns once they are written. */
+    suspend fun savePendingChanges() {
+        saveJob?.cancel()
+        saveUnsavedChanges()?.join()
     }
 
     /** Writes all queued changes to the database in the app scope, tracks them until the write finishes, and returns that write, or null when nothing was queued. */

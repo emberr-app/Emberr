@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="note_tabs_title">Открытые заметки</string>
+    <string name="note_tabs_empty">Нет открытых заметок</string>
+    <string name="note_tabs_close_all">Закрыть все</string>
+</resources>

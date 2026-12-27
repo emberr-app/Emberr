@@ -1,7 +1,7 @@
+// The phone's floating bottom bar: the main screens, search, voice tasks and the open notes.
 package com.emberr.presentation
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -15,8 +15,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -76,14 +74,19 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerTickHapticFeedback
 import com.emberr.presentation.navigation.Screen
+import com.emberr.presentation.notetabs.NoteTabsCountIcon
+import com.emberr.presentation.shared.canvas.CanvasToolPill
+import com.emberr.presentation.shared.canvas.CanvasToolPillLook
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.input.IconTooltip
@@ -98,14 +101,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.astroid
 import emberr.shared.generated.resources.daily
 import emberr.shared.generated.resources.house
 import emberr.shared.generated.resources.microphone
 import emberr.shared.generated.resources.search
 import emberr.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
-import emberr.shared.generated.resources.app_shell_ask_ai
+import emberr.shared.generated.resources.note_tabs_title
 import emberr.shared.generated.resources.app_shell_clear_search
 import emberr.shared.generated.resources.app_shell_close_search
 import emberr.shared.generated.resources.app_shell_daily_notes
@@ -123,10 +125,16 @@ internal val COMPACT_BOTTOM_BAR_PILL_HEIGHT = 44.dp
 internal val BOTTOM_BAR_BOTTOM_PADDING = 12.dp
 internal val COMPACT_BOTTOM_BAR_BOTTOM_PADDING = 10.dp
 internal val BOTTOM_BAR_PILL_SHRINK_COMPENSATION = (EXPANDED_BOTTOM_BAR_PILL_HEIGHT - COMPACT_BOTTOM_BAR_PILL_HEIGHT) / 2
-private const val ALWAYS_SHOWN_BOTTOM_BAR_ITEM_COUNT = 2
+private const val ALWAYS_SHOWN_BOTTOM_BAR_ITEM_COUNT = 3
 private const val MAX_BOTTOM_BAR_ITEM_COUNT = 5
 private val BOTTOM_BAR_ITEM_SPACING = 6.dp
+private val BOTTOM_BAR_ITEMS_PADDING = 6.dp
+private val BOTTOM_BAR_SIDE_INSET = 12.dp
+private val COMPACT_BOTTOM_BAR_SIDE_INSET = 24.dp
 private const val TAB_ICON_COLOR_FADE_MILLIS = 250
+internal const val BOTTOM_BAR_MORPH_MILLIS = 350
+private const val MAIN_ITEMS_FADE_SPEED = 2.5f
+private const val CANVAS_TOOLS_FADE_START = 0.4f
 private const val DAILY_TAB_INDEX = 0
 private const val HOME_TAB_INDEX_WITH_DAILY = 1
 private const val PRESSED_TAB_HIGHLIGHT_SCALE = 1.12f
@@ -140,6 +148,7 @@ private val TAB_HIGHLIGHT_RELEASE_SPRING = spring<Float>(dampingRatio = 0.55f, s
 private val TAB_HIGHLIGHT_FOLLOW_FINGER_SPRING = FloatSpringSpec(dampingRatio = 0.85f, stiffness = 500f)
 private val TAB_HIGHLIGHT_SETTLE_SPRING = spring<Float>(dampingRatio = 0.7f, stiffness = 380f)
 
+/** Shows the bottom bar, which turns into the search field while searching and into a round tabs button inside a note, splitting off the tool pill on a canvas. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun EmberrBottomBar(
@@ -150,10 +159,12 @@ fun EmberrBottomBar(
     bottomBarAnimatedVisibilityScope: AnimatedVisibilityScope,
     currentRoute: String?,
     activeTab: String,
+    noteTabCount: Int,
+    onLeaveOpenNotes: () -> Unit,
+    onOpenNoteTabsFromNote: () -> Unit,
+    canvasToolPill: CanvasToolPill?,
     onSearchClick: () -> Unit,
     onMicClick: () -> Unit,
-    onAiIconTap: () -> Unit = {},
-    isAiEnabled: Boolean = true,
     isDailyNotesEnabled: Boolean = true,
     isMicButtonVisible: Boolean = true,
     isListening: Boolean = false,
@@ -163,11 +174,18 @@ fun EmberrBottomBar(
     onSearchQueryChange: (String) -> Unit = {},
     onCloseSearch: () -> Unit = {}
 ) {
-    val defaultContentColor = MaterialTheme.colorScheme.onSurface
+    val isNoteOpen = currentRoute == Screen.Note.route
+    val isSmall = isNoteOpen || (isCompact && !isSearchMode)
+    val noteButtonProgress by animateFloatAsState(
+        targetValue = if (isNoteOpen) 1f else 0f,
+        animationSpec = tween(durationMillis = BOTTOM_BAR_MORPH_MILLIS, easing = FastOutSlowInEasing)
+    )
+    val mainItemsAlpha = (1f - noteButtonProgress * MAIN_ITEMS_FADE_SPEED).coerceAtLeast(0f)
+    val canvasToolsAlpha = ((noteButtonProgress - CANVAS_TOOLS_FADE_START) / (1f - CANVAS_TOOLS_FADE_START)).coerceAtLeast(0f)
 
-    val barAnimationSpec = tween<Dp>(durationMillis = 350, easing = FastOutSlowInEasing)
+    val barAnimationSpec = tween<Dp>(durationMillis = BOTTOM_BAR_MORPH_MILLIS, easing = FastOutSlowInEasing)
     val barSize by animateDpAsState(
-        targetValue = if (isCompact && !isSearchMode) {
+        targetValue = if (isSmall) {
             COMPACT_BOTTOM_BAR_PILL_HEIGHT
         } else {
             EXPANDED_BOTTOM_BAR_PILL_HEIGHT
@@ -175,34 +193,48 @@ fun EmberrBottomBar(
         animationSpec = barAnimationSpec
     )
     val bottomGap by animateDpAsState(
-        targetValue = if (isCompact && !isSearchMode) COMPACT_BOTTOM_BAR_BOTTOM_PADDING else BOTTOM_BAR_BOTTOM_PADDING,
+        targetValue = if (isSmall) COMPACT_BOTTOM_BAR_BOTTOM_PADDING else BOTTOM_BAR_BOTTOM_PADDING,
         animationSpec = barAnimationSpec
     )
     val topGap = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING - barSize - bottomGap
     val horizontalInset by animateDpAsState(
         targetValue = when {
-            isSearchMode -> 0.dp
-            isCompact -> 24.dp
-            else -> 12.dp
+            isSearchMode || isNoteOpen -> 0.dp
+            isCompact -> COMPACT_BOTTOM_BAR_SIDE_INSET
+            else -> BOTTOM_BAR_SIDE_INSET
         },
         animationSpec = barAnimationSpec
     )
-    val navItemHeight = barSize - 12.dp
+    val navItemHeight = barSize - BOTTOM_BAR_ITEMS_PADDING * 2
 
-    val optionalItemsShown = listOf(isDailyNotesEnabled, isAiEnabled, !isDesktopPlatform && isMicButtonVisible).count { isShown -> isShown }
+    val optionalItemsShown = listOf(isDailyNotesEnabled, !isDesktopPlatform && isMicButtonVisible).count { isShown -> isShown }
     val shownItemCount = ALWAYS_SHOWN_BOTTOM_BAR_ITEM_COUNT + optionalItemsShown
     val barWidthFraction by animateFloatAsState(
         targetValue = if (isSearchMode) 1f else shownItemCount.toFloat() / MAX_BOTTOM_BAR_ITEM_COUNT,
-        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing)
+        animationSpec = tween(durationMillis = BOTTOM_BAR_MORPH_MILLIS, easing = FastOutSlowInEasing)
     )
 
+    val isNoteTabsScreenOpen = currentRoute == Screen.NoteTabs.route
     val selectedTab = if (currentRoute == Screen.Daily.route || currentRoute == Screen.Home.route) currentRoute else activeTab
     val homeTabIndex = if (isDailyNotesEnabled) HOME_TAB_INDEX_WITH_DAILY else 0
-    val selectedTabIndex = if (selectedTab == Screen.Home.route) homeTabIndex else DAILY_TAB_INDEX
+    val noteTabsIndex = shownItemCount - 1
+    val selectedTabIndex = when {
+        isNoteTabsScreenOpen -> noteTabsIndex
+        selectedTab == Screen.Home.route -> homeTabIndex
+        else -> DAILY_TAB_INDEX
+    }
     val tabHighlight = rememberTabHighlightMotion(selectedTabIndex)
     val highlightedTabIndex by remember { derivedStateOf { tabHighlight.position.value.roundToInt() } }
 
+    /** Closes the note behind the open notes screen, so switching to Daily or Home can't bring it back. */
+    fun leaveNoteBehindOpenNotes() {
+        val isNoteBehind = navController.previousBackStackEntry?.destination?.route == Screen.Note.route
+        if (navController.currentDestination?.route == Screen.NoteTabs.route && isNoteBehind) onLeaveOpenNotes()
+    }
+
+    /** Switches to the daily page. */
     fun openDaily() {
+        leaveNoteBehindOpenNotes()
         if (navController.currentDestination?.route != Screen.Daily.route) navController.navigate(Screen.Daily.createRoute()) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -210,7 +242,9 @@ fun EmberrBottomBar(
         }
     }
 
+    /** Switches to Home. */
     fun openHome() {
+        leaveNoteBehindOpenNotes()
         if (navController.currentDestination?.route != Screen.Home.route) navController.navigate(Screen.Home.route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -218,23 +252,36 @@ fun EmberrBottomBar(
         }
     }
 
+    /** Opens the open notes screen, always from the top of its list. */
+    fun openNoteTabs() {
+        val openRoute = navController.currentDestination?.route
+        if (openRoute == Screen.NoteTabs.route) return
+        if (openRoute == Screen.Note.route) {
+            onOpenNoteTabsFromNote()
+            return
+        }
+        navController.navigate(Screen.NoteTabs.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+        }
+    }
+
+    /** Returns the place of the open tab, counting Daily and Home only. */
     fun currentTabIndex(): Int =
         if (navController.currentDestination?.route == Screen.Home.route) HOME_TAB_INDEX_WITH_DAILY else DAILY_TAB_INDEX
 
+    /** Opens the tab the dragged highlight was dropped on, with a light vibration. */
     fun openTabWhereHighlightLanded(landingTabIndex: Int) {
         if (landingTabIndex == currentTabIndex()) return
         triggerTickHapticFeedback()
         if (landingTabIndex == HOME_TAB_INDEX_WITH_DAILY) openHome() else openDaily()
     }
 
-    // The bar only rides the keyboard while searching, and keeps riding it on the way out, so
-    // closing search lets it sink back down with the keyboard instead of snapping to the bottom
-    // while the keyboard is still on screen. snapshotFlow watches the inset without pulling the
-    // per-frame keyboard animation into composition.
     val density = LocalDensity.current
     val keyboardInsets = WindowInsets.ime
     val navigationBarInsets = WindowInsets.navigationBars
     var isFollowingKeyboard by remember { mutableStateOf(false) }
+    // Lifts the bar with the keyboard while searching, until the keyboard has fully closed
     LaunchedEffect(isSearchMode) {
         if (isSearchMode) {
             isFollowingKeyboard = true
@@ -247,8 +294,7 @@ fun EmberrBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            // offset, not imePadding: this must move the bar without changing its measured
-            // height, which the screens behind it use as their bottom content padding.
+            // Moves the bar without changing its height, which the screens behind it use as bottom padding
             .offset {
                 val keyboardLift = keyboardInsets.getBottom(this) - navigationBarInsets.getBottom(this)
                 IntOffset(0, if (isFollowingKeyboard) -keyboardLift.coerceAtLeast(0) else 0)
@@ -262,164 +308,118 @@ fun EmberrBottomBar(
             ),
         contentAlignment = Alignment.BottomCenter
     ) {
-        AnimatedVisibility(
-            visible = currentRoute != Screen.Note.route,
-            enter = slideInVertically(
-                initialOffsetY = { it },
-                animationSpec = tween(300, easing = FastOutSlowInEasing)
-            ) + fadeIn(tween(300)),
-            exit = slideOutVertically(
-                targetOffsetY = { it },
-                animationSpec = tween(300, easing = FastOutSlowInEasing)
-            ) + fadeOut(tween(300)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            val isMorphing = bottomBarAnimatedVisibilityScope.transition.isRunning
-            val shadowElevation by animateDpAsState(
-                targetValue = if (isMorphing) EmberrShadowElevation.None else EmberrShadowElevation.Standard,
-                animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing)
+        val isMorphing = bottomBarAnimatedVisibilityScope.transition.isRunning
+        val shadowElevation by animateDpAsState(
+            targetValue = if (isMorphing) EmberrShadowElevation.None else EmberrShadowElevation.Standard,
+            animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing)
+        )
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            canvasToolPill?.invoke(
+                CanvasToolPillLook(
+                    hazeState = hazeState,
+                    pillModifier = Modifier
+                        .moveFromFullBarToLeft(horizontalInset, barWidthFraction, noteButtonProgress)
+                        .height(barSize),
+                    toolsModifier = Modifier
+                        .narrowFromFullBar(horizontalInset, barWidthFraction, noteButtonProgress)
+                        .alpha(canvasToolsAlpha)
+                )
             )
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Surface(
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    modifier = Modifier
-                        .padding(horizontal = horizontalInset)
-                        .fillMaxWidth(barWidthFraction)
-                        .height(barSize)
-                        .then(
-                            with(sharedTransitionScope) {
-                                Modifier.sharedBounds(
-                                    sharedContentState = rememberSharedContentState(key = "bottomBarPill"),
-                                    animatedVisibilityScope = bottomBarAnimatedVisibilityScope,
-                                    boundsTransform = { _, _ -> tween(durationMillis = 300, easing = FastOutSlowInEasing) }
-                                )
+            Surface(
+                shape = CircleShape,
+                color = Color.Transparent,
+                modifier = Modifier
+                    .padding(horizontal = horizontalInset)
+                    .shrinkIntoNoteButton(barWidthFraction, noteButtonProgress)
+                    .height(barSize)
+                    .then(
+                        with(sharedTransitionScope) {
+                            Modifier.sharedBounds(
+                                sharedContentState = rememberSharedContentState(key = "bottomBarPill"),
+                                animatedVisibilityScope = bottomBarAnimatedVisibilityScope,
+                                boundsTransform = { _, _ -> tween(durationMillis = 300, easing = FastOutSlowInEasing) }
+                            )
+                        }
+                    )
+                    .stillPaperGrain(CircleShape, holdsStill = true)
+                    .emberrBorder(CircleShape)
+                    .customEmberrShadow(CircleShape, elevation = shadowElevation)
+                    .clip(CircleShape)
+                    .emberrBlur(hazeState, EmberrBlur.Regular)
+            ) {
+                AnimatedContent(
+                    targetState = isSearchMode,
+                    transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+                    modifier = with(sharedTransitionScope) {
+                        Modifier
+                            .fillMaxSize()
+                            .padding(BOTTOM_BAR_ITEMS_PADDING)
+                            .skipToLookaheadSize()
+                    },
+                    label = "bottom_bar_search_morph"
+                ) { showSearchField ->
+                    if (showSearchField) {
+                        BottomBarSearchField(
+                            query = searchQuery,
+                            onQueryChange = onSearchQueryChange,
+                            onCloseClick = {
+                                if (searchQuery.isEmpty()) onCloseSearch() else onSearchQueryChange("")
                             }
                         )
-                        .stillPaperGrain(CircleShape, holdsStill = true)
-                        .emberrBorder(CircleShape)
-                        .customEmberrShadow(CircleShape, elevation = shadowElevation)
-                        .clip(CircleShape)
-                        .emberrBlur(hazeState, EmberrBlur.Regular)
-                ) {
-                    AnimatedContent(
-                        targetState = isSearchMode,
-                        transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
-                        modifier = with(sharedTransitionScope) {
-                            Modifier
+                    } else {
+                        Box(
+                            modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 6.dp, vertical = 6.dp)
-                                .skipToLookaheadSize()
-                        },
-                        label = "bottom_bar_search_morph"
-                    ) { showSearchField ->
-                        if (showSearchField) {
-                            BottomBarSearchField(
-                                query = searchQuery,
-                                onQueryChange = onSearchQueryChange,
-                                onCloseClick = {
-                                    if (searchQuery.isEmpty()) onCloseSearch() else onSearchQueryChange("")
-                                }
-                            )
-                        } else {
+                                .then(
+                                    if (isDailyNotesEnabled && !isNoteTabsScreenOpen && !isNoteOpen) {
+                                        Modifier.dragsTabHighlight(
+                                            motion = tabHighlight,
+                                            tabCount = shownItemCount,
+                                            currentTabIndex = { currentTabIndex() },
+                                            onLand = { landingTabIndex -> openTabWhereHighlightLanded(landingTabIndex) }
+                                        )
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .then(
-                                        if (isDailyNotesEnabled) {
-                                            Modifier.dragsTabHighlight(
-                                                motion = tabHighlight,
-                                                tabCount = shownItemCount,
-                                                currentTabIndex = { currentTabIndex() },
-                                                onLand = { landingTabIndex -> openTabWhereHighlightLanded(landingTabIndex) }
-                                            )
-                                        } else {
-                                            Modifier
-                                        }
-                                    ),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .placeOverTab(
-                                            tabIndex = { tabHighlight.position.value },
-                                            tabCount = shownItemCount,
-                                            tabSpacing = BOTTOM_BAR_ITEM_SPACING
-                                        )
-                                        .height(navItemHeight)
-                                        .graphicsLayer {
-                                            val speed = abs(tabHighlight.tabsPerSecond)
-                                            val pressScale = tabHighlight.pressScale.value
-                                            scaleX = pressScale * (1f + (speed * TAB_HIGHLIGHT_WIDEN_PER_TAB_PER_SECOND).coerceAtMost(MAX_TAB_HIGHLIGHT_WIDEN))
-                                            scaleY = pressScale * (1f + (speed * TAB_HIGHLIGHT_SWELL_PER_TAB_PER_SECOND).coerceAtMost(MAX_TAB_HIGHLIGHT_SWELL))
-                                        }
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surface)
-                                )
-                                Row(
-                                    modifier = Modifier.fillMaxSize(),
-                                    horizontalArrangement = Arrangement.spacedBy(BOTTOM_BAR_ITEM_SPACING, Alignment.CenterHorizontally),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    if (isDailyNotesEnabled) {
-                                        BottomNavItem(
-                                            icon = painterResource(Res.drawable.daily),
-                                            tooltip = stringResource(Res.string.app_shell_daily_notes),
-                                            isSelected = highlightedTabIndex == DAILY_TAB_INDEX,
-                                            modifier = Modifier.weight(1f).height(navItemHeight),
-                                            onClick = { openDaily() }
-                                        )
-                                    }
-                                    BottomNavItem(
-                                        icon = painterResource(Res.drawable.house),
-                                        tooltip = stringResource(Res.string.app_shell_home),
-                                        isSelected = highlightedTabIndex == homeTabIndex,
-                                        modifier = Modifier.weight(1f).height(navItemHeight),
-                                        onClick = { openHome() }
+                                    .placeOverTab(
+                                        tabIndex = { tabHighlight.position.value },
+                                        tabCount = shownItemCount,
+                                        tabSpacing = BOTTOM_BAR_ITEM_SPACING
                                     )
-                                    if (isAiEnabled) {
-                                        BottomNavItem(
-                                            icon = painterResource(Res.drawable.astroid),
-                                            tooltip = stringResource(Res.string.app_shell_ask_ai),
-                                            isSelected = false,
-                                            modifier = Modifier.weight(1f).height(navItemHeight),
-                                            iconModifier = with(sharedTransitionScope) {
-                                                Modifier.sharedElement(
-                                                    sharedContentState = rememberSharedContentState(key = "aiIcon"),
-                                                    animatedVisibilityScope = bottomBarAnimatedVisibilityScope,
-                                                    boundsTransform = { _, _ -> tween(durationMillis = 300, easing = FastOutSlowInEasing) }
-                                                )
-                                            },
-                                            onClick = onAiIconTap
-                                        )
+                                    .height(navItemHeight)
+                                    .graphicsLayer {
+                                        val speed = abs(tabHighlight.tabsPerSecond)
+                                        val pressScale = tabHighlight.pressScale.value
+                                        scaleX = pressScale * (1f + (speed * TAB_HIGHLIGHT_WIDEN_PER_TAB_PER_SECOND).coerceAtMost(MAX_TAB_HIGHLIGHT_WIDEN))
+                                        scaleY = pressScale * (1f + (speed * TAB_HIGHLIGHT_SWELL_PER_TAB_PER_SECOND).coerceAtMost(MAX_TAB_HIGHLIGHT_SWELL))
                                     }
-                                    BottomNavItem(
-                                        icon = painterResource(Res.drawable.search),
-                                        tooltip = stringResource(Res.string.app_shell_search),
-                                        isSelected = false,
-                                        modifier = Modifier.weight(1f).height(navItemHeight),
-                                        onClick = onSearchClick
-                                    )
-                                    if (!isDesktopPlatform && isMicButtonVisible) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = if (isListening) defaultContentColor else Color.Transparent,
-                                            contentColor = if (isListening) MaterialTheme.colorScheme.background else defaultContentColor.copy(alpha = 0.6f),
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(navItemHeight)
-                                                .clip(CircleShape)
-                                                .clickable { onMicClick() }
-                                        ) {
-                                            IconTooltip(text = stringResource(Res.string.app_shell_voice_task), position = IconTooltipPosition.Above) {
-                                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                                    Icon(painterResource(Res.drawable.microphone), stringResource(Res.string.app_shell_mic), modifier = Modifier.size(20.dp))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                                    .alpha(mainItemsAlpha)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surface)
+                            )
+                            BottomBarItems(
+                                itemHeight = navItemHeight,
+                                mainItemsAlpha = mainItemsAlpha,
+                                noteButtonProgress = noteButtonProgress,
+                                highlightedTabIndex = highlightedTabIndex,
+                                homeTabIndex = homeTabIndex,
+                                noteTabsIndex = noteTabsIndex,
+                                noteTabCount = noteTabCount,
+                                isNoteOpen = isNoteOpen,
+                                isDailyNotesEnabled = isDailyNotesEnabled,
+                                isMicButtonVisible = isMicButtonVisible,
+                                isListening = isListening,
+                                onOpenDaily = { openDaily() },
+                                onOpenHome = { openHome() },
+                                onSearchClick = onSearchClick,
+                                onMicClick = onMicClick,
+                                onOpenNoteTabs = { openNoteTabs() }
+                            )
                         }
                     }
                 }
@@ -428,6 +428,90 @@ fun EmberrBottomBar(
     }
 }
 
+/** Shows the buttons in the bar; inside a note only the open notes button stays, and the others shrink away. */
+@Composable
+private fun BottomBarItems(
+    itemHeight: Dp,
+    mainItemsAlpha: Float,
+    noteButtonProgress: Float,
+    highlightedTabIndex: Int,
+    homeTabIndex: Int,
+    noteTabsIndex: Int,
+    noteTabCount: Int,
+    isNoteOpen: Boolean,
+    isDailyNotesEnabled: Boolean,
+    isMicButtonVisible: Boolean,
+    isListening: Boolean,
+    onOpenDaily: () -> Unit,
+    onOpenHome: () -> Unit,
+    onSearchClick: () -> Unit,
+    onMicClick: () -> Unit,
+    onOpenNoteTabs: () -> Unit
+) {
+    val defaultContentColor = MaterialTheme.colorScheme.onSurface
+
+    Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(BOTTOM_BAR_ITEM_SPACING * (1f - noteButtonProgress), Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (noteButtonProgress < 1f) {
+            val mainItemModifier = Modifier
+                .weight(1f - noteButtonProgress)
+                .height(itemHeight)
+                .alpha(mainItemsAlpha)
+            if (isDailyNotesEnabled) {
+                BottomNavItem(
+                    icon = painterResource(Res.drawable.daily),
+                    tooltip = stringResource(Res.string.app_shell_daily_notes),
+                    isSelected = highlightedTabIndex == DAILY_TAB_INDEX,
+                    modifier = mainItemModifier,
+                    onClick = onOpenDaily
+                )
+            }
+            BottomNavItem(
+                icon = painterResource(Res.drawable.house),
+                tooltip = stringResource(Res.string.app_shell_home),
+                isSelected = highlightedTabIndex == homeTabIndex,
+                modifier = mainItemModifier,
+                onClick = onOpenHome
+            )
+            BottomNavItem(
+                icon = painterResource(Res.drawable.search),
+                tooltip = stringResource(Res.string.app_shell_search),
+                isSelected = false,
+                modifier = mainItemModifier,
+                onClick = onSearchClick
+            )
+            if (!isDesktopPlatform && isMicButtonVisible) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isListening) defaultContentColor else Color.Transparent,
+                    contentColor = if (isListening) MaterialTheme.colorScheme.background else defaultContentColor.copy(alpha = 0.6f),
+                    modifier = mainItemModifier
+                        .clip(CircleShape)
+                        .clickable { onMicClick() }
+                ) {
+                    IconTooltip(text = stringResource(Res.string.app_shell_voice_task), position = IconTooltipPosition.Above) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(painterResource(Res.drawable.microphone), stringResource(Res.string.app_shell_mic), modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            }
+        }
+        BottomNavItem(
+            tooltip = stringResource(Res.string.note_tabs_title),
+            isSelected = isNoteOpen || highlightedTabIndex == noteTabsIndex,
+            modifier = Modifier.weight(1f).height(itemHeight),
+            onClick = onOpenNoteTabs
+        ) { tint ->
+            NoteTabsCountIcon(count = noteTabCount, tint = tint)
+        }
+    }
+}
+
+/** Shows the search field that takes the place of the bar's buttons, and opens the keyboard. */
 @Composable
 internal fun BottomBarSearchField(
     query: String,
@@ -439,8 +523,7 @@ internal fun BottomBarSearchField(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Runs once when the field enters the composition, which is exactly when search mode opens -
-    // asking for focus here is what raises the keyboard, and the keyboard inset then lifts the bar.
+    // Puts the cursor in the field and opens the keyboard when search opens
     LaunchedEffect(Unit) {
         runCatching { focusRequester.requestFocus() }
         keyboardController?.show()
@@ -498,14 +581,28 @@ internal fun BottomBarSearchField(
     }
 }
 
+/** Shows one bottom bar button with an icon. */
 @Composable
 private fun BottomNavItem(
     icon: Painter,
     tooltip: String,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
-    iconModifier: Modifier = Modifier,
     onClick: () -> Unit
+) {
+    BottomNavItem(tooltip = tooltip, isSelected = isSelected, modifier = modifier, onClick = onClick) { tint ->
+        Icon(icon, contentDescription = tooltip, tint = tint, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Shows one bottom bar button; its content is drawn in the given color, stronger while selected. */
+@Composable
+private fun BottomNavItem(
+    tooltip: String,
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    content: @Composable (tint: Color) -> Unit
 ) {
     val iconColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(0.6f),
@@ -525,12 +622,51 @@ private fun BottomNavItem(
     ) {
         IconTooltip(text = tooltip.takeIf { showsTooltip }, position = IconTooltipPosition.Above) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Icon(icon, contentDescription = tooltip, tint = iconColor, modifier = Modifier.size(20.dp).then(iconModifier))
+                content(iconColor)
             }
         }
     }
 }
 
+/** Returns how wide the full bar is in the given space. */
+private fun Density.fullBarWidth(availableWidth: Int, horizontalInset: Dp, barWidthFraction: Float): Int =
+    ((availableWidth - horizontalInset.roundToPx() * 2) * barWidthFraction).roundToInt()
+
+/** Places the canvas tool pill: at the full bar's left edge at first, at the screen's left side inside a canvas. */
+private fun Modifier.moveFromFullBarToLeft(horizontalInset: Dp, barWidthFraction: Float, noteButtonProgress: Float): Modifier =
+    this.layout { measurable, constraints ->
+        val availableWidth = constraints.maxWidth
+        val placeable = measurable.measure(constraints.copy(minWidth = 0))
+        val fullBarLeft = (availableWidth - fullBarWidth(availableWidth, horizontalInset, barWidthFraction)) / 2
+        layout(availableWidth, placeable.height) {
+            placeable.place(lerp(fullBarLeft, 0, noteButtonProgress), 0)
+        }
+    }
+
+/** Sets the canvas tool pill's width: as wide as the full bar at first, just wide enough for its tools inside a canvas. */
+private fun Modifier.narrowFromFullBar(horizontalInset: Dp, barWidthFraction: Float, noteButtonProgress: Float): Modifier =
+    this.layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minWidth = 0))
+        val widthAsFullBar = fullBarWidth(constraints.maxWidth, horizontalInset, barWidthFraction)
+        layout(lerp(widthAsFullBar, placeable.width, noteButtonProgress), placeable.height) {
+            placeable.place(0, 0)
+        }
+    }
+
+/** Sets the bar's width and place: centered while it is the full bar, a circle at the right edge inside a note. */
+private fun Modifier.shrinkIntoNoteButton(barWidthFraction: Float, noteButtonProgress: Float): Modifier =
+    this.layout { measurable, constraints ->
+        val availableWidth = constraints.maxWidth
+        val fullBarWidth = (availableWidth * barWidthFraction).roundToInt()
+        val width = lerp(fullBarWidth, COMPACT_BOTTOM_BAR_PILL_HEIGHT.roundToPx(), noteButtonProgress)
+        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        val centeredLeft = (availableWidth - width) / 2
+        layout(availableWidth, placeable.height) {
+            placeable.place(lerp(centeredLeft, availableWidth - width, noteButtonProgress), 0)
+        }
+    }
+
+/** Makes the highlight as wide as one tab and places it over the given position, which can be between two tabs. */
 private fun Modifier.placeOverTab(tabIndex: () -> Float, tabCount: Int, tabSpacing: Dp): Modifier = this.layout { measurable, constraints ->
     val spacingPx = tabSpacing.roundToPx()
     val tabWidth = ((constraints.maxWidth - spacingPx * (tabCount - 1)) / tabCount).coerceAtLeast(0)
@@ -540,12 +676,14 @@ private fun Modifier.placeOverTab(tabIndex: () -> Float, tabCount: Int, tabSpaci
     }
 }
 
+/** Moves the highlight behind the selected tab: sliding, following a finger and growing while pressed. */
 private class TabHighlightMotion(initialTabIndex: Int, private val coroutineScope: CoroutineScope) {
     val position = Animatable(initialTabIndex.toFloat())
     val pressScale = Animatable(1f)
     var tabsPerSecond by mutableFloatStateOf(0f)
         private set
 
+    /** Slides the highlight to a tab, continuing at its current speed. */
     suspend fun slideTo(tabIndex: Int) {
         position.animateTo(tabIndex.toFloat(), TAB_HIGHLIGHT_SETTLE_SPRING, initialVelocity = tabsPerSecond) {
             tabsPerSecond = velocity
@@ -553,45 +691,57 @@ private class TabHighlightMotion(initialTabIndex: Int, private val coroutineScop
         tabsPerSecond = 0f
     }
 
+    /** Starts sliding to a tab without waiting for it to arrive. */
     fun startSlidingTo(tabIndex: Int) {
+        // Slides in the background, so the finger gesture can end right away
         coroutineScope.launch { slideTo(tabIndex) }
     }
 
-    fun startFollowingFinger(fingerPosition: () -> Float): Job = coroutineScope.launch {
-        var previousFrameNanos = withFrameNanos { frameNanos -> frameNanos }
-        while (true) {
-            val frameNanos = withFrameNanos { frameNanos -> frameNanos }
-            val elapsedNanos = frameNanos - previousFrameNanos
-            previousFrameNanos = frameNanos
-            val currentPosition = position.value
-            val targetPosition = fingerPosition()
-            val startVelocity = tabsPerSecond
-            tabsPerSecond = TAB_HIGHLIGHT_FOLLOW_FINGER_SPRING.getVelocityFromNanos(elapsedNanos, currentPosition, targetPosition, startVelocity)
-            position.snapTo(
-                TAB_HIGHLIGHT_FOLLOW_FINGER_SPRING.getValueFromNanos(elapsedNanos, currentPosition, targetPosition, startVelocity)
-            )
+    /** Moves the highlight after the finger, frame by frame, until the returned job is cancelled. */
+    fun startFollowingFinger(fingerPosition: () -> Float): Job =
+        // Moves the highlight a little closer to the finger on every frame
+        coroutineScope.launch {
+            var previousFrameNanos = withFrameNanos { frameNanos -> frameNanos }
+            while (true) {
+                val frameNanos = withFrameNanos { frameNanos -> frameNanos }
+                val elapsedNanos = frameNanos - previousFrameNanos
+                previousFrameNanos = frameNanos
+                val currentPosition = position.value
+                val targetPosition = fingerPosition()
+                val startVelocity = tabsPerSecond
+                tabsPerSecond = TAB_HIGHLIGHT_FOLLOW_FINGER_SPRING.getVelocityFromNanos(elapsedNanos, currentPosition, targetPosition, startVelocity)
+                position.snapTo(
+                    TAB_HIGHLIGHT_FOLLOW_FINGER_SPRING.getValueFromNanos(elapsedNanos, currentPosition, targetPosition, startVelocity)
+                )
+            }
         }
-    }
 
+    /** Grows the highlight while it is pressed. */
     fun lift() {
+        // Grows with a small bounce
         coroutineScope.launch { pressScale.animateTo(PRESSED_TAB_HIGHLIGHT_SCALE, TAB_HIGHLIGHT_PRESS_SPRING) }
     }
 
+    /** Brings the highlight back to its normal size. */
     fun lower() {
+        // Shrinks back with a small bounce
         coroutineScope.launch { pressScale.animateTo(1f, TAB_HIGHLIGHT_RELEASE_SPRING) }
     }
 }
 
+/** Keeps the highlight's motion, and slides it whenever another tab is selected. */
 @Composable
 private fun rememberTabHighlightMotion(selectedTabIndex: Int): TabHighlightMotion {
     val coroutineScope = rememberCoroutineScope()
     val motion = remember { TabHighlightMotion(selectedTabIndex, coroutineScope) }
+    // Slides the highlight to the selected tab
     LaunchedEffect(selectedTabIndex) {
         motion.slideTo(selectedTabIndex)
     }
     return motion
 }
 
+/** Lets a finger drag the highlight between Daily and Home, and reports the tab it is dropped on. */
 private fun Modifier.dragsTabHighlight(
     motion: TabHighlightMotion,
     tabCount: Int,
@@ -611,6 +761,7 @@ private fun Modifier.dragsTabHighlight(
         val followFingerJob = motion.startFollowingFinger { fingerPosition }
         var hasLanded = false
         try {
+            /** Moves the finger position by a distance on screen, without leaving the two tabs. */
             fun moveFingerBy(distancePx: Float) {
                 fingerPosition = (fingerPosition + distancePx / tabStepPx)
                     .coerceIn(DAILY_TAB_INDEX.toFloat(), HOME_TAB_INDEX_WITH_DAILY.toFloat())

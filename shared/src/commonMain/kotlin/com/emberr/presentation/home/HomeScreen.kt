@@ -1333,7 +1333,7 @@ fun BreadcrumbTrail(selectedFolderId: String?, breadcrumbs: List<FolderEntity>, 
 
 /** Gives a note card's preview text: its snippet with mentions as bold "@Title", or a placeholder when it is empty. */
 @Composable
-private fun noteCardSnippet(
+internal fun noteCardSnippet(
     note: NoteMetadataEntity,
     isCanvas: Boolean,
     currentNoteTitleOf: (noteId: String) -> String?
