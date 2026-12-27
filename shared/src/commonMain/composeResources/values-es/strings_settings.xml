@@ -67,6 +67,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_top_bar_fade">Difuminado de la barra superior</string>
     <string name="settings_top_bar_fade_subtitle">Elige cómo se difumina el contenido detrás de la barra superior al desplazarte.</string>
+    <string name="settings_top_bar_fade_footnote">Difuminado de la barra superior se usa en Calendario, Bandeja de entrada, Cronología, el chat con IA y Ajustes.</string>
     <string name="settings_top_bar_fade_progressive">Progresivo</string>
     <string name="settings_top_bar_fade_blur">Desenfoque</string>
     <string name="settings_top_bar_fade_color">Color</string>

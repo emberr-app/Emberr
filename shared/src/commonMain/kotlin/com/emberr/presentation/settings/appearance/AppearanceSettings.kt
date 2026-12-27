@@ -1,3 +1,4 @@
+// The Appearance page of the settings: theme, header background, interface scale and fonts.
 package com.emberr.presentation.settings.appearance
 
 import androidx.compose.foundation.background
@@ -34,6 +35,7 @@ import emberr.shared.generated.resources.settings_interface_scale_smaller
 import emberr.shared.generated.resources.settings_theme
 import emberr.shared.generated.resources.settings_theme_mode
 import emberr.shared.generated.resources.settings_top_bar_fade
+import emberr.shared.generated.resources.settings_top_bar_fade_footnote
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.settings.components.SettingsActionRow
@@ -45,6 +47,7 @@ import com.emberr.presentation.settings.components.SettingsMenuToggle
 import com.emberr.presentation.settings.components.SettingsRowLayout
 import com.emberr.presentation.settings.components.SettingsRowTitle
 
+/** Shows the appearance settings; the header background opens a menu on desktop and a sheet on phones. */
 @Composable
 internal fun AppearanceSettingsSection(
     themeModeLabel: String,
@@ -64,7 +67,7 @@ internal fun AppearanceSettingsSection(
 ) {
     SettingsGroup(
         title = null,
-        footnote = stringResource(Res.string.settings_interface_scale_footnote)
+        footnote = appearanceFootnote()
     ) {
         SettingsChoiceRow(
             title = stringResource(Res.string.settings_theme_mode),
@@ -110,6 +113,16 @@ internal fun AppearanceSettingsSection(
             choices = fontStyleChoices
         )
     }
+}
+
+/** The note under the appearance settings; on desktop it first lists the screens that have a header background. */
+@Composable
+private fun appearanceFootnote(): String {
+    val interfaceScaleFootnote = stringResource(Res.string.settings_interface_scale_footnote)
+    if (!isDesktopPlatform) return interfaceScaleFootnote
+
+    val topBarFadeFootnote = stringResource(Res.string.settings_top_bar_fade_footnote)
+    return "$topBarFadeFootnote\n$interfaceScaleFootnote"
 }
 
 @Composable

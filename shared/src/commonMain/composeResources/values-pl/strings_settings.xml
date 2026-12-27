@@ -67,6 +67,7 @@
     <string name="settings_theme">Motyw</string>
     <string name="settings_top_bar_fade">Zanikanie górnego paska</string>
     <string name="settings_top_bar_fade_subtitle">Wybierz, jak treść zanika pod górnym paskiem podczas przewijania.</string>
+    <string name="settings_top_bar_fade_footnote">Zanikanie górnego paska działa w widokach: Kalendarz, Skrzynka odbiorcza, Oś czasu, czat AI i Ustawienia.</string>
     <string name="settings_top_bar_fade_progressive">Stopniowe</string>
     <string name="settings_top_bar_fade_blur">Rozmycie</string>
     <string name="settings_top_bar_fade_color">Kolor</string>

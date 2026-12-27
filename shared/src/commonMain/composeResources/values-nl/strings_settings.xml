@@ -67,6 +67,7 @@
     <string name="settings_theme">Thema</string>
     <string name="settings_top_bar_fade">Vervaging bovenbalk</string>
     <string name="settings_top_bar_fade_subtitle">Kies hoe inhoud achter de bovenbalk vervaagt terwijl je scrolt.</string>
+    <string name="settings_top_bar_fade_footnote">Vervaging bovenbalk wordt gebruikt in Agenda, Inbox, Tijdlijn, AI-chat en Instellingen.</string>
     <string name="settings_top_bar_fade_progressive">Geleidelijk</string>
     <string name="settings_top_bar_fade_blur">Vervagen</string>
     <string name="settings_top_bar_fade_color">Kleur</string>

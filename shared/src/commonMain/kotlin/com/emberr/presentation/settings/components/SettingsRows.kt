@@ -330,12 +330,14 @@ internal class SettingsChoice(
     val onSelect: () -> Unit
 )
 
+/** A switch shown under the choices of a settings menu. */
 internal class SettingsMenuToggle(
     val label: String,
     val isOn: Boolean,
     val onToggle: () -> Unit
 )
 
+/** A row that shows the chosen value and opens a menu on desktop or a sheet on phones to change it. */
 @Composable
 internal fun SettingsChoiceRow(
     icon: Painter? = null,

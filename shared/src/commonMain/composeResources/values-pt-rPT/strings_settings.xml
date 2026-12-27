@@ -16,6 +16,7 @@
     <string name="settings_unpair_dialog_message_desktop">Remove o vínculo de sincronização deste computador. Desvincula também no telemóvel.</string>
     <string name="settings_unpair_dialog_message_phone">Remove o vínculo de sincronização deste dispositivo. Mantém a app do computador aberta ou desvincula lá também.</string>
     <string name="settings_top_bar_fade_subtitle">Escolhe como o conteúdo esmaece atrás da barra superior enquanto deslizas.</string>
+    <string name="settings_top_bar_fade_footnote">Esmaecer barra superior é usado em Calendário, Caixa de entrada, Linha do tempo, chat com IA e Definições.</string>
     <string name="settings_language_restart_message">O Emberr precisa de reiniciar para mostrar o novo idioma. O trabalho é guardado enquanto escreves, por isso reiniciar agora é seguro.</string>
     <string name="settings_show_scrollbar">Mostrar barras de deslocamento</string>
     <string name="settings_auto_hide_title_bar_hint">Mostra a barra de título quando apontas para a margem superior.</string>

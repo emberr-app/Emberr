@@ -67,6 +67,7 @@
     <string name="settings_theme">テーマ</string>
     <string name="settings_top_bar_fade">トップバーのフェード</string>
     <string name="settings_top_bar_fade_subtitle">スクロール中にトップバーの後ろでコンテンツをどうフェードさせるかを選択します。</string>
+    <string name="settings_top_bar_fade_footnote">トップバーのフェードは、カレンダー、受信トレイ、タイムライン、AIチャット、設定で使われます。</string>
     <string name="settings_top_bar_fade_progressive">グラデーション</string>
     <string name="settings_top_bar_fade_blur">ぼかし</string>
     <string name="settings_top_bar_fade_color">カラー</string>

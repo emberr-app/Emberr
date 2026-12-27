@@ -67,6 +67,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_top_bar_fade">Üst çubuk solması</string>
     <string name="settings_top_bar_fade_subtitle">Kaydırırken içeriğin üst çubuğun arkasında nasıl solacağını seçin.</string>
+    <string name="settings_top_bar_fade_footnote">Üst çubuk solması Takvim, Gelen Kutusu, Zaman çizelgesi, yapay zeka sohbeti ve Ayarlar ekranlarında kullanılır.</string>
     <string name="settings_top_bar_fade_progressive">Kademeli</string>
     <string name="settings_top_bar_fade_blur">Bulanık</string>
     <string name="settings_top_bar_fade_color">Renk</string>

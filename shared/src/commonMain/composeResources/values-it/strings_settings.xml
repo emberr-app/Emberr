@@ -67,6 +67,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_top_bar_fade">Dissolvenza barra superiore</string>
     <string name="settings_top_bar_fade_subtitle">Scegli come il contenuto sfuma dietro la barra superiore mentre scorri.</string>
+    <string name="settings_top_bar_fade_footnote">Dissolvenza barra superiore si usa in Calendario, In arrivo, Cronologia, chat IA e Impostazioni.</string>
     <string name="settings_top_bar_fade_progressive">Progressiva</string>
     <string name="settings_top_bar_fade_blur">Sfocatura</string>
     <string name="settings_top_bar_fade_color">Colore</string>

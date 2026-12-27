@@ -67,6 +67,7 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_top_bar_fade">Fondu de la barre supérieure</string>
     <string name="settings_top_bar_fade_subtitle">Choisissez comment le contenu s'estompe derrière la barre supérieure pendant le défilement.</string>
+    <string name="settings_top_bar_fade_footnote">Le fondu de la barre supérieure s'applique à Calendrier, Boîte de réception, Chronologie, au chat IA et à Réglages.</string>
     <string name="settings_top_bar_fade_progressive">Progressif</string>
     <string name="settings_top_bar_fade_blur">Flou</string>
     <string name="settings_top_bar_fade_color">Couleur</string>
