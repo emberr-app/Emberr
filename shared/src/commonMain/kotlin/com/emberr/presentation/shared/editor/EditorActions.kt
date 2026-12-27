@@ -127,6 +127,9 @@ interface EditorActions {
     fun onAddBlockAbove(id: String)
     fun onAddBlockBelow(id: String)
     fun onNoteLinkClick(noteId: String)
+
+    /** Opens a linked note in its own tab, or like a normal click where there are no tabs. */
+    fun onOpenLinkedNoteInNewTab(noteId: String) = onNoteLinkClick(noteId)
     fun onCreateLinkedNote(title: String): String
     fun onInsertLinkedNoteBlock(noteId: String) {}
     fun onInsertCanvasBlock(canvasNoteId: String) {}
