@@ -5,7 +5,7 @@ import com.emberr.domain.importer.markdown.FrontMatter
 import com.emberr.domain.util.export.ASIDE_CLOSING_TAG
 import com.emberr.domain.util.export.ASIDE_OPENING_TAG
 import com.emberr.presentation.markdownfile.links.linkDefinitionIn
-import com.emberr.presentation.markdownfile.pictures.pictureLineIn
+import com.emberr.presentation.markdownfile.pictures.looksLikePictureLine
 
 /** The lines of a text from a start position on, which must be where a block starts; every end index is the line after the last one. */
 internal class MarkdownLines(private val source: String, start: Int = 0) {
@@ -142,7 +142,7 @@ internal fun canBeUnderlinedHeading(lineText: String): Boolean {
         headingUnderline.matches(lineText) ||
         dividerLine.matches(lineText) ||
         linkDefinitionIn(lineText) != null ||
-        pictureLineIn(lineText) != null
+        looksLikePictureLine(lineText)
     return lineText.isNotBlank() && !isOtherBlock
 }
 

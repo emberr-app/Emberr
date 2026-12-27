@@ -195,7 +195,7 @@ internal class MarkdownPdfWriter(
 
     /** Adds a picture, heading, divider, link address, footnote, list item or plain line. */
     private fun addLine(lineText: String, style: PdfTextStyle) {
-        val pictureLine = pictureLineIn(lineText)
+        val pictureLine = pictureLineIn(lineText, linkTargets)
         val picture = if (pictureLine == null) null else pictures.pictureAt(pictureLine.address)
         val heading = headingPrefix.find(lineText)
         when {

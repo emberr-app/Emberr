@@ -4,6 +4,7 @@ package com.emberr.presentation.markdownfile.pictures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
 import com.emberr.domain.util.media.readImagePixelSize
+import com.emberr.presentation.markdownfile.links.LinkTargets
 import com.emberr.presentation.markdownfile.links.localFileFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -78,8 +80,8 @@ class PictureFiles(private val folder: File) {
 
 /** Loads the pictures of a file, and looks again each time you come back to the window. */
 @Composable
-fun LoadPictures(pictureFiles: PictureFiles, currentText: () -> String) {
-    val addresses by remember(currentText) { derivedStateOf { pictureAddressesIn(currentText()) } }
+fun LoadPictures(pictureFiles: PictureFiles, linkTargets: State<LinkTargets>, currentText: () -> String) {
+    val addresses by remember(currentText, linkTargets) { derivedStateOf { pictureAddressesIn(currentText(), linkTargets.value) } }
     val isWindowFocused = LocalWindowInfo.current.isWindowFocused
     // Reads the pictures off the main thread when the links or the window's focus change.
     LaunchedEffect(pictureFiles, addresses, isWindowFocused) { pictureFiles.load(addresses) }

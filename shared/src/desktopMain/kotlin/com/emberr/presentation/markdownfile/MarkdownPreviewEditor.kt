@@ -110,11 +110,12 @@ fun MarkdownPreviewEditor(
 ) {
     val folder = textFile.parentFile
     val pictureFiles = remember(folder) { PictureFiles(folder) }
+    val linkTargets = rememberLinkTargets(state)
     val previews = rememberSectionPreviews(
         showsPreview = state.showsPreview,
         isMarkdownFile = isMarkdown,
         pictureFiles = pictureFiles,
-        linkTargets = rememberLinkTargets(state),
+        linkTargets = linkTargets,
         pageWidthPx = state.textWidthPx
     )
     val pageMouse = rememberPageMouse()
@@ -129,7 +130,7 @@ fun MarkdownPreviewEditor(
         if (actions.canAddMarkdown) ({ fileAdder.pastePicture() }) else null
     }
 
-    if (state.showsPreview) LoadPictures(pictureFiles, currentText = remember(state) { { state.value.text } })
+    if (state.showsPreview) LoadPictures(pictureFiles, linkTargets, currentText = remember(state) { { state.value.text } })
     MoveKeyboardToCursor(state)
     ConnectSelectionToSections(state, actions)
     ScrollToCurrentMatch(search, searchResult, state, heightCoveredBySearchBar)

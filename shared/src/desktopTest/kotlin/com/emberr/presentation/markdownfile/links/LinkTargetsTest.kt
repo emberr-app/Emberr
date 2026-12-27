@@ -55,7 +55,8 @@ class LinkTargetsTest {
         assertEquals("my plan, My Plan", shownTextOf("[my plan], [My Plan][]"))
         assertEquals("[x] [site][9] 1", shownTextOf("[x] [site][9] [1]"))
         assertEquals("bold site", shownTextOf("[**bold** site][1]"))
-        assertEquals("![site][1]", shownTextOf("![site][1]"))
+        assertEquals("site 1 ![site][9]", shownTextOf("![site][1] ![][1] ![site][9]"))
+        assertEquals("badge", shownTextOf("[![badge][1]][my plan]"))
     }
 
     /** Text shown as written keeps every mark, and colors whole links without making them open. */
@@ -76,12 +77,14 @@ class LinkTargetsTest {
         assertEquals("https://a.b", linkTargetsIn(sections, includesCode = true).addressFor("1"))
     }
 
-    /** A "---" right under an address stays a divider instead of making the address a heading. */
+    /** A "---" right under an address or a picture stays a divider instead of making the line a heading. */
     @Test
-    fun dividerUnderAnAddressStays() {
-        val preview = markdownPreviewOf("[1]: https://a.b\n---", testPreviewColors)
-        assertEquals(1, preview.drawnLines.size)
-        assertEquals(0, preview.underlinedHeadings.size)
+    fun dividerUnderAnAddressOrPictureStays() {
+        for (line in listOf("[1]: https://a.b", "![site][1]")) {
+            val preview = markdownPreviewOf("$line\n---", testPreviewColors, linkTargets = linkTargets)
+            assertEquals(1, preview.drawnLines.size, line)
+            assertEquals(0, preview.underlinedHeadings.size, line)
+        }
     }
 
     /** Returns what the preview shows for a line. */

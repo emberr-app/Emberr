@@ -18,31 +18,6 @@ import com.emberr.ui.theme.noteTextColorFor
 
 private const val WHOLE_MATCH = 0
 
-private val escapePattern = Regex("""\\([!-/:-@\[-`{-~])""")
-private val doubleBacktickCodePattern = Regex("""(?<!`)``(?!`)(.+?)(?<!`)``(?!`)""")
-private val codePattern = Regex("""(?<!`)`([^`]+)`(?!`)""")
-private val linkedImagePattern = Regex("""\[!\[([^\[\]]+)]\([^()]*\)]\(([^()\s]+)\)""")
-private val namedImagePattern = Regex("""!\[([^\[\]]+)]\([^()]*\)""")
-private val unnamedImagePattern = Regex("""!\[]\((?:[^()]*/)?([^()/]+)\)""")
-private val linkPattern = Regex("""\[([^\[\]]+)]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\s+"[^"]*")?\)""")
-private val footnotePattern = Regex(FOOTNOTE_REFERENCE)
-private val referenceLinkPattern = Regex("""(?<![!\]])\[([^\[\]]+)](?:\[([^\[\]]*)]|(?![\[(]))""")
-private val namedWikiLinkPattern = Regex("""!?\[\[[^\[\]|]+\|([^\[\]|]+)]]""")
-private val wikiLinkPattern = Regex("""!?\[\[([^\[\]|]+)]]""")
-private val bracketedAddressPattern = Regex("""<(https?://[^\s<>]+)>""")
-private val addressPattern = Regex("""https?://[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'"*_~=]""")
-private val textColorPattern = Regex("""<span style="color:\s*(#[0-9A-Fa-f]{6});?">(.+?)</span>""")
-private val coloredHighlightPattern = Regex("""<mark class="([^"]+)"[^<>]*>(.+?)</mark>""")
-private val underlinePattern = Regex("""<u>(.+?)</u>""")
-private val htmlPattern = Regex("""<!--.*?-->|</?[A-Za-z][^<>]*>""")
-private val boldItalicPattern = Regex("""\*\*\*(?=[^\s*])(.+?)(?<=\S)\*\*\*""")
-private val boldPattern = Regex("""\*\*(?=[^\s*])(.+?)(?<=\S)\*\*(?!\*(?!\*))""")
-private val italicPattern = Regex("""(?<!\*)\*(?=[^\s*])([^*]+?)(?<=\S)\*(?!\*)""")
-private val underscoreBoldPattern = Regex("""(?<![\w])__(?=[^\s_])(.+?)(?<=\S)__(?![\w])""")
-private val underscoreItalicPattern = Regex("""(?<![\w])_(?=[^\s_])([^_]+?)(?<=\S)_(?![\w])""")
-private val strikethroughPattern = Regex("""~~(?=\S)(.+?)(?<=\S)~~""")
-private val highlightPattern = Regex("""==(?=\S)(.+?)(?<=\S)==""")
-
 /** One kind of formatting; only lines containing the hint are searched for it, and shownGroup is the part of a match that stays visible. */
 private class InlineFormat(
     val hint: String,
@@ -197,6 +172,15 @@ private fun inlineFormatsWith(
     val italicStyle = SpanStyle(fontStyle = FontStyle.Italic)
     val defaultHighlightStyle = SpanStyle(background = noteHighlightColorFor(null, colors.isDarkTheme))
 
+    /** Whether another line gives an address to the link or picture. */
+    fun hasAddressOnOtherLine(match: MatchResult): Boolean = definedAddressOf(match, linkTargets) != null
+
+    /** Returns what a link opens when its address is on another line. */
+    fun addressOnOtherLine(match: MatchResult): String? {
+        val address = definedAddressOf(match, linkTargets) ?: return null
+        return linkAddressOf(address)
+    }
+
     return listOf(
         InlineFormat("\\", escapePattern, canHoldOtherFormats = false) { null },
         InlineFormat("``", doubleBacktickCodePattern, canHoldOtherFormats = false) { codeStyle },
@@ -205,10 +189,29 @@ private fun inlineFormatsWith(
             hint = "[![",
             pattern = linkedImagePattern,
             canHoldOtherFormats = false,
-            addressIn = { match -> linkAddressOf(match.groupValues[2]) }
+            addressIn = { match -> linkAddressOf(writtenAddressIn(match)) }
+        ) { linkStyle },
+        InlineFormat(
+            hint = "[![",
+            pattern = referenceLinkedImagePattern,
+            canHoldOtherFormats = false,
+            addressIn = { match -> addressOnOtherLine(match) },
+            canUseMatch = { match -> hasAddressOnOtherLine(match) }
         ) { linkStyle },
         InlineFormat("![", namedImagePattern, canHoldOtherFormats = false) { mutedStyle },
         InlineFormat("![", unnamedImagePattern, canHoldOtherFormats = false) { mutedStyle },
+        InlineFormat(
+            hint = "![",
+            pattern = referenceImagePattern,
+            canHoldOtherFormats = false,
+            canUseMatch = { match -> hasAddressOnOtherLine(match) }
+        ) { mutedStyle },
+        InlineFormat(
+            hint = "![",
+            pattern = unnamedReferenceImagePattern,
+            canHoldOtherFormats = false,
+            canUseMatch = { match -> linkTargets.addressFor(match.groupValues[1]) != null }
+        ) { mutedStyle },
         InlineFormat(
             hint = "[[",
             pattern = namedWikiLinkPattern,
@@ -221,7 +224,7 @@ private fun inlineFormatsWith(
             canHoldOtherFormats = false,
             addressIn = { match -> wikiLinkAddressOf(match.value) }
         ) { linkStyle },
-        InlineFormat("](", linkPattern, addressIn = { match -> linkAddressOf(match.groupValues[2]) }) { linkStyle },
+        InlineFormat("](", linkPattern, addressIn = { match -> linkAddressOf(writtenAddressIn(match)) }) { linkStyle },
         InlineFormat(
             hint = "[^",
             pattern = footnotePattern,
@@ -233,8 +236,8 @@ private fun inlineFormatsWith(
         InlineFormat(
             hint = "[",
             pattern = referenceLinkPattern,
-            addressIn = { match -> definedAddressOf(match, linkTargets)?.let { address -> linkAddressOf(address) } },
-            canUseMatch = { match -> definedAddressOf(match, linkTargets) != null }
+            addressIn = { match -> addressOnOtherLine(match) },
+            canUseMatch = { match -> hasAddressOnOtherLine(match) }
         ) { linkStyle },
         InlineFormat(
             hint = "<http",
@@ -265,7 +268,10 @@ private fun inlineFormatsWith(
     )
 }
 
-/** Finds the address of a link written as "[words][name]", or as "[name][]" or "[name]" when its words are the name. */
+/** Returns the address in the round brackets of a link, without the "<" and ">" that addresses with spaces have around them. */
+private fun writtenAddressIn(match: MatchResult): String = match.groupValues[2].removeSurrounding("<", ">")
+
+/** Finds the address of a link or picture written as "[words][name]", or as "[name][]" or "[name]" when its words are the name. */
 private fun definedAddressOf(match: MatchResult, linkTargets: LinkTargets): String? {
     val words = match.groupValues[1]
     val name = match.groupValues[2]

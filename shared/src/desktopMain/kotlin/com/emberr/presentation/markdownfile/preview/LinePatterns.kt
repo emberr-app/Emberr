@@ -8,6 +8,12 @@ private const val LINK_TITLE = """"[^"]*"|'[^']*'|\([^()]*\)"""
 /** A footnote's place in the text, such as "[^1]"; its note starts with the same and a ":". */
 internal const val FOOTNOTE_REFERENCE = """\[\^([^\[\]\s]+)]"""
 
+/** The address of a picture inside its round brackets, with any title; "<" and ">" around it allow brackets in the address. */
+internal const val PICTURE_DESTINATION = """(?:<[^<>]+>[^()]*|[^()]+)"""
+
+/** The address of a link around a picture. */
+internal const val DESTINATION_AROUND_PICTURE = """(?:<[^<>]+>|[^()\s]+)"""
+
 internal val headingPrefix = Regex("""^(#{1,6})[ \t]+""")
 internal val calloutPrefix = Regex("""^>[ \t]?\[!([A-Za-z][A-Za-z0-9_-]*)][+-]?[ \t]*""")
 internal val quotePrefix = Regex("""^(?:>[ \t]?)+""")
