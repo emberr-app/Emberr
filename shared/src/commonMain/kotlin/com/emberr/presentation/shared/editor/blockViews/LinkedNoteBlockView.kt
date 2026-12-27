@@ -48,6 +48,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.text.shownNoteTitle
 import com.emberr.presentation.shared.editor.DefaultBlockShape
 import com.emberr.presentation.shared.editor.blockViews.callout.outlinedInsideCallout
+import com.emberr.presentation.shared.editor.links.opensNewTabOnPress
 import com.emberr.presentation.shared.editor.move.marksBlockGutterLine
 import com.emberr.presentation.shared.editor.text.BlockCardContentPadding
 import com.emberr.presentation.shared.icons.NoteIconView
@@ -70,7 +71,8 @@ fun LinkedNoteBlockView(
     onToggleSelection: () -> Unit,
     onOpenNote: () -> Unit,
     getNoteMetadata: suspend (String) -> NoteMetadataEntity?,
-    tapsOnlyWhenNoteIsLive: Boolean = true
+    tapsOnlyWhenNoteIsLive: Boolean = true,
+    onOpenInNewTab: (() -> Unit)? = null
 ) {
     var metadata by remember(block.linkedNoteId) { mutableStateOf<NoteMetadataEntity?>(null) }
     var isLoading by remember(block.linkedNoteId) { mutableStateOf(true) }
@@ -96,6 +98,7 @@ fun LinkedNoteBlockView(
             .clip(DefaultBlockShape)
             .background(MaterialTheme.colorScheme.surface)
             .outlinedInsideCallout(DefaultBlockShape)
+            .opensNewTabOnPress(isEnabled = onOpenInNewTab != null && isNoteLive && !inSelectionMode) { onOpenInNewTab?.invoke() }
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

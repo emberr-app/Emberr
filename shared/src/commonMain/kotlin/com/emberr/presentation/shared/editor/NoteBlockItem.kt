@@ -359,6 +359,11 @@ fun NoteBlockItem(
     val latestShowsBlockButtons by rememberUpdatedState(blockButtons != null)
     val latestShiftClickHandler by rememberUpdatedState(onShiftClick)
     val latestInSelectionMode by rememberUpdatedState(inSelectionMode)
+    val isPointerOnNoteLink: () -> Boolean = {
+        val hoveredNoteLink = linkHoverState.hoveredLink as? HoveredLink.Note
+        block is LinkedNoteBlock || (hoveredNoteLink != null && hoveredNoteLink.noteId in validNoteIds)
+    }
+    val latestIsPointerOnNoteLink by rememberUpdatedState(isPointerOnNoteLink)
 
     val blockMouseModifier = if (isDesktopPlatform && (onRightClick != null || onShiftClick != null)) {
         Modifier
@@ -376,6 +381,7 @@ fun NoteBlockItem(
                         val startsSelectionWithCtrlClick = event.buttons.isPrimaryPressed &&
                             (event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed) &&
                             !latestInSelectionMode &&
+                            !latestIsPointerOnNoteLink() &&
                             !GlobalEditorState.isPointerOverWatchlistTitle
                         if (startsSelectionWithCtrlClick) {
                             press.consume()
@@ -490,6 +496,7 @@ fun NoteBlockItem(
                                 validNoteIds = validNoteIds,
                                 onOpenWebLink = { webLinkActions.openLink(it) },
                                 onOpenNoteLink = { actions.onNoteLinkClick(it) },
+                                onOpenNoteLinkInNewTab = { actions.onOpenLinkedNoteInNewTab(it) },
                                 onOpenEmail = { webLinkActions.openEmail(it) },
                                 onOpenPhone = { webLinkActions.openPhone(it) },
                                 onRightClickLink = { link, at -> linkHoverState.openMenuFor(link, at) },

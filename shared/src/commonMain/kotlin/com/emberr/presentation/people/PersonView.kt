@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -67,6 +68,7 @@ import com.emberr.presentation.LocalImagePicker
 import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.home.note.NoteEditorViewModel
+import com.emberr.presentation.home.note.LocalNoteTabOpener
 import com.emberr.presentation.home.note.NoteScreen
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
@@ -398,6 +400,7 @@ private class PersonPage(
     val details: List<PersonDetailBlock> get() = personWithDetails?.details.orEmpty()
 }
 
+/** Shows the person's page as a note; its links never open tabs, because a tab would open behind this page. */
 @Composable
 private fun PersonNotes(
     page: PersonPage,
@@ -406,21 +409,23 @@ private fun PersonNotes(
     header: @Composable () -> Unit
 ) {
     MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(background = personPageColor())) {
-        NoteScreen(
-            noteId = page.personNoteId,
-            onNavigateBack = {},
-            onPickImage = LocalImagePicker.current,
-            onTakePhoto = LocalPhotoTaker.current,
-            onPickDocument = LocalDocumentPicker.current,
-            onOpenFile = LocalFileOpener.current,
-            onNavigateToEditor = page.onOpenNote ?: {},
-            customHeader = { header() },
-            emptyNotePlaceholder = page.firstName?.let { firstName -> stringResource(Res.string.people_write_anything_about, firstName) }
-                ?: stringResource(Res.string.people_write_anything_about_them),
-            extraBlockSidePadding = SectionTitleInset,
-            externalHazeState = hazeState,
-            viewModel = notesEditor
-        )
+        CompositionLocalProvider(LocalNoteTabOpener provides null) {
+            NoteScreen(
+                noteId = page.personNoteId,
+                onNavigateBack = {},
+                onPickImage = LocalImagePicker.current,
+                onTakePhoto = LocalPhotoTaker.current,
+                onPickDocument = LocalDocumentPicker.current,
+                onOpenFile = LocalFileOpener.current,
+                onNavigateToEditor = page.onOpenNote ?: {},
+                customHeader = { header() },
+                emptyNotePlaceholder = page.firstName?.let { firstName -> stringResource(Res.string.people_write_anything_about, firstName) }
+                    ?: stringResource(Res.string.people_write_anything_about_them),
+                extraBlockSidePadding = SectionTitleInset,
+                externalHazeState = hazeState,
+                viewModel = notesEditor
+            )
+        }
     }
 }
 

@@ -72,6 +72,7 @@ internal fun NonTextBlockContent(
             inSelectionMode = inSelectionMode,
             onToggleSelection = { actions.onToggleSelection(block.id) },
             onOpenNote = { actions.onNoteLinkClick(block.linkedNoteId) },
+            onOpenInNewTab = { actions.onOpenLinkedNoteInNewTab(block.linkedNoteId) },
             getNoteMetadata = { actions.getNoteMetadata(it) }
         )
         is ImageBlock -> {

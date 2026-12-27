@@ -1,3 +1,4 @@
+// Finds, styles and opens the web, note, email and phone links inside note text.
 package com.emberr.presentation.shared.editor.links
 
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
@@ -362,11 +364,13 @@ fun Modifier.linkHover(
         )
 }
 
+/** Opens the pressed link, or its menu on a right click; a middle click or Ctrl+click opens a note link in a new tab. */
 @Composable
 fun Modifier.openLinksOnPress(
     validNoteIds: Set<String> = emptySet(),
     onOpenWebLink: (String) -> Unit,
     onOpenNoteLink: (String) -> Unit = {},
+    onOpenNoteLinkInNewTab: (String) -> Unit = onOpenNoteLink,
     onOpenEmail: (String) -> Unit = {},
     onOpenPhone: (String) -> Unit = {},
     onRightClickLink: (HoveredLink, Offset) -> Unit = { _, _ -> },
@@ -382,12 +386,14 @@ fun Modifier.openLinksOnPress(
 
                 val opensTheLink = event.buttons.isPrimaryPressed
                 val opensTheMenu = event.buttons.isSecondaryPressed
-                if (!opensTheLink && !opensTheMenu) continue
+                val isMiddleClick = event.buttons.isTertiaryPressed
+                if (!opensTheLink && !opensTheMenu && !isMiddleClick) continue
 
                 val press = event.changes.firstOrNull() ?: continue
                 if (press.isConsumed) continue
 
                 val link = currentTextLayout()?.hoveredLinkAt(press.position, validNoteIds) ?: continue
+                if (isMiddleClick && link !is HoveredLink.Note) continue
                 press.consume()
 
                 if (opensTheMenu) {
@@ -395,7 +401,7 @@ fun Modifier.openLinksOnPress(
                 } else {
                     when (link) {
                         is HoveredLink.Web -> onOpenWebLink(link.url)
-                        is HoveredLink.Note -> onOpenNoteLink(link.noteId)
+                        is HoveredLink.Note -> if (event.asksForNewTab) onOpenNoteLinkInNewTab(link.noteId) else onOpenNoteLink(link.noteId)
                         is HoveredLink.Email -> onOpenEmail(link.email)
                         is HoveredLink.Phone -> onOpenPhone(link.phone)
                     }
