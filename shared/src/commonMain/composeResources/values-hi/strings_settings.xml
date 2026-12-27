@@ -67,6 +67,7 @@
     <string name="settings_theme">थीम</string>
     <string name="settings_top_bar_fade">टॉप बार फ़ेड</string>
     <string name="settings_top_bar_fade_subtitle">चुनें कि स्क्रॉल करते समय कंटेंट टॉप बार के पीछे कैसे फीका हो।</string>
+    <string name="settings_top_bar_fade_footnote">टॉप बार फ़ेड कैलेंडर, इनबॉक्स, टाइमलाइन, AI चैट और सेटिंग में इस्तेमाल होता है।</string>
     <string name="settings_top_bar_fade_progressive">धीरे-धीरे</string>
     <string name="settings_top_bar_fade_blur">धुंधला</string>
     <string name="settings_top_bar_fade_color">रंग</string>

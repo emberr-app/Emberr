@@ -67,6 +67,7 @@
     <string name="settings_theme">Тема</string>
     <string name="settings_top_bar_fade">Згасання верхньої панелі</string>
     <string name="settings_top_bar_fade_subtitle">Виберіть, як вміст згасає під верхньою панеллю під час прокручування.</string>
+    <string name="settings_top_bar_fade_footnote">Згасання верхньої панелі використовується в розділах «Календар», «Вхідні», «Хронологія», «Налаштування» та в чаті з ШІ.</string>
     <string name="settings_top_bar_fade_progressive">Поступове</string>
     <string name="settings_top_bar_fade_blur">Розмиття</string>
     <string name="settings_top_bar_fade_color">Колір</string>

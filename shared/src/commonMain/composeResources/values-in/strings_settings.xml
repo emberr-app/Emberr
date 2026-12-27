@@ -67,6 +67,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_top_bar_fade">Pudar bilah atas</string>
     <string name="settings_top_bar_fade_subtitle">Pilih cara konten memudar di balik bilah atas saat Anda menggulir.</string>
+    <string name="settings_top_bar_fade_footnote">Pudar bilah atas digunakan di Kalender, Kotak Masuk, Linimasa, obrolan AI, dan Setelan.</string>
     <string name="settings_top_bar_fade_progressive">Bertahap</string>
     <string name="settings_top_bar_fade_blur">Buram</string>
     <string name="settings_top_bar_fade_color">Warna</string>

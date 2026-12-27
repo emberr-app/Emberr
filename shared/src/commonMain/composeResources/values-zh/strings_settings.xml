@@ -67,6 +67,7 @@
     <string name="settings_theme">主题</string>
     <string name="settings_top_bar_fade">顶栏渐隐</string>
     <string name="settings_top_bar_fade_subtitle">选择滚动时内容在顶栏后方的渐隐方式。</string>
+    <string name="settings_top_bar_fade_footnote">顶栏渐隐用于日历、收件箱、时间线、AI 聊天和设置。</string>
     <string name="settings_top_bar_fade_progressive">渐进</string>
     <string name="settings_top_bar_fade_blur">模糊</string>
     <string name="settings_top_bar_fade_color">颜色</string>

@@ -67,6 +67,7 @@
     <string name="settings_theme">Tema</string>
     <string name="settings_top_bar_fade">Esmaecer barra superior</string>
     <string name="settings_top_bar_fade_subtitle">Escolha como o conteúdo esmaece atrás da barra superior enquanto você rola.</string>
+    <string name="settings_top_bar_fade_footnote">Esmaecer barra superior é usado em Calendário, Caixa de entrada, Linha do tempo, chat com IA e Configurações.</string>
     <string name="settings_top_bar_fade_progressive">Progressivo</string>
     <string name="settings_top_bar_fade_blur">Desfoque</string>
     <string name="settings_top_bar_fade_color">Cor</string>

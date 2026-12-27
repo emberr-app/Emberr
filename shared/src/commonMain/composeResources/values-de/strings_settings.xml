@@ -67,6 +67,7 @@
     <string name="settings_theme">Design</string>
     <string name="settings_top_bar_fade">Ausblenden der oberen Leiste</string>
     <string name="settings_top_bar_fade_subtitle">Wähle, wie Inhalte beim Scrollen hinter der oberen Leiste ausgeblendet werden.</string>
+    <string name="settings_top_bar_fade_footnote">Ausblenden der oberen Leiste gilt für Kalender, Eingang, Zeitleiste, KI-Chat und Einstellungen.</string>
     <string name="settings_top_bar_fade_progressive">Verlauf</string>
     <string name="settings_top_bar_fade_blur">Unschärfe</string>
     <string name="settings_top_bar_fade_color">Farbe</string>

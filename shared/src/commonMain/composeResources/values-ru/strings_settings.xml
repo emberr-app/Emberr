@@ -67,6 +67,7 @@
     <string name="settings_theme">Тема</string>
     <string name="settings_top_bar_fade">Затухание верхней панели</string>
     <string name="settings_top_bar_fade_subtitle">Выберите, как содержимое исчезает за верхней панелью при прокрутке.</string>
+    <string name="settings_top_bar_fade_footnote">Затухание верхней панели используется в разделах «Календарь», «Входящие», «Хронология», «Настройки» и в чате с ИИ.</string>
     <string name="settings_top_bar_fade_progressive">Плавное</string>
     <string name="settings_top_bar_fade_blur">Размытие</string>
     <string name="settings_top_bar_fade_color">Цвет</string>

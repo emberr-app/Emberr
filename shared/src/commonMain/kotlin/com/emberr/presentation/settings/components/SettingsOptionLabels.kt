@@ -1,3 +1,4 @@
+// The names shown for the choices in the settings.
 package com.emberr.presentation.settings.components
 
 import androidx.compose.runtime.Composable
@@ -83,6 +84,7 @@ fun SubNoteOpenMode.label(): String = stringResource(
     }
 )
 
+/** The name of a header background, which differs when it fades out towards the bottom. */
 @Composable
 fun TopBarFadeStyle.label(isProgressive: Boolean): String {
     val showsProgressiveName = isProgressive && !isAlwaysFlatOnThisPlatform

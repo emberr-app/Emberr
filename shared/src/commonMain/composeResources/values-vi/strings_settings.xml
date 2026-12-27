@@ -67,6 +67,7 @@
     <string name="settings_theme">Chủ đề</string>
     <string name="settings_top_bar_fade">Hiệu ứng mờ thanh trên cùng</string>
     <string name="settings_top_bar_fade_subtitle">Chọn cách nội dung mờ dần phía sau thanh trên cùng khi bạn cuộn.</string>
+    <string name="settings_top_bar_fade_footnote">Hiệu ứng mờ thanh trên cùng được dùng trong Lịch, Hộp thư đến, Dòng thời gian, trò chuyện AI và Cài đặt.</string>
     <string name="settings_top_bar_fade_progressive">Chuyển dần</string>
     <string name="settings_top_bar_fade_blur">Làm mờ</string>
     <string name="settings_top_bar_fade_color">Màu</string>
