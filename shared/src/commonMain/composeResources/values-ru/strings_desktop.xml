@@ -42,11 +42,8 @@
     <string name="desktop_collapse_sidebar">Свернуть боковую панель</string>
     <string name="desktop_select_a_note">Выберите заметку на боковой панели</string>
     <string name="desktop_folder">Папка</string>
-    <string name="desktop_close_tab">Закрыть вкладку</string>
     <string name="desktop_empty_tab">Пустая вкладка</string>
-    <string name="desktop_close_other_tabs">Закрыть другие вкладки</string>
     <string name="desktop_close_tabs_to_the_right">Закрыть вкладки справа</string>
     <string name="desktop_close_tabs_to_the_left">Закрыть вкладки слева</string>
     <string name="desktop_close_all_tabs">Закрыть все вкладки</string>
-    <string name="desktop_reopen_closed_tab">Открыть закрытую вкладку</string>
 </resources>

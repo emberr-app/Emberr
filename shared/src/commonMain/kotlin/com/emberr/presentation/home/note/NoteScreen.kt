@@ -132,6 +132,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.layout.WindowInsets
@@ -262,6 +263,7 @@ fun NoteScreen(
     extraBlockSidePadding: Dp = 0.dp,
     preloadedNote: PreloadedNote? = null,
     onToolbarVisibleChange: (Boolean) -> Unit = {},
+    editorListState: LazyListState = rememberLazyListState(),
     viewModel: NoteEditorViewModel = koinViewModel(key = noteId) { parametersOf(preloadedNote) }
 ) {
 
@@ -520,7 +522,6 @@ fun NoteScreen(
         }
     }
 
-    val editorListState = androidx.compose.foundation.lazy.rememberLazyListState()
     var titleTopPx by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     var topBarBottomPx by remember { mutableFloatStateOf(0f) }
     val collapseRangePx = with(density) { 32.dp.toPx() }

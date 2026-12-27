@@ -1,4 +1,4 @@
-// Checks the order, the limit, the saved text and the picture age rule of the phone's note tabs.
+// Checks the order, the limit, reopening closed tabs, the saved text and the picture age rule of the phone's tabs.
 package com.emberr.domain.notetabs
 
 import com.emberr.data.local.room.entity.NoteMetadataEntity
@@ -36,6 +36,17 @@ class NoteTabsTest {
         val fullTabs = List(MAX_NOTE_TABS) { index -> "note$index" }
 
         assertEquals(listOf("new") + fullTabs.dropLast(1), fullTabs.withLastUsedNote("new"))
+    }
+
+    /** Tabs closed together come back one by one, each in its old place. */
+    @Test
+    fun closedTabsComeBackInTheirOldPlaces() {
+        val tabs = listOf("a", "b", "c", "d")
+        val closedTabs = tabs.placesOfTabsToClose("c", NoteTabsToClose.OTHERS)
+
+        val afterFirstReopen = listOf("c").withReopenedTab(closedTabs.first())
+        assertEquals(listOf("a", "c"), afterFirstReopen)
+        assertEquals(tabs, closedTabs.drop(1).fold(afterFirstReopen) { noteIds, tab -> noteIds.withReopenedTab(tab) })
     }
 
     /** Deleted, trashed and moved notes are left out, and the rest keep the tab order. */

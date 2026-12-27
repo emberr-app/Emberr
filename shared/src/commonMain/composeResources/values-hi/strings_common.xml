@@ -20,4 +20,7 @@
     <string name="common_color_pink">गुलाबी</string>
     <string name="common_color_purple">बैंगनी</string>
     <string name="common_create">बनाएँ</string>
+    <string name="common_close_tab">टैब बंद करें</string>
+    <string name="common_close_other_tabs">अन्य टैब बंद करें</string>
+    <string name="common_reopen_closed_tab">बंद किया गया टैब फिर से खोलें</string>
 </resources>

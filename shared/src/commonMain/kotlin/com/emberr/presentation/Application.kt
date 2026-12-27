@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import emberr.shared.generated.resources.Res
@@ -309,7 +310,7 @@ fun EmberrApp(
     var openingNoteTabsJob by remember { mutableStateOf<Job?>(null) }
     val openNoteTabsFromNote: () -> Unit = {
         if (openingNoteTabsJob?.isActive != true) {
-            // Saves the note, takes its picture for its card, then opens the open notes over it, so Back returns to it
+            // Saves the note, takes its picture for its card, then opens the Tabs screen over it, so Back returns to it
             openingNoteTabsJob = noteTabsCoroutineScope.launch {
                 waitForOpenNotesToSave(noteTabsCoroutineScope)
                 val takenPictures = noteTabZoom.zoomedNoteId?.let { noteId -> noteTabPictures.takePictures(noteId) }
@@ -1759,7 +1760,7 @@ fun EmberrApp(
     }
 }
 
-/** Shows the note, canvas or table of a note page, and grows it out of its card when it is opened from the open notes screen. */
+/** Shows the note, canvas or table of a note page, and grows it out of its card when it is opened from the Tabs screen. */
 @Composable
 private fun AnimatedVisibilityScope.NoteRouteContent(
     noteId: String,
@@ -1790,6 +1791,7 @@ private fun AnimatedVisibilityScope.NoteRouteContent(
     val noteToOpen by produceState<com.emberr.presentation.home.note.NoteToOpen?>(initialValue = null, noteId) {
         value = com.emberr.presentation.home.note.loadNoteToOpen(noteRepository, noteId)
     }
+    val editorListState = rememberLazyListState()
     Box(modifier = Modifier.fillMaxSize().zoomsOutOfTabCard(zoom, transition)) {
         // A canvas opens right away because the bottom bar needs its tool pill; a note waits until the zoom ends
         val isWaitingForZoom = noteToOpen?.kind != NoteKind.CANVAS &&
@@ -1799,7 +1801,7 @@ private fun AnimatedVisibilityScope.NoteRouteContent(
             modifier = Modifier
                 .fillMaxSize()
                 .standsStillWhileZooming(zoom, transition)
-                .canBePictured(pictures)
+                .canBePictured(pictures, editorListState)
         ) {
             when (shownKind) {
                 NoteKind.CANVAS -> CanvasScreen(
@@ -1828,7 +1830,8 @@ private fun AnimatedVisibilityScope.NoteRouteContent(
                     onExportMarkdown = onExportMarkdown,
                     onExportPdf = onExportPdf,
                     isSearchActive = isSearchActive,
-                    onToolbarVisibleChange = onTabsButtonHiddenChange
+                    onToolbarVisibleChange = onTabsButtonHiddenChange,
+                    editorListState = editorListState
                 )
                 null -> Unit
             }

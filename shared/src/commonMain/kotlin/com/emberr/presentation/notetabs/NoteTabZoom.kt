@@ -1,4 +1,4 @@
-// The zoom between an open note or canvas and its card on the open notes screen.
+// The zoom between an open note or canvas and its card on the Tabs screen.
 package com.emberr.presentation.notetabs
 
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -40,21 +40,26 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.navigation.NavBackStackEntry
 import com.emberr.presentation.BOTTOM_BAR_MORPH_MILLIS
 import com.emberr.presentation.navigation.Screen
+import com.emberr.presentation.shared.rememberStableStatusBarsPadding
 
 private const val PICTURE_CLEAR_MILLIS = 150
+private val NoteTopBarHeight = 64.dp
 private const val NOTE_FADE_SPEED = 4f
 private val TopLeftOrigin = TransformOrigin(0f, 0f)
 
-/** Remembers which note zooms, its pictures, and where the small page in its card is on the open notes screen. */
+/** Remembers which note zooms, its pictures, and where the small page in its card is on the Tabs screen. */
 class NoteTabZoom {
     var zoomedNoteId: String? = null
-    var cardPicture: ImageBitmap? = null
+    internal var cardPicture: NoteTabPicture? = null
     var fullSizePicture: ImageBitmap? by mutableStateOf(null)
     internal var isRunning = false
     internal var isNoteOpening = false
@@ -63,12 +68,12 @@ class NoteTabZoom {
     internal val pagePlaces = mutableMapOf<String, LayoutCoordinates>()
     private var openTabsScreen: Any? = null
 
-    /** Remembers which open notes screen the places belong to. */
+    /** Remembers which Tabs screen the places belong to. */
     internal fun startPlacesOf(tabsScreen: Any) {
         openTabsScreen = tabsScreen
     }
 
-    /** Forgets the places of an open notes screen that closed, unless another one has already taken over. */
+    /** Forgets the places of an Tabs screen that closed, unless another one has already taken over. */
     internal fun forgetPlacesOf(tabsScreen: Any) {
         if (openTabsScreen !== tabsScreen) return
         openTabsScreen = null
@@ -80,7 +85,7 @@ class NoteTabZoom {
     internal fun showsPictureOfOpeningNote(screenTransition: Transition<EnterExitState>): Boolean =
         isRunning && isNoteOpening && cardPicture != null && screenTransition.currentState != EnterExitState.Visible
 
-    /** Returns where the small page in the zooming note's card is on the open notes screen, or null while it is not laid out. */
+    /** Returns where the small page in the zooming note's card is on the Tabs screen, or null while it is not laid out. */
     private fun pageBounds(): Rect? {
         val screen = screenPlace ?: return null
         val page = pagePlaces[zoomedNoteId] ?: return null
@@ -96,7 +101,7 @@ class NoteTabZoom {
     }
 }
 
-/** Returns true, and gets the zoom ready, when the app is switching between a note and the open notes screen. */
+/** Returns true, and gets the zoom ready, when the app is switching between a note and the Tabs screen. */
 internal fun AnimatedContentTransitionScope<NavBackStackEntry>.prepareNoteTabZoom(
     zoom: NoteTabZoom,
     isGoingBack: Boolean = false
@@ -118,6 +123,11 @@ internal fun RememberZoomedNote(noteId: String, isOpenedFromNote: Boolean, zoom:
     }
 }
 
+/** Returns the height of the empty strip at the top of a note, behind its top bar. */
+@Composable
+internal fun noteTopStripHeight(): Dp =
+    rememberStableStatusBarsPadding().calculateTopPadding() + NoteTopBarHeight
+
 /** Runs from one value to the other while a screen opens, and back while it closes, at the zoom's speed. */
 @Composable
 private fun Transition<EnterExitState>.animateZoom(whileOpen: Float, whileClosed: Float): State<Float> =
@@ -130,6 +140,7 @@ private fun Transition<EnterExitState>.animateZoom(whileOpen: Float, whileClosed
 @Composable
 internal fun Modifier.zoomsOutOfTabCard(zoom: NoteTabZoom, screenTransition: Transition<EnterExitState>): Modifier {
     val pageColor = MaterialTheme.colorScheme.background
+    val topStripPx = with(LocalDensity.current) { noteTopStripHeight().toPx() }
     val openProgress by screenTransition.animateZoom(whileOpen = 1f, whileClosed = 0f)
     // Goes back to the live note when the note stays or returns, for example when Back is pressed during the zoom
     LaunchedEffect(screenTransition.targetState) {
@@ -148,13 +159,15 @@ internal fun Modifier.zoomsOutOfTabCard(zoom: NoteTabZoom, screenTransition: Tra
             if (zoom.isNoteOnTop && !looksLikeCard) alpha = (progress * NOTE_FADE_SPEED).coerceAtMost(1f)
             val noteBounds = zoom.noteBounds(size, progress) ?: return@graphicsLayer
             val scale = noteBounds.width / size.width
+            val hiddenTop = (zoom.cardPicture?.hiddenTop ?: topStripPx) * (1f - progress)
             transformOrigin = TopLeftOrigin
             scaleX = scale
             scaleY = scale
             translationX = noteBounds.left
-            translationY = noteBounds.top
+            translationY = noteBounds.top - hiddenTop * scale
             clip = true
-            shape = TopPartShape(
+            shape = PagePartShape(
+                hiddenTop = hiddenTop,
                 visibleHeight = noteBounds.height / scale,
                 cornerRadius = noteCornerRadiusAt(progress) / scale
             )
@@ -186,7 +199,7 @@ internal fun OpeningNotePicture(zoom: NoteTabZoom, screenTransition: Transition<
     val isClosing = screenTransition.targetState != EnterExitState.Visible
     if (picture == null || isClosing || pictureAlpha == 0f) return
     Image(
-        bitmap = picture,
+        bitmap = picture.image,
         contentDescription = null,
         contentScale = ContentScale.FillWidth,
         alignment = Alignment.TopCenter,
@@ -194,7 +207,7 @@ internal fun OpeningNotePicture(zoom: NoteTabZoom, screenTransition: Transition<
     )
 }
 
-/** Keeps the open notes screen still while a note zooms, leaving a hole for the note when the note is drawn below it. */
+/** Keeps the Tabs screen still while a note zooms, leaving a hole for the note when the note is drawn below it. */
 @Composable
 internal fun Modifier.leavesRoomForZoomingNote(zoom: NoteTabZoom, screenTransition: Transition<EnterExitState>): Modifier {
     val noteOpenProgress by screenTransition.animateZoom(whileOpen = 0f, whileClosed = 1f)
@@ -224,18 +237,26 @@ internal fun Modifier.leavesRoomForZoomingNote(zoom: NoteTabZoom, screenTransiti
 internal fun Modifier.noteTabZoomPage(zoom: NoteTabZoom, noteId: String): Modifier =
     this.onPlaced { coordinates -> zoom.pagePlaces[noteId] = coordinates }
 
-/** Returns the note's top corner radius on screen: the small page's at first, square when the note is fully open. */
-private fun Density.noteCornerRadiusAt(progress: Float): Float = lerp(NoteTabPageCornerRadius.toPx(), 0f, progress)
+/** Returns the note's bottom corner radius on screen: the card's at first, square when the note is fully open. */
+private fun Density.noteCornerRadiusAt(progress: Float): Float = lerp(NoteTabCardCornerRadius.toPx(), 0f, progress)
 
-/** Returns the outline of a page: rounded at the top and square at the bottom, like the small page in a card. */
-private fun pageOutline(bounds: Rect, topCornerRadius: Float): RoundRect =
-    RoundRect(bounds, topLeft = CornerRadius(topCornerRadius), topRight = CornerRadius(topCornerRadius))
+/** Returns the outline of a page: square at the top, under the card's title, and rounded at the bottom like the card. */
+private fun pageOutline(bounds: Rect, bottomCornerRadius: Float): RoundRect =
+    RoundRect(
+        rect = bounds,
+        bottomRight = CornerRadius(bottomCornerRadius),
+        bottomLeft = CornerRadius(bottomCornerRadius)
+    )
 
-/** Shows only the top part of a page, so a full page fits the small page in its card. */
-private class TopPartShape(private val visibleHeight: Float, private val cornerRadius: Float) : Shape {
+/** Shows only the part of a page that its card shows: from its first block down, and as much as fits. */
+private class PagePartShape(
+    private val hiddenTop: Float,
+    private val visibleHeight: Float,
+    private val cornerRadius: Float
+) : Shape {
     /** Returns the outline of the visible part. */
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Rounded(pageOutline(Rect(0f, 0f, size.width, visibleHeight), cornerRadius))
+        Outline.Rounded(pageOutline(Rect(0f, hiddenTop, size.width, hiddenTop + visibleHeight), cornerRadius))
 }
 
 /** Shows a whole screen except the part covered by the note. */

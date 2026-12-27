@@ -2,4 +2,7 @@
 <resources>
     <string name="common_save">Guardar</string>
     <string name="common_delete">Eliminar</string>
+    <string name="common_close_tab">Fechar separador</string>
+    <string name="common_close_other_tabs">Fechar outros separadores</string>
+    <string name="common_reopen_closed_tab">Reabrir separador fechado</string>
 </resources>

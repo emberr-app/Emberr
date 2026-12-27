@@ -226,7 +226,7 @@ fun EmberrBottomBar(
     val tabHighlight = rememberTabHighlightMotion(selectedTabIndex)
     val highlightedTabIndex by remember { derivedStateOf { tabHighlight.position.value.roundToInt() } }
 
-    /** Closes the note behind the open notes screen, so switching to Daily or Home can't bring it back. */
+    /** Closes the note behind the Tabs screen, so switching to Daily or Home can't bring it back. */
     fun leaveNoteBehindOpenNotes() {
         val isNoteBehind = navController.previousBackStackEntry?.destination?.route == Screen.Note.route
         if (navController.currentDestination?.route == Screen.NoteTabs.route && isNoteBehind) onLeaveOpenNotes()
@@ -252,7 +252,7 @@ fun EmberrBottomBar(
         }
     }
 
-    /** Opens the open notes screen, always from the top of its list. */
+    /** Opens the Tabs screen, always at its last used card. */
     fun openNoteTabs() {
         val openRoute = navController.currentDestination?.route
         if (openRoute == Screen.NoteTabs.route) return
@@ -428,7 +428,7 @@ fun EmberrBottomBar(
     }
 }
 
-/** Shows the buttons in the bar; inside a note only the open notes button stays, and the others shrink away. */
+/** Shows the buttons in the bar; inside a note only the tabs button stays, and the others shrink away. */
 @Composable
 private fun BottomBarItems(
     itemHeight: Dp,

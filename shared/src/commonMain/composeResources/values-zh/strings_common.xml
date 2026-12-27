@@ -20,4 +20,7 @@
     <string name="common_color_pink">粉色</string>
     <string name="common_color_purple">紫色</string>
     <string name="common_create">创建</string>
+    <string name="common_close_tab">关闭标签页</string>
+    <string name="common_close_other_tabs">关闭其他标签页</string>
+    <string name="common_reopen_closed_tab">重新打开关闭的标签页</string>
 </resources>

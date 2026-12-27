@@ -59,7 +59,7 @@ import androidx.compose.ui.zIndex
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.shared.components.input.IconTooltip
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.desktop_close_tab
+import emberr.shared.generated.resources.common_close_tab
 import emberr.shared.generated.resources.desktop_split_view
 import emberr.shared.generated.resources.sidebar
 import emberr.shared.generated.resources.x
@@ -262,7 +262,7 @@ private fun TabCloseButton(tint: Color, onClick: () -> Unit) {
     ) {
         Icon(
             painter = painterResource(Res.drawable.x),
-            contentDescription = stringResource(Res.string.desktop_close_tab),
+            contentDescription = stringResource(Res.string.common_close_tab),
             tint = tint,
             modifier = Modifier.size(CLOSE_ICON_SIZE)
         )

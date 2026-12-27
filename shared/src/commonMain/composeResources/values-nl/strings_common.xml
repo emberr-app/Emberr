@@ -20,4 +20,7 @@
     <string name="common_color_pink">Roze</string>
     <string name="common_color_purple">Paars</string>
     <string name="common_create">Maken</string>
+    <string name="common_close_tab">Tabblad sluiten</string>
+    <string name="common_close_other_tabs">Andere tabbladen sluiten</string>
+    <string name="common_reopen_closed_tab">Gesloten tabblad heropenen</string>
 </resources>
