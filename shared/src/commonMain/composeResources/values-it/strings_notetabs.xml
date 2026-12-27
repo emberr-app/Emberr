@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="note_tabs_title">Note aperte</string>
+    <string name="note_tabs_empty">Nessuna nota aperta</string>
+    <string name="note_tabs_close_all">Chiudi tutte</string>
+</resources>

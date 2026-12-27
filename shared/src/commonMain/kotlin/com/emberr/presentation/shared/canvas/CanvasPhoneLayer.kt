@@ -1,4 +1,4 @@
-// The phone canvas controls drawn over the canvas: top bar, back button, scrim, tool list, tool pill and selection bar.
+// The phone canvas controls drawn over the canvas; on a canvas page the bottom bar draws the tool pill, inside a note this layer does.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,23 +32,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.move.NoteDestinationChoices
+import com.emberr.presentation.COMPACT_BOTTOM_BAR_BOTTOM_PADDING
 import com.emberr.presentation.shared.components.buttons.notificationPinFor
 import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 
 private val MOBILE_TOOL_PANEL_TOP_CLEARANCE = 66.dp
-private val MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
+private val CONTROLS_SIDE_PADDING = 16.dp
+private val GAP_ABOVE_TOOL_PILL = 12.dp
 private val MOBILE_TITLE_PILL_END_SPACE = 116.dp
+private val MOBILE_TOOL_PILL_BOTTOM_PADDING = 16.dp
 private const val TOOL_CARDS_DIM_ALPHA = 0.3f
 private const val TOOL_CARDS_DARK_DIM_ALPHA = 0.6f
 private const val TOOL_CARDS_DIM_FADE_MILLIS = 150
 
-/** Places the phone canvas controls on screen: top bar, back button, dim scrim, tool list, tool pill and selection bar. */
+/** Places the phone canvas controls on screen, and lends the tool pill to the bottom bar when there is a host for it. */
 @Composable
 internal fun BoxScope.CanvasPhoneLayer(
     noteId: String,
     viewModel: CanvasViewModel,
     hazeState: HazeState,
+    toolPillHost: CanvasToolPillHost?,
     isEmbedded: Boolean,
     isFullScreen: Boolean,
     onToggleFullScreen: (() -> Unit)?,
@@ -88,6 +94,10 @@ internal fun BoxScope.CanvasPhoneLayer(
     val drawsUnderSystemBars = !isEmbedded || isFullScreen
     val areShownControlsVisible = areControlsVisible && !areControlsHidden
     val areToolCardsAllowed = areShownControlsVisible && !isSelectionBarVisible && !isEditingText
+    val hasTabsButtonBeside = toolPillHost != null
+    val toolCardsAlignment = if (hasTabsButtonBeside) Alignment.BottomStart else Alignment.BottomCenter
+    val toolPillBottomPadding = if (hasTabsButtonBeside) COMPACT_BOTTOM_BAR_BOTTOM_PADDING else MOBILE_TOOL_PILL_BOTTOM_PADDING
+    val toolCardsBottomPadding = toolPillBottomPadding + MobilePillHeight + GAP_ABOVE_TOOL_PILL
     var toolPillWidthPx by remember(noteId) { mutableIntStateOf(0) }
     var toolListWidthPx by remember(noteId) { mutableIntStateOf(0) }
     val canvasTitle by viewModel.title.collectAsState()
@@ -99,7 +109,7 @@ internal fun BoxScope.CanvasPhoneLayer(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .then(if (drawsUnderSystemBars) Modifier.statusBarsPadding() else Modifier)
-            .padding(top = 10.dp, end = 16.dp)
+            .padding(top = 10.dp, end = CONTROLS_SIDE_PADDING)
             .then(drawingFadeModifier)
     ) {
         CanvasMobileTopBar(
@@ -134,7 +144,7 @@ internal fun BoxScope.CanvasPhoneLayer(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .then(if (drawsUnderSystemBars) Modifier.statusBarsPadding() else Modifier)
-                .padding(start = 16.dp, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
+                .padding(start = CONTROLS_SIDE_PADDING, top = 10.dp, end = MOBILE_TITLE_PILL_END_SPACE)
                 .then(drawingFadeModifier)
         )
     }
@@ -143,7 +153,7 @@ internal fun BoxScope.CanvasPhoneLayer(
         CanvasBackButton(
             hazeState = hazeState,
             onClick = onNavigateBack,
-            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 10.dp, start = 16.dp).then(drawingFadeModifier)
+            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 10.dp, start = CONTROLS_SIDE_PADDING).then(drawingFadeModifier)
         )
     }
 
@@ -165,9 +175,9 @@ internal fun BoxScope.CanvasPhoneLayer(
 
     toolCards(
         Modifier
-            .align(Alignment.BottomCenter)
+            .align(toolCardsAlignment)
             .then(if (drawsUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
-            .padding(start = 16.dp, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
+            .padding(start = CONTROLS_SIDE_PADDING, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = CONTROLS_SIDE_PADDING, bottom = toolCardsBottomPadding)
             .then(drawingFadeModifier),
         isToolPanelOpen && areToolCardsAllowed
     )
@@ -177,7 +187,7 @@ internal fun BoxScope.CanvasPhoneLayer(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .then(if (drawsUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
-                .padding(end = 16.dp, bottom = 16.dp)
+                .padding(end = CONTROLS_SIDE_PADDING, bottom = 16.dp)
                 .then(drawingFadeModifier)
         ) {
             CanvasShowControlsButton(hazeState = hazeState, onClick = onShowControls)
@@ -199,9 +209,10 @@ internal fun BoxScope.CanvasPhoneLayer(
     } else {
         0
     }
-    val toolListStart = with(LocalDensity.current) {
+    val centeredToolListStart = with(LocalDensity.current) {
         ((boardWidthPx - navigationBarSidesPx - maxOf(toolPillWidthPx, toolListWidthPx)) / 2).coerceAtLeast(0).toDp()
     }
+    val toolListStart = if (hasTabsButtonBeside) CONTROLS_SIDE_PADDING else centeredToolListStart
     AnimatedVisibility(
         visible = isToolListOpen && areToolCardsAllowed,
         enter = fadeIn(),
@@ -209,7 +220,7 @@ internal fun BoxScope.CanvasPhoneLayer(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .then(if (drawsUnderSystemBars) Modifier.systemBarsPadding() else Modifier)
-            .padding(start = toolListStart, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = 16.dp, bottom = MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE)
+            .padding(start = toolListStart, top = MOBILE_TOOL_PANEL_TOP_CLEARANCE, end = CONTROLS_SIDE_PADDING, bottom = toolCardsBottomPadding)
             .then(drawingFadeModifier)
     ) {
         CanvasMobileToolList(
@@ -221,7 +232,30 @@ internal fun BoxScope.CanvasPhoneLayer(
         )
     }
 
-    if (!isSelectionBarVisible && !isEditingText) {
+    val toolPill: CanvasToolPill = { look ->
+        CanvasMobileToolPill(
+            hazeState = look.hazeState,
+            activeTool = activeTool,
+            isToolListOpen = isToolListOpen,
+            isToolPanelOpen = isToolPanelOpen,
+            showsToolSettings = hasCardToOpen,
+            onToolButtonClick = onToolButtonClick,
+            onToolSettingsClick = onToolSettingsClick,
+            onUndo = onUndo,
+            onRedo = onRedo,
+            modifier = look.pillModifier,
+            contentModifier = look.toolsModifier
+        )
+    }
+    val currentToolPill by rememberUpdatedState(toolPill)
+    // Lends the tool pill to the bottom bar for as long as this canvas is on screen
+    DisposableEffect(toolPillHost) {
+        val lentToolPill: CanvasToolPill = { look -> currentToolPill(look) }
+        toolPillHost?.show(lentToolPill)
+        onDispose { toolPillHost?.remove(lentToolPill) }
+    }
+
+    if (toolPillHost == null && !isSelectionBarVisible && !isEditingText) {
         AnimatedVisibility(
             visible = areShownControlsVisible,
             enter = fadeIn(),
@@ -229,21 +263,10 @@ internal fun BoxScope.CanvasPhoneLayer(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .then(if (drawsUnderSystemBars) Modifier.navigationBarsPadding() else Modifier)
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .padding(start = CONTROLS_SIDE_PADDING, end = CONTROLS_SIDE_PADDING, bottom = toolPillBottomPadding)
                 .then(drawingFadeModifier)
         ) {
-            CanvasMobileToolPill(
-                hazeState = hazeState,
-                activeTool = activeTool,
-                isToolListOpen = isToolListOpen,
-                isToolPanelOpen = isToolPanelOpen,
-                showsToolSettings = hasCardToOpen,
-                onToolButtonClick = onToolButtonClick,
-                onToolSettingsClick = onToolSettingsClick,
-                onUndo = onUndo,
-                onRedo = onRedo,
-                modifier = Modifier.onSizeChanged { toolPillWidthPx = it.width }
-            )
+            toolPill(CanvasToolPillLook(hazeState, pillModifier = Modifier.onSizeChanged { toolPillWidthPx = it.width }))
         }
     }
 }

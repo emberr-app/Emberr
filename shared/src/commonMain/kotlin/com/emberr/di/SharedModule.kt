@@ -131,6 +131,13 @@ val sharedModule = module {
     single { com.emberr.domain.table.DeviceTableLayoutStore(settingsManager = get()) }
     single { com.emberr.domain.cover.DeviceCoverPositionStore(settingsManager = get()) }
     single {
+        com.emberr.domain.notetabs.NoteTabsStore(
+            settingsManager = get(),
+            activeSpaceStore = get(),
+            noteRepository = get()
+        )
+    }
+    single {
         com.emberr.domain.repository.FavoriteNoteOrderStore(
             settingsManager = get(),
             activeSpaceStore = get()
@@ -619,6 +626,7 @@ val sharedModule = module {
     }
 
     viewModel { TrashViewModel(repository = get(), noteSearchRepository = get()) }
+    viewModel { com.emberr.presentation.notetabs.NoteTabsViewModel(noteTabsStore = get(), noteRepository = get()) }
     viewModel {
         com.emberr.presentation.inbox.InboxViewModel(
             inboxRepository = get(),
