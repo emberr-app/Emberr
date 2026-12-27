@@ -235,7 +235,7 @@ private class MarkdownPreviewReader(
 
     /** Gives the room around a line, which is more for headings and pictures. */
     private fun lineRoomFor(lineText: String): LineRoom {
-        val pictureLine = pictureLineIn(lineText)
+        val pictureLine = pictureLineIn(lineText, linkTargets)
         val shownPicture = pictureLine?.let { line -> pictureAt(line.address) }
         if (pictureLine != null && shownPicture != null) return pictureRoomFor(shownPicture.height, pictureLine.caption != null)
         val headingMatch = headingPrefix.find(lineText) ?: return textLineRoom
@@ -245,7 +245,7 @@ private class MarkdownPreviewReader(
     /** Reads a picture, heading, divider, list item, link address, footnote or plain line, without its line break. */
     private fun readSingleLine(line: SourceRange) {
         val lineText = textOf(line)
-        val pictureLine = pictureLineIn(lineText)
+        val pictureLine = pictureLineIn(lineText, linkTargets)
         val headingMatch = headingPrefix.find(lineText)
         val checkboxMatch = checkboxPrefix.find(lineText)
         val bulletMatch = bulletPrefix.find(lineText)

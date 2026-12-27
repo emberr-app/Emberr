@@ -16,7 +16,7 @@ class PlainTextWriterTest {
             ===
             - [x] *done* with [site](https://a.b) and https://a.b/c
               1. See [here][1] or [notes](notes.md)[^1]
-            [mail](mailto:a@b.c), [plan](files/plan.pdf), [data](data.xyz), [a list](a.md), [[Plan]], [up](#title)
+            [mail](mailto:a@b.c), [plan](files/plan.pdf), [data](data.xyz), [a list](<my list.md>), [[Plan]], [up](#title)
 
             | A | **B** |
             |---|---|
@@ -38,7 +38,7 @@ class PlainTextWriterTest {
             Title
             - [x] done with site (https://a.b) and https://a.b/c
               1. See here (https://a.b/d) or notes[1]
-            mail (a@b.c), plan (files/plan.pdf), data (data.xyz), a list (a.md), Plan, up
+            mail (a@b.c), plan (files/plan.pdf), data (data.xyz), a list (my list.md), Plan, up
 
             A | B
             x | y | z
