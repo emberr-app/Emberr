@@ -10,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -34,6 +35,8 @@ import com.emberr.presentation.home.overview.documents.DocumentsViewModel
 import com.emberr.presentation.home.overview.images.ImagesScreen
 import com.emberr.presentation.home.overview.images.ImagesViewModel
 import com.emberr.presentation.home.overview.tasks.TasksScreen
+import com.emberr.presentation.markdownfile.page.LocalOpenTextFiles
+import com.emberr.presentation.markdownfile.page.TextFilePage
 import com.emberr.presentation.people.PeopleScreen
 import com.emberr.presentation.properties.PropertiesScreen
 import com.emberr.presentation.shared.canvas.CanvasScreen
@@ -108,6 +111,18 @@ internal fun DesktopDetailPane(
                 )
                 null -> Box(Modifier.fillMaxSize())
             }
+        }
+        is DetailPane.TextFile -> key(pane.path) {
+            val openTextFiles = LocalOpenTextFiles.current
+            val openFile = remember(openTextFiles) { openTextFiles.fileAt(pane.path) }
+            TextFilePage(
+                openFile = openFile,
+                onOpenFile = { linkedFile -> openTextFiles.requestTab(linkedFile.toPath()) },
+                onCloseWithoutSaving = {
+                    openTextFiles.forget(openFile)
+                    navigation.closePanesWhere { openPane -> openPane == pane }
+                }
+            )
         }
         DetailPane.Trash -> key("trash") {
             Box(Modifier.fillMaxSize()) {

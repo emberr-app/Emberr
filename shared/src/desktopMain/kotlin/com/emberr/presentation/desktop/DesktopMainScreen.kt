@@ -34,15 +34,14 @@ import com.emberr.presentation.daily.DailyTimelineDialog
 import com.emberr.presentation.desktop.tabs.DesktopTabBar
 import com.emberr.presentation.desktop.tabs.DesktopTabDragChip
 import com.emberr.presentation.desktop.tabs.DesktopTabDragState
+import com.emberr.presentation.desktop.tabs.ConnectTextFilesToTabs
 import com.emberr.presentation.desktop.tabs.DesktopTabShortcutBus
 import com.emberr.presentation.desktop.tabs.loadShowableTabs
+import com.emberr.presentation.markdownfile.page.LocalOpenTextFiles
 import com.emberr.presentation.home.note.LocalNoteTabOpener
 import com.emberr.presentation.home.HomeViewModel
-import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.home.upload.UploadQuestionDialog
-import com.emberr.domain.model.NoteSearchResult
 import com.emberr.presentation.search.SearchViewModel
-import com.emberr.presentation.search.dailyDateToOpen
 import com.emberr.presentation.people.PersonView
 import com.emberr.domain.people.personNoteIdOfBirthdayReminder
 import dev.chrisbanes.haze.HazeState
@@ -68,66 +67,6 @@ import emberr.shared.generated.resources.sidebar
 import emberr.shared.generated.resources.desktop_folder
 import emberr.shared.generated.resources.home_note
 import org.jetbrains.compose.resources.stringResource
-
-// Right-panel state. Replaces Home's boolean flags.
-sealed interface DetailPane {
-    data class Daily(val date: LocalDate) : DetailPane
-    data object Empty : DetailPane
-    data class Note(val noteId: String) : DetailPane
-    data object Trash : DetailPane
-    data object People : DetailPane
-    data object Properties : DetailPane
-    data object Reminders : DetailPane
-    data object Bookmarks : DetailPane
-    data object Images : DetailPane
-    data object Documents : DetailPane
-    data object Calendar : DetailPane
-    data object WhatsNew : DetailPane
-}
-
-internal fun paneForSearchResult(result: NoteSearchResult): DetailPane {
-    val dailyDateString = result.dailyDateToOpen
-    return if (dailyDateString != null) DetailPane.Daily(LocalDate.parse(dailyDateString)) else DetailPane.Note(result.note.noteId)
-}
-
-internal fun DetailPane.encode(): String = when (this) {
-    is DetailPane.Daily -> "DAILY:${date}"
-    DetailPane.Empty -> "PANEL:EMPTY"
-    is DetailPane.Note -> "NOTE:${noteId}"
-    DetailPane.Trash -> "PANEL:TRASH"
-    DetailPane.People -> "PANEL:PEOPLE"
-    DetailPane.Properties -> "PANEL:PROPERTIES"
-    DetailPane.Reminders -> "PANEL:REMINDERS"
-    DetailPane.Bookmarks -> "PANEL:BOOKMARKS"
-    DetailPane.Images -> "PANEL:IMAGES"
-    DetailPane.Documents -> "PANEL:DOCUMENTS"
-    DetailPane.Calendar -> "PANEL:CALENDAR"
-    DetailPane.WhatsNew -> "PANEL:WHATS_NEW"
-}
-
-internal fun decodeDetailPane(raw: String, today: LocalDate): DetailPane = when {
-    raw.startsWith("DAILY:") -> runCatching { DetailPane.Daily(LocalDate.parse(raw.removePrefix("DAILY:"))) }
-        .getOrElse { DetailPane.Daily(today) }
-    raw.startsWith("NOTE:") -> DetailPane.Note(raw.removePrefix("NOTE:"))
-    raw == "PANEL:EMPTY" -> DetailPane.Empty
-    raw == "PANEL:TRASH" -> DetailPane.Trash
-    raw == "PANEL:PEOPLE" -> DetailPane.People
-    raw == "PANEL:PROPERTIES" -> DetailPane.Properties
-    raw == "PANEL:REMINDERS" -> DetailPane.Reminders
-    raw == "PANEL:BOOKMARKS" -> DetailPane.Bookmarks
-    raw == "PANEL:IMAGES" -> DetailPane.Images
-    raw == "PANEL:DOCUMENTS" -> DetailPane.Documents
-    raw == "PANEL:CALENDAR" -> DetailPane.Calendar
-    raw == "PANEL:WHATS_NEW" -> DetailPane.WhatsNew
-    else -> DetailPane.Daily(today)
-}
-
-internal fun OverviewSection.detailPane(): DetailPane = when (this) {
-    OverviewSection.TASKS -> DetailPane.Reminders
-    OverviewSection.BOOKMARKS -> DetailPane.Bookmarks
-    OverviewSection.IMAGES -> DetailPane.Images
-    OverviewSection.DOCUMENTS -> DetailPane.Documents
-}
 
 private val DEFAULT_RAG_PANEL_WIDTH = 400.dp
 
@@ -245,14 +184,6 @@ fun DesktopMainScreen(
     val sidebarState = rememberDesktopSidebarState()
     val searchResults by searchViewModel.results.collectAsState()
     var openedPersonNoteId by remember { mutableStateOf<String?>(null) }
-    val isSidebarVisibleNow by rememberUpdatedState(isSidebarVisible)
-    // Shows the sidebar and focuses its search field when the search shortcut is pressed.
-    LaunchedEffect(Unit) {
-        DesktopSearchShortcutBus.requests.collect {
-            if (!isSidebarVisibleNow) onToggleSidebar()
-            sidebarState.shouldFocusSearchField = true
-        }
-    }
 
     val trashedNoteIds by remember {
         noteRepository.getTrashedNotes().map { trashedNotes -> trashedNotes.mapTo(HashSet()) { note -> note.noteId } }
@@ -383,15 +314,41 @@ fun DesktopMainScreen(
     }
 
     val windowOverlayHost = remember { WindowOverlayHost() }
+    val isScreenCovered = {
+        navigation.settingsDialog.isOpen ||
+            isInboxOpen ||
+            showTimelineDialog ||
+            openedPersonNoteId != null ||
+            windowOverlayHost.overlays.isNotEmpty()
+    }
     // Runs the tab shortcuts, but not while the Inbox or a dialog is on top.
     LaunchedEffect(Unit) {
         DesktopTabShortcutBus.presses.collect { shortcut ->
-            val isScreenCovered = navigation.settingsDialog.isOpen ||
-                isInboxOpen ||
-                showTimelineDialog ||
-                openedPersonNoteId != null ||
-                windowOverlayHost.overlays.isNotEmpty()
-            if (!isScreenCovered) navigation.runTabShortcut(shortcut)
+            if (!isScreenCovered()) navigation.runTabShortcut(shortcut)
+        }
+    }
+
+    val closeScreensOnTop: () -> Unit = {
+        if (showTimelineDialog) dailyViewModel.clearTimeline()
+        showTimelineDialog = false
+        navigation.settingsDialog.close()
+        openedPersonNoteId = null
+        isInboxOpen = false
+    }
+    val openTextFiles = LocalOpenTextFiles.current
+    ConnectTextFilesToTabs(openTextFiles, navigation, closeScreensOnTop)
+
+    val isSidebarVisibleNow by rememberUpdatedState(isSidebarVisible)
+    // Searches in the text file on screen when the search shortcut is pressed, or else in the sidebar.
+    LaunchedEffect(Unit) {
+        DesktopSearchShortcutBus.requests.collect {
+            val pane = navigation.splitState.focusedPane
+            if (pane is DetailPane.TextFile && !isScreenCovered()) {
+                openTextFiles.fileAt(pane.path).search.open()
+            } else {
+                if (!isSidebarVisibleNow) onToggleSidebar()
+                sidebarState.shouldFocusSearchField = true
+            }
         }
     }
 

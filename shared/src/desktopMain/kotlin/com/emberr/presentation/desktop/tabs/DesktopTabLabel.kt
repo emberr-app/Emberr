@@ -28,6 +28,7 @@ import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.calendar_day
 import emberr.shared.generated.resources.daily_today
 import emberr.shared.generated.resources.desktop_empty_tab
+import emberr.shared.generated.resources.file_code_corner
 import emberr.shared.generated.resources.file_text
 import emberr.shared.generated.resources.group
 import emberr.shared.generated.resources.home_calendar
@@ -43,6 +44,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import java.io.File
 
 private val TAB_ICON_SIZE = 16.dp
 private val TAB_EMOJI_SIZE = 14.sp
@@ -82,6 +84,7 @@ internal fun desktopTabTitle(pane: DetailPane, note: NoteMetadataEntity?, today:
         if (pane.date == today) stringResource(Res.string.daily_today)
         else formatDate(pane.date, DateTextStyle.SHORT_WEEKDAY_SHORT_MONTH_DAY)
     is DetailPane.Note -> if (note == null) "" else shownNoteTitle(note.title)
+    is DetailPane.TextFile -> File(pane.path).name
     DetailPane.Empty -> stringResource(Res.string.desktop_empty_tab)
     DetailPane.Trash -> stringResource(Res.string.trash_title)
     DetailPane.People -> stringResource(Res.string.people_title)
@@ -98,6 +101,7 @@ internal fun desktopTabTitle(pane: DetailPane, note: NoteMetadataEntity?, today:
 internal fun iconOf(pane: DetailPane, note: NoteMetadataEntity?): DrawableResource = when (pane) {
     is DetailPane.Daily -> Res.drawable.calendar_day
     is DetailPane.Note -> if (note?.kind == NoteKind.CANVAS) Res.drawable.group else Res.drawable.file_text
+    is DetailPane.TextFile -> Res.drawable.file_code_corner
     DetailPane.Empty -> Res.drawable.file_text
     DetailPane.Trash -> Res.drawable.trash
     DetailPane.People -> Res.drawable.people2

@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -81,8 +82,8 @@ import com.emberr.presentation.desktop.window.handleInterfaceScaleShortcut
 import com.emberr.presentation.desktop.window.raiseWindowToFront
 import com.emberr.presentation.desktop.window.WindowFrameSize
 import com.emberr.presentation.home.note.NoteScreen
-import com.emberr.presentation.markdownfile.window.OpenTextFiles
-import com.emberr.presentation.markdownfile.window.TextFileWindow
+import com.emberr.presentation.markdownfile.page.LocalOpenTextFiles
+import com.emberr.presentation.markdownfile.page.OpenTextFiles
 import com.emberr.presentation.shared.canvas.CanvasScreen
 import com.emberr.presentation.shared.StickyNoteWindowBus
 import com.emberr.domain.sync.LanSyncServerController
@@ -176,7 +177,7 @@ private suspend fun forgetSecretsLeftByAnEarlierInstall(koin: Koin) {
     runCatching { koin.get<CloudAccountStorage>().clearAll() }
 }
 
-/** Runs the app's windows, tray and background work; when it starts with files, only their windows open. */
+/** Runs the app's windows, tray and background work; the files it starts with open in tabs. */
 private fun runEmberrDesktopApp(
     stagedUpdateCouldNotStart: Boolean,
     appDataFolderStartsEmpty: Boolean,
@@ -349,14 +350,9 @@ private fun runEmberrDesktopApp(
     }
 
     val applicationScope = rememberCoroutineScope()
-    val openTextFiles = remember { OpenTextFiles(applicationScope).apply { filesToOpen.forEach { file -> open(file) } } }
-    var quitsWithLastTextFile by remember { mutableStateOf(filesToOpen.isNotEmpty()) }
-    val quitAfterSaving: () -> Unit = {
-        // Quits once every open text file is saved, or stays open when one can't be.
-        applicationScope.launch { if (openTextFiles.saveAll()) exitApplication() }
-    }
+    val openTextFiles = remember { OpenTextFiles(applicationScope).apply { filesToOpen.forEach { file -> requestTab(file) } } }
 
-    var isMainWindowOpen by remember { mutableStateOf(filesToOpen.isEmpty()) }
+    var isMainWindowOpen by remember { mutableStateOf(true) }
     val mainWindowState = rememberWindowState(width = 1200.dp, height = 800.dp)
 
     val showMainWindow = {
@@ -365,10 +361,14 @@ private fun runEmberrDesktopApp(
             UiThreadStallWatchdog.watchForTheNextFewMinutes()
         }
         isMainWindowOpen = true
-        quitsWithLastTextFile = false
         mainWindowState.isMinimized = false
     }
     val isMainWindowOnScreen = isMainWindowOpen && !mainWindowState.isMinimized
+    var fileOpenRequestCount by remember { mutableIntStateOf(0) }
+    val quitAfterSaving: () -> Unit = {
+        // Quits once every open text file is saved, or shows the one that can't be.
+        applicationScope.launch { if (openTextFiles.saveAll()) exitApplication() else showMainWindow() }
+    }
 
     // Opens the main window when a reminder is clicked.
     LaunchedEffect(Unit) {
@@ -382,7 +382,11 @@ private fun runEmberrDesktopApp(
 
     // Opens the files that are opened with Emberr while it runs.
     LaunchedEffect(Unit) {
-        DesktopSingleInstance.fileOpenRequests.collect { files -> files.forEach { file -> openTextFiles.open(file) } }
+        DesktopSingleInstance.fileOpenRequests.collect { files ->
+            files.forEach { file -> openTextFiles.requestTab(file) }
+            showMainWindow()
+            fileOpenRequestCount++
+        }
     }
 
     if (isBackgroundStartupAllowed) {
@@ -477,6 +481,11 @@ private fun runEmberrDesktopApp(
             }
         }
 
+        // Brings the window to the front each time files are opened with Emberr.
+        LaunchedEffect(fileOpenRequestCount) {
+            if (fileOpenRequestCount > 0) raiseWindowToFront(currentWindow)
+        }
+
         DesktopWindowTheme(currentWindow, mainWindowState) {
             EmberrWindowFrame(
                 windowState = mainWindowState,
@@ -485,81 +494,83 @@ private fun runEmberrDesktopApp(
                 autoHideTitleBar = autoHideTitleBar,
                 onCloseRequest = { isMainWindowOpen = false }
             ) {
-                LanguageChangeTransitionHost(languageTag = appliedAppLanguageTag) {
-                    EmberrApp(
-                        startRoute = Screen.Splash.route,
-                        onPickImage = { onPathSelected ->
-                            val dialog = java.awt.FileDialog(currentWindow, selectImageTitle, java.awt.FileDialog.LOAD)
-                            dialog.showOnlyImages()
-                            dialog.isVisible = true
-                            dialog.files.firstOrNull()?.let { file -> onPathSelected(file.absolutePath) }
-                        },
-                        onPickDocument = { onPathSelected ->
-                            val dialog = java.awt.FileDialog(currentWindow, selectDocumentTitle, java.awt.FileDialog.LOAD)
-                            dialog.isVisible = true
-                            dialog.files.firstOrNull()?.let { file -> onPathSelected(file.absolutePath) }
-                        },
-                        onOpenFile = { path, _ ->
-                            try {
-                                val cleanPath = path.removePrefix("file://")
-                                val originalFile = if (cleanPath.contains("/") || cleanPath.contains("\\")) {
-                                    java.io.File(cleanPath)
-                                } else {
-                                    java.io.File(DesktopAppStorage.mediaDirectory, cleanPath)
-                                }
+                CompositionLocalProvider(LocalOpenTextFiles provides openTextFiles) {
+                    LanguageChangeTransitionHost(languageTag = appliedAppLanguageTag) {
+                        EmberrApp(
+                            startRoute = Screen.Splash.route,
+                            onPickImage = { onPathSelected ->
+                                val dialog = java.awt.FileDialog(currentWindow, selectImageTitle, java.awt.FileDialog.LOAD)
+                                dialog.showOnlyImages()
+                                dialog.isVisible = true
+                                dialog.files.firstOrNull()?.let { file -> onPathSelected(file.absolutePath) }
+                            },
+                            onPickDocument = { onPathSelected ->
+                                val dialog = java.awt.FileDialog(currentWindow, selectDocumentTitle, java.awt.FileDialog.LOAD)
+                                dialog.isVisible = true
+                                dialog.files.firstOrNull()?.let { file -> onPathSelected(file.absolutePath) }
+                            },
+                            onOpenFile = { path, _ ->
+                                try {
+                                    val cleanPath = path.removePrefix("file://")
+                                    val originalFile = if (cleanPath.contains("/") || cleanPath.contains("\\")) {
+                                        java.io.File(cleanPath)
+                                    } else {
+                                        java.io.File(DesktopAppStorage.mediaDirectory, cleanPath)
+                                    }
 
-                                if (!originalFile.exists()) {
-                                    SwingUtilities.invokeLater {
-                                        JOptionPane.showMessageDialog(
-                                            currentWindow,
-                                            fileNotFoundMessage,
-                                            fileNotFoundTitle,
-                                            JOptionPane.WARNING_MESSAGE
-                                        )
+                                    if (!originalFile.exists()) {
+                                        SwingUtilities.invokeLater {
+                                            JOptionPane.showMessageDialog(
+                                                currentWindow,
+                                                fileNotFoundMessage,
+                                                fileNotFoundTitle,
+                                                JOptionPane.WARNING_MESSAGE
+                                            )
+                                        }
+                                    } else {
+                                        java.awt.Desktop.getDesktop().open(originalFile)
                                     }
-                                } else {
-                                    java.awt.Desktop.getDesktop().open(originalFile)
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                    // Tells why the file could not be opened.
+                                    openFileErrorScope.launch {
+                                        val failedMessage = getString(Res.string.desktop_open_file_failed, e.message.toString())
+                                        val errorTitle = getString(Res.string.desktop_error)
+                                        SwingUtilities.invokeLater {
+                                            JOptionPane.showMessageDialog(
+                                                currentWindow,
+                                                failedMessage,
+                                                errorTitle,
+                                                JOptionPane.ERROR_MESSAGE
+                                            )
+                                        }
+                                    }
                                 }
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                                // Tells why the file could not be opened.
-                                openFileErrorScope.launch {
-                                    val failedMessage = getString(Res.string.desktop_open_file_failed, e.message.toString())
-                                    val errorTitle = getString(Res.string.desktop_error)
-                                    SwingUtilities.invokeLater {
-                                        JOptionPane.showMessageDialog(
-                                            currentWindow,
-                                            failedMessage,
-                                            errorTitle,
-                                            JOptionPane.ERROR_MESSAGE
-                                        )
-                                    }
+                            },
+                            onExportMarkdown = { export ->
+                                Thread { handleExportMarkdown(currentWindow, export) }.start()
+                            },
+                            onExportPdf = { fileName, title, blocks ->
+                                Thread { handleExportPdf(currentWindow, fileName, title, blocks) }.start()
+                            },
+                            onExportBackup = { choice ->
+                                Thread { handleExportBackup(currentWindow, choice) }.start()
+                            },
+                            onExportMarkdownVault = { spaceIds ->
+                                Thread { handleExportMarkdownVault(currentWindow, spaceIds) }.start()
+                            },
+                            onRequestBackupFolder = {
+                                SwingUtilities.invokeLater {
+                                    JOptionPane.showMessageDialog(
+                                        currentWindow,
+                                        backupOnlyOnAndroidMessage,
+                                        backupOnlyOnAndroidTitle,
+                                        JOptionPane.INFORMATION_MESSAGE
+                                    )
                                 }
                             }
-                        },
-                        onExportMarkdown = { export ->
-                            Thread { handleExportMarkdown(currentWindow, export) }.start()
-                        },
-                        onExportPdf = { fileName, title, blocks ->
-                            Thread { handleExportPdf(currentWindow, fileName, title, blocks) }.start()
-                        },
-                        onExportBackup = { choice ->
-                            Thread { handleExportBackup(currentWindow, choice) }.start()
-                        },
-                        onExportMarkdownVault = { spaceIds ->
-                            Thread { handleExportMarkdownVault(currentWindow, spaceIds) }.start()
-                        },
-                        onRequestBackupFolder = {
-                            SwingUtilities.invokeLater {
-                                JOptionPane.showMessageDialog(
-                                    currentWindow,
-                                    backupOnlyOnAndroidMessage,
-                                    backupOnlyOnAndroidTitle,
-                                    JOptionPane.INFORMATION_MESSAGE
-                                )
-                            }
-                        }
-                    )
+                        )
+                    }
                 }
 
                 PlainTextSecretWarningDialog()
@@ -569,21 +580,6 @@ private fun runEmberrDesktopApp(
             }
         }
     }
-    }
-
-    openTextFiles.files.forEach { openFile ->
-        key(openFile) {
-            TextFileWindow(
-                openFile = openFile,
-                hasCustomFrame = useCustomWindowFrame,
-                autoHidesTitleBar = autoHideTitleBar,
-                onOpenFile = { file -> openTextFiles.open(file.toPath()) },
-                onClose = {
-                    openTextFiles.close(openFile)
-                    if (openTextFiles.files.isEmpty() && quitsWithLastTextFile) exitApplication()
-                }
-            )
-        }
     }
 
     StickyNoteWindowBus.openNoteIds.forEach { stickyNoteId ->

@@ -1,7 +1,6 @@
 // The app settings that each platform saves on the device.
 package com.emberr.data.local.prefs
 
-import com.emberr.domain.textfile.TextFileWindowSize
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -115,12 +114,6 @@ interface SettingsManager {
     // desktop panel resize
     val desktopSidebarWidthFlow: Flow<Float>
     fun saveDesktopSidebarWidth(width: Float)
-
-    /** Returns the size the last text file window was given, or null when none was resized yet. */
-    fun getTextFileWindowSize(): TextFileWindowSize?
-
-    /** Saves the size for the next text file window. */
-    fun saveTextFileWindowSize(size: TextFileWindowSize)
 
     /** The page width of all text files, or null while they use the note width. */
     val textFileWidthFlow: Flow<Float?>

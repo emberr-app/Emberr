@@ -51,6 +51,19 @@ class SavedTabsTest {
         assertEquals(DetailPane.Calendar, split.layouts.single().focusedPane)
     }
 
+    /** A file name can hold the signs that separate saved tabs and splits. */
+    @Test
+    fun textFileWithSeparatorsInItsNameComesBack() {
+        val textFile = DetailPane.TextFile("/home/me/My notes; 100% done | é+.md")
+        val tabsState = DesktopTabsState()
+        tabsState.activeTab.splitState.focusedPane = textFile
+        tabsState.activeTab.splitState.addPane(DetailPane.Calendar, shouldFocusNewPane = false)
+
+        val savedTabs = decodeSavedTabs(tabsState.encodeOpenTabs()!!, today)
+
+        assertEquals(listOf(textFile, DetailPane.Calendar), savedTabs.layouts.single().panes)
+    }
+
     /** Removing tabs of deleted notes must not move the person to another tab. */
     @Test
     fun droppingADeletedNoteKeepsTheSameTabOnScreen() {

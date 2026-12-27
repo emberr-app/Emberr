@@ -9,22 +9,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.emberr.presentation.markdownfile.preview.LINE_ROOM_CHARACTER
 import com.emberr.presentation.markdownfile.sections.MarkdownFileState
 import com.emberr.presentation.markdownfile.sections.SectionPreviews
 
-/** The search of one window; the current match is the first one at or after startPosition in the file. */
+/** The search of one file; the current match is the first one at or after startPosition in the file. */
 @Stable
 class TextSearch {
     var isOpen by mutableStateOf(false)
@@ -128,14 +119,6 @@ fun rememberTextSearchResult(search: TextSearch, state: MarkdownFileState, previ
         }
     }
     return remember(matches, search.startPosition) { TextSearchResult(matches, search.startPosition) }
-}
-
-/** Opens the search for Ctrl+F, and returns whether the key was it. */
-fun handleOpenSearchShortcut(event: KeyEvent, search: TextSearch): Boolean {
-    val isCommandPressed = event.isCtrlPressed || event.isMetaPressed
-    if (!isCommandPressed || event.isShiftPressed || event.isAltPressed || event.key != Key.F) return false
-    if (event.type == KeyEventType.KeyDown) search.open()
-    return true
 }
 
 /** Gives the selected words as they look on screen, or nothing when the selection covers more than one line. */

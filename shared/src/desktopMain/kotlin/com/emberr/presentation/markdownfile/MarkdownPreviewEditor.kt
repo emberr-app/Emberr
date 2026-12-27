@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.emberr.presentation.markdownfile.export.FileExporter
 import com.emberr.presentation.markdownfile.files.rememberFileAdder
 import com.emberr.presentation.markdownfile.find.ScrollToCurrentMatch
-import com.emberr.presentation.markdownfile.find.TextSearch
 import com.emberr.presentation.markdownfile.find.TextSearchBar
 import com.emberr.presentation.markdownfile.find.TextSearchResult
 import com.emberr.presentation.markdownfile.find.rememberSectionMatches
@@ -57,7 +56,6 @@ import com.emberr.presentation.markdownfile.links.rememberLinkOpener
 import com.emberr.presentation.markdownfile.optionsmenu.TextFileOptionsButton
 import com.emberr.presentation.markdownfile.pictures.FullScreenPicture
 import com.emberr.presentation.markdownfile.pictures.LoadPictures
-import com.emberr.presentation.markdownfile.pictures.PictureFiles
 import com.emberr.presentation.markdownfile.pictures.fileDropTarget
 import com.emberr.presentation.markdownfile.previewswitch.PreviewSwitchButton
 import com.emberr.presentation.markdownfile.sections.MarkdownFileState
@@ -71,7 +69,9 @@ import com.emberr.presentation.markdownfile.sections.scrollToLineAt
 import com.emberr.presentation.markdownfile.slash.MarkdownSlashMenu
 import com.emberr.presentation.markdownfile.slash.SlashCommand
 import com.emberr.presentation.markdownfile.slash.rememberMarkdownSlashMenu
-import com.emberr.presentation.markdownfile.window.TextFileWidth
+import com.emberr.presentation.markdownfile.page.OpenTextFile
+import com.emberr.presentation.markdownfile.page.TextFileWidth
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
@@ -83,14 +83,14 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import java.io.File
 
-private val pageButtonsTopMargin = 20.dp
+private val pageButtonsTopMargin = TabScreenHeaderTopPadding
 private val pageButtonsEndMargin = 22.dp
 private val gapAroundPageButtons = 8.dp
 private val pageTopMargin = pageButtonsTopMargin + TopHeaderBarButtonSize + gapAroundPageButtons
 private val pageBottomMargin = 32.dp
-private val searchBarTopMargin = 24.dp
+private val searchBarTopMargin = 16.dp
 private val searchBarEndMargin = 24.dp
-private val heightCoveredBySearchBar = 76.dp
+private val heightCoveredBySearchBar = 68.dp
 private val tallestContentScrolledIntoView = 128.dp
 private val marginBelowSelectionEnd = 48.dp
 
@@ -98,18 +98,18 @@ private val marginBelowSelectionEnd = 48.dp
 @Composable
 fun MarkdownPreviewEditor(
     state: MarkdownFileState,
-    search: TextSearch,
-    textFile: File,
+    openFile: OpenTextFile,
     onOpenFile: (File) -> Unit,
-    isMarkdown: Boolean,
     isReadOnly: Boolean,
     exporter: FileExporter,
     textFileWidth: TextFileWidth,
     pageMaxWidth: Dp,
     modifier: Modifier = Modifier
 ) {
-    val folder = textFile.parentFile
-    val pictureFiles = remember(folder) { PictureFiles(folder) }
+    val search = openFile.search
+    val textFile = openFile.file
+    val isMarkdown = openFile.session.isMarkdown
+    val pictureFiles = openFile.pictureFiles
     val linkTargets = rememberLinkTargets(state)
     val previews = rememberSectionPreviews(
         showsPreview = state.showsPreview,
@@ -120,7 +120,7 @@ fun MarkdownPreviewEditor(
     )
     val pageMouse = rememberPageMouse()
     val actions = remember(state, previews, pageMouse, isReadOnly) { MarkdownEditorActions(state, previews, pageMouse, isReadOnly) }
-    val fileAdder = rememberFileAdder(textFile, actions)
+    val fileAdder = rememberFileAdder(textFile, actions, openFile.scope)
     val runSlashCommand: (Int, SlashCommand) -> Unit = { slashIndex, command ->
         actions.runSlashCommand(slashIndex, command)
         fileAdder.openPickerFor(command)
@@ -151,7 +151,7 @@ fun MarkdownPreviewEditor(
             hazeState = hazeState,
             isReadOnly = isReadOnly,
             pageMaxWidth = pageMaxWidth,
-            onOpenLink = rememberLinkOpener(folder, onOpenFile, onOpenPlaceInFile = rememberPlaceOpener(state, actions)),
+            onOpenLink = rememberLinkOpener(textFile.parentFile, onOpenFile, onOpenPlaceInFile = rememberPlaceOpener(state, actions)),
             onPastePicture = pastePicture,
             onSlashCommand = runSlashCommand
         )
@@ -379,9 +379,10 @@ private fun rememberPlaceOpener(state: MarkdownFileState, actions: MarkdownEdito
 /** Moves the keyboard to the section with the cursor each time that is asked for, and scrolls there when it is out of sight. */
 @Composable
 private fun MoveKeyboardToCursor(state: MarkdownFileState) {
+    val requestCountAtStart = remember(state) { state.cursorFocusRequestCount }
     // Runs after the changed sections are on screen, because a text field can't take the keyboard before it exists.
     LaunchedEffect(state, state.cursorFocusRequestCount) {
-        if (state.cursorFocusRequestCount == 0 || state.selectionAcrossSections.isActive) return@LaunchedEffect
+        if (state.cursorFocusRequestCount == requestCountAtStart || state.selectionAcrossSections.isActive) return@LaunchedEffect
         val sectionId = state.sections.sectionAt(state.value.selection.end).id
         if (state.focusedSectionId == sectionId) return@LaunchedEffect
         state.fieldOnScreen(sectionId)?.focusRequester?.requestFocus()
