@@ -197,6 +197,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 private val LinkMenuBlockTypes = setOf("linked_note", "linked_canvas", "linked_database")
 private val SectionLabelLeadingGap = 6.dp
 
+internal const val EDITOR_HEADER_KEY = "page_header"
+internal const val EDITOR_TASK_COUNTS_KEY = "stats_header"
+
 /** Shows blocks as an editable list with selection, menus and keyboard handling, plus optional section labels, header and empty message. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -1312,14 +1315,14 @@ fun EditorScreen(
                 contentPadding = PaddingValues(top = topContentPadding, bottom = 0.dp)
             ) {
                 if (headerContent != null) {
-                    item(key = "page_header", contentType = "PageHeader") {
+                    item(key = EDITOR_HEADER_KEY, contentType = "PageHeader") {
                         headerContent()
                     }
                 }
 
                 val allTasks = blocks.filterIsInstance<CheckboxBlock>()
                 if (allTasks.isNotEmpty()) {
-                    item(key = "stats_header", contentType = "StatsHeader") {
+                    item(key = EDITOR_TASK_COUNTS_KEY, contentType = "StatsHeader") {
                         val doneCount = allTasks.count { it.isChecked }
                         val pendingCount = allTasks.size - doneCount
 

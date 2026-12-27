@@ -42,11 +42,8 @@
     <string name="desktop_collapse_sidebar">Згорнути бічну панель</string>
     <string name="desktop_select_a_note">Виберіть нотатку на бічній панелі</string>
     <string name="desktop_folder">Папка</string>
-    <string name="desktop_close_tab">Закрити вкладку</string>
     <string name="desktop_empty_tab">Порожня вкладка</string>
-    <string name="desktop_close_other_tabs">Закрити інші вкладки</string>
     <string name="desktop_close_tabs_to_the_right">Закрити вкладки праворуч</string>
     <string name="desktop_close_tabs_to_the_left">Закрити вкладки ліворуч</string>
     <string name="desktop_close_all_tabs">Закрити всі вкладки</string>
-    <string name="desktop_reopen_closed_tab">Відкрити закриту вкладку</string>
 </resources>

@@ -20,4 +20,7 @@
     <string name="common_color_pink">Rosa</string>
     <string name="common_color_purple">Morado</string>
     <string name="common_create">Crear</string>
+    <string name="common_close_tab">Cerrar pestaña</string>
+    <string name="common_close_other_tabs">Cerrar otras pestañas</string>
+    <string name="common_reopen_closed_tab">Reabrir pestaña cerrada</string>
 </resources>

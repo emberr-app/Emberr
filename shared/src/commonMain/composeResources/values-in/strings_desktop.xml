@@ -42,11 +42,8 @@
     <string name="desktop_collapse_sidebar">Ciutkan bilah sisi</string>
     <string name="desktop_select_a_note">Pilih catatan dari bilah sisi</string>
     <string name="desktop_folder">Folder</string>
-    <string name="desktop_close_tab">Tutup tab</string>
     <string name="desktop_empty_tab">Tab kosong</string>
-    <string name="desktop_close_other_tabs">Tutup tab lainnya</string>
     <string name="desktop_close_tabs_to_the_right">Tutup tab di sebelah kanan</string>
     <string name="desktop_close_tabs_to_the_left">Tutup tab di sebelah kiri</string>
     <string name="desktop_close_all_tabs">Tutup semua tab</string>
-    <string name="desktop_reopen_closed_tab">Buka lagi tab yang ditutup</string>
 </resources>

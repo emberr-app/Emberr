@@ -42,11 +42,8 @@
     <string name="desktop_collapse_sidebar">Zijbalk inklappen</string>
     <string name="desktop_select_a_note">Kies een notitie in de zijbalk</string>
     <string name="desktop_folder">Map</string>
-    <string name="desktop_close_tab">Tabblad sluiten</string>
     <string name="desktop_empty_tab">Leeg tabblad</string>
-    <string name="desktop_close_other_tabs">Andere tabbladen sluiten</string>
     <string name="desktop_close_tabs_to_the_right">Tabbladen rechts sluiten</string>
     <string name="desktop_close_tabs_to_the_left">Tabbladen links sluiten</string>
     <string name="desktop_close_all_tabs">Alle tabbladen sluiten</string>
-    <string name="desktop_reopen_closed_tab">Gesloten tabblad heropenen</string>
 </resources>

@@ -42,11 +42,8 @@
     <string name="desktop_collapse_sidebar">Thu gọn thanh bên</string>
     <string name="desktop_select_a_note">Chọn một ghi chú từ thanh bên</string>
     <string name="desktop_folder">Thư mục</string>
-    <string name="desktop_close_tab">Đóng tab</string>
     <string name="desktop_empty_tab">Tab trống</string>
-    <string name="desktop_close_other_tabs">Đóng các tab khác</string>
     <string name="desktop_close_tabs_to_the_right">Đóng các tab bên phải</string>
     <string name="desktop_close_tabs_to_the_left">Đóng các tab bên trái</string>
     <string name="desktop_close_all_tabs">Đóng tất cả tab</string>
-    <string name="desktop_reopen_closed_tab">Mở lại tab đã đóng</string>
 </resources>

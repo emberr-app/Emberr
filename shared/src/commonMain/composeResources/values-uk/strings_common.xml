@@ -20,4 +20,7 @@
     <string name="common_color_pink">Рожевий</string>
     <string name="common_color_purple">Фіолетовий</string>
     <string name="common_create">Створити</string>
+    <string name="common_close_tab">Закрити вкладку</string>
+    <string name="common_close_other_tabs">Закрити інші вкладки</string>
+    <string name="common_reopen_closed_tab">Відкрити закриту вкладку</string>
 </resources>

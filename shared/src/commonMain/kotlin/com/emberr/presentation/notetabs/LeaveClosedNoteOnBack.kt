@@ -1,4 +1,4 @@
-// Keeps Back on the open notes screen from returning to a note whose tab was closed there.
+// Keeps Back on the Tabs screen from returning to a note whose tab was closed there.
 package com.emberr.presentation.notetabs
 
 import androidx.compose.runtime.Composable
@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 
-/** Sends Back to Home when the open notes screen was opened from a note that has been closed since. */
+/** Sends Back to Home when the Tabs screen was opened from a note that has been closed since. */
 @Composable
 internal fun LeaveClosedNoteOnBack(
     viewModel: NoteTabsViewModel,

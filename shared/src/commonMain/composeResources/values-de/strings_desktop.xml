@@ -42,11 +42,8 @@
     <string name="desktop_collapse_sidebar">Seitenleiste einklappen</string>
     <string name="desktop_select_a_note">Wähle eine Notiz in der Seitenleiste aus</string>
     <string name="desktop_folder">Ordner</string>
-    <string name="desktop_close_tab">Tab schließen</string>
     <string name="desktop_empty_tab">Leerer Tab</string>
-    <string name="desktop_close_other_tabs">Andere Tabs schließen</string>
     <string name="desktop_close_tabs_to_the_right">Tabs rechts schließen</string>
     <string name="desktop_close_tabs_to_the_left">Tabs links schließen</string>
     <string name="desktop_close_all_tabs">Alle Tabs schließen</string>
-    <string name="desktop_reopen_closed_tab">Geschlossenen Tab wieder öffnen</string>
 </resources>

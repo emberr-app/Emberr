@@ -100,6 +100,7 @@ import com.emberr.presentation.shared.components.visuals.EmberrPillShadowAmbient
 import com.emberr.presentation.shared.components.visuals.EmberrPillShadowSpotColor
 import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
 import com.emberr.presentation.shared.components.sheets.NameBottomSheet
+import com.emberr.presentation.shared.components.layout.MobileCardsTopPadding
 import com.emberr.presentation.shared.components.layout.MobileStartTitleExtraPadding
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
@@ -559,7 +560,7 @@ fun HomeScreen(
                     state = gridState,
                     columns = StaggeredGridCells.Fixed(2),
                     contentPadding = PaddingValues(
-                        top = (if (isDesktopPlatform) 64.dp else 76.dp) + rememberStableStatusBarsPadding().calculateTopPadding(),
+                        top = (if (isDesktopPlatform) 64.dp else MobileCardsTopPadding) + rememberStableStatusBarsPadding().calculateTopPadding(),
                         bottom = bottomContentPadding + 80.dp
                     ),
                     horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.Start),

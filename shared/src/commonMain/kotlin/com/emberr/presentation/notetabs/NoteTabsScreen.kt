@@ -1,4 +1,4 @@
-// The phone's open notes screen: every open note as a card, to go to it or close it.
+// The phone's Tabs screen: every open note as a card, to go to it or close it.
 package com.emberr.presentation.notetabs
 
 import androidx.compose.foundation.background
@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,49 +18,33 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.emberr.presentation.shared.components.buttons.TopBarIconButton
+import com.emberr.domain.notetabs.NoteTabsToClose
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.MobileCardsTopPadding
 import com.emberr.presentation.shared.components.layout.MobileStartTitleExtraPadding
 import com.emberr.presentation.shared.components.layout.TopHeaderTitlePlacement
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
-import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
-import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
-import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
-import com.emberr.presentation.shared.components.menus.mobileMenuArea
-import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
-import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
-import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
-import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
+import com.emberr.presentation.shared.rememberStableStatusBarsPadding
 import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.ellipsis
-import emberr.shared.generated.resources.note_more_options
-import emberr.shared.generated.resources.note_tabs_close_all
 import emberr.shared.generated.resources.note_tabs_empty
 import emberr.shared.generated.resources.note_tabs_title
-import emberr.shared.generated.resources.x
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val CardMinWidth = 150.dp
 private val CardSpacing = 12.dp
 private val ScreenSidePadding = 16.dp
 
-/** Shows the open notes of the space on screen, the last used first. */
+/** Shows the open notes of the space on screen, the last used at the bottom, and starts scrolled down to it. */
 @Composable
 fun NoteTabsScreen(
     viewModel: NoteTabsViewModel,
@@ -72,23 +56,31 @@ fun NoteTabsScreen(
 ) {
     val tabNotes by viewModel.tabNotes.collectAsState()
     val noteTitles by viewModel.noteTitlesInEverySpace.collectAsState()
+    val canReopenClosedTab by viewModel.canReopenClosedTab.collectAsState()
 
-    val closedNoteIds = remember { mutableSetOf<String>() }
+    val noteIdsOpenBeforeClosing = remember { mutableSetOf<String>() }
+    val openNoteIds by rememberUpdatedState(tabNotes.map { note -> note.noteId })
     // Drops the pictures of closed tabs when the screen closes, so their cards keep them while fading out
     DisposableEffect(pictures) {
-        onDispose { closedNoteIds.forEach { noteId -> pictures.forgetPictureOf(noteId) } }
+        onDispose { (noteIdsOpenBeforeClosing - openNoteIds.toSet()).forEach { noteId -> pictures.forgetPictureOf(noteId) } }
+    }
+
+    /** Closes the picked tab, or all the others. */
+    fun closeTabs(pickedNoteId: String, tabsToClose: NoteTabsToClose) {
+        noteIdsOpenBeforeClosing += openNoteIds
+        viewModel.close(pickedNoteId, tabsToClose)
     }
 
     val isDark = LocalAppIsDark.current
     val hazeState = remember { HazeState() }
-    val gridState = rememberLazyGridState()
+    val notesLastUsedAtBottom = tabNotes.asReversed()
+    val lastUsedNoteId = tabNotes.firstOrNull()?.noteId
+    val gridState = rememberGridStateAtLastUsedCard(tabCount = tabNotes.size)
     val topEdgeFadeAlpha by remember {
         derivedStateOf {
             if (gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > 0) 1f else 0f
         }
     }
-    var headerHeightPx by remember { mutableIntStateOf(0) }
-    val headerHeight = with(LocalDensity.current) { headerHeightPx.toDp() }
 
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (tabNotes.isEmpty()) {
@@ -106,37 +98,40 @@ fun NoteTabsScreen(
             contentPadding = PaddingValues(
                 start = ScreenSidePadding,
                 end = ScreenSidePadding,
-                top = headerHeight,
+                top = rememberStableStatusBarsPadding().calculateTopPadding() + MobileCardsTopPadding,
                 bottom = bottomContentPadding + CardSpacing
             ),
             horizontalArrangement = Arrangement.spacedBy(CardSpacing),
             verticalArrangement = Arrangement.spacedBy(CardSpacing),
             modifier = Modifier.fillMaxSize().hazeSource(state = hazeState)
         ) {
-            itemsIndexed(tabNotes, key = { _, note -> note.noteId }) { position, note ->
+            items(notesLastUsedAtBottom, key = { note -> note.noteId }) { note ->
                 val picture = pictures.pictureOf(note, isDark)
-                NoteTabCard(
-                    note = note,
-                    picture = picture,
-                    isLastUsed = position == 0,
-                    currentNoteTitleOf = { noteId -> noteTitles[noteId] },
-                    onOpen = {
-                        zoom.zoomedNoteId = note.noteId
-                        zoom.cardPicture = picture
-                        onOpenNote(note.noteId)
-                    },
-                    onClose = {
-                        closedNoteIds += note.noteId
-                        viewModel.close(note.noteId)
-                    },
-                    modifier = Modifier.animateItem(),
-                    pageModifier = Modifier.noteTabZoomPage(zoom, note.noteId)
-                )
+                NoteTabHoldMenu(
+                    hasOtherTabs = tabNotes.size > 1,
+                    onClose = { tabsToClose -> closeTabs(note.noteId, tabsToClose) },
+                    modifier = Modifier.animateItem()
+                ) {
+                    NoteTabCard(
+                        note = note,
+                        picture = picture,
+                        isLastUsed = note.noteId == lastUsedNoteId,
+                        currentNoteTitleOf = { noteId -> noteTitles[noteId] },
+                        loadFirstBlocks = { noteId -> viewModel.loadFirstBlocks(noteId) },
+                        onOpen = {
+                            zoom.zoomedNoteId = note.noteId
+                            zoom.cardPicture = picture
+                            onOpenNote(note.noteId)
+                        },
+                        onClose = { closeTabs(note.noteId, NoteTabsToClose.THIS) },
+                        pageModifier = Modifier.noteTabZoomPage(zoom, note.noteId)
+                    )
+                }
             }
         }
 
         EmberrTopHeaderBar(
-            modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { size -> headerHeightPx = size.height },
+            modifier = Modifier.align(Alignment.TopCenter),
             title = stringResource(Res.string.note_tabs_title),
             titlePlacement = TopHeaderTitlePlacement.Start,
             titleStyle = MaterialTheme.typography.titleLarge,
@@ -149,11 +144,14 @@ fun NoteTabsScreen(
             contentPadding = topHeaderBarPadding(top = 8.dp, bottom = 12.dp),
             topEdgeFadeAlpha = topEdgeFadeAlpha,
             actions = {
-                if (tabNotes.isNotEmpty()) {
+                if (tabNotes.isNotEmpty() || canReopenClosedTab) {
                     NoteTabsMenuButton(
                         hazeState = hazeState,
+                        canReopenClosedTab = canReopenClosedTab,
+                        canCloseAll = tabNotes.isNotEmpty(),
+                        onReopenClosedTab = { viewModel.reopenLastClosedTab() },
                         onCloseAll = {
-                            closedNoteIds += tabNotes.map { note -> note.noteId }
+                            noteIdsOpenBeforeClosing += openNoteIds
                             viewModel.closeAll()
                         }
                     )
@@ -163,40 +161,7 @@ fun NoteTabsScreen(
     }
 }
 
-/** Shows the options button of the open notes screen, with its Close all menu. */
+/** Starts scrolled down to the last used card every time, instead of returning to an old scroll position. */
 @Composable
-private fun NoteTabsMenuButton(hazeState: HazeState, onCloseAll: () -> Unit) {
-    val menuAnchor = rememberMobileMenuAnchor()
-    var isMenuOpen by remember { mutableStateOf(false) }
-
-    Box(
-        modifier = Modifier
-            .mobileMenuArea(menuAnchor)
-            .mobileMenuTrigger(menuAnchor)
-            .opensMobileMenuOnHold(menuAnchor) { isMenuOpen = true }
-    ) {
-        TopBarIconButton(
-            icon = painterResource(Res.drawable.ellipsis),
-            contentDescription = stringResource(Res.string.note_more_options),
-            bgColor = Color.Transparent,
-            tint = MaterialTheme.colorScheme.primary,
-            hazeState = hazeState,
-            hazeStyle = EmberrBlur.Regular,
-            onClick = { isMenuOpen = true }
-        )
-        EmberrMobileMenu(
-            anchor = menuAnchor,
-            expanded = isMenuOpen,
-            onDismissRequest = { isMenuOpen = false }
-        ) {
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.note_tabs_close_all),
-                icon = { EmberrMenuIcon(Res.drawable.x) },
-                onClick = {
-                    isMenuOpen = false
-                    onCloseAll()
-                }
-            )
-        }
-    }
-}
+private fun rememberGridStateAtLastUsedCard(tabCount: Int): LazyGridState =
+    remember { LazyGridState(firstVisibleItemIndex = (tabCount - 1).coerceAtLeast(0)) }

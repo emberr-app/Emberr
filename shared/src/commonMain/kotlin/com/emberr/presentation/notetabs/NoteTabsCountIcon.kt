@@ -1,4 +1,4 @@
-// The icon of the bottom bar's open notes button: a rounded square with the number of open notes.
+// The icon of the bottom bar's tabs button: a rounded square with the number of open notes.
 package com.emberr.presentation.notetabs
 
 import androidx.compose.foundation.layout.Box
