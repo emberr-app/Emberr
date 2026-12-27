@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -283,6 +284,8 @@ private fun AiChatContent(
         }
 
         val isChatReady = embeddingSetupState == EmbeddingSetupState.Ready
+        val isChatScrolled by remember { derivedStateOf { listState.canScrollBackward } }
+        val showsHeaderBackground = isChatReady && (!isDesktopPlatform || isChatScrolled)
 
         EmberrTopHeaderBar(
             modifier = Modifier.align(Alignment.TopCenter),
@@ -299,7 +302,8 @@ private fun AiChatContent(
                 }
             } else null,
             hazeState = hazeState,
-            topEdgeFadeAlpha = if (isChatReady) 1f else 0f,
+            showsBackgroundOnDesktop = true,
+            topEdgeFadeAlpha = if (showsHeaderBackground) 1f else 0f,
             contentPadding = topHeaderBarPadding(
                 horizontal = if (isDesktopPlatform) DesktopPanelContentInset else 16.dp,
                 bottom = 8.dp

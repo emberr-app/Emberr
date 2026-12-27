@@ -1,3 +1,4 @@
+// The texts of the People screens that depend on counts, dates or progress.
 package com.emberr.presentation.people
 
 import androidx.compose.runtime.Composable
@@ -15,7 +16,6 @@ import emberr.shared.generated.resources.people_already_in_people
 import emberr.shared.generated.resources.people_birthday_with_age
 import emberr.shared.generated.resources.people_could_not_add_contacts
 import emberr.shared.generated.resources.people_could_not_read_file
-import emberr.shared.generated.resources.people_count
 import emberr.shared.generated.resources.people_item_count
 import emberr.shared.generated.resources.people_event_with_names
 import emberr.shared.generated.resources.people_import_added
@@ -77,9 +77,6 @@ fun importingContactsLabel(progress: ContactImportProgress.Importing): String =
     } else {
         stringResource(Res.string.people_importing_contacts_progress, progress.handledCount, progress.totalCount)
     }
-
-@Composable
-fun peopleCountLabel(count: Int): String = pluralStringResource(Res.plurals.people_count, count, count)
 
 @Composable
 fun itemCountLabel(count: Int): String = pluralStringResource(Res.plurals.people_item_count, count, count)

@@ -51,11 +51,15 @@ import com.emberr.presentation.shared.editor.blockViews.checkbox.PriorityMarks
 import com.emberr.presentation.shared.editor.blockViews.checkbox.subtaskProgressByTaskId
 import dev.chrisbanes.haze.HazeState
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.home.overview.OverviewContentTopPadding
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.check_square
@@ -96,7 +100,7 @@ private val TitleInsetWithTwoButtons = 168.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     onOpenFile: (filePath: String, mimeType: String) -> Unit = { _, _ -> },
     onNavigateToEditor: (String) -> Unit = {},
     viewModel: TasksViewModel = koinViewModel(),
@@ -264,9 +268,11 @@ fun TasksScreen(
         }
     }
     val onCollapsedTitleClick: () -> Unit = {
+        // Scrolls back to the top of the list.
         scope.launch { listState.animateScrollToItem(0) }
     }
 
+    // Reads the tasks, and adds one when the widget asked for it.
     LaunchedEffect(Unit) {
         viewModel.loadAllTasks()
         if (WidgetComposeRequestBus.consume(WidgetComposeRequest.NEW_TASK)) {
@@ -274,7 +280,7 @@ fun TasksScreen(
         }
     }
 
-    val topPadding = if (isDesktopPlatform) 80.dp else 110.dp
+    val topPadding = OverviewContentTopPadding
     val bottomPadding = 120.dp
 
     Scaffold(
@@ -451,11 +457,17 @@ fun TasksScreen(
             EmberrTopHeaderBar(
                 modifier = Modifier.align(Alignment.TopCenter),
                 topEdgeFadeAlpha = if (isAtScrollTop) 0f else 1f,
-                title = if (isShowingCompleted) stringResource(Res.string.overview_tasks_completed) else stringResource(Res.string.overview_section_tasks),
+                title = if (isShowingCompleted) {
+                    stringResource(Res.string.overview_tasks_completed)
+                } else {
+                    titleUnlessShownInTab(stringResource(Res.string.overview_section_tasks))
+                },
                 titleVisibility = titleCollapseProgress,
                 titleSideInset = if (isShowingCompleted) TitleInsetWithOneButton else TitleInsetWithTwoButtons,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
+                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding),
+                showBackButton = !isDesktopPlatform || isShowingCompleted,
                 backTooltip = stringResource(Res.string.common_back),
                 onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                 onBackClick = {

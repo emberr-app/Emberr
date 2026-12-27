@@ -42,4 +42,11 @@
     <string name="desktop_collapse_sidebar">Comprimi barra laterale</string>
     <string name="desktop_select_a_note">Seleziona una nota dalla barra laterale</string>
     <string name="desktop_folder">Cartella</string>
+    <string name="desktop_close_tab">Chiudi scheda</string>
+    <string name="desktop_empty_tab">Scheda vuota</string>
+    <string name="desktop_close_other_tabs">Chiudi le altre schede</string>
+    <string name="desktop_close_tabs_to_the_right">Chiudi le schede a destra</string>
+    <string name="desktop_close_tabs_to_the_left">Chiudi le schede a sinistra</string>
+    <string name="desktop_close_all_tabs">Chiudi tutte le schede</string>
+    <string name="desktop_reopen_closed_tab">Riapri scheda chiusa</string>
 </resources>

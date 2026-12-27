@@ -79,7 +79,6 @@ import com.emberr.domain.util.time.FirstDayOfWeekPreference
 import com.emberr.domain.util.time.timeFormatPreferenceNamed
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.bell
 import emberr.shared.generated.resources.chevron_left
 import emberr.shared.generated.resources.common_back
 import emberr.shared.generated.resources.common_cancel
@@ -615,10 +614,10 @@ fun SettingsScreen(
             }
         }
         val desktopPageScrollState = remember(shownSection) { ScrollState(0) }
-        val desktopTopEdgeFadeAlpha by remember(desktopPageScrollState, showsHomeList, desktopSubPage) {
+        val isDesktopPageScrolled by remember(desktopPageScrollState, showsHomeList, desktopSubPage) {
             derivedStateOf {
                 val isScrolled = if (showsHomeList) listState.canScrollBackward else desktopPageScrollState.value > 0
-                if (desktopSubPage == null && isScrolled) 1f else 0f
+                desktopSubPage == null && isScrolled
             }
         }
         val surfaceModifier = Modifier
@@ -656,7 +655,8 @@ fun SettingsScreen(
                 EmberrTopHeaderBar(
                     title = sectionTitle ?: stringResource(Res.string.settings_title),
                     hazeState = hazeState,
-                    topEdgeFadeAlpha = if (isDesktopPlatform) desktopTopEdgeFadeAlpha else 1f,
+                    showsBackgroundOnDesktop = true,
+                    topEdgeFadeAlpha = if (isDesktopPlatform && !isDesktopPageScrolled) 0f else 1f,
                     contentPadding = topHeaderBarPadding(bottom = 16.dp),
                     showBackButton = showBackButton,
                     backTooltip = stringResource(Res.string.common_back),

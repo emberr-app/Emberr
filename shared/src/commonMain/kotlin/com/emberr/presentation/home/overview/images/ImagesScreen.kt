@@ -32,8 +32,12 @@ import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
 import com.emberr.presentation.shared.editor.blockViews.media.ImageBlockView
 import dev.chrisbanes.haze.HazeState
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.home.overview.OverviewContentTopPadding
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import dev.chrisbanes.haze.hazeSource
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.plus
@@ -54,7 +58,7 @@ private val MobileImageCardHeight = 220.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImagesScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     onTriggerImagePicker: () -> Unit,
     viewModel: ImagesViewModel = koinViewModel()
 ) {
@@ -126,7 +130,7 @@ fun ImagesScreen(
                     .hazeSource(state = hazeState)
                     .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(
-                    top = if (isDesktopPlatform) 80.dp else 110.dp,
+                    top = OverviewContentTopPadding,
                     bottom = 120.dp
                 )
             ) {
@@ -203,10 +207,12 @@ fun ImagesScreen(
             EmberrTopHeaderBar(
                 modifier = Modifier.align(Alignment.TopCenter),
                 topEdgeFadeAlpha = if (isAtScrollTop) 0f else 1f,
-                title = stringResource(Res.string.overview_section_images),
+                title = titleUnlessShownInTab(stringResource(Res.string.overview_section_images)),
                 titleVisibility = titleCollapseProgress,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
+                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding),
+                showBackButton = !isDesktopPlatform,
                 backTooltip = stringResource(Res.string.common_back),
                 onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                 onBackClick = {

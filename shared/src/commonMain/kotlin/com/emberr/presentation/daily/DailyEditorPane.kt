@@ -12,9 +12,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.emberr.data.local.room.entity.NoteKind
+import com.emberr.domain.people.hasPersonNote
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.note_empty_note_placeholder
 import kotlinx.coroutines.delay
@@ -29,6 +30,7 @@ import com.emberr.presentation.shared.rememberStableStatusBarsPadding
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.home.note.LocalNoteTabOpener
 import com.emberr.presentation.shared.editor.markdown.copyEmberrBlocks
 import com.emberr.presentation.shared.editor.selection.BlockSelectionMenuContent
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
@@ -51,21 +53,18 @@ import dev.chrisbanes.haze.hazeSource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/**
- * Single-day daily editor pane. The caller selects the day via viewModel.selectDate(date);
- * this renders viewModel.visibleBlocks for whatever day is currently loaded. No pager.
- *
- * Used by the desktop merged screen (right panel). Owns its own editor menu/keyboard state,
- * its sub-note panel, and - like DailyScreen - the event editor sheet + recurrence scope
- * chooser, since both are driven by state that lives in this composable's EditorActions.
- */
+private val DesktopEditorTopPadding = 24.dp
+
+/** Leaves room for the date and the day strip above the day on phones. */
+private val MobileEditorTopPadding = 150.dp
+
+/** Shows the day picked in the view model as one editable page, with its menus, linked note panel and task options. */
 @Composable
 fun DailyEditorPane(
     modifier: Modifier = Modifier,
     viewModel: DailyEditorViewModel,
     hazeState: HazeState,
     bottomContentPadding: Dp = 0.dp,
-    isSidebarVisible: Boolean = true,
     onPickImage: (onPathSelected: (String) -> Unit) -> Unit = {},
     onTakePhoto: (onPathSelected: (String) -> Unit) -> Unit = {},
     onPickDocument: (onPathSelected: (String) -> Unit) -> Unit = {},
@@ -155,7 +154,7 @@ fun DailyEditorPane(
     val showToolbar = !isSelectionMode && GlobalEditorState.focusedFieldsHidingToolbar == 0 &&
         (isKeyboardOpen || isDesktopPlatform || mobileMenuState != MobileMenuState.MAIN)
 
-    var subNotePanelId by remember { mutableStateOf<String?>(null) }
+    var subNotePanelId by rememberSaveable { mutableStateOf<String?>(null) }
     var linkedPersonNoteId by remember { mutableStateOf<String?>(null) }
 
     var taskOptionsTargetBlockId by remember { mutableStateOf<String?>(null) }
@@ -171,7 +170,8 @@ fun DailyEditorPane(
         initial = settingsManager.isDailyQuoteVisible()
     )
 
-    val actions = remember(viewModel, onOpenFile) {
+    val openNoteInTab = LocalNoteTabOpener.current
+    val actions = remember(viewModel, onOpenFile, openNoteInTab) {
         object : ViewModelEditorActions(viewModel, onPickImage, onTakePhoto, onPickDocument, onOpenFile) {
             override fun onOpenTaskOptions(blockId: String, occurrenceDate: String?) {
                 taskOptionsTargetBlockId = blockId
@@ -187,11 +187,14 @@ fun DailyEditorPane(
             }
             override fun onNoteLinkClick(noteId: String) {
                 if (isDesktopPlatform) {
-                    val isPersonNote = allLinkableNotes.any { note -> note.noteId == noteId && note.kind == NoteKind.PERSON }
-                    if (isPersonNote) linkedPersonNoteId = noteId else subNotePanelId = noteId
+                    if (allLinkableNotes.hasPersonNote(noteId)) linkedPersonNoteId = noteId else subNotePanelId = noteId
                 } else {
                     onNavigateToEditor(noteId)
                 }
+            }
+
+            override fun onOpenLinkedNoteInNewTab(noteId: String) {
+                if (openNoteInTab == null || allLinkableNotes.hasPersonNote(noteId)) onNoteLinkClick(noteId) else openNoteInTab(noteId)
             }
         }
     }
@@ -203,9 +206,9 @@ fun DailyEditorPane(
             .background(MaterialTheme.colorScheme.background)
     ) {
         val editorTopPadding = if (isDesktopPlatform) {
-            if (!isSidebarVisible) 72.dp else 24.dp
+            DesktopEditorTopPadding
         } else {
-            rememberStableStatusBarsPadding().calculateTopPadding() + 150.dp
+            rememberStableStatusBarsPadding().calculateTopPadding() + MobileEditorTopPadding
         }
 
         EditorScreen(

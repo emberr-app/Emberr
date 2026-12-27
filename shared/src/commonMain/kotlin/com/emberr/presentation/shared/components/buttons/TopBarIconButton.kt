@@ -1,3 +1,4 @@
+// The icon buttons of the headers, with and without a background, and groups of them.
 package com.emberr.presentation.shared.components.buttons
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -223,11 +224,13 @@ fun TopBarIconButton(
     )
 }
 
+/** A header button that is only an icon, without a background or a ripple. */
 @Composable
 fun PlainIconButton(
     icon: Painter,
     contentDescription: String,
     tint: Color,
+    iconSize: Dp = PLAIN_ICON_SIZE,
     tooltip: String? = null,
     onClick: () -> Unit
 ) {
@@ -246,7 +249,7 @@ fun PlainIconButton(
                 painter = icon,
                 contentDescription = contentDescription,
                 tint = tint,
-                modifier = Modifier.size(PLAIN_ICON_SIZE)
+                modifier = Modifier.size(iconSize)
             )
         }
     }

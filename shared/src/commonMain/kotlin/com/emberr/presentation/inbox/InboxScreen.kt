@@ -340,6 +340,7 @@ fun InboxScreen(
                 reserveBackButtonSpace = !isSidePanel,
                 hazeState = hazeState,
                 contentPadding = topHeaderBarPadding(horizontal = horizontalPadding, bottom = 16.dp),
+                showsBackgroundOnDesktop = true,
                 topEdgeFadeAlpha = topEdgeFadeAlpha,
                 backTooltip = stringResource(Res.string.common_back),
                 onBackClick = onNavigateBack,

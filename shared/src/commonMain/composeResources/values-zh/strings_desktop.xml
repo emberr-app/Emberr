@@ -42,4 +42,11 @@
     <string name="desktop_collapse_sidebar">收起侧边栏</string>
     <string name="desktop_select_a_note">从侧边栏中选择一条笔记</string>
     <string name="desktop_folder">文件夹</string>
+    <string name="desktop_close_tab">关闭标签页</string>
+    <string name="desktop_empty_tab">空标签页</string>
+    <string name="desktop_close_other_tabs">关闭其他标签页</string>
+    <string name="desktop_close_tabs_to_the_right">关闭右侧标签页</string>
+    <string name="desktop_close_tabs_to_the_left">关闭左侧标签页</string>
+    <string name="desktop_close_all_tabs">关闭所有标签页</string>
+    <string name="desktop_reopen_closed_tab">重新打开关闭的标签页</string>
 </resources>

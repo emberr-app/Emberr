@@ -25,12 +25,6 @@
         <item quantity="many">Zaznaczono: %1$d</item>
         <item quantity="other">Zaznaczono: %1$d</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="one">%1$d osoba</item>
-        <item quantity="few">%1$d osoby</item>
-        <item quantity="many">%1$d osób</item>
-        <item quantity="other">%1$d osoby</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="one">%1$d element</item>
         <item quantity="few">%1$d elementy</item>

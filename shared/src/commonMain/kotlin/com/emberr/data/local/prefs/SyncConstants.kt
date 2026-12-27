@@ -6,7 +6,9 @@ object SyncConstants {
     const val KEY_SORT_TYPE = "sort_type"
     const val KEY_SORT_ORDER = "sort_order"
     // Desktop State
+    /** Holds the open screen saved by versions that kept one for all spaces. */
     const val KEY_LAST_OPENED_STATE = "last_opened_desktop_state"
+    const val KEY_OPEN_DESKTOP_TABS_PREFIX = "open_desktop_tabs_"
     // Home section collapse state
     const val KEY_HOME_SECTION_EXPANDED_PREFIX = "home_section_expanded_"
     const val HOME_SECTION_FAVORITES = "favorites"

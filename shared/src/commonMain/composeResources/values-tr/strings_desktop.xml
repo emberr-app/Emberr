@@ -42,4 +42,11 @@
     <string name="desktop_collapse_sidebar">Kenar çubuğunu daralt</string>
     <string name="desktop_select_a_note">Kenar çubuğundan bir not seçin</string>
     <string name="desktop_folder">Klasör</string>
+    <string name="desktop_close_tab">Sekmeyi kapat</string>
+    <string name="desktop_empty_tab">Boş sekme</string>
+    <string name="desktop_close_other_tabs">Diğer sekmeleri kapat</string>
+    <string name="desktop_close_tabs_to_the_right">Sağdaki sekmeleri kapat</string>
+    <string name="desktop_close_tabs_to_the_left">Soldaki sekmeleri kapat</string>
+    <string name="desktop_close_all_tabs">Tüm sekmeleri kapat</string>
+    <string name="desktop_reopen_closed_tab">Kapatılan sekmeyi yeniden aç</string>
 </resources>

@@ -42,4 +42,11 @@
     <string name="desktop_collapse_sidebar">사이드바 접기</string>
     <string name="desktop_select_a_note">사이드바에서 노트를 선택하세요</string>
     <string name="desktop_folder">폴더</string>
+    <string name="desktop_close_tab">탭 닫기</string>
+    <string name="desktop_empty_tab">빈 탭</string>
+    <string name="desktop_close_other_tabs">다른 탭 닫기</string>
+    <string name="desktop_close_tabs_to_the_right">오른쪽 탭 닫기</string>
+    <string name="desktop_close_tabs_to_the_left">왼쪽 탭 닫기</string>
+    <string name="desktop_close_all_tabs">모든 탭 닫기</string>
+    <string name="desktop_reopen_closed_tab">닫은 탭 다시 열기</string>
 </resources>

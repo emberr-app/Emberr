@@ -14,10 +14,14 @@ interface SettingsManager {
 
     val sortTypeFlow: Flow<String>
     val sortOrderFlow: Flow<String>
-    val lastOpenedDesktopStateFlow: Flow<String>
 
     fun saveSortSettings(type: String, order: String)
-    fun saveLastOpenedDesktopState(state: String)
+
+    /** Returns the desktop tabs last open in a space, or an empty text when it has none saved. */
+    fun getOpenDesktopTabs(spaceId: String): String
+
+    /** Saves the desktop tabs open in a space. */
+    fun saveOpenDesktopTabs(spaceId: String, openTabs: String)
 
     fun homeSectionExpandedFlow(sectionKey: String): Flow<Boolean>
     fun isHomeSectionExpanded(sectionKey: String): Boolean

@@ -34,12 +34,10 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
 
     private val _sortType = MutableStateFlow(prefs.get(SyncConstants.KEY_SORT_TYPE, SyncConstants.DEFAULT_SORT_TYPE))
     private val _sortOrder = MutableStateFlow(prefs.get(SyncConstants.KEY_SORT_ORDER, SyncConstants.DEFAULT_SORT_ORDER))
-    private val _lastOpenedState = MutableStateFlow(prefs.get(SyncConstants.KEY_LAST_OPENED_STATE, ""))
     private val _desktopSidebarWidth = MutableStateFlow(prefs.getFloat("KEY_DESKTOP_SIDEBAR_WIDTH", 340f))
 
     override val sortTypeFlow: Flow<String> = _sortType
     override val sortOrderFlow: Flow<String> = _sortOrder
-    override val lastOpenedDesktopStateFlow: Flow<String> = _lastOpenedState
 
     override fun saveSortSettings(type: String, order: String) {
         prefs.put(SyncConstants.KEY_SORT_TYPE, type)
@@ -48,9 +46,15 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         _sortOrder.value = order
     }
 
-    override fun saveLastOpenedDesktopState(state: String) {
-        prefs.put(SyncConstants.KEY_LAST_OPENED_STATE, state)
-        _lastOpenedState.value = state
+    /** Reads the tabs of a space; the screen saved for all spaces together stands in until the first save. */
+    override fun getOpenDesktopTabs(spaceId: String): String =
+        prefs.getOrNull(SyncConstants.KEY_OPEN_DESKTOP_TABS_PREFIX + spaceId)
+            ?: prefs.get(SyncConstants.KEY_LAST_OPENED_STATE, "")
+
+    /** Saves the tabs of a space and drops the screen saved for all spaces, so no other space opens it. */
+    override fun saveOpenDesktopTabs(spaceId: String, openTabs: String) {
+        prefs.put(SyncConstants.KEY_OPEN_DESKTOP_TABS_PREFIX + spaceId, openTabs)
+        if (prefs.getOrNull(SyncConstants.KEY_LAST_OPENED_STATE) != null) prefs.remove(SyncConstants.KEY_LAST_OPENED_STATE)
     }
 
     private val homeSectionExpandedStates = mutableMapOf<String, MutableStateFlow<Boolean>>()

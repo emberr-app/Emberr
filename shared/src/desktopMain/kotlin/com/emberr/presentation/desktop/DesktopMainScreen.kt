@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,17 +20,23 @@ import com.emberr.domain.backup.manual.BackupContentChoice
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.presentation.LocalCanvasFullScreenOverlay
+import com.emberr.presentation.shared.components.layout.LocalIsTitleShownInTab
 import com.emberr.presentation.shared.components.layout.LocalWindowOverlayHost
 import com.emberr.presentation.shared.components.layout.WindowOverlayHost
 import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
 import com.emberr.presentation.shared.components.text.rememberNoteTitleNames
 import com.emberr.presentation.shared.components.text.shownFolderName
 import com.emberr.presentation.shared.editor.ViewModelEditorActions
-import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
 import com.emberr.presentation.daily.DailyEditorViewModel
 import com.emberr.presentation.daily.DailyTimelineDialog
+import com.emberr.presentation.desktop.tabs.DesktopTabBar
+import com.emberr.presentation.desktop.tabs.DesktopTabDragChip
+import com.emberr.presentation.desktop.tabs.DesktopTabDragState
+import com.emberr.presentation.desktop.tabs.DesktopTabShortcutBus
+import com.emberr.presentation.desktop.tabs.loadShowableTabs
+import com.emberr.presentation.home.note.LocalNoteTabOpener
 import com.emberr.presentation.home.HomeViewModel
 import com.emberr.presentation.home.overview.OverviewSection
 import com.emberr.presentation.home.upload.UploadQuestionDialog
@@ -174,6 +181,7 @@ fun DesktopMainScreen(
     var hasLoadedWidth by remember { mutableStateOf(false) }
     var ragPanelWidth by remember { mutableStateOf(DEFAULT_RAG_PANEL_WIDTH) }
 
+    // Takes over the saved sidebar width once.
     LaunchedEffect(savedWidth) {
         if (!hasLoadedWidth) {
             panelWidth = savedWidth.dp
@@ -195,6 +203,7 @@ fun DesktopMainScreen(
     // Daily data (for strip + sheets)
     val selectedDate by dailyViewModel.selectedDate.collectAsState()
 
+    // Loads the days around the shown one, so they open at once.
     LaunchedEffect(selectedDate) {
         val nearbyDateStrings = (-NEARBY_DAILY_PREFETCH_RADIUS..NEARBY_DAILY_PREFETCH_RADIUS).map { dayOffset ->
             selectedDate.plus(dayOffset, DateTimeUnit.DAY).toString()
@@ -206,36 +215,25 @@ fun DesktopMainScreen(
     val isSelectionMode = selectedNoteIds.isNotEmpty() || selectedFolderIds.isNotEmpty()
 
     // Right panel state
-    val lastOpenedState by settingsManager.lastOpenedDesktopStateFlow.collectAsState(initial = "")
     val activeSpaceId by spaceViewModel.activeSpaceId.collectAsState()
 
     val navigation = rememberDesktopNavigationState(
         settingsManager = settingsManager,
         isDailyNotesEnabled = isDailyNotesEnabled,
         selectedDailyDate = selectedDate,
+        today = today,
+        activeSpaceId = activeSpaceId,
         isSidebarVisible = isSidebarVisible,
         onSelectDailyDate = { date -> dailyViewModel.selectDate(date) }
     )
-    val splitState = navigation.splitState
+    val activeTab = navigation.activeTab
+    val splitState = activeTab.splitState
+    val tabStateHolder = rememberSaveableStateHolder()
     var isPeeking by navigation::isPeeking
 
+    // Names the screen for the reports about slow frames.
     LaunchedEffect(splitState.focusedPane) {
         SlowFrameReporter.currentScreenName = splitState.focusedPane?.let { pane -> pane::class.simpleName } ?: "Unknown"
-    }
-
-    LaunchedEffect(lastOpenedState, isLoading) {
-        if (isLoading) return@LaunchedEffect
-        fun restorablePane(decoded: DetailPane): DetailPane {
-            val decodedOverviewSection = OverviewSection.entries.firstOrNull { section -> section.detailPane() == decoded }
-            return when {
-                decoded is DetailPane.Daily && !isDailyNotesEnabled -> DetailPane.Empty
-                decoded is DetailPane.Empty && isDailyNotesEnabled -> DetailPane.Daily(today)
-                decodedOverviewSection != null && decodedOverviewSection !in visibleOverviewSections ->
-                    if (isDailyNotesEnabled) DetailPane.Daily(today) else DetailPane.Empty
-                else -> decoded
-            }
-        }
-        navigation.restoreOnce(lastOpenedState, today, ::restorablePane)
     }
 
     // Sheets
@@ -248,6 +246,7 @@ fun DesktopMainScreen(
     val searchResults by searchViewModel.results.collectAsState()
     var openedPersonNoteId by remember { mutableStateOf<String?>(null) }
     val isSidebarVisibleNow by rememberUpdatedState(isSidebarVisible)
+    // Shows the sidebar and focuses its search field when the search shortcut is pressed.
     LaunchedEffect(Unit) {
         DesktopSearchShortcutBus.requests.collect {
             if (!isSidebarVisibleNow) onToggleSidebar()
@@ -258,12 +257,12 @@ fun DesktopMainScreen(
     val trashedNoteIds by remember {
         noteRepository.getTrashedNotes().map { trashedNotes -> trashedNotes.mapTo(HashSet()) { note -> note.noteId } }
     }.collectAsState(initial = emptySet())
+    // Closes notes that were moved to the trash, in every tab.
     LaunchedEffect(trashedNoteIds) {
-        splitState.panes
-            .filter { pane -> pane is DetailPane.Note && pane.noteId in trashedNoteIds }
-            .forEach(navigation::closePane)
+        navigation.closePanesWhere { pane -> pane is DetailPane.Note && pane.noteId in trashedNoteIds }
     }
 
+    // Reports when notes or folders are selected in the sidebar.
     LaunchedEffect(isSelectionMode) { onSelectionModeChange(isSelectionMode) }
 
     // Drag
@@ -274,10 +273,13 @@ fun DesktopMainScreen(
             val isDraggingNoteOverContent = dragState.dragging &&
                     dragState.isOutsideList &&
                     dragState.payload?.startsWith(DRAG_PREFIX_NOTE) == true
-            if (isDraggingNoteOverContent) splitState.dropTargetAt(dragState.cursorInWindow) else null
+            if (isDraggingNoteOverContent) navigation.splitState.dropTargetAt(dragState.cursorInWindow) else null
         }
     }
+    val tabDragState = remember { DesktopTabDragState() }
+    val tabDropTarget by remember { derivedStateOf { navigation.dropTargetOf(tabDragState) } }
     val hasOverviewRows = visibleOverviewSections.isNotEmpty()
+    // Keeps the sidebar at its top when the overview rows come or go.
     DisposableEffect(hasOverviewRows) {
         val isSidebarAtTop = sidebarState.listState.firstVisibleItemIndex == 0 &&
                 sidebarState.listState.firstVisibleItemScrollOffset == 0
@@ -285,29 +287,26 @@ fun DesktopMainScreen(
         onDispose {}
     }
 
-    var previousSpaceId by remember { mutableStateOf(activeSpaceId) }
-
-    var isOpeningReminderTarget by remember { mutableStateOf(false) }
-
-    LaunchedEffect(activeSpaceId) {
-        if (previousSpaceId == activeSpaceId) return@LaunchedEffect
-        previousSpaceId = activeSpaceId
-
-        val keepCurrentPane = isOpeningReminderTarget
-        isOpeningReminderTarget = false
-
-        splitState.closeUnfocusedPanesWhere { pane -> pane is DetailPane.Note }
-        if (splitState.focusedPane is DetailPane.Note && !keepCurrentPane) {
-            if (isDailyNotesEnabled) {
-                dailyViewModel.selectDate(today)
-                navigation.showPane(DetailPane.Daily(today))
-            } else {
-                navigation.showPane(DetailPane.Empty)
-            }
+    // Loads the tabs of the active space at start and on every switch, without notes and screens that are gone or hidden.
+    LaunchedEffect(isLoading, activeSpaceId) {
+        if (isLoading || navigation.spaceIdOfTabs == activeSpaceId) return@LaunchedEffect
+        val tabsToShow = loadShowableTabs(
+            spaceId = activeSpaceId,
+            settingsManager = settingsManager,
+            noteRepository = noteRepository,
+            today = today,
+            isDailyNotesEnabled = isDailyNotesEnabled,
+            visibleOverviewSections = visibleOverviewSections
+        )
+        if (navigation.hasLoadedTabs) {
+            navigation.switchToTabsOf(activeSpaceId, tabsToShow, shownDailyDate = selectedDate)
+            sidebarState.listState.requestScrollToItem(0)
+        } else {
+            navigation.showFirstTabs(activeSpaceId, tabsToShow)
         }
-        sidebarState.listState.scrollToItem(0)
     }
 
+    // Opens the event, person or note of a clicked reminder.
     LaunchedEffect(Unit) {
         ReminderClickBus.pendingReminderId.filterNotNull().collect { reminderId ->
             val birthdayPersonNoteId = personNoteIdOfBirthdayReminder(reminderId)
@@ -322,8 +321,7 @@ fun DesktopMainScreen(
             ReminderClickBus.consumePendingReminderId()
             if (target is ReminderTarget.Event) {
                 WidgetCalendarItemBus.requestItem(target.eventId, target.shownDateString)
-                navigation.showPane(DetailPane.Calendar)
-                isPeeking = false
+                navigation.openPane(DetailPane.Calendar)
                 return@collect
             }
             if (target !is ReminderTarget.TaskNote) return@collect
@@ -335,17 +333,13 @@ fun DesktopMainScreen(
                 return@collect
             }
 
-            if (target.spaceId != activeSpaceId && target.spaceId != ACCOUNT_SPACE_ID) {
-                isOpeningReminderTarget = true
-                spaceViewModel.openSpace(target.spaceId)
-            }
-
             val targetDate = target.dateString?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-            if (target.isDaily && targetDate != null) {
-                navigation.openDaily(targetDate)
+            val targetPane = if (target.isDaily && targetDate != null) DetailPane.Daily(targetDate) else DetailPane.Note(target.noteId)
+            if (target.spaceId != activeSpaceId && target.spaceId != ACCOUNT_SPACE_ID) {
+                navigation.openPaneAfterEntering(target.spaceId, targetPane)
+                spaceViewModel.openSpace(target.spaceId)
             } else {
-                navigation.showPane(DetailPane.Note(target.noteId))
-                isPeeking = false
+                navigation.openPane(targetPane)
             }
         }
     }
@@ -364,18 +358,15 @@ fun DesktopMainScreen(
     }
 
     var isInboxOpen by remember { mutableStateOf(false) }
+    // Closes the Inbox when another screen opens.
     LaunchedEffect(splitState.focusedPane) { isInboxOpen = false }
 
     // RIGHT PANEL
     val detailPaneContent = @Composable { pane: DetailPane? ->
-        val isLeftmostPane = splitState.panes.isEmpty() || splitState.panes.first() == pane
-        CompositionLocalProvider(
-            LocalDesktopSidebarToggle provides if (!isSidebarVisible && isLeftmostPane) onToggleSidebar else null
-        ) {
+        CompositionLocalProvider(LocalIsTitleShownInTab provides !splitState.isSplit) {
             DesktopDetailPane(
                 pane = pane,
                 hazeState = hazeState,
-                isSidebarVisible = isSidebarVisible,
                 isUpdatePeekShowing = isUpdatePeekShowing,
                 dailyViewModel = dailyViewModel,
                 noteRepository = noteRepository,
@@ -392,7 +383,21 @@ fun DesktopMainScreen(
     }
 
     val windowOverlayHost = remember { WindowOverlayHost() }
+    // Runs the tab shortcuts, but not while the Inbox or a dialog is on top.
+    LaunchedEffect(Unit) {
+        DesktopTabShortcutBus.presses.collect { shortcut ->
+            val isScreenCovered = navigation.settingsDialog.isOpen ||
+                isInboxOpen ||
+                showTimelineDialog ||
+                openedPersonNoteId != null ||
+                windowOverlayHost.overlays.isNotEmpty()
+            if (!isScreenCovered) navigation.runTabShortcut(shortcut)
+        }
+    }
+
+    val openNoteInTab: (String) -> Unit = remember(navigation) { { noteId -> navigation.openNote(noteId) } }
     CompositionLocalProvider(
+        LocalNoteTabOpener provides openNoteInTab,
         LocalEmberrBlurSource provides hazeState,
         LocalWindowOverlayHost provides windowOverlayHost
     ) {
@@ -443,17 +448,31 @@ fun DesktopMainScreen(
                             }
                         )
                     },
+                    tabBar = {
+                        DesktopTabBar(
+                            navigation = navigation,
+                            noteRepository = noteRepository,
+                            today = today,
+                            isSidebarVisible = isSidebarVisible,
+                            onShowSidebar = onToggleSidebar,
+                            dragState = tabDragState
+                        )
+                    },
                     panel = {
                         var canvasFullScreenContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
                         CompositionLocalProvider(LocalCanvasFullScreenOverlay provides { content -> canvasFullScreenContent = content }) {
                             Box(Modifier.fillMaxSize()) {
-                                DesktopSplitLayout(
-                                    splitState = splitState,
-                                    hazeState = hazeState,
-                                    dropTarget = splitDropTarget,
-                                    onDividerDragEnd = navigation::saveOpenedState,
-                                    paneContent = detailPaneContent
-                                )
+                                key(activeTab.id) {
+                                    tabStateHolder.SaveableStateProvider(activeTab.id) {
+                                        DesktopSplitLayout(
+                                            splitState = splitState,
+                                            hazeState = hazeState,
+                                            dropTarget = splitDropTarget ?: tabDropTarget,
+                                            onDividerDragEnd = navigation::saveOpenedState,
+                                            paneContent = detailPaneContent
+                                        )
+                                    }
+                                }
                             }
                         }
                         DesktopInboxPanel(
@@ -521,6 +540,14 @@ fun DesktopMainScreen(
                     }
                 )
 
+                DesktopTabDragChip(
+                    dragState = tabDragState,
+                    isOverPage = tabDropTarget != null,
+                    containerOriginInWindow = screenOriginInWindow,
+                    noteRepository = noteRepository,
+                    today = today
+                )
+
                 openedPersonNoteId?.let { personNoteId ->
                     PersonView(personNoteId = personNoteId, onDismiss = { openedPersonNoteId = null })
                 }
@@ -534,6 +561,7 @@ fun DesktopMainScreen(
                             override fun onNoteLinkClick(noteId: String) {
                                 showTimelineDialog = false
                                 dailyViewModel.clearTimeline()
+                                // Opens the linked note, or the page of a person.
                                 timelineLinkScope.launch {
                                     val isPersonNote = withContext(Dispatchers.IO) {
                                         runCatching { noteRepository.getNoteById(noteId)?.kind == NoteKind.PERSON }.getOrDefault(false)

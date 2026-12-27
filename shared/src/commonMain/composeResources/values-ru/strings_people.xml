@@ -25,12 +25,6 @@
         <item quantity="many">Выбрано: %1$d</item>
         <item quantity="other">Выбрано: %1$d</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="one">%1$d человек</item>
-        <item quantity="few">%1$d человека</item>
-        <item quantity="many">%1$d человек</item>
-        <item quantity="other">%1$d человека</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="one">%1$d элемент</item>
         <item quantity="few">%1$d элемента</item>

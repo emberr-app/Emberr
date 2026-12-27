@@ -1,3 +1,4 @@
+// The What's New page: a note-like page listing what the current update brings.
 package com.emberr.presentation.whatsnew
 
 import androidx.compose.foundation.background
@@ -56,9 +57,11 @@ import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import com.emberr.presentation.shared.components.text.textWithBoldMarkedParts
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import com.emberr.presentation.shared.editor.centeredWithMaxWidth
 import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.icons.NoteIconView
@@ -108,6 +111,7 @@ private val whatsNewContentMaxWidth: Dp get() = WhatsNewTextMaxWidth + textInset
 private val shortAppVersion: String?
     get() = appVersionName?.split('.')?.take(3)?.joinToString(".")
 
+/** Shows the update notes with their cover, contents list and sections. */
 @Composable
 fun WhatsNewScreen(onClose: () -> Unit) {
     val hazeState = remember { HazeState() }
@@ -164,17 +168,20 @@ fun WhatsNewScreen(onClose: () -> Unit) {
         }
 
         EmberrTopHeaderBar(
-            title = stringResource(Res.string.whatsnew_title),
+            title = titleUnlessShownInTab(stringResource(Res.string.whatsnew_title)),
             titleVisibility = titleVisibility,
-            onTitleClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
+            onTitleClick = {
+                // Scrolls back to the top of the page.
+                coroutineScope.launch { listState.animateScrollToItem(0) }
+            },
             topEdgeFadeAlpha = topEdgeFadeAlpha,
             hazeState = hazeState,
             hazeStyle = EmberrBlur.Regular,
             contentPadding = topHeaderBarPadding(
-                top = if (isDesktopPlatform) 20.dp else 10.dp,
+                top = TabScreenHeaderTopPadding,
                 horizontal = TopBarSidePadding
             ),
-            showBackButton = true,
+            showBackButton = !isDesktopPlatform,
             reserveBackButtonSpace = false,
             backTooltip = stringResource(Res.string.common_back),
             onBackClick = onClose,

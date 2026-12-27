@@ -40,11 +40,13 @@ import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.home.NoteCard
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
+import com.emberr.presentation.shared.components.layout.titleUnlessShownInTab
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
@@ -73,7 +75,7 @@ private val HORIZONTAL_PADDING = 16.dp
 /** Shows the Trash: every trashed note as a card, with restore, delete for good and Empty Trash. */
 @Composable
 fun TrashScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     viewModel: TrashViewModel = koinViewModel()
 ) {
     val trashedNotes by viewModel.trashedNotes.collectAsState()
@@ -178,9 +180,10 @@ fun TrashScreen(
                 .onGloballyPositioned { coordinates -> topBarHeightPx = coordinates.size.height.toFloat() }
         ) {
             EmberrTopHeaderBar(
-                title = stringResource(Res.string.trash_title),
+                title = titleUnlessShownInTab(stringResource(Res.string.trash_title)),
                 hazeState = hazeState,
-                contentPadding = topHeaderBarPadding(bottom = 16.dp),
+                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding, bottom = 16.dp),
+                showBackButton = !isDesktopPlatform,
                 topEdgeFadeAlpha = topEdgeFadeAlpha,
                 backTooltip = stringResource(Res.string.common_back),
                 onBackClick = onNavigateBack,

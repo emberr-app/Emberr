@@ -298,7 +298,7 @@ fun DailyTimelineDialog(
     }
 }
 
-/** Shows the timeline's blurred header with its title and close button. */
+/** Shows the timeline's header with its title and close button. */
 @Composable
 private fun TimelineHeader(
     hazeState: HazeState,
@@ -316,11 +316,11 @@ private fun TimelineHeader(
 
     EmberrTopHeaderBar(
         modifier = modifier.onSizeChanged { headerHeightPx = it.height },
-        showsSidebarToggle = false,
         title = stringResource(Res.string.daily_timeline),
         titlePlacement = TopHeaderTitlePlacement.Start,
         showBackButton = false,
         reserveBackButtonSpace = false,
+        showsBackgroundOnDesktop = true,
         topEdgeColor = backgroundColor,
         topEdgeBlurHeight = HeaderBlurHeight,
         topEdgeGradientHeight = HeaderGradientHeight,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -32,7 +33,8 @@ import com.emberr.presentation.shared.components.visuals.emberrBorderWidth
 import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
 import com.emberr.presentation.shared.components.layout.AboveWindow
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.layout.LocalDesktopSidebarToggle
+import com.emberr.presentation.shared.components.layout.LocalIsTitleShownInTab
+import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
 import com.emberr.presentation.shared.components.dialogs.EmberrWindowDialog
 import com.emberr.presentation.shared.components.dialogs.OverlayDimAlpha
@@ -74,11 +76,11 @@ fun SubNotePanel(
     onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit = { _, _, _ -> },
     openMode: SubNoteOpenMode = SubNoteOpenMode.SIDE_PANEL,
 ) {
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     // Starts the open animation once the panel is on screen.
     LaunchedEffect(noteId) { visible = true }
 
-    var isExpanded by remember(noteId) { mutableStateOf(openMode == SubNoteOpenMode.FULL_RIGHT_PANEL) }
+    var isExpanded by rememberSaveable(noteId) { mutableStateOf(openMode == SubNoteOpenMode.FULL_RIGHT_PANEL) }
 
     val isDialogMode = openMode == SubNoteOpenMode.CENTER_DIALOG
 
@@ -213,16 +215,18 @@ private fun BoxScope.SubNotePanelContent(
     onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit,
     openMode: SubNoteOpenMode
 ) {
-    var showInnerPanel by remember { mutableStateOf(false) }
-    var innerPanelNoteId by remember { mutableStateOf<String?>(null) }
+    var showInnerPanel by rememberSaveable { mutableStateOf(false) }
+    var innerPanelNoteId by rememberSaveable { mutableStateOf<String?>(null) }
     val hazeState = remember { HazeState() }
 
     val topBarContentColor = MaterialTheme.colorScheme.onSurface
     val topBarButtonHazeStyle = EmberrBlur.Regular
+    val headerTopPadding = if (openMode == SubNoteOpenMode.CENTER_DIALOG) TopHeaderBarTopPadding else TabScreenHeaderTopPadding
 
-    CompositionLocalProvider(LocalDesktopSidebarToggle provides null) {
+    CompositionLocalProvider(LocalIsTitleShownInTab provides false) {
         NoteScreen(
             noteId = noteId,
+            headerTopPadding = headerTopPadding,
             onNavigateBack = onDismiss,
             backIcon = if (showsCloseArrows) painterResource(Res.drawable.arrows_right) else null,
             backLabel = if (showsCloseArrows) stringResource(Res.string.common_close) else null,
@@ -259,7 +263,6 @@ private fun BoxScope.SubNotePanelContent(
 
     EmberrTopHeaderBar(
         modifier = Modifier.align(Alignment.TopStart),
-        showsSidebarToggle = false,
         backIcon = (if (isExpanded) painterResource(Res.drawable.minimize_2) else painterResource(Res.drawable.maximize_2)).scaledDown(0.8f),
         backContentDescription = if (isExpanded) stringResource(Res.string.note_collapse_panel) else stringResource(Res.string.note_expand_panel),
         backTooltip = if (isExpanded) stringResource(Res.string.note_collapse_panel) else stringResource(Res.string.note_expand_panel),
@@ -267,7 +270,7 @@ private fun BoxScope.SubNotePanelContent(
         topEdgeFadeAlpha = 0f,
         hazeState = hazeState,
         applyStatusBarPadding = false,
-        contentPadding = PaddingValues(top = TopHeaderBarTopPadding, start = 74.dp),
+        contentPadding = PaddingValues(top = headerTopPadding, start = 74.dp),
         onBackClick = onToggleExpanded
     )
 }

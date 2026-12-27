@@ -22,9 +22,6 @@
     <plurals name="people_selected_count">
         <item quantity="other">Đã chọn %1$d</item>
     </plurals>
-    <plurals name="people_count">
-        <item quantity="other">%1$d người</item>
-    </plurals>
     <plurals name="people_item_count">
         <item quantity="other">%1$d mục</item>
     </plurals>
