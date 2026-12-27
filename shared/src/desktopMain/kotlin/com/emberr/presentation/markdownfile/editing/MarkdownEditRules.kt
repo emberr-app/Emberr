@@ -56,7 +56,7 @@ class MarkdownEditRules(private val holdsBlocks: Boolean, private val previewOf:
     private fun textAfterBlockEdit(text: String, requestedEdit: TextEdit): EditedText {
         val preview = previewOf(text)
         textWithCaptionEdit(text, requestedEdit, preview)?.let { return it }
-        val edit = requestedEdit.fittedToQuotedCode(text, preview)
+        val edit = requestedEdit.fittedToQuote(text, preview)
         val isInLiteralText = preview.literalRanges.any { edit.start >= it.start && edit.end <= it.end }
 
         if (edit.start == edit.end) {
