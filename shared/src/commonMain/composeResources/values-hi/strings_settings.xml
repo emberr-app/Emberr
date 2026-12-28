@@ -146,6 +146,8 @@
     <string name="settings_open_markdown_files_default">डिफ़ॉल्ट</string>
     <string name="settings_open_markdown_files_failed">Emberr को डिफ़ॉल्ट ऐप नहीं बनाया जा सका</string>
     <string name="settings_section_plugins">प्लगइन</string>
+    <string name="settings_plugin_smart_math">स्मार्ट गणित</string>
+    <string name="settings_plugin_smart_math_footnote">20 + 15 जैसा हिसाब लिखें और जवाब उसके बगल में दिखेगा। जवाब इस्तेमाल करने के लिए Tab दबाएँ या जवाब पर टैप करें।</string>
     <string name="settings_plugin_in_progress_todos">जारी काम</string>
     <string name="settings_plugin_in_progress_todos_footnote">किसी काम को जारी के रूप में चिह्नित करने के लिए उसके चेकबॉक्स को दबाकर रखें या उस पर राइट-क्लिक करें। जारी कामों का बॉक्स आधा भरा दिखता है।</string>
     <string name="settings_plugin_in_progress_todos_reset_message">जारी के रूप में चिह्नित हर काम आपके सभी डिवाइस पर फिर से शुरू नहीं हुआ हो जाएगा। इसे वापस नहीं किया जा सकता।</string>

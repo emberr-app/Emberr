@@ -57,12 +57,12 @@ class PluginSettingsRepository(
     }
 }
 
-/** The plugins this version knows that the saved rows turn on. */
+/** The plugins that are on: the ones on by default, changed by whatever switches were saved. */
 private fun pluginsTurnedOn(savedSettings: List<PluginSettingEntity>): Set<Plugin> {
-    val turnedOn = mutableSetOf<Plugin>()
+    val turnedOn = Plugin.entries.filterTo(mutableSetOf<Plugin>()) { plugin -> plugin.isOnByDefault }
     for (setting in savedSettings) {
-        val plugin = Plugin.named(setting.pluginId)
-        if (plugin != null && setting.isEnabled) turnedOn += plugin
+        val plugin = Plugin.named(setting.pluginId) ?: continue
+        if (setting.isEnabled) turnedOn += plugin else turnedOn -= plugin
     }
     return turnedOn
 }

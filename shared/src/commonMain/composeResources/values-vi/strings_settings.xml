@@ -145,6 +145,8 @@
     <string name="settings_open_markdown_files_default">Mặc định</string>
     <string name="settings_open_markdown_files_failed">Không thể đặt Emberr làm ứng dụng mặc định</string>
     <string name="settings_section_plugins">Plugin</string>
+    <string name="settings_plugin_smart_math">Tính toán thông minh</string>
+    <string name="settings_plugin_smart_math_footnote">Nhập một phép tính như 20 + 15 và kết quả sẽ hiện ngay bên cạnh. Nhấn Tab hoặc chạm vào kết quả để dùng.</string>
     <string name="settings_plugin_in_progress_todos">Việc cần làm đang thực hiện</string>
     <string name="settings_plugin_in_progress_todos_footnote">Nhấn giữ hoặc nhấp chuột phải vào hộp kiểm của việc cần làm để đánh dấu là đang thực hiện. Việc cần làm đang thực hiện có hộp kiểm được tô một nửa.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Mọi việc cần làm được đánh dấu đang thực hiện sẽ trở về chưa bắt đầu trên tất cả thiết bị của bạn. Không thể hoàn tác.</string>
