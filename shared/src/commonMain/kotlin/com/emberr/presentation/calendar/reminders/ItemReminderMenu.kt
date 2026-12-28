@@ -29,10 +29,10 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
-import com.emberr.presentation.shared.components.menus.EmberrMenuIcon
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenu
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuOption
+import com.emberr.presentation.shared.components.menus.EmberrMobileSubmenuOption
 import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
 import com.emberr.presentation.shared.components.menus.desktopMenuTextPadding
 import com.emberr.presentation.shared.components.reminders.DesktopTimePickerMenuWidth
@@ -42,8 +42,6 @@ import emberr.shared.generated.resources.calendar_no_reminder
 import emberr.shared.generated.resources.calendar_pick_a_time
 import emberr.shared.generated.resources.calendar_reminder_custom
 import emberr.shared.generated.resources.calendar_reminder_limit
-import emberr.shared.generated.resources.chevron_left
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -130,7 +128,7 @@ private fun BoxScope.DesktopReminderMenu(
     }
 }
 
-/** The phone reminder menu, which swaps its rows for the custom form and closes while the time picker is open. */
+/** The phone reminder menu, which opens the custom form in a submenu and hides while the time picker is open. */
 @Composable
 private fun MobileReminderMenu(
     anchor: MobileMenuAnchor,
@@ -142,39 +140,19 @@ private fun MobileReminderMenu(
     onAddCustom: (minutesBefore: Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var showsCustom by remember(expanded) { mutableStateOf(false) }
     var showsTimePicker by remember(expanded) { mutableStateOf(false) }
 
     EmberrMobileMenu(anchor = anchor, expanded = expanded && !showsTimePicker, onDismissRequest = onDismiss) {
-        if (showsCustom) {
+        ReminderChoices(state, addedMinutesBefore, onRemindersChange)
+        EmberrMobileMenuDivider()
+        if (state.allDay != null) {
             EmberrMobileMenuOption(
-                label = stringResource(Res.string.calendar_reminder_custom),
-                icon = { EmberrMenuIcon(painterResource(Res.drawable.chevron_left)) },
-                onClick = { showsCustom = false }
+                label = stringResource(Res.string.calendar_pick_a_time),
+                trailing = { ReminderTimeText(state) },
+                onClick = { showsTimePicker = true }
             )
-            CustomReminderForm(
-                allDay = state.allDay,
-                onAdd = { minutesBefore ->
-                    onAddCustom(minutesBefore)
-                    showsCustom = false
-                }
-            )
-        } else {
-            ReminderChoices(state, addedMinutesBefore, onRemindersChange)
-            EmberrMobileMenuDivider()
-            if (state.allDay != null) {
-                EmberrMobileMenuOption(
-                    label = stringResource(Res.string.calendar_pick_a_time),
-                    trailing = { ReminderTimeText(state) },
-                    onClick = { showsTimePicker = true }
-                )
-            }
-            if (canAddReminder(state)) {
-                EmberrMobileMenuOption(label = stringResource(Res.string.calendar_reminder_custom), onClick = { showsCustom = true })
-            } else {
-                ReminderLimitHint()
-            }
         }
+        if (canAddReminder(state)) MobileCustomReminderRow(state, onAddCustom) else ReminderLimitHint()
     }
 
     if (expanded && showsTimePicker) {
@@ -273,6 +251,27 @@ private fun DesktopCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefo
                 }
             )
         }
+    }
+}
+
+/** The phone row that opens the custom reminder form in a submenu over the menu. */
+@Composable
+private fun MobileCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefore: Int) -> Unit) {
+    var isCustomOpen by remember { mutableStateOf(false) }
+
+    EmberrMobileSubmenuOption(
+        label = stringResource(Res.string.calendar_reminder_custom),
+        isOpen = isCustomOpen,
+        onOpen = { isCustomOpen = true },
+        onClose = { isCustomOpen = false }
+    ) {
+        CustomReminderForm(
+            allDay = state.allDay,
+            onAdd = { minutesBefore ->
+                onAdd(minutesBefore)
+                isCustomOpen = false
+            }
+        )
     }
 }
 
