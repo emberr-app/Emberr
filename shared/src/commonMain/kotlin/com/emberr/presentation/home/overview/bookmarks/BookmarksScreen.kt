@@ -56,8 +56,9 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.home.overview.OverviewContentTopPadding
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.input.IconTooltip
@@ -314,8 +315,8 @@ fun BookmarksScreen(
                 titleVisibility = titleCollapseProgress,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
-                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding),
-                showBackButton = !isDesktopPlatform,
+                contentPadding = topHeaderBarPadding(top = PageHeaderTopPadding),
+                showBackButton = pageHasBackButton(),
                 backTooltip = stringResource(Res.string.common_back),
                 onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                 onBackClick = {

@@ -1,4 +1,4 @@
-// The row of tabs above the desktop panes.
+// The row above the desktop page, with the tabs, the show-sidebar button and room for the window buttons.
 package com.emberr.presentation.desktop.tabs
 
 import androidx.compose.animation.core.Animatable
@@ -70,12 +70,13 @@ private val DRAG_SCROLL_DISTANCE_PER_SECOND = 500.dp
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
 
-/** Shows the open tabs, after a button for the hidden sidebar, with room for the window buttons when they sit in this row; over the tabs, only the top edge of the window brings down the title bar. */
+/** The row above the page: the show-sidebar button, the tabs when they are on, and room for the window buttons. */
 @Composable
-internal fun DesktopTabBar(
+internal fun DesktopTopRow(
     navigation: DesktopNavigationState,
     noteRepository: NoteRepository,
     today: LocalDate,
+    showsTabs: Boolean,
     isSidebarVisible: Boolean,
     onShowSidebar: () -> Unit,
     dragState: DesktopTabDragState
@@ -103,7 +104,7 @@ internal fun DesktopTabBar(
                 verticalAlignment = Alignment.Bottom
             ) {
                 if (!isSidebarVisible) ShowSidebarButton(onClick = onShowSidebar)
-                if (navigation.hasLoadedTabs) {
+                if (showsTabs && navigation.hasLoadedTabs) {
                     OpenTabsRow(
                         navigation = navigation,
                         noteRepository = noteRepository,

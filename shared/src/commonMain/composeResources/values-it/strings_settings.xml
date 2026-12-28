@@ -152,6 +152,8 @@
     <string name="settings_plugin_width_per_note">Larghezza per nota</string>
     <string name="settings_plugin_width_per_note_footnote">Ogni nota mantiene la sua larghezza, impostata da Larghezza nota nel menu della nota. Quando è disattivato, le note mantengono la loro larghezza finché non ne cambi una; da quel momento tutte le note usano quella larghezza.</string>
     <string name="settings_plugin_width_per_note_reset_message">Tutte le note tornano alla stessa larghezza su questo dispositivo. L'operazione non può essere annullata.</string>
+    <string name="settings_plugin_tabs">Schede</string>
+    <string name="settings_plugin_tabs_footnote">Ogni nota e schermata che apri ha la propria scheda in alto nella finestra. Se è disattivato, ciò che apri sostituisce la pagina sullo schermo. Le tue schede tornano quando lo riattivi.</string>
     <string name="settings_plugin_reset">Ripristina</string>
     <string name="settings_plugin_reset_dialog_title">Ripristinare %1$s?</string>
     <string name="settings_plugin_reset_failed">Impossibile ripristinare il plugin. Riprova.</string>

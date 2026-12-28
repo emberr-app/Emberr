@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -12,9 +13,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
 
-/** Knows whether the mouse is over something the title bar should not slide over. */
+/** Knows whether the mouse is over something the title bar should not slide over; elements can lie inside each other. */
 class TitleBarRevealBlocker {
-    var isPointerOverBlockingElement by mutableStateOf(false)
+    private var hoveredElements by mutableStateOf(emptySet<Any>())
+    val isPointerOverBlockingElement: Boolean get() = hoveredElements.isNotEmpty()
+
+    /** Counts this element as being under the mouse. */
+    fun onPointerEntered(element: Any) {
+        hoveredElements = hoveredElements + element
+    }
+
+    /** Stops counting this element, also when it wasn't under the mouse. */
+    fun onPointerLeft(element: Any) {
+        hoveredElements = hoveredElements - element
+    }
 }
 
 /** Gives the window content its blocker, or null when the title bar never hides. */
@@ -25,11 +37,12 @@ val LocalTitleBarRevealBlocker = staticCompositionLocalOf<TitleBarRevealBlocker?
 @Composable
 fun Modifier.showTitleBarOnlyFromTopEdge(): Modifier {
     val blocker = LocalTitleBarRevealBlocker.current ?: return this
+    val element = remember { Any() }
     // Lifts the block when the element goes away under the mouse.
     DisposableEffect(blocker) {
-        onDispose { blocker.isPointerOverBlockingElement = false }
+        onDispose { blocker.onPointerLeft(element) }
     }
     return this
-        .onPointerEvent(PointerEventType.Enter) { blocker.isPointerOverBlockingElement = true }
-        .onPointerEvent(PointerEventType.Exit) { blocker.isPointerOverBlockingElement = false }
+        .onPointerEvent(PointerEventType.Enter) { blocker.onPointerEntered(element) }
+        .onPointerEvent(PointerEventType.Exit) { blocker.onPointerLeft(element) }
 }

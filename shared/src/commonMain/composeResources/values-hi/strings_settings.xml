@@ -152,6 +152,8 @@
     <string name="settings_plugin_width_per_note">हर नोट की अपनी चौड़ाई</string>
     <string name="settings_plugin_width_per_note_footnote">हर नोट अपनी चौड़ाई रखता है, जिसे आप नोट के मेनू में नोट की चौड़ाई से सेट करते हैं। इसे बंद करने पर नोट अपनी चौड़ाई तब तक रखते हैं जब तक आप किसी एक को न बदलें, फिर सभी नोट वही चौड़ाई इस्तेमाल करते हैं।</string>
     <string name="settings_plugin_width_per_note_reset_message">इस डिवाइस पर सभी नोट फिर से एक ही चौड़ाई पर आ जाएंगे। इसे वापस नहीं किया जा सकता।</string>
+    <string name="settings_plugin_tabs">टैब</string>
+    <string name="settings_plugin_tabs_footnote">आप जो भी नोट या स्क्रीन खोलते हैं, वह विंडो में सबसे ऊपर अपने टैब में खुलता है। यह बंद होने पर, आप जो खोलते हैं वह सामने वाले पेज की जगह ले लेता है। इसे दोबारा चालू करने पर आपके टैब वापस आ जाते हैं।</string>
     <string name="settings_plugin_reset">रीसेट करें</string>
     <string name="settings_plugin_reset_dialog_title">%1$s रीसेट करें?</string>
     <string name="settings_plugin_reset_failed">प्लगइन रीसेट नहीं हो सका। फिर से कोशिश करें।</string>

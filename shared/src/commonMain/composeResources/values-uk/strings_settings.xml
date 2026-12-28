@@ -154,6 +154,8 @@
     <string name="settings_plugin_width_per_note">Ширина для кожної нотатки</string>
     <string name="settings_plugin_width_per_note_footnote">Кожна нотатка зберігає свою ширину, задану в пункті «Ширина нотатки» в меню нотатки. Якщо це вимкнено, нотатки зберігають ширину, доки ви не зміните її в одній з них. Тоді всі нотатки отримають цю ширину.</string>
     <string name="settings_plugin_width_per_note_reset_message">Усі нотатки на цьому пристрої знову матимуть однакову ширину. Це не можна скасувати.</string>
+    <string name="settings_plugin_tabs">Вкладки</string>
+    <string name="settings_plugin_tabs_footnote">Кожна нотатка й кожен екран відкриваються у своїй вкладці вгорі вікна. Коли це вимкнено, відкрите замінює сторінку на екрані. Вкладки повернуться, коли ви знову ввімкнете цю функцію.</string>
     <string name="settings_plugin_reset">Скинути</string>
     <string name="settings_plugin_reset_dialog_title">Скинути «%1$s»?</string>
     <string name="settings_plugin_reset_failed">Не вдалося скинути плагін. Спробуйте ще раз.</string>

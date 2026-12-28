@@ -71,6 +71,8 @@ import com.emberr.presentation.desktop.DesktopToastHost
 import com.emberr.presentation.desktop.EmberrSystemTray
 import com.emberr.presentation.desktop.SlowFrameReporter
 import com.emberr.presentation.desktop.TrayMenuAction
+import com.emberr.domain.plugins.Plugin
+import com.emberr.domain.plugins.PluginSettingsRepository
 import com.emberr.presentation.desktop.tabs.handleTabShortcut
 import com.emberr.presentation.desktop.update.AppUpdatePromptDialog
 import com.emberr.presentation.desktop.update.SelfHostUpdateRequiredPrompt
@@ -420,6 +422,7 @@ private fun runEmberrDesktopApp(
     }
 
     val mainSettingsManager = remember { GlobalContext.get().get<SettingsManager>() }
+    val pluginSettingsRepository = remember { GlobalContext.get().get<PluginSettingsRepository>() }
     val useCustomWindowFrame = remember {
         CustomWindowFrameSupport.isSupportedByDesktop &&
             mainSettingsManager.isCustomWindowFrameEnabled()
@@ -440,7 +443,8 @@ private fun runEmberrDesktopApp(
                 DesktopSearchShortcutBus.requestOpen()
                 true
             } else {
-                handleTabShortcut(event) || handleInterfaceScaleShortcut(event, mainSettingsManager)
+                val areTabsOn = Plugin.TABS in pluginSettingsRepository.enabledPlugins.value
+                (areTabsOn && handleTabShortcut(event)) || handleInterfaceScaleShortcut(event, mainSettingsManager)
             }
         },
         onKeyEvent = { event ->

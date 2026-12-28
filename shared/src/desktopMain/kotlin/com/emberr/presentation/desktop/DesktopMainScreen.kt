@@ -21,6 +21,7 @@ import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.presentation.LocalCanvasFullScreenOverlay
 import com.emberr.presentation.shared.components.layout.LocalIsTitleShownInTab
+import com.emberr.presentation.shared.components.layout.LocalIsPageWithoutTabs
 import com.emberr.presentation.shared.components.layout.LocalWindowOverlayHost
 import com.emberr.presentation.shared.components.layout.WindowOverlayHost
 import com.emberr.presentation.shared.components.text.OTHERS_FOLDER_NAME
@@ -31,10 +32,11 @@ import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.presentation.whatsnew.EmberrUpdatePeek
 import com.emberr.presentation.daily.DailyEditorViewModel
 import com.emberr.presentation.daily.DailyTimelineDialog
-import com.emberr.presentation.desktop.tabs.DesktopTabBar
+import com.emberr.presentation.desktop.tabs.DesktopTopRow
 import com.emberr.presentation.desktop.tabs.DesktopTabDragChip
 import com.emberr.presentation.desktop.tabs.DesktopTabDragState
 import com.emberr.presentation.desktop.tabs.ConnectTextFilesToTabs
+import com.emberr.presentation.desktop.window.LocalTopRowWindowButtons
 import com.emberr.presentation.desktop.window.WindowButtonsOverTopRow
 import com.emberr.presentation.desktop.tabs.DesktopTabShortcutBus
 import com.emberr.presentation.desktop.tabs.loadShowableTabs
@@ -45,6 +47,8 @@ import com.emberr.presentation.home.upload.UploadQuestionDialog
 import com.emberr.presentation.search.SearchViewModel
 import com.emberr.presentation.people.PersonView
 import com.emberr.domain.people.personNoteIdOfBirthdayReminder
+import com.emberr.domain.plugins.Plugin
+import com.emberr.ui.theme.LocalEnabledPlugins
 import dev.chrisbanes.haze.HazeState
 import kotlinx.datetime.DateTimeUnit
 import com.emberr.domain.reminders.ReminderClickBus
@@ -157,8 +161,10 @@ fun DesktopMainScreen(
     // Right panel state
     val activeSpaceId by spaceViewModel.activeSpaceId.collectAsState()
 
+    val areTabsOn = Plugin.TABS in LocalEnabledPlugins.current
     val navigation = rememberDesktopNavigationState(
         settingsManager = settingsManager,
+        areTabsOn = areTabsOn,
         isDailyNotesEnabled = isDailyNotesEnabled,
         selectedDailyDate = selectedDate,
         today = today,
@@ -295,7 +301,10 @@ fun DesktopMainScreen(
 
     // RIGHT PANEL
     val detailPaneContent = @Composable { pane: DetailPane? ->
-        CompositionLocalProvider(LocalIsTitleShownInTab provides !splitState.isSplit) {
+        CompositionLocalProvider(
+            LocalIsTitleShownInTab provides (areTabsOn && !splitState.isSplit),
+            LocalIsPageWithoutTabs provides !areTabsOn
+        ) {
             DesktopDetailPane(
                 pane = pane,
                 hazeState = hazeState,
@@ -353,9 +362,22 @@ fun DesktopMainScreen(
         }
     }
 
+    val showsTopRow = areTabsOn || !isSidebarVisible || LocalTopRowWindowButtons.current != null
+    val topRow: @Composable () -> Unit = {
+        DesktopTopRow(
+            navigation = navigation,
+            noteRepository = noteRepository,
+            today = today,
+            showsTabs = areTabsOn,
+            isSidebarVisible = isSidebarVisible,
+            onShowSidebar = onToggleSidebar,
+            dragState = tabDragState
+        )
+    }
+
     val openNoteInTab: (String) -> Unit = remember(navigation) { { noteId -> navigation.openNote(noteId) } }
     CompositionLocalProvider(
-        LocalNoteTabOpener provides openNoteInTab,
+        LocalNoteTabOpener provides if (areTabsOn) openNoteInTab else null,
         LocalEmberrBlurSource provides hazeState,
         LocalWindowOverlayHost provides windowOverlayHost
     ) {
@@ -406,16 +428,7 @@ fun DesktopMainScreen(
                             }
                         )
                     },
-                    tabBar = {
-                        DesktopTabBar(
-                            navigation = navigation,
-                            noteRepository = noteRepository,
-                            today = today,
-                            isSidebarVisible = isSidebarVisible,
-                            onShowSidebar = onToggleSidebar,
-                            dragState = tabDragState
-                        )
-                    },
+                    topRow = if (showsTopRow) topRow else null,
                     panel = {
                         var canvasFullScreenContent by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
                         CompositionLocalProvider(LocalCanvasFullScreenOverlay provides { content -> canvasFullScreenContent = content }) {

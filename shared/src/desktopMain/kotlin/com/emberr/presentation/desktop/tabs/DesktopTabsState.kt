@@ -22,6 +22,9 @@ internal class DesktopTab {
     /** True while the tab has no real screen, so the next opened screen can use it. */
     val isEmpty: Boolean get() = splitState.panes.all { pane -> pane == DetailPane.Empty }
 
+    /** True when one of the panes shows this screen. */
+    fun isShowingScreen(pane: DetailPane): Boolean = splitState.panes.any { openPane -> openPane.isSameScreenAs(pane) }
+
     /** Closes the matching panes of a split; the last pane always stays. */
     fun closePanesWhere(shouldClose: (DetailPane) -> Boolean) {
         splitState.panes.filter(shouldClose).forEach { pane -> splitState.closePane(splitState.panes.indexOf(pane)) }
@@ -46,9 +49,7 @@ internal class DesktopTabsState {
 
     /** Returns the tab that already shows this screen, looking at the active tab first. */
     fun tabShowing(pane: DetailPane): DesktopTab? =
-        (listOf(activeTab) + tabs).firstOrNull { tab ->
-            tab.splitState.panes.any { openPane -> openPane.isSameScreenAs(pane) }
-        }
+        (listOf(activeTab) + tabs).firstOrNull { tab -> tab.isShowingScreen(pane) }
 
     /** Brings a tab to the screen. */
     fun activate(tab: DesktopTab) {
@@ -97,6 +98,14 @@ internal class DesktopTabsState {
     fun moveTab(tab: DesktopTab, newIndex: Int) {
         if (tab !in tabs || tabs.indexOf(tab) == newIndex) return
         tabs = (tabs - tab).withTabAt(newIndex, tab)
+    }
+
+    /** Closes the tabs whose screens are all in the tab on screen too. */
+    fun closeTabsRepeatingActiveTab() {
+        tabs = tabs.filter { tab ->
+            val isRepeated = tab.splitState.panes.all { pane -> activeTab.isShowingScreen(pane) }
+            tab == activeTab || !isRepeated
+        }
     }
 
     /** Brings the tab this many places further to the screen, going around at the ends. */

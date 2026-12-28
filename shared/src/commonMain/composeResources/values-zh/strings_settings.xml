@@ -151,6 +151,8 @@
     <string name="settings_plugin_width_per_note">每条笔记独立宽度</string>
     <string name="settings_plugin_width_per_note_footnote">每条笔记保留自己的宽度，可在笔记菜单的“笔记宽度”中设置。关闭后，各笔记会保持当前宽度，直到你更改其中一条，之后所有笔记都使用该宽度。</string>
     <string name="settings_plugin_width_per_note_reset_message">此设备上的所有笔记都会恢复为相同宽度。此操作无法撤销。</string>
+    <string name="settings_plugin_tabs">标签页</string>
+    <string name="settings_plugin_tabs_footnote">你打开的每条笔记和每个页面都会在窗口顶部有自己的标签页。关闭后，新打开的内容会替换当前页面。再次开启时，你的标签页会恢复。</string>
     <string name="settings_plugin_reset">重置</string>
     <string name="settings_plugin_reset_dialog_title">重置%1$s？</string>
     <string name="settings_plugin_reset_failed">无法重置插件。请重试。</string>

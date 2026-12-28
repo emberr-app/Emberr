@@ -152,6 +152,8 @@
     <string name="settings_plugin_width_per_note">Breite pro Notiz</string>
     <string name="settings_plugin_width_per_note_footnote">Jede Notiz behält ihre eigene Breite, die du im Menü der Notiz unter Notizbreite einstellst. Ist das aus, behalten Notizen ihre Breite, bis du eine änderst. Dann nutzen alle Notizen diese Breite.</string>
     <string name="settings_plugin_width_per_note_reset_message">Alle Notizen auf diesem Gerät haben wieder dieselbe Breite. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_plugin_tabs">Tabs</string>
+    <string name="settings_plugin_tabs_footnote">Jede Notiz und jede Ansicht, die du öffnest, bekommt oben im Fenster einen eigenen Tab. Ist das aus, ersetzt das Geöffnete die aktuelle Seite. Deine Tabs sind wieder da, wenn du es wieder einschaltest.</string>
     <string name="settings_plugin_reset">Zurücksetzen</string>
     <string name="settings_plugin_reset_dialog_title">„%1$s“ zurücksetzen?</string>
     <string name="settings_plugin_reset_failed">Das Plugin konnte nicht zurückgesetzt werden. Versuche es noch einmal.</string>

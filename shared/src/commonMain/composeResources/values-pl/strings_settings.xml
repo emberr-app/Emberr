@@ -154,6 +154,8 @@
     <string name="settings_plugin_width_per_note">Szerokość dla każdej notatki</string>
     <string name="settings_plugin_width_per_note_footnote">Każda notatka ma własną szerokość, ustawianą w menu notatki w opcji Szerokość notatki. Gdy to jest wyłączone, notatki zachowują swoją szerokość, dopóki nie zmienisz jednej z nich. Wtedy wszystkie notatki przyjmą tę szerokość.</string>
     <string name="settings_plugin_width_per_note_reset_message">Wszystkie notatki na tym urządzeniu wrócą do tej samej szerokości. Tego nie można cofnąć.</string>
+    <string name="settings_plugin_tabs">Karty</string>
+    <string name="settings_plugin_tabs_footnote">Każda otwarta notatka i każdy ekran ma własną kartę u góry okna. Gdy ta opcja jest wyłączona, to, co otworzysz, zastępuje stronę na ekranie. Karty wrócą, gdy włączysz ją ponownie.</string>
     <string name="settings_plugin_reset">Resetuj</string>
     <string name="settings_plugin_reset_dialog_title">Zresetować „%1$s”?</string>
     <string name="settings_plugin_reset_failed">Nie udało się zresetować wtyczki. Spróbuj ponownie.</string>

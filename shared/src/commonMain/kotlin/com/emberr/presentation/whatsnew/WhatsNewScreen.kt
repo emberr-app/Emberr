@@ -57,7 +57,8 @@ import com.emberr.domain.util.system.appVersionName
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.shared.components.visuals.emberrBorderColor
 import com.emberr.presentation.shared.components.text.textWithBoldMarkedParts
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
@@ -178,10 +179,10 @@ fun WhatsNewScreen(onClose: () -> Unit) {
             hazeState = hazeState,
             hazeStyle = EmberrBlur.Regular,
             contentPadding = topHeaderBarPadding(
-                top = TabScreenHeaderTopPadding,
+                top = PageHeaderTopPadding,
                 horizontal = TopBarSidePadding
             ),
-            showBackButton = !isDesktopPlatform,
+            showBackButton = pageHasBackButton(),
             reserveBackButtonSpace = false,
             backTooltip = stringResource(Res.string.common_back),
             onBackClick = onClose,

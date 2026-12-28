@@ -68,7 +68,7 @@ import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-internal val TAB_HEIGHT = 36.dp
+internal val TAB_HEIGHT = 40.dp
 internal val TAB_CORNER_RADIUS = 10.dp
 private val HOVER_INSET = 2.dp
 private val HOVER_BOTTOM_INSET = 4.dp

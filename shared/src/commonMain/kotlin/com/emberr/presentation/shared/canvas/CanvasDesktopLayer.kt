@@ -1,4 +1,4 @@
-// The desktop canvas controls drawn over the canvas: options and zoom buttons, title, tool cards and toolbar.
+// The desktop canvas controls drawn over the canvas: options and zoom buttons, back button, title, tool cards and toolbar.
 package com.emberr.presentation.shared.canvas
 
 import androidx.compose.animation.AnimatedVisibility
@@ -18,20 +18,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.move.NoteDestinationChoices
 import com.emberr.presentation.shared.StickyNoteWindowBus
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import dev.chrisbanes.haze.HazeState
 
 private val TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
 private val TOOL_PANEL_MIN_HEIGHT = 120.dp
-private val TOOL_CARD_TOP_BELOW_TITLE = 76.dp
+private val TOOL_CARD_TOP_BELOW_CONTROL = 76.dp
 private val CONTROLS_SIDE_PADDING = 22.dp
 private val CONTROLS_BOTTOM_PADDING = 20.dp
 
 /** Keeps a long title clear of the buttons on the right. */
 private val TITLE_END_PADDING = 82.dp
 
-/** Places the desktop canvas controls on screen: options and zoom buttons, title, tool cards and toolbar. */
+/** Places the desktop canvas controls on screen: options and zoom buttons, back button, title, tool cards and toolbar. */
 @Composable
 internal fun BoxScope.CanvasDesktopLayer(
     noteId: String,
@@ -62,8 +63,8 @@ internal fun BoxScope.CanvasDesktopLayer(
     onToolClick: (CanvasTool) -> Unit,
     toolCards: @Composable (cardModifier: Modifier, areCardsOpen: Boolean) -> Unit
 ) {
-    val isInsideTab = !isEmbedded && !isStickyNote
-    val controlsTopPadding = if (isInsideTab) TabScreenHeaderTopPadding else TopHeaderBarTopPadding
+    val isFullPage = !isEmbedded && !isStickyNote
+    val controlsTopPadding = if (isFullPage) PageHeaderTopPadding else TopHeaderBarTopPadding
     val areShownControlsVisible = areControlsVisible && !areControlsHidden
 
     AnimatedVisibility(
@@ -114,6 +115,19 @@ internal fun BoxScope.CanvasDesktopLayer(
         }
     }
 
+    val showsBackButton = isFullPage && pageHasBackButton()
+    AnimatedVisibility(
+        visible = showsBackButton && areShownControlsVisible,
+        enter = fadeIn(),
+        exit = fadeOut(),
+        modifier = Modifier
+            .align(Alignment.TopStart)
+            .padding(start = CONTROLS_SIDE_PADDING, top = controlsTopPadding)
+            .then(drawingFadeModifier)
+    ) {
+        CanvasBackButton(hazeState = hazeState, onClick = onNavigateBack)
+    }
+
     if (isEmbedded && !areControlsHidden) {
         val canvasTitle by viewModel.title.collectAsState()
         CanvasTitlePill(
@@ -126,7 +140,8 @@ internal fun BoxScope.CanvasDesktopLayer(
         )
     }
 
-    val toolCardTop = if (isEmbedded) TOOL_CARD_TOP_BELOW_TITLE else controlsTopPadding
+    val hasControlAboveToolCard = isEmbedded || showsBackButton
+    val toolCardTop = if (hasControlAboveToolCard) TOOL_CARD_TOP_BELOW_CONTROL else controlsTopPadding
     val toolCardMaxHeight = (boardHeight - toolCardTop - TOOL_PANEL_BOTTOM_CLEARANCE).coerceAtLeast(TOOL_PANEL_MIN_HEIGHT)
     toolCards(
         Modifier

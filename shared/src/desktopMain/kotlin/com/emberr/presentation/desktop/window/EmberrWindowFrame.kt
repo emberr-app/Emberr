@@ -81,7 +81,7 @@ import com.emberr.ui.theme.PaperTextureBox
 private val TitleBarRevealBand = 22.dp
 private val TitleBarContentPadding = 8.dp
 
-/** The strip at the window's top edge that always shows the title bar; it is as high as the free space above the tabs. */
+/** The strip at the window's top edge that always shows the title bar; it is a little thinner than the free space above the tabs. */
 private val TopEdgeRevealBand = 8.dp
 private const val TitleBarRevealMillis = 150
 private val TitleBarEnterTransition = slideInVertically(tween(TitleBarRevealMillis)) { -it } +

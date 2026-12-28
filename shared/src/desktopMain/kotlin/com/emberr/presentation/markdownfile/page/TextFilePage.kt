@@ -49,7 +49,12 @@ private val statusLineVerticalPadding = 8.dp
 
 /** Shows a file's text, or why it can't be shown, and asks what to do when it was changed elsewhere or couldn't be saved. */
 @Composable
-fun TextFilePage(openFile: OpenTextFile, onOpenFile: (File) -> Unit, onCloseWithoutSaving: () -> Unit) {
+fun TextFilePage(
+    openFile: OpenTextFile,
+    onNavigateBack: () -> Unit,
+    onOpenFile: (File) -> Unit,
+    onCloseWithoutSaving: () -> Unit
+) {
     val scope = rememberCoroutineScope()
     val session = openFile.session
     val state by session.state.collectAsState()
@@ -70,7 +75,7 @@ fun TextFilePage(openFile: OpenTextFile, onOpenFile: (File) -> Unit, onCloseWith
             TextFileState.Opening -> Unit
             is TextFileState.CannotOpen -> CannotOpenMessage(currentState.error, session.fileName)
             is TextFileState.Open -> {
-                OpenTextFileEditor(openFile, currentState, onOpenFile, Modifier.weight(1f).fillMaxWidth())
+                OpenTextFileEditor(openFile, currentState, onNavigateBack, onOpenFile, Modifier.weight(1f).fillMaxWidth())
                 if (problem == TextFileProblem.SAVE_FAILED) {
                     StatusLine(stringResource(Res.string.textfile_save_failed))
                 } else if (currentState.isReadOnly) {
@@ -104,6 +109,7 @@ fun TextFilePage(openFile: OpenTextFile, onOpenFile: (File) -> Unit, onCloseWith
 private fun OpenTextFileEditor(
     openFile: OpenTextFile,
     state: TextFileState.Open,
+    onNavigateBack: () -> Unit,
     onOpenFile: (File) -> Unit,
     modifier: Modifier
 ) {
@@ -118,6 +124,7 @@ private fun OpenTextFileEditor(
         MarkdownPreviewEditor(
             state = fileState,
             openFile = openFile,
+            onNavigateBack = onNavigateBack,
             onOpenFile = onOpenFile,
             isReadOnly = state.isReadOnly,
             exporter = exporter,
