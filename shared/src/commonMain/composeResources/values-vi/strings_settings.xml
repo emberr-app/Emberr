@@ -151,6 +151,8 @@
     <string name="settings_plugin_width_per_note">Độ rộng riêng cho từng ghi chú</string>
     <string name="settings_plugin_width_per_note_footnote">Mỗi ghi chú giữ độ rộng riêng, đặt từ Độ rộng ghi chú trong menu của ghi chú. Khi tắt, các ghi chú giữ độ rộng cho đến khi bạn đổi độ rộng của một ghi chú, sau đó mọi ghi chú dùng độ rộng đó.</string>
     <string name="settings_plugin_width_per_note_reset_message">Mọi ghi chú trên thiết bị này sẽ trở về cùng một độ rộng. Không thể hoàn tác.</string>
+    <string name="settings_plugin_tabs">Tab</string>
+    <string name="settings_plugin_tabs_footnote">Mỗi ghi chú và màn hình bạn mở có tab riêng ở đầu cửa sổ. Khi tắt, nội dung bạn mở sẽ thay thế trang đang hiển thị. Các tab của bạn sẽ trở lại khi bạn bật lại.</string>
     <string name="settings_plugin_reset">Đặt lại</string>
     <string name="settings_plugin_reset_dialog_title">Đặt lại %1$s?</string>
     <string name="settings_plugin_reset_failed">Không đặt lại được plugin. Hãy thử lại.</string>

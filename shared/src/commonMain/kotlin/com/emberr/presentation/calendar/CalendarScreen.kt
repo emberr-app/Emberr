@@ -103,6 +103,7 @@ import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrFloatingSearchBar
 import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.visuals.customEmberrShadow
 import com.emberr.presentation.shared.components.visuals.emberrBlur
@@ -111,7 +112,7 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.layout.LocalTopHeaderButtonTint
 import com.emberr.presentation.shared.components.visuals.flippedHorizontally
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.shared.components.layout.TopEdgeBlurHeight
 import com.emberr.presentation.shared.components.layout.TopEdgeGradientHeight
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
@@ -413,9 +414,9 @@ fun CalendarScreen(
                         } else {
                             null
                         },
-                        contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding, bottom = 16.dp),
+                        contentPadding = topHeaderBarPadding(top = PageHeaderTopPadding, bottom = 16.dp),
                         verticalAlignment = Alignment.Top,
-                        showBackButton = !isDesktopPlatform,
+                        showBackButton = pageHasBackButton(),
                         reserveBackButtonSpace = false,
                         backTooltip = stringResource(Res.string.common_back),
                         onBackClick = onNavigateBack,

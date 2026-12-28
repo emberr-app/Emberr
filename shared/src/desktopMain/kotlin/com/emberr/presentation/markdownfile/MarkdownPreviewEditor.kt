@@ -71,7 +71,14 @@ import com.emberr.presentation.markdownfile.slash.SlashCommand
 import com.emberr.presentation.markdownfile.slash.rememberMarkdownSlashMenu
 import com.emberr.presentation.markdownfile.page.OpenTextFile
 import com.emberr.presentation.markdownfile.page.TextFileWidth
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
+import com.emberr.presentation.markdownfile.pagebuttons.PageButton
+import emberr.shared.generated.resources.Res
+import emberr.shared.generated.resources.chevron_left
+import emberr.shared.generated.resources.common_back
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.editor.selection.CrossBlockSelectionCommands
 import com.emberr.presentation.shared.editor.selection.TextSelectionMenu
@@ -83,8 +90,8 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import java.io.File
 
-private val pageButtonsTopMargin = TabScreenHeaderTopPadding
-private val pageButtonsEndMargin = 22.dp
+private val pageButtonsTopMargin = PageHeaderTopPadding
+private val pageButtonsSideMargin = 22.dp
 private val gapAroundPageButtons = 8.dp
 private val pageTopMargin = pageButtonsTopMargin + TopHeaderBarButtonSize + gapAroundPageButtons
 private val pageBottomMargin = 32.dp
@@ -99,6 +106,7 @@ private val marginBelowSelectionEnd = 48.dp
 fun MarkdownPreviewEditor(
     state: MarkdownFileState,
     openFile: OpenTextFile,
+    onNavigateBack: () -> Unit,
     onOpenFile: (File) -> Unit,
     isReadOnly: Boolean,
     exporter: FileExporter,
@@ -155,6 +163,18 @@ fun MarkdownPreviewEditor(
             onPastePicture = pastePicture,
             onSlashCommand = runSlashCommand
         )
+        if (pageHasBackButton()) {
+            val backLabel = stringResource(Res.string.common_back)
+            Box(Modifier.align(Alignment.TopStart).padding(top = pageButtonsTopMargin, start = pageButtonsSideMargin)) {
+                PageButton(
+                    icon = painterResource(Res.drawable.chevron_left),
+                    description = backLabel,
+                    tooltip = backLabel,
+                    hazeState = hazeState,
+                    onClick = onNavigateBack
+                )
+            }
+        }
         if (search.isOpen) {
             TextSearchBar(
                 search = search,
@@ -165,7 +185,7 @@ fun MarkdownPreviewEditor(
             )
         } else {
             Row(
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = pageButtonsTopMargin, end = pageButtonsEndMargin),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = pageButtonsTopMargin, end = pageButtonsSideMargin),
                 horizontalArrangement = Arrangement.spacedBy(gapAroundPageButtons)
             ) {
                 if (isMarkdown) PreviewSwitchButton(state, actions, hazeState)

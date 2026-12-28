@@ -151,6 +151,8 @@
     <string name="settings_plugin_width_per_note">メモごとの幅</string>
     <string name="settings_plugin_width_per_note_footnote">各メモは、メモのメニューの「メモの幅」で設定した幅をそれぞれ保ちます。オフにすると、どれか1つの幅を変えるまで各メモは今の幅のままで、変えるとすべてのメモがその幅になります。</string>
     <string name="settings_plugin_width_per_note_reset_message">このデバイスのすべてのメモが同じ幅に戻ります。この操作は元に戻せません。</string>
+    <string name="settings_plugin_tabs">タブ</string>
+    <string name="settings_plugin_tabs_footnote">開いたメモや画面が、ウインドウの上部にそれぞれのタブで表示されます。オフにすると、開いたものが表示中のページと置き換わります。もう一度オンにすると、タブが元に戻ります。</string>
     <string name="settings_plugin_reset">リセット</string>
     <string name="settings_plugin_reset_dialog_title">%1$sをリセットしますか？</string>
     <string name="settings_plugin_reset_failed">プラグインをリセットできませんでした。もう一度お試しください。</string>

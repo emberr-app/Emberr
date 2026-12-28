@@ -10,11 +10,12 @@ class PluginDataReset(
     private val settingsManager: SettingsManager
 ) {
 
-    /** Clears everything this plugin saved, such as every in-progress mark for In-progress to-dos. */
+    /** Clears everything this plugin saved, such as every in-progress mark for In-progress to-dos; Tabs has nothing to clear. */
     suspend fun reset(plugin: Plugin) {
         when (plugin) {
             Plugin.IN_PROGRESS_TODOS -> noteRepository.clearInProgressMarks()
             Plugin.WIDTH_PER_NOTE -> settingsManager.clearOwnNoteWidths()
+            Plugin.TABS -> Unit
         }
     }
 }

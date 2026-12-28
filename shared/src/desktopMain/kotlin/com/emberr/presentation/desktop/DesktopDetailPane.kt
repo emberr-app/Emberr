@@ -40,7 +40,8 @@ import com.emberr.presentation.markdownfile.page.TextFilePage
 import com.emberr.presentation.people.PeopleScreen
 import com.emberr.presentation.properties.PropertiesScreen
 import com.emberr.presentation.shared.canvas.CanvasScreen
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.trash.TrashScreen
 import com.emberr.presentation.whatsnew.WhatsNewScreen
 import dev.chrisbanes.haze.HazeState
@@ -105,8 +106,8 @@ internal fun DesktopDetailPane(
                     onPickImage = onPickImage, onTakePhoto = onTakePhoto, onPickDocument = onPickDocument,
                     onOpenFile = onOpenFile, onExportMarkdown = onExportMarkdown, onExportPdf = onExportPdf,
                     onNavigateToEditor = navigation::openNote,
-                    showBackButton = false,
-                    headerTopPadding = TabScreenHeaderTopPadding,
+                    showBackButton = pageHasBackButton(),
+                    headerTopPadding = PageHeaderTopPadding,
                     hideWordCount = isUpdatePeekShowing
                 )
                 null -> Box(Modifier.fillMaxSize())
@@ -117,6 +118,7 @@ internal fun DesktopDetailPane(
             val openFile = remember(openTextFiles) { openTextFiles.fileAt(pane.path) }
             TextFilePage(
                 openFile = openFile,
+                onNavigateBack = { navigation.closePane(pane) },
                 onOpenFile = { linkedFile -> openTextFiles.requestTab(linkedFile.toPath()) },
                 onCloseWithoutSaving = {
                     openTextFiles.forget(openFile)
@@ -126,28 +128,33 @@ internal fun DesktopDetailPane(
         }
         DetailPane.Trash -> key("trash") {
             Box(Modifier.fillMaxSize()) {
-                TrashScreen()
+                TrashScreen(onNavigateBack = { navigation.closePane(pane) })
             }
         }
         DetailPane.People -> key("people") {
             Box(Modifier.fillMaxSize()) {
-                PeopleScreen()
+                PeopleScreen(onNavigateBack = { navigation.closePane(pane) })
             }
         }
         DetailPane.Properties -> key("properties") {
             Box(Modifier.fillMaxSize()) {
-                PropertiesScreen()
+                PropertiesScreen(onNavigateBack = { navigation.closePane(pane) })
             }
         }
         DetailPane.Reminders -> key("reminders") {
             Box(Modifier.fillMaxSize()) {
-                TasksScreen(onOpenFile = onOpenFile, onNavigateToEditor = navigation::openNote)
+                TasksScreen(
+                    onNavigateBack = { navigation.closePane(pane) },
+                    onOpenFile = onOpenFile,
+                    onNavigateToEditor = navigation::openNote
+                )
             }
         }
         DetailPane.Images -> key("images") {
             Box(Modifier.fillMaxSize()) {
                 val imagesViewModel: ImagesViewModel = koinViewModel()
                 ImagesScreen(
+                    onNavigateBack = { navigation.closePane(pane) },
                     onTriggerImagePicker = { onPickImage { path -> imagesViewModel.createNewImageWithFile(path) } },
                     viewModel = imagesViewModel
                 )
@@ -157,6 +164,7 @@ internal fun DesktopDetailPane(
             Box(Modifier.fillMaxSize()) {
                 val documentsViewModel: DocumentsViewModel = koinViewModel()
                 DocumentsScreen(
+                    onNavigateBack = { navigation.closePane(pane) },
                     onTriggerDocumentPicker = { onPickDocument { path -> documentsViewModel.createNewDocumentWithFile(path) } },
                     onOpenFile = onOpenFile,
                     viewModel = documentsViewModel
@@ -165,7 +173,7 @@ internal fun DesktopDetailPane(
         }
         DetailPane.Bookmarks -> key("bookmarks") {
             Box(Modifier.fillMaxSize()) {
-                BookmarksScreen()
+                BookmarksScreen(onNavigateBack = { navigation.closePane(pane) })
             }
         }
         DetailPane.WhatsNew -> key("whats_new") {
@@ -182,6 +190,7 @@ internal fun DesktopDetailPane(
         DetailPane.Calendar -> key("calendar") {
             Box(Modifier.fillMaxSize()) {
                 CalendarScreen(
+                    onNavigateBack = { navigation.closePane(pane) },
                     onOpenSourceNote = { task -> ReminderClickBus.requestOpen(task.id) }
                 )
             }

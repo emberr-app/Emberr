@@ -14,7 +14,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.prefs.SyncConstants
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.ui.theme.LocalEnabledPlugins
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.buttons.SmallRoundedCornerShape
 import com.emberr.presentation.shared.components.controls.emberrControlContainerColor
@@ -115,16 +117,18 @@ internal fun AppearanceSettingsSection(
     }
 }
 
-/** The note under the appearance settings; on desktop it first lists the screens that have a header background. */
+/** The note under the appearance settings; with desktop tabs it first lists the screens that have a header background, because the others have none. */
 @Composable
 private fun appearanceFootnote(): String {
     val interfaceScaleFootnote = stringResource(Res.string.settings_interface_scale_footnote)
-    if (!isDesktopPlatform) return interfaceScaleFootnote
+    val areTabsOn = isDesktopPlatform && Plugin.TABS in LocalEnabledPlugins.current
+    if (!areTabsOn) return interfaceScaleFootnote
 
     val topBarFadeFootnote = stringResource(Res.string.settings_top_bar_fade_footnote)
     return "$topBarFadeFootnote\n$interfaceScaleFootnote"
 }
 
+/** The row with the minus and plus buttons that make everything smaller or bigger; a click on the number resets it. */
 @Composable
 private fun InterfaceScaleStepperRow(
     savedPercent: Int,
@@ -176,6 +180,7 @@ private fun InterfaceScaleStepperRow(
     }
 }
 
+/** The minus or plus button of the interface scale. */
 @Composable
 private fun InterfaceScaleStepButton(
     icon: Painter,

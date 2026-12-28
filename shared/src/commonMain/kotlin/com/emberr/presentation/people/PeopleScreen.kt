@@ -9,6 +9,7 @@ import com.emberr.presentation.shared.components.menus.mobileMenuArea
 import com.emberr.presentation.shared.components.menus.mobileMenuTrigger
 import com.emberr.presentation.shared.components.menus.opensMobileMenuOnHold
 import com.emberr.presentation.shared.components.menus.rememberMobileMenuAnchor
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.rememberShrinkOnScrollState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -103,7 +104,7 @@ import com.emberr.presentation.shared.components.visuals.emberrBorder
 import com.emberr.presentation.shared.components.input.KmpBackHandler
 import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.shared.components.people.PersonAvatar
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
@@ -300,7 +301,7 @@ fun PeopleScreen(
         }
 
         val backButtonLabel = stringResource(if (isSelecting) Res.string.people_clear_selection else Res.string.common_back)
-        val backButtonIcon = if (isDesktopPlatform) Res.drawable.x else Res.drawable.chevron_left
+        val backButtonIcon = if (isDesktopPlatform && isSelecting) Res.drawable.x else Res.drawable.chevron_left
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -317,8 +318,8 @@ fun PeopleScreen(
                 topEdgeFadeAlpha = topEdgeFadeAlpha,
                 hazeState = hazeState,
                 hazeStyle = EmberrBlur.Regular,
-                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding, horizontal = HeaderSidePadding),
-                showBackButton = !isDesktopPlatform || isSelecting,
+                contentPadding = topHeaderBarPadding(top = PageHeaderTopPadding, horizontal = HeaderSidePadding),
+                showBackButton = pageHasBackButton() || isSelecting,
                 backIcon = painterResource(backButtonIcon),
                 backContentDescription = backButtonLabel,
                 backTooltip = backButtonLabel,

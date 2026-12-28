@@ -1,4 +1,4 @@
-// The Plugins settings page: one card per optional feature with its switch, a line explaining it and a reset button.
+// The Plugins settings page: one card per optional feature with its switch, a line explaining it and, when it saves something, a reset button.
 package com.emberr.presentation.settings.plugins
 
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +28,8 @@ import emberr.shared.generated.resources.settings_plugin_in_progress_todos_footn
 import emberr.shared.generated.resources.settings_plugin_in_progress_todos_reset_message
 import emberr.shared.generated.resources.settings_plugin_reset
 import emberr.shared.generated.resources.settings_plugin_reset_dialog_title
+import emberr.shared.generated.resources.settings_plugin_tabs
+import emberr.shared.generated.resources.settings_plugin_tabs_footnote
 import emberr.shared.generated.resources.settings_plugin_width_per_note
 import emberr.shared.generated.resources.settings_plugin_width_per_note_footnote
 import emberr.shared.generated.resources.settings_plugin_width_per_note_reset_message
@@ -59,9 +61,11 @@ internal fun PluginSettingsSection(
     }
 
     val shownPluginToReset = pluginToReset
-    if (shownPluginToReset != null) {
+    val resetMessage = shownPluginToReset?.resetMessageResource
+    if (shownPluginToReset != null && resetMessage != null) {
         ResetPluginDialog(
             plugin = shownPluginToReset,
+            message = stringResource(resetMessage),
             onDismiss = { pluginToReset = null },
             onReset = {
                 pluginToReset = null
@@ -71,7 +75,7 @@ internal fun PluginSettingsSection(
     }
 }
 
-/** One plugin's card: its name and switch on the top row, then what it does, then its Reset button. */
+/** One plugin's card: its name and switch on the top row, then what it does, then its Reset button when there is something to reset. */
 @Composable
 private fun PluginCard(
     plugin: Plugin,
@@ -91,23 +95,25 @@ private fun PluginCard(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = ExplanationAlpha),
             modifier = Modifier.padding(start = CardSidePadding, end = CardSidePadding, bottom = ExplanationBottomPadding)
         )
-        EmberrButtonSecondary(
-            text = stringResource(Res.string.settings_plugin_reset),
-            onClick = onResetClick,
-            modifier = Modifier.padding(start = CardSidePadding, bottom = ResetButtonBottomPadding)
-        )
+        if (plugin.resetMessageResource != null) {
+            EmberrButtonSecondary(
+                text = stringResource(Res.string.settings_plugin_reset),
+                onClick = onResetClick,
+                modifier = Modifier.padding(start = CardSidePadding, bottom = ResetButtonBottomPadding)
+            )
+        }
     }
 }
 
 /** Asks before clearing what the plugin saved, saying what goes away. */
 @Composable
-private fun ResetPluginDialog(plugin: Plugin, onDismiss: () -> Unit, onReset: () -> Unit) {
+private fun ResetPluginDialog(plugin: Plugin, message: String, onDismiss: () -> Unit, onReset: () -> Unit) {
     EmberrAlertDialog(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.settings_plugin_reset_dialog_title, stringResource(plugin.titleResource))
     ) {
         Text(
-            text = stringResource(plugin.resetMessageResource),
+            text = message,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = ResetDialogMessageAlpha)
         )
@@ -132,6 +138,7 @@ internal val Plugin.titleResource: StringResource
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos
         Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note
+        Plugin.TABS -> Res.string.settings_plugin_tabs
     }
 
 /** The text in the plugin's card that says what it does and how to use it. */
@@ -139,11 +146,13 @@ private val Plugin.explanationResource: StringResource
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_footnote
         Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note_footnote
+        Plugin.TABS -> Res.string.settings_plugin_tabs_footnote
     }
 
-/** What the reset dialog says the plugin's reset clears. */
-private val Plugin.resetMessageResource: StringResource
+/** What the reset dialog says the plugin's reset clears, or null when the plugin has nothing to reset. */
+private val Plugin.resetMessageResource: StringResource?
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_reset_message
         Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note_reset_message
+        Plugin.TABS -> null
     }

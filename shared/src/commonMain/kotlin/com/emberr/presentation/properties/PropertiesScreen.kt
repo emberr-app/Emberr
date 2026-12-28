@@ -66,8 +66,12 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSaveDelay
 import com.emberr.presentation.shared.components.controls.EmberrTextField
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.sheets.SheetBringIntoViewSpec
+import com.emberr.presentation.shared.components.layout.LocalIsTitleShownInTab
+import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.editor.blockViews.property.iconResource
 import dev.chrisbanes.haze.HazeState
@@ -101,7 +105,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.delay
 
 private val PropertiesPaneMaxWidth = 760.dp
-private val DesktopPageTopPadding = 24.dp
+private val DesktopTopPaddingWithoutHeader = 24.dp
+private val HeaderBottomPadding = 16.dp
+private val DesktopHeaderHeight = PageHeaderTopPadding + TopHeaderBarButtonSize + HeaderBottomPadding
 private val PropertyEditorMenuWidth = 300.dp
 private val PropertyEditorButtonsTopPadding = 12.dp
 private val PropertyEditorButtonGap = 12.dp
@@ -126,7 +132,12 @@ fun PropertiesScreen(
 
     val density = LocalDensity.current
     var topBarHeightPx by remember { mutableFloatStateOf(0f) }
-    val pageTopPadding = if (isDesktopPlatform) DesktopPageTopPadding else with(density) { topBarHeightPx.toDp() }
+    val showsHeader = !LocalIsTitleShownInTab.current
+    val pageTopPadding = when {
+        !showsHeader -> DesktopTopPaddingWithoutHeader
+        isDesktopPlatform -> DesktopHeaderHeight
+        else -> with(density) { topBarHeightPx.toDp() }
+    }
     val backgroundColor = if (isDesktopPlatform) Color.Transparent else MaterialTheme.colorScheme.background
     val hazeState = remember { HazeState() }
     val scrollState = rememberScrollState()
@@ -277,7 +288,7 @@ fun PropertiesScreen(
                 .padding(top = pageTopPadding + 8.dp, bottom = 24.dp)
         )
 
-        if (!isDesktopPlatform) {
+        if (showsHeader) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -288,13 +299,16 @@ fun PropertiesScreen(
                 EmberrTopHeaderBar(
                     title = stringResource(Res.string.properties_title),
                     hazeState = hazeState,
-                    contentPadding = topHeaderBarPadding(bottom = 16.dp),
+                    contentPadding = topHeaderBarPadding(top = PageHeaderTopPadding, bottom = HeaderBottomPadding),
+                    showBackButton = pageHasBackButton(),
                     topEdgeFadeAlpha = topEdgeFadeAlpha,
                     backTooltip = stringResource(Res.string.common_back),
                     onBackClick = onNavigateBack
                 )
             }
+        }
 
+        if (!isDesktopPlatform) {
             val state = editorState
             EmberrBottomSheet(
                 expanded = state != null,
@@ -311,6 +325,7 @@ fun PropertiesScreen(
     }
 }
 
+/** One property with its icon, name and value type; a click opens it when onClick is set. */
 @Composable
 private fun PropertyRow(
     icon: DrawableResource,

@@ -152,6 +152,8 @@
     <string name="settings_plugin_width_per_note">Not başına genişlik</string>
     <string name="settings_plugin_width_per_note_footnote">Her not, notun menüsündeki Not genişliği ile ayarlanan kendi genişliğini korur. Bu kapalıyken notlar, birini değiştirene kadar genişliklerini korur; değiştirdiğinizde tüm notlar o genişliği kullanır.</string>
     <string name="settings_plugin_width_per_note_reset_message">Bu cihazdaki tüm notlar yeniden aynı genişliğe döner. Bu işlem geri alınamaz.</string>
+    <string name="settings_plugin_tabs">Sekmeler</string>
+    <string name="settings_plugin_tabs_footnote">Açtığınız her not ve ekran, pencerenin üstünde kendi sekmesinde görünür. Bu kapalıyken açtığınız şey ekrandaki sayfanın yerini alır. Bunu yeniden etkinleştirdiğinizde sekmeleriniz geri gelir.</string>
     <string name="settings_plugin_reset">Sıfırla</string>
     <string name="settings_plugin_reset_dialog_title">%1$s sıfırlansın mı?</string>
     <string name="settings_plugin_reset_failed">Eklenti sıfırlanamadı. Tekrar deneyin.</string>

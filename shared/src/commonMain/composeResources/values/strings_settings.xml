@@ -152,6 +152,8 @@
     <string name="settings_plugin_width_per_note">Width per Note</string>
     <string name="settings_plugin_width_per_note_footnote">Each note keeps its own width, set from Note width in the note's menu. When this is off, notes keep their widths until you change one, then every note uses that width.</string>
     <string name="settings_plugin_width_per_note_reset_message">Every note goes back to the same width on this device. This can't be undone.</string>
+    <string name="settings_plugin_tabs">Tabs</string>
+    <string name="settings_plugin_tabs_footnote">Every note and screen you open gets its own tab at the top of the window. When this is off, what you open replaces the page on screen. Your tabs come back when you turn it on again.</string>
     <string name="settings_plugin_reset">Reset</string>
     <string name="settings_plugin_reset_dialog_title">Reset %1$s?</string>
     <string name="settings_plugin_reset_failed">Couldn't reset the plugin. Try again.</string>

@@ -51,8 +51,9 @@ import com.emberr.presentation.shared.editor.blockViews.checkbox.PriorityMarks
 import com.emberr.presentation.shared.editor.blockViews.checkbox.subtaskProgressByTaskId
 import dev.chrisbanes.haze.HazeState
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.home.overview.OverviewContentTopPadding
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
@@ -466,8 +467,8 @@ fun TasksScreen(
                 titleSideInset = if (isShowingCompleted) TitleInsetWithOneButton else TitleInsetWithTwoButtons,
                 onTitleClick = onCollapsedTitleClick,
                 hazeState = hazeState,
-                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding),
-                showBackButton = !isDesktopPlatform || isShowingCompleted,
+                contentPadding = topHeaderBarPadding(top = PageHeaderTopPadding),
+                showBackButton = pageHasBackButton() || isShowingCompleted,
                 backTooltip = stringResource(Res.string.common_back),
                 onPositioned = { topBarBottomPx = it.positionInRoot().y + it.size.height },
                 onBackClick = {

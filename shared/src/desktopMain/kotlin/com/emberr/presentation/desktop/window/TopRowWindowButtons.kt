@@ -15,10 +15,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** The height of a top row that holds the window buttons, and of the strip that moves the window. */
-internal val WindowTopRowHeight = 44.dp
+internal val WindowTopRowHeight = 52.dp
 
-/** Lines the buttons up with the tabs, which leave this much free above them. */
-private val SpaceAboveButtons = 8.dp
 private val SpaceBesideButtons = 8.dp
 
 /** What a screen needs to hold the window buttons in its top row; drawButtons stays empty when the system draws them. */
@@ -80,7 +78,7 @@ private fun widthOf(buttons: List<WindowButtonKind>): Dp {
     return SpaceBesideButtons + buttonsWidth + gapsWidth
 }
 
-/** The buttons at the start and end of the top row, level with the tabs. */
+/** The buttons at the start and end of the top row, centered between its top and bottom. */
 @Composable
 private fun ButtonsOnBothSides(
     buttonLayout: WindowButtonLayout,
@@ -93,7 +91,7 @@ private fun ButtonsOnBothSides(
         modifier = Modifier
             .fillMaxWidth()
             .height(WindowTopRowHeight)
-            .padding(start = SpaceBesideButtons, end = SpaceBesideButtons, top = SpaceAboveButtons),
+            .padding(horizontal = SpaceBesideButtons),
         verticalAlignment = Alignment.CenterVertically
     ) {
         WindowButtonGroup(

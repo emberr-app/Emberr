@@ -152,6 +152,8 @@
     <string name="settings_plugin_width_per_note">Largeur par note</string>
     <string name="settings_plugin_width_per_note_footnote">Chaque note garde sa propre largeur, réglée dans Largeur de la note, dans le menu de la note. Désactivé, les notes gardent leur largeur jusqu'à ce que vous en modifiiez une ; toutes les notes prennent alors cette largeur.</string>
     <string name="settings_plugin_width_per_note_reset_message">Toutes les notes reprennent la même largeur sur cet appareil. Action irréversible.</string>
+    <string name="settings_plugin_tabs">Onglets</string>
+    <string name="settings_plugin_tabs_footnote">Chaque note et chaque écran que vous ouvrez a son propre onglet en haut de la fenêtre. Désactivé, ce que vous ouvrez remplace la page affichée. Vos onglets reviennent quand vous le réactivez.</string>
     <string name="settings_plugin_reset">Réinitialiser</string>
     <string name="settings_plugin_reset_dialog_title">Réinitialiser « %1$s » ?</string>
     <string name="settings_plugin_reset_failed">Impossible de réinitialiser l'extension. Réessayez.</string>

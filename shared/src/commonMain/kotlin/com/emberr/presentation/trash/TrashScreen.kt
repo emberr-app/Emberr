@@ -40,7 +40,8 @@ import com.emberr.presentation.shared.components.buttons.EmberrButtonPrimary
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.pageHasBackButton
 import com.emberr.presentation.shared.components.buttons.TopBarIconButton
 import com.emberr.presentation.shared.components.layout.topHeaderBarPadding
 import com.emberr.presentation.home.NoteCard
@@ -182,8 +183,8 @@ fun TrashScreen(
             EmberrTopHeaderBar(
                 title = titleUnlessShownInTab(stringResource(Res.string.trash_title)),
                 hazeState = hazeState,
-                contentPadding = topHeaderBarPadding(top = TabScreenHeaderTopPadding, bottom = 16.dp),
-                showBackButton = !isDesktopPlatform,
+                contentPadding = topHeaderBarPadding(top = PageHeaderTopPadding, bottom = 16.dp),
+                showBackButton = pageHasBackButton(),
                 topEdgeFadeAlpha = topEdgeFadeAlpha,
                 backTooltip = stringResource(Res.string.common_back),
                 onBackClick = onNavigateBack,

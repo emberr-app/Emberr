@@ -83,32 +83,31 @@ private val SheetContentBottomPadding = 20.dp
 
 val LocalDialogWindowTitleBar = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
+/** The height a sheet's header covers, and how its content reports that it is scrolled. */
 class EmberrSheetHeaderSpace(val height: Dp, val onContentScrolledChange: (Boolean) -> Unit)
 
 val LocalEmberrSheetHeaderSpace = compositionLocalOf<EmberrSheetHeaderSpace?> { null }
 
+/** Keeps the content clear of the bottom edge and the navigation bar. */
 private fun Modifier.emberrSheetBottomPadding(): Modifier = this.navigationBarsPadding().padding(bottom = SheetContentBottomPadding)
 
+/** Draws the content centered on its line without making the line taller. */
 private fun Modifier.addsNoHeight(): Modifier = this.layout { measurable, constraints ->
     val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
     layout(placeable.width, 0) { placeable.place(0, -placeable.height / 2) }
 }
 
+/** Tells the sheet when a list that scrolls by itself is scrolled, so the header background can fade in. */
 @Composable
 fun ReportSheetContentScrolled(state: ScrollableState) {
     val headerSpace = LocalEmberrSheetHeaderSpace.current ?: return
+    // Passes on each change between scrolled and not scrolled.
     LaunchedEffect(state, headerSpace) {
         snapshotFlow { state.canScrollBackward }.collect { isScrolled -> headerSpace.onContentScrolledChange(isScrolled) }
     }
 }
 
-/**
- * Scrolls a focused child just far enough to be fully visible, and not at all when it already is.
- * A sheet has to provide this for itself because a host screen can install its own
- * [BringIntoViewSpec] to reserve room for floating bars; inherited into a short sheet, those
- * reservations never fit, so every keystroke asks for a scroll the sheet cannot make and the
- * leftover distance is handed to the sheet's drag anchor instead, walking it off the bottom.
- */
+/** Scrolls a focused field just far enough to be fully visible, so a short sheet is never dragged off the bottom while typing. */
 @OptIn(ExperimentalFoundationApi::class)
 internal object SheetBringIntoViewSpec : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
@@ -129,9 +128,11 @@ private val KeepLeftoverUpwardFlingAwayFromSheet = object : NestedScrollConnecti
         if (available.y < 0f) available else Velocity.Zero
 }
 
+/** Keeps a scroll that began in the content from dragging the sheet once the content reaches its end. */
 private class KeepScrolledContentAwayFromSheet : NestedScrollConnection {
     private var contentScrolledDuringGesture = false
 
+    /** Forgets the last gesture, so the next one can drag the sheet again. */
     fun startNewGesture() {
         contentScrolledDuringGesture = false
     }
@@ -148,6 +149,7 @@ private class KeepScrolledContentAwayFromSheet : NestedScrollConnection {
     }
 }
 
+/** The color of a sheet's card in the light and the dark theme. */
 @Composable
 internal fun sheetCardColor(): Color = if (LocalAppIsDark.current) {
     MaterialTheme.colorScheme.surface
@@ -155,9 +157,11 @@ internal fun sheetCardColor(): Color = if (LocalAppIsDark.current) {
     MaterialTheme.colorScheme.background
 }
 
+/** Fills the card of a sheet with its color. */
 @Composable
 private fun Modifier.sheetCardBackground(): Modifier = this.background(sheetCardColor())
 
+/** The button at the end of a sheet's header. */
 class EmberrBottomSheetAction(
     val icon: Painter,
     val contentDescription: String,
@@ -167,6 +171,7 @@ class EmberrBottomSheetAction(
     val onClick: () -> Unit
 )
 
+/** The app's sheet: it comes from the bottom on phones and shows as a dialog on desktop. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EmberrBottomSheet(
@@ -216,6 +221,7 @@ fun EmberrBottomSheet(
     }
 }
 
+/** Shows the sheet as a dialog in the middle of the window, for desktop. */
 @Composable
 private fun EmberrFloatingDialog(
     onDismiss: () -> Unit,
@@ -229,6 +235,7 @@ private fun EmberrFloatingDialog(
     submenusOpenBesideCard: Boolean,
     content: @Composable ColumnScope.(closeAnd: (() -> Unit) -> Unit) -> Unit
 ) {
+    /** Runs an action and closes the dialog. */
     fun closeAnd(action: () -> Unit) {
         action()
         onDismiss()
@@ -324,6 +331,7 @@ private fun EmberrFloatingDialog(
     }
 }
 
+/** Shows the sheet from the bottom of the screen, for phones. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EmberrModalBottomSheet(
@@ -363,7 +371,9 @@ private fun EmberrModalBottomSheet(
     }
     val contentTopPadding = if (scrollsContent) headerHeight else 0.dp
 
+    /** Slides the sheet away, then runs an action. */
     fun closeAnd(action: () -> Unit) {
+        // Waits for the slide, but never long enough to hold up the action.
         coroutineScope.launch {
             try {
                 kotlinx.coroutines.withTimeoutOrNull(250.milliseconds) {
@@ -391,6 +401,7 @@ private fun EmberrModalBottomSheet(
         IgnoreKeyboardWhileAnotherSheetIsFocused()
         KmpBackHandler(enabled = true) {
             if (!latestIsDismissible) return@KmpBackHandler
+            // Slides the sheet away before it is removed.
             coroutineScope.launch {
                 try {
                     kotlinx.coroutines.withTimeoutOrNull(250.milliseconds) {
@@ -497,6 +508,7 @@ private fun EmberrSheetHeader(
         EmberrTopHeaderBar(
             showBackButton = false,
             reserveBackButtonSpace = false,
+            showsBackgroundOnDesktop = false,
             topEdgeFadeAlpha = fadeAlpha,
             topEdgeColor = cardColor,
             topEdgeBlurHeight = headerHeight + SheetHeaderFadeOverhang,

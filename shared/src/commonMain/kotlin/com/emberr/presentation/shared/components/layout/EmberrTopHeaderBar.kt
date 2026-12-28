@@ -77,6 +77,7 @@ private val MobileFlatFadeExtraGap = 6.dp
 
 val TopEdgeBlurHeight = if (isDesktopPlatform) 100.dp else 140.dp
 
+/** How far the header background has faded in, and how strong the fill of its buttons is once it has. */
 data class TopHeaderButtonTint(val fadeProgress: Float, val fullTintAlpha: Float)
 
 val LocalTopHeaderButtonTint = compositionLocalOf { TopHeaderButtonTint(fadeProgress = 0f, fullTintAlpha = 0f) }
@@ -89,24 +90,26 @@ private val TopEdgeBlurFade = HazeProgressive.verticalGradient(
     endIntensity = 0f
 )
 
+/** Where a header puts its title. */
 enum class TopHeaderTitlePlacement { Center, Start }
 
 val TopHeaderBarTopPadding: Dp
     get() = if (isDesktopPlatform) 20.dp else 10.dp
 
-/** Space above the header of a screen that sits right under the desktop tab bar. */
-val TabScreenHeaderTopPadding: Dp
+/** Space above the header of a desktop page, which starts under the top row or at the top of the window. */
+val PageHeaderTopPadding: Dp
     get() = if (isDesktopPlatform) 12.dp else TopHeaderBarTopPadding
 
 val MobileStartTitleExtraPadding = 4.dp
 
+/** The usual padding around a header, with the same space on both sides. */
 fun topHeaderBarPadding(
     top: Dp = TopHeaderBarTopPadding,
     horizontal: Dp = 16.dp,
     bottom: Dp = 0.dp
 ): PaddingValues = PaddingValues(start = horizontal, end = horizontal, top = top, bottom = bottom)
 
-/** Shows a screen's top bar over its content; the fade chosen in the settings is drawn behind it, on desktop only where a screen asks for it. */
+/** Shows a screen's top bar over its content; the fade chosen in the settings is drawn behind it, on desktop only where a screen asks for it or tabs are off. */
 @Composable
 fun EmberrTopHeaderBar(
     modifier: Modifier = Modifier,
@@ -131,7 +134,7 @@ fun EmberrTopHeaderBar(
     backButtonBackground: Color = Color.Transparent,
     onBackClick: () -> Unit = {},
     background: Color = Color.Transparent,
-    showsBackgroundOnDesktop: Boolean = false,
+    showsBackgroundOnDesktop: Boolean = LocalIsPageWithoutTabs.current,
     topEdgeFadeAlpha: Float = 1f,
     topEdgeColor: Color = MaterialTheme.colorScheme.background,
     topEdgeGradientHeight: Dp = TopEdgeGradientHeight,
@@ -331,6 +334,7 @@ private fun rememberTopBarFadeProgressive(fadeStyle: TopBarFadeStyle): Boolean {
     return isProgressive && !fadeStyle.isAlwaysFlatOnThisPlatform
 }
 
+/** Makes the smooth fade from the edge color to nothing. */
 @Composable
 private fun rememberTopEdgeGradient(edgeColor: Color): Brush {
     return remember(edgeColor) {
@@ -342,6 +346,7 @@ private fun rememberTopEdgeGradient(edgeColor: Color): Brush {
     }
 }
 
+/** Draws the color fade behind a header without taking up space in the layout. */
 @Composable
 private fun TopEdgeColorFadeBand(
     gradient: Brush,
@@ -370,6 +375,7 @@ private fun TopEdgeColorFadeBand(
     )
 }
 
+/** Draws the blur that fades out behind a header without taking up space in the layout. */
 @Composable
 private fun TopEdgeBlurBand(
     hazeState: HazeState,
@@ -400,8 +406,10 @@ private fun TopEdgeBlurBand(
     )
 }
 
+/** Turns an even 0 to 1 movement into one that starts and ends softly. */
 private fun smoothStep(position: Float): Float = position * position * (3f - 2f * position)
 
+/** Lets a flat header background be taller than the header while the header keeps its own size. */
 private fun Modifier.flatFadeBox(fixedHeight: Dp?, extraHeight: Dp): Modifier = layout { measurable, constraints ->
     val height = (fixedHeight?.roundToPx() ?: (constraints.maxHeight + extraHeight.roundToPx())).coerceAtLeast(0)
     val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, height))

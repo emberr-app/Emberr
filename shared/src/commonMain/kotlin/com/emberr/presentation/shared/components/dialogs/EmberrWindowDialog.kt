@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.emberr.presentation.shared.components.layout.LocalIsPageWithoutTabs
 import com.emberr.presentation.shared.components.layout.LocalWindowButtonsHeight
 import com.emberr.presentation.shared.components.visuals.LocalEmberrBlurSource
 import dev.chrisbanes.haze.HazeState
@@ -92,6 +93,7 @@ fun EmberrWindowDialog(
             MaterialTheme(colorScheme = rememberFloatingDialogColorScheme()) {
                 CompositionLocalProvider(
                     LocalPageColorScheme provides pageColorScheme,
+                    LocalIsPageWithoutTabs provides false,
                     LocalEmberrBlurSource provides dialogBlurSource
                 ) {
                     Box(

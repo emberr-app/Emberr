@@ -34,7 +34,7 @@ import com.emberr.presentation.shared.components.visuals.wholePixelLineWidth
 import com.emberr.presentation.shared.components.layout.AboveWindow
 import com.emberr.presentation.shared.components.layout.EmberrTopHeaderBar
 import com.emberr.presentation.shared.components.layout.LocalIsTitleShownInTab
-import com.emberr.presentation.shared.components.layout.TabScreenHeaderTopPadding
+import com.emberr.presentation.shared.components.layout.PageHeaderTopPadding
 import com.emberr.presentation.shared.components.layout.TopHeaderBarTopPadding
 import com.emberr.presentation.shared.components.dialogs.EmberrWindowDialog
 import com.emberr.presentation.shared.components.dialogs.OverlayDimAlpha
@@ -221,7 +221,7 @@ private fun BoxScope.SubNotePanelContent(
 
     val topBarContentColor = MaterialTheme.colorScheme.onSurface
     val topBarButtonHazeStyle = EmberrBlur.Regular
-    val headerTopPadding = if (openMode == SubNoteOpenMode.CENTER_DIALOG) TopHeaderBarTopPadding else TabScreenHeaderTopPadding
+    val headerTopPadding = if (openMode == SubNoteOpenMode.CENTER_DIALOG) TopHeaderBarTopPadding else PageHeaderTopPadding
 
     CompositionLocalProvider(LocalIsTitleShownInTab provides false) {
         NoteScreen(

@@ -1,4 +1,4 @@
-// Places the sidebar, tab bar, panes and AI panel in the desktop window.
+// Places the sidebar, top row, panes and AI panel in the desktop window.
 package com.emberr.presentation.desktop
 
 import androidx.compose.animation.AnimatedVisibility
@@ -44,6 +44,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.emberr.presentation.desktop.window.showTitleBarOnlyFromTopEdge
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.visuals.drawEdgesInside
 import com.emberr.presentation.shared.components.visuals.emberrBlur
@@ -73,7 +74,7 @@ private val MIN_AI_PANEL_WIDTH = 320.dp
 private val MAX_AI_PANEL_WIDTH = 640.dp
 private const val SIDE_PANEL_ANIMATION_MILLIS = 280
 
-/** Lays out the docked or peeking sidebar beside the tab bar and the panel under it. */
+/** Lays out the docked or peeking sidebar beside the top row and the panel under it; without a top row the panel starts at the top of the window. */
 @Composable
 internal fun DesktopMainLayout(
     isSidebarVisible: Boolean,
@@ -89,7 +90,7 @@ internal fun DesktopMainLayout(
     onAiPanelWidthChange: (Dp) -> Unit,
     hazeState: HazeState,
     sidebar: @Composable () -> Unit,
-    tabBar: @Composable () -> Unit,
+    topRow: (@Composable () -> Unit)?,
     panel: @Composable BoxScope.() -> Unit,
     aiPanel: @Composable () -> Unit,
     modifier: Modifier = Modifier
@@ -98,9 +99,15 @@ internal fun DesktopMainLayout(
         Row(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             DockedSidebar(isVisible = isSidebarVisible, width = sidebarWidth, sidebar = sidebar)
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                tabBar()
-                FramedPanel(isFramed = isSidebarVisible && isPanelBorderEnabled, borderWidth = panelBorderWidth) {
-                    Box(modifier = Modifier.weight(1f).fillMaxHeight(), content = panel)
+                topRow?.invoke()
+                val isPanelAtWindowTop = topRow == null
+                FramedPanel(
+                    isFramed = isSidebarVisible && isPanelBorderEnabled,
+                    hasTopBorder = isPanelAtWindowTop,
+                    borderWidth = panelBorderWidth
+                ) {
+                    val titleBarReveal = if (isPanelAtWindowTop) Modifier.showTitleBarOnlyFromTopEdge() else Modifier
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight().then(titleBarReveal), content = panel)
                     AiSidePanel(
                         isVisible = isAiPanelVisible,
                         width = aiPanelWidth,
@@ -130,6 +137,7 @@ internal fun DesktopMainLayout(
     }
 }
 
+/** The sidebar beside the page, which slides open and closed. */
 @Composable
 private fun RowScope.DockedSidebar(isVisible: Boolean, width: Dp, sidebar: @Composable () -> Unit) {
     AnimatedVisibility(
@@ -154,9 +162,14 @@ private fun RowScope.DockedSidebar(isVisible: Boolean, width: Dp, sidebar: @Comp
     }
 }
 
-/** Draws the panel under the tabs, with a border on its other sides while framed. */
+/** Draws the panel with a border while framed; the top one is left out under the top row. */
 @Composable
-private fun ColumnScope.FramedPanel(isFramed: Boolean, borderWidth: Dp, content: @Composable RowScope.() -> Unit) {
+private fun ColumnScope.FramedPanel(
+    isFramed: Boolean,
+    hasTopBorder: Boolean,
+    borderWidth: Dp,
+    content: @Composable RowScope.() -> Unit
+) {
     val framedProgress by animateFloatAsState(
         targetValue = if (isFramed) 1f else 0f,
         animationSpec = tween(SIDE_PANEL_ANIMATION_MILLIS, easing = FastOutSlowInEasing)
@@ -167,6 +180,7 @@ private fun ColumnScope.FramedPanel(isFramed: Boolean, borderWidth: Dp, content:
             .weight(1f)
             .fillMaxWidth()
             .padding(
+                top = if (hasTopBorder) borderWidth * framedProgress else 0.dp,
                 end = borderWidth * framedProgress,
                 bottom = borderWidth * framedProgress
             )
@@ -176,6 +190,7 @@ private fun ColumnScope.FramedPanel(isFramed: Boolean, borderWidth: Dp, content:
     )
 }
 
+/** The AI chat at the right of the page; dragging its left edge changes its width. */
 @Composable
 private fun RowScope.AiSidePanel(
     isVisible: Boolean,
@@ -229,6 +244,7 @@ private fun RowScope.AiSidePanel(
     }
 }
 
+/** The invisible strip over the edge of the sidebar that is dragged to change its width. */
 @Composable
 private fun BoxScope.SidebarResizeHandle(
     sidebarWidth: Dp,
@@ -260,6 +276,7 @@ private fun BoxScope.SidebarResizeHandle(
     )
 }
 
+/** Slides the hidden sidebar over the page while the mouse is at the left edge of the window or over the sidebar. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun BoxScope.PeekSidebar(
