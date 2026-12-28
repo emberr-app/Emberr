@@ -111,7 +111,32 @@
         <item quantity="other">%1$d dagen</item>
     </plurals>
     <string name="calendar_no_reminder">Geen herinnering</string>
-    <string name="calendar_reminder_at_time">Om %1$s</string>
+    <string name="calendar_reminder_at_start">Op het tijdstip zelf</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">%1$d min van tevoren</item>
+        <item quantity="other">%1$d min van tevoren</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">%1$d uur van tevoren</item>
+        <item quantity="other">%1$d uur van tevoren</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">%1$d dag van tevoren</item>
+        <item quantity="other">%1$d dagen van tevoren</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">%1$d week van tevoren</item>
+        <item quantity="other">%1$d weken van tevoren</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d herinnering</item>
+        <item quantity="other">%1$d herinneringen</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">Maximaal %1$d herinnering</item>
+        <item quantity="other">Maximaal %1$d herinneringen</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Aangepast…</string>
     <string name="calendar_reminder_on_each_day">Op elke dag</string>
     <string name="calendar_reminder_on_this_day">Op deze dag</string>
     <string name="calendar_pick_a_time">Kies een tijd…</string>

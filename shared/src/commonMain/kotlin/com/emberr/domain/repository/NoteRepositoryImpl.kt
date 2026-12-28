@@ -112,6 +112,7 @@ import com.emberr.domain.model.PropertyBlock
 import com.emberr.domain.model.generateDailyNoteSnippet
 import com.emberr.domain.model.holdsOnlyEmptyTextLines
 import com.emberr.domain.model.parentTaskIdsBySubtaskId
+import com.emberr.domain.model.toReminderMinutesColumn
 import com.emberr.domain.sample.lastEditedAtForDisplay
 import com.emberr.domain.search.LINKED_NOTE_BLOCK_JSON_MARKER
 import com.emberr.domain.movie.WatchlistCleanup
@@ -2250,7 +2251,8 @@ class NoteRepositoryImpl(
                 personNoteIds = block.personNoteIds.toPersonNoteIdsColumn(),
                 priority = block.priority,
                 isInProgress = block.countsAsInProgress,
-                parentBlockId = parentTaskIdsBySubtaskId[block.id]
+                parentBlockId = parentTaskIdsBySubtaskId[block.id],
+                reminderMinutesBefore = block.reminderMinutesBefore.toReminderMinutesColumn()
             )
         }
 

@@ -105,7 +105,26 @@
         <item quantity="other">%1$d ngày</item>
     </plurals>
     <string name="calendar_no_reminder">Không nhắc</string>
-    <string name="calendar_reminder_at_time">Lúc %1$s</string>
+    <string name="calendar_reminder_at_start">Đúng giờ</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="other">Trước %1$d phút</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="other">Trước %1$d giờ</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="other">Trước %1$d ngày</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="other">Trước %1$d tuần</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="other">%1$d lời nhắc</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="other">Tối đa %1$d lời nhắc</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Tùy chỉnh…</string>
     <string name="calendar_reminder_on_each_day">Vào mỗi ngày</string>
     <string name="calendar_reminder_on_this_day">Vào ngày này</string>
     <string name="calendar_pick_a_time">Chọn giờ…</string>

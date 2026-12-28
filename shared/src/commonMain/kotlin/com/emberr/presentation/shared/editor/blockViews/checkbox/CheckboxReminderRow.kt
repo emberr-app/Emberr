@@ -50,7 +50,7 @@ import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.formatTimeOfDay
 import com.emberr.domain.util.time.localDateTimeOf
-import com.emberr.presentation.calendar.PillMenuMaxWidth
+import com.emberr.presentation.calendar.itemeditor.PillMenuMaxWidth
 import com.emberr.presentation.calendar.RepeatDesktopMenu
 import com.emberr.presentation.calendar.RepeatOptionsMenu
 import com.emberr.presentation.calendar.formatRecurrenceSummary

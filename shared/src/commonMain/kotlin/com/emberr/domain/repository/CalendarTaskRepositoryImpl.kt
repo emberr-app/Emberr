@@ -37,7 +37,11 @@ import com.emberr.domain.model.parentTaskIdsBySubtaskId
 import com.emberr.domain.model.planScopedDelete
 import com.emberr.domain.model.planScopedEdit
 import com.emberr.domain.model.planScopedMove
+import com.emberr.domain.model.reminderMinutesBeforeFromColumn
+import com.emberr.domain.model.reminderMinutesKeptAfterAllDayChange
+import com.emberr.domain.model.reminderMinutesOverrideAfterMove
 import com.emberr.domain.model.shiftedOverrideTimestamp
+import com.emberr.domain.model.toReminderMinutesOverrideColumn
 import com.emberr.domain.reminders.TaskReminderScheduler
 import com.emberr.domain.tasks.PastTaskMarking
 import com.emberr.domain.tasks.PastTaskMarks
@@ -191,6 +195,7 @@ class CalendarTaskRepositoryImpl(
     private fun isRepeatFirstDay(task: CalendarTaskEntity, occurrenceDate: String): Boolean =
         task.toRecurrenceRule() != null && anchorDateOf(task)?.toString() == occurrenceDate
 
+    /** One repeat day of a to-do as its own row, with that day's changes, or null when the day is cancelled. */
     private fun occurrenceRow(
         task: CalendarTaskEntity,
         anchor: LocalDate,
@@ -215,6 +220,7 @@ class CalendarTaskRepositoryImpl(
             isAllDay = occurrenceChange?.overrideIsAllDay ?: task.isAllDay,
             allDayLengthInDays = occurrenceChange?.overrideAllDayLengthInDays ?: task.allDayLengthInDays,
             isAllDayReminderOn = occurrenceChange?.overrideIsAllDayReminderOn ?: task.isAllDayReminderOn,
+            reminderMinutesBefore = occurrenceChange?.overrideReminderMinutesBefore ?: task.reminderMinutesBefore,
             personNoteIds = if (occurrenceChange?.overridePersonNoteIds != null) {
                 occurrenceChange.overridePersonNoteIds.ifEmpty { null }
             } else {
@@ -501,6 +507,7 @@ class CalendarTaskRepositoryImpl(
         noteRepository.saveDailyNote(oldDateString, NoteContent(blocks = oldDayBlocks.map { if (it.id == task.blockId) it.markDeleted() else it }))
     }
 
+    /** This to-do with everything the editor saved. */
     private fun CheckboxBlock.withDetails(details: TaskDetails, now: Long): CheckboxBlock =
         copy(
             text = details.text,
@@ -512,6 +519,7 @@ class CalendarTaskRepositoryImpl(
             location = details.location,
             locationCoordinates = details.locationCoordinates,
             allDay = details.allDay,
+            reminderMinutesBefore = details.reminderMinutesBefore,
             personNoteIds = details.personNoteIds,
             updatedAt = now
         )
@@ -574,6 +582,7 @@ class CalendarTaskRepositoryImpl(
             refreshRemindersOf(listOf(blockId))
         }
 
+    /** Saves an edit of a repeating to-do for one day, for the later days or for every day. */
     override suspend fun applyScopedEdit(
         blockId: String,
         occurrenceDate: String,
@@ -612,6 +621,7 @@ class CalendarTaskRepositoryImpl(
                             overrideIsAllDay = editedDetails.allDay != null,
                             overrideAllDayLengthInDays = editedDetails.allDay?.lengthInDays,
                             overrideIsAllDayReminderOn = editedDetails.allDay?.isReminderOn,
+                            overrideReminderMinutesBefore = editedDetails.reminderMinutesBefore.toReminderMinutesOverrideColumn(),
                             overridePersonNoteIds = editedDetails.personNoteIds.joinToString(",")
                         )
                     }
@@ -636,6 +646,7 @@ class CalendarTaskRepositoryImpl(
         refreshRemindersOf(listOfNotNull(blockId, splitBlockId))
     }
 
+    /** Moves one day, the later days or every day of a repeating to-do. */
     override suspend fun applyScopedMove(
         blockId: String,
         occurrenceDate: String,
@@ -659,7 +670,12 @@ class CalendarTaskRepositoryImpl(
                             overrideTimestamp = timestamp,
                             overrideIsAllDay = allDay != null,
                             overrideAllDayLengthInDays = allDay?.lengthInDays,
-                            overrideIsAllDayReminderOn = allDay?.isReminderOn
+                            overrideIsAllDayReminderOn = allDay?.isReminderOn,
+                            overrideReminderMinutesBefore = reminderMinutesOverrideAfterMove(
+                                currentOverride = it.overrideReminderMinutesBefore,
+                                wasAllDay = it.overrideIsAllDay ?: task.isAllDay,
+                                isAllDay = allDay != null
+                            )
                         )
                     }
                     null
@@ -743,11 +759,12 @@ class CalendarTaskRepositoryImpl(
 
     private fun TaskOccurrenceChangeEntity.hasDoneState(): Boolean = isChecked || completedAt != null
 
+    /** True when the day differs from the other days in more than being done. */
     private fun TaskOccurrenceChangeEntity.hasOverrides(): Boolean =
         isCancelled || overrideTimestamp != null || overrideDurationMinutes != null || overrideText != null ||
             overrideCategoryId != null || overrideUrl != null || overrideDescription != null || overrideLocation != null ||
             overrideIsAllDay != null || overrideAllDayLengthInDays != null || overrideIsAllDayReminderOn != null ||
-            overridePersonNoteIds != null
+            overridePersonNoteIds != null || overrideReminderMinutesBefore != null
 
     private suspend fun keepFirstDayCompletionAsChange(task: CalendarTaskEntity, anchor: LocalDate) {
         if (!task.isChecked) return
@@ -780,6 +797,7 @@ class CalendarTaskRepositoryImpl(
         return newBlockId
     }
 
+    /** Creates the to-do that carries on a repeating series after a move, and returns its id. */
     private suspend fun createShiftedSeries(
         task: CalendarTaskEntity,
         shift: RecurrenceSeriesShift,
@@ -796,6 +814,11 @@ class CalendarTaskRepositoryImpl(
             location = task.location,
             locationCoordinates = task.locationCoordinates(),
             allDay = allDay,
+            reminderMinutesBefore = reminderMinutesKeptAfterAllDayChange(
+                savedMinutesBefore = reminderMinutesBeforeFromColumn(task.reminderMinutesBefore),
+                wasAllDay = task.isAllDay,
+                isAllDay = allDay != null
+            ),
             personNoteIds = task.personNoteIdList()
         )
         return createSplitSeries(task, shiftedDetails, shift.rule, anchor = shift.anchor)
@@ -922,6 +945,7 @@ class CalendarTaskRepositoryImpl(
             locationCoordinates = details.locationCoordinates,
             recurrenceRule = rule,
             allDay = details.allDay,
+            reminderMinutesBefore = details.reminderMinutesBefore,
             personNoteIds = details.personNoteIds,
             priorityName = task.priority.name,
             updatedAt = now
@@ -943,6 +967,10 @@ class CalendarTaskRepositoryImpl(
 
     override fun getIncompleteTasksCount(): Flow<Int> = activeSpaceStore.inActiveSpaceAndAccount { calendarTaskDao.getIncompleteTasksCount(it) }
 
+    /** Sets or cancels a to-do's alarm to match what is saved for it. */
+    override suspend fun refreshReminder(blockId: String) = refreshRemindersOf(listOf(blockId))
+
+    /** Sets or cancels the alarms of these to-dos, even when the caller is stopped midway. */
     private suspend fun refreshRemindersOf(blockIds: List<String>) =
         withContext(NonCancellable) { taskReminderScheduler.refreshReminders(blockIds) }
 

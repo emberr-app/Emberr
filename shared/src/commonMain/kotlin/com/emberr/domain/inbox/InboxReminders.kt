@@ -1,3 +1,4 @@
+// Works out which events, to-dos and birthdays the Inbox lists as reminders.
 package com.emberr.domain.inbox
 
 import com.emberr.domain.calendar.CalendarItem
@@ -7,7 +8,9 @@ import com.emberr.domain.calendar.isBirthday
 import com.emberr.domain.calendar.isTask
 import com.emberr.domain.calendar.lastShownDate
 import com.emberr.domain.model.RecurrenceEngine
+import com.emberr.domain.model.hasReminderForDay
 import com.emberr.domain.people.BirthdayOnDate
+import com.emberr.domain.util.time.MILLIS_PER_MINUTE
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -15,7 +18,6 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 
 const val INBOX_SHOWS_PAST_DAYS = 14
-private const val MILLIS_PER_MINUTE = 60_000L
 
 sealed interface InboxReminder {
     val key: String
@@ -37,6 +39,7 @@ sealed interface InboxReminder {
     ) : InboxReminder
 }
 
+/** The events, to-dos and birthdays with a reminder whose time has passed, latest first. */
 fun remindersThatWentOff(
     calendarItems: List<CalendarItem>,
     birthdays: List<BirthdayOnDate>,
@@ -45,7 +48,7 @@ fun remindersThatWentOff(
     nowMillis: Long,
     timeZone: TimeZone
 ): List<InboxReminder> {
-    val calendarItemReminders = calendarItems.flatMap { item -> remindersOf(item, timeZone) }.filter { reminder -> reminder.ringsAtItsTime }
+    val calendarItemReminders = calendarItems.flatMap { item -> remindersOf(item, timeZone) }.filter { reminder -> reminder.hasReminder }
     val birthdayReminders = if (birthdayReminderMinuteOfDay == null) {
         emptyList()
     } else {
@@ -56,6 +59,7 @@ fun remindersThatWentOff(
         .sortedByDescending { reminder -> reminder.timestamp }
 }
 
+/** Today's events and to-dos that are still ahead, all-day ones first. */
 fun remindersComingUpToday(calendarItems: List<CalendarItem>, today: LocalDate, nowMillis: Long, timeZone: TimeZone): List<InboxReminder.OfCalendarItem> =
     calendarItems
         .flatMap { item -> remindersOf(item, timeZone) }
@@ -66,8 +70,9 @@ private val allDayFirstThenByTime: Comparator<InboxReminder.OfCalendarItem> =
     compareBy<InboxReminder.OfCalendarItem> { reminder -> if (reminder.item.allDay != null) 0 else 1 }
         .thenBy { reminder -> reminder.timestamp }
 
+/** True when the item is still ahead; an all-day item without a reminder stays listed all day. */
 private fun InboxReminder.OfCalendarItem.hasNotRungBy(nowMillis: Long): Boolean =
-    !ringsAtItsTime || timestamp > nowMillis
+    (item.allDay != null && !hasReminder) || timestamp > nowMillis
 
 fun CalendarItem.isPastDue(nowMillis: Long, today: LocalDate): Boolean = when {
     allDay != null -> lastShownDate() < today
@@ -75,8 +80,9 @@ fun CalendarItem.isPastDue(nowMillis: Long, today: LocalDate): Boolean = when {
     else -> startTimestamp + durationMinutes * MILLIS_PER_MINUTE <= nowMillis
 }
 
-private val InboxReminder.OfCalendarItem.ringsAtItsTime: Boolean
-    get() = item.allDay == null || item.allDay.isReminderOn
+/** True when the item reminds about this day; however many reminders it has, it takes one Inbox row at its own time. */
+private val InboxReminder.OfCalendarItem.hasReminder: Boolean
+    get() = hasReminderForDay(item.reminderMinutesBefore, item.allDay, isFirstDay = shownDate.toString() == item.dateString)
 
 private fun remindersOf(item: CalendarItem, timeZone: TimeZone): List<InboxReminder.OfCalendarItem> {
     if (item.isBirthday || (item.isTask && item.isDone)) return emptyList()

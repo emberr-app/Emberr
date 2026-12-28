@@ -111,7 +111,32 @@
         <item quantity="other">%1$d días</item>
     </plurals>
     <string name="calendar_no_reminder">Sin recordatorio</string>
-    <string name="calendar_reminder_at_time">A las %1$s</string>
+    <string name="calendar_reminder_at_start">A la hora indicada</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">%1$d min antes</item>
+        <item quantity="other">%1$d min antes</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">%1$d h antes</item>
+        <item quantity="other">%1$d h antes</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">%1$d día antes</item>
+        <item quantity="other">%1$d días antes</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">%1$d semana antes</item>
+        <item quantity="other">%1$d semanas antes</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d recordatorio</item>
+        <item quantity="other">%1$d recordatorios</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">Hasta %1$d recordatorio</item>
+        <item quantity="other">Hasta %1$d recordatorios</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Personalizado…</string>
     <string name="calendar_reminder_on_each_day">Cada día</string>
     <string name="calendar_reminder_on_this_day">Este día</string>
     <string name="calendar_pick_a_time">Elegir una hora…</string>

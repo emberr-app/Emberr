@@ -123,7 +123,44 @@
         <item quantity="other">%1$d dnia</item>
     </plurals>
     <string name="calendar_no_reminder">Bez przypomnienia</string>
-    <string name="calendar_reminder_at_time">O %1$s</string>
+    <string name="calendar_reminder_at_start">O wyznaczonej godzinie</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">%1$d min wcześniej</item>
+        <item quantity="few">%1$d min wcześniej</item>
+        <item quantity="many">%1$d min wcześniej</item>
+        <item quantity="other">%1$d min wcześniej</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">%1$d godz. wcześniej</item>
+        <item quantity="few">%1$d godz. wcześniej</item>
+        <item quantity="many">%1$d godz. wcześniej</item>
+        <item quantity="other">%1$d godz. wcześniej</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">%1$d dzień wcześniej</item>
+        <item quantity="few">%1$d dni wcześniej</item>
+        <item quantity="many">%1$d dni wcześniej</item>
+        <item quantity="other">%1$d dnia wcześniej</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">%1$d tydzień wcześniej</item>
+        <item quantity="few">%1$d tygodnie wcześniej</item>
+        <item quantity="many">%1$d tygodni wcześniej</item>
+        <item quantity="other">%1$d tygodnia wcześniej</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d przypomnienie</item>
+        <item quantity="few">%1$d przypomnienia</item>
+        <item quantity="many">%1$d przypomnień</item>
+        <item quantity="other">%1$d przypomnienia</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">Do %1$d przypomnienia</item>
+        <item quantity="few">Do %1$d przypomnień</item>
+        <item quantity="many">Do %1$d przypomnień</item>
+        <item quantity="other">Do %1$d przypomnienia</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Własne…</string>
     <string name="calendar_reminder_on_each_day">Każdego dnia</string>
     <string name="calendar_reminder_on_this_day">Tego dnia</string>
     <string name="calendar_pick_a_time">Wybierz godzinę…</string>

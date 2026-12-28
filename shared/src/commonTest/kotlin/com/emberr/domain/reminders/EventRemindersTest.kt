@@ -1,3 +1,4 @@
+// Checks which reminder of a calendar event rings next.
 package com.emberr.domain.reminders
 
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -50,5 +51,16 @@ class EventRemindersTest {
         assertEquals(timestampAt(2026, 11, 17, 14), reminder?.timestamp)
         assertEquals("Late standup", reminder?.title)
         assertEquals("2026-11-17", reminder?.shownDateString)
+    }
+
+    @Test
+    fun anEarlyReminderOfALaterDayComesBeforeTheNextDaysOwnReminder() {
+        val remindsEightDaysBeforeToo = weeklyStandupOnMondays.copy(reminderMinutesBefore = "0,11520")
+
+        val reminder = nextEventReminder(remindsEightDaysBeforeToo, emptyList(), nowMillis = timestampAt(2026, 11, 3, 12))
+
+        assertEquals(timestampAt(2026, 11, 8, 9), reminder?.timestamp)
+        assertEquals(timestampAt(2026, 11, 16, 9), reminder?.startTimestamp)
+        assertEquals("2026-11-16", reminder?.shownDateString)
     }
 }

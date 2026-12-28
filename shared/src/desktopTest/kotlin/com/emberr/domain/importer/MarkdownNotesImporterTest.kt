@@ -210,11 +210,13 @@ class MarkdownNotesImporterTest {
             mediaStorageHelper = mediaStorage,
             webImageFetcher = webImageFetcher,
             reminderRescheduler = ReminderRescheduler(
+                clockFormatProvider = { true },
                 calendarTaskDao = appDatabase.calendarTaskDao(),
                 taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
                 noteDao = appDatabase.noteDao(),
                 reminderScheduler = reminderScheduler,
                 eventReminderScheduler = EventReminderScheduler(
+                    clockFormatProvider = { true },
                     calendarEventDao = appDatabase.calendarEventDao(),
                     calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
                     reminderScheduler = reminderScheduler

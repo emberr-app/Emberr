@@ -1,3 +1,4 @@
+// Builds a calendar event repository for tests that never sets an alarm.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.AppDatabase
@@ -10,6 +11,7 @@ fun calendarEventRepositoryWithoutReminders(appDatabase: AppDatabase): CalendarE
         calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
         categoryDao = appDatabase.categoryDao(),
         eventReminderScheduler = EventReminderScheduler(
+            clockFormatProvider = { true },
             calendarEventDao = appDatabase.calendarEventDao(),
             calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
             reminderScheduler = object : ReminderScheduler {

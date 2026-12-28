@@ -111,7 +111,32 @@
         <item quantity="other">%1$d दिन</item>
     </plurals>
     <string name="calendar_no_reminder">कोई रिमाइंडर नहीं</string>
-    <string name="calendar_reminder_at_time">%1$s बजे</string>
+    <string name="calendar_reminder_at_start">तय समय पर</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">%1$d मिनट पहले</item>
+        <item quantity="other">%1$d मिनट पहले</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">%1$d घंटा पहले</item>
+        <item quantity="other">%1$d घंटे पहले</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">%1$d दिन पहले</item>
+        <item quantity="other">%1$d दिन पहले</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">%1$d हफ़्ता पहले</item>
+        <item quantity="other">%1$d हफ़्ते पहले</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d रिमाइंडर</item>
+        <item quantity="other">%1$d रिमाइंडर</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">ज़्यादा से ज़्यादा %1$d रिमाइंडर</item>
+        <item quantity="other">ज़्यादा से ज़्यादा %1$d रिमाइंडर</item>
+    </plurals>
+    <string name="calendar_reminder_custom">अपने हिसाब से…</string>
     <string name="calendar_reminder_on_each_day">हर दिन</string>
     <string name="calendar_reminder_on_this_day">इसी दिन</string>
     <string name="calendar_pick_a_time">समय चुनें…</string>

@@ -123,7 +123,44 @@
         <item quantity="other">%1$d дня</item>
     </plurals>
     <string name="calendar_no_reminder">Без напоминания</string>
-    <string name="calendar_reminder_at_time">В %1$s</string>
+    <string name="calendar_reminder_at_start">В назначенное время</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">За %1$d мин</item>
+        <item quantity="few">За %1$d мин</item>
+        <item quantity="many">За %1$d мин</item>
+        <item quantity="other">За %1$d мин</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">За %1$d ч</item>
+        <item quantity="few">За %1$d ч</item>
+        <item quantity="many">За %1$d ч</item>
+        <item quantity="other">За %1$d ч</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">За %1$d день</item>
+        <item quantity="few">За %1$d дня</item>
+        <item quantity="many">За %1$d дней</item>
+        <item quantity="other">За %1$d дня</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">За %1$d неделю</item>
+        <item quantity="few">За %1$d недели</item>
+        <item quantity="many">За %1$d недель</item>
+        <item quantity="other">За %1$d недели</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d напоминание</item>
+        <item quantity="few">%1$d напоминания</item>
+        <item quantity="many">%1$d напоминаний</item>
+        <item quantity="other">%1$d напоминания</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">До %1$d напоминания</item>
+        <item quantity="few">До %1$d напоминаний</item>
+        <item quantity="many">До %1$d напоминаний</item>
+        <item quantity="other">До %1$d напоминания</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Настроить…</string>
     <string name="calendar_reminder_on_each_day">В каждый день</string>
     <string name="calendar_reminder_on_this_day">В этот день</string>
     <string name="calendar_pick_a_time">Выбрать время…</string>

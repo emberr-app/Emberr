@@ -1,3 +1,4 @@
+// Turns dated to-dos into calendar events and deletes the to-dos they came from.
 package com.emberr.domain.calendar
 
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -9,6 +10,7 @@ import com.emberr.data.local.room.entity.withRecurrenceRule
 import com.emberr.domain.importer.ics.IMPORTED_EVENT_ID_PREFIX
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.CheckboxBlock
+import com.emberr.domain.model.toReminderMinutesColumn
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.repository.CalendarEventRepository
 import com.emberr.domain.repository.CalendarTaskRepository
@@ -109,6 +111,7 @@ private fun TaskToConvertToEvent.conversionOrNull(conversionTime: Long?): TaskCo
     return TaskConversion(task, event, changes)
 }
 
+/** The event that replaces a to-do, or null when the to-do has no date. */
 private fun eventConvertedFrom(task: CalendarTaskEntity, block: CheckboxBlock, updatedAt: Long): CalendarEventEntity? {
     val startDate = task.targetDate?.let { dateText -> runCatching { LocalDate.parse(dateText) }.getOrNull() } ?: return null
     val allDay = block.eventAllDaySpan()
@@ -128,6 +131,7 @@ private fun eventConvertedFrom(task: CalendarTaskEntity, block: CheckboxBlock, u
         url = block.url,
         description = block.description,
         personNoteIds = block.personNoteIds.toPersonNoteIdsColumn(),
+        reminderMinutesBefore = block.reminderMinutesBefore.toReminderMinutesColumn(),
         createdAt = updatedAt,
         updatedAt = updatedAt
     ).withRecurrenceRule(block.recurrenceRule)
@@ -139,6 +143,7 @@ private fun CheckboxBlock.eventAllDaySpan(): AllDaySpan? = when {
     else -> null
 }
 
+/** One changed day of a repeating to-do as a changed day of the event that replaces it. */
 private fun eventChangeConvertedFrom(change: TaskOccurrenceChangeEntity, updatedAt: Long): CalendarEventChangeEntity {
     val eventChange = CalendarEventChangeEntity(
         eventId = change.blockId,
@@ -157,13 +162,15 @@ private fun eventChangeConvertedFrom(change: TaskOccurrenceChangeEntity, updated
         overrideAllDayLengthInDays = change.overrideAllDayLengthInDays,
         overrideIsAllDayReminderOn = change.overrideIsAllDayReminderOn,
         overridePersonNoteIds = change.overridePersonNoteIds,
+        overrideReminderMinutesBefore = change.overrideReminderMinutesBefore,
         updatedAt = updatedAt
     )
     return eventChange.copy(isDeleted = change.isDeleted || !eventChange.changesTheOccurrence())
 }
 
+/** True when the change makes its day differ from the other days. */
 private fun CalendarEventChangeEntity.changesTheOccurrence(): Boolean =
     isCancelled || overrideTimestamp != null || overrideDurationMinutes != null || overrideTitle != null ||
         overrideCategoryId != null || overrideUrl != null || overrideDescription != null || overrideLocation != null ||
         overrideIsAllDay != null || overrideAllDayLengthInDays != null || overrideIsAllDayReminderOn != null ||
-        overridePersonNoteIds != null
+        overridePersonNoteIds != null || overrideReminderMinutesBefore != null

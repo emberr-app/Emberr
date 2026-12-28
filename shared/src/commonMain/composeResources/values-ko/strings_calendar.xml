@@ -105,7 +105,26 @@
         <item quantity="other">%1$d일</item>
     </plurals>
     <string name="calendar_no_reminder">알림 없음</string>
-    <string name="calendar_reminder_at_time">%1$s에</string>
+    <string name="calendar_reminder_at_start">예정된 시간에</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="other">%1$d분 전</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="other">%1$d시간 전</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="other">%1$d일 전</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="other">%1$d주 전</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="other">알림 %1$d개</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="other">알림은 최대 %1$d개</item>
+    </plurals>
+    <string name="calendar_reminder_custom">사용자 지정…</string>
     <string name="calendar_reminder_on_each_day">날마다</string>
     <string name="calendar_reminder_on_this_day">당일</string>
     <string name="calendar_pick_a_time">시간 선택…</string>

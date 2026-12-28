@@ -147,7 +147,8 @@ fun SavingItemEditorSheet(
         onLocationChange = { location -> changeState { copy(location = location, locationCoordinates = null) } },
         onLocationChosen = { location, coordinates -> changeState { copy(location = location, locationCoordinates = coordinates) } },
         onRecurrenceChange = { rule -> changeState { copy(recurrenceRule = rule) } },
-        onAllDayChange = { allDay -> changeState { copy(allDay = allDay) } },
+        onAllDayChange = { allDay -> changeState { withAllDay(allDay) } },
+        onRemindersChange = { minutesBefore -> changeState { withReminders(minutesBefore) } },
         onPeopleChange = { personNoteIds -> changeState { copy(personNoteIds = personNoteIds) } },
         onCreatePerson = { name ->
             calendarViewModel.createPerson(name) { personNoteId ->

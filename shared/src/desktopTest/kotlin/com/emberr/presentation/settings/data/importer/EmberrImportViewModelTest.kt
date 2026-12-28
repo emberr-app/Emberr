@@ -1,3 +1,4 @@
+// Checks the state the backup import screen shows.
 package com.emberr.presentation.settings.data.importer
 
 import androidx.room.Room
@@ -93,11 +94,13 @@ class EmberrImportViewModelTest {
             calendarEventRepository = stubOf<CalendarEventRepository>(),
             mediaStorageHelper = stubOf<MediaStorageHelper>(),
             reminderRescheduler = ReminderRescheduler(
+                clockFormatProvider = { true },
                 calendarTaskDao = appDatabase.calendarTaskDao(),
                 taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
                 noteDao = appDatabase.noteDao(),
                 reminderScheduler = stubOf<ReminderScheduler>(),
                 eventReminderScheduler = EventReminderScheduler(
+                    clockFormatProvider = { true },
                     calendarEventDao = appDatabase.calendarEventDao(),
                     calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
                     reminderScheduler = stubOf<ReminderScheduler>()

@@ -3,6 +3,9 @@
 
 package com.emberr.presentation.calendar
 
+import com.emberr.presentation.calendar.itemeditor.BelowPill
+import com.emberr.presentation.calendar.itemeditor.PillMenuMaxWidth
+import com.emberr.presentation.calendar.itemeditor.PillMenuMinWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -41,7 +44,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import org.jetbrains.compose.resources.DrawableResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,14 +54,11 @@ import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrMobileMenuDivider
-import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.colorpicker.readableTextColorOn
 import emberr.shared.generated.resources.calendar_choose_end_date
 import emberr.shared.generated.resources.calendar_custom_repeat
-import emberr.shared.generated.resources.calendar_decrease
 import emberr.shared.generated.resources.calendar_done
 import emberr.shared.generated.resources.calendar_ends
-import emberr.shared.generated.resources.calendar_increase
 import emberr.shared.generated.resources.calendar_on_date
 import emberr.shared.generated.resources.calendar_on_these_days
 import emberr.shared.generated.resources.calendar_repeat_custom
@@ -97,8 +96,6 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
 import com.emberr.presentation.shared.components.reminders.MinimalDatePickerDialog
 import com.emberr.presentation.shared.components.buttons.NoRippleIndicationNodeFactory
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.minus
-import emberr.shared.generated.resources.plus
 import emberr.shared.generated.resources.calendar
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -295,6 +292,7 @@ internal fun BoxScope.RepeatOptionsMenu(
 }
 
 private val EmberrCorner = RoundedCornerShape(12.dp)
+private val RepeatIntervals = 1..99
 
 /** A small faded heading above a group of settings. */
 @Composable
@@ -304,33 +302,6 @@ private fun SectionLabel(text: String) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
     )
-}
-
-/** A small round plus or minus button that changes a number by one. */
-@Composable
-private fun StepperButton(
-    icon: DrawableResource,
-    contentDescription: String,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    IconTooltip(text = contentDescription) {
-        Box(
-            modifier = Modifier
-                .size(30.dp)
-                .clip(EmberrCorner)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(enabled = enabled, onClick = onClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.3f),
-                modifier = Modifier.size(16.dp)
-            )
-        }
-    }
 }
 
 /** Builds the sentence that sums up the custom repeat the user is setting, like "Every 2 weeks on Mon until Jan 5". */
@@ -468,28 +439,11 @@ private fun CustomRepeatForm(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    StepperButton(
-                        icon = Res.drawable.minus,
-                        contentDescription = stringResource(Res.string.calendar_decrease),
-                        enabled = interval > 1
-                    ) { interval = (interval - 1).coerceAtLeast(1) }
-                    Text(
-                        text = interval.toString(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(min = 36.dp)
-                    )
-                    StepperButton(
-                        icon = Res.drawable.plus,
-                        contentDescription = stringResource(Res.string.calendar_increase),
-                        enabled = interval < 99
-                    ) { interval = (interval + 1).coerceAtMost(99) }
-                }
+                NumberStepper(
+                    number = interval,
+                    allowedNumbers = RepeatIntervals,
+                    onNumberChange = { changedInterval -> interval = changedInterval }
+                )
             }
 
             // Frequency

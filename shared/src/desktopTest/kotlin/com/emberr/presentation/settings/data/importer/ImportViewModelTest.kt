@@ -1,3 +1,4 @@
+// Checks the state the notes import screen shows.
 package com.emberr.presentation.settings.data.importer
 
 import com.emberr.data.local.prefs.SettingsManager
@@ -135,11 +136,13 @@ class ImportViewModelTest {
                 mediaStorageHelper = neverCalledStub<MediaStorageHelper>(),
                 webImageFetcher = neverCalledStub<WebImageFetcher>(),
                 reminderRescheduler = ReminderRescheduler(
+                    clockFormatProvider = { true },
                     calendarTaskDao = neverCalledStub<CalendarTaskDao>(),
                     taskOccurrenceChangeDao = neverCalledStub<TaskOccurrenceChangeDao>(),
                     noteDao = noteDao,
                     reminderScheduler = neverCalledStub<ReminderScheduler>(),
                     eventReminderScheduler = EventReminderScheduler(
+                        clockFormatProvider = { true },
                         calendarEventDao = neverCalledStub<CalendarEventDao>(),
                         calendarEventChangeDao = neverCalledStub<CalendarEventChangeDao>(),
                         reminderScheduler = neverCalledStub<ReminderScheduler>()

@@ -31,7 +31,6 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.currentDayFlow
 import com.emberr.domain.util.eventbus.VoiceTaskEventBus
 import com.emberr.domain.reminders.ReminderScheduler
-import com.emberr.domain.reminders.scheduleTaskReminder
 import com.emberr.presentation.shared.FirstContentRenderSignal
 import com.emberr.presentation.shared.editor.BaseEditorViewModel
 import com.emberr.presentation.shared.editor.FocusRequest
@@ -59,11 +58,6 @@ import kotlinx.datetime.number
 import kotlinx.coroutines.flow.flatMapLatest
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
-import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.notifications_daily_title
-import emberr.shared.generated.resources.notifications_unfinished_task
-import emberr.shared.generated.resources.notifications_note
-import org.jetbrains.compose.resources.getString
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DailyEditorViewModel(
@@ -199,9 +193,7 @@ class DailyEditorViewModel(
         }
     }
 
-    // A checkbox's reminder date is what the Calendar screen treats as its day, so setting a reminder
-    // for a different day than the note it was typed into must relocate the block there too - otherwise
-    // it stays filed under today while Calendar and any future edit through it disagree on where it lives
+    /** Sets a to-do's date and moves it to that day's page, because the calendar shows a daily to-do on the page it is in. */
     override fun updateReminder(blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
         val homeDateString = currentDateString
         val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock
@@ -216,9 +208,7 @@ class DailyEditorViewModel(
 
         autosaveJob?.cancel()
         val now = System.currentTimeMillis()
-        val updatedBlock = block.copy(
-            reminderTimestamp = timestamp,
-            allDay = allDay,
+        val updatedBlock = block.withReminderDate(timestamp, allDay).copy(
             recurrenceRule = block.recurrenceRuleForReminderAt(timestamp),
             updatedAt = now
         )
@@ -229,6 +219,7 @@ class DailyEditorViewModel(
         val homeSnapshot = _blocks.value.map { if (it.id == blockId) it.markDeleted() else it }
         removeBlockLocally(blockId, homeDateString)
 
+        // Saves the to-do on its new day's page and removes it from this one, then sets its alarm; puts it back here if saving fails.
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 SyncCoordinator.mutex.withLock {
@@ -247,14 +238,7 @@ class DailyEditorViewModel(
 
                 SyncEventBus.emitBlockMoved(blockId, fromDateString = homeDateString, toDateString = targetDateString)
 
-                reminderScheduler.scheduleTaskReminder(
-                    blockId = blockId,
-                    title = getString(Res.string.notifications_daily_title, targetDateString),
-                    text = block.text.ifBlank { getString(Res.string.notifications_unfinished_task) },
-                    timestamp = timestamp,
-                    allDay = allDay,
-                    recurrenceRule = updatedBlock.recurrenceRule
-                )
+                calendarTaskRepository.refreshReminder(blockId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -559,9 +543,6 @@ class DailyEditorViewModel(
         DailyDaysOpenInEditor.closeEditor(editor = this)
     }
 
-    override suspend fun getNoteTitleForReminder(): String =
-        getString(Res.string.notifications_daily_title, currentDateString ?: getString(Res.string.notifications_note))
-
     override suspend fun spaceIdOfThisNote(): String = ACCOUNT_SPACE_ID
 
     // The reactive observeDailyNote collector drops every cache emission while _loadedDateString
@@ -715,6 +696,7 @@ class DailyEditorViewModel(
     override fun isVirtualOccurrence(blockId: String): Boolean = blockId in _virtualOccurrenceDates.value
     override fun virtualOccurrenceDate(blockId: String): String? = _virtualOccurrenceDates.value[blockId]
 
+    /** A repeat day saved on another daily page as the checkbox this page shows for it. */
     private fun CalendarTaskEntity.toVirtualCheckboxBlock(): CheckboxBlock = CheckboxBlock(
         id = blockId,
         text = text,
@@ -728,6 +710,7 @@ class DailyEditorViewModel(
         locationCoordinates = locationCoordinates(),
         recurrenceRule = toRecurrenceRule(),
         allDay = toAllDaySpan(),
+        reminderMinutesBefore = reminderMinutesBeforeFromColumn(reminderMinutesBefore),
         personNoteIds = personNoteIdList(),
         updatedAt = System.currentTimeMillis(),
         isShownFromAnotherNote = true
@@ -767,9 +750,11 @@ class DailyEditorViewModel(
         }
     }
 
+    /** Saves new text for a to-do shown from another page; a repeating one changes only on this day. */
     override fun onVirtualOccurrenceTextEdited(blockId: String, text: String) {
         val date = virtualOccurrenceDate(blockId) ?: return
         val current = extraVisibleBlocks.value.firstOrNull { it.id == blockId } as? CheckboxBlock ?: return
+        // Saves the text in the to-do store off the main thread.
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (current.recurrenceRule != null) {
@@ -787,6 +772,7 @@ class DailyEditorViewModel(
                             location = current.location,
                             locationCoordinates = current.locationCoordinates,
                             allDay = current.allDay,
+                            reminderMinutesBefore = current.reminderMinutesBefore,
                             personNoteIds = current.personNoteIds
                         )
                     )

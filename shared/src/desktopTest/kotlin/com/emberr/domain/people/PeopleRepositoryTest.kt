@@ -1,3 +1,4 @@
+// Checks how people and the items linked to them are saved and read.
 package com.emberr.domain.people
 
 import androidx.room.Room
@@ -116,6 +117,7 @@ class PeopleRepositoryTest {
             calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
             categoryDao = appDatabase.categoryDao(),
             eventReminderScheduler = EventReminderScheduler(
+                clockFormatProvider = { true },
                 calendarEventDao = appDatabase.calendarEventDao(),
                 calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
                 reminderScheduler = stubOf { methodName ->
@@ -174,6 +176,7 @@ class PeopleRepositoryTest {
                 location = null,
                 locationCoordinates = null,
                 allDay = null,
+                reminderMinutesBefore = null,
                 personNoteIds = personNoteIds
             )
         )

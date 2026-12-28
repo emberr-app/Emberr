@@ -1,3 +1,4 @@
+// Shows the notification when a reminder alarm rings and sets the alarms that come after it.
 package com.emberr.domain.reminders
 
 import android.app.NotificationChannel

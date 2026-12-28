@@ -1,3 +1,4 @@
+// Checks that turning to-dos into calendar events keeps their details.
 package com.emberr.domain.calendar
 
 import androidx.room.Room
@@ -231,6 +232,7 @@ class TaskToEventConverterTest {
             calendarEventChangeDao = database.calendarEventChangeDao(),
             categoryDao = database.categoryDao(),
             eventReminderScheduler = EventReminderScheduler(
+                clockFormatProvider = { true },
                 calendarEventDao = database.calendarEventDao(),
                 calendarEventChangeDao = database.calendarEventChangeDao(),
                 reminderScheduler = remindersThatAreIgnored

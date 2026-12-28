@@ -75,6 +75,7 @@ import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.domain.sync.discovery.AndroidDiscoveryManager
 import com.emberr.domain.sync.discovery.SyncDiscoveryManager
+import com.emberr.domain.util.time.ClockFormatProvider
 import com.emberr.database.EmberrDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.koin.android.ext.koin.androidContext
@@ -93,14 +94,18 @@ val androidModule = module {
     single<AudioRecorder> { AndroidAudioRecorder(androidContext()) }
     single<ImportFileReader> { AndroidImportFileReader(androidContext()) }
     single<CalendarFileReader> { AndroidCalendarFileReader(androidContext()) }
-    single<TemplatePlaceholderValuesProvider> {
+    single<ClockFormatProvider> {
         val context = androidContext()
         val settingsManager = get<SettingsManager>()
+        ClockFormatProvider {
+            timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
+                .usesTwentyFourHourClock(DateFormat.is24HourFormat(context))
+        }
+    }
+    single<TemplatePlaceholderValuesProvider> {
+        val clockFormatProvider = get<ClockFormatProvider>()
         TemplatePlaceholderValuesProvider {
-            templatePlaceholderValuesNow(
-                usesTwentyFourHourClock = timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
-                    .usesTwentyFourHourClock(DateFormat.is24HourFormat(context))
-            )
+            templatePlaceholderValuesNow(usesTwentyFourHourClock = clockFormatProvider.usesTwentyFourHourClock())
         }
     }
     single<com.emberr.domain.backup.manual.EmberrBackupFileReader> {
@@ -163,7 +168,7 @@ val androidModule = module {
 
     single { com.emberr.presentation.widget.WidgetNoteSource(noteDao = get(), spaceDao = get()) }
 
-    single { com.emberr.presentation.widget.WidgetClockFormat(context = androidContext(), settingsManager = get()) }
+    single { com.emberr.presentation.widget.WidgetClockFormat(clockFormatProvider = get()) }
 
     single { com.emberr.presentation.widget.WidgetFirstDayOfWeek(settingsManager = get()) }
 

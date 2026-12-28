@@ -22,6 +22,8 @@ import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.fittedTo
+import com.emberr.domain.model.reminderMinutesKeptAfterAllDayChange
+import com.emberr.domain.model.toReminderMinutesColumn
 import com.emberr.domain.people.BIRTHDAYS_CATEGORY_ID
 import com.emberr.domain.people.BirthdayReminderSettingsRepository
 import com.emberr.domain.people.PeopleRepository
@@ -66,6 +68,7 @@ import org.jetbrains.compose.resources.getString
 import emberr.shared.generated.resources.notifications_daily_title
 import emberr.shared.generated.resources.calendar_birthdays
 
+/** Everything the calendar saves for an event or to-do after an edit, move or resize. */
 data class CalendarItemChanges(
     val dateString: String,
     val timestamp: Long,
@@ -77,6 +80,7 @@ data class CalendarItemChanges(
     val location: String?,
     val locationCoordinates: PlaceCoordinates?,
     val allDay: AllDaySpan?,
+    val reminderMinutesBefore: List<Int>?,
     val personNoteIds: List<String>,
     val recurrenceRule: RecurrenceRule?
 ) {
@@ -411,6 +415,7 @@ class CalendarViewModel(
         calendarEventRepository.updateEvent(eventEntityFrom(savedEvent.eventId, seriesChanges).copy(createdAt = savedEvent.createdAt))
     }
 
+    /** The event row for these changes. */
     private fun eventEntityFrom(eventId: String, changes: CalendarItemChanges): CalendarEventEntity {
         val startDate = LocalDate.parse(changes.dateString)
         return CalendarEventEntity(
@@ -422,6 +427,7 @@ class CalendarViewModel(
             isAllDay = changes.allDay != null,
             allDayLengthInDays = changes.allDay?.lengthInDays ?: 1,
             isAllDayReminderOn = changes.allDay?.isReminderOn ?: true,
+            reminderMinutesBefore = changes.reminderMinutesBefore.toReminderMinutesColumn(),
             categoryId = changes.categoryId,
             location = changes.location,
             locationLatitude = changes.locationCoordinates?.latitude,
@@ -609,6 +615,7 @@ class CalendarViewModel(
     }
 }
 
+/** These changes as the to-do store takes them. */
 private fun CalendarItemChanges.toTaskDetails(): TaskDetails =
     TaskDetails(
         text = title,
@@ -620,9 +627,11 @@ private fun CalendarItemChanges.toTaskDetails(): TaskDetails =
         location = location,
         locationCoordinates = locationCoordinates,
         allDay = allDay,
+        reminderMinutesBefore = reminderMinutesBefore,
         personNoteIds = personNoteIds
     )
 
+/** This item with a different date, time, length or all-day state and everything else kept. */
 private fun CalendarItem.toChanges(dateString: String, timestamp: Long, durationMinutes: Int, allDay: AllDaySpan?): CalendarItemChanges =
     CalendarItemChanges(
         dateString = dateString,
@@ -635,6 +644,11 @@ private fun CalendarItem.toChanges(dateString: String, timestamp: Long, duration
         location = location,
         locationCoordinates = locationCoordinates,
         allDay = allDay,
+        reminderMinutesBefore = reminderMinutesKeptAfterAllDayChange(
+            savedMinutesBefore = reminderMinutesBefore,
+            wasAllDay = this.allDay != null,
+            isAllDay = allDay != null
+        ),
         personNoteIds = personNoteIds,
         recurrenceRule = recurrenceRule
     )

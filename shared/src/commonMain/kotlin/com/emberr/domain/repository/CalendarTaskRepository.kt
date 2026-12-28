@@ -65,8 +65,12 @@ interface CalendarTaskRepository {
     suspend fun deleteConvertedTaskBlocksWhileSyncLockHeld(tasks: List<CalendarTaskEntity>)
 
     suspend fun applyRemoteTaskOccurrenceChange(occurrenceChange: TaskOccurrenceChangeEntity)
+
+    /** Sets or cancels a to-do's alarm to match what is saved for it. */
+    suspend fun refreshReminder(blockId: String)
 }
 
+/** What the editor saves for a to-do; null reminders mean one at its time, and an empty list means none. */
 data class TaskDetails(
     val text: String,
     val timestamp: Long,
@@ -77,6 +81,7 @@ data class TaskDetails(
     val location: String?,
     val locationCoordinates: PlaceCoordinates?,
     val allDay: AllDaySpan?,
+    val reminderMinutesBefore: List<Int>?,
     val personNoteIds: List<String>
 )
 

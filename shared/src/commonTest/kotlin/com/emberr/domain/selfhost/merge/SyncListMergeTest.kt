@@ -1,3 +1,4 @@
+// Checks how the synced lists of two devices are merged.
 package com.emberr.domain.selfhost.merge
 
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
@@ -44,6 +45,16 @@ class SyncListMergeTest {
         )
 
         assertEquals(listOf("2026-10-20", "2026-10-27"), merged.map { it.occurrenceDate })
+    }
+
+    @Test
+    fun anOlderAppSendingATaskDayBackWithoutItsRemindersDoesNotRemoveThem() {
+        val local = skippedOccurrence("2026-10-20").copy(isCancelled = false, overrideText = "Late standup", overrideReminderMinutesBefore = "10,60")
+        val sentBackByOlderApp = local.copy(overrideReminderMinutesBefore = null)
+        val editedElsewhere = sentBackByOlderApp.copy(overrideText = "Early standup")
+
+        assertEquals(listOf(local), mergeTaskOccurrenceChanges(listOf(local), listOf(sentBackByOlderApp)))
+        assertEquals(listOf(editedElsewhere), mergeTaskOccurrenceChanges(listOf(local), listOf(editedElsewhere)))
     }
 
     @Test

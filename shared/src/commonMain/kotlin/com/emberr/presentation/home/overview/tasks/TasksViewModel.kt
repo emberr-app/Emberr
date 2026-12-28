@@ -24,6 +24,7 @@ import com.emberr.domain.model.idsWithEverythingInside
 import com.emberr.domain.model.idsWithSubtasksInside
 import com.emberr.domain.model.markDeleted
 import com.emberr.domain.model.openSubtasksInside
+import com.emberr.domain.model.reminderMinutesBeforeFromColumn
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.space.ActiveSpaceStore
@@ -32,7 +33,6 @@ import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.reminders.ReminderScheduler
-import com.emberr.domain.reminders.scheduleTaskReminder
 import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import com.emberr.presentation.shared.components.text.loadShownSpaceName
 import com.emberr.presentation.shared.editor.FocusRequest
@@ -58,9 +58,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.overview_tasks_note
 import org.jetbrains.compose.resources.getString
-import emberr.shared.generated.resources.notifications_task_reminder
-import emberr.shared.generated.resources.notifications_daily_note
-import emberr.shared.generated.resources.notifications_unfinished_task
 
 data class BlockLocation(val noteId: String, val isDaily: Boolean)
 
@@ -303,7 +300,12 @@ class TasksViewModel(
         val lastReminderEdit = localReminderEditTimestamps[id] ?: 0L
         val isRecentReminderEdit = (currentTime - lastReminderEdit) < RECENT_LOCAL_EDIT_MILLIS
         if (dbTask.recurrenceFrequency == null && isRecentReminderEdit) return this
-        return copy(reminderTimestamp = dbTask.reminderTimestamp, allDay = dbTask.toAllDaySpan(), recurrenceRule = dbTask.toRecurrenceRule())
+        return copy(
+            reminderTimestamp = dbTask.reminderTimestamp,
+            allDay = dbTask.toAllDaySpan(),
+            reminderMinutesBefore = reminderMinutesBeforeFromColumn(dbTask.reminderMinutesBefore),
+            recurrenceRule = dbTask.toRecurrenceRule()
+        )
     }
 
     /** The to-do as the Tasks list shows it, built from its calendar row. */
@@ -313,6 +315,7 @@ class TasksViewModel(
         isChecked = isChecked,
         reminderTimestamp = reminderTimestamp,
         allDay = toAllDaySpan(),
+        reminderMinutesBefore = reminderMinutesBeforeFromColumn(reminderMinutesBefore),
         recurrenceRule = toRecurrenceRule(),
         priorityName = priority.name,
         isInProgress = isInProgress
@@ -517,123 +520,103 @@ class TasksViewModel(
         return movedBlocks
     }
 
+    /** Shows a to-do's new date at once, saves it in its note and sets its alarm again; puts the old date back if saving fails. */
     fun updateReminder(blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
-        val loc = blockSourceMap[blockId] ?: return
+        val location = blockSourceMap[blockId] ?: return
         localReminderEditTimestamps[blockId] = System.currentTimeMillis()
-        var blockText = ""
-        var previousTimestamp: Long? = null
-        var recurrenceRule: RecurrenceRule? = null
+        val previousBlock = shownCheckbox(blockId)
+        updateShownCheckbox(blockId) { it.withReminderDate(timestamp, allDay) }
 
-        _activeBlocks.update { list ->
-            list.map {
-                if (it.id == blockId && it is CheckboxBlock) {
-                    blockText = it.text
-                    previousTimestamp = it.reminderTimestamp
-                    recurrenceRule = it.recurrenceRule
-                    it.copy(reminderTimestamp = timestamp, allDay = allDay)
-                } else it
-            }
-        }
-        _completedBlocks.update { list ->
-            list.map {
-                if (it.id == blockId && it is CheckboxBlock) {
-                    blockText = it.text
-                    previousTimestamp = it.reminderTimestamp
-                    recurrenceRule = it.recurrenceRule
-                    it.copy(reminderTimestamp = timestamp, allDay = allDay)
-                } else it
-            }
-        }
-
-        val targetDateString = timestamp?.let {
-            Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
-        }
-
+        // Saves the date off the main thread, then sets the alarm from what was saved.
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                var notificationTitle = getString(Res.string.notifications_task_reminder)
-
-                if (loc.isDaily && targetDateString != null && targetDateString != loc.noteId) {
-                    val homeContent = repository.getDailyNote(loc.noteId)
-                    val homeBlock = homeContent?.blocks?.firstOrNull { it.id == blockId } as? CheckboxBlock
-                    val updatedBlock = (homeBlock ?: CheckboxBlock(id = blockId))
-                        .copy(reminderTimestamp = timestamp, allDay = allDay, updatedAt = System.currentTimeMillis())
-
-                    SyncCoordinator.mutex.withLock {
-                        val targetBlocks = repository.getDailyNote(targetDateString)?.blocks ?: emptyList()
-                        val newTargetBlocks = if (targetBlocks.any { it.id == blockId }) {
-                            targetBlocks.map { if (it.id == blockId) updatedBlock else it }
-                        } else {
-                            listOf(updatedBlock) + targetBlocks
-                        }
-                        val targetContent = NoteContent(blocks = newTargetBlocks)
-                        repository.saveDailyNote(targetDateString, targetContent)
-                        repository.getDailyNoteMetadata(targetDateString)?.let { targetMeta ->
-                            repository.indexDailyNote(targetDateString, targetContent, targetMeta)
-                        }
-
-                        if (homeContent != null) {
-                            val homeUpdatedContent = NoteContent(blocks = homeContent.blocks.map { if (it.id == blockId) it.markDeleted() else it })
-                            repository.saveDailyNote(loc.noteId, homeUpdatedContent)
-                            repository.getDailyNoteMetadata(loc.noteId)?.let { homeMeta ->
-                                repository.indexDailyNote(loc.noteId, homeUpdatedContent, homeMeta)
-                            }
-                        }
-                    }
-
-                    blockSourceMap[blockId] = loc.copy(noteId = targetDateString)
-                    _blockLocations.value = blockSourceMap.toMap()
-                    SyncEventBus.emitBlockMoved(blockId, fromDateString = loc.noteId, toDateString = targetDateString)
-                    notificationTitle = repository.getDailyNoteMetadata(targetDateString)?.title?.ifBlank { getString(Res.string.notifications_daily_note) } ?: getString(Res.string.notifications_daily_note)
-                } else if (loc.isDaily) {
-                    var saved = false
-                    SyncCoordinator.mutex.withLock {
-                        val content = repository.getDailyNote(loc.noteId) ?: return@withLock
-                        val updatedBlocks = updateBlockInList(content.blocks, blockId) {
-                            it.copy(reminderTimestamp = timestamp, allDay = allDay)
-                        }
-                        val updatedContent = NoteContent(blocks = updatedBlocks)
-                        repository.saveDailyNote(loc.noteId, updatedContent)
-                        saved = true
-                        repository.getDailyNoteMetadata(loc.noteId)?.let { dailyMeta ->
-                            repository.indexDailyNote(loc.noteId, updatedContent, dailyMeta)
-                        }
-                    }
-                    if (!saved) return@launch
-                    notificationTitle = repository.getDailyNoteMetadata(loc.noteId)?.title?.ifBlank { getString(Res.string.notifications_daily_note) } ?: getString(Res.string.notifications_daily_note)
-                } else {
-                    var savedMeta: NoteMetadataEntity? = null
-                    SyncCoordinator.mutex.withLock {
-                        val meta = repository.getNoteById(loc.noteId) ?: return@withLock
-                        val content = repository.getNoteContent(loc.noteId) ?: return@withLock
-                        val updatedBlocks = updateBlockInList(content.blocks, blockId) {
-                            it.copy(reminderTimestamp = timestamp, allDay = allDay)
-                        }
-                        val updatedMeta = meta.copy(updatedAt = System.currentTimeMillis())
-                        val updatedContent = NoteContent(blocks = updatedBlocks)
-                        repository.saveNote(updatedMeta, updatedContent)
-                        repository.indexNote(updatedMeta, updatedContent)
-                        savedMeta = meta
-                    }
-                    val meta = savedMeta ?: return@launch
-                    notificationTitle = meta.title.ifBlank { getString(Res.string.notifications_task_reminder) }
-                }
-
-                if (timestamp != null) {
-                    reminderScheduler.scheduleTaskReminder(
-                        blockId, notificationTitle, blockText.ifBlank { getString(Res.string.notifications_unfinished_task) }, timestamp, allDay, recurrenceRule
-                    )
-                } else {
-                    reminderScheduler.cancel(blockId)
-                }
+                saveReminderDate(location, blockId, timestamp, allDay)
+                calendarTaskRepository.refreshReminder(blockId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 e.printStackTrace()
-                val revert = previousTimestamp
-                _activeBlocks.update { list -> list.map { if (it.id == blockId && it is CheckboxBlock) it.copy(reminderTimestamp = revert) else it } }
-                _completedBlocks.update { list -> list.map { if (it.id == blockId && it is CheckboxBlock) it.copy(reminderTimestamp = revert) else it } }
+                updateShownCheckbox(blockId) { it.withReminderDateOf(previousBlock) }
             }
+        }
+    }
+
+    /** This to-do with the date and reminders of another copy of it. */
+    private fun CheckboxBlock.withReminderDateOf(otherCopy: CheckboxBlock?): CheckboxBlock =
+        copy(
+            reminderTimestamp = otherCopy?.reminderTimestamp,
+            allDay = otherCopy?.allDay,
+            reminderMinutesBefore = otherCopy?.reminderMinutesBefore
+        )
+
+    /** Saves a to-do's date where it is, or on its new day when a daily to-do gets a date on another day. */
+    private suspend fun saveReminderDate(location: BlockLocation, blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
+        val newDateString = timestamp?.let { millis ->
+            Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+        }
+        if (location.isDaily && newDateString != null && newDateString != location.noteId) {
+            moveDailyTaskToDay(location, blockId, newDateString, timestamp, allDay)
+        } else {
+            SyncCoordinator.mutex.withLock { saveReminderDateInPlace(location, blockId, timestamp, allDay) }
+        }
+    }
+
+    /** Saves a to-do's date in the note or daily page it is already in; does nothing when the note is gone. */
+    private suspend fun saveReminderDateInPlace(location: BlockLocation, blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
+        val content = loadContent(location) ?: return
+        val updatedContent = NoteContent(
+            blocks = updateBlockInList(content.blocks, blockId) { it.withReminderDate(timestamp, allDay) }
+        )
+        if (saveContent(location, updatedContent)) indexContent(location, updatedContent)
+    }
+
+    /** Moves a daily to-do to the page of its new date and deletes it from the page it was on. */
+    private suspend fun moveDailyTaskToDay(
+        location: BlockLocation,
+        blockId: String,
+        newDateString: String,
+        timestamp: Long?,
+        allDay: AllDaySpan?
+    ) {
+        val newLocation = location.copy(noteId = newDateString)
+        val homeContent = repository.getDailyNote(location.noteId)
+        val homeBlock = homeContent?.blocks?.firstOrNull { it.id == blockId } as? CheckboxBlock
+        val updatedBlock = (homeBlock ?: CheckboxBlock(id = blockId))
+            .withReminderDate(timestamp, allDay)
+            .copy(updatedAt = System.currentTimeMillis())
+
+        SyncCoordinator.mutex.withLock {
+            val newDayBlocks = repository.getDailyNote(newDateString)?.blocks.orEmpty()
+            val newDayContent = NoteContent(blocks = withBlockReplacedOrAddedFirst(newDayBlocks, updatedBlock))
+            repository.saveDailyNote(newDateString, newDayContent)
+            indexContent(newLocation, newDayContent)
+
+            if (homeContent != null) {
+                val homeContentWithoutTask = NoteContent(blocks = homeContent.blocks.map { if (it.id == blockId) it.markDeleted() else it })
+                repository.saveDailyNote(location.noteId, homeContentWithoutTask)
+                indexContent(location, homeContentWithoutTask)
+            }
+        }
+
+        blockSourceMap[blockId] = newLocation
+        _blockLocations.value = blockSourceMap.toMap()
+        SyncEventBus.emitBlockMoved(blockId, fromDateString = location.noteId, toDateString = newDateString)
+    }
+
+    /** The blocks with this one in place of its older copy, or at the top when there is none. */
+    private fun withBlockReplacedOrAddedFirst(blocks: List<NoteBlock>, block: CheckboxBlock): List<NoteBlock> {
+        if (blocks.none { it.id == block.id }) return listOf(block) + blocks
+        return blocks.map { if (it.id == block.id) block else it }
+    }
+
+    /** Refreshes the search index of the note or daily page that holds the to-do. */
+    private suspend fun indexContent(location: BlockLocation, content: NoteContent) {
+        if (location.isDaily) {
+            val dailyMeta = repository.getDailyNoteMetadata(location.noteId) ?: return
+            repository.indexDailyNote(location.noteId, content, dailyMeta)
+        } else {
+            val meta = repository.getNoteById(location.noteId) ?: return
+            repository.indexNote(meta, content)
         }
     }
 
