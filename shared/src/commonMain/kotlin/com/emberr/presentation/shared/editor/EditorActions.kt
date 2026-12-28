@@ -29,6 +29,7 @@ data class ImageLinkFetch(val address: String, val hasFailed: Boolean)
 
 private val noImageLinkFetches: StateFlow<Map<String, ImageLinkFetch>> = MutableStateFlow<Map<String, ImageLinkFetch>>(emptyMap()).asStateFlow()
 
+/** Everything a block row can ask its editor to do, from typing to moving blocks. */
 @Stable
 interface EditorActions {
 
@@ -36,6 +37,8 @@ interface EditorActions {
     fun onReplaceSlashQuery(replacement: String)
     fun onClearFocusRequest()
     fun onUpdateText(id: String, text: String)
+    /** Makes the next text change its own undo step instead of part of the typing before it. */
+    fun onStartNewUndoStep() {}
     fun onToggleCheckbox(id: String, checked: Boolean)
     fun onToggleExpand(id: String)
     /** Adds the first line inside an empty Callout 2 box and starts typing on it. */

@@ -526,6 +526,7 @@ fun NoteBlockItem(
                                         inSelectionMode = inSelectionMode,
                                         focusRequester = focusRequester,
                                         onUpdateText = { id, newText -> actions.onUpdateText(id, newText) },
+                                        onStartNewUndoStep = { actions.onStartNewUndoStep() },
                                         onEnterPressed = { id, before, after -> actions.onEnterPressed(id, before, after) },
                                         onShiftEnterPressed = { id, before, after -> actions.onShiftEnterPressed(id, before, after) },
                                         onBackspaceOnEmpty = { id -> actions.onBackspaceOnEmpty(id) },

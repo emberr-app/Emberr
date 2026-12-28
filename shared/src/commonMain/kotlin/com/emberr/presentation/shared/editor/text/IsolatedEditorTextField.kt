@@ -66,6 +66,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.room.entity.NoteMetadataEntity
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.editor.formatting.formatForShortcut
@@ -76,6 +77,9 @@ import com.emberr.presentation.shared.editor.markdown.PastedText
 import com.emberr.presentation.shared.editor.markdown.markdownShortcutAfterTyping
 import com.emberr.presentation.shared.editor.markdown.pastedTextToReadAsMarkdown
 import com.emberr.presentation.shared.editor.markdown.readsAsMarkdown
+import com.emberr.presentation.shared.editor.math.acceptMathHintOnTap
+import com.emberr.presentation.shared.editor.math.handleMathHintKey
+import com.emberr.presentation.shared.editor.math.rememberMathHint
 import com.emberr.presentation.shared.editor.selection.BlockTextPosition
 import com.emberr.presentation.shared.editor.selection.LocalCrossBlockSelection
 import com.emberr.presentation.shared.editor.selection.SelectableTextField
@@ -96,6 +100,7 @@ import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.SelectionRequest
 import com.emberr.presentation.shared.editor.mention.DesktopMentionMenu
 import com.emberr.presentation.shared.editor.mention.rememberMentionMenuSections
+import com.emberr.ui.theme.LocalEnabledPlugins
 import org.jetbrains.compose.resources.stringResource
 
 private val TrailingNoteLinkRegex = """\[([^\]]+)\]\(emberr://note/([^)]+)\)$""".toRegex()
@@ -131,6 +136,7 @@ fun IsolatedEditorTextField(
     inSelectionMode: Boolean,
     focusRequester: FocusRequester,
     onUpdateText: (String, String) -> Unit,
+    onStartNewUndoStep: () -> Unit = {},
     onEnterPressed: (String, String, String) -> Unit,
     onShiftEnterPressed: (String, String, String) -> Unit = onEnterPressed,
     onBackspaceOnEmpty: (String) -> Unit,
@@ -180,7 +186,23 @@ fun IsolatedEditorTextField(
     val crossBlockSelection = LocalCrossBlockSelection.current
     var fieldCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val latestFieldText by rememberUpdatedState(tfv.text)
-    val latestVisualTransformation by rememberUpdatedState(visualTransformation)
+    val isTextSelectedAcrossBlocks by remember(crossBlockSelection) {
+        derivedStateOf { crossBlockSelection?.isActive == true }
+    }
+    val isSmartMathOn = Plugin.SMART_MATH in LocalEnabledPlugins.current
+    var textWithDismissedMath by remember { mutableStateOf<String?>(null) }
+    val isTypingInField = isFieldFocused && tfv.selection.collapsed && !inSelectionMode && !isTextSelectedAcrossBlocks
+    val isMenuOpen = isSlashMenuOpen || mentionQuery != null
+    val isMathDismissed = tfv.text == textWithDismissedMath
+    val mathHint = rememberMathHint(
+        text = tfv.text,
+        cursor = tfv.selection.end,
+        canShow = isSmartMathOn && !isCodeBlock && isTypingInField && !isMenuOpen && !isMathDismissed,
+        blockTransformation = visualTransformation
+    )
+    val latestMathHint by rememberUpdatedState(mathHint)
+    val displayedTransformation = mathHint?.transformation ?: visualTransformation
+    val latestVisualTransformation by rememberUpdatedState(displayedTransformation)
     val selectableTextField = remember {
         object : SelectableTextField {
             private fun offsetMapping() = latestVisualTransformation.filter(AnnotatedString(latestFieldText)).offsetMapping
@@ -277,27 +299,35 @@ fun IsolatedEditorTextField(
         edit()
     }
 
-    fun insertLineBreakAtCursor() {
-        val selectionStart = tfv.selection.min
-        val newText = tfv.text.substring(0, selectionStart) + "\n" + tfv.text.substring(tfv.selection.max)
-        tfv = tfv.copy(text = newText, selection = TextRange(selectionStart + 1), composition = null)
+    /** Changes the text from code instead of the keyboard, puts the cursor at the offset and sends the text to the editor. */
+    fun replaceText(newText: String, cursorOffset: Int) {
+        tfv = tfv.copy(text = newText, selection = TextRange(cursorOffset), composition = null)
         GlobalEditorState.currentSelection = tfv.selection
         lastSentText = newText
         textsSentButNotYetEchoed += newText
         onUpdateText(blockId, newText)
     }
 
+    /** Starts a new line inside the same block, replacing any selected text. */
+    fun insertLineBreakAtCursor() {
+        val selectionStart = tfv.selection.min
+        val newText = tfv.text.substring(0, selectionStart) + "\n" + tfv.text.substring(tfv.selection.max)
+        replaceText(newText, selectionStart + 1)
+    }
+
+    /** Whether moving the cursor one more step this way would leave the block; a wrapped math hint doesn't count as a line. */
     fun isSelectionFocusAtEdge(step: SelectionStep): Boolean {
         val focusOffset = tfv.selection.end
         val layout = localTextLayoutResult ?: return false
-        val displayedFocus = latestVisualTransformation.filter(AnnotatedString(tfv.text)).offsetMapping
-            .originalToTransformed(focusOffset)
-            .coerceIn(0, layout.layoutInput.text.length)
+        val offsetMapping = latestVisualTransformation.filter(AnnotatedString(tfv.text)).offsetMapping
+        val displayedLength = layout.layoutInput.text.length
+        val displayedFocus = offsetMapping.originalToTransformed(focusOffset).coerceIn(0, displayedLength)
+        val displayedTextEnd = offsetMapping.originalToTransformed(tfv.text.length).coerceIn(0, displayedLength)
         return when (step) {
             SelectionStep.CharacterBack -> focusOffset == 0
             SelectionStep.CharacterForward -> focusOffset == tfv.text.length
             SelectionStep.LineUp -> layout.getLineForOffset(displayedFocus) == 0
-            SelectionStep.LineDown -> layout.getLineForOffset(displayedFocus) == layout.lineCount - 1
+            SelectionStep.LineDown -> layout.getLineForOffset(displayedFocus) == layout.getLineForOffset(displayedTextEnd)
         }
     }
     val crossBlockSelectedRange by remember(crossBlockSelection, blockId) {
@@ -307,16 +337,13 @@ fun IsolatedEditorTextField(
         derivedStateOf { tfv.text.isEmpty() && crossBlockSelection?.continuesPastBlock(blockId) == true }
     }
     val emptyLineSelectionWidth = with(LocalDensity.current) { EmptyLineSelectionWidth.toPx() }
-    val displayedCrossBlockSelectedRange = remember(crossBlockSelectedRange, tfv.text, visualTransformation) {
+    val displayedCrossBlockSelectedRange = remember(crossBlockSelectedRange, tfv.text, displayedTransformation) {
         crossBlockSelectedRange?.let { range ->
-            val offsetMapping = visualTransformation.filter(AnnotatedString(tfv.text)).offsetMapping
+            val offsetMapping = displayedTransformation.filter(AnnotatedString(tfv.text)).offsetMapping
             TextRange(offsetMapping.originalToTransformed(range.start), offsetMapping.originalToTransformed(range.end))
         }
     }
     val crossBlockSelectionColor = LocalTextSelectionColors.current.backgroundColor
-    val isTextSelectedAcrossBlocks by remember(crossBlockSelection) {
-        derivedStateOf { crossBlockSelection?.isActive == true }
-    }
     var hidesTextMenuUntilTouched by remember { mutableStateOf(false) }
     LaunchedEffect(isTextSelectedAcrossBlocks) {
         if (isTextSelectedAcrossBlocks) hidesTextMenuUntilTouched = true
@@ -329,29 +356,31 @@ fun IsolatedEditorTextField(
         return true
     }
 
+    /** Deletes the selected text and says whether there was any. */
     fun deleteSelection(): Boolean {
         if (tfv.selection.collapsed) return false
         val selectionStart = tfv.selection.min
-        val newText = tfv.text.removeRange(selectionStart, tfv.selection.max)
-        tfv = tfv.copy(text = newText, selection = TextRange(selectionStart), composition = null)
-        lastSentText = newText
-        textsSentButNotYetEchoed += newText
-        onUpdateText(blockId, newText)
+        replaceText(tfv.text.removeRange(selectionStart, tfv.selection.max), selectionStart)
         return true
     }
 
     fun cutSelectionAsMarkdown(): Boolean = copySelectionAsMarkdown() && deleteSelection()
 
+    /** Puts the text at the cursor as it is, replacing any selected text. */
     fun insertPlainText(pastedText: String) {
         val selectionStart = tfv.selection.min
         val newText = tfv.text.replaceRange(selectionStart, tfv.selection.max, pastedText)
-        val cursor = TextRange(selectionStart + pastedText.length)
-        tfv = tfv.copy(text = newText, selection = cursor, composition = null)
-        GlobalEditorState.currentSelection = cursor
-        lastSentText = newText
-        textsSentButNotYetEchoed += newText
-        onUpdateText(blockId, newText)
+        replaceText(newText, selectionStart + pastedText.length)
     }
+
+    /** Puts the answer in the text as its own undo step, so undo brings the typed math back. */
+    fun acceptMathAnswer() {
+        val answer = mathHint?.answer ?: return
+        onStartNewUndoStep()
+        replaceText(answer.acceptedIn(tfv.text), answer.cursorAfter)
+        onStartNewUndoStep()
+    }
+    val acceptLatestMathAnswer by rememberUpdatedState({ acceptMathAnswer() })
 
     fun pasteFormattedText(): Boolean {
         if (isCodeBlock || isTextSelectedAcrossBlocks) return false
@@ -450,9 +479,10 @@ fun IsolatedEditorTextField(
         }
     }
 
+    // Puts the cursor where the block was tapped, then asks for focus.
     LaunchedEffect(displayedCursorOffsetFromTap) {
         val displayedOffset = displayedCursorOffsetFromTap ?: return@LaunchedEffect
-        val cursorOffset = visualTransformation.filter(AnnotatedString(tfv.text)).offsetMapping.transformedToOriginal(displayedOffset)
+        val cursorOffset = displayedTransformation.filter(AnnotatedString(tfv.text)).offsetMapping.transformedToOriginal(displayedOffset)
         tfv = tfv.copy(selection = TextRange(cursorOffset), composition = null)
         isFocusRequestedByTap = true
         onCursorFromTapPlaced()
@@ -558,7 +588,7 @@ fun IsolatedEditorTextField(
         }
         BasicTextField(
             value = tfv,
-            visualTransformation = visualTransformation,
+            visualTransformation = displayedTransformation,
             onTextLayout = { result ->
                 localTextLayoutResult = result
                 onTextLayout(result)
@@ -628,6 +658,11 @@ fun IsolatedEditorTextField(
                 .showCursorLineInsteadOfOtherLines(cursorRectWhileFocused)
                 .reportsFirstTextLineCenter { localTextLayoutResult }
                 .onGloballyPositioned { fieldCoordinates = it }
+                .acceptMathHintOnTap(
+                    hint = { latestMathHint?.transformation },
+                    textLayout = { localTextLayoutResult },
+                    onAccept = { acceptLatestMathAnswer() }
+                )
                 .then(
                     if (isDesktopPlatform) {
                         Modifier
@@ -742,6 +777,9 @@ fun IsolatedEditorTextField(
                         !event.isShiftPressed &&
                         !event.isCtrlPressed &&
                         !event.isMetaPressed
+                    val usedByMathHint = mathHint != null &&
+                        handleMathHintKey(event, onAccept = { acceptMathAnswer() }, onDismiss = { textWithDismissedMath = tfv.text })
+                    if (usedByMathHint) return@onPreviewKeyEvent true
                     val caretStep = when (event.key) {
                         Key.DirectionUp -> SelectionStep.LineUp
                         Key.DirectionDown -> SelectionStep.LineDown
@@ -882,8 +920,8 @@ fun IsolatedEditorTextField(
         )
 
         if (isDesktopPlatform && mentionQuery != null) {
-            val mentionRect = remember(tfv.text, mentionStartIndex, visualTransformation, localTextLayoutResult) {
-                displayedCharacterRect(tfv.text, mentionStartIndex, visualTransformation, localTextLayoutResult) ?: Rect.Zero
+            val mentionRect = remember(tfv.text, mentionStartIndex, displayedTransformation, localTextLayoutResult) {
+                displayedCharacterRect(tfv.text, mentionStartIndex, displayedTransformation, localTextLayoutResult) ?: Rect.Zero
             }
             DesktopMentionMenu(
                 anchorRect = mentionRect,

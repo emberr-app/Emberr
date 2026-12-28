@@ -121,6 +121,7 @@ import com.emberr.domain.model.VoiceBlock
 import com.emberr.domain.model.WatchlistBlock
 import com.emberr.domain.model.editableTextOrNull
 import com.emberr.domain.model.idsOfBlocksInsideAToggleOrCallout
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
@@ -180,6 +181,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
+import com.emberr.presentation.shared.editor.slash.isDivisionSlash
 import com.emberr.presentation.shared.editor.slash.buildSlashMenuSearchTexts
 import com.emberr.presentation.shared.editor.slash.rememberSlashMenuLabels
 import com.emberr.presentation.shared.editor.slash.rememberCustomProperties
@@ -189,6 +191,7 @@ import com.emberr.presentation.shared.editor.toolbar.HeightWithoutKeyboard
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.toolbar.keepsHeightWhileKeyboardShows
 import com.emberr.ui.theme.LocalAppIsDark
+import com.emberr.ui.theme.LocalEnabledPlugins
 import emberr.shared.generated.resources.editor_tasks_done
 import emberr.shared.generated.resources.editor_tasks_pending
 import emberr.shared.generated.resources.Res
@@ -330,6 +333,7 @@ fun EditorScreen(
 
     val latestActiveBlockId by rememberUpdatedState(activeBlockId)
     val latestSlashQuery by rememberUpdatedState(slashQuery)
+    val latestIsSmartMathOn by rememberUpdatedState(Plugin.SMART_MATH in LocalEnabledPlugins.current)
     val latestMobileMenuState by rememberUpdatedState(mobileMenuState)
     val latestOnMobileMenuStateChange by rememberUpdatedState(onMobileMenuStateChange)
     val latestOnSlashQueryChange by rememberUpdatedState(onSlashQueryChange)
@@ -505,6 +509,8 @@ fun EditorScreen(
                 }
                 latestOnMentionQueryChange(if (mentionActive) textAfterAt else null)
             }
+
+            /** Opens, filters or closes the slash menu to match the text after the block's last slash. */
             private fun refreshSlashMenu(id: String, text: String, textWasDeleted: Boolean) {
                 val lastSlashIndex = text.lastIndexOf('/')
                 val isCalloutTitle = findBlockRecursive(latestBlocks, id) is CalloutBlock
@@ -521,6 +527,7 @@ fun EditorScreen(
                     } else if (textWasDeleted) {
                         isSlashKilled = false
                     }
+                    if (latestIsSmartMathOn && isDivisionSlash(text, lastSlashIndex)) isSlashKilled = true
                 }
 
                 if (opensASlashCommand && !isSlashKilled) {
