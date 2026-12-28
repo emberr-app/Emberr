@@ -2,13 +2,18 @@
 package com.emberr.presentation.shared.components.menus
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -51,7 +56,8 @@ val LocalIsInsideDesktopMenu = staticCompositionLocalOf { false }
 /** How long a desktop menu form waits after the last change before saving, so a typed word is one save instead of one per letter. */
 val EmberrDesktopMenuSaveDelay = 500.milliseconds
 
-/** Shows a desktop dropdown menu with the app's shape, blur and even padding on every side around its rows. */
+/** Shows a desktop dropdown menu with the app's shape, blur, even padding and row hover, even inside a sheet that turns hover effects off. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmberrDesktopMenu(
     expanded: Boolean,
@@ -121,7 +127,9 @@ fun EmberrDesktopMenu(
             LocalMenuAtTapPlacement provides null,
             LocalDesktopSubmenuPlacement provides null,
             LocalDesktopSubmenuCoordinator provides submenuCoordinator,
-            LocalIsInsideDesktopMenu provides true
+            LocalIsInsideDesktopMenu provides true,
+            LocalIndication provides ripple(),
+            LocalRippleConfiguration provides RippleConfiguration()
         ) {
             content()
         }
