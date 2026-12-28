@@ -48,8 +48,8 @@ fun PreviewPictureView(
 ) {
     var boundsInRoot by remember { mutableStateOf<Rect?>(null) }
     val density = LocalDensity.current
-    val width = with(density) { shownPicture.width.sp.toDp() }
-    val height = with(density) { shownPicture.height.sp.toDp() }
+    val width = with(density) { shownPicture.width.sp.toPx().toDp() }
+    val height = with(density) { shownPicture.height.sp.toPx().toDp() }
     AsyncImage(
         model = rememberPictureRequest(shownPicture.pictureFile),
         contentDescription = null,
