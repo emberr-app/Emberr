@@ -146,6 +146,8 @@
     <string name="settings_open_markdown_files_default">Predeterminada</string>
     <string name="settings_open_markdown_files_failed">No se pudo establecer Emberr como aplicación predeterminada</string>
     <string name="settings_section_plugins">Complementos</string>
+    <string name="settings_plugin_smart_math">Cálculo inteligente</string>
+    <string name="settings_plugin_smart_math_footnote">Escribe un cálculo como 20 + 15 y el resultado aparece al lado. Pulsa Tab o toca el resultado para usarlo.</string>
     <string name="settings_plugin_in_progress_todos">Tareas en curso</string>
     <string name="settings_plugin_in_progress_todos_footnote">Mantén presionada la casilla de una tarea o haz clic derecho en ella para marcarla como en curso. Las tareas en curso muestran una casilla medio llena.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Todas las tareas marcadas en curso vuelven a estar sin empezar, en todos tus dispositivos. No se puede deshacer.</string>

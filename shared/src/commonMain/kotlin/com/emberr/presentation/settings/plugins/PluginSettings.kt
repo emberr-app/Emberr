@@ -28,6 +28,8 @@ import emberr.shared.generated.resources.settings_plugin_in_progress_todos_footn
 import emberr.shared.generated.resources.settings_plugin_in_progress_todos_reset_message
 import emberr.shared.generated.resources.settings_plugin_reset
 import emberr.shared.generated.resources.settings_plugin_reset_dialog_title
+import emberr.shared.generated.resources.settings_plugin_smart_math
+import emberr.shared.generated.resources.settings_plugin_smart_math_footnote
 import emberr.shared.generated.resources.settings_plugin_tabs
 import emberr.shared.generated.resources.settings_plugin_tabs_footnote
 import emberr.shared.generated.resources.settings_plugin_width_per_note
@@ -136,6 +138,7 @@ private fun ResetPluginDialog(plugin: Plugin, message: String, onDismiss: () -> 
 /** The plugin's name on its switch. */
 internal val Plugin.titleResource: StringResource
     get() = when (this) {
+        Plugin.SMART_MATH -> Res.string.settings_plugin_smart_math
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos
         Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note
         Plugin.TABS -> Res.string.settings_plugin_tabs
@@ -144,6 +147,7 @@ internal val Plugin.titleResource: StringResource
 /** The text in the plugin's card that says what it does and how to use it. */
 private val Plugin.explanationResource: StringResource
     get() = when (this) {
+        Plugin.SMART_MATH -> Res.string.settings_plugin_smart_math_footnote
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_footnote
         Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note_footnote
         Plugin.TABS -> Res.string.settings_plugin_tabs_footnote
@@ -154,5 +158,5 @@ private val Plugin.resetMessageResource: StringResource?
     get() = when (this) {
         Plugin.IN_PROGRESS_TODOS -> Res.string.settings_plugin_in_progress_todos_reset_message
         Plugin.WIDTH_PER_NOTE -> Res.string.settings_plugin_width_per_note_reset_message
-        Plugin.TABS -> null
+        Plugin.SMART_MATH, Plugin.TABS -> null
     }

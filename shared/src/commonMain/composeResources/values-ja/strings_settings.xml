@@ -145,6 +145,8 @@
     <string name="settings_open_markdown_files_default">デフォルト</string>
     <string name="settings_open_markdown_files_failed">Emberrをデフォルトのアプリに設定できませんでした</string>
     <string name="settings_section_plugins">プラグイン</string>
+    <string name="settings_plugin_smart_math">スマート計算</string>
+    <string name="settings_plugin_smart_math_footnote">20 + 15 のような計算を入力すると、横に答えが表示されます。Tab キーを押すか答えをタップすると入力されます。</string>
     <string name="settings_plugin_in_progress_todos">進行中のタスク</string>
     <string name="settings_plugin_in_progress_todos_footnote">タスクのチェックボックスを長押しまたは右クリックすると、進行中にできます。進行中のタスクは半分塗りつぶされたボックスで表示されます。</string>
     <string name="settings_plugin_in_progress_todos_reset_message">進行中にしたタスクはすべて、すべてのデバイスで未着手に戻ります。この操作は元に戻せません。</string>

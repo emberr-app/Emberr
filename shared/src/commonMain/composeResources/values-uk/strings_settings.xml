@@ -148,6 +148,8 @@
     <string name="settings_open_markdown_files_default">За замовчуванням</string>
     <string name="settings_open_markdown_files_failed">Не вдалося зробити Emberr програмою за замовчуванням</string>
     <string name="settings_section_plugins">Плагіни</string>
+    <string name="settings_plugin_smart_math">Розумні обчислення</string>
+    <string name="settings_plugin_smart_math_footnote">Введіть приклад, як-от 20 + 15, і поруч з'явиться відповідь. Натисніть Tab або торкніться відповіді, щоб вставити її.</string>
     <string name="settings_plugin_in_progress_todos">Завдання в роботі</string>
     <string name="settings_plugin_in_progress_todos_footnote">Утримуйте прапорець завдання або клацніть його правою кнопкою, щоб позначити завдання як у роботі. Завдання в роботі мають наполовину заповнений прапорець.</string>
     <string name="settings_plugin_in_progress_todos_reset_message">Усі завдання, позначені як у роботі, знову стануть не розпочатими на всіх ваших пристроях. Це не можна скасувати.</string>
