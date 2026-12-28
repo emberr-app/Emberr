@@ -19,6 +19,7 @@ import com.emberr.presentation.shared.editor.move.BlockMoveDirection
 import com.emberr.presentation.shared.editor.selection.CrossBlockTextRange
 import kotlinx.datetime.LocalDate
 
+/** Sends each action to the editor view model; screens add what only they can do, such as picking files. */
 abstract class ViewModelEditorActions(
     private val editorViewModel: BaseEditorViewModel,
     private val pickImage: (onPathSelected: (String) -> Unit) -> Unit,
@@ -33,6 +34,8 @@ abstract class ViewModelEditorActions(
     override fun onReplaceSlashQuery(replacement: String) = editorViewModel.replaceActiveSlashQuery(replacement)
     override fun onClearFocusRequest() = editorViewModel.clearFocusRequest()
     override fun onUpdateText(id: String, text: String) = editorViewModel.updateBlockText(id, text)
+    /** Keeps the next text change apart from the typing before it when undoing. */
+    override fun onStartNewUndoStep() = editorViewModel.startNewUndoStep()
     override fun onToggleCheckbox(id: String, checked: Boolean) = editorViewModel.toggleCheckbox(id, checked)
     override fun countOpenSubtasks(id: String): Int = editorViewModel.countOpenSubtasks(id)
     override fun onCheckTaskWithSubtasks(id: String) = editorViewModel.checkTaskWithSubtasks(id)

@@ -764,6 +764,9 @@ abstract class BaseEditorViewModel(
 
     private fun sealHistoryCoalescing() { historyCoalescingSealed = true }
 
+    /** Makes the next text change its own undo step instead of part of the typing before it. */
+    fun startNewUndoStep() = sealHistoryCoalescing()
+
     private fun updateHistoryFlags() {
         _canUndo.value = undoStack.isNotEmpty()
         _canRedo.value = redoStack.isNotEmpty()
