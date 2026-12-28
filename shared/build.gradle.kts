@@ -393,18 +393,19 @@ compose.desktop {
 // RPM and DEB work but aren't released. They call jpackage by hand because Compose's own
 // tasks replace the custom .desktop and .spec files in packaging/linux/jpackage. Add
 // --license-file before ever shipping them.
-val addStartupClassCacheToAppImage = tasks.register<Exec>("addStartupClassCacheToAppImage") {
+//
+// The startup class cache goes into the runtime folder, because both the app folder and the
+// Windows installer are made from it. The installer doesn't use the app folder.
+val addStartupClassCacheToRuntime = tasks.register<Exec>("addStartupClassCacheToRuntime") {
     group = "desktop packaging"
     description = "Dumps the shared class archive jlink leaves out, so launches skip reloading every JDK class."
-    dependsOn("createDistributable")
+    dependsOn("createRuntimeImage")
 
-    val bundledRuntimeFolderName = if (isBuildingOnWindows) "runtime" else "lib/runtime"
     val launcherFileName = if (isBuildingOnWindows) "java.exe" else "java"
-    val appImageDirectory = layout.buildDirectory.dir("compose/binaries/main/app/$applicationName")
+    val runtimeDirectory = layout.buildDirectory.dir("compose/tmp/main/runtime")
     val fullJdkLauncherFile = desktopRuntimeJdk.get().metadata.installationPath
         .file("bin/$launcherFileName").asFile
-    val borrowedLauncherFile = appImageDirectory.get().asFile
-        .resolve("$bundledRuntimeFolderName/bin/$launcherFileName")
+    val borrowedLauncherFile = runtimeDirectory.get().asFile.resolve("bin/$launcherFileName")
 
     outputs.upToDateWhen { false }
 
@@ -425,10 +426,17 @@ val addStartupClassCacheToAppImage = tasks.register<Exec>("addStartupClassCacheT
     }
 }
 
-val windowsPackagingTaskNames = setOf("packageExe", "packageReleaseExe", "packageMsi", "packageReleaseMsi")
+val tasksThatBundleTheRuntime = setOf(
+    "createDistributable",
+    "createReleaseDistributable",
+    "packageExe",
+    "packageReleaseExe",
+    "packageMsi",
+    "packageReleaseMsi"
+)
 
-tasks.matching { it.name in windowsPackagingTaskNames }.configureEach {
-    dependsOn(addStartupClassCacheToAppImage)
+tasks.matching { it.name in tasksThatBundleTheRuntime }.configureEach {
+    dependsOn(addStartupClassCacheToRuntime)
 }
 
 val prepareLinuxPackagingResources = tasks.register<Sync>("prepareLinuxPackagingResources") {
@@ -444,7 +452,7 @@ val prepareLinuxPackagingResources = tasks.register<Sync>("prepareLinuxPackaging
 tasks.register<Exec>("packageRpmWithDesktopEntry") {
     group = "linux packaging"
     description = "Builds the RPM with a desktop entry the desktop shell can match to the app window."
-    dependsOn("createDistributable", prepareLinuxPackagingResources, addStartupClassCacheToAppImage)
+    dependsOn("createDistributable", prepareLinuxPackagingResources)
 
     val appImageDir = layout.buildDirectory.dir("compose/binaries/main/app/$applicationName")
     val rpmOutputDir = layout.buildDirectory.dir("compose/binaries/main/rpm")
@@ -497,7 +505,7 @@ tasks.register<Exec>("packageRpmWithDesktopEntry") {
 tasks.register<Exec>("packageDebWithDesktopEntry") {
     group = "linux packaging"
     description = "Builds the DEB with a desktop entry, an explicit dependency list and Debian metadata."
-    dependsOn("createDistributable", prepareLinuxPackagingResources, addStartupClassCacheToAppImage)
+    dependsOn("createDistributable", prepareLinuxPackagingResources)
 
     val appImageDir = layout.buildDirectory.dir("compose/binaries/main/app/$applicationName")
     val debOutputDir = layout.buildDirectory.dir("compose/binaries/main/deb")
@@ -551,7 +559,7 @@ tasks.register<Exec>("packageDebWithDesktopEntry") {
 tasks.register<Tar>("packageTarball") {
     group = "linux packaging"
     description = "Builds the user installable tarball with install.sh and uninstall.sh."
-    dependsOn("createDistributable", addStartupClassCacheToAppImage)
+    dependsOn("createDistributable")
 
     val appImageDir = layout.buildDirectory.dir("compose/binaries/main/app/$applicationName")
 
@@ -592,7 +600,7 @@ tasks.register<Tar>("packageTarball") {
 val prepareAppDir = tasks.register<Sync>("prepareAppDir") {
     group = "linux packaging"
     description = "Lays out the AppDir that appimagetool turns into a single AppImage file."
-    dependsOn("createDistributable", addStartupClassCacheToAppImage)
+    dependsOn("createDistributable")
 
     val composeAppImageDir = layout.buildDirectory.dir("compose/binaries/main/app/$applicationName")
     val iconThemeDirectory = "usr/share/icons/hicolor/${installedIconSize}x${installedIconSize}/apps"
