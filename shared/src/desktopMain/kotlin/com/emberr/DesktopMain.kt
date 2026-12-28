@@ -492,6 +492,7 @@ private fun runEmberrDesktopApp(
                 isEnabled = useCustomWindowFrame,
                 windowTitle = "Emberr",
                 autoHideTitleBar = autoHideTitleBar,
+                hasTopRowAtStart = mainSettingsManager.isOnboardingCompleted(),
                 onCloseRequest = { isMainWindowOpen = false }
             ) {
                 CompositionLocalProvider(LocalOpenTextFiles provides openTextFiles) {

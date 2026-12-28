@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isPrimaryPressed
-import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -83,8 +82,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.visuals.EmberrWindowShadow
@@ -93,13 +90,11 @@ import com.emberr.ui.theme.PaperTextureBox
 
 private val CloseHoverColor = Color(0xFFE04B4B)
 private val TitleBarRevealBand = 22.dp
+internal val WindowButtonSpacing = 4.dp
 
 /** The strip at the window's top edge that always shows the title bar; it is as high as the free space above the tabs. */
 private val TopEdgeRevealBand = 8.dp
 private const val TitleBarRevealMillis = 150
-private const val DoubleTapTimeoutMillis = 500L
-private val DoubleTapSlop = 16.dp
-private val DragThreshold = 4.dp
 private val TitleBarEnterTransition = slideInVertically(tween(TitleBarRevealMillis)) { -it } +
     fadeIn(tween(TitleBarRevealMillis))
 private val TitleBarExitTransition = slideOutVertically(tween(TitleBarRevealMillis)) { -it } +
@@ -122,7 +117,7 @@ private val WindowFrameSize.titleBarHeight: Dp
 private val WindowFrameSize.resizeBand: Dp
     get() = if (this == WindowFrameSize.Compact) 10.dp else 16.dp
 
-private val WindowFrameSize.windowButtonSize: Dp
+internal val WindowFrameSize.windowButtonSize: Dp
     get() = if (this == WindowFrameSize.Compact) 22.dp else 26.dp
 
 /** Whether the hiding title bar shows: it comes from the top of the window, and stays until the mouse is below it. */
@@ -141,7 +136,7 @@ private fun shouldShowTitleBar(
     return pointerY <= bandToReach
 }
 
-/** Draws the custom frame around a window's content, or only the content when the system draws the frame. */
+/** Draws the custom frame around a window's content, or only the content when the system draws the frame; hasTopRowAtStart leaves out the title bar for content that shows WindowButtonsOverTopRow. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun WindowScope.EmberrWindowFrame(
@@ -150,6 +145,7 @@ fun WindowScope.EmberrWindowFrame(
     windowTitle: String,
     frameSize: WindowFrameSize = WindowFrameSize.Regular,
     autoHideTitleBar: Boolean = true,
+    hasTopRowAtStart: Boolean = false,
     onCloseRequest: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -193,6 +189,7 @@ fun WindowScope.EmberrWindowFrame(
     var frameSizeInPixels by remember { mutableStateOf(IntSize.Zero) }
     var hoveredResizeEdge by remember { mutableStateOf<WindowResizeEdge?>(null) }
     var isTitleBarVisible by remember { mutableStateOf(false) }
+    var isTopRowTheTitleBar by remember { mutableStateOf(hasTopRowAtStart) }
     val resizeBandPx = with(LocalDensity.current) { frameSize.resizeBand.toPx() }
 
     // Forgets the hovered edge when the window can't be resized.
@@ -243,24 +240,45 @@ fun WindowScope.EmberrWindowFrame(
                 color = MaterialTheme.colorScheme.background,
                 shadowElevation = EmberrShadowElevation.None
             ) {
+                val minimize: () -> Unit = { windowState.isMinimized = true }
+                val toggleMaximize: () -> Unit = {
+                    windowState.placement =
+                        if (isMaximized) WindowPlacement.Floating else WindowPlacement.Maximized
+                }
                 val titleBar: @Composable () -> Unit = {
                     EmberrTitleBar(
                         windowTitle = windowTitle,
                         frameSize = frameSize,
                         isMaximized = isMaximized,
-                        onMinimize = { windowState.isMinimized = true },
-                        onToggleMaximize = {
-                            windowState.placement =
-                                if (isMaximized) WindowPlacement.Floating else WindowPlacement.Maximized
-                        },
+                        onMinimize = minimize,
+                        onToggleMaximize = toggleMaximize,
                         onClose = onCloseRequest
                     )
                 }
 
                 if (!autoHideTitleBar) {
+                    val topRowWindowButtons = remember(isMaximized, onCloseRequest) {
+                        TopRowWindowButtons(
+                            buttonLayout = DesktopWindowButtonLayout.current,
+                            isMaximized = isMaximized,
+                            onMinimize = minimize,
+                            onToggleMaximize = toggleMaximize,
+                            onClose = onCloseRequest,
+                            removeTitleBar = { isTopRowTheTitleBar = true }
+                        )
+                    }
+                    val topRowGestures = if (isTopRowTheTitleBar) {
+                        Modifier.actsAsTitleBar(window = window, stripHeight = WindowTopRowHeight, onToggleMaximize = toggleMaximize)
+                    } else {
+                        Modifier
+                    }
                     Column(modifier = Modifier.fillMaxSize()) {
-                        titleBar()
-                        Box(modifier = Modifier.fillMaxSize()) { content() }
+                        if (!isTopRowTheTitleBar) titleBar()
+                        Box(modifier = Modifier.fillMaxSize().then(topRowGestures)) {
+                            CompositionLocalProvider(LocalTopRowWindowButtons provides topRowWindowButtons) {
+                                content()
+                            }
+                        }
                     }
                     return@Surface
                 }
@@ -375,7 +393,7 @@ private fun TitleBarAboveDialog(
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
+/** The title bar with the window's name between its buttons. */
 @Composable
 private fun WindowScope.EmberrTitleBar(
     windowTitle: String,
@@ -385,65 +403,11 @@ private fun WindowScope.EmberrTitleBar(
     onToggleMaximize: () -> Unit,
     onClose: () -> Unit
 ) {
-    var previousTapTimeMillis by remember { mutableStateOf(0L) }
-    var previousTapPosition by remember { mutableStateOf(Offset.Zero) }
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(frameSize.titleBarHeight)
-            .onPointerEvent(PointerEventType.Press) { event ->
-                if (!event.buttons.isSecondaryPressed) return@onPointerEvent
-                val mouseEvent = event.awtEventOrNull ?: return@onPointerEvent
-                NativeWindowActions.showWindowMenu(
-                    window = window,
-                    screenX = mouseEvent.xOnScreen,
-                    screenY = mouseEvent.yOnScreen
-                )
-            }
-            .pointerInput(window) {
-                val doubleTapSlopPx = DoubleTapSlop.toPx()
-                val dragThresholdPx = DragThreshold.toPx()
-
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = true)
-                    val downMouseEvent = currentEvent.awtEventOrNull
-
-                    val tapTimeMillis = downMouseEvent?.`when` ?: 0L
-                    val isDoubleTap =
-                        tapTimeMillis - previousTapTimeMillis <= DoubleTapTimeoutMillis &&
-                            (down.position - previousTapPosition).getDistance() <= doubleTapSlopPx
-
-                    if (isDoubleTap) {
-                        previousTapTimeMillis = 0L
-                        onToggleMaximize()
-                        return@awaitEachGesture
-                    }
-
-                    previousTapTimeMillis = tapTimeMillis
-                    previousTapPosition = down.position
-
-                    while (true) {
-                        val dragEvent = awaitPointerEvent()
-                        val dragChange = dragEvent.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!dragChange.pressed) break
-                        if ((dragChange.position - down.position).getDistance() <= dragThresholdPx) {
-                            continue
-                        }
-
-                        val dragMouseEvent = dragEvent.awtEventOrNull
-                        if (dragMouseEvent != null) {
-                            previousTapTimeMillis = 0L
-                            NativeWindowActions.beginMove(
-                                window = window,
-                                screenX = dragMouseEvent.xOnScreen,
-                                screenY = dragMouseEvent.yOnScreen
-                            )
-                        }
-                        break
-                    }
-                }
-            }
+            .actsAsTitleBar(window = window, stripHeight = frameSize.titleBarHeight, onToggleMaximize = onToggleMaximize)
     ) {
         val buttonLayout = remember { DesktopWindowButtonLayout.current }
 
@@ -633,8 +597,9 @@ private fun cursorForResizeEdge(edge: WindowResizeEdge?): PointerIcon {
     return PointerIcon(Cursor(cursorType))
 }
 
+/** The minimize, maximize and close buttons that belong on one side of the window, in the system's order. */
 @Composable
-private fun WindowButtonGroup(
+internal fun WindowButtonGroup(
     buttons: List<WindowButtonKind>,
     frameSize: WindowFrameSize,
     isMaximized: Boolean,
@@ -644,7 +609,7 @@ private fun WindowButtonGroup(
 ) {
     if (buttons.isEmpty()) return
 
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(WindowButtonSpacing)) {
         buttons.forEach { button ->
             when (button) {
                 WindowButtonKind.Minimize ->
