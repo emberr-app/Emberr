@@ -83,6 +83,7 @@ import com.emberr.domain.model.TableBlock
 import com.emberr.domain.model.TableCellContentType
 import com.emberr.domain.model.TableCellStyle
 import com.emberr.domain.model.TextAlignment
+import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.table.DeviceTableLayoutStore
 import com.emberr.domain.table.effectiveColumnIds
 import com.emberr.domain.table.effectiveRowIds
@@ -136,11 +137,15 @@ import com.emberr.presentation.shared.editor.links.linkHover
 import com.emberr.presentation.shared.editor.links.openLinksOnPress
 import com.emberr.presentation.shared.editor.links.rememberLinkHoverState
 import com.emberr.presentation.shared.editor.links.rememberWebLinkActions
+import com.emberr.presentation.shared.editor.math.acceptMathHintOnTap
+import com.emberr.presentation.shared.editor.math.handleMathHintKey
+import com.emberr.presentation.shared.editor.math.rememberMathHint
 import com.emberr.presentation.shared.editor.text.ScrollOnlyWhenHiddenBringIntoViewSpec
 import com.emberr.presentation.shared.editor.text.TapToCursorPosition
 import com.emberr.ui.theme.HighlightColor
 import com.emberr.ui.theme.LocalAppIsDark
 import com.emberr.ui.theme.LocalAutomaticLinksEnabled
+import com.emberr.ui.theme.LocalEnabledPlugins
 import com.emberr.ui.theme.tableGridLineColor
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.arrow_down
@@ -857,6 +862,7 @@ private fun TableMenuPopupContent(title: String, content: @Composable () -> Unit
     }
 }
 
+/** One cell: its styled text field, links, math answers and the gestures that open its menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TableGridCell(
@@ -890,6 +896,30 @@ private fun TableGridCell(
     val textMeasurer = rememberTextMeasurer()
     var isFocusRequestedByTap by remember { mutableStateOf(false) }
 
+    val isSmartMathOn = Plugin.SMART_MATH in LocalEnabledPlugins.current
+    var textWithDismissedMath by remember { mutableStateOf<String?>(null) }
+    val isTypingInCell = isFocused && editorValue.selection.collapsed && !inSelectionMode
+    val isMathDismissed = editorValue.text == textWithDismissedMath
+    val mathHint = rememberMathHint(
+        text = editorValue.text,
+        cursor = editorValue.selection.end,
+        canShow = isSmartMathOn && !style.isCode && isTypingInCell && !isMathDismissed,
+        blockTransformation = webLinkTransformation
+    )
+    val latestMathHint by rememberUpdatedState(mathHint)
+
+    /** Puts the answer in the cell and saves it. */
+    fun acceptMathAnswer() {
+        val answer = mathHint?.answer ?: return
+        val newText = answer.acceptedIn(editorValue.text)
+        editorValue = editorValue.copy(text = newText, selection = TextRange(answer.cursorAfter), composition = null)
+        GlobalEditorState.currentSelection = editorValue.selection
+        textsSentButNotYetEchoed += newText
+        onValueChange(newText)
+    }
+    val acceptLatestMathAnswer by rememberUpdatedState({ acceptMathAnswer() })
+
+    // Focuses the cell and opens the keyboard after a tap.
     LaunchedEffect(isFocusRequestedByTap) {
         if (!isFocusRequestedByTap) return@LaunchedEffect
         runCatching { focusRequester.requestFocus() }
@@ -897,6 +927,7 @@ private fun TableGridCell(
         isFocusRequestedByTap = false
     }
 
+    // Shows text that changed outside this cell, such as by undo or sync, without undoing what is being typed.
     LaunchedEffect(value) {
         if (editorValue.text == value) {
             textsSentButNotYetEchoed.clear()
@@ -1003,13 +1034,18 @@ private fun TableGridCell(
                 }
             },
             enabled = !inSelectionMode,
-            visualTransformation = webLinkTransformation,
+            visualTransformation = mathHint?.transformation ?: webLinkTransformation,
             onTextLayout = { textLayoutResult = it },
             textStyle = textStyle,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
             modifier = Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { tapToCursor.textAreaCoordinates = it }
+                .acceptMathHintOnTap(
+                    hint = { latestMathHint?.transformation },
+                    textLayout = { textLayoutResult },
+                    onAccept = { acceptLatestMathAnswer() }
+                )
                 .linkHover(linkHoverState) { textLayoutResult }
                 .openLinksOnPress(
                     onOpenWebLink = { webLinkActions.openLink(it) },
@@ -1020,6 +1056,10 @@ private fun TableGridCell(
                 )
                 .focusRequester(focusRequester)
                 .onPreviewKeyEvent { event ->
+                    val usedByMathHint = mathHint != null &&
+                        handleMathHintKey(event, onAccept = { acceptMathAnswer() }, onDismiss = { textWithDismissedMath = editorValue.text })
+                    if (usedByMathHint) return@onPreviewKeyEvent true
+
                     val format = formatForShortcut(event) ?: return@onPreviewKeyEvent false
                     if (!editorValue.selection.collapsed) onFormatSelectedText(format)
                     true
@@ -1040,10 +1080,7 @@ private fun TableGridCell(
 
         LinkContextMenu(linkHoverState)
 
-        // Raw touches only reach the BasicTextField once it's already focused - while unfocused,
-        // this overlay claims the tap so the field's own long-press-to-select gesture (which would
-        // otherwise fire alongside the gesture above and pop the system copy/paste/autofill toolbar)
-        // never gets a chance to start.
+        // Takes the first tap on an unfocused cell, so the field's own long-press menu doesn't open with the cell's.
         if (!isFocused && !inSelectionMode && !isDesktopPlatform) {
             Box(
                 modifier = Modifier
