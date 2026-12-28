@@ -39,6 +39,8 @@ import com.emberr.presentation.shared.components.layout.EmberrVerticalScrollbar
 import com.emberr.presentation.shared.components.visuals.flippedHorizontally
 import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.presentation.daily.CollapsedWeekStrip
+import com.emberr.presentation.desktop.window.LocalTopRowWindowButtons
+import com.emberr.presentation.desktop.window.WindowTopRowHeight
 import com.emberr.presentation.home.DesktopSortMenu
 import com.emberr.presentation.home.DropInsertPosition
 import com.emberr.presentation.home.HomeViewModel
@@ -117,6 +119,7 @@ import com.emberr.presentation.space.SpaceViewModel
 import java.util.UUID
 
 internal val SIDEBAR_BUTTON_ICON_SIZE = 20.dp
+private val SIDEBAR_TOP_PADDING = 16.dp
 private val SIDEBAR_HORIZONTAL_PADDING = 5.dp
 
 /** The sidebar state that outlives a recomposition: scroll position, open sections and menus, the selection anchor, and the row order held while a name menu is open. */
@@ -345,8 +348,11 @@ internal fun DesktopSidebarPanel(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = SIDEBAR_HORIZONTAL_PADDING)) {
 
+            val hasWindowButtonsAbove = (LocalTopRowWindowButtons.current?.leadingWidth ?: 0.dp) > 0.dp
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, top = if (hasWindowButtonsAbove) WindowTopRowHeight else SIDEBAR_TOP_PADDING),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val sidebarIcon = painterResource(Res.drawable.sidebar)

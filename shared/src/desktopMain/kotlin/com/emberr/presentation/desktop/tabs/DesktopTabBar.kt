@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.desktop.DesktopNavigationState
 import com.emberr.presentation.desktop.SIDEBAR_BUTTON_ICON_SIZE
+import com.emberr.presentation.desktop.window.LocalTopRowWindowButtons
+import com.emberr.presentation.desktop.window.WindowTopRowHeight
 import com.emberr.presentation.desktop.window.showTitleBarOnlyFromTopEdge
 import com.emberr.presentation.shared.components.buttons.PlainIconButton
 import com.emberr.presentation.shared.components.layout.TopHeaderBarButtonSize
@@ -46,10 +48,8 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val TAB_BAR_HEIGHT = 44.dp
-
-/** Empty space always left after the tabs, where the title bar comes down without reaching the very top edge. */
-private val TITLE_BAR_REVEAL_GAP = 56.dp
+/** Empty space always left after the tabs, to bring down the hiding title bar or to drag the window. */
+private val FREE_SPACE_AFTER_TABS = 56.dp
 
 /** Keeps the sidebar button clear of the window edge that opens the peeking sidebar. */
 private val SIDEBAR_BUTTON_START_GAP = 16.dp
@@ -65,7 +65,7 @@ private val DRAG_SCROLL_DISTANCE_PER_SECOND = 500.dp
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
 
-/** Shows the open tabs, after a button for the hidden sidebar; over them, only the top edge of the window brings down the title bar. */
+/** Shows the open tabs, after a button for the hidden sidebar, with room for the window buttons when they sit in this row; over the tabs, only the top edge of the window brings down the title bar. */
 @Composable
 internal fun DesktopTabBar(
     navigation: DesktopNavigationState,
@@ -75,11 +75,17 @@ internal fun DesktopTabBar(
     onShowSidebar: () -> Unit,
     dragState: DesktopTabDragState
 ) {
+    val windowButtons = LocalTopRowWindowButtons.current
+    val leadingButtonsWidth = windowButtons?.leadingWidth ?: 0.dp
+    val trailingButtonsWidth = windowButtons?.trailingWidth ?: 0.dp
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .height(TAB_BAR_HEIGHT)
-            .padding(end = TITLE_BAR_REVEAL_GAP)
+            .height(WindowTopRowHeight)
+            .padding(
+                start = if (isSidebarVisible) 0.dp else leadingButtonsWidth,
+                end = FREE_SPACE_AFTER_TABS + trailingButtonsWidth
+            )
     ) {
         val sidebarButtonSpace = if (isSidebarVisible) 0.dp else SIDEBAR_BUTTON_START_GAP + TopHeaderBarButtonSize
         val tabWidths = tabWidthsFor(

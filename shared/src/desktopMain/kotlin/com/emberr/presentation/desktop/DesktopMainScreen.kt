@@ -35,6 +35,7 @@ import com.emberr.presentation.desktop.tabs.DesktopTabBar
 import com.emberr.presentation.desktop.tabs.DesktopTabDragChip
 import com.emberr.presentation.desktop.tabs.DesktopTabDragState
 import com.emberr.presentation.desktop.tabs.ConnectTextFilesToTabs
+import com.emberr.presentation.desktop.window.WindowButtonsOverTopRow
 import com.emberr.presentation.desktop.tabs.DesktopTabShortcutBus
 import com.emberr.presentation.desktop.tabs.loadShowableTabs
 import com.emberr.presentation.markdownfile.page.LocalOpenTextFiles
@@ -472,6 +473,7 @@ fun DesktopMainScreen(
                     onExportMarkdownVault = onExportMarkdownVault
                 )
                 UploadQuestionDialog()
+                WindowButtonsOverTopRow()
                 windowOverlayHost.DrawOverlays()
 
                 val noteTitleNames = rememberNoteTitleNames()
