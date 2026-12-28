@@ -213,6 +213,7 @@ kotlin {
                 implementation(libs.ktor.server.auth)
                 implementation(libs.jmdns)
                 implementation(libs.jna.platform)
+                implementation(libs.jbr.api)
                 implementation(libs.zxing.core)
                 implementation(libs.java.keyring)
                 implementation(libs.pdfbox)

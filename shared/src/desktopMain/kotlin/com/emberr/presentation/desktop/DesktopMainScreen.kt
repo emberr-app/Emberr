@@ -473,8 +473,8 @@ fun DesktopMainScreen(
                     onExportMarkdownVault = onExportMarkdownVault
                 )
                 UploadQuestionDialog()
-                WindowButtonsOverTopRow()
                 windowOverlayHost.DrawOverlays()
+                WindowButtonsOverTopRow()
 
                 val noteTitleNames = rememberNoteTitleNames()
                 val noteDragLabel = stringResource(Res.string.home_note)

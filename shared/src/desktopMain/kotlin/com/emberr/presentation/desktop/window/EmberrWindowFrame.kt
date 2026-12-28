@@ -1,10 +1,6 @@
 // The custom window frame: rounded corners, shadow, resize edges and a title bar that can hide itself.
 package com.emberr.presentation.desktop.window
 
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -40,10 +35,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -64,8 +57,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -81,16 +72,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import com.emberr.presentation.shared.components.layout.LocalWindowButtonsHeight
 import com.emberr.presentation.shared.components.visuals.EmberrShadowElevation
 import com.emberr.presentation.shared.components.visuals.EmberrWindowShadow
 import com.emberr.presentation.shared.components.sheets.LocalDialogWindowTitleBar
 import com.emberr.ui.theme.PaperTextureBox
 
-private val CloseHoverColor = Color(0xFFE04B4B)
 private val TitleBarRevealBand = 22.dp
-internal val WindowButtonSpacing = 4.dp
+private val TitleBarContentPadding = 8.dp
 
 /** The strip at the window's top edge that always shows the title bar; it is as high as the free space above the tabs. */
 private val TopEdgeRevealBand = 8.dp
@@ -100,6 +89,7 @@ private val TitleBarEnterTransition = slideInVertically(tween(TitleBarRevealMill
 private val TitleBarExitTransition = slideOutVertically(tween(TitleBarRevealMillis)) { -it } +
     fadeOut(tween(TitleBarRevealMillis))
 
+/** How big the frame is: Regular for the main window, Compact for sticky notes. */
 enum class WindowFrameSize {
     Regular,
     Compact
@@ -116,9 +106,6 @@ private val WindowFrameSize.titleBarHeight: Dp
 
 private val WindowFrameSize.resizeBand: Dp
     get() = if (this == WindowFrameSize.Compact) 10.dp else 16.dp
-
-internal val WindowFrameSize.windowButtonSize: Dp
-    get() = if (this == WindowFrameSize.Compact) 22.dp else 26.dp
 
 /** Whether the hiding title bar shows: it comes from the top of the window, and stays until the mouse is below it. */
 private fun shouldShowTitleBar(
@@ -151,7 +138,7 @@ fun WindowScope.EmberrWindowFrame(
 ) {
     if (!isEnabled) {
         PaperTextureBox(modifier = Modifier.fillMaxSize(), propagateMinConstraints = true) {
-            content()
+            WindowsMergedTitleBar(hasTopRowAtStart = hasTopRowAtStart, content = content)
         }
         return
     }
@@ -257,29 +244,16 @@ fun WindowScope.EmberrWindowFrame(
                 }
 
                 if (!autoHideTitleBar) {
-                    val topRowWindowButtons = remember(isMaximized, onCloseRequest) {
-                        TopRowWindowButtons(
-                            buttonLayout = DesktopWindowButtonLayout.current,
-                            isMaximized = isMaximized,
-                            onMinimize = minimize,
-                            onToggleMaximize = toggleMaximize,
-                            onClose = onCloseRequest,
-                            removeTitleBar = { isTopRowTheTitleBar = true }
-                        )
-                    }
-                    val topRowGestures = if (isTopRowTheTitleBar) {
-                        Modifier.actsAsTitleBar(window = window, stripHeight = WindowTopRowHeight, onToggleMaximize = toggleMaximize)
-                    } else {
-                        Modifier
-                    }
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        if (!isTopRowTheTitleBar) titleBar()
-                        Box(modifier = Modifier.fillMaxSize().then(topRowGestures)) {
-                            CompositionLocalProvider(LocalTopRowWindowButtons provides topRowWindowButtons) {
-                                content()
-                            }
-                        }
-                    }
+                    ContentWithFixedTitleBar(
+                        isTopRowTheTitleBar = isTopRowTheTitleBar,
+                        onTopRowReady = { isTopRowTheTitleBar = true },
+                        isMaximized = isMaximized,
+                        onMinimize = minimize,
+                        onToggleMaximize = toggleMaximize,
+                        onClose = onCloseRequest,
+                        titleBar = titleBar,
+                        content = content
+                    )
                     return@Surface
                 }
 
@@ -346,6 +320,46 @@ fun WindowScope.EmberrWindowFrame(
     }
 }
 
+/** Shows the content below a title bar that never hides, or lets the content's top row be the title bar. */
+@Composable
+private fun WindowScope.ContentWithFixedTitleBar(
+    isTopRowTheTitleBar: Boolean,
+    onTopRowReady: () -> Unit,
+    isMaximized: Boolean,
+    onMinimize: () -> Unit,
+    onToggleMaximize: () -> Unit,
+    onClose: () -> Unit,
+    titleBar: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val topRowWindowButtons = remember(isMaximized, onClose) {
+        topRowButtonsDrawnByEmberr(
+            buttonLayout = DesktopWindowButtonLayout.current,
+            isMaximized = isMaximized,
+            onMinimize = onMinimize,
+            onToggleMaximize = onToggleMaximize,
+            onClose = onClose,
+            removeTitleBar = onTopRowReady
+        )
+    }
+    val topRowGestures = if (isTopRowTheTitleBar) {
+        Modifier.actsAsTitleBar(window = window, stripHeight = WindowTopRowHeight, onToggleMaximize = onToggleMaximize)
+    } else {
+        Modifier
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (!isTopRowTheTitleBar) titleBar()
+        Box(modifier = Modifier.fillMaxSize().then(topRowGestures)) {
+            CompositionLocalProvider(
+                LocalTopRowWindowButtons provides topRowWindowButtons,
+                LocalWindowButtonsHeight provides if (isTopRowTheTitleBar) WindowTopRowHeight else 0.dp,
+                content = content
+            )
+        }
+    }
+}
+
+/** The hiding title bar for a dialog that covers the window; it comes down when the mouse reaches the top. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun TitleBarAboveDialog(
@@ -412,7 +426,7 @@ private fun WindowScope.EmberrTitleBar(
         val buttonLayout = remember { DesktopWindowButtonLayout.current }
 
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = TitleBarContentPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             WindowButtonGroup(
@@ -430,7 +444,7 @@ private fun WindowScope.EmberrTitleBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 8.dp).weight(1f)
+                modifier = Modifier.padding(horizontal = TitleBarContentPadding).weight(1f)
             )
             WindowButtonGroup(
                 buttons = buttonLayout.trailingButtons,
@@ -444,76 +458,7 @@ private fun WindowScope.EmberrTitleBar(
     }
 }
 
-@Composable
-private fun WindowButton(
-    frameSize: WindowFrameSize,
-    onClick: () -> Unit,
-    hoverColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-    drawGlyph: androidx.compose.ui.graphics.drawscope.DrawScope.(Color) -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isHovered by interactionSource.collectIsHoveredAsState()
-    val isCloseButton = hoverColor == CloseHoverColor
-
-    val backgroundColor = when {
-        isHovered -> hoverColor
-        else -> Color.Transparent
-    }
-    val glyphColor = when {
-        isHovered && isCloseButton -> Color.White
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Box(
-        modifier = Modifier
-            .size(frameSize.windowButtonSize)
-            .clip(RoundedCornerShape(percent = 50))
-            .background(backgroundColor)
-            .hoverable(interactionSource)
-            .pointerInput(onClick) { detectTapGestures(onTap = { onClick() }) },
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(10.dp)) { drawGlyph(glyphColor) }
-    }
-}
-
-private fun DrawScope.drawMinimizeGlyph(color: Color) {
-    drawLine(
-        color = color,
-        start = Offset(0f, size.height / 2f),
-        end = Offset(size.width, size.height / 2f),
-        strokeWidth = 1.4.dp.toPx(),
-        cap = StrokeCap.Round
-    )
-}
-
-private fun DrawScope.drawMaximizeGlyph(color: Color) {
-    drawRect(color = color, style = Stroke(width = 1.4.dp.toPx()))
-}
-
-private fun DrawScope.drawRestoreGlyph(color: Color) {
-    val inset = size.width * 0.25f
-    val stroke = Stroke(width = 1.4.dp.toPx())
-    drawRect(
-        color = color,
-        topLeft = Offset(inset, 0f),
-        size = Size(size.width - inset, size.height - inset),
-        style = stroke
-    )
-    drawRect(
-        color = color,
-        topLeft = Offset(0f, inset),
-        size = Size(size.width - inset, size.height - inset),
-        style = stroke
-    )
-}
-
-private fun DrawScope.drawCloseGlyph(color: Color) {
-    val stroke = 1.4.dp.toPx()
-    drawLine(color, Offset(0f, 0f), Offset(size.width, size.height), stroke, StrokeCap.Round)
-    drawLine(color, Offset(size.width, 0f), Offset(0f, size.height), stroke, StrokeCap.Round)
-}
-
+/** Cuts the corners off the finished picture, so no background color shows along the rounded edge. */
 private fun Modifier.roundCornersWithoutEdgeBleed(shape: Shape): Modifier =
     if (shape == RectangleShape) {
         this
@@ -532,11 +477,13 @@ private fun Modifier.roundCornersWithoutEdgeBleed(shape: Shape): Modifier =
             }
     }
 
+/** Draws a wide soft shadow and a tight one below the window; strength 1 is a focused window. */
 private fun DrawScope.drawWindowShadow(cornerRadius: Float, strength: Float) {
     drawBlurredRoundedRect(cornerRadius, EmberrWindowShadow.AmbientBlur, EmberrWindowShadow.AmbientDrop, EmberrWindowShadow.AmbientAlpha * strength)
     drawBlurredRoundedRect(cornerRadius, EmberrWindowShadow.ContactBlur, EmberrWindowShadow.ContactDrop, EmberrWindowShadow.ContactAlpha * strength)
 }
 
+/** Draws one black blurred layer of the shadow, moved down by drop. */
 private fun DrawScope.drawBlurredRoundedRect(
     cornerRadius: Float,
     blur: Dp,
@@ -561,6 +508,7 @@ private fun DrawScope.drawBlurredRoundedRect(
     paint.close()
 }
 
+/** The edge or corner within bandWidth of the mouse, or null when it is further inside. */
 private fun resizeEdgeAt(position: Offset, frameSize: IntSize, bandWidth: Float): WindowResizeEdge? {
     if (frameSize.width <= 0 || frameSize.height <= 0) return null
 
@@ -582,6 +530,7 @@ private fun resizeEdgeAt(position: Offset, frameSize: IntSize, bandWidth: Float)
     }
 }
 
+/** The arrow cursor that shows which way this edge resizes; the normal cursor for null. */
 private fun cursorForResizeEdge(edge: WindowResizeEdge?): PointerIcon {
     val cursorType = when (edge) {
         WindowResizeEdge.TopLeft -> Cursor.NW_RESIZE_CURSOR
@@ -595,36 +544,4 @@ private fun cursorForResizeEdge(edge: WindowResizeEdge?): PointerIcon {
         null -> Cursor.DEFAULT_CURSOR
     }
     return PointerIcon(Cursor(cursorType))
-}
-
-/** The minimize, maximize and close buttons that belong on one side of the window, in the system's order. */
-@Composable
-internal fun WindowButtonGroup(
-    buttons: List<WindowButtonKind>,
-    frameSize: WindowFrameSize,
-    isMaximized: Boolean,
-    onMinimize: () -> Unit,
-    onToggleMaximize: () -> Unit,
-    onClose: () -> Unit
-) {
-    if (buttons.isEmpty()) return
-
-    Row(horizontalArrangement = Arrangement.spacedBy(WindowButtonSpacing)) {
-        buttons.forEach { button ->
-            when (button) {
-                WindowButtonKind.Minimize ->
-                    WindowButton(frameSize = frameSize, onClick = onMinimize) { color -> drawMinimizeGlyph(color) }
-
-                WindowButtonKind.Maximize ->
-                    WindowButton(frameSize = frameSize, onClick = onToggleMaximize) { color ->
-                        if (isMaximized) drawRestoreGlyph(color) else drawMaximizeGlyph(color)
-                    }
-
-                WindowButtonKind.Close ->
-                    WindowButton(frameSize = frameSize, onClick = onClose, hoverColor = CloseHoverColor) { color ->
-                        drawCloseGlyph(color)
-                    }
-            }
-        }
-    }
 }

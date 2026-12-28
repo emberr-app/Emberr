@@ -13,13 +13,16 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.awt.Window
+import java.awt.event.MouseEvent
 
 private const val DoubleTapTimeoutMillis = 500L
 private val DoubleTapSlop = 16.dp
@@ -56,11 +59,12 @@ internal fun Modifier.actsAsTitleBar(window: Window, stripHeight: Dp, onToggleMa
                 val downMouseEvent = currentEvent.awtEventOrNull
 
                 val tapTimeMillis = downMouseEvent?.`when` ?: 0L
-                val isDoubleTap =
-                    tapTimeMillis - previousTapTimeMillis <= DoubleTapTimeoutMillis &&
-                        (down.position - previousTapPosition).getDistance() <= doubleTapSlopPx
-
-                if (isDoubleTap) {
+                val isSecondTap = isDoubleTap(
+                    millisBetweenTaps = tapTimeMillis - previousTapTimeMillis,
+                    distanceBetweenTaps = (down.position - previousTapPosition).getDistance(),
+                    maximumDistance = doubleTapSlopPx
+                )
+                if (isSecondTap) {
                     previousTapTimeMillis = 0L
                     currentOnToggleMaximize()
                     return@awaitEachGesture
@@ -69,25 +73,29 @@ internal fun Modifier.actsAsTitleBar(window: Window, stripHeight: Dp, onToggleMa
                 previousTapTimeMillis = tapTimeMillis
                 previousTapPosition = down.position
 
-                while (true) {
-                    val dragEvent = awaitPointerEvent()
-                    val dragChange = dragEvent.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!dragChange.pressed || dragChange.isConsumed) break
-                    if ((dragChange.position - down.position).getDistance() <= dragThresholdPx) {
-                        continue
-                    }
-
-                    val dragMouseEvent = dragEvent.awtEventOrNull
-                    if (dragMouseEvent != null) {
-                        previousTapTimeMillis = 0L
-                        NativeWindowActions.beginMove(
-                            window = window,
-                            screenX = dragMouseEvent.xOnScreen,
-                            screenY = dragMouseEvent.yOnScreen
-                        )
-                    }
-                    break
-                }
+                val dragMouseEvent = awaitDragStart(down, dragThresholdPx) ?: return@awaitEachGesture
+                previousTapTimeMillis = 0L
+                NativeWindowActions.beginMove(
+                    window = window,
+                    screenX = dragMouseEvent.xOnScreen,
+                    screenY = dragMouseEvent.yOnScreen
+                )
             }
         }
+}
+
+/** Whether two taps are close enough in time and place to be one double tap. */
+private fun isDoubleTap(millisBetweenTaps: Long, distanceBetweenTaps: Float, maximumDistance: Float): Boolean =
+    millisBetweenTaps <= DoubleTapTimeoutMillis && distanceBetweenTaps <= maximumDistance
+
+/** Waits until the pressed mouse moves past the threshold; null when it is let go or the content uses the drag first. */
+@OptIn(ExperimentalComposeUiApi::class)
+private suspend fun AwaitPointerEventScope.awaitDragStart(down: PointerInputChange, dragThreshold: Float): MouseEvent? {
+    while (true) {
+        val dragEvent = awaitPointerEvent()
+        val dragChange = dragEvent.changes.firstOrNull { change -> change.id == down.id } ?: return null
+        if (!dragChange.pressed || dragChange.isConsumed) return null
+        val draggedDistance = (dragChange.position - down.position).getDistance()
+        if (draggedDistance > dragThreshold) return dragEvent.awtEventOrNull
+    }
 }

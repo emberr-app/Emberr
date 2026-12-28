@@ -17,6 +17,7 @@ import com.emberr.domain.plugins.Plugin
 import com.emberr.domain.textfile.defaultMarkdownAppOrNull
 import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.domain.util.system.isWindowsDesktop
 import com.emberr.presentation.BOTTOM_BAR_BOTTOM_PADDING
 import com.emberr.presentation.EXPANDED_BOTTOM_BAR_PILL_HEIGHT
 import com.emberr.presentation.home.overview.OverviewSection
@@ -131,10 +132,15 @@ private val settingsSearchEntries: List<SettingsSearchEntry> = buildList {
             Res.string.settings_subnote_opening,
             Res.string.settings_show_scrollbar,
             Res.string.settings_panel_border,
-            Res.string.settings_panel_border_width,
-            Res.string.settings_custom_title_bar,
-            Res.string.settings_auto_hide_title_bar
+            Res.string.settings_panel_border_width
         )
+        if (!isWindowsDesktop) {
+            addEntries(
+                SettingsSection.WINDOW,
+                Res.string.settings_custom_title_bar,
+                Res.string.settings_auto_hide_title_bar
+            )
+        }
         addEntries(SettingsSection.SYNC, Res.string.settings_pair_mobile_device, Res.string.settings_sync_port)
         addEntries(SettingsSection.PRIVACY_AND_SECURITY, Res.string.settings_credential_storage)
     } else {

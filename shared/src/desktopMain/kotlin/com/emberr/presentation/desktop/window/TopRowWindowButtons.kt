@@ -21,40 +21,74 @@ internal val WindowTopRowHeight = 44.dp
 private val SpaceAboveButtons = 8.dp
 private val SpaceBesideButtons = 8.dp
 
-/** What a screen needs to show the window buttons itself. */
+/** What a screen needs to hold the window buttons in its top row; drawButtons stays empty when the system draws them. */
 internal class TopRowWindowButtons(
-    val buttonLayout: WindowButtonLayout,
-    val isMaximized: Boolean,
-    val onMinimize: () -> Unit,
-    val onToggleMaximize: () -> Unit,
-    val onClose: () -> Unit,
-    val removeTitleBar: () -> Unit
-) {
-    /** The space the buttons take at the start of the row, or zero when there are none. */
-    val leadingWidth: Dp = widthOf(buttonLayout.leadingButtons)
+    val leadingWidth: Dp,
+    val trailingWidth: Dp,
+    val removeTitleBar: () -> Unit,
+    val freeSpaceGestures: Modifier = Modifier,
+    val drawButtons: @Composable () -> Unit = {}
+)
 
-    /** The space the buttons take at the end of the row, or zero when there are none. */
-    val trailingWidth: Dp = widthOf(buttonLayout.trailingButtons)
-
-    /** How wide these buttons are with the space beside them. */
-    private fun widthOf(buttons: List<WindowButtonKind>): Dp {
-        if (buttons.isEmpty()) return 0.dp
-        val buttonsWidth = WindowFrameSize.Regular.windowButtonSize * buttons.size
-        val gapsWidth = WindowButtonSpacing * (buttons.size - 1)
-        return SpaceBesideButtons + buttonsWidth + gapsWidth
-    }
-}
-
-/** The window buttons for the screen's top row; null when the system draws the title bar or it hides itself. */
+/** The window buttons a screen can take into its top row; null when they can't go there, such as when the title bar hides itself. */
 internal val LocalTopRowWindowButtons = compositionLocalOf<TopRowWindowButtons?> { null }
 
-/** Draws the window buttons over the top row and removes the separate title bar; draws nothing when the row should have no buttons. */
+/** Draws the window buttons over the top row and removes the separate title bar; does nothing when the row should have no buttons. */
 @Composable
 internal fun WindowButtonsOverTopRow() {
     val windowButtons = LocalTopRowWindowButtons.current ?: return
-    // Removes the separate title bar once this screen shows the buttons.
+    // Removes the separate title bar once this screen has the buttons.
     LaunchedEffect(Unit) { windowButtons.removeTitleBar() }
+    windowButtons.drawButtons()
+}
 
+/** Fills the top row behind its content, so the system can move the window from the places the content leaves free. */
+@Composable
+internal fun TopRowFreeSpace() {
+    val windowButtons = LocalTopRowWindowButtons.current ?: return
+    Spacer(Modifier.fillMaxWidth().height(WindowTopRowHeight).then(windowButtons.freeSpaceGestures))
+}
+
+/** The window buttons drawn by Emberr, on the sides the desktop's settings put them. */
+internal fun topRowButtonsDrawnByEmberr(
+    buttonLayout: WindowButtonLayout,
+    isMaximized: Boolean,
+    onMinimize: () -> Unit,
+    onToggleMaximize: () -> Unit,
+    onClose: () -> Unit,
+    removeTitleBar: () -> Unit
+): TopRowWindowButtons = TopRowWindowButtons(
+    leadingWidth = widthOf(buttonLayout.leadingButtons),
+    trailingWidth = widthOf(buttonLayout.trailingButtons),
+    removeTitleBar = removeTitleBar,
+    drawButtons = {
+        ButtonsOnBothSides(
+            buttonLayout = buttonLayout,
+            isMaximized = isMaximized,
+            onMinimize = onMinimize,
+            onToggleMaximize = onToggleMaximize,
+            onClose = onClose
+        )
+    }
+)
+
+/** How wide these buttons are with the space beside them, or zero when there are none. */
+private fun widthOf(buttons: List<WindowButtonKind>): Dp {
+    if (buttons.isEmpty()) return 0.dp
+    val buttonsWidth = WindowFrameSize.Regular.windowButtonSize * buttons.size
+    val gapsWidth = WindowButtonSpacing * (buttons.size - 1)
+    return SpaceBesideButtons + buttonsWidth + gapsWidth
+}
+
+/** The buttons at the start and end of the top row, level with the tabs. */
+@Composable
+private fun ButtonsOnBothSides(
+    buttonLayout: WindowButtonLayout,
+    isMaximized: Boolean,
+    onMinimize: () -> Unit,
+    onToggleMaximize: () -> Unit,
+    onClose: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -63,21 +97,21 @@ internal fun WindowButtonsOverTopRow() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         WindowButtonGroup(
-            buttons = windowButtons.buttonLayout.leadingButtons,
+            buttons = buttonLayout.leadingButtons,
             frameSize = WindowFrameSize.Regular,
-            isMaximized = windowButtons.isMaximized,
-            onMinimize = windowButtons.onMinimize,
-            onToggleMaximize = windowButtons.onToggleMaximize,
-            onClose = windowButtons.onClose
+            isMaximized = isMaximized,
+            onMinimize = onMinimize,
+            onToggleMaximize = onToggleMaximize,
+            onClose = onClose
         )
         Spacer(Modifier.weight(1f))
         WindowButtonGroup(
-            buttons = windowButtons.buttonLayout.trailingButtons,
+            buttons = buttonLayout.trailingButtons,
             frameSize = WindowFrameSize.Regular,
-            isMaximized = windowButtons.isMaximized,
-            onMinimize = windowButtons.onMinimize,
-            onToggleMaximize = windowButtons.onToggleMaximize,
-            onClose = windowButtons.onClose
+            isMaximized = isMaximized,
+            onMinimize = onMinimize,
+            onToggleMaximize = onToggleMaximize,
+            onClose = onClose
         )
     }
 }

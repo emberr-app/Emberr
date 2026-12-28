@@ -40,6 +40,7 @@ import com.emberr.presentation.shared.components.visuals.flippedHorizontally
 import com.emberr.domain.util.eventbus.WidgetCalendarItemBus
 import com.emberr.presentation.daily.CollapsedWeekStrip
 import com.emberr.presentation.desktop.window.LocalTopRowWindowButtons
+import com.emberr.presentation.desktop.window.TopRowFreeSpace
 import com.emberr.presentation.desktop.window.WindowTopRowHeight
 import com.emberr.presentation.home.DesktopSortMenu
 import com.emberr.presentation.home.DropInsertPosition
@@ -138,6 +139,7 @@ internal class DesktopSidebarState(val listState: LazyListState) {
     var heldRowOrder by mutableStateOf<SidebarRowOrder?>(null)
 }
 
+/** Keeps one sidebar state for as long as the main window is on screen. */
 @Composable
 internal fun rememberDesktopSidebarState(): DesktopSidebarState {
     val listState = rememberLazyListState()
@@ -268,6 +270,7 @@ internal fun DesktopSidebarPanel(
 
     val favoriteRows = remember(favoriteNotes) { favoriteNotes.map { HomeItem.Note(it) } }
 
+    /** Opens the clicked row, or changes the selection when a modifier key is held. */
     fun handleRowClick(
         rowsInSection: List<HomeItem>,
         rowKey: String,
@@ -346,13 +349,13 @@ internal fun DesktopSidebarPanel(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        TopRowFreeSpace()
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = SIDEBAR_HORIZONTAL_PADDING)) {
 
-            val hasWindowButtonsAbove = (LocalTopRowWindowButtons.current?.leadingWidth ?: 0.dp) > 0.dp
+            val leadingButtonsWidth = LocalTopRowWindowButtons.current?.leadingWidth ?: 0.dp
+            val topPadding = if (leadingButtonsWidth > 0.dp) WindowTopRowHeight else SIDEBAR_TOP_PADDING
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 8.dp, end = 8.dp, top = if (hasWindowButtonsAbove) WindowTopRowHeight else SIDEBAR_TOP_PADDING),
+                modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = topPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val sidebarIcon = painterResource(Res.drawable.sidebar)
@@ -923,6 +926,7 @@ internal fun DesktopSidebarPanel(
     }
 }
 
+/** One sidebar row with an icon, a title and a small text at its end. */
 @Composable
 private fun OverviewRow(
     icon: Painter,
@@ -975,6 +979,7 @@ private fun OverviewRow(
     }
 }
 
+/** The thin line between two groups of sidebar rows. */
 @Composable
 private fun SidebarGroupSeparator() {
     HorizontalDivider(
@@ -987,6 +992,7 @@ private fun SidebarGroupSeparator() {
 private const val FAVORITE_ROW_PREFIX = "sb_fav_"
 private const val RECENT_ROW_PREFIX = "sb_recent_"
 
+/** The notes and folders a right-click menu acts on, and the menu to show for them. */
 private data class TreeRowMenuTarget(
     val noteIds: Set<String>,
     val folderIds: Set<String>,

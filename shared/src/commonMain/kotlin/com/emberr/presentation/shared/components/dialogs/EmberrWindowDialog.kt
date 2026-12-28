@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.emberr.presentation.shared.components.layout.LocalWindowButtonsHeight
 import com.emberr.presentation.shared.components.visuals.LocalEmberrBlurSource
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -37,7 +39,7 @@ private val WindowDialogCornerRadius = 18.dp
 private const val WindowDialogAnimationMillis = 200
 private const val WindowDialogHiddenScale = 0.96f
 
-/** Dims the window and shows content in a centered rounded window whose menus blur the dialog; expandProgress 1 grows it to fill the window. */
+/** Dims the window and shows content in a centered rounded window whose menus blur the dialog; expandProgress 1 grows it to fill the window, with its content below the window buttons. */
 @Composable
 fun EmberrWindowDialog(
     isOpen: Boolean,
@@ -96,7 +98,8 @@ fun EmberrWindowDialog(
                         modifier = Modifier
                             .fillMaxSize()
                             .hazeSource(dialogBlurSource)
-                            .background(MaterialTheme.colorScheme.background),
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(top = LocalWindowButtonsHeight.current * expandProgress),
                         content = content
                     )
                 }
