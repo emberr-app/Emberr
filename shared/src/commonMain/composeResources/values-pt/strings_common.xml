@@ -20,7 +20,4 @@
     <string name="common_color_pink">Rosa</string>
     <string name="common_color_purple">Roxo</string>
     <string name="common_create">Criar</string>
-    <string name="common_close_tab">Fechar aba</string>
-    <string name="common_close_other_tabs">Fechar outras abas</string>
-    <string name="common_reopen_closed_tab">Reabrir aba fechada</string>
 </resources>

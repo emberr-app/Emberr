@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="note_tabs_title">Вкладки</string>
-    <string name="note_tabs_empty">Немає відкритих нотаток</string>
-    <string name="note_tabs_close_all">Закрити всі</string>
-</resources>

@@ -42,8 +42,11 @@
     <string name="desktop_collapse_sidebar">Zwiń pasek boczny</string>
     <string name="desktop_select_a_note">Wybierz notatkę z paska bocznego</string>
     <string name="desktop_folder">Folder</string>
+    <string name="desktop_close_tab">Zamknij kartę</string>
     <string name="desktop_empty_tab">Pusta karta</string>
+    <string name="desktop_close_other_tabs">Zamknij inne karty</string>
     <string name="desktop_close_tabs_to_the_right">Zamknij karty po prawej</string>
     <string name="desktop_close_tabs_to_the_left">Zamknij karty po lewej</string>
     <string name="desktop_close_all_tabs">Zamknij wszystkie karty</string>
+    <string name="desktop_reopen_closed_tab">Otwórz ponownie zamkniętą kartę</string>
 </resources>

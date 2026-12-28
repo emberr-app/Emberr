@@ -20,7 +20,4 @@
     <string name="common_color_pink">Rosa</string>
     <string name="common_color_purple">Viola</string>
     <string name="common_create">Crea</string>
-    <string name="common_close_tab">Chiudi scheda</string>
-    <string name="common_close_other_tabs">Chiudi le altre schede</string>
-    <string name="common_reopen_closed_tab">Riapri scheda chiusa</string>
 </resources>

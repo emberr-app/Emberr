@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="note_tabs_title">Pestañas</string>
-    <string name="note_tabs_empty">No hay notas abiertas</string>
-    <string name="note_tabs_close_all">Cerrar todas</string>
-</resources>

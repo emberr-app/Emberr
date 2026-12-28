@@ -100,9 +100,6 @@ val TabScreenHeaderTopPadding: Dp
 
 val MobileStartTitleExtraPadding = 4.dp
 
-/** Space between the status bar and the first cards on the phone's Home and Tabs screens. */
-val MobileCardsTopPadding = 76.dp
-
 fun topHeaderBarPadding(
     top: Dp = TopHeaderBarTopPadding,
     horizontal: Dp = 16.dp,

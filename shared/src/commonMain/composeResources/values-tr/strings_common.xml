@@ -20,7 +20,4 @@
     <string name="common_color_pink">Pembe</string>
     <string name="common_color_purple">Mor</string>
     <string name="common_create">Oluştur</string>
-    <string name="common_close_tab">Sekmeyi kapat</string>
-    <string name="common_close_other_tabs">Diğer sekmeleri kapat</string>
-    <string name="common_reopen_closed_tab">Kapatılan sekmeyi yeniden aç</string>
 </resources>

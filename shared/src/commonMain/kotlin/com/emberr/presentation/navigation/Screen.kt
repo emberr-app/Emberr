@@ -1,4 +1,3 @@
-// Lists the routes of the screens the phone app can open.
 package com.emberr.presentation.navigation
 
 import androidx.compose.material.icons.Icons
@@ -22,9 +21,6 @@ sealed class Screen(val route: String, val title: String? = null, val icon: Imag
         fun createRoute(date: String? = null) = if (date != null) "daily_screen?date=$date" else "daily_screen"
     }
     object Home : Screen("home_screen", "Home", Icons.AutoMirrored.Filled.Notes)
-
-    /** Route for the phone's open notes. */
-    object NoteTabs : Screen("note_tabs")
 
     // Sub-screens for organizing specific types of blocks
     object Reminders : Screen("reminders")

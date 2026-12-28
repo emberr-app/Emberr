@@ -20,7 +20,4 @@
     <string name="common_color_pink">Merah muda</string>
     <string name="common_color_purple">Ungu</string>
     <string name="common_create">Buat</string>
-    <string name="common_close_tab">Tutup tab</string>
-    <string name="common_close_other_tabs">Tutup tab lainnya</string>
-    <string name="common_reopen_closed_tab">Buka lagi tab yang ditutup</string>
 </resources>
