@@ -45,6 +45,7 @@ data class NoteTombstonePayload(
     val deletedAt: Long
 )
 
+/** One changed item sent over LAN sync; the JSON fields are encrypted, and an empty one means the sender left it out. */
 @Serializable
 data class SyncEnvelope(
     val entityId: String,
@@ -62,7 +63,8 @@ data class SyncEnvelope(
     // computed vectors instead of having no index entry for it at all until it can embed locally.
     val embeddedBlocksJson: String = "",
     val canvasJson: String = "",
-    val blockPositionsJson: String = ""
+    val blockPositionsJson: String = "",
+    val mergeBasesJson: String = ""
 )
 
 @Serializable

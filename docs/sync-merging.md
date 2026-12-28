@@ -135,10 +135,21 @@ A block with no base loses the other device's edit if both devices edited it. Th
 
 ## Where bases come from
 
-Bases are in the Room table `block_merge_bases`, one row per text block, Text property or table. A base is saved only when we know both devices have the same block:
+Bases are in the Room table `block_merge_bases`, one row per text block, Text property or table. A base is the last copy both sides had. It is saved:
 
-- after a pull, for blocks where the result equals the other device's copy
-- after a push that worked, for every block we sent
+- after a merge, right away: the other side's copy of each block, even when the merged result is different. The other side has that copy, and this device has just merged it in.
+- after a push that worked: every block we sent.
+
+An older version never replaces a newer base. The code is in `BlockMergeBases.kt`.
+
+If the base were too old, both sides would look like they added the same text, and the merge would keep it twice ("Buy milk and egs and eggs").
+
+**LAN** has one more step. The desktop answers a fetch but can't know whether the phone received it. So each note is sent with the sender's bases (`mergeBasesJson` in `SyncEnvelope`), and the receiver uses the newer of the sent base and its own, for each block. An older app version doesn't send the field, so the receiver then uses only its own bases. Two kinds of bases are not sent, because the other device may never have had that copy:
+
+- all of them on the first sync after pairing
+- bases not newer than the note's last self-hosted sync
+
+**Self-host** saves no base from the old per-space daily files. They are not the server's current copy of the daily note.
 
 A base is deleted when its block is deleted. Notes that already existed when the app moved to database v9 got bases from `SeedBlockMergeBasesSpec`, except notes with unsent edits.
 
@@ -166,4 +177,4 @@ A base is deleted when its block is deleted. Notes that already existed when the
 
 ## Tests
 
-`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*TableBlockMerge*" --tests "*TableShape*" --tests "*CalendarEventSyncMerge*" --tests "*SyncListMerge*" --tests "*InboxItemStateStore*" --tests "*InboxReminders*"`
+`./gradlew :shared:desktopTest --tests "*BlockTextMerge*" --tests "*BlockMergeBases*" --tests "*TableBlockMerge*" --tests "*TableShape*" --tests "*CalendarEventSyncMerge*" --tests "*SyncListMerge*" --tests "*InboxItemStateStore*" --tests "*InboxReminders*"`

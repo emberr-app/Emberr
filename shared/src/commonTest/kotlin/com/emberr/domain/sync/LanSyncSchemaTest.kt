@@ -4,6 +4,7 @@ package com.emberr.domain.sync
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.UnknownBlockSerializer
 import kotlinx.serialization.descriptors.elementNames
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -46,7 +47,7 @@ class LanSyncSchemaTest {
     )
 
     private val reviewedSyncEnvelopeFields =
-        "entityId, entityType, updatedAt, isDeleted, metadataJson, contentJson, embeddedBlocksJson, canvasJson, blockPositionsJson"
+        "entityId, entityType, updatedAt, isDeleted, metadataJson, contentJson, embeddedBlocksJson, canvasJson, blockPositionsJson, mergeBasesJson"
 
     @Test
     fun theBlockFormatSentBetweenDevicesHasNotChangedWithoutAReview() {
@@ -80,6 +81,15 @@ class LanSyncSchemaTest {
         val currentFields = SyncEnvelope.serializer().descriptor.elementNames.joinToString(", ")
 
         assertEquals(reviewedSyncEnvelopeFields, currentFields, formatChangedMessage)
+    }
+
+    /** A note sent by a version without merge bases still opens, with the field empty. */
+    @Test
+    fun anEnvelopeWithoutMergeBasesStillReads() {
+        val envelopeFromOlderVersion =
+            """{"entityId":"note-1","entityType":"NOTE","updatedAt":5,"isDeleted":false,"metadataJson":"m","contentJson":"c"}"""
+
+        assertEquals("", Json.decodeFromString<SyncEnvelope>(envelopeFromOlderVersion).mergeBasesJson)
     }
 
     @Test

@@ -56,6 +56,7 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.selfhost.merge.NoteMergeHelper
 import com.emberr.domain.sync.merge.basesByBlockId
 import com.emberr.domain.sync.merge.rememberBlocksBothSidesHave
+import com.emberr.domain.sync.merge.rememberOtherSideBlocks
 import com.emberr.domain.selfhost.merge.mergeApiConfig
 import com.emberr.domain.selfhost.merge.mergeCategories
 import com.emberr.domain.selfhost.merge.mergeCustomProperties
@@ -1781,6 +1782,7 @@ class SelfHostSyncEngine(
         return reconcileNote(candidateId, remoteEntry)
     }
 
+    /** Merges one note with its copy on the server, saves the result here and uploads it if the server lacks it. */
     private suspend fun reconcileNote(
         candidateId: String,
         remoteEntry: SelfHostManifestEntry?
@@ -1898,6 +1900,9 @@ class SelfHostSyncEngine(
             }
             noteDao.insertOrUpdateMetadata(mergedMetadata.copy(filePath = ""))
             blockDao.insertOrUpdateBlocks(mergedBlocks)
+            if (!isOldSpaceDailyEntry) {
+                blockMergeBaseDao.rememberOtherSideBlocks(noteId, otherSideBlocks = remoteUpserts, mergedBlocks = mergedBlocks)
+            }
             remoteOps?.canvas?.let { remoteCanvas ->
                 canvasRepository.applyRemoteCanvasWhileSyncLockHeld(noteId, remoteCanvas)
             }
