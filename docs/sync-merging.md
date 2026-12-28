@@ -122,6 +122,12 @@ Each plugin in Settings > Plugins is one row in `plugin_settings`, keyed by the 
 
 LAN sends one `PLUGIN_SETTING` envelope per changed row. Self-host uses `plugin_settings.json`. Cloud puts the rows in the account lists item as `pluginSettings`. Restoring a backup doesn't bring them back.
 
+## Defaults for new items
+
+The reminders and duration new events and to-dos start with are rows in `new_item_defaults`: `timed_reminders`, `all_day_reminders` and `duration`. Each row merges on its own: the newest change wins, a tie goes to the remote copy. They are only read when an item is made, first gets a date, or switches between timed and all day, so a synced change never touches items that already exist.
+
+LAN sends one `NEW_ITEM_DEFAULT` envelope per changed row. Self-host uses `new_item_defaults.json`. Cloud puts the rows in the account lists item as `newItemDefaults`. Restoring a backup doesn't bring them back.
+
 ## When the merge runs
 
 | Situation | What happens |
