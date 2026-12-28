@@ -182,11 +182,8 @@ fun CanvasScreen(
     isFullScreen: Boolean = false,
     onToggleFullScreen: (() -> Unit)? = null,
     onNavigateBack: () -> Unit = {},
-    toolPillHost: CanvasToolPillHost? = null,
-    onToolPillVisibleChange: (Boolean) -> Unit = {},
     viewModel: CanvasViewModel = koinViewModel(key = "canvas:$noteId")
 ) {
-    // Loads the canvas
     LaunchedEffect(noteId) { viewModel.loadCanvas(noteId) }
 
     val isAddingImage by viewModel.isAddingImage.collectAsState()
@@ -201,30 +198,25 @@ fun CanvasScreen(
     var hasRestoredViewPosition by remember(noteId) { mutableStateOf(false) }
     val hazeState = remember { HazeState() }
     var previousEditingNodeId by remember(noteId) { mutableStateOf<String?>(null) }
-    // Finishes the text of a box when editing moves away from it
     LaunchedEffect(board.editingNodeId) {
         val finishedNodeId = previousEditingNodeId
         previousEditingNodeId = board.editingNodeId
         if (finishedNodeId != null && finishedNodeId != board.editingNodeId) viewModel.finishTextEditing(finishedNodeId)
     }
     var previousEditingEdgeId by remember(noteId) { mutableStateOf<String?>(null) }
-    // Finishes an arrow label when editing moves away from it
     LaunchedEffect(board.editingEdgeId) {
         val finishedEdgeId = previousEditingEdgeId
         previousEditingEdgeId = board.editingEdgeId
         if (finishedEdgeId != null && finishedEdgeId != board.editingEdgeId) viewModel.finishEdgeLabelEditing(finishedEdgeId)
     }
-    // Stops editing an arrow label once its arrow is no longer selected
     LaunchedEffect(board.selection) {
         val labelEdgeId = board.editingEdgeId ?: return@LaunchedEffect
         if (board.selection != CanvasSelection.Edge(labelEdgeId)) board.editingEdgeId = null
     }
-    // Forgets the label sizes of deleted arrows
     LaunchedEffect(board.canvas.edges) {
         val edgeIds = board.canvas.edges.mapTo(HashSet()) { it.edgeId }
         board.edgeLabelSizes.keys.retainAll(edgeIds)
     }
-    // Takes the keyboard when a canvas inside a note is opened for editing, and resets its tools when it is left
     LaunchedEffect(isActive, isFullScreen) {
         if (!isEmbedded) return@LaunchedEffect
         if (isActive) {
@@ -266,7 +258,6 @@ fun CanvasScreen(
         hasRestoredViewPosition = true
     }
 
-    // Saves the view position a moment after the board stops moving
     LaunchedEffect(noteId, hasRestoredViewPosition) {
         if (!hasRestoredViewPosition) return@LaunchedEffect
         snapshotFlow { currentViewPosition() }.collectLatest { position ->
@@ -275,7 +266,6 @@ fun CanvasScreen(
         }
     }
 
-    // Saves the view position when the canvas closes
     DisposableEffect(noteId) {
         onDispose {
             if (hasRestoredViewPosition) viewModel.saveViewPosition(noteId, currentViewPosition())
@@ -290,7 +280,6 @@ fun CanvasScreen(
     val strokeInkColor = MaterialTheme.colorScheme.onSurface
     val isDarkTheme = LocalAppIsDark.current
 
-    // Saves the tool settings a moment after they were picked
     LaunchedEffect(board.penStyle, board.highlighterStyle, board.eraserRadius, board.textToolStyle, board.lineStyle, board.lineStrokeStyle) {
         delay(TOOL_SETTINGS_SAVE_DELAY_MILLIS)
         viewModel.saveStrokeStyle(CanvasStrokeTool.PEN, board.penStyle)
@@ -305,7 +294,6 @@ fun CanvasScreen(
     fun penInkColorFor(colorName: String?, opacity: Float): Color =
         (canvasInkColorOrNull(colorName) ?: strokeInkColor).copy(alpha = opacity)
 
-    // Removes the live drawing once the finished stroke is part of the canvas
     LaunchedEffect(board.canvas.strokes) {
         if (board.isFinishedStrokeWaitingToAppear) {
             board.liveStrokePoints.clear()
@@ -326,7 +314,6 @@ fun CanvasScreen(
     val isKeyboardOpen = keyboardHeightPx > 0
     val textBeingEdited = board.editingNodeId?.let { nodeId -> "box:$nodeId" } ?: board.editingEdgeId?.let { edgeId -> "label:$edgeId" }
     var textEditedWithKeyboard by remember(noteId) { mutableStateOf<String?>(null) }
-    // Stops text editing when the phone keyboard is closed
     LaunchedEffect(isKeyboardOpen, textBeingEdited) {
         when {
             isDesktopPlatform -> Unit
@@ -343,7 +330,6 @@ fun CanvasScreen(
         return edgeLabelWorldRect(worldCurve, board.edgeLabelSizes[edge.edgeId] ?: Size.Zero)
     }
 
-    // Moves the board up when the keyboard covers the text being edited
     LaunchedEffect(board.editingNodeId, board.editingEdgeId, keyboardHeightPx, board.boardSize) {
         if (isDesktopPlatform || (isEmbedded && !isFullScreen) || keyboardHeightPx == 0) return@LaunchedEffect
         val editingWorldRect = board.canvas.nodes.firstOrNull { it.nodeId == board.editingNodeId }?.worldRect
@@ -376,7 +362,6 @@ fun CanvasScreen(
     }
 
     val drawingControlsAlpha = remember(noteId) { Animatable(1f) }
-    // Fades the controls out while drawing, and back in a moment after the finger is lifted
     LaunchedEffect(noteId) {
         snapshotFlow {
             val isDrawingStrokeOrLine = !board.isFinishedStrokeWaitingToAppear && (board.liveStrokePoints.isNotEmpty() || board.liveLine != null)
@@ -389,16 +374,6 @@ fun CanvasScreen(
                 drawingControlsAlpha.animateTo(1f, tween(CONTROLS_FADE_IN_MILLIS))
             }
         }
-    }
-
-    val isSelectionBarVisible = board.isSelectingMultiple && board.selection != CanvasSelection.None
-    val isEditingAnyText = board.editingNodeId != null || board.editingEdgeId != null
-    val isDrawing = drawingControlsAlpha.targetValue == 0f
-    val isToolPillVisible = !areControlsHidden && !isSelectionBarVisible && !isEditingAnyText && !isDrawing
-    // Reports whether the bottom controls are on screen, so the tabs button beside them can hide with them
-    DisposableEffect(isToolPillVisible) {
-        onToolPillVisibleChange(isToolPillVisible)
-        onDispose { onToolPillVisibleChange(true) }
     }
 
     /** Deletes the given boxes, strokes or arrow, then stops editing and clears the selection. */
@@ -465,7 +440,6 @@ fun CanvasScreen(
             .clipToBounds()
     ) {
         val paperGrainMover = LocalPaperGrainMover.current
-        // Moves the paper texture together with the board
         LaunchedEffect(noteId, paperGrainMover) {
             var previousPanOffset = board.viewport.panOffset
             snapshotFlow { board.viewport.panOffset }.collect { panOffset ->
@@ -862,7 +836,6 @@ fun CanvasScreen(
             }
             val lineToStyle = selectedLine?.takeIf { board.activeTool == CanvasTool.LINE || !board.activeTool.hasToolSettings() }
             val hasCardToOpen = board.activeTool.hasToolSettings() || selectedFreeText != null || lineToStyle != null
-            // Closes the settings card when there is nothing left to set
             LaunchedEffect(hasCardToOpen) {
                 if (!hasCardToOpen) board.isToolPanelOpen = false
             }
@@ -998,7 +971,6 @@ fun CanvasScreen(
                     noteId = noteId,
                     viewModel = viewModel,
                     hazeState = hazeState,
-                    toolPillHost = toolPillHost,
                     isEmbedded = isEmbedded,
                     isFullScreen = isFullScreen,
                     onToggleFullScreen = onToggleFullScreen,
@@ -1043,7 +1015,7 @@ fun CanvasScreen(
                         isToolListOpen = false
                         chooseTool(tool)
                     },
-                    isSelectionBarVisible = isSelectionBarVisible,
+                    isSelectionBarVisible = board.isSelectingMultiple && board.selection != CanvasSelection.None,
                     selectedCount = if (board.selection is CanvasSelection.Edge) 1 else board.selection.selectedItemCount,
                     selectionOptions = contextMenuOptionsFor(board.selection).map { option ->
                         option.copy(onClick = {

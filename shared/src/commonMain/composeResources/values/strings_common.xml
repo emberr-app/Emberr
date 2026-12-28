@@ -20,7 +20,4 @@
     <string name="common_color_pink">Pink</string>
     <string name="common_color_purple">Purple</string>
     <string name="common_create">Create</string>
-    <string name="common_close_tab">Close tab</string>
-    <string name="common_close_other_tabs">Close other tabs</string>
-    <string name="common_reopen_closed_tab">Reopen closed tab</string>
 </resources>

@@ -20,7 +20,4 @@
     <string name="common_color_pink">Różowy</string>
     <string name="common_color_purple">Fioletowy</string>
     <string name="common_create">Utwórz</string>
-    <string name="common_close_tab">Zamknij kartę</string>
-    <string name="common_close_other_tabs">Zamknij inne karty</string>
-    <string name="common_reopen_closed_tab">Otwórz ponownie zamkniętą kartę</string>
 </resources>

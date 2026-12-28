@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="note_tabs_title">Onglets</string>
-    <string name="note_tabs_empty">Aucune note ouverte</string>
-    <string name="note_tabs_close_all">Tout fermer</string>
-</resources>

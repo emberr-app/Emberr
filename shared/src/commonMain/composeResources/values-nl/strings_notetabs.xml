@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="note_tabs_title">Tabbladen</string>
-    <string name="note_tabs_empty">Geen open notities</string>
-    <string name="note_tabs_close_all">Alles sluiten</string>
-</resources>

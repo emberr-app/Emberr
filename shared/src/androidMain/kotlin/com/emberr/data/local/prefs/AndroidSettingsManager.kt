@@ -78,15 +78,6 @@ class AndroidSettingsManager(
         sharedPreferences.edit { putString(SyncConstants.KEY_OPEN_DESKTOP_TABS_PREFIX + spaceId, openTabs) }
     }
 
-    /** Reads the note tabs of a space. */
-    override fun getNoteTabsJson(spaceId: String): String? =
-        sharedPreferences.getString(SyncConstants.KEY_NOTE_TABS_PREFIX + spaceId, null)
-
-    /** Saves the note tabs of a space. */
-    override fun saveNoteTabsJson(spaceId: String, json: String) {
-        sharedPreferences.edit { putString(SyncConstants.KEY_NOTE_TABS_PREFIX + spaceId, json) }
-    }
-
     private val homeSectionExpandedStates = mutableMapOf<String, MutableStateFlow<Boolean>>()
 
     private fun homeSectionExpandedState(sectionKey: String): MutableStateFlow<Boolean> =

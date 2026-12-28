@@ -20,7 +20,4 @@
     <string name="common_color_pink">Rose</string>
     <string name="common_color_purple">Violet</string>
     <string name="common_create">Créer</string>
-    <string name="common_close_tab">Fermer l'onglet</string>
-    <string name="common_close_other_tabs">Fermer les autres onglets</string>
-    <string name="common_reopen_closed_tab">Rouvrir l'onglet fermé</string>
 </resources>

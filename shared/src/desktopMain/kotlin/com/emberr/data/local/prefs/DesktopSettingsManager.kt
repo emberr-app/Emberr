@@ -55,15 +55,6 @@ class DesktopSettingsManager(private val secretStore: DesktopSecretStore) : Sett
         if (prefs.getOrNull(SyncConstants.KEY_LAST_OPENED_STATE) != null) prefs.remove(SyncConstants.KEY_LAST_OPENED_STATE)
     }
 
-    /** Reads the note tabs of a space, which only the phone app uses. */
-    override fun getNoteTabsJson(spaceId: String): String? =
-        prefs.getOrNull(SyncConstants.KEY_NOTE_TABS_PREFIX + spaceId)
-
-    /** Saves the note tabs of a space, which only the phone app uses. */
-    override fun saveNoteTabsJson(spaceId: String, json: String) {
-        prefs.put(SyncConstants.KEY_NOTE_TABS_PREFIX + spaceId, json)
-    }
-
     private val homeSectionExpandedStates = mutableMapOf<String, MutableStateFlow<Boolean>>()
 
     private fun homeSectionExpandedState(sectionKey: String): MutableStateFlow<Boolean> =

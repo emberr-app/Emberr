@@ -42,8 +42,11 @@
     <string name="desktop_collapse_sidebar">साइडबार समेटें</string>
     <string name="desktop_select_a_note">साइडबार से कोई नोट चुनें</string>
     <string name="desktop_folder">फ़ोल्डर</string>
+    <string name="desktop_close_tab">टैब बंद करें</string>
     <string name="desktop_empty_tab">खाली टैब</string>
+    <string name="desktop_close_other_tabs">अन्य टैब बंद करें</string>
     <string name="desktop_close_tabs_to_the_right">दाईं ओर के टैब बंद करें</string>
     <string name="desktop_close_tabs_to_the_left">बाईं ओर के टैब बंद करें</string>
     <string name="desktop_close_all_tabs">सभी टैब बंद करें</string>
+    <string name="desktop_reopen_closed_tab">बंद किया गया टैब फिर से खोलें</string>
 </resources>

@@ -22,12 +22,6 @@ interface SettingsManager {
     /** Saves the desktop tabs open in a space. */
     fun saveOpenDesktopTabs(spaceId: String, openTabs: String)
 
-    /** Returns the phone's note tabs of a space as JSON, or null when none were saved. */
-    fun getNoteTabsJson(spaceId: String): String?
-
-    /** Saves the phone's note tabs of a space as JSON. */
-    fun saveNoteTabsJson(spaceId: String, json: String)
-
     fun homeSectionExpandedFlow(sectionKey: String): Flow<Boolean>
     fun isHomeSectionExpanded(sectionKey: String): Boolean
     fun saveHomeSectionExpanded(sectionKey: String, expanded: Boolean)

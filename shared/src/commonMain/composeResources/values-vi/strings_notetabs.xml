@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="note_tabs_title">Tab</string>
-    <string name="note_tabs_empty">Không có ghi chú nào đang mở</string>
-    <string name="note_tabs_close_all">Đóng tất cả</string>
-</resources>

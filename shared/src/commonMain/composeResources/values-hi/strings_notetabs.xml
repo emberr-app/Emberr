@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="note_tabs_title">टैब</string>
-    <string name="note_tabs_empty">कोई नोट खुला नहीं है</string>
-    <string name="note_tabs_close_all">सभी बंद करें</string>
-</resources>

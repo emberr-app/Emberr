@@ -9,8 +9,6 @@ object SyncConstants {
     /** Holds the open screen saved by versions that kept one for all spaces. */
     const val KEY_LAST_OPENED_STATE = "last_opened_desktop_state"
     const val KEY_OPEN_DESKTOP_TABS_PREFIX = "open_desktop_tabs_"
-    // Phone tabs
-    const val KEY_NOTE_TABS_PREFIX = "note_tabs_"
     // Home section collapse state
     const val KEY_HOME_SECTION_EXPANDED_PREFIX = "home_section_expanded_"
     const val HOME_SECTION_FAVORITES = "favorites"

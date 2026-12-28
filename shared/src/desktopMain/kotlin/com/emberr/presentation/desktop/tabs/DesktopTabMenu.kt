@@ -11,11 +11,11 @@ import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.desktop_close_all_tabs
-import emberr.shared.generated.resources.common_close_other_tabs
-import emberr.shared.generated.resources.common_close_tab
+import emberr.shared.generated.resources.desktop_close_other_tabs
+import emberr.shared.generated.resources.desktop_close_tab
 import emberr.shared.generated.resources.desktop_close_tabs_to_the_left
 import emberr.shared.generated.resources.desktop_close_tabs_to_the_right
-import emberr.shared.generated.resources.common_reopen_closed_tab
+import emberr.shared.generated.resources.desktop_reopen_closed_tab
 import org.jetbrains.compose.resources.stringResource
 
 /** What one tab's menu can do; an action is null when it would do nothing. */
@@ -48,13 +48,13 @@ internal fun tabMenuActionsFor(tab: DesktopTab, navigation: DesktopNavigationSta
 internal fun DesktopTabMenu(position: IntOffset, actions: TabMenuActions, onDismiss: () -> Unit) {
     EmberrDesktopMenuAtPosition(position = position, onDismissRequest = onDismiss) {
         TabMenuOption(
-            label = stringResource(Res.string.common_close_tab),
+            label = stringResource(Res.string.desktop_close_tab),
             action = actions.close,
             onDismiss = onDismiss,
             shortcutHint = CLOSE_TAB_SHORTCUT_HINT
         )
         TabMenuOption(
-            label = stringResource(Res.string.common_close_other_tabs),
+            label = stringResource(Res.string.desktop_close_other_tabs),
             action = actions.closeOthers,
             onDismiss = onDismiss
         )
@@ -76,7 +76,7 @@ internal fun DesktopTabMenu(position: IntOffset, actions: TabMenuActions, onDism
         if (actions.reopenClosed != null) {
             EmberrDesktopMenuDivider()
             TabMenuOption(
-                label = stringResource(Res.string.common_reopen_closed_tab),
+                label = stringResource(Res.string.desktop_reopen_closed_tab),
                 action = actions.reopenClosed,
                 onDismiss = onDismiss,
                 shortcutHint = REOPEN_TAB_SHORTCUT_HINT

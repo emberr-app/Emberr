@@ -20,7 +20,4 @@
     <string name="common_color_pink">ピンク</string>
     <string name="common_color_purple">紫</string>
     <string name="common_create">作成</string>
-    <string name="common_close_tab">タブを閉じる</string>
-    <string name="common_close_other_tabs">他のタブを閉じる</string>
-    <string name="common_reopen_closed_tab">閉じたタブを再度開く</string>
 </resources>

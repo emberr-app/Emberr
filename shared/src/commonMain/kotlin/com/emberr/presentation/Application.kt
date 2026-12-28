@@ -1,4 +1,3 @@
-// Sets up the whole app: phone navigation, bottom bar, search, and the desktop main window.
 package com.emberr.presentation
 
 import androidx.compose.animation.*
@@ -12,7 +11,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import emberr.shared.generated.resources.Res
@@ -30,7 +28,6 @@ import androidx.compose.ui.zIndex
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -45,20 +42,6 @@ import com.emberr.domain.util.system.isDebugBuild
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.daily.DailyScreen
 import com.emberr.presentation.navigation.Screen
-import com.emberr.presentation.notetabs.LeaveClosedNoteOnBack
-import com.emberr.presentation.notetabs.NoteTabPictures
-import com.emberr.presentation.notetabs.NoteTabZoom
-import com.emberr.presentation.notetabs.NoteTabsScreen
-import com.emberr.presentation.notetabs.NoteTabsViewModel
-import com.emberr.presentation.notetabs.OpeningNotePicture
-import com.emberr.presentation.notetabs.RememberNoteAsTab
-import com.emberr.presentation.notetabs.RememberZoomedNote
-import com.emberr.presentation.notetabs.canBePictured
-import com.emberr.presentation.notetabs.leavesRoomForZoomingNote
-import com.emberr.presentation.notetabs.standsStillWhileZooming
-import com.emberr.presentation.notetabs.prepareNoteTabZoom
-import com.emberr.presentation.shared.editor.ActiveEditorRegistry
-import com.emberr.presentation.notetabs.zoomsOutOfTabCard
 import com.emberr.presentation.settings.home.SettingsSection
 import com.emberr.presentation.settings.home.settingsSectionNamed
 import com.emberr.presentation.onboarding.OnboardingScreen
@@ -81,14 +64,11 @@ import com.emberr.domain.util.export.MarkdownExport
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.presentation.shared.canvas.CanvasScreen
-import com.emberr.presentation.shared.canvas.CanvasToolPillHost
 import com.emberr.domain.util.system.AppPermission
 import com.emberr.domain.util.system.rememberAppPermissionCoordinator
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import com.emberr.presentation.voice.VoiceTaskDialog
 import com.emberr.presentation.voice.VoiceTaskViewModel
 import com.emberr.presentation.search.SearchResultsList
@@ -105,8 +85,7 @@ private const val ONBOARDING_OVERLAY_FADE_MILLIS = 650
 private const val ONBOARDING_SWAP_FADE_OUT_MILLIS = 300
 private const val ONBOARDING_SWAP_FADE_IN_MILLIS = 380
 private const val TAB_SWITCH_FADE_MILLIS = 250
-private const val NOTE_SAVE_WAIT_MILLIS = 300L
-private val TAB_ROUTES = setOf(Screen.Daily.route, Screen.Home.route, Screen.NoteTabs.route)
+private val TAB_ROUTES = setOf(Screen.Daily.route, Screen.Home.route)
 
 private const val FULL_SCREEN_OVERLAY_BLUR_Z_INDEX = 2f
 private val SEARCH_BAR_RESERVED_HEIGHT = EXPANDED_BOTTOM_BAR_PILL_HEIGHT + BOTTOM_BAR_BOTTOM_PADDING + 6.dp
@@ -132,7 +111,6 @@ val LocalDocumentPicker = staticCompositionLocalOf<(onPathSelected: (String) -> 
 val LocalFileOpener = staticCompositionLocalOf<(filePath: String, mimeType: String) -> Unit> { { _, _ -> } }
 val LocalNoteOpener = staticCompositionLocalOf<((noteId: String) -> Unit)?> { null }
 
-/** Shows the whole app: the desktop main window, or the phone's screens with the bottom bar and the sheets above them. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun EmberrApp(
@@ -161,14 +139,12 @@ fun EmberrApp(
 
     ContactImportResultToasts()
 
-    // Follows the setting that shows plain fades instead of blur
     LaunchedEffect(settingsManager) {
         settingsManager.topBarFadeStyleFlow.collect { styleName ->
             isBlurFallbackForced.value = styleName == TopBarFadeStyle.FALLBACK.name
         }
     }
 
-    // Opens the screen asked for by a widget or a notification
     LaunchedEffect(Unit) {
         com.emberr.domain.util.eventbus.WidgetNavigationBus.requestedRoutes.collect { requestedRoute ->
             com.emberr.domain.util.eventbus.WidgetNavigationBus.consumeRequestedRoute()
@@ -208,7 +184,6 @@ fun EmberrApp(
     val voiceTaskViewModel: VoiceTaskViewModel = koinViewModel()
     val voiceTaskSessionState by voiceTaskViewModel.sessionState.collectAsState()
     val defaultVoiceTaskText = stringResource(Res.string.voice_default_task_text)
-    // Gives voice tasks their default text in the current language
     LaunchedEffect(defaultVoiceTaskText) { voiceTaskViewModel.setDefaultTaskText(defaultVoiceTaskText) }
     var isVoiceTaskDialogOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -219,7 +194,6 @@ fun EmberrApp(
     val hasMicPermission = micPermissionCoordinator.isGranted(AppPermission.Microphone)
     var isMicPermissionPending by remember { mutableStateOf(false) }
 
-    // Starts listening once the microphone permission that was asked for is given
     LaunchedEffect(hasMicPermission) {
         if (isMicPermissionPending && hasMicPermission) {
             isMicPermissionPending = false
@@ -242,35 +216,18 @@ fun EmberrApp(
     }
     val bottomBarShrinkState = rememberShrinkOnScrollState()
 
-    // Phone search: the bottom bar turns into the search field, and results cover the screen once there is a query
+    // Mobile search: the bottom bar turns into the search field, and the moment there is a query
+    // the results take over the screen above it.
     val searchViewModel: SearchViewModel = koinViewModel()
     val searchQuery by searchViewModel.query.collectAsState()
     val searchResults by searchViewModel.results.collectAsState()
     val calendarItemSearchResults by searchViewModel.calendarItemResults.collectAsState()
     val personSearchResults by searchViewModel.personResults.collectAsState()
     var openedPersonNoteId by remember { mutableStateOf<String?>(null) }
-    val openHomeAsOnlyScreen: () -> Unit = {
+    val openHomeInPlaceOfFirstNote: () -> Unit = {
         navController.navigate(Screen.Home.route) {
             popUpTo(navController.graph.id) { inclusive = true }
         }
-    }
-    val leaveOpenNotesForHome: () -> Unit = {
-        val startScreen = navController.graph.findStartDestination()
-        val isStartScreenInBackStack = startScreen.route in TAB_ROUTES &&
-            runCatching { navController.getBackStackEntry(startScreen.id) }.isSuccess
-        if (isStartScreenInBackStack) {
-            navController.navigate(Screen.Home.route) {
-                popUpTo(startScreen.id)
-                launchSingleTop = true
-            }
-        } else {
-            openHomeAsOnlyScreen()
-        }
-    }
-    val openNoteWithOwnTab: (String) -> Unit = { noteId ->
-        val openRoute = navController.currentDestination?.route
-        if (openRoute == Screen.Note.route || openRoute == Screen.NoteTabs.route) leaveOpenNotesForHome()
-        navController.navigate(Screen.Note.createRoute(noteId))
     }
     var isSearchBarOpen by remember { mutableStateOf(false) }
     val areSearchResultsVisible = isSearchBarOpen && searchQuery.isNotBlank()
@@ -280,7 +237,6 @@ fun EmberrApp(
         searchViewModel.onQueryChange("")
     }
 
-    // Remembers the last main tab and shows the bottom bar at full size on every new screen
     LaunchedEffect(currentRoute) {
         if (currentRoute == Screen.Daily.route || currentRoute == Screen.Home.route) {
             activeTab = currentRoute
@@ -302,39 +258,16 @@ fun EmberrApp(
     var showAiChatOverlay by remember { mutableStateOf(false) }
 
     var isSelectionActive by remember { mutableStateOf(false) }
-    var isNoteTabsButtonHidden by remember { mutableStateOf(false) }
-    val canvasToolPillHost = remember { CanvasToolPillHost() }
-    val noteTabZoom = remember { NoteTabZoom() }
-    val noteTabPictures = remember { NoteTabPictures() }
-    val noteTabsCoroutineScope = rememberCoroutineScope()
-    var openingNoteTabsJob by remember { mutableStateOf<Job?>(null) }
-    val openNoteTabsFromNote: () -> Unit = {
-        if (openingNoteTabsJob?.isActive != true) {
-            // Saves the note, takes its picture for its card, then opens the Tabs screen over it, so Back returns to it
-            openingNoteTabsJob = noteTabsCoroutineScope.launch {
-                waitForOpenNotesToSave(noteTabsCoroutineScope)
-                val takenPictures = noteTabZoom.zoomedNoteId?.let { noteId -> noteTabPictures.takePictures(noteId) }
-                if (navController.currentDestination?.route == Screen.Note.route) {
-                    noteTabZoom.cardPicture = takenPictures?.small
-                    noteTabZoom.fullSizePicture = takenPictures?.sharp
-                    navController.navigate(Screen.NoteTabs.route) { launchSingleTop = true }
-                }
-            }
-        }
-    }
 
     val isTopLevelScreen = currentRoute == Screen.Daily.route ||
             currentRoute == Screen.Home.route ||
-            currentRoute == Screen.NoteTabs.route ||
             currentRoute == Screen.Note.route
-    val isHiddenInsideNote = currentRoute == Screen.Note.route && isNoteTabsButtonHidden
-    val isBottomBarVisible = isTopLevelScreen && !isSelectionActive && !isHiddenInsideNote
+    val isBottomBarVisible = isTopLevelScreen && !isSelectionActive
     val navigationBarBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val expectedBottomBarHeight = 58.dp + navigationBarBottomInset
     var measuredBottomBarHeight by remember { mutableStateOf<Dp?>(null) }
     val bottomBarHeightDp = measuredBottomBarHeight ?: expectedBottomBarHeight
     var suppressBottomBarEnterAnimation by remember { mutableStateOf(true) }
-    // Lets the bottom bar slide in from its second appearance on
     LaunchedEffect(isBottomBarVisible) {
         if (isBottomBarVisible) suppressBottomBarEnterAnimation = false
     }
@@ -351,7 +284,6 @@ fun EmberrApp(
     val dismissAiChat: () -> Unit = {
         showAiChatOverlay = false
         pendingAiChatClearJob?.cancel()
-        // Clears the chat a moment after it closes, so it stays readable while it slides away
         pendingAiChatClearJob = aiChatCoroutineScope.launch {
             delay(2000.milliseconds)
             ragViewModel.clearChat()
@@ -384,7 +316,6 @@ fun EmberrApp(
         }
     }
 
-    // Closes and clears the AI chat when AI is turned off
     LaunchedEffect(isAiDisabled) {
         if (isAiDisabled) {
             showAiChatOverlay = false
@@ -398,11 +329,9 @@ fun EmberrApp(
     var isStatusBarInsetReady by remember { mutableStateOf(isDesktopPlatform) }
     if (!isDesktopPlatform) {
         val statusBarInsetTopPx = WindowInsets.statusBars.getTop(density)
-        // Shows the app as soon as the status bar height is known
         LaunchedEffect(statusBarInsetTopPx) {
             if (statusBarInsetTopPx > 0) isStatusBarInsetReady = true
         }
-        // Shows the app anyway when the status bar height never arrives
         LaunchedEffect(Unit) {
             delay(500.milliseconds)
             isStatusBarInsetReady = true
@@ -423,7 +352,6 @@ fun EmberrApp(
             var hasSplashFinished by remember { mutableStateOf(false) }
             var hasFirstFrameRendered by remember { mutableStateOf(false) }
 
-            // Waits for the first drawn frame before showing the main screen
             LaunchedEffect(Unit) {
                 withFrameNanos { }
                 hasFirstFrameRendered = true
@@ -505,13 +433,9 @@ fun EmberrApp(
         val shareSpaces by spaceViewModel.spaces.collectAsState()
         val shareActiveSpaceId by spaceViewModel.activeSpaceId.collectAsState()
 
-        val noteTabsViewModel: NoteTabsViewModel = koinViewModel()
-        val noteTabCount by noteTabsViewModel.tabCount.collectAsState()
-
-        // Opens the note that something was shared into
         LaunchedEffect(shareNavigateToNoteId) {
             shareNavigateToNoteId?.let { id ->
-                openNoteWithOwnTab(id)
+                navController.navigate(Screen.Note.createRoute(id))
                 shareViewModel.clearNavigation()
             }
         }
@@ -537,7 +461,7 @@ fun EmberrApp(
                 ) {
                     NavHost(
                         navController = navController,
-                        startDestination = startRoute,
+                        startDestination = startRoute, // Updated to use the parameter
                         modifier = Modifier
                             .padding(top = innerPadding.calculateTopPadding())
                             .consumeWindowInsets(innerPadding)
@@ -546,7 +470,7 @@ fun EmberrApp(
                         exitTransition = { ExitTransition.None }
                     ) {
 
-                        // Always part of the app, because opening a missing screen crashes
+                        // Unconditionally added the Splash route to prevent "destination not found" crashes
                         composable(Screen.Splash.route) {
                             LoadingScreen(
                                 onLoadingComplete = {
@@ -747,54 +671,16 @@ fun EmberrApp(
                         }
 
                         composable(
-                            route = Screen.NoteTabs.route,
-                            enterTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom)) EnterTransition.None else tabSwitchEnterTransition()
-                            },
-                            exitTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom)) ExitTransition.None else tabSwitchExitTransition()
-                            },
-                            popEnterTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom, isGoingBack = true)) EnterTransition.None else tabSwitchBackEnterTransition()
-                            },
-                            popExitTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom, isGoingBack = true)) ExitTransition.None else tabSwitchBackExitTransition()
-                            }
-                        ) { backStackEntry ->
-                            val isOpenedFromNote = remember(backStackEntry) {
-                                navController.previousBackStackEntry?.destination?.route == Screen.Note.route
-                            }
-                            LeaveClosedNoteOnBack(
-                                viewModel = noteTabsViewModel,
-                                zoom = noteTabZoom,
-                                isOpenedFromNote = isOpenedFromNote,
-                                onOpenHome = leaveOpenNotesForHome
-                            )
-                            NoteTabsScreen(
-                                viewModel = noteTabsViewModel,
-                                zoom = noteTabZoom,
-                                pictures = noteTabPictures,
-                                bottomContentPadding = bottomBarHeightDp,
-                                onOpenNote = openNoteWithOwnTab,
-                                modifier = Modifier.leavesRoomForZoomingNote(noteTabZoom, transition)
-                            )
-                        }
-
-                        composable(
                             route = Screen.Note.route,
                             arguments = listOf(navArgument("noteId") { type = NavType.StringType }),
                             enterTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom)) {
-                                    EnterTransition.None
-                                } else {
-                                    slideIntoContainer(
-                                        AnimatedContentTransitionScope.SlideDirection.Left,
-                                        tween(300)
-                                    )
-                                }
+                                slideIntoContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Left,
+                                    tween(300)
+                                )
                             },
                             exitTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom) || targetState.destination.route == Screen.Note.route) {
+                                if (targetState.destination.route == Screen.Note.route) {
                                     ExitTransition.None
                                 } else {
                                     slideOutOfContainer(
@@ -804,7 +690,7 @@ fun EmberrApp(
                                 }
                             },
                             popEnterTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom, isGoingBack = true) || initialState.destination.route == Screen.Note.route) {
+                                if (initialState.destination.route == Screen.Note.route) {
                                     EnterTransition.None
                                 } else {
                                     slideIntoContainer(
@@ -814,45 +700,50 @@ fun EmberrApp(
                                 }
                             },
                             popExitTransition = {
-                                if (prepareNoteTabZoom(noteTabZoom, isGoingBack = true)) {
-                                    ExitTransition.None
-                                } else {
-                                    slideOutOfContainer(
-                                        AnimatedContentTransitionScope.SlideDirection.Right,
-                                        tween(300)
-                                    )
-                                }
+                                slideOutOfContainer(
+                                    AnimatedContentTransitionScope.SlideDirection.Right,
+                                    tween(300)
+                                )
                             }
                         ) { backStackEntry ->
                             val routedNoteId = backStackEntry.savedStateHandle.get<String>("noteId") ?: ""
                             val isFirstScreenOfLaunch = remember(backStackEntry) { navController.previousBackStackEntry == null }
                             val leaveNote: () -> Unit = {
-                                if (isFirstScreenOfLaunch) openHomeAsOnlyScreen() else navController.popBackStack()
+                                if (isFirstScreenOfLaunch) openHomeInPlaceOfFirstNote() else navController.popBackStack()
                             }
-                            KmpBackHandler(enabled = isFirstScreenOfLaunch, onBack = openHomeAsOnlyScreen)
-                            val isOpenedFromNote = remember(backStackEntry) {
-                                navController.previousBackStackEntry?.destination?.route == Screen.Note.route
+                            KmpBackHandler(enabled = isFirstScreenOfLaunch, onBack = openHomeInPlaceOfFirstNote)
+                            val noteToOpen by produceState<com.emberr.presentation.home.note.NoteToOpen?>(initialValue = null, routedNoteId) {
+                                value = com.emberr.presentation.home.note.loadNoteToOpen(noteRepository, routedNoteId)
                             }
-                            NoteRouteContent(
-                                noteId = routedNoteId,
-                                isOpenedFromNote = isOpenedFromNote,
-                                noteRepository = noteRepository,
-                                zoom = noteTabZoom,
-                                pictures = noteTabPictures,
-                                toolPillHost = canvasToolPillHost,
-                                isSearchActive = isSearchBarOpen,
-                                onLeaveNote = leaveNote,
-                                onOpenSubNote = { subNoteId -> navController.navigate(Screen.Note.createRoute(subNoteId)) },
-                                onOpenPerson = { personNoteId -> openedPersonNoteId = personNoteId },
-                                onTabsButtonHiddenChange = { isHidden -> isNoteTabsButtonHidden = isHidden },
-                                onSelectionModeChange = { isActive -> isSelectionActive = isActive },
-                                onPickImage = onPickImage,
-                                onTakePhoto = onTakePhoto,
-                                onPickDocument = onPickDocument,
-                                onOpenFile = onOpenFile,
-                                onExportMarkdown = onExportMarkdown,
-                                onExportPdf = onExportPdf
-                            )
+                            when (noteToOpen?.kind) {
+                                NoteKind.CANVAS -> CanvasScreen(
+                                    noteId = routedNoteId,
+                                    onNavigateBack = leaveNote
+                                )
+                                NoteKind.PERSON -> LaunchedEffect(routedNoteId) {
+                                    leaveNote()
+                                    openedPersonNoteId = routedNoteId
+                                }
+                                NoteKind.NOTE, NoteKind.DATABASE -> com.emberr.presentation.home.note.NoteScreen(
+                                    noteId = routedNoteId,
+                                    preloadedNote = noteToOpen?.preloadedNote,
+                                    onNavigateBack = leaveNote,
+                                    onNavigateToEditor = { subNoteId ->
+                                        navController.navigate(Screen.Note.createRoute(subNoteId))
+                                    },
+                                    onSelectionModeChange = { isActive ->
+                                        isSelectionActive = isActive
+                                    },
+                                    onPickImage = onPickImage,
+                                    onTakePhoto = onTakePhoto,
+                                    onPickDocument = onPickDocument,
+                                    onOpenFile = onOpenFile,
+                                    onExportMarkdown = onExportMarkdown,
+                                    onExportPdf = onExportPdf,
+                                    isSearchActive = isSearchBarOpen
+                                )
+                                null -> Unit
+                            }
                         }
 
                         composable(
@@ -927,7 +818,6 @@ fun EmberrApp(
                                 onOpenSourceNote = { task ->
                                     val noteId = task.taskNoteId
                                     if (noteId != null && task.taskSource == com.emberr.data.local.room.entity.TaskSource.DAILY) {
-                                        // Finds the date of the daily page the task is on, then opens that page
                                         sourceNoteScope.launch {
                                             val dailyDateString = runCatching { noteRepository.getNoteById(noteId)?.dateString }.getOrNull()
                                             if (dailyDateString != null) {
@@ -1341,7 +1231,6 @@ fun EmberrApp(
                                     onNavigateBack = { navController.popBackStack() }
                                 )
                             } else {
-                                // Sends people back to Settings, because this screen is only for test builds
                                 LaunchedEffect(Unit) {
                                     navController.navigate(Screen.Settings.route) {
                                         popUpTo(Screen.EmberrCloud.route) { inclusive = true }
@@ -1516,11 +1405,9 @@ fun EmberrApp(
                                 )
                             }
                         ) {
-                            // Clears the chat after its screen closes
                             DisposableEffect(Unit) {
                                 onDispose {
                                     pendingAiChatClearJob?.cancel()
-                                    // Clears the chat a moment after it closes, so it stays readable while it slides away
                                     pendingAiChatClearJob = aiChatCoroutineScope.launch {
                                         delay(2000.milliseconds)
                                         ragViewModel.clearChat()
@@ -1537,7 +1424,9 @@ fun EmberrApp(
                             )
                         }
                     }
-                    // Search results cover the screen below the bottom bar; their empty clickable stops taps reaching that screen
+                    // Search results sit above the screen content but below the bottom bar, so
+                    // the bar stays usable while everything behind it is covered. The no-op
+                    // clickable is what stops taps falling through to the hidden screen.
                     AnimatedVisibility(
                         visible = areSearchResultsVisible,
                         enter = fadeIn(tween(150)),
@@ -1565,7 +1454,7 @@ fun EmberrApp(
                                 personResults = personSearchResults,
                                 onNoteClick = { noteId ->
                                     closeSearchBar()
-                                    openNoteWithOwnTab(noteId)
+                                    navController.navigate(Screen.Note.createRoute(noteId))
                                 },
                                 onDailyNoteClick = { dateString ->
                                     closeSearchBar()
@@ -1671,10 +1560,8 @@ fun EmberrApp(
                                 bottomBarAnimatedVisibilityScope = this,
                                 currentRoute = currentRoute,
                                 activeTab = activeTab,
-                                noteTabCount = noteTabCount,
-                                onLeaveOpenNotes = leaveOpenNotesForHome,
-                                onOpenNoteTabsFromNote = openNoteTabsFromNote,
-                                canvasToolPill = canvasToolPillHost.toolPill,
+                                onAiIconTap = openAiChat,
+                                isAiEnabled = !isAiDisabled,
                                 isDailyNotesEnabled = isDailyNotesEnabled,
                                 isMicButtonVisible = isMicButtonVisible,
                                 onSearchClick = { isSearchBarOpen = true },
@@ -1760,100 +1647,11 @@ fun EmberrApp(
     }
 }
 
-/** Shows the note, canvas or table of a note page, and grows it out of its card when it is opened from the Tabs screen. */
-@Composable
-private fun AnimatedVisibilityScope.NoteRouteContent(
-    noteId: String,
-    isOpenedFromNote: Boolean,
-    noteRepository: NoteRepository,
-    zoom: NoteTabZoom,
-    pictures: NoteTabPictures,
-    toolPillHost: CanvasToolPillHost,
-    isSearchActive: Boolean,
-    onLeaveNote: () -> Unit,
-    onOpenSubNote: (noteId: String) -> Unit,
-    onOpenPerson: (noteId: String) -> Unit,
-    onTabsButtonHiddenChange: (Boolean) -> Unit,
-    onSelectionModeChange: (Boolean) -> Unit,
-    onPickImage: (onPathSelected: (String) -> Unit) -> Unit,
-    onTakePhoto: (onPathSelected: (String) -> Unit) -> Unit,
-    onPickDocument: (onPathSelected: (String) -> Unit) -> Unit,
-    onOpenFile: (filePath: String, mimeType: String) -> Unit,
-    onExportMarkdown: (MarkdownExport) -> Unit,
-    onExportPdf: (fileName: String, title: String, blocks: List<NoteBlock>) -> Unit
-) {
-    RememberNoteAsTab(
-        noteId = noteId,
-        isOpenedFromNote = isOpenedFromNote,
-        isFullyOpen = transition.currentState == EnterExitState.Visible
-    )
-    RememberZoomedNote(noteId = noteId, isOpenedFromNote = isOpenedFromNote, zoom = zoom)
-    val noteToOpen by produceState<com.emberr.presentation.home.note.NoteToOpen?>(initialValue = null, noteId) {
-        value = com.emberr.presentation.home.note.loadNoteToOpen(noteRepository, noteId)
-    }
-    val editorListState = rememberLazyListState()
-    Box(modifier = Modifier.fillMaxSize().zoomsOutOfTabCard(zoom, transition)) {
-        // A canvas opens right away because the bottom bar needs its tool pill; a note waits until the zoom ends
-        val isWaitingForZoom = noteToOpen?.kind != NoteKind.CANVAS &&
-            zoom.showsPictureOfOpeningNote(transition)
-        val shownKind = if (isWaitingForZoom) null else noteToOpen?.kind
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .standsStillWhileZooming(zoom, transition)
-                .canBePictured(pictures, editorListState)
-        ) {
-            when (shownKind) {
-                NoteKind.CANVAS -> CanvasScreen(
-                    noteId = noteId,
-                    onNavigateBack = onLeaveNote,
-                    toolPillHost = toolPillHost,
-                    onToolPillVisibleChange = { isVisible -> onTabsButtonHiddenChange(!isVisible) }
-                )
-                NoteKind.PERSON -> {
-                    // Leaves this empty page and shows the person in their own sheet
-                    LaunchedEffect(noteId) {
-                        onLeaveNote()
-                        onOpenPerson(noteId)
-                    }
-                }
-                NoteKind.NOTE, NoteKind.DATABASE -> com.emberr.presentation.home.note.NoteScreen(
-                    noteId = noteId,
-                    preloadedNote = noteToOpen?.preloadedNote,
-                    onNavigateBack = onLeaveNote,
-                    onNavigateToEditor = onOpenSubNote,
-                    onSelectionModeChange = onSelectionModeChange,
-                    onPickImage = onPickImage,
-                    onTakePhoto = onTakePhoto,
-                    onPickDocument = onPickDocument,
-                    onOpenFile = onOpenFile,
-                    onExportMarkdown = onExportMarkdown,
-                    onExportPdf = onExportPdf,
-                    isSearchActive = isSearchActive,
-                    onToolbarVisibleChange = onTabsButtonHiddenChange,
-                    editorListState = editorListState
-                )
-                null -> Unit
-            }
-        }
-        OpeningNotePicture(zoom, transition, isNoteShown = shownKind != null)
-    }
-}
-
-/** Saves the open notes and canvases, and waits only a short time for it, so a slow save never blocks the tap. */
-private suspend fun waitForOpenNotesToSave(coroutineScope: CoroutineScope) {
-    // Saves in its own coroutine, so the save still finishes when the wait below gives up
-    val saveJob = coroutineScope.launch { ActiveEditorRegistry.saveOpenNotesAndCanvases() }
-    withTimeoutOrNull(NOTE_SAVE_WAIT_MILLIS) { saveJob.join() }
-}
-
-/** Returns the settings page that belongs to the kind of sync shown in the inbox. */
 private fun syncSettingsRouteFor(status: InboxSyncStatus): String = when (status) {
     is InboxSyncStatus.OfLanSync -> Screen.SettingsPage.createRoute(SettingsSection.SYNC)
     is InboxSyncStatus.OfSelfHost -> Screen.SelfHostSetup.route
 }
 
-/** Returns true once after an update, and remembers that this version has been shown. */
 private fun claimUpdatePeekForThisLaunch(settingsManager: com.emberr.data.local.prefs.SettingsManager): Boolean {
     val currentVersion = appVersionName ?: return false
     if (settingsManager.getLastUpdatePeekVersion() == currentVersion) return false
@@ -1861,22 +1659,17 @@ private fun claimUpdatePeekForThisLaunch(settingsManager: com.emberr.data.local.
     return settingsManager.isOnboardingCompleted()
 }
 
-/** Returns true when both screens are main tabs of the bottom bar. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isSwitchingTabs(): Boolean =
     initialState.destination.route in TAB_ROUTES && targetState.destination.route in TAB_ROUTES
 
-/** Fades a main tab in over the one before it, or returns null for other screens. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchEnterTransition(): EnterTransition? =
     if (isSwitchingTabs()) fadeIn(tween(durationMillis = TAB_SWITCH_FADE_MILLIS)) else null
 
-/** Keeps the old main tab in place until the next one has faded in over it, or returns null for other screens. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchExitTransition(): ExitTransition? =
     if (isSwitchingTabs()) fadeOut(snap(delayMillis = TAB_SWITCH_FADE_MILLIS)) else null
 
-/** Shows the main tab below at once when going back, or returns null for other screens. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchBackEnterTransition(): EnterTransition? =
     if (isSwitchingTabs()) EnterTransition.None else null
 
-/** Fades the main tab on top out when going back, or returns null for other screens. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSwitchBackExitTransition(): ExitTransition? =
     if (isSwitchingTabs()) fadeOut(tween(durationMillis = TAB_SWITCH_FADE_MILLIS)) else null

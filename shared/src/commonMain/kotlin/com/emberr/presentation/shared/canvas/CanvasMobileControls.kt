@@ -286,10 +286,9 @@ fun CanvasMobileToolPill(
     onToolSettingsClick: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    modifier: Modifier = Modifier,
-    contentModifier: Modifier = Modifier
+    modifier: Modifier = Modifier
 ) {
-    CanvasMobilePill(hazeState, modifier, contentModifier) {
+    CanvasMobilePill(hazeState, modifier) {
         MobilePillItem(
             label = stringResource(Res.string.canvas_choose_tool),
             isSelected = activeTool != null || isToolListOpen,
