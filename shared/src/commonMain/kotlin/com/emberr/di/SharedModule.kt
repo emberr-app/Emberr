@@ -170,7 +170,8 @@ val sharedModule = module {
             calendarTaskDao = get(),
             taskOccurrenceChangeDao = get(),
             noteDao = get(),
-            reminderScheduler = get()
+            reminderScheduler = get(),
+            clockFormatProvider = get()
         )
     }
 
@@ -209,7 +210,8 @@ val sharedModule = module {
         EventReminderScheduler(
             calendarEventDao = get(),
             calendarEventChangeDao = get(),
-            reminderScheduler = get()
+            reminderScheduler = get(),
+            clockFormatProvider = get()
         )
     }
 
@@ -360,6 +362,7 @@ val sharedModule = module {
             taskOccurrenceChangeDao = get(),
             noteDao = get(),
             reminderScheduler = get(),
+            clockFormatProvider = get(),
             eventReminderScheduler = get()
         )
     }

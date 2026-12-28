@@ -1,5 +1,7 @@
+// Sets the system alarm for the next reminder of each calendar event.
 package com.emberr.domain.reminders
 
+import com.emberr.domain.util.time.ClockFormatProvider
 import com.emberr.data.local.room.dao.CalendarEventChangeDao
 import com.emberr.data.local.room.dao.CalendarEventDao
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -13,17 +15,21 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
+/** Sets the alarms of calendar events. */
 class EventReminderScheduler(
     private val calendarEventDao: CalendarEventDao,
     private val calendarEventChangeDao: CalendarEventChangeDao,
-    private val reminderScheduler: ReminderScheduler
+    private val reminderScheduler: ReminderScheduler,
+    private val clockFormatProvider: ClockFormatProvider
 ) {
 
+    /** Sets or cancels the alarm of each of these events. */
     suspend fun refreshReminders(eventIds: Collection<String>) {
         val nowMillis = currentTimeMillis()
         eventIds.distinct().forEach { eventId -> refreshReminder(eventId, nowMillis) }
     }
 
+    /** Sets the alarm of every event that still has a reminder to come. */
     suspend fun scheduleAllUpcomingReminders() {
         try {
             val nowMillis = currentTimeMillis()
@@ -38,6 +44,7 @@ class EventReminderScheduler(
         }
     }
 
+    /** Sets the alarm for one event's next reminder, or cancels it when none is left. */
     private suspend fun refreshReminder(eventId: String, nowMillis: Long) {
         try {
             val event = calendarEventDao.getEvent(eventId)
@@ -50,6 +57,7 @@ class EventReminderScheduler(
         }
     }
 
+    /** Sets the alarm for one event's next reminder, if it has one. */
     private suspend fun scheduleNextReminder(event: CalendarEventEntity, changes: List<CalendarEventChangeEntity>, nowMillis: Long) {
         try {
             val reminder = nextEventReminder(event, changes, nowMillis) ?: return
@@ -61,14 +69,28 @@ class EventReminderScheduler(
         }
     }
 
+    /** Sets the alarm for this reminder. */
     private suspend fun schedule(reminder: EventReminder) {
         reminderScheduler.schedule(
             reminderId = eventReminderId(reminder.eventId),
             title = reminder.title.ifBlank { getString(Res.string.calendar_untitled_event) },
-            text = getString(if (reminder.isAllDay) Res.string.calendar_all_day else Res.string.notifications_event_starting_now),
+            text = notificationText(reminder),
             timestamp = reminder.timestamp
         )
     }
 
+    /** How soon the event is for an early reminder, else "All day" or "Starting now". */
+    private suspend fun notificationText(reminder: EventReminder): String {
+        val earlyText = earlyReminderText(
+            reminderTimestamp = reminder.timestamp,
+            startTimestamp = reminder.startTimestamp,
+            isAllDay = reminder.isAllDay,
+            usesTwentyFourHourClock = clockFormatProvider.usesTwentyFourHourClock()
+        )
+        if (earlyText != null) return earlyText
+        return getString(if (reminder.isAllDay) Res.string.calendar_all_day else Res.string.notifications_event_starting_now)
+    }
+
+    /** The current time in milliseconds since 1970. */
     private fun currentTimeMillis(): Long = Clock.System.now().toEpochMilliseconds()
 }

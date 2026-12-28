@@ -11,6 +11,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -155,8 +157,9 @@ data class QuoteBlock(
     override val updatedAt: Long = 0L
 ) : NoteBlock()
 
-/** A to-do: a checkbox with text, plus its optional date, reminder, repeat, priority and in-progress mark. */
+/** A to-do: a checkbox with text, plus its optional date, reminders (null means one at its time, empty means none), repeat, priority and in-progress mark. */
 @Immutable
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 @SerialName("checkbox")
 data class CheckboxBlock(
@@ -187,6 +190,7 @@ data class CheckboxBlock(
     val personNoteIds: List<String> = emptyList(),
     val priorityName: String = TaskPriority.NONE.name,
     val isInProgress: Boolean = false,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val reminderMinutesBefore: List<Int>? = null,
     override val isDeleted: Boolean = false,
     override val isPinned: Boolean = false,
     override val updatedAt: Long = 0L,
@@ -196,6 +200,20 @@ data class CheckboxBlock(
 
     /** Whether the to-do shows as in progress: marked so and not repeating; a repeating to-do keeps its mark hidden. */
     val countsAsInProgress: Boolean get() = isInProgress && recurrenceRule == null
+
+    /** This to-do on another date; its reminder list goes back to the default when the date is removed or all-day switches. */
+    fun withReminderDate(timestamp: Long?, allDay: AllDaySpan?): CheckboxBlock {
+        val keptMinutesBefore = reminderMinutesKeptAfterAllDayChange(
+            savedMinutesBefore = reminderMinutesBefore,
+            wasAllDay = this.allDay != null,
+            isAllDay = allDay != null
+        )
+        return copy(
+            reminderTimestamp = timestamp,
+            allDay = allDay,
+            reminderMinutesBefore = if (timestamp == null) null else keptMinutesBefore
+        )
+    }
 
     /** This to-do checked or unchecked; checking it ends "in progress", and unchecking it clears its completion time. */
     fun withChecked(isChecked: Boolean): CheckboxBlock {

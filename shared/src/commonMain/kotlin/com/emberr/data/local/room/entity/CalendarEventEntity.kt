@@ -1,3 +1,4 @@
+// The calendar_events table and helpers that read its repeat rule.
 package com.emberr.data.local.room.entity
 
 import androidx.room.Entity
@@ -5,10 +6,14 @@ import androidx.room.PrimaryKey
 import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 const val DEFAULT_EVENT_DURATION_MINUTES = 30
 
+/** One calendar event; a repeating event is one row with its repeat rule. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 @Entity(tableName = "calendar_events")
 data class CalendarEventEntity(
@@ -32,6 +37,7 @@ data class CalendarEventEntity(
     val url: String? = null,
     val description: String? = null,
     val personNoteIds: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val reminderMinutesBefore: String? = null,
     val createdAt: Long,
     val updatedAt: Long,
     val isDeleted: Boolean = false

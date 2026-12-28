@@ -2,12 +2,13 @@
 <resources>
     <string name="notifications_task_reminder">タスクのリマインダー</string>
     <string name="notifications_unfinished_task">未完了のタスク</string>
-    <string name="notifications_daily_note">デイリーメモ</string>
     <string name="notifications_daily_title">デイリー：%1$s</string>
-    <string name="notifications_note">メモ</string>
     <string name="notifications_birthday">誕生日</string>
     <string name="notifications_birthday_turns_age">今日は%1$sの%2$d歳の誕生日です</string>
     <string name="notifications_birthday_today">今日は%1$sの誕生日です</string>
     <string name="notifications_open">開く</string>
     <string name="notifications_event_starting_now">開始時刻になりました</string>
+    <plurals name="notifications_in_minutes">
+        <item quantity="other">%1$d分後</item>
+    </plurals>
 </resources>

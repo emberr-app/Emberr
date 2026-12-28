@@ -2,12 +2,14 @@
 <resources>
     <string name="notifications_task_reminder">काम का रिमाइंडर</string>
     <string name="notifications_unfinished_task">अधूरा काम</string>
-    <string name="notifications_daily_note">दैनिक नोट</string>
     <string name="notifications_daily_title">दैनिक: %1$s</string>
-    <string name="notifications_note">नोट</string>
     <string name="notifications_birthday">जन्मदिन</string>
     <string name="notifications_birthday_turns_age">%1$s आज %2$d साल के हो गए</string>
     <string name="notifications_birthday_today">आज %1$s का जन्मदिन है</string>
     <string name="notifications_open">खोलें</string>
     <string name="notifications_event_starting_now">अभी शुरू हो रहा है</string>
+    <plurals name="notifications_in_minutes">
+        <item quantity="one">%1$d मिनट में</item>
+        <item quantity="other">%1$d मिनट में</item>
+    </plurals>
 </resources>

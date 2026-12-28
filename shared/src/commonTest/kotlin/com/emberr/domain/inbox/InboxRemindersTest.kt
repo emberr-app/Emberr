@@ -1,3 +1,4 @@
+// Checks which reminders the Inbox lists.
 package com.emberr.domain.inbox
 
 import com.emberr.domain.calendar.CalendarItem
@@ -82,6 +83,24 @@ class InboxRemindersTest {
         )
 
         assertEquals(listOf("event|lunch|2026-12-14"), reminders.map { reminder -> reminder.key })
+    }
+
+    @Test
+    fun anItemWithSeveralRemindersIsListedOnceAndOneWithoutRemindersIsNot() {
+        val reminders = remindersThatWentOff(
+            calendarItems = listOf(
+                item(CalendarItemKind.Event, "flight", day = 10, hour = 9).copy(reminderMinutesBefore = listOf(10, 60, 1440)),
+                item(CalendarItemKind.Event, "quiet", day = 10, hour = 10).copy(reminderMinutesBefore = emptyList()),
+                item(CalendarItemKind.Event, "trip", day = 11, hour = 8, allDay = AllDaySpan(lengthInDays = 2)).copy(reminderMinutesBefore = listOf(1440))
+            ),
+            birthdays = emptyList(),
+            birthdayReminderMinuteOfDay = null,
+            afterMillis = timestampAt(1, 0),
+            nowMillis = timestampAt(14, 12),
+            timeZone = timeZone
+        )
+
+        assertEquals(listOf("event|trip|2026-12-11|2026-12-11", "event|flight|2026-12-10"), reminders.map { reminder -> reminder.key })
     }
 
     @Test

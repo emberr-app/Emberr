@@ -68,7 +68,7 @@ import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.data.local.room.entity.UnusedMediaFileEntity
 
-const val APP_DATABASE_VERSION = 11
+const val APP_DATABASE_VERSION = 12
 
 /** The app's Room database: every table and the DAO that reads each one. */
 @Database(
@@ -107,7 +107,7 @@ const val APP_DATABASE_VERSION = 11
     ],
     version = APP_DATABASE_VERSION,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7, spec = RecognizePersonNotesSpec::class), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9, spec = SeedBlockMergeBasesSpec::class)]
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7, spec = RecognizePersonNotesSpec::class), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9, spec = SeedBlockMergeBasesSpec::class), AutoMigration(from = 11, to = 12)]
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {

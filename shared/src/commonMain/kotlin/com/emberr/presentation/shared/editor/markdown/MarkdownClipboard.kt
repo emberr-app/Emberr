@@ -1,3 +1,4 @@
+// Turns copied blocks into Markdown and gets pasted blocks ready for the note they land in.
 package com.emberr.presentation.shared.editor.markdown
 
 import androidx.compose.ui.platform.ClipboardManager
@@ -63,11 +64,12 @@ fun blocksEmberrCopiedAs(pastedText: String): List<NoteBlock>? {
     return GlobalEditorState.lastCopiedBlocks
 }
 
+/** Copied blocks with new ids and the indentation of the paste place; to-dos lose their date, reminders and repeat. */
 fun copiedBlocksReadyToPaste(copiedBlocks: List<NoteBlock>, baseIndentation: Int, now: Long): List<NoteBlock> {
     val pastableBlocks = copiedBlocks.filterNot { it is DatabaseBlock || it is CanvasBlock || it is PropertyBlock || it is WatchlistBlock }
     val shallowestIndentation = pastableBlocks.minOfOrNull { it.indentationLevel } ?: 0
     return pastableBlocks.map { block ->
-        val withoutReminder = if (block is CheckboxBlock) block.copy(reminderTimestamp = null, recurrenceRule = null, allDay = null) else block
+        val withoutReminder = if (block is CheckboxBlock) block.withReminderDate(timestamp = null, allDay = null).copy(recurrenceRule = null) else block
         withoutReminder
             .deepCopyWithNewIds()
             .withIndentationLevel(block.indentationLevel - shallowestIndentation + baseIndentation)

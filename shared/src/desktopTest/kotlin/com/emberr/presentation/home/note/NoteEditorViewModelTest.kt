@@ -349,11 +349,13 @@ class NoteEditorViewModelTest {
         noteRepository = neverCalledStub<NoteRepository>(),
         propertyRepository = neverCalledStub<PropertyRepository>(),
         reminderRescheduler = ReminderRescheduler(
+            clockFormatProvider = { true },
             calendarTaskDao = neverCalledStub<CalendarTaskDao>(),
             taskOccurrenceChangeDao = neverCalledStub<TaskOccurrenceChangeDao>(),
             noteDao = neverCalledStub<NoteDao>(),
             reminderScheduler = neverCalledStub<ReminderScheduler>(),
             eventReminderScheduler = EventReminderScheduler(
+                clockFormatProvider = { true },
                 calendarEventDao = neverCalledStub<CalendarEventDao>(),
                 calendarEventChangeDao = neverCalledStub<CalendarEventChangeDao>(),
                 reminderScheduler = neverCalledStub<ReminderScheduler>()

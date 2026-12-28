@@ -1,14 +1,18 @@
+// The state of the event and to-do sheet, and how it is read from and saved to a calendar item.
 package com.emberr.presentation.calendar
 
 import androidx.compose.runtime.Composable
 import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.model.AllDaySpan
+import com.emberr.domain.model.MINUTES_BEFORE_WHEN_IT_STARTS
+import com.emberr.domain.model.activeReminderMinutesBefore
 import com.emberr.domain.model.lastDate
 import com.emberr.domain.model.MonthlyRepeatKind
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
+import com.emberr.domain.model.reminderMinutesKeptAfterAllDayChange
 import emberr.shared.generated.resources.calendar_duration_hours
 import emberr.shared.generated.resources.calendar_duration_hours_minutes
 import emberr.shared.generated.resources.calendar_duration_minutes
@@ -35,6 +39,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.shortWeekdayName
 
+/** What the event and to-do sheet shows and edits. */
 data class ItemEditorState(
     val original: CalendarItem?,
     val name: String,
@@ -49,6 +54,7 @@ data class ItemEditorState(
     val locationCoordinates: PlaceCoordinates? = null,
     val recurrenceRule: RecurrenceRule? = null,
     val allDay: AllDaySpan? = null,
+    val reminderMinutesBefore: List<Int>? = null,
     val personNoteIds: List<String> = emptyList(),
     val editScope: RecurrenceEditScope = RecurrenceEditScope.ALL_OCCURRENCES,
     val isEditing: Boolean = original == null
@@ -73,7 +79,32 @@ fun CalendarItem.toEditorState(): ItemEditorState {
         locationCoordinates = locationCoordinates,
         recurrenceRule = recurrenceRule,
         allDay = allDay,
+        reminderMinutesBefore = reminderMinutesBefore,
         personNoteIds = personNoteIds
+    )
+}
+
+/** Makes the item all day or timed; switching between the two puts its reminders back to the default. */
+fun ItemEditorState.withAllDay(allDay: AllDaySpan?): ItemEditorState {
+    val keptMinutesBefore = reminderMinutesKeptAfterAllDayChange(
+        savedMinutesBefore = reminderMinutesBefore,
+        wasAllDay = this.allDay != null,
+        isAllDay = allDay != null
+    )
+    return copy(allDay = allDay, reminderMinutesBefore = keptMinutesBefore)
+}
+
+/** The minutes before its start that the item reminds at, smallest first; empty when it has no reminder. */
+fun ItemEditorState.shownReminderMinutesBefore(): List<Int> =
+    activeReminderMinutesBefore(reminderMinutesBefore, allDay).sorted()
+
+/** Sets the item's reminders; an all-day item's reminder switch follows, because older app versions only read that switch. */
+fun ItemEditorState.withReminders(minutesBefore: List<Int>): ItemEditorState {
+    val pickedMinutesBefore = minutesBefore.distinct().sorted()
+    val isDefault = pickedMinutesBefore == listOf(MINUTES_BEFORE_WHEN_IT_STARTS)
+    return copy(
+        reminderMinutesBefore = if (isDefault) null else pickedMinutesBefore,
+        allDay = allDay?.copy(isReminderOn = pickedMinutesBefore.isNotEmpty())
     )
 }
 
@@ -120,6 +151,7 @@ fun ItemEditorState.toItemChanges(): CalendarItemChanges {
         location = trimmedLocation,
         locationCoordinates = locationCoordinates.takeIf { trimmedLocation != null },
         allDay = allDay,
+        reminderMinutesBefore = reminderMinutesBefore,
         personNoteIds = personNoteIds,
         recurrenceRule = recurrenceRule
     )
@@ -143,6 +175,7 @@ fun ItemEditorState.viewAfterSaving(): ItemEditorState? {
         locationCoordinates = changes.locationCoordinates,
         recurrenceRule = changes.recurrenceRule,
         allDay = changes.allDay,
+        reminderMinutesBefore = changes.reminderMinutesBefore,
         personNoteIds = changes.personNoteIds
     )
     return savedItem.toEditorState()

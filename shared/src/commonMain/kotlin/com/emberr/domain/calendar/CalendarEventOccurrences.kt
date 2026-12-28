@@ -1,3 +1,4 @@
+// Turns saved events and their changed days into the calendar items shown on each date.
 package com.emberr.domain.calendar
 
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -7,6 +8,7 @@ import com.emberr.data.local.room.entity.toRecurrenceRule
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.RecurrenceEngine
 import com.emberr.domain.model.placeCoordinatesOrNull
+import com.emberr.domain.model.reminderMinutesBeforeFromColumn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -42,6 +44,7 @@ fun nextOrLastEventOccurrences(
     }
 }
 
+/** This event as the calendar shows it on its first day. */
 fun CalendarEventEntity.toCalendarItem(): CalendarItem = CalendarItem(
     kind = CalendarItemKind.Event,
     id = eventId,
@@ -57,7 +60,8 @@ fun CalendarEventEntity.toCalendarItem(): CalendarItem = CalendarItem(
     description = description,
     location = location,
     locationCoordinates = placeCoordinatesOrNull(locationLatitude, locationLongitude),
-    personNoteIds = personNoteIdsFromColumn(personNoteIds)
+    personNoteIds = personNoteIdsFromColumn(personNoteIds),
+    reminderMinutesBefore = reminderMinutesBeforeFromColumn(reminderMinutesBefore)
 )
 
 private fun occurrencesOf(
@@ -84,6 +88,7 @@ private fun occurrencesOf(
     return occurrences.filter { item -> item.isShownWithin(firstDate, lastDate) }
 }
 
+/** One repeat day of the event with that day's own changes, or null when the day is cancelled. */
 private fun CalendarEventEntity.occurrenceItem(occurrenceDate: LocalDate, change: CalendarEventChangeEntity?): CalendarItem? {
     if (change?.isCancelled == true) return null
     val timestamp = change?.overrideTimestamp ?: RecurrenceEngine.retargetTimestampToDate(startTimestamp, occurrenceDate)
@@ -112,7 +117,8 @@ private fun CalendarEventEntity.occurrenceItem(occurrenceDate: LocalDate, change
         } else {
             placeCoordinatesOrNull(locationLatitude, locationLongitude)
         },
-        personNoteIds = personNoteIdsFromColumn(change?.overridePersonNoteIds ?: personNoteIds)
+        personNoteIds = personNoteIdsFromColumn(change?.overridePersonNoteIds ?: personNoteIds),
+        reminderMinutesBefore = reminderMinutesBeforeFromColumn(change?.overrideReminderMinutesBefore ?: reminderMinutesBefore)
     )
 }
 

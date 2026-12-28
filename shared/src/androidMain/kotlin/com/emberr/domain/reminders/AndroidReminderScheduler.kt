@@ -1,3 +1,4 @@
+// Sets and cancels reminder alarms on Android.
 package com.emberr.domain.reminders
 
 import android.app.AlarmManager
@@ -6,14 +7,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 
-/**
- * Android implementation that handles scheduling and canceling background alarms for task reminders.
- */
+/** Rings reminders through the Android alarm manager, so they work while the app is closed. */
 class AndroidReminderScheduler(
     private val context: Context
 ) : ReminderScheduler {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
+    /** Sets the alarm for this reminder, replacing the one it had. */
     override fun schedule(reminderId: String, title: String, text: String, timestamp: Long) {
         val intent = Intent(context, AndroidReminderReceiver::class.java).apply {
             putExtra("block_id", reminderId)
@@ -51,6 +51,7 @@ class AndroidReminderScheduler(
         }
     }
 
+    /** Removes the alarm of this reminder. */
     override fun cancel(reminderId: String) {
         val intent = Intent(context, AndroidReminderReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(

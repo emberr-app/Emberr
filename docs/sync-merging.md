@@ -87,7 +87,7 @@ A row moved to the trash on one device and edited on the other: the edit is alwa
 A calendar event is not a block. It is a row in `calendar_events`, and each changed day of a repeating event is a row in `calendar_event_changes`. The sync unit is an event together with its day changes.
 
 - The event row and each day change, keyed `(eventId, occurrenceDate)`, merge on their own. The newer `updatedAt` wins, so two devices editing different days of one event keep both edits.
-- Tie rule: when both copies have the same `updatedAt`, the copy whose JSON text sorts higher wins. Every device compares the same text, so all of them keep the same copy.
+- Tie rule: when both copies have the same `updatedAt`, the copy whose JSON text sorts higher wins. Every device compares the same text, so all of them keep the same copy. The reminder list is left out of that text and compared last, and a copy without a list loses: older app versions drop the list when they send an event back.
 - A delete is a row with `isDeleted`. It wins only when it is newer. A day change that is newer than the event's delete does not bring the event back.
 - Incoming rows are saved through `CalendarEventRepository.applyIncomingEventsWhileSyncLockHeld`. It keeps their times, so nothing is sent back, and it sets the event's reminders right away.
 - Every engine and backup restore use the same rules (`CalendarEventSyncMerge.kt`).
@@ -102,7 +102,7 @@ How each sync sends events:
 
 Calendar-file events made from old to-dos keep their old times, so they can be older than the last sync. LAN therefore also sends every event whose id matches a block deleted since the last sync, and every calendar-file event that starts on a daily note deleted since then, whatever its own `updatedAt`. Self-host decides whether an event file changed by its `contentFingerprint` (SHA-256 of the payload JSON) in the manifest entry, not by its newest time, for the same reason.
 
-Changes to one day of a repeating to-do are rows in `task_occurrence_changes`, keyed `(blockId, occurrenceDate)`. Each row merges on its own and the newer one wins. They now carry `isDeleted`, so a removed day change reaches other devices. LAN and self-host keep their old wire names: LAN `EVENT_EXCEPTION` (it is also saved in `unapplied_sync_changes`) and self-host `event_exceptions.json`. The cloud lists field is `taskOccurrenceChanges`. Cloud `LISTS_PAYLOAD_VERSION` is 2 because of the new field.
+Changes to one day of a repeating to-do are rows in `task_occurrence_changes`, keyed `(blockId, occurrenceDate)`. Each row merges on its own and the newer one wins. When the other copy is the same except for a missing reminder list, the local list is kept. These rows carry `isDeleted`, so a removed day change reaches other devices. LAN and self-host keep their old wire names: LAN `EVENT_EXCEPTION` (it is also saved in `unapplied_sync_changes`) and self-host `event_exceptions.json`. The cloud lists field is `taskOccurrenceChanges`. Cloud `LISTS_PAYLOAD_VERSION` is 2 because of the new field.
 
 ## Inbox marks and birthday reminder settings
 

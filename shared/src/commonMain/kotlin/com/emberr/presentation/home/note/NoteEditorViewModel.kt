@@ -57,8 +57,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.notifications_note
-import org.jetbrains.compose.resources.getString
 
 /** Holds the open note's blocks and details for NoteScreen and saves them. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -343,10 +341,6 @@ class NoteEditorViewModel(
                 NoteContent(blocks = snapshot)
             )
         }
-    }
-
-    override suspend fun getNoteTitleForReminder(): String {
-        return _noteTitle.value.ifBlank { getString(Res.string.notifications_note) }
     }
 
     override suspend fun spaceIdOfThisNote(): String? {

@@ -1,3 +1,4 @@
+// Checks how events from a calendar file are imported.
 package com.emberr.domain.importer.ics
 
 import androidx.room.Room
@@ -83,6 +84,7 @@ class IcsCalendarImporterTest {
         calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
         categoryDao = appDatabase.categoryDao(),
         eventReminderScheduler = EventReminderScheduler(
+            clockFormatProvider = { true },
             calendarEventDao = appDatabase.calendarEventDao(),
             calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
             reminderScheduler = remindersThatAreIgnored

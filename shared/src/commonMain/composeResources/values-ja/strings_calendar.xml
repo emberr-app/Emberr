@@ -105,7 +105,26 @@
         <item quantity="other">%1$d日間</item>
     </plurals>
     <string name="calendar_no_reminder">リマインダーなし</string>
-    <string name="calendar_reminder_at_time">%1$s</string>
+    <string name="calendar_reminder_at_start">予定時刻</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="other">%1$d分前</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="other">%1$d時間前</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="other">%1$d日前</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="other">%1$d週間前</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="other">リマインダー%1$d件</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="other">リマインダーは%1$d件まで</item>
+    </plurals>
+    <string name="calendar_reminder_custom">カスタム…</string>
     <string name="calendar_reminder_on_each_day">各日</string>
     <string name="calendar_reminder_on_this_day">当日</string>
     <string name="calendar_pick_a_time">時刻を選択…</string>

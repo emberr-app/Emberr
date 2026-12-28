@@ -1,3 +1,4 @@
+// Checks how edits, moves and deletes of repeating events are saved.
 package com.emberr.domain.repository
 
 import androidx.room.Room
@@ -38,6 +39,7 @@ class CalendarEventRepositoryTest {
         calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
         categoryDao = appDatabase.categoryDao(),
         eventReminderScheduler = EventReminderScheduler(
+            clockFormatProvider = { true },
             calendarEventDao = appDatabase.calendarEventDao(),
             calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
             reminderScheduler = remindersThatAreIgnored
@@ -104,6 +106,23 @@ class CalendarEventRepositoryTest {
             listOf("1"),
             firstColumnOf("SELECT isDeleted FROM calendar_event_changes WHERE eventId = 'standup' AND occurrenceDate = '2026-11-23'")
         )
+    }
+
+    @Test
+    fun oneDayPutBackToTheUsualReminderDoesNotTakeTheRemindersOfTheOtherDays() = runTest {
+        createWeeklyStandup()
+        val standup = checkNotNull(repository.getEvent("standup")).copy(reminderMinutesBefore = "10,1440")
+        repository.updateEvent(standup)
+
+        repository.applyScopedEdit(
+            eventId = "standup",
+            occurrenceDate = "2026-11-09",
+            scope = RecurrenceEditScope.THIS_OCCURRENCE,
+            editedEvent = standup.copy(startTimestamp = timestampAt(2026, 11, 9, 9), reminderMinutesBefore = null)
+        )
+
+        assertEquals("0", repository.observeEventChanges().first().single().overrideReminderMinutesBefore)
+        assertEquals("10,1440", repository.getEvent("standup")?.reminderMinutesBefore)
     }
 
     @Test

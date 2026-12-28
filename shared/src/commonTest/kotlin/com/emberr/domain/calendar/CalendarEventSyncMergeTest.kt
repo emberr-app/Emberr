@@ -1,3 +1,4 @@
+// Checks which copy of a calendar event is kept when two devices sync.
 package com.emberr.domain.calendar
 
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -59,6 +60,18 @@ class CalendarEventSyncMergeTest {
 
         assertEquals(mergedOnPhone, mergedOnLaptop)
         assertEquals(incomingEventWins(phone.event, laptop.event), !incomingEventWins(laptop.event, phone.event))
+    }
+
+    @Test
+    fun anOlderAppSendingTheSameEventBackWithoutItsRemindersDoesNotRemoveThem() {
+        val withReminders = calendarEventSyncPayloadOf(
+            standup(updatedAt = 10).copy(reminderMinutesBefore = "10,1440"),
+            listOf(cancelled("2026-11-09", updatedAt = 7).copy(overrideReminderMinutesBefore = "60"))
+        )
+        val sentBackByOlderApp = calendarEventSyncPayloadOf(standup(updatedAt = 10), listOf(cancelled("2026-11-09", updatedAt = 7)))
+
+        assertEquals(withReminders, mergeCalendarEventSyncPayloads(localPayload = withReminders, serverPayload = sentBackByOlderApp))
+        assertEquals(withReminders, mergeCalendarEventSyncPayloads(localPayload = sentBackByOlderApp, serverPayload = withReminders))
     }
 
     @Test

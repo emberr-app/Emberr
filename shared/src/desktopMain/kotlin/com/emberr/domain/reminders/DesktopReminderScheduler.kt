@@ -1,3 +1,4 @@
+// Sets and cancels reminders on desktop and shows their notifications.
 package com.emberr.domain.reminders
 
 import com.emberr.core.desktop.DesktopAppStorage
@@ -55,6 +56,7 @@ internal fun windowsNotificationProcess(title: String, message: String, iconUri:
 internal fun powerShellEncodedCommand(script: String): String =
     Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
 
+/** Rings reminders with a timer while the app runs, and shows them through the system's own notifications. */
 class DesktopReminderScheduler : ReminderScheduler {
 
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
@@ -86,6 +88,7 @@ class DesktopReminderScheduler : ReminderScheduler {
         }.getOrNull()
     }
 
+    /** Starts the timer for this reminder, replacing the one it had. */
     override fun schedule(reminderId: String, title: String, text: String, timestamp: Long) {
         cancel(reminderId)
         val delay = timestamp - System.currentTimeMillis()
@@ -100,6 +103,7 @@ class DesktopReminderScheduler : ReminderScheduler {
         activeTasks[reminderId] = task
     }
 
+    /** Stops the timer of this reminder. */
     override fun cancel(reminderId: String) {
         activeTasks[reminderId]?.cancel(false)
         activeTasks.remove(reminderId)

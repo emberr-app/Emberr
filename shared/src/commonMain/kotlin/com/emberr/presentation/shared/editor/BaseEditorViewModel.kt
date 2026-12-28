@@ -122,7 +122,6 @@ import com.emberr.domain.util.media.ImageClipboard
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.showNativeToast
 import com.emberr.domain.reminders.ReminderScheduler
-import com.emberr.domain.reminders.scheduleTaskReminder
 import com.emberr.domain.movie.MovieTitleSource
 import com.emberr.domain.movie.idsOfBlocksShowingTitle
 import com.emberr.domain.movie.titleKeyOfBlock
@@ -221,7 +220,6 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.StringResource
 import emberr.shared.generated.resources.editor_failed_to_paste_image
 import emberr.shared.generated.resources.editor_image_pasted
-import emberr.shared.generated.resources.notifications_unfinished_task
 
 @Stable
 data class FocusRequest(
@@ -462,7 +460,6 @@ abstract class BaseEditorViewModel(
     // a failed save must check this rather than relying on an exception
     protected abstract suspend fun performSave(): Boolean
     protected abstract suspend fun performIndexing()
-    protected abstract suspend fun getNoteTitleForReminder(): String
     protected abstract suspend fun spaceIdOfThisNote(): String?
 
     /** Where this note can move inside its space, which is also where its table rows can become pages; none for daily pages. */
@@ -3008,33 +3005,26 @@ abstract class BaseEditorViewModel(
         }
     }
 
+    /** Sets or removes a to-do's date, saves the note and sets the alarm to match. */
     open fun updateReminder(blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
         val now = System.currentTimeMillis()
         val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock
-        val blockText = block?.text ?: ""
         val recurrenceRule = block?.recurrenceRuleForReminderAt(timestamp)
         modifyBlocks { list ->
             mapBlockById(list, blockId) {
                 if (it is CheckboxBlock) {
-                    it.copy(reminderTimestamp = timestamp, allDay = allDay, recurrenceRule = recurrenceRule, updatedAt = now)
+                    it.withReminderDate(timestamp, allDay).copy(recurrenceRule = recurrenceRule, updatedAt = now)
                 } else it
             }
         }
         scheduleAutosave()
 
-        if (timestamp != null) {
-            viewModelScope.launch {
-                reminderScheduler.scheduleTaskReminder(
-                    blockId = blockId,
-                    title = getNoteTitleForReminder(),
-                    text = blockText.ifBlank { getString(Res.string.notifications_unfinished_task) },
-                    timestamp = timestamp,
-                    allDay = allDay,
-                    recurrenceRule = recurrenceRule
-                )
+        // Saves the note right away and sets the alarm from what was saved, even when the note is closed meanwhile.
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                flushPendingSave()
+                calendarTaskRepository.refreshReminder(blockId)
             }
-        } else {
-            reminderScheduler.cancel(blockId)
         }
     }
 

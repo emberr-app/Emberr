@@ -42,8 +42,18 @@ fun mergeCustomProperties(
 fun mergeTaskOccurrenceChanges(
     localOccurrenceChanges: List<TaskOccurrenceChangeEntity>,
     remoteOccurrenceChanges: List<TaskOccurrenceChangeEntity>
-): List<TaskOccurrenceChangeEntity> =
-    mergeRowsNewestWinsTieGoesToRemote(localOccurrenceChanges, remoteOccurrenceChanges, keyOf = ::occurrenceKeyOf, updatedAtOf = { it.updatedAt })
+): List<TaskOccurrenceChangeEntity> {
+    val localByKey = localOccurrenceChanges.associateBy(::occurrenceKeyOf)
+    val remoteWithReminders = remoteOccurrenceChanges.map { remote -> withRemindersAnOlderAppDropped(remote, localByKey[occurrenceKeyOf(remote)]) }
+    return mergeRowsNewestWinsTieGoesToRemote(localOccurrenceChanges, remoteWithReminders, keyOf = ::occurrenceKeyOf, updatedAtOf = { it.updatedAt })
+}
+
+/** The local copy when the remote one is the same row without its reminder list, which older app versions leave out; else the remote copy. */
+private fun withRemindersAnOlderAppDropped(remote: TaskOccurrenceChangeEntity, local: TaskOccurrenceChangeEntity?): TaskOccurrenceChangeEntity {
+    if (local == null || remote.overrideReminderMinutesBefore != null) return remote
+    val remoteWithLocalReminders = remote.copy(overrideReminderMinutesBefore = local.overrideReminderMinutesBefore)
+    return if (remoteWithLocalReminders == local) local else remote
+}
 
 /** Inbox read and archived marks from both devices, keeping the newest copy of each. */
 fun mergeInboxItemStates(

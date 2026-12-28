@@ -157,11 +157,12 @@ Separately, sync traffic and backup files are always encrypted with AES-GCM on b
 
 ## Migrations
 
-The app has users, so every schema change needs a version bump and a migration, kept forever. The version is `APP_DATABASE_VERSION` in `AppDatabase.kt`, now 11. The schema of each version is exported to `shared/schemas/`.
+The app has users, so every schema change needs a version bump and a migration, kept forever. The version is `APP_DATABASE_VERSION` in `AppDatabase.kt`, now 12. The schema of each version is exported to `shared/schemas/`.
 
 - 1 to 9: `AutoMigration`s, some with a spec class in `DatabaseMigrations.kt`.
 - 9 to 10: `GiveBlocksPositionsMigration` gives every block a sortable `position`.
 - 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, adds the `priority` and `isInProgress` columns to `calendar_tasks`, and rewrites its daily rows from the date to the real note id. Daily rows that match no daily note are removed. It also creates `inbox_item_states`, `birthday_reminder_settings` and `plugin_settings`.
+- 11 to 12: automatic. Adds `reminderMinutesBefore` to `calendar_tasks` and `calendar_events`, and `overrideReminderMinutesBefore` to `task_occurrence_changes` and `calendar_event_changes`. The text is a list of minutes like `0,10,1440`. Null means one reminder at the start (or, for a changed day, the same as the other days), and an empty text means none.
 
 Manual migrations are added in `DatabaseBuilder.android.kt` and `DatabaseBuilder.desktop.kt`. `AppDatabaseMigrationTest` checks each upgrade.
 

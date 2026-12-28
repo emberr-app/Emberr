@@ -2,12 +2,16 @@
 <resources>
     <string name="notifications_task_reminder">Нагадування про завдання</string>
     <string name="notifications_unfinished_task">Незавершене завдання</string>
-    <string name="notifications_daily_note">Щоденна нотатка</string>
     <string name="notifications_daily_title">Щоденник: %1$s</string>
-    <string name="notifications_note">Нотатка</string>
     <string name="notifications_birthday">День народження</string>
     <string name="notifications_birthday_turns_age">%1$s сьогодні виповнюється %2$d</string>
     <string name="notifications_birthday_today">Сьогодні день народження: %1$s</string>
     <string name="notifications_open">Відкрити</string>
     <string name="notifications_event_starting_now">Починається зараз</string>
+    <plurals name="notifications_in_minutes">
+        <item quantity="one">Через %1$d хвилину</item>
+        <item quantity="few">Через %1$d хвилини</item>
+        <item quantity="many">Через %1$d хвилин</item>
+        <item quantity="other">Через %1$d хвилини</item>
+    </plurals>
 </resources>

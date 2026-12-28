@@ -123,7 +123,44 @@
         <item quantity="other">%1$d дня</item>
     </plurals>
     <string name="calendar_no_reminder">Без нагадування</string>
-    <string name="calendar_reminder_at_time">О %1$s</string>
+    <string name="calendar_reminder_at_start">У призначений час</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">За %1$d хв</item>
+        <item quantity="few">За %1$d хв</item>
+        <item quantity="many">За %1$d хв</item>
+        <item quantity="other">За %1$d хв</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">За %1$d год</item>
+        <item quantity="few">За %1$d год</item>
+        <item quantity="many">За %1$d год</item>
+        <item quantity="other">За %1$d год</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">За %1$d день</item>
+        <item quantity="few">За %1$d дні</item>
+        <item quantity="many">За %1$d днів</item>
+        <item quantity="other">За %1$d дня</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">За %1$d тиждень</item>
+        <item quantity="few">За %1$d тижні</item>
+        <item quantity="many">За %1$d тижнів</item>
+        <item quantity="other">За %1$d тижня</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d нагадування</item>
+        <item quantity="few">%1$d нагадування</item>
+        <item quantity="many">%1$d нагадувань</item>
+        <item quantity="other">%1$d нагадування</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">До %1$d нагадування</item>
+        <item quantity="few">До %1$d нагадувань</item>
+        <item quantity="many">До %1$d нагадувань</item>
+        <item quantity="other">До %1$d нагадування</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Власне…</string>
     <string name="calendar_reminder_on_each_day">Щодня</string>
     <string name="calendar_reminder_on_this_day">У цей день</string>
     <string name="calendar_pick_a_time">Вибрати час…</string>

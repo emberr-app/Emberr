@@ -1,3 +1,4 @@
+// Checks that restoring a backup brings back everything it holds.
 package com.emberr.domain.backup.manual
 
 import androidx.room.Room
@@ -105,6 +106,7 @@ class EmberrBackupImporterTest {
     )
 
     private val eventReminderScheduler = EventReminderScheduler(
+        clockFormatProvider = { true },
         calendarEventDao = appDatabase.calendarEventDao(),
         calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
         reminderScheduler = reminderScheduler
@@ -177,6 +179,7 @@ class EmberrBackupImporterTest {
         calendarEventRepository = calendarEventRepository,
         mediaStorageHelper = mediaStorage,
         reminderRescheduler = ReminderRescheduler(
+            clockFormatProvider = { true },
             calendarTaskDao = appDatabase.calendarTaskDao(),
             taskOccurrenceChangeDao = appDatabase.taskOccurrenceChangeDao(),
             noteDao = appDatabase.noteDao(),

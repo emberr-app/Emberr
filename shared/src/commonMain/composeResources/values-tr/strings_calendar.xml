@@ -111,7 +111,32 @@
         <item quantity="other">%1$d gün</item>
     </plurals>
     <string name="calendar_no_reminder">Anımsatıcı yok</string>
-    <string name="calendar_reminder_at_time">Saat %1$s</string>
+    <string name="calendar_reminder_at_start">Başlangıç saatinde</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="one">%1$d dk önce</item>
+        <item quantity="other">%1$d dk önce</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="one">%1$d sa önce</item>
+        <item quantity="other">%1$d sa önce</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="one">%1$d gün önce</item>
+        <item quantity="other">%1$d gün önce</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="one">%1$d hafta önce</item>
+        <item quantity="other">%1$d hafta önce</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="one">%1$d anımsatıcı</item>
+        <item quantity="other">%1$d anımsatıcı</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="one">En fazla %1$d anımsatıcı</item>
+        <item quantity="other">En fazla %1$d anımsatıcı</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Özel…</string>
     <string name="calendar_reminder_on_each_day">Her gün</string>
     <string name="calendar_reminder_on_this_day">Bu günde</string>
     <string name="calendar_pick_a_time">Saat seçin…</string>

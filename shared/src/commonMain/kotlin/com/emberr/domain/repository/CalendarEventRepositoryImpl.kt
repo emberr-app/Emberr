@@ -1,3 +1,4 @@
+// Reads and changes calendar events and their changed days, and keeps their alarms up to date.
 package com.emberr.domain.repository
 
 import com.emberr.data.local.room.dao.CalendarEventChangeDao
@@ -26,7 +27,12 @@ import com.emberr.domain.model.changesWithShiftedOnesFirst
 import com.emberr.domain.model.planScopedDelete
 import com.emberr.domain.model.planScopedEdit
 import com.emberr.domain.model.planScopedMove
+import com.emberr.domain.model.reminderMinutesBeforeFromColumn
+import com.emberr.domain.model.reminderMinutesKeptAfterAllDayChange
+import com.emberr.domain.model.reminderMinutesOverrideAfterMove
 import com.emberr.domain.model.shiftedOverrideTimestamp
+import com.emberr.domain.model.toReminderMinutesColumn
+import com.emberr.domain.model.toReminderMinutesOverrideColumn
 import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.sync.AutoSyncTrigger
 import com.emberr.domain.util.sync.SyncCoordinator
@@ -186,6 +192,7 @@ class CalendarEventRepositoryImpl(
         }
     }
 
+    /** Moves one day, the later days or every day of a repeating event. */
     override suspend fun applyScopedMove(
         eventId: String,
         occurrenceDate: String,
@@ -207,7 +214,12 @@ class CalendarEventRepositoryImpl(
                         overrideTimestamp = timestamp,
                         overrideIsAllDay = allDay != null,
                         overrideAllDayLengthInDays = allDay?.lengthInDays,
-                        overrideIsAllDayReminderOn = allDay?.isReminderOn
+                        overrideIsAllDayReminderOn = allDay?.isReminderOn,
+                        overrideReminderMinutesBefore = reminderMinutesOverrideAfterMove(
+                            currentOverride = it.overrideReminderMinutesBefore,
+                            wasAllDay = it.overrideIsAllDay ?: event.isAllDay,
+                            isAllDay = allDay != null
+                        )
                     )
                 }
                 listOf(eventId)
@@ -395,13 +407,22 @@ class CalendarEventRepositoryImpl(
     private fun CalendarEventEntity.startingOn(date: LocalDate): CalendarEventEntity =
         copy(startDate = date.toString(), startTimestamp = RecurrenceEngine.retargetTimestampToDate(startTimestamp, date))
 
-    private fun CalendarEventEntity.withAllDay(allDay: AllDaySpan?): CalendarEventEntity =
-        copy(
+    /** This event all day or at a time; switching between the two puts its reminders back to the default. */
+    private fun CalendarEventEntity.withAllDay(allDay: AllDaySpan?): CalendarEventEntity {
+        val keptMinutesBefore = reminderMinutesKeptAfterAllDayChange(
+            savedMinutesBefore = reminderMinutesBeforeFromColumn(reminderMinutesBefore),
+            wasAllDay = isAllDay,
+            isAllDay = allDay != null
+        )
+        return copy(
             isAllDay = allDay != null,
             allDayLengthInDays = allDay?.lengthInDays ?: 1,
-            isAllDayReminderOn = allDay?.isReminderOn ?: true
+            isAllDayReminderOn = allDay?.isReminderOn ?: true,
+            reminderMinutesBefore = keptMinutesBefore.toReminderMinutesColumn()
         )
+    }
 
+    /** This event with everything the editor saved, keeping its own date and repeat rule. */
     private fun CalendarEventEntity.withDetailsOf(edited: CalendarEventEntity): CalendarEventEntity =
         copy(
             title = edited.title,
@@ -410,6 +431,7 @@ class CalendarEventRepositoryImpl(
             isAllDay = edited.isAllDay,
             allDayLengthInDays = edited.allDayLengthInDays,
             isAllDayReminderOn = edited.isAllDayReminderOn,
+            reminderMinutesBefore = edited.reminderMinutesBefore,
             categoryId = edited.categoryId,
             location = edited.location,
             locationLatitude = edited.locationLatitude,
@@ -419,6 +441,7 @@ class CalendarEventRepositoryImpl(
             personNoteIds = edited.personNoteIds
         )
 
+    /** This changed day with everything the editor saved for it. */
     private fun CalendarEventChangeEntity.withOverridesOf(edited: CalendarEventEntity): CalendarEventChangeEntity =
         copy(
             overrideTitle = edited.title,
@@ -433,6 +456,7 @@ class CalendarEventRepositoryImpl(
             overrideIsAllDay = edited.isAllDay,
             overrideAllDayLengthInDays = edited.allDayLengthInDays.takeIf { edited.isAllDay },
             overrideIsAllDayReminderOn = edited.isAllDayReminderOn.takeIf { edited.isAllDay },
+            overrideReminderMinutesBefore = reminderMinutesBeforeFromColumn(edited.reminderMinutesBefore).toReminderMinutesOverrideColumn(),
             overridePersonNoteIds = edited.personNoteIds.orEmpty()
         )
 }

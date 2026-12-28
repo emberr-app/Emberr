@@ -105,7 +105,26 @@
         <item quantity="other">%1$d hari</item>
     </plurals>
     <string name="calendar_no_reminder">Tanpa pengingat</string>
-    <string name="calendar_reminder_at_time">Pukul %1$s</string>
+    <string name="calendar_reminder_at_start">Tepat waktu</string>
+    <plurals name="calendar_reminder_minutes_before">
+        <item quantity="other">%1$d mnt sebelumnya</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours_before">
+        <item quantity="other">%1$d jam sebelumnya</item>
+    </plurals>
+    <plurals name="calendar_reminder_days_before">
+        <item quantity="other">%1$d hari sebelumnya</item>
+    </plurals>
+    <plurals name="calendar_reminder_weeks_before">
+        <item quantity="other">%1$d minggu sebelumnya</item>
+    </plurals>
+    <plurals name="calendar_reminder_count">
+        <item quantity="other">%1$d pengingat</item>
+    </plurals>
+    <plurals name="calendar_reminder_limit">
+        <item quantity="other">Maksimal %1$d pengingat</item>
+    </plurals>
+    <string name="calendar_reminder_custom">Khusus…</string>
     <string name="calendar_reminder_on_each_day">Pada setiap hari</string>
     <string name="calendar_reminder_on_this_day">Pada hari ini</string>
     <string name="calendar_pick_a_time">Pilih waktu…</string>

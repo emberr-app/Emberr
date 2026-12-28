@@ -1,3 +1,4 @@
+// Checks how the people and places of to-dos are saved.
 package com.emberr.domain.repository
 
 import androidx.room.Room
@@ -149,6 +150,7 @@ class CalendarTaskRepositoryTaskPeopleTest {
                 location = location,
                 locationCoordinates = locationCoordinates,
                 allDay = null,
+                reminderMinutesBefore = null,
                 personNoteIds = personNoteIds
             )
         )

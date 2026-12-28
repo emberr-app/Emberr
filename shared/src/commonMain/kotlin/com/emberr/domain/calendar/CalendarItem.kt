@@ -13,6 +13,7 @@ import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.model.lastDate
+import com.emberr.domain.model.reminderMinutesBeforeFromColumn
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -37,6 +38,7 @@ data class CalendarItem(
     val location: String? = null,
     val locationCoordinates: PlaceCoordinates? = null,
     val personNoteIds: List<String> = emptyList(),
+    val reminderMinutesBefore: List<Int>? = null,
     val isDone: Boolean = false,
     val taskNoteId: String? = null,
     val taskSource: TaskSource? = null,
@@ -74,13 +76,13 @@ fun CalendarItem.datesShownOn(): List<LocalDate> {
 fun CalendarItem.isShownWithin(firstDate: LocalDate, lastDate: LocalDate): Boolean =
     LocalDate.parse(dateString) <= lastDate && lastShownDate() >= firstDate
 
-/** Turns a saved to-do into a calendar item, or null when it has no date. */
 /** This to-do shown done or not done; done ends "in progress", like CheckboxBlock.withChecked. */
 fun CalendarItem.withDone(isDone: Boolean): CalendarItem = copy(isDone = isDone, taskIsInProgress = taskIsInProgress && !isDone)
 
 /** This to-do shown in progress or not started; in progress unchecks it, like CheckboxBlock.withInProgress. */
 fun CalendarItem.withInProgress(isInProgress: Boolean): CalendarItem = copy(taskIsInProgress = isInProgress, isDone = isDone && !isInProgress)
 
+/** Turns a saved to-do into a calendar item, or null when it has no date. */
 fun CalendarTaskEntity.toCalendarItem(): CalendarItem? {
     val timestamp = reminderTimestamp ?: return null
     val occurrenceDate = targetDate ?: return null
@@ -101,6 +103,7 @@ fun CalendarTaskEntity.toCalendarItem(): CalendarItem? {
         location = location,
         locationCoordinates = locationCoordinates(),
         personNoteIds = personNoteIdList(),
+        reminderMinutesBefore = reminderMinutesBeforeFromColumn(reminderMinutesBefore),
         isDone = isChecked,
         taskNoteId = noteId,
         taskSource = sourceType,

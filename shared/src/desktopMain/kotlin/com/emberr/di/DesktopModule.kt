@@ -67,6 +67,7 @@ import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.sync.SyncViewModel
 import com.emberr.domain.sync.discovery.DesktopDiscoveryManager
 import com.emberr.domain.sync.discovery.SyncDiscoveryManager
+import com.emberr.domain.util.time.ClockFormatProvider
 import com.emberr.database.EmberrDatabase
 import org.koin.dsl.module
 
@@ -148,13 +149,17 @@ val desktopModule = module {
     single<ImportFileReader> { DesktopImportFileReader() }
     single<NearbyFileReader> { DesktopNearbyFileReader() }
     single<CalendarFileReader> { DesktopCalendarFileReader() }
-    single<TemplatePlaceholderValuesProvider> {
+    single<ClockFormatProvider> {
         val settingsManager = get<SettingsManager>()
+        ClockFormatProvider {
+            timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
+                .usesTwentyFourHourClock(desktopSystemUsesTwentyFourHourClock())
+        }
+    }
+    single<TemplatePlaceholderValuesProvider> {
+        val clockFormatProvider = get<ClockFormatProvider>()
         TemplatePlaceholderValuesProvider {
-            templatePlaceholderValuesNow(
-                usesTwentyFourHourClock = timeFormatPreferenceNamed(settingsManager.getTimeFormatPreference())
-                    .usesTwentyFourHourClock(desktopSystemUsesTwentyFourHourClock())
-            )
+            templatePlaceholderValuesNow(usesTwentyFourHourClock = clockFormatProvider.usesTwentyFourHourClock())
         }
     }
     single<com.emberr.domain.backup.manual.EmberrBackupFileReader> { com.emberr.domain.backup.manual.DesktopEmberrBackupFileReader() }
