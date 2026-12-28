@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import com.emberr.domain.repository.NoteRepository
 import com.emberr.presentation.desktop.DesktopNavigationState
 import com.emberr.presentation.desktop.SIDEBAR_BUTTON_ICON_SIZE
 import com.emberr.presentation.desktop.window.LocalTopRowWindowButtons
+import com.emberr.presentation.desktop.window.TopRowFreeSpace
 import com.emberr.presentation.desktop.window.WindowTopRowHeight
 import com.emberr.presentation.desktop.window.showTitleBarOnlyFromTopEdge
 import com.emberr.presentation.shared.components.buttons.PlainIconButton
@@ -48,8 +50,11 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Empty space always left after the tabs, to bring down the hiding title bar or to drag the window. */
-private val FREE_SPACE_AFTER_TABS = 56.dp
+/** Empty space always left after the tabs, where the hiding title bar comes down without reaching the very top edge. */
+private val TITLE_BAR_REVEAL_GAP = 56.dp
+
+/** Empty space always left between the tabs and the window buttons, to drag the window. */
+private val WINDOW_DRAG_GAP = 24.dp
 
 /** Keeps the sidebar button clear of the window edge that opens the peeking sidebar. */
 private val SIDEBAR_BUTTON_START_GAP = 16.dp
@@ -77,34 +82,36 @@ internal fun DesktopTabBar(
 ) {
     val windowButtons = LocalTopRowWindowButtons.current
     val leadingButtonsWidth = windowButtons?.leadingWidth ?: 0.dp
-    val trailingButtonsWidth = windowButtons?.trailingWidth ?: 0.dp
-    BoxWithConstraints(
-        Modifier
-            .fillMaxWidth()
-            .height(WindowTopRowHeight)
-            .padding(
-                start = if (isSidebarVisible) 0.dp else leadingButtonsWidth,
-                end = FREE_SPACE_AFTER_TABS + trailingButtonsWidth
-            )
-    ) {
-        val sidebarButtonSpace = if (isSidebarVisible) 0.dp else SIDEBAR_BUTTON_START_GAP + TopHeaderBarButtonSize
-        val tabWidths = tabWidthsFor(
-            tabCount = navigation.tabs.size,
-            availableWidth = maxWidth - sidebarButtonSpace - TAB_CORNER_RADIUS * 2
-        )
-        Row(
-            modifier = Modifier.fillMaxHeight().showTitleBarOnlyFromTopEdge(),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            if (!isSidebarVisible) ShowSidebarButton(onClick = onShowSidebar)
-            if (navigation.hasLoadedTabs) {
-                OpenTabsRow(
-                    navigation = navigation,
-                    noteRepository = noteRepository,
-                    today = today,
-                    tabWidths = tabWidths,
-                    dragState = dragState
+    val spaceAfterTabs = if (windowButtons == null) TITLE_BAR_REVEAL_GAP else WINDOW_DRAG_GAP + windowButtons.trailingWidth
+    Box(Modifier.fillMaxWidth().height(WindowTopRowHeight)) {
+        TopRowFreeSpace()
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .padding(
+                    start = if (isSidebarVisible) 0.dp else leadingButtonsWidth,
+                    end = spaceAfterTabs
                 )
+        ) {
+            val sidebarButtonSpace = if (isSidebarVisible) 0.dp else SIDEBAR_BUTTON_START_GAP + TopHeaderBarButtonSize
+            val tabWidths = tabWidthsFor(
+                tabCount = navigation.tabs.size,
+                availableWidth = maxWidth - sidebarButtonSpace - TAB_CORNER_RADIUS * 2
+            )
+            Row(
+                modifier = Modifier.fillMaxHeight().showTitleBarOnlyFromTopEdge(),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                if (!isSidebarVisible) ShowSidebarButton(onClick = onShowSidebar)
+                if (navigation.hasLoadedTabs) {
+                    OpenTabsRow(
+                        navigation = navigation,
+                        noteRepository = noteRepository,
+                        today = today,
+                        tabWidths = tabWidths,
+                        dragState = dragState
+                    )
+                }
             }
         }
     }

@@ -1,3 +1,4 @@
+// Settings for the desktop window: linked notes, scrollbar, panel border and title bar.
 package com.emberr.presentation.settings.layout
 
 import androidx.compose.foundation.background
@@ -13,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.emberr.data.local.prefs.SyncConstants
+import com.emberr.domain.util.system.isWindowsDesktop
 import com.emberr.domain.util.system.restartApplication
 import com.emberr.presentation.shared.editor.ActiveEditorRegistry
 import kotlinx.coroutines.launch
@@ -43,6 +45,7 @@ import com.emberr.presentation.settings.components.settingsRowSize
 
 private val PanelBorderWidthRange = 0f..16f
 
+/** Shows the Window page of Settings; Windows has no title bar options, because it draws its own buttons. */
 @Composable
 internal fun WindowSettingsSection(
     subNoteOpenModeLabel: String,
@@ -117,6 +120,24 @@ internal fun WindowSettingsSection(
         }
     }
 
+    if (!isWindowsDesktop) {
+        TitleBarSettingsGroup(
+            customWindowFrameEnabled = customWindowFrameEnabled,
+            autoHideTitleBar = autoHideTitleBar,
+            onCustomWindowFrameChange = onCustomWindowFrameChange,
+            onAutoHideTitleBarChange = onAutoHideTitleBarChange
+        )
+    }
+}
+
+/** The switches for Emberr's own window frame and its hiding title bar. */
+@Composable
+private fun TitleBarSettingsGroup(
+    customWindowFrameEnabled: Boolean,
+    autoHideTitleBar: Boolean,
+    onCustomWindowFrameChange: (Boolean) -> Unit,
+    onAutoHideTitleBarChange: (Boolean) -> Unit
+) {
     val customWindowFrameWhenOpened by rememberSaveable { mutableStateOf(customWindowFrameEnabled) }
     SettingsGroup(
         title = null,
@@ -143,6 +164,7 @@ internal fun WindowSettingsSection(
     }
 }
 
+/** The button that restarts Emberr, so the window frame switch takes effect. */
 @Composable
 private fun RestartNowChip() {
     val coroutineScope = rememberCoroutineScope()
@@ -158,6 +180,7 @@ private fun RestartNowChip() {
             .clip(SmallRoundedCornerShape)
             .background(emberrControlContainerColor())
             .clickable {
+                // Saves unfinished edits before the restart.
                 coroutineScope.launch {
                     ActiveEditorRegistry.flushAllPending()
                     restartApplication()
