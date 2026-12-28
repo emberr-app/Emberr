@@ -120,6 +120,7 @@ fun BlockSelectionMenuContent(
     onUpdateLinkedNoteOptions: ((id: String, showIcon: Boolean, showCoverImage: Boolean) -> Unit)? = null,
     onSetCalloutBoxIcon: ((boxId: String, icon: String?) -> Unit)? = null
 ) {
+    /** Wraps an action so the menu closes before it runs. */
     fun closeThen(action: () -> Unit): () -> Unit = {
         onCloseMenu()
         action()
@@ -147,6 +148,7 @@ fun BlockSelectionMenuContent(
     val clipboardItems = buildList {
         add(SlashMenuItemData(stringResource(Res.string.editor_copy), Res.drawable.copy, action = closeThen(onCopy)))
         add(SlashMenuItemData(stringResource(Res.string.editor_cut), Res.drawable.scissor2, action = closeThen(onCut)))
+        add(SlashMenuItemData(stringResource(Res.string.common_delete), Res.drawable.trash, action = closeThen(onDelete)))
         if (onTogglePin != null) {
             add(
                 SlashMenuItemData(
@@ -157,7 +159,6 @@ fun BlockSelectionMenuContent(
             )
         }
     }
-    val deleteItems = listOf(SlashMenuItemData(stringResource(Res.string.common_delete), Res.drawable.trash, action = closeThen(onDelete)))
 
     val blockChangeItems = buildList {
         if (onChangeBlockType != null && hasTextBlockSelected) {
@@ -303,7 +304,6 @@ fun BlockSelectionMenuContent(
             add(addBlockItems)
         }
         add(selectionItems)
-        add(deleteItems)
     }
     val selectedCountTitle = pluralStringResource(Res.plurals.editor_blocks_selected, selectedCount, selectedCount)
     val sections = sectionItems.mapIndexed { index, items ->
@@ -316,6 +316,7 @@ fun BlockSelectionMenuContent(
 
 private val BlockSelectionMenuMaxHeight = 520.dp
 
+/** Builds a row that opens a submenu titled with the row's own label. */
 private fun optionThatOpensMenu(label: String, icon: SlashMenuIcon, items: List<SlashMenuItemData>) =
     SlashMenuItemData(
         label = label,
