@@ -35,7 +35,7 @@ import com.emberr.ui.theme.LocalAppIsDark
 import dev.chrisbanes.haze.HazeState
 
 private val MOBILE_TOOL_PANEL_TOP_CLEARANCE = 66.dp
-private val MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE = 76.dp
+private val MOBILE_TOOL_PANEL_BOTTOM_CLEARANCE = 72.dp
 private val MOBILE_TITLE_PILL_END_SPACE = 116.dp
 private const val TOOL_CARDS_DIM_ALPHA = 0.3f
 private const val TOOL_CARDS_DARK_DIM_ALPHA = 0.6f

@@ -304,10 +304,10 @@ private val TextWeightOptions = listOf(
 )
 private val TextSizeOptions = listOf(16f to Res.string.canvas_size_small, 24f to Res.string.canvas_size_medium, 32f to Res.string.canvas_size_large)
 private val TextSizePreviewSizes = listOf(11.sp, 14.sp, 17.sp)
-private val MobilePillHeight = 48.dp
+private val MobilePillHeight = 44.dp
 internal val MobilePillItemSpacing = 8.dp
 private val MobilePillItemWidth = 44.dp
-private val MobilePillSelectedBackgroundHeight = 38.dp
+private val MobilePillSelectedBackgroundHeight = 36.dp
 private val MobilePillSelectedBackgroundExtraWidth = 8.dp
 private const val MOBILE_PILL_PRESS_FADE_MILLIS = 200
 private val MobilePillHighlightGap = (MobilePillHeight - MobilePillSelectedBackgroundHeight) / 2
