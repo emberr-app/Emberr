@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CustomPropertyEntity
@@ -259,6 +260,7 @@ private data class FormatRequest(
     val removesColor: Boolean
 )
 
+/** Keeps the open page's blocks, and handles typing, formatting, selection, undo and saving for every editor. */
 abstract class BaseEditorViewModel(
     protected val repository: NoteRepository,
     protected val calendarTaskRepository: CalendarTaskRepository,
@@ -270,7 +272,8 @@ abstract class BaseEditorViewModel(
     protected val appScope: CoroutineScope,
     private val deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
-    peopleRepository: PeopleRepository
+    peopleRepository: PeopleRepository,
+    protected val newItemDefaultsRepository: NewItemDefaultsRepository
 ) : ViewModel() {
 
     // AI event bus
@@ -3005,15 +3008,16 @@ abstract class BaseEditorViewModel(
         }
     }
 
-    /** Sets or removes a to-do's date, saves the note and sets the alarm to match. */
+    /** Sets or removes a to-do's date, adding the default duration and reminders to a new date, then saves the note and sets the alarm to match. */
     open fun updateReminder(blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
         val now = System.currentTimeMillis()
         val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock
         val recurrenceRule = block?.recurrenceRuleForReminderAt(timestamp)
+        val newItemDefaults = newItemDefaultsRepository.newItemDefaults.value
         modifyBlocks { list ->
             mapBlockById(list, blockId) {
                 if (it is CheckboxBlock) {
-                    it.withReminderDate(timestamp, allDay).copy(recurrenceRule = recurrenceRule, updatedAt = now)
+                    it.withReminderDate(timestamp, allDay, newItemDefaults).copy(recurrenceRule = recurrenceRule, updatedAt = now)
                 } else it
             }
         }
@@ -3031,7 +3035,7 @@ abstract class BaseEditorViewModel(
     /** Sets how the to-do repeats and updates its reminder to match. */
     fun updateRepeat(blockId: String, rule: RecurrenceRule?) {
         val block = findBlockById(_blocks.value, blockId) as? CheckboxBlock ?: return
-        val repeatingBlock = block.withRepeat(rule, dailyPageDate) ?: return
+        val repeatingBlock = block.withRepeat(rule, dailyPageDate, newItemDefaultsRepository.newItemDefaults.value) ?: return
         val now = System.currentTimeMillis()
         modifyBlocks { list ->
             mapBlockById(list, blockId) {

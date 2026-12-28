@@ -27,6 +27,7 @@ import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.ChatSessionEntity
 import com.emberr.data.local.room.entity.FolderEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.NoteBlockEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
@@ -37,6 +38,7 @@ import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
 import com.emberr.domain.blockposition.byPositionThenBlockId
 import com.emberr.domain.calendar.CalendarEventSyncPayload
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.calendar.mergeCalendarEventSyncPayloads
 import com.emberr.domain.canvas.CanvasRepository
@@ -176,7 +178,8 @@ class SelfHostSyncEngine(
     private val taskToEventConverter: TaskToEventConverter,
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
-    private val pluginSettingsRepository: PluginSettingsRepository
+    private val pluginSettingsRepository: PluginSettingsRepository,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository
 ) {
 
     private val database by lazyDatabase
@@ -233,7 +236,8 @@ class SelfHostSyncEngine(
             WebDavSyncPaths.CREDENTIAL_KEYS_FILE,
             WebDavSyncPaths.INBOX_ITEM_STATES_FILE,
             WebDavSyncPaths.BIRTHDAY_REMINDER_SETTINGS_FILE,
-            WebDavSyncPaths.PLUGIN_SETTINGS_FILE
+            WebDavSyncPaths.PLUGIN_SETTINGS_FILE,
+            WebDavSyncPaths.NEW_ITEM_DEFAULTS_FILE
         )
     }
 
@@ -907,6 +911,9 @@ class SelfHostSyncEngine(
             if (withSyncLock { reconcilePluginSettings() } == null) {
                 SelfHostSyncLog.d("TextSync: plugin settings skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
             }
+            if (withSyncLock { reconcileNewItemDefaults() } == null) {
+                SelfHostSyncLog.d("TextSync: defaults for new items skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
+            }
             val chatSessionEntries = withSyncLock { reconcileChatSessions(manifest) } ?: run {
                 SelfHostSyncLog.d("TextSync: chat sessions skipped this cycle, SyncCoordinator.mutex busy - will retry next trigger")
                 manifest.entries.filter { it.entryType == SelfHostEntryType.CHAT_SESSION }
@@ -1239,6 +1246,14 @@ class SelfHostSyncEngine(
         rowSerializer = PluginSettingEntity.serializer(),
         readLocalRows = { pluginSettingsRepository.savedSettingsRows() },
         mergeServerRowsIntoThisDevice = { serverRows -> pluginSettingsRepository.saveIncomingSettings(serverRows) }
+    )
+
+    /** Merges the defaults for new items with new_item_defaults.json on the server. */
+    private suspend fun reconcileNewItemDefaults() = reconcileListFile(
+        path = WebDavSyncPaths.NEW_ITEM_DEFAULTS_FILE,
+        rowSerializer = NewItemDefaultEntity.serializer(),
+        readLocalRows = { newItemDefaultsRepository.savedSettingsRows() },
+        mergeServerRowsIntoThisDevice = { serverRows -> newItemDefaultsRepository.saveIncomingSettings(serverRows) }
     )
 
     private suspend fun <Row> reconcileListFile(

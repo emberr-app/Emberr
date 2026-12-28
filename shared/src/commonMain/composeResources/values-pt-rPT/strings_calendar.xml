@@ -42,4 +42,8 @@
     <string name="calendar_some_selected_items_repeat">Alguns deles repetem-se.</string>
     <string name="calendar_delete_these_days">Eliminar só estes dias</string>
     <string name="calendar_delete_whole_series">Eliminar a série toda</string>
+    <string name="calendar_default_duration">Duração predefinida</string>
+    <string name="calendar_default_reminders">Lembretes predefinidos</string>
+    <string name="calendar_default_reminders_time">Hora</string>
+    <string name="calendar_could_not_open_link">Não foi possível abrir esta ligação</string>
 </resources>

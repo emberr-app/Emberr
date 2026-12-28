@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.TaskPriority
 import com.emberr.domain.util.system.isDesktopPlatform
+import com.emberr.presentation.calendar.itemeditor.CalendarItemChipAvatarSize
+import com.emberr.presentation.calendar.itemeditor.CalendarItemChipAvatars
 import com.emberr.presentation.shared.components.tasks.TaskStatusCheckbox
 import com.emberr.presentation.shared.components.tasks.showsInProgressMark
 import com.emberr.presentation.shared.editor.components.DesktopCursor

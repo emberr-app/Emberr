@@ -26,6 +26,7 @@ import com.emberr.data.local.room.entity.NoteKind
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.domain.ai.chat.ChatSessionMerge
@@ -44,6 +45,7 @@ import com.emberr.domain.model.CredentialKey
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.media.MediaReferenceIndex
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.repository.CalendarEventRepository
 import com.emberr.domain.repository.CalendarTaskRepository
@@ -115,7 +117,8 @@ class SyncRepositoryImpl(
     private val propertyRepository: PropertyRepository,
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
-    private val pluginSettingsRepository: PluginSettingsRepository
+    private val pluginSettingsRepository: PluginSettingsRepository,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository
 ) : SyncRepository {
 
     private val database by lazyDatabase
@@ -672,6 +675,11 @@ class SyncRepositoryImpl(
                                 pluginSettingsRepository.saveIncomingSettings(listOf(remoteSetting))
                             }
 
+                            SyncType.NEW_ITEM_DEFAULT -> {
+                                val remoteSetting = json.decodeFromString<NewItemDefaultEntity>(decryptedMetaJson)
+                                newItemDefaultsRepository.saveIncomingSettings(listOf(remoteSetting))
+                            }
+
                         }
                         RemoteChangeOutcome.APPLIED
                     } catch (e: SerializationException) {
@@ -1117,6 +1125,20 @@ class SyncRepositoryImpl(
                     changes.add(
                         SyncEnvelope(
                             entityId = setting.pluginId, entityType = SyncType.PLUGIN_SETTING,
+                            metadataJson = encryptedSetting, contentJson = "",
+                            updatedAt = setting.updatedAt, isDeleted = false
+                        )
+                    )
+                }
+
+            // Collects the defaults for new items modified since lastSyncTime.
+            newItemDefaultsRepository.savedSettingsRows()
+                .filter { setting -> setting.updatedAt > lastSyncTime }
+                .forEach { setting ->
+                    val encryptedSetting = encryptionManager.encryptPayload(json.encodeToString(setting), syncKey)
+                    changes.add(
+                        SyncEnvelope(
+                            entityId = setting.settingId, entityType = SyncType.NEW_ITEM_DEFAULT,
                             metadataJson = encryptedSetting, contentJson = "",
                             updatedAt = setting.updatedAt, isDeleted = false
                         )

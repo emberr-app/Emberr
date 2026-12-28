@@ -281,6 +281,13 @@ val sharedModule = module {
             appScope = get(named("AppScope"))
         )
     }
+
+    single {
+        com.emberr.domain.calendar.NewItemDefaultsRepository(
+            newItemDefaultDao = get(),
+            appScope = get(named("AppScope"))
+        )
+    }
     single { com.emberr.domain.notewidth.OwnNoteWidthCleaner(noteRepository = get(), settingsManager = get()) }
     single { com.emberr.domain.notewidth.NoteWidthSaver(settingsManager = get()) }
     single { com.emberr.domain.plugins.PluginDataReset(noteRepository = get(), settingsManager = get()) }
@@ -519,7 +526,8 @@ val sharedModule = module {
     viewModel {
         VoiceTaskViewModel(
             repository = get(),
-            reminderScheduler = get(),
+            calendarTaskRepository = get(),
+            newItemDefaultsRepository = get(),
             voiceRecognizer = get(),
             taskExtractor = get()
         )
@@ -531,7 +539,8 @@ val sharedModule = module {
             reminderScheduler = get(),
             spaceRepository = get(),
             activeSpaceStore = get(),
-            settingsManager = get()
+            settingsManager = get(),
+            newItemDefaultsRepository = get()
         )
     }
     viewModel {
@@ -576,6 +585,7 @@ val sharedModule = module {
             deviceTableLayoutStore = get(),
             movieTitleSource = get(),
             peopleRepository = get(),
+            newItemDefaultsRepository = get(),
             canvasRepository = get(),
             noteDuplicator = get(),
             noteDestinationLister = get(),
@@ -594,7 +604,8 @@ val sharedModule = module {
             appScope = get(named("AppScope")),
             deviceTableLayoutStore = get(),
             movieTitleSource = get(),
-            peopleRepository = get()
+            peopleRepository = get(),
+            newItemDefaultsRepository = get()
         )
     }
     single {
@@ -731,7 +742,8 @@ val sharedModule = module {
             settingsManager = get(),
             spaceRepository = get(),
             peopleRepository = get(),
-            birthdayReminderSettingsRepository = get()
+            birthdayReminderSettingsRepository = get(),
+            newItemDefaultsRepository = get()
         )
     }
     viewModel {
@@ -796,7 +808,8 @@ val sharedModule = module {
             taskToEventConverter = get(),
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
-            pluginSettingsRepository = get()
+            pluginSettingsRepository = get(),
+            newItemDefaultsRepository = get()
         )
     }
     single {
@@ -900,7 +913,8 @@ val sharedModule = module {
             spaceRepository = get(),
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
-            pluginSettingsRepository = get()
+            pluginSettingsRepository = get(),
+            newItemDefaultsRepository = get()
         )
     }
     single {
@@ -952,7 +966,8 @@ val sharedModule = module {
             calendarEventRepository = get(),
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
-            pluginSettingsRepository = get()
+            pluginSettingsRepository = get(),
+            newItemDefaultsRepository = get()
         )
     }
     single {

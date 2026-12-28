@@ -8,6 +8,7 @@ import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
 import com.emberr.data.local.room.entity.FolderEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.data.local.room.entity.SelfHostDeletedApiConfigEntity
 import com.emberr.data.local.room.entity.SpaceEntity
@@ -75,6 +76,13 @@ fun mergePluginSettings(
     remoteSettings: List<PluginSettingEntity>
 ): List<PluginSettingEntity> =
     mergeRowsNewestWinsTieGoesToRemote(localSettings, remoteSettings, keyOf = { it.pluginId }, updatedAtOf = { it.updatedAt })
+
+/** Each default for new items from whichever device changed them last; a tie goes to the remote copy. */
+fun mergeNewItemDefaults(
+    localSettings: List<NewItemDefaultEntity>,
+    remoteSettings: List<NewItemDefaultEntity>
+): List<NewItemDefaultEntity> =
+    mergeRowsNewestWinsTieGoesToRemote(localSettings, remoteSettings, keyOf = { it.settingId }, updatedAtOf = { it.updatedAt })
 
 /** The key that names one day of one repeating to-do. */
 private fun occurrenceKeyOf(occurrenceChange: TaskOccurrenceChangeEntity): String =

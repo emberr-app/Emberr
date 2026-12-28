@@ -50,7 +50,7 @@ import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.formatTimeOfDay
-import com.emberr.presentation.calendar.ItemEditorSheetHost
+import com.emberr.presentation.calendar.itemeditor.ItemEditorSheetHost
 import com.emberr.presentation.calendar.timeOfDayLabel
 import com.emberr.presentation.calendar.titleOrUntitled
 import com.emberr.presentation.people.PersonView

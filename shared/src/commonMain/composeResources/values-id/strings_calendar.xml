@@ -22,7 +22,9 @@
     <string name="calendar_birthdays">Ulang tahun</string>
     <string name="calendar_birthday_reminders">Pengingat ulang tahun</string>
     <string name="calendar_reminder_time">Waktu pengingat</string>
-    <string name="calendar_with">Dengan</string>
+    <string name="calendar_default_duration">Durasi default</string>
+    <string name="calendar_default_reminders">Pengingat default</string>
+    <string name="calendar_default_reminders_time">Waktu</string>
     <string name="calendar_could_not_create_person">Tidak dapat membuat orang</string>
     <string name="calendar_no_matching_results">Tidak ada hasil yang cocok.</string>
     <string name="calendar_past">Lalu</string>
@@ -97,13 +99,10 @@
     <string name="calendar_search_places_hint">Ketik nama tempat atau alamat untuk mencari.</string>
     <string name="calendar_no_places_match">Tidak ada tempat yang cocok dengan "%1$s". Periksa ejaan atau tambahkan kota.</string>
     <string name="calendar_could_not_search_places">Tidak dapat mencari tempat saat ini. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="calendar_could_not_open_link">Tidak dapat membuka tautan ini</string>
     <string name="calendar_add_a_description">Tambahkan deskripsi</string>
     <string name="calendar_delete_event">Hapus acara</string>
     <string name="calendar_delete_task">Hapus tugas</string>
-    <string name="calendar_custom_end_time">Waktu selesai khusus…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="other">%1$d hari</item>
-    </plurals>
     <string name="calendar_no_reminder">Tanpa pengingat</string>
     <string name="calendar_reminder_at_start">Tepat waktu</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -130,12 +129,7 @@
     <string name="calendar_pick_a_time">Pilih waktu…</string>
     <string name="calendar_no_category">Tanpa kategori</string>
     <string name="calendar_people">Orang</string>
-    <plurals name="calendar_people_count">
-        <item quantity="other">%1$d orang</item>
-    </plurals>
     <string name="calendar_does_not_repeat">Tidak berulang</string>
-    <string name="calendar_fewer_details">Lebih sedikit detail</string>
-    <string name="calendar_add_details">Tambahkan detail</string>
     <string name="calendar_repeat_never">Tidak pernah</string>
     <string name="calendar_repeat_custom">Khusus…</string>
     <string name="calendar_custom_repeat">Pengulangan khusus</string>
@@ -147,7 +141,12 @@
     <string name="calendar_unit_months">Bulan</string>
     <string name="calendar_unit_years">Tahun</string>
     <string name="calendar_on_these_days">Pada hari-hari ini</string>
+    <string name="calendar_starts">Mulai</string>
     <string name="calendar_ends">Berakhir</string>
+    <string name="calendar_first_day">Hari pertama</string>
+    <string name="calendar_last_day">Hari terakhir</string>
+    <string name="calendar_category">Kategori</string>
+    <string name="calendar_reminder">Pengingat</string>
     <string name="calendar_on_date">Pada tanggal</string>
     <string name="calendar_choose_end_date">Pilih tanggal akhir</string>
     <string name="calendar_done">Selesai</string>

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.emberr.domain.model.CredentialsEdit
+import com.emberr.presentation.calendar.itemeditor.ItemEditorSheetHost
 import com.emberr.presentation.shared.components.visuals.EmptyStateTextColor
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -43,7 +44,6 @@ import com.emberr.presentation.shared.editor.selection.BlockSelectionMenuContent
 import com.emberr.presentation.shared.editor.selection.BlockSelectionPill
 import com.emberr.presentation.shared.editor.selection.TextCaret
 import com.emberr.presentation.shared.editor.EditorScreen
-import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.shared.editor.blockViews.database.DatabaseBlockEditor
 import com.emberr.presentation.shared.editor.EditorActions
 import com.emberr.presentation.shared.editor.FocusRequest

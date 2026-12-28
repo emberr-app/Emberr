@@ -20,7 +20,7 @@ import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.space.ActiveSpaceStore
 import com.emberr.domain.calendar.toCalendarItem
-import com.emberr.presentation.calendar.toEditorState
+import com.emberr.presentation.calendar.itemeditor.toEditorState
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest

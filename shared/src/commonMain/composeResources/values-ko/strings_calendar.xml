@@ -22,7 +22,9 @@
     <string name="calendar_birthdays">생일</string>
     <string name="calendar_birthday_reminders">생일 알림</string>
     <string name="calendar_reminder_time">알림 시간</string>
-    <string name="calendar_with">함께</string>
+    <string name="calendar_default_duration">기본 소요 시간</string>
+    <string name="calendar_default_reminders">기본 알림</string>
+    <string name="calendar_default_reminders_time">시간</string>
     <string name="calendar_could_not_create_person">사람을 만들 수 없어요</string>
     <string name="calendar_no_matching_results">일치하는 결과가 없어요.</string>
     <string name="calendar_past">지난 일정</string>
@@ -97,13 +99,10 @@
     <string name="calendar_search_places_hint">검색하려면 장소 이름이나 주소를 입력하세요.</string>
     <string name="calendar_no_places_match">"%1$s"와 일치하는 장소가 없어요. 철자를 확인하거나 도시를 추가해 보세요.</string>
     <string name="calendar_could_not_search_places">지금은 장소를 검색할 수 없어요. 연결을 확인하고 다시 시도해 보세요.</string>
+    <string name="calendar_could_not_open_link">이 링크를 열 수 없어요</string>
     <string name="calendar_add_a_description">설명 추가</string>
     <string name="calendar_delete_event">일정 삭제</string>
     <string name="calendar_delete_task">할 일 삭제</string>
-    <string name="calendar_custom_end_time">종료 시간 직접 설정…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="other">%1$d일</item>
-    </plurals>
     <string name="calendar_no_reminder">알림 없음</string>
     <string name="calendar_reminder_at_start">예정된 시간에</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -130,12 +129,7 @@
     <string name="calendar_pick_a_time">시간 선택…</string>
     <string name="calendar_no_category">카테고리 없음</string>
     <string name="calendar_people">사람</string>
-    <plurals name="calendar_people_count">
-        <item quantity="other">%1$d명</item>
-    </plurals>
     <string name="calendar_does_not_repeat">반복 안 함</string>
-    <string name="calendar_fewer_details">간단히 보기</string>
-    <string name="calendar_add_details">세부정보 추가</string>
     <string name="calendar_repeat_never">안 함</string>
     <string name="calendar_repeat_custom">사용자 지정…</string>
     <string name="calendar_custom_repeat">사용자 지정 반복</string>
@@ -147,7 +141,12 @@
     <string name="calendar_unit_months">개월</string>
     <string name="calendar_unit_years">년</string>
     <string name="calendar_on_these_days">반복 요일</string>
+    <string name="calendar_starts">시작</string>
     <string name="calendar_ends">종료</string>
+    <string name="calendar_first_day">첫날</string>
+    <string name="calendar_last_day">마지막 날</string>
+    <string name="calendar_category">카테고리</string>
+    <string name="calendar_reminder">알림</string>
     <string name="calendar_on_date">날짜 지정</string>
     <string name="calendar_choose_end_date">종료 날짜 선택</string>
     <string name="calendar_done">완료</string>

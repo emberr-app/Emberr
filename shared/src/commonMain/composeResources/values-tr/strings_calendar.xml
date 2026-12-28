@@ -23,7 +23,9 @@
     <string name="calendar_birthdays">Doğum günleri</string>
     <string name="calendar_birthday_reminders">Doğum günü anımsatıcıları</string>
     <string name="calendar_reminder_time">Anımsatıcı saati</string>
-    <string name="calendar_with">Katılanlar</string>
+    <string name="calendar_default_duration">Varsayılan süre</string>
+    <string name="calendar_default_reminders">Varsayılan anımsatıcılar</string>
+    <string name="calendar_default_reminders_time">Saat</string>
     <string name="calendar_could_not_create_person">Kişi oluşturulamadı</string>
     <string name="calendar_no_matching_results">Eşleşen sonuç bulunamadı.</string>
     <string name="calendar_past">Geçmiş</string>
@@ -102,14 +104,10 @@
     <string name="calendar_search_places_hint">Aramak için bir yer adı veya adres yazın.</string>
     <string name="calendar_no_places_match">"%1$s" ile eşleşen yer yok. Yazımı kontrol edin veya şehri ekleyin.</string>
     <string name="calendar_could_not_search_places">Şu anda yer aranamıyor. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="calendar_could_not_open_link">Bu bağlantı açılamadı</string>
     <string name="calendar_add_a_description">Açıklama ekle</string>
     <string name="calendar_delete_event">Etkinliği sil</string>
     <string name="calendar_delete_task">Görevi sil</string>
-    <string name="calendar_custom_end_time">Özel bitiş saati…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="one">%1$d gün</item>
-        <item quantity="other">%1$d gün</item>
-    </plurals>
     <string name="calendar_no_reminder">Anımsatıcı yok</string>
     <string name="calendar_reminder_at_start">Başlangıç saatinde</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -142,13 +140,7 @@
     <string name="calendar_pick_a_time">Saat seçin…</string>
     <string name="calendar_no_category">Kategori yok</string>
     <string name="calendar_people">Kişiler</string>
-    <plurals name="calendar_people_count">
-        <item quantity="one">%1$d kişi</item>
-        <item quantity="other">%1$d kişi</item>
-    </plurals>
     <string name="calendar_does_not_repeat">Tekrarlanmaz</string>
-    <string name="calendar_fewer_details">Daha az ayrıntı</string>
-    <string name="calendar_add_details">Ayrıntı ekle</string>
     <string name="calendar_repeat_never">Hiçbir zaman</string>
     <string name="calendar_repeat_custom">Özel…</string>
     <string name="calendar_custom_repeat">Özel tekrar</string>
@@ -160,7 +152,12 @@
     <string name="calendar_unit_months">Ay</string>
     <string name="calendar_unit_years">Yıl</string>
     <string name="calendar_on_these_days">Bu günlerde</string>
+    <string name="calendar_starts">Başlangıç</string>
     <string name="calendar_ends">Bitiş</string>
+    <string name="calendar_first_day">İlk gün</string>
+    <string name="calendar_last_day">Son gün</string>
+    <string name="calendar_category">Kategori</string>
+    <string name="calendar_reminder">Anımsatıcı</string>
     <string name="calendar_on_date">Tarihte</string>
     <string name="calendar_choose_end_date">Bitiş tarihi seçin</string>
     <string name="calendar_done">Bitti</string>

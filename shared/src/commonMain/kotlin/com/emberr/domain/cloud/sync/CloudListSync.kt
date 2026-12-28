@@ -19,6 +19,7 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.ai.external.AiSettingsRepository
 import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.cloud.api.CloudApiClient
 import com.emberr.domain.cloud.api.CloudApiErrorCode
 import com.emberr.domain.cloud.api.CloudApiException
@@ -62,7 +63,8 @@ class CloudListSync(
     private val spaceRepository: SpaceRepository,
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
-    private val pluginSettingsRepository: PluginSettingsRepository
+    private val pluginSettingsRepository: PluginSettingsRepository,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository
 ) {
 
     private val payloadJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -167,10 +169,11 @@ class CloudListSync(
         val inboxItemStatesChanged = inboxItemStateStore.saveIncomingStates(pulledList.inboxItemStates)
         val birthdayReminderSettingsChanged = birthdayReminderSettingsRepository.saveIncomingSettings(pulledList.birthdayReminderSettings)
         val pluginSettingsChanged = pluginSettingsRepository.saveIncomingSettings(pulledList.pluginSettings)
+        val newItemDefaultsChanged = newItemDefaultsRepository.saveIncomingSettings(pulledList.newItemDefaults)
 
         return changedCategories.isNotEmpty() || changedTags.isNotEmpty() || changedProperties.isNotEmpty() ||
             changedOccurrenceChanges.isNotEmpty() || apiConfigsChanged || bookmarkOrdersChanged || favoriteOrdersChanged ||
-            inboxItemStatesChanged || birthdayReminderSettingsChanged || pluginSettingsChanged
+            inboxItemStatesChanged || birthdayReminderSettingsChanged || pluginSettingsChanged || newItemDefaultsChanged
     }
 
     private suspend fun applyPulledApiConfigs(pulledEntries: List<ApiConfigSyncEntry>): Boolean {
@@ -323,7 +326,8 @@ class CloudListSync(
             favoriteNoteOrders = favoriteNoteOrderStore.getAllOrders(),
             inboxItemStates = inboxItemStateStore.allKeptStates(),
             birthdayReminderSettings = birthdayReminderSettingsRepository.savedSettingsRows(),
-            pluginSettings = pluginSettingsRepository.savedSettingsRows()
+            pluginSettings = pluginSettingsRepository.savedSettingsRows(),
+            newItemDefaults = newItemDefaultsRepository.savedSettingsRows()
         )
     }
 

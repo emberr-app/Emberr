@@ -41,9 +41,9 @@ import com.emberr.presentation.shared.editor.toolbar.EditorToolbar
 import com.emberr.presentation.shared.editor.GlobalEditorState
 import com.emberr.presentation.shared.editor.toolbar.MobileMenuState
 import com.emberr.presentation.shared.editor.EditorEventBus
-import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
+import com.emberr.presentation.calendar.itemeditor.ItemEditorSheetHost
 import com.emberr.presentation.shared.SubNoteOpenMode
 import com.emberr.presentation.shared.editor.selection.BlockStyleBar
 import com.emberr.ui.theme.NotePaperTextureBox

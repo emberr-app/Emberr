@@ -1,5 +1,5 @@
 // Opens the event and to-do sheet and saves what the person changes in it through the calendar view model.
-package com.emberr.presentation.calendar
+package com.emberr.presentation.calendar.itemeditor
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,16 +17,20 @@ import com.emberr.domain.calendar.isTask
 import com.emberr.domain.calendar.withDone
 import com.emberr.domain.calendar.withInProgress
 import com.emberr.domain.model.RecurrenceEditScope
-import kotlinx.coroutines.flow.flowOf
-import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import com.emberr.presentation.calendar.CalendarViewModel
+import com.emberr.presentation.calendar.ConfirmConvertingToEventsDialog
+import com.emberr.presentation.calendar.RecurrenceScopeChooser
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_convert_task_leaves_note
 import emberr.shared.generated.resources.calendar_convert_to_event_question
+import kotlin.time.Clock
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Opens the sheet for one saved item, or for a new event with a person, over any screen. */
 @Composable
 fun ItemEditorSheetHost(
     targetItemId: String?,
@@ -42,6 +46,7 @@ fun ItemEditorSheetHost(
         if (targetItemId == null) flowOf(null) else calendarViewModel.itemWithId(targetItemId, targetOccurrenceDate)
     }.collectAsState(initial = null)
 
+    // Shows the wanted item once it is loaded, and closes the sheet when no item is wanted.
     LaunchedEffect(targetItemId, resolvedItem?.id) {
         if (targetItemId == null) {
             itemEditorState = null
@@ -52,16 +57,15 @@ fun ItemEditorSheetHost(
         itemEditorState = item.toEditorState()
     }
 
+    // Opens a new event with this person when one is asked for.
     LaunchedEffect(newEventPersonNoteId) {
         val personNoteId = newEventPersonNoteId ?: return@LaunchedEffect
         val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-        itemEditorState = ItemEditorState(
-            original = null,
-            name = "",
+        itemEditorState = newItemEditorState(
             date = now.date,
             hour = now.hour,
             minute = 0,
-            categoryId = null,
+            newItemDefaults = calendarViewModel.loadNewItemDefaults(),
             personNoteIds = listOf(personNoteId)
         )
     }
@@ -91,6 +95,7 @@ fun ItemEditorSheetHost(
     }
 }
 
+/** Holds the newest editor state, so two changes in a row build on each other. */
 private class LatestEditorState(var value: ItemEditorState?)
 
 /** The calendar sheet wired to the view model, so saving, deleting, checking and marking in progress are stored. */
@@ -133,28 +138,34 @@ fun SavingItemEditorSheet(
         }
     }
 
+    val editorActions = remember(calendarViewModel) {
+        ItemEditorActions(
+            onNameChange = { name -> changeState { copy(name = name) } },
+            onDateChange = { date -> changeState { copy(date = date) } },
+            onTimeChange = { hour, minute -> changeState { copy(hour = hour, minute = minute) } },
+            onDurationChange = { minutes -> changeState { copy(durationMinutes = minutes) } },
+            onCategoryChange = { categoryId -> changeState { copy(categoryId = categoryId) } },
+            onUrlChange = { url -> changeState { copy(url = url) } },
+            onDescriptionChange = { description -> changeState { copy(description = description) } },
+            onLocationChange = { location -> changeState { copy(location = location, locationCoordinates = null) } },
+            onLocationChosen = { location, coordinates -> changeState { copy(location = location, locationCoordinates = coordinates) } },
+            onRecurrenceChange = { rule -> changeState { copy(recurrenceRule = rule) } },
+            onAllDayChange = { allDay -> changeState { withAllDay(allDay, calendarViewModel.newItemDefaults.value) } },
+            onRemindersChange = { minutesBefore -> changeState { withReminders(minutesBefore) } },
+            onPeopleChange = { personNoteIds -> changeState { copy(personNoteIds = personNoteIds) } },
+            onCreatePerson = { name ->
+                calendarViewModel.createPerson(name) { personNoteId ->
+                    changeState { copy(personNoteIds = personNoteIds + personNoteId) }
+                }
+            }
+        )
+    }
+
     ItemEditorSheet(
         state = state,
         categories = categories,
         people = people,
-        onNameChange = { name -> changeState { copy(name = name) } },
-        onDateChange = { date -> changeState { copy(date = date) } },
-        onTimeChange = { hour, minute -> changeState { copy(hour = hour, minute = minute) } },
-        onDurationChange = { minutes -> changeState { copy(durationMinutes = minutes) } },
-        onCategoryChange = { categoryId -> changeState { copy(categoryId = categoryId) } },
-        onUrlChange = { url -> changeState { copy(url = url) } },
-        onDescriptionChange = { description -> changeState { copy(description = description) } },
-        onLocationChange = { location -> changeState { copy(location = location, locationCoordinates = null) } },
-        onLocationChosen = { location, coordinates -> changeState { copy(location = location, locationCoordinates = coordinates) } },
-        onRecurrenceChange = { rule -> changeState { copy(recurrenceRule = rule) } },
-        onAllDayChange = { allDay -> changeState { withAllDay(allDay) } },
-        onRemindersChange = { minutesBefore -> changeState { withReminders(minutesBefore) } },
-        onPeopleChange = { personNoteIds -> changeState { copy(personNoteIds = personNoteIds) } },
-        onCreatePerson = { name ->
-            calendarViewModel.createPerson(name) { personNoteId ->
-                changeState { copy(personNoteIds = personNoteIds + personNoteId) }
-            }
-        },
+        actions = editorActions,
         onEditClick = {
             if (state?.original?.recurrenceRule != null) {
                 onChooseScope { scope -> changeState { copy(isEditing = true, editScope = scope) } }
@@ -218,5 +229,6 @@ fun SavingItemEditorSheet(
     }
 }
 
+/** The to-do as the event it was converted to, without its links to a note. */
 private fun CalendarItem.asConvertedEvent(): CalendarItem =
     copy(kind = CalendarItemKind.Event, isDone = false, taskNoteId = null, taskSource = null, taskSpaceId = null)

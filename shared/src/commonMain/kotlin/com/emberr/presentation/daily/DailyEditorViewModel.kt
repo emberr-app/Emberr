@@ -2,6 +2,7 @@
 package com.emberr.presentation.daily
 
 import androidx.lifecycle.viewModelScope
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CalendarTaskEntity
@@ -59,6 +60,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
+/** Edits the page of the selected day, and moves its to-dos to another day when their date changes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DailyEditorViewModel(
     repository: NoteRepository,
@@ -71,8 +73,9 @@ class DailyEditorViewModel(
     appScope: CoroutineScope,
     deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
-    peopleRepository: PeopleRepository
-) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
+    peopleRepository: PeopleRepository,
+    newItemDefaultsRepository: NewItemDefaultsRepository
+) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository, newItemDefaultsRepository) {
 
     // Date state
     private val _currentDateString = MutableStateFlow<String?>(null)
@@ -208,7 +211,8 @@ class DailyEditorViewModel(
 
         autosaveJob?.cancel()
         val now = System.currentTimeMillis()
-        val updatedBlock = block.withReminderDate(timestamp, allDay).copy(
+        val newItemDefaults = newItemDefaultsRepository.newItemDefaults.value
+        val updatedBlock = block.withReminderDate(timestamp, allDay, newItemDefaults).copy(
             recurrenceRule = block.recurrenceRuleForReminderAt(timestamp),
             updatedAt = now
         )

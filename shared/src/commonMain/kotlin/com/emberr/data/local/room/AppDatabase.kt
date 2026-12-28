@@ -35,6 +35,7 @@ import com.emberr.data.local.room.dao.UnappliedSyncChangeDao
 import com.emberr.data.local.room.dao.UnusedMediaFileDao
 import com.emberr.data.local.room.dao.InboxItemStateDao
 import com.emberr.data.local.room.dao.BirthdayReminderSettingsDao
+import com.emberr.data.local.room.dao.NewItemDefaultDao
 import com.emberr.data.local.room.dao.PluginSettingDao
 import com.emberr.data.local.room.entity.BlockMergeBaseEntity
 import com.emberr.data.local.room.entity.BookmarkBlockEntity
@@ -64,6 +65,7 @@ import com.emberr.data.local.room.entity.SpaceEntity
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.UnappliedSyncChangeEntity
 import com.emberr.data.local.room.entity.UnusedMediaFileEntity
@@ -103,12 +105,14 @@ const val APP_DATABASE_VERSION = 12
         CalendarEventChangeEntity::class,
         InboxItemStateEntity::class,
         BirthdayReminderSettingsEntity::class,
-        PluginSettingEntity::class
+        PluginSettingEntity::class,
+        NewItemDefaultEntity::class
     ],
     version = APP_DATABASE_VERSION,
     exportSchema = true,
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7, spec = RecognizePersonNotesSpec::class), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9, spec = SeedBlockMergeBasesSpec::class), AutoMigration(from = 11, to = 12)]
 )
+/** The Room database that holds all app data except the AI index. */
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun spaceDao(): SpaceDao
@@ -141,6 +145,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun inboxItemStateDao(): InboxItemStateDao
     abstract fun birthdayReminderSettingsDao(): BirthdayReminderSettingsDao
     abstract fun pluginSettingDao(): PluginSettingDao
+    /** What new events and to-dos start with. */
+    abstract fun newItemDefaultDao(): NewItemDefaultDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")

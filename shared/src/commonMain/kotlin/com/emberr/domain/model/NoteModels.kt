@@ -201,19 +201,22 @@ data class CheckboxBlock(
     /** Whether the to-do shows as in progress: marked so and not repeating; a repeating to-do keeps its mark hidden. */
     val countsAsInProgress: Boolean get() = isInProgress && recurrenceRule == null
 
-    /** This to-do on another date; its reminder list goes back to the default when the date is removed or all-day switches. */
-    fun withReminderDate(timestamp: Long?, allDay: AllDaySpan?): CheckboxBlock {
-        val keptMinutesBefore = reminderMinutesKeptAfterAllDayChange(
-            savedMinutesBefore = reminderMinutesBefore,
-            wasAllDay = this.allDay != null,
-            isAllDay = allDay != null
-        )
+    /** This to-do on another date; its first date brings the default duration and reminders, and switching all-day brings the default reminders again. */
+    fun withReminderDate(timestamp: Long?, allDay: AllDaySpan?, newItemDefaults: NewItemDefaults): CheckboxBlock {
+        if (timestamp == null) return withoutReminderDate()
+        val getsFirstDate = reminderTimestamp == null
+        val switchesAllDay = isAllDaySwitched(from = this.allDay, to = allDay)
+        if (!getsFirstDate && !switchesAllDay) return copy(reminderTimestamp = timestamp, allDay = allDay)
         return copy(
             reminderTimestamp = timestamp,
-            allDay = allDay,
-            reminderMinutesBefore = if (timestamp == null) null else keptMinutesBefore
+            allDay = newItemDefaults.withReminderSwitch(allDay),
+            reminderMinutesBefore = newItemDefaults.minutesToSaveFor(allDay),
+            durationMinutes = if (getsFirstDate) newItemDefaults.durationMinutes else durationMinutes
         )
     }
+
+    /** This to-do without a date, all-day span or reminders. */
+    fun withoutReminderDate(): CheckboxBlock = copy(reminderTimestamp = null, allDay = null, reminderMinutesBefore = null)
 
     /** This to-do checked or unchecked; checking it ends "in progress", and unchecking it clears its completion time. */
     fun withChecked(isChecked: Boolean): CheckboxBlock {

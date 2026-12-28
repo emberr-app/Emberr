@@ -74,8 +74,8 @@ import com.emberr.domain.quote.DailyQuote
 import com.emberr.domain.quote.DailyQuoteLibrary
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.calendar.CalendarViewModel
-import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
+import com.emberr.presentation.calendar.itemeditor.ItemEditorSheetHost
 import com.emberr.presentation.shared.UserSettings
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet

@@ -69,7 +69,7 @@ fun copiedBlocksReadyToPaste(copiedBlocks: List<NoteBlock>, baseIndentation: Int
     val pastableBlocks = copiedBlocks.filterNot { it is DatabaseBlock || it is CanvasBlock || it is PropertyBlock || it is WatchlistBlock }
     val shallowestIndentation = pastableBlocks.minOfOrNull { it.indentationLevel } ?: 0
     return pastableBlocks.map { block ->
-        val withoutReminder = if (block is CheckboxBlock) block.withReminderDate(timestamp = null, allDay = null).copy(recurrenceRule = null) else block
+        val withoutReminder = if (block is CheckboxBlock) block.withoutReminderDate().copy(recurrenceRule = null) else block
         withoutReminder
             .deepCopyWithNewIds()
             .withIndentationLevel(block.indentationLevel - shallowestIndentation + baseIndentation)

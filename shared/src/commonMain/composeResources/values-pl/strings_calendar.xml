@@ -25,7 +25,9 @@
     <string name="calendar_birthdays">Urodziny</string>
     <string name="calendar_birthday_reminders">Przypomnienia o urodzinach</string>
     <string name="calendar_reminder_time">Godzina przypomnienia</string>
-    <string name="calendar_with">Z kim</string>
+    <string name="calendar_default_duration">Domyślny czas trwania</string>
+    <string name="calendar_default_reminders">Domyślne przypomnienia</string>
+    <string name="calendar_default_reminders_time">Godzina</string>
     <string name="calendar_could_not_create_person">Nie udało się utworzyć osoby</string>
     <string name="calendar_no_matching_results">Nie znaleziono pasujących wyników.</string>
     <string name="calendar_past">Minione</string>
@@ -112,16 +114,10 @@
     <string name="calendar_search_places_hint">Wpisz nazwę miejsca lub adres, aby wyszukać.</string>
     <string name="calendar_no_places_match">Brak miejsc pasujących do "%1$s". Sprawdź pisownię lub dodaj miasto.</string>
     <string name="calendar_could_not_search_places">Nie można teraz wyszukać miejsc. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="calendar_could_not_open_link">Nie udało się otworzyć tego linku</string>
     <string name="calendar_add_a_description">Dodaj opis</string>
     <string name="calendar_delete_event">Usuń wydarzenie</string>
     <string name="calendar_delete_task">Usuń zadanie</string>
-    <string name="calendar_custom_end_time">Własna godzina końca…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="one">%1$d dzień</item>
-        <item quantity="few">%1$d dni</item>
-        <item quantity="many">%1$d dni</item>
-        <item quantity="other">%1$d dnia</item>
-    </plurals>
     <string name="calendar_no_reminder">Bez przypomnienia</string>
     <string name="calendar_reminder_at_start">O wyznaczonej godzinie</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -166,15 +162,7 @@
     <string name="calendar_pick_a_time">Wybierz godzinę…</string>
     <string name="calendar_no_category">Bez kategorii</string>
     <string name="calendar_people">Osoby</string>
-    <plurals name="calendar_people_count">
-        <item quantity="one">%1$d osoba</item>
-        <item quantity="few">%1$d osoby</item>
-        <item quantity="many">%1$d osób</item>
-        <item quantity="other">%1$d osoby</item>
-    </plurals>
     <string name="calendar_does_not_repeat">Nie powtarza się</string>
-    <string name="calendar_fewer_details">Mniej szczegółów</string>
-    <string name="calendar_add_details">Dodaj szczegóły</string>
     <string name="calendar_repeat_never">Nigdy</string>
     <string name="calendar_repeat_custom">Własne…</string>
     <string name="calendar_custom_repeat">Własne powtarzanie</string>
@@ -186,7 +174,12 @@
     <string name="calendar_unit_months">Miesiące</string>
     <string name="calendar_unit_years">Lata</string>
     <string name="calendar_on_these_days">W te dni</string>
+    <string name="calendar_starts">Początek</string>
     <string name="calendar_ends">Koniec</string>
+    <string name="calendar_first_day">Pierwszy dzień</string>
+    <string name="calendar_last_day">Ostatni dzień</string>
+    <string name="calendar_category">Kategoria</string>
+    <string name="calendar_reminder">Przypomnienie</string>
     <string name="calendar_on_date">W dniu</string>
     <string name="calendar_choose_end_date">Wybierz datę końca</string>
     <string name="calendar_done">Gotowe</string>

@@ -8,7 +8,6 @@ import com.emberr.domain.people.ContactImportProgress
 import com.emberr.domain.people.ContactImportResult
 import com.emberr.domain.people.PersonBirthday
 import com.emberr.domain.util.time.formatTimeOfDay
-import com.emberr.presentation.calendar.formatDuration
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.people_all_already_in_people
 import emberr.shared.generated.resources.people_all_day
@@ -39,6 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.DateTextStyle
+import com.emberr.presentation.calendar.itemeditor.formatDuration
 
 private const val LEAP_YEAR_FOR_BIRTHDAY_TEXT = 2000
 

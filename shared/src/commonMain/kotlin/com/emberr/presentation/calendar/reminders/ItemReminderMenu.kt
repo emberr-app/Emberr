@@ -1,4 +1,4 @@
-// The menu under the reminder chip, where several reminders can be ticked while it stays open.
+// The menu under the reminder row, where several reminders can be ticked while it stays open.
 package com.emberr.presentation.calendar.reminders
 
 import androidx.compose.foundation.layout.BoxScope
@@ -14,17 +14,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.MINUTES_BEFORE_WHEN_IT_STARTS
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.MINUTES_PER_DAY
 import com.emberr.domain.util.time.MINUTES_PER_HOUR
 import com.emberr.domain.util.time.MINUTES_PER_WEEK
-import com.emberr.presentation.calendar.ItemEditorState
-import com.emberr.presentation.calendar.itemeditor.BelowPill
-import com.emberr.presentation.calendar.itemeditor.PillMenuMaxWidth
-import com.emberr.presentation.calendar.itemeditor.PillMenuMinWidth
-import com.emberr.presentation.calendar.shownReminderMinutesBefore
-import com.emberr.presentation.calendar.toEpochMillis
+import com.emberr.presentation.calendar.itemeditor.BelowRowValue
+import com.emberr.presentation.calendar.itemeditor.ItemEditorState
+import com.emberr.presentation.calendar.itemeditor.RowMenuMaxWidth
+import com.emberr.presentation.calendar.itemeditor.RowMenuMinWidth
+import com.emberr.presentation.calendar.itemeditor.shownReminderMinutesBefore
+import com.emberr.presentation.calendar.itemeditor.toEpochMillis
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuDivider
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuOption
@@ -114,16 +115,21 @@ private fun BoxScope.DesktopReminderMenu(
     onDismiss: () -> Unit
 ) {
     if (!expanded) return
-    BelowPill {
+    BelowRowValue {
         EmberrDesktopMenu(
             expanded = true,
             onDismissRequest = onDismiss,
-            modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
+            modifier = Modifier.widthIn(min = RowMenuMinWidth, max = RowMenuMaxWidth)
         ) {
-            ReminderChoices(state, addedMinutesBefore, onRemindersChange)
-            EmberrDesktopMenuDivider()
-            if (state.allDay != null) DesktopReminderTimeRow(state, onTimeChosen)
-            if (canAddReminder(state)) DesktopCustomReminderRow(state, onAddCustom) else ReminderLimitHint()
+            ReminderMenuContent(
+                pickedMinutesBefore = state.shownReminderMinutesBefore(),
+                allDay = state.allDay,
+                addedMinutesBefore = addedMinutesBefore,
+                onRemindersChange = onRemindersChange,
+                onAddCustom = onAddCustom
+            ) {
+                if (state.allDay != null) DesktopReminderTimeRow(state, onTimeChosen)
+            }
         }
     }
 }
@@ -143,16 +149,21 @@ private fun MobileReminderMenu(
     var showsTimePicker by remember(expanded) { mutableStateOf(false) }
 
     EmberrMobileMenu(anchor = anchor, expanded = expanded && !showsTimePicker, onDismissRequest = onDismiss) {
-        ReminderChoices(state, addedMinutesBefore, onRemindersChange)
-        EmberrMobileMenuDivider()
-        if (state.allDay != null) {
-            EmberrMobileMenuOption(
-                label = stringResource(Res.string.calendar_pick_a_time),
-                trailing = { ReminderTimeText(state) },
-                onClick = { showsTimePicker = true }
-            )
+        ReminderMenuContent(
+            pickedMinutesBefore = state.shownReminderMinutesBefore(),
+            allDay = state.allDay,
+            addedMinutesBefore = addedMinutesBefore,
+            onRemindersChange = onRemindersChange,
+            onAddCustom = onAddCustom
+        ) {
+            if (state.allDay != null) {
+                EmberrMobileMenuOption(
+                    label = stringResource(Res.string.calendar_pick_a_time),
+                    trailing = { ReminderTimeText(state) },
+                    onClick = { showsTimePicker = true }
+                )
+            }
         }
-        if (canAddReminder(state)) MobileCustomReminderRow(state, onAddCustom) else ReminderLimitHint()
     }
 
     if (expanded && showsTimePicker) {
@@ -164,15 +175,35 @@ private fun MobileReminderMenu(
     }
 }
 
+/** Everything inside a reminder menu on either platform: the reminders to tick, an optional time row, and the custom row. */
+@Composable
+internal fun ReminderMenuContent(
+    pickedMinutesBefore: List<Int>,
+    allDay: AllDaySpan?,
+    addedMinutesBefore: Set<Int>,
+    onRemindersChange: (minutesBefore: List<Int>) -> Unit,
+    onAddCustom: (minutesBefore: Int) -> Unit,
+    timeRow: @Composable () -> Unit = {}
+) {
+    ReminderChoices(pickedMinutesBefore, allDay, addedMinutesBefore, onRemindersChange)
+    if (isDesktopPlatform) EmberrDesktopMenuDivider() else EmberrMobileMenuDivider()
+    timeRow()
+    when {
+        !canAddReminder(pickedMinutesBefore) -> ReminderLimitHint()
+        isDesktopPlatform -> DesktopCustomReminderRow(allDay, onAddCustom)
+        else -> MobileCustomReminderRow(allDay, onAddCustom)
+    }
+}
+
 /** "No reminder" and every reminder that can be ticked, earliest ring last. */
 @Composable
 private fun ReminderChoices(
-    state: ItemEditorState,
+    pickedMinutesBefore: List<Int>,
+    allDay: AllDaySpan?,
     addedMinutesBefore: Set<Int>,
     onRemindersChange: (minutesBefore: List<Int>) -> Unit
 ) {
-    val pickedMinutesBefore = state.shownReminderMinutesBefore()
-    val presets = if (state.allDay == null) TimedPresetMinutesBefore else AllDayPresetMinutesBefore
+    val presets = if (allDay == null) TimedPresetMinutesBefore else AllDayPresetMinutesBefore
 
     ReminderMenuOption(
         label = stringResource(Res.string.calendar_no_reminder),
@@ -182,9 +213,9 @@ private fun ReminderChoices(
     (presets + pickedMinutesBefore + addedMinutesBefore).distinct().sorted().forEach { minutesBefore ->
         val isPicked = minutesBefore in pickedMinutesBefore
         ReminderMenuOption(
-            label = reminderLabel(minutesBefore, state.allDay),
+            label = reminderLabel(minutesBefore, allDay),
             isSelected = isPicked,
-            isEnabled = isPicked || canAddReminder(state),
+            isEnabled = isPicked || canAddReminder(pickedMinutesBefore),
             onClick = {
                 onRemindersChange(if (isPicked) pickedMinutesBefore - minutesBefore else pickedMinutesBefore + minutesBefore)
             }
@@ -231,7 +262,7 @@ private fun DesktopReminderTimeRow(state: ItemEditorState, onTimeChosen: (hour: 
 
 /** The desktop row that opens the custom reminder form beside the menu. */
 @Composable
-private fun DesktopCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefore: Int) -> Unit) {
+private fun DesktopCustomReminderRow(allDay: AllDaySpan?, onAdd: (minutesBefore: Int) -> Unit) {
     EmberrDesktopSubmenu(
         menuWidthEstimate = CustomReminderMenuWidth,
         anchor = { openCustom, _ ->
@@ -241,10 +272,10 @@ private fun DesktopCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefo
         EmberrDesktopMenu(
             expanded = isCustomOpen,
             onDismissRequest = closeCustom,
-            modifier = Modifier.widthIn(min = PillMenuMinWidth, max = CustomReminderMenuWidth)
+            modifier = Modifier.widthIn(min = RowMenuMinWidth, max = CustomReminderMenuWidth)
         ) {
             CustomReminderForm(
-                allDay = state.allDay,
+                allDay = allDay,
                 onAdd = { minutesBefore ->
                     onAdd(minutesBefore)
                     closeCustom()
@@ -256,7 +287,7 @@ private fun DesktopCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefo
 
 /** The phone row that opens the custom reminder form in a submenu over the menu. */
 @Composable
-private fun MobileCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefore: Int) -> Unit) {
+private fun MobileCustomReminderRow(allDay: AllDaySpan?, onAdd: (minutesBefore: Int) -> Unit) {
     var isCustomOpen by remember { mutableStateOf(false) }
 
     EmberrMobileSubmenuOption(
@@ -266,7 +297,7 @@ private fun MobileCustomReminderRow(state: ItemEditorState, onAdd: (minutesBefor
         onClose = { isCustomOpen = false }
     ) {
         CustomReminderForm(
-            allDay = state.allDay,
+            allDay = allDay,
             onAdd = { minutesBefore ->
                 onAdd(minutesBefore)
                 isCustomOpen = false
@@ -300,5 +331,5 @@ private fun ReminderLimitHint() {
     )
 }
 
-/** True while the item has fewer reminders than the most it can have. */
-private fun canAddReminder(state: ItemEditorState): Boolean = state.shownReminderMinutesBefore().size < MAX_REMINDERS_PER_ITEM
+/** True while there are fewer reminders than the most an item can have. */
+private fun canAddReminder(pickedMinutesBefore: List<Int>): Boolean = pickedMinutesBefore.size < MAX_REMINDERS_PER_ITEM

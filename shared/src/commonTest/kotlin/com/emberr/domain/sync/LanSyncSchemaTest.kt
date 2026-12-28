@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
+/** Compares the LAN sync format with a reviewed copy of it, and checks which versions are accepted. */
 class LanSyncSchemaTest {
 
     private val formatChangedMessage =
@@ -61,12 +62,13 @@ class LanSyncSchemaTest {
         assertEquals(reviewedBlockFields, currentBlockFields, formatChangedMessage)
     }
 
+    /** Adding a kind of synced data fails this test until the version is raised too. */
     @Test
     fun theKindsOfDataSentBetweenDevicesHaveNotChangedWithoutAReview() {
         val reviewedKinds =
             "NOTE, SPACE, DAILY_NOTE, FOLDER, CATEGORY, PROPERTY_TAG, CUSTOM_PROPERTY, EVENT_EXCEPTION, " +
                     "NOTE_TOMBSTONE, CHAT_SESSION, EXTERNAL_API_CONFIG, BOOKMARK_CATEGORY_ORDER, FAVORITE_NOTE_ORDER, CREDENTIAL_KEY, " +
-                    "EVENT, EVENT_CHANGE, INBOX_ITEM_STATE, BIRTHDAY_REMINDER_SETTINGS, PLUGIN_SETTING"
+                    "EVENT, EVENT_CHANGE, INBOX_ITEM_STATE, BIRTHDAY_REMINDER_SETTINGS, PLUGIN_SETTING, NEW_ITEM_DEFAULT"
 
         assertEquals(
             reviewedKinds,

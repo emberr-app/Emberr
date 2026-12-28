@@ -22,7 +22,9 @@
     <string name="calendar_birthdays">誕生日</string>
     <string name="calendar_birthday_reminders">誕生日のリマインダー</string>
     <string name="calendar_reminder_time">リマインダーの時刻</string>
-    <string name="calendar_with">参加者</string>
+    <string name="calendar_default_duration">デフォルトの所要時間</string>
+    <string name="calendar_default_reminders">デフォルトのリマインダー</string>
+    <string name="calendar_default_reminders_time">時刻</string>
     <string name="calendar_could_not_create_person">人物を作成できませんでした</string>
     <string name="calendar_no_matching_results">一致する結果は見つかりませんでした。</string>
     <string name="calendar_past">過去</string>
@@ -97,13 +99,10 @@
     <string name="calendar_search_places_hint">検索するには場所の名前または住所を入力してください。</string>
     <string name="calendar_no_places_match">"%1$s" に一致する場所はありません。つづりを確認するか、市区町村を追加してください。</string>
     <string name="calendar_could_not_search_places">現在、場所を検索できません。接続を確認して、もう一度お試しください。</string>
+    <string name="calendar_could_not_open_link">このリンクを開けませんでした</string>
     <string name="calendar_add_a_description">説明を追加</string>
     <string name="calendar_delete_event">予定を削除</string>
     <string name="calendar_delete_task">タスクを削除</string>
-    <string name="calendar_custom_end_time">終了時刻を指定…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="other">%1$d日間</item>
-    </plurals>
     <string name="calendar_no_reminder">リマインダーなし</string>
     <string name="calendar_reminder_at_start">予定時刻</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -130,12 +129,7 @@
     <string name="calendar_pick_a_time">時刻を選択…</string>
     <string name="calendar_no_category">カテゴリなし</string>
     <string name="calendar_people">人物</string>
-    <plurals name="calendar_people_count">
-        <item quantity="other">%1$d人</item>
-    </plurals>
     <string name="calendar_does_not_repeat">繰り返さない</string>
-    <string name="calendar_fewer_details">詳細を閉じる</string>
-    <string name="calendar_add_details">詳細を追加</string>
     <string name="calendar_repeat_never">しない</string>
     <string name="calendar_repeat_custom">カスタム…</string>
     <string name="calendar_custom_repeat">カスタムの繰り返し</string>
@@ -147,7 +141,12 @@
     <string name="calendar_unit_months">か月</string>
     <string name="calendar_unit_years">年</string>
     <string name="calendar_on_these_days">曜日</string>
+    <string name="calendar_starts">開始</string>
     <string name="calendar_ends">終了</string>
+    <string name="calendar_first_day">開始日</string>
+    <string name="calendar_last_day">終了日</string>
+    <string name="calendar_category">カテゴリ</string>
+    <string name="calendar_reminder">リマインダー</string>
     <string name="calendar_on_date">日付で終了</string>
     <string name="calendar_choose_end_date">終了日を選択</string>
     <string name="calendar_done">完了</string>

@@ -30,6 +30,7 @@ object WebDavSyncPaths {
     const val INBOX_ITEM_STATES_FILE = "$ROOT/inbox_item_states.json"
     const val BIRTHDAY_REMINDER_SETTINGS_FILE = "$ROOT/birthday_reminder_settings.json"
     const val PLUGIN_SETTINGS_FILE = "$ROOT/plugin_settings.json"
+    const val NEW_ITEM_DEFAULTS_FILE = "$ROOT/new_item_defaults.json"
 
     fun notePath(noteId: String) = "$NOTES_DIR/note_$noteId.enc"
     fun dailyPath(spaceId: String, dateString: String) = "$DAILY_DIR/daily_${spaceId}_$dateString.enc"
