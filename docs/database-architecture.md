@@ -130,6 +130,7 @@ The calendar shows two kinds of item. An event lives only in the calendar. A to-
 - `inbox_item_states` — read and archived marks for inbox items. The items themselves aren't stored; each device builds them from the calendar and birthdays. A row is dropped 60 days after its item's day.
 - `birthday_reminder_settings` — one row with the birthday reminder switch and time, so they sync.
 - `plugin_settings` — one row per plugin turned on or off in Settings > Plugins, keyed by the plugin's saved id, so the switches sync.
+- `new_item_defaults` — what new events and to-dos start with, so it syncs: one row each for the reminders of timed items (`timed_reminders`), the reminders of all-day items (`all_day_reminders`) and the length in minutes (`duration`).
 
 ## Media files
 
@@ -162,7 +163,7 @@ The app has users, so every schema change needs a version bump and a migration, 
 - 1 to 9: `AutoMigration`s, some with a spec class in `DatabaseMigrations.kt`.
 - 9 to 10: `GiveBlocksPositionsMigration` gives every block a sortable `position`.
 - 10 to 11: `SeparateCalendarEventsFromTasksMigration` adds `calendar_events` and `calendar_event_changes`, renames `calendar_event_exceptions` to `task_occurrence_changes` and adds its `isDeleted` column, adds the `priority` and `isInProgress` columns to `calendar_tasks`, and rewrites its daily rows from the date to the real note id. Daily rows that match no daily note are removed. It also creates `inbox_item_states`, `birthday_reminder_settings` and `plugin_settings`.
-- 11 to 12: automatic. Adds `reminderMinutesBefore` to `calendar_tasks` and `calendar_events`, and `overrideReminderMinutesBefore` to `task_occurrence_changes` and `calendar_event_changes`. The text is a list of minutes like `0,10,1440`. Null means one reminder at the start (or, for a changed day, the same as the other days), and an empty text means none.
+- 11 to 12: automatic. Adds `reminderMinutesBefore` to `calendar_tasks` and `calendar_events`, and `overrideReminderMinutesBefore` to `task_occurrence_changes` and `calendar_event_changes`. The text is a list of minutes like `0,10,1440`. Null means one reminder at the start (or, for a changed day, the same as the other days), and an empty text means none. It also creates `new_item_defaults`, whose reminder rows use the same text.
 
 Manual migrations are added in `DatabaseBuilder.android.kt` and `DatabaseBuilder.desktop.kt`. `AppDatabaseMigrationTest` checks each upgrade.
 
