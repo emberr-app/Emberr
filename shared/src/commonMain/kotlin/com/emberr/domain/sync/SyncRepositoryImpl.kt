@@ -41,6 +41,7 @@ import com.emberr.domain.ai.external.ExternalAiProvider
 import com.emberr.domain.ai.external.ExternalAiProviderConfig
 import com.emberr.domain.icons.iconImageFileNameOf
 import com.emberr.domain.model.CredentialKey
+import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.media.MediaReferenceIndex
 import com.emberr.domain.calendar.TaskToEventConverter
@@ -65,7 +66,9 @@ import com.emberr.domain.util.sync.withSyncCoordinatorWaitingAtMost
 import com.emberr.domain.util.system.appVersionName
 import com.emberr.database.EmberrDatabase
 import com.emberr.domain.sync.merge.decodedBasesByBlockId
+import com.emberr.domain.sync.merge.newerBasesByBlockId
 import com.emberr.domain.sync.merge.rememberDecodedBlocksBothSidesHave
+import com.emberr.domain.sync.merge.rememberDecodedOtherSideBlocks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -375,7 +378,7 @@ class SyncRepositoryImpl(
                                         remoteContent = remoteContent,
                                         remotePlaces = remotePlaces,
                                         remoteUpdatedAt = envelope.updatedAt,
-                                        bases = blockMergeBaseDao.decodedBasesByBlockId(localMeta.noteId)
+                                        bases = newestBasesFor(localMeta.noteId, envelope, syncKey)
                                     )
                                     pendingMediaContent = mergedNote.content
                                     pendingCoverImagePath = mergedNote.metadata.coverImagePath
@@ -405,7 +408,7 @@ class SyncRepositoryImpl(
 
                                         SyncEventBus.emitSyncCompleted(envelope.entityId, savedMeta.spaceId)
                                     }
-                                    rememberBlocksMatchingRemote(localMeta.noteId, mergedNote.content, remoteContent)
+                                    blockMergeBaseDao.rememberDecodedOtherSideBlocks(localMeta.noteId, remoteContent.blocks, mergedNote.content.blocks)
                                 }
                                 pendingCanvasImageFileNames = applyRemoteCanvasIfPresent(envelope, syncKey)
                             }
@@ -473,7 +476,7 @@ class SyncRepositoryImpl(
                                         remoteContent = remoteContent,
                                         remotePlaces = remotePlaces,
                                         remoteUpdatedAt = envelope.updatedAt,
-                                        bases = blockMergeBaseDao.decodedBasesByBlockId(localMeta.noteId)
+                                        bases = newestBasesFor(localMeta.noteId, envelope, syncKey)
                                     )
                                     val mergedContent = mergedNoteContent.content
                                     pendingMediaContent = mergedContent
@@ -511,7 +514,7 @@ class SyncRepositoryImpl(
 
                                         SyncEventBus.emitSyncCompleted(dateString, mergedMeta.spaceId)
                                     }
-                                    rememberBlocksMatchingRemote(localMeta.noteId, mergedContent, remoteContent)
+                                    blockMergeBaseDao.rememberDecodedOtherSideBlocks(localMeta.noteId, remoteContent.blocks, mergedContent.blocks)
                                 }
                             }
 
@@ -759,12 +762,22 @@ class SyncRepositoryImpl(
     private suspend fun savedPlacesOf(noteId: String, content: NoteContent?): Map<String, BlockPlace> =
         placesOf(content?.blocks.orEmpty(), repository.getSavedBlockPositions(noteId))
 
-    private suspend fun rememberBlocksMatchingRemote(noteId: String, mergedContent: NoteContent, remoteContent: NoteContent) {
-        val remoteBlocksById = remoteContent.blocks.associateBy { it.id }
-        blockMergeBaseDao.rememberDecodedBlocksBothSidesHave(
-            noteId,
-            mergedContent.blocks.filter { block -> remoteBlocksById[block.id] == block }
-        )
+    /** The bases to merge an incoming note with: the newer of the saved one and the one sent with it, for each block. */
+    private suspend fun newestBasesFor(noteId: String, envelope: SyncEnvelope, syncKey: String): Map<String, NoteBlock> {
+        val savedBases = blockMergeBaseDao.decodedBasesByBlockId(noteId)
+        if (envelope.mergeBasesJson.isEmpty()) return savedBases
+        val sentBases = json.decodeFromString<NoteContent>(encryptionManager.decryptPayload(envelope.mergeBasesJson, syncKey))
+        return newerBasesByBlockId(savedBases, sentBases.blocks)
+    }
+
+    /** The note's bases, encrypted to send with it; leaves out any the other device may never have had. */
+    private suspend fun encryptedMergeBasesOf(note: NoteMetadataEntity, lastSyncTime: Long, syncKey: String): String {
+        val isFirstSyncWithThisDevice = lastSyncTime == 0L
+        if (isFirstSyncWithThisDevice) return ""
+        val basesFromLanSync = blockMergeBaseDao.decodedBasesByBlockId(note.noteId).values
+            .filter { base -> base.updatedAt > note.selfHostSyncedAt }
+        if (basesFromLanSync.isEmpty()) return ""
+        return encryptionManager.encryptPayload(json.encodeToString(NoteContent(blocks = basesFromLanSync)), syncKey)
     }
 
     override suspend fun rememberChangesSentToDesktop(changes: List<SyncEnvelope>) = withContext(Dispatchers.IO) {
@@ -988,7 +1001,8 @@ class SyncRepositoryImpl(
                         isDeleted = meta.trashedAt != null,
                         embeddedBlocksJson = encryptedEmbeddedBlocks,
                         canvasJson = encryptedCanvas,
-                        blockPositionsJson = encryptedBlockPositions
+                        blockPositionsJson = encryptedBlockPositions,
+                        mergeBasesJson = encryptedMergeBasesOf(meta, lastSyncTime, syncKey)
                     )
                 )
             }

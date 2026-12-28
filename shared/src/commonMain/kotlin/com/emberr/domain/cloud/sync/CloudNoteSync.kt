@@ -1,3 +1,4 @@
+// Sends and receives notes and daily notes for Emberr Cloud.
 package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.dao.BlockDao
@@ -41,6 +42,7 @@ import com.emberr.domain.selfhost.translation.NotePayloadSyncException
 import com.emberr.domain.space.SpaceRepository
 import com.emberr.domain.sync.merge.basesByBlockId
 import com.emberr.domain.sync.merge.rememberBlocksBothSidesHave
+import com.emberr.domain.sync.merge.rememberOtherSideBlocks
 import com.emberr.domain.sync.withNewerDetailsFrom
 import com.emberr.domain.util.sync.SyncEventBus
 import kotlinx.serialization.json.Json
@@ -157,6 +159,7 @@ class CloudNoteSync(
         }
     }
 
+    /** Merges a note pulled from the cloud into the local copy and saves it; returns the note to index if it changed here. */
     private suspend fun writePulledLiveNote(
         pass: NotePass,
         stream: CloudStream,
@@ -246,11 +249,7 @@ class CloudNoteSync(
             remoteDeletions = remoteDeletions
         )
         if (cloudSyncedAt != mergedMetadata.cloudSyncedAt) noteDao.updateCloudSyncedAt(noteId, cloudSyncedAt)
-        val remoteJsonById = remoteUpserts.associate { it.blockId to it.blockDataJson }
-        blockMergeBaseDao.rememberBlocksBothSidesHave(
-            noteId,
-            mergedBlocks.filter { it.isDeleted || remoteJsonById[it.blockId] == it.blockDataJson }
-        )
+        blockMergeBaseDao.rememberOtherSideBlocks(noteId, otherSideBlocks = remoteUpserts, mergedBlocks = mergedBlocks)
 
         streamRecords.saveRow(stream, rowForLiveItem(stream, item, noteId, remoteMetadata.updatedAt))
         return if (noteChangedHere) NoteToIndex(mergedMetadata, refreshedContent) else null
