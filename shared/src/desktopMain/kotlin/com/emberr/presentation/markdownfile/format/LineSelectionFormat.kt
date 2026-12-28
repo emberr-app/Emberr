@@ -60,7 +60,19 @@ internal class LineSelectionFormat(
         }
         val newChoices = if (isRemoving || format.markerChoices.isEmpty()) null else format.markerChoices
         markerChoices.fill(newChoices, selectionStart, selectionEnd)
+        if (format.isBoldOrItalic) joinNeighboringWords(markerChoices)
         return markerChoices.asList()
+    }
+
+    /** Gives the spaces between two words with the same markers those markers too, so one pair goes around both words. */
+    private fun joinNeighboringWords(markerChoices: Array<List<MarkerPair>?>) {
+        val wordPositions = line.indices.filter { index -> !isHidden[index] && !line[index].isWhitespace() }
+        for ((position, nextPosition) in wordPositions.zipWithNext()) {
+            val choices = markerChoices[position]
+            if (choices != null && choices == markerChoices[nextPosition]) {
+                markerChoices.fill(choices, position, nextPosition)
+            }
+        }
     }
 
     /** Writes "***" as "**_", which is just as long, so bold and italic can be taken off one by one. */
