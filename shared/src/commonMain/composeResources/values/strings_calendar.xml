@@ -23,7 +23,9 @@
     <string name="calendar_birthdays">Birthdays</string>
     <string name="calendar_birthday_reminders">Birthday Reminders</string>
     <string name="calendar_reminder_time">Reminder Time</string>
-    <string name="calendar_with">With</string>
+    <string name="calendar_default_duration">Default Duration</string>
+    <string name="calendar_default_reminders">Default Reminders</string>
+    <string name="calendar_default_reminders_time">Time</string>
     <string name="calendar_could_not_create_person">Couldn't create the person</string>
     <string name="calendar_no_matching_results">No matching results found.</string>
     <string name="calendar_past">Past</string>
@@ -102,14 +104,10 @@
     <string name="calendar_search_places_hint">Type a place name or address to search.</string>
     <string name="calendar_no_places_match">No places match "%1$s". Check the spelling or add the city.</string>
     <string name="calendar_could_not_search_places">Couldn't search for places right now. Check your connection and try again.</string>
+    <string name="calendar_could_not_open_link">Couldn't open this link</string>
     <string name="calendar_add_a_description">Add a description</string>
     <string name="calendar_delete_event">Delete event</string>
     <string name="calendar_delete_task">Delete task</string>
-    <string name="calendar_custom_end_time">Custom end time…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
-    </plurals>
     <string name="calendar_no_reminder">No reminder</string>
     <string name="calendar_reminder_at_start">At the time</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -142,13 +140,7 @@
     <string name="calendar_pick_a_time">Pick a time…</string>
     <string name="calendar_no_category">No category</string>
     <string name="calendar_people">People</string>
-    <plurals name="calendar_people_count">
-        <item quantity="one">%1$d person</item>
-        <item quantity="other">%1$d people</item>
-    </plurals>
     <string name="calendar_does_not_repeat">Does not repeat</string>
-    <string name="calendar_fewer_details">Fewer details</string>
-    <string name="calendar_add_details">Add details</string>
     <string name="calendar_repeat_never">Never</string>
     <string name="calendar_repeat_custom">Custom…</string>
     <string name="calendar_custom_repeat">Custom Repeat</string>
@@ -160,7 +152,12 @@
     <string name="calendar_unit_months">Months</string>
     <string name="calendar_unit_years">Years</string>
     <string name="calendar_on_these_days">On these days</string>
+    <string name="calendar_starts">Starts</string>
     <string name="calendar_ends">Ends</string>
+    <string name="calendar_first_day">First day</string>
+    <string name="calendar_last_day">Last day</string>
+    <string name="calendar_category">Category</string>
+    <string name="calendar_reminder">Reminder</string>
     <string name="calendar_on_date">On date</string>
     <string name="calendar_choose_end_date">Choose end date</string>
     <string name="calendar_done">Done</string>

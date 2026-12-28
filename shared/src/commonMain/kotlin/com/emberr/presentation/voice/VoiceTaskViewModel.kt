@@ -1,18 +1,20 @@
+// The view model of the voice task screen, which turns speech into to-dos on daily pages.
 package com.emberr.presentation.voice
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.tasks.ParsedTask
 import com.emberr.domain.model.TextBlock
+import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.domain.repository.NoteRepository
 import com.emberr.domain.util.eventbus.VoiceTaskEventBus
 import com.emberr.domain.util.sync.SyncCoordinator
 import com.emberr.domain.tasks.TaskExtractor
 import com.emberr.domain.util.voice.VoiceRecognizer
-import com.emberr.domain.reminders.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -20,18 +22,16 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
-import kotlin.collections.iterator
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import emberr.shared.generated.resources.Res
-import emberr.shared.generated.resources.notifications_daily_title
-import org.jetbrains.compose.resources.getString
 
+/** Listens for spoken to-dos, lets the person correct them, and saves them. */
 class VoiceTaskViewModel(
     private val repository: NoteRepository,
-    private val reminderScheduler: ReminderScheduler,
+    private val calendarTaskRepository: CalendarTaskRepository,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository,
     private val voiceRecognizer: VoiceRecognizer,
     taskExtractor: TaskExtractor
 ) : ViewModel() {
@@ -39,43 +39,53 @@ class VoiceTaskViewModel(
     private val voiceTaskSession = VoiceTaskSession(voiceRecognizer, taskExtractor, viewModelScope)
     val sessionState: StateFlow<VoiceTaskSessionState> = voiceTaskSession.state
 
+    /** Sets the text of a to-do whose speech only held a date. */
     fun setDefaultTaskText(text: String) {
         voiceTaskSession.defaultTaskText = text
     }
 
+    /** Starts the microphone, or reports that its permission is missing. */
     fun startListening(onPermissionNeeded: () -> Unit = {}) {
         voiceTaskSession.startListening(onPermissionNeeded)
     }
 
+    /** Stops the microphone and keeps the to-dos heard so far. */
     fun stopListening() {
         voiceTaskSession.stopListening()
     }
 
+    /** Replaces the text of one heard to-do before it is saved. */
     fun editTask(index: Int, newText: String) {
         voiceTaskSession.editTask(index, newText)
     }
 
+    /** Sets or removes the date of one heard to-do before it is saved. */
     fun setTaskReminder(index: Int, reminder: Long?) {
         voiceTaskSession.setTaskReminder(index, reminder)
     }
 
+    /** Ends the session and saves its to-dos. */
     fun addTasks() {
         saveTasks(voiceTaskSession.end())
     }
 
+    /** Ends the session without saving anything. */
     fun discardTasks() {
         voiceTaskSession.end()
     }
 
+    /** Releases the speech recognizer with the screen. */
     override fun onCleared() {
         super.onCleared()
         voiceRecognizer.destroy()
     }
 
+    /** Adds each to-do to its day's page with the default duration and reminders, then schedules the dated ones. */
     @OptIn(ExperimentalUuidApi::class)
     private fun saveTasks(parsedTasks: List<ParsedTask>) {
         if (parsedTasks.isEmpty()) return
 
+        // Writes the daily pages off the main thread.
         viewModelScope.launch(Dispatchers.IO) {
             val systemTZ = TimeZone.currentSystemDefault()
 
@@ -91,6 +101,8 @@ class VoiceTaskViewModel(
             }
 
             try {
+                val newItemDefaults = newItemDefaultsRepository.loadNewItemDefaults()
+                val datedBlockIds = mutableListOf<String>()
                 SyncCoordinator.mutex.withLock {
                     for ((targetDateString, tasks) in tasksByDate) {
                         val content = repository.getDailyNote(targetDateString)
@@ -113,28 +125,21 @@ class VoiceTaskViewModel(
                                 id = Uuid.random().toString(),
                                 text = task.taskText,
                                 isChecked = false,
-                                reminderTimestamp = task.timestamp,
                                 indentationLevel = 0,
                                 updatedAt = Clock.System.now().toEpochMilliseconds()
-                            )
+                            ).withReminderDate(task.timestamp, allDay = null, newItemDefaults)
 
                             currentBlocks.add(newVoiceTaskBlock)
 
                             VoiceTaskEventBus.emitTaskAdded(targetDateString, newVoiceTaskBlock)
 
-                            task.timestamp?.let { timeInMillis ->
-                                reminderScheduler.schedule(
-                                    reminderId = newVoiceTaskBlock.id,
-                                    title = getString(Res.string.notifications_daily_title, targetDateString),
-                                    text = task.taskText,
-                                    timestamp = timeInMillis
-                                )
-                            }
+                            if (task.timestamp != null) datedBlockIds.add(newVoiceTaskBlock.id)
                         }
 
                         repository.saveDailyNote(targetDateString, NoteContent(blocks = currentBlocks))
                     }
                 }
+                datedBlockIds.forEach { blockId -> calendarTaskRepository.refreshReminder(blockId) }
             } catch (e: Exception) {
                 e.printStackTrace()
             }

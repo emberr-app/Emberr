@@ -90,9 +90,9 @@ import com.emberr.presentation.shared.editor.ImageLinkFetch
 import com.emberr.presentation.shared.editor.ViewModelEditorActions
 import com.emberr.presentation.shared.editor.move.DesktopDragHandleGutter
 import com.emberr.presentation.shared.editor.selection.SelectionModeObserver
-import com.emberr.presentation.calendar.ItemEditorSheetHost
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.calendar.RecurrenceScopeChooser
+import com.emberr.presentation.calendar.itemeditor.ItemEditorSheetHost
 import com.emberr.domain.move.NoteDestination
 import com.emberr.domain.notewidth.NoteWidthSaver
 import com.emberr.domain.plugins.Plugin

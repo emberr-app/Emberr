@@ -98,6 +98,11 @@ import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.system.triggerHapticFeedback
+import com.emberr.presentation.calendar.itemeditor.ItemEditorState
+import com.emberr.presentation.calendar.itemeditor.SavingItemEditorSheet
+import com.emberr.presentation.calendar.itemeditor.newItemEditorState
+import com.emberr.presentation.calendar.itemeditor.peopleShownOnItem
+import com.emberr.presentation.calendar.itemeditor.toEditorState
 import com.emberr.presentation.people.PersonView
 import com.emberr.presentation.shared.components.visuals.EmberrBlur
 import com.emberr.presentation.shared.components.layout.EmberrFloatingSearchBar
@@ -281,18 +286,16 @@ fun CalendarScreen(
         }
     }
 
+    // Opens a new event when the calendar was opened from the widget's add button.
     LaunchedEffect(Unit) {
         if (WidgetComposeRequestBus.consume(WidgetComposeRequest.NEW_EVENT)) {
             val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
             selectedDate = now.date
-            itemEditorState = ItemEditorState(
-                original = null,
-                name = "",
+            itemEditorState = newItemEditorState(
                 date = now.date,
                 hour = now.hour,
                 minute = 0,
-                categoryId = null,
-                durationMinutes = 30
+                newItemDefaults = viewModel.loadNewItemDefaults()
             )
         }
     }
@@ -362,13 +365,11 @@ fun CalendarScreen(
                     onItemClick = openItem,
                     onTaskDoneChange = onTaskDoneChange,
                     onEmptyAllDayClick = { date ->
-                        itemEditorState = ItemEditorState(
-                            original = null,
-                            name = "",
+                        itemEditorState = newItemEditorState(
                             date = date,
                             hour = DEFAULT_ALL_DAY_REMINDER_HOUR,
                             minute = 0,
-                            categoryId = null,
+                            newItemDefaults = viewModel.newItemDefaults.value,
                             allDay = AllDaySpan()
                         )
                     },
@@ -450,14 +451,11 @@ fun CalendarScreen(
                                         hazeStyle = EmberrBlur.Regular,
                                         tooltip = stringResource(Res.string.calendar_add_event),
                                         onClick = {
-                                            itemEditorState = ItemEditorState(
-                                                original = null,
-                                                name = "",
+                                            itemEditorState = newItemEditorState(
                                                 date = selectedDate,
                                                 hour = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour,
                                                 minute = 0,
-                                                categoryId = null,
-                                                durationMinutes = 30
+                                                newItemDefaults = viewModel.newItemDefaults.value
                                             )
                                         }
                                     )
@@ -532,14 +530,11 @@ fun CalendarScreen(
                                     selectedDate = selectedDate.plus(1, DateTimeUnit.DAY)
                                 },
                                 onHourClick = { hour ->
-                                    itemEditorState = ItemEditorState(
-                                        original = null,
-                                        name = "",
+                                    itemEditorState = newItemEditorState(
                                         date = selectedDate,
                                         hour = hour,
                                         minute = 0,
-                                        categoryId = null,
-                                        durationMinutes = 30
+                                        newItemDefaults = viewModel.newItemDefaults.value
                                     )
                                 },
                                 resizeState = itemResizeState,
@@ -608,14 +603,11 @@ fun CalendarScreen(
                                     selectedDate = selectedDate.plus(dayCount.toLong(), DateTimeUnit.DAY)
                                 },
                                 onHourClick = { date, hour ->
-                                    itemEditorState = ItemEditorState(
-                                        original = null,
-                                        name = "",
+                                    itemEditorState = newItemEditorState(
                                         date = date,
                                         hour = hour,
                                         minute = 0,
-                                        categoryId = null,
-                                        durationMinutes = 30
+                                        newItemDefaults = viewModel.newItemDefaults.value
                                     )
                                 },
                                 resizeState = itemResizeState,
@@ -1013,6 +1005,7 @@ private fun CalendarSettingsFromViewModel(
     val areLocationSuggestionsOn by viewModel.areLocationSuggestionsOn.collectAsState()
     val areBirthdayRemindersOn by viewModel.areBirthdayRemindersOn.collectAsState()
     val birthdayReminderMinuteOfDay by viewModel.birthdayReminderMinuteOfDay.collectAsState()
+    val newItemDefaults by viewModel.newItemDefaults.collectAsState()
 
     CalendarSettingsContent(
         viewMode = viewMode,
@@ -1038,7 +1031,11 @@ private fun CalendarSettingsFromViewModel(
         areBirthdayRemindersOn = areBirthdayRemindersOn,
         onBirthdayRemindersOnChange = viewModel::setBirthdayRemindersOn,
         birthdayReminderMinuteOfDay = birthdayReminderMinuteOfDay,
-        onBirthdayReminderTimeChange = viewModel::setBirthdayReminderTime
+        onBirthdayReminderTimeChange = viewModel::setBirthdayReminderTime,
+        newItemDefaults = newItemDefaults,
+        onDefaultDurationChange = viewModel::setDefaultDuration,
+        onDefaultTimedRemindersChange = viewModel::setDefaultTimedReminders,
+        onDefaultAllDayRemindersChange = viewModel::setDefaultAllDayReminders
     )
 }
 

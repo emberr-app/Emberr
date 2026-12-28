@@ -16,6 +16,7 @@ import com.emberr.data.local.room.entity.ACCOUNT_SPACE_ID
 import com.emberr.data.local.room.entity.CloudItemEntity
 import com.emberr.data.local.room.entity.CloudSpaceEntity
 import com.emberr.data.local.room.entity.PLACEHOLDER_SPACE_UPDATED_AT
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.cloud.keys.CloudItemType
 import com.emberr.domain.inbox.InboxItemStateStore
 import com.emberr.domain.people.BirthdayReminderSettingsRepository
@@ -38,7 +39,8 @@ class CloudLocalChanges(
     private val calendarEventRepository: CalendarEventRepository,
     private val inboxItemStateStore: InboxItemStateStore,
     private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
-    private val pluginSettingsRepository: PluginSettingsRepository
+    private val pluginSettingsRepository: PluginSettingsRepository,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository
 ) {
 
     /** Whether anything on this device changed after the Cloud copy it last sent. */
@@ -91,9 +93,11 @@ class CloudLocalChanges(
             .any { settings -> settings.updatedAt > listRowTimeOf(ACCOUNT_SPACE_ID) }
         val pluginSettingsChanged = pluginSettingsRepository.savedSettingsRows()
             .any { setting -> setting.updatedAt > listRowTimeOf(ACCOUNT_SPACE_ID) }
+        val newItemDefaultsChanged = newItemDefaultsRepository.savedSettingsRows()
+            .any { setting -> setting.updatedAt > listRowTimeOf(ACCOUNT_SPACE_ID) }
         if (
             categoryChanged || tagChanged || customPropertyChanged || inboxItemStateChanged ||
-            birthdayReminderSettingsChanged || pluginSettingsChanged
+            birthdayReminderSettingsChanged || pluginSettingsChanged || newItemDefaultsChanged
         ) return true
         if (taskOccurrenceChangesAreWaiting(rowsBySpaceId.keys, ::listRowTimeOf)) return true
 

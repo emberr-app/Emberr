@@ -4,6 +4,7 @@ package com.emberr.domain.tasks
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.CheckboxBlock
 import com.emberr.domain.model.DEFAULT_ALL_DAY_REMINDER_HOUR
+import com.emberr.domain.model.NewItemDefaults
 import com.emberr.domain.model.RecurrenceEngine
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.fittedTo
@@ -46,8 +47,8 @@ fun CheckboxBlock.recurrenceRuleForReminderAt(newTimestamp: Long?): RecurrenceRu
     return shiftRecurringSeries(rule, anchor = oldDate, draggedOccurrence = oldDate, targetDate = newDate).rule
 }
 
-/** The to-do with this repeat, fitted to its start day; one without a date gets an all-day reminder on its first repeat day. Null when there is nothing to change. */
-fun CheckboxBlock.withRepeat(rule: RecurrenceRule?, dailyPageDate: LocalDate?): CheckboxBlock? {
+/** The to-do with this repeat, fitted to its start day; one without a date gets an all-day date on its first repeat day with the default duration and reminders. Null when there is nothing to change. */
+fun CheckboxBlock.withRepeat(rule: RecurrenceRule?, dailyPageDate: LocalDate?, newItemDefaults: NewItemDefaults): CheckboxBlock? {
     val currentReminder = reminderTimestamp
     val repeatBaseDate = reminderDateOrDefault(dailyPageDate)
     val startDate = when {
@@ -57,9 +58,6 @@ fun CheckboxBlock.withRepeat(rule: RecurrenceRule?, dailyPageDate: LocalDate?): 
     }
     val fittedRule = rule?.fittedTo(startDate)
     if (currentReminder != null) return copy(recurrenceRule = fittedRule)
-    return copy(
-        recurrenceRule = fittedRule,
-        reminderTimestamp = reminderTimestampAt(startDate, DEFAULT_ALL_DAY_REMINDER_HOUR, 0),
-        allDay = AllDaySpan()
-    )
+    val startTimestamp = reminderTimestampAt(startDate, DEFAULT_ALL_DAY_REMINDER_HOUR, 0)
+    return withReminderDate(startTimestamp, AllDaySpan(), newItemDefaults).copy(recurrenceRule = fittedRule)
 }

@@ -28,7 +28,8 @@ enum class SyncType {
     EVENT_CHANGE,
     INBOX_ITEM_STATE,
     BIRTHDAY_REMINDER_SETTINGS,
-    PLUGIN_SETTING
+    PLUGIN_SETTING,
+    NEW_ITEM_DEFAULT
 }
 
 // Carries a permanent (Trash "delete forever", or folder delete) note deletion over the LAN

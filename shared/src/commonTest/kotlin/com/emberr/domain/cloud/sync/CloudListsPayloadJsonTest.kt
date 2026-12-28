@@ -3,6 +3,7 @@ package com.emberr.domain.cloud.sync
 
 import com.emberr.data.local.room.entity.BirthdayReminderSettingsEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.TaskOccurrenceChangeEntity
 import kotlinx.serialization.json.Json
@@ -58,5 +59,16 @@ class CloudListsPayloadJsonTest {
 
         assertTrue("\"pluginSettings\"" in payloadJson.encodeToString(CloudListsPayload(pluginSettings = listOf(turnedOn))))
         assertFalse(CloudListsPayload(pluginSettings = listOf(turnedOn)).hasSameEntriesAs(CloudListsPayload(pluginSettings = listOf(turnedOff))))
+    }
+
+    /** Defaults for new items travel under their own key, and changing them makes the list differ from the Cloud copy. */
+    @Test
+    fun newItemDefaultsAreSentUnderTheirOwnKeyAndChangingOneChangesTheList() {
+        val whenItStarts = NewItemDefaultEntity(settingId = "timed_reminders", value = "0", updatedAt = 9)
+        val tenMinutesBefore = whenItStarts.copy(value = "10", updatedAt = 10)
+        val changedPayload = CloudListsPayload(newItemDefaults = listOf(tenMinutesBefore))
+
+        assertTrue("\"newItemDefaults\"" in payloadJson.encodeToString(changedPayload))
+        assertFalse(changedPayload.hasSameEntriesAs(CloudListsPayload(newItemDefaults = listOf(whenItStarts))))
     }
 }

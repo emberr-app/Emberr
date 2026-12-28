@@ -23,7 +23,9 @@
     <string name="calendar_birthdays">जन्मदिन</string>
     <string name="calendar_birthday_reminders">जन्मदिन रिमाइंडर</string>
     <string name="calendar_reminder_time">रिमाइंडर का समय</string>
-    <string name="calendar_with">साथ में</string>
+    <string name="calendar_default_duration">डिफ़ॉल्ट अवधि</string>
+    <string name="calendar_default_reminders">डिफ़ॉल्ट रिमाइंडर</string>
+    <string name="calendar_default_reminders_time">समय</string>
     <string name="calendar_could_not_create_person">व्यक्ति नहीं बनाया जा सका</string>
     <string name="calendar_no_matching_results">कोई मेल खाता नतीजा नहीं मिला।</string>
     <string name="calendar_past">बीते हुए</string>
@@ -102,14 +104,10 @@
     <string name="calendar_search_places_hint">खोजने के लिए किसी स्थान का नाम या पता लिखें।</string>
     <string name="calendar_no_places_match">"%1$s" से कोई स्थान नहीं मिला। वर्तनी जाँचें या शहर जोड़ें।</string>
     <string name="calendar_could_not_search_places">अभी स्थान नहीं खोजे जा सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="calendar_could_not_open_link">यह लिंक नहीं खुल सका</string>
     <string name="calendar_add_a_description">विवरण जोड़ें</string>
     <string name="calendar_delete_event">इवेंट मिटाएँ</string>
     <string name="calendar_delete_task">काम मिटाएँ</string>
-    <string name="calendar_custom_end_time">खत्म होने का अपना समय…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="one">%1$d दिन</item>
-        <item quantity="other">%1$d दिन</item>
-    </plurals>
     <string name="calendar_no_reminder">कोई रिमाइंडर नहीं</string>
     <string name="calendar_reminder_at_start">तय समय पर</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -142,13 +140,7 @@
     <string name="calendar_pick_a_time">समय चुनें…</string>
     <string name="calendar_no_category">कोई श्रेणी नहीं</string>
     <string name="calendar_people">लोग</string>
-    <plurals name="calendar_people_count">
-        <item quantity="one">%1$d व्यक्ति</item>
-        <item quantity="other">%1$d लोग</item>
-    </plurals>
     <string name="calendar_does_not_repeat">दोहराता नहीं है</string>
-    <string name="calendar_fewer_details">कम जानकारी</string>
-    <string name="calendar_add_details">जानकारी जोड़ें</string>
     <string name="calendar_repeat_never">कभी नहीं</string>
     <string name="calendar_repeat_custom">अपने हिसाब से…</string>
     <string name="calendar_custom_repeat">अपने हिसाब से दोहराएँ</string>
@@ -160,7 +152,12 @@
     <string name="calendar_unit_months">महीने</string>
     <string name="calendar_unit_years">साल</string>
     <string name="calendar_on_these_days">इन दिनों में</string>
+    <string name="calendar_starts">शुरू होता है</string>
     <string name="calendar_ends">खत्म होता है</string>
+    <string name="calendar_first_day">पहला दिन</string>
+    <string name="calendar_last_day">आखिरी दिन</string>
+    <string name="calendar_category">श्रेणी</string>
+    <string name="calendar_reminder">रिमाइंडर</string>
     <string name="calendar_on_date">तारीख को</string>
     <string name="calendar_choose_end_date">खत्म होने की तारीख चुनें</string>
     <string name="calendar_done">हो गया</string>

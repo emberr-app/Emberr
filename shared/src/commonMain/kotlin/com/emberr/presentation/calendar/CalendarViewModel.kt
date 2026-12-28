@@ -12,12 +12,14 @@ import com.emberr.data.local.room.entity.toPersonNoteIdsColumn
 import com.emberr.data.local.room.entity.withRecurrenceRule
 import com.emberr.domain.calendar.CalendarItem
 import com.emberr.domain.calendar.CalendarItemsSource
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.calendar.TaskToEventConverter
 import com.emberr.domain.calendar.datesShownOn
 import com.emberr.domain.calendar.isBirthday
 import com.emberr.domain.calendar.isEvent
 import com.emberr.domain.calendar.isTask
 import com.emberr.domain.model.AllDaySpan
+import com.emberr.domain.model.NewItemDefaults
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceRule
@@ -38,6 +40,8 @@ import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.firstDayOfWeekPreferenceNamed
 import com.emberr.domain.util.sync.SyncEventBus
 import com.emberr.domain.util.system.showNativeToast
+import com.emberr.presentation.calendar.itemeditor.ItemEditorState
+import com.emberr.presentation.calendar.itemeditor.toItemChanges
 import com.emberr.presentation.shared.components.people.PersonOption
 import com.emberr.presentation.shared.components.text.loadNoteTitleNames
 import emberr.shared.generated.resources.Res
@@ -92,6 +96,7 @@ data class CalendarItemChanges(
     )
 }
 
+/** Loads the calendar's events, to-dos and settings, and saves every change made to them. */
 class CalendarViewModel(
     private val repository: NoteRepository,
     private val calendarTaskRepository: CalendarTaskRepository,
@@ -101,7 +106,8 @@ class CalendarViewModel(
     private val settingsManager: SettingsManager,
     private val spaceRepository: SpaceRepository,
     private val peopleRepository: PeopleRepository,
-    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository
+    private val birthdayReminderSettingsRepository: BirthdayReminderSettingsRepository,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository
 ) : ViewModel() {
 
     val categories: StateFlow<List<CalendarCategory>> = repository.getAllCategories()
@@ -199,6 +205,27 @@ class CalendarViewModel(
 
     fun setBirthdayReminderTime(hour: Int, minute: Int) {
         launchLogged { birthdayReminderSettingsRepository.saveMinuteOfDay(hour * 60 + minute) }
+    }
+
+    /** The reminders and duration new events and to-dos start with. */
+    val newItemDefaults: StateFlow<NewItemDefaults> = newItemDefaultsRepository.newItemDefaults
+
+    /** The defaults read from the database, for a new event that opens while the app is still starting. */
+    suspend fun loadNewItemDefaults(): NewItemDefaults = newItemDefaultsRepository.loadNewItemDefaults()
+
+    /** Saves the reminders new timed items start with. */
+    fun setDefaultTimedReminders(minutesBefore: List<Int>) {
+        launchLogged { newItemDefaultsRepository.saveTimedReminders(minutesBefore) }
+    }
+
+    /** Saves the reminders new all-day items start with. */
+    fun setDefaultAllDayReminders(minutesBefore: List<Int>) {
+        launchLogged { newItemDefaultsRepository.saveAllDayReminders(minutesBefore) }
+    }
+
+    /** Saves how long new timed items last. */
+    fun setDefaultDuration(durationMinutes: Int) {
+        launchLogged { newItemDefaultsRepository.saveDuration(durationMinutes) }
     }
 
     private val todayWhenCalendarOpened = Clock.System.todayIn(TimeZone.currentSystemDefault())

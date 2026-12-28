@@ -23,7 +23,9 @@
     <string name="calendar_birthdays">Verjaardagen</string>
     <string name="calendar_birthday_reminders">Verjaardagsherinneringen</string>
     <string name="calendar_reminder_time">Tijd van herinnering</string>
-    <string name="calendar_with">Met</string>
+    <string name="calendar_default_duration">Standaardduur</string>
+    <string name="calendar_default_reminders">Standaardherinneringen</string>
+    <string name="calendar_default_reminders_time">Tijd</string>
     <string name="calendar_could_not_create_person">Kan de persoon niet maken</string>
     <string name="calendar_no_matching_results">Geen overeenkomende resultaten gevonden.</string>
     <string name="calendar_past">Voorbij</string>
@@ -102,14 +104,10 @@
     <string name="calendar_search_places_hint">Typ een plaatsnaam of adres om te zoeken.</string>
     <string name="calendar_no_places_match">Geen plaatsen gevonden voor "%1$s". Controleer de spelling of voeg de stad toe.</string>
     <string name="calendar_could_not_search_places">Plaatsen zoeken lukt nu niet. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="calendar_could_not_open_link">Kan deze link niet openen</string>
     <string name="calendar_add_a_description">Beschrijving toevoegen</string>
     <string name="calendar_delete_event">Afspraak verwijderen</string>
     <string name="calendar_delete_task">Taak verwijderen</string>
-    <string name="calendar_custom_end_time">Aangepaste eindtijd…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="one">%1$d dag</item>
-        <item quantity="other">%1$d dagen</item>
-    </plurals>
     <string name="calendar_no_reminder">Geen herinnering</string>
     <string name="calendar_reminder_at_start">Op het tijdstip zelf</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -142,13 +140,7 @@
     <string name="calendar_pick_a_time">Kies een tijd…</string>
     <string name="calendar_no_category">Geen categorie</string>
     <string name="calendar_people">Personen</string>
-    <plurals name="calendar_people_count">
-        <item quantity="one">%1$d persoon</item>
-        <item quantity="other">%1$d personen</item>
-    </plurals>
     <string name="calendar_does_not_repeat">Herhaalt niet</string>
-    <string name="calendar_fewer_details">Minder details</string>
-    <string name="calendar_add_details">Details toevoegen</string>
     <string name="calendar_repeat_never">Nooit</string>
     <string name="calendar_repeat_custom">Aangepast…</string>
     <string name="calendar_custom_repeat">Aangepaste herhaling</string>
@@ -160,7 +152,12 @@
     <string name="calendar_unit_months">Maanden</string>
     <string name="calendar_unit_years">Jaren</string>
     <string name="calendar_on_these_days">Op deze dagen</string>
+    <string name="calendar_starts">Begint</string>
     <string name="calendar_ends">Eindigt</string>
+    <string name="calendar_first_day">Eerste dag</string>
+    <string name="calendar_last_day">Laatste dag</string>
+    <string name="calendar_category">Categorie</string>
+    <string name="calendar_reminder">Herinnering</string>
     <string name="calendar_on_date">Op datum</string>
     <string name="calendar_choose_end_date">Kies einddatum</string>
     <string name="calendar_done">Gereed</string>

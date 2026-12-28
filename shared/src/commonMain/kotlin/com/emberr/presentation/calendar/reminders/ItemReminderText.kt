@@ -8,8 +8,8 @@ import com.emberr.domain.util.time.MINUTES_PER_DAY
 import com.emberr.domain.util.time.MINUTES_PER_HOUR
 import com.emberr.domain.util.time.MINUTES_PER_WEEK
 import com.emberr.domain.util.time.formatTimeOfDay
-import com.emberr.presentation.calendar.ItemEditorState
-import com.emberr.presentation.calendar.shownReminderMinutesBefore
+import com.emberr.presentation.calendar.itemeditor.ItemEditorState
+import com.emberr.presentation.calendar.itemeditor.shownReminderMinutesBefore
 import com.emberr.ui.theme.LocalUsesTwentyFourHourClock
 import emberr.shared.generated.resources.Res
 import emberr.shared.generated.resources.calendar_no_reminder
@@ -49,15 +49,20 @@ internal fun reminderLabel(minutesBefore: Int, allDay: AllDaySpan?): String = wh
     else -> reminderUnitLabel(minutesBefore, minutesPerUnit = 1)
 }
 
-/** The editor chip's text: the reminder itself when there is one, else how many there are. */
+/** The editor row's text: the reminder itself when there is one, else how many there are. */
 @Composable
-internal fun reminderChipLabel(state: ItemEditorState): String {
+internal fun reminderRowLabel(state: ItemEditorState): String {
     val minutesBefore = state.shownReminderMinutesBefore()
-    return when (minutesBefore.size) {
-        0 -> stringResource(Res.string.calendar_no_reminder)
-        1 -> withAllDayReminderTime(reminderLabel(minutesBefore.single(), state.allDay), state)
-        else -> pluralStringResource(Res.plurals.calendar_reminder_count, minutesBefore.size, minutesBefore.size)
-    }
+    val label = remindersLabel(minutesBefore, state.allDay)
+    return if (minutesBefore.size == 1) withAllDayReminderTime(label, state) else label
+}
+
+/** A list of reminders in a few words: "No reminder", the only reminder, or how many there are. */
+@Composable
+internal fun remindersLabel(minutesBefore: List<Int>, allDay: AllDaySpan?): String = when (minutesBefore.size) {
+    0 -> stringResource(Res.string.calendar_no_reminder)
+    1 -> reminderLabel(minutesBefore.single(), allDay)
+    else -> pluralStringResource(Res.plurals.calendar_reminder_count, minutesBefore.size, minutesBefore.size)
 }
 
 /** Every reminder of the item in one line, for reading an item without editing it. */

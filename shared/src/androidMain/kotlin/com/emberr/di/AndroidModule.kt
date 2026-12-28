@@ -324,6 +324,7 @@ val androidModule = module {
     single<com.emberr.data.local.room.dao.InboxItemStateDao> { get<AppDatabase>().inboxItemStateDao() }
     single<com.emberr.data.local.room.dao.BirthdayReminderSettingsDao> { get<AppDatabase>().birthdayReminderSettingsDao() }
     single<com.emberr.data.local.room.dao.PluginSettingDao> { get<AppDatabase>().pluginSettingDao() }
+    single<com.emberr.data.local.room.dao.NewItemDefaultDao> { get<AppDatabase>().newItemDefaultDao() }
     single<ImageBlockDao> { get<AppDatabase>().imageBlockDao() }
     single<DocumentBlockDao> { get<AppDatabase>().documentBlockDao() }
     single<BookmarkBlockDao> { get<AppDatabase>().bookmarkBlockDao() }
@@ -450,7 +451,8 @@ val androidModule = module {
             propertyRepository = get(),
             inboxItemStateStore = get(),
             birthdayReminderSettingsRepository = get(),
-            pluginSettingsRepository = get()
+            pluginSettingsRepository = get(),
+            newItemDefaultsRepository = get()
         )
     }
     single<com.emberr.domain.sync.LanSyncServerController> {

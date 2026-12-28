@@ -3,9 +3,6 @@
 
 package com.emberr.presentation.calendar
 
-import com.emberr.presentation.calendar.itemeditor.BelowPill
-import com.emberr.presentation.calendar.itemeditor.PillMenuMaxWidth
-import com.emberr.presentation.calendar.itemeditor.PillMenuMinWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -47,6 +44,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.emberr.presentation.calendar.itemeditor.BelowRowValue
+import com.emberr.presentation.calendar.itemeditor.RowMenuMaxWidth
+import com.emberr.presentation.calendar.itemeditor.RowMenuMinWidth
+import com.emberr.presentation.calendar.itemeditor.atTimeInEpochMillis
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.domain.model.monthlyRepeatKindsFor
 import com.emberr.domain.model.MonthlyRepeatKind
@@ -110,6 +111,8 @@ import org.jetbrains.compose.resources.stringResource
 import com.emberr.domain.util.time.shortWeekdayName
 import com.emberr.domain.util.time.weekdayLetter
 import androidx.compose.material3.ExperimentalMaterial3Api
+
+private val FieldPadding = 14.dp
 
 internal val InteractiveShape = RoundedCornerShape(12.dp)
 
@@ -198,7 +201,7 @@ internal fun RepeatDesktopMenu(
     EmberrDesktopMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(min = PillMenuMinWidth, max = PillMenuMaxWidth)
+        modifier = Modifier.widthIn(min = RowMenuMinWidth, max = RowMenuMaxWidth)
     ) {
         if (showsNever) {
             EmberrDesktopMenuOption(label = stringResource(Res.string.calendar_repeat_never), onClick = { onConfirm(null) })
@@ -232,7 +235,7 @@ internal fun RepeatDesktopMenu(
     }
 }
 
-/** The repeat options under a repeat chip or button, as a desktop menu or a phone menu, with "Never" only when showsNever is true. */
+/** The repeat options under a repeat row or button, as a desktop menu or a phone menu, with "Never" only when showsNever is true. */
 @Composable
 internal fun BoxScope.RepeatOptionsMenu(
     anchor: MobileMenuAnchor,
@@ -245,7 +248,7 @@ internal fun BoxScope.RepeatOptionsMenu(
     showsNever: Boolean = true
 ) {
     if (isDesktopPlatform) {
-        if (expanded) BelowPill {
+        if (expanded) BelowRowValue {
             RepeatDesktopMenu(
                 initialRule = initialRule,
                 anchorDate = anchorDate,

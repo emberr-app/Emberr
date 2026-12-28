@@ -65,7 +65,7 @@ import com.emberr.domain.people.CalendarItemsWithPerson
 import com.emberr.domain.people.PersonWithDetails
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.presentation.LocalImagePicker
-import com.emberr.presentation.calendar.ItemEditorSheetHost
+import com.emberr.presentation.calendar.itemeditor.ItemEditorSheetHost
 import com.emberr.presentation.calendar.toCategoryColor
 import com.emberr.presentation.home.note.NoteEditorViewModel
 import com.emberr.presentation.home.note.LocalNoteTabOpener

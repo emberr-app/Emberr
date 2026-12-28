@@ -25,7 +25,9 @@
     <string name="calendar_birthdays">Дни рождения</string>
     <string name="calendar_birthday_reminders">Напоминания о днях рождения</string>
     <string name="calendar_reminder_time">Время напоминания</string>
-    <string name="calendar_with">С кем</string>
+    <string name="calendar_default_duration">Длительность по умолчанию</string>
+    <string name="calendar_default_reminders">Напоминания по умолчанию</string>
+    <string name="calendar_default_reminders_time">Время</string>
     <string name="calendar_could_not_create_person">Не удалось создать человека</string>
     <string name="calendar_no_matching_results">Ничего не найдено.</string>
     <string name="calendar_past">Прошедшие</string>
@@ -112,16 +114,10 @@
     <string name="calendar_search_places_hint">Введите название места или адрес для поиска.</string>
     <string name="calendar_no_places_match">Нет мест по запросу "%1$s". Проверьте написание или добавьте город.</string>
     <string name="calendar_could_not_search_places">Сейчас не удаётся найти места. Проверьте подключение и попробуйте снова.</string>
+    <string name="calendar_could_not_open_link">Не удалось открыть эту ссылку</string>
     <string name="calendar_add_a_description">Добавить описание</string>
     <string name="calendar_delete_event">Удалить событие</string>
     <string name="calendar_delete_task">Удалить задачу</string>
-    <string name="calendar_custom_end_time">Своё время окончания…</string>
-    <plurals name="calendar_day_count">
-        <item quantity="one">%1$d день</item>
-        <item quantity="few">%1$d дня</item>
-        <item quantity="many">%1$d дней</item>
-        <item quantity="other">%1$d дня</item>
-    </plurals>
     <string name="calendar_no_reminder">Без напоминания</string>
     <string name="calendar_reminder_at_start">В назначенное время</string>
     <plurals name="calendar_reminder_minutes_before">
@@ -166,15 +162,7 @@
     <string name="calendar_pick_a_time">Выбрать время…</string>
     <string name="calendar_no_category">Без категории</string>
     <string name="calendar_people">Люди</string>
-    <plurals name="calendar_people_count">
-        <item quantity="one">%1$d человек</item>
-        <item quantity="few">%1$d человека</item>
-        <item quantity="many">%1$d человек</item>
-        <item quantity="other">%1$d человека</item>
-    </plurals>
     <string name="calendar_does_not_repeat">Не повторяется</string>
-    <string name="calendar_fewer_details">Меньше деталей</string>
-    <string name="calendar_add_details">Добавить детали</string>
     <string name="calendar_repeat_never">Никогда</string>
     <string name="calendar_repeat_custom">Настроить…</string>
     <string name="calendar_custom_repeat">Свой повтор</string>
@@ -186,7 +174,12 @@
     <string name="calendar_unit_months">Месяцы</string>
     <string name="calendar_unit_years">Годы</string>
     <string name="calendar_on_these_days">В эти дни</string>
+    <string name="calendar_starts">Начало</string>
     <string name="calendar_ends">Окончание</string>
+    <string name="calendar_first_day">Первый день</string>
+    <string name="calendar_last_day">Последний день</string>
+    <string name="calendar_category">Категория</string>
+    <string name="calendar_reminder">Напоминание</string>
     <string name="calendar_on_date">В дату</string>
     <string name="calendar_choose_end_date">Выбрать дату окончания</string>
     <string name="calendar_done">Готово</string>

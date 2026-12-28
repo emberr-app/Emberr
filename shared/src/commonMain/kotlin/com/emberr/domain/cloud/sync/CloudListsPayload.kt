@@ -7,6 +7,7 @@ import com.emberr.data.local.room.entity.CategoryEntity
 import com.emberr.data.local.room.entity.InboxItemStateEntity
 import com.emberr.data.local.room.entity.PluginSettingEntity
 import com.emberr.data.local.room.entity.CustomPropertyEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.PropertyTagEntity
 import com.emberr.domain.model.BookmarkCategoryOrderBySpace
 import com.emberr.domain.model.FavoriteNoteOrderBySpace
@@ -28,7 +29,8 @@ data class CloudListsPayload(
     val favoriteNoteOrders: FavoriteNoteOrderBySpace = FavoriteNoteOrderBySpace(),
     val inboxItemStates: List<InboxItemStateEntity> = emptyList(),
     val birthdayReminderSettings: List<BirthdayReminderSettingsEntity> = emptyList(),
-    val pluginSettings: List<PluginSettingEntity> = emptyList()
+    val pluginSettings: List<PluginSettingEntity> = emptyList(),
+    val newItemDefaults: List<NewItemDefaultEntity> = emptyList()
 )
 
 /** Whether both payloads hold the same entries, in any order. */
@@ -42,7 +44,8 @@ fun CloudListsPayload.hasSameEntriesAs(other: CloudListsPayload): Boolean =
         favoriteNoteOrders == other.favoriteNoteOrders &&
         inboxItemStates.toSet() == other.inboxItemStates.toSet() &&
         birthdayReminderSettings.toSet() == other.birthdayReminderSettings.toSet() &&
-        pluginSettings.toSet() == other.pluginSettings.toSet()
+        pluginSettings.toSet() == other.pluginSettings.toSet() &&
+        newItemDefaults.toSet() == other.newItemDefaults.toSet()
 
 /** Whether the payload holds anything at all. */
 fun CloudListsPayload.hasEntries(): Boolean = !hasSameEntriesAs(CloudListsPayload())
@@ -58,5 +61,6 @@ fun CloudListsPayload.newestEntryTime(): Long =
         favoriteNoteOrders.ordersBySpaceId.values.map { it.updatedAt } +
         inboxItemStates.map { it.updatedAt } +
         birthdayReminderSettings.map { it.updatedAt } +
-        pluginSettings.map { it.updatedAt }
+        pluginSettings.map { it.updatedAt } +
+        newItemDefaults.map { it.updatedAt }
         ).maxOrNull() ?: 0L

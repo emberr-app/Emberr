@@ -57,8 +57,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import com.emberr.presentation.calendar.itemeditor.formatDuration
+import com.emberr.presentation.calendar.reminders.DefaultReminderRows
 import com.emberr.presentation.settings.components.label
 import com.emberr.data.local.room.entity.SpaceEntity
+import com.emberr.domain.model.NewItemDefaults
 import com.emberr.domain.util.system.isDesktopPlatform
 import com.emberr.domain.util.time.FirstDayOfWeekPreference
 import com.emberr.presentation.settings.components.SettingsChoice
@@ -93,6 +96,8 @@ import emberr.shared.generated.resources.bell
 import emberr.shared.generated.resources.calendar
 import emberr.shared.generated.resources.calendar_birthday_reminders
 import emberr.shared.generated.resources.calendar_birthdays
+import emberr.shared.generated.resources.calendar_default_duration
+import emberr.shared.generated.resources.calendar_default_reminders
 import emberr.shared.generated.resources.calendar_general
 import emberr.shared.generated.resources.calendar_location_suggestions
 import emberr.shared.generated.resources.calendar_reminder_time
@@ -129,6 +134,8 @@ import emberr.shared.generated.resources.calendar_past_tasks_repeating_note
 import emberr.shared.generated.resources.check_square
 import emberr.shared.generated.resources.undo_circle
 import emberr.shared.generated.resources.common_cancel
+
+private val DefaultDurationChoicesInMinutes = listOf(15, 30, 45, 60, 90, 120)
 
 private val DesktopPanelShape = RoundedCornerShape(18.dp)
 private val DesktopPanelEdgePadding = 16.dp
@@ -315,6 +322,7 @@ private fun Modifier.desktopFloatingPanel(hazeState: HazeState, panelColor: Colo
             )
         )
 
+/** Every calendar setting in groups: views, categories, general, default reminders, past tasks and birthdays. */
 @Composable
 fun CalendarSettingsContent(
     firstDayOfWeekPreference: FirstDayOfWeekPreference,
@@ -339,6 +347,10 @@ fun CalendarSettingsContent(
     onBirthdayRemindersOnChange: (Boolean) -> Unit,
     birthdayReminderMinuteOfDay: Int,
     onBirthdayReminderTimeChange: (hour: Int, minute: Int) -> Unit,
+    newItemDefaults: NewItemDefaults,
+    onDefaultDurationChange: (durationMinutes: Int) -> Unit,
+    onDefaultTimedRemindersChange: (minutesBefore: List<Int>) -> Unit,
+    onDefaultAllDayRemindersChange: (minutesBefore: List<Int>) -> Unit,
     modifier: Modifier = Modifier,
     viewMode: CalendarViewMode? = null,
     onViewModeChange: (CalendarViewMode) -> Unit = {}
@@ -420,6 +432,19 @@ fun CalendarSettingsContent(
                 title = stringResource(Res.string.calendar_location_suggestions),
                 isChecked = areLocationSuggestionsOn,
                 onCheckedChange = onLocationSuggestionsOnChange
+            )
+            SettingsDivider()
+            DefaultDurationRow(
+                durationMinutes = newItemDefaults.durationMinutes,
+                onDurationChange = onDefaultDurationChange
+            )
+        }
+
+        SettingsGroup(title = stringResource(Res.string.calendar_default_reminders), cardColor = cardColor) {
+            DefaultReminderRows(
+                newItemDefaults = newItemDefaults,
+                onTimedRemindersChange = onDefaultTimedRemindersChange,
+                onAllDayRemindersChange = onDefaultAllDayRemindersChange
             )
         }
 
@@ -620,4 +645,19 @@ private fun FirstDayOfWeekStackedRow(selectedLabel: String, onClick: () -> Unit)
             modifier = Modifier.size(18.dp)
         )
     }
+}
+
+/** The row that chooses how long new events and to-dos last. */
+@Composable
+private fun DefaultDurationRow(durationMinutes: Int, onDurationChange: (durationMinutes: Int) -> Unit) {
+    SettingsChoiceRow(
+        icon = painterResource(Res.drawable.clock_circle),
+        title = stringResource(Res.string.calendar_default_duration),
+        value = formatDuration(durationMinutes),
+        choices = DefaultDurationChoicesInMinutes.map { choiceMinutes ->
+            SettingsChoice(label = formatDuration(choiceMinutes), isSelected = choiceMinutes == durationMinutes) {
+                onDurationChange(choiceMinutes)
+            }
+        }
+    )
 }

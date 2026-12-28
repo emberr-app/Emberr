@@ -11,11 +11,13 @@ import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.data.local.room.entity.TaskSource
 import com.emberr.data.local.room.entity.toAllDaySpan
 import com.emberr.data.local.room.entity.toRecurrenceRule
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.tasks.withRepeat
 import com.emberr.domain.util.time.dayOrNull
 import com.emberr.domain.model.AllDaySpan
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.model.CheckboxBlock
+import com.emberr.domain.model.NewItemDefaults
 import com.emberr.domain.model.NoteBlock
 import com.emberr.domain.model.NoteContent
 import com.emberr.domain.model.TaskPriority
@@ -64,13 +66,15 @@ data class BlockLocation(val noteId: String, val isDaily: Boolean)
 private const val RECENT_LOCAL_EDIT_MILLIS = 3000L
 private const val RECENT_TOGGLE_MILLIS = 2000L
 
+/** Keeps the open and done to-dos of the Tasks screen, and saves changes in the notes they come from. */
 class TasksViewModel(
     private val repository: NoteRepository,
     private val calendarTaskRepository: CalendarTaskRepository,
     private val reminderScheduler: ReminderScheduler,
     private val spaceRepository: SpaceRepository,
     private val activeSpaceStore: ActiveSpaceStore,
-    private val settingsManager: SettingsManager
+    private val settingsManager: SettingsManager,
+    private val newItemDefaultsRepository: NewItemDefaultsRepository
 ) : ViewModel() {
 
     private val _isLoading = MutableStateFlow(true)
@@ -525,7 +529,7 @@ class TasksViewModel(
         val location = blockSourceMap[blockId] ?: return
         localReminderEditTimestamps[blockId] = System.currentTimeMillis()
         val previousBlock = shownCheckbox(blockId)
-        updateShownCheckbox(blockId) { it.withReminderDate(timestamp, allDay) }
+        updateShownCheckbox(blockId) { it.withReminderDate(timestamp, allDay, newItemDefaults) }
 
         // Saves the date off the main thread, then sets the alarm from what was saved.
         viewModelScope.launch(Dispatchers.IO) {
@@ -541,13 +545,19 @@ class TasksViewModel(
         }
     }
 
-    /** This to-do with the date and reminders of another copy of it. */
-    private fun CheckboxBlock.withReminderDateOf(otherCopy: CheckboxBlock?): CheckboxBlock =
-        copy(
-            reminderTimestamp = otherCopy?.reminderTimestamp,
-            allDay = otherCopy?.allDay,
-            reminderMinutesBefore = otherCopy?.reminderMinutesBefore
+    /** The duration and reminders a to-do starts with when it gets a date. */
+    private val newItemDefaults: NewItemDefaults get() = newItemDefaultsRepository.newItemDefaults.value
+
+    /** This to-do with the date, duration and reminders of another copy of it, or without a date when there is no other copy. */
+    private fun CheckboxBlock.withReminderDateOf(otherCopy: CheckboxBlock?): CheckboxBlock {
+        if (otherCopy == null) return withoutReminderDate()
+        return copy(
+            reminderTimestamp = otherCopy.reminderTimestamp,
+            allDay = otherCopy.allDay,
+            durationMinutes = otherCopy.durationMinutes,
+            reminderMinutesBefore = otherCopy.reminderMinutesBefore
         )
+    }
 
     /** Saves a to-do's date where it is, or on its new day when a daily to-do gets a date on another day. */
     private suspend fun saveReminderDate(location: BlockLocation, blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
@@ -565,7 +575,7 @@ class TasksViewModel(
     private suspend fun saveReminderDateInPlace(location: BlockLocation, blockId: String, timestamp: Long?, allDay: AllDaySpan?) {
         val content = loadContent(location) ?: return
         val updatedContent = NoteContent(
-            blocks = updateBlockInList(content.blocks, blockId) { it.withReminderDate(timestamp, allDay) }
+            blocks = updateBlockInList(content.blocks, blockId) { it.withReminderDate(timestamp, allDay, newItemDefaults) }
         )
         if (saveContent(location, updatedContent)) indexContent(location, updatedContent)
     }
@@ -582,7 +592,7 @@ class TasksViewModel(
         val homeContent = repository.getDailyNote(location.noteId)
         val homeBlock = homeContent?.blocks?.firstOrNull { it.id == blockId } as? CheckboxBlock
         val updatedBlock = (homeBlock ?: CheckboxBlock(id = blockId))
-            .withReminderDate(timestamp, allDay)
+            .withReminderDate(timestamp, allDay, newItemDefaults)
             .copy(updatedAt = System.currentTimeMillis())
 
         SyncCoordinator.mutex.withLock {
@@ -653,7 +663,7 @@ class TasksViewModel(
         val content = loadContent(location) ?: return null
         val storedBlock = content.blocks.firstOrNull { it.id == blockId } as? CheckboxBlock ?: return null
         val dailyPageDate = if (location.isDaily) dayOrNull(location.noteId) else null
-        val repeatingBlock = storedBlock.withRepeat(rule, dailyPageDate) ?: return storedBlock
+        val repeatingBlock = storedBlock.withRepeat(rule, dailyPageDate, newItemDefaults) ?: return storedBlock
         val updatedContent = NoteContent(blocks = updateBlockInList(content.blocks, blockId) { repeatingBlock })
         if (!saveContent(location, updatedContent)) return null
         return repeatingBlock

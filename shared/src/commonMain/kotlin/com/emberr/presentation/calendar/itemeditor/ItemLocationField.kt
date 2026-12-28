@@ -1,5 +1,5 @@
 // The event location field: typed text, map links, and the place search menu on desktop or sheet on phone.
-package com.emberr.presentation.calendar
+package com.emberr.presentation.calendar.itemeditor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -69,16 +70,16 @@ import com.emberr.domain.location.MapLinkReader
 import com.emberr.domain.location.SHORTEST_ONLINE_PLACE_SEARCH
 import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.util.system.isDesktopPlatform
-import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
+import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
+import com.emberr.presentation.shared.components.controls.EmberrTextField
+import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenu
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuFieldPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowInnerPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuRowOuterPadding
 import com.emberr.presentation.shared.components.menus.EmberrDesktopMenuSectionHeading
 import com.emberr.presentation.shared.components.menus.EmberrDesktopSubmenu
-import com.emberr.presentation.shared.components.controls.EmberrSearchTextField
-import com.emberr.presentation.shared.components.controls.EmberrTextField
-import com.emberr.presentation.shared.components.input.IconTooltip
+import com.emberr.presentation.shared.components.sheets.EmberrBottomSheet
 import com.emberr.presentation.shared.components.sheets.LocalEmberrSheetHeaderSpace
 import com.emberr.presentation.shared.components.sheets.ReportSheetContentScrolled
 import com.emberr.presentation.shared.components.visuals.SelectedOptionBackground
@@ -114,6 +115,9 @@ private const val TYPING_PAUSE_MILLIS = 400L
 private const val OPEN_STREET_MAP_COPYRIGHT_ADDRESS = "https://www.openstreetmap.org/copyright"
 private const val KEYBOARD_CLOSE_WAIT_MILLIS = 400L
 private const val SKELETON_ROWS = 4
+private val LocationSearchButtonPadding = 4.dp
+private val LocationSearchIconSize = 16.dp
+private const val LOCATION_SEARCH_ICON_ALPHA = 0.6f
 private val DesktopSearchWidth = 360.dp
 private val DesktopResultsHeight = 320.dp
 private val PhoneResultsMinHeight = 280.dp
@@ -151,7 +155,7 @@ internal fun ItemLocationField(
         latestOnChoicePicked(choice.text, choice.coordinates)
     }
 
-    ItemDetailRow(icon = painterResource(Res.drawable.map_pin)) {
+    ItemIconRow(leading = { ItemRowIcon(Res.drawable.map_pin) }) {
         EmberrTextField(
             value = value,
             onValueChange = { text ->
@@ -199,7 +203,7 @@ internal fun ItemLocationField(
     }
 }
 
-/** The small search icon at the end of the field that opens the place search. */
+/** The small search icon that opens the place search, level with the chevrons of the other rows. */
 @Composable
 private fun LocationSearchButton(onClick: () -> Unit) {
     val label = stringResource(Res.string.calendar_search_places)
@@ -207,12 +211,13 @@ private fun LocationSearchButton(onClick: () -> Unit) {
         Icon(
             painter = painterResource(Res.drawable.search),
             contentDescription = label,
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = LOCATION_SEARCH_ICON_ALPHA),
             modifier = Modifier
+                .offset(x = LocationSearchButtonPadding)
                 .clip(CircleShape)
                 .clickable(onClick = onClick)
-                .padding(4.dp)
-                .size(16.dp)
+                .padding(LocationSearchButtonPadding)
+                .size(LocationSearchIconSize)
         )
     }
 }

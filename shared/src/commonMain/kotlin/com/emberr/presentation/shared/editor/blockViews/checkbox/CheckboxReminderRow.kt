@@ -50,10 +50,10 @@ import com.emberr.domain.util.time.DateTextStyle
 import com.emberr.domain.util.time.formatDate
 import com.emberr.domain.util.time.formatTimeOfDay
 import com.emberr.domain.util.time.localDateTimeOf
-import com.emberr.presentation.calendar.itemeditor.PillMenuMaxWidth
 import com.emberr.presentation.calendar.RepeatDesktopMenu
 import com.emberr.presentation.calendar.RepeatOptionsMenu
-import com.emberr.presentation.calendar.formatRecurrenceSummary
+import com.emberr.presentation.calendar.itemeditor.RowMenuMaxWidth
+import com.emberr.presentation.calendar.itemeditor.formatRecurrenceSummary
 import com.emberr.presentation.shared.components.input.IconTooltip
 import com.emberr.presentation.shared.components.menus.MobileMenuAnchor
 import com.emberr.presentation.shared.components.menus.mobileMenuArea
@@ -335,7 +335,7 @@ private fun BoxScope.TaskDateMenus(
         icon = Res.drawable.refresh_cw,
         value = repeatSummary,
         hasDividerAbove = true,
-        desktopSubmenu = ReminderMenuDesktopSubmenu(widthEstimate = PillMenuMaxWidth) { isOpen, closeSubmenu, closeAllMenus ->
+        desktopSubmenu = ReminderMenuDesktopSubmenu(widthEstimate = RowMenuMaxWidth) { isOpen, closeSubmenu, closeAllMenus ->
             RepeatDesktopMenu(
                 expanded = isOpen,
                 initialRule = repeatRule,

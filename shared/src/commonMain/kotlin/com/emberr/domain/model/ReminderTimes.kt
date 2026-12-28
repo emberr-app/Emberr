@@ -33,6 +33,13 @@ fun List<Int>?.toReminderMinutesOverrideColumn(): String {
     return joinToString(",")
 }
 
+/** The picked minutes sorted and without repeats, or null when they are only the reminder at the start, which is how an item saves the default. */
+fun reminderMinutesToSave(pickedMinutesBefore: List<Int>): List<Int>? {
+    val sortedMinutesBefore = pickedMinutesBefore.distinct().sorted()
+    if (sortedMinutesBefore == DefaultReminderMinutesBefore) return null
+    return sortedMinutesBefore
+}
+
 /** The minutes before its start that an item really reminds at, after the default and the all-day reminder switch. */
 fun activeReminderMinutesBefore(savedMinutesBefore: List<Int>?, allDay: AllDaySpan?): List<Int> {
     if (allDay != null && !allDay.isReminderOn) return emptyList()

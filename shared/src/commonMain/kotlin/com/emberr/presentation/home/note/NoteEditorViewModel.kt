@@ -2,6 +2,7 @@
 package com.emberr.presentation.home.note
 
 import androidx.lifecycle.viewModelScope
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.icons.NoteIconValue
 import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.people.personNamesLinkedIn
@@ -72,11 +73,12 @@ class NoteEditorViewModel(
     deviceTableLayoutStore: DeviceTableLayoutStore,
     movieTitleSource: MovieTitleSource,
     peopleRepository: PeopleRepository,
+    newItemDefaultsRepository: NewItemDefaultsRepository,
     private val canvasRepository: CanvasRepository,
     private val noteDuplicator: NoteDuplicator,
     private val noteDestinationLister: NoteDestinationLister,
     preloadedNote: PreloadedNote? = null
-) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository) {
+) : BaseEditorViewModel(repository, calendarTaskRepository, propertyRepository, mediaStorageHelper, webImageFetcher, reminderScheduler, audioRecorder, appScope, deviceTableLayoutStore, movieTitleSource, peopleRepository, newItemDefaultsRepository) {
 
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()

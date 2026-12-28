@@ -6,13 +6,16 @@ import com.emberr.data.local.room.dao.CalendarEventChangeDao
 import com.emberr.data.local.room.dao.CalendarEventDao
 import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.data.local.room.dao.CanvasDao
+import com.emberr.data.local.room.dao.NewItemDefaultDao
 import com.emberr.data.local.room.dao.NoteDao
 import com.emberr.data.local.room.dao.SpaceDao
 import com.emberr.data.local.room.dao.TaskOccurrenceChangeDao
 import com.emberr.data.local.room.entity.CustomPropertyEntity
+import com.emberr.data.local.room.entity.NewItemDefaultEntity
 import com.emberr.data.local.room.entity.NoteMetadataEntity
 import com.emberr.domain.canvas.CanvasRepository
 import com.emberr.domain.ai.chat.ChatSessionRepository
+import com.emberr.domain.calendar.NewItemDefaultsRepository
 import com.emberr.domain.duplicate.NoteDuplicator
 import com.emberr.domain.model.BulletedListBlock
 import com.emberr.domain.model.ColumnBlock
@@ -61,6 +64,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
+/** Runs the note editor view model on a fake note repository that keeps one note in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NoteEditorViewModelTest {
 
@@ -303,6 +307,7 @@ class NoteEditorViewModelTest {
         return assertNotNull(blocksSavedByEditor)
     }
 
+    /** Builds the view model with fakes that fail the test when something unexpected is used. */
     private fun newViewModel(preloadedNote: PreloadedNote? = null) = NoteEditorViewModel(
         repository = noteRepositoryBackedByStoredMetadata(),
         calendarTaskRepository = neverCalledStub<CalendarTaskRepository>(),
@@ -318,6 +323,7 @@ class NoteEditorViewModelTest {
         canvasRepository = CanvasRepository(neverCalledStub<CanvasDao>(), neverCalledStub<NoteDao>()),
         noteDuplicator = noteDuplicatorNeverUsed(),
         noteDestinationLister = noteDestinationListerNeverUsed(),
+        newItemDefaultsRepository = NewItemDefaultsRepository(newItemDefaultsWithNoRows(), CoroutineScope(Job())),
         preloadedNote = preloadedNote
     )
 
@@ -418,6 +424,18 @@ class NoteEditorViewModelTest {
                 else -> error("These tests do not expect PeopleRepository.${method.name} to be called")
             }
         } as PeopleRepository
+
+    /** Builds defaults for new items that nobody has changed, which the repository starts reading as soon as it is made. */
+    private fun newItemDefaultsWithNoRows() = object : NewItemDefaultDao {
+        /** Fails the test, because these tests never change the settings. */
+        override suspend fun upsert(setting: NewItemDefaultEntity): Unit = error("These tests do not expect the defaults for new items to change")
+
+        /** No saved rows. */
+        override fun observeAllSettings(): Flow<List<NewItemDefaultEntity>> = flowOf(emptyList())
+
+        /** No saved rows. */
+        override suspend fun getAllSettings(): List<NewItemDefaultEntity> = emptyList()
+    }
 
     private inline fun <reified T : Any> neverCalledStub(): T =
         Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { stub, method, arguments ->
