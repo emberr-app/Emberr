@@ -144,10 +144,13 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v7
 
-      - name: Set up JDK 21
+      - name: Set up the JetBrains JDK 21
+        id: jetbrains-jdk
         uses: actions/setup-java@v6
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         with:
-          distribution: temurin
+          distribution: jetbrains
           java-version: '21'
 
       - name: Set up the Android SDK
@@ -159,7 +162,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build the installer with jpackage
-        run: .\gradlew.bat :shared:packageExe --stacktrace
+        run: .\gradlew.bat "-Dorg.gradle.java.installations.paths=${{ steps.jetbrains-jdk.outputs.path }}" :shared:packageExe --stacktrace
 
       - name: Give the installer a name that stays the same between versions
         run: |

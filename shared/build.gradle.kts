@@ -256,9 +256,7 @@ configurations.named("desktopRuntimeClasspath") {
 
 val desktopRuntimeJdk = javaToolchains.launcherFor {
     languageVersion.set(JavaLanguageVersion.of(javaToolchainVersion.toInt()))
-    if (!isBuildingOnWindows) {
-        vendor.set(JvmVendorSpec.JETBRAINS)
-    }
+    vendor.set(JvmVendorSpec.JETBRAINS)
 }
 
 val desktopMainClass = "com.emberr.DesktopMainKt"
