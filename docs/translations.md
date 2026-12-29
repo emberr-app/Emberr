@@ -33,7 +33,7 @@ If you change what an English phrase means, update its translations too.
 - Apostrophes:
   - In `composeResources` files, write `'` plain. `\'` shows up on screen with the backslash.
   - In Android `res` files, write `\'`. A plain `'` breaks the build.
-- Keep brand names as they are (Emberr, TMDB, WebDAV, GitHub, Markdown…).
+- Keep brand names as they are (Emberr, TMDB, Open Library, WebDAV, GitHub, Markdown…).
 - If English ends with `...`, the translation must too.
 - Keep translations short. Buttons and menus don't have much room.
 - Don't write month or day names into phrases. The app gets them from the system.
@@ -116,6 +116,7 @@ Use the same word for the same thing everywhere.
 | Credentials (login block) | Credenciales | Credenciais | Identifiants | Credenziali |
 | password / passphrase | contraseña / frase de contraseña | senha / frase-senha | mot de passe / phrase secrète | password / passphrase |
 | Watchlist | Para ver | Para assistir | À regarder | Da guardare |
+| Reading list | Lista de lectura | Lista de leitura | Liste de lecture | Lista di lettura |
 | movie / show | película / serie | filme / série | film / série | film / serie |
 | sync / syncing | sincronizar / sincronizando | sincronizar / sincronizando | synchroniser / synchronisation | sincronizza / sincronizzazione |
 | self-host / self-hosted server | servidor propio | servidor próprio | serveur auto-hébergé | server personale |
@@ -182,6 +183,7 @@ Use the same word for the same thing everywhere.
 | Credentials (login block) | Zugangsdaten | Inloggegevens | Dane logowania | Облікові дані | Учётные данные |
 | password / passphrase | Passwort / Passphrase | wachtwoord / wachtwoordzin | hasło / fraza hasła | пароль / парольна фраза | пароль / парольная фраза |
 | Watchlist | Merkliste | Kijklijst | Do obejrzenia | Хочу переглянути | Буду смотреть |
+| Reading list | Leseliste | Leeslijst | Do przeczytania | Список для читання | Список для чтения |
 | movie / show | Film / Serie | film / serie | film / serial | фільм / серіал | фильм / сериал |
 | sync / syncing | synchronisieren / Synchronisierung | synchroniseren / synchronisatie | synchronizuj / synchronizacja | синхронізувати / синхронізація | синхронизировать / синхронизация |
 | self-host / self-hosted server | eigener Server | eigen server | własny serwer | власний сервер | собственный сервер |
@@ -248,6 +250,7 @@ Use the same word for the same thing everywhere.
 | Credentials (login block) | Giriş bilgileri | Kredensial | Thông tin đăng nhập | लॉगिन जानकारी |
 | password / passphrase | şifre / parola ifadesi | kata sandi / frasa sandi | mật khẩu / cụm mật khẩu | पासवर्ड / पासफ़्रेज़ |
 | Watchlist | İzleme listesi | Daftar tonton | Danh sách xem | वॉचलिस्ट |
+| Reading list | Okuma listesi | Daftar bacaan | Danh sách đọc | रीडिंग लिस्ट |
 | movie / show | film / dizi | film / serial | phim / chương trình | फ़िल्म / शो |
 | sync / syncing | eşitle / eşitleniyor | sinkronkan / menyinkronkan | đồng bộ / đang đồng bộ | सिंक करें / सिंक हो रहा है |
 | self-host / self-hosted server | kendi sunucunuz | server sendiri | máy chủ riêng | अपना सर्वर |
@@ -314,6 +317,7 @@ Use the same word for the same thing everywhere.
 | Credentials (login block) | ログイン情報 | 로그인 정보 | 登录信息 |
 | password / passphrase | パスワード / パスフレーズ | 비밀번호 / 암호 문구 | 密码 / 密码短语 |
 | Watchlist | ウォッチリスト | 볼 목록 | 待看清单 |
+| Reading list | 読書リスト | 독서 목록 | 阅读清单 |
 | movie / show | 映画 / 番組 | 영화 / 시리즈 | 电影 / 剧集 |
 | sync / syncing | 同期 / 同期中 | 동기화 / 동기화 중 | 同步 / 正在同步 |
 | self-host / self-hosted server | セルフホストサーバー | 자체 서버 | 自托管服务器 |

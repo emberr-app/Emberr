@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 18, 2026
+Last updated: December 29, 2026
 
 Emberr is an open-source, offline-first notes, calendar and reminder app for Android and Desktop. This policy explains what happens to your data when you use it.
 
@@ -36,6 +36,8 @@ Emberr works fully offline. It only makes network requests in these cases:
 | External AI providers | Your chat message and the parts of your notes needed to answer it. | The provider you set up (OpenAI, Anthropic, Google Gemini, or a custom endpoint), using your own API key. Only when you choose that provider. |
 | Movie and show search | What you type in the search, the TMDB id of titles you add or refresh, and your device language and region. Nothing from your notes. | Emberr's TMDB proxy, hosted on Cloudflare, which passes the request on to The Movie Database (TMDB). The proxy keeps no logs. Cloudflare may cache TMDB's replies for up to a day. Posters, cast photos and logos are downloaded straight from TMDB's image server. "Where to watch" comes from JustWatch through TMDB; Emberr sends nothing to JustWatch. Only when you search for or refresh a movie or show. |
 | Movie and show trailers | A normal request for the trailer video. | YouTube, in your browser or the YouTube app. Only when you open a trailer. YouTube's own privacy policy applies. |
+| Book search | What you type in the search, and the Open Library ids of books and authors, or the name of a series, when you add, open or refresh a book. Nothing else from your notes. Opening the search also asks for this week's popular books, before you type anything. | Straight to Open Library, run by the Internet Archive, without passing through any server of ours. Covers and author photos come from Open Library's image server. As with any website you visit, they can see your IP address. Only when you open the book search, or add, open or refresh a book. The Internet Archive's own privacy policy applies. |
+| Place search in the calendar | What you type in an event's location, and your app language. When you paste a map link that has no place name, its coordinates. Also the app's name and version. Nothing else from your calendar or notes. | Photon, a free place search based on OpenStreetMap and run by komoot (`photon.komoot.io`), without passing through any server of ours. It can see your IP address. When you paste a short Google Maps link, Emberr also opens it at Google to find the place. Only when you fill in a location. You can turn this off with Location Suggestions in the calendar settings. |
 | Bookmarks and web images | A normal web request for the page or image. | The website you linked to. |
 | Self-hosted sync | Your notes, attachments, AI chat history, spaces, folders and AI provider settings (including API keys), encrypted on your device before upload. | Your own WebDAV server. |
 | Device sync | Your notes and attachments, encrypted, over your local network. | Your own paired device. Nothing leaves your local network. |
