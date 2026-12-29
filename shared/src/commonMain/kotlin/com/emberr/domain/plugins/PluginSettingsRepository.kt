@@ -20,9 +20,10 @@ class PluginSettingsRepository(
     appScope: CoroutineScope,
     private val clock: Clock = Clock.System
 ) {
+    /** The plugins that are on; holds the defaults until the saved switches are loaded. */
     val enabledPlugins: StateFlow<Set<Plugin>> = pluginSettingDao.observeAllSettings()
         .map(::pluginsTurnedOn)
-        .stateIn(appScope, SharingStarted.Eagerly, emptySet())
+        .stateIn(appScope, SharingStarted.Eagerly, pluginsTurnedOn(savedSettings = emptyList()))
 
     /** Turns a plugin on or off on this device and asks sync to carry the change to the others. */
     suspend fun saveEnabled(plugin: Plugin, isEnabled: Boolean) {

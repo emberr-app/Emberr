@@ -8,7 +8,7 @@ enum class Plugin(val savedId: String, val isDesktopOnly: Boolean = false, val i
     SMART_MATH("smart_math", isOnByDefault = true),
     IN_PROGRESS_TODOS("in_progress_todos"),
     WIDTH_PER_NOTE("width_per_note", isDesktopOnly = true),
-    TABS("tabs", isDesktopOnly = true);
+    TABS("tabs", isDesktopOnly = true, isOnByDefault = true);
 
     companion object {
         /** The plugin saved under this id, or null for an id from a newer app. */
