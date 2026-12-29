@@ -7,6 +7,8 @@
     <string name="notifications_birthday_turns_age">%1$s сьогодні виповнюється %2$d</string>
     <string name="notifications_birthday_today">Сьогодні день народження: %1$s</string>
     <string name="notifications_open">Відкрити</string>
+    <string name="notifications_done">Виконано</string>
+    <string name="notifications_snooze">Відкласти</string>
     <string name="notifications_event_starting_now">Починається зараз</string>
     <plurals name="notifications_in_minutes">
         <item quantity="one">Через %1$d хвилину</item>

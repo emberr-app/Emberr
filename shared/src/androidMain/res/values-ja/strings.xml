@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Emberrを開いて今日の名言を読み込んでください</string>
     <string name="notification_reminder">リマインダー</string>
     <string name="notification_you_have_a_task_to_check">確認するタスクがあります。</string>
+    <string name="notification_done">完了</string>
+    <string name="notification_snooze">スヌーズ</string>
     <string name="notification_channel_reminders">リマインダー</string>
     <string name="notification_channel_model_downloads">モデルのダウンロード</string>
     <string name="notification_downloading_embedding_model">埋め込みモデルをダウンロード中</string>

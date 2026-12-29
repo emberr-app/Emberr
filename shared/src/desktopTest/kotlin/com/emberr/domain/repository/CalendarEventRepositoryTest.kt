@@ -12,7 +12,7 @@ import com.emberr.domain.model.RecurrenceEditScope
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.reminders.EventReminderScheduler
-import com.emberr.domain.reminders.ReminderScheduler
+import com.emberr.domain.reminders.RemindersThatAreIgnored
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
@@ -29,11 +29,6 @@ class CalendarEventRepositoryTest {
         .setDriver(BundledSQLiteDriver())
         .build()
 
-    private val remindersThatAreIgnored = object : ReminderScheduler {
-        override fun schedule(reminderId: String, title: String, text: String, timestamp: Long) = Unit
-        override fun cancel(reminderId: String) = Unit
-    }
-
     private val repository = CalendarEventRepositoryImpl(
         calendarEventDao = appDatabase.calendarEventDao(),
         calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
@@ -42,7 +37,7 @@ class CalendarEventRepositoryTest {
             clockFormatProvider = { true },
             calendarEventDao = appDatabase.calendarEventDao(),
             calendarEventChangeDao = appDatabase.calendarEventChangeDao(),
-            reminderScheduler = remindersThatAreIgnored
+            reminderScheduler = RemindersThatAreIgnored
         )
     )
 
@@ -51,9 +46,11 @@ class CalendarEventRepositoryTest {
         appDatabase.close()
     }
 
+    /** A time on the hour in the device's time zone. */
     private fun timestampAt(year: Int, month: Int, day: Int, hour: Int): Long =
         LocalDateTime(year, month, day, hour, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
+    /** Saves a standup that repeats every Monday from November 2, 2026. */
     private suspend fun createWeeklyStandup() {
         repository.createEvent(
             CalendarEventEntity(
@@ -67,6 +64,7 @@ class CalendarEventRepositoryTest {
         )
     }
 
+    /** Runs a query and returns the first column of every row. */
     private suspend fun firstColumnOf(sql: String): List<String> =
         appDatabase.useReaderConnection { connection ->
             connection.usePrepared(sql) { statement ->

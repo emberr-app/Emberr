@@ -50,8 +50,10 @@ import com.emberr.domain.people.PeopleRepository
 import com.emberr.domain.people.PeopleRepositoryImpl
 import com.emberr.domain.ai.NoteIndexer
 import com.emberr.domain.reminders.EventReminderScheduler
+import com.emberr.domain.reminders.ReminderButtonActions
 import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.domain.reminders.ReminderTargetResolver
+import com.emberr.domain.reminders.SnoozedReminderChecker
 import com.emberr.domain.reminders.TaskReminderScheduler
 import com.emberr.domain.selfhost.crypto.VaultKeyLock
 import com.emberr.domain.credentials.CredentialUnlockSession
@@ -614,6 +616,22 @@ val sharedModule = module {
         ReminderTargetResolver(
             calendarTaskDao = get(),
             noteDao = get(),
+            calendarEventDao = get(),
+            calendarEventChangeDao = get()
+        )
+    }
+    single {
+        ReminderButtonActions(
+            calendarTaskRepository = get(),
+            reminderScheduler = get(),
+            clockFormatProvider = get()
+        )
+    }
+    single {
+        SnoozedReminderChecker(
+            reminderTargetResolver = get(),
+            calendarTaskDao = get(),
+            taskOccurrenceChangeDao = get(),
             calendarEventDao = get(),
             calendarEventChangeDao = get()
         )

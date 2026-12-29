@@ -1,4 +1,4 @@
-// The words in an early reminder's notification that say how soon the event or to-do is.
+// The words in a reminder's notification that say when the event or to-do is.
 package com.emberr.domain.reminders
 
 import com.emberr.domain.util.time.DateTextStyle
@@ -32,6 +32,29 @@ suspend fun earlyReminderText(
     if (!isAllDay && minutesUntilStart < MINUTES_PER_HOUR) {
         return getPluralString(Res.plurals.notifications_in_minutes, minutesUntilStart, minutesUntilStart)
     }
+    return startText(reminderTimestamp, startTimestamp, isAllDay, usesTwentyFourHourClock)
+}
+
+/** The text of a reminder that rings again after a snooze, with the item's start time in place of "In 10 minutes" or "Starting now". */
+suspend fun snoozedReminderText(
+    shownText: String,
+    item: RemindedItem,
+    ringTimestamp: Long,
+    usesTwentyFourHourClock: Boolean
+): String {
+    if (item.isAllDay) return shownText
+    val startDescription = startText(ringTimestamp, item.startTimestamp, isAllDay = false, usesTwentyFourHourClock)
+    if (item.taskText == null) return startDescription
+    return "$startDescription · ${item.taskText}"
+}
+
+/** The start as "Tomorrow, 10:00", or only the day when it is all day, as read on the day the reminder rings. */
+private suspend fun startText(
+    reminderTimestamp: Long,
+    startTimestamp: Long,
+    isAllDay: Boolean,
+    usesTwentyFourHourClock: Boolean
+): String {
     val timeZone = TimeZone.currentSystemDefault()
     val reminderDate = Instant.fromEpochMilliseconds(reminderTimestamp).toLocalDateTime(timeZone).date
     val start = Instant.fromEpochMilliseconds(startTimestamp).toLocalDateTime(timeZone)

@@ -7,6 +7,8 @@
     <string name="notifications_birthday_turns_age">%1$s आज %2$d साल के हो गए</string>
     <string name="notifications_birthday_today">आज %1$s का जन्मदिन है</string>
     <string name="notifications_open">खोलें</string>
+    <string name="notifications_done">पूरा हुआ</string>
+    <string name="notifications_snooze">स्नूज़ करें</string>
     <string name="notifications_event_starting_now">अभी शुरू हो रहा है</string>
     <plurals name="notifications_in_minutes">
         <item quantity="one">%1$d मिनट में</item>

@@ -31,13 +31,14 @@ import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The next reminder of one to-do, with what its notification needs. */
+/** The next reminder of one to-do, with what its notification needs and the day it is about when the to-do repeats. */
 data class TaskReminder(
     val blockId: String,
     val noteId: String,
     val text: String,
     val isAllDay: Boolean,
-    val nextReminder: NextReminder
+    val nextReminder: NextReminder,
+    val repeatDay: String?
 )
 
 /** Sets the alarms of to-dos again after they change. */
@@ -84,17 +85,24 @@ suspend fun ReminderScheduler.scheduleTaskReminderInNote(
     note: NoteMetadataEntity,
     usesTwentyFourHourClock: Boolean
 ) {
-    schedule(
+    val taskText = reminder.text.ifBlank { getString(Res.string.notifications_unfinished_task) }
+    val notification = ReminderNotification(
         reminderId = reminder.blockId,
         title = taskReminderTitle(note),
         text = taskReminderText(
-            taskText = reminder.text.ifBlank { getString(Res.string.notifications_unfinished_task) },
+            taskText = taskText,
             nextReminder = reminder.nextReminder,
             isAllDay = reminder.isAllDay,
             usesTwentyFourHourClock = usesTwentyFourHourClock
         ),
-        timestamp = reminder.nextReminder.timestamp
+        item = RemindedItem(
+            taskText = taskText,
+            startTimestamp = reminder.nextReminder.startTimestamp,
+            isAllDay = reminder.isAllDay,
+            repeatDay = reminder.repeatDay
+        )
     )
+    schedule(notification, reminder.nextReminder.timestamp)
 }
 
 /** The notification title for a to-do in this note. */
@@ -126,7 +134,7 @@ private fun nextReminderOfSingleTask(task: CalendarTaskEntity, nowMillis: Long):
     val startTimestamp = task.reminderTimestamp ?: return null
     val minutesBefore = reminderMinutesBeforeFromColumn(task.reminderMinutesBefore)
     val nextReminder = nextReminder(startTimestamp, task.toAllDaySpan(), minutesBefore, nowMillis) ?: return null
-    return TaskReminder(task.blockId, task.noteId, task.text, task.isAllDay, nextReminder)
+    return TaskReminder(task.blockId, task.noteId, task.text, task.isAllDay, nextReminder, repeatDay = null)
 }
 
 /** The next reminder about one repeat day, with that day's own changes, or null when none is left. */
@@ -136,8 +144,7 @@ private fun nextReminderOfRepeatDay(
     change: TaskOccurrenceChangeEntity?,
     nowMillis: Long
 ): TaskReminder? {
-    val firstStartTimestamp = task.reminderTimestamp ?: return null
-    val startTimestamp = change?.overrideTimestamp ?: RecurrenceEngine.retargetTimestampToDate(firstStartTimestamp, day)
+    val startTimestamp = startOfRepeatDay(task, day, change) ?: return null
     val minutesBefore = reminderMinutesBeforeFromColumn(change?.overrideReminderMinutesBefore ?: task.reminderMinutesBefore)
     val allDay = occurrenceAllDaySpan(task, change)
     val nextReminder = nextReminder(startTimestamp, allDay, minutesBefore, nowMillis) ?: return null
@@ -146,8 +153,15 @@ private fun nextReminderOfRepeatDay(
         noteId = task.noteId,
         text = change?.overrideText ?: task.text,
         isAllDay = allDay != null,
-        nextReminder = nextReminder
+        nextReminder = nextReminder,
+        repeatDay = day.toString()
     )
+}
+
+/** When one repeat day starts, with that day's own time if it has one, or null when the to-do has no time. */
+internal fun startOfRepeatDay(task: CalendarTaskEntity, day: LocalDate, change: TaskOccurrenceChangeEntity?): Long? {
+    val firstStartTimestamp = task.reminderTimestamp ?: return null
+    return change?.overrideTimestamp ?: RecurrenceEngine.retargetTimestampToDate(firstStartTimestamp, day)
 }
 
 /** The repeat days that could ring next: those near today, plus the first open one after them for to-dos that repeat rarely or start far ahead. */
@@ -177,7 +191,7 @@ private fun repeatDaysToSearch(
 }
 
 /** True when a repeat day is neither cancelled nor done. */
-private fun isRepeatDayOpen(task: CalendarTaskEntity, firstRepeatDay: LocalDate, day: LocalDate, change: TaskOccurrenceChangeEntity?): Boolean =
+internal fun isRepeatDayOpen(task: CalendarTaskEntity, firstRepeatDay: LocalDate, day: LocalDate, change: TaskOccurrenceChangeEntity?): Boolean =
     change?.isCancelled != true && !task.isOccurrenceDone(firstRepeatDay, day, change)
 
 /** How long one repeat day of a to-do lasts when it is all day, or null when it has a time. */

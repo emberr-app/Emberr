@@ -62,6 +62,7 @@ import com.emberr.domain.util.media.ImageDownloader
 import com.emberr.domain.util.media.MediaStorageHelper
 import com.emberr.domain.util.voice.VoiceRecognizer
 import com.emberr.presentation.ai.RagViewModel
+import com.emberr.domain.reminders.DesktopReminderNotifications
 import com.emberr.domain.reminders.DesktopReminderScheduler
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.presentation.sync.SyncViewModel
@@ -143,7 +144,8 @@ val desktopModule = module {
 
     // Platform implementations
     single<SettingsManager> { DesktopSettingsManager(get()) }
-    single<ReminderScheduler> { DesktopReminderScheduler() }
+    single { DesktopReminderNotifications(lazyReminderButtonActions = lazy { get() }) }
+    single<ReminderScheduler> { DesktopReminderScheduler(desktopReminderNotifications = get(), snoozedReminderChecker = get()) }
     single<MediaStorageHelper> { DesktopMediaStorageHelper() }
     single<ImageDownloader> { DesktopImageDownloader() }
     single<AudioRecorder> { DesktopAudioRecorder() }

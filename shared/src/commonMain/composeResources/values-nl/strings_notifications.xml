@@ -7,6 +7,8 @@
     <string name="notifications_birthday_turns_age">%1$s wordt vandaag %2$d</string>
     <string name="notifications_birthday_today">%1$s is vandaag jarig</string>
     <string name="notifications_open">Openen</string>
+    <string name="notifications_done">Klaar</string>
+    <string name="notifications_snooze">Snoozen</string>
     <string name="notifications_event_starting_now">Begint nu</string>
     <plurals name="notifications_in_minutes">
         <item quantity="one">Over %1$d minuut</item>

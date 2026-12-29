@@ -7,6 +7,8 @@
     <string name="notifications_birthday_turns_age">%1$s berulang tahun ke-%2$d hari ini</string>
     <string name="notifications_birthday_today">Hari ini ulang tahun %1$s</string>
     <string name="notifications_open">Buka</string>
+    <string name="notifications_done">Selesai</string>
+    <string name="notifications_snooze">Tunda</string>
     <string name="notifications_event_starting_now">Dimulai sekarang</string>
     <plurals name="notifications_in_minutes">
         <item quantity="other">Dalam %1$d menit</item>

@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Bugünün sözünü yüklemek için Emberr\'i açın</string>
     <string name="notification_reminder">Anımsatıcı</string>
     <string name="notification_you_have_a_task_to_check">Kontrol etmeniz gereken bir görev var.</string>
+    <string name="notification_done">Bitti</string>
+    <string name="notification_snooze">Ertele</string>
     <string name="notification_channel_reminders">Anımsatıcılar</string>
     <string name="notification_channel_model_downloads">Model indirmeleri</string>
     <string name="notification_downloading_embedding_model">Gömme modeli indiriliyor</string>

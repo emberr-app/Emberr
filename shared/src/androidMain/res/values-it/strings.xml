@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Apri Emberr per caricare la citazione di oggi</string>
     <string name="notification_reminder">Promemoria</string>
     <string name="notification_you_have_a_task_to_check">Hai un\'attività da controllare.</string>
+    <string name="notification_done">Fatto</string>
+    <string name="notification_snooze">Posticipa</string>
     <string name="notification_channel_reminders">Promemoria</string>
     <string name="notification_channel_model_downloads">Download dei modelli</string>
     <string name="notification_downloading_embedding_model">Download del modello di embedding</string>
