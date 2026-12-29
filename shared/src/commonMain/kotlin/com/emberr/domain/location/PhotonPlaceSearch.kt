@@ -1,6 +1,8 @@
+// Looks up places and addresses with the free Photon service.
 package com.emberr.domain.location
 
 import androidx.compose.ui.text.intl.Locale
+import com.emberr.domain.util.network.RequestSpacing
 import com.emberr.domain.util.system.appVersionName
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -14,7 +16,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -41,6 +42,7 @@ data class PlaceSuggestion(
     val longitude: Double
 )
 
+/** Asks Photon for places, spacing out requests and pausing after repeated trouble. */
 class PhotonPlaceSearch(
     private val httpClient: HttpClient = HttpClient {
         expectSuccess = false
@@ -54,7 +56,7 @@ class PhotonPlaceSearch(
     private val timeSource: TimeSource = TimeSource.Monotonic
 ) {
     private val requestMutex = Mutex()
-    private var lastRequestMark: TimeMark? = null
+    private val requestSpacing = RequestSpacing(shortestTimeBetweenRequests, timeSource)
     private var pausedUntil: TimeMark? = null
     private var failuresInARow = 0
     private val rememberedAnswers = LinkedHashMap<String, List<PlaceSuggestion>>()
@@ -86,6 +88,7 @@ class PhotonPlaceSearch(
         }?.firstOrNull()
     }
 
+    /** Returns the remembered answer or sends the request; null means Photon could not answer. */
     private suspend fun askPhoton(answerKey: String, request: suspend () -> HttpResponse): List<PlaceSuggestion>? =
         requestMutex.withLock {
             rememberedAnswers.remove(answerKey)?.let { answer ->
@@ -93,7 +96,7 @@ class PhotonPlaceSearch(
                 return@withLock answer
             }
             if (pausedUntil?.hasNotPassedNow() == true) return@withLock null
-            waitForTurn()
+            requestSpacing.waitForTurn()
 
             try {
                 val response = request()
@@ -117,12 +120,6 @@ class PhotonPlaceSearch(
                 null
             }
         }
-
-    private suspend fun waitForTurn() {
-        val sinceLastRequest = lastRequestMark?.elapsedNow() ?: Duration.INFINITE
-        if (sinceLastRequest < shortestTimeBetweenRequests) delay(shortestTimeBetweenRequests - sinceLastRequest)
-        lastRequestMark = timeSource.markNow()
-    }
 
     private fun countFailure() {
         failuresInARow += 1
