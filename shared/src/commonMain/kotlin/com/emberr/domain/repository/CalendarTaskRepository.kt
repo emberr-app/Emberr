@@ -27,6 +27,9 @@ interface CalendarTaskRepository {
 
     suspend fun toggleTaskCompletion(blockId: String, isChecked: Boolean)
 
+    /** Checks or unchecks a to-do, or only one day when it repeats, and reloads its note if it is open; without a day, the first repeat day is used. */
+    suspend fun setTaskOrRepeatDayDone(blockId: String, repeatDay: String?, isDone: Boolean)
+
     /** How many unchecked, non-repeating subtasks sit inside this to-do in its note. */
     suspend fun countOpenSubtasks(blockId: String): Int
 

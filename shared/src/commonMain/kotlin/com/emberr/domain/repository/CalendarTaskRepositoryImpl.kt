@@ -360,6 +360,19 @@ class CalendarTaskRepositoryImpl(
             }
         }
 
+    /** Checks or unchecks a to-do, or only one day when it repeats, and reloads its note if it is open. */
+    override suspend fun setTaskOrRepeatDayDone(blockId: String, repeatDay: String?, isDone: Boolean) =
+        withContext(Dispatchers.IO) {
+            val task = calendarTaskDao.getTaskById(blockId) ?: return@withContext
+            val dayToChange = repeatDay ?: task.targetDate
+            if (task.toRecurrenceRule() != null && dayToChange != null) {
+                upsertOccurrenceCompletion(blockId, dayToChange, isDone)
+            } else {
+                toggleTaskCompletion(blockId, isDone)
+                SyncEventBus.emitSyncCompleted(changedNoteKeyOf(task))
+            }
+        }
+
     /** Marks a to-do in progress or not started in its note, from outside the editor; marking a done to-do in progress unchecks it. */
     override suspend fun setTaskInProgress(blockId: String, isInProgress: Boolean) =
         withContext(Dispatchers.IO) {
