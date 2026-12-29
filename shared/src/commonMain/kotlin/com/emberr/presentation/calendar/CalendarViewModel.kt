@@ -357,14 +357,7 @@ class CalendarViewModel(
     /** Checks or unchecks a to-do, or one day of a repeating to-do, in its note. */
     fun setTaskDone(task: CalendarItem, isDone: Boolean) {
         if (!task.isTask) return
-        launchLogged {
-            if (task.recurrenceRule != null) {
-                calendarTaskRepository.upsertOccurrenceCompletion(task.id, task.occurrenceDateString, isDone)
-            } else {
-                calendarTaskRepository.toggleTaskCompletion(task.id, isDone)
-                announceTaskNoteChanged(task)
-            }
-        }
+        launchLogged { calendarTaskRepository.setTaskOrRepeatDayDone(task.id, task.occurrenceDateString, isDone) }
     }
 
     /** How many open subtasks the to-do has in its note, or 0 when they can't be read. */

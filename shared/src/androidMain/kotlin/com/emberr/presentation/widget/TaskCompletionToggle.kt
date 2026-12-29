@@ -1,7 +1,7 @@
+// Ticks off to-dos from outside the app and redraws the widgets that show them.
 package com.emberr.presentation.widget
 
 import android.content.Context
-import com.emberr.data.local.room.dao.CalendarTaskDao
 import com.emberr.domain.repository.CalendarTaskRepository
 import com.emberr.presentation.widget.calendar.refreshCalendarWidgets
 import com.emberr.presentation.widget.calendaragenda.refreshCalendarAgendaWidgets
@@ -10,21 +10,13 @@ import com.emberr.presentation.widget.todaytasks.refreshTodayTasksWidgets
 import com.emberr.presentation.widget.upcomingevents.refreshUpcomingEventsWidgets
 import org.koin.core.context.GlobalContext
 
+/** Checks or unchecks a to-do tapped in a widget, or only the shown day when it repeats. */
 suspend fun applyTaskCompletion(blockId: String, isChecked: Boolean, shownOccurrenceDate: String? = null) {
-    val koin = GlobalContext.get()
-    val calendarTaskRepository = koin.get<CalendarTaskRepository>()
-    val calendarTaskDao = koin.get<CalendarTaskDao>()
-
-    val task = calendarTaskDao.getTaskById(blockId)
-    val occurrenceDate = shownOccurrenceDate ?: task?.targetDate
-
-    if (task?.recurrenceFrequency != null && occurrenceDate != null) {
-        calendarTaskRepository.upsertOccurrenceCompletion(blockId, occurrenceDate, isChecked)
-    } else {
-        calendarTaskRepository.toggleTaskCompletion(blockId, isChecked)
-    }
+    val calendarTaskRepository = GlobalContext.get().get<CalendarTaskRepository>()
+    calendarTaskRepository.setTaskOrRepeatDayDone(blockId, shownOccurrenceDate, isChecked)
 }
 
+/** Redraws every widget that shows to-dos. */
 suspend fun refreshEveryTaskWidget(context: Context) {
     refreshTaskWidgets(context)
     refreshTodayTasksWidgets(context)

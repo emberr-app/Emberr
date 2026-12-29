@@ -740,16 +740,13 @@ class DailyEditorViewModel(
         .map { tasks -> tasks.map { it.toVirtualCheckboxBlock() } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** Checks or unchecks a to-do shown from another page; a repeating one changes only on this day. */
     override fun onVirtualOccurrenceToggled(blockId: String, isChecked: Boolean) {
         val date = virtualOccurrenceDate(blockId) ?: return
-        val current = extraVisibleBlocks.value.firstOrNull { it.id == blockId } as? CheckboxBlock ?: return
+        // Saves the tick in the to-do store off the main thread.
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                if (current.recurrenceRule != null) {
-                    calendarTaskRepository.upsertOccurrenceCompletion(blockId, date, isChecked)
-                } else {
-                    calendarTaskRepository.toggleTaskCompletion(blockId, isChecked)
-                }
+                calendarTaskRepository.setTaskOrRepeatDayDone(blockId, date, isChecked)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
