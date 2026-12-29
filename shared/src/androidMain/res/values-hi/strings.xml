@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">आज का विचार लोड करने के लिए Emberr खोलें</string>
     <string name="notification_reminder">रिमाइंडर</string>
     <string name="notification_you_have_a_task_to_check">आपके पास देखने के लिए एक काम है।</string>
+    <string name="notification_done">पूरा हुआ</string>
+    <string name="notification_snooze">स्नूज़ करें</string>
     <string name="notification_channel_reminders">रिमाइंडर</string>
     <string name="notification_channel_model_downloads">मॉडल डाउनलोड</string>
     <string name="notification_downloading_embedding_model">एम्बेडिंग मॉडल डाउनलोड हो रहा है</string>

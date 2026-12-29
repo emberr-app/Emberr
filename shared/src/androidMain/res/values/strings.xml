@@ -70,6 +70,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Open Emberr to load today\'s quote</string>
     <string name="notification_reminder">Reminder</string>
     <string name="notification_you_have_a_task_to_check">You have a task to check.</string>
+    <string name="notification_done">Done</string>
+    <string name="notification_snooze">Snooze</string>
     <string name="notification_channel_reminders">Reminders</string>
     <string name="notification_channel_model_downloads">Model downloads</string>
     <string name="notification_downloading_embedding_model">Downloading embedding model</string>

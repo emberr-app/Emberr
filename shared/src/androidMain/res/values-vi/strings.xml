@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Mở Emberr để tải trích dẫn hôm nay</string>
     <string name="notification_reminder">Lời nhắc</string>
     <string name="notification_you_have_a_task_to_check">Bạn có một việc cần xem.</string>
+    <string name="notification_done">Xong</string>
+    <string name="notification_snooze">Báo lại</string>
     <string name="notification_channel_reminders">Lời nhắc</string>
     <string name="notification_channel_model_downloads">Tải mô hình</string>
     <string name="notification_downloading_embedding_model">Đang tải mô hình nhúng</string>

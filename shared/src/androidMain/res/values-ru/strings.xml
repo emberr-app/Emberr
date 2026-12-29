@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Откройте Emberr, чтобы загрузить цитату дня</string>
     <string name="notification_reminder">Напоминание</string>
     <string name="notification_you_have_a_task_to_check">У вас есть задача для проверки.</string>
+    <string name="notification_done">Готово</string>
+    <string name="notification_snooze">Отложить</string>
     <string name="notification_channel_reminders">Напоминания</string>
     <string name="notification_channel_model_downloads">Загрузка моделей</string>
     <string name="notification_downloading_embedding_model">Загрузка модели эмбеддингов</string>

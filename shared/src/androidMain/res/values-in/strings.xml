@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Buka Emberr untuk memuat kutipan hari ini</string>
     <string name="notification_reminder">Pengingat</string>
     <string name="notification_you_have_a_task_to_check">Ada tugas yang perlu Anda periksa.</string>
+    <string name="notification_done">Selesai</string>
+    <string name="notification_snooze">Tunda</string>
     <string name="notification_channel_reminders">Pengingat</string>
     <string name="notification_channel_model_downloads">Unduhan model</string>
     <string name="notification_downloading_embedding_model">Mengunduh model embedding</string>

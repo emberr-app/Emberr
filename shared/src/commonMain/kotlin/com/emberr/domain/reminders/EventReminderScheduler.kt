@@ -71,12 +71,18 @@ class EventReminderScheduler(
 
     /** Sets the alarm for this reminder. */
     private suspend fun schedule(reminder: EventReminder) {
-        reminderScheduler.schedule(
+        val notification = ReminderNotification(
             reminderId = eventReminderId(reminder.eventId),
             title = reminder.title.ifBlank { getString(Res.string.calendar_untitled_event) },
             text = notificationText(reminder),
-            timestamp = reminder.timestamp
+            item = RemindedItem(
+                taskText = null,
+                startTimestamp = reminder.startTimestamp,
+                isAllDay = reminder.isAllDay,
+                repeatDay = null
+            )
         )
+        reminderScheduler.schedule(notification, reminder.timestamp)
     }
 
     /** How soon the event is for an early reminder, else "All day" or "Starting now". */

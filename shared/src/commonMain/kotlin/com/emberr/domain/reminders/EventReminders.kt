@@ -1,4 +1,4 @@
-// Finds the next and the latest reminder of a calendar event.
+// Finds the next and the latest reminder of a calendar event, and checks when it starts.
 package com.emberr.domain.reminders
 
 import com.emberr.data.local.room.entity.CalendarEventChangeEntity
@@ -54,6 +54,12 @@ fun latestPastEventReminder(event: CalendarEventEntity, changes: List<CalendarEv
     return remindersBetween(event, changes, firstDateLookedAt, lastDateLookedAt).lastOrNull { reminder -> reminder.timestamp <= nowMillis }
 }
 
+/** True when the event, or one of its repeat days, starts at exactly this time. */
+fun isEventStartingAt(event: CalendarEventEntity, changes: List<CalendarEventChangeEntity>, startTimestamp: Long): Boolean {
+    val startDate = dateOf(startTimestamp)
+    return occurrencesBetween(event, changes, startDate, startDate).any { occurrence -> occurrence.startTimestamp == startTimestamp }
+}
+
 /** How many days ahead any day of the event can remind. */
 private fun longestLeadInDays(event: CalendarEventEntity, changes: List<CalendarEventChangeEntity>): Int =
     (changes.map { change -> change.overrideReminderMinutesBefore } + event.reminderMinutesBefore)
@@ -81,14 +87,23 @@ private fun remindersBetween(
     changes: List<CalendarEventChangeEntity>,
     firstDate: LocalDate,
     lastDate: LocalDate
-): List<EventReminder> {
-    val occurrences = if (event.toRecurrenceRule() == null) {
+): List<EventReminder> =
+    occurrencesBetween(event, changes, firstDate, lastDate)
+        .flatMap { occurrence -> occurrence.reminders() }
+        .sortedBy { reminder -> reminder.timestamp }
+
+/** The event's repeat days between two dates; an event that doesn't repeat is always included. */
+private fun occurrencesBetween(
+    event: CalendarEventEntity,
+    changes: List<CalendarEventChangeEntity>,
+    firstDate: LocalDate,
+    lastDate: LocalDate
+): List<CalendarItem> =
+    if (event.toRecurrenceRule() == null) {
         listOf(event.toCalendarItem())
     } else {
         expandEventOccurrences(listOf(event), changes, firstDate, lastDate)
     }
-    return occurrences.flatMap { occurrence -> occurrence.reminders() }.sortedBy { reminder -> reminder.timestamp }
-}
 
 /** Every reminder of one event day. */
 private fun CalendarItem.reminders(): List<EventReminder> =

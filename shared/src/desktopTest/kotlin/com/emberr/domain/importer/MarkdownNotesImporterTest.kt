@@ -25,6 +25,7 @@ import com.emberr.domain.model.PropertyValueType
 import com.emberr.domain.model.TextBlock
 import com.emberr.domain.reminders.EventReminderScheduler
 import com.emberr.domain.reminders.ReminderRescheduler
+import com.emberr.domain.reminders.ReminderNotification
 import com.emberr.domain.reminders.ReminderScheduler
 import com.emberr.domain.repository.NoteRepositoryImpl
 import com.emberr.domain.repository.PropertyRepositoryImpl
@@ -185,7 +186,7 @@ class MarkdownNotesImporterTest {
     private val scheduledReminderTexts = mutableListOf<String>()
     private val reminderScheduler: ReminderScheduler = stubOf { methodName, arguments ->
         when (methodName) {
-            "schedule" -> scheduledReminderTexts += arguments[2] as String
+            "schedule" -> scheduledReminderTexts += (arguments[0] as ReminderNotification).text
             "cancel" -> Unit
             else -> error("These tests do not expect ReminderScheduler.$methodName to be called")
         }

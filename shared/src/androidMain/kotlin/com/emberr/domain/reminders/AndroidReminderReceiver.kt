@@ -15,7 +15,6 @@ import com.emberr.MainActivity
 import com.emberr.R
 import com.emberr.domain.people.BirthdayReminderScheduler
 import com.emberr.domain.people.personNoteIdOfBirthdayReminder
-import com.emberr.domain.reminders.ReminderRescheduler
 import com.emberr.presentation.widget.calendarItemUriScheme
 import com.emberr.presentation.widget.calendarItemShownDateExtra
 import com.emberr.presentation.widget.widgetBirthdayPersonNoteIdExtra
@@ -29,31 +28,22 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/**
- * Listens for alarms triggered by the system and pushes the actual notification to the user.
- * Runs independently in the background, even if the app is completely closed.
- */
+/** Shows a reminder's notification when its alarm rings, even while the app is closed. */
 class AndroidReminderReceiver : BroadcastReceiver(), KoinComponent {
 
     private val reminderRescheduler: ReminderRescheduler by inject()
     private val birthdayReminderScheduler: BirthdayReminderScheduler by inject()
     private val reminderTargetResolver: ReminderTargetResolver by inject()
+    private val snoozedReminderChecker: SnoozedReminderChecker by inject()
 
+    /** Shows the notification when its item still needs it, then sets the alarms that come next. */
     override fun onReceive(context: Context, intent: Intent) {
-        val title = intent.getStringExtra("note_title") ?: context.getString(R.string.notification_reminder)
-        val text = intent.getStringExtra("block_text") ?: context.getString(R.string.notification_you_have_a_task_to_check)
-        val reminderId = intent.getStringExtra("block_id")
-        val notificationId = reminderId?.hashCode() ?: 1
-
+        val alarm = intent.getReminderNotification(context) ?: return
         val pendingResult = goAsync()
+        // Looks the item up, shows its notification and sets the next alarms off the main thread.
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val targetLookup = reminderId?.let { lookUpTarget(context, it) }
-                if (!isReminderOfGoneEvent(reminderId, targetLookup)) {
-                    val activityIntent = (targetLookup as? TargetLookup.Found)?.activityIntent
-                    val openTargetIntent = activityIntent?.let { openTargetIntent(context, it, notificationId) }
-                    showNotification(context, notificationId, title, text, openTargetIntent)
-                }
+                showNotificationIfStillNeeded(context, alarm)
                 reminderRescheduler.rescheduleUpcomingReminders()
                 birthdayReminderScheduler.rescheduleBirthdayReminders()
             } finally {
@@ -62,13 +52,23 @@ class AndroidReminderReceiver : BroadcastReceiver(), KoinComponent {
         }
     }
 
-    private fun showNotification(
-        context: Context,
-        notificationId: Int,
-        title: String,
-        text: String,
-        openTargetIntent: PendingIntent?
-    ) {
+    /** Shows the notification, unless its event is gone or it was snoozed and is no longer due. */
+    private suspend fun showNotificationIfStillNeeded(context: Context, alarm: ReminderNotification) {
+        if (!snoozedReminderChecker.shouldStillRing(alarm)) return
+        val notification = alarm.copy(reminderId = reminderIdOfAlarm(alarm.reminderId))
+        val targetLookup = lookUpTarget(context, notification.reminderId)
+        if (isReminderOfGoneEvent(notification.reminderId, targetLookup)) return
+
+        val openTargetIntent = if (targetLookup is TargetLookup.Found) {
+            openTargetIntent(context, targetLookup.activityIntent, notificationIdOfReminder(notification.reminderId))
+        } else {
+            null
+        }
+        showNotification(context, notification, openTargetIntent)
+    }
+
+    /** Shows the notification, with buttons when it is known what the reminder is about. */
+    private fun showNotification(context: Context, notification: ReminderNotification, openTargetIntent: PendingIntent?) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "emberr_reminders"
 
@@ -81,21 +81,24 @@ class AndroidReminderReceiver : BroadcastReceiver(), KoinComponent {
             notificationManager.createNotificationChannel(channel)
         }
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val systemNotification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(notification.title)
+            .setContentText(notification.text)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openTargetIntent)
             .setAutoCancel(true)
+            .addReminderButtons(context, notification)
             .build()
 
-        notificationManager.notify(notificationId, notification)
+        notificationManager.notify(notificationIdOfReminder(notification.reminderId), systemNotification)
     }
 
-    private fun isReminderOfGoneEvent(reminderId: String?, targetLookup: TargetLookup?): Boolean =
-        reminderId != null && eventIdOfReminder(reminderId) != null && targetLookup == TargetLookup.NotFound
+    /** True when the reminder belongs to an event that no longer exists. */
+    private fun isReminderOfGoneEvent(reminderId: String, targetLookup: TargetLookup): Boolean =
+        eventIdOfReminder(reminderId) != null && targetLookup == TargetLookup.NotFound
 
+    /** Opens the app at the reminder's item when the notification is tapped. */
     private fun openTargetIntent(context: Context, activityIntent: Intent, requestCode: Int): PendingIntent =
         PendingIntent.getActivity(
             context,
@@ -104,6 +107,7 @@ class AndroidReminderReceiver : BroadcastReceiver(), KoinComponent {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+    /** Finds what tapping the notification should open. */
     private suspend fun lookUpTarget(context: Context, reminderId: String): TargetLookup {
         val birthdayPersonNoteId = personNoteIdOfBirthdayReminder(reminderId)
         if (birthdayPersonNoteId != null) {
@@ -124,6 +128,7 @@ class AndroidReminderReceiver : BroadcastReceiver(), KoinComponent {
         return if (target == null) TargetLookup.NotFound else TargetLookup.Found(activityIntentFor(context, target))
     }
 
+    /** The intent that opens the app at this note, daily page or event. */
     private fun activityIntentFor(context: Context, target: ReminderTarget): Intent = when (target) {
         is ReminderTarget.Event -> Intent(context, MainActivity::class.java)
             .setData("$calendarItemUriScheme://event/${target.eventId}".toUri())
@@ -138,9 +143,15 @@ class AndroidReminderReceiver : BroadcastReceiver(), KoinComponent {
         }
     }
 
+    /** What was found for a reminder: something to open, nothing, or an error. */
     private sealed interface TargetLookup {
+        /** The intent that opens the item. */
         data class Found(val activityIntent: Intent) : TargetLookup
+
+        /** The item no longer exists. */
         data object NotFound : TargetLookup
+
+        /** The lookup went wrong, so the reminder still shows. */
         data object Failed : TargetLookup
     }
 

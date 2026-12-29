@@ -7,6 +7,8 @@
     <string name="notifications_birthday_turns_age">%1$s 今天满 %2$d 岁</string>
     <string name="notifications_birthday_today">今天是 %1$s 的生日</string>
     <string name="notifications_open">打开</string>
+    <string name="notifications_done">完成</string>
+    <string name="notifications_snooze">稍后提醒</string>
     <string name="notifications_event_starting_now">现在开始</string>
     <plurals name="notifications_in_minutes">
         <item quantity="other">%1$d 分钟后</item>

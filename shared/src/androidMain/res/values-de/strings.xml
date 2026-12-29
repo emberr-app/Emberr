@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Öffne Emberr, um das heutige Zitat zu laden</string>
     <string name="notification_reminder">Erinnerung</string>
     <string name="notification_you_have_a_task_to_check">Du hast eine Aufgabe zu prüfen.</string>
+    <string name="notification_done">Erledigt</string>
+    <string name="notification_snooze">Schlummern</string>
     <string name="notification_channel_reminders">Erinnerungen</string>
     <string name="notification_channel_model_downloads">Modell-Downloads</string>
     <string name="notification_downloading_embedding_model">Embedding-Modell wird heruntergeladen</string>

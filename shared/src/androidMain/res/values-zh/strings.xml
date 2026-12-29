@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">打开 Emberr 以加载今日语录</string>
     <string name="notification_reminder">提醒</string>
     <string name="notification_you_have_a_task_to_check">你有一项待办需要查看。</string>
+    <string name="notification_done">完成</string>
+    <string name="notification_snooze">稍后提醒</string>
     <string name="notification_channel_reminders">提醒</string>
     <string name="notification_channel_model_downloads">模型下载</string>
     <string name="notification_downloading_embedding_model">正在下载嵌入模型</string>

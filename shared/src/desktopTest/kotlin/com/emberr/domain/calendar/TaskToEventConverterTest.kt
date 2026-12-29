@@ -23,7 +23,7 @@ import com.emberr.domain.model.PlaceCoordinates
 import com.emberr.domain.model.RecurrenceFrequency
 import com.emberr.domain.model.RecurrenceRule
 import com.emberr.domain.reminders.EventReminderScheduler
-import com.emberr.domain.reminders.ReminderScheduler
+import com.emberr.domain.reminders.RemindersThatAreIgnored
 import com.emberr.domain.repository.CalendarEventRepositoryImpl
 import com.emberr.domain.repository.CalendarTaskRepositoryImpl
 import com.emberr.domain.repository.NoteRepositoryImpl
@@ -171,6 +171,7 @@ class TaskToEventConverterTest {
         assertEquals(device.eventRows().second, payloadToSend.changes)
     }
 
+    /** A device whose daily note holds the imported checkbox and its day changes. */
     private suspend fun deviceWithTheImportedCheckbox(): Device {
         val device = Device().also { devices += it }
         device.repository.saveDailyNote(dailyDate, NoteContent(blocks = listOf(importedCheckbox)))
@@ -178,6 +179,7 @@ class TaskToEventConverterTest {
         return device
     }
 
+    /** One device with its own database and repositories. */
     private class Device {
         val database = Room.inMemoryDatabaseBuilder<AppDatabase>()
             .setDriver(BundledSQLiteDriver())
@@ -194,11 +196,6 @@ class TaskToEventConverterTest {
         private val aiSettingsThatAreNeverRead: AiSettingsRepository = stubOf { methodName ->
             error("These tests do not expect AiSettingsRepository.$methodName to be called")
         }
-        private val remindersThatAreIgnored = object : ReminderScheduler {
-            override fun schedule(reminderId: String, title: String, text: String, timestamp: Long) = Unit
-            override fun cancel(reminderId: String) = Unit
-        }
-
         val repository = NoteRepositoryImpl(
             activeSpaceStore = ActiveSpaceStore(settings),
             noteDao = database.noteDao(),
@@ -235,21 +232,24 @@ class TaskToEventConverterTest {
                 clockFormatProvider = { true },
                 calendarEventDao = database.calendarEventDao(),
                 calendarEventChangeDao = database.calendarEventChangeDao(),
-                reminderScheduler = remindersThatAreIgnored
+                reminderScheduler = RemindersThatAreIgnored
             )
         )
 
-        val converter = TaskToEventConverter(calendarTaskRepository, calendarEventRepository, remindersThatAreIgnored)
+        val converter = TaskToEventConverter(calendarTaskRepository, calendarEventRepository, RemindersThatAreIgnored)
 
+        /** Every saved event and day change, deleted ones included. */
         suspend fun eventRows(): Pair<List<CalendarEventEntity>, List<CalendarEventChangeEntity>> =
             database.calendarEventDao().getAllEventsIncludingDeleted() to
                 database.calendarEventChangeDao().getAllChangesIncludingDeleted().sortedBy { change -> change.occurrenceDate }
 
+        /** Closes both databases. */
         fun close() {
             database.close()
             aiIndexDriver.close()
         }
 
+        /** A stand-in for an interface that answers every call with the given function. */
         private inline fun <reified T : Any> stubOf(crossinline answer: (methodName: String) -> Any?): T =
             Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { stub, method, arguments ->
                 when (method.name) {

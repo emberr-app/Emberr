@@ -1,7 +1,9 @@
+// Finds each person's next birthday reminder and keeps their alarms up to date.
 package com.emberr.domain.people
 
 import com.emberr.data.local.prefs.SettingsManager
 import com.emberr.domain.model.PersonDetailKind
+import com.emberr.domain.reminders.ReminderNotification
 import com.emberr.domain.reminders.ReminderScheduler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -115,6 +117,7 @@ class BirthdayReminderScheduler(
         }
     }
 
+    /** Sets the next alarm of every birthday and cancels those no longer wanted. */
     suspend fun rescheduleBirthdayReminders() {
         reschedulingLock.withLock {
             try {
@@ -139,9 +142,9 @@ class BirthdayReminderScheduler(
                 }
                 val notificationTitle = getString(Res.string.notifications_birthday)
                 reminders.forEach { reminder ->
-                    val notificationText = birthdayReminderText(reminder)
+                    val notification = ReminderNotification(reminder.reminderId, notificationTitle, birthdayReminderText(reminder), item = null)
                     changeOneReminder {
-                        reminderScheduler.schedule(reminder.reminderId, notificationTitle, notificationText, reminder.timestamp)
+                        reminderScheduler.schedule(notification, reminder.timestamp)
                     }
                 }
                 settingsManager.saveScheduledBirthdayReminderIds(wantedReminderIds + idsThatFailedToCancel)

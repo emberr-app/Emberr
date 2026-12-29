@@ -1,4 +1,4 @@
-// Checks which reminder of a repeating to-do rings next.
+// Checks which reminder of a to-do rings next, and when a snoozed one stays silent.
 package com.emberr.domain.reminders
 
 import com.emberr.data.local.room.entity.CalendarTaskEntity
@@ -10,9 +10,12 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TaskRemindersTest {
 
+    /** A time on the hour in November, in the device's time zone. */
     private fun timestampAt(day: Int, hour: Int, year: Int = 2026): Long =
         LocalDateTime(year, 11, day, hour, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 
@@ -46,6 +49,7 @@ class TaskRemindersTest {
         )
 
         assertEquals(NextReminder(timestampAt(day = 8, hour = 9), startTimestamp = timestampAt(day = 16, hour = 9)), next?.nextReminder)
+        assertEquals("2026-11-16", next?.repeatDay)
         assertEquals(NextReminder(timestampAt(day = 9, hour = 9), startTimestamp = timestampAt(day = 9, hour = 9)), nextWithChangedDay?.nextReminder)
     }
 
@@ -67,5 +71,41 @@ class TaskRemindersTest {
         val next = nextTaskReminder(yearlyReport, emptyMap(), nowMillis = timestampAt(day = 3, hour = 12))
 
         assertEquals(timestampAt(day = 2, hour = 9, year = 2027), next?.nextReminder?.timestamp)
+    }
+
+    @Test
+    fun aSnoozedRepeatDayRingsOnlyWhileThatDayIsOpenAtTheSameTime() {
+        val snoozedDay = RemindedItem(
+            taskText = "Send report",
+            startTimestamp = timestampAt(day = 9, hour = 9),
+            isAllDay = false,
+            repeatDay = "2026-11-09"
+        )
+        val untouchedDay = TaskOccurrenceChangeEntity(blockId = "report", occurrenceDate = "2026-11-09", updatedAt = 0L)
+
+        assertTrue(isTaskOpenAtSameTime(weeklyReportRemindingEightDaysBeforeToo, change = null, snoozedDay))
+        assertFalse(isTaskOpenAtSameTime(weeklyReportRemindingEightDaysBeforeToo, untouchedDay.copy(isChecked = true), snoozedDay))
+        assertFalse(
+            isTaskOpenAtSameTime(
+                weeklyReportRemindingEightDaysBeforeToo,
+                untouchedDay.copy(overrideTimestamp = timestampAt(day = 10, hour = 9)),
+                snoozedDay
+            )
+        )
+    }
+
+    @Test
+    fun aSnoozedTodoStaysSilentAfterItIsMoved() {
+        val singleReport = weeklyReportRemindingEightDaysBeforeToo.copy(recurrenceFrequency = null)
+        val snoozedReport = RemindedItem(
+            taskText = "Send report",
+            startTimestamp = timestampAt(day = 2, hour = 9),
+            isAllDay = false,
+            repeatDay = null
+        )
+        val movedReport = singleReport.copy(targetDate = "2026-11-03", reminderTimestamp = timestampAt(day = 3, hour = 9))
+
+        assertTrue(isTaskOpenAtSameTime(singleReport, change = null, snoozedReport))
+        assertFalse(isTaskOpenAtSameTime(movedReport, change = null, snoozedReport))
     }
 }

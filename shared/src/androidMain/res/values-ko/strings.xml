@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">오늘의 명언을 불러오려면 Emberr를 여세요</string>
     <string name="notification_reminder">알림</string>
     <string name="notification_you_have_a_task_to_check">확인할 할 일이 있어요.</string>
+    <string name="notification_done">완료</string>
+    <string name="notification_snooze">다시 알림</string>
     <string name="notification_channel_reminders">알림</string>
     <string name="notification_channel_model_downloads">모델 다운로드</string>
     <string name="notification_downloading_embedding_model">임베딩 모델 다운로드 중</string>

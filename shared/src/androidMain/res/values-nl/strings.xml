@@ -71,6 +71,8 @@
     <string name="widget_open_emberr_to_load_todays_quote">Open Emberr om het citaat van vandaag te laden</string>
     <string name="notification_reminder">Herinnering</string>
     <string name="notification_you_have_a_task_to_check">Je hebt een taak om te bekijken.</string>
+    <string name="notification_done">Klaar</string>
+    <string name="notification_snooze">Snoozen</string>
     <string name="notification_channel_reminders">Herinneringen</string>
     <string name="notification_channel_model_downloads">Modeldownloads</string>
     <string name="notification_downloading_embedding_model">Embeddingmodel downloaden</string>

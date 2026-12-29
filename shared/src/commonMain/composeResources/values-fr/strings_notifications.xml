@@ -7,6 +7,8 @@
     <string name="notifications_birthday_turns_age">%1$s a %2$d ans aujourd'hui</string>
     <string name="notifications_birthday_today">C'est l'anniversaire de %1$s aujourd'hui</string>
     <string name="notifications_open">Ouvrir</string>
+    <string name="notifications_done">Terminé</string>
+    <string name="notifications_snooze">Plus tard</string>
     <string name="notifications_event_starting_now">Commence maintenant</string>
     <plurals name="notifications_in_minutes">
         <item quantity="one">Dans %1$d minute</item>
